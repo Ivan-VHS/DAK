@@ -212,8 +212,8 @@ QCursor createCursor(Kind kind,int size,int frame)
 Kind kindForWidget(const QWidget* widget)
 {
     if(!widget) return Kind::Arrow;
-    if(qobject_cast<const QAbstractButton*>(widget) && !widget->isEnabled())
-        return Kind::Forbidden;
+    if(qobject_cast<const QAbstractButton*>(widget) || qobject_cast<const QComboBox*>(widget))
+        return widget->isEnabled() ? Kind::Link : Kind::Forbidden;
     const QVariant retained=widget->property("dakCursorKind");
     if(retained.isValid()) {
         const int raw=retained.toInt();
@@ -221,8 +221,6 @@ Kind kindForWidget(const QWidget* widget)
     }
     if(qobject_cast<const QLineEdit*>(widget) || qobject_cast<const QTextEdit*>(widget)
        || qobject_cast<const QPlainTextEdit*>(widget)) return Kind::Text;
-    if(qobject_cast<const QAbstractButton*>(widget) || qobject_cast<const QComboBox*>(widget))
-        return Kind::Link;
     if(qobject_cast<const QSlider*>(widget)) return Kind::ResizeHorizontal;
     if(qobject_cast<const QScrollBar*>(widget)) return Kind::ResizeVertical;
     return fromShape(widget->cursor().shape());
@@ -244,6 +242,7 @@ void applyToWidget(QWidget* root,int size,bool enabled,bool animationsEnabled)
 {
     if(!root) return;
     QList<QWidget*> widgets; widgets.append(root); widgets.append(root->findChildren<QWidget*>());
+    bool hasAnimatedCursor = false;
     for(QWidget* widget : widgets) {
         if(!widget) continue;
         if(!enabled) {
@@ -252,12 +251,15 @@ void applyToWidget(QWidget* root,int size,bool enabled,bool animationsEnabled)
             widget->unsetCursor();
         } else {
             const Kind kind=kindForWidget(widget);
-            setCursor(widget,kind,size,animationsEnabled);
+            const bool animate = animationsEnabled
+                && (kind == Kind::Busy || kind == Kind::Progress);
+            hasAnimatedCursor = hasAnimatedCursor || animate;
+            setCursor(widget,kind,size,animate);
         }
     }
     QTimer* timer=animationTimer();
     if(timer) {
-        if(enabled && animationsEnabled) timer->start();
+        if(enabled && hasAnimatedCursor) timer->start();
         else timer->stop();
     }
 }
