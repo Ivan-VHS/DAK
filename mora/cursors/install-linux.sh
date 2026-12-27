@@ -51,11 +51,19 @@ quote(){ printf "%q" "$1"; }
 if command -v gsettings >/dev/null 2>&1 && gsettings list-keys org.gnome.desktop.interface 2>/dev/null | grep -qx cursor-theme; then
   old="$(gsettings get org.gnome.desktop.interface cursor-theme | tr -d "'\"")"
   printf 'DAK_BACKEND=gnome\nDAK_OLD_THEME=%s\n' "$(quote "$old")" > "$backup"
-  gsettings set org.gnome.desktop.interface cursor-theme "$name"
+  if ! gsettings set org.gnome.desktop.interface cursor-theme "$name"; then
+    rm -f "$backup"
+    echo "DAK-Signal is installed, but GNOME could not update the current session. Select it in Mouse & Touchpad settings."
+    exit 0
+  fi
 elif command -v xfconf-query >/dev/null 2>&1; then
   old="$(xfconf-query -c xsettings -p /Gtk/CursorThemeName 2>/dev/null || true)"
   printf 'DAK_BACKEND=xfce\nDAK_OLD_THEME=%s\n' "$(quote "$old")" > "$backup"
-  xfconf-query -c xsettings -p /Gtk/CursorThemeName --create --type string --set "$name"
+  if ! xfconf-query -c xsettings -p /Gtk/CursorThemeName --create --type string --set "$name"; then
+    rm -f "$backup"
+    echo "DAK-Signal is installed, but XFCE could not update the current session. Select it in Mouse settings."
+    exit 0
+  fi
 elif command -v kwriteconfig6 >/dev/null 2>&1; then
   old="$(kreadconfig6 --file "$HOME/.config/kcminputrc" --group Mouse --key cursorTheme 2>/dev/null || true)"
   printf 'DAK_BACKEND=kde\nDAK_OLD_THEME=%s\n' "$(quote "$old")" > "$backup"
