@@ -112,3 +112,32 @@ Both installers are user-scoped and do not require administrator/root privileges
 ## Maturity boundary
 
 The Qt host uses native OS-managed windows on Windows and Linux. Some app panels are still catalogue or read-only surfaces; device control, privileged power operations, a system compositor, global taskbar ownership, and kernel integration are not implemented by this host. The DAK capability broker remains a separate future enforcement layer; the present Reaper policy bridge is an application-level authorization boundary, not a kernel capability grant.
+
+
+## DAK Signal cursor pack
+
+Mora packages the DAK Signal pointer theme from `mora/cursors`: 16 standard cursor roles, multi-size Windows `.cur` assets, animated Working/Busy `.ani` cursors, and Linux Xcursor files. The vector masters use the canonical Mora palette: graphite, white and DAK yellow.
+
+The CMake build generates and validates the platform assets when Python 3.10+, Pillow and CairoSVG are available. To generate them manually:
+
+```sh
+python -m pip install -r mora/cursors/requirements-build.txt
+python mora/cursors/tools/build_theme.py --preview
+python mora/cursors/tools/test_theme.py
+```
+
+After installation, the current user's pointer scheme can be selected explicitly:
+
+Windows PowerShell:
+
+```powershell
+& "$env:LOCALAPPDATA\\Programs\\Duck Mora\\share\\duck\\mora\\cursors\\install-windows.ps1" -Apply
+```
+
+Linux:
+
+```bash
+bash ~/.local/opt/duck-mora/share/duck/mora/cursors/install-linux.sh --apply
+```
+
+The installers support rollback. They copy assets by default; changing the host pointer scheme requires the explicit `-Apply` / `--apply` option. This integrates with supported host desktop cursor managers; it does not claim that the current Qt Mora companion is a DAK kernel compositor or that it controls every Wayland surface.
