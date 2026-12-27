@@ -18,6 +18,9 @@ on:
   pull_request:
     paths:
       - "mora/native/**"
+      - "mora/cursors/**"
+      - "mora/styles.css"
+      - "mora/app.js"
       - "mora/shell_contract.rpr"
       - "mora/experience_shell.rpr"
       - "mora/apps.json"
