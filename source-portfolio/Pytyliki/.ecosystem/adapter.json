@@ -1,0 +1,22 @@
+{
+  "schema": "ecosystem.adapter.v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "account": "Ivan-VHS",
+  "controlPlane": "Ivan-VHS/SAM",
+  "adapter": "pytyliki-hardware-profile",
+  "role": "CPUID/AVX capability normalization and PCM16/WAV environment profile",
+  "inputs": [
+    "CPUID capabilities",
+    "AVX feature flags",
+    "PCM16/WAV metadata"
+  ],
+  "outputs": [
+    "normalized hardware profile",
+    "calibration evidence"
+  ],
+  "nativeStandard": [
+    "C11"
+  ],
+  "runtimeStatus": "shared-contract-consumer-pending",
+  "contractsVersion": "1.0.0"
+}

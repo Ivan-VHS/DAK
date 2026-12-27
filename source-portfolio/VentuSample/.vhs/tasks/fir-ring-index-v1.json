@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "fir-ring-index-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp20",
+  "selected_languages": ["c", "cpp20"],
+  "rationale": "VentuSample owns offline audio/DSP semantics. The changed C11 block engine is an existing bounded native compatibility kernel; its output behavior remains under the C++20 audio product contract."
+}

@@ -1,0 +1,21 @@
+{
+  "contract": "reaper.platform-runtime/v1",
+  "project": "OPlague",
+  "adapter": "inspection-policy",
+  "read_only": true,
+  "default_policy": "deny",
+  "granted_capabilities": ["clock", "device.discovery", "system.info", "telemetry", "profiling"],
+  "granted_operations": [
+    "clock.monotonic",
+    "clock.rtc.read",
+    "device.enumerate",
+    "driver.query",
+    "system.config_read",
+    "runtime.telemetry_emit",
+    "runtime.profile_mark"
+  ],
+  "explicitly_denied_families": [
+    "driver.admin", "device.io.write", "dma", "kernel.write",
+    "filesystem.admin", "power.control", "process.spawn", "package.install"
+  ]
+}

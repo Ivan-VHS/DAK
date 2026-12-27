@@ -1,0 +1,57 @@
+{
+  "id": "kaskad.expression",
+  "contract": "dak-anthem.mobile.v1",
+  "version": 1,
+  "capability": "kaskad.expression.evaluate",
+  "adapter_kind": "bounded-reference-evaluator",
+  "source_of_truth": "Kaskad exact finite K3 reference package and canonical positional syntax",
+  "execution": "Evaluate only bounded finite K3 expressions supported by the reference package; mobile results remain computational evidence, not mathematical proofs",
+  "input": {
+    "type": "kaskad.expression-request.v1",
+    "max_bytes": 32768
+  },
+  "output": {
+    "type": "kaskad.expression-result.v1",
+    "must_include": [
+      "canonical_input",
+      "exact_result",
+      "operation_scope"
+    ]
+  },
+  "readiness": "contract-defined",
+  "product": {
+    "name": "Kaskad",
+    "repository": "Ivan-VHS/Kaskad",
+    "role": "Compact exact K3 calculator and research-record reader"
+  },
+  "platforms": {
+    "dak_anthem": {
+      "status": "catalogue-only",
+      "delivery": "DAK ANTHEM shell catalogue; native host required for connected services"
+    },
+    "android": {
+      "status": "responsive-web-profile",
+      "delivery": "Browser/PWA surface; no Android system privileges"
+    },
+    "ios": {
+      "status": "responsive-web-profile",
+      "delivery": "Safari-compatible web surface where supported; no iOS entitlements"
+    },
+    "linux_mobile": {
+      "status": "responsive-web-profile",
+      "delivery": "Responsive browser surface; native integration is separate"
+    }
+  },
+  "permissions": [],
+  "limits": {
+    "max_payload_bytes": 32768,
+    "finite_operations_only": true,
+    "proof_authority": false
+  },
+  "deny": [
+    "floating-point substitution for exact finite arithmetic",
+    "proof or theorem claims from calculator output",
+    "unbounded expression evaluation",
+    "filesystem or process access"
+  ]
+}

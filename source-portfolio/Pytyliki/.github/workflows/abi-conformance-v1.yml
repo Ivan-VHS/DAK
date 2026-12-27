@@ -1,0 +1,61 @@
+name: Pytyliki ABI layout v1 conformance
+
+on:
+  pull_request:
+    paths:
+      - "src/abi_layout.*"
+      - "src/low_level_contract.*"
+      - "tests/test_abi_layout.c"
+      - "tests/test_low_level_contract.c"
+      - "tests/fixtures/abi/**"
+      - "spec/abi-layout.v1.schema.json"
+      - "spec/conformance/abi-layout/**"
+      - "spec/targets/**"
+      - "docs/SPEC-PYTYLIKI-v1.0.md"
+      - "docs/KREMNIY-v1.md"
+      - "tools/validate_abi_layout_manifest.mjs"
+      - "tools/check_elf64_conformance.sh"
+      - "CMakeLists.txt"
+      - ".github/workflows/abi-conformance-v1.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "src/abi_layout.*"
+      - "src/low_level_contract.*"
+      - "tests/test_abi_layout.c"
+      - "tests/test_low_level_contract.c"
+      - "tests/fixtures/abi/**"
+      - "spec/abi-layout.v1.schema.json"
+      - "spec/conformance/abi-layout/**"
+      - "spec/targets/**"
+      - "docs/SPEC-PYTYLIKI-v1.0.md"
+      - "docs/KREMNIY-v1.md"
+      - "tools/validate_abi_layout_manifest.mjs"
+      - "tools/check_elf64_conformance.sh"
+      - "CMakeLists.txt"
+      - ".github/workflows/abi-conformance-v1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  abi-layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Configure the C11 reference implementation
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build ABI layout and existing low-level hardware contract binaries
+        run: |
+          cmake --build build --parallel --target pytyliki-abi-layout-tests
+          cmake --build build --parallel --target pytyliki-low-level-contract-tests
+      - name: Run layout, MMIO, fence and IRQ contract fixtures
+        run: ctest --test-dir build --output-on-failure -R '^(abi-layout-v1-tests|low-level-hardware-contract-tests)$'
+      - name: Validate target profile and fixture traceability
+        run: node tools/validate_abi_layout_manifest.mjs
+      - name: Validate x86_64 ELF64 ABI and deterministic freestanding object output
+        run: bash tools/check_elf64_conformance.sh

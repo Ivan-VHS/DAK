@@ -1,0 +1,98 @@
+{
+  "schema": "ivhs.repository-systems.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "baseline_branch": "main",
+  "system_count": 6,
+  "portfolio_policy": {
+    "minimum_systems_per_repository": 6,
+    "maximum_systems_per_repository": 66,
+    "initial_wave": 6,
+    "systems_are_bounded_capabilities_not_separate_products": true
+  },
+  "maturity_legend": {
+    "implemented": "Source and focused test evidence are present in the checked paths; this does not imply production completeness.",
+    "partial": "Some source, contracts or test surfaces exist; the full system contract or cross-surface parity remains incomplete.",
+    "specification_only": "The concept is documented but executable implementation evidence is not mapped."
+  },
+  "systems": [
+    {
+      "id": "OPL-01",
+      "name": "Device Graph",
+      "responsibility": "Normalized device identities, parent/child relations, buses and host state.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "oplague/device_inventory.py",
+        "crates/oplague-hardware/src/",
+        "README.md"
+      ],
+      "acceptance_gate": "Inventory is read-only and distinguishes observed facts from unknown or inferred relations."
+    },
+    {
+      "id": "OPL-02",
+      "name": "Package Lens",
+      "responsibility": "Bounded INF/ZIP/UDRV parsing, path limits, hashes and signature metadata inspection.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "oplague/package_inspector.py",
+        "oplague/inspection.py",
+        "README.md"
+      ],
+      "acceptance_gate": "Malformed, oversized, traversal and decompression-bomb inputs are rejected within fixed budgets."
+    },
+    {
+      "id": "OPL-03",
+      "name": "Match Desk",
+      "responsibility": "Exact normalized hardware-ID matching and explainable compatibility candidates.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "oplague/device_inventory.py",
+        "oplague/inspection.py",
+        "README.md"
+      ],
+      "acceptance_gate": "Every candidate includes exact matching evidence and does not imply a safety certification."
+    },
+    {
+      "id": "OPL-04",
+      "name": "Driver Plan",
+      "responsibility": "Versioned, digest-bound plan for explicitly reviewed driver operations.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "oplague/transactions.py",
+        "README.md",
+        "docs/"
+      ],
+      "acceptance_gate": "The plan is revalidated against current device identity and file digests immediately before apply."
+    },
+    {
+      "id": "OPL-05",
+      "name": "Privilege Broker",
+      "responsibility": "Narrow allow-listed privileged operation boundary with explicit operator authorization.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "README.md",
+        "oplague/transactions.py",
+        "apps/desktop/src/main.rs"
+      ],
+      "acceptance_gate": "No arbitrary command strings or paths; elevation and full-plan confirmation are required."
+    },
+    {
+      "id": "OPL-06",
+      "name": "Recovery & Change Receipt",
+      "responsibility": "Ordered audit evidence, before/after observations and honest recovery outcome.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "crates/oplague-core/src/preservation.rs",
+        "oplague/local_first.py",
+        "README.md"
+      ],
+      "acceptance_gate": "A change receipt distinguishes applied, failed, unknown and recoverable states; no rollback is promised unless verified."
+    }
+  ],
+  "invariants": [
+    "Keep one canonical owner for each domain capability.",
+    "No state-changing or privileged action is implied by a plan or preview.",
+    "Unknown or stale evidence fails closed at security-sensitive boundaries.",
+    "Every system must acquire executable contract tests before its maturity is raised."
+  ]
+}

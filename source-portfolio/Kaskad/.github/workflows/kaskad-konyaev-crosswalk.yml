@@ -1,0 +1,40 @@
+name: Kaskad–Konyaev crosswalk validation
+
+on:
+  push:
+    branches:
+      - main
+      - "research/**"
+    paths:
+      - "docs/KASKAD_KONYAEV_MATHEMATICAL_SYNTHESIS.md"
+      - "docs/KASKAD_KONYAEV_CROSSWALK.v1.json"
+      - "schemas/kaskad-konyaev-crosswalk.v1.schema.json"
+      - "scripts/validate-kaskad-konyaev-crosswalk.mjs"
+      - ".github/workflows/kaskad-konyaev-crosswalk.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/KASKAD_KONYAEV_MATHEMATICAL_SYNTHESIS.md"
+      - "docs/KASKAD_KONYAEV_CROSSWALK.v1.json"
+      - "schemas/kaskad-konyaev-crosswalk.v1.schema.json"
+      - "scripts/validate-kaskad-konyaev-crosswalk.mjs"
+      - ".github/workflows/kaskad-konyaev-crosswalk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-crosswalk:
+    name: Validate full corpus inventory and bridge obligations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Validate crosswalk structure and file coverage
+        run: node scripts/validate-kaskad-konyaev-crosswalk.mjs

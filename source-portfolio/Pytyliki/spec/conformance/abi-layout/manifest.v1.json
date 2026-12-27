@@ -1,0 +1,20 @@
+{
+  "schema": "pytyliki.abi-layout-conformance/v1",
+  "suite_version": "1.0.0",
+  "profile": "../targets/x86_64-sysv64-freestanding-noalloc.v1.json",
+  "implementation": ["src/abi_layout.c", "src/abi_layout.h"],
+  "cases": [
+    {"id": "scalar-and-array", "test": "test_scalar_and_array_contract", "kind": "positive", "expected": "KREM-ABI-OK"},
+    {"id": "natural-struct", "test": "test_struct_natural_layout", "kind": "positive", "expected": "KREM-ABI-OK"},
+    {"id": "packed-struct", "test": "test_struct_packed_layout", "kind": "positive", "expected": "KREM-ABI-OK"},
+    {"id": "explicit-field-offset", "test": "test_explicit_offset_layout", "kind": "positive", "expected": "KREM-ABI-OK"},
+    {"id": "union", "test": "test_union_layout", "kind": "positive", "expected": "KREM-ABI-OK"},
+    {"id": "overlap-and-misalignment", "test": "test_rejects_overlap_and_misalignment", "kind": "negative", "expected": ["KREM-ABI-E004", "KREM-ABI-E005"]},
+    {"id": "duplicate-and-invalid-alignment", "test": "test_rejects_duplicate_names_and_bad_alignment", "kind": "negative", "expected": ["KREM-ABI-E006", "KREM-ABI-E002"]},
+    {"id": "invalid-element-stride", "test": "test_rejects_invalid_element_stride", "kind": "negative", "expected": "KREM-ABI-E001"},
+    {"id": "invalid-aggregate-options-and-capacity", "test": "test_rejects_invalid_aggregate_options_and_capacity", "kind": "negative", "expected": ["KREM-ABI-E001", "KREM-ABI-E002", "KREM-ABI-E008"]},
+    {"id": "union-rejects-member-offset", "test": "test_union_rejects_explicit_member_offsets", "kind": "negative", "expected": "KREM-ABI-E001"},
+    {"id": "size-overflow", "test": "test_rejects_size_overflow", "kind": "negative", "expected": "KREM-ABI-E003"},
+    {"id": "sizeof-alignof-offsetof-static-assert", "test": "test_sizeof_alignof_offsetof_macros", "kind": "positive", "expected": "KREM-ABI-OK"}
+  ]
+}

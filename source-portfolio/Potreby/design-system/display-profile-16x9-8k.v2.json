@@ -1,0 +1,73 @@
+{
+  "schema": "ivhs.display-profile.v2",
+  "profile": "Potreby 16:9 8K Ultra HD",
+  "product": "Potreby",
+  "canonical_canvas": {
+    "width_px": 7680,
+    "height_px": 4320,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape"
+  },
+  "runtime_reference": {
+    "width_px": 1920,
+    "height_px": 1080,
+    "aspect_ratio": "16:9",
+    "coordinates": "logical-pixels"
+  },
+  "scaling": {
+    "per_monitor_dpi": true,
+    "follow_os_scale": true,
+    "vector_first": true,
+    "no_false_detail_upscaling": true,
+    "asset_export_scales": [
+      1,
+      2,
+      3,
+      4,
+      8
+    ]
+  },
+  "responsive_fallbacks": [
+    {
+      "min_width_px": 3840,
+      "layout": "wide-8k",
+      "aspect_ratio": "16:9",
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 2560,
+      "layout": "wide-4k",
+      "aspect_ratio": "16:9",
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 1600,
+      "layout": "desktop",
+      "aspect_ratio": "16:9",
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 900,
+      "layout": "compact-desktop",
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 650,
+      "layout": "tablet",
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 0,
+      "layout": "mobile-stack",
+      "allow_reflow": true
+    }
+  ],
+  "rules": [
+    "Use a 1920x1080 logical-pixel reference scene and a 7680x4320 8K visual-validation canvas.",
+    "Keep the combat arena at 16:9 on desktop and allow vertical reflow on narrow screens.",
+    "Scale vector and high-resolution source art; never upscale a low-resolution bitmap and claim added detail.",
+    "Keep action controls at least 44 CSS pixels high and all functional text at least 13 CSS pixels.",
+    "Use matte graphite, warm muted gold and neutral text; avoid neon bloom, colored glow and text shadows.",
+    "Ensure the eight cells, combat history, round controls and result surface remain reachable at 1080p, 4K and 8K."
+  ]
+}

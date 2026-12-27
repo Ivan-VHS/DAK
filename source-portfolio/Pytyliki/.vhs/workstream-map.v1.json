@@ -1,0 +1,117 @@
+{
+  "schema": "vhs.repository-workstream-map.v1",
+  "version": "1.1.0",
+  "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md",
+  "repository": "Ivan-VHS/Pytyliki",
+  "primary_workstream": "hardware-native-engineering",
+  "language_surfaces": [
+    {
+      "id": "pytyliki",
+      "artifact": "Native systems language target",
+      "status": "C11 native core and partial language surfaces exist; do not claim a complete Pytyliki source compiler or physical backend."
+    },
+    {
+      "id": "iron-syntax",
+      "artifact": "Iron syntax and hardware structure surfaces",
+      "status": "Partial parser/AST/checker; inspect current feature matrix before claiming executable semantics."
+    },
+    {
+      "id": "pfl",
+      "artifact": "Processor Fabric Language",
+      "status": "Native typed dependency-graph API; textual frontend is not shipped."
+    },
+    {
+      "id": "system-array",
+      "artifact": "System Array normalization surface",
+      "status": "Metadata/normalization scope; not a general-purpose execution engine."
+    }
+  ],
+  "workstreams": {
+    "language-engineering": {
+      "role": "supporting",
+      "owner": "Pytyliki language surfaces; Reaper owns shared ecosystem policy",
+      "scope": [
+        "Pytyliki, Iron, PFL and System Array specifications",
+        "Frontend, typed hardware IR, semantics, conformance and toolchain maturity"
+      ],
+      "path_anchors": [
+        "language/",
+        "spec/",
+        "conformance/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Reaper for shared semantics, module contracts and orchestration"
+      ]
+    },
+    "hardware-native-engineering": {
+      "role": "primary",
+      "owner": "Pytyliki",
+      "scope": [
+        "CPU, ISA/SIMD, topology, memory, native ABI and bounded host mechanisms",
+        "Hardware diagnostics, measurements and target-specific primitives"
+      ],
+      "path_anchors": [
+        "iron/",
+        "robotics/",
+        "adapters/",
+        "src/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Reaper for typed requests and policy",
+        "Ivan-VHS/DAK for OS/kernel/boot/device integration target"
+      ]
+    },
+    "domain-integration-engineering": {
+      "role": "shared",
+      "owner": "Pytyliki for the native workstation; Reaper for general product policy",
+      "scope": [
+        "Processor-systems workstation and bounded native-facing services",
+        "Cross-repository adapters and evidence exchange"
+      ],
+      "path_anchors": [
+        "modules/",
+        "integrations/",
+        "apsia/",
+        "mora/",
+        "docs/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Reaper for general application and workflow logic"
+      ]
+    }
+  },
+  "hardware_intent_route": {
+    "default_primary_repository": "Ivan-VHS/Pytyliki",
+    "default_primary_language": "pytyliki",
+    "local_role": "Primary implementation repository for generic hardware and native-mechanism improvements.",
+    "handoff_conditions": [
+      "Route read-only driver/package inventory to OPlague when needed.",
+      "Route kernel, boot and OS device lifecycle changes to DAK as the target while retaining Pytyliki for native mechanisms.",
+      "Route offline audio DSP to VentuSample; do not absorb its domain algorithms."
+    ]
+  },
+  "guardrails": [
+    "Read-only hardware discovery and measurement are the default.",
+    "MMIO, DMA, firmware, privileged writes and physical hardware support require explicit capability and target-specific evidence.",
+    "A contract, catalogue, fake backend or parser slice is not proof of a working hardware backend."
+  ],
+  "primary_language_track": "pytyliki",
+  "language_track": {
+    "id": "pytyliki",
+    "display_name": "Pytyliki",
+    "intended_identity": "low_level_systems_language",
+    "source_surfaces": [
+      "Pytyliki native language/hardware constructs (.syntax)",
+      "Iron Syntax v2 (.syntax)",
+      "PFL typed graph API (text frontend missing)",
+      "System Array typed normalization/metadata"
+    ],
+    "current_status": "C11 native core and C ABI exist; bounded structural syntax families are implemented, but full language semantics, typed Hardware IR lowering and physical hardware backend remain incomplete.",
+    "next_gap": "Complete the semantic path from parsed hardware constructs to typed Hardware IR with ownership, address spaces, effects, target constraints and negative/boundary conformance before expanding backend claims.",
+    "not_claimed": [
+      "No complete end-to-end Pytyliki compiler or physical MMIO/DMA backend is claimed.",
+      "A recognized construct or fake backend does not authorize hardware access."
+    ]
+  },
+  "language_task_policy": "For language work, inspect the owned source profile and tests, then choose the earliest unimplemented stage that blocks the requested capability. Do not infer execution maturity from a specification, parser, static check or manifest alone; preserve single ownership and versioned interfaces."
+}

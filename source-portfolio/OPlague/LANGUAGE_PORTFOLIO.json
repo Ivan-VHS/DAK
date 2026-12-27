@@ -1,0 +1,101 @@
+{
+  "schema": "ivhs.language-portfolio.v1",
+  "repository": "Ivan-VHS/OPlague",
+  "component_catalog": "user-supplied-300-language-components-v1",
+  "component_count": 300,
+  "project_scope": "Read-only hardware inventory and driver-package analysis. OPL is a bounded inspection-plan language; Python and Rust are implementation surfaces with distinct execution boundaries.",
+  "surfaces": [
+    {
+      "id": "opl-language",
+      "language": "OPL v1",
+      "role": "Typed, bounded inspection-plan language and reference interpreter",
+      "maturity": "implemented",
+      "feature_families": [
+        "core-syntax",
+        "types-contracts",
+        "runtime-memory",
+        "compiler-analysis",
+        "tooling-ecosystem",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "lexer and parser",
+        "typed intermediate representation",
+        "diagnostics and bounded runtime",
+        "check/run CLI for inspection plans"
+      ],
+      "source_evidence": [
+        "oplague/lang/lexer.py",
+        "oplague/lang/parser.py",
+        "oplague/lang/compiler.py",
+        "oplague/lang/ir.py",
+        "oplague/lang/runtime.py"
+      ],
+      "test_evidence": [
+        "tests/test_opl_language.py",
+        "tests/test_oplag_language.py"
+      ],
+      "limits": [
+        "OPL plans are workspace-confined, bounded and do not permit arbitrary host-code execution.",
+        "Package inspection does not install or load drivers."
+      ]
+    },
+    {
+      "id": "python-inspection-host",
+      "language": "Python",
+      "role": "Read-only inventory, package parsing, evidence reports and workbench host",
+      "maturity": "partial",
+      "feature_families": [
+        "runtime-memory",
+        "standard-library",
+        "tooling-ecosystem",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "device/package inspection adapters",
+        "bounded parser and resource limits",
+        "versioned local evidence records"
+      ],
+      "source_evidence": [
+        "oplague/inspection.py",
+        "oplague/package_inspector.py",
+        "oplague/device_inventory.py"
+      ],
+      "test_evidence": [
+        "tests/test_authenticode_inspector.py",
+        "tests/test_device_registry.py"
+      ],
+      "limits": [
+        "Python host tools do not execute imported driver payloads or turn a signature into a safety verdict."
+      ]
+    },
+    {
+      "id": "rust-workspace",
+      "language": "Rust 2024",
+      "role": "Core and hardware-adapter implementation plus Slint desktop host",
+      "maturity": "partial",
+      "feature_families": [
+        "types-contracts",
+        "runtime-memory",
+        "tooling-ecosystem",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "Rust workspace core",
+        "hardware adapter modules",
+        "desktop application crate"
+      ],
+      "source_evidence": [
+        "Cargo.toml",
+        "crates/oplague-core/src/lib.rs",
+        "crates/oplague-hardware/src/lib.rs",
+        "apps/desktop/src/main.rs"
+      ],
+      "test_evidence": [],
+      "limits": [
+        "The Rust desktop and Python workbench are separate application surfaces; full parity is not implied.",
+        "Unsafe Rust is forbidden in the documented workspace crates."
+      ]
+    }
+  ]
+}

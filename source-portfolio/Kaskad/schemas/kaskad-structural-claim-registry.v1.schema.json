@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/kaskad-structural-claim-registry.v1.schema.json",
+  "title": "Kaskad Structural Invariants and Transformations Claim Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "schema",
+    "project",
+    "theory_id",
+    "theory",
+    "theory_version",
+    "source_document",
+    "mathematical_profile",
+    "status_vocabulary",
+    "verification_protocol",
+    "review_policy",
+    "claims"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "schema": {
+      "type": "string",
+      "const": "schemas/kaskad-structural-claim-registry.v1.schema.json"
+    },
+    "project": {
+      "type": "string",
+      "const": "Kaskad"
+    },
+    "theory_id": {
+      "type": "string",
+      "const": "KASKAD-SIT"
+    },
+    "theory": {
+      "type": "string",
+      "minLength": 1
+    },
+    "theory_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "source_document": {
+      "type": "string",
+      "const": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md"
+    },
+    "mathematical_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "logic",
+        "machine_checked_proof",
+        "consistency_status",
+        "k3_compatibility",
+        "notation_scope"
+      ],
+      "properties": {
+        "logic": {
+          "type": "string"
+        },
+        "machine_checked_proof": {
+          "type": "string"
+        },
+        "consistency_status": {
+          "type": "string"
+        },
+        "k3_compatibility": {
+          "type": "string"
+        },
+        "notation_scope": {
+          "type": "string"
+        }
+      }
+    },
+    "status_vocabulary": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "verification_protocol": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "review_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "independent_review",
+        "proof_assistant",
+        "computation",
+        "theory_consistency"
+      ],
+      "properties": {
+        "independent_review": {
+          "type": "string"
+        },
+        "proof_assistant": {
+          "type": "string"
+        },
+        "computation": {
+          "type": "string"
+        },
+        "theory_consistency": {
+          "type": "string"
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "statement",
+          "source",
+          "proof_reference",
+          "dependencies",
+          "evidence_status",
+          "independent_review"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^KSIT-(DEF|AX|THM|HYP|CTR)-[0-9]{3}$"
+          },
+          "kind": {
+            "enum": [
+              "definition",
+              "axiom",
+              "theorem",
+              "hypothesis",
+              "counterexample"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 12
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "proof_reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^KSIT-(DEF|AX|THM|HYP|CTR)-[0-9]{3}$"
+            },
+            "uniqueItems": true
+          },
+          "evidence_status": {
+            "enum": [
+              "definition",
+              "axiom",
+              "proof_written_pending_independent_review",
+              "open_hypothesis",
+              "counterexample"
+            ]
+          },
+          "independent_review": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "domain",
+              "assumptions",
+              "boundary"
+            ],
+            "properties": {
+              "domain": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "boundary": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "witness": {
+            "type": "string",
+            "minLength": 8
+          },
+          "verification": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "typed_objects",
+              "assumptions_and_domain",
+              "dependency_graph",
+              "notation_collisions",
+              "labelled_unions_and_coincidences",
+              "directed_multiplicities",
+              "spectral_invariants",
+              "involutions_and_symmetries",
+              "edge_cases_and_counterexamples",
+              "computational_scope",
+              "independent_review"
+            ],
+            "properties": {
+              "typed_objects": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assumptions_and_domain": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dependency_graph": {
+                "type": "string",
+                "minLength": 1
+              },
+              "notation_collisions": {
+                "type": "string",
+                "minLength": 1
+              },
+              "labelled_unions_and_coincidences": {
+                "type": "string",
+                "minLength": 1
+              },
+              "directed_multiplicities": {
+                "type": "string",
+                "minLength": 1
+              },
+              "spectral_invariants": {
+                "type": "string",
+                "minLength": 1
+              },
+              "involutions_and_symmetries": {
+                "type": "string",
+                "minLength": 1
+              },
+              "edge_cases_and_counterexamples": {
+                "type": "string",
+                "minLength": 1
+              },
+              "computational_scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "independent_review": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "verification_note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "theorem"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "scope",
+                "verification",
+                "verification_note"
+              ],
+              "properties": {
+                "evidence_status": {
+                  "const": "proof_written_pending_independent_review"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "counterexample"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "scope",
+                "witness"
+              ],
+              "properties": {
+                "evidence_status": {
+                  "const": "counterexample"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "hypothesis"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "scope"
+              ],
+              "properties": {
+                "evidence_status": {
+                  "const": "open_hypothesis"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "definition"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence_status": {
+                  "const": "definition"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "axiom"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence_status": {
+                  "const": "axiom"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

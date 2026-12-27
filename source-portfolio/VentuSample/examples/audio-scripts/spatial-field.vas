@@ -1,0 +1,27 @@
+# Ventu Audio Script v1 — spatial field shaping before position-based mixing.
+# The .vas chain is a static offline DSP plan. Per-voice 3D positions,
+# listener orientation and distance attenuation are supplied to the separate
+# C++20 mixSpatialAudio API.
+
+audio "Spatial Field / Position Mix Reference" {
+    chain {
+        # Protect the center while shaping the stereo field.
+        plugin "relativity-pan" {
+            amount = 0.46;
+            tone = 0.62;
+            rate = 0.32;
+            mix = 0.80;
+        }
+
+        # Optional offline source-motion coloration; this is not live Doppler.
+        plugin "doppler-horizon" {
+            amount = 0.24;
+            tone = 0.58;
+            rate = 0.18;
+            mix = 0.35;
+        }
+
+        plugin "coherence-meter" {
+        }
+    }
+}

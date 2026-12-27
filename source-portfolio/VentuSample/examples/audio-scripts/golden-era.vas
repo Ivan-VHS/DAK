@@ -1,0 +1,22 @@
+# Ventu Audio Script v1 — offline Quantum Audio chain
+audio "G-Unit 93 / Controlled saturation" {
+    chain {
+        plugin "strange-quark" {
+            amount = 0.62;
+            tone = 0.78;
+            rate = 0.24;
+            mix = 0.71;
+        }
+
+        # Omitted controls use the local catalogue defaults.
+        plugin "pion-punch" {
+            amount = 0.78;
+            tone = 0.38;
+            rate = 0.15;
+            mix = 0.82;
+        }
+
+        plugin "coherence-meter" {
+        }
+    }
+}

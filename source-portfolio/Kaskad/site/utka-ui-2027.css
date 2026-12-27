@@ -1,0 +1,118 @@
+/* UTKA UI 2027 — Kaskad research-site chrome only.
+   All selectors are scoped to the research document root; proof/data colours remain semantic. */
+html[data-ui-2027="research"]{
+ color-scheme:dark;
+ --ui27-page:#050505;--ui27-surface:#141414;--ui27-raised:#1f1f1f;
+ --ui27-text:#fff;--ui27-secondary:#dcdcdc;--ui27-muted:#b8b8b8;
+ --ui27-line:#3a3a3a;--ui27-accent:#ffd600;--ui27-accent-hover:#ffe66e;
+ --ui27-radius:10px;--ui27-shadow:0 8px 24px rgba(0,0,0,.22);
+ background:var(--ui27-page);
+}
+html[data-ui-2027="research"] body{
+ min-width:320px;color:var(--ui27-text);background:var(--ui27-page);background-image:none;
+ font-family:Inter,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;line-height:1.65;
+}
+html[data-ui-2027="research"] .site-header{
+ background:var(--ui27-surface);border-bottom:1px solid var(--ui27-line);
+ backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html[data-ui-2027="research"] .nav{min-height:56px}
+html[data-ui-2027="research"] .brand-mark{
+ width:38px;height:38px;border:1px solid var(--ui27-accent);border-radius:6px;
+ color:#080808;background:var(--ui27-accent);box-shadow:none;
+ font:700 14px/1 "Cascadia Code",Consolas,monospace;
+}
+html[data-ui-2027="research"] .brand-name{color:var(--ui27-text)}
+html[data-ui-2027="research"] .nav-links{color:var(--ui27-muted)}
+html[data-ui-2027="research"] .nav-links a{min-height:44px;display:inline-flex;align-items:center}
+html[data-ui-2027="research"] .nav-links a:hover{color:var(--ui27-accent);border-color:var(--ui27-accent)}
+html[data-ui-2027="research"] .nav-cta,
+html[data-ui-2027="research"] .button{
+ min-height:44px;border-radius:6px;box-shadow:none;
+ transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease,transform 120ms ease;
+}
+html[data-ui-2027="research"] .nav-cta,
+html[data-ui-2027="research"] .button.primary{
+ color:#080808;background:var(--ui27-accent);border:1px solid var(--ui27-accent);
+}
+html[data-ui-2027="research"] .nav-cta:hover,
+html[data-ui-2027="research"] .button.primary:hover{
+ color:#080808;background:var(--ui27-accent-hover);border-color:var(--ui27-accent-hover);
+ box-shadow:none;transform:translateY(-1px);
+}
+html[data-ui-2027="research"] .button.secondary{
+ color:var(--ui27-text);background:var(--ui27-raised);border:1px solid #666;
+}
+html[data-ui-2027="research"] .button.secondary:hover{
+ color:var(--ui27-accent);border-color:var(--ui27-accent);box-shadow:none;transform:none;
+}
+html[data-ui-2027="research"] .hero{padding:clamp(42px,6vw,76px) 0 52px;border-color:var(--ui27-line)}
+html[data-ui-2027="research"] .eyebrow,
+html[data-ui-2027="research"] .section-kicker{
+ color:var(--ui27-accent);font-family:"Cascadia Code",Consolas,monospace;letter-spacing:.12em;
+}
+html[data-ui-2027="research"] .eyebrow:before,
+html[data-ui-2027="research"] .section-kicker:before{background:var(--ui27-accent)}
+html[data-ui-2027="research"] h1,
+html[data-ui-2027="research"] .section-heading h2,
+html[data-ui-2027="research"] .feature h3,
+html[data-ui-2027="research"] .step h3{color:var(--ui27-text);font-family:Inter,"Segoe UI Variable","Segoe UI",sans-serif;letter-spacing:-.035em}
+html[data-ui-2027="research"] h1{font-weight:760}
+html[data-ui-2027="research"] .hero h1 em,
+html[data-ui-2027="research"] .closing-content h2 em{
+ color:var(--ui27-accent);background:none;-webkit-background-clip:border-box;background-clip:border-box;
+ -webkit-text-fill-color:currentColor;font-style:normal;
+}
+html[data-ui-2027="research"] .hero-copy,
+html[data-ui-2027="research"] .section-heading p,
+html[data-ui-2027="research"] .feature p,
+html[data-ui-2027="research"] .step p,
+html[data-ui-2027="research"] .hero-summary,
+html[data-ui-2027="research"] .lead-copy{color:var(--ui27-secondary)}
+html[data-ui-2027="research"] .console,
+html[data-ui-2027="research"] .hero-figure,
+html[data-ui-2027="research"] .k3-specimen{
+ border:1px solid #555;border-radius:var(--ui27-radius);background:var(--ui27-surface);
+ background-image:none;box-shadow:var(--ui27-shadow);
+}
+html[data-ui-2027="research"] .console:before{height:2px;background:var(--ui27-accent)}
+html[data-ui-2027="research"] .console-head,
+html[data-ui-2027="research"] .panel-row{border-color:var(--ui27-line)}
+html[data-ui-2027="research"] .console-head strong,
+html[data-ui-2027="research"] .panel-row strong{color:var(--ui27-text)}
+html[data-ui-2027="research"] .console-head span,
+html[data-ui-2027="research"] .panel-row span,
+html[data-ui-2027="research"] .index,
+html[data-ui-2027="research"] .step-no{color:var(--ui27-muted)}
+html[data-ui-2027="research"] .signal span{background:#303030}
+html[data-ui-2027="research"] .panel-foot{border-left:2px solid var(--ui27-accent);background:var(--ui27-raised);color:var(--ui27-secondary)}
+html[data-ui-2027="research"] .card,
+html[data-ui-2027="research"] .feature,
+html[data-ui-2027="research"] .step,
+html[data-ui-2027="research"] .evidence-block,
+html[data-ui-2027="research"] .library-link,
+html[data-ui-2027="research"] .k3-example{
+ border:1px solid var(--ui27-line);border-radius:var(--ui27-radius);background:var(--ui27-surface);box-shadow:none;
+}
+html[data-ui-2027="research"] .feature,
+html[data-ui-2027="research"] .step{min-height:unset}
+html[data-ui-2027="research"] .note-panel{border:1px solid var(--ui27-line);background:var(--ui27-raised);color:var(--ui27-text)}
+html[data-ui-2027="research"] .note-panel p{color:var(--ui27-secondary)}
+html[data-ui-2027="research"] .site-footer{border-color:var(--ui27-line);background:var(--ui27-surface);color:var(--ui27-secondary)}
+html[data-ui-2027="research"] .footer-legal{border-color:var(--ui27-line);color:var(--ui27-muted)}
+html[data-ui-2027="research"] :where(a,button,summary,input,select,textarea,[tabindex]):focus-visible{
+ outline:2px solid var(--ui27-accent);outline-offset:3px;box-shadow:none;
+}
+html[data-ui-2027="research"] ::selection{color:#080808;background:var(--ui27-accent)}
+@media(max-width:820px){
+ html[data-ui-2027="research"] .site-header{background:var(--ui27-surface)}
+ html[data-ui-2027="research"] .mobile-menu>summary{background:var(--ui27-raised)}
+ html[data-ui-2027="research"] .mobile-menu nav{background:var(--ui27-surface);border-color:var(--ui27-line)}
+ html[data-ui-2027="research"] .mobile-menu nav a{color:var(--ui27-text);border-bottom-color:var(--ui27-line)}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-ui-2027="research"] *,html[data-ui-2027="research"] *::before,html[data-ui-2027="research"] *::after{
+  animation-duration:.01ms!important;animation-iteration-count:1!important;
+  transition-duration:.01ms!important;scroll-behavior:auto!important;
+ }
+}

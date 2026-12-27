@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ivan-vhs.dev/ventusample.anthem-identity.v1.schema.json",
+  "title": "VentuSample Anthem Identity Vocabulary v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "source",
+    "execution",
+    "purpose",
+    "resolution",
+    "profiles"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ventusample.anthem-identity.v1"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "path",
+        "revision",
+        "owner",
+        "authority",
+        "blob_sha"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Ivan-VHS/Reaper"
+        },
+        "path": {
+          "const": "domains/semantic_lexicons.rpr"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "owner": {
+          "const": "Reaper"
+        },
+        "authority": {
+          "const": "canonical-terminology"
+        },
+        "blob_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "execution": {
+      "const": "metadata-only"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "fuzzy_matching",
+        "natural_language_inference",
+        "cultural_inference",
+        "renderer_parameter_inference"
+      ],
+      "properties": {
+        "mode": {
+          "const": "exact-label-metadata"
+        },
+        "fuzzy_matching": {
+          "const": false
+        },
+        "natural_language_inference": {
+          "const": false
+        },
+        "cultural_inference": {
+          "const": false
+        },
+        "renderer_parameter_inference": {
+          "const": false
+        }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_id",
+          "canonical_concept",
+          "terms"
+        ],
+        "properties": {
+          "profile_id": {
+            "enum": [
+              "dipset_ascent",
+              "metro_grit_luxe"
+            ]
+          },
+          "canonical_concept": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "terms": {
+            "type": "array",
+            "minItems": 20,
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    }
+  }
+}

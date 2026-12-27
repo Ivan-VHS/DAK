@@ -1,0 +1,27 @@
+VSN "midnight-press"
+METER 4/4
+TEMPO 93
+SWING 58%
+GRID SIXTEENTH
+SEED 93017
+
+SOURCE A "samples/piano.wav" PCM16
+CHOP A#1 FROM 0.000s FOR 0.750s PITCH -5st
+
+SECTION INTRO
+BAR 001
+KICK   |X...|....|X...|..X.|
+SNARE  |....|X...|....|X...|
+HAT    |x.x.|x.x.|x.x.|xxxx|
+SAMPLE |A...|....|A...|....|
+
+SECTION MAIN
+BAR 002
+KICK   |X...|..X.|X...|...X|
+SNARE  |....|X...|....|X...|
+HAT    |x.x.|xxxx|x.x.|xxxx|
+SAMPLE |A...|A...|....|A...|
+
+ROUTE SAMPLE -> vinyl_bus
+BUS vinyl_bus = strange-quark -> pion-punch
+PRINT "midnight-press.wav" FORMAT PCM16

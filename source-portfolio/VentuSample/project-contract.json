@@ -1,0 +1,220 @@
+{
+  "schema": "ivan-vhs.project-contract.v1",
+  "project": {
+    "id": "ventusample",
+    "name": "VentuSample",
+    "version": "0.3.0",
+    "repository": "Ivan-VHS/VentuSample",
+    "domain": "deterministic sample generation and multitrack desktop DAW",
+    "default_branch": "main"
+  },
+  "implementation": {
+    "language": "C++20 + C11 + C# 14 (.NET 10)",
+    "desktop": "Qt 6 Widgets",
+    "build": "CMake",
+    "renderer": "Portable scalar offline DSP plus C# deterministic arrangement and synthesis",
+    "music_engine": "Local C# full-song composition and PCM16/PCM24 renderer; procedural backend, neural weights not bundled"
+  },
+  "capabilities": [
+    {
+      "id": "procedural_hiphop_generation",
+      "status": "implemented",
+      "summary": "Seeded procedural stereo patterns for 14 hip-hop and adjacent profiles.",
+      "evidence": [
+        "src/generator.cpp",
+        "tests/test_generator.cpp"
+      ]
+    },
+    {
+      "id": "pcm16_wav_export",
+      "status": "implemented",
+      "summary": "Bounded RIFF PCM16 stereo output with peak/RMS metadata.",
+      "evidence": [
+        "src/generator.cpp",
+        "schemas/ventusample.pack.v1.schema.json",
+        "tests/test_generator.cpp"
+      ]
+    },
+    {
+      "id": "pcm16_wav_chop_import",
+      "status": "implemented",
+      "summary": "Bounded mono/stereo PCM16, PCM24 and IEEE Float32 WAV import, selectable 4/8/16/32-cut-per-bar source reconstruction, and semitone resampling.",
+      "evidence": [
+        "src/generator.cpp",
+        "tests/test_generator.cpp"
+      ]
+    },
+    {
+      "id": "native_qt_desktop",
+      "status": "implemented",
+      "summary": "Native Qt 6 Widgets desktop app is configured, built and tested in Windows 11/MSVC and Linux/Qt6 CI.",
+      "evidence": [
+        "src/main.cpp",
+        "src/mainwindow.cpp",
+        "CMakeLists.txt",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "reproducible_variations",
+      "status": "implemented",
+      "summary": "Variation index and seed deterministically initialize the PRNG.",
+      "evidence": [
+        "src/generator.cpp",
+        "tests/test_generator.cpp"
+      ]
+    },
+    {
+      "id": "pack_manifest_audit",
+      "status": "implemented",
+      "summary": "Validates bounded pack manifests, derives reproducible normalized parameter and measurement metrics, and produces read-only comparisons locally inside VentuSample. The metadata audit never opens or alters referenced media files.",
+      "evidence": [
+        "schemas/ventusample.pack.v1.schema.json",
+        "federation/octa-pyramid.v1.json",
+        "tests/test_ventusample_pack_audit.py"
+      ]
+    },
+    {
+      "id": "quality_monolith_rhythm_pipeline",
+      "status": "implemented",
+      "summary": "QMR-20 render cohesion plus Billionaire Golden Era crate reassembly, weighted drum voicing, shared swing timing, deterministic turnarounds and stereo-linked mastering.",
+      "evidence": [
+        "src/generator.cpp",
+        "tests/test_generator.cpp",
+        "docs/QUALITY_MONOLITH_RHYTHM.md"
+      ]
+    },
+    {
+      "id": "billionaire_golden_era_profile",
+      "status": "implemented",
+      "summary": "Editable golden-era Boom Bap profile with deterministic 0-2-1-3 imported-crate reassembly, weighted kick/snare voicing, restrained hats and deterministic rendering.",
+      "evidence": [
+        "src/generator.hpp",
+        "src/generator.cpp",
+        "src/mainwindow.cpp",
+        "tests/test_generator.cpp",
+        "docs/ARCHITECTURE.md",
+        "docs/USER_GUIDE_RU.md",
+        "schemas/ventusample.pack.v1.schema.json"
+      ]
+    },
+    {
+      "id": "tonal_export_metadata",
+      "status": "implemented",
+      "summary": "Exports readable key/mode labels in tonal WAV filenames and per-file v2 manifest metadata; unpitched drum assets remain unlabelled.",
+      "evidence": [
+        "src/generator.cpp",
+        "src/mainwindow.cpp",
+        "schemas/ventusample.pack.v2.schema.json",
+        "tests/test_generator.cpp"
+      ]
+    },
+    {
+      "id": "audio_effect_catalog",
+      "status": "implemented",
+      "summary": "66 versioned deterministic stereo DSP processors, ordered offline effect chains, bounded PCM16 WAV import/export and Qt rack interface.",
+      "evidence": [
+        "src/audio_suite.hpp",
+        "src/audio_suite.cpp",
+        "src/audio_suite_dialog.cpp",
+        "tests/test_audio_suite.cpp",
+        "docs/AUDIO_SUITE.md"
+      ]
+    },
+    {
+      "id": "midi.standard-sidecar-export",
+      "status": "implemented",
+      "summary": "Optionally writes deterministic Standard MIDI companions from the renderer's scheduled note events while preserving the existing v2 WAV manifest contract.",
+      "evidence": [
+        "src/generator.hpp",
+        "src/generator.cpp",
+        "src/mainwindow.cpp",
+        "tests/test_generator.cpp",
+        "tests/test_preset_store.cpp"
+      ]
+    },
+    {
+      "id": "audio.pattern-cycle-analysis",
+      "status": "implemented",
+      "summary": "A bounded offline analyzer compares scheduled event offsets across fixed-length musical cycles and reports repeated or changed motifs without modifying samples, rendering audio or accessing real-time devices.",
+      "evidence": [
+        "src/pattern_cycle.hpp",
+        "src/pattern_cycle.cpp",
+        "tests/test_pattern_cycle.cpp",
+        "docs/PATTERN_CYCLE_ANALYSIS.md"
+      ]
+    },
+    {
+      "id": "full_song_composition_csharp",
+      "status": "partial",
+      "summary": "Local C# full-song planning and offline synthesis for song sections, harmony, drums, bass, lead and formant vocal prototype; exports master WAV, stems, multitrack MIDI and provenance manifest. Neural weights and learned text-to-music inference are not supplied.",
+      "evidence": [
+        "engines/Ventu.MusicEngine/Engine/MusicGenerationEngine.cs",
+        "engines/Ventu.MusicEngine/Composition/SongComposer.cs",
+        "engines/Ventu.MusicEngine/Audio/TrackRenderer.cs",
+        "engines/Ventu.MusicEngine.Tests/Program.cs",
+        "docs/MUSIC_ENGINE_CSHARP.md"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "ventusample.pack.v1",
+      "transport": "json-file-plus-wav-assets",
+      "schema": "schemas/ventusample.pack.v1.schema.json",
+      "status": "implemented"
+    },
+    {
+      "id": "ventusample.pack.v2",
+      "transport": "json-file-plus-wav-assets",
+      "schema": "schemas/ventusample.pack.v2.schema.json",
+      "status": "implemented"
+    },
+    {
+      "id": "cineforge.pack.v1",
+      "transport": "json-file-plus-wav-assets",
+      "schema": "schemas/cineforge.pack.v1.schema.json",
+      "status": "implemented"
+    }
+  ],
+  "integrations": [
+    {
+      "peer": "reaper",
+      "interface": "octa.pyramid.peer-mesh.v1",
+      "transport": "shared-contract",
+      "status": "implemented",
+      "opt_in": false
+    },
+    {
+      "peer": "pytyliki",
+      "interface": "pytyliki.c-abi.v1",
+      "transport": "native-ffi",
+      "status": "planned",
+      "opt_in": true
+    },
+    {
+      "peer": "oplague",
+      "interface": "not-applicable.v1",
+      "transport": "none",
+      "status": "not_applicable",
+      "opt_in": false
+    }
+  ],
+  "safety_boundaries": [
+    "Audio-device playback and recording start only after explicit user action in the foreground DAW transport; no ambient or background capture.",
+    "Imported WAV files are untrusted input and are size, chunk, format and frame bounded.",
+    "No external native library is loaded implicitly.",
+    "No driver, firmware, system-audio or hardware control is performed.",
+    "Real-time playback, DAW plugin hosting, tempo-preserving time-stretch and GPU dispatch are not implemented.",
+    "The C# full-song engine is local and procedural by default; it does not upload prompts, lyrics or audio. A neural model may not be enabled without a validated model manifest, weights checksum, licence, dataset provenance and explicit resource budgets.",
+    "The formant vocal renderer is a synthetic prototype and must not be represented as a naturalistic or identity-cloned singer."
+  ],
+  "extension_points": [
+    "Versioned sample pack import/export adapters.",
+    "Explicit opt-in Pytyliki C ABI measurements after differential tests.",
+    "Additional independent style profiles and DSP kernels behind validated parameters.",
+    "Additional phrase strategies can extend the shared 16-step groove schedule without changing the pack v1 contract.",
+    "The 66-effect Audio Suite descriptor and offline stereo DSP API; new kernels must include catalogue metadata and processor tests.",
+    "A validated INeuralMusicBackend adapter and licensed ONNX text-to-music/vocoder artifacts; model inference remains disabled until a real runtime adapter, weights and perceptual evaluation corpus are provided."
+  ]
+}

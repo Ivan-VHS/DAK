@@ -1,0 +1,56 @@
+name: Combat data or balance proposal
+description: Propose a change to move data, frame timing, match rules, or fighter balance.
+title: "[Combat data]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use this form for a gameplay or data-design proposal, not for reporting a code defect."
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Change scope
+      options:
+        - Fighter attributes
+        - Move properties
+        - Startup / active / recovery
+        - Hitstun / blockstun / knockback
+        - Input buffer or command
+        - Match rules
+        - Arena rules
+        - Data schema
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Fighter, move, arena, or schema ID
+      placeholder: ivan / yellow_line / arena-01
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current values or behavior
+      description: Link to the authoritative data row or source file.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed values or behavior
+      description: Include concrete numbers and units where applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Gameplay rationale and trade-offs
+      description: Explain matchups, counterplay, and likely regressions.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Required test or replay fixture
+      description: Describe the repeatable case that should prove the change.

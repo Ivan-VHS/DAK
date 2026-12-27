@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "reaper-delivery-ventusample-audio-orchestration",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "c",
+    "reaper"
+  ],
+  "rationale": "Reaper validates offline render plans while VentuSample retains its specialized C++20 DSP engine and realtime callback constraints."
+}

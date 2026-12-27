@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/VentuSample/blob/main/schemas/generation-provider-policy.v1.schema.json",
+  "title": "VentuSample Generation Provider Policy v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "mode",
+    "default_backend",
+    "local_procedural_generation_enabled",
+    "remote_generation_enabled",
+    "remote_model_inference_enabled",
+    "remote_music_generation_enabled",
+    "remote_sound_effect_generation_enabled",
+    "credit_billed_requests_enabled",
+    "network_fallback_enabled",
+    "unknown_provider_policy",
+    "allowed_remote_providers",
+    "blocked_providers",
+    "reason"
+  ],
+  "properties": {
+    "schema": {"const": "ventusample.generation-provider-policy.v1"},
+    "version": {"const": 1},
+    "mode": {"const": "local_only"},
+    "default_backend": {"const": "local_procedural"},
+    "local_procedural_generation_enabled": {"const": true},
+    "remote_generation_enabled": {"const": false},
+    "remote_model_inference_enabled": {"const": false},
+    "remote_music_generation_enabled": {"const": false},
+    "remote_sound_effect_generation_enabled": {"const": false},
+    "credit_billed_requests_enabled": {"const": false},
+    "network_fallback_enabled": {"const": false},
+    "unknown_provider_policy": {"const": "deny"},
+    "allowed_remote_providers": {"type": "array", "maxItems": 0},
+    "blocked_providers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "reason": {"type": "string", "minLength": 1}
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/.architecture/monolith-binding.v1.schema.json",
+  "schema": "ivhs.monolith-binding.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/VentuSample",
+  "standard": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/IVHS_MONOLITHIC_PLATFORM_STANDARD_V1.md",
+    "version": "1.0.0"
+  },
+  "architecture_style": "modular-monolith",
+  "portfolio_role": "Sole canonical owner of audio production, sample generation, DSP, routing, mastering, plugin hosting and audio project data across the portfolio.",
+  "canonical_capabilities": [
+    "audio-production",
+    "sample-generation-and-slicing",
+    "synthesis-and-sampler",
+    "DSP",
+    "audio-routing",
+    "mastering-and-analysis",
+    "audio-plugin-host",
+    "audio-project-data"
+  ],
+  "forbidden_duplicate_capabilities": [
+    "audio-engine-outside-VentuSample",
+    "OS-policy",
+    "general-compiler",
+    "processor-measurement",
+    "repository-merge-policy"
+  ],
+  "module_model": {
+    "composition_root": "VentuSample application/session composition root over one audio-domain core and explicit real-time/offline engines.",
+    "layers": [
+      "audio-domain-and-musical-time",
+      "sample-and-generator-services",
+      "DSP-and-routing",
+      "plugin-and-device-adapters",
+      "workstation-presentation",
+      "tests-and-render-evidence"
+    ],
+    "dependency_rule": "acyclic; dependencies point inward; adapters and hosts depend on domain contracts"
+  },
+  "runtime_boundaries": [
+    "Real-time callbacks must remain bounded, allocation-free and non-blocking; file, network, UI and expensive analysis work stay outside callbacks.",
+    "Offline rendering uses explicit sample rate, channel layout, buffer size, seed, source fingerprint and engine version.",
+    "Audio engine, sample generation, DSP, plugin host and music-specific modules must not be duplicated in other repositories."
+  ],
+  "integration_contracts": [
+    {
+      "peer": "Ivan-VHS/DAK",
+      "purpose": "Use platform audio-device enumeration, permissions and native device interfaces.",
+      "boundary": "DAK owns OS/device access; VentuSample owns all audio processing."
+    },
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "purpose": "Use optional language bindings and build-toolchain support.",
+      "boundary": "Reaper owns language semantics; VentuSample owns audio-domain behavior."
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "purpose": "Consume optional host-performance and processor characterization evidence.",
+      "boundary": "Measurement evidence cannot substitute for audio callback and real-time validation."
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "purpose": "Consume supported device/package evidence for operator context.",
+      "boundary": "Device inspection does not certify audio quality or compatibility."
+    },
+    {
+      "peer": "Ivan-VHS/MEMENTO",
+      "purpose": "Link optional tasks, memos and reminders to projects.",
+      "boundary": "MEMENTO owns task records; VentuSample owns audio-session and project state."
+    }
+  ],
+  "migration_gates": [
+    "inventory-files-targets-modules-and-consumers",
+    "assign-one-canonical-owner-per-capability",
+    "publish-versioned-contracts-for-cross-repository-exchange",
+    "validate-acyclic-module-dependency-graph",
+    "run-focused-tests-and-old-new-parity-checks",
+    "verify-clean-build-and-runtime-security-boundaries",
+    "retire-duplicates-only-after-consumer-migration-evidence"
+  ],
+  "status": "governance-binding-added; implementation-inventory-required"
+}

@@ -1,0 +1,8 @@
+[package]
+name = "sam-polyglot-contracts"
+version = "11.0.0"
+edition = "2021"
+
+[lib]
+name = "sam_contracts"
+path = "affected_graph.rs"

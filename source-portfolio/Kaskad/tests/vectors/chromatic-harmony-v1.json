@@ -1,0 +1,186 @@
+{
+  "schema": "kaskad.chromatic-harmony.vectors/v1",
+  "purpose": "Golden reference vectors for a future independent Reaper conformance runner.",
+  "numeric_tolerance": 0.001,
+  "input_space": "sRGB encoded channels in [0,1]; outputs use OKLab D65.",
+  "colour_vectors": [
+    {
+      "id": "black",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "expected_oklab": [
+        0,
+        0,
+        0
+      ],
+      "expected_chroma": 0
+    },
+    {
+      "id": "white",
+      "rgb": [
+        1,
+        1,
+        1
+      ],
+      "expected_oklab": [
+        1,
+        0,
+        0
+      ],
+      "expected_chroma": 0
+    },
+    {
+      "id": "red",
+      "rgb": [
+        1,
+        0,
+        0
+      ],
+      "expected_oklab": [
+        0.62795536,
+        0.22486306,
+        0.1258463
+      ],
+      "expected_chroma": 0.2576833
+    },
+    {
+      "id": "green",
+      "rgb": [
+        0,
+        1,
+        0
+      ],
+      "expected_oklab": [
+        0.86643961,
+        -0.23388757,
+        0.17949848
+      ],
+      "expected_chroma": 0.2948272
+    },
+    {
+      "id": "blue",
+      "rgb": [
+        0,
+        0,
+        1
+      ],
+      "expected_oklab": [
+        0.45201372,
+        -0.03245698,
+        -0.31152815
+      ],
+      "expected_chroma": 0.3132144
+    }
+  ],
+  "scalar_vectors": [
+    {
+      "id": "sRGB-decode-threshold",
+      "model": "M01",
+      "input": 0.04045,
+      "expected": 0.0031308
+    },
+    {
+      "id": "contrast-black-white",
+      "model": "M25",
+      "input": [
+        0,
+        1
+      ],
+      "expected": 21
+    },
+    {
+      "id": "complementary",
+      "model": "M29",
+      "input": 0,
+      "expected_hues": [
+        0,
+        3.141592653589793
+      ]
+    },
+    {
+      "id": "triad-count",
+      "model": "M30",
+      "input": 0,
+      "expected_count": 3
+    },
+    {
+      "id": "tetrad-count",
+      "model": "M31",
+      "input": 0,
+      "expected_count": 4
+    },
+    {
+      "id": "uniform-gap-variance",
+      "model": "M36",
+      "input": [
+        0,
+        1.5707963267948966,
+        3.141592653589793,
+        4.71238898038469
+      ],
+      "expected": 0
+    },
+    {
+      "id": "uniform-gap-entropy",
+      "model": "M37",
+      "input": [
+        0,
+        1.5707963267948966,
+        3.141592653589793,
+        4.71238898038469
+      ],
+      "expected": 1.3862943611198906
+    },
+    {
+      "id": "harmony-zero-energy",
+      "model": "M48",
+      "input": [
+        0,
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "id": "positive-definite-2x2",
+      "model": "M51",
+      "input": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "expected": true
+    },
+    {
+      "id": "pareto-frontier",
+      "model": "M52",
+      "input": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "expected_count": 3
+    }
+  ],
+  "execution_status": "Specification vectors only; this change does not claim that they were executed by Reaper runtime or checked by an independent implementation."
+}

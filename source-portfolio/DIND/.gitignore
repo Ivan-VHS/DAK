@@ -1,0 +1,8 @@
+# Local production assets and provider-specific workflows
+config/host.local.json
+projects/
+workflows/*.json
+
+# Python runtime artifacts
+__pycache__/
+*.py[cod]

@@ -1,0 +1,22 @@
+{
+  "schema": "ecosystem.adapter.v1",
+  "repository": "Ivan-VHS/OPlague",
+  "account": "Ivan-VHS",
+  "controlPlane": "Ivan-VHS/SAM",
+  "adapter": "oplague-gpu-snapshot",
+  "role": "Read-only GPU telemetry evidence and hardware profile contribution",
+  "inputs": [
+    "nvidia-smi read-only snapshot",
+    "GPU provider availability",
+    "driver version"
+  ],
+  "outputs": [
+    "oplage.gpu-telemetry.v1",
+    "normalized run evidence"
+  ],
+  "nativeStandard": [
+    "C11"
+  ],
+  "runtimeStatus": "existing-read-only-snapshot; shared-contract-consumer-pending",
+  "contractsVersion": "1.0.0"
+}

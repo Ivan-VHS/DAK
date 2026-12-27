@@ -1,0 +1,63 @@
+name: K3 reference checks
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "07 04 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaskad-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["3.11", "3.12", "3.13", "3.14"]' || '["3.12"]') }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the package and test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Compile package and tests
+        env:
+          PYTHONPATH: src
+        run: python -m compileall -q src tests
+      - name: Run reference and property tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+
+  reaper-shell-contract:
+    name: Reaper application shell contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned Reaper reference runtime
+        run: python -m pip install "https://codeload.github.com/Ivan-VHS/Reaper/tar.gz/829f318fea5c40f202c4a4e929e417c4d1dbd07b"
+      - name: Validate Reaper shell module and fixture
+        run: |
+          python -m reaper --check research/visual_shell_contract.rpr
+          python -m reaper --check tests/research_visual_shell_contract.rpr
+      - name: Execute Reaper shell fixture
+        run: |
+          python -m reaper tests/research_visual_shell_contract.rpr | tee shell-contract.txt
+          grep -qx "KASKAD_RESEARCH_REAPER_SHELL:PASS" shell-contract.txt

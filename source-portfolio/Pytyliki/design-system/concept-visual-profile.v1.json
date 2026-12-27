@@ -1,0 +1,44 @@
+{
+  "schema": "ivhs.concept-visual-profile.v1",
+  "profile_version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "product_surface": "processor-diagnostics-workbench",
+  "default_family": "chronos",
+  "available_families": [
+    "aether",
+    "neonpulse",
+    "bioroot",
+    "chronos",
+    "voxel",
+    "origami"
+  ],
+  "enabled_mechanics": [
+    "multi-tool-pocket",
+    "docs-files-folio",
+    "tactile-unfold"
+  ],
+  "application_patterns": [
+    "instrument-panels",
+    "core-topology",
+    "isa-capability-groups",
+    "measurement-run-folders",
+    "evidence-report-folio"
+  ],
+  "invariants": {
+    "preserve_existing_brand_palette": true,
+    "preserve_status_and_data_visualization_semantics": true,
+    "preserve_accessible_focus_and_keyboard_navigation": true,
+    "honor_reduced_motion": true,
+    "keep_domain_workers_and_real_time_paths_free_of_presentation_code": true
+  },
+  "do_not_do": [
+    "no decorative re-colouring of measurements",
+    "no implied hardware control",
+    "no motion inside active benchmark runs"
+  ],
+  "adapters": {
+    "web": "design-system/concept-visual-system.v1.css",
+    "qt": "design-system/concept-visual-system.v1.qss",
+    "tkinter": "design-system/concept_tk.py"
+  }
+}

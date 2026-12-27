@@ -1,0 +1,41 @@
+name: Rust Linux EDAC integration
+
+on:
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/platform_linux_edac.c"
+      - "src/platform_adapters.h"
+      - "src/processor_evidence.*"
+      - "adapters/linux-edac/**"
+      - "tests/test_platform_linux_edac.c"
+      - ".github/workflows/rust-linux-edac.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "CMakeLists.txt"
+      - "src/platform_linux_edac.c"
+      - "src/platform_adapters.h"
+      - "src/processor_evidence.*"
+      - "adapters/linux-edac/**"
+      - "tests/test_platform_linux_edac.c"
+      - ".github/workflows/rust-linux-edac.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-c11-rust-edac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Configure C11 with the opt-in Rust EDAC adapter
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPYTYLIKI_ENABLE_RUST_EDAC=ON
+      - name: Build C11 core and Rust static library
+        run: cmake --build build --parallel
+      - name: Run Rust adapter unit tests
+        run: cargo test --manifest-path adapters/linux-edac/Cargo.toml
+      - name: Run C and native integration tests
+        run: ctest --test-dir build --output-on-failure

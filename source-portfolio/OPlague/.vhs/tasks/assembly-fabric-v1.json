@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "assembly-fabric-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "rust",
+  "selected_languages": [
+    "c",
+    "rust"
+  ],
+  "rationale": "Rust adds read-only assembly-source evidence inspection; coordinated C backends stay in Reaper and Pytyliki, and OPlague never loads or executes inspected payloads."
+}

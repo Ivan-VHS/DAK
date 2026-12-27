@@ -1,0 +1,80 @@
+{
+  "schema": "pytyliki.hardware-capacity-audit/v1",
+  "version": "1.0.0",
+  "target_profile": "x86_64-sysv64-freestanding-noalloc",
+  "ownership": "Pytyliki owns native descriptor layout and bounded frontend workspace; Reaper owns language-level orchestration and contract coordination; DAK owns privileged OS and device execution.",
+  "hardware_and_abi_facts": [
+    {
+      "id": "pointer-width",
+      "value": 64,
+      "unit": "bits",
+      "evidence": "LP64 target profile"
+    },
+    {
+      "id": "integer-domain",
+      "value": "uint64",
+      "evidence": "checked KREMNIY layout arithmetic"
+    },
+    {
+      "id": "port-address-width",
+      "value": 16,
+      "unit": "bits",
+      "evidence": "x86 I/O port address field"
+    },
+    {
+      "id": "port-access-width",
+      "value": 32,
+      "unit": "bits",
+      "evidence": "maximum port access width in the x86 target contract"
+    },
+    {
+      "id": "usable-interrupt-vectors",
+      "minimum": 32,
+      "maximum": 255,
+      "count": 224,
+      "evidence": "vectors 0..31 are reserved for processor exceptions"
+    }
+  ],
+  "generic_descriptor_abi": {
+    "max_fields_per_aggregate": 256,
+    "declaration": "PL_LAYOUT_MAX_FIELDS",
+    "header": "src/layout_contract.h",
+    "schema": "spec/abi-layout.v1.schema.json",
+    "caller_owned": true,
+    "allocation": "none"
+  },
+  "kremniy_frontend_workspace": {
+    "source_bytes": 65536,
+    "declared_types": 16,
+    "memory_regions": 256,
+    "irq_declarations": 224,
+    "barrier_declarations": 16,
+    "parser_workspace_budget_bytes": 131072,
+    "implementation_limits_not_isa_limits": [
+      "source_bytes",
+      "declared_types",
+      "fields_per_type",
+      "memory_regions",
+      "irq_declarations",
+      "barrier_declarations"
+    ],
+    "expansion_policy": "Keep fixed workspace bounded. Increase a table only with exact boundary tests and a compile-time parser workspace assertion. Type and field growth requires a caller-owned workspace design.",
+    "fields_per_aggregate": 64,
+    "identifier_bytes": 31
+  },
+  "verification": {
+    "implementation": "src/kremniy_frontend.c",
+    "boundary_tests": "tests/test_kremniy_frontend.c",
+    "contract": "contracts/pytyliki-layout.v1.json",
+    "workflow": ".github/workflows/hardware-capacity-audit.yml",
+    "required_cases": [
+      "exact 256 memory regions accepted",
+      "257th memory region rejected",
+      "all 224 usable interrupt vectors accepted",
+      "225th IRQ declaration rejected",
+      "reserved and duplicate vectors rejected",
+      "parser workspace <= 128 KiB",
+      "generic C descriptor and JSON schema both allow exactly 256 fields"
+    ]
+  }
+}

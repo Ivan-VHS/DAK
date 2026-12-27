@@ -1,0 +1,78 @@
+{
+  "schema": "ivhs.source-inventory.v1",
+  "version": "1.0.0",
+  "captured_at": "2026-12-23",
+  "inventory_scope": "GitHub main-tree filename inventory; source/build/test file enumeration only.",
+  "limitations": [
+    "This inventory does not claim that every listed source file is active production code.",
+    "File-path enumeration does not establish call graphs, link graphs, runtime ownership or duplicate semantics.",
+    "No source files, build definitions, public APIs, ABI contracts or runtime behavior were changed by this inventory."
+  ],
+  "modular_monolith_target": {
+    "architecture_style": "modular-monolith",
+    "composition_rule": "one product composition root over one canonical domain core; distinct binaries are allowed only for explicit host, privilege or realtime boundaries",
+    "dependency_rule": "acyclic; dependencies point inward; adapters and hosts depend on domain contracts",
+    "cross_repository_rule": "versioned schemas, ABI/API contracts and artifacts only; no private source imports",
+    "migration_gate": "complete dependency and ownership audit before moving or deleting implementation files"
+  },
+  "repository": "Ivan-VHS/Kaskad",
+  "tree_ref": "main",
+  "counts": {
+    "tracked_files": 954,
+    "source_like_files": 246,
+    "test_or_fixture_paths": 59,
+    "source_files_by_extension": {
+      "py": 66,
+      "rpr": 115,
+      "js": 1,
+      "h": 13,
+      "swift": 10,
+      "cpp": 7,
+      "c": 32,
+      "hpp": 2
+    }
+  },
+  "canonical_scope": "Canonical owner of K3 mathematics, formal claims, proof obligations, exact finite algorithms, reproducible experiments and publications. UI/site surfaces must project canonical research records.",
+  "principal_source_roots": [
+    "src/kaskad_k3/",
+    "native/k3/",
+    "native/research_search/",
+    "native/research_workbench/",
+    "native/studio/",
+    "native/function_access/",
+    "native-k3/",
+    "formal/",
+    "research/",
+    "tests/"
+  ],
+  "build_entrypoints": [
+    "CMakeLists.txt",
+    "pyproject.toml",
+    "native/embedded/CMakeLists.txt",
+    "native/function_access/CMakeLists.txt",
+    "native/k3/CMakeLists.txt",
+    "native/research_search/CMakeLists.txt",
+    "native/research_workbench/CMakeLists.txt",
+    "native/studio/CMakeLists.txt"
+  ],
+  "test_inventory_examples": [
+    "tests/test_core.py",
+    "tests/test_k3_claim_graph.py",
+    "tests/test_computation_pipeline.py",
+    "tests/test_review_frontier.py",
+    "native/k3/tests/test_k3.c",
+    "native/research_search/tests/test_search.c",
+    "native/studio/tests/test_studio_catalog.c"
+  ],
+  "verification_state": "tree-inventory-only; dependency-graph-and-build-target-audit-required",
+  "implementation_refactor_state": "not-performed-in-this-change",
+  "next_gates": [
+    "trace actual compile/link/runtime dependency edges for every listed source root",
+    "map each executable and library to one composition root and canonical domain owner",
+    "separate production implementation from examples, generated files, vendored sources and archival material",
+    "resolve duplicate implementations using versioned contracts and old/new parity tests",
+    "consolidate build targets without removing required host, privilege or realtime isolation",
+    "run repository CI, focused tests, ABI checks and clean release builds before declaring migration complete"
+  ],
+  "review_notes": []
+}

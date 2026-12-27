@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "oplague-brutal-evidence-desk-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "slint",
+  "selected_languages": [
+    "slint",
+    "rust"
+  ],
+  "rationale": "The native Slint surface owns OPlague presentation; Rust continues to populate the existing read-only device evidence model. No driver/device mutation is introduced."
+}

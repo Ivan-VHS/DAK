@@ -1,0 +1,787 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/oplag.manifest.v2.schema.json",
+  "title": "OPLAG Static Cloud Plan Manifest v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "language",
+    "project",
+    "resources",
+    "requirements",
+    "policy",
+    "execution",
+    "cloud"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oplag.manifest.v2"
+    },
+    "language": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "source_sha256",
+        "extensions"
+      ],
+      "properties": {
+        "id": {
+          "const": "oplag"
+        },
+        "version": {
+          "const": "2.0.0"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "extensions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "const": "oplag.cloud.v2"
+          }
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "target"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$"
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "path",
+              "format"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+              },
+              "kind": {
+                "const": "config"
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "format": {
+                "enum": [
+                  "json",
+                  "toml",
+                  "yaml",
+                  "ini"
+                ]
+              },
+              "schema": {
+                "$ref": "#/$defs/path"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "path",
+              "architecture"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+              },
+              "kind": {
+                "const": "driver"
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "architecture": {
+                "enum": [
+                  "x86",
+                  "x64",
+                  "arm64",
+                  "any"
+                ]
+              },
+              "hardware_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "path",
+              "architecture",
+              "abi"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+              },
+              "kind": {
+                "const": "library"
+              },
+              "path": {
+                "$ref": "#/$defs/path"
+              },
+              "architecture": {
+                "enum": [
+                  "x86",
+                  "x64",
+                  "arm64",
+                  "any"
+                ]
+              },
+              "abi": {
+                "enum": [
+                  "cdecl",
+                  "stdcall",
+                  "win64",
+                  "system"
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            }
+          }
+        ]
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allow_driver_install",
+        "allow_dll_load",
+        "allow_network",
+        "allow_cloud_provisioning",
+        "allow_remote_execution",
+        "allow_public_network",
+        "allow_secret_export",
+        "static_inspection_only",
+        "max_file_bytes"
+      ],
+      "properties": {
+        "allow_driver_install": {
+          "const": false
+        },
+        "allow_dll_load": {
+          "const": false
+        },
+        "allow_network": {
+          "const": false
+        },
+        "static_inspection_only": {
+          "const": true
+        },
+        "max_file_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 536870912
+        },
+        "allow_cloud_provisioning": {
+          "const": false
+        },
+        "allow_remote_execution": {
+          "const": false
+        },
+        "allow_public_network": {
+          "const": false
+        },
+        "allow_secret_export": {
+          "const": false
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "driver_install_attempted",
+        "native_library_loaded",
+        "payload_executed",
+        "network_accessed",
+        "cloud_api_calls",
+        "cloud_resources_provisioned",
+        "remote_workload_executed",
+        "secrets_resolved"
+      ],
+      "properties": {
+        "mode": {
+          "const": "static_cloud_plan_only"
+        },
+        "driver_install_attempted": {
+          "const": false
+        },
+        "native_library_loaded": {
+          "const": false
+        },
+        "payload_executed": {
+          "const": false
+        },
+        "network_accessed": {
+          "const": false
+        },
+        "cloud_api_calls": {
+          "const": false
+        },
+        "cloud_resources_provisioned": {
+          "const": false
+        },
+        "remote_workload_executed": {
+          "const": false
+        },
+        "secrets_resolved": {
+          "const": false
+        }
+      }
+    },
+    "cloud": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providers",
+        "resources",
+        "dependencies",
+        "language_features",
+        "dependency_order"
+      ],
+      "properties": {
+        "providers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "provider",
+              "region",
+              "topology"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+              },
+              "provider": {
+                "enum": [
+                  "generic",
+                  "aws",
+                  "azure",
+                  "gcp"
+                ]
+              },
+              "region": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+              },
+              "topology": {
+                "enum": [
+                  "single_region",
+                  "multi_region",
+                  "edge_federated"
+                ]
+              }
+            }
+          },
+          "maxItems": 128
+        },
+        "resources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1024,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "cloud",
+                  "class",
+                  "min_instances",
+                  "max_instances",
+                  "cpu_millis",
+                  "memory_mib"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "kind": {
+                    "const": "compute"
+                  },
+                  "cloud": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "class": {
+                    "enum": [
+                      "serverless",
+                      "container",
+                      "virtual_machine"
+                    ]
+                  },
+                  "min_instances": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 128
+                  },
+                  "max_instances": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 128
+                  },
+                  "cpu_millis": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 64000
+                  },
+                  "memory_mib": {
+                    "type": "integer",
+                    "minimum": 16,
+                    "maximum": 1048576
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "cloud",
+                  "storage_kind",
+                  "retention_days",
+                  "encryption",
+                  "residency"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "kind": {
+                    "const": "storage"
+                  },
+                  "cloud": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "storage_kind": {
+                    "enum": [
+                      "object",
+                      "block"
+                    ]
+                  },
+                  "retention_days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650
+                  },
+                  "encryption": {
+                    "const": "required"
+                  },
+                  "residency": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "cloud",
+                  "max_messages",
+                  "visibility_seconds"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "kind": {
+                    "const": "queue"
+                  },
+                  "cloud": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "max_messages": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "visibility_seconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 43200
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "cloud",
+                  "exposure"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "kind": {
+                    "const": "network"
+                  },
+                  "cloud": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "exposure": {
+                    "const": "private"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "cloud",
+                  "auth"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "kind": {
+                    "const": "identity"
+                  },
+                  "cloud": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "auth": {
+                    "const": "workload_identity"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "cloud",
+                  "service_kind",
+                  "replicas",
+                  "compute",
+                  "network",
+                  "identity"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "kind": {
+                    "const": "service"
+                  },
+                  "cloud": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "service_kind": {
+                    "enum": [
+                      "api",
+                      "worker",
+                      "scheduler"
+                    ]
+                  },
+                  "replicas": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 128
+                  },
+                  "compute": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "network": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "identity": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "target",
+                  "min_instances",
+                  "max_instances",
+                  "metric"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "kind": {
+                    "const": "autoscale"
+                  },
+                  "target": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "min_instances": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 128
+                  },
+                  "max_instances": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 128
+                  },
+                  "metric": {
+                    "enum": [
+                      "cpu",
+                      "queue_depth",
+                      "request_rate"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "source",
+                  "region",
+                  "mode"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "kind": {
+                    "const": "replica"
+                  },
+                  "source": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "region": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                  },
+                  "mode": {
+                    "enum": [
+                      "async",
+                      "sync"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "target",
+                  "availability_milli",
+                  "latency_ms"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "kind": {
+                    "const": "slo"
+                  },
+                  "target": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+                  },
+                  "availability_milli": {
+                    "type": "integer",
+                    "minimum": 95000,
+                    "maximum": 99999
+                  },
+                  "latency_ms": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 600000
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "dependencies": {
+          "type": "array",
+          "maxItems": 4096,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+              }
+            }
+          }
+        },
+        "language_features": {
+          "type": "array",
+          "minItems": 20,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "role",
+              "capability",
+              "description"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,63}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "capability": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,95}$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            }
+          }
+        },
+        "dependency_order": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 1024,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,127}$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?!.*(?:^|/)(?:\\.{1,2})(?:/|$))(?!.*\\.$)(?!.*(?:^|/)(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\.[^/]+)?(?:/|$))(?!.*\\\\)(?!.*:)[A-Za-z0-9_.@+-]+(?:/[A-Za-z0-9_.@+-]+)*$"
+    }
+  }
+}

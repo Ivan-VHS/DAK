@@ -1,0 +1,181 @@
+{
+  "schema": "ivhs.product-core-audit.v1",
+  "version": 1,
+  "audited_at": "2026-12-22",
+  "repository": "Ivan-VHS/OPlague",
+  "branch": "feat/product-core-audit-v1",
+  "main_application": {
+    "name": "OPlague Desktop Workbench",
+    "entrypoint": "apps/desktop/src/main.rs",
+    "role": "Панель инвентаризации устройств, анализа драйверов, планирования изменений и восстановления."
+  },
+  "selection_policy": "Выбраны 10–22 доменных подсистемы, которые формируют самостоятельную ценность главного приложения; каталоги, темы и CI-инструменты не считаются отдельными пользовательскими продуктами.",
+  "evidence_sources": [
+    "README.md",
+    "PRODUCT_SYSTEM.md",
+    "CONTROL_CENTER.md",
+    "control-center/catalog.json"
+  ],
+  "status_legend": {
+    "primary": "В каталоге отмечено как primary; это не равнозначно release-verified.",
+    "host": "Host-side приложение/поверхность существует; native OS/runtime готовность этим не доказывается.",
+    "partial": "Реализация обозначена как частичная.",
+    "tool": "Вспомогательный инструмент или команда.",
+    "docs": "Документ, контракт, каталог или спецификация; самостоятельный runtime не подтверждён."
+  },
+  "application_level_acceptance": [
+    "Единый versioned API и схема данных; UI не дублирует доменную логику.",
+    "Полный пользовательский workflow: создать, открыть, изменить, сохранить, экспортировать/восстановить собственные данные.",
+    "Состояния loading/empty/error/permission-denied/offline/recovery и стабильные коды ошибок.",
+    "Позитивные, негативные, граничные и миграционные тесты; воспроизводимый CI gate.",
+    "Документация, упаковка, backward-compatibility и доказательство запуска на заявленных платформах."
+  ],
+  "audit_notes": [
+    "Разведены read-only inventory/parsing и отдельная privileged boundary; наличие UI не является полномочием изменять Driver Store."
+  ],
+  "selected_module_count": 12,
+  "modules": [
+    {
+      "priority": 1,
+      "id": "workbench",
+      "name": "Desktop Workbench",
+      "observed_status": "partial",
+      "source_paths": [
+        "apps/desktop/src/main.rs",
+        "ui/app.slint"
+      ],
+      "product_role": "Главный операторский интерфейс.",
+      "next_productization_step": "Довести сквозные workflow и явные provider-availability states; не подменять отсутствующие адаптеры фиктивными данными."
+    },
+    {
+      "priority": 2,
+      "id": "inventory",
+      "name": "Device Inventory",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/inventory/mod.rs",
+        "src/inventory/windows.rs"
+      ],
+      "product_role": "Инвентаризация устройств и системных идентификаторов.",
+      "next_productization_step": "Добавить нормализацию устройств, provenance и тесты неполных/ошибочных ответов."
+    },
+    {
+      "priority": 3,
+      "id": "graph",
+      "name": "Device Topology Graph",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/inventory",
+        "crates"
+      ],
+      "product_role": "Связи устройств, parent/child и ресурсов.",
+      "next_productization_step": "Стабилизировать graph schema, поиск конфликтов и snapshot diff."
+    },
+    {
+      "priority": 4,
+      "id": "packages",
+      "name": "Driver Package Inspector",
+      "observed_status": "tool",
+      "source_paths": [
+        "tools/udrv_inspector.py",
+        "tools"
+      ],
+      "product_role": "Разбор структуры драйверного пакета без системных изменений.",
+      "next_productization_step": "Добавить parser fixtures, malformed package tests и path traversal protection."
+    },
+    {
+      "priority": 5,
+      "id": "udrv",
+      "name": "UDRV Contract",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/udrv.rs"
+      ],
+      "product_role": "Типизированный контракт драйверного пакета и операций.",
+      "next_productization_step": "Зафиксировать versioning, validation и compatibility semantics."
+    },
+    {
+      "priority": 6,
+      "id": "compat",
+      "name": "Compatibility Match Desk",
+      "observed_status": "tool",
+      "source_paths": [
+        "tools/driver_compatibility.py"
+      ],
+      "product_role": "Сопоставление device IDs, package metadata и target OS.",
+      "next_productization_step": "Разделить факты, эвристические совпадения и подтверждённую совместимость."
+    },
+    {
+      "priority": 7,
+      "id": "integrity",
+      "name": "Signature and Integrity Inspector",
+      "observed_status": "partial",
+      "source_paths": [
+        "tools/udrv_inspector.py",
+        "src"
+      ],
+      "product_role": "Проверка цифровых подписей и целостности пакета.",
+      "next_productization_step": "Валидировать chain/status/algorithm и показывать неизвестный/отозванный сертификат отдельно."
+    },
+    {
+      "priority": 8,
+      "id": "planner",
+      "name": "Driver Change Planner",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "PRODUCT_SYSTEM.md"
+      ],
+      "product_role": "Подготовка типизированного плана изменения до privileged execution.",
+      "next_productization_step": "Сделать plan immutable, previewable и привязать к exact device/package IDs."
+    },
+    {
+      "priority": 9,
+      "id": "broker",
+      "name": "Privileged Operation Broker",
+      "observed_status": "docs",
+      "source_paths": [
+        "PRODUCT_SYSTEM.md",
+        "contracts"
+      ],
+      "product_role": "Narrow allow-listed authority boundary для install/update.",
+      "next_productization_step": "Реализовать только whitelisted typed operations с approval, authorization и no arbitrary shell."
+    },
+    {
+      "priority": 10,
+      "id": "recovery",
+      "name": "Recovery and Rollback",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "tools/evidence_case.py"
+      ],
+      "product_role": "Recovery points, rollback plan и verification.",
+      "next_productization_step": "Проверить interrupted/partial operations, cancellation и восстановление."
+    },
+    {
+      "priority": 11,
+      "id": "receipts",
+      "name": "Change Receipt and Audit Trail",
+      "observed_status": "partial",
+      "source_paths": [
+        "tools/evidence_case.py",
+        "src"
+      ],
+      "product_role": "Evidence case, operator approvals и audit history.",
+      "next_productization_step": "Подписывать/хэшировать receipt и связывать с device snapshot, plan и result."
+    },
+    {
+      "priority": 12,
+      "id": "providers",
+      "name": "Platform Adapters and Provider Health",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/inventory/windows.rs",
+        "integrations"
+      ],
+      "product_role": "Подключаемые провайдеры с явным статусом доступности.",
+      "next_productization_step": "Контракты для Windows/host mocks, provider timeout и capability matrix."
+    }
+  ]
+}

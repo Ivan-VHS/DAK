@@ -1,0 +1,50 @@
+name: Computational evidence or reference vector
+description: Propose a reproducible computation, finite verification or reference-vector update.
+title: "[Evidence]: "
+labels: ["computational-evidence"]
+body:
+  - type: input
+    id: claim
+    attributes:
+      label: Related claim or specification
+      description: Stable claim ID or canonical document path.
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Source commit / algorithm version
+    validations:
+      required: true
+  - type: textarea
+    id: domain
+    attributes:
+      label: Exact finite domain and input data
+      description: State the complete domain if exhaustive, or sampling method if not.
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method and precision
+      description: Algorithm, exact/numerical arithmetic, units, rounding and error bounds.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Output, checksum and reproduction command
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence_kind
+    attributes:
+      label: Evidence type
+      options:
+        - Exhaustive finite verification
+        - Property-based finite test
+        - Numerical approximation
+        - Reproducible experiment
+        - Benchmark or measurement
+    validations:
+      required: true

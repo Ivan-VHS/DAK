@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.component-toolchain.v1",
+  "id": "oplague",
+  "name": "OPlague",
+  "role": "Read-only hardware inventory, driver-package analysis and bounded OPL inspection plans",
+  "stages": [
+    {"id": "python-tests", "argv": ["{python}", "-m", "unittest", "discover", "-s", "tests", "-v"], "timeout_seconds": 900},
+    {"id": "rust-format", "argv": ["cargo", "fmt", "--all", "--", "--check"], "timeout_seconds": 300},
+    {"id": "rust-tests", "argv": ["cargo", "test", "--workspace"], "timeout_seconds": 1200},
+    {"id": "rust-clippy", "argv": ["cargo", "clippy", "--workspace", "--all-targets", "--", "-D", "warnings"], "depends_on": ["rust-tests"], "timeout_seconds": 1200},
+    {"id": "opl-plan-check", "argv": ["{python}", "-m", "oplague.lang", "check", "examples/config-audit.opl"], "timeout_seconds": 180},
+    {"id": "opl-plan-run", "argv": ["{python}", "-m", "oplague.lang", "run", "examples/config-audit.opl"], "depends_on": ["opl-plan-check"], "timeout_seconds": 180}
+  ]
+}

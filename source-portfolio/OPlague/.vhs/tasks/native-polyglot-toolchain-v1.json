@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-polyglot-toolchain-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "swift"
+  ],
+  "rationale": "This PR adds read-only C11 archive-entry policy functions and a Swift 6 typed facade; it never extracts or executes entries and changes no Assembly source."
+}

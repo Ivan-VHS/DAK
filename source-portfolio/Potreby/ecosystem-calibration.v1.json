@@ -1,0 +1,234 @@
+{
+  "schema": "potreby.ecosystem-calibration.v1",
+  "project": {
+    "repository": "Ivan-VHS/Potreby",
+    "product_runtime": "C++20/X11",
+    "simulation_rate_hz": 60,
+    "default_product_count": 1,
+    "current_release_platform": "linux-x86_64",
+    "calibration_date": "2026-12-25"
+  },
+  "policy": {
+    "canonical_source_contract_owner": "Reaper",
+    "allow_audio_production_modules": false,
+    "include_unverified_media_in_release": false,
+    "online_pvp_claimed": false,
+    "rollback_netcode_claimed": false,
+    "dak_desktop_certification_claimed": false,
+    "media_policy": "Keep archived art and audio outside the binary package until redistribution rights are verified per asset.",
+    "integration_policy": "Use typed versioned contracts and test evidence; do not bulk-copy unrelated source trees or runtime dependencies."
+  },
+  "repositories": [
+    {
+      "name": "Reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": {
+        "ref": "refs/heads/main",
+        "sha": "391214316bf76234b00a1aa2ac71b7913b0f0bae",
+        "object_format": "sha1"
+      },
+      "role": "Canonical source-language and runtime contract plane.",
+      "reviewed_surfaces": [
+        "Python reference lexer/parser/runtime",
+        "Canonical IR and bytecode VM",
+        "versioned .rpr module loading",
+        "bounded resource ledger",
+        "C17 native compiler/runtime smoke",
+        "federation and processor-control contracts"
+      ],
+      "approved_potreby_use": [
+        "Keep gameplay data and deterministic simulation rules explicit in versioned Reaper modules.",
+        "Retain pinned reference-runtime acceptance checks for Potreby Reaper modules.",
+        "Treat Reaper runtime integration as a source/reference contract unless native parity is demonstrated."
+      ],
+      "excluded_from_potreby": [
+        "Do not claim complete native compiler parity.",
+        "Do not replace the active C++20/X11 host with the Python reference runtime.",
+        "Do not import unrelated compiler, privileged processor, cloud or desktop services into the game binary."
+      ],
+      "integration_mode": "pinned-reference-contract"
+    },
+    {
+      "name": "DAK",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": {
+        "ref": "refs/heads/main",
+        "sha": "bc7f9206204c2297cc4837d3d556d72e063ce5ca",
+        "object_format": "sha1"
+      },
+      "role": "Owning OS and game-system repository; provider of game-core and visual-contract references.",
+      "reviewed_surfaces": [
+        "C11/C17 native game engine and host tests",
+        "Potreby visual standard policy and Reaper policy tests",
+        "Mora semantic theme contract",
+        "DAK application/runtime integration boundaries"
+      ],
+      "approved_potreby_use": [
+        "Use DAK game-engine/visual contracts as external conformance references when the Potreby adapter changes.",
+        "Keep DAK integration versioned and test against the matching DAK source tree."
+      ],
+      "excluded_from_potreby": [
+        "Do not link DAK kernel, bootloader, privileged device, network-driver or OS services into the standalone game package.",
+        "Do not claim DAK desktop certification from a Linux/X11 build."
+      ],
+      "integration_mode": "versioned-adapter-and-external-conformance"
+    },
+    {
+      "name": "Pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": {
+        "ref": "refs/heads/main",
+        "sha": "67716f74b6be94cf1ba1ea67727cc602e77b9fd9",
+        "object_format": "sha1"
+      },
+      "role": "Read-only processor diagnostics and bounded native systems measurement.",
+      "reviewed_surfaces": [
+        "CPU/memory/usable-ISA discovery",
+        "bounded benchmark suite",
+        "C11 memory arena and pool primitives",
+        "metrics API",
+        "versioned caller-buffer C ABI v1",
+        "static source diagnostics",
+        "processor-fabric resource evidence"
+      ],
+      "approved_potreby_use": [
+        "Use bounded diagnostics and reproducible measurement ideas for build qualification and performance evidence.",
+        "Use documented ABI only if a future native diagnostics adapter is explicitly added and tested."
+      ],
+      "excluded_from_potreby": [
+        "No host CPU configuration, affinity changes, privileged operations or hardware control in the game build.",
+        "No runtime diagnostics dependency without a demonstrated product requirement."
+      ],
+      "integration_mode": "build-time-quality-reference"
+    },
+    {
+      "name": "OPlague",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": {
+        "ref": "refs/heads/main",
+        "sha": "46a251d8a329eee1c6f991778b1b7bfe82f02ea7",
+        "object_format": "sha1"
+      },
+      "role": "Evidence-first package inspection and deterministic integrity reporting.",
+      "reviewed_surfaces": [
+        "bounded ZIP/path/size/compression inspection",
+        "manifest and payload SHA-256 verification",
+        "deterministic report fingerprints",
+        "dry-run and read-only admission semantics",
+        "Rust workspace with unsafe code denied"
+      ],
+      "approved_potreby_use": [
+        "Apply strict archive path/type/size checks to release verification and installer acceptance.",
+        "Record source revision, artifact hashes and package inventory in a release manifest."
+      ],
+      "excluded_from_potreby": [
+        "Do not include Windows PnP management or driver installation functionality in the fighting game.",
+        "Do not execute packaged assets or trust archive metadata without verifying payload bytes."
+      ],
+      "integration_mode": "release-integrity-patterns"
+    },
+    {
+      "name": "VentuSample",
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": {
+        "ref": "refs/heads/main",
+        "sha": "88f834906d297e5b830a51a86a06354b66434487",
+        "object_format": "sha1"
+      },
+      "role": "Owner of deterministic audio generation, DSP and offline audio production.",
+      "reviewed_surfaces": [
+        "seeded sample generation",
+        "bounded WAV import/export",
+        "offline DSP/effect chains",
+        "pack manifests and deterministic render metadata",
+        "Qt desktop audio workflow"
+      ],
+      "approved_potreby_use": [
+        "Keep audio-source provenance outside the game runtime and preserve ownership boundaries.",
+        "Only consider playback assets after separate redistribution and runtime decisions."
+      ],
+      "excluded_from_potreby": [
+        "Do not import audio-production modules, DSP racks, synthesizers or DAW functionality into Potreby.",
+        "Do not redistribute current WAV/MP3 archives or unverified music content in release artifacts."
+      ],
+      "integration_mode": "explicit-domain-exclusion"
+    },
+    {
+      "name": "Kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "source_revision": {
+        "ref": "refs/heads/main",
+        "sha": "91262ebf2fd4eaea3e0a260253cbe5ae4853655d",
+        "object_format": "sha1"
+      },
+      "role": "Documentation-first mathematical research and proof-quality discipline; no runtime claimed.",
+      "reviewed_surfaces": [
+        "typed domain/codomain and precondition declarations",
+        "invariants and termination arguments",
+        "boundary cases and counterexamples",
+        "proof dependencies and provenance",
+        "separation of theorem, review and computational-test status"
+      ],
+      "approved_potreby_use": [
+        "Apply typed inputs, explicit assumptions, invariants, deterministic seeds and boundary-case calibration to combat/replay contracts.",
+        "Distinguish test evidence from proof or balance certification."
+      ],
+      "excluded_from_potreby": [
+        "Do not treat Kaskad as a build/runtime dependency.",
+        "Do not promote unproved research claims or simulations into verified game guarantees."
+      ],
+      "integration_mode": "calibration-and-evidence-standard"
+    },
+    {
+      "name": "SAM",
+      "repository": "Ivan-VHS/SAM",
+      "source_revision": {
+        "ref": "refs/heads/main",
+        "sha": "6e2a9da949c7ad9bb6a3a8b48ef68d751c6126b7ae360665e9917110b9be903a",
+        "object_format": "sha256"
+      },
+      "role": "Polyglot orchestration, contract verification and release-suite packaging.",
+      "reviewed_surfaces": [
+        "ecosystem verification and audit targets",
+        "multi-language test orchestration",
+        "reusable suite-bundle workflows",
+        "artifact-first release publication",
+        "pinned Reaper reference dependency"
+      ],
+      "approved_potreby_use": [
+        "Order checks as build, test, package, inspect and publish stages.",
+        "Publish only verified assets and preserve source/toolchain provenance."
+      ],
+      "excluded_from_potreby": [
+        "Do not add unrelated SAM services, databases, orchestrators or language runtimes to the game package.",
+        "External suite success is not Potreby product evidence."
+      ],
+      "integration_mode": "pipeline-and-release-discipline"
+    },
+    {
+      "name": "Kungen",
+      "repository": "Ivan-VHS/Kungen",
+      "source_revision": {
+        "ref": "refs/heads/main",
+        "sha": "5af332c4eb4772bd101c7bd3aa3643287956e5c6a43e8e7427b6133c325e5ea9",
+        "object_format": "sha256"
+      },
+      "role": "Documentation governance and strict handbook validation.",
+      "reviewed_surfaces": [
+        "governance metadata checks",
+        "catalogue consistency checks",
+        "unit-tested documentation tooling",
+        "strict MkDocs navigation/link build"
+      ],
+      "approved_potreby_use": [
+        "Keep release checklist and project claims validated and evidence-scoped.",
+        "Keep platform, certification and capability statements grounded in executed evidence."
+      ],
+      "excluded_from_potreby": [
+        "Do not add the Kungen handbook toolchain or sports-specific content to the game build.",
+        "Documentation correctness does not imply runtime correctness."
+      ],
+      "integration_mode": "documentation-quality-reference"
+    }
+  ]
+}

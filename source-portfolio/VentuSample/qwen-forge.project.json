@@ -1,0 +1,66 @@
+{
+  "schema": "qwen-forge.project.v1",
+  "schema_version": 1,
+  "project": {
+    "id": "ventusample",
+    "name": "VentuSample",
+    "repository": "Ivan-VHS/VentuSample",
+    "role": "Deterministic offline sample-generation workstation with bounded DSP and portable audio packs."
+  },
+  "engineering": {
+    "primary_languages": [
+      "C++20",
+      "C11 DSP layer",
+      "CMake"
+    ],
+    "build_systems": [
+      "CMake",
+      "CTest",
+      "Ninja",
+      "Qt 6 Widgets (optional)"
+    ],
+    "authoritative_sources": [
+      "project-contract.json",
+      "docs/ARCHITECTURE.md",
+      "docs/PLUGINS.md",
+      "CONTRIBUTING.md",
+      "schemas/"
+    ],
+    "validation_commands": [
+      "cmake -S . -B build -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON",
+      "cmake --build build --config Release --parallel",
+      "ctest --test-dir build -C Release --output-on-failure",
+      "When Qt 6 is unavailable, configure with -DVENTU_BUILD_DESKTOP=OFF and test the portable core."
+    ],
+    "evidence_expectations": [
+      "Use fixed seeds and deterministic fixtures for generation tests.",
+      "Keep offline render output, peak/RMS metadata and manifest schema evidence reproducible."
+    ]
+  },
+  "policy": {
+    "enforcement_boundary": "advisory-context-only; core-enforcement-and-github-rules-remain-authoritative",
+    "execution_default": "plan-only",
+    "application": "isolated-git-worktree-only",
+    "publishing": "explicit-confirmation-only",
+    "protected_branches": [
+      "main",
+      "master",
+      "production",
+      "release",
+      "develop"
+    ],
+    "cross_repository_changes": "separate-reviewable-pull-request-per-repository",
+    "cloud_context": "Send selected repository context to a provider only when repository policy permits that transfer. Never include credentials, secret files, private keys, or unrelated local data. This profile is advisory and is not data-sharing consent.",
+    "forbidden_actions": [
+      "Do not turn the offline engine into a real-time DAW or implicit audio-capture service.",
+      "Do not add implicit device access, network telemetry or background uploads.",
+      "Do not place local source sample paths in portable presets without explicit user export.",
+      "Do not claim copyright or license clearance for imported or generated audio."
+    ]
+  },
+  "agent_guidance": [
+    "Keep the C++20 core and C11 DSP layer independent from the optional Qt desktop shell.",
+    "Preserve deterministic generation, bounded processing, explicit formats and versioned pack contracts.",
+    "Do not commit large generated WAV/audio packs as part of routine code changes."
+  ]
+}

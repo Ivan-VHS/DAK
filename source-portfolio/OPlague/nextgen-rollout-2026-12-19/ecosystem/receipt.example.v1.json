@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "artifactId": "urn:ivanvhs:oplague:fixture-001",
+  "contractId": "org.ivanvhs.device-inventory/1.0",
+  "artifactType": "device.inventory.v1",
+  "createdAt": "2026-12-19T00:00:00Z",
+  "traceId": "04cb225b-a3d7-4ab1-9d51-1b62f07bb2cc",
+  "producer": {
+    "id": "oplague",
+    "version": "0.1.0-fixture"
+  },
+  "consumer": null,
+  "payload": {
+    "collectionMode": "read-only",
+    "platform": "windows",
+    "devices": [
+      {
+        "instanceId": "PCI\\VEN_0000&DEV_0000",
+        "hardwareIds": [
+          "PCI\\VEN_0000&DEV_0000"
+        ],
+        "status": "fixture-only"
+      }
+    ],
+    "source": "synthetic-test-fixture",
+    "driverMutationPerformed": false
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "4ce06b755629fea29116c051bee0ef4cec0be96982a1c61142e6b65cc55a7adc"
+  },
+  "provenance": {
+    "sourceRef": "synthetic-fixture",
+    "toolVersion": "nextgen-contract-validator/1.0.0",
+    "limitations": [
+      "fixture data only; not a production execution result"
+    ]
+  }
+}

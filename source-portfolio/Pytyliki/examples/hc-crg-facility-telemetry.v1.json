@@ -1,0 +1,50 @@
+{
+  "schema": "ivan-vhs.hc-crg.facility-telemetry.v1",
+  "version": 1,
+  "site_ref": "site-example-a",
+  "node_ref": "vault-node-example-01",
+  "observed_at": "2026-12-04T06:00:00Z",
+  "collector": {
+    "build": "fixture-only-1.0",
+    "mode": "read_only",
+    "source_ref": "gateway-ref-example"
+  },
+  "readings": [
+    {
+      "sensor_ref": "sensor-temp-01",
+      "sequence": 12,
+      "metric": "temperature",
+      "value": 12.8,
+      "unit": "degC",
+      "quality": "valid",
+      "calibration": "current"
+    },
+    {
+      "sensor_ref": "sensor-power-01",
+      "sequence": 12,
+      "metric": "power",
+      "value": 1,
+      "unit": "state",
+      "quality": "valid",
+      "calibration": "not_applicable"
+    },
+    {
+      "sensor_ref": "sensor-level-01",
+      "sequence": 12,
+      "metric": "level",
+      "value": null,
+      "unit": "percent",
+      "quality": "unknown",
+      "calibration": "unknown"
+    }
+  ],
+  "governance": {
+    "data_classification": "non_personal_facility_telemetry",
+    "storage": "local_only",
+    "patient_data_included": false,
+    "actuator_commands_allowed": false,
+    "device_mutation_allowed": false,
+    "export_requires_human_approval": true
+  },
+  "sample_kind": "synthetic_fixture"
+}

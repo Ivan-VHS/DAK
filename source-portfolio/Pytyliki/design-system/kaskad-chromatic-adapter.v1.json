@@ -1,0 +1,62 @@
+{
+  "schema": "kaskad.chromatic-adapter.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "theory": {
+    "id": "KCH-1",
+    "repository": "Ivan-VHS/Kaskad",
+    "document": "docs/KASKAD_CHROMATIC_HARMONY_THEORY_V1.md",
+    "formula_catalogue": "docs/KASKAD_CHROMATIC_FORMULA_CATALOGUE_V1.json"
+  },
+  "palette_authority": {
+    "shared_contract": "design-system/IVHS_COLOR_SYSTEM_V1.md",
+    "shared_tokens": "design-system/ivhs-color-system-v1.json",
+    "local_owner": "src/mora_theme.h and native Win32 theme adapter",
+    "automatic_token_replacement": false
+  },
+  "application_scope": "C11/Win32 workstation chrome, diagnostic panels, device inspection, CPU/memory telemetry",
+  "semantic_roles": {
+    "page": "existing Mora dark/light page",
+    "surface": "header/panel tokens",
+    "text": "primary/secondary text tokens",
+    "brand": "existing theme action token",
+    "focus": "existing focus token",
+    "status": "stable diagnostic/status roles"
+  },
+  "non_recolorable_data": [
+    "CPU/memory/device measurements and processor telemetry cyan",
+    "diagnostic severity and stable diagnostic codes",
+    "logs, benchmark output and hardware identifiers",
+    "native keyboard, DPI and accessibility behavior"
+  ],
+  "geometry": {
+    "hue": "S1 shortest-arc metric",
+    "perceptual": "OKLab/OKLCH",
+    "neutral_chroma_threshold": 0.0001,
+    "contrast": "WCAG relative luminance"
+  },
+  "forge_shells": {
+    "source": "user-provided forge_shells.rpr sketch; syntax reconstruction is not presumed compilable",
+    "variants": [
+      "CRYO_ATLAS",
+      "OBSIDIAN_MONOLITH"
+    ],
+    "adaptation": "CRYO_ATLAS groups telemetry; OBSIDIAN_MONOLITH is for one primary metric. No glass behind live measurements or dense logs.",
+    "glass_budget": "Opaque telemetry by default; navigation-only blur <=24 px with opaque fallback."
+  },
+  "validation": {
+    "normal_text_contrast": 4.5,
+    "large_text_contrast": 3,
+    "status_not_color_only": true,
+    "opaque_fallback": true,
+    "repository_checks": "C11/Win32 smoke checks, diagnostics, 100/150/200% DPI, keyboard-only navigation and actual text contrast."
+  },
+  "invariants": [
+    "IVHS Triad 22 remains stable; this adapter is additive and does not mutate its 22 values.",
+    "Repository-native theme provider remains the palette owner; KCH proposes and measures but never silently replaces tokens.",
+    "Near-neutral colors with OKLab chroma C <= 0.0001 have undefined hue and are excluded from hue-wheel scoring.",
+    "Check actual WCAG relative-luminance contrast pairs: 4.5:1 normal text, 3:1 large text.",
+    "Statuses and safety meaning are never color-only; data, telemetry, waveforms, diagnostics and evidence colors are hard constraints.",
+    "Weighted harmony scores are context-specific decision aids, not universal theorems of beauty."
+  ]
+}

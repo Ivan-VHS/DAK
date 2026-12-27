@@ -1,0 +1,18 @@
+# OPLAG v1: offline audit bundle for Reaper backend contracts.
+# This file declares metadata only; it never starts a server or grants capabilities.
+oplag 1
+project reaper.backend.audit version "1.0.0" target "x86_64-unknown-local"
+
+config api.contract path "backend-audit/api.v1.json" format json
+config capabilities.catalog path "backend-audit/capabilities.v1.json" format json
+config feature.maturity path "backend-audit/features.v1.json" format json
+
+require api.contract
+require capabilities.catalog
+require feature.maturity
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy static_inspection_only true
+policy max_file_bytes 536870912

@@ -1,0 +1,23 @@
+{
+  "schema": "ecosystem.adapter.v1",
+  "repository": "Ivan-VHS/Kaskad",
+  "account": "Ivan-VHS",
+  "controlPlane": "Ivan-VHS/SAM",
+  "adapter": "kaskad-benchmark-evidence",
+  "role": "Benchmark snapshots, convergence regression evidence and CI artifacts",
+  "inputs": [
+    "RunReport",
+    "build metadata",
+    "benchmark samples"
+  ],
+  "outputs": [
+    "benchmark snapshot",
+    "regression artifact",
+    "PR evidence"
+  ],
+  "nativeStandard": [
+    "C11"
+  ],
+  "runtimeStatus": "shared-contract-consumer-pending",
+  "contractsVersion": "1.0.0"
+}

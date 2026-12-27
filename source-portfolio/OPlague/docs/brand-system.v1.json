@@ -1,0 +1,176 @@
+{
+  "schema": "ivhs.brand-system.v1",
+  "version": "1.0.0",
+  "project": "OPlague",
+  "repository": "Ivan-VHS/OPlague",
+  "identity": {
+    "publicName": "OPlague",
+    "descriptor": "Read-only device and driver-evidence workbench",
+    "tagline": "Know what is connected. Understand what the evidence says. Change nothing by accident.",
+    "essence": "Evidence before action; quiet confidence around untrusted hardware metadata.",
+    "personality": [
+      "calm",
+      "careful",
+      "transparent",
+      "protective",
+      "non-alarmist"
+    ],
+    "audiences": [
+      "IT support technicians and system administrators",
+      "repair and maintenance services",
+      "driver packagers and hardware QA teams"
+    ],
+    "symbolConcept": "An open inspection shield with a magnifying lens: the shield frames a device record; the lens resolves into a checkable evidence point. It signals scrutiny, not threat or repair.",
+    "lockup": {
+      "primary": "symbol + OPlague wordmark + read-only workbench descriptor",
+      "minimumSymbolPx": 24,
+      "minimumLockupWidthPx": 190,
+      "clearSpace": "one lens radius"
+    }
+  },
+  "palette": {
+    "dark": {
+      "canvas": "#0C1820",
+      "surface": "#13252E",
+      "elevated": "#1B333D",
+      "text": "#ECF5F4",
+      "secondary": "#C9DCDA",
+      "muted": "#A9C0C3",
+      "border": "#36545C",
+      "brand": "#47B7A5",
+      "onBrand": "#08221F",
+      "brandSubtle": "#173B37",
+      "accent": "#E4B65C",
+      "success": "#68C39D",
+      "warning": "#E3B35D",
+      "danger": "#CF726E",
+      "info": "#79B7D8",
+      "focus": "#85DFCE"
+    },
+    "light": {
+      "canvas": "#F1F6F5",
+      "surface": "#FFFFFF",
+      "elevated": "#FFFFFF",
+      "text": "#172C31",
+      "secondary": "#3E555A",
+      "muted": "#62777A",
+      "border": "#D3E0DD",
+      "brand": "#176F64",
+      "onBrand": "#FFFFFF",
+      "brandSubtle": "#DDEFEA",
+      "accent": "#875B13",
+      "success": "#25684D",
+      "warning": "#86520C",
+      "danger": "#A23E3E",
+      "info": "#236D97",
+      "focus": "#176F64"
+    }
+  },
+  "typography": {
+    "ui": [
+      "Inter",
+      "Segoe UI",
+      "Arial",
+      "sans-serif"
+    ],
+    "display": [
+      "Segoe UI",
+      "Inter",
+      "Arial",
+      "sans-serif"
+    ],
+    "code": [
+      "Cascadia Code",
+      "Consolas",
+      "monospace"
+    ],
+    "scalePx": {
+      "caption": 12,
+      "small": 14,
+      "body": 16,
+      "lead": 18,
+      "h3": 20,
+      "h2": 26,
+      "h1": 36,
+      "display": 48
+    }
+  },
+  "geometry": {
+    "spacingBasePx": 4,
+    "spacingScalePx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64
+    ],
+    "radiusPx": {
+      "control": 8,
+      "card": 12,
+      "panel": 16
+    },
+    "minimumTargetPx": 44,
+    "focusRingPx": 2
+  },
+  "accessibility": {
+    "normalTextContrast": 4.5,
+    "largeTextContrast": 3,
+    "focusContrast": 3,
+    "colorAloneNeverEncodesStatus": true,
+    "keyboardRequired": true,
+    "dpiAndTextScaling": true,
+    "reducedMotion": "disable-nonessential"
+  },
+  "motion": {
+    "feedbackMs": [
+      80,
+      140
+    ],
+    "panelMs": [
+      160,
+      220
+    ],
+    "contextMs": [
+      240,
+      320
+    ],
+    "animateLayoutDimensions": false,
+    "perpetualMotion": false
+  },
+  "voice": {
+    "traits": [
+      "calm",
+      "careful",
+      "transparent",
+      "protective"
+    ],
+    "principles": [
+      "say read-only at the point of action",
+      "separate exact identifier match from compatibility judgement",
+      "preserve source, hash and inspection limits",
+      "keep unknown and unavailable values explicit"
+    ],
+    "avoid": [
+      "horror, pestilence or threat metaphors",
+      "calling a candidate match approved or compatible",
+      "repair, install or clean-up language"
+    ]
+  },
+  "imagery": {
+    "style": "clear device silhouettes, evidence cards, package anatomy, identifier link diagrams and restrained teal/amber signals",
+    "avoid": [
+      "skulls, plague marks and malware motifs",
+      "aggressive red alarms for non-errors",
+      "visuals implying automatic driver repair"
+    ]
+  },
+  "claimGuardrails": [
+    "OPlague inspects device and package evidence; it is not a driver installer or updater.",
+    "Exact hardware-ID matches are candidate relationships, not compatibility certification.",
+    "Imported packages are treated as untrusted data and are not executed.",
+    "Unavailable telemetry remains unknown rather than being represented as zero."
+  ]
+}

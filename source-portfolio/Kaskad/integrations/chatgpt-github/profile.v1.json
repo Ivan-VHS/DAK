@@ -1,0 +1,55 @@
+{
+  "schema": "vhs.chatgpt-github-profile.v1",
+  "repository": "Ivan-VHS/Kaskad",
+  "domain": "mathematical_research_evidence_and_exact_computation_support",
+  "language": "Reaper",
+  "modules": [
+    "repo_sentinel",
+    "pr_reviewer",
+    "issue_triage",
+    "source_citation_checker",
+    "research_evidence_guard",
+    "proof_status_guard",
+    "exactness_and_rounding_auditor",
+    "reproducibility_reviewer",
+    "claim_graph_consistency",
+    "document_structure_steward",
+    "cross_reference_auditor",
+    "release_readiness",
+    "portfolio_digest",
+    "interactive_research_assistant"
+  ],
+  "triggers": [
+    "pull_request",
+    "issues",
+    "issue_comment",
+    "workflow_run",
+    "workflow_dispatch",
+    "schedule"
+  ],
+  "allowed_actions": [
+    "read.repository",
+    "read.pull_requests",
+    "read.issues",
+    "read.workflow_runs",
+    "read.pull_request_files",
+    "write.issue_comment",
+    "write.step_summary"
+  ],
+  "denied_actions": [
+    "write.repository_content",
+    "push.branch",
+    "merge.pull_request",
+    "enable.auto_merge",
+    "bypass.branch_protection",
+    "change.repository_settings",
+    "change.actions_secrets",
+    "deploy.release",
+    "delete.branch",
+    "change.theorem",
+    "change.proof",
+    "promote.conjecture",
+    "write.remote_memory"
+  ],
+  "domain_guidance": "Kaskad is mathematics-first and documentation-first. Preserve axioms, definitions, statements, proofs, notation, citations, author attribution and epistemic statuses exactly. Distinguish theorem/proof, conjecture, computational observation, finite exhaustive verification, numerical approximation and heuristic. Computation never proves a theorem or upgrades a claim. Review exact arithmetic, overflow, units, precision, rounding mode, error bounds, dataset checksums and reproducibility. Do not rewrite or modify mathematical claims as a side effect of engineering suggestions. New executable support logic must remain within Reaper/Pytyliki ownership; do not add Python/JavaScript validators or test runners."
+}

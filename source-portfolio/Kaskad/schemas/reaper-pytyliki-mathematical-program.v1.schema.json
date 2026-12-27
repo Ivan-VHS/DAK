@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/reaper-pytyliki-mathematical-program.v1.schema.json",
+  "title": "Kaskad Reaper-Pytyliki Four-Block Mathematical Program",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "schema",
+    "program_id",
+    "title",
+    "owner",
+    "theory",
+    "radix",
+    "status",
+    "source_snapshots",
+    "ownership",
+    "blocks",
+    "global_constraints",
+    "references"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "schema": {
+      "const": "schemas/reaper-pytyliki-mathematical-program.v1.schema.json"
+    },
+    "program_id": {
+      "const": "K3-REAPER-PYTYLIKI-MATH-4B"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 20
+    },
+    "owner": {
+      "const": "Ivan-VHS/Kaskad"
+    },
+    "theory": {
+      "const": "Vyunenko K3"
+    },
+    "radix": {
+      "const": 1000
+    },
+    "status": {
+      "enum": [
+        "research_program_with_block_I_formal_specification"
+      ]
+    },
+    "source_snapshots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kaskad",
+        "reaper",
+        "pytyliki"
+      ],
+      "properties": {
+        "kaskad": {
+          "$ref": "#/$defs/sourceSnapshot"
+        },
+        "reaper": {
+          "$ref": "#/$defs/sourceSnapshot"
+        },
+        "pytyliki": {
+          "$ref": "#/$defs/sourceSnapshot"
+        }
+      }
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kaskad",
+        "reaper",
+        "pytyliki"
+      ],
+      "properties": {
+        "kaskad": {
+          "type": "string",
+          "minLength": 20
+        },
+        "reaper": {
+          "type": "string",
+          "minLength": 20
+        },
+        "pytyliki": {
+          "type": "string",
+          "minLength": 20
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/block"
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "I"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/block"
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "II"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/block"
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "III"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/block"
+            },
+            {
+              "properties": {
+                "id": {
+                  "const": "IV"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "items": false
+    },
+    "global_constraints": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 20
+      }
+    },
+    "references": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/reference"
+      }
+    }
+  },
+  "$defs": {
+    "sourceSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "branch",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "specification_status",
+        "upstream_status",
+        "owner",
+        "dependencies",
+        "source_contracts",
+        "deliverables",
+        "acceptance_gates",
+        "implementation_limits"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 8
+        },
+        "specification_status": {
+          "enum": [
+            "specified_in_kaskad",
+            "research_contract_defined",
+            "verification_contract_defined"
+          ]
+        },
+        "upstream_status": {
+          "type": "string",
+          "minLength": 8
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 3
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "I",
+              "II",
+              "III",
+              "IV"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "source_contracts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 8
+          }
+        },
+        "deliverables": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 10
+          }
+        },
+        "acceptance_gates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 10
+          }
+        },
+        "implementation_limits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 10
+          }
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "path",
+        "commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    }
+  }
+}

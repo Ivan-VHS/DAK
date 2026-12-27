@@ -1,0 +1,20 @@
+VENTU_INSTRUMENT_V1
+id=warm-organ-reference
+name=Warm Organ
+family=organ
+partials=16
+inharmonicity=0.0002
+spectral_tilt=0.48
+attack_ms=2.5
+decay_ms=860
+sustain=0.93
+release_ms=390
+transient=0.045
+noise=0.002
+body=0.31
+breath=0.001
+vibrato_cents=0.45
+vibrato_hz=5
+drift_cents=0.55
+detune_cents=1.5
+stereo_spread=0.28

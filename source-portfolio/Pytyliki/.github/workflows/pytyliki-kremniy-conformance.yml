@@ -1,0 +1,107 @@
+name: Pytyliki KREMNIY Conformance v1
+
+on:
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/layout_contract.*"
+      - "src/kremniy_frontend.*"
+      - "src/kremniy_cli.c"
+      - "src/kremniy_elf64.*"
+      - "src/kremniy_x86_64.*"
+      - "src/kremniy_elf64_cli.c"
+      - "src/low_level_contract.h"
+      - "src/flow_contract.h"
+      - "tests/test_layout_contract.c"
+      - "tests/test_kremniy_frontend.c"
+      - "tests/test_kremniy_elf64.c"
+      - "tests/test_kremniy_x86_64.c"
+      - "tests/x86_64_abi_probe.c"
+      - "conformance/kremniy/**"
+      - "contracts/pytyliki-layout.v1.json"
+      - "docs/SPEC_PYTYLIKI_V1.md"
+      - ".github/workflows/pytyliki-kremniy-conformance.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "CMakeLists.txt"
+      - "src/layout_contract.*"
+      - "src/kremniy_frontend.*"
+      - "src/kremniy_cli.c"
+      - "src/kremniy_elf64.*"
+      - "src/kremniy_elf64_cli.c"
+      - "src/low_level_contract.h"
+      - "src/flow_contract.h"
+      - "tests/test_layout_contract.c"
+      - "tests/test_kremniy_frontend.c"
+      - "tests/test_kremniy_elf64.c"
+      - "tests/x86_64_abi_probe.c"
+      - "conformance/kremniy/**"
+      - "contracts/pytyliki-layout.v1.json"
+      - "docs/SPEC_PYTYLIKI_V1.md"
+      - ".github/workflows/pytyliki-kremniy-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-frontend-layout-elf64-abi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate the KREMNIY grammar fixture manifest
+        run: |
+          jq -e '.schema == "pytyliki.kremniy-conformance/v1" and .profile == "pytyliki.kremniy/v1" and .suite_version == "1.0.0" and .frontend_status == "implemented_subset" and .object_emitter_status == "bootstrap_probe"' conformance/kremniy/v1/manifest.json
+          while IFS= read -r fixture; do test -f "conformance/kremniy/v1/$fixture"; done < <(jq -r '.fixtures[].file' conformance/kremniy/v1/manifest.json)
+      - name: Compile the frontend, layout validator, and ELF64 writer
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/layout_contract.c src/kremniy_frontend.c src/kremniy_cli.c -o pytyliki-kremniy
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/kremniy_frontend.c src/layout_contract.c tests/test_kremniy_frontend.c -o kremniy-frontend-tests
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/layout_contract.c tests/test_layout_contract.c -o kremniy-layout-tests
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/kremniy_elf64.c src/kremniy_elf64_cli.c -o pytyliki-elf64
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/kremniy_elf64.c tests/test_kremniy_elf64.c -o kremniy-elf64-tests
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Isrc src/kremniy_x86_64.c tests/test_kremniy_x86_64.c -o kremniy-x86-64-tests
+      - name: Run positive and negative KREMNIY source and layout fixtures
+        run: |
+          ./kremniy-frontend-tests
+          ./kremniy-layout-tests
+          for fixture in conformance/kremniy/v1/valid/*.ptl; do ./pytyliki-kremniy --check "$fixture"; done
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/overlapping-offset.ptl > overlap.txt 2>&1; then echo 'overlapping layout was accepted'; exit 1; fi
+          grep -q PYT-LAYOUT-0006 overlap.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/misaligned-offset.ptl > alignment.txt 2>&1; then echo 'misaligned layout was accepted'; exit 1; fi
+          grep -q PYT-LAYOUT-0005 alignment.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/overlapping-regions.ptl > regions.txt 2>&1; then echo 'overlapping address regions were accepted'; exit 1; fi
+          grep -q KREMNIY-0011 regions.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/port-range-overflow.ptl > port.txt 2>&1; then echo 'out-of-range port region was accepted'; exit 1; fi
+          grep -q KREMNIY-0011 port.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/physical-mmio-alias.ptl > alias.txt 2>&1; then echo 'physical/MMIO alias was accepted'; exit 1; fi
+          grep -q KREMNIY-0011 alias.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/duplicate-irq-vector.ptl > irq.txt 2>&1; then echo 'duplicate IRQ vector was accepted'; exit 1; fi
+          grep -q KREMNIY-0012 irq.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/reserved-irq-vector.ptl > reserved-irq.txt 2>&1; then echo 'reserved IRQ vector was accepted'; exit 1; fi
+          grep -q KREMNIY-0012 reserved-irq.txt
+          if ./pytyliki-kremniy --check conformance/kremniy/v1/invalid/unknown-memory-order.ptl > barrier.txt 2>&1; then echo 'unknown memory order was accepted'; exit 1; fi
+          grep -q KREMNIY-0013 barrier.txt
+      - name: Verify deterministic ELF64 ET_REL generation
+        run: |
+          ./kremniy-elf64-tests
+          ./kremniy-x86-64-tests
+          ./pytyliki-elf64 --output kremniy-probe-a.o
+          ./pytyliki-elf64 --output kremniy-probe-b.o
+          cmp kremniy-probe-a.o kremniy-probe-b.o
+          readelf -h kremniy-probe-a.o | grep -q "Class:.*ELF64"
+          readelf -h kremniy-probe-a.o | grep -q "Type:.*REL (Relocatable file)"
+          readelf -h kremniy-probe-a.o | grep -q "Machine:.*Advanced Micro Devices X86-64"
+          readelf -S kremniy-probe-a.o | grep -q ".symtab"
+          readelf -s kremniy-probe-a.o | grep -q "kremniy_contract_probe"
+          readelf -r kremniy-probe-a.o | grep -q "There are no relocations"
+          objdump -dr kremniy-probe-a.o | grep -q "0x2a"
+      - name: Compile the freestanding x86-64 LP64 ABI probe
+        run: cc -std=c11 -m64 -ffreestanding -fno-stack-protector -Wall -Wextra -Wpedantic -Werror -Isrc -c tests/x86_64_abi_probe.c -o kremniy-abi-probe.o
+      - name: Verify ELF64 class and x86-64 ABI metadata
+        run: |
+          readelf -h kremniy-abi-probe.o | grep -q "Class:.*ELF64"
+          readelf -h kremniy-abi-probe.o | grep -q "Machine:.*Advanced Micro Devices X86-64"
+          objdump -f kremniy-abi-probe.o | grep -q "architecture: i386:x86-64"
+          sha256sum kremniy-probe-a.o kremniy-probe-b.o kremniy-abi-probe.o

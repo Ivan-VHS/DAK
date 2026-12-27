@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/dak.potreby-application.v1.schema.json",
+  "title": "DAK Potreby application manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "id",
+    "name",
+    "domain",
+    "owner",
+    "control_language",
+    "native_runtime",
+    "shared_engine",
+    "reaper_policy",
+    "mora_panel",
+    "category",
+    "capabilities",
+    "execution",
+    "maturity",
+    "originality"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.potreby-application.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "const": "potreby"
+    },
+    "name": {
+      "const": "Potreby"
+    },
+    "display_name": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "domain": {
+      "const": "gaming/fighting"
+    },
+    "owner": {
+      "const": "DAK"
+    },
+    "control_language": {
+      "const": "Reaper"
+    },
+    "native_runtime": {
+      "const": "dak_potreby_combat"
+    },
+    "shared_engine": {
+      "const": "dak_game_engine"
+    },
+    "reaper_policy": {
+      "const": "policy/specs/gaming/potreby.rpr"
+    },
+    "mora_panel": {
+      "const": "ecosystem/mora/app.js#potreby"
+    },
+    "category": {
+      "const": "games"
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface",
+        "native_process_launch",
+        "requires_user_consent",
+        "privileged_access"
+      ],
+      "properties": {
+        "surface": {
+          "const": "mora-panel"
+        },
+        "native_process_launch": {
+          "enum": [
+            "not-implemented",
+            "capability-broker-qualified"
+          ]
+        },
+        "requires_user_consent": {
+          "const": true
+        },
+        "privileged_access": {
+          "const": false
+        }
+      }
+    },
+    "maturity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "combat_core",
+        "reaper_policy",
+        "mora_discovery",
+        "native_session_service",
+        "renderer",
+        "audio_service",
+        "online_services"
+      ],
+      "properties": {
+        "combat_core": {
+          "enum": [
+            "planned",
+            "source-integrated",
+            "verified"
+          ]
+        },
+        "reaper_policy": {
+          "enum": [
+            "planned",
+            "source-integrated",
+            "verified"
+          ]
+        },
+        "mora_discovery": {
+          "enum": [
+            "planned",
+            "source-integrated",
+            "verified"
+          ]
+        },
+        "native_session_service": {
+          "enum": [
+            "not-implemented",
+            "source-integrated",
+            "verified"
+          ]
+        },
+        "renderer": {
+          "enum": [
+            "not-implemented",
+            "source-integrated",
+            "verified"
+          ]
+        },
+        "audio_service": {
+          "enum": [
+            "not-implemented",
+            "intent-only",
+            "source-integrated",
+            "verified"
+          ]
+        },
+        "online_services": {
+          "enum": [
+            "not-implemented",
+            "source-integrated",
+            "verified"
+          ]
+        }
+      }
+    },
+    "originality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "characters",
+        "visual_assets",
+        "third_party_game_assets",
+        "third_party_code"
+      ],
+      "properties": {
+        "characters": {
+          "const": "original-roster-v1"
+        },
+        "visual_assets": {
+          "type": "string"
+        },
+        "third_party_game_assets": {
+          "const": "prohibited"
+        },
+        "third_party_code": {
+          "const": "license-and-provenance-required"
+        }
+      }
+    }
+  }
+}

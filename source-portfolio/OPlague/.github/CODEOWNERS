@@ -1,0 +1,12 @@
+# Repository-level ownership.
+# Changes across the repository are reviewed by its maintainer.
+/oplague/ @Ivan-VHS
+/tools/ @Ivan-VHS
+/crates/ @Ivan-VHS
+/schemas/ @Ivan-VHS
+/integrations/ @Ivan-VHS
+/federation/ @Ivan-VHS
+/docs/ @Ivan-VHS
+/tests/ @Ivan-VHS
+/.github/ @Ivan-VHS
+* @Ivan-VHS

@@ -1,0 +1,42 @@
+name: VentuSample SaaS audio workspace conformance
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths: ["automation/reaper/saas_audio_workspace.rpr", "automation/reaper/saas_audio_workspace_tests.rpr", ".github/workflows/reaper-saas-audio-workspace.yml", ".ecosystem/component.json", "mora/theme.json", "src/mora_theme.hpp", "src/mainwindow.cpp", "tests/test_ui_materials.cpp", "docs/MORA_DESIGN_SYSTEM.md", "assets/identity/mora-icons.svg", "docs/MORA_ICONOGRAPHY.md"]
+  pull_request:
+    paths: ["automation/reaper/saas_audio_workspace.rpr", "automation/reaper/saas_audio_workspace_tests.rpr", ".github/workflows/reaper-saas-audio-workspace.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 078861783000f4c5cf943b208faf6ad43679e757
+          path: _deps/Reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check policy and regression sources
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check automation/reaper/saas_audio_workspace.rpr
+          python -m reaper --check automation/reaper/saas_audio_workspace_tests.rpr
+      - name: Execute policy regression suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper automation/reaper/saas_audio_workspace_tests.rpr | tee policy-tests.txt
+          grep -qx "VENTUSAMPLE_SAAS_AUDIO_WORKSPACE_V1:PASS" policy-tests.txt
+          python -m reaper --engine vm automation/reaper/saas_audio_workspace_tests.rpr

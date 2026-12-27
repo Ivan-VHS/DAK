@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/color-harmony-claims.v1.schema.json",
+  "title": "Kaskad CASCADE-H claim register v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "system",
+    "policy",
+    "claims"
+  ],
+  "properties": {
+    "schema": {
+      "const": "kaskad.color-harmony.claims/v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "system": {
+      "const": "CASCADE-H"
+    },
+    "policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "statement",
+          "assumptions",
+          "proof_obligation",
+          "status",
+          "evidence_class"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CH-THM-00[1-5]$"
+          },
+          "kind": {
+            "enum": [
+              "conditional_theorem",
+              "limit_statement"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proof_obligation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "formal_statement_recorded_proof_not_independently_reviewed",
+              "proof_from_definition_pending_independent_review"
+            ]
+          },
+          "evidence_class": {
+            "const": "mathematical"
+          }
+        }
+      }
+    }
+  }
+}

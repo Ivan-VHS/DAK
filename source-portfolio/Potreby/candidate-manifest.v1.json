@@ -1,0 +1,41 @@
+{
+  "schema": "potreby.library-art-candidates.v1",
+  "archive_sha256": "29212037be7451e9787eb6397373bb3951bdb7baeb2734f585e5b623567121b2",
+  "runtime_approved": false,
+  "selectable_roster_slots": 15,
+  "assets": [
+    {
+      "source_path": "Art/Original-User-Sheets/existing-15-fighters-source.webp",
+      "staged_path": "source-sheets/existing-15-fighters-source.webp",
+      "sha256": "90a95d670d6cb47e606547f9c91c4a9ee169c250a903bdb339a7127dde94f72d",
+      "size_bytes": 92522,
+      "kind": "user-source-sheet",
+      "admission": "candidate-only-not-runtime"
+    },
+    {
+      "source_path": "Art/Processed-Fighter-Atlases/roster-01-15.png",
+      "staged_path": "atlases/roster-01-15.png",
+      "sha256": "c752b78e86de7e1a87391a94dbe672679476dae1db081b65f5844655c0ec1657",
+      "size_bytes": 174603,
+      "kind": "processed-source-atlas",
+      "admission": "candidate-only-not-runtime"
+    }
+  ],
+  "exclusions": [
+    {
+      "path": "Art/Original-User-Sheets/new-15-fighters-source.webp",
+      "reason": "not part of the approved 15-fighter roster"
+    },
+    {
+      "path": "Art/Processed-Fighter-Atlases/roster-16-30.png",
+      "reason": "not part of the approved 15-fighter roster"
+    }
+  ],
+  "qa_required": [
+    "bind source cells to the current stable fighter IDs",
+    "check silhouette and proportion consistency",
+    "check alpha fringe and edge quality",
+    "review character identity against the canonical design authority",
+    "create and validate per-frame animation clips before runtime admission"
+  ]
+}

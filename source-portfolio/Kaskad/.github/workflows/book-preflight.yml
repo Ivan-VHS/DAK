@@ -1,0 +1,61 @@
+name: Kaskad book editorial preflight
+
+on:
+  pull_request:
+    paths:
+      - "book/**"
+      - "docs/VYUNENKO_THEORY.md"
+      - "docs/K3_CANONICAL_SYNTAX.md"
+      - "docs/K3_COUNTEREXAMPLES_AND_BOUNDARIES.md"
+      - "docs/CLASSICAL_MATHEMATICS_CROSSWALK.md"
+      - "docs/KASKAD_INSTITUTE_CHARTER.md"
+      - "docs/ATTRIBUTION_AND_RIGHTS.md"
+      - "AUTHORS.md"
+      - "LICENSE"
+      - "scripts/validate-book-edition.mjs"
+      - ".github/workflows/book-preflight.yml"
+  push:
+    branches: [main]
+    paths:
+      - "book/**"
+      - "docs/VYUNENKO_THEORY.md"
+      - "docs/K3_CANONICAL_SYNTAX.md"
+      - "docs/K3_COUNTEREXAMPLES_AND_BOUNDARIES.md"
+      - "docs/CLASSICAL_MATHEMATICS_CROSSWALK.md"
+      - "docs/KASKAD_INSTITUTE_CHARTER.md"
+      - "docs/ATTRIBUTION_AND_RIGHTS.md"
+      - "AUTHORS.md"
+      - "LICENSE"
+      - "scripts/validate-book-edition.mjs"
+      - ".github/workflows/book-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  editorial-preflight:
+    name: Validate and assemble the K3 editorial manuscript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the exact source revision
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      - name: Validate the edition passport and source map
+        run: node scripts/validate-book-edition.mjs --check
+
+      - name: Assemble the review manuscript and provenance manifest
+        run: node scripts/validate-book-edition.mjs --build
+
+      - name: Upload the editorial review artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: kaskad-k3-volume-01-editorial-draft
+          path: book/build/
+          if-no-files-found: error
+          retention-days: 14

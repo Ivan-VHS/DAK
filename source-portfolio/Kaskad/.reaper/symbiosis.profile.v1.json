@@ -1,0 +1,76 @@
+{
+  "schema": "ivan-vhs.repo-lang-symbiosis.profile.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "kaskad",
+    "full_name": "Ivan-VHS/Kaskad",
+    "project_name": "Kaskad"
+  },
+  "role": "Mathematical research repository for the K3 positional system",
+  "language_surfaces": [
+    {
+      "name": "K3 positional notation",
+      "kind": "domain-language",
+      "maturity": "implemented",
+      "role": "Canonical finite positional representation and operations"
+    },
+    {
+      "name": "Python",
+      "kind": "reference-package",
+      "maturity": "implemented",
+      "role": "Exact finite K3 reference implementation"
+    },
+    {
+      "name": "C",
+      "kind": "native-tools",
+      "maturity": "partial",
+      "role": "Native research utilities"
+    }
+  ],
+  "domain": {
+    "id": "k3-mathematical-research",
+    "summary": "Definitions, formal claims, proof obligations, counterexamples and reproducible finite computation."
+  },
+  "language_to_repository": {
+    "status": "implemented",
+    "contracts": [
+      {
+        "id": "kaskad.k3.syntax.v1",
+        "summary": "Define canonical K3 finite representations and operations with reproducible evidence.",
+        "binding": "k3-parser-and-arithmetic",
+        "maturity": "implemented",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "repository_to_language": {
+    "status": "specified_only",
+    "target_surfaces": [
+      "Reaper mathematical-artifact input"
+    ],
+    "exports": [
+      {
+        "id": "repo.kaskad.math-artifact",
+        "summary": "Expose definitions, assumptions and finite evidence as immutable mathematical artifacts; no runtime dependency.",
+        "binding": "mathematical-artifact",
+        "maturity": "specified_only",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "task_evolution": {
+    "mode": "proposal-first",
+    "live_grammar_mutation": false,
+    "apply_stage": "reviewed-build-time",
+    "required_evidence": [
+      "base_revision",
+      "patch_sha256",
+      "conformance_test_ids",
+      "review_evidence_id"
+    ]
+  }
+}

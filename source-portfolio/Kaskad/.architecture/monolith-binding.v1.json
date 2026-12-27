@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/.architecture/monolith-binding.v1.schema.json",
+  "schema": "ivhs.monolith-binding.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kaskad",
+  "standard": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/IVHS_MONOLITHIC_PLATFORM_STANDARD_V1.md",
+    "version": "1.0.0"
+  },
+  "architecture_style": "modular-monolith",
+  "portfolio_role": "Canonical mathematical research and scientific-computing environment for K3 formal definitions, proofs, experiments and publications.",
+  "canonical_capabilities": [
+    "K3-mathematics",
+    "formal-research-records",
+    "proof-obligations",
+    "numerical-experiments",
+    "scientific-computing-workflows"
+  ],
+  "forbidden_duplicate_capabilities": [
+    "general-programming-language",
+    "OS-kernel",
+    "audio-runtime",
+    "generic-task-and-memo-storage"
+  ],
+  "module_model": {
+    "composition_root": "Kaskad Studio/research-workflow composition root over the K3 and scientific modules.",
+    "layers": [
+      "formal-domain-and-k3",
+      "proof-and-validation",
+      "numerical-computing",
+      "visualization-and-publication-adapters",
+      "tests-and-reproducibility"
+    ],
+    "dependency_rule": "acyclic; dependencies point inward; adapters and hosts depend on domain contracts"
+  },
+  "runtime_boundaries": [
+    "Definitions, claims, proof obligations and computed evidence must retain traceable provenance.",
+    "Numerical experiments are distinct from formal proofs and must label approximation, precision and assumptions.",
+    "A GUI or website preview must not be represented as proof execution unless an executable verifier produces evidence."
+  ],
+  "integration_contracts": [
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "purpose": "Use compiler/toolchain capabilities only through an explicit versioned language or build contract.",
+      "boundary": "Kaskad owns mathematical semantics and exact reference behavior; Reaper owns language semantics."
+    },
+    {
+      "peer": "Ivan-VHS/DAK",
+      "purpose": "Publish Kaskad Studio as a project application when a supported application manifest is available.",
+      "boundary": "Manifest and package boundary; DAK owns OS and desktop policy."
+    }
+  ],
+  "migration_gates": [
+    "inventory-files-targets-modules-and-consumers",
+    "assign-one-canonical-owner-per-capability",
+    "publish-versioned-contracts-for-cross-repository-exchange",
+    "validate-acyclic-module-dependency-graph",
+    "run-focused-tests-and-old-new-parity-checks",
+    "verify-clean-build-and-runtime-security-boundaries",
+    "retire-duplicates-only-after-consumer-migration-evidence"
+  ],
+  "status": "governance-binding-added; implementation-inventory-required"
+}

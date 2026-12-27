@@ -1,0 +1,40 @@
+name: VHS language integration
+
+on:
+  pull_request:
+    paths:
+      - "vhs/**"
+      - ".github/workflows/vhs-language-integration.yml"
+  push:
+    branches: ["feat/**"]
+    paths:
+      - "vhs/**"
+      - ".github/workflows/vhs-language-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: feat/vhs-language-stack-v1
+          path: _deps/Reaper
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check and execute the Reaper-authored contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          python -m reaper --check vhs/tests/sonic_language.rpr
+          python -m reaper vhs/tests/sonic_language.rpr | tee vhs-contract.txt
+          grep -qx "VENTUSAMPLE_SONIC_LANGUAGE_OK" vhs-contract.txt

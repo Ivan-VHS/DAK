@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/VentuSample/blob/main/schemas/ventusample.live-humanizer-133.v1.schema.json",
+  "title": "VentuSample Live Humanizer 133 Registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "source",
+    "execution",
+    "parameter_contract",
+    "families",
+    "modules"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ventusample.live-humanizer-133.v1"
+    },
+    "version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "source": {
+      "type": "object"
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "const": "offline_audio_dsp"
+        },
+        "owner": {
+          "const": "VentuSample"
+        },
+        "orchestrator": {
+          "const": "Reaper"
+        },
+        "real_time_callback": {
+          "const": false
+        }
+      },
+      "required": [
+        "mode",
+        "owner",
+        "orchestrator",
+        "real_time_callback"
+      ]
+    },
+    "parameter_contract": {
+      "type": "object"
+    },
+    "families": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 133,
+      "maxItems": 133,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "id",
+          "name",
+          "description_ru",
+          "family",
+          "family_index",
+          "parameter_defaults"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 133
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description_ru": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "family_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "parameter_defaults": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              }
+            ],
+            "items": false,
+            "minItems": 5,
+            "maxItems": 5
+          }
+        }
+      }
+    }
+  }
+}

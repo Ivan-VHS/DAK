@@ -1,0 +1,94 @@
+{
+  "schema": "ivhs.native-visual-concept.v1",
+  "version": "2027.1",
+  "product": "OPlague",
+  "status": "visual-concept-not-runtime-verified",
+  "figma_sources": [
+    {
+      "name": "Reaper Application Windows",
+      "file_key": "eVrKE5zXo7xUqgss6bQ5Ub"
+    },
+    {
+      "name": "Mora OS native",
+      "file_key": "VEB2C0YtVYwtbdRxY677D0"
+    }
+  ],
+  "palette": {
+    "bg": "#080A12",
+    "surface": "#111A2B",
+    "raised": "#172643",
+    "line": "#29436F",
+    "text": "#F1F4F8",
+    "muted": "#A6B1C3",
+    "accent": "#247BA0",
+    "second": "#0A2463",
+    "good": "#4BC89C",
+    "warn": "#FFE600"
+  },
+  "geometry": {
+    "base_grid_px": 8,
+    "radii_px": {
+      "control": 8,
+      "card": 14,
+      "window": 18
+    },
+    "spacing_px": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      40,
+      48
+    ],
+    "reference_canvas": {
+      "width": 1920,
+      "height": 1200
+    },
+    "navigation_rail_px": 252
+  },
+  "typography": {
+    "family": "Inter, Segoe UI, system-ui, sans-serif",
+    "scale_px": [
+      9,
+      10,
+      11,
+      13,
+      19,
+      25,
+      34
+    ]
+  },
+  "materials": {
+    "content_surfaces": "opaque",
+    "overlays": "reserved for navigation and non-content utility",
+    "reduced_transparency": "opaque raised surface"
+  },
+  "accessibility": {
+    "minimum_text_contrast": 4.5,
+    "color_not_only_status": true,
+    "keyboard_focus": "2 px accent outline",
+    "reduced_motion": "replace spatial transitions with opacity/state changes",
+    "text_scaling": "preserve hierarchy and reflow cards"
+  },
+  "native_stack": "Rust / Slint native desktop; preserve action-enabled and read-only boundaries.",
+  "application_surfaces": [
+    "Overview",
+    "Device explorer",
+    "Packages",
+    "Compatibility",
+    "Evidence",
+    "Reports",
+    "DEVICES",
+    "PACKAGES",
+    "EVIDENCE",
+    "POLICY"
+  ],
+  "constraints": [
+    "Inspection surfaces remain read-only unless a real action is explicitly enabled.",
+    "Never imply unverified device, package or signature results."
+  ],
+  "asset_policy": "Use repository-owned or properly licensed imagery only. Domain logic and authenticated action boundaries remain authoritative.",
+  "preview_svg": "oplague-native-concept.svg"
+}

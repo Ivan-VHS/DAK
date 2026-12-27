@@ -1,0 +1,192 @@
+{
+  "schema": "ivhs.product-core-audit.v1",
+  "version": 1,
+  "audited_at": "2026-12-22",
+  "repository": "Ivan-VHS/VentuSample",
+  "branch": "feat/product-core-audit-v1",
+  "main_application": {
+    "name": "VentuSample Studio",
+    "entrypoint": "src/main.cpp",
+    "role": "Главная аудиостанция для проектов, генерации, семплирования, DSP, маршрутизации и экспорта."
+  },
+  "selection_policy": "Выбраны 10–22 доменных подсистемы, которые формируют самостоятельную ценность главного приложения; каталоги, темы и CI-инструменты не считаются отдельными пользовательскими продуктами.",
+  "evidence_sources": [
+    "README.md",
+    "PRODUCT_SYSTEM.md",
+    "CONTROL_CENTER.md",
+    "control-center/catalog.json"
+  ],
+  "status_legend": {
+    "primary": "В каталоге отмечено как primary; это не равнозначно release-verified.",
+    "host": "Host-side приложение/поверхность существует; native OS/runtime готовность этим не доказывается.",
+    "partial": "Реализация обозначена как частичная.",
+    "tool": "Вспомогательный инструмент или команда.",
+    "docs": "Документ, контракт, каталог или спецификация; самостоятельный runtime не подтверждён."
+  },
+  "application_level_acceptance": [
+    "Единый versioned API и схема данных; UI не дублирует доменную логику.",
+    "Полный пользовательский workflow: создать, открыть, изменить, сохранить, экспортировать/восстановить собственные данные.",
+    "Состояния loading/empty/error/permission-denied/offline/recovery и стабильные коды ошибок.",
+    "Позитивные, негативные, граничные и миграционные тесты; воспроизводимый CI gate.",
+    "Документация, упаковка, backward-compatibility и доказательство запуска на заявленных платформах."
+  ],
+  "audit_notes": [
+    "VentuSample — единственный репозиторий-владелец аудио/DSP в экосистеме. Offline renderer и local playback должны оставаться раздельными."
+  ],
+  "selected_module_count": 13,
+  "modules": [
+    {
+      "priority": 1,
+      "id": "studio",
+      "name": "Studio Workspace",
+      "observed_status": "host",
+      "source_paths": [
+        "src/main.cpp",
+        "src/mainwindow.cpp"
+      ],
+      "product_role": "Единое рабочее место с проектами и вкладками аудио-инструментов.",
+      "next_productization_step": "Сквозная сохранность проектов, undo/history, asset lifecycle и восстановление сессии."
+    },
+    {
+      "priority": 2,
+      "id": "projects",
+      "name": "Project and Session Manager",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "PRODUCT_SYSTEM.md"
+      ],
+      "product_role": "Проектный граф, исходники, пресеты, история и рабочие состояния.",
+      "next_productization_step": "Версионированная project schema и atomic save/recovery."
+    },
+    {
+      "priority": 3,
+      "id": "crate",
+      "name": "Crate Browser",
+      "observed_status": "partial",
+      "source_paths": [
+        "modules",
+        "src"
+      ],
+      "product_role": "Локальная библиотека sample packs и аудио-ассетов.",
+      "next_productization_step": "Теги, поиск, fingerprint, preview, import и безопасное управление файлами."
+    },
+    {
+      "priority": 4,
+      "id": "chop",
+      "name": "Chop Desk and Sample Mapping",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "modules"
+      ],
+      "product_role": "Слайсинг, transient markers и mapping на sampler.",
+      "next_productization_step": "Non-destructive edits, waveform data, slice metadata и round-trip tests."
+    },
+    {
+      "priority": 5,
+      "id": "generator",
+      "name": "Deterministic Generator",
+      "observed_status": "primary",
+      "source_paths": [
+        "src/generator.cpp"
+      ],
+      "product_role": "Воспроизводимая генерация на основе seed и параметров.",
+      "next_productization_step": "Стабильный seed contract, parameter bounds, golden tests и pack manifests."
+    },
+    {
+      "priority": 6,
+      "id": "pocket",
+      "name": "Pocket Editor and Groove",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "modules"
+      ],
+      "product_role": "Patterns, timing, swing и groove editing.",
+      "next_productization_step": "Редактируемая сетка, snap/quantize, undo и export/import."
+    },
+    {
+      "priority": 7,
+      "id": "tone",
+      "name": "Tone Lab and Sampler",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/audio_suite.cpp",
+        "src"
+      ],
+      "product_role": "Playback voices, envelopes, filters, modulation и sample maps.",
+      "next_productization_step": "Сохранение instrument state и bounded voice management."
+    },
+    {
+      "priority": 8,
+      "id": "dsp",
+      "name": "Native DSP Engine",
+      "observed_status": "primary",
+      "source_paths": [
+        "src/native_dsp/block_engine.c"
+      ],
+      "product_role": "Блочная DSP-обработка и измерительные primitives.",
+      "next_productization_step": "Numerical tests, denormal/NaN handling, bounded block sizes и real-time safety review."
+    },
+    {
+      "priority": 9,
+      "id": "plugins",
+      "name": "Plugin Manager",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/plugin_manager.cpp"
+      ],
+      "product_role": "Discovery, validation, lifecycle и управление эффектами.",
+      "next_productization_step": "Plugin ABI/version checks, crash isolation и host-specific validation."
+    },
+    {
+      "priority": 10,
+      "id": "routing",
+      "name": "Stochastic Routing",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/stochastic_routing.cpp"
+      ],
+      "product_role": "Воспроизводимая маршрутизация сигналов и эффектов.",
+      "next_productization_step": "Seeded routing graph, cycle validation, deterministic replay."
+    },
+    {
+      "priority": 11,
+      "id": "meters",
+      "name": "Meter Room and Analysis",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/project_quality.cpp",
+        "src"
+      ],
+      "product_role": "Peak/RMS/loudness и spectral/project diagnostics.",
+      "next_productization_step": "Согласовать единицы, true-peak assumptions, windowing и golden fixtures."
+    },
+    {
+      "priority": 12,
+      "id": "playback",
+      "name": "Playback Deck",
+      "observed_status": "partial",
+      "source_paths": [
+        "PRODUCT_SYSTEM.md",
+        "src"
+      ],
+      "product_role": "Локальное audition через выбранный system output.",
+      "next_productization_step": "Проверить device switch, decoder error, transport state и separation от offline renderer."
+    },
+    {
+      "priority": 13,
+      "id": "render",
+      "name": "Print Queue and Render Receipts",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/generator.cpp",
+        "src",
+        "PRODUCT_SYSTEM.md"
+      ],
+      "product_role": "Offline deterministic rendering и export.",
+      "next_productization_step": "Receipt должен фиксировать graph, seed, параметры, версию и output hash; render не зависит от preview playback."
+    }
+  ]
+}

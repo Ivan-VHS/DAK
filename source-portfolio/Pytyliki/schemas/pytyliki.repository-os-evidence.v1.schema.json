@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ivan-vhs:repository-os:pytyliki-evidence:v1",
+  "title": "Pytyliki Repository OS evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "producer",
+    "target",
+    "captured_at",
+    "mode",
+    "operation",
+    "outcome",
+    "observations",
+    "limitations",
+    "side_effects"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pytyliki.repository-os-evidence.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "repository",
+        "adapter_version",
+        "commit"
+      ],
+      "properties": {
+        "name": {
+          "const": "Pytyliki"
+        },
+        "repository": {
+          "const": "Ivan-VHS/Pytyliki"
+        },
+        "adapter_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{7,40}$"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "reference"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "apt_repository",
+            "rpm_repository",
+            "custom_repository",
+            "mirror",
+            "snapshot"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "suite": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "architecture": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "mode": {
+      "const": "read_only"
+    },
+    "operation": {
+      "enum": [
+        "inventory",
+        "parse_metadata",
+        "verify_integrity",
+        "verify_signature",
+        "dependency_graph",
+        "snapshot_create",
+        "snapshot_compare",
+        "mirror_compare"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "fail",
+        "indeterminate",
+        "partial",
+        "unavailable",
+        "not_checked"
+      ]
+    },
+    "observations": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject",
+          "kind",
+          "outcome",
+          "detail"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "kind": {
+            "enum": [
+              "package",
+              "package_version",
+              "artifact",
+              "index",
+              "signature",
+              "signing_key",
+              "dependency",
+              "snapshot",
+              "mirror_difference",
+              "freshness"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "pass",
+              "fail",
+              "indeterminate",
+              "unavailable",
+              "not_checked"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "signature_status": {
+            "enum": [
+              "not_applicable",
+              "not_checked",
+              "valid",
+              "invalid",
+              "unknown",
+              "unavailable"
+            ]
+          },
+          "related_subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4096
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "side_effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository_modified",
+        "package_installed",
+        "key_imported",
+        "source_executed"
+      ],
+      "properties": {
+        "repository_modified": {
+          "const": false
+        },
+        "package_installed": {
+          "const": false
+        },
+        "key_imported": {
+          "const": false
+        },
+        "source_executed": {
+          "const": false
+        },
+        "export_written": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

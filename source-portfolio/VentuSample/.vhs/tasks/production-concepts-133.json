@@ -1,0 +1,15 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "production-concepts-133",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp20",
+  "selected_languages": [
+    "c",
+    "cpp20",
+    "json",
+    "markdown"
+  ],
+  "rationale": "A C++20 catalogue API is added within VentuSample's declared audio-domain exception; a tested C11 identifier guard provides the native boundary. JSON task metadata and Markdown documentation describe the implementation and maturity evidence. The GitHub Languages API endpoint was not exposed by the connected repository interface during this task; the selected set is based on the exact changed source and artifact types."
+}

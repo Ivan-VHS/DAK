@@ -1,0 +1,30 @@
+# ChatGPT x GitHub Fabric v1 - VentuSample offline-audio policy.
+# The assistant is never dispatched from realtime callbacks or DSP workers.
+export make CGHF_SCHEMA := "vhs.chatgpt-github-profile.v1"
+export make CGHF_REPOSITORY := "Ivan-VHS/VentuSample"
+export make CGHF_DOMAIN := "offline_audio_generation_dsp_sample_and_music_workflows"
+export make CGHF_MODULES := ["repo_sentinel", "pr_reviewer", "issue_triage", "ci_failure_diagnoser", "offline_audio_review", "dsp_regression_radar", "sample_pack_consistency", "audio_format_compatibility", "loudness_policy_auditor", "deterministic_render_guard", "documentation_steward", "release_readiness", "architecture_drift", "portfolio_digest", "interactive_repository_assistant"]
+export make CGHF_TRIGGERS := ["pull_request", "issues", "issue_comment", "workflow_run", "workflow_dispatch", "schedule"]
+export make CGHF_ALLOWED_ACTIONS := ["read.repository", "read.pull_requests", "read.issues", "read.workflow_runs", "read.pull_request_files", "write.issue_comment", "write.step_summary"]
+export make CGHF_DENIED_ACTIONS := ["write.repository_content", "push.branch", "merge.pull_request", "enable.auto_merge", "bypass.branch_protection", "change.repository_settings", "change.actions_secrets", "deploy.release", "delete.branch", "audio_device.control", "realtime_callback_network", "write.audio_output_device", "write.remote_memory"]
+export make CGHF_HUMAN_GATED_ACTIONS := ["write.repository_content", "push.branch", "merge.pull_request", "enable.auto_merge", "change.repository_settings", "change.actions_secrets", "deploy.release", "audio_device.control", "write.audio_output_device"]
+
+export craft cghf_module_known(module_id) {
+    when kind(module_id) != "text" { yield false }
+    yield contains(CGHF_MODULES, module_id)
+}
+export craft cghf_trigger_allowed(trigger) {
+    when kind(trigger) != "text" { yield false }
+    yield contains(CGHF_TRIGGERS, trigger)
+}
+export craft cghf_action_allowed(action) {
+    when kind(action) != "text" { yield false }
+    yield contains(CGHF_ALLOWED_ACTIONS, action) and not contains(CGHF_DENIED_ACTIONS, action)
+}
+export craft cghf_action_requires_human(action) {
+    when kind(action) != "text" { yield false }
+    yield contains(CGHF_HUMAN_GATED_ACTIONS, action)
+}
+export craft cghf_profile_record() {
+    yield [CGHF_SCHEMA, CGHF_REPOSITORY, CGHF_DOMAIN, CGHF_MODULES, CGHF_TRIGGERS, CGHF_ALLOWED_ACTIONS, CGHF_DENIED_ACTIONS, CGHF_HUMAN_GATED_ACTIONS]
+}

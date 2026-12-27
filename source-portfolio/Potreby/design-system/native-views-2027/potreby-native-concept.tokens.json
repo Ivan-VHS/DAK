@@ -1,0 +1,95 @@
+{
+  "schema": "ivhs.native-visual-concept.v1",
+  "version": "2027.1",
+  "product": "Potreby",
+  "status": "visual-concept-not-runtime-verified",
+  "figma_sources": [
+    {
+      "name": "POTREBY Arcade Fighting Game Visual Production",
+      "file_key": "RmVJLmtNn4IjT7XuSSBuAE"
+    },
+    {
+      "name": "Reaper Application Windows",
+      "file_key": "eVrKE5zXo7xUqgss6bQ5Ub"
+    }
+  ],
+  "palette": {
+    "bg": "#08090B",
+    "surface": "#141618",
+    "raised": "#202326",
+    "line": "#343A3E",
+    "text": "#F3F2EA",
+    "muted": "#93989B",
+    "accent": "#FFC915",
+    "second": "#24B5C8",
+    "good": "#52B77A",
+    "warn": "#8756C9"
+  },
+  "geometry": {
+    "base_grid_px": 8,
+    "radii_px": {
+      "control": 8,
+      "card": 14,
+      "window": 18
+    },
+    "spacing_px": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      40,
+      48
+    ],
+    "reference_canvas": {
+      "width": 1920,
+      "height": 1200
+    },
+    "navigation_rail_px": 252
+  },
+  "typography": {
+    "family": "Inter, Segoe UI, system-ui, sans-serif",
+    "scale_px": [
+      9,
+      10,
+      11,
+      13,
+      19,
+      25,
+      34
+    ]
+  },
+  "materials": {
+    "content_surfaces": "opaque",
+    "overlays": "reserved for navigation and non-content utility",
+    "reduced_transparency": "opaque raised surface"
+  },
+  "accessibility": {
+    "minimum_text_contrast": 4.5,
+    "color_not_only_status": true,
+    "keyboard_focus": "2 px accent outline",
+    "reduced_motion": "replace spatial transitions with opacity/state changes",
+    "text_scaling": "preserve hierarchy and reflow cards"
+  },
+  "native_stack": "Native C/C++ game surface; deterministic simulation and pixel-coordinate contract.",
+  "application_surfaces": [
+    "Main menu",
+    "Fighter select",
+    "Stage select",
+    "Training",
+    "Match history",
+    "Settings",
+    "ROSTER",
+    "MARTIAL ARTS",
+    "COMBAT LOOP",
+    "WINDOWS"
+  ],
+  "constraints": [
+    "Use local/licensed fighter art and atlas sources only.",
+    "Ivan uses yellow identity; Mora has a separate violet signature.",
+    "The concept does not claim renderer integration."
+  ],
+  "asset_policy": "Use repository-owned or properly licensed imagery only. Domain logic and authenticated action boundaries remain authoritative.",
+  "preview_svg": "potreby-native-concept.svg"
+}

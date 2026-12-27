@@ -1,0 +1,28 @@
+{
+  "schema": "ivhs.free-sdk-adoption.v1",
+  "repository": "Ivan-VHS/Potreby",
+  "project_role": "Tactical fighting game; canonical playable build remains native C++20/X11",
+  "canonical_policy": "https://github.com/Ivan-VHS/Reaper/blob/main/applications/toolforge/free_sdk_registry.rpr",
+  "adoption_status": "inventory_only_unlinked",
+  "selected_dependencies": [],
+  "candidates": [
+    {
+      "id": "sdl3",
+      "purpose": "Potential portable input/window/audio backend if cross-platform delivery becomes a target",
+      "status": "candidate_not_installed",
+      "gate": "preserve current combat/input timing and pass deterministic gameplay parity tests"
+    },
+    {
+      "id": "raylib",
+      "purpose": "Alternative rendering/input host candidate for a separate prototype, not a drop-in replacement for current X11 renderer",
+      "status": "candidate_not_installed",
+      "gate": "compare pixel output, input sampling and frame pacing before any migration"
+    }
+  ],
+  "constraints": [
+    "The existing X11/C++20 game remains the canonical playable path until parity evidence justifies a replacement.",
+    "Do not replace game loop, collision, combat resolution or timing merely to adopt a library.",
+    "No SDK is linked or bundled by this profile.",
+    "Keep game content/assets under their existing project-specific rights and attribution rules."
+  ]
+}

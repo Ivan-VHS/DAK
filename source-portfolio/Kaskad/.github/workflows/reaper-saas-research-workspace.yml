@@ -1,0 +1,42 @@
+name: Kaskad SaaS research workspace conformance
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths: ["research/tenant_workspace.rpr", "tests/tenant_workspace_tests.rpr", ".github/workflows/reaper-saas-research-workspace.yml", ".ecosystem/component.json", "mora/theme.json", "assets/identity/tokens.css", "site/styles.css", "docs/MORA_DESIGN_SYSTEM.md", "assets/identity/mora-icons.svg", "docs/MORA_ICONOGRAPHY.md"]
+  pull_request:
+    paths: ["research/tenant_workspace.rpr", "tests/tenant_workspace_tests.rpr", ".github/workflows/reaper-saas-research-workspace.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 078861783000f4c5cf943b208faf6ad43679e757
+          path: _deps/Reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check policy and regression sources
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check research/tenant_workspace.rpr
+          python -m reaper --check tests/tenant_workspace_tests.rpr
+      - name: Execute policy regression suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper tests/tenant_workspace_tests.rpr | tee policy-tests.txt
+          grep -qx "KASKAD_SAAS_RESEARCH_WORKSPACE_V1:PASS" policy-tests.txt
+          python -m reaper --engine vm tests/tenant_workspace_tests.rpr

@@ -1,0 +1,57 @@
+{
+  "schema": "vhs.feature-adoption.v1",
+  "portfolio": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/VHS_ECOSYSTEM_2035_FEATURE_PORTFOLIO.md"
+  },
+  "repository": "Ivan-VHS/Pytyliki",
+  "features": [
+    {
+      "id": "PYT-01",
+      "name": "Benchmark Regression Gate",
+      "status": "implemented_in_branch",
+      "module": "src/benchmark_regression.c",
+      "tests": "tests/test_benchmark_regression.c"
+    },
+    {
+      "id": "PYT-02",
+      "name": "CPU Topology Drift Map",
+      "status": "planned"
+    },
+    {
+      "id": "PYT-03",
+      "name": "Memory Latency Heatmap",
+      "status": "planned"
+    },
+    {
+      "id": "PYT-04",
+      "name": "SIMD Dispatch Explainer",
+      "status": "planned"
+    },
+    {
+      "id": "PYT-05",
+      "name": "Cache Locality Probe",
+      "status": "planned"
+    },
+    {
+      "id": "PYT-06",
+      "name": "NUMA Affinity Preview",
+      "status": "planned"
+    },
+    {
+      "id": "PYT-07",
+      "name": "Thermal Throttle Correlator",
+      "status": "planned"
+    },
+    {
+      "id": "PYT-08",
+      "name": "Hardware Capability Snapshot Diff",
+      "status": "planned"
+    },
+    {
+      "id": "PYT-09",
+      "name": "Workload Energy Envelope Estimator",
+      "status": "planned"
+    }
+  ]
+}

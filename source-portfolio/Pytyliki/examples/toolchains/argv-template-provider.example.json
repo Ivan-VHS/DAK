@@ -1,0 +1,22 @@
+{
+  "schema": "pytyliki.toolchain-provider.v1",
+  "id": "custom-cc",
+  "name": "Experimental processor compiler",
+  "driver": "argv-template",
+  "compiler": "/absolute/path/to/custom-cc",
+  "linker": "",
+  "version_args": ["--version"],
+  "target_args": ["--target", "{target_triple}"],
+  "compile_args": [
+    "{target_args}", "--compile", "{source}", "-o", "{object}",
+    "{compile_flags}", "{include_args}", "{define_args}"
+  ],
+  "link_args": [
+    "--link", "{target_args}", "{objects}", "{link_flags}",
+    "{linker_script_args}", "{map_args}", "-o", "{output}"
+  ],
+  "linker_script_args": ["--script", "{linker_script}"],
+  "map_args": ["--map", "{map_file}"],
+  "language_standard_flag": "--std={standard}",
+  "timeout_seconds": 180
+}

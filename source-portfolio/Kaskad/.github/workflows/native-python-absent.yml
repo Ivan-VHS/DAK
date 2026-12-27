@@ -1,0 +1,29 @@
+name: Native Python-absent build
+on:
+  push:
+    branches: [migration/reaper-native-python-exit-v1]
+  pull_request:
+    branches: [main]
+    paths: ["CMakeLists.txt", "native/**", ".github/workflows/native-python-absent.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-no-python:
+    runs-on: ubuntu-latest
+    container: debian:bookworm-slim
+    timeout-minutes: 20
+    steps:
+      - run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential cmake git ca-certificates
+          rm -rf /var/lib/apt/lists/*
+      - uses: actions/checkout@v4
+      - name: Prove Python is absent
+        run: |
+          ! command -v python >/dev/null 2>&1
+          ! command -v python3 >/dev/null 2>&1
+      - name: Configure C11 native workbenches
+        run: cmake -S . -B build/no-python -DBUILD_TESTING=ON -DCMAKE_DISABLE_FIND_PACKAGE_Python3=TRUE
+      - run: cmake --build build/no-python --parallel 2
+      - run: ctest --test-dir build/no-python --output-on-failure

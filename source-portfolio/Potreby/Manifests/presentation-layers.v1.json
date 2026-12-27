@@ -1,0 +1,30 @@
+{
+  "schema": "potreby.presentation-layers.v1",
+  "version": 1,
+  "pixel_canvas": {
+    "format": "RGBA8888",
+    "coordinate_origin": "top-left",
+    "resampling": "nearest-neighbour"
+  },
+  "optical_pass": {
+    "enabled_by_default": false,
+    "operation": "integer-vignette",
+    "profiles": ["helios_44m", "industar_50"]
+  },
+  "layers": [
+    {
+      "id": "helios_44m",
+      "z_order": 20,
+      "opacity": 255,
+      "profile": "helios_44m",
+      "description": "Optional restrained highlight/vignette profile; disabled unless explicitly enabled."
+    },
+    {
+      "id": "industar_50",
+      "z_order": 21,
+      "opacity": 255,
+      "profile": "industar_50",
+      "description": "Optional higher-contrast vignette profile; disabled unless explicitly enabled."
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+name: Native polyglot conformance
+
+on:
+  push:
+    paths:
+      - ".github/workflows/native-polyglot-conformance.yml"
+      - "CMakeLists.txt"
+      - "src/processor_arch.*"
+      - "src/asm/**"
+      - "src/arch/**"
+      - "tests/test_processor_arch.c"
+      - "examples/native-languages/**"
+      - "docs/NATIVE_POLYGLOT_TOOLCHAIN_V1.md"
+      - "docs/C_FAMILY_INTEROP_V1.md"
+  pull_request:
+    paths:
+      - ".github/workflows/native-polyglot-conformance.yml"
+      - "CMakeLists.txt"
+      - "src/processor_arch.*"
+      - "src/asm/**"
+      - "src/arch/**"
+      - "tests/test_processor_arch.c"
+      - "examples/native-languages/**"
+      - "docs/NATIVE_POLYGLOT_TOOLCHAIN_V1.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  embedded-c-and-assembly:
+    name: Embedded C, GNU AS, NASM and target Assembly
+    runs-on: ubuntu-latest
+    env:
+      IVHS_C_STANDARD: "11"
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install native toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake ninja-build nasm clang
+
+      - name: Configure native fixtures
+        run: >-
+          cmake -S examples/native-languages
+          -B build/native-languages
+          -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DIVHS_C_STANDARD="$IVHS_C_STANDARD"
+
+      - name: Build C and x86-64 assembly
+        run: cmake --build build/native-languages --parallel 2
+
+      - name: Run ABI and boundary tests
+        run: ctest --test-dir build/native-languages --output-on-failure
+
+      - name: Configure integrated Pytyliki Assembly core
+        run: >-
+          cmake -S . -B build/pytyliki
+          -DBUILD_TESTING=ON
+          -DPYTYLIKI_ENABLE_ASSEMBLY=ON
+          -DPYTYLIKI_REQUIRE_ASSEMBLY=ON
+          -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build integrated Assembly bridge test
+        run: cmake --build build/pytyliki --target pytyliki-processor-arch-tests --parallel 2
+
+      - name: Verify the native Assembly bridge
+        run: ctest --test-dir build/pytyliki -R '^processor-arch-assembly$' --output-on-failure
+
+      - name: Cross-assemble AArch64 and RISC-V64 CPU hints
+        run: |
+          clang --target=aarch64-none-elf -c src/arch/aarch64/ptfr_cpu_relax.S -o "$RUNNER_TEMP/ptfr-aarch64.o"
+          clang --target=riscv64-none-elf -c src/arch/riscv64/ptfr_cpu_relax.S -o "$RUNNER_TEMP/ptfr-riscv64.o"
+
+      - name: Cross-compile freestanding Cortex-M4 C and assembly
+        run: |
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
+            -ffreestanding -std="c$IVHS_C_STANDARD" -Wall -Wextra -Werror \
+            -I examples/native-languages/embedded-c/include \
+            -c examples/native-languages/embedded-c/ivhs_native.c \
+            -o "$RUNNER_TEMP/ivhs-native-cortex-m4.o"
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
+            -c examples/native-languages/assembly/arm/cortex_m4_barrier.S \
+            -o "$RUNNER_TEMP/ivhs-cortex-m4-barrier.o"
+          clang --target=arm-none-eabi -mcpu=cortex-m4 -mthumb \
+            -c src/arch/armv7m/ptfr_cpu_relax.S \
+            -o "$RUNNER_TEMP/ptfr-armv7m.o"
+
+  windows-x64-masm:
+    name: Windows x64 MASM and C ABI
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure MSVC x64 Assembly backend
+        run: >-
+          cmake -S . -B build/pytyliki
+          -A x64
+          -DBUILD_TESTING=ON
+          -DPYTYLIKI_ENABLE_ASSEMBLY=ON
+          -DPYTYLIKI_REQUIRE_ASSEMBLY=ON
+
+      - name: Build MASM bridge test
+        run: cmake --build build/pytyliki --config Release --target pytyliki-processor-arch-tests --parallel 2
+
+      - name: Verify Windows x64 MASM bridge
+        run: ctest --test-dir build/pytyliki -C Release -R "^processor-arch-assembly$" --output-on-failure
+
+  swift-6:
+    name: Swift 6, SwiftPM and C ABI interoperability
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Report Swift toolchain
+        run: swift --version
+
+      - name: Compile and run Objective-C and Objective-C++ C ABI probes
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror \
+            -I examples/native-languages/embedded-c/include \
+            -c examples/native-languages/embedded-c/ivhs_native.c \
+            -o "$RUNNER_TEMP/ivhs-native-objc.o"
+          clang -x objective-c -fobjc-arc \
+            -I examples/native-languages/embedded-c/include \
+            examples/native-languages/objective-c/interop.m -x none \
+            "$RUNNER_TEMP/ivhs-native-objc.o" -framework Foundation \
+            -o "$RUNNER_TEMP/ivhs-native-objc"
+          "$RUNNER_TEMP/ivhs-native-objc"
+          clang++ -std=c++20 -x objective-c++ -fobjc-arc \
+            -I examples/native-languages/embedded-c/include \
+            examples/native-languages/objective-c/interop.mm -x none \
+            "$RUNNER_TEMP/ivhs-native-objc.o" -framework Foundation \
+            -o "$RUNNER_TEMP/ivhs-native-objcpp"
+          "$RUNNER_TEMP/ivhs-native-objcpp"
+
+      - name: Run Swift and C interoperability tests
+        run: swift test --package-path examples/native-languages
+
+      - name: Run Swift interoperability demo
+        run: swift run --package-path examples/native-languages ivhs-native-demo
+
+  csharp-dotnet-8:
+    name: C# 12 / .NET 8 over the C ABI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build the native shared C ABI
+        run: |
+          cmake -S examples/native-languages -B build/native-languages \
+            -DCMAKE_BUILD_TYPE=Release -DIVHS_C_STANDARD=11 -DIVHS_ENABLE_NASM=OFF
+          cmake --build build/native-languages --target ivhs_native_shared --parallel 2
+      - name: Run C# P/Invoke boundary tests
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/build/native-languages
+        run: dotnet run --project examples/native-languages/csharp/NativeInterop.csproj --configuration Release

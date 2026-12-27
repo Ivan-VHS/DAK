@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "reaper-delivery-kaskad-evidence-workflow",
+  "repository": "Ivan-VHS/Kaskad",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": [
+    "c",
+    "reaper"
+  ],
+  "rationale": "Reaper routes typed research evidence without altering mathematical source material or promoting computation to proof."
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "dak.potreby-application.v1",
+  "version": 1,
+  "id": "potreby",
+  "name": "Potreby",
+  "display_name": "Potreby Fighting",
+  "domain": "gaming/fighting",
+  "owner": "DAK",
+  "control_language": "Reaper",
+  "native_runtime": "dak_potreby_combat",
+  "shared_engine": "dak_game_engine",
+  "reaper_policy": "policy/specs/gaming/potreby.rpr",
+  "mora_panel": "ecosystem/mora/app.js#potreby",
+  "category": "games",
+  "capabilities": [],
+  "execution": {
+    "surface": "mora-panel",
+    "native_process_launch": "not-implemented",
+    "requires_user_consent": true,
+    "privileged_access": false
+  },
+  "maturity": {
+    "combat_core": "source-integrated",
+    "reaper_policy": "source-integrated",
+    "mora_discovery": "source-integrated",
+    "native_session_service": "not-implemented",
+    "renderer": "not-implemented",
+    "audio_service": "intent-only",
+    "online_services": "not-implemented"
+  },
+  "originality": {
+    "characters": "original-roster-v1",
+    "visual_assets": "not-included",
+    "third_party_game_assets": "prohibited",
+    "third_party_code": "license-and-provenance-required"
+  }
+}

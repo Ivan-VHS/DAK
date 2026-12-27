@@ -1,0 +1,201 @@
+{
+  "schema": "ivan-vhs.module-weight-profile.v1",
+  "version": 1,
+  "project": {
+    "id": "kaskad",
+    "repository": "Ivan-VHS/Kaskad",
+    "domain": "K3 positional mathematics, exact computation, formal claims, proof obligations and research publication."
+  },
+  "objective": "Increase the weight of every research unit through exact definitions, traceable claims, proof obligations, reproducible computation and independent review.",
+  "weighting": {
+    "scale": "1-5; 5 is highest architectural criticality and engineering priority, not a claim about current implementation quality",
+    "dimensions": [
+      {
+        "id": "functional_depth",
+        "weight": 25
+      },
+      {
+        "id": "contract_integrity",
+        "weight": 20
+      },
+      {
+        "id": "tests_and_conformance",
+        "weight": 20
+      },
+      {
+        "id": "reliability_and_safety",
+        "weight": 15
+      },
+      {
+        "id": "operations_and_observability",
+        "weight": 10
+      },
+      {
+        "id": "documentation_and_examples",
+        "weight": 10
+      }
+    ],
+    "maturity_states": [
+      "specified",
+      "implemented",
+      "tested",
+      "integrated",
+      "release_verified"
+    ],
+    "evidence_rule": "A module advances to a maturity state only when the corresponding implementation, automated checks and reproducible evidence exist. Documentation alone never proves implementation."
+  },
+  "module_completion_contract": [
+    "One stable owner and a narrow responsibility; no duplicate domain engine in another repository.",
+    "A versioned public contract for inputs, outputs, errors, state transitions and compatibility.",
+    "Bounded resource use, explicit cancellation and deterministic behavior wherever the domain permits it.",
+    "Positive, negative, boundary, malformed-input and regression tests.",
+    "Failure recovery and migration behavior documented and tested where persistent state exists.",
+    "Structured diagnostics and traceable evidence for operationally significant actions.",
+    "A runnable example and user-facing documentation tied to the actual implementation.",
+    "CI verifies the module's build, tests, contracts and package boundaries."
+  ],
+  "scoring_rule": "Priority weight and implementation maturity are separate fields. Do not invent a current percentage or mark a module release_verified until CI and release evidence prove it.",
+  "baseline_status": "not_scored",
+  "modules": [
+    {
+      "id": "foundation-book",
+      "name": "Foundation Book and notation",
+      "path": "book",
+      "weight": 5,
+      "purpose": "Maintain canonical notation, assumptions, definitions and dependency order.",
+      "uplift": [
+        "Assign stable identifiers to definitions and assumptions.",
+        "Record prerequisites and permitted transformations.",
+        "Add notation collision and consistency checks.",
+        "Link prose directly to the canonical definition record.",
+        "Test rendered equations and examples against the reference implementation."
+      ],
+      "exit_gate": "Every mathematical object has one canonical definition and an explicit dependency chain.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "k3-core",
+      "name": "K3 core and exact arithmetic",
+      "path": "src/kaskad_k3",
+      "weight": 5,
+      "purpose": "Implement finite K3 values, parsing, arithmetic and serialization exactly.",
+      "uplift": [
+        "Preserve integer/rational exactness and define overflow behavior.",
+        "Add algebraic law tests and boundary vectors.",
+        "Use canonical round-trip serialization.",
+        "Separate exact operations from explicitly approximate experiments.",
+        "Fuzz parser and arithmetic boundaries."
+      ],
+      "exit_gate": "Core operations satisfy documented laws and deterministic exact test vectors.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "claim-ledger",
+      "name": "Claim Ledger",
+      "path": "research",
+      "weight": 5,
+      "purpose": "Track claims with stable IDs, prerequisites, evidence and epistemic status.",
+      "uplift": [
+        "Use explicit states: definition, conjecture, proved, refuted, conditional, finite-verified or open.",
+        "Require each claim to cite exact assumptions and dependencies.",
+        "Prevent status promotion without accepted proof evidence.",
+        "Preserve superseded claims and negative results.",
+        "Add registry validation for missing or cyclic dependencies."
+      ],
+      "exit_gate": "Claim status can be reconstructed from cited evidence and review records.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "proof-desk",
+      "name": "Proof Desk and formal research",
+      "path": "formal",
+      "weight": 5,
+      "purpose": "Store human-readable derivations and machine-checkable proof artifacts.",
+      "uplift": [
+        "Separate proof statement, steps, dependencies and verifier metadata.",
+        "Add independent-review state and unresolved-obligation lists.",
+        "Check proof artifacts against the canonical definitions.",
+        "Preserve failed proof attempts as non-authoritative research notes.",
+        "Test malformed or incomplete proof records."
+      ],
+      "exit_gate": "A theorem is labelled proved only after its complete dependency chain and review evidence are accepted.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "finite-lab",
+      "name": "Finite Lab and computational evidence",
+      "path": "src/kaskad_k3",
+      "weight": 4,
+      "purpose": "Run exact bounded enumeration and computational experiments.",
+      "uplift": [
+        "Require explicit domain bounds and algorithm version.",
+        "Record arithmetic model, command, environment and output hash.",
+        "Separate exhaustive finite verification from general proof.",
+        "Add reproducible seeds and deterministic outputs where randomness is used.",
+        "Validate experiment receipts with a standalone checker."
+      ],
+      "exit_gate": "Every computational conclusion states its exact finite domain and reproduction command.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "counterexample-atlas",
+      "name": "Counterexample Atlas",
+      "path": "research",
+      "weight": 4,
+      "purpose": "Collect minimal counterexamples and precise boundaries of conjectures.",
+      "uplift": [
+        "Store minimal input, expected claim and observed contradiction.",
+        "Reduce counterexamples while preserving validity.",
+        "Link examples to the exact claim version they challenge.",
+        "Add regression fixtures for known counterexamples.",
+        "Mark unresolved reductions and uncertain interpretation explicitly."
+      ],
+      "exit_gate": "Every refuted or bounded claim links to a reproducible counterexample or proof boundary.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "review-frontier",
+      "name": "Review Frontier and provenance",
+      "path": "native/research_workbench",
+      "weight": 4,
+      "purpose": "Organize review status, provenance, source attribution and open obligations.",
+      "uplift": [
+        "Track reviewer identity, decision, date and scope.",
+        "Keep computational, documentary and formal evidence types distinct.",
+        "Add citation validation and stale-source warnings.",
+        "Expose unresolved obligations in the Workbench.",
+        "Preserve immutable review history."
+      ],
+      "exit_gate": "A reader can see who reviewed which evidence and what remains unresolved.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "publication-press",
+      "name": "Publication Press and research site",
+      "path": "site",
+      "weight": 3,
+      "purpose": "Generate readable publications from reviewed primary research records.",
+      "uplift": [
+        "Generate citations and claim status from canonical data.",
+        "Prevent unreviewed drafts from appearing as established results.",
+        "Add accessible math rendering and link checking.",
+        "Version publication snapshots with source references.",
+        "Test that website text does not overstate proof status."
+      ],
+      "exit_gate": "Every published theorem and result links to its reviewed source records.",
+      "maturity": "not_scored"
+    }
+  ],
+  "cross_cutting_requirements": [
+    "A module's priority weight is not a measured maturity score.",
+    "No module is considered complete solely because a directory, manifest, mockup or roadmap exists.",
+    "Cross-repository dependencies use versioned contracts and explicit producer/consumer ownership.",
+    "Build and test commands must be taken from the repository's actual toolchain; do not assume a universal build command."
+  ],
+  "exclusions": [
+    "A finite computation is not a proof of an unrestricted theorem.",
+    "The website and desktop tools are presentation surfaces, not the source of mathematical truth."
+  ],
+  "cleanup_targets": [],
+  "review_note": "This profile records a concrete uplift target. Existing implementation maturity must be assessed from code, CI and release evidence before it is upgraded."
+}

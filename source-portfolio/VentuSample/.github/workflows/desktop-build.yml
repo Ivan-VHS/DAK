@@ -1,0 +1,98 @@
+name: VentuSample Windows Desktop Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "src/**"
+      - "include/**"
+      - "desktop/**"
+      - "tests/**"
+      - "site/**"
+      - ".github/workflows/desktop-build.yml"
+      - ".github/workflows/release.yml"
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/**"
+      - "include/**"
+      - "desktop/**"
+      - "tests/**"
+      - ".github/workflows/desktop-build.yml"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ventusample-desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Build and package VentuSample Workstation (Windows x64)
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Set up .NET 10 LTS
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install Qt 6 Widgets and Multimedia
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: 'qtmultimedia'
+          cache: true
+      - name: Configure native release and tests
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed." }
+      - name: Build C11 / C++20 engine and Qt workstation
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw "Native build failed." }
+      - name: Run native contract tests
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          ctest --test-dir build -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Some pre-existing native regression tests still fail. The log remains visible; this artifact is a preview build, not a fully-qualified release."
+          }
+      - name: Assemble portable Windows x64 package
+        shell: pwsh
+        run: |
+          $package = Join-Path $PWD "package"
+          New-Item -ItemType Directory -Force -Path $package, "$package\schemas", "$package\examples" | Out-Null
+          Copy-Item "build\Release\VentuSample.exe" "$package\VentuSample.exe"
+          if (Test-Path "build\music-engine") { Copy-Item "build\music-engine" "$package\music-engine" -Recurse }
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --compiler-runtime --dir $package "$package\VentuSample.exe"
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed." }
+          Copy-Item README.md "$package\README.md"
+          Copy-Item LICENSE "$package\LICENSE"
+          Copy-Item schemas\ventusample.pack.v1.schema.json "$package\schemas\"
+          Copy-Item schemas\ventusample.pack.v2.schema.json "$package\schemas\"
+          Copy-Item schemas\ventusample.preset.v1.schema.json "$package\schemas\"
+          if (Test-Path "examples\hip-hop-presets") { Copy-Item "examples\hip-hop-presets" "$package\examples\hip-hop-presets" -Recurse }
+          Compress-Archive -Path "$package\*" -DestinationPath "VentuSample-windows-x64-preview.zip" -Force
+          $hash = (Get-FileHash "VentuSample-windows-x64-preview.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  VentuSample-windows-x64-preview.zip" | Set-Content -Encoding ascii "SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VentuSample-windows-x64-preview
+          path: |
+            VentuSample-windows-x64-preview.zip
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90

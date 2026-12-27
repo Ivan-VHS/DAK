@@ -1,0 +1,44 @@
+{
+  "schema": "ivan-vhs.hc-crg.device-evidence.v1",
+  "version": 1,
+  "inspection": {
+    "mode": "read_only",
+    "observed_at": "2026-12-04T06:05:00Z",
+    "tool_build": "fixture-only-1.0",
+    "actions_performed": []
+  },
+  "device": {
+    "device_ref": "sensor-gateway-example-01",
+    "class": "sensor_gateway",
+    "hardware_id_status": "unverified",
+    "inventory_status": "present"
+  },
+  "firmware": {
+    "version": null,
+    "digest_sha256": null,
+    "signature_status": "unknown",
+    "write_performed": false
+  },
+  "driver": {
+    "package_ref": null,
+    "version": null,
+    "digest_sha256": null,
+    "signature_status": "not_applicable",
+    "load_performed": false,
+    "mutation_performed": false
+  },
+  "evidence": {
+    "artifact_ref": "evidence:device-inspection-example",
+    "digest_sha256": null,
+    "classification": "inspection_evidence_not_certification",
+    "capture_status": "not_captured"
+  },
+  "governance": {
+    "device_state_changed": false,
+    "driver_installed": false,
+    "driver_loaded": false,
+    "firmware_changed": false,
+    "remote_control_enabled": false
+  },
+  "record_kind": "synthetic_fixture"
+}

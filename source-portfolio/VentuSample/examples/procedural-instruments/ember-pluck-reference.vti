@@ -1,0 +1,20 @@
+VENTU_INSTRUMENT_V1
+id=ember-pluck-reference
+name=Ember Pluck
+family=pluck
+partials=20
+inharmonicity=0.0024
+spectral_tilt=1.28
+attack_ms=0.9
+decay_ms=940
+sustain=0.07
+release_ms=620
+transient=0.44
+noise=0.025
+body=0.52
+breath=0.004
+vibrato_cents=1.8
+vibrato_hz=5.7
+drift_cents=2
+detune_cents=4.2
+stereo_spread=0.34

@@ -1,0 +1,165 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: potreby-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Linux Debug and Release acceptance
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - name: Check out the exact GitHub commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the checked-out object format and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install native build and X11 test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb ffmpeg
+
+      - name: Configure Debug
+        run: cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+
+      - name: Build Debug
+        run: cmake --build build-debug --config Debug --parallel
+
+      - name: Test Debug and Python quality gates
+        run: ctest --test-dir build-debug --build-config Debug --output-on-failure --no-tests=error
+
+      - name: Configure Release
+        run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DPOTREBY_INSTALL_USER_MUSIC=OFF
+
+      - name: Build Release
+        run: cmake --build build-release --config Release --parallel
+
+      - name: Test Release and Python quality gates
+        run: ctest --test-dir build-release --build-config Release --output-on-failure --no-tests=error
+
+      - name: Validate authoritative data, assets and ecosystem calibration
+        run: |
+          python tools/validate_data.py
+          python tools/validate_assets.py --sprite-manifest Manifests/sprite-atlas-manifest.v1.json --audio-manifest Manifests/audio-source-library.v1.json --layer-manifest Manifests/presentation-layers.v1.json --moveset Manifests/default-moveset.v1.json --asset-root .
+          python tools/validate_ecosystem_calibration.py
+
+      - name: Audit tracked repository content and visible Git history
+        run: python tools/repository_audit.py --check --json-out build-release/repository-audit.json
+
+      - name: Build installer-compatible TGZ
+        run: cmake --build build-release --target package
+
+      - name: Qualify TGZ and exact executable identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(python tools/release_quality.py version --root .)"
+          ARCHIVE="build-release/Potreby-$VERSION-Linux-x86_64.tar.gz"
+          python tools/release_quality.py verify-package --archive "$ARCHIVE" --version "$VERSION" --root .
+          python tools/verify_release.py --archive "$ARCHIVE" --binary build-release/bin/potreby --version "$VERSION" --source-ref "$GITHUB_REF" --source-sha "$GITHUB_SHA" --manifest "$RUNNER_TEMP/ci-package-integrity.json" --checksums "$RUNNER_TEMP/ci-package-integrity.SHA256SUMS"
+
+      - name: Upload repository audit report
+        uses: actions/upload-artifact@v7
+        with:
+          name: potreby-repository-audit
+          path: build-release/repository-audit.json
+          if-no-files-found: error
+          retention-days: 30
+
+  historical-core:
+    name: Isolated historical C++0.1.0 core conformance
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - name: Check out the exact GitHub commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the checked-out object format and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Build and test historical core as a separate project
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S Potreby -B build-historical -DCMAKE_BUILD_TYPE=Release -DPOTREBY_BUILD_TESTS=ON -DPOTREBY_BUILD_DEMO=ON
+          cmake --build build-historical --config Release --parallel
+          ctest --test-dir build-historical --build-config Release --output-on-failure --no-tests=error
+          (cd Potreby && python -m unittest discover -s tests -p "test_release_manifest.py" -v)
+
+  sanitizer:
+    name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - name: Check out the exact GitHub commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the checked-out object format and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --show-object-format)" = "sha256"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
+
+      - name: Configure ASan and UBSan build
+        run: cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+
+      - name: Build instrumented targets
+        run: cmake --build build-asan --parallel
+
+      - name: Test instrumented native and Python targets
+        env:
+          ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build-asan --output-on-failure --no-tests=error

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/mathematical-formalization-coverage.v1.schema.json",
+  "title": "Repository mathematical formalization coverage v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "repository",
+    "formalization_id",
+    "source_revision",
+    "artifact_count",
+    "artifacts",
+    "coverage_statement"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^Ivan-VHS/"
+    },
+    "formalization_id": {
+      "type": "string"
+    },
+    "source_revision": {
+      "type": "object",
+      "required": [
+        "branch",
+        "commit",
+        "tree",
+        "tracked_blob_count"
+      ],
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "tracked_blob_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "artifact_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "blob_sha",
+          "bytes",
+          "artifact_role",
+          "formalization_family",
+          "canonical_predicate",
+          "maturity"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "blob_sha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "artifact_role": {
+            "type": "string"
+          },
+          "formalization_family": {
+            "type": "string"
+          },
+          "canonical_predicate": {
+            "type": "string"
+          },
+          "maturity": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "coverage_statement": {
+      "type": "string"
+    }
+  }
+}

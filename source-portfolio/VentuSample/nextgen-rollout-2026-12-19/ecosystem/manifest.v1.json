@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "id": "ventusample",
+    "name": "VentuSample",
+    "repository": "Ivan-VHS/VentuSample",
+    "domain": "Dedicated offline audio production, deterministic sample generation and DSP workstation"
+  },
+  "releaseTrain": "nextgen-2026.12",
+  "contracts": {
+    "provided": [
+      {
+        "id": "org.ivanvhs.audio-render/1.0",
+        "version": "1.0",
+        "direction": "provided"
+      },
+      {
+        "id": "org.ivanvhs.sample-pack/1.0",
+        "version": "1.0",
+        "direction": "provided"
+      }
+    ],
+    "consumed": [
+      {
+        "id": "org.ivanvhs.application-manifest/1.0",
+        "version": "1.0",
+        "direction": "consumed",
+        "mode": "validated-snapshot"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "audio.crate",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "audio.chop",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "audio.pocket",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "audio.route-graph",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "audio.offline-render",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "audio.session-receipt",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    }
+  ],
+  "guardrails": [
+    "All audio and DSP modules remain owned by VentuSample.",
+    "Reproducibility requires fixed seed, source fingerprints, engine version and settings.",
+    "Input, output and render duration are bounded.",
+    "Route cycles and latency are validated before offline rendering.",
+    "Mora receives launcher metadata only; it does not own audio DSP."
+  ],
+  "qualityGates": [
+    "manifest-and-example-validation",
+    "provider-consumer-contract-graph",
+    "foreign-producer-rejection",
+    "undeclared-contract-rejection",
+    "payload-integrity-validation",
+    "project-native-ci-before-merge"
+  ]
+}

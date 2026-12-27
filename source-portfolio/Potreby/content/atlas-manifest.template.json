@@ -1,0 +1,3242 @@
+{
+  "schemaVersion": 1,
+  "image": "../assets/sprites/potreby-atlas-8k.png",
+  "width": 8192,
+  "height": 8192,
+  "frameContract": {
+    "transparentBackground": true,
+    "pivot": "center-bottom",
+    "recommendedCell": "256x256",
+    "paddingPx": 4,
+    "extrudePx": 2,
+    "note": "Target layout only. Populate each frame rect after final sprite art is approved and packed."
+  },
+  "frames": {},
+  "characters": [
+    {
+      "id": "fighter-01",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-02",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-03",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-04",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-05",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-06",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-07",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-08",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-09",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-10",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-11",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-12",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-13",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-14",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    },
+    {
+      "id": "fighter-15",
+      "animations": {
+        "idle": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "walk": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "run": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "dash_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "backdash": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_forward": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "move_back": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_start": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "jump_air": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "jump_land": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_hand_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_medium": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "attack_leg_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_high": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "defense_low": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "parry": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_03": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "ultimate": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "fall": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "knockdown": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "lose": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "getup": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_light": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_heavy": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_launch": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "hit_combo": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "combo_react": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_01": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "taunt_02": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "mock": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "greet": {
+          "fps": 10,
+          "loop": false,
+          "frames": []
+        },
+        "random_01": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_02": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_03": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_04": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_05": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        },
+        "random_06": {
+          "fps": 10,
+          "loop": true,
+          "frames": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "vhs.component-toolchain.v1",
+  "id": "pytyliki",
+  "name": "Pytyliki",
+  "role": "Native C11 processor inspection and bounded measurement toolkit",
+  "stages": [
+    {"id": "readme-links", "argv": ["{python}", ".github/scripts/check_readme_links.py"], "timeout_seconds": 180},
+    {"id": "markdown-inventory", "argv": ["{python}", "tools/validate_markdown_inventory.py"], "timeout_seconds": 300},
+    {"id": "cloud-contract-tests", "argv": ["{python}", "-m", "unittest", "discover", "-s", "tests", "-p", "test_ecosystem_cloud_contract.py", "-v"], "timeout_seconds": 300},
+    {"id": "architecture-contract", "argv": ["{python}", "scripts/check_architecture_contract.py"], "timeout_seconds": 180},
+    {"id": "native-configure", "argv": ["cmake", "-S", ".", "-B", "{build_dir}", "-DBUILD_TESTING=ON", "-DCMAKE_BUILD_TYPE=Release"], "timeout_seconds": 600},
+    {"id": "native-build", "argv": ["cmake", "--build", "{build_dir}", "--config", "Release", "--parallel", "2"], "depends_on": ["native-configure"], "timeout_seconds": 1200},
+    {"id": "native-tests", "argv": ["ctest", "--test-dir", "{build_dir}", "-C", "Release", "--output-on-failure"], "depends_on": ["native-build"], "timeout_seconds": 900}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "mora-native-shell-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "python"
+  ],
+  "rationale": "Pytyliki owns the native C11 responsive layout planner and its tested ABI; the existing Tk workbench consumes the planner through its local CLI while retaining read-only host inspection."
+}

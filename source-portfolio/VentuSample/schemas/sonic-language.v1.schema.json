@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/VentuSample/blob/main/schemas/sonic-language.v1.schema.json",
+  "title": "VentuSample sonic language vocabulary v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "canonical_concept_id",
+    "purpose",
+    "execution",
+    "language_roles",
+    "audio_mapping",
+    "resolution",
+    "terms"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ventusample.sonic-language.v1"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "canonical_concept_id": {
+      "const": "sonic_expression_system"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "execution": {
+      "const": "metadata-only"
+    },
+    "language_roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "medium",
+        "idiom",
+        "register",
+        "structure",
+        "lexicon",
+        "articulation",
+        "expression"
+      ],
+      "properties": {
+        "identity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "medium": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "idiom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "register": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "structure": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "lexicon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "articulation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "expression": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "audio_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "medium",
+        "idiom",
+        "register",
+        "structure",
+        "lexicon",
+        "articulation",
+        "expression"
+      ],
+      "properties": {
+        "identity": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "medium": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "idiom": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "register": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "structure": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "lexicon": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "articulation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "expression": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "fuzzy_matching",
+        "natural_language_inference",
+        "cultural_inference"
+      ],
+      "properties": {
+        "mode": {
+          "const": "exact-label-metadata"
+        },
+        "fuzzy_matching": {
+          "const": false
+        },
+        "natural_language_inference": {
+          "const": false
+        },
+        "cultural_inference": {
+          "const": false
+        }
+      }
+    },
+    "terms": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sl-[0-9]{3}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "role": {
+            "enum": [
+              "identity",
+              "medium",
+              "idiom",
+              "register",
+              "structure",
+              "lexicon",
+              "articulation",
+              "expression"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

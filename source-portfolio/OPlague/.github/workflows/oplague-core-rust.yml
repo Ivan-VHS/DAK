@@ -1,0 +1,42 @@
+name: OPlague Rust core
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/oplague-core/**"
+      - ".github/workflows/oplague-core-rust.yml"
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/oplague-core/**"
+      - ".github/workflows/oplague-core-rust.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oplague-core-rust-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests:
+    name: Compile and test platform-independent Rust core
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install the stable Rust toolchain
+        run: rustup toolchain install stable --profile minimal
+
+      - name: Compile and run oplague-core contracts
+        run: cargo +stable test -p oplague-core --all-targets
+
+      - name: Verify formatting of the new transaction module
+        run: rustfmt +stable --check crates/oplague-core/src/driver_transaction.rs

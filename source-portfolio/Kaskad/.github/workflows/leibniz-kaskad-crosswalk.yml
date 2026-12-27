@@ -1,0 +1,39 @@
+name: Kaskad–Leibniz crosswalk validation
+
+on:
+  push:
+    branches: [main, "research/**"]
+    paths:
+      - "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md"
+      - "docs/LEIBNIZ_KASKAD_CROSSWALK.v1.json"
+      - "schemas/leibniz-kaskad-crosswalk.v1.schema.json"
+      - "scripts/validate-leibniz-kaskad-crosswalk.mjs"
+      - ".github/workflows/leibniz-kaskad-crosswalk.yml"
+      - "docs/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md"
+      - "docs/LEIBNIZ_KASKAD_CROSSWALK.v1.json"
+      - "schemas/leibniz-kaskad-crosswalk.v1.schema.json"
+      - "scripts/validate-leibniz-kaskad-crosswalk.mjs"
+      - ".github/workflows/leibniz-kaskad-crosswalk.yml"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-crosswalk:
+    name: Validate complete Kaskad inventory and Leibniz bridges
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Validate crosswalk and proof references
+        run: node scripts/validate-leibniz-kaskad-crosswalk.mjs

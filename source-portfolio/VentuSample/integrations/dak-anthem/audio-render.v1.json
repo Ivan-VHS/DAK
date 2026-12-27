@@ -1,0 +1,43 @@
+{
+  "contract": "dak-anthem.mobile.v1",
+  "adapter": "ventusample.assets",
+  "version": 1,
+  "capability": "ventusample.asset.render",
+  "mode": "offline",
+  "request": {
+    "required": [
+      "preset_id",
+      "seed",
+      "duration_frames",
+      "sample_rate"
+    ],
+    "bounds": {
+      "duration_frames": [
+        1,
+        18000000
+      ],
+      "sample_rate": [
+        22050,
+        96000
+      ]
+    }
+  },
+  "result": {
+    "required": [
+      "asset_uri",
+      "sha256",
+      "format",
+      "sample_rate",
+      "channels",
+      "frames",
+      "render_metrics"
+    ]
+  },
+  "safety": [
+    "foreground user initiated render",
+    "bounded memory and duration",
+    "persist seed and manifest",
+    "no microphone permission or background capture"
+  ],
+  "status": "contract-only; bind to portable renderer API"
+}

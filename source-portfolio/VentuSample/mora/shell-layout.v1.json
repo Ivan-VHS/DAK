@@ -1,0 +1,83 @@
+{
+  "schema": "mora.shell-layout.v1",
+  "version": 2,
+  "name": "Mora Native Shell — 16:9 Workbench",
+  "description": "Matte three-zone workspace with stable inspectors and a dedicated action/status footer.",
+  "window": {
+    "minimum_width": 960,
+    "minimum_height": 600,
+    "preferred_aspect_ratio": "16:9"
+  },
+  "topbar": {
+    "height": 56
+  },
+  "toolbar": {
+    "height": 56
+  },
+  "statusbar": {
+    "height": 28
+  },
+  "commandbar": {
+    "height": 64
+  },
+  "panels": {
+    "navigation": {
+      "minimum_width": 180,
+      "preferred_width": 224,
+      "maximum_width": 264
+    },
+    "workspace": {
+      "minimum_width": 480,
+      "weight": 6
+    },
+    "inspector": {
+      "minimum_width": 280,
+      "preferred_width": 360,
+      "maximum_width": 420
+    }
+  },
+  "responsive": {
+    "collapse_order": [
+      "inspector",
+      "navigation"
+    ],
+    "compact_below_width": 980,
+    "keep_action_targets_visible": true
+  },
+  "geometry": {
+    "columns": 12,
+    "gutter_px": 12,
+    "outer_margin_px": 32,
+    "spacing_unit_px": 8,
+    "centered_stage_aspect_ratio": "16:9"
+  },
+  "interaction": {
+    "minimum_target_px": 44,
+    "focus_ring_px": 2,
+    "reduced_motion_supported": true,
+    "keyboard_navigation": true,
+    "command_palette": "Ctrl+K"
+  },
+  "palette": {
+    "page": "#050505",
+    "surface": "#141414",
+    "elevated": "#1F1F1F",
+    "text": "#FFFFFF",
+    "secondary": "#E4E4E4",
+    "muted": "#B8B8B8",
+    "accent": "#FFD600",
+    "accent_hover": "#FFE66E",
+    "on_accent": "#080808",
+    "border": "#3A3A3A",
+    "selection": "#514400",
+    "success": "#8EAA82",
+    "warning": "#E3C36A",
+    "danger": "#9E5048",
+    "info": "#9CB6C7"
+  },
+  "security": {
+    "local_only": true,
+    "confirmation_required_for_external_actions": true,
+    "shell_interpolation": false
+  }
+}

@@ -1,0 +1,6 @@
+frame domain = irq state = active budget = 120ns
+func timer_tick(counter: UInt64) {
+    let next = counter + 1
+    next send IRQQueue.enqueue()
+}
+end

@@ -1,0 +1,12 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "offline-dsp-capacity-expansion-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c"
+  ],
+  "rationale": "Remove artificial offline buffer, frame-count, sample-rate, channel-count and RIFF file-size ceilings while preserving native-size overflow checks, allocation failure handling and the classic RIFF wire-format boundary."
+}

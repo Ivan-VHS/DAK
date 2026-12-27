@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "artifactId": "urn:ivanvhs:kaskad:fixture-001",
+  "contractId": "org.ivanvhs.proof-evidence/1.0",
+  "artifactType": "proof.evidence.v1",
+  "createdAt": "2026-12-19T00:00:00Z",
+  "traceId": "9b3c7b24-8aa7-45d9-bf7c-3ef5be7f4ed6",
+  "producer": {
+    "id": "kaskad",
+    "version": "0.1.0-fixture"
+  },
+  "consumer": null,
+  "payload": {
+    "claimId": "K3-CLAIM-FIXTURE-001",
+    "epistemicStatus": "computationally-verified-finite-domain",
+    "domain": {
+      "radix": 1000,
+      "min": 0,
+      "max": 999
+    },
+    "algorithmVersion": "fixture-v1",
+    "checkedCases": 1000,
+    "proofArtifactRef": null,
+    "limitations": [
+      "finite-domain result is not a universal proof"
+    ]
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "b5b833a6cf724db282806af1d94fddad1bdf098870f611c6c03cf94970a2cb4d"
+  },
+  "provenance": {
+    "sourceRef": "synthetic-fixture",
+    "toolVersion": "nextgen-contract-validator/1.0.0",
+    "limitations": [
+      "fixture data only; not a production execution result"
+    ]
+  }
+}

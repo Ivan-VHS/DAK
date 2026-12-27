@@ -1,0 +1,201 @@
+{
+  "schema": "ivan-vhs.module-weight-profile.v1",
+  "version": 1,
+  "project": {
+    "id": "oplague",
+    "repository": "Ivan-VHS/OPlague",
+    "domain": "Device inventory, driver-package intelligence and explicitly authorized hardware lifecycle operations."
+  },
+  "objective": "Strengthen the full stewardship path while preserving strict separation between unprivileged inspection/planning and privileged, explicitly approved actions.",
+  "weighting": {
+    "scale": "1-5; 5 is highest architectural criticality and engineering priority, not a claim about current implementation quality",
+    "dimensions": [
+      {
+        "id": "functional_depth",
+        "weight": 25
+      },
+      {
+        "id": "contract_integrity",
+        "weight": 20
+      },
+      {
+        "id": "tests_and_conformance",
+        "weight": 20
+      },
+      {
+        "id": "reliability_and_safety",
+        "weight": 15
+      },
+      {
+        "id": "operations_and_observability",
+        "weight": 10
+      },
+      {
+        "id": "documentation_and_examples",
+        "weight": 10
+      }
+    ],
+    "maturity_states": [
+      "specified",
+      "implemented",
+      "tested",
+      "integrated",
+      "release_verified"
+    ],
+    "evidence_rule": "A module advances to a maturity state only when the corresponding implementation, automated checks and reproducible evidence exist. Documentation alone never proves implementation."
+  },
+  "module_completion_contract": [
+    "One stable owner and a narrow responsibility; no duplicate domain engine in another repository.",
+    "A versioned public contract for inputs, outputs, errors, state transitions and compatibility.",
+    "Bounded resource use, explicit cancellation and deterministic behavior wherever the domain permits it.",
+    "Positive, negative, boundary, malformed-input and regression tests.",
+    "Failure recovery and migration behavior documented and tested where persistent state exists.",
+    "Structured diagnostics and traceable evidence for operationally significant actions.",
+    "A runnable example and user-facing documentation tied to the actual implementation.",
+    "CI verifies the module's build, tests, contracts and package boundaries."
+  ],
+  "scoring_rule": "Priority weight and implementation maturity are separate fields. Do not invent a current percentage or mark a module release_verified until CI and release evidence prove it.",
+  "baseline_status": "not_scored",
+  "modules": [
+    {
+      "id": "device-graph",
+      "name": "Device Graph and inventory",
+      "path": "src/inventory",
+      "weight": 5,
+      "purpose": "Normalize device identity, parent-child relations, bus and live platform state.",
+      "uplift": [
+        "Normalize hardware IDs without losing raw platform strings.",
+        "Track device state freshness and source adapter.",
+        "Represent missing and conflicting identities explicitly.",
+        "Add Windows/Linux fixture parity and hot-plug tests.",
+        "Never infer compatibility from a friendly display name alone."
+      ],
+      "exit_gate": "Every device record contains stable identity, provenance, freshness and confidence.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "package-lens",
+      "name": "Package Lens and bounded parsers",
+      "path": "oplague/package_inspector.py",
+      "weight": 5,
+      "purpose": "Inspect INF, ZIP and UDRV inputs safely and reproducibly.",
+      "uplift": [
+        "Apply archive entry, size, nesting and decompression ceilings.",
+        "Reject path traversal, duplicate normalized paths and malformed encodings.",
+        "Hash package and selected-INF content before and after inspection.",
+        "Separate parser validity from signature trust and device compatibility.",
+        "Fuzz malformed archives and INF edge cases."
+      ],
+      "exit_gate": "Parsing is bounded, non-mutating and produces a source-attributed inspection receipt.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "signature-evidence",
+      "name": "Signature and provenance evidence",
+      "path": "oplague/inspection.py",
+      "weight": 4,
+      "purpose": "Record publisher metadata, signature result and evidence limitations.",
+      "uplift": [
+        "Distinguish signature validity, publisher identity, revocation status and trust policy.",
+        "Preserve verification timestamps and platform source.",
+        "Fail closed when required trust data is missing or stale.",
+        "Add signed, unsigned, altered and revoked fixture cases.",
+        "Never present a signature as proof that a driver is safe."
+      ],
+      "exit_gate": "Trust conclusions state exactly what was checked and what remains unknown.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "match-desk",
+      "name": "Match Desk — exact hardware compatibility",
+      "path": "src",
+      "weight": 5,
+      "purpose": "Compare normalized package IDs to live device identifiers with explainable matches.",
+      "uplift": [
+        "Support exact and explicitly ranked compatible-ID matching.",
+        "Record the matched ID and matching rule for every candidate.",
+        "Reject ambiguous, stale or conflicting device selections.",
+        "Add negative tests for near-match and vendor mismatch cases.",
+        "Keep candidate ranking separate from authorization."
+      ],
+      "exit_gate": "Every candidate carries a traceable match reason and no candidate is installed automatically.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "driver-plan",
+      "name": "Driver Plan and change planner",
+      "path": "oplague/transactions.py",
+      "weight": 5,
+      "purpose": "Create immutable, reviewable plans for supported lifecycle operations.",
+      "uplift": [
+        "Bind plans to package, selected INF and device digests.",
+        "Include operation scope, timeout, preconditions and recovery strategy.",
+        "Make planning a pure operation with no privileged side effects.",
+        "Detect stale plans and changed target devices before approval.",
+        "Test interrupted and partially applied plans."
+      ],
+      "exit_gate": "A plan is executable only when all digests, policy checks and live preconditions still match.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "privilege-broker",
+      "name": "Privilege Broker and actuator",
+      "path": "src/udrv.rs",
+      "weight": 5,
+      "purpose": "Expose a narrow typed allow-list for approved system changes.",
+      "uplift": [
+        "Accept structured operations, never arbitrary shell command strings.",
+        "Require administrator authority and a full-digest operator confirmation.",
+        "Use the fixed supported platform tool path and bounded timeouts.",
+        "Record cancellation, partial completion and host-reported result.",
+        "Keep unsupported operations disabled and clearly labelled."
+      ],
+      "exit_gate": "Every mutating action has explicit approval, exact target binding and an auditable result.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "recovery-receipts",
+      "name": "Recovery Point and Change Receipt",
+      "path": "crates/oplague-core/src/preservation.rs",
+      "weight": 5,
+      "purpose": "Preserve pre-change context and verifiable operation evidence.",
+      "uplift": [
+        "Capture relevant before-state and available restore material.",
+        "Record every action in order with policy and package fingerprints.",
+        "Represent rollback capability honestly; never promise guaranteed recovery.",
+        "Verify post-change device and driver state independently.",
+        "Add recovery drills for partial failures and missing restore data."
+      ],
+      "exit_gate": "The receipt can reconstruct what was authorized, attempted, observed and left unresolved.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "workbench",
+      "name": "Workbench and integration adapters",
+      "path": "oplague",
+      "weight": 3,
+      "purpose": "Present inventory, package evidence, plans and recovery without duplicating domain logic.",
+      "uplift": [
+        "Expose inspect-only and change-capable states visibly.",
+        "Show risk, freshness, evidence gaps and exact confirmation target.",
+        "Provide dry-run and cancel paths before authorization.",
+        "Keep host UI adapters thin over shared services.",
+        "Add accessibility and safe failure-state tests."
+      ],
+      "exit_gate": "The UI cannot bypass the policy broker and always displays the actual host outcome.",
+      "maturity": "not_scored"
+    }
+  ],
+  "cross_cutting_requirements": [
+    "A module's priority weight is not a measured maturity score.",
+    "No module is considered complete solely because a directory, manifest, mockup or roadmap exists.",
+    "Cross-repository dependencies use versioned contracts and explicit producer/consumer ownership.",
+    "Build and test commands must be taken from the repository's actual toolchain; do not assume a universal build command."
+  ],
+  "exclusions": [
+    "No antivirus certification, arbitrary installer execution, firmware flashing or unreviewed device removal.",
+    "Read-only inspection must remain usable without administrator privileges."
+  ],
+  "cleanup_targets": [],
+  "review_note": "This profile records a concrete uplift target. Existing implementation maturity must be assessed from code, CI and release evidence before it is upgraded."
+}

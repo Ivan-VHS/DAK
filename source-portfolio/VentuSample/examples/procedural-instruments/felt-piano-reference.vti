@@ -1,0 +1,20 @@
+VENTU_INSTRUMENT_V1
+id=felt-piano-reference
+name=Felt Piano
+family=keyboard
+partials=18
+inharmonicity=0.00035
+spectral_tilt=0.92
+attack_ms=7
+decay_ms=1850
+sustain=0.16
+release_ms=520
+transient=0.22
+noise=0.009
+body=0.88
+breath=0.004
+vibrato_cents=0.5
+vibrato_hz=5.1
+drift_cents=0.7
+detune_cents=2.2
+stereo_spread=0.22

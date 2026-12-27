@@ -1,0 +1,76 @@
+name: Unified Audio Workstation / Reaper contract
+
+on:
+  pull_request:
+    paths:
+      - "presets/live-humanizer/**"
+      - "schemas/ventusample.live-humanizer-133.v1.schema.json"
+      - "integrations/reaper/live_humanizer_133.rpr"
+      - "integrations/reaper/live_humanizer_133_tests.rpr"
+      - "integrations/reaper/unified_audio_workstation.rpr"
+      - "src/audio_workstation.cpp"
+      - "src/audio_workstation.hpp"
+      - "src/audio_script.cpp"
+      - "src/audio_script.hpp"
+      - "tests/test_audio_script.cpp"
+      - "tests/test_audio_workstation.cpp"
+      - ".github/workflows/live-humanizer-reaper.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "presets/live-humanizer/**"
+      - "schemas/ventusample.live-humanizer-133.v1.schema.json"
+      - "integrations/reaper/live_humanizer_133.rpr"
+      - "integrations/reaper/live_humanizer_133_tests.rpr"
+      - "integrations/reaper/unified_audio_workstation.rpr"
+      - "src/audio_workstation.cpp"
+      - "src/audio_workstation.hpp"
+      - "src/audio_script.cpp"
+      - "src/audio_script.hpp"
+      - "tests/test_audio_script.cpp"
+      - "tests/test_audio_workstation.cpp"
+      - ".github/workflows/live-humanizer-reaper.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registry-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 0903c60e8831477d98583ab1d2927c5f318f8038
+          path: _deps/Reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse Reaper registry audit
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper --check integrations/reaper/live_humanizer_133.rpr
+      - name: Execute Reaper reference runtime audit
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper integrations/reaper/live_humanizer_133.rpr
+      - name: Execute Reaper bytecode VM audit
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper --engine vm integrations/reaper/live_humanizer_133.rpr
+      - name: Run Reaper parameter contract tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper integrations/reaper/live_humanizer_133_tests.rpr
+      - name: Parse unified audio workstation contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper --check integrations/reaper/unified_audio_workstation.rpr
+      - name: Execute unified audio workstation contract in both engines
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          python -m reaper integrations/reaper/unified_audio_workstation.rpr
+          python -m reaper --engine vm integrations/reaper/unified_audio_workstation.rpr

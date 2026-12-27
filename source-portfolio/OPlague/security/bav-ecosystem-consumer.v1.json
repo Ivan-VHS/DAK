@@ -1,0 +1,53 @@
+{
+  "schema": "bav.ecosystem.consumer.v1",
+  "ecosystem": "Ivan-VHS",
+  "product": "BAV",
+  "owners": {
+    "endpoint_security": "Ivan-VHS/DAK",
+    "ecosystem_contract": "Ivan-VHS/Reaper",
+    "repository_policy": "Ivan-VHS/Reaper"
+  },
+  "contracts": {
+    "endpoint_bundle": "DAK.bav.security-bundle.v1",
+    "repository_report": "bav.security.report.v1",
+    "repository_policy": "beelzebul.security.v1",
+    "context_policy": "bav.red-sparrow-defender.v1"
+  },
+  "repository": "Ivan-VHS/OPlague",
+  "role": "native_adapter",
+  "components": [
+    {
+      "id": "repository.beelzebul-mirror",
+      "surface": "Existing 66-rule repository scanner and policy mirror",
+      "state": "implemented",
+      "mode": "read_only",
+      "evidence": "Must stay byte-identical to Reaper canonical policy."
+    },
+    {
+      "id": "driver.package-inspection",
+      "surface": "Read-only driver, INF, PE, archive and package evidence",
+      "state": "partial",
+      "mode": "read_only",
+      "evidence": "Inspection does not authorize device changes."
+    },
+    {
+      "id": "endpoint.bundle-consumer",
+      "surface": "DAK endpoint bundle compatibility metadata",
+      "state": "specified",
+      "mode": "read_only",
+      "evidence": "No standalone signature authority."
+    }
+  ],
+  "non_goals": [
+    "No driver installation or device mutation from a scan.",
+    "No payload execution or covert telemetry."
+  ],
+  "forbidden_side_effects": [
+    "driver_installation",
+    "device_mutation",
+    "scanned_content_execution",
+    "sample_upload",
+    "covert_monitoring",
+    "silent_delete"
+  ]
+}

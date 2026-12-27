@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "veles-sampler-theme-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp",
+  "selected_languages": [
+    "cpp",
+    "cmake"
+  ],
+  "rationale": "VentuSample owns offline audio workstation UX; the Veles palette is a UI-only Qt theme and does not change the render/DSP path."
+}

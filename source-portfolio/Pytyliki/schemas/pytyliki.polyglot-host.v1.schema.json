@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Pytyliki/blob/main/schemas/pytyliki.polyglot-host.v1.schema.json",
+  "title": "Pytyliki Polyglot Host Contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "contract_version",
+    "host",
+    "catalog",
+    "execution_policy",
+    "native_boundary",
+    "realtime_policy",
+    "proof_policy",
+    "adapter_candidates"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pytyliki.polyglot-host.v1"
+    },
+    "contract_version": {
+      "const": "1.0.0"
+    },
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "language",
+        "responsibility",
+        "bootstrap_abi",
+        "abi_version",
+        "abi_status"
+      ],
+      "properties": {
+        "id": {
+          "const": "pytyliki"
+        },
+        "language": {
+          "const": "Pytyliki"
+        },
+        "responsibility": {
+          "type": "string",
+          "minLength": 10
+        },
+        "bootstrap_abi": {
+          "const": "pytyliki_ffi"
+        },
+        "abi_version": {
+          "const": 1
+        },
+        "abi_status": {
+          "const": "implemented"
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authority",
+        "schema",
+        "version",
+        "uri"
+      ],
+      "properties": {
+        "authority": {
+          "const": "Reaper"
+        },
+        "schema": {
+          "const": "reaper.polyglot-toolchain-catalog.v1"
+        },
+        "version": {
+          "const": "1.0.0"
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "execution_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_adapter_execution",
+        "dynamic_loading",
+        "runtime_codegen",
+        "process_spawn",
+        "shell_dispatch",
+        "network_access",
+        "automatic_install",
+        "discovery",
+        "artifact_admission"
+      ],
+      "properties": {
+        "external_adapter_execution": {
+          "const": "disabled"
+        },
+        "dynamic_loading": {
+          "const": false
+        },
+        "runtime_codegen": {
+          "const": false
+        },
+        "process_spawn": {
+          "const": false
+        },
+        "shell_dispatch": {
+          "const": false
+        },
+        "network_access": {
+          "const": false
+        },
+        "automatic_install": {
+          "const": false
+        },
+        "discovery": {
+          "const": "read-only"
+        },
+        "artifact_admission": {
+          "const": "reviewed-build-time-link-only"
+        }
+      }
+    },
+    "native_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "abi",
+        "abi_version",
+        "struct_size_checks",
+        "fixed_width_types",
+        "caller_owned_buffers",
+        "implicit_pointer_retention",
+        "symbol_allowlist_required",
+        "dependency_closure_required",
+        "build_target_must_match",
+        "artifact_sha256_required",
+        "runtime_dynamic_loading",
+        "jit_compilation"
+      ],
+      "properties": {
+        "abi": {
+          "const": "C fixed-width pytyliki_ffi/v1"
+        },
+        "abi_version": {
+          "const": 1
+        },
+        "struct_size_checks": {
+          "const": true
+        },
+        "fixed_width_types": {
+          "const": true
+        },
+        "caller_owned_buffers": {
+          "const": true
+        },
+        "implicit_pointer_retention": {
+          "const": false
+        },
+        "symbol_allowlist_required": {
+          "const": true
+        },
+        "dependency_closure_required": {
+          "const": true
+        },
+        "build_target_must_match": {
+          "const": true
+        },
+        "artifact_sha256_required": {
+          "const": true
+        },
+        "runtime_dynamic_loading": {
+          "const": false
+        },
+        "jit_compilation": {
+          "const": false
+        }
+      }
+    },
+    "realtime_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_eligible",
+        "requires_preallocated_buffers",
+        "allocation_allowed",
+        "blocking_locks_allowed",
+        "filesystem_allowed",
+        "network_allowed",
+        "process_spawn_allowed",
+        "syscalls_allowed",
+        "unbounded_loops_allowed",
+        "irq_ffi_callbacks_allowed",
+        "audio_callback_ffi_callbacks_allowed",
+        "admission_requires_target_deadline_evidence"
+      ],
+      "properties": {
+        "default_eligible": {
+          "const": false
+        },
+        "requires_preallocated_buffers": {
+          "const": true
+        },
+        "allocation_allowed": {
+          "const": false
+        },
+        "blocking_locks_allowed": {
+          "const": false
+        },
+        "filesystem_allowed": {
+          "const": false
+        },
+        "network_allowed": {
+          "const": false
+        },
+        "process_spawn_allowed": {
+          "const": false
+        },
+        "syscalls_allowed": {
+          "const": false
+        },
+        "unbounded_loops_allowed": {
+          "const": false
+        },
+        "irq_ffi_callbacks_allowed": {
+          "const": false
+        },
+        "audio_callback_ffi_callbacks_allowed": {
+          "const": false
+        },
+        "admission_requires_target_deadline_evidence": {
+          "const": true
+        }
+      }
+    },
+    "proof_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool_exit_code_is_proof",
+        "bind_to_source_digest",
+        "bind_to_artifact_digest",
+        "assumptions_must_be_recorded",
+        "independent_checker_required"
+      ],
+      "properties": {
+        "tool_exit_code_is_proof": {
+          "const": false
+        },
+        "bind_to_source_digest": {
+          "const": true
+        },
+        "bind_to_artifact_digest": {
+          "const": true
+        },
+        "assumptions_must_be_recorded": {
+          "const": true
+        },
+        "independent_checker_required": {
+          "const": true
+        }
+      }
+    },
+    "adapter_candidates": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "technology_id",
+          "route",
+          "scope",
+          "status",
+          "execution",
+          "may_enter_audio_callback",
+          "may_enter_irq",
+          "requires_explicit_host_review"
+        ],
+        "properties": {
+          "technology_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "route": {
+            "enum": [
+              "offline-native-artifact-candidate",
+              "external-dsp-host",
+              "external-audio-service",
+              "offline-dsp-artifact-candidate",
+              "target-specific-dsp-artifact",
+              "proof-evidence-only"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 10
+          },
+          "status": {
+            "const": "catalogued"
+          },
+          "execution": {
+            "const": "disabled"
+          },
+          "may_enter_audio_callback": {
+            "const": false
+          },
+          "may_enter_irq": {
+            "const": false
+          },
+          "requires_explicit_host_review": {
+            "const": true
+          }
+        }
+      }
+    }
+  }
+}

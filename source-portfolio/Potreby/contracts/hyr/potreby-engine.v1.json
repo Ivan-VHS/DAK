@@ -1,0 +1,114 @@
+{
+  "schema": "potreby.hyr-engine-integration.v1",
+  "version": 1,
+  "product": {
+    "id": "potreby",
+    "kind": "fighting-game",
+    "engine_dependency": "HopeYouRise",
+    "engine_is_product": false
+  },
+  "engine": {
+    "name": "HopeYouRise",
+    "role": "general-purpose-game-engine",
+    "repository": "Ivan-VHS/Reaper",
+    "source_path": "hyr",
+    "native_language": "C17",
+    "cmake_target": "hyr",
+    "source_pin": "e861041ffe528a2212ee6fdb1bc0d3d4aeb56e24",
+    "current_renderer": "bounded-ARGB8888-CPU-reference",
+    "native_systems": [
+      "q16-matrix-and-projection",
+      "generation-safe-scene-graph",
+      "3d-aabb-narrow-phase-contact",
+      "tick-based-animation-and-frame-events"
+    ]
+  },
+  "language_policy": {
+    "name": "Reaper",
+    "source_path": "applications/hope_you_rise",
+    "role": "versioned-game-and-presentation-policy",
+    "grants_host_capabilities": false
+  },
+  "host": {
+    "name": "DAK",
+    "execution_boundary": "unprivileged-user-space",
+    "adapter_path": "native/services/hyr_host/engine_adapter.c",
+    "required_callbacks": [
+      "authorize",
+      "read_input_batch",
+      "submit_input_batch",
+      "acquire_surface",
+      "present",
+      "release_surface"
+    ],
+    "kernel_loading": false
+  },
+  "simulation": {
+    "authority": "Potreby-C17",
+    "tick_rate_hz": 60,
+    "integration_mode": "external-world-presentation",
+    "instantiate_mutable_hyr_world": false,
+    "authoritative_domains": [
+      "fighter-state",
+      "input-adjudication",
+      "hit-confirmation",
+      "damage",
+      "round-state",
+      "replay"
+    ],
+    "presentation_snapshot": {
+      "generation_bound": true,
+      "frame_index_required": true,
+      "motion_state_required": true,
+      "facing_and_movement_required": true,
+      "hitstop_state_required": true
+    }
+  },
+  "presentation": {
+    "motions": [
+      "idle",
+      "walk",
+      "light",
+      "heavy",
+      "special",
+      "guard",
+      "hit-reaction"
+    ],
+    "freeze_clip_time_during_hitstop": true,
+    "pixel_format": "ARGB8888",
+    "atlas_decode_owner": "DAK-host",
+    "arena_hud_compositor_owner": "DAK/Potreby-host",
+    "visual_state_mutates_combat": false
+  },
+  "audio": {
+    "engine_mixer": false,
+    "dsp": false,
+    "codec_stack": false,
+    "device_access": false,
+    "external_owner": "VentuSample"
+  },
+  "security": {
+    "implicit_filesystem_access": false,
+    "implicit_network_access": false,
+    "implicit_process_launch": false,
+    "implicit_device_access": false,
+    "second_authoritative_world": false
+  },
+  "maturity": {
+    "contract": "documented",
+    "dak_hyr_host_adapter": "open-draft-pr-767",
+    "potreby_bridge_proposal": "open-pr-768-deferred",
+    "bridge_blocker": "public-animation-render-api-and-cmake-reconciliation",
+    "corrective_audit": "open-pr-898",
+    "live_window_composition": "not-qualified",
+    "gpu_renderer": "not-implemented",
+    "asset_streaming": "not-implemented",
+    "2_5d_and_3d_paths": "roadmap",
+    "hyr_native_systems": "implemented-in-reaper-commit-ci-pending"
+  },
+  "source_of_truth": {
+    "potreby_runtime": "Ivan-VHS/DAK/projects/potreby",
+    "hyr_engine": "Ivan-VHS/Reaper/hyr",
+    "dak_host_integration": "Ivan-VHS/DAK/docs/HYR_DAK_INTEGRATION_V1.md"
+  }
+}

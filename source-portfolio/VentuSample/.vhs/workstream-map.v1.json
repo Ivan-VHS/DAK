@@ -1,0 +1,104 @@
+{
+  "schema": "vhs.repository-workstream-map.v1",
+  "version": "1.1.0",
+  "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md",
+  "repository": "Ivan-VHS/VentuSample",
+  "primary_workstream": "domain-integration-engineering",
+  "language_surfaces": [
+    {
+      "id": "ventu",
+      "artifact": "VENTU audio-domain language (.vnt)",
+      "status": "Federation language specification exists; frontend is not a complete compiler."
+    },
+    {
+      "id": "ventu-audio-script",
+      "artifact": "Ventu Audio Script (.vas)",
+      "status": "Bounded source programs compile into transactional offline DSP chains; not a general-purpose runtime."
+    }
+  ],
+  "workstreams": {
+    "language-engineering": {
+      "role": "shared",
+      "owner": "VentuSample owns VENTU and .vas language semantics; Reaper owns shared policy contracts",
+      "scope": [
+        "VENTU .vnt and Ventu Audio Script .vas syntax/semantics",
+        "Audio graph, type/effect rules and language-specific conformance"
+      ],
+      "path_anchors": [
+        "docs/",
+        "examples/",
+        "src/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Reaper for cross-domain orchestration"
+      ]
+    },
+    "hardware-native-engineering": {
+      "role": "supporting",
+      "owner": "VentuSample owns audio-domain DSP; Pytyliki owns reusable generic native primitives",
+      "scope": [
+        "Offline DSP kernels and numerical audio processing",
+        "Bounded audio-specific compute only; no general hardware/driver work"
+      ],
+      "path_anchors": [
+        "src/",
+        "modules/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Pytyliki for generic CPU/SIMD/memory primitives only through explicit ABI and parity gates"
+      ]
+    },
+    "domain-integration-engineering": {
+      "role": "primary",
+      "owner": "VentuSample",
+      "scope": [
+        "Audio generation, presets, graph routing, offline rendering and pack contracts",
+        "Creative session and audio-domain UX"
+      ],
+      "path_anchors": [
+        "modules/",
+        "examples/",
+        "assets/",
+        "tools/",
+        "docs/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Reaper for general product policy",
+        "Ivan-VHS/Ynifed for durable decision records when explicitly required"
+      ]
+    }
+  },
+  "hardware_intent_route": {
+    "default_primary_repository": "Ivan-VHS/Pytyliki",
+    "default_primary_language": "pytyliki",
+    "local_role": "VentuSample is not selected for generic hardware improvement; use it only when the actual target is offline audio DSP or audio-specific numerical behavior.",
+    "handoff_conditions": [
+      "Generic processor, memory, ISA, ABI or device work goes to Pytyliki.",
+      "Preserve existing C++20/C11 DSP until a Pytyliki replacement passes numerical, audio, performance and output parity.",
+      "Do not add live device drivers, real-time audio hosting or background capture through a generic hardware task."
+    ]
+  },
+  "guardrails": [
+    "Offline rendering remains the default and the product boundary.",
+    "Preserve existing domain-owned C++20 DSP and C11 DSP until parity-gated migration is complete.",
+    "No real-time DAW, VST/AU host or hardware-driver capability is implied."
+  ],
+  "primary_language_track": "ventu",
+  "language_track": {
+    "id": "ventu",
+    "display_name": "Ventu",
+    "intended_identity": "syntax_oriented_language",
+    "source_surfaces": [
+      "VENTU typed audio-graph source profile (.vnt)",
+      "Ventu Audio Script companion DSL (.vas)",
+      "Sonic descriptive vocabulary (metadata only)"
+    ],
+    "current_status": "VENTU .vnt has a specified syntax/domain profile but no lexer, parser or language runtime. VAS .vas is a separate bounded offline DSP-chain DSL. Sonic is descriptive metadata, not an executable parser.",
+    "next_gap": "Implement .vnt lexical rules, parser, byte-accurate source spans, AST and graph type checker with positive, negative and malformed-input fixtures before claiming an executable VENTU frontend.",
+    "not_claimed": [
+      "Do not treat VENTU .vnt, VAS .vas and Sonic metadata as one grammar.",
+      "No real-time host, live audio driver or physical device access is implied."
+    ]
+  },
+  "language_task_policy": "For language work, inspect the owned source profile and tests, then choose the earliest unimplemented stage that blocks the requested capability. Do not infer execution maturity from a specification, parser, static check or manifest alone; preserve single ownership and versioned interfaces."
+}

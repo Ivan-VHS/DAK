@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/wild-infrastructure-observation.v1.schema.json",
+  "title": "Kaskad Wild Infrastructure observation envelope v1",
+  "description": "A provenance-bearing empirical or model record. Schema validation does not establish physical truth, structural safety, a theorem, or a formal proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "observation_id",
+    "source",
+    "measurement",
+    "epistemic_class",
+    "observed_at",
+    "proof_status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "kaskad.wild-infrastructure-observation.v1"
+    },
+    "observation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "revision"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "revision": {"type": "string", "minLength": 1, "maxLength": 128},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quantity", "value", "unit", "uncertainty"],
+      "properties": {
+        "quantity": {"type": "string", "minLength": 1, "maxLength": 128},
+        "value": {"type": "number"},
+        "unit": {"type": "string", "minLength": 1, "maxLength": 32},
+        "uncertainty": {"type": "number", "minimum": 0}
+      }
+    },
+    "epistemic_class": {
+      "enum": ["observation", "derived_estimate", "hypothesis"]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "proof_status": {
+      "const": "not-a-proof"
+    },
+    "method": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "limitations": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {"type": "string", "maxLength": 512}
+    }
+  }
+}

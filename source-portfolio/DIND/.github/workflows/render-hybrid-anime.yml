@@ -1,0 +1,89 @@
+name: Render Image-First Hybrid Anime
+
+on:
+  workflow_dispatch:
+    inputs:
+      approve_generation:
+        description: "Submit local ComfyUI GPU jobs and create MP4 + MP3"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Reaper request, ComfyUI hybrid render and FFmpeg master
+    runs-on: [self-hosted, linux, x64, gpu]
+    timeout-minutes: 720
+    defaults:
+      run:
+        working-directory: DIND
+        shell: bash
+    env:
+      DIND_HYBRID_CONFIG: /etc/dind/hybrid.local.json
+      DIND_HYBRID_PROJECT_ROOT: /var/lib/dind/projects/hybrid-anime
+
+    steps:
+      - name: Checkout DIND
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: DIND
+          persist-credentials: false
+
+      - name: Checkout pinned Reaper runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 69496e8c7ef128cb3e95fd72a737522ac6038228
+          path: .reaper-runtime
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Reaper runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ../.reaper-runtime
+
+      - name: Compile and validate Reaper production request
+        run: |
+          set -euo pipefail
+          python -m reaper --check examples/hybrid_anime.rpr
+          python -m reaper examples/hybrid_anime.rpr > "$RUNNER_TEMP/hybrid_request.json"
+          python -m compileall -q tools tests
+          python -m unittest tests.test_dind_hybrid_pipeline -v
+
+      - name: Validate local GPU host and ComfyUI workflow bindings
+        run: |
+          set -euo pipefail
+          test -r "$DIND_HYBRID_CONFIG"
+          test -d "$DIND_HYBRID_PROJECT_ROOT"
+          python tools/dind_hybrid_pipeline.py \
+            --manifest "$RUNNER_TEMP/hybrid_request.json" \
+            --config "$DIND_HYBRID_CONFIG" \
+            --dry-run
+
+      - name: Execute approved Image-First hybrid production
+        if: ${{ inputs.approve_generation }}
+        run: |
+          set -euo pipefail
+          python tools/dind_hybrid_pipeline.py \
+            --manifest "$RUNNER_TEMP/hybrid_request.json" \
+            --config "$DIND_HYBRID_CONFIG" \
+            --run-id "github-$GITHUB_RUN_ID" \
+            --approve
+
+      - name: Upload MP4, MP3, QC and provenance
+        if: ${{ inputs.approve_generation }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dind-image-first-hybrid-anime
+          path: /var/lib/dind/projects/hybrid-anime/runs/github-${{ github.run_id }}/deliveries/
+          if-no-files-found: error
+          retention-days: 14

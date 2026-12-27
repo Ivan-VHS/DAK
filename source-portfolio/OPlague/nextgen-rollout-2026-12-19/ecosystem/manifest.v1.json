@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "id": "oplague",
+    "name": "OPlague",
+    "repository": "Ivan-VHS/OPlague",
+    "domain": "Read-only Windows device inventory and bounded driver-package evidence analysis"
+  },
+  "releaseTrain": "nextgen-2026.12",
+  "contracts": {
+    "provided": [
+      {
+        "id": "org.ivanvhs.device-inventory/1.0",
+        "version": "1.0",
+        "direction": "provided"
+      },
+      {
+        "id": "org.ivanvhs.package-inspection/1.0",
+        "version": "1.0",
+        "direction": "provided"
+      }
+    ],
+    "consumed": [
+      {
+        "id": "org.ivanvhs.processor-profile/1.0",
+        "version": "1.0",
+        "direction": "consumed",
+        "mode": "validated-snapshot"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "device.inventory.read-only",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "driver-package.inspect",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "hardware-id.match",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "change-plan.preview",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    }
+  ],
+  "guardrails": [
+    "Device inventory and package analysis are read-only.",
+    "Never install, load, disable or remove a driver in this product path.",
+    "Package parsing has explicit entry-count, path, size and compression bounds.",
+    "Signature state and hardware-ID matches are evidence, not authorization.",
+    "Any future remediation requires a separate reviewed privileged broker."
+  ],
+  "qualityGates": [
+    "manifest-and-example-validation",
+    "provider-consumer-contract-graph",
+    "foreign-producer-rejection",
+    "undeclared-contract-rejection",
+    "payload-integrity-validation",
+    "project-native-ci-before-merge"
+  ]
+}

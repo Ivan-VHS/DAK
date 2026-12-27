@@ -1,0 +1,68 @@
+name: DIND CI
+
+on:
+  push:
+    branches: [main, "integration/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Python contracts and tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # PR merge refs may not exist while GitHub recomputes mergeability.
+          # Validate the exact PR head instead of checking out a stale merge SHA.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reassemble and install host adapter sources
+        run: python tools/assemble_source_bundle.py --extract
+      - name: Compile Python tools
+        run: python -m compileall -q tools tests
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate contracts and integration inventory
+        run: python tools/validate.py
+
+  reaper-syntax:
+    name: Reaper source and delivery profile checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout DIND PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: DIND
+          persist-credentials: false
+      - name: Checkout pinned Reaper runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 69496e8c7ef128cb3e95fd72a737522ac6038228
+          path: .reaper-runtime
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Reaper runtime
+        working-directory: DIND
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ../.reaper-runtime
+      - name: Check Reaper production and audio delivery examples
+        working-directory: DIND
+        run: |
+          python -m reaper --check examples/short_anime.rpr
+          python -m reaper --check examples/audio_export.rpr

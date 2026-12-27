@@ -1,0 +1,59 @@
+{
+  "schema": "reaper.backend-binding/v1",
+  "version": 1,
+  "project": {
+    "id": "pytyliki",
+    "repository": "Ivan-VHS/Pytyliki",
+    "role": "native_provider",
+    "domain": "native-mechanisms"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "contract": "reaper.backend-federation/v1",
+    "contract_version": 1,
+    "abi": "Reaper native C ABI bridge; DABI64/v1 where explicitly negotiated",
+    "ownership": "Reaper owns typed domain semantics, effects and capability admission; Pytyliki owns delegated C11 mechanisms, target checks and native resource handling."
+  },
+  "binding": {
+    "id": "RPR-FED-002",
+    "adapter": "pytyliki.native",
+    "transports": [
+      "C_ABI",
+      "DABI64"
+    ],
+    "capabilities": [
+      "bounded_memory",
+      "native_numeric_kernels",
+      "target_intrinsics",
+      "native_interop",
+      "platform_measurement"
+    ]
+  },
+  "execution_policy": {
+    "network_mode": "disabled",
+    "privilege": "host-issued-capability",
+    "resource_limits": {
+      "bounded_payloads": true,
+      "bounded_queues": true,
+      "bounded_execution": true
+    },
+    "restrictions": [
+      "No implicit filesystem, process, network, shell or device access.",
+      "MMIO, DMA and IRQ mechanisms require an explicit host-issued capability and target-specific validation.",
+      "Native pointers, buffers and handles must have explicit size, alignment, ownership and lifetime contracts.",
+      "A successful descriptor check does not prove hardware access or device operation."
+    ]
+  },
+  "maturity": {
+    "binding": "specified",
+    "runtime_integration": "existing-tested-path",
+    "implementation_claim": "This manifest describes an integration boundary; it does not claim every listed capability is complete."
+  },
+  "evidence": [
+    "src/interop.c",
+    "src/interop.h",
+    "tests/test_interop.c",
+    ".architecture/backend-engineering.v1.json",
+    ".github/workflows/reaper-native-integration.yml"
+  ]
+}

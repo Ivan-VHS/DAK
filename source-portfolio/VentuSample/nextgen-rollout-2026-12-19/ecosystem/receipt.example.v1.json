@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "artifactId": "urn:ivanvhs:ventusample:fixture-001",
+  "contractId": "org.ivanvhs.audio-render/1.0",
+  "artifactType": "audio.render.v1",
+  "createdAt": "2026-12-19T00:00:00Z",
+  "traceId": "b9075ed0-ec79-40ad-b294-990f4c9efaf7",
+  "producer": {
+    "id": "ventusample",
+    "version": "0.1.0-fixture"
+  },
+  "consumer": null,
+  "payload": {
+    "sessionId": "crate-fixture-001",
+    "seed": 1337,
+    "sampleRate": 48000,
+    "channels": 2,
+    "format": "pcm16-wav",
+    "frames": 4800,
+    "durationMs": 100,
+    "peakDbfs": -1.2,
+    "rmsDbfs": -14.8,
+    "outputSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "deterministicFixture": true
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "9a5a786c8116fbede372b5a115eb8d7a85c8eea812202463173c71228766fa12"
+  },
+  "provenance": {
+    "sourceRef": "synthetic-fixture",
+    "toolVersion": "nextgen-contract-validator/1.0.0",
+    "limitations": [
+      "fixture data only; not a production execution result"
+    ]
+  }
+}

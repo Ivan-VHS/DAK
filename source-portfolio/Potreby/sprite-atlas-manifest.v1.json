@@ -1,0 +1,168 @@
+{
+  "schema": "character.sprite-concept-atlas.v1",
+  "status": "concept_reference_only",
+  "selected_master": "selected-character-atlas.png",
+  "roster_scope": 15,
+  "selected_animation_sets": [
+    {
+      "id": "blocker",
+      "source_label": "01 БЛОКЕР / BLOCKER",
+      "file": "characters/blocker/reference-strip.png",
+      "source_role": "primary atlas; portrait and animation band align",
+      "scale": "2x nearest-neighbour enlargement",
+      "animation_groups_visible": [
+        "idle",
+        "walk",
+        "punch",
+        "kick",
+        "block",
+        "hit",
+        "fall",
+        "special"
+      ],
+      "frame_data_status": "visual reference only; individual frame rectangles are not defined"
+    },
+    {
+      "id": "illidia",
+      "source_label": "04 ИЛЛИДИЯ / ILLIDIA",
+      "file": "characters/illidia/reference-strip.png",
+      "source_role": "primary atlas; portrait and animation band align",
+      "scale": "2x nearest-neighbour enlargement",
+      "animation_groups_visible": [
+        "idle",
+        "walk",
+        "punch",
+        "kick",
+        "block",
+        "hit",
+        "fall",
+        "special"
+      ],
+      "frame_data_status": "visual reference only; individual frame rectangles are not defined"
+    },
+    {
+      "id": "blop",
+      "source_label": "06 БЛОБ / BLOP",
+      "file": "characters/blop/reference-strip.png",
+      "source_role": "primary atlas; portrait and animation band align",
+      "scale": "2x nearest-neighbour enlargement",
+      "animation_groups_visible": [
+        "idle",
+        "walk",
+        "punch",
+        "kick",
+        "block",
+        "hit",
+        "fall",
+        "special"
+      ],
+      "frame_data_status": "visual reference only; individual frame rectangles are not defined"
+    },
+    {
+      "id": "nun",
+      "source_label": "08 НУН / NUN",
+      "file": "characters/nun/reference-strip.png",
+      "source_role": "primary atlas; portrait and animation band align",
+      "scale": "2x nearest-neighbour enlargement",
+      "animation_groups_visible": [
+        "idle",
+        "walk",
+        "punch",
+        "kick",
+        "block",
+        "hit",
+        "fall",
+        "special"
+      ],
+      "frame_data_status": "visual reference only; individual frame rectangles are not defined"
+    },
+    {
+      "id": "klipot",
+      "source_label": "14 КЛИПОТ / KLIPOT",
+      "file": "characters/klipot/reference-strip.png",
+      "source_role": "primary atlas; portrait and animation band align",
+      "scale": "2x nearest-neighbour enlargement",
+      "animation_groups_visible": [
+        "idle",
+        "walk",
+        "punch",
+        "kick",
+        "block",
+        "hit",
+        "fall",
+        "special"
+      ],
+      "frame_data_status": "visual reference only; individual frame rectangles are not defined"
+    },
+    {
+      "id": "hellduck",
+      "source_label": "05 HELDDUCK",
+      "file": "characters/hellduck/reference-strip.png",
+      "source_role": "high-resolution supplement; robot portrait and animation band align",
+      "scale": "2x nearest-neighbour enlargement",
+      "animation_groups_visible": [
+        "idle",
+        "walk",
+        "punch",
+        "kick",
+        "block",
+        "hit",
+        "fall",
+        "special"
+      ],
+      "frame_data_status": "visual reference only; individual frame rectangles are not defined"
+    }
+  ],
+  "animation_groups": [
+    "idle",
+    "walk",
+    "punch",
+    "kick",
+    "block",
+    "hit",
+    "fall",
+    "special"
+  ],
+  "reference_sources": [
+    {
+      "file": "references/primary-roster-and-animation-atlas.webp",
+      "role": "best overall source: 15-character overview plus five portrait-aligned animation bands"
+    },
+    {
+      "file": "references/high-resolution-three-character-supplement.webp",
+      "role": "high-resolution supplementary atlas; only the visually matched Hellduck band is promoted into selected strips"
+    },
+    {
+      "file": "references/animation-and-vfx-variant-atlas.webp",
+      "role": "additional VFX and alternate character design references; identities remain unassigned"
+    },
+    {
+      "file": "references/alternate-fifteen-character-atlas.webp",
+      "role": "alternate 15-character roster and layout reference"
+    },
+    {
+      "file": "references/blob-name-variant-strip.webp",
+      "role": "separate high-resolution brawler strip; source spells the name Blob, so it is not silently merged with the Blop roster row"
+    },
+    {
+      "file": "references/alternate-blue-boxer-character-sheet.webp",
+      "role": "alternate blue-boxer design; retained separately due to design mismatch"
+    }
+  ],
+  "production_readiness": {
+    "runtime_ready": false,
+    "transparent_background": false,
+    "frame_rectangles_defined": false,
+    "timings_defined": false,
+    "hitboxes_defined": false,
+    "canonical_fighter_ids_assigned": false,
+    "safe_to_replace_existing_portrait_atlas": false,
+    "notes": [
+      "These are concept compositions, not raw sprite exports.",
+      "Character strips preserve source labels, panels and original motion-group order.",
+      "The supplementary Illidia strip is not promoted because its panel label and visible portrait do not agree; the primary atlas Illidia band is used instead.",
+      "The Blob spelling/design variant remains separate from the primary Blop band pending identity confirmation.",
+      "Existing approved portrait atlas and live fighter IDs remain unchanged until per-frame extraction and identity mapping are approved."
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "vhs.repository-workstream-map.v1",
+  "version": "1.1.0",
+  "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_WORK_ROUTER_V1.md",
+  "repository": "Ivan-VHS/OPlague",
+  "primary_workstream": "domain-integration-engineering",
+  "language_surfaces": [
+    {
+      "id": "opl-v1",
+      "artifact": "OPL inspection workflow language (.opl)",
+      "status": "Partial language with lexer/parser, typed IR and bounded read-only host runtime."
+    },
+    {
+      "id": "oplag",
+      "artifact": "OPLAG declarative platform-manifest language (.oplag)",
+      "status": "Separate static platform-manifest track; OPLAG v2 also compiles bounded, provider-neutral cloud plans to oplag.manifest.v2 without provider API execution."
+    }
+  ],
+  "workstreams": {
+    "language-engineering": {
+      "role": "shared",
+      "owner": "OPlague owns OPL/OPLAG language-specific syntax and validation; Reaper owns shared product policy",
+      "scope": [
+        "OPL .opl grammar, parser, typed IR and bounded inspection execution",
+        "OPLAG .oplag manifest grammar and static compiler",
+        "OPLAG v2 cloud provider, region, compute, storage, service and dependency declarations with static manifest compilation"
+      ],
+      "path_anchors": [
+        "oplag/",
+        "oplague/",
+        "docs/OPL_LANGUAGE_V1.md",
+        "examples/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Reaper for shared workflow contracts",
+        "Ivan-VHS/Pytyliki for generic native parsing mechanisms"
+      ]
+    },
+    "hardware-native-engineering": {
+      "role": "supporting",
+      "owner": "OPlague owns Windows PnP and Driver Store transaction orchestration; delegate bounded generic native primitives to Pytyliki.",
+      "scope": [
+        "Windows PnP device lifecycle operations through the guarded transaction service",
+        "Driver Store staging, controlled installation/update, unused package removal and constrained rollback",
+        "Device inventory, Hardware/Compatible ID evidence and package metadata inspection",
+        "Transaction plans, explicit authorization, backup, post-state verification and recovery evidence"
+      ],
+      "path_anchors": [
+        "crates/",
+        "src/",
+        "tools/",
+        "oplague/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Pytyliki for bounded generic native mechanisms"
+      ]
+    },
+    "domain-integration-engineering": {
+      "role": "primary",
+      "owner": "OPlague",
+      "scope": [
+        "Device and driver management workbench and explicit user workflows",
+        "Evidence cases, reports, package comparison, transaction preview, audit navigation and recovery UX"
+      ],
+      "path_anchors": [
+        "apps/",
+        "ui/",
+        "data/",
+        "tools/",
+        "docs/"
+      ],
+      "delegates": [
+        "Ivan-VHS/Reaper for cross-project policy and orchestration"
+      ]
+    }
+  },
+  "hardware_intent_route": {
+    "default_primary_repository": "Ivan-VHS/Pytyliki",
+    "default_primary_language": "pytyliki",
+    "local_role": "OPlague owns Windows user-mode PnP and Driver Store transaction workflows in addition to inventory and evidence; it is not the generic kernel/native hardware implementation owner.",
+    "handoff_conditions": [
+      "For CPU, memory, ISA, ABI or generic native primitives, delegate to Pytyliki.",
+      "For OS kernel, boot, firmware or kernel-driver development, route the OS target to DAK and bounded native mechanisms to Pytyliki.",
+      "For Windows user-mode device enable/disable/restart and guarded Driver Store staging/install/update/removal, OPlague is the product owner.",
+      "Keep firmware writes, forced package removal and arbitrary device IOCTLs outside the OPlague management contract."
+    ]
+  },
+  "guardrails": [
+    "Inventory and package inspection remain non-mutating; system changes must use the dedicated OPlague transaction service.",
+    "Every write requires an exact target, fresh state, expiring plan, typed user confirmation, already elevated session, native request validation and post-state audit.",
+    "Never use wildcard targets, force deletion, signature-enforcement weakening or arbitrary payload execution.",
+    "A hardware-ID match is a candidate, not compatibility certification; unavailable telemetry remains unknown.",
+    "Keep OPL .opl and OPLAG .oplag source formats and maturity statuses distinct; neither language adapter receives ambient device-write capability."
+  ]
+}

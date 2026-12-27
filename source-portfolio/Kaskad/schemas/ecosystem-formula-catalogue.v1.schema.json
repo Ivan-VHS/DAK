@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/ecosystem-formula-catalogue.v1.schema.json",
+  "title": "Ivan-VHS ecosystem formula catalogue v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalogue_id",
+    "title",
+    "snapshot_date",
+    "canonical_central_owner",
+    "repositories",
+    "total_tracked_files",
+    "formula_count",
+    "epistemic_policy",
+    "formulas"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "catalogue_id": {
+      "const": "ivan-vhs-ecosystem-formula-catalogue-v1"
+    },
+    "title": {
+      "type": "string"
+    },
+    "snapshot_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "canonical_central_owner": {
+      "const": "Ivan-VHS/Kaskad"
+    },
+    "repositories": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "repository",
+          "source_revision",
+          "formalization_atlas",
+          "coverage_file",
+          "pull_request",
+          "pull_request_url",
+          "branch",
+          "branch_commit",
+          "tracked_files",
+          "formula_count",
+          "merge_status"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "source_revision": {
+            "type": "object"
+          },
+          "formalization_atlas": {
+            "type": "string"
+          },
+          "coverage_file": {
+            "type": "string"
+          },
+          "pull_request": {
+            "type": "integer"
+          },
+          "pull_request_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "branch_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "tracked_files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "formula_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "merge_status": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "total_tracked_files": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "formula_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "epistemic_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formulas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "formula",
+          "repository",
+          "source_revision",
+          "coverage_file",
+          "local_atlas",
+          "formalization_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "formula": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "coverage_file": {
+            "type": "string"
+          },
+          "local_atlas": {
+            "type": "string"
+          },
+          "formalization_status": {
+            "type": "string"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "invariants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "result": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "dind.potreby-motion-library.v1",
+  "version": "1.0.0",
+  "upstream_manifest": "Potreby/02-Current-Source/v0.4.0/assets/fighters/production-motion-library.v1.json",
+  "source_document": "https://github.com/Ivan-VHS/Potreby/blob/main/02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md",
+  "adapter": {
+    "input": "frame-indexed motion clip or pose manifest",
+    "output": "dind.motion-clip.v1",
+    "preserve_source_ids": true,
+    "preserve_frame_order": true,
+    "preserve_source_timebase": true
+  },
+  "validation_gates": [
+    "unique clip and pose IDs",
+    "monotonic frame indices",
+    "positive frame duration",
+    "stable canvas and pivot metadata when supplied",
+    "left/right anatomy labels remain distinct when supplied",
+    "transparent RGBA checks only for raster assets"
+  ],
+  "source_limitations": [
+    "Potreby documents deterministic skeletal/vector frame tracks separately from raster sprite sheets",
+    "the existence of a motion clip manifest is not proof that every clip has finished artist-authored PNG frames"
+  ],
+  "maturity": "mapping_defined_not_runtime_connected"
+}

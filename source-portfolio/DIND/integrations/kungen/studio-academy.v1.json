@@ -1,0 +1,39 @@
+{
+  "schema": "dind.kungen-studio-academy.v1",
+  "version": "1.0.0",
+  "source_patterns": [
+    "Kungen/docs/curriculum/learning-map.md",
+    "Kungen/templates/canonical-document.md"
+  ],
+  "dind_domain": "film craft, editing, camera, animation, VFX and delivery lessons",
+  "lesson": {
+    "id": "string",
+    "title": "string",
+    "status": [
+      "draft",
+      "review",
+      "published"
+    ],
+    "prerequisites": [
+      "lesson-id"
+    ],
+    "objective": "observable outcome",
+    "steps": [
+      "ordered action"
+    ],
+    "quality_checks": [
+      "measurable acceptance criterion"
+    ],
+    "safety_and_limits": "scope and known limitations",
+    "sources": [
+      "url or repository path"
+    ]
+  },
+  "publishing": [
+    "local lesson library",
+    "offline handbook",
+    "shot-breakdown reference"
+  ],
+  "content_boundary": "reuse the structured curriculum and documentation pattern only; do not import unrelated karate content or imply accreditation",
+  "maturity": "content_model_defined"
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "potreby.fighters.v1",
+  "version": 1,
+  "roster_policy": "closed-two-fighter-roster",
+  "fighters": [
+    {
+      "id": "ivan",
+      "fighter_id": 1,
+      "name": "Иван",
+      "display_name_en": "Ivan",
+      "alias": "THE YELLOW STANDARD",
+      "archetype": "counter-boxer / rhythm pressure",
+      "identity_accent": "#FFE600",
+      "native_tactical": {
+        "hp": 1000,
+        "punch": 68,
+        "kick": 82,
+        "speed_rating": 7,
+        "guard": 100,
+        "signature_input": "PKP",
+        "signature_name": "YELLOW LINE",
+        "signature_damage": 252,
+        "signature_priority": 8,
+        "desperation_input": "PGKPK",
+        "passive": "two-input rhythm routes gain priority; at low health the five-input comeback is unblockable"
+      },
+      "reaper_action": {
+        "archetype_id": "ivan",
+        "hp": 1000,
+        "stamina": 100,
+        "movement_speed": 8,
+        "power": 92,
+        "guard": 100,
+        "special_meter_cost": 42,
+        "special_name": "Жёлтая линия",
+        "special_input": 3
+      }
+    },
+    {
+      "id": "mora",
+      "fighter_id": 2,
+      "name": "Мора",
+      "display_name_en": "Mora",
+      "alias": "THE VIOLET SHIFT",
+      "archetype": "trickster / phase-shift control",
+      "identity_accent": "#B191FF",
+      "native_tactical": {
+        "hp": 960,
+        "punch": 62,
+        "kick": 85,
+        "speed_rating": 8,
+        "guard": 98,
+        "signature_input": "KPGK",
+        "signature_name": "MORA SHIFT",
+        "signature_damage": 268,
+        "signature_priority": 9,
+        "desperation_input": "GPKKP",
+        "passive": "signature phase shift evades selected pressure; close-range guard reflects chip damage"
+      },
+      "reaper_action": {
+        "archetype_id": "mora",
+        "hp": 960,
+        "stamina": 110,
+        "movement_speed": 9,
+        "power": 86,
+        "guard": 98,
+        "special_meter_cost": 46,
+        "special_name": "Фиолетовый сдвиг",
+        "special_input": 3
+      }
+    }
+  ]
+}

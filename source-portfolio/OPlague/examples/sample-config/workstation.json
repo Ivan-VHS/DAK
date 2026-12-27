@@ -1,0 +1,10 @@
+{
+  "graphics": {
+    "quality": "high",
+    "refresh_hz": 144
+  },
+  "features": {
+    "hdr": true,
+    "variable_refresh": true
+  }
+}

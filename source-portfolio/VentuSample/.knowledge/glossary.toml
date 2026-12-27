@@ -1,0 +1,21 @@
+schema_version = 1
+
+[terms.render_session]
+name = "Render session"
+definition = "A bounded generation or processing run with recorded settings, source material, version and output."
+
+[terms.seed]
+name = "Seed"
+definition = "A fixed pseudo-random initial state used to make stochastic generation repeatable within the declared implementation."
+
+[terms.style_profile]
+name = "Style profile"
+definition = "A named set of musical and sound-design parameters; it is not a guarantee of exact imitation of a particular artist."
+
+[terms.sample_chop]
+name = "Sample chop"
+definition = "A defined slice or rearrangement of source audio, with source attribution and transformation settings preserved."
+
+[terms.repeatability]
+name = "Repeatability"
+definition = "The ability to reproduce an output or explain differences using the same declared inputs, software version and settings."

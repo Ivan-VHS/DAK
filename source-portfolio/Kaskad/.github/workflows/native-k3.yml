@@ -1,0 +1,47 @@
+name: Native K3 Core
+
+on:
+  push:
+    branches:
+      - "original-functions/**"
+      - main
+    paths:
+      - "native/k3/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/native-k3.yml"
+  pull_request:
+    paths:
+      - "native/k3/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/native-k3.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure native K3 library
+        env:
+          CC: \${{ matrix.compiler }}
+        run: cmake -S native/k3 -B build/native-k3 -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build native core with strict warnings
+        run: cmake --build build/native-k3 --parallel
+      - name: Run conformance and boundary tests
+        run: ctest --test-dir build/native-k3 --output-on-failure
+      - name: Build and run sanitizer variant
+        if: matrix.compiler == 'gcc'
+        run: |
+          cmake -S native/k3 -B build/native-k3-sanitized \
+            -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON \
+            -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+          cmake --build build/native-k3-sanitized --parallel
+          ctest --test-dir build/native-k3-sanitized --output-on-failure

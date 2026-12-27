@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kaskad.dataset.v1.schema.json",
+  "title": "Kaskad Dataset Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "dataset_id",
+    "name",
+    "storage",
+    "columns"
+  ],
+  "properties": {
+    "schema": {
+      "const": "kaskad.dataset/v1"
+    },
+    "dataset_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "path"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "csv",
+            "tsv",
+            "json",
+            "ndjson",
+            "parquet",
+            "arrow",
+            "mat",
+            "hdf5",
+            "xlsx",
+            "image",
+            "audio",
+            "binary"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compression": {
+          "type": "string"
+        },
+        "byte_order": {
+          "enum": [
+            "little",
+            "big",
+            "not-applicable"
+          ]
+        }
+      }
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "column_id",
+          "name",
+          "value_type"
+        ],
+        "properties": {
+          "column_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value_type": {
+            "enum": [
+              "boolean",
+              "int32",
+              "int64",
+              "exact-integer",
+              "float32",
+              "float64",
+              "complex64",
+              "complex128",
+              "rational",
+              "text",
+              "timestamp",
+              "category",
+              "geometry",
+              "opaque"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "nullable": {
+            "type": "boolean"
+          },
+          "missing_policy": {
+            "enum": [
+              "none",
+              "null",
+              "nan",
+              "mask",
+              "mixed"
+            ]
+          },
+          "role": {
+            "enum": [
+              "feature",
+              "target",
+              "time",
+              "weight",
+              "identifier",
+              "coordinate",
+              "label",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "type": "string"
+        },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "importer": {
+          "type": "string"
+        },
+        "importer_version": {
+          "type": "string"
+        },
+        "imported_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "transform_chain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "operation",
+              "source_hash"
+            ],
+            "properties": {
+              "operation": {
+                "type": "string"
+              },
+              "source_hash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "parameters": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object"
+    }
+  }
+}

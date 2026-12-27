@@ -1,0 +1,301 @@
+{
+  "schema": "unified.project-contract.v1",
+  "project": {
+    "id": "pytyliki",
+    "name": "Pytyliki",
+    "repository": "Ivan-VHS/Pytyliki",
+    "summary": "C11 processor-systems workstation with read-only discovery, bounded measurements, source diagnostics, native interoperability, hardware-language frontends, switch-level modeling and Processor Fabric graph aggregation/planning. Adds a typed processor engineering and physical-model domain with DMA ownership, processor pipelines, lifecycle contracts and unit-aware examples.",
+    "documentation": "docs/UNIFIED_PROJECT_CONTRACT.md"
+  },
+  "implementation": {
+    "languages": [
+      "C11",
+      "CMake",
+      "Python 3 tooling",
+      "Reaper 0.2"
+    ],
+    "runtime_platforms": [
+      "Windows",
+      "Linux"
+    ],
+    "desktop_platforms": [
+      "Windows"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "processor.inventory",
+      "status": "implemented",
+      "summary": "Read-only CPU, memory and usable ISA discovery with operating-system vector-state checks.",
+      "evidence": [
+        "src/processor.c",
+        "src/cli.c"
+      ]
+    },
+    {
+      "id": "processor.control-policy.v1",
+      "status": "implemented",
+      "summary": "Native C11 policy engine for bounded processor-topology validation, affinity-constrained load selection, balanced work partitioning, measurement provenance, revision evidence and deny-by-default host-control admission. This library does not change host CPU configuration.",
+      "evidence": [
+        "src/processor_control.h",
+        "src/processor_control.c",
+        "tests/test_processor_control.c",
+        "docs/PROCESSOR_CONTROL.md"
+      ]
+    },
+    {
+      "id": "benchmark.bounded-suite",
+      "status": "implemented",
+      "summary": "Bounded processor, memory and matrix workloads for local, hardware-dependent comparison.",
+      "evidence": [
+        "src/cpu_suite.c",
+        "src/cli.c"
+      ]
+    },
+    {
+      "id": "source.static-review",
+      "status": "implemented",
+      "summary": "Static source diagnostics that inspect supported files without executing or rewriting them.",
+      "evidence": [
+        "src/core.c",
+        "src/cli.c"
+      ]
+    },
+    {
+      "id": "memory.arena-pool-kernel",
+      "status": "implemented",
+      "summary": "Typed views, overflow-checked slices, bounded arenas, rewind checkpoints and fixed-block pools.",
+      "evidence": [
+        "modules/memory/src/memory.c",
+        "docs/MEMORY_ARENA.md"
+      ]
+    },
+    {
+      "id": "metrics.orthogonal-engine",
+      "status": "implemented",
+      "summary": "C11 vector, distance, geometry and quadratic-form metrics with a stable native API.",
+      "evidence": [
+        "src/metric_geometry.c",
+        "src/metric_registry.c"
+      ]
+    },
+    {
+      "id": "interop.c-abi-v1",
+      "status": "implemented",
+      "summary": "Versioned C ABI v1 for explicitly configured native consumers; calls use caller-owned buffers.",
+      "evidence": [
+        "src/interop.h",
+        "src/interop.c",
+        "tests/test_interop.c"
+      ]
+    },
+    {
+      "id": "embedded.reference-workbench",
+      "status": "partial",
+      "summary": "Reference MCU profiles, bounded memory accounting, simulated MMIO masks and starter generation; not a physical mapper or firmware flasher.",
+      "evidence": [
+        "src/embedded.c",
+        "docs/EMBEDDED_C.md"
+      ]
+    },
+    {
+      "id": "toolchains.systems-language-catalog",
+      "status": "implemented",
+      "summary": "Read-only capability and PATH discovery catalogue; detected tools are not executed or installed.",
+      "evidence": [
+        "tools/systems_languages.py",
+        "tools/systems_languages.json"
+      ]
+    },
+    {
+      "id": "architecture.vertical-matrix-self-product",
+      "status": "implemented",
+      "summary": "Repeatedly squares a bounded caller-supplied architecture matrix with deterministic saturating uint64 arithmetic.",
+      "evidence": [
+        "src/self_product.h",
+        "src/self_product.c",
+        "tests/test_self_product.c",
+        "docs/SELF_PRODUCT_COMPOSITION.md"
+      ]
+    },
+    {
+      "id": "federation.octa-8-horizontal-peer-mesh",
+      "status": "implemented",
+      "summary": "Validates the complete three-project directed peer product, eight octagonal pyramid facets and local self-loops without a central runtime dependency.",
+      "evidence": [
+        "federation/octa-pyramid.v1.json",
+        "tools/validate_octa_pyramid.py",
+        "tests/test_octa_pyramid.py",
+        "docs/OCTA_PYRAMID_FEDERATION.md"
+      ]
+    },
+    {
+      "id": "hardware.low-level-contract.v1",
+      "status": "partial",
+      "summary": "Versioned C11 target descriptor, bounded non-overlapping memory map, capability-gated RAM/MMIO backend, clock/power requests and fixed-capacity IRQ dispatch; fake-backend tested, no physical target backend shipped.",
+      "evidence": [
+        "src/low_level_contract.h",
+        "src/low_level_contract.c",
+        "tests/test_low_level_contract.c",
+        "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md",
+        "contracts/pytyliki-low-level-rules.v1.json"
+      ]
+    },
+    {
+      "id": "framework.catalog-capability-graph",
+      "status": "partial",
+      "summary": "Native C11 structural parser and catalogue cover twenty-one hardware-oriented construct forms, including typed physical models. Semantic analysis, lowering, code generation, simulation, RTL synthesis and hardware execution are not implemented.",
+      "evidence": [
+        "src/hardware_syntax.h",
+        "src/hardware_syntax.c",
+        "src/hardware_syntax_cli.c",
+        "tests/test_hardware_syntax.c",
+        "docs/PYTYLIKI_HARDWARE_SYNTAX.md",
+        "examples/hardware-constructs/01_irq_dispatch.syntax",
+        "schemas/pytyliki.hardware-construct-ast.v1.schema.json",
+        "examples/hardware-constructs/21_physical_model.syntax",
+        "docs/PYTYLIKI_PROCESSOR_DOMAIN.md"
+      ]
+    },
+    {
+      "id": "processor.fabric-runtime.v2",
+      "status": "partial",
+      "summary": "Read-only Windows processor-group and Linux sysfs topology collector with package/die/core/thread, NUMA and cache-sharing evidence; separate hardware-present and OS-usable x86 ISA evidence; deterministic NUMA/cache/SMT/bandwidth-aware advisory placement; and native typed hardware resource validation for address spaces, device identity, register maps, ranges and DMA ownership. No privileged hardware operations are performed.",
+      "evidence": [
+        "src/processor_topology.c",
+        "src/processor_topology.h",
+        "src/processor_topology_cli.c",
+        "tests/test_processor_topology.c",
+        "src/processor_placement.c",
+        "src/processor_placement.h",
+        "tests/test_processor_placement.c",
+        "src/hardware_resource.c",
+        "src/hardware_resource.h",
+        "tests/test_hardware_resource.c",
+        "schemas/pytyliki.processor-topology-evidence.v2.schema.json",
+        "schemas/pytyliki.hardware-resource-contract.v1.schema.json",
+        "docs/PROCESSOR_FABRIC_V2_INTEGRATION.md"
+      ]
+    },
+    {
+      "id": "processor.physical-model-domain",
+      "status": "partial",
+      "summary": "Typed processor lifecycle, pipeline, DMA ownership, physical decay and detector-stream examples are structurally parsed; no physical equipment is controlled.",
+      "evidence": [
+        "docs/PYTYLIKI_PROCESSOR_DOMAIN.md",
+        "examples/processor-domain/01_target_contract.syntax",
+        "examples/processor-domain/04_dma_ownership.syntax",
+        "examples/processor-domain/05_physical_decay.syntax",
+        "examples/processor-domain/06_detector_stream.syntax"
+      ]
+    },
+    {
+      "id": "audio.dsp-migration-boundary.v1",
+      "status": "implemented",
+      "summary": "Audio generation and offline DSP are owned by VentuSample; Pytyliki retains only the versioned migration and repository-ownership boundary.",
+      "evidence": [
+        "docs/PYTYLIKI_DSP_MIGRATION.md"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "pytyliki.c-abi.v1",
+      "format": "Versioned native C shared-library ABI",
+      "direction": "provides",
+      "status": "implemented",
+      "evidence": [
+        "src/interop.h",
+        "src/interop.c",
+        "tests/test_interop.c"
+      ]
+    },
+    {
+      "id": "octa.pyramid.peer-mesh.v1",
+      "format": "OCTA-8 octagonal-pyramid topology and peer contract",
+      "direction": "both",
+      "status": "implemented",
+      "evidence": [
+        "federation/octa-pyramid.v1.json",
+        "docs/OCTA_PYRAMID_FEDERATION.md"
+      ]
+    },
+    {
+      "id": "pytyliki.low-level-hardware-contract.v1",
+      "format": "Versioned C11 target, memory-map, bus-backend and IRQ contract",
+      "direction": "provides",
+      "status": "partial",
+      "evidence": [
+        "src/low_level_contract.h",
+        "src/low_level_contract.c",
+        "tests/test_low_level_contract.c"
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "project": "reaper",
+      "interface": "pytyliki.c-abi.v1",
+      "mode": "native-ffi",
+      "status": "optional",
+      "opt_in": true,
+      "summary": "Reaper can call the metric ABI only when native FFI is explicitly enabled and a trusted library path is supplied."
+    },
+    {
+      "project": "oplague",
+      "interface": "pytyliki.c-abi.v1",
+      "mode": "native-ffi",
+      "status": "optional",
+      "opt_in": true,
+      "summary": "OPlague can request a native metric cross-check using an explicitly supplied trusted library path."
+    },
+    {
+      "project": "reaper",
+      "interface": "octa.pyramid.peer-mesh.v1",
+      "mode": "shared-contract",
+      "status": "implemented",
+      "opt_in": false,
+      "summary": "Participates in the direct OCTA-8 peer mesh through explicit Reaper/Pytyliki orchestration and ABI calls."
+    },
+    {
+      "project": "oplague",
+      "interface": "octa.pyramid.peer-mesh.v1",
+      "mode": "shared-contract",
+      "status": "implemented",
+      "opt_in": false,
+      "summary": "Participates in the direct OCTA-8 peer mesh through explicit OPlague/Pytyliki native metric requests and responses."
+    },
+    {
+      "project": "ventusample",
+      "interface": "pytyliki.c-abi.v1",
+      "mode": "native-ffi",
+      "status": "planned",
+      "opt_in": true,
+      "summary": "A future opt-in native metric adapter may consume bounded processor measurements; audio generation, rendering and DSP remain owned solely by VentuSample."
+    }
+  ],
+  "safety_boundaries": [
+    "Processor and hardware inspection is read-only; no firmware, BIOS/UEFI, microcode, clock, voltage, driver or device-register writes are performed.",
+    "Source review does not execute or rewrite scanned files; benchmarks are bounded and hardware-dependent.",
+    "The Embedded C MMIO surface is simulated/reference-only and does not access physical device registers.",
+    "Native FFI consumers must explicitly select a trusted ABI-compatible library; ABI presence does not imply that every module is interoperable.",
+    "The system-array frontend validates one directive only; framing markers are metadata and never grant permissions or trigger hardware operations.",
+    "The low-level hardware contract has no default physical backend; device access requires explicit capabilities, a declared region and trusted target callbacks.",
+    "MMIO reads/writes require device-region permissions and backend fences; a post-write fence failure means completion may be uncertain.",
+    "Clock and power-state operations are bounded platform requests, not raw voltage or pin writes; physical target adapters need board-specific qualification.",
+    "GORN built-in dialect entries are metadata profiles, not completed parsers or mathematical engines; only explicitly registered in-process parser callbacks are callable.",
+    "The GORN callback API passes source text, dialect identity, bounded IR storage and diagnostics; parser callbacks are trusted native code in the host process and are not sandboxed.",
+    "Do not register untrusted GORN parser callbacks; callback code runs with the privileges of the hosting process."
+  ],
+  "extension_points": [
+    "Versioned public C ABI and caller-owned buffer interfaces.",
+    "CMake library boundaries for adding independently tested C11 modules.",
+    "Evidence-backed architecture, MCU and toolchain profile catalogues.",
+    "Explicit adapter layer for trusted external native consumers.",
+    "Bounded saturating matrix self-product for repeated vertical architecture analysis.",
+    "Versioned system-array syntax AST for future typed array declarations and Reaper hardware-dialect integration.",
+    "Versioned target and memory-region descriptors plus capability-gated bus/IRQ adapter contracts for future x86-64, ARM, RISC-V and MCU backends.",
+    "Machine-readable mapping of 100 low-level principles to implemented, partial, target-specific, not-physical and planned engineering requirements.",
+    "native.reaper-stream-primitives.target.v1: Reaper Stream Native Primitives v1: bounded native kernels target for the proposed Reaper flow profile; specified only, no stream runtime or new ABI shipped."
+  ]
+}

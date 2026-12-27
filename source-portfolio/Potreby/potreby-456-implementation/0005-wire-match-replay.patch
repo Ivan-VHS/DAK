@@ -1,0 +1,237 @@
+diff --git a/02-Current-Source/v0.4.0/source/procedural_combat.hpp b/02-Current-Source/v0.4.0/source/procedural_combat.hpp
+--- a/02-Current-Source/v0.4.0/source/procedural_combat.hpp
++++ b/02-Current-Source/v0.4.0/source/procedural_combat.hpp
+@@ -84,4 +84,6 @@
+     [[nodiscard]] int current_cell_elapsed_ticks() const noexcept;
+     [[nodiscard]] int hitstop_ticks() const noexcept;
++    [[nodiscard]] std::uint32_t simulation_ticks() const noexcept;
++    [[nodiscard]] std::uint64_t state_hash() const noexcept;
+     [[nodiscard]] int current_cell_duration_seconds() const noexcept;
+ 
+diff --git a/02-Current-Source/v0.4.0/source/procedural_combat.cpp b/02-Current-Source/v0.4.0/source/procedural_combat.cpp
+--- a/02-Current-Source/v0.4.0/source/procedural_combat.cpp
++++ b/02-Current-Source/v0.4.0/source/procedural_combat.cpp
+@@ -140,5 +140,103 @@
+ int ProceduralCombat::current_cell_elapsed_ticks() const noexcept { return cell_elapsed_ticks_; }
+ int ProceduralCombat::hitstop_ticks() const noexcept { return hitstop_ticks_; }
++std::uint32_t ProceduralCombat::simulation_ticks() const noexcept
++{
++    return static_cast<std::uint32_t>(std::max(total_ticks_, 0));
++}
++std::uint64_t ProceduralCombat::state_hash() const noexcept
++{
++    // FNV-1a over authoritative state. Wall-clock fractional ticks stay outside the replay hash.
++    std::uint64_t hash = 14695981039346656037ULL;
++    const auto append_unsigned = [&hash](std::uint64_t value) noexcept {
++        for (unsigned shift = 0; shift < 64; shift += 8) {
++            hash ^= (value >> shift) & 0xffu;
++            hash *= 1099511628211ULL;
++        }
++    };
++    const auto append_int = [&append_unsigned](std::int64_t value) noexcept {
++        append_unsigned(static_cast<std::uint64_t>(value));
++    };
++    const auto append_bool = [&append_unsigned](bool value) noexcept {
++        append_unsigned(value ? 1u : 0u);
++    };
++    const auto append_text = [&append_unsigned](const std::string& value) noexcept {
++        append_unsigned(static_cast<std::uint64_t>(value.size()));
++        for (const unsigned char character : value) {
++            append_unsigned(static_cast<std::uint64_t>(character));
++        }
++    };
++
++    append_unsigned(config_.seed);
++    append_unsigned(random_state_);
++    append_int(config_.arena_width);
++    append_int(config_.player_one_start_x);
++    append_int(config_.player_two_start_x);
++    append_int(config_.min_cell_seconds);
++    append_int(config_.max_cell_seconds);
++    append_unsigned(static_cast<std::uint64_t>(current_cell_));
++    append_int(current_procedure_);
++    append_int(cell_elapsed_ticks_);
++    append_int(total_ticks_);
++    append_int(hitstop_ticks_);
++    append_unsigned(event_sequence_);
++    append_bool(active_);
++    append_bool(finished_);
++    append_int(winner_);
++
++    for (const auto& fighter : fighters_) {
++        const auto& definition = fighter.definition;
++        const auto& state = fighter.state;
++        append_text(definition.name);
++        append_int(definition.max_health);
++        append_int(definition.hand_damage);
++        append_int(definition.foot_damage);
++        append_int(definition.movement_speed);
++        append_int(definition.guard_strength);
++        append_text(state.name);
++        append_int(state.health);
++        append_int(state.x);
++        append_int(state.jump_height);
++        append_int(state.facing);
++        append_int(state.stun_ticks);
++        append_int(state.attack_elapsed_ticks);
++        append_bool(state.guarding);
++        append_bool(state.attacking);
++        append_bool(state.hit_applied);
++        append_unsigned(static_cast<std::uint64_t>(state.motion));
++        append_int(fighter.cooldown_ticks);
++        append_int(fighter.jump_remaining_ticks);
++        append_int(fighter.jump_total_ticks);
++        append_int(fighter.jump_apex);
++        append_int(fighter.attack_startup_ticks);
++        append_int(fighter.attack_active_ticks);
++        append_int(fighter.attack_recovery_ticks);
++        append_int(fighter.attack_damage);
++        append_int(fighter.knockback);
++        append_int(fighter.tactical_variant);
++        append_int(fighter.combo_damage_percent);
++        append_int(fighter.combo_counter_damage);
++        append_unsigned(static_cast<std::uint64_t>(fighter.attack_action));
++        append_bool(fighter.combo_active);
++    }
++    for (const auto& plan : plans_) {
++        for (const auto action : plan) {
++            append_unsigned(static_cast<std::uint64_t>(action));
++        }
++    }
++    for (const int duration : cell_duration_ticks_) append_int(duration);
++    for (const int count : procedure_counts_) append_int(count);
++    append_unsigned(static_cast<std::uint64_t>(events_.size()));
++    for (const auto& event : events_) {
++        append_unsigned(event.sequence);
++        append_unsigned(static_cast<std::uint64_t>(event.type));
++        append_int(event.cell);
++        append_int(event.procedure);
++        append_int(event.actor);
++        append_int(event.damage);
++        append_text(event.message);
++    }
++    return hash;
++}
+ int ProceduralCombat::current_cell_duration_seconds() const noexcept
+ {
+ 
+diff --git a/02-Current-Source/v0.4.0/CMakeLists.txt b/02-Current-Source/v0.4.0/CMakeLists.txt
+--- a/02-Current-Source/v0.4.0/CMakeLists.txt
++++ b/02-Current-Source/v0.4.0/CMakeLists.txt
+@@ -8,2 +8,5 @@
+-add_executable(potreby source/main.cpp source/procedural_combat.cpp)
++add_executable(potreby
++    source/main.cpp
++    source/procedural_combat.cpp
++    source/match_replay.cpp)
+ 
+@@ -59,3 +59,16 @@
+     add_test(NAME potreby.host-clock COMMAND potreby.host-clock-tests)
++
++    add_executable(potreby.match-replay-tests
++        tests/match_replay_tests.cpp
++        source/match_replay.cpp
++        source/procedural_combat.cpp)
++    target_include_directories(potreby.match-replay-tests PRIVATE
++        ${CMAKE_CURRENT_SOURCE_DIR}/source)
++    target_compile_features(potreby.match-replay-tests PRIVATE cxx_std_20)
++    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
++        target_compile_options(potreby.match-replay-tests PRIVATE
++            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
++    endif()
++    add_test(NAME potreby.match-replay COMMAND potreby.match-replay-tests)
+ endif()
+ 
+diff --git a/02-Current-Source/v0.4.0/source/main.cpp b/02-Current-Source/v0.4.0/source/main.cpp
+--- a/02-Current-Source/v0.4.0/source/main.cpp
++++ b/02-Current-Source/v0.4.0/source/main.cpp
+@@ -24,2 +24,3 @@
+ #include "procedural_combat.hpp"
++#include "match_replay.hpp"
+ 
+@@ -120,2 +120,3 @@
+  std::filesystem::path savePath; unsigned seed=0x50545242u; std::mt19937 rng{seed};
++ std::uint32_t matchSeed=0x50545242u;
+ 
+@@ -360,4 +360,5 @@
+       (static_cast<std::uint32_t>(p2+1)*0x85ebca6bu)^
+       static_cast<std::uint32_t>(round);
++  matchSeed=config.seed;
+   proceduralCombat.start(config,combatPlanOne,combatPlanTwo);
+ 
+@@ -410,9 +410,26 @@
+  void recordMatch(){
+   std::filesystem::create_directories(savePath.parent_path());
+   std::ofstream f(savePath.parent_path()/"last_match.log");
+   f<<"potreby.match.v4\n"<<FIGHTERS[p1].name<<" vs "<<FIGHTERS[p2].name<<"\n"<<ARENAS[arena].name<<"\n";
+   for(int i=0;i<8;i++)f<<i+1<<": "<<ProceduralCombat::action_code(combatPlanOne[static_cast<std::size_t>(i)])
+      <<" / "<<ProceduralCombat::action_code(combatPlanTwo[static_cast<std::size_t>(i)])<<"\n";
+   f<<"winner="<<(p1Won?FIGHTERS[p1].name:FIGHTERS[p2].name)<<"\n";
++  MatchReplay replay{};
++  replay.game_version=POTREBY_VERSION;
++  replay.fighter_one=static_cast<std::uint32_t>(p1);
++  replay.fighter_two=static_cast<std::uint32_t>(p2);
++  replay.arena=static_cast<std::uint32_t>(arena);
++  replay.seed=matchSeed;
++  replay.player_one_plan=combatPlanOne;
++  replay.player_two_plan=combatPlanTwo;
++  replay.ticks=proceduralCombat.simulation_ticks();
++  replay.state_hash=calculate_match_replay_hash(proceduralCombat.state_hash(),replay);
++  replay.winner=proceduralCombat.winner();
++  std::string replayError;
++  const auto replayPath=savePath.parent_path()/"last_match.rply";
++  if(!write_match_replay(replayPath,replay,replayError)){
++   addLog("REPLAY SAVE FAILED: "+replayError);
++   std::cerr<<"POTREBY: replay save failed: "<<replayError<<"\n";
++  }
+  }
+ 
+@@ -750,3 +750,42 @@
+  public:
++  int verifyReplay(const std::filesystem::path& path){
++   MatchReplay replay{};
++   std::string error;
++   if(!read_match_replay(path,replay,error)){
++    std::cerr<<"POTREBY REPLAY VERIFY FAIL: "<<error<<"\n";return 2;
++   }
++   if(replay.game_version!=POTREBY_VERSION){
++    std::cerr<<"POTREBY REPLAY VERIFY FAIL: game version mismatch (file "
++             <<replay.game_version<<", runtime "<<POTREBY_VERSION<<")\n";return 2;
++   }
++   if(replay.fighter_one>=FIGHTERS.size()||replay.fighter_two>=FIGHTERS.size()||
++      replay.arena>=ARENAS.size()){
++    std::cerr<<"POTREBY REPLAY VERIFY FAIL: roster or arena index is unavailable\n";return 2;
++   }
++   ProceduralCombatConfig config{};
++   const Fighter& first=FIGHTERS[replay.fighter_one];
++   const Fighter& second=FIGHTERS[replay.fighter_two];
++   config.player_one={first.name,first.hp,first.punch,first.kick,first.speed,first.guard};
++   config.player_two={second.name,second.hp,second.punch,second.kick,second.speed,second.guard};
++   config.arena_width=W;config.player_one_start_x=360;config.player_two_start_x=920;
++   config.min_cell_seconds=5;config.max_cell_seconds=15;config.seed=replay.seed;
++   ProceduralCombat verifier;
++   try{
++    verifier.start(config,replay.player_one_plan,replay.player_two_plan);
++    verifier.step_ticks(static_cast<std::size_t>(replay.ticks));
++   }catch(const std::exception& exception){
++    std::cerr<<"POTREBY REPLAY VERIFY FAIL: simulation rejected replay: "
++             <<exception.what()<<"\n";return 2;
++   }
++   if(!verifier.finished()||verifier.simulation_ticks()!=replay.ticks||
++      calculate_match_replay_hash(verifier.state_hash(),replay)!=replay.state_hash||verifier.winner()!=replay.winner){
++    std::cerr<<"POTREBY REPLAY VERIFY FAIL: final state does not match recorded hash/winner\n";
++    return 1;
++   }
++   std::cout<<"POTREBY REPLAY VERIFY PASS\n"
++            <<"ticks="<<replay.ticks<<" winner="<<replay.winner
++            <<" state_hash="<<std::hex<<replay.state_hash<<std::dec<<"\n";
++   return 0;
++  }
+   int selfTest(){
+ 
+@@ -891,1 +891,5 @@
+ int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
++int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --verify-replay <file.rply> verify a match replay\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--verify-replay"){
++ if(argc!=3){std::cerr<<"Usage: potreby --verify-replay <file.rply>\n";return 2;}
++ Game verifier(true);return verifier.verifyReplay(argv[2]);
++}if(argc>1&&std::string(argv[1])=="--self-test"){

@@ -1,0 +1,7 @@
+id	state	implementation	verification	evidence	next_action_or_blocker
+realization-gate	IMPLEMENTED	tools/realization_gate.c	tools/realization_gate.c	.github/workflows/realization-audit.yml	Await green audit CI on this branch before promoting to VERIFIED
+repo-inventory-completeness	BLOCKED	-	-	README.md	Reconcile every roadmap feature catalogue public API exported symbol and test before removing this bootstrap blocker
+opl-v1-runtime	PARTIAL	-	-	README.md	Complete the OPL language and runtime slices beyond lexer parser typed IR and bounded read-only host inspection
+optional-native-diagnostics	PARTIAL	-	-	README.md	Complete the optional native diagnostics integration and verify the real application path end to end
+opq-inspection-language	DECLARED	-	-	README.md	Turn the OPQ workbench proposal into a bounded parser typed plan execution model tests and user-facing workflow before claiming availability
+rollback-readiness-proof	PARTIAL	-	-	README.md	Keep hash comparison as evidence only; implement and test any future restore executor separately with explicit approvals and rollback safety

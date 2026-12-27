@@ -1,0 +1,184 @@
+{
+  "schema": "pytyliki.layout-contract/v1",
+  "version": 1,
+  "language": "pytyliki.ptl/v1",
+  "profile": "pytyliki.kremniy/v1",
+  "target": {
+    "id": "x86_64-sysv64-lp64",
+    "isa": "x86_64",
+    "data_model": "LP64",
+    "calling_convention": "sysv64",
+    "byte_order": "little",
+    "object_format": "ELF64",
+    "execution": "freestanding",
+    "no_alloc": true
+  },
+  "address_domains": [
+    "phys",
+    "virt",
+    "mmio",
+    "port",
+    "dma"
+  ],
+  "aggregate_kinds": [
+    "scalar",
+    "array",
+    "struct",
+    "union"
+  ],
+  "aggregate_rules": {
+    "natural_struct": "fields are non-overlapping and each offset satisfies field alignment; final size is rounded to aggregate alignment",
+    "packed_struct": "aggregate alignment is one; explicit offsets are not rewritten",
+    "union": "all fields have offset zero; size is maximum field size rounded to aggregate alignment",
+    "array": "size is checked element_size multiplied by element_count",
+    "bitfield": "storage offset and size are explicit; only disjoint bit ranges in one storage unit may overlap"
+  },
+  "descriptor_abi": {
+    "header": "src/layout_contract.h",
+    "validator": "pl_layout_contract_validate",
+    "allocator": "none; descriptors and diagnostics are caller-owned"
+  },
+  "diagnostics": {
+    "codes": {
+      "0": "PYT-LAYOUT-0000",
+      "1": "PYT-LAYOUT-0001",
+      "2": "PYT-LAYOUT-0002",
+      "3": "PYT-LAYOUT-0003",
+      "4": "PYT-LAYOUT-0004",
+      "5": "PYT-LAYOUT-0005",
+      "6": "PYT-LAYOUT-0006",
+      "7": "PYT-LAYOUT-0007",
+      "8": "PYT-LAYOUT-0008",
+      "9": "PYT-LAYOUT-0009",
+      "10": "PYT-LAYOUT-0010"
+    },
+    "frontend_codes": {
+      "0": "KREMNIY-0000",
+      "1": "KREMNIY-0001",
+      "2": "KREMNIY-0002",
+      "3": "KREMNIY-0003",
+      "4": "KREMNIY-0004",
+      "5": "KREMNIY-0005",
+      "6": "KREMNIY-0006",
+      "7": "KREMNIY-0007",
+      "8": "KREMNIY-0008",
+      "9": "KREMNIY-0009",
+      "10": "KREMNIY-0010",
+      "11": "KREMNIY-0011",
+      "12": "KREMNIY-0012",
+      "13": "KREMNIY-0013"
+    }
+  },
+  "frontend": {
+    "status": "implemented_subset",
+    "source_extension": ".ptl",
+    "implementation": "src/kremniy_frontend.c",
+    "supports": [
+      "module",
+      "target.x86_64-sysv64-lp64",
+      "scalar_types",
+      "fixed_arrays",
+      "struct",
+      "union",
+      "packed",
+      "explicit_alignment",
+      "explicit_offsets",
+      "bit_ranges",
+      "sizeof",
+      "alignof",
+      "offsetof",
+      "static_assert",
+      "memory_regions.phys_virt_mmio_port_dma",
+      "irq_handler_declarations.bounded_no_block_no_alloc",
+      "memory_order_barriers"
+    ],
+    "remaining": [
+      "full_ast_and_source_map",
+      "module_import_resolution",
+      "general_constant_expressions",
+      "transitive_effect_analysis",
+      "reaper_plan_adapter",
+      "privileged_dak_hardware_adapter"
+    ],
+    "limits": {
+      "source_bytes": 65536,
+      "identifier_bytes": 31,
+      "declared_types": 16,
+      "fields_per_aggregate": 64,
+      "memory_regions": 256,
+      "irq_declarations": 224,
+      "barrier_declarations": 16,
+      "integer_domain": "uint64",
+      "port_address_bits": 16,
+      "port_max_access_bits": 32
+    },
+    "region_permissions": {
+      "phys": [
+        "ro",
+        "rw",
+        "rx"
+      ],
+      "virt": [
+        "ro",
+        "rw",
+        "rx"
+      ],
+      "mmio": [
+        "device_r",
+        "device_rw"
+      ],
+      "port": [
+        "device_r",
+        "device_rw"
+      ],
+      "dma": [
+        "rw"
+      ]
+    },
+    "region_rules": [
+      "base address must satisfy declared power-of-two alignment",
+      "alignment must be compatible with access type alignment",
+      "size must be positive and a multiple of access width",
+      "base-plus-size overflow is rejected",
+      "regions in the same address namespace must not overlap",
+      "phys and mmio declarations share the physical address namespace"
+    ],
+    "irq_rules": [
+      "user IRQ vector must be in range 32..255; vectors 0..31 are reserved for processor exceptions",
+      "vectors and handler names must be unique within the translation unit",
+      "bounded no_block no_alloc modifiers are mandatory",
+      "validation does not install or execute handlers"
+    ],
+    "barrier_orders": [
+      "relaxed",
+      "acquire",
+      "release",
+      "acq_rel",
+      "seq_cst"
+    ]
+  },
+  "object_emitter": {
+    "status": "bootstrap_probe",
+    "implementation": "src/kremniy_elf64.c",
+    "output": "ELF64 ET_REL / EM_X86_64 / little-endian",
+    "sections": [
+      ".text",
+      ".symtab",
+      ".strtab",
+      ".shstrtab"
+    ],
+    "generated_code": "fixed six-byte x86_64 function probe",
+    "relocations": "none",
+    "deterministic": true,
+    "caller_owned_output": true,
+    "source_compiler_integration": "not_implemented",
+    "required_full_backend_evidence": [
+      "relocations",
+      "source-generated-symbols",
+      "sections",
+      "repeatable-byte-hash",
+      "objdump",
+      "readelf"
+    ]
+  }
+}

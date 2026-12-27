@@ -1,0 +1,13 @@
+name: Pytyliki portfolio validation entry
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  product-ci:
+    name: Canonical Pytyliki validation
+    uses: ./.github/workflows/ci.yml

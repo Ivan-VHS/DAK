@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(OPlagueNativeAccess LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+add_subdirectory(native/device_inventory)
+add_subdirectory(native/function_access)

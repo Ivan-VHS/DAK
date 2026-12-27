@@ -1,0 +1,27 @@
+{
+  "task": "modular-driver-fabric-v1",
+  "primary_workstream": "domain-integration-engineering",
+  "repositories": [
+    "Ivan-VHS/OPlague",
+    "Ivan-VHS/DAK"
+  ],
+  "languages": {
+    "OPlague": {
+      "primary": "python",
+      "reason": "Existing read-only package evidence and deterministic metadata composition."
+    },
+    "DAK": {
+      "primary": "c11",
+      "reason": "OS-owned, freestanding-compatible native admission boundary and host tests."
+    }
+  },
+  "acceptance": [
+    "component reuse and selective replacement",
+    "ABI/architecture/bus/trust gates",
+    "dependency ordering and cycle rejection",
+    "DAK native admission checks",
+    "no device or host mutation"
+  ],
+  "status": "implementation-proposed",
+  "safety": "metadata-only; no driver payload execution or loading"
+}

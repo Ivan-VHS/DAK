@@ -1,0 +1,56 @@
+{
+  "schema": "vhs.chatgpt-github-profile.v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "domain": "native_hardware_compute_and_processor_services",
+  "language": "Reaper",
+  "modules": [
+    "repo_sentinel",
+    "pr_reviewer",
+    "issue_triage",
+    "ci_failure_diagnoser",
+    "native_boundary_auditor",
+    "abi_compatibility_guard",
+    "memory_safety_auditor",
+    "resource_budget_checker",
+    "toolchain_conformance",
+    "benchmark_regression_radar",
+    "security_boundary_auditor",
+    "documentation_steward",
+    "release_readiness",
+    "portfolio_digest",
+    "interactive_repository_assistant"
+  ],
+  "triggers": [
+    "pull_request",
+    "issues",
+    "issue_comment",
+    "workflow_run",
+    "workflow_dispatch",
+    "schedule"
+  ],
+  "allowed_actions": [
+    "read.repository",
+    "read.pull_requests",
+    "read.issues",
+    "read.workflow_runs",
+    "read.pull_request_files",
+    "write.issue_comment",
+    "write.step_summary"
+  ],
+  "denied_actions": [
+    "write.repository_content",
+    "push.branch",
+    "merge.pull_request",
+    "enable.auto_merge",
+    "bypass.branch_protection",
+    "change.repository_settings",
+    "change.actions_secrets",
+    "deploy.release",
+    "delete.branch",
+    "write.device",
+    "write.firmware",
+    "load.driver",
+    "write.remote_memory"
+  ],
+  "domain_guidance": "Pytyliki owns bounded native mechanisms, target-specific processor work, hardware inspection and explicit host supervision. Review C11 ABI layout, C/C++ boundaries, integer overflow, sizes, alignment, ownership, lifetime, resource ceilings, concurrency and negative tests. Hardware inspection is read-only unless a separately approved device capability exists. Never recommend or perform firmware changes, driver loading, MMIO writes, DMA mutation, CPU affinity changes or privileged device operations. Preserve the repository's native engineering conventions and do not add new Python product logic; use its declared C/C++/Rust paths. Do not invent benchmark results or hardware qualification."
+}

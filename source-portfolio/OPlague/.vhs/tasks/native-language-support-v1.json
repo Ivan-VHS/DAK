@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-language-support-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "opl",
+  "selected_languages": ["c", "assembly", "swift", "opl"],
+  "rationale": "OPlague keeps OPL and OPLAG ownership; C11 validates read-only report text, Assembly scans bounded bytes, and Swift is a read-only evidence adapter."
+}

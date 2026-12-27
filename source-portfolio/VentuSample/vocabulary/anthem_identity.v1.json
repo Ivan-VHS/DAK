@@ -1,0 +1,75 @@
+{
+  "schema": "ventusample.anthem-identity.v1",
+  "version": "1.0.0",
+  "source": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "domains/semantic_lexicons.rpr",
+    "revision": "3c7b69beddc76f70d860810d84766c217f69adaf",
+    "owner": "Reaper",
+    "authority": "canonical-terminology",
+    "blob_sha": "96e7b5a0d24daff171f3ae1237cd3ec083380454"
+  },
+  "execution": "metadata-only",
+  "purpose": "Exact ordered audio-facing identity labels for two hip-hop style families.",
+  "resolution": {
+    "mode": "exact-label-metadata",
+    "fuzzy_matching": false,
+    "natural_language_inference": false,
+    "cultural_inference": false,
+    "renderer_parameter_inference": false
+  },
+  "profiles": [
+    {
+      "profile_id": "dipset_ascent",
+      "canonical_concept": "God-level Modern Dipset Anthem",
+      "terms": [
+        "God-Tier Modern Dipset Anthem",
+        "Legendary Neo-Dipset Masterpiece",
+        "Supreme Diplomat-Era Revival",
+        "Ultimate Modern Dipset Banger",
+        "Elite East Coast Hip-Hop Anthem",
+        "Iconic Diplomat Dynasty Sound",
+        "Platinum Neo-Dipset Classic",
+        "Unrivaled Harlem Hip-Hop Anthem",
+        "Divine Modern Dipset Energy",
+        "Royal Diplomat Street Anthem",
+        "Next-Level Dipset Masterpiece",
+        "Mythic East Coast Rap Anthem",
+        "Monumental Neo-Dipset Revival",
+        "Apex-Level Diplomat Sound",
+        "Transcendent Modern Dipset Vibe",
+        "Godlike Harlem Rap Anthem",
+        "Supreme Street Royalty Sound",
+        "Legendary Dipset Renaissance",
+        "Unstoppable Diplomat Hip-Hop Banger",
+        "Ultimate Neo-Dipset Dynasty Anthem"
+      ]
+    },
+    {
+      "profile_id": "metro_grit_luxe",
+      "canonical_concept": "Luxe Raw NYC Anthem",
+      "terms": [
+        "Luxe Raw New York Anthem",
+        "Luxury NYC Street Anthem",
+        "Platinum Raw NYC Sound",
+        "Elite New York Street Anthem",
+        "Opulent NYC Hip-Hop Anthem",
+        "Gritty Luxury Rap Anthem",
+        "Royal NYC Street Sound",
+        "Premium East Coast Anthem",
+        "High-End New York Rap",
+        "Raw Platinum Hip-Hop",
+        "Luxury Street Rap Anthem",
+        "Supreme NYC Hustler Anthem",
+        "Golden Era Luxury Rap",
+        "Iconic New York Street Sound",
+        "Grimy Platinum Rap Anthem",
+        "Prestige NYC Hip-Hop",
+        "Opulent East Coast Banger",
+        "Cinematic Luxury Street Rap",
+        "Millionaire NYC Anthem",
+        "God-Tier Raw New York Sound"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "potreby.project.v1",
+  "version": 1,
+  "id": "potreby",
+  "name": "Potreby",
+  "product": "Duck",
+  "category": "Games",
+  "kind": "2d-fighting-game",
+  "project_root": "projects/potreby",
+  "source_of_truth": {
+    "fighter_roster": "data/fighters.v1.json",
+    "arenas": "data/arenas.v1.json",
+    "reaper_public_api": "reaper/source/potreby.rpr",
+    "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
+    "reaper_game_data": "reaper/source/potreby_data.rpr",
+    "reaper_cpu": "reaper/source/potreby_ai.rpr",
+    "reaper_campaign": "reaper/source/potreby_arcade.rpr",
+    "visual_standard": "docs/visual-standard.md",
+    "implementation_status": "docs/status.md",
+    "offline_architecture": "docs/offline-architecture.md",
+    "controls": "docs/controls.md"
+  },
+  "roster": [
+    "ivan",
+    "mora"
+  ],
+  "stage_count": 9,
+  "canonical_runtime": {
+    "language": "Reaper",
+    "source_extension": ".rpr",
+    "simulation_rate_hz": 60,
+    "network_authority": "deterministic-local-simulation"
+  },
+  "host_prototype": {
+    "language": "C++20",
+    "backend": "X11",
+    "mode": "legacy-tactical-presentation",
+    "entrypoint": "source/main.cpp",
+    "build_target": "potreby"
+  },
+  "content_policy": {
+    "allow_unapproved_roster_entries": false,
+    "allow_workbook_placeholders_as_game_content": false,
+    "allow_audio_production_modules": false,
+    "online_pvp_claimed": false,
+    "final_sprite_assets_claimed": false,
+    "networked_features_in_scope": false
+  },
+  "offline_first": {
+    "network_required": false,
+    "account_required": false,
+    "remote_services": "none",
+    "local_profile": "XDG_DATA_HOME/potreby/profile.dat or HOME/.local/share/potreby/profile.dat",
+    "local_replay": "last_match.rpl"
+  },
+  "release_version": "0.4.0"
+}

@@ -1,0 +1,225 @@
+{
+  "schema": "kaskad.external-math-research-claims.v1",
+  "research_track": "nijenhuis-poisson-symbolic-bench",
+  "version": "0.1.2",
+  "reference_date": "2026-11-28",
+  "scope": {
+    "coefficient_domain": "rational functions over Q in finitely many commuting symbols",
+    "geometry": "finite-dimensional local coordinate charts",
+    "evidence_boundary": "exact symbolic checks on explicit formulas and finite examples; no general theorem proving"
+  },
+  "claims": [
+    {
+      "id": "NJB-DEF-001",
+      "kind": "definition",
+      "statement": "The coordinate components of N_L are computed using the documented convention N_L(X,Y)=L^2[X,Y]+[LX,LY]-L[LX,Y]-L[X,LY].",
+      "evidence": "formula encoded in symbolic.py and covered by explicit examples",
+      "status": "implemented_in_prototype",
+      "limitations": [
+        "local coordinates only",
+        "not formally verified in Lean"
+      ]
+    },
+    {
+      "id": "NJB-LEM-001",
+      "kind": "algebraic_identity",
+      "statement": "The polarization N_(L+A)-N_L-N_A is the coefficient of epsilon in N_(L+epsilon*A), because N_L is quadratic in L.",
+      "evidence": "derived by expansion of the defining formula; tested on explicit symbolic families",
+      "status": "proof_sketch_pending_independent_review",
+      "limitations": [
+        "general proof not machine-checked"
+      ]
+    },
+    {
+      "id": "NJB-CTR-001",
+      "kind": "counterexample",
+      "statement": "Two Nijenhuis operators need not have a Nijenhuis sum: on R^2, L=x*I and A=diag(1,0) each have zero torsion, while N_(L+A) has component N^2_12=1.",
+      "evidence": "exact symbolic computation and regression test",
+      "status": "verified_exact_example",
+      "limitations": [
+        "counterexample to automatic compatibility only"
+      ]
+    },
+    {
+      "id": "NJB-EX-001",
+      "kind": "exact_example",
+      "statement": "For L=diag(a,b) on a two-dimensional coordinate chart, the computed components are N^1_12=(a-b)*partial_y(a) and N^2_12=(a-b)*partial_x(b).",
+      "evidence": "symbolic derivation and regression test",
+      "status": "verified_symbolic_formula",
+      "limitations": [
+        "interpretation on eigenvalue-coincidence loci requires separate analysis"
+      ]
+    },
+    {
+      "id": "PJB-CTR-001",
+      "kind": "counterexample",
+      "statement": "Two Poisson bivectors need not be compatible: on R^3, P0=partial_x wedge partial_y and P1=y partial_y wedge partial_z are individually Poisson, while their mixed Jacobi coefficient is J^123=1.",
+      "evidence": "exact symbolic computation and regression test",
+      "status": "verified_exact_example",
+      "limitations": [
+        "counterexample to automatic compatibility only"
+      ]
+    },
+    {
+      "id": "PJB-DEF-001",
+      "kind": "definition",
+      "statement": "The local Jacobiator coefficients of a skew bivector are computed using the documented cyclic coordinate formula.",
+      "evidence": "formula encoded and tested on 3-dimensional examples",
+      "status": "implemented_in_prototype",
+      "limitations": [
+        "arbitrary multivector Schouten calculus not implemented"
+      ]
+    },
+    {
+      "id": "PJB-LEM-001",
+      "kind": "algebraic_identity",
+      "statement": "For a linear bivector pencil, the Jacobiator has a quadratic parameter expansion; if both endpoints are Poisson, vanishing of the mixed coefficient is equivalent to Poissonity of the full pencil.",
+      "evidence": "quadratic expansion and exact tests",
+      "status": "proof_sketch_pending_independent_review",
+      "limitations": [
+        "applies to the declared linear pencil and common coordinate domain"
+      ]
+    },
+    {
+      "id": "NJB-IMPL-001",
+      "kind": "implementation",
+      "statement": "The prototype decides exact zero identities for rational functions over Q in finitely many commuting symbols and computes local Nijenhuis, Haantjes and Poisson-tensor components.",
+      "evidence": "22 automated test cases cover exact torsion identities, independent Lie-bracket cross-checks, nonlinear coordinate change, mixed compatibility examples, Haantjes/Nijenhuis separation, and Poisson Jacobi identities; CI validates the suite and register.",
+      "status": "prototype",
+      "limitations": [
+        "not a general simplifier",
+        "poles and pointwise domains are not classified",
+        "floating point rejected",
+        "no general normal-form classification or formal proof of the 2026 Haantjes results"
+      ]
+    },
+    {
+      "id": "NJB-OPEN-001",
+      "kind": "open_problem",
+      "statement": "Construct a well-defined deformation complex for general Nijenhuis operators, identify higher obstructions, and prove its relation to published Nijenhuis cohomologies.",
+      "evidence": "research roadmap only",
+      "status": "open",
+      "limitations": [
+        "no complex or cohomology theorem claimed"
+      ]
+    },
+    {
+      "id": "NJB-OPEN-002",
+      "kind": "open_problem",
+      "statement": "Develop a complete exact computational classification for selected degenerate Nijenhuis pencils and their spectral strata.",
+      "evidence": "research roadmap only",
+      "status": "open",
+      "limitations": [
+        "finite searches do not establish classification completeness"
+      ]
+    },
+    {
+      "id": "NJB-OPEN-003",
+      "kind": "open_problem",
+      "statement": "Classify intermediate singularity types of Nijenhuis operators beyond scalar-type and gl-regular cases, including local normal forms and realizability conditions.",
+      "evidence": "Explicit open-problem direction in the 2024 Bolsinov-Konyaev-Matveev survey; recorded in RESEARCH_ROADMAP.md",
+      "status": "open",
+      "limitations": [
+        "no new classification theorem claimed",
+        "requires precise spectral/Jordan strata and geometric realizability proofs"
+      ]
+    },
+    {
+      "id": "FM-OPEN-001",
+      "kind": "open_problem",
+      "statement": "Determine conditions for F-manifold-type singularities and unity fields in the relevant Nijenhuis setting, including existence or counterexamples for additional relations specified in the published open-problem programme.",
+      "evidence": "2024 research-problems survey and related Nijenhuis-with-unity literature",
+      "status": "open",
+      "limitations": [
+        "must preserve exact hypotheses and notation of the source problem",
+        "no existence or nonexistence result claimed"
+      ]
+    },
+    {
+      "id": "BKM-OPEN-001",
+      "kind": "open_problem",
+      "statement": "Establish explicit criteria for recognizing and proving integrability of candidate BKM hydrodynamic systems, separating bi-Hamiltonian structure, conservation laws, symmetries, stationary reductions and finite-gap properties.",
+      "evidence": "2024 open-problems survey; 2026 BKM Lax-pair publication",
+      "status": "open",
+      "limitations": [
+        "formal Lax identity alone does not establish all analytic integrability properties",
+        "function spaces and boundary conditions must be declared"
+      ]
+    },
+    {
+      "id": "HK-OPEN-001",
+      "kind": "open_problem",
+      "statement": "Develop a rigorous functional-analytic framework for the Banach/Hardy/Hankel Nijenhuis constructions, proving operator-domain compatibility, well-defined Poisson brackets, coupling-transform properties, and conservation-law involutivity.",
+      "evidence": "Konyaev-Topalov 2026 preprint arXiv:2610.22235",
+      "status": "open",
+      "limitations": [
+        "finite-dimensional symbolic bench does not cover this setting",
+        "operator domains, regularity and weak metric hypotheses require separate proofs"
+      ]
+    },
+    {
+      "id": "STK-OPEN-001",
+      "kind": "open_problem",
+      "statement": "Study completeness and stability of quadratic integrals for non-diagonal self-adjoint Killing tensors with Jordan blocks and changing Segre type.",
+      "evidence": "Bolsinov-Konyaev-Matveev 2025 preprint arXiv:2512.17609",
+      "status": "open",
+      "limitations": [
+        "local algebraic examples do not establish global Stäckel integrability",
+        "Segre transitions require more than characteristic discriminants"
+      ]
+    },
+    {
+      "id": "HT-DEF-001",
+      "kind": "definition",
+      "statement": "The local Haantjes tensor is computed from the Nijenhuis tensor by H_L(X,Y)=L^2N_L(X,Y)+N_L(LX,LY)-L N_L(LX,Y)-L N_L(X,LY).",
+      "evidence": "formula encoded in symbolic.py and covered by exact finite-dimensional examples",
+      "status": "implemented_in_prototype",
+      "limitations": [
+        "finite-dimensional local matrix fields only",
+        "not a proof of the cited general normal-form theorems"
+      ]
+    },
+    {
+      "id": "HT-EX-001",
+      "kind": "exact_example",
+      "statement": "On R^2, L=diag(y,0) has nonzero Nijenhuis torsion but zero Haantjes torsion; thus H_L=0 does not imply N_L=0 in general.",
+      "evidence": "exact symbolic calculation and regression test",
+      "status": "verified_exact_example",
+      "limitations": [
+        "a separating example, not a classification of Haantjes operators"
+      ]
+    },
+    {
+      "id": "HT-CTR-001",
+      "kind": "counterexample",
+      "statement": "The three-dimensional polynomial operator [[x,y,0],[0,y,z],[z,0,0]] has a nonzero Haantjes component H^1_12=-x*z^2.",
+      "evidence": "exact symbolic calculation and regression test",
+      "status": "verified_exact_example",
+      "limitations": [
+        "counterexample to automatic Haantjes property only"
+      ]
+    },
+    {
+      "id": "HT-OPEN-001",
+      "kind": "open_problem",
+      "statement": "Extend exact computational checks and mathematical classification beyond gl-regular Haantjes operators to changing Segre type, complex spectra and generalized Nijenhuis torsion levels.",
+      "evidence": "Bolsinov-Konyaev-Matveev 2026 preprint arXiv:2606.04985; research roadmap",
+      "status": "open",
+      "limitations": [
+        "the gl-regular local classification is already claimed in the preprint",
+        "no new theorem or proof of the preprint is claimed"
+      ]
+    },
+    {
+      "id": "OF-OPEN-001",
+      "kind": "open_problem",
+      "statement": "Analyze the hypotheses, degenerations and extensions of duality for operator Frobenius algebras and its application to the non-diagonal Eisenhart-Stäckel problem.",
+      "evidence": "Bolsinov-Konyaev-Matveev 2026 preprint arXiv:2604.03195; research roadmap",
+      "status": "open",
+      "limitations": [
+        "the preprint already claims a solution for arbitrary Segre characteristic and dimension under its stated assumptions",
+        "the current symbolic prototype does not implement this theorem"
+      ]
+    }
+  ]
+}

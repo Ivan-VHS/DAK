@@ -1,0 +1,235 @@
+{
+  "product": "Kaskad",
+  "primary_domain": "K3 mathematical definitions, claims, proof obligations and exact finite computation",
+  "architecture_mode": "knowledge_system",
+  "core": {
+    "name": "K3 Proof Atlas",
+    "responsibility": "Keep foundations, claim status, proofs, counterexamples, finite computation and publication traceable from one canonical corpus.",
+    "owner": "local_repository"
+  },
+  "layers": [
+    {
+      "id": "foundation",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "formal/",
+        "research/",
+        "book/"
+      ],
+      "responsibility": "Canonical notation, assumptions, definitions and dependency order.",
+      "next_action": "Audit definition identifiers and source citations."
+    },
+    {
+      "id": "contracts",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "schemas/",
+        "formal/"
+      ],
+      "responsibility": "Claim records, proof states, experiment metadata and source references.",
+      "next_action": "Make epistemic status and evidence kinds explicit."
+    },
+    {
+      "id": "systems",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "src/",
+        "formal/",
+        "research/"
+      ],
+      "responsibility": "Claim graph, proof obligations and exact finite research workflows.",
+      "next_action": "Keep mathematical semantics authoritative in the research corpus."
+    },
+    {
+      "id": "frameworks",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "formal/",
+        "tools/"
+      ],
+      "responsibility": "Reusable derivation, computation and publication conventions.",
+      "next_action": "Extract only patterns used by multiple verified tasks."
+    },
+    {
+      "id": "subroutines",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "src/",
+        "tools/"
+      ],
+      "responsibility": "Exact calculation, enumeration and reproducible report operations.",
+      "next_action": "Keep finite bounds and arithmetic model explicit."
+    },
+    {
+      "id": "applications",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "desktop/",
+        "site/"
+      ],
+      "responsibility": "Research workbench and publication views where supported.",
+      "next_action": "Keep research source records canonical."
+    },
+    {
+      "id": "tools",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "tools/",
+        "scripts/"
+      ],
+      "responsibility": "Calculation, proof support and corpus validation.",
+      "next_action": "Preserve deterministic vectors and provenance."
+    },
+    {
+      "id": "design",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "design-system/",
+        "assets/"
+      ],
+      "responsibility": "Publication layout, notation and readable figures.",
+      "next_action": "Keep design transformations non-destructive."
+    },
+    {
+      "id": "coordination",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "research/",
+        "formal/",
+        "book/"
+      ],
+      "responsibility": "Dependency tracking between definitions, claims, proofs and publications.",
+      "next_action": "Ensure every output view uses canonical records."
+    },
+    {
+      "id": "flagship",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "site/",
+        "book/"
+      ],
+      "responsibility": "Research book and site over canonical source material.",
+      "next_action": "Verify publication builds from reviewed source."
+    },
+    {
+      "id": "delivery",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "CMakeLists.txt",
+        "pyproject.toml",
+        "tests/"
+      ],
+      "responsibility": "Corpus validation, finite computation and publication evidence.",
+      "next_action": "Report exact commands, finite bounds and algorithm revisions."
+    }
+  ],
+  "integrations": [
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "direction": "incoming",
+      "artifact": "Declared research workflow and structured report contracts",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "direction": "incoming",
+      "artifact": "Bounded exact arithmetic and deterministic numeric kernels with parity checks",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "direction": "outgoing",
+      "artifact": "Reference vectors and numeric boundary cases",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Ynifed",
+      "direction": "outgoing",
+      "artifact": "Decision/review references and claim-source provenance",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/SAM",
+      "direction": "incoming",
+      "artifact": "Reproducible publication-build and release-gate patterns",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/MEMENTO",
+      "direction": "incoming",
+      "artifact": "Optional reminders for open proof obligations; no task duplication",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "direction": "incoming",
+      "artifact": "Device/package lifecycle records do not supply mathematical proof evidence; preserve only source provenance when relevant.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/VentuSample",
+      "direction": "incoming",
+      "artifact": "Deterministic signal and sample vectors may serve as bounded finite-computation fixtures, never as a proof of general claims.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/DAK",
+      "direction": "incoming",
+      "artifact": "Boot/ABI numeric boundaries may supply exact finite test cases for arithmetic claims; no kernel semantics are imported.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kungen",
+      "direction": "outgoing",
+      "artifact": "Claim-source and evidence-status discipline can strengthen authored historical/technical statements in the curriculum.",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    }
+  ],
+  "guardrails": [
+    "Kaskad owns mathematical definitions and claim status.",
+    "Finite computation is not proof of a general statement.",
+    "Never change research claims as a side effect of software migration.",
+    "Preserve exact arithmetic, citations, finite bounds and reproducibility."
+  ],
+  "schema": "ivan-vhs.repository-architecture.v1",
+  "version": "1.0.0",
+  "portfolio": "Ivan-VHS",
+  "repository": "Ivan-VHS/Kaskad",
+  "naming": {
+    "standard": "Ivan-VHS Naming Standard v1",
+    "wordmark": "Ivan-VHS",
+    "reserved_prefix": "VHS",
+    "preserve_domain_vocabulary": true
+  }
+}

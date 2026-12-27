@@ -1,0 +1,39 @@
+{
+  "schema": "vhs.repository-language-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kaskad",
+  "role": "mathematical_research_and_computational_evidence",
+  "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md",
+  "language_ownership": {
+    "control_language": "reaper",
+    "native_mechanism_language": "pytyliki",
+    "existing_domain_languages": [
+      "vyunenko-arithmetic-expression-language",
+      "ktp-1000-positional-notation"
+    ],
+    "bootstrap_compatibility_languages": [
+      "python",
+      "javascript",
+      "bash",
+      "powershell"
+    ],
+    "new_general_product_logic": "reaper"
+  },
+  "routing": {
+    "mathematical_and_symbolic_semantics": "reaper",
+    "bounded_exact_computation_and_independent_verification": "pytyliki"
+  },
+  "execution_policy": {
+    "default_mode": "inspect",
+    "unknown_adapter": "deny_execution",
+    "foreign_code": "adapter_required"
+  },
+  "preservation": [
+    "Keep Kaskad mathematics-first and documentation-first; do not turn the research corpus into an IDE or general-purpose language product.",
+    "Preserve mathematical notation, axioms, definitions, proofs, claims, citations and epistemic statuses as authoritative source material.",
+    "A software-language migration must never rewrite or promote research claims.",
+    "Retire bootstrap implementations only after exact reference-vector parity and independent native verification.",
+    "Unknown language adapters remain inspect-only; finite computation never substitutes for proof.",
+    "All Kaskad source expressions and manually entered DSL syntax use keyboard-first ASCII keywords, identifiers and operators; UTF-8 remains allowed in comments, citations, strings and rendered mathematical notation."
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/oplage.rollback-evidence.v1.schema.json",
+  "title": "OPlague rollback evidence v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "mode",
+    "baseline_snapshot_sha256",
+    "rollback_ready",
+    "rollback_executed",
+    "install_attempted",
+    "system_modified",
+    "archive_file_count",
+    "baseline_package_count",
+    "verified_package_count",
+    "packages",
+    "semantics",
+    "evidence_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oplage.rollback-evidence.v1"
+    },
+    "mode": {
+      "const": "read_only"
+    },
+    "baseline_snapshot_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rollback_ready": {
+      "type": "boolean"
+    },
+    "rollback_executed": {
+      "const": false
+    },
+    "install_attempted": {
+      "const": false
+    },
+    "system_modified": {
+      "const": false
+    },
+    "archive_file_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 256
+    },
+    "baseline_package_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 256
+    },
+    "verified_package_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 256
+    },
+    "packages": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "required": [
+          "package_id",
+          "expected_sha256",
+          "archive_file",
+          "status"
+        ],
+        "properties": {
+          "package_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "expected_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "archive_file": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "file_name",
+                  "sha256",
+                  "size_bytes"
+                ],
+                "properties": {
+                  "file_name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "size_bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483648
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "not_archived",
+              "baseline_hash_missing"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "semantics": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "evidence_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

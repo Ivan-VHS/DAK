@@ -1,0 +1,12 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-shell-ux-2027",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp20",
+  "selected_languages": [
+    "cpp20"
+  ],
+  "rationale": "The active Qt CINEFORGE dialog and widget accessibility regression test use the repository's declared C++20 domain host; offline DSP and export behavior stay unchanged."
+}

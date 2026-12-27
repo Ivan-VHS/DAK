@@ -1,0 +1,20 @@
+VENTU_INSTRUMENT_V1
+id=bowed-halo-reference
+name=Bowed Halo
+family=bowed
+partials=22
+inharmonicity=0.0048
+spectral_tilt=0.98
+attack_ms=92
+decay_ms=2650
+sustain=0.74
+release_ms=1250
+transient=0.09
+noise=0.028
+body=0.91
+breath=0.018
+vibrato_cents=9.5
+vibrato_hz=5.25
+drift_cents=4.2
+detune_cents=8
+stereo_spread=0.72

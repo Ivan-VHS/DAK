@@ -1,0 +1,10 @@
+*** Begin Patch
+*** Update File: tests/test_game_audio_pack.cpp
+@@
+     require(readBytes(first.pack_directory / "duck-os/notification.wav") ==
+             readBytes(second.pack_directory / "duck-os/notification.wav"),
+             "fixed seed must produce byte-identical OS sounds");
++    require(readBytes(first.pack_directory / "game/combat/blade_impact.wav") ==
++            readBytes(second.pack_directory / "game/combat/blade_impact.wav"),
++            "fixed seed must produce byte-identical 32 Hz impact assets");
+*** End Patch

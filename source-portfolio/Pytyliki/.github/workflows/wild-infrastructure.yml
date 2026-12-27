@@ -1,0 +1,43 @@
+name: Wild Infrastructure sensor contracts
+
+on:
+  pull_request:
+    paths:
+      - "robotics/wild_sensor_core.rpr"
+      - "robotics/wild_sensor_core_tests.rpr"
+      - "docs/engineering/next10/wild-infrastructure.md"
+      - ".github/workflows/wild-infrastructure.yml"
+  push:
+    branches: [main, "feat/**", "integration/**"]
+    paths:
+      - "robotics/wild_sensor_core.rpr"
+      - "robotics/wild_sensor_core_tests.rpr"
+      - "docs/engineering/next10/wild-infrastructure.md"
+      - ".github/workflows/wild-infrastructure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sensor-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: c3d89dd91da880e523867bd8d0724a6edc6b3cf6
+          path: _deps/Reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check and execute bounded sensor contracts
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check robotics/wild_sensor_core.rpr
+          python -m reaper --check robotics/wild_sensor_core_tests.rpr
+          python -m reaper robotics/wild_sensor_core_tests.rpr | tee wild-sensor.txt
+          grep -qx "PYTYLIKI_WILD_SENSOR_CORE:PASS" wild-sensor.txt

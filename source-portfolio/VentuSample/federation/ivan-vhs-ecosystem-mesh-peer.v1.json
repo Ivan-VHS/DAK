@@ -1,0 +1,163 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+  "schema": "ivan-vhs.ecosystem-mesh-peer.v1",
+  "version": 1,
+  "project": {
+    "id": "ventusample",
+    "repository": "Ivan-VHS/VentuSample",
+    "role": "Deterministic procedural sample generation and offline DSP",
+    "ownership": "VentuSample is the sole owner of audio generation, audio processing, sample-pack and DSP implementation modules in this mesh."
+  },
+  "exports": [
+    {
+      "id": "ventu.pack-v2",
+      "description": "Versioned offline sample-pack manifests and bounded WAV assets",
+      "reference": "schemas/ventusample.pack.v2.schema.json"
+    },
+    {
+      "id": "ventu.render-evidence",
+      "description": "Seed/config-bound render metrics and reproducibility metadata",
+      "reference": "docs/VENTUSAMPLE_CREATIVE_SESSION_V1.md"
+    },
+    {
+      "id": "ventu.offline-dsp",
+      "description": "Offline deterministic DSP-chain outputs; not a real-time host",
+      "reference": "docs/ARCHITECTURE.md"
+    }
+  ],
+  "imports_from_peers": [
+    {
+      "peer": "dak",
+      "capability": "Local file/workspace context and supported target metadata",
+      "channel": "User-selected local file handoff",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "reaper",
+      "capability": "Typed metadata/contract references for supported audio-script slices",
+      "channel": "Versioned artifact exchange",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "pytyliki",
+      "capability": "CPU/memory workload profile and bounded performance evidence",
+      "channel": "Versioned measurement/render reports",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "oplague",
+      "capability": "Read-only host-device metadata for user documentation only",
+      "channel": "Metadata-only local handoff",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "kaskad",
+      "capability": "Mathematical models, assumptions and finite reference vectors",
+      "channel": "Versioned offline render/evidence artifacts",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "ynifed",
+      "capability": "Decision snapshots and alternative references",
+      "channel": "Local context handoff",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "memento",
+      "capability": "User-managed task, reminder and recovery projections",
+      "channel": "Local artifact/panel handoff",
+      "status": "specified_not_runtime_certified"
+    }
+  ],
+  "peer_links": [
+    {
+      "peer": "dak",
+      "this_to_peer": "Offline WAV/sample packs and render manifests",
+      "peer_to_this": "Local file/workspace context and supported target metadata",
+      "channel": "User-selected local file handoff",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "No real-time audio host, background capture or automatic library loading."
+      ]
+    },
+    {
+      "peer": "reaper",
+      "this_to_peer": "Deterministic render fixtures and pack-manifest examples",
+      "peer_to_this": "Typed metadata/contract references for supported audio-script slices",
+      "channel": "Versioned artifact exchange",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "No claim of .vas execution or compiler parity beyond verified conformance."
+      ]
+    },
+    {
+      "peer": "pytyliki",
+      "this_to_peer": "Offline render benchmark metadata and output metrics",
+      "peer_to_this": "CPU/memory workload profile and bounded performance evidence",
+      "channel": "Versioned measurement/render reports",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "No audio implementation or real-time audio dependency is introduced into Pytyliki."
+      ]
+    },
+    {
+      "peer": "oplague",
+      "this_to_peer": "Pack-file hashes, sizes and declared media metadata",
+      "peer_to_this": "Read-only host-device metadata for user documentation only",
+      "channel": "Metadata-only local handoff",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "VentuSample remains offline; no device driver or live audio path."
+      ]
+    },
+    {
+      "peer": "kaskad",
+      "this_to_peer": "Seeded render vectors, DSP parameters, units and measured output metadata",
+      "peer_to_this": "Mathematical models, assumptions and finite reference vectors",
+      "channel": "Versioned offline render/evidence artifacts",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "Mathematical review does not automatically certify perceptual quality."
+      ]
+    },
+    {
+      "peer": "ynifed",
+      "this_to_peer": "Creative-session decisions, preset/seed references and render provenance",
+      "peer_to_this": "Decision snapshots and alternative references",
+      "channel": "Local context handoff",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "Creative state is not silently rewritten by decision-history tooling."
+      ]
+    },
+    {
+      "peer": "memento",
+      "this_to_peer": "Pack/render task references and completion receipts",
+      "peer_to_this": "User-managed task, reminder and recovery projections",
+      "channel": "Local artifact/panel handoff",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "MEMENTO may track work; it does not launch rendering."
+      ]
+    }
+  ],
+  "global_guardrails": [
+    "This repository remains the authority for its own implementation, contract, data and release.",
+    "Exchange only versioned, provenance-bearing artifacts or explicitly invoked local calls.",
+    "No hidden polling, background network access or implicit remote synchronization.",
+    "No peer payload execution; user-space invocation and privilege checks remain local to the owning product.",
+    "Untrusted package/device data is read-only and resource-bounded.",
+    "Audio generation and DSP implementation are owned only by VentuSample.",
+    "Kaskad proof, axiom and claim-state changes remain exclusively Kaskad-owned."
+  ],
+  "verification": {
+    "contract_status": "specified",
+    "runtime_status": "not_verified",
+    "required_before_runtime_claim": [
+      "Owner-side adapter and consumer-side adapter both exist.",
+      "Producer and consumer validate the same schema version.",
+      "Positive, negative, limit and unknown/null cases pass on exact pinned revisions.",
+      "Provenance, ownership, permissions and recovery behavior are recorded."
+    ]
+  }
+}

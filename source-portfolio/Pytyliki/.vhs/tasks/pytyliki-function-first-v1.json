@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "pytyliki-function-first-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "language-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": [
+    "c",
+    "pytyliki"
+  ],
+  "rationale": "Pytyliki owns the source-level native language; C11 supplies the bounded bootstrap frontend and its regression tests."
+}

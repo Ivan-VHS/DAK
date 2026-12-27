@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-polyglot-toolchain-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "swift"
+  ],
+  "rationale": "This PR adds a bounded C11 audio plug-in auto-fill planner and a Swift 6 facade; the host retains plug-in lifecycle and execution, and no Assembly source changes."
+}

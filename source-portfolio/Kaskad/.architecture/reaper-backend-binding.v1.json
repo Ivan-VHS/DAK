@@ -1,0 +1,60 @@
+{
+  "schema": "reaper.backend-binding/v1",
+  "version": 1,
+  "project": {
+    "id": "kaskad",
+    "repository": "Ivan-VHS/Kaskad",
+    "role": "research_support",
+    "domain": "mathematical-research-evidence"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "contract": "reaper.backend-federation/v1",
+    "contract_version": 1,
+    "abi": "Reaper typed research records v1; versioned local-file interchange",
+    "ownership": "Reaper may orchestrate optional indexing, typed-record checks and deterministic report assembly; Kaskad owns all mathematical definitions, claims, proofs, references and epistemic statuses. Pytyliki may own delegated bounded exact arithmetic."
+  },
+  "binding": {
+    "id": "RPR-FED-006",
+    "adapter": "kaskad.research",
+    "transports": [
+      "in_process",
+      "versioned_file"
+    ],
+    "capabilities": [
+      "typed_claim_records",
+      "exact_calculation_support",
+      "finite_verification",
+      "reproducible_evidence_reports"
+    ]
+  },
+  "execution_policy": {
+    "network_mode": "disabled",
+    "privilege": "unprivileged",
+    "resource_limits": {
+      "bounded_payloads": true,
+      "bounded_queues": true,
+      "bounded_execution": true
+    },
+    "restrictions": [
+      "This is optional supporting infrastructure, not a product backend or general-purpose application service.",
+      "Mathematical source documents remain the source of truth.",
+      "No software migration may alter axioms, definitions, theorem statements, proofs, citations or claim identifiers as a side effect.",
+      "Computation and finite enumeration never promote a conjecture or observation to a theorem.",
+      "Preserve exact arithmetic for discrete results and report precision, units and error bounds for numerical estimates.",
+      "No mandatory third-language implementation, validator, test runner or runtime dependency may be introduced."
+    ]
+  },
+  "maturity": {
+    "binding": "specified",
+    "runtime_integration": "optional-not-enabled",
+    "implementation_claim": "This manifest describes an integration boundary; it does not claim every listed capability is complete."
+  },
+  "evidence": [
+    "project-contract.json",
+    "quality-computation.json",
+    "quality-mathematics.json",
+    "docs/SCIENTIFIC_QUALITY_TAXONOMY_AND_EVIDENCE_STANDARD.md",
+    "AGENTS.md"
+  ]
+}

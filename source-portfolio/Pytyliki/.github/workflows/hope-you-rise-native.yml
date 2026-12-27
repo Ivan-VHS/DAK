@@ -1,0 +1,51 @@
+name: HopeYouRise native contract
+
+on:
+  push:
+    branches:
+      - main
+      - feat/hope-you-rise-native-contracts-v1
+    paths:
+      - "src/hope_you_rise_native.c"
+      - "src/hope_you_rise_native.h"
+      - "tests/test_hope_you_rise_native.c"
+      - "CMakeLists.txt"
+      - ".github/workflows/hope-you-rise-native.yml"
+  pull_request:
+    paths:
+      - "src/hope_you_rise_native.c"
+      - "src/hope_you_rise_native.h"
+      - "tests/test_hope_you_rise_native.c"
+      - "CMakeLists.txt"
+      - ".github/workflows/hope-you-rise-native.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  native-contract:
+    name: C11 sanitizer contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure focused target
+        run: >-
+          cmake -S . -B build-hope-you-rise
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON
+          -DPYTYLIKI_ENABLE_SANITIZERS=ON
+
+      - name: Build only the HopeYouRise native target
+        run: >-
+          cmake --build build-hope-you-rise
+          --target pytyliki-hope-you-rise-tests
+          --parallel 2
+
+      - name: Run native contract under ASan and UBSan
+        run: >-
+          ctest --test-dir build-hope-you-rise
+          --output-on-failure
+          -R "^hope-you-rise-native-contract-v1-tests$"

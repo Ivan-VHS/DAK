@@ -1,0 +1,85 @@
+name: Reaper device-evidence policy
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "examples/reaper_device_evidence_policy.rpr"
+      - "docs/REAPER_RUNTIME_INTEGRATION.md"
+      - "integrations/reaper/inspection_application.rpr"
+      - "integrations/reaper/inspection_application_tests.rpr"
+      - "integrations/reaper/inspection_main.rpr"
+      - ".github/workflows/reaper-policy.yml"
+  pull_request:
+    paths:
+      - "integrations/reaper/inspection_main.rpr"
+      - "examples/reaper_device_evidence_policy.rpr"
+      - "docs/REAPER_RUNTIME_INTEGRATION.md"
+      - "integrations/reaper/inspection_application.rpr"
+      - "integrations/reaper/inspection_application_tests.rpr"
+      - ".github/workflows/reaper-policy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out OPlague
+        uses: actions/checkout@v7
+
+      - name: Check out pinned Reaper policy toolchain
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 23642e50beef68db63ccc5573735fddf885533c8
+          path: _deps/Reaper
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Validate Reaper source
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper --check examples/reaper_device_evidence_policy.rpr
+
+      - name: Execute read-only evidence policy
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper examples/reaper_device_evidence_policy.rpr | tee reaper-evidence-policy.txt
+          grep -qx "OPLAGUE_REAPER_EVIDENCE_POLICY:PASS" reaper-evidence-policy.txt
+
+      - name: Validate Reaper inspection application
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          python -m reaper --check integrations/reaper/inspection_application.rpr
+          python -m reaper --check integrations/reaper/inspection_application_tests.rpr
+      - name: Execute Reaper inspection application checks
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper integrations/reaper/inspection_application_tests.rpr | tee reaper-inspection-application.txt
+          grep -qx "OPLAGUE_REAPER_INSPECTION_APP:PASS" reaper-inspection-application.txt
+
+      - name: Validate Reaper application CLI entry point
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper --check integrations/reaper/inspection_main.rpr
+      - name: Execute Reaper application CLI entry point
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper integrations/reaper/inspection_main.rpr | tee reaper-application-main.txt
+          grep -qx "OPLAGUE_REAPER_INSPECTION_APP:READY" reaper-application-main.txt

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "theme": "Pytyliki Teal Industrial",
+  "version": "1.0.0",
+  "palette": [
+    {"name":"Dark Cyan","hex":"#119da4","role":"primary-actions-focus-highlights"},
+    {"name":"Cerulean","hex":"#0c7489","role":"secondary-accent-structural-borders"},
+    {"name":"Dark Teal","hex":"#13505b","role":"panels-cards-raised-surfaces"},
+    {"name":"Black","hex":"#040404","role":"dark-canvas-header-and-action-ink"},
+    {"name":"Dust Grey","hex":"#d7d9ce","role":"light-canvas-and-dark-theme-text"}
+  ],
+  "semantic": {
+    "dark": {
+      "page":"#040404","header":"#040404","surface":"#13505b",
+      "surfaceDeep":"#081c20","surfaceRaised":"#0d353d",
+      "text":"#d7d9ce","mutedText":"#d7d9ce",
+      "accent":"#119da4","accentHover":"#0c7489",
+      "accentInk":"#040404","border":"#0c7489","focus":"#119da4"
+    },
+    "light": {
+      "page":"#d7d9ce","surface":"#e6e8df","surfaceRaised":"#eff0e9",
+      "text":"#040404","mutedText":"#13505b",
+      "accent":"#13505b","accentInk":"#d7d9ce",
+      "border":"#0c7489","focus":"#13505b"
+    }
+  },
+  "accessibility": {
+    "minimumTextContrast":4.5,
+    "measuredPairs":{
+      "dustGreyOnDarkTeal":6.32,
+      "blackOnDarkCyan":6.23,
+      "darkTealOnDustGrey":6.32,
+      "blackOnDustGrey":14.36
+    },
+    "rules":[
+      "Use black text on Dark Cyan action fills.",
+      "Use Dust Grey text on Dark Teal panels and buttons.",
+      "Use Cerulean for borders and graphic structure, not small text on Black.",
+      "Keep keyboard focus visible in both dark and light profiles.",
+      "Keep diagnostic, warning, success, error, and measurement colors owned by their domain adapters.",
+      "Do not recolor measured waveforms or scientific data to match application chrome."
+    ]
+  }
+}

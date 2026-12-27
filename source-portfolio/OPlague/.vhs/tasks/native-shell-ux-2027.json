@@ -1,0 +1,12 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-shell-ux-2027",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "rust",
+  "selected_languages": [
+    "rust"
+  ],
+  "rationale": "The active Slint UI is compiled by the existing Rust desktop package; this is a presentation-control substitution in the current Slint host, not a new product language or device capability."
+}

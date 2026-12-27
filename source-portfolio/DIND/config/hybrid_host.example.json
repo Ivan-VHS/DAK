@@ -1,0 +1,89 @@
+{
+  "schema": "dind.hybrid_host_config.v1",
+  "project_root": "/var/lib/dind/projects/hybrid-anime",
+  "model_revision": "operator-pinned-comfyui-model-set-v1",
+  "comfyui": {
+    "base_url": "http://127.0.0.1:8188",
+    "poll_interval_seconds": 2,
+    "request_timeout_seconds": 60,
+    "job_timeout_seconds": 10800,
+    "allow_remote_http": false
+  },
+  "ffmpeg": {
+    "binary": "ffmpeg",
+    "ffprobe": "ffprobe",
+    "preset": "medium",
+    "crf": 18
+  },
+  "output": {"width": 1280, "height": 720, "fps": 24},
+  "audio": {"ventusample_premix": "audio/short_anime_premix.wav"},
+  "finishing": {
+    "deflicker": true,
+    "deflicker_size": 5,
+    "minterpolate": false,
+    "lut_file": null,
+    "eq": {"contrast": 1.04, "saturation": 1.08, "brightness": -0.01},
+    "vignette": true,
+    "grain": true
+  },
+  "operations": {
+    "character_sheet": {
+      "file": "workflows/character_model_sheet_api.json",
+      "output_nodes": ["9"],
+      "bindings": {
+        "positive_prompt": {"node": "6", "input": "text", "source": "prompt"},
+        "negative_prompt": {"node": "7", "input": "text", "source": "negative_prompt"},
+        "seed": {"node": "3", "input": "seed", "source": "seed", "cast": "int"},
+        "width": {"node": "4", "input": "width", "source": "width", "cast": "int"},
+        "height": {"node": "4", "input": "height", "source": "height", "cast": "int"}
+      }
+    },
+    "keyframe": {
+      "file": "workflows/keyframe_still_api.json",
+      "output_nodes": ["9"],
+      "bindings": {
+        "positive_prompt": {"node": "6", "input": "text", "source": "prompt"},
+        "negative_prompt": {"node": "7", "input": "text", "source": "negative_prompt"},
+        "seed": {"node": "3", "input": "seed", "source": "seed", "cast": "int"},
+        "width": {"node": "4", "input": "width", "source": "width", "cast": "int"},
+        "height": {"node": "4", "input": "height", "source": "height", "cast": "int"},
+        "character_reference": {"node": "8", "input": "image", "source": "reference_image"}
+      }
+    },
+    "video_i2v": {
+      "file": "workflows/wan22_i2v_api.json",
+      "output_nodes": ["80"],
+      "bindings": {
+        "positive_prompt": {"node": "89", "input": "text", "source": "prompt"},
+        "negative_prompt": {"node": "72", "input": "text", "source": "negative_prompt"},
+        "high_noise_seed": {"node": "81", "input": "noise_seed", "source": "seed", "cast": "int"},
+        "low_noise_seed": {"node": "78", "input": "noise_seed", "source": "seed", "cast": "int"},
+        "width": {"node": "74", "input": "width", "source": "width", "cast": "int"},
+        "height": {"node": "74", "input": "height", "source": "height", "cast": "int"},
+        "frames": {"node": "74", "input": "length", "source": "frame_count", "cast": "int"},
+        "fps": {"node": "88", "input": "fps", "source": "fps", "cast": "int"},
+        "first_frame": {"node": "90", "input": "image", "source": "first_frame"},
+        "last_frame": {"node": "91", "input": "image", "source": "last_frame", "required": false}
+      }
+    },
+    "animation": {
+      "file": "workflows/keyframe_animation_api.json",
+      "output_nodes": ["80"],
+      "bindings": {
+        "positive_prompt": {"node": "6", "input": "text", "source": "prompt"},
+        "negative_prompt": {"node": "7", "input": "text", "source": "negative_prompt"},
+        "seed": {"node": "3", "input": "seed", "source": "seed", "cast": "int"},
+        "width": {"node": "4", "input": "width", "source": "width", "cast": "int"},
+        "height": {"node": "4", "input": "height", "source": "height", "cast": "int"},
+        "first_frame": {"node": "8", "input": "image", "source": "first_frame"},
+        "last_frame": {"node": "10", "input": "image", "source": "last_frame"},
+        "identity_reference": {"node": "12", "input": "image", "source": "reference_image"},
+        "frame_count": {"node": "74", "input": "length", "source": "frame_count", "cast": "int"},
+        "fps": {"node": "88", "input": "fps", "source": "fps", "cast": "int"},
+        "anticipation_frame": {"node": "13", "input": "image", "source": "phase_frame_1", "required": false},
+        "peak_frame": {"node": "14", "input": "image", "source": "phase_frame_2", "required": false},
+        "recovery_frame": {"node": "15", "input": "image", "source": "phase_frame_3", "required": false}
+      }
+    }
+  }
+}

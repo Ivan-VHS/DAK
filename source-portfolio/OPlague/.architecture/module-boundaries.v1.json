@@ -1,0 +1,114 @@
+{
+  "schema": "oplague.module-boundaries.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/OPlague",
+  "status": "canonical-inspection-modules-and-helper-owners-declared; ci-pending",
+  "modules": [
+    {
+      "id": "package-inspection",
+      "path": "oplague/inspection.py",
+      "role": "Canonical bounded INF/ZIP metadata inspection, archive validation, hashing and report generation; never extracts or executes package payloads.",
+      "depends_on": [
+        "architecture-profiles",
+        "device-graph"
+      ],
+      "side_effects": [
+        "read-caller-selected-package"
+      ],
+      "compatibility_paths": [
+        "oplague/package_inspector.py"
+      ]
+    },
+    {
+      "id": "device-inventory",
+      "path": "oplague/device_inventory.py",
+      "role": "Fixed, read-only Windows PnP inventory query and candidate record normalization.",
+      "depends_on": [],
+      "side_effects": [
+        "read-only-local-inventory"
+      ]
+    },
+    {
+      "id": "desktop-composition",
+      "path": "oplage_app.py",
+      "role": "Tk desktop composition root; imports package inspection and inventory APIs.",
+      "depends_on": [
+        "package-inspection",
+        "device-inventory",
+        "reports-and-analysis",
+        "local-first-store",
+        "plugin-management"
+      ]
+    },
+    {
+      "id": "launcher-compatibility",
+      "path": "oplague_app.py",
+      "role": "Existing compatibility launcher; retained until all entry points and packaging are verified.",
+      "depends_on": [
+        "desktop-composition"
+      ]
+    },
+    {
+      "id": "local-first-store",
+      "path": "oplague/local_first.py",
+      "role": "Local append-only store and history operations.",
+      "depends_on": [
+        "sqlite3"
+      ]
+    },
+    {
+      "id": "plugin-management",
+      "path": "oplague/plugins.py",
+      "role": "Read-only built-in plugin catalog and validation adapters.",
+      "depends_on": [
+        "stdlib"
+      ]
+    },
+    {
+      "id": "reports-and-analysis",
+      "path": "tools/",
+      "role": "Inspection, graph, metric, report and telemetry functions; still undergoing caller/import inventory.",
+      "depends_on": [
+        "package-inspection",
+        "device-inventory",
+        "device-graph"
+      ]
+    },
+    {
+      "id": "architecture-profiles",
+      "path": "tools/architecture_profiles.py",
+      "role": "Read-only classification of explicit INF architecture decorations and PE target metadata; does not certify driver compatibility or installability.",
+      "depends_on": []
+    },
+    {
+      "id": "device-graph",
+      "path": "tools/device_graph.py",
+      "role": "Deterministic device/driver relationship graph and dry-run planning over validated records; no device mutation.",
+      "depends_on": []
+    }
+  ],
+  "dependency_rules": [
+    "Presentation calls inspection use cases; package inspection does not import or initialize Tk.",
+    "Platform inventory returns bounded records; analysis is pure over supplied records.",
+    "Inspection never extracts-and-executes, installs, enables or modifies drivers/devices.",
+    "Legacy launcher and public import aliases remain until packaging parity is verified."
+  ],
+  "remaining_hotspots": [
+    "oplage_app.py desktop class",
+    "root-level UI/theme/motion modules",
+    "tools/ responsibility and import graph",
+    "launcher/packaging entry points"
+  ],
+  "external_dependencies": [
+    "tools.architecture_profiles",
+    "tools.device_graph",
+    "windows-cim-adapter",
+    "reporting",
+    "analysis",
+    "oplague.local_first",
+    "oplague.plugins",
+    "sqlite3",
+    "stdlib",
+    "validated-domain-records"
+  ]
+}

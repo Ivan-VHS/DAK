@@ -1,0 +1,46 @@
+{
+  "schema": "ivan-vhs.repository-migration-profile.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Kaskad",
+  "role": "mathematical-source-of-truth",
+  "responsibilities": [
+    "Own mathematical definitions, proof records, counterexamples, claim status and reference vectors.",
+    "Export stable proof references and explicitly bounded computational vectors.",
+    "Keep tests, CI, numerical experiments and implementation maturity separate from mathematical proof status."
+  ],
+  "incoming": [],
+  "outgoing": [
+    {
+      "to": "Ivan-VHS/Reaper",
+      "contract": "kaskad.reaper.math-evidence.v1",
+      "maturity": "documentation-reference-only",
+      "transfer": "claim-identifiers-proof-links-and-reference-vectors"
+    },
+    {
+      "to": "Ivan-VHS/Pytyliki",
+      "contract": "ivan-vhs.mathematical-reference.v1",
+      "maturity": "documentation-reference-only"
+    },
+    {
+      "to": "Ivan-VHS/DAK",
+      "contract": "ivan-vhs.mathematical-reference.v1",
+      "maturity": "documentation-reference-only"
+    },
+    {
+      "to": "Ivan-VHS/OPlague",
+      "contract": "ivan-vhs.mathematical-reference.v1",
+      "maturity": "documentation-reference-only"
+    },
+    {
+      "to": "Ivan-VHS/VentuSample",
+      "contract": "ivan-vhs.mathematical-reference.v1",
+      "maturity": "documentation-reference-only"
+    }
+  ],
+  "constraints": [
+    "No product runtime dependency.",
+    "No copied product implementation or automatic promotion of claim status.",
+    "A passing consumer test is computational conformance evidence, not a mathematical proof.",
+    "Preserve the Kaskad mathematical corpus and its source-of-truth paths."
+  ]
+}

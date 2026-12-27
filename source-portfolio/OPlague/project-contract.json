@@ -1,0 +1,354 @@
+{
+  "schema": "unified.project-contract.v1",
+  "project": {
+    "id": "oplague",
+    "name": "OPlague",
+    "repository": "Ivan-VHS/OPlague",
+    "summary": "Windows-first device and driver management workbench combining non-mutating evidence inspection with explicitly approved, audited PnP and Driver Store transactions.",
+    "documentation": "docs/UNIFIED_PROJECT_CONTRACT.md"
+  },
+  "implementation": {
+    "languages": [
+      "Python 3.10+",
+      "JSON Schema",
+      "Rust 2021 (Pytyliki native diagnostics ABI consumer)"
+    ],
+    "runtime_platforms": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "desktop_platforms": [
+      "Windows"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "inventory.windows-pnp-read-only",
+      "status": "implemented",
+      "summary": "Collects present Windows Plug and Play device records through a fixed, read-only PowerShell query.",
+      "evidence": [
+        "tools/federation.py",
+        "oplage_app.py",
+        "tests/test_federation.py"
+      ]
+    },
+    {
+      "id": "packages.inf-zip-inspection",
+      "status": "implemented",
+      "summary": "Inspects INF metadata and ZIP archive structure with bounded entry, path, size and compression checks; does not extract or execute payloads.",
+      "evidence": [
+        "oplage_app.py",
+        "tests/test_inspector.py"
+      ]
+    },
+    {
+      "id": "udrv.integrity-inspection",
+      "status": "implemented",
+      "summary": "Validates UDRV manifests, payload inventory, declared sizes, hashes and path/resource constraints without installation or execution.",
+      "evidence": [
+        "tools/udrv_inspector.py",
+        "tests/test_udrv_inspector.py",
+        "docs/UDRV_FORMAT_V1.md"
+      ]
+    },
+    {
+      "id": "reports.deterministic-batch-composition",
+      "status": "implemented",
+      "summary": "Builds ordered batch inspection summaries with aggregate counts and a deterministic bundle fingerprint.",
+      "evidence": [
+        "tools/report_composer.py",
+        "tests/test_report_composer.py",
+        "docs/CONCATENATION_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "metrics.normalized-profile-lab",
+      "status": "implemented",
+      "summary": "Compares normalized profiles using weighted distances, cosine similarity, orthogonality and repeated-run variance.",
+      "evidence": [
+        "tools/metric_analysis.py",
+        "tests/test_metric_analysis.py"
+      ]
+    },
+    {
+      "id": "compatibility.exact-id-dry-run",
+      "status": "implemented",
+      "summary": "Creates candidate-only edges from exact normalized hardware-ID matches; it does not rank, install or certify drivers.",
+      "evidence": [
+        "tools/device_graph.py",
+        "tests/test_device_graph.py",
+        "docs/DEVICE_COMPATIBILITY_GRAPH.md"
+      ]
+    },
+    {
+      "id": "federation.versioned-device-snapshot",
+      "status": "implemented",
+      "summary": "Exports bounded, versioned JSON snapshots with pseudonymous device fingerprints and explicit read-only mode.",
+      "evidence": [
+        "tools/federation.py",
+        "schemas/oplage.device-snapshot.v1.schema.json",
+        "tests/test_federation.py"
+      ]
+    },
+    {
+      "id": "interop.pytyliki-native-cross-check",
+      "status": "implemented",
+      "summary": "Offers an opt-in native metric cross-check through a trusted Pytyliki ABI v1 library.",
+      "evidence": [
+        "tools/pytyliki_ffi.py",
+        "tests/test_pytyliki_ffi.py",
+        "docs/FEDERATED_INTEGRATION.md"
+      ]
+    },
+    {
+      "id": "compatibility.vertical-graph-self-product",
+      "status": "implemented",
+      "summary": "Computes bounded boolean powers of the exact-ID device-driver candidate graph while preserving read-only, evidence-only semantics.",
+      "evidence": [
+        "tools/self_product.py",
+        "tests/test_self_product.py",
+        "docs/SELF_PRODUCT_COMPOSITION.md"
+      ]
+    },
+    {
+      "id": "federation.octa-8-horizontal-peer-mesh",
+      "status": "implemented",
+      "summary": "Validates the complete four-project directed peer product, twelve status-labelled links, eight facets and four independent self-loops without a central runtime dependency.",
+      "evidence": [
+        "federation/octa-pyramid.v1.json",
+        "tools/validate_octa_pyramid.py",
+        "tests/test_octa_pyramid.py",
+        "docs/OCTA_PYRAMID_FEDERATION.md"
+      ]
+    },
+    {
+      "id": "security.red-sparrow-content-triage",
+      "status": "implemented",
+      "summary": "Scans bounded local repository text for sensitive WMD, military-platform or air-defence topic terms combined with non-negated operational language and produces human-review findings without modifying source files.",
+      "evidence": [
+        "tools/red_sparrow_guard.py",
+        "tests/test_red_sparrow_guard.py",
+        "security/red_sparrow.v1.json",
+        "docs/RED_SPARROW_GUARD.md"
+      ]
+    },
+    {
+      "id": "interop.pytyliki-diagnostics-rust",
+      "status": "partial",
+      "summary": "A Rust 2021 native consumer checks and calls the caller-owned Pytyliki diagnostics ABI v1 record through an explicit shared-library path; this is a bounded integration component, not a full OPlague Rust/Slint migration.",
+      "evidence": [
+        "crates/pytyliki-diagnostics-abi/Cargo.toml",
+        "crates/pytyliki-diagnostics-abi/src/lib.rs",
+        "docs/PYTYLIKI_DIAGNOSTICS_ABI.md"
+      ]
+    },
+    {
+      "id": "education.early-math-pack-validation",
+      "status": "implemented",
+      "summary": "Read-only standard-library validation and a strict JSON Schema for bounded age-banded early-math activity packs. Rejects unknown/personal-data fields, timers, scoring, network dependencies, external links, embedded executable markup, duplicate keys and oversized inputs; does not execute or render content.",
+      "evidence": [
+        "schemas/early-math-activity-pack.v1.schema.json",
+        "tools/validate_early_math_pack.py",
+        "tests/test_early_math_pack.py",
+        "examples/early_math_pack.v1.json",
+        "docs/EARLY_MATH_PACK_SECURITY.md"
+      ]
+    },
+    {
+      "id": "devices.pnp-lifecycle-management",
+      "status": "partial",
+      "summary": "Enables, disables and restarts one exact Windows PnP device instance through an expiring, typed-confirmation transaction with elevated-session and post-state checks; blocks critical device classes.",
+      "evidence": [
+        "oplague/device_management.py",
+        "oplague/device_management_ui.py",
+        "native/oplague_driver_guard.c",
+        "tests/test_device_management.py",
+        "docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md"
+      ]
+    },
+    {
+      "id": "drivers.driver-store-transactions",
+      "status": "partial",
+      "summary": "Stages signed INF packages, updates one evidence-matched target with an exported previous OEM package, removes only unused non-boot-critical OEM packages, and supports constrained rollback with audit records.",
+      "evidence": [
+        "oplague/device_management.py",
+        "oplague/device_management_ui.py",
+        "native/oplague_driver_guard.c",
+        "tests/test_device_management.py",
+        "docs/DRIVER_MANAGEMENT.md"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "oplage.device-snapshot.v1",
+      "format": "Versioned JSON device snapshot",
+      "direction": "provides",
+      "status": "implemented",
+      "evidence": [
+        "tools/federation.py",
+        "schemas/oplage.device-snapshot.v1.schema.json"
+      ]
+    },
+    {
+      "id": "oplage.inspection-bundle.v1",
+      "format": "Canonical JSON batch-inspection summary",
+      "direction": "provides",
+      "status": "implemented",
+      "evidence": [
+        "tools/report_composer.py",
+        "docs/CONCATENATION_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "pytyliki.c-abi.v1",
+      "format": "Versioned native C shared-library ABI",
+      "direction": "consumes",
+      "status": "implemented",
+      "evidence": [
+        "tools/pytyliki_ffi.py",
+        "tests/test_pytyliki_ffi.py"
+      ]
+    },
+    {
+      "id": "reaper.oplage-comparison.v1",
+      "format": "Versioned read-only Reaper comparison report",
+      "direction": "consumes",
+      "status": "implemented",
+      "evidence": [
+        "tools/reaper_report.py",
+        "tests/test_reaper_report.py",
+        "docs/FEDERATED_INTEGRATION.md"
+      ]
+    },
+    {
+      "id": "octa.pyramid.peer-mesh.v1",
+      "format": "OCTA-8 octagonal-pyramid topology and peer contract",
+      "direction": "both",
+      "status": "implemented",
+      "evidence": [
+        "federation/octa-pyramid.v1.json",
+        "docs/OCTA_PYRAMID_FEDERATION.md"
+      ]
+    },
+    {
+      "id": "oplage.reaper-report-audit.v1",
+      "format": "Read-only validation summary for a Reaper comparison report",
+      "direction": "provides",
+      "status": "implemented",
+      "evidence": [
+        "tools/reaper_report.py",
+        "tests/test_reaper_report.py",
+        "docs/FEDERATED_INTEGRATION.md"
+      ]
+    },
+    {
+      "id": "oplage.gpu-telemetry.v1",
+      "format": "Versioned read-only GPU telemetry JSON snapshot",
+      "direction": "provides",
+      "status": "implemented",
+      "evidence": [
+        "tools/game_optimizer.py",
+        "schemas/oplage.gpu-telemetry.v1.schema.json",
+        "docs/GPU_TELEMETRY_BRIDGE_V1.md"
+      ]
+    },
+    {
+      "id": "pytyliki.diagnostics-abi.v1",
+      "format": "C ABI v1 diagnostics record; 144-byte, 8-byte-aligned, caller-owned buffer",
+      "direction": "consumes",
+      "status": "partial",
+      "evidence": [
+        "crates/pytyliki-diagnostics-abi/src/lib.rs",
+        "docs/PYTYLIKI_DIAGNOSTICS_ABI.md"
+      ]
+    },
+    {
+      "id": "oplage.device-driver-transaction.v1",
+      "format": "Expiring, typed-confirmation Windows device/driver transaction plan and JSONL result record",
+      "direction": "provides",
+      "status": "partial",
+      "evidence": [
+        "oplague/device_management.py",
+        "docs/DRIVER_TRANSACTION_ARCHITECTURE_V1.md"
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "project": "reaper",
+      "interface": "oplage.device-snapshot.v1",
+      "mode": "json-file",
+      "status": "implemented",
+      "opt_in": true,
+      "summary": "Exports snapshots that Reaper can import for offline device-profile comparison."
+    },
+    {
+      "project": "pytyliki",
+      "interface": "pytyliki.c-abi.v1",
+      "mode": "native-ffi",
+      "status": "optional",
+      "opt_in": true,
+      "summary": "Loads a caller-selected trusted Pytyliki library only when a native cross-check is requested."
+    },
+    {
+      "project": "reaper",
+      "interface": "reaper.oplage-comparison.v1",
+      "mode": "json-file",
+      "status": "implemented",
+      "opt_in": true,
+      "summary": "Validates caller-selected Reaper read-only comparison reports; it does not execute reports or change devices."
+    },
+    {
+      "project": "reaper",
+      "interface": "octa.pyramid.peer-mesh.v1",
+      "mode": "shared-contract",
+      "status": "implemented",
+      "opt_in": false,
+      "summary": "Participates in the direct OCTA-8 peer mesh and exposes the Reaper-report consumer edge."
+    },
+    {
+      "project": "pytyliki",
+      "interface": "octa.pyramid.peer-mesh.v1",
+      "mode": "shared-contract",
+      "status": "implemented",
+      "opt_in": false,
+      "summary": "Participates in the OCTA-8 peer mesh; native request/response remains explicit and caller initiated."
+    },
+    {
+      "project": "ventusample",
+      "interface": "octa.pyramid.peer-mesh.v1",
+      "mode": "shared-contract",
+      "status": "implemented",
+      "opt_in": true,
+      "summary": "Exports a caller-selected read-only GPU sensor snapshot for offline Reaper/DAK ingestion; no control or driver action is performed."
+    },
+    {
+      "project": "pytyliki",
+      "interface": "pytyliki.diagnostics-abi.v1",
+      "mode": "native-ffi",
+      "status": "planned",
+      "opt_in": true,
+      "summary": "A Rust consumer is under review and pins the exact Pytyliki ABI proposal commit; the integration remains unproven until C11 and Rust checks pass on the pinned SHA."
+    }
+  ],
+  "safety_boundaries": [
+    "Non-mutating inventory, package parsing, OPL inspection and evidence generation remain distinct from the explicit device/driver management path.",
+    "Device/driver changes require an exact target, an expiring plan, typed user confirmation, an already elevated Windows session, native request validation, immediate revalidation, post-state checks and a local audit record.",
+    "Only documented, allowlisted PnPUtil operations are supported; normal removal never uses /force or /uninstall, and package payloads are never executed.",
+    "Driver installation requires a verified package-local catalog signature and bounded package hash; exact Hardware/Compatible ID matches are candidates, not compatibility certification or Windows ranking.",
+    "Driver rollback is constrained to a verified previous package and a new package bound only to the transaction target; other cases require manual recovery.",
+    "Firmware flashing, BIOS/UEFI changes, arbitrary registry writes, service manipulation, raw device IOCTLs, device removal and automatic elevation are not supported.",
+    "Live PnP and management transactions are Windows-only; portable inspection applies to saved files and reports.",
+    "Imported INF, ZIP, UDRV and other package content is treated as untrusted; package limits apply before parsing or staging.",
+    "SHA-256 proves byte identity only; it is not publisher authenticity, compatibility or safety certification."
+  ],
+  "extension_points": [
+    "Versioned JSON device and inspection-bundle interfaces.",
+    "Read-only package inspector adapters with bounded input and archive policies.",
+    "Explicit exact-ID matching rules and metric dimensions.",
+    "Opt-in native C ABI adapter for trusted Pytyliki builds.",
+    "Bounded boolean graph self-product for multi-hop exact-candidate relationship analysis."
+  ]
+}

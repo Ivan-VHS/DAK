@@ -1,0 +1,33 @@
+:root {
+  color-scheme: light dark;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: #101010;
+  color: #f5f5f5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+main { width: min(720px, calc(100% - 40px)); padding: 64px 0; }
+.eyebrow { color: #efc94c; font-size: 12px; font-weight: 800; letter-spacing: .18em; }
+h1 { font-size: clamp(42px, 8vw, 76px); line-height: .98; letter-spacing: -.06em; }
+h1 span { color: #efc94c; }
+.lede { color: #a8a8a8; font-size: 18px; line-height: 1.6; }
+button { border: 0; border-radius: 999px; padding: 14px 20px; background: #efc94c; color: #111; font-weight: 800; cursor: pointer; }
+pre { margin-top: 24px; border: 1px solid #383838; border-radius: 16px; padding: 20px; overflow: auto; color: #c9d4c4; }
+
+
+/* IVHS CONCEPT GRADE v2 — OPL Web interactive demo. */
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#050505;color:#fff;--accent:#ffe600;--line:rgba(255,230,0,.22)}
+*{box-sizing:border-box}
+html{min-width:320px;min-height:100%;background:#050505}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:32px;background:radial-gradient(ellipse at 72% 8%,rgba(255,230,0,.11),transparent 42%),radial-gradient(ellipse at 10% 100%,rgba(255,255,255,.04),transparent 42%),#050505}
+main{position:relative;width:min(760px,100%);padding:clamp(28px,6vw,64px);overflow:hidden;border:1px solid var(--line);border-radius:28px;background:linear-gradient(145deg,rgba(25,25,25,.97),rgba(9,9,9,.98));box-shadow:0 36px 100px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.06)}
+main::after{position:absolute;content:"";width:220px;height:220px;right:-90px;top:-90px;border:1px solid rgba(255,230,0,.22);border-radius:50%;box-shadow:0 0 0 24px rgba(255,230,0,.025),0 0 0 52px rgba(255,230,0,.018);pointer-events:none}
+.eyebrow{color:#ffe600;font-size:10px;font-weight:800;letter-spacing:.2em}
+h1{max-width:640px;margin:22px 0;font-size:clamp(40px,8vw,78px);line-height:.94;letter-spacing:-.07em;text-wrap:balance}
+h1 span{color:#ffe600}
+.lede{max-width:570px;color:#bdbdbd;font-size:17px;line-height:1.7}
+button{min-height:48px;margin-top:20px;padding:0 22px;border:1px solid #ffe600;border-radius:12px;background:linear-gradient(135deg,#fff06a,#ffe600 70%,#d7aa00);color:#050505;font-weight:800;cursor:pointer;box-shadow:0 10px 28px rgba(255,230,0,.14);transition:transform .18s ease,box-shadow .18s ease}
+button:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(255,230,0,.2)}
+pre{min-height:96px;margin:26px 0 0;padding:20px;overflow:auto;border:1px solid rgba(255,230,0,.18);border-radius:16px;background:#050505;color:#e9e9e9;font:12px/1.7 "Cascadia Code",Consolas,monospace}
+:where(button,a):focus-visible{outline:2px solid #ffe600;outline-offset:4px}
+@media(max-width:600px){body{padding:14px}main{padding:26px 22px;border-radius:22px}}

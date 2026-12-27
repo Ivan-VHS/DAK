@@ -1,0 +1,228 @@
+{
+  "manifest": "KASKAD-3X-UPLIFT-1.1",
+  "date": "2026-11-30",
+  "status": "specification_and_research_change_set_not_repository_implementation",
+  "supersedes": "KASKAD-3X-UPLIFT-1.0",
+  "preserves_normative_baseline": [
+    "KASKAD-OKS-RN-0.2"
+  ],
+  "three_passes": [
+    {
+      "id": "PASS-I",
+      "name": "mathematical_foundation",
+      "acceptance": [
+        "types_and_signatures_defined",
+        "domains_and_regularity_defined",
+        "axioms_separated_from_theorems",
+        "counterexamples_registered",
+        "canonical_forms_unique"
+      ]
+    },
+    {
+      "id": "PASS-II",
+      "name": "architecture_and_compatibility",
+      "acceptance": [
+        "typed_dependency_graph_closed",
+        "bridges_have_contracts",
+        "independent_axiomatics_not_forced_together",
+        "change_impact_transitive",
+        "module_boundaries_preserved"
+      ]
+    },
+    {
+      "id": "PASS-III",
+      "name": "proof_and_reproducibility",
+      "acceptance": [
+        "proof_or_conditional_status_explicit",
+        "counterexample_review_done",
+        "computations_reproducible",
+        "independent_review_recorded",
+        "implementation_claims_supported_by_ci_or_commits"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "K3",
+      "status": "primary_spec_updated_conformance_recheck_required",
+      "changes": [
+        "consolidate KASKAD_K3_ERRATA_v2.1 in KASKAD_MATHEMATICAL_STANDARD_RU_v1.1.md",
+        "separate lexical source, coefficient vector, integer value and canonical string",
+        "prove uniqueness of canonical string from unique base-1000 coefficient vector and deterministic formatter",
+        "keep Strict and Normalize parsing profiles distinct",
+        "correct nu_1000(8)=0 and use 2*500=1000 as nonmultiplicativity witness",
+        "describe completion as ring Z_2 x Z_5, not a field",
+        "preserve exact integer semantics and unchanged ABI boundary"
+      ],
+      "acceptance_remaining": [
+        "rerun full conformance corpus against updated primary spec",
+        "migrate all derivative documents and examples",
+        "independent review of proof and parser contract"
+      ]
+    },
+    {
+      "id": "KMM",
+      "status": "architecture_specified_research_target",
+      "changes": [
+        "typed contracts for seven base modules",
+        "explicit error and uncertainty models",
+        "domain-negative tests",
+        "research modules remain non-normative until accepted"
+      ]
+    },
+    {
+      "id": "OKS-RN",
+      "status": "normative_baseline_preserved",
+      "baseline": "KASKAD-OKS-RN-0.2",
+      "changes": [
+        "full transitive dependency closure",
+        "proof status per N-claim",
+        "recheck dependent subgraph after lower-operation change",
+        "no automatic promotion of computed identities to theorems"
+      ]
+    },
+    {
+      "id": "TOPK",
+      "status": "formal_scope_specified",
+      "changes": [
+        "external typed marker",
+        "distinguish logical and physical erasure",
+        "side-channel caveats",
+        "consistency and information claims require assumptions"
+      ]
+    },
+    {
+      "id": "SeniorFormula",
+      "status": "specification_candidate",
+      "new_module": "Kaskad.SeniorFormula",
+      "changes": [
+        "define coverage and specialization",
+        "separate diversification from improvement",
+        "define density and completeness in target metric space",
+        "formalize unique/nonunique and least/minimal/maximal",
+        "define compatibility and amalgamation",
+        "define composition and iteration",
+        "preserve conservative-extension boundary"
+      ]
+    },
+    {
+      "id": "CrossDomain",
+      "status": "plan_only_until_evidence",
+      "changes": [
+        "typed bridges",
+        "provenance and novelty review",
+        "repository-specific boundary rules",
+        "publication claims tied to reproducible artifacts"
+      ]
+    },
+    {
+      "id": "ProofGraph",
+      "status": "architecture_specified",
+      "changes": [
+        "seven registries",
+        "typed edges",
+        "transitive invalidation",
+        "independent evidence axes",
+        "review and counterexample ledger"
+      ]
+    },
+    {
+      "id": "Closure70",
+      "status": "source_registry_required",
+      "changes": [
+        "preserve original MC-001..MC-070 inventory",
+        "apply three passes to every mechanism",
+        "do not invent missing source entries",
+        "each mechanism gets proof and counterexample obligations"
+      ]
+    }
+  ],
+  "senior_formula_theorems": [
+    {
+      "id": "SF-1",
+      "name": "formal_parameterized_extension_of_predicate",
+      "status": "proved_under_assumptions",
+      "assumptions": [
+        "nonempty_domain",
+        "classical_boolean_predicates",
+        "language_closed_under_negation_and_branching"
+      ],
+      "does_not_prove": [
+        "quality_improvement",
+        "invariant_preservation",
+        "strict_solution_set_expansion"
+      ]
+    },
+    {
+      "id": "SF-2",
+      "name": "strict_solution_expansion",
+      "status": "proved_under_assumptions",
+      "assumptions": [
+        "predicate_not_tautological",
+        "disjunction_and_boolean_parameter_available"
+      ]
+    },
+    {
+      "id": "SF-3",
+      "name": "quality_improvement_criterion",
+      "status": "proved_by_definition",
+      "assumptions": [
+        "admissible_set",
+        "explicit_partial_order_or_Pareto_criterion"
+      ]
+    },
+    {
+      "id": "SF-4",
+      "name": "dense_and_complete_equals_target",
+      "status": "proved_under_assumptions",
+      "assumptions": [
+        "complete_metric_target",
+        "dense_subfamily",
+        "subfamily_complete_under_induced_metric"
+      ]
+    }
+  ],
+  "known_counterexamples": [
+    {
+      "id": "SF-CE-001",
+      "target": "universal_strict_solution_expansion",
+      "example": "F(x): x=x; solution set already equals X"
+    },
+    {
+      "id": "SF-CE-002",
+      "target": "least_strict_upper_senior_formula",
+      "example": "F={0}, S+={0,1}, S-={0,-1} under inclusion"
+    },
+    {
+      "id": "SF-CE-003",
+      "target": "automatic_quality_improvement",
+      "example": "F already maximizes a bounded quality objective"
+    }
+  ],
+  "evidence_limits": [
+    "No external repository changed in this deliverable.",
+    "No PR, commit, CI run or release is claimed.",
+    "The existing K3 validation report covers supplied conformance artifacts only; the full corpus has not been rerun against the v1.1 primary standard.",
+    "The 70-mechanism source inventory is not reconstructed when not present in the available file set.",
+    "The full SeniorFormula profile has not been formalized in a proof assistant.",
+    "Research-module specifications are not promoted to completed theorems or implemented software without separate evidence."
+  ],
+  "deliverables": [
+    {
+      "path": "KASKAD_3X_UPLIFT_v1.1.md",
+      "status": "created_specification"
+    },
+    {
+      "path": "KASKAD_MATHEMATICAL_STANDARD_RU_v1.1.md",
+      "status": "created_specification_draft"
+    },
+    {
+      "path": "KASKAD_SENIOR_FORMULA_SPEC_v1.0.md",
+      "status": "created_specification_candidate"
+    },
+    {
+      "path": "KASKAD_CHANGE_REGISTER_v1.1.json",
+      "status": "created_machine_readable_register"
+    }
+  ]
+}

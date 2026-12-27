@@ -1,0 +1,24 @@
+{
+  "schema": "ventusample.generation-provider-policy.v1",
+  "version": 1,
+  "mode": "local_only",
+  "default_backend": "local_procedural",
+  "local_procedural_generation_enabled": true,
+  "remote_generation_enabled": false,
+  "remote_model_inference_enabled": false,
+  "remote_music_generation_enabled": false,
+  "remote_sound_effect_generation_enabled": false,
+  "credit_billed_requests_enabled": false,
+  "network_fallback_enabled": false,
+  "unknown_provider_policy": "deny",
+  "allowed_remote_providers": [],
+  "blocked_providers": [
+    "fal.ai",
+    "ElevenLabs",
+    "MiniMax",
+    "Replicate",
+    "Stability AI",
+    "all other remote model or media providers"
+  ],
+  "reason": "VentuSample generation is local-only. No external model requests, credit charges, network fallbacks or paid provider credentials are used by the application."
+}

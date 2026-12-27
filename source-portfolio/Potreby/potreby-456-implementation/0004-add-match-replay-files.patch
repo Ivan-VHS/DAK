@@ -1,0 +1,577 @@
+diff --git a/02-Current-Source/v0.4.0/docs/MATCH_REPLAY_V1.md b/02-Current-Source/v0.4.0/docs/MATCH_REPLAY_V1.md
+new file mode 100644
+index 0000000..f14fb49
+--- /dev/null
++++ b/02-Current-Source/v0.4.0/docs/MATCH_REPLAY_V1.md
+@@ -0,0 +1,31 @@
++# Potreby match replay v1
++
++The active native match writes a portable, line-oriented `last_match.rply` next to the local profile. The existing human-readable `last_match.log` remains available for compatibility.
++
++## Record fields
++
++| Field | Meaning |
++|---|---|
++| Header | `POTREBY_REPLAY_V1` format marker |
++| `game_version` | Exact native game version; verifier rejects a different version |
++| `fighter_one`, `fighter_two` | Stable roster indices from the 14-entry v0.4.0 fighter table |
++| `arena` | Stable arena index from the nine-entry arena table |
++| `seed` | Exact 32-bit seed passed to `ProceduralCombat::start` |
++| `plan_one`, `plan_two` | Eight P/K/G actions for each player |
++| `ticks` | Exact number of fixed simulation ticks executed by the match |
++| `state_hash` | 64-bit FNV-1a fingerprint binding authoritative combat state, random state, plans, counters and retained events to game version, fighter IDs, arena, seed, tick count and winner; reproducibility check, not a cryptographic signature |
++| `winner` | `0` for player one, `1` for player two, `-1` for draw |
++
++The writer validates roster/arena ranges, the action alphabet, tick limit, version and winner value; mirror matches are allowed. It writes to a temporary file and renames only after a complete write. The reader rejects unsupported headers, missing/unknown field counts, duplicate keys, malformed values and invalid plans. The replay hash binds the engine-state fingerprint to the version, fighter indices, arena, seed, plans, tick count and winner.
++
++## Verify a replay
++
++After a match, run:
++
++```sh
++./build/potreby/bin/potreby --verify-replay ~/.local/share/potreby/last_match.rply
++```
++
++The verifier reconstructs the same fighter definitions, plans, seed and 60 Hz combat configuration, runs exactly the recorded number of fixed ticks and compares the final state hash and winner.
++
++A replay is tied to its game version and roster/arena indices. Replays from a future balance/content version require a deliberate migration; the verifier does not silently reinterpret old records.
+diff --git a/02-Current-Source/v0.4.0/source/match_replay.cpp b/02-Current-Source/v0.4.0/source/match_replay.cpp
+new file mode 100644
+index 0000000..999550a
+--- /dev/null
++++ b/02-Current-Source/v0.4.0/source/match_replay.cpp
+@@ -0,0 +1,291 @@
++#include "match_replay.hpp"
++
++#include <charconv>
++#include <fstream>
++#include <iomanip>
++#include <map>
++#include <system_error>
++#include <utility>
++
++namespace potreby {
++namespace {
++constexpr const char* kReplayHeader = "POTREBY_REPLAY_V1";
++constexpr std::uint32_t kMaximumReplayTicks =
++    static_cast<std::uint32_t>(kCombatCellCount) * 15u *
++    static_cast<std::uint32_t>(kCombatTicksPerSecond);
++
++bool valid_version(const std::string& value) noexcept
++{
++    if (value.empty() || value.size() > 32) return false;
++    for (const unsigned char character : value) {
++        const bool accepted = (character >= '0' && character <= '9') ||
++                              (character >= 'a' && character <= 'z') ||
++                              (character >= 'A' && character <= 'Z') ||
++                              character == '.' || character == '-' || character == '+';
++        if (!accepted) return false;
++    }
++    return true;
++}
++
++bool valid_plan(const ProceduralCombat::Plan& plan) noexcept
++{
++    for (const auto action : plan) {
++        if (action != CombatAction::Hand && action != CombatAction::Foot &&
++            action != CombatAction::Guard) return false;
++    }
++    return true;
++}
++
++std::string encode_plan(const ProceduralCombat::Plan& plan)
++{
++    std::string result;
++    result.reserve(kCombatCellCount);
++    for (const auto action : plan) result.push_back(ProceduralCombat::action_code(action));
++    return result;
++}
++
++bool decode_plan(const std::string& value, ProceduralCombat::Plan& plan) noexcept
++{
++    if (value.size() != kCombatCellCount) return false;
++    for (std::size_t index = 0; index < kCombatCellCount; ++index) {
++        switch (value[index]) {
++        case 'P': plan[index] = CombatAction::Hand; break;
++        case 'K': plan[index] = CombatAction::Foot; break;
++        case 'G': plan[index] = CombatAction::Guard; break;
++        default: return false;
++        }
++    }
++    return true;
++}
++
++template <typename Integer>
++bool parse_integer(const std::string& value, Integer& result, int base = 10) noexcept
++{
++    if (value.empty()) return false;
++    const auto parsed = std::from_chars(value.data(), value.data() + value.size(), result, base);
++    return parsed.ec == std::errc{} && parsed.ptr == value.data() + value.size();
++}
++
++bool valid_replay(const MatchReplay& replay, std::string& error)
++{
++    if (!valid_version(replay.game_version)) {
++        error = "invalid game_version";
++        return false;
++    }
++    if (replay.fighter_one >= kMatchReplayFighterCount ||
++        replay.fighter_two >= kMatchReplayFighterCount) {
++        error = "fighter identifiers are outside the v1 roster contract";
++        return false;
++    }
++    if (replay.arena >= kMatchReplayArenaCount) {
++        error = "arena identifier is outside the v1 arena contract";
++        return false;
++    }
++    if (!valid_plan(replay.player_one_plan) || !valid_plan(replay.player_two_plan)) {
++        error = "a plan contains an unsupported action";
++        return false;
++    }
++    if (replay.ticks == 0 || replay.ticks > kMaximumReplayTicks) {
++        error = "simulation tick count is outside the supported replay window";
++        return false;
++    }
++    if (replay.winner < -1 || replay.winner > 1) {
++        error = "winner must be -1 (draw), 0 or 1";
++        return false;
++    }
++    return true;
++}
++} // namespace
++
++std::uint64_t calculate_match_replay_hash(std::uint64_t combat_state_hash,
++                                          const MatchReplay& replay) noexcept
++{
++    // FNV-1a binds the engine snapshot to every field that selects the match context.
++    std::uint64_t hash = 14695981039346656037ULL;
++    const auto append_byte = [&hash](std::uint8_t value) noexcept {
++        hash ^= value;
++        hash *= 1099511628211ULL;
++    };
++    const auto append_u32 = [&append_byte](std::uint32_t value) noexcept {
++        for (unsigned shift = 0; shift < 32; shift += 8) {
++            append_byte(static_cast<std::uint8_t>((value >> shift) & 0xffu));
++        }
++    };
++    const auto append_u64 = [&append_byte](std::uint64_t value) noexcept {
++        for (unsigned shift = 0; shift < 64; shift += 8) {
++            append_byte(static_cast<std::uint8_t>((value >> shift) & 0xffu));
++        }
++    };
++    const auto append_text = [&append_byte, &append_u32](const std::string& value) noexcept {
++        append_u32(static_cast<std::uint32_t>(value.size()));
++        for (const unsigned char character : value) append_byte(character);
++    };
++
++    append_u32(kMatchReplaySchemaVersion);
++    append_u64(combat_state_hash);
++    append_text(replay.game_version);
++    append_u32(replay.fighter_one);
++    append_u32(replay.fighter_two);
++    append_u32(replay.arena);
++    append_u32(replay.seed);
++    for (const auto action : replay.player_one_plan) {
++        append_byte(static_cast<std::uint8_t>(action));
++    }
++    for (const auto action : replay.player_two_plan) {
++        append_byte(static_cast<std::uint8_t>(action));
++    }
++    append_u32(replay.ticks);
++    append_u32(static_cast<std::uint32_t>(replay.winner));
++    return hash;
++}
++
++bool write_match_replay(const std::filesystem::path& path,
++                        const MatchReplay& replay,
++                        std::string& error)
++{
++    error.clear();
++    if (!valid_replay(replay, error)) return false;
++
++    std::error_code filesystem_error;
++    if (!path.parent_path().empty()) {
++        std::filesystem::create_directories(path.parent_path(), filesystem_error);
++        if (filesystem_error) {
++            error = "cannot create replay directory: " + filesystem_error.message();
++            return false;
++        }
++    }
++
++    auto temporary = path;
++    temporary += ".tmp";
++    {
++        std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
++        if (!output) {
++            error = "cannot open temporary replay file";
++            return false;
++        }
++        output << kReplayHeader << '\n'
++               << "game_version=" << replay.game_version << '\n'
++               << "fighter_one=" << replay.fighter_one << '\n'
++               << "fighter_two=" << replay.fighter_two << '\n'
++               << "arena=" << replay.arena << '\n'
++               << "seed=" << replay.seed << '\n'
++               << "plan_one=" << encode_plan(replay.player_one_plan) << '\n'
++               << "plan_two=" << encode_plan(replay.player_two_plan) << '\n'
++               << "ticks=" << replay.ticks << '\n'
++               << "state_hash=" << std::hex << std::setw(16) << std::setfill('0')
++               << replay.state_hash << std::dec << '\n'
++               << "winner=" << replay.winner << '\n';
++        output.close();
++        if (!output) {
++            std::filesystem::remove(temporary, filesystem_error);
++            error = "failed while writing replay data";
++            return false;
++        }
++    }
++
++    std::filesystem::rename(temporary, path, filesystem_error);
++    if (filesystem_error) {
++        const std::string rename_message = filesystem_error.message();
++        std::error_code cleanup_error;
++        std::filesystem::remove(temporary, cleanup_error);
++        error = "cannot commit replay file: " + rename_message;
++        return false;
++    }
++    return true;
++}
++
++bool read_match_replay(const std::filesystem::path& path,
++                       MatchReplay& replay,
++                       std::string& error)
++{
++    error.clear();
++    std::error_code size_error;
++    const auto file_size = std::filesystem::file_size(path, size_error);
++    if (size_error) {
++        error = "cannot inspect replay file size: " + size_error.message();
++        return false;
++    }
++    constexpr std::uintmax_t kMaximumReplayFileBytes = 4096;
++    if (file_size > kMaximumReplayFileBytes) {
++        error = "replay file exceeds the 4 KiB v1 input limit";
++        return false;
++    }
++
++    std::ifstream input(path, std::ios::binary);
++    if (!input) {
++        error = "cannot open replay file";
++        return false;
++    }
++
++    std::string header;
++    if (!std::getline(input, header)) {
++        error = "unsupported or corrupt replay header";
++        return false;
++    }
++    if (!header.empty() && header.back() == '\r') header.pop_back();
++    if (header != kReplayHeader) {
++        error = "unsupported or corrupt replay header";
++        return false;
++    }
++
++    std::map<std::string, std::string> fields;
++    std::string line;
++    while (std::getline(input, line)) {
++        if (!line.empty() && line.back() == '\r') line.pop_back();
++        if (line.empty()) continue;
++        const auto separator = line.find('=');
++        if (separator == std::string::npos || separator == 0 ||
++            separator + 1 >= line.size()) {
++            error = "malformed replay field";
++            return false;
++        }
++        const auto inserted = fields.emplace(line.substr(0, separator),
++                                             line.substr(separator + 1));
++        if (!inserted.second) {
++            error = "duplicate replay field: " + inserted.first->first;
++            return false;
++        }
++    }
++    if (input.bad()) {
++        error = "failed while reading replay file";
++        return false;
++    }
++
++    static constexpr const char* required_fields[] = {
++        "game_version", "fighter_one", "fighter_two", "arena", "seed",
++        "plan_one", "plan_two", "ticks", "state_hash", "winner"
++    };
++    if (fields.size() != sizeof(required_fields) / sizeof(required_fields[0])) {
++        error = "replay field count does not match v1 schema";
++        return false;
++    }
++    for (const char* key : required_fields) {
++        if (fields.find(key) == fields.end()) {
++            error = std::string("missing replay field: ") + key;
++            return false;
++        }
++    }
++
++    MatchReplay candidate{};
++    candidate.game_version = fields.at("game_version");
++    std::uint64_t state_hash = 0;
++    if (!parse_integer(fields.at("fighter_one"), candidate.fighter_one) ||
++        !parse_integer(fields.at("fighter_two"), candidate.fighter_two) ||
++        !parse_integer(fields.at("arena"), candidate.arena) ||
++        !parse_integer(fields.at("seed"), candidate.seed) ||
++        !decode_plan(fields.at("plan_one"), candidate.player_one_plan) ||
++        !decode_plan(fields.at("plan_two"), candidate.player_two_plan) ||
++        !parse_integer(fields.at("ticks"), candidate.ticks) ||
++        !parse_integer(fields.at("state_hash"), state_hash, 16) ||
++        !parse_integer(fields.at("winner"), candidate.winner)) {
++        error = "one or more replay fields have invalid values";
++        return false;
++    }
++    candidate.state_hash = state_hash;
++    if (!valid_replay(candidate, error)) return false;
++
++    replay = std::move(candidate);
++    return true;
++}
++
++} // namespace potreby
+diff --git a/02-Current-Source/v0.4.0/source/match_replay.hpp b/02-Current-Source/v0.4.0/source/match_replay.hpp
+new file mode 100644
+index 0000000..e037f36
+--- /dev/null
++++ b/02-Current-Source/v0.4.0/source/match_replay.hpp
+@@ -0,0 +1,41 @@
++#pragma once
++
++#include "procedural_combat.hpp"
++
++#include <array>
++#include <cstdint>
++#include <filesystem>
++#include <string>
++
++namespace potreby {
++
++inline constexpr std::uint32_t kMatchReplaySchemaVersion = 1;
++inline constexpr std::uint32_t kMatchReplayFighterCount = 14;
++inline constexpr std::uint32_t kMatchReplayArenaCount = 9;
++
++struct MatchReplay {
++    std::string game_version;
++    std::uint32_t fighter_one = 0;
++    std::uint32_t fighter_two = 1;
++    std::uint32_t arena = 0;
++    std::uint32_t seed = 0;
++    ProceduralCombat::Plan player_one_plan{};
++    ProceduralCombat::Plan player_two_plan{};
++    std::uint32_t ticks = 0;
++    std::uint64_t state_hash = 0;
++    int winner = -1;
++};
++
++[[nodiscard]] bool write_match_replay(const std::filesystem::path& path,
++                                      const MatchReplay& replay,
++                                      std::string& error);
++[[nodiscard]] bool read_match_replay(const std::filesystem::path& path,
++                                     MatchReplay& replay,
++                                     std::string& error);
++
++// Binds the engine snapshot to the replay's version, roster, arena and input metadata.
++[[nodiscard]] std::uint64_t calculate_match_replay_hash(
++    std::uint64_t combat_state_hash,
++    const MatchReplay& replay) noexcept;
++
++} // namespace potreby
+diff --git a/02-Current-Source/v0.4.0/tests/match_replay_tests.cpp b/02-Current-Source/v0.4.0/tests/match_replay_tests.cpp
+new file mode 100644
+index 0000000..d30b5c5
+--- /dev/null
++++ b/02-Current-Source/v0.4.0/tests/match_replay_tests.cpp
+@@ -0,0 +1,190 @@
++#include "match_replay.hpp"
++
++#include <filesystem>
++#include <fstream>
++#include <iostream>
++#include <stdexcept>
++#include <string>
++
++namespace {
++using namespace potreby;
++
++void require(bool condition, const std::string& message)
++{
++    if (!condition) throw std::runtime_error(message);
++}
++
++MatchReplay sample_replay()
++{
++    MatchReplay replay{};
++    replay.game_version = "0.4.0";
++    replay.fighter_one = 0;
++    replay.fighter_two = 1;
++    replay.arena = 4;
++    replay.seed = 0x50545242u;
++    replay.player_one_plan.fill(CombatAction::Hand);
++    replay.player_one_plan[2] = CombatAction::Guard;
++    replay.player_two_plan.fill(CombatAction::Foot);
++    replay.ticks = 360;
++    replay.state_hash = 0x0123456789abcdefULL;
++    replay.winner = 0;
++    return replay;
++}
++
++void test_round_trip_preserves_all_replay_fields()
++{
++    const auto path = std::filesystem::temp_directory_path() /
++                      "potreby-match-replay-roundtrip.rply";
++    std::string error;
++    const auto source = sample_replay();
++    require(write_match_replay(path, source, error), "Replay write failed: " + error);
++
++    MatchReplay restored{};
++    require(read_match_replay(path, restored, error), "Replay read failed: " + error);
++    require(restored.game_version == source.game_version &&
++            restored.fighter_one == source.fighter_one &&
++            restored.fighter_two == source.fighter_two &&
++            restored.arena == source.arena && restored.seed == source.seed &&
++            restored.player_one_plan == source.player_one_plan &&
++            restored.player_two_plan == source.player_two_plan &&
++            restored.ticks == source.ticks && restored.state_hash == source.state_hash &&
++            restored.winner == source.winner,
++            "A replay round-trip must preserve the deterministic match contract");
++    std::filesystem::remove(path);
++}
++
++void test_corrupt_headers_and_duplicate_fields_are_rejected()
++{
++    const auto path = std::filesystem::temp_directory_path() /
++                      "potreby-match-replay-invalid.rply";
++    {
++        std::ofstream output(path, std::ios::trunc);
++        output << "POTREBY_REPLAY_V1\n"
++               << "game_version=0.4.0\n"
++               << "fighter_one=0\n"
++               << "fighter_one=1\n";
++    }
++    MatchReplay restored{};
++    std::string error;
++    require(!read_match_replay(path, restored, error),
++            "Duplicate replay fields must be rejected");
++    require(error.find("duplicate") != std::string::npos,
++            "Duplicate-field failure should explain the malformed field");
++    std::filesystem::remove(path);
++}
++
++void test_reader_accepts_windows_line_endings()
++{
++    const auto path = std::filesystem::temp_directory_path() /
++                      "potreby-match-replay-crlf.rply";
++    const auto source = sample_replay();
++    {
++        std::ofstream output(path, std::ios::binary | std::ios::trunc);
++        output << "POTREBY_REPLAY_V1\r\n"
++               << "game_version=" << source.game_version << "\r\n"
++               << "fighter_one=" << source.fighter_one << "\r\n"
++               << "fighter_two=" << source.fighter_two << "\r\n"
++               << "arena=" << source.arena << "\r\n"
++               << "seed=" << source.seed << "\r\n"
++               << "plan_one=" << "PPGPPPPP" << "\r\n"
++               << "plan_two=" << "KKKKKKKK" << "\r\n"
++               << "ticks=" << source.ticks << "\r\n"
++               << "state_hash=" << "0123456789abcdef" << "\r\n"
++               << "winner=" << source.winner << "\r\n";
++    }
++    MatchReplay restored{};
++    std::string error;
++    require(read_match_replay(path, restored, error),
++            "A Windows CRLF replay should load: " + error);
++    require(restored.game_version == source.game_version &&
++            restored.fighter_one == source.fighter_one &&
++            restored.fighter_two == source.fighter_two &&
++            restored.arena == source.arena && restored.seed == source.seed &&
++            restored.ticks == source.ticks && restored.winner == source.winner &&
++            restored.state_hash == 0x0123456789abcdefULL,
++            "CRLF parsing must preserve replay metadata");
++    std::filesystem::remove(path);
++}
++
++void test_replay_hash_binds_arena_roster_and_version_metadata()
++{
++    auto replay = sample_replay();
++    const auto base_hash = calculate_match_replay_hash(0xabcdef0123456789ULL, replay);
++
++    auto changed_arena = replay;
++    changed_arena.arena = (replay.arena + 1u) % kMatchReplayArenaCount;
++    require(calculate_match_replay_hash(0xabcdef0123456789ULL, changed_arena) != base_hash,
++            "Changing the arena must change the replay fingerprint");
++
++    auto changed_fighter = replay;
++    changed_fighter.fighter_two = (replay.fighter_two + 1u) % kMatchReplayFighterCount;
++    require(calculate_match_replay_hash(0xabcdef0123456789ULL, changed_fighter) != base_hash,
++            "Changing a fighter ID must change the replay fingerprint");
++
++    auto changed_version = replay;
++    changed_version.game_version = "0.4.1";
++    require(calculate_match_replay_hash(0xabcdef0123456789ULL, changed_version) != base_hash,
++            "Changing the game version must change the replay fingerprint");
++}
++
++void test_invalid_plans_are_rejected_before_writing()
++{
++    auto replay = sample_replay();
++    replay.player_one_plan[0] = static_cast<CombatAction>(255);
++    std::string error;
++    const auto path = std::filesystem::temp_directory_path() /
++                      "potreby-match-replay-invalid-plan.rply";
++    require(!write_match_replay(path, replay, error),
++            "Unknown actions must never enter a persisted replay");
++    require(!std::filesystem::exists(path),
++            "A rejected replay must not leave a destination file");
++}
++
++void test_state_hash_is_stable_for_identical_fixed_tick_runs()
++{
++    ProceduralCombatConfig config{};
++    config.player_one = {"One", 1000, 70, 86, 7, 100};
++    config.player_two = {"Two", 1000, 65, 82, 7, 100};
++    config.player_one_start_x = 360;
++    config.player_two_start_x = 920;
++    config.min_cell_seconds = 5;
++    config.max_cell_seconds = 5;
++    config.seed = 0x50545242u;
++    ProceduralCombat::Plan plan{};
++    plan.fill(CombatAction::Guard);
++
++    ProceduralCombat first;
++    ProceduralCombat second;
++    first.start(config, plan, plan);
++    second.start(config, plan, plan);
++    first.step_ticks(120);
++    second.step_ticks(120);
++    require(first.state_hash() == second.state_hash(),
++            "Identical seed, plans and fixed ticks must produce the same state hash");
++
++    config.seed += 1u;
++    ProceduralCombat different_seed;
++    different_seed.start(config, plan, plan);
++    different_seed.step_ticks(120);
++    require(first.state_hash() != different_seed.state_hash(),
++            "A different deterministic seed must be represented in the state hash");
++}
++
++} // namespace
++
++int main()
++{
++    try {
++        test_round_trip_preserves_all_replay_fields();
++        test_corrupt_headers_and_duplicate_fields_are_rejected();
++        test_reader_accepts_windows_line_endings();
++        test_replay_hash_binds_arena_roster_and_version_metadata();
++        test_invalid_plans_are_rejected_before_writing();
++        test_state_hash_is_stable_for_identical_fixed_tick_runs();
++    } catch (const std::exception& error) {
++        std::cerr << "[FAIL] " << error.what() << '\n';
++        return 1;
++    }
++    std::cout << "All Potreby match-replay tests passed.\n";
++    return 0;
++}

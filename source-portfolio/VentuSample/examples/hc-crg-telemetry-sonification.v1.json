@@ -1,0 +1,47 @@
+{
+  "schema": "ivan-vhs.hc-crg.telemetry-sonification.v1",
+  "version": 1,
+  "input": {
+    "payload_schema": "ivan-vhs.hc-crg.facility-telemetry.v1",
+    "data_classification": "non_personal_facility_telemetry",
+    "source_ref": "fixture:pytyliki-hc-crg-example"
+  },
+  "mappings": [
+    {
+      "metric": "temperature",
+      "input_min": -20,
+      "input_max": 40,
+      "output_min_hz": 180,
+      "output_max_hz": 720,
+      "amplitude": 0.12
+    },
+    {
+      "metric": "power",
+      "input_min": 0,
+      "input_max": 1,
+      "output_min_hz": 240,
+      "output_max_hz": 480,
+      "amplitude": 0.08
+    }
+  ],
+  "render": {
+    "mode": "offline",
+    "format": "wav_pcm16",
+    "sample_rate_hz": 48000,
+    "max_duration_seconds": 30,
+    "seed": 2046
+  },
+  "safety": {
+    "clinical_use": false,
+    "diagnostic_use": false,
+    "safety_alarm": false,
+    "real_time_output": false,
+    "automatic_action": false,
+    "human_review_required": true
+  },
+  "limitations": [
+    "Synthetic profile only; not a sound-safety or equipment specification.",
+    "Missing, stale or invalid sensor readings must be represented as missing annotations or silence, never as a normal value.",
+    "Audio output is an optional human-review aid and cannot be used to diagnose, alert, authorize or control equipment."
+  ]
+}

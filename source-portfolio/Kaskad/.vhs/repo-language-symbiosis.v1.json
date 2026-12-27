@@ -1,0 +1,60 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/repo-language-symbiosis.v1.schema.json",
+  "schema": "repo-language-symbiosis.repository.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kaskad",
+  "role": "mathematical-research-and-computational-evidence",
+  "primary_workstream": "domain-integration-engineering",
+  "surfaces": [
+    {
+      "id": "k3-positional-domain",
+      "kind": "domain-dsl",
+      "maturity": "partial",
+      "execution": "reference-runtime",
+      "owner": "kaskad",
+      "summary": "K3 base-1000 notation and finite operations; mathematical definitions and proofs remain primary source material.",
+      "evidence": [
+        "README.md",
+        ".vhs/language-profile.v1.json"
+      ]
+    },
+    {
+      "id": "vyunenko-arithmetic-expression",
+      "kind": "domain-dsl",
+      "maturity": "specified_only",
+      "execution": "data-only",
+      "owner": "kaskad",
+      "summary": "Existing domain expression profile; preserve its notation instead of rewriting it to fit Reaper syntax.",
+      "evidence": [
+        ".vhs/language-profile.v1.json"
+      ]
+    }
+  ],
+  "provides": [
+    "kaskad.reaper.math-evidence.v1"
+  ],
+  "consumes": [
+    "reaper.kaskad.math-input.v1"
+  ],
+  "extension_policy": {
+    "proposal": "task-scoped-source-change",
+    "task_local_registration": "proposal-only",
+    "live_grammar_mutation": false,
+    "runtime_code_loading": "verified-adapter-only",
+    "activation": "after-merge-and-qualified-build",
+    "unsupported_constructs": "preserve-opaque-or-reject",
+    "required_gates": [
+      "single canonical owner and repository scope",
+      "versioned source, semantic, ABI or data contract",
+      "static validation and explicit effect/capability declaration",
+      "positive, negative, malformed-input and boundary conformance",
+      "backend-specific execution evidence and resource-budget validation",
+      "reviewed commit and successful required CI"
+    ]
+  },
+  "preservation": [
+    "Keep Kaskad mathematics-first and documentation-first.",
+    "Never rewrite axioms, definitions, proofs, claims, citations or epistemic statuses as a side effect of software evolution.",
+    "Finite computation and tests do not replace proof; preserve exact arithmetic and reference vectors."
+  ]
+}

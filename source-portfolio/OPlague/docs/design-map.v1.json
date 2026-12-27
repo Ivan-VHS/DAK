@@ -1,0 +1,173 @@
+{
+  "schema": "ivhs.design-map.v1",
+  "version": "1.0.0",
+  "project": "OPlague",
+  "scope": "read-only desktop workbench, CLI/report surfaces, security documentation and brand collateral",
+  "primaryJourney": {
+    "name": "Inspect a device or driver package safely",
+    "steps": [
+      "Select a local device or package",
+      "Read source and format metadata",
+      "Inspect bounded contents and identifiers",
+      "Review exact candidate relationships",
+      "Preserve provenance and uncertainty",
+      "Export an evidence report"
+    ]
+  },
+  "informationArchitecture": [
+    "Overview",
+    "Device inventory",
+    "Package inspection",
+    "Identifier comparison",
+    "Evidence case",
+    "Reports",
+    "Preferences",
+    "Security and documentation"
+  ],
+  "surfaceMap": [
+    {
+      "id": "inventory",
+      "name": "Device inventory",
+      "purpose": "Show the discovered device and the source of each field",
+      "modules": [
+        "device list and filters",
+        "hardware IDs",
+        "status and manufacturer metadata",
+        "capture time and source"
+      ]
+    },
+    {
+      "id": "package",
+      "name": "Package inspection",
+      "purpose": "Inspect selected package contents under explicit safety bounds",
+      "modules": [
+        "file picker and format",
+        "bounded archive summary",
+        "INF/UDRV metadata",
+        "path and size-limit warnings"
+      ]
+    },
+    {
+      "id": "matching",
+      "name": "Hardware-ID comparison",
+      "purpose": "Show exact candidate relationships without asserting compatibility",
+      "modules": [
+        "normalized identifiers",
+        "exact match explanation",
+        "candidate graph",
+        "unmatched and ambiguous values"
+      ]
+    },
+    {
+      "id": "case",
+      "name": "Evidence case",
+      "purpose": "Preserve ordered source-attributed inspection records",
+      "modules": [
+        "case timeline",
+        "content fingerprints",
+        "provenance fields",
+        "tamper-evident chain status"
+      ]
+    },
+    {
+      "id": "reports",
+      "name": "Reports and export",
+      "purpose": "Deliver reproducible findings with limitations attached",
+      "modules": [
+        "summary and findings",
+        "source references",
+        "unknown/unavailable fields",
+        "versioned JSON export"
+      ]
+    },
+    {
+      "id": "settings",
+      "name": "Preferences",
+      "purpose": "Control local presentation and data retention",
+      "modules": [
+        "theme and density",
+        "retention controls",
+        "platform capability note",
+        "version and security boundaries"
+      ]
+    }
+  ],
+  "componentFamilies": [
+    "inspection-shell",
+    "device-row",
+    "source-chip",
+    "package-summary",
+    "limit-indicator",
+    "identifier-chip",
+    "candidate-link",
+    "evidence-timeline",
+    "provenance-panel",
+    "unknown-value",
+    "safety-banner",
+    "report-export"
+  ],
+  "stateVocabulary": [
+    "not-selected",
+    "inventory-loading",
+    "read-only-ready",
+    "inspection-running",
+    "inspection-complete",
+    "limit-reached",
+    "unsupported-format",
+    "malformed-input",
+    "candidate-match",
+    "ambiguous-match",
+    "unknown-data",
+    "exported"
+  ],
+  "layout": {
+    "desktop": "two-column workbench: navigation/device list and a main inspection/evidence pane",
+    "tablet": "inventory and inspection switch between stacked panels",
+    "compact": "single-column read-only flow with persistent safety context"
+  },
+  "interaction": {
+    "principles": [
+      "explicitly choose local input",
+      "show inspection limits before parsing",
+      "never disguise a candidate match as approval",
+      "keep provenance visible while reviewing results",
+      "make exports reviewable before writing"
+    ],
+    "keyboard": "keyboard navigation and file-selection focus are explicit",
+    "feedback": "plain-language status, icon/shape and colour; destructive-looking red is reserved for actual errors"
+  },
+  "dataVisualization": {
+    "rules": [
+      "candidate relationships use labelled edges and directional meaning",
+      "hashes and identifiers remain copyable text",
+      "unknown values use an explicit unknown label",
+      "archive bounds and rejected entries remain visible",
+      "no severity inflation for a benign limit warning"
+    ]
+  },
+  "accessibility": {
+    "minimumTargetPx": 44,
+    "normalContrast": 4.5,
+    "focusVisible": true,
+    "reducedMotion": true,
+    "screenReaderLabels": true
+  },
+  "implementationBoundary": {
+    "nativeAdapter": "Tk/ttk and Slint surfaces; presentation must not open, load or mutate inspected payloads",
+    "cssExport": "assets/identity/tokens.css is a semantic palette export for documentation or companion web surfaces",
+    "nonGoals": [
+      "no driver install/remove/enable/disable actions",
+      "no payload execution",
+      "no compatibility certification"
+    ]
+  },
+  "rollout": {
+    "foundation": "calm read-only brand identity, theme tokens, surface map and vector assets ship in this change",
+    "adoption": "map existing inventory, package and evidence UI to semantic roles",
+    "acceptance": [
+      "every package view states its inspection bounds",
+      "candidate relationships are labelled as candidates",
+      "no UI action suggests mutation or execution"
+    ]
+  }
+}

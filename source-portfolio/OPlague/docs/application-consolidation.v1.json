@@ -1,0 +1,79 @@
+{
+  "schema": "ivhs.application-consolidation.v1",
+  "project": "OPlague",
+  "status": "contract-added; implementation remains gated by source and test evidence",
+  "product_boundary": "OPlague is a read-only hardware inventory and driver-package analysis workbench that turns bounded local inspection into source-attributed evidence.",
+  "application_shape": [
+    {
+      "owner": "Input adapters",
+      "responsibility": "Windows PnP inventory, explicit INF/ZIP/UDRV files and saved reports are separate bounded input providers."
+    },
+    {
+      "owner": "Inspection core",
+      "responsibility": "Normalize device facts, package metadata, hashes, signatures and hardware identifiers without executing imported material."
+    },
+    {
+      "owner": "OPL plans",
+      "responsibility": "The OPL v1 engine validates bounded inspection plans; it is not a general host scripting runtime."
+    },
+    {
+      "owner": "Evidence model",
+      "responsibility": "Inspection findings and candidate matches are preserved as local, source-attributed JSON records."
+    },
+    {
+      "owner": "Workbench surface",
+      "responsibility": "The packaged Python workbench is the currently documented release path; Rust/Slint crates remain a separately buildable surface until parity is demonstrated."
+    }
+  ],
+  "canonical_workflows": [
+    "Choose a device inventory, explicit package file or saved evidence record.",
+    "Run the relevant bounded inspection adapter and retain source identity and parser warnings.",
+    "Normalize device IDs, package paths, signer metadata and hashes into the common evidence model.",
+    "Present exact matches and candidate relationships for manual review; expose unknowns and unsupported fields.",
+    "Export a local report without changing devices, drivers or system configuration."
+  ],
+  "shared_contracts": [
+    "Use versioned UDRV, OPL and Evidence Case contracts as domain boundaries.",
+    "All file parsing is path-confined and resource-bounded; imported packages are data, never executable code.",
+    "Keep exact match, candidate match, signed metadata and safety/compatibility verdict as distinct concepts.",
+    "One inspection result shape feeds the Python and Rust UI adapters; do not claim cross-surface parity until tests compare them.",
+    "Stable diagnostic codes preserve file path, entry and source location where available."
+  ],
+  "entrypoints": [
+    "`python oplague_app.py` — packaged Python Workbench.",
+    "`python -m oplague.lang check ...` / `run ...` — OPL inspection plans.",
+    "`python tools/udrv_inspector.py FILE --json` — bounded package inspection.",
+    "`cargo run -p oplague-desktop` — independent Rust/Slint surface."
+  ],
+  "state_and_lifecycle": "Keep inspection sessions local and reproducible. Reports are immutable evidence snapshots; new scans create new revisions. No background device mutation or implicit upload is allowed.",
+  "diagnostics": "Distinguish permission unavailable, unsupported platform, malformed package, resource limit, ambiguous identifier, signature metadata unavailable and adapter failure. Partial evidence must be visibly marked partial.",
+  "security_boundary": "Read-only by default and by architecture. Never install/remove/enable/disable/load drivers, flash firmware, execute payloads or load inspected DLLs. Signature metadata is not a malware verdict; hash equality is not publisher trust.",
+  "verification_baseline": [
+    "`python -m unittest discover -s tests -v`",
+    "`python -m oplague.lang check examples/config-audit.opl`",
+    "`python -m oplague.lang run examples/config-audit.opl`",
+    "`cargo build --workspace`",
+    "`cargo test --workspace`"
+  ],
+  "unqualified_capabilities": [
+    "Driver installation or mutation.",
+    "Malware verdicts or compatibility certification from metadata alone.",
+    "Automatic remote updates or telemetry upload.",
+    "Full parity between Python and Rust workbenches before differential tests exist."
+  ],
+  "implementation_sequence": [
+    "Inventory every existing command, inspector, parser and UI action; assign one input adapter and one result contract.",
+    "Unify evidence serialization and diagnostic rendering before touching domain algorithms.",
+    "Move duplicated presentation into the Workbench while keeping Rust and Python adapters explicit.",
+    "Add paired fixtures proving both front ends display identical normalized evidence for supported operations.",
+    "Retire duplicate tools only when the new Workbench covers their documented workflows."
+  ],
+  "acceptance": {
+    "single_owner_per_operation": true,
+    "versioned_request_result_contract": true,
+    "deterministic_errors": true,
+    "explicit_state_and_effects": true,
+    "module_and_end_to_end_tests": true,
+    "no_unverified_backend_parity": true
+  }
+}

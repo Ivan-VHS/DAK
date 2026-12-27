@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ivan-vhs:repository-os:oplague-evidence:v1",
+  "title": "OPlague Repository OS evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "producer",
+    "captured_at",
+    "package",
+    "container",
+    "payload",
+    "signature",
+    "compatibility",
+    "side_effects",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oplage.repository-os-evidence.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "inspector",
+        "inspector_version"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Ivan-VHS/OPlague"
+        },
+        "inspector": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inspector_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{7,40}$"
+        }
+      }
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "format_version",
+        "id",
+        "version"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "udrv",
+            "inf",
+            "zip",
+            "pe",
+            "other"
+          ]
+        },
+        "format_version": {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        }
+      }
+    },
+    "container": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_name",
+        "size_bytes",
+        "sha256"
+      ],
+      "properties": {
+        "file_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "payload": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "declared_size",
+          "observed_size",
+          "declared_sha256",
+          "observed_sha256",
+          "result"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "declared_size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "observed_size": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "declared_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "observed_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "indeterminate",
+              "unavailable",
+              "not_checked"
+            ]
+          }
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "method",
+        "signer",
+        "limitations"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_present",
+            "not_checked",
+            "valid",
+            "invalid",
+            "unknown",
+            "unavailable"
+          ]
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "signer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "matched_hardware_ids",
+        "install_authorized"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "candidate_only",
+            "no_candidate",
+            "indeterminate",
+            "manual_review"
+          ]
+        },
+        "matched_hardware_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "uniqueItems": true
+        },
+        "architecture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "os_build": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "install_authorized": {
+          "const": false
+        }
+      }
+    },
+    "side_effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "install_attempted",
+        "system_modified",
+        "driver_loaded",
+        "payload_extracted"
+      ],
+      "properties": {
+        "install_attempted": {
+          "const": false
+        },
+        "system_modified": {
+          "const": false
+        },
+        "driver_loaded": {
+          "const": false
+        },
+        "payload_extracted": {
+          "const": false
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  }
+}

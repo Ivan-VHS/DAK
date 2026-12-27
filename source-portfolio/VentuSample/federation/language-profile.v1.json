@@ -1,0 +1,144 @@
+{
+  "schema": "ivan-vhs.language-profile.v1",
+  "contract_version": "1.0.0",
+  "project_id": "ventusample",
+  "languages": [
+    {
+      "id": "ventu",
+      "display_name": "VENTU",
+      "source_extensions": [
+        ".vnt"
+      ],
+      "domain": "syntax-oriented language track; the current specified domain profile is a typed audio-graph language for deterministic offline DSP",
+      "maturity": "specified_only",
+      "frontend": {
+        "lexer": "missing",
+        "parser": "missing",
+        "diagnostics": "missing"
+      },
+      "semantic": {
+        "types": "specified_only",
+        "effects": "specified_only",
+        "modules": "missing"
+      },
+      "ir": {
+        "name": "ventu typed audio graph and QuantumAudioChainStep",
+        "status": "specified_only",
+        "source_spans": "not_applicable"
+      },
+      "backends": [
+        {
+          "id": "ventusample-cpp20-offline-renderer",
+          "kind": "offline-renderer",
+          "status": "implemented"
+        },
+        {
+          "id": "ventusample-c11-dsp-kernels",
+          "kind": "native",
+          "status": "implemented"
+        }
+      ],
+      "tooling": {
+        "cli": "partial",
+        "ide": "partial",
+        "debugger": "missing"
+      },
+      "execution": {
+        "mode": "offline_audio",
+        "deterministic": true,
+        "default_network": "denied",
+        "default_file_access": "declared_only",
+        "default_native_loading": "denied",
+        "default_hardware_access": "denied"
+      },
+      "ownership": [
+        "audio graph semantics and typed audio resources",
+        "audio-domain DSP algorithms and migrated audio-processing modules",
+        "offline rendering, render provenance and audio resource budgets",
+        "The syntax-oriented Ventu identity does not upgrade the .vnt profile beyond specified_only; its lexer, parser and runtime remain unimplemented"
+      ]
+    },
+    {
+      "id": "sonic-language",
+      "display_name": "Sonic Language",
+      "source_extensions": [],
+      "domain": "descriptive vocabulary and metadata for sound identity, style, articulation, expression and structure",
+      "maturity": "specified_only",
+      "frontend": {
+        "lexer": "missing",
+        "parser": "missing",
+        "diagnostics": "missing"
+      },
+      "semantic": {
+        "types": "specified_only",
+        "effects": "not_applicable",
+        "modules": "missing"
+      },
+      "ir": {
+        "name": "Sonic descriptive metadata model",
+        "status": "specified_only",
+        "source_spans": "not_applicable"
+      },
+      "backends": [
+        {
+          "id": "sonic-metadata-export",
+          "kind": "metadata",
+          "status": "specified_only"
+        }
+      ],
+      "tooling": {
+        "cli": "missing",
+        "ide": "partial",
+        "debugger": "not_applicable"
+      },
+      "execution": {
+        "mode": "offline_audio",
+        "deterministic": true,
+        "default_network": "denied",
+        "default_file_access": "none",
+        "default_native_loading": "denied",
+        "default_hardware_access": "denied"
+      },
+      "ownership": [
+        "descriptive sound vocabulary and metadata",
+        "non-executable semantic labels; no implicit lowering to DSP operations"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "ventu-export-quantum-audio-chain",
+      "peer_project": "reaper",
+      "direction": "export",
+      "transport": "json",
+      "status": "specified_only",
+      "contract": "ventu.quantum-audio-chain.v1",
+      "evidence": "docs/MULTI_SYNTAX_DSP_CHAIN.md"
+    },
+    {
+      "id": "ventu-native-primitives",
+      "peer_project": "pytyliki",
+      "direction": "import",
+      "transport": "c-abi",
+      "status": "planned",
+      "contract": "pytyliki.native-primitives.v1",
+      "evidence": "docs/PYTYLIKI_DSP_MIGRATION.md"
+    },
+    {
+      "id": "ventu-export-pack-metadata-oplage",
+      "peer_project": "oplague",
+      "direction": "export",
+      "transport": "file",
+      "status": "specified_only",
+      "contract": "ventusample.pack.v2",
+      "evidence": "schemas/ventusample.pack.v2.schema.json"
+    }
+  ],
+  "safety": {
+    "dynamic_loading_denied_by_default": true,
+    "driver_mutation_denied_by_default": true,
+    "hardware_writes_denied_by_default": true,
+    "network_denied_by_default": true,
+    "untrusted_input_bounded": true
+  }
+}

@@ -1,0 +1,203 @@
+name: OPlague Desktop Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["README*", "docs/**"]
+  pull_request:
+    paths: ["oplague_app.py", "oplage_app.py", "ui_theme.py", "tests/**", ".github/workflows/desktop-build.yml", ".github/scripts/capture_desktop_screenshot.ps1"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oplague-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Windows x64 desktop app
+    runs-on: windows-2022
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install packaging tool
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Build native mutation request guard
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path native/build | Out-Null
+          cl /nologo /std:c11 /W4 /WX /O2 /LD native/oplague_driver_guard.c /link /OUT:native/build/oplague_driver_guard.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile and test
+        run: |
+          python -m compileall -q oplague_app.py oplage_app.py oplague tests
+          python tools/validate_visual_canon.py ui_theme.py
+          python tools/validate_engineering_evolution.py
+          python -m unittest discover -s tests -v
+      - name: Build standalone executable
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --add-binary "native/build/oplague_driver_guard.dll;." --name OPlague oplague_app.py
+      - name: Verify frozen desktop package imports
+        shell: pwsh
+        run: |
+          $smoke = Start-Process -FilePath "dist/OPlague.exe" -ArgumentList "--smoke-test" -PassThru -Wait
+          if ($smoke.ExitCode -ne 0) { throw "OPlague frozen package smoke test failed (exit $($smoke.ExitCode))." }
+      - name: Prepare IVHS v1 application package
+        shell: pwsh
+        run: |
+          Copy-Item README.md dist/README.md
+          Copy-Item LICENSE dist/LICENSE
+          Compress-Archive -Path dist/OPlague.exe, dist/README.md, dist/LICENSE -DestinationPath OPlague-windows-x64.zip -Force
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item dist/OPlague.exe, dist/README.md, dist/LICENSE package/
+          Compress-Archive -Path package/* -DestinationPath OPlague-windows-x64.zip -Force
+          choco install innosetup --no-progress --yes
+          $appVersion = "0.0.0"
+          if ($env:GITHUB_REF_TYPE -eq "tag") { $appVersion = $env:GITHUB_REF_NAME.TrimStart("v") }
+          $sourceRoot = (Resolve-Path "package").Path
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe" }
+          $outputRoot = Join-Path $PWD "dist/installer"
+          New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
+          & $iscc "/DOutputDir=$outputRoot" "/DAppVersion=$appVersion" "/DAppSourceDir=$sourceRoot" "/DMainExecutable=OPlague.exe" "packaging/windows/installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer compilation failed." }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: OPlague-windows-x64
+          path: |
+            OPlague-windows-x64.zip
+            dist/installer/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  build-rust-desktop:
+    name: Native Slint desktop / ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux-x86_64
+          - os: windows-2022
+            platform: windows-x64
+          - os: macos-15-intel
+            platform: macos-native
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Linux Slint desktop development libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libfontconfig1-dev libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+      - name: Verify Rust workspace formatting and tests
+        run: |
+          cargo fmt --all -- --check
+          cargo test --workspace
+      - name: Build native OPlague desktop application
+        run: cargo build -p oplague-desktop --release
+      - name: Assemble Windows Rust desktop package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item target/release/oplague-desktop.exe package/
+          Copy-Item README.md LICENSE package/
+          Compress-Archive -Path package/* -DestinationPath "OPlague-Rust-${{ matrix.platform }}.zip" -Force
+      - name: Assemble Unix Rust desktop package
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          cp target/release/oplague-desktop package/
+          cp README.md LICENSE package/
+          tar -czf "OPlague-Rust-${{ matrix.platform }}.tar.gz" -C package .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: OPlague-Rust-${{ matrix.platform }}
+          path: |
+            OPlague-Rust-${{ matrix.platform }}.zip
+            OPlague-Rust-${{ matrix.platform }}.tar.gz
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [build-windows, build-rust-desktop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          pattern: OPlague-*
+          path: release-assets
+          merge-multiple: true
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@f8bdd1d8ac5e901a77a92f111440fdb1b593736b # v0.20.6
+        with:
+          path: release-assets
+          format: cyclonedx-json
+          output-file: release-assets/SBOM.cdx.json
+          upload-artifact: false
+      - name: Generate release manifest and checksums
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          root = Path("release-assets")
+          files = sorted(p for p in root.iterdir() if p.is_file())
+          manifest = {
+              "schema": "ivan-vhs.release-manifest.v1",
+              "schema_version": 1,
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "version": os.environ["RELEASE_VERSION"],
+              "source_ref": os.environ["SOURCE_REF"],
+              "source_commit": os.environ["SOURCE_COMMIT"],
+              "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+              "artifacts": [
+                  {"name": p.name, "size_bytes": p.stat().st_size,
+                   "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                  for p in files
+              ],
+          }
+          (root / "RELEASE-MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          with (root / "SHA256SUMS.txt").open("w", encoding="ascii", newline="\n") as stream:
+              for path in sorted(p for p in root.iterdir() if p.is_file() and p.name != "SHA256SUMS.txt"):
+                  stream.write(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
+          PY
+          cd release-assets
+          sha256sum --check SHA256SUMS.txt
+      - name: Attest release assets
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: "release-assets/*"
+      - name: Publish draft release
+        uses: softprops/action-gh-release@72f2c25fcb47643c292f7107632f7a47c1df5cd8 # v2.3.2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: release-assets/*

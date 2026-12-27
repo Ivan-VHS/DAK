@@ -1,0 +1,2 @@
+efe13d30c0ae84468a693864dd610a719e94af2c2b865304ba9bff93feaeff00  DAK-Potreby-0.4.0-overlay.zip  83281 bytes
+29a2dd5835089deb670fef96cea84a1d593325666ee66da4ad51b089b6b63fc4  DAK-Potreby-0.4.0-overlay.tar.xz  62888 bytes

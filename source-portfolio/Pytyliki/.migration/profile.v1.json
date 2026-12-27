@@ -1,0 +1,45 @@
+{
+  "schema": "ivan-vhs.repository-migration-profile.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "role": "native-systems-and-diagnostics",
+  "responsibilities": [
+    "Own native C11 processor discovery, bounded measurements, memory/numerical primitives and read-only diagnostics.",
+    "Expose caller-owned buffers through explicit versioned C ABI contracts.",
+    "Keep hardware inspection read-only and preserve unknown measurements as unknown."
+  ],
+  "incoming": [
+    {
+      "from": "Ivan-VHS/Kaskad",
+      "contract": "ivan-vhs.mathematical-reference.v1",
+      "maturity": "documentation-reference-only"
+    }
+  ],
+  "outgoing": [
+    {
+      "to": "Ivan-VHS/Reaper",
+      "contract": "pytyliki.c-abi.v1",
+      "maturity": "implemented-interoperability"
+    },
+    {
+      "to": "Ivan-VHS/OPlague",
+      "contract": "pytyliki.c-abi.v1",
+      "maturity": "implemented-interoperability"
+    },
+    {
+      "to": "Ivan-VHS/DAK",
+      "contract": "pytyliki.dak-diagnostic-profile.v1",
+      "maturity": "planned"
+    },
+    {
+      "to": "Ivan-VHS/DAK",
+      "contract": "mora.pytyliki-diagnostics.v1",
+      "maturity": "planned"
+    }
+  ],
+  "constraints": [
+    "No hardware writes, firmware programming, driver installation or privileged execution.",
+    "No hidden loading or ambient library discovery.",
+    "Benchmarks are bounded evidence for one machine, not universal rankings."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "pno.independent-review-policy.v1",
+  "policy_version": "1.0.0",
+  "project": {
+    "repository": "Ivan-VHS/VentuSample",
+    "name": "VentuSample",
+    "domain": "Offline audio sample-pack generation and native DSP engine"
+  },
+  "default_required_approvals": 1,
+  "high_assurance": {
+    "required_approvals": 2,
+    "require_passed_verification": true,
+    "path_prefixes": [
+      "src/",
+      "schemas/",
+      "federation/",
+      ".github/workflows/",
+      ".github/scripts/",
+      "governance/"
+    ],
+    "exact_paths": [
+      "CMakeLists.txt",
+      "project-contract.json",
+      "independent-review-policy.v1.json",
+      "schemas/independent-review-policy.v1.schema.json",
+      "governance/approval-policy.v1.json",
+      "schemas/approval-budget-language-policy.v1.schema.json",
+      "docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+name: K3 claim dependency graph
+
+on:
+  pull_request:
+    paths:
+      - "docs/K3_CLAIM_REGISTRY.json"
+      - "scripts/validate_k3_claim_graph.py"
+      - "tests/test_k3_claim_graph.py"
+      - ".github/workflows/k3-claim-graph.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/K3_CLAIM_REGISTRY.json"
+      - "scripts/validate_k3_claim_graph.py"
+      - "tests/test_k3_claim_graph.py"
+      - ".github/workflows/k3-claim-graph.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate K3 claim dependency graph
+        run: python scripts/validate_k3_claim_graph.py
+      - name: Test graph validator
+        run: python -m unittest discover -s tests -p "test_k3_claim_graph.py" -v

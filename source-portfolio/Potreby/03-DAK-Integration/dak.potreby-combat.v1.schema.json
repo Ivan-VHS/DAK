@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/dak.potreby-combat.v1.schema.json",
+  "title": "Potreby deterministic combat contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "tick_rate_hz",
+    "round_seconds",
+    "rounds_to_win",
+    "actions",
+    "archetypes",
+    "resolution"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.potreby-combat.v1"
+    },
+    "tick_rate_hz": {
+      "const": 60
+    },
+    "round_seconds": {
+      "const": 99
+    },
+    "rounds_to_win": {
+      "const": 2
+    },
+    "actions": {
+      "type": "array",
+      "const": [
+        "neutral",
+        "light",
+        "heavy",
+        "special",
+        "guard"
+      ]
+    },
+    "archetypes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 8,
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixed_point",
+        "startup_active_recovery",
+        "simultaneous_hit_commit",
+        "guard_chip_percent",
+        "combo_window_ticks",
+        "combo_scales_percent",
+        "anti_repeat_penalty_percent"
+      ],
+      "properties": {
+        "fixed_point": {
+          "const": "Q16.16"
+        },
+        "startup_active_recovery": {
+          "const": true
+        },
+        "simultaneous_hit_commit": {
+          "const": true
+        },
+        "guard_chip_percent": {
+          "const": 20
+        },
+        "combo_window_ticks": {
+          "const": 45
+        },
+        "combo_scales_percent": {
+          "type": "array",
+          "const": [
+            100,
+            85,
+            70,
+            60
+          ]
+        },
+        "anti_repeat_penalty_percent": {
+          "const": 15
+        }
+      }
+    }
+  }
+}

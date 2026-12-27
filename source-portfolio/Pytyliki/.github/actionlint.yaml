@@ -1,0 +1,4 @@
+# Custom self-hosted runner labels used by opt-in native hardware workflows.
+self-hosted-runner:
+  labels:
+    - e2k

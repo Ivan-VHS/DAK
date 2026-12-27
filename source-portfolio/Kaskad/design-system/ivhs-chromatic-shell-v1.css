@@ -1,0 +1,178 @@
+@supports (color: oklch(0.5 0.1 20)) {
+  :root {
+    --ivhs-pitch-black: oklch(0.144788 0 0);
+    --ivhs-carbon-signal: oklch(0.191251 0 0);
+    --ivhs-asphalt-core: oklch(0.239292 0 0);
+    --ivhs-graphite-slate: oklch(0.301184 0 0);
+    --ivhs-iron-fog: oklch(0.409120 0 0);
+    --ivhs-steel-ash: oklch(0.555527 0 0);
+    --ivhs-solar-punch: oklch(0.916768 0.19153345 101.406953);
+    --ivhs-acid-volt: oklch(0.961634 0.212980 112.077743);
+    --ivhs-amber-hazard: oklch(0.849795 0.17386483 86.551708);
+    --ivhs-warm-ochre: oklch(0.745835 0.154821 79.258283);
+    --ivhs-bronze-rust: oklch(0.575256 0.123986 70.844690);
+    --ivhs-lemon-mist: oklch(0.970044 0.09206473 103.994394);
+    --ivhs-pure-chalk: oklch(1 0 0);
+    --ivhs-paper-snow: oklch(0.985104 0 0);
+    --ivhs-alabaster-card: oklch(0.960593 0.002653 106.449228);
+    --ivhs-warm-stone: oklch(0.915438 0.009645 93.575539);
+    --ivhs-silver-hairline: oklch(0.869944 0 0);
+    --ivhs-obsidian-ink: oklch(0.114918 0 0);
+    --ivhs-mustard-gold: oklch(0.725908 0.148343 88.826843);
+    --ivhs-sandstone-cream: oklch(0.948272 0.032478 93.522747);
+    --ivhs-charcoal-haze: oklch(0.351967 0.001704 106.486711);
+    --ivhs-bright-ivory: oklch(0.987745 0.005384 95.098074);
+
+    --ivhs-space-unit: 4px;
+    --ivhs-space-2: calc(var(--ivhs-space-unit) * 2);
+    --ivhs-space-4: calc(var(--ivhs-space-unit) * 4);
+    --ivhs-space-6: calc(var(--ivhs-space-unit) * 6);
+    --ivhs-space-8: calc(var(--ivhs-space-unit) * 8);
+    --ivhs-radius-control: 10px;
+    --ivhs-radius-card: 16px;
+    --ivhs-radius-window: 20px;
+    --ivhs-phi: 1.61803398875;
+    --ivhs-phi-2: 2.61803398875;
+    --ivhs-phi-3: 4.2360679775;
+    --ivhs-glass-alpha: var(--kontexa-alpha, 88%);
+    --ivhs-glass-blur: var(--kontexa-blur, 16px);
+    --ivhs-motion-feedback: 80ms;
+    --ivhs-motion-panel: 209ms;
+    --ivhs-motion-context: 339ms;
+    --ivhs-info-density: 0.72;
+    /* 420 + 260 × 0.72, rounded to the nearest valid CSS font weight. */
+    --ivhs-ink-weight: 607;
+  }
+
+  .site-header {
+    border-bottom-color: color-mix(in oklch, var(--ivhs-solar-punch) 16%, transparent);
+    background: color-mix(in oklch, var(--ivhs-carbon-signal) var(--ivhs-glass-alpha), transparent);
+    box-shadow: 0 8px 32px oklch(0.114918 0 0 / 0.24);
+    backdrop-filter: saturate(1.16) blur(var(--ivhs-glass-blur));
+    -webkit-backdrop-filter: saturate(1.16) blur(var(--ivhs-glass-blur));
+  }
+
+  .site-header::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    content: "";
+    pointer-events: none;
+    background: linear-gradient(90deg,
+      transparent,
+      color-mix(in oklch, var(--ivhs-solar-punch) 38%, transparent),
+      color-mix(in oklch, var(--ivhs-acid-volt) 18%, transparent),
+      transparent);
+  }
+
+  .site-header .brand-name,
+  .site-header .header-link {
+    color: var(--ivhs-paper-snow);
+    font-weight: var(--ivhs-ink-weight);
+  }
+
+  .site-header .brand-name > span,
+  .site-header .header-link span,
+  .site-header .brand-symbol {
+    color: var(--ivhs-solar-punch);
+  }
+
+  .site-header .brand-type,
+  .site-header .desktop-nav a,
+  .site-header .mobile-menu nav a {
+    color: var(--ivhs-sandstone-cream);
+  }
+
+  .site-header .desktop-nav a:hover,
+  .site-header .mobile-menu nav a:hover {
+    color: var(--ivhs-acid-volt);
+  }
+
+  .site-header .mobile-menu > summary span {
+    background: var(--ivhs-acid-volt);
+  }
+
+  .site-header .desktop-nav a:focus-visible,
+  .site-header .header-link:focus-visible,
+  .site-header .mobile-menu > summary:focus-visible,
+  .site-header .mobile-menu nav a:focus-visible {
+    outline: 2px solid var(--ivhs-acid-volt);
+    outline-offset: 4px;
+  }
+
+  .skip-link {
+    color: var(--ivhs-pitch-black);
+    background: var(--ivhs-acid-volt);
+  }
+
+  [data-kontexa-state="opaque"] .site-header,
+  [data-kontexa-state="high-contrast"] .site-header,
+  [data-kontexa-state="monochrome"] .site-header {
+    background: var(--ivhs-carbon-signal);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  [data-kontexa-state="reduced"] .site-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  [data-motion-profile="reduced"] *,
+  [data-motion-profile="reduced"] *::before,
+  [data-motion-profile="reduced"] *::after {
+    scroll-behavior: auto;
+    transition-duration: 0ms;
+    animation-duration: 0ms;
+    animation-iteration-count: 1;
+  }
+}
+
+@supports (color: oklch(0.5 0.1 20)) and not (backdrop-filter: blur(1px)) {
+  .site-header {
+    background: var(--ivhs-carbon-signal);
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-header *,
+  .mobile-menu,
+  .mobile-menu * {
+    scroll-behavior: auto;
+    transition-duration: 0ms;
+    animation-duration: 0ms;
+    animation-iteration-count: 1;
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .site-header {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .site-header .desktop-nav a,
+  .site-header .mobile-menu nav a,
+  .site-header .brand-name,
+  .site-header .header-link,
+  .site-header .brand-type {
+    color: LinkText;
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.2em;
+  }
+
+  .site-header .desktop-nav a:focus-visible,
+  .site-header .mobile-menu nav a:focus-visible,
+  .site-header .header-link:focus-visible,
+  .site-header .mobile-menu > summary:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 4px;
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/VentuSample/main/schemas/ventusample.digital-necropolis-domain.v1.schema.json",
+  "title": "VentuSample Digital Necropolis Creative Asset Profile v1",
+  "description": "Domain metadata for deterministic offline audio assets and creative sessions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "provider",
+    "session",
+    "render",
+    "sources",
+    "safety"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ventusample.digital-necropolis-domain.v1"
+    },
+    "provider": {
+      "const": "ventusample.asset_store"
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session_id",
+        "session_schema_version",
+        "generator_revision",
+        "seed"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "session_schema_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generator_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "preset_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "ordered_operations": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_rate_hz",
+        "channels",
+        "frames",
+        "format",
+        "render_sha256"
+      ],
+      "properties": {
+        "sample_rate_hz": {
+          "type": "integer",
+          "minimum": 8000,
+          "maximum": 384000
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "format": {
+          "enum": [
+            "pcm16_wav",
+            "float32_internal"
+          ]
+        },
+        "render_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sample_peak_dbfs": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "integrated_lufs": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_sha256",
+          "license_id"
+        ],
+        "properties": {
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "license_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "attribution_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "render_mode",
+        "live_capture",
+        "network_capture"
+      ],
+      "properties": {
+        "render_mode": {
+          "const": "offline"
+        },
+        "live_capture": {
+          "const": false
+        },
+        "network_capture": {
+          "const": false
+        }
+      }
+    }
+  }
+}

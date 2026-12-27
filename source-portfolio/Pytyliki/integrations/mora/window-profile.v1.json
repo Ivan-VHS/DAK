@@ -1,0 +1,79 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/mora-window-profile.v1.schema.json",
+  "schema": "mora.window-profile.v1",
+  "version": 1,
+  "id": "pytyliki",
+  "project": "Ivan-VHS/Pytyliki",
+  "surface_mode": "registered_application",
+  "windowing": {
+    "owner": "native_app_host",
+    "window_title": "Pytyliki Workstation",
+    "placement": "native_top_level",
+    "multiple_instances": false,
+    "floating_panels": true,
+    "focus": "host_window_activation",
+    "drag": "native_titlebar_only",
+    "constrain_to_work_area": true,
+    "close": "application_lifecycle",
+    "minimize": "host_managed",
+    "restore": "host_managed"
+  },
+  "composition": {
+    "header_context": [
+      "processor identity",
+      "topology",
+      "active measurement session",
+      "measurement integrity"
+    ],
+    "navigation": [
+      "Observe",
+      "Measure",
+      "Explain",
+      "TRACE",
+      "Reports"
+    ],
+    "primary_view": "C11 hardware inventory and bounded benchmark workbench",
+    "context_panel": "selected CPU or memory capability, workload parameters, run provenance and integrity flags",
+    "footer_actions": [
+      "run bounded suite",
+      "compare compatible TRACE runs",
+      "export local report"
+    ],
+    "filter_chips": [
+      "CPU",
+      "memory",
+      "matrix",
+      "ISA",
+      "latest compatible run"
+    ],
+    "floating_preview": "selected measurement summary only; never a live telemetry overlay",
+    "dock_actions": [
+      "Observe",
+      "Measure",
+      "TRACE",
+      "Reports"
+    ]
+  },
+  "appearance": {
+    "theme_source": "MORA_THEME_MODE",
+    "inherits_shell_tokens": true,
+    "material_style": "warm_matte",
+    "canvas_reference": "#E6DFD3",
+    "text_reference": "#2B2B2B",
+    "accent_reference": "#A83232",
+    "glass_policy": "subtle_overlays_only"
+  },
+  "policy": {
+    "local_only": true,
+    "no_hidden_polling": true,
+    "no_auto_execution": true,
+    "privileged_operations": false,
+    "confirmation": "required_for_launch_and_hardware_sessions",
+    "writes": "application_owned",
+    "data_owner": "Pytyliki C11 core and versioned TRACE/report contracts"
+  },
+  "maturity": {
+    "status": "specified",
+    "verification_status": "not_run"
+  }
+}

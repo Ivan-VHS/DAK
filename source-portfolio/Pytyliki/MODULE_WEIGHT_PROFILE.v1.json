@@ -1,0 +1,201 @@
+{
+  "schema": "ivan-vhs.module-weight-profile.v1",
+  "version": 1,
+  "project": {
+    "id": "pytyliki",
+    "repository": "Ivan-VHS/Pytyliki",
+    "domain": "C11 host processor characterization, bounded diagnostics and reproducible performance evidence."
+  },
+  "objective": "Increase each first-class subsystem as a cohesive capability: host fact → bounded measurement → verifiable receipt. Keep Pytyliki independent from compiler, OS-policy and audio-production responsibilities.",
+  "weighting": {
+    "scale": "1-5; 5 is highest architectural criticality and engineering priority, not a claim about current implementation quality",
+    "dimensions": [
+      {
+        "id": "functional_depth",
+        "weight": 25
+      },
+      {
+        "id": "contract_integrity",
+        "weight": 20
+      },
+      {
+        "id": "tests_and_conformance",
+        "weight": 20
+      },
+      {
+        "id": "reliability_and_safety",
+        "weight": 15
+      },
+      {
+        "id": "operations_and_observability",
+        "weight": 10
+      },
+      {
+        "id": "documentation_and_examples",
+        "weight": 10
+      }
+    ],
+    "maturity_states": [
+      "specified",
+      "implemented",
+      "tested",
+      "integrated",
+      "release_verified"
+    ],
+    "evidence_rule": "A module advances to a maturity state only when the corresponding implementation, automated checks and reproducible evidence exist. Documentation alone never proves implementation."
+  },
+  "module_completion_contract": [
+    "One stable owner and a narrow responsibility; no duplicate domain engine in another repository.",
+    "A versioned public contract for inputs, outputs, errors, state transitions and compatibility.",
+    "Bounded resource use, explicit cancellation and deterministic behavior wherever the domain permits it.",
+    "Positive, negative, boundary, malformed-input and regression tests.",
+    "Failure recovery and migration behavior documented and tested where persistent state exists.",
+    "Structured diagnostics and traceable evidence for operationally significant actions.",
+    "A runnable example and user-facing documentation tied to the actual implementation.",
+    "CI verifies the module's build, tests, contracts and package boundaries."
+  ],
+  "scoring_rule": "Priority weight and implementation maturity are separate fields. Do not invent a current percentage or mark a module release_verified until CI and release evidence prove it.",
+  "baseline_status": "not_scored",
+  "modules": [
+    {
+      "id": "atlas-host-profile",
+      "name": "Atlas — host and processor profile",
+      "path": "src/hardware_resources.c",
+      "weight": 5,
+      "purpose": "Collect source-attributed CPU, cache, memory, topology and ISA facts without mutating the host.",
+      "uplift": [
+        "Normalize vendor and architecture identifiers while preserving raw source values.",
+        "Represent unknown, unsupported and unavailable capabilities distinctly.",
+        "Add topology and cache consistency checks with platform-specific confidence.",
+        "Version hardware-profile output and preserve probe provenance.",
+        "Add fixtures for virtual machines, partial CPUID and missing OS metadata."
+      ],
+      "exit_gate": "A profile is valid only when every field has provenance, units, confidence and a stable schema version.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "probe-observation",
+      "name": "Probe — host observations and diagnostics",
+      "path": "src/diagnostics_abi.c",
+      "weight": 4,
+      "purpose": "Run bounded read-only observations and return stable diagnostics.",
+      "uplift": [
+        "Add stable diagnostic codes and structured context.",
+        "Distinguish unsupported, permission-denied, timeout and malformed-host responses.",
+        "Add cancellation and per-probe time/resource limits.",
+        "Record source adapter and observation timestamp.",
+        "Test partial failures without discarding valid observations."
+      ],
+      "exit_gate": "Every probe returns a typed result or stable diagnostic and never silently upgrades an unknown fact.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "gauge-measurement",
+      "name": "Gauge — measurement engine",
+      "path": "src/cpu_suite.c",
+      "weight": 5,
+      "purpose": "Execute bounded CPU, memory and numerical workloads with controlled timing.",
+      "uplift": [
+        "Centralize warm-up, repetition, affinity and stop-condition policies.",
+        "Use a monotonic clock abstraction with source and resolution metadata.",
+        "Separate workload execution from statistical aggregation.",
+        "Add memory-pressure and thermal-drift validity checks where observable.",
+        "Verify deterministic fixtures and safe cancellation at workload boundaries."
+      ],
+      "exit_gate": "A run records workload, limits, clock source, repetitions, host identity and validity warnings.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "statistics-and-compare",
+      "name": "Compare — statistics and regression analysis",
+      "path": "src/benchmark_stats.c",
+      "weight": 4,
+      "purpose": "Explain variability and compare only compatible benchmark receipts.",
+      "uplift": [
+        "Add robust dispersion and confidence summaries without hiding sample counts.",
+        "Reject comparisons across incompatible workloads, units or measurement versions.",
+        "Expose outlier handling and its policy in the report.",
+        "Add regression thresholds with noise-aware tolerances.",
+        "Preserve raw samples alongside aggregates."
+      ],
+      "exit_gate": "Every comparison states compatibility, sample count, uncertainty and the exact comparison rule.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "runbook-plans",
+      "name": "Runbook — benchmark plans",
+      "path": "src/benchmark_regression.c",
+      "weight": 4,
+      "purpose": "Describe repeatable workload plans with bounded execution and explicit validity criteria.",
+      "uplift": [
+        "Add versioned plan manifests and schema validation.",
+        "Declare workload parameters, warm-up, repetitions, affinity and resource ceilings.",
+        "Support dry-run validation before execution.",
+        "Define stop and invalidation conditions.",
+        "Add conformance fixtures for unsupported and excessive plans."
+      ],
+      "exit_gate": "Plans are validated before execution and cannot request unbounded work.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "receipt-evidence",
+      "name": "Receipt — reproducible evidence",
+      "path": "src/evidence_record.c",
+      "weight": 5,
+      "purpose": "Produce immutable result envelopes that can be checked and reproduced.",
+      "uplift": [
+        "Include tool build, profile, runbook and source fingerprints.",
+        "Hash canonicalized input and output payloads.",
+        "Separate measured facts, derived metrics and explanatory commentary.",
+        "Add receipt verifier and backwards-compatible schema readers.",
+        "Record limitations and incomplete measurements explicitly."
+      ],
+      "exit_gate": "An exported receipt can be independently parsed, verified and traced to its exact run inputs.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "memory-diagnostics",
+      "name": "Memory arena and memory diagnostics",
+      "path": "modules/memory",
+      "weight": 4,
+      "purpose": "Provide bounded memory inspection and diagnostic helpers relevant to host characterization.",
+      "uplift": [
+        "Define allocator and ownership invariants at the public C API.",
+        "Add overflow-safe size calculations and alignment validation.",
+        "Expose peak, current and failed-allocation counters where available.",
+        "Add fuzz tests for invalid sizes and lifecycle misuse.",
+        "Keep OS-level privileged memory control outside this module."
+      ],
+      "exit_gate": "Public memory APIs define ownership, limits, error behavior and tested boundary conditions.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "workbench-adapters",
+      "name": "Workbench — CLI and desktop adapters",
+      "path": "desktop",
+      "weight": 3,
+      "purpose": "Present the same domain services through CLI and desktop surfaces.",
+      "uplift": [
+        "Keep all measurement logic in shared services, not UI callbacks.",
+        "Expose plan preview, progress, cancellation and validity warnings.",
+        "Make export and receipt comparison accessible without hidden state.",
+        "Add keyboard navigation, accessibility and high-DPI checks.",
+        "Test the desktop adapter against the same fixtures as the CLI."
+      ],
+      "exit_gate": "CLI and desktop outputs agree for the same versioned input and run.",
+      "maturity": "not_scored"
+    }
+  ],
+  "cross_cutting_requirements": [
+    "A module's priority weight is not a measured maturity score.",
+    "No module is considered complete solely because a directory, manifest, mockup or roadmap exists.",
+    "Cross-repository dependencies use versioned contracts and explicit producer/consumer ownership.",
+    "Build and test commands must be taken from the repository's actual toolchain; do not assume a universal build command."
+  ],
+  "exclusions": [
+    "Audio DSP, audio generation, genre models and music production are outside Pytyliki; VentuSample is the sole audio-production owner.",
+    "Do not add compiler semantics or privileged kernel/device mutation to Pytyliki."
+  ],
+  "cleanup_targets": [],
+  "review_note": "This profile records a concrete uplift target. Existing implementation maturity must be assessed from code, CI and release evidence before it is upgraded."
+}

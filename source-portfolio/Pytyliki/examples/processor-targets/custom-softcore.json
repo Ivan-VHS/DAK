@@ -1,0 +1,42 @@
+{
+  "schema": "pytyliki.processor-target.v1",
+  "id": "experimental-vliw-32",
+  "name": "Experimental VLIW-32",
+  "vendor": "Independent Research",
+  "family": "Custom VLIW",
+  "architecture": "custom-vliw-32",
+  "part_number": "prototype-1",
+  "triple": "experimental-vliw-unknown-elf",
+  "abi": "custom-eabi-v1",
+  "word_bits": 32,
+  "address_bits": 32,
+  "byte_order": "little",
+  "freestanding": true,
+  "compiler_flags": [],
+  "linker_flags": [],
+  "linker_script": "",
+  "memory_regions": [
+    {
+      "id": "flash",
+      "name": "Program Flash",
+      "kind": "flash",
+      "origin": "0x00000000",
+      "size_bytes": 524288,
+      "section_patterns": [".text*", ".rodata*", ".init_array*", ".data*"]
+    },
+    {
+      "id": "ram",
+      "name": "Main SRAM",
+      "kind": "ram",
+      "origin": "0x20000000",
+      "size_bytes": 131072,
+      "reserved_bytes": 4096,
+      "section_patterns": [".data*", ".bss*", ".noinit*", ".stack*"]
+    }
+  ],
+  "provenance": {
+    "kind": "user-authored-example",
+    "revision": "prototype-1",
+    "warning": "Replace all target values with the exact processor and board specification."
+  }
+}

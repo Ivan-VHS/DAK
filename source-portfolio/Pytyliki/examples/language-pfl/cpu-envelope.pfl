@@ -1,0 +1,11 @@
+PFL "cpu-envelope" FROM SNAPSHOT "host-run-001"
+
+OBSERVE host.cpu.logical_cores AS logical : count
+OBSERVE host.cpu.physical_cores AS physical : count
+OBSERVE host.memory.total_bytes AS ram : byte
+
+DERIVE lanes_per_core := logical / physical : ratio
+BOUND lanes_per_core BETWEEN 1 AND 8
+CHECK logical >= physical
+
+SEAL "cpu-envelope" VALUES logical, physical, ram, lanes_per_core

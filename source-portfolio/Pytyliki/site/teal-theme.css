@@ -1,0 +1,19 @@
+:root {
+  color-scheme: dark;
+  --pt-black: #040404;
+  --pt-dark-cyan: #119da4;
+  --pt-cerulean: #0c7489;
+  --pt-dark-teal: #13505b;
+  --pt-dust-grey: #d7d9ce;
+
+  /* Derived surface tints keep depth without adding brand hues. */
+  --pt-panel-deep: #081c20;
+  --pt-panel-raised: #0d353d;
+  --pt-line: rgba(12, 116, 137, 0.62);
+  --pt-focus: #119da4;
+}
+
+::selection {
+  color: var(--pt-black);
+  background: var(--pt-dark-cyan);
+}

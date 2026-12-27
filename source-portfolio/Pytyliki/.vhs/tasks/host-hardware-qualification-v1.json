@@ -1,0 +1,12 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "host-hardware-qualification-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c"
+  ],
+  "rationale": "A C11 host qualification API, native CLI and regression suite exercise bounded CPU work and process-owned memory with explicit current-thread affinity restoration. No foreign runtime or physical-device write path is introduced."
+}

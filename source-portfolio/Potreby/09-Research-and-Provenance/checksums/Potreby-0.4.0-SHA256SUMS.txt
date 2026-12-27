@@ -1,0 +1,3 @@
+16dfdb323a5f9531877ba3e49beffe9fd1152eeaf44376f86bc64eb7266b7eaa  Potreby-0.4.0-source.zip  82320 bytes
+08898bc8a6b4437d013431141f932a4ce0cbb02bca4bb5cb1a5e661fcb27edce  Potreby-0.4.0-source.tar.xz  62540 bytes
+bf1b5980020dfdd4604bef25fa841f49c1924fcaab0ea8bfe3898f255a1121c4  Potreby-0.4.0-linux-x86_64.tar.xz  99720 bytes

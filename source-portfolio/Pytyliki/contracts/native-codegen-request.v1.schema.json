@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Pytyliki/blob/main/contracts/native-codegen-request.v1.schema.json",
+  "title": "Pytyliki native code generation request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source",
+    "input_ir",
+    "target",
+    "mode",
+    "budget",
+    "effects",
+    "capabilities",
+    "execution_policy"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pytyliki.native-codegen-request/v1"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "name",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "language": {
+          "enum": [
+            "Reaper",
+            "Pytyliki"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "input_ir": {
+      "enum": [
+        "pytyliki.hardware-ir.v1",
+        "reaper.typed-hardware-ir.v1"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "abi",
+        "word_bits",
+        "address_bits",
+        "byte_order"
+      ],
+      "properties": {
+        "profile": {
+          "enum": [
+            "host",
+            "sim",
+            "riscv64",
+            "x86_64"
+          ]
+        },
+        "abi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "word_bits": {
+          "enum": [
+            8,
+            16,
+            32,
+            64
+          ]
+        },
+        "address_bits": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 64
+        },
+        "byte_order": {
+          "enum": [
+            "little",
+            "big"
+          ]
+        },
+        "toolchain_id": {
+          "type": "string",
+          "maxLength": 96
+        },
+        "toolchain_version": {
+          "type": "string",
+          "maxLength": 96
+        }
+      }
+    },
+    "mode": {
+      "enum": [
+        "validate-only",
+        "emit-host-c17-pure"
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_ir_values",
+        "max_output_bytes",
+        "max_steps"
+      ],
+      "properties": {
+        "max_ir_values": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      }
+    },
+    "effects": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "memory.read",
+          "memory.write",
+          "mmio.read",
+          "mmio.write",
+          "dma.submit",
+          "irq",
+          "clock.write",
+          "firmware.write"
+        ]
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "inspect.target",
+          "validate.typed-ir",
+          "emit.host-c17.pure"
+        ]
+      }
+    },
+    "execution_policy": {
+      "const": "compile-only-no-device-access"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "emit-host-c17-pure"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "target": {
+            "properties": {
+              "profile": {
+                "const": "host"
+              }
+            },
+            "required": [
+              "profile"
+            ]
+          },
+          "effects": {
+            "maxItems": 0
+          },
+          "capabilities": {
+            "contains": {
+              "const": "emit.host-c17.pure"
+            }
+          },
+          "input_ir": {
+            "const": "pytyliki.hardware-ir.v1"
+          }
+        }
+      }
+    }
+  ]
+}
