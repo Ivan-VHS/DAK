@@ -40,10 +40,13 @@
 
 #include <algorithm>
 #include <utility>
+
+#if defined(Q_OS_UNIX)
 #include <csignal>
 #include <limits>
 #include <sys/types.h>
 #include <unistd.h>
+#endif
 
 namespace {
 
@@ -129,6 +132,7 @@ bool writeCursorPreferenceFile(const QString &path, const QByteArray &contents)
 
 void signalCursorCompositors()
 {
+#if defined(Q_OS_UNIX)
     const QString runtimeDirectory = qEnvironmentVariable("XDG_RUNTIME_DIR");
     if (runtimeDirectory.isEmpty()) return;
 
@@ -147,6 +151,7 @@ void signalCursorCompositors()
         }
         (void)kill(static_cast<pid_t>(value), SIGHUP);
     }
+#endif
 }
 
 void publishCursorSettings(const QVariant &themeValue, const QVariant &sizeValue)
@@ -185,6 +190,7 @@ void publishCursorSettings(const QVariant &themeValue, const QVariant &sizeValue
     (void)qputenv("XCURSOR_SIZE", sizeBytes);
     (void)qputenv("XCURSOR_PATH", cursorPath);
 
+#if defined(Q_OS_UNIX)
     (void)QProcess::startDetached(QStringLiteral("systemctl"),
         { QStringLiteral("--user"), QStringLiteral("set-environment"),
           QStringLiteral("XCURSOR_THEME=") + themeDirectory,
@@ -192,6 +198,9 @@ void publishCursorSettings(const QVariant &themeValue, const QVariant &sizeValue
           QStringLiteral("XCURSOR_PATH=") + QString::fromUtf8(cursorPath) });
 
     if (environmentSaved) signalCursorCompositors();
+#else
+    Q_UNUSED(environmentSaved);
+#endif
 }
 
 SettingSpec integer(QString id, QString title, QString description, int value,
