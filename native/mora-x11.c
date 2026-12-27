@@ -856,26 +856,26 @@ int main(int argc, char **argv) {
             XEvent event;
             XNextEvent(display, &event);
             if (event.type == MapRequest) {
-            manage(event.xmaprequest.window);
-            repaint();
-        } else if (event.type == ConfigureRequest) {
-            configure_client(&event.xconfigurerequest);
-            repaint();
-        } else if (event.type == DestroyNotify) {
-            unmanage(event.xdestroywindow.window, true);
-            repaint();
-        } else if (event.type == UnmapNotify) {
-            Client *client = find_client(event.xunmap.window);
-            if (client && event.xunmap.window == client->window &&
-                event.xunmap.event == client->frame) {
-                set_wm_state(client->window, IconicState);
-            }
-            repaint();
-        } else if (event.type == Expose) {
-            Client *client = find_client(event.xexpose.window);
-            if (client && event.xexpose.count == 0) {
-                draw_frame(client);
-            }
+                manage(event.xmaprequest.window);
+                repaint();
+            } else if (event.type == ConfigureRequest) {
+                configure_client(&event.xconfigurerequest);
+                repaint();
+            } else if (event.type == DestroyNotify) {
+                unmanage(event.xdestroywindow.window, true);
+                repaint();
+            } else if (event.type == UnmapNotify) {
+                Client *client = find_client(event.xunmap.window);
+                if (client && client->window == event.xunmap.window &&
+                    event.xunmap.event == client->frame) {
+                    set_wm_state(client->window, IconicState);
+                }
+                repaint();
+            } else if (event.type == Expose) {
+                Client *client = find_client(event.xexpose.window);
+                if (client && event.xexpose.count == 0) {
+                    draw_frame(client);
+                }
             } else if (event.type == EnterNotify) {
                 Client *client = find_client(event.xcrossing.window);
                 if (client != NULL && event.xcrossing.window == client->frame) {
@@ -888,31 +888,29 @@ int main(int argc, char **argv) {
             } else if (event.type == ButtonPress) {
                 handle_button_press(&event.xbutton);
                 repaint();
-        } else if (event.type == ButtonRelease) {
-            Client *client = find_client(event.xbutton.window);
-            if (client) {
-                client->dragging = false;
-            }
-            XUngrabPointer(display, CurrentTime);
-            repaint();
-        } else if (event.type == MotionNotify) {
-            handle_motion(&event.xmotion);
-            repaint();
-        } else if (event.type == KeyPress) {
-            handle_key(&event.xkey);
-        } else if (event.type == PropertyNotify) {
-            Client *client = find_client(event.xproperty.window);
-            if (client && event.xproperty.atom == XA_WM_NAME) {
-                draw_frame(client);
+            } else if (event.type == ButtonRelease) {
+                Client *client = find_client(event.xbutton.window);
+                if (client) client->dragging = false;
+                XUngrabPointer(display, CurrentTime);
                 repaint();
-            }
-        } else if (event.type == damage_event + XDamageNotify) {
-            XDamageNotifyEvent *damage = (XDamageNotifyEvent *)&event;
-            Client *client = find_client(damage->drawable);
-            if (client && client->damage) {
-                XDamageSubtract(display, client->damage, None, None);
-            }
-            repaint();
+            } else if (event.type == MotionNotify) {
+                handle_motion(&event.xmotion);
+                repaint();
+            } else if (event.type == KeyPress) {
+                handle_key(&event.xkey);
+            } else if (event.type == PropertyNotify) {
+                Client *client = find_client(event.xproperty.window);
+                if (client && event.xproperty.atom == XA_WM_NAME) {
+                    draw_frame(client);
+                    repaint();
+                }
+            } else if (event.type == damage_event + XDamageNotify) {
+                XDamageNotifyEvent *damage = (XDamageNotifyEvent *)&event;
+                Client *client = find_client(damage->drawable);
+                if (client && client->damage) {
+                    XDamageSubtract(display, client->damage, None, None);
+                }
+                repaint();
             } else if (event.type == MappingNotify) {
                 XRefreshKeyboardMapping(&event.xmapping);
             }
