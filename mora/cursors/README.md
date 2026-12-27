@@ -40,3 +40,9 @@ Windows PowerShell:
 Installing copies assets only. Changing the current user's pointer scheme requires the explicit apply switch and saves a rollback snapshot. No admin rights or system-file replacement required.
 
 Mora is currently a host-native Qt desktop companion, not a DAK kernel compositor. The theme is applied through supported host cursor settings and does not claim universal control over every Wayland surface.
+
+## Visual concept — DAK Signal v2
+
+![DAK Signal v2 — 16-role cursor system concept](concept/DAK-Signal-v2-concept.svg)
+
+The vector poster is the design reference for the Mora cursor settings surface and the full 16-role family. It is included in the installed Mora cursor asset directory as a visual specification; the live cursor binaries remain generated from the SVG role masters under `source/`.
