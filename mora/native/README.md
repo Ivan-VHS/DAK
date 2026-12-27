@@ -22,6 +22,12 @@ See [Mora Signal Modern visual system](../../docs/MORA_NATIVE_VISUAL_PROFILES.md
 
 This is one host-native Qt appearance. It remains distinct from the C11 desktop core and does not itself implement the DAK kernel compositor or boot/session manager.
 
+## DAK Signal Cursor Pack
+
+The native shell includes a 16-state cursor family rendered from vector primitives by the Qt host. Open the gear button to access the cursor panel in workspace settings. The panel stores enablement, scale (24/32/40/48 px) and Busy/Progress animation preferences in the local DAK Desktop settings profile.
+
+The pack is applied only to Mora Qt widgets. Native window-frame resizing, host-owned system dialogs and the system cursor outside Mora remain under Windows/Linux control. See the versioned [cursor pack manifest](../cursors/cursor-pack.v1.json).
+
 ## Reaper policy boundary
 
 `mora_host_policy.rpr` imports the canonical `shell_contract.rpr` and `experience_shell.rpr` policies. The C++ bridge invokes only this fixed entry module using a bounded `program_args()` array. It validates the JSON report shape and fails closed for process launches and policy-controlled host operations when Reaper is missing, times out, or returns malformed output.
