@@ -15,6 +15,22 @@ import {
 } from "./core.js";
 
 const DAK_ACCENT = "#FFD700";
+const CURSOR_THEMES = Object.freeze([
+  ["mono-signal","Моно-сигнал"],["citrus-pulse","Цитрус-пульс"],["carbon-glass","Карбоновое стекло"],
+  ["neon-circuit","Неон-схема"],["vapor-wave","Вейв"],["frostline","Ледяная линия"],
+  ["solar-edge","Солнечный край"],["chrome-dot","Хромовая точка"],["pixel-pilot","Пиксельный пилот"],
+  ["soft-outline","Мягкий контур"],["orbit","Орбита"],["kinetic-dash","Кинетический штрих"],
+  ["paper-ink","Бумага и тушь"],["cyber-lime","Кибер-лайм"],["scarlet-vector","Алый вектор"],
+  ["deep-violet","Глубокий фиолет"],["aqua-motion","Аква-движение"],["amber-core","Янтарное ядро"],
+  ["minimal-ghost","Минимал-призрак"],["aurora-grid","Полярная сетка"]
+]);
+const CURSOR_THEME_COLORS = Object.freeze({
+  "mono-signal":"#FFD400","citrus-pulse":"#C8F500","carbon-glass":"#F4F7FA","neon-circuit":"#00E5FF",
+  "vapor-wave":"#FF72C6","frostline":"#9DEBFF","solar-edge":"#FFB000","chrome-dot":"#BFC7D1",
+  "pixel-pilot":"#F7E733","soft-outline":"#F2F2F2","orbit":"#8B9CFF","kinetic-dash":"#FF4D6D",
+  "paper-ink":"#E9DCC3","cyber-lime":"#B6FF3B","scarlet-vector":"#FF445E","deep-violet":"#B58CFF",
+  "aqua-motion":"#41E6CF","amber-core":"#FFBF47","minimal-ghost":"#D8DDE4","aurora-grid":"#73F0C7"
+});
 
 const appDefinitions = {
   cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
@@ -114,6 +130,12 @@ function applyPreferences() {
   document.documentElement.dataset.theme = "DAK";
   document.body.classList.toggle("focus-mode", preferences.focusMode);
   document.documentElement.dataset.powerProfile = preferences.powerProfile;
+  document.documentElement.dataset.cursorTheme = preferences.cursor.themeId;
+  document.documentElement.style.setProperty("--dak-cursor-size", preferences.cursor.sizePx + "px");
+  document.documentElement.classList.toggle(
+    "cursor-reduced-motion",
+    preferences.cursor.reducedMotion || preferences.appearance.reducedMotion
+  );
 
 }
 
@@ -134,6 +156,40 @@ function profileButton(id, title) {
   const active = preferences.powerProfile === id;
   return '<button class="profile-choice' + (active ? ' active' : '') +
     '" data-power-profile="' + id + '" aria-pressed="' + String(active) + '">' + title + '</button>';
+}
+
+function cursorToggleMarkup(key, title, value) {
+  const enabled = value === true;
+  return '<div class="permission-row cursor-setting-row"><div class="permission-copy"><strong>' + title +
+    '</strong></div><button type="button" class="permission-toggle" data-cursor-toggle="' + key +
+    '" aria-pressed="' + String(enabled) + '">' + (enabled ? "Включено" : "Выключено") + '</button></div>';
+}
+
+function cursorStudioMarkup() {
+  const p = preferences.cursor;
+  const options = CURSOR_THEMES.map(([id, name]) =>
+    '<option value="' + id + '"' + (p.themeId === id ? " selected" : "") + '>' + name + '</option>'
+  ).join("");
+  const accent = CURSOR_THEME_COLORS[p.themeId] || "#FFD400";
+  const effectiveReducedMotion = p.reducedMotion || preferences.appearance.reducedMotion || !p.animationEnabled;
+  const themeName = CURSOR_THEMES.find(([id]) => id === p.themeId)?.[1] || "Моно-сигнал";
+  return '<section class="cursor-studio" aria-label="Mora Cursor Studio">' +
+    '<div class="cursor-studio-heading"><div><p class="window-kicker">DAK CURSOR SYSTEM · V1</p><h3>Mora Cursor Studio</h3>' +
+    '<p>Один профиль курсора для Mora и системных настроек DAK.</p></div><span class="cursor-studio-count">20 THEMES · 16 ROLES</span></div>' +
+    '<div class="cursor-preview' + (effectiveReducedMotion ? ' is-static' : '') + '" data-cursor-preview style="--cursor-accent:' + accent + '">' +
+    '<span class="cursor-preview-glyph" aria-hidden="true">➤</span><div><strong>Предпросмотр профиля</strong><small data-cursor-preview-name>' + themeName + ' · ' + p.sizePx + ' px</small></div></div>' +
+    '<div class="cursor-studio-grid">' +
+    '<label class="cursor-field"><span>Тема курсора</span><select data-cursor-field="themeId">' + options + '</select></label>' +
+    '<label class="cursor-field"><span>Масштабирование</span><select data-cursor-field="scaleMode"><option value="system"' + (p.scaleMode === "system" ? " selected" : "") + '>По масштабу дисплея</option><option value="fixed"' + (p.scaleMode === "fixed" ? " selected" : "") + '>Фиксированный размер</option></select></label>' +
+    '<label class="cursor-range-field"><span>Размер указателя</span><output data-cursor-value="sizePx">' + p.sizePx + ' px</output><input type="range" min="16" max="96" step="2" value="' + p.sizePx + '" data-cursor-field="sizePx"></label>' +
+    '<label class="cursor-range-field"><span>Скорость анимации</span><output data-cursor-value="animationSpeedPercent">' + p.animationSpeedPercent + '%</output><input type="range" min="25" max="200" step="5" value="' + p.animationSpeedPercent + '" data-cursor-field="animationSpeedPercent"></label></div>' +
+    cursorToggleMarkup("animationEnabled","Анимация темы",p.animationEnabled) +
+    cursorToggleMarkup("reducedMotion","Уменьшить движение",p.reducedMotion) +
+    cursorToggleMarkup("highContrast","Высокая контрастность",p.highContrast) +
+    cursorToggleMarkup("outlineEnabled","Чёткая обводка",p.outlineEnabled) +
+    cursorToggleMarkup("trailEnabled","След указателя",p.trailEnabled) +
+    '<p class="cursor-studio-note" data-cursor-status>Профиль сохраняется локально. Нативный адаптер композитора пока не подключён: здесь доступны настройки и предпросмотр, а не системное переключение курсора.</p>' +
+    '<button type="button" class="subtle-button cursor-reset" data-action="reset-cursor-profile">Сбросить профиль курсора</button></section>';
 }
 
 function recoveryStatus() {
@@ -232,6 +288,27 @@ function updateWorkspacePanel() {
     button.textContent = enabled
       ? (currentLocale === "zh-CN" ? "已开启" : "Включено")
       : (currentLocale === "zh-CN" ? "已关闭" : "Выключено");
+  });
+  panel.querySelectorAll("[data-cursor-field]").forEach((field) => {
+    const key = field.dataset.cursorField;
+    if (Object.hasOwn(preferences.cursor, key)) field.value = String(preferences.cursor[key]);
+  });
+  panel.querySelectorAll("[data-cursor-toggle]").forEach((button) => {
+    const enabled = preferences.cursor[button.dataset.cursorToggle] === true;
+    button.setAttribute("aria-pressed", String(enabled));
+    button.textContent = enabled ? "Включено" : "Выключено";
+  });
+  const preview = panel.querySelector("[data-cursor-preview]");
+  if (preview) {
+    preview.style.setProperty("--cursor-accent", CURSOR_THEME_COLORS[preferences.cursor.themeId] || "#FFD400");
+    const theme = CURSOR_THEMES.find(([id]) => id === preferences.cursor.themeId);
+    const name = preview.querySelector("[data-cursor-preview-name]");
+    if (name) name.textContent = (theme ? theme[1] : "Моно-сигнал") + " · " + preferences.cursor.sizePx + " px";
+    preview.classList.toggle("is-static", preferences.cursor.reducedMotion || preferences.appearance.reducedMotion || !preferences.cursor.animationEnabled);
+  }
+  panel.querySelectorAll("[data-cursor-value]").forEach((output) => {
+    const key = output.dataset.cursorValue;
+    output.textContent = preferences.cursor[key] + (key === "sizePx" ? " px" : "%");
   });
 }
 
@@ -797,6 +874,7 @@ function panelMarkup(appId) {
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "专注模式" : "Режим фокуса") + '</strong><span>' + (currentLocale === "zh-CN" ? "弱化次要界面元素" : "Приглушить второстепенные элементы оболочки") + '</span></div><button class="permission-toggle" data-setting="focusMode" aria-pressed="' + String(preferences.focusMode) + '">' + (preferences.focusMode ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
         '<div class="permission-row"><div class="permission-copy"><strong>' + (currentLocale === "zh-CN" ? "减少动态效果" : "Снижение движения") + '</strong><span>' + (currentLocale === "zh-CN" ? "减少装饰性过渡和移动" : "Убрать декоративные переходы и перемещения") + '</span></div><button class="permission-toggle" data-setting="reducedMotion" aria-pressed="' + String(preferences.appearance.reducedMotion) + '">' + (preferences.appearance.reducedMotion ? (currentLocale === "zh-CN" ? "已开启" : "Включено") : (currentLocale === "zh-CN" ? "已关闭" : "Выключено")) + '</button></div>' +
         '<div class="system-notice"><span class="notice-dot"></span><span>' + (currentLocale === "zh-CN" ? "自适应布局和无障碍偏好在桌面外壳中生效。硬件配置、VRR 与 NPU 调度仍需原生系统服务。" : "Адаптивная сетка и настройки доступности работают в оболочке. Аппаратные профили, VRR и NPU-планирование требуют native services.") + '</span></div>' +
+        cursorStudioMarkup() +
         '<p class="window-copy">' + (currentLocale === "zh-CN" ? "设置保存在当前浏览器配置中。" : "Настройки хранятся локально в профиле браузера и могут быть сброшены очисткой данных сайта.") + '</p>';
     case "red-sparrow":
       return redSparrowPanelMarkup();
@@ -1126,6 +1204,13 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("input", (event) => {
+  const cursorRange = event.target.closest('[data-cursor-field="sizePx"], [data-cursor-field="animationSpeedPercent"]');
+  if (cursorRange) {
+    const key = cursorRange.dataset.cursorField;
+    const output = cursorRange.closest(".cursor-range-field")?.querySelector("[data-cursor-value]");
+    if (output) output.textContent = cursorRange.value + (key === "sizePx" ? " px" : "%");
+    return;
+  }
   const beatRange = event.target.closest("[data-beat-range]");
   if (beatRange) {
     const output = beatRange.closest(".extension-range-row").querySelector('[data-beat-value="' + beatRange.dataset.beatRange + '"]');
@@ -1229,6 +1314,25 @@ document.addEventListener("click", (event) => {
     return;
   }
 
+  const cursorToggle = event.target.closest("[data-cursor-toggle]");
+  if (cursorToggle) {
+    const key = cursorToggle.dataset.cursorToggle;
+    if (!Object.hasOwn(preferences.cursor, key) || typeof preferences.cursor[key] !== "boolean") return;
+    preferences.cursor[key] = !preferences.cursor[key];
+    persistPreferences();
+    updateWorkspacePanel();
+    showToast("Профиль курсора сохранён");
+    return;
+  }
+  const resetCursor = event.target.closest('[data-action="reset-cursor-profile"]');
+  if (resetCursor) {
+    preferences.cursor = normalizePreferences({}).cursor;
+    persistPreferences();
+    updateWorkspacePanel();
+    showToast("Профиль курсора сброшен");
+    return;
+  }
+
   const setting = event.target.closest("[data-setting]");
   if (setting) {
     if (setting.dataset.setting === "focusMode") {
@@ -1288,6 +1392,21 @@ document.addEventListener("click", (event) => {
 document.addEventListener("change", async (event) => {
   const localeSelect = event.target.closest("[data-locale-select]");
   if (localeSelect) { setLocale(localeSelect.value); updateWorkspacePanel(); return; }
+  const cursorField = event.target.closest("[data-cursor-field]");
+  if (cursorField) {
+    const key = cursorField.dataset.cursorField;
+    if (!Object.hasOwn(preferences.cursor, key)) return;
+    let value = cursorField.value;
+    if (key === "sizePx" || key === "animationSpeedPercent") value = Number(value);
+    if (key === "themeId" && !CURSOR_THEMES.some(([id]) => id === value)) return;
+    if (key === "scaleMode" && !["system", "fixed"].includes(value)) return;
+    if (typeof preferences.cursor[key] === "boolean" || !Number.isFinite(key === "sizePx" || key === "animationSpeedPercent" ? value : 1)) return;
+    preferences.cursor[key] = value;
+    persistPreferences();
+    updateWorkspacePanel();
+    showToast("Профиль курсора сохранён");
+    return;
+  }
   const archiveInput = event.target.closest("[data-archive-file]");
   if (archiveInput) {
     const report = archiveInput.closest(".app-window").querySelector("[data-archive-report]");

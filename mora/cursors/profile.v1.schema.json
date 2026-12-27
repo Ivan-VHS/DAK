@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak.local/schemas/cursor-profile.v1.json",
+  "title": "DAK Cursor Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "themeId",
+    "sizePx",
+    "scaleMode",
+    "animationEnabled",
+    "animationSpeedPercent",
+    "reducedMotion",
+    "highContrast",
+    "outlineEnabled",
+    "trailEnabled"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "themeId": {
+      "type": "string",
+      "enum": [
+        "mono-signal",
+        "citrus-pulse",
+        "carbon-glass",
+        "neon-circuit",
+        "vapor-wave",
+        "frostline",
+        "solar-edge",
+        "chrome-dot",
+        "pixel-pilot",
+        "soft-outline",
+        "orbit",
+        "kinetic-dash",
+        "paper-ink",
+        "cyber-lime",
+        "scarlet-vector",
+        "deep-violet",
+        "aqua-motion",
+        "amber-core",
+        "minimal-ghost",
+        "aurora-grid"
+      ]
+    },
+    "sizePx": {
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 96,
+      "multipleOf": 2
+    },
+    "scaleMode": {
+      "enum": [
+        "system",
+        "fixed"
+      ]
+    },
+    "animationEnabled": {
+      "type": "boolean"
+    },
+    "animationSpeedPercent": {
+      "type": "integer",
+      "minimum": 25,
+      "maximum": 200,
+      "multipleOf": 5
+    },
+    "reducedMotion": {
+      "type": "boolean"
+    },
+    "highContrast": {
+      "type": "boolean"
+    },
+    "outlineEnabled": {
+      "type": "boolean"
+    },
+    "trailEnabled": {
+      "type": "boolean"
+    }
+  }
+}
