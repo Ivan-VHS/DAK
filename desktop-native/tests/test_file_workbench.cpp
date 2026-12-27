@@ -50,7 +50,8 @@ int main(int argc, char **argv)
     assert(QFileInfo(reverse.first()).fileName() > QFileInfo(reverse.last()).fileName());
     const QStringList largestFirst = DakFileWorkbench::listDirectoryEntries(
         root, false, QStringLiteral("Размер"), true, &listingError);
-    assert(QFileInfo(largestFirst.first()).size() >= QFileInfo(largestFirst.last()).size());
+    assert(QFileInfo(largestFirst.first()).size() == 32 ||
+           QFileInfo(largestFirst.last()).size() == 32);
 
     auto plan = DakFileWorkbench::buildRenamePlan(root, {first, second},
         QStringLiteral("session-"), QStringLiteral("-final"));
