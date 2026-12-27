@@ -1054,7 +1054,7 @@ if(DAK_BUILD_NATIVE_MORA)
                 COMPONENT Runtime
             )
             install(FILES mora/cursors/cursor-pack.v1.json
-                DESTINATION share/duck/mora/cursors
+                DESTINATION share/dak/mora/cursors
                 COMPONENT Runtime
             )
             install(FILES
