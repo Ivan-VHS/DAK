@@ -1,0 +1,137 @@
+/* DAK Signal v2 — shared cursor language for every Mora web surface.
+   Paths are relative to this stylesheet so embedded app panels inherit one theme. */
+:root {
+  --dak-cursor-default: url("../source/default.svg") 10 5, default;
+  --dak-cursor-help: url("../source/help.svg") 10 5, help;
+  --dak-cursor-working: url("../source/working.svg") 10 5, progress;
+  --dak-cursor-busy: url("../source/busy.svg") 32 32, wait;
+  --dak-cursor-precision: url("../source/precision.svg") 32 32, crosshair;
+  --dak-cursor-text: url("../source/text.svg") 32 32, text;
+  --dak-cursor-handwriting: url("../source/handwriting.svg") 10 54, text;
+  --dak-cursor-unavailable: url("../source/unavailable.svg") 10 5, not-allowed;
+  --dak-cursor-resize-v: url("../source/resize-vertical.svg") 32 32, ns-resize;
+  --dak-cursor-resize-h: url("../source/resize-horizontal.svg") 32 32, ew-resize;
+  --dak-cursor-resize-d1: url("../source/resize-diag-1.svg") 32 32, nwse-resize;
+  --dak-cursor-resize-d2: url("../source/resize-diag-2.svg") 32 32, nesw-resize;
+  --dak-cursor-move: url("../source/move.svg") 32 32, move;
+  --dak-cursor-alt: url("../source/alt-select.svg") 10 5, copy;
+  --dak-cursor-link: url("../source/link-select.svg") 15 8, pointer;
+  --dak-cursor-special: url("../source/special.svg") 31 31, pointer;
+}
+
+/* The inherited default applies to every control and every Mora app panel. */
+html,
+body,
+#desktop,
+.desktop,
+.window-layer,
+.app-window {
+  cursor: var(--dak-cursor-default);
+}
+
+/* Semantic roles override the inherited pointer without changing app code. */
+a,
+button,
+summary,
+select,
+[role="button"],
+[data-action],
+.app-tile,
+.widget-card,
+.dock-item {
+  cursor: var(--dak-cursor-link);
+}
+
+input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),
+textarea,
+[contenteditable="true"],
+[role="textbox"] {
+  cursor: var(--dak-cursor-text);
+}
+
+button:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled,
+[aria-disabled="true"],
+[data-cursor="unavailable"] {
+  cursor: var(--dak-cursor-unavailable);
+}
+
+[aria-busy="true"],
+[data-cursor="working"] {
+  cursor: var(--dak-cursor-working);
+}
+
+[data-cursor="busy"] {
+  cursor: var(--dak-cursor-busy);
+}
+
+[data-cursor="help"],
+[aria-description*="help" i] {
+  cursor: var(--dak-cursor-help);
+}
+
+.window-titlebar,
+[data-cursor="move"],
+[draggable="true"] {
+  cursor: var(--dak-cursor-move);
+}
+
+[data-cursor="precision"],
+canvas[data-interaction="precision"] {
+  cursor: var(--dak-cursor-precision);
+}
+
+[data-cursor="handwriting"],
+canvas[data-interaction="handwriting"] {
+  cursor: var(--dak-cursor-handwriting);
+}
+
+[data-cursor="alt-select"] {
+  cursor: var(--dak-cursor-alt);
+}
+
+[data-cursor="special"] {
+  cursor: var(--dak-cursor-special);
+}
+
+[data-resize="n"],
+[data-resize="s"],
+[data-cursor="resize-vertical"] {
+  cursor: var(--dak-cursor-resize-v);
+}
+
+[data-resize="e"],
+[data-resize="w"],
+[data-cursor="resize-horizontal"] {
+  cursor: var(--dak-cursor-resize-h);
+}
+
+[data-resize="nw"],
+[data-resize="se"],
+[data-cursor="resize-diag-1"] {
+  cursor: var(--dak-cursor-resize-d1);
+}
+
+[data-resize="ne"],
+[data-resize="sw"],
+[data-cursor="resize-diag-2"] {
+  cursor: var(--dak-cursor-resize-d2);
+}
+
+input[type="range"],
+[role="slider"] {
+  cursor: var(--dak-cursor-resize-h);
+}
+
+/* Keep the visual language deterministic in embedded and high-contrast panes. */
+@media (forced-colors: active) {
+  html,
+  body,
+  #desktop,
+  .desktop,
+  .app-window {
+    cursor: auto;
+  }
+}
