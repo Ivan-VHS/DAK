@@ -50,6 +50,7 @@ class DAKBrandingMigrationTests(unittest.TestCase):
             "include/duckos/abi.h",
             "include/duck/limine_abi.h",
             "kernel/include/duckos/kernel.h",
+            "native/abi/include/duckos/abi.h",
             "federation/rfs-01.duckos.v1.json",
             "schemas/duckos.ecosystem.v1.schema.json",
         )
