@@ -46,6 +46,14 @@ install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs /etc/dak
 cp -a "$SOURCE/mora/." /usr/share/dak/mora/
 cp -a "$SOURCE/docs/." /usr/share/dak/docs/
 
+# Install all 16 system Xcursor themes from the shared DAK cursor contract.
+python3 "$SOURCE/tools/cursors/build_xcursor_themes.py" --output-dir /usr/share/icons
+install -d -m 0755 /etc/dak
+if [ ! -f /etc/dak/cursor.conf ]; then
+    printf 'theme=nexus\nsize=24\n' > /etc/dak/cursor.conf
+    chmod 0644 /etc/dak/cursor.conf
+fi
+
 # Preserve existing local service policy/credentials when upgrading an old image.
 if [ -d /etc/duckos ] && [ ! -e /etc/dak/host-policy.json ]; then
     cp -an /etc/duckos/. /etc/dak/

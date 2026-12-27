@@ -70,3 +70,18 @@ Both Mora frontends exchange a portable single-profile JSON document with schema
 - Verification: `dak-mora-cursor-theme` checks 16 presets across 14 Qt roles with hotspot bounds under the offscreen Qt platform; `node --test tests/settings_center.test.mjs` checks the 16-option profile catalog.
 
 The current native desktop target is a host-native Mora application. Its cursor application is process-scoped and must not be described as a global DAK operating-system cursor service. The future compositor/input-provider integration should consume the versioned manifest and reuse the same preset IDs.
+
+
+## System cursor provider
+
+The DAK Nexus cursor selection is stored in the Mora user profile and mirrored
+to `~/.config/dak/cursor.conf` for the shared desktop cursor provider. The
+native X11 Mora window manager reloads the profile through a user-owned SIGHUP
+signal and updates its root/frame/client default cursor. Xcursor theme and
+size are also set in the systemd user-manager environment and in
+`~/.config/dak/cursor.env` for later-launched X11 applications.
+
+The wlroots preview consumes the same theme IDs and role mapping through
+`cursor-shape-v1` for applications requesting standard cursor shapes.
+Applications that explicitly provide their own custom cursor surfaces remain
+in control of those surfaces; this is an intentional client ownership boundary.
