@@ -86,12 +86,16 @@ const char *dak_cursor_provider_xcursor_name(dak_cursor_role role)
 int dak_cursor_provider_role_from_wayland_shape(const char *shape_name)
 {
     if (shape_name == NULL) return -1;
-    if (strcmp(shape_name, "default") == 0) return DAK_CURSOR_ARROW;
-    if (strcmp(shape_name, "text") == 0 || strcmp(shape_name, "vertical-text") == 0)
+    if (strcmp(shape_name, "default") == 0 || strcmp(shape_name, "left_ptr") == 0)
+        return DAK_CURSOR_ARROW;
+    if (strcmp(shape_name, "text") == 0 || strcmp(shape_name, "xterm") == 0 ||
+        strcmp(shape_name, "vertical-text") == 0)
         return DAK_CURSOR_TEXT;
-    if (strcmp(shape_name, "wait") == 0 || strcmp(shape_name, "busy") == 0)
+    if (strcmp(shape_name, "wait") == 0 || strcmp(shape_name, "busy") == 0 ||
+        strcmp(shape_name, "watch") == 0)
         return DAK_CURSOR_BUSY;
-    if (strcmp(shape_name, "pointer") == 0 || strcmp(shape_name, "alias") == 0 ||
+    if (strcmp(shape_name, "pointer") == 0 || strcmp(shape_name, "hand2") == 0 ||
+        strcmp(shape_name, "alias") == 0 ||
         strcmp(shape_name, "copy") == 0)
         return DAK_CURSOR_LINK;
     if (strcmp(shape_name, "nwse-resize") == 0 || strcmp(shape_name, "nesw-resize") == 0 ||
@@ -102,12 +106,14 @@ int dak_cursor_provider_role_from_wayland_shape(const char *shape_name)
         return DAK_CURSOR_PRECISION;
     if (strcmp(shape_name, "not-allowed") == 0 || strcmp(shape_name, "no-drop") == 0)
         return DAK_CURSOR_FORBIDDEN;
-    if (strcmp(shape_name, "move") == 0 || strcmp(shape_name, "all-scroll") == 0 ||
+    if (strcmp(shape_name, "move") == 0 || strcmp(shape_name, "fleur") == 0 ||
+        strcmp(shape_name, "all-scroll") == 0 ||
         strcmp(shape_name, "all-resize") == 0)
         return DAK_CURSOR_MOVE;
     if (strcmp(shape_name, "grab") == 0) return DAK_CURSOR_GRAB;
     if (strcmp(shape_name, "grabbing") == 0) return DAK_CURSOR_GRABBING;
-    if (strcmp(shape_name, "help") == 0 || strcmp(shape_name, "context-menu") == 0 ||
+    if (strcmp(shape_name, "help") == 0 || strcmp(shape_name, "question_arrow") == 0 ||
+        strcmp(shape_name, "context-menu") == 0 ||
         strcmp(shape_name, "dnd-ask") == 0)
         return DAK_CURSOR_HELP;
     if (strcmp(shape_name, "ew-resize") == 0 || strcmp(shape_name, "e-resize") == 0 ||

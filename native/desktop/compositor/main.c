@@ -302,7 +302,6 @@ static void cursor_button(struct wl_listener *listener, void *data)
     struct wlr_event_pointer_button *event = data;
     (void)wlr_seat_pointer_notify_button(server->seat, event->time_msec,
                                          event->button, event->state);
-    wlr_seat_pointer_notify_frame(server->seat);
 }
 
 static void cursor_axis(struct wl_listener *listener, void *data)
@@ -311,7 +310,6 @@ static void cursor_axis(struct wl_listener *listener, void *data)
     struct wlr_event_pointer_axis *event = data;
     wlr_seat_pointer_notify_axis(server->seat, event->time_msec,
         event->orientation, event->delta, event->delta_discrete, event->source);
-    wlr_seat_pointer_notify_frame(server->seat);
 }
 
 static void cursor_frame(struct wl_listener *listener, void *data)
@@ -330,9 +328,6 @@ static void request_set_cursor(struct wl_listener *listener, void *data)
     wlr_cursor_set_surface(server->cursor, event->surface,
                            event->hotspot_x, event->hotspot_y);
     server->client_cursor_surface = event->surface != NULL;
-    if (event->surface == NULL) {
-        apply_named_cursor(server, DAK_CURSOR_ARROW);
-    }
 }
 
 static void request_set_shape(struct wl_listener *listener, void *data)
@@ -566,6 +561,7 @@ static bool initialize_server(struct duckos_server *server)
         wlr_log(WLR_ERROR, "could not install cursor reload signal");
         return false;
     }
+    reload_cursor_settings(server);
     return true;
 }
 
@@ -598,7 +594,6 @@ int main(void)
     wlr_log_init(WLR_INFO, NULL);
     resolve_user_paths(&server);
     dak_cursor_provider_defaults(&server.cursor_settings);
-    reload_cursor_settings(&server);
 
     server.display = wl_display_create();
     if (server.display == NULL) {
