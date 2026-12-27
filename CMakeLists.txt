@@ -553,8 +553,12 @@ add_subdirectory(native/language_contract)
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
 
+# Opt-in, user-space AETHER-PULSE lifecycle and bounded performance history.
+add_subdirectory(native/aether_pulse)
+
 # Native, host-testable desktop services and software rendering fallback.
 add_subdirectory(native/desktop)
+target_link_libraries(dak_desktop_core PUBLIC dak_aether_pulse)
 
 # Bounded VFS core backed by caller-owned memory until persistent drivers are qualified.
 add_subdirectory(native/storage)
