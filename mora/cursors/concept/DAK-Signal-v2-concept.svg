@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1672" height="941" viewBox="0 0 1672 941" role="img" aria-labelledby="title desc">
+<title id="title">ДАК ОС — Cursor Pack Signal v2</title>
+<desc id="desc">Векторный концепт 16 полноценных системных курсоров для DAK и Mora в чёрно-белой палитре с жёлтым акцентом.</desc>
+<defs>
+  <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#101214"/><stop offset=".55" stop-color="#08090a"/><stop offset="1" stop-color="#020303"/></linearGradient>
+  <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".35" stop-color="#ffd400"/><stop offset="1" stop-color="#a87900"/></linearGradient>
+  <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#cbd0d0"/><stop offset="1" stop-color="#7a8282"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#ffd400" stop-opacity=".18"/><stop offset="1" stop-color="#ffd400" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".035" stroke-width="1"/></pattern>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+  <style>
+    .ui{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:#f4f6f3}
+    .muted{fill:#929999}
+    .gold{fill:#ffd400}
+    .card{fill:#0d1011;stroke:#383d3c;stroke-width:1.5}
+    .cardline{stroke:#ffd400;stroke-opacity:.9;stroke-width:2}
+    .tag{font-size:11px;letter-spacing:2px;fill:#747b79}
+    .role{font-size:18px;font-weight:700}
+    .eng{font-size:12px;letter-spacing:1px;fill:#9da5a1}
+    .small{font-size:13px}
+    .bullet{font-size:14px}
+  </style>
+  <g id="cursor-arrow" filter="url(#glow)"><path d="M10 6L10 56L23 42L33 61L43 55L32 37L52 35Z" fill="#101314" stroke="url(#metal)" stroke-width="4" stroke-linejoin="round"/><path d="M15 16L40 34L29 35L20 45" fill="none" stroke="url(#gold)" stroke-width="2.5"/></g>
+  <g id="cursor-help"><use xlink:href="#cursor-arrow"/><circle cx="54" cy="14" r="13" fill="#090b0b" stroke="url(#gold)" stroke-width="3"/><path d="M49 10C49 4 59 4 59 10C59 14 54 14 54 19" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="54" cy="23" r="1.7" fill="#ffd400"/></g>
+  <g id="cursor-working"><use xlink:href="#cursor-arrow"/><circle cx="53" cy="17" r="15" fill="#090b0b" stroke="#343a38" stroke-width="5"/><path d="M53 2A15 15 0 0 1 68 17" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/><path d="M53 2A15 15 0 0 0 40 10" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/></g>
+  <g id="cursor-busy"><circle cx="32" cy="32" r="25" fill="#090b0b" stroke="#555c59" stroke-width="6"/><path d="M32 7A25 25 0 0 1 57 32" fill="none" stroke="url(#gold)" stroke-width="6"/><path d="M32 7A25 25 0 0 0 10 20" fill="none" stroke="#fff" stroke-width="4"/><path d="M18 36Q16 23 29 19Q41 16 47 28Q52 40 42 47Q29 54 20 44Z" fill="#ffd400"/><path d="M21 27L12 23L18 34Z" fill="#ffb500"/></g>
+  <g id="cursor-precision"><circle cx="32" cy="32" r="20" fill="#0a0c0c" stroke="url(#metal)" stroke-width="2"/><circle cx="32" cy="32" r="10" fill="none" stroke="url(#gold)" stroke-width="2.5"/><path d="M32 0V19M32 45V64M0 32H19M45 32H64" stroke="#f4f6f3" stroke-width="3.5"/><circle cx="32" cy="32" r="3.5" fill="#ffd400"/></g>
+  <g id="cursor-text"><path d="M12 9H52M32 9V55M12 55H52" fill="none" stroke="#121515" stroke-width="9" stroke-linecap="round"/><path d="M12 9H52M32 9V55M12 55H52" fill="none" stroke="url(#metal)" stroke-width="4.5" stroke-linecap="round"/><path d="M17 9H47M17 55H47" stroke="#ffd400" stroke-width="2"/></g>
+  <g id="cursor-pen"><path d="M8 49L45 9Q49 5 54 10L58 14Q61 18 56 23L19 59L5 63Z" fill="url(#metal)" stroke="#090b0b" stroke-width="3"/><path d="M45 10L59 24M39 16L52 29" stroke="#ffd400" stroke-width="2.5"/><path d="M8 49L5 63L19 59" fill="url(#gold)"/><path d="M5 63L12 54" stroke="#fff" stroke-width="2"/></g>
+  <g id="cursor-no"><circle cx="32" cy="32" r="25" fill="#0a0c0c" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="M14 14L50 50" stroke="#ff4b4b" stroke-width="7" stroke-linecap="round"/><path d="M50 14L14 50" stroke="#ff4b4b" stroke-opacity=".5" stroke-width="2"/></g>
+  <g id="cursor-v"><path d="M32 4V60" stroke="#101313" stroke-width="10"/><path d="M32 4V60" stroke="url(#metal)" stroke-width="4"/><path d="M32 3L18 19H27V25H37V19H46Z M32 61L18 45H27V39H37V45H46Z" fill="url(#gold)" stroke="#090b0b" stroke-width="2.5"/></g>
+  <g id="cursor-h"><path d="M4 32H60" stroke="#101313" stroke-width="10"/><path d="M4 32H60" stroke="url(#metal)" stroke-width="4"/><path d="M3 32L19 18V27H25V37H19V46Z M61 32L45 18V27H39V37H45V46Z" fill="url(#gold)" stroke="#090b0b" stroke-width="2.5"/></g>
+  <g id="cursor-d1"><path d="M7 57L57 7" stroke="#101313" stroke-width="10"/><path d="M7 57L57 7" stroke="url(#metal)" stroke-width="4"/><path d="M57 3L37 7L51 21L53 12L62 9Z M3 61L7 41L21 55L12 57L9 65Z" fill="url(#gold)" stroke="#090b0b" stroke-width="2.5"/></g>
+  <g id="cursor-d2"><path d="M7 7L57 57" stroke="#101313" stroke-width="10"/><path d="M7 7L57 57" stroke="url(#metal)" stroke-width="4"/><path d="M3 3L23 7L9 21L7 12L0 9Z M61 61L57 41L43 55L52 57L55 65Z" fill="url(#gold)" stroke="#090b0b" stroke-width="2.5"/></g>
+  <g id="cursor-move"><path d="M32 4V60M4 32H60" stroke="#101313" stroke-width="10"/><path d="M32 4V60M4 32H60" stroke="url(#metal)" stroke-width="4"/><path d="M32 2L22 15H28V24H36V15H42Z M32 62L22 49H28V40H36V49H42Z M2 32L15 22V28H24V36H15V42Z M62 32L49 22V28H40V36H49V42Z" fill="url(#gold)" stroke="#090b0b" stroke-width="2"/></g>
+  <g id="cursor-alt"><use xlink:href="#cursor-arrow"/><path d="M46 38L56 30L63 39L54 47Z" fill="#ffd400" stroke="#090b0b" stroke-width="2.5"/></g>
+  <g id="cursor-link"><path d="M19 58L12 49Q8 44 12 39Q17 34 22 39L27 45V19Q27 12 33 12Q39 12 39 19V37L43 31Q48 26 53 30Q57 34 53 40L48 53Q45 61 36 62L25 62Z" fill="url(#metal)" stroke="#080a0a" stroke-width="3"/><path d="M27 43V19Q27 12 33 12Q39 12 39 19V41" fill="none" stroke="#ffd400" stroke-width="2.5"/><circle cx="53" cy="14" r="10" fill="none" stroke="#ffd400" stroke-width="3"/></g>
+  <g id="cursor-special"><path d="M11 39Q7 21 22 12Q40 2 53 20Q61 25 61 34Q55 40 47 36Q41 55 24 51Q14 49 11 39Z" fill="url(#metal)" stroke="#080a0a" stroke-width="3"/><path d="M15 34Q2 30 5 22Q15 23 27 31" fill="#ffd400" stroke="#080a0a" stroke-width="2.5"/><circle cx="43" cy="24" r="2.7" fill="#0a0b0b"/><path d="M31 43Q39 47 46 39" fill="none" stroke="#ffd400" stroke-width="2.5"/><path d="M48 14L55 8M55 25L63 23" stroke="#ffd400" stroke-width="2"/></g>
+</defs>
+<rect width="1672" height="941" fill="url(#bg)"/>
+<rect width="1672" height="941" fill="url(#grid)"/>
+<circle cx="1055" cy="20" r="255" fill="url(#halo)"/>
+<path d="M0 184H1672" stroke="#353a38"/>
+<path d="M24 182H1648" stroke="#ffd400" stroke-opacity=".18"/>
+<!-- Header -->
+<text x="42" y="72" class="ui" font-size="58" font-weight="900" letter-spacing="-2">ДАК <tspan fill="#ffd400">ОС</tspan></text>
+<text x="44" y="111" class="ui" font-size="28" font-weight="800" letter-spacing="1">CURSOR PACK — <tspan fill="#ffd400">SIGNAL V2</tspan></text>
+<text x="45" y="145" class="ui muted" font-size="15" letter-spacing="4">КОНЦЕПТ • 16 ПОЛНОЦЕННЫХ КУРСОРОВ</text>
+<g transform="translate(1000 8)">
+  <path d="M20 140Q2 84 42 36Q73 -1 141 7Q204 12 218 70Q230 119 193 148Z" fill="#0b0d0d" stroke="#777d7b" stroke-width="3"/>
+  <path d="M42 83Q24 42 73 20Q104 2 136 21Q175 -4 206 39Q228 70 206 107Q184 145 124 146Q67 148 42 83Z" fill="#15191a" stroke="#f3f4f1" stroke-width="3"/>
+  <path d="M45 78Q37 47 68 34L92 41L83 76L62 101Z" fill="#f5f5f1"/>
+  <path d="M141 42Q171 20 195 45L185 82L158 94Z" fill="#f5f5f1"/>
+  <path d="M42 91Q18 110 43 135Q75 159 127 139Q178 155 209 128Q228 109 205 92Q183 119 147 111Q110 128 78 108Z" fill="url(#gold)" stroke="#090a0a" stroke-width="4"/>
+  <path d="M84 29L91 6L106 22L121 0L137 22L151 4L159 31" fill="#ffd400" stroke="#0a0b0b" stroke-width="3"/>
+  <path d="M102 87Q118 99 132 86" stroke="#0a0b0b" stroke-width="5" fill="none" stroke-linecap="round"/>
+</g>
+<g transform="translate(1468 28)">
+  <path d="M0 0H150" stroke="#a5aaa7" stroke-width="2"/>
+  <path d="M0 0V34 M7 0V34 M13 0V34 M20 0V34 M28 0V34 M35 0V34 M45 0V34 M50 0V34 M61 0V34 M69 0V34 M77 0V34 M84 0V34 M92 0V34 M101 0V34 M109 0V34 M116 0V34 M125 0V34 M133 0V34 M143 0V34" stroke="#f4f6f3" stroke-width="2"/>
+  <text x="75" y="58" class="ui" text-anchor="middle" font-size="13" letter-spacing="2">DAK SIGNAL</text>
+  <text x="75" y="78" class="ui muted" text-anchor="middle" font-size="11" letter-spacing="2">MORA UI / V2.0</text>
+  <path d="M116 93H149" stroke="#ffd400" stroke-width="5"/>
+</g>
+<!-- Feature points -->
+<g class="ui">
+  <g transform="translate(44 208)"><rect width="8" height="8" rx="2" fill="#ffd400"/><text x="20" y="10" class="bullet">Единый стиль DAK и Mora</text></g>
+  <g transform="translate(44 238)"><rect width="8" height="8" rx="2" fill="#ffd400"/><text x="20" y="10" class="bullet">Анимированные и статичные состояния</text></g>
+  <g transform="translate(44 268)"><rect width="8" height="8" rx="2" fill="#ffd400"/><text x="20" y="10" class="bullet">Hi-DPI / 4K / масштабирование</text></g>
+  <g transform="translate(44 298)"><rect width="8" height="8" rx="2" fill="#ffd400"/><text x="20" y="10" class="bullet">Windows / Linux Xcursor</text></g>
+  <g transform="translate(44 328)"><rect width="8" height="8" rx="2" fill="#ffd400"/><text x="20" y="10" class="bullet">16 ролей • единая геометрия</text></g>
+  <g transform="translate(44 358)"><rect width="8" height="8" rx="2" fill="#ffd400"/><text x="20" y="10" class="bullet">Чёрный / белый / жёлтый</text></g>
+</g>
+<!-- Animation showcase -->
+<rect x="22" y="387" width="354" height="188" rx="18" class="card"/>
+<text x="40" y="415" class="ui" font-size="15" font-weight="800" letter-spacing="1">АНИМАЦИЯ <tspan class="muted" font-weight="400">/ ПРИМЕРЫ</tspan></text>
+<path d="M40 428H358" stroke="#383e3c"/>
+<g transform="translate(58 442)"><use xlink:href="#cursor-busy" x="0" y="0" width="58" height="58"/><path d="M70 29H98" stroke="#ffd400" stroke-width="2"/><path d="M92 24L99 29L92 34" fill="none" stroke="#ffd400" stroke-width="2"/><use xlink:href="#cursor-busy" x="112" y="0" width="58" height="58"/><path d="M182 29H210" stroke="#ffd400" stroke-width="2"/><path d="M204 24L211 29L204 34" fill="none" stroke="#ffd400" stroke-width="2"/><use xlink:href="#cursor-busy" x="224" y="0" width="58" height="58"/></g>
+<text x="63" y="531" class="ui muted" font-size="11">BUSY / FRAME 01</text><text x="171" y="531" class="ui muted" font-size="11">FRAME 04</text><text x="279" y="531" class="ui muted" font-size="11">FRAME 08</text>
+<path d="M40 548H358" stroke="#262b29"/>
+<text x="40" y="565" class="ui gold" font-size="11" letter-spacing="2">LOW-AMPLITUDE MOTION • REDUCED-MOTION READY</text>
+<!-- Mora settings mockup -->
+<rect x="22" y="592" width="354" height="255" rx="18" class="card"/>
+<text x="40" y="622" class="ui" font-size="16" font-weight="800">НАСТРОЙКИ В <tspan fill="#ffd400">MORA</tspan></text>
+<path d="M40 635H358" stroke="#353a38"/>
+<rect x="36" y="646" width="326" height="39" rx="9" fill="#4b3d00"/>
+<text x="53" y="671" class="ui" font-size="15" font-weight="700">◈  Курсоры</text>
+<g class="ui small">
+ <text x="54" y="713">Размер указателя</text><path d="M202 708H349" stroke="#454b49" stroke-width="6" stroke-linecap="round"/><path d="M202 708H282" stroke="#ffd400" stroke-width="6" stroke-linecap="round"/><circle cx="282" cy="708" r="7" fill="#ffd400" stroke="#fff" stroke-width="1"/>
+ <text x="54" y="748">Скорость анимации</text><path d="M202 743H349" stroke="#454b49" stroke-width="6" stroke-linecap="round"/><path d="M202 743H265" stroke="#ffd400" stroke-width="6" stroke-linecap="round"/><circle cx="265" cy="743" r="7" fill="#ffd400" stroke="#fff" stroke-width="1"/>
+ <text x="54" y="783">Контраст</text><rect x="238" y="765" width="23" height="21" rx="5" fill="#080a0c" stroke="#555"/><rect x="270" y="765" width="23" height="21" rx="5" fill="#fff"/><rect x="302" y="765" width="23" height="21" rx="5" fill="#ffd400"/>
+ <text x="54" y="820">Профиль</text><rect x="202" y="798" width="147" height="29" rx="7" fill="#171b1b" stroke="#4a504e"/><text x="214" y="818" font-size="12">DAK SIGNAL V2</text><path d="M332 809L338 815L344 809" fill="none" stroke="#ffd400" stroke-width="1.8"/>
+</g>
+<!-- Cursor grid -->
+<g id="cursor-cards">
+  <g transform="translate(397 205)">
+    <rect width="296" height="145" rx="17" class="card"/><path d="M0 34V17Q0 0 17 0H38M258 0H279Q296 0 296 17V34M0 111V128Q0 145 17 145H38M258 145H279Q296 145 296 128V111" fill="none" class="cardline"/>
+    <text x="16" y="20" class="tag">01 / POINTER</text><use xlink:href="#cursor-arrow" x="24" y="39" width="77" height="91"/><text x="119" y="78" class="ui role">Указатель</text><text x="119" y="101" class="eng">/ DEFAULT</text><text x="119" y="123" class="ui muted" font-size="10">PRIMARY</text>
+  </g>
+  <g transform="translate(708 205)">
+    <rect width="296" height="145" rx="17" class="card"/><path d="M0 34V17Q0 0 17 0H38M258 0H279Q296 0 296 17V34" fill="none" class="cardline"/>
+    <text x="16" y="20" class="tag">02 / DISCOVERY</text><use xlink:href="#cursor-help" x="24" y="39" width="77" height="91"/><text x="119" y="78" class="ui role">Помощь</text><text x="119" y="101" class="eng">/ HELP</text><text x="119" y="123" class="ui muted" font-size="10">CONTEXT</text>
+  </g>
+  <g transform="translate(1019 205)">
+    <rect width="296" height="145" rx="17" class="card"/><path d="M0 34V17Q0 0 17 0H38M258 0H279Q296 0 296 17V34" fill="none" class="cardline"/>
+    <text x="16" y="20" class="tag">03 / BACKGROUND</text><use xlink:href="#cursor-working" x="24" y="39" width="77" height="91"/><text x="119" y="78" class="ui role">Фоновый режим</text><text x="119" y="101" class="eng">/ WORKING</text><text x="119" y="123" class="ui muted" font-size="10">ANIMATED</text>
+  </g>
+  <g transform="translate(1330 205)">
+    <rect width="296" height="145" rx="17" class="card"/><path d="M0 34V17Q0 0 17 0H38M258 0H279Q296 0 296 17V34" fill="none" class="cardline"/>
+    <text x="16" y="20" class="tag">04 / WAIT</text><use xlink:href="#cursor-busy" x="25" y="42" width="76" height="76"/><text x="119" y="78" class="ui role">Занят</text><text x="119" y="101" class="eng">/ BUSY</text><text x="119" y="123" class="ui muted" font-size="10">ANIMATED</text>
+  </g>
+  <g transform="translate(397 362)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">05 / PRECISION</text><use xlink:href="#cursor-precision" x="23" y="39" width="78" height="78"/><text x="119" y="78" class="ui role">Точный выбор</text><text x="119" y="101" class="eng">/ PRECISION</text>
+  </g>
+  <g transform="translate(708 362)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">06 / TEXT</text><use xlink:href="#cursor-text" x="24" y="40" width="77" height="78"/><text x="119" y="78" class="ui role">Выбор текста</text><text x="119" y="101" class="eng">/ TEXT</text>
+  </g>
+  <g transform="translate(1019 362)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">07 / WRITING</text><use xlink:href="#cursor-pen" x="24" y="38" width="78" height="82"/><text x="119" y="78" class="ui role">Рукопись</text><text x="119" y="101" class="eng">/ HANDWRITING</text>
+  </g>
+  <g transform="translate(1330 362)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">08 / BLOCKED</text><use xlink:href="#cursor-no" x="25" y="40" width="76" height="76"/><text x="119" y="78" class="ui role">Недоступно</text><text x="119" y="101" class="eng">/ UNAVAILABLE</text>
+  </g>
+  <g transform="translate(397 519)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">09 / RESIZE V</text><use xlink:href="#cursor-v" x="24" y="39" width="77" height="80"/><text x="119" y="78" class="ui role">Изменение высоты</text><text x="119" y="101" class="eng">/ RESIZE VERTICAL</text>
+  </g>
+  <g transform="translate(708 519)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">10 / RESIZE H</text><use xlink:href="#cursor-h" x="23" y="39" width="80" height="80"/><text x="119" y="78" class="ui role">Изменение ширины</text><text x="119" y="101" class="eng">/ RESIZE HORIZONTAL</text>
+  </g>
+  <g transform="translate(1019 519)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">11 / RESIZE NW-SE</text><use xlink:href="#cursor-d1" x="23" y="39" width="80" height="80"/><text x="119" y="78" class="ui role">Диагональ 1</text><text x="119" y="101" class="eng">/ RESIZE DIAG 1</text>
+  </g>
+  <g transform="translate(1330 519)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">12 / RESIZE NE-SW</text><use xlink:href="#cursor-d2" x="23" y="39" width="80" height="80"/><text x="119" y="78" class="ui role">Диагональ 2</text><text x="119" y="101" class="eng">/ RESIZE DIAG 2</text>
+  </g>
+  <g transform="translate(397 676)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">13 / MOVE</text><use xlink:href="#cursor-move" x="23" y="39" width="80" height="80"/><text x="119" y="78" class="ui role">Перемещение</text><text x="119" y="101" class="eng">/ MOVE</text>
+  </g>
+  <g transform="translate(708 676)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">14 / ALTERNATE</text><use xlink:href="#cursor-alt" x="23" y="39" width="80" height="80"/><text x="119" y="78" class="ui role">Альт. выбор</text><text x="119" y="101" class="eng">/ ALT SELECT</text>
+  </g>
+  <g transform="translate(1019 676)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">15 / LINK</text><use xlink:href="#cursor-link" x="23" y="39" width="80" height="80"/><text x="119" y="78" class="ui role">Ссылка</text><text x="119" y="101" class="eng">/ LINK SELECT</text>
+  </g>
+  <g transform="translate(1330 676)">
+    <rect width="296" height="145" rx="17" class="card"/><text x="16" y="20" class="tag">16 / SIGNATURE</text><use xlink:href="#cursor-special" x="23" y="39" width="80" height="80"/><text x="119" y="78" class="ui role">Спец. курсор</text><text x="119" y="101" class="eng">/ SPECIAL</text>
+  </g>
+</g>
+<!-- Footer -->
+<path d="M22 869H1650" stroke="#414745"/>
+<path d="M22 874H1650" stroke="#ffd400" stroke-opacity=".16"/>
+<text x="40" y="910" class="ui" font-size="20" font-weight="900">DAK <tspan fill="#ffd400">×</tspan> MORA</text>
+<text x="442" y="908" class="ui muted" font-size="13" letter-spacing="4">ЕДИНАЯ СИСТЕМА КУРСОРОВ • КОНЦЕПТ ИНТЕРФЕЙСА</text>
+<g transform="translate(1173 884)">
+  <rect width="90" height="29" rx="14" fill="#ffd400"/><text x="45" y="19" text-anchor="middle" font-family="Arial" font-size="12" font-weight="800" fill="#080a0a">CONCEPT</text>
+  <rect x="100" width="67" height="29" rx="14" fill="none" stroke="#555d59"/><text x="133" y="19" text-anchor="middle" class="ui" font-size="11">UI/UX</text>
+  <rect x="174" width="83" height="29" rx="14" fill="none" stroke="#555d59"/><text x="215" y="19" text-anchor="middle" class="ui" font-size="11">SYSTEM</text>
+  <rect x="264" width="68" height="29" rx="14" fill="none" stroke="#555d59"/><text x="298" y="19" text-anchor="middle" class="ui" font-size="11">MORA</text>
+  <rect x="339" width="57" height="29" rx="14" fill="none" stroke="#555d59"/><text x="367" y="19" text-anchor="middle" class="ui" font-size="11">V2.0</text>
+</g>
+</svg>
