@@ -27,17 +27,23 @@ Build with Python 3.10+, Pillow and CairoSVG:
 
 Outputs: SVG masters, multi-size Windows CUR files, two animated ANI states, Linux Xcursor aliases and a preview.
 
+## Default app integration
+
+Mora imports `web/cursors.css` into its global desktop stylesheet. Every built-in app panel inherits the same default pointer and receives semantic cursor roles for links, buttons, text inputs, disabled controls, title-bar dragging, resize handles, help and busy states. Native Qt and other desktop applications inherit the host OS cursor scheme; the integration deliberately does not set a permanent QApplication override cursor.
+
+The Mora installers activate DAK Signal for the current user by default, so the pointer theme is shared by native applications across the desktop session. Use `-NoCursorApply` on the Windows Mora installer or `--no-cursor-apply` on Linux to install Mora without changing the host pointer scheme.
+
 Linux:
     bash install-linux.sh
-    bash install-linux.sh --apply
+    bash install-linux.sh --no-apply
     bash install-linux.sh --uninstall
 
 Windows PowerShell:
-    .\install-windows.ps1
-    .\install-windows.ps1 -Apply
-    .\install-windows.ps1 -Uninstall
+    .\\install-windows.ps1
+    .\\install-windows.ps1 -NoApply
+    .\\install-windows.ps1 -Uninstall
 
-Installing copies assets only. Changing the current user's pointer scheme requires the explicit apply switch and saves a rollback snapshot. No admin rights or system-file replacement required.
+The first command installs and activates the theme for the current user. A rollback snapshot is saved automatically; uninstall restores the previous pointer scheme when that snapshot is available. No administrator rights or system-file replacement are required.
 
 Mora is currently a host-native Qt desktop companion, not a DAK kernel compositor. The theme is applied through supported host cursor settings and does not claim universal control over every Wayland surface.
 
