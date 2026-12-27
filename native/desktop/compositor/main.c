@@ -69,6 +69,7 @@ struct duckos_server {
     struct wl_listener cursor_frame;
     struct wl_listener request_set_cursor;
     struct wl_listener request_set_shape;
+    bool seat_listeners_attached;
     struct wl_list outputs;
     dak_cursor_settings cursor_settings;
     char cursor_config_path[PATH_MAX];
@@ -327,7 +328,8 @@ static void request_set_cursor(struct wl_listener *listener, void *data)
     if (event->seat_client != server->seat->pointer_state.focused_client) return;
     wlr_cursor_set_surface(server->cursor, event->surface,
                            event->hotspot_x, event->hotspot_y);
-    server->client_cursor_surface = event->surface != NULL;
+    /* Even a NULL surface is an intentional hidden cursor from this client. */
+    server->client_cursor_surface = true;
 }
 
 static void request_set_shape(struct wl_listener *listener, void *data)
@@ -554,6 +556,7 @@ static bool initialize_server(struct duckos_server *server)
     server->request_set_shape.notify = request_set_shape;
     wl_signal_add(&server->cursor_shape_manager->events.request_set_shape,
                   &server->request_set_shape);
+    server->seat_listeners_attached = true;
 
     server->reload_signal = wl_event_loop_add_signal(loop, SIGHUP,
                                                        reload_signal_handler, server);
@@ -570,11 +573,12 @@ static void destroy_server(struct duckos_server *server)
     if (server->display != NULL) wl_display_destroy_clients(server->display);
     if (server->backend != NULL) wlr_backend_destroy(server->backend);
     if (server->scene != NULL) wlr_scene_node_destroy(&server->scene->tree.node);
-    if (server->cursor_shape_manager != NULL) {
+    if (server->seat_listeners_attached) {
         wl_list_remove(&server->request_set_shape.link);
+        wl_list_remove(&server->request_set_cursor.link);
+        server->seat_listeners_attached = false;
     }
     if (server->seat != NULL) {
-        wl_list_remove(&server->request_set_cursor.link);
         wlr_seat_destroy(server->seat);
     }
     if (server->cursor != NULL) wlr_cursor_destroy(server->cursor);

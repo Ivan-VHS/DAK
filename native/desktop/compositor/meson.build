@@ -14,11 +14,11 @@ xdg_shell_protocol_h = custom_target(
   output: 'xdg-shell-protocol.h',
   command: [wayland_scanner, 'server-header', '@INPUT@', '@OUTPUT@'])
 
-include_directories = include_directories('../../../include')
+dak_include_dir = include_directories('../../../include')
 
 executable('dak-compositor',
   ['main.c', '../cursor_provider.c', xdg_shell_protocol_h],
-  include_directories: include_directories,
+  include_directories: dak_include_dir,
   dependencies: [wayland_server, wayland_protocols, wlroots, threads],
   c_args: ['-DWLR_USE_UNSTABLE'],
   install: true,

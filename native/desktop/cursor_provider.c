@@ -116,11 +116,13 @@ int dak_cursor_provider_role_from_wayland_shape(const char *shape_name)
         strcmp(shape_name, "context-menu") == 0 ||
         strcmp(shape_name, "dnd-ask") == 0)
         return DAK_CURSOR_HELP;
-    if (strcmp(shape_name, "ew-resize") == 0 || strcmp(shape_name, "e-resize") == 0 ||
-        strcmp(shape_name, "w-resize") == 0 || strcmp(shape_name, "col-resize") == 0)
+    if (strcmp(shape_name, "ew-resize") == 0 || strcmp(shape_name, "e-resize") == 0 || strcmp(shape_name, "w-resize") == 0 ||
+        strcmp(shape_name, "col-resize") == 0 ||
+        strcmp(shape_name, "sb_h_double_arrow") == 0)
         return DAK_CURSOR_RESIZE_HORIZONTAL;
     if (strcmp(shape_name, "ns-resize") == 0 || strcmp(shape_name, "n-resize") == 0 ||
-        strcmp(shape_name, "s-resize") == 0 || strcmp(shape_name, "row-resize") == 0)
+        strcmp(shape_name, "s-resize") == 0 || strcmp(shape_name, "row-resize") == 0 ||
+        strcmp(shape_name, "sb_v_double_arrow") == 0)
         return DAK_CURSOR_RESIZE_VERTICAL;
     if (strcmp(shape_name, "progress") == 0) return DAK_CURSOR_PROGRESS;
     if (strcmp(shape_name, "zoom-in") == 0 || strcmp(shape_name, "zoom-out") == 0)
