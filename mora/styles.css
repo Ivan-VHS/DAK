@@ -1,5 +1,6 @@
 /* Local Duck Foundry fonts; font files stay inside the OS resource pack. */
 @import url("../design-system/type-foundry/duck-foundry-150/duck-foundry-150.css");
+@import url("cursors/web/cursors.css");
 
 @layer reset, legacy, tokens, base, components, utilities;
 
