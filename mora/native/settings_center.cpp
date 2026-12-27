@@ -6,7 +6,11 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDir>
 #include <QFile>
+#include <QProcess>
+#include <QSaveFile>
+#include <QStandardPaths>
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QGroupBox>
@@ -36,6 +40,10 @@
 
 #include <algorithm>
 #include <utility>
+#include <csignal>
+#include <limits>
+#include <sys/types.h>
+#include <unistd.h>
 
 namespace {
 
@@ -76,6 +84,114 @@ SettingSpec choice(QString id, QString title, QString description, QStringList o
 {
     return { std::move(id), std::move(title), std::move(description), std::move(scope),
              std::move(impact), ValueKind::Choice, value, std::move(options), 0, 0, 1, locked };
+}
+
+
+QString cursorThemeId(const QString &displayName)
+{
+    static const QPair<QString, QString> themes[] = {
+        { "Nexus", "nexus" }, { "Noir", "noir" }, { "VHS", "vhs" },
+        { "Dipset", "dipset" }, { "Matrix", "matrix" }, { "Neon", "neon" },
+        { "Philly", "philly" }, { "Soviet", "soviet" }, { "Elbrus", "elbrus" },
+        { "Minimal", "minimal" }, { "Cinema", "cinema" }, { "Kung-Fu", "kung-fu" },
+        { "Grime", "grime" }, { "Drill", "drill" }, { "Ukraine", "ukraine" },
+        { "DAK Gold", "dak-gold" }
+    };
+    for (const auto &theme : themes) {
+        if (displayName == theme.first) return theme.second;
+    }
+    return QStringLiteral("nexus");
+}
+
+QString cursorThemeDirectory(const QString &themeId)
+{
+    static const QHash<QString, QString> directories{
+        { "nexus", "DAK-Nexus" }, { "noir", "DAK-Noir" }, { "vhs", "DAK-VHS" },
+        { "dipset", "DAK-Dipset" }, { "matrix", "DAK-Matrix" }, { "neon", "DAK-Neon" },
+        { "philly", "DAK-Philly" }, { "soviet", "DAK-Soviet" }, { "elbrus", "DAK-Elbrus" },
+        { "minimal", "DAK-Minimal" }, { "cinema", "DAK-Cinema" }, { "kung-fu", "DAK-Kung-Fu" },
+        { "grime", "DAK-Grime" }, { "drill", "DAK-Drill" }, { "ukraine", "DAK-Ukraine" },
+        { "dak-gold", "DAK-Gold" }
+    };
+    return directories.value(themeId, QStringLiteral("DAK-Nexus"));
+}
+
+bool writeCursorPreferenceFile(const QString &path, const QByteArray &contents)
+{
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) return false;
+    if (file.write(contents) != contents.size()) {
+        file.cancelWriting();
+        return false;
+    }
+    return file.commit();
+}
+
+void signalCursorCompositors()
+{
+    const QString runtimeDirectory = qEnvironmentVariable("XDG_RUNTIME_DIR");
+    if (runtimeDirectory.isEmpty()) return;
+
+    const QStringList pidFiles{
+        QDir(runtimeDirectory).filePath(QStringLiteral("dak-mora-x11.pid")),
+        QDir(runtimeDirectory).filePath(QStringLiteral("dak-wayland-compositor.pid"))
+    };
+    for (const QString &path : pidFiles) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) continue;
+        bool validPid = false;
+        const qlonglong value = QString::fromUtf8(file.readAll()).trimmed().toLongLong(&validPid);
+        if (!validPid || value <= 1 || value > std::numeric_limits<int>::max() ||
+            value == static_cast<qlonglong>(getpid())) {
+            continue;
+        }
+        (void)kill(static_cast<pid_t>(value), SIGHUP);
+    }
+}
+
+void publishCursorSettings(const QVariant &themeValue, const QVariant &sizeValue)
+{
+    const QString themeId = cursorThemeId(themeValue.toString());
+    const QString themeDirectory = cursorThemeDirectory(themeId);
+    const int size = std::clamp(sizeValue.toInt(), 16, 64);
+
+    const QString configRoot =
+        QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    const QString configDirectory = QDir(configRoot).filePath(QStringLiteral("dak"));
+    const QString homeDirectory =
+        QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
+    const QString serviceDirectory =
+        QDir(homeDirectory).filePath(QStringLiteral(".config/dak"));
+    if (!QDir().mkpath(configDirectory) || !QDir().mkpath(serviceDirectory)) return;
+
+    const QByteArray settingsContents =
+        QStringLiteral("theme=%1\nsize=%2\n").arg(themeId).arg(size).toUtf8();
+    const QByteArray environmentContents =
+        QStringLiteral("XCURSOR_THEME=%1\nXCURSOR_SIZE=%2\n")
+            .arg(themeDirectory).arg(size).toUtf8();
+
+    const bool configSaved = writeCursorPreferenceFile(
+        QDir(configDirectory).filePath(QStringLiteral("cursor.conf")), settingsContents);
+    const bool environmentSaved = writeCursorPreferenceFile(
+        QDir(serviceDirectory).filePath(QStringLiteral("cursor.env")), environmentContents);
+    if (!configSaved) return;
+
+    const QByteArray themeBytes = themeDirectory.toUtf8();
+    const QByteArray sizeBytes = QByteArray::number(size);
+    const QByteArray homeIcons =
+        QDir(homeDirectory).filePath(QStringLiteral(".icons")).toUtf8();
+    const QByteArray cursorPath = homeIcons + ":/usr/share/icons:/usr/share/pixmaps";
+    (void)qputenv("XCURSOR_THEME", themeBytes);
+    (void)qputenv("XCURSOR_SIZE", sizeBytes);
+    (void)qputenv("XCURSOR_PATH", cursorPath);
+
+    (void)QProcess::startDetached(QStringLiteral("systemctl"),
+        { QStringLiteral("--user"), QStringLiteral("set-environment"),
+          QStringLiteral("XCURSOR_THEME=") + themeDirectory,
+          QStringLiteral("XCURSOR_SIZE=") + QString::number(size),
+          QStringLiteral("XCURSOR_PATH=") + QString::fromUtf8(cursorPath) });
+
+    if (environmentSaved) signalCursorCompositors();
 }
 
 SettingSpec integer(QString id, QString title, QString description, int value,
@@ -582,6 +698,9 @@ struct SettingsCenterDialog::Impl {
         }
         settings.setValue(QStringLiteral("SettingsCenter/activeProfile"), activeProfile);
         settings.sync();
+        publishCursorSettings(
+            draftValues.value(QStringLiteral("input.pointerTheme")),
+            draftValues.value(QStringLiteral("input.pointerSize")));
         dak::mora::applyCursorTheme(
             draftValues.value(QStringLiteral("input.pointerTheme")).toString(),
             draftValues.value(QStringLiteral("input.pointerSize")).toInt());
@@ -852,6 +971,9 @@ struct SettingsCenterDialog::Impl {
             return false;
         }
         savedValues = draftValues;
+        publishCursorSettings(
+            draftValues.value(QStringLiteral("input.pointerTheme")),
+            draftValues.value(QStringLiteral("input.pointerSize")));
         dak::mora::applyCursorTheme(
             draftValues.value(QStringLiteral("input.pointerTheme")).toString(),
             draftValues.value(QStringLiteral("input.pointerSize")).toInt());
