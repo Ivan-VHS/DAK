@@ -52,7 +52,11 @@ def artwork(cid,frame=0):
 "link-select":f'<path d="M18 52 L12 45 Q8 40 12 36 Q16 32 20 36 L25 41 V20 Q25 14 30 14 Q35 14 35 20 V34 L38 29 Q42 25 46 28 Q49 31 47 35 L43 49 Q41 56 34 58 L24 59 Z" fill="{W}" stroke="{D}" stroke-width="4"/><path d="M25 39 V20 Q25 14 30 14 Q35 14 35 20 V37" fill="none" stroke="{Y}" stroke-width="2.5"/>',
 "special":f'<path d="M18 39 C14 29 19 17 30 13 C40 9 50 15 51 25 C55 29 59 31 60 35 C55 38 50 39 46 37 C43 47 33 52 24 48 C20 46 18 43 18 39 Z" fill="{W}" stroke="{D}" stroke-width="4"/><path d="M18 35 C8 32 5 27 7 23 C15 24 21 26 26 30" fill="{Y}" stroke="{D}" stroke-width="3"/><circle cx="42" cy="25" r="2.4" fill="{D}"/><path d="M31 44 Q38 47 44 40" fill="none" stroke="{Y}" stroke-width="2.5"/>'}
     return shapes[cid]
-def svg(cid,frame=0): return f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g stroke-linecap="round" stroke-linejoin="round">{artwork(cid,frame)}</g></svg>'
+def svg(cid,frame=0):
+    source=SRC/(cid+".svg")
+    if frame==0 and source.is_file():
+        return source.read_text(encoding="utf-8")
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g stroke-linecap="round" stroke-linejoin="round">{artwork(cid,frame)}</g></svg>'
 def image(cid,size,frame=0): return Image.open(BytesIO(cairosvg.svg2png(bytestring=svg(cid,frame).encode(),output_width=size,output_height=size))).convert("RGBA")
 def make_cur(items):
     directory=[]; data=[]; offset=6+16*len(items)
@@ -94,7 +98,9 @@ def build(preview=False):
     (ROOT/"theme.json").write_text(json.dumps(theme,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     (linux/"index.theme").write_text("[Icon Theme]\nName=DAK-Signal\nComment=DAK Signal cursor theme\nInherits=Adwaita\nDirectories=cursors\n\n[cursors]\nSize=32\nType=Threshold\nThreshold=8\n",encoding="utf-8")
     for cid,name,aliases,wkeys,hot,animated in ROLES:
-        (SRC/(cid+".svg")).write_text(svg(cid),encoding="utf-8")
+        source_file=SRC/(cid+".svg")
+        if not source_file.is_file():
+            source_file.write_text(svg(cid),encoding="utf-8")
         (win/(cid+".cur")).write_bytes(make_cur([(image(cid,s),hot) for s in SIZES]))
         frames=range(FRAMES) if animated else range(1)
         data=make_xcursor([(image(cid,s,f),hot,DELAY if animated else 0) for f in frames for s in SIZES])
