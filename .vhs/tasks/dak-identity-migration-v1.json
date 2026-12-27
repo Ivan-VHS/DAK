@@ -95,17 +95,23 @@
   ],
   "verification": {
     "task_manifest": "created before implementation",
-    "source_migration": "pending",
-    "legacy_compatibility": "pending",
-    "host_tests": "pending",
+    "source_migration": "partial: English, Russian, Ukrainian and Chinese READMEs use DAK; safe migration tool now preserves ABI v1 and DuckStory; 397 legacy-spelled path names remain.",
+    "legacy_compatibility": "migration script protects DuckStory, public ABI tokens, and include/federation/schema compatibility paths; regression tests added; v2 aliases and consumer migration remain pending.",
+    "host_tests": "pending exact-head CI for the newly added branding migration regression tests",
     "CMake_and_build": "pending exact-head CI",
     "BIOS_UEFI_QEMU": "pending exact-head CI",
-    "repository_wide_stale_name_audit": "pending; only report complete after all tracked paths and content are scanned"
+    "repository_wide_stale_name_audit": "partial: 6,637 tracked path names inventoried; 397 path names include legacy Duck spelling; full content and downstream audit remains pending."
   },
   "compatibility_policy": {
     "canonical_product_name": "DAK",
     "canonical_bootloader_name": "DAKBoot",
-    "preserve_other_product_names": ["Mora", "Potreby", "Reaper", "Pytyliki", "DuckStory"],
+    "preserve_other_product_names": [
+      "Mora",
+      "Potreby",
+      "Reaper",
+      "Pytyliki",
+      "DuckStory"
+    ],
     "legacy_names": "May remain only where required for backward-compatible public ABI, serialized v1 contracts or migration shims; each occurrence must be classified and documented."
   }
 }
