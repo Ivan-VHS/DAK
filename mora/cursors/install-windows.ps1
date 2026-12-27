@@ -26,7 +26,14 @@ New-Item -ItemType Directory -Path $target -Force | Out-Null
 Copy-Item -Path (Join-Path $assets '*') -Destination $target -Recurse -Force
 Write-Host "Cursor assets copied to $target"
 if($NoApply){Write-Host 'Cursor files copied. The host cursor scheme was left unchanged.'; exit 0}
-if(Test-Path -LiteralPath $backup){throw "Backup exists at $backup. Run -Uninstall before applying again."}
+if(Test-Path -LiteralPath $backup){
+  $currentArrow = (Get-ItemProperty -Path $key -Name Arrow -ErrorAction SilentlyContinue).Arrow
+  if($currentArrow -and $currentArrow.StartsWith($target,[StringComparison]::OrdinalIgnoreCase)){
+    Write-Host 'DAK Signal is already the active Windows cursor scheme; updated assets are in place.'
+    exit 0
+  }
+  throw "Backup exists at $backup and another cursor scheme is active. Run -Uninstall before applying again."
+}
 $roles=[ordered]@{
  Arrow='default.cur'; Help='help.cur'; AppStarting='working.ani'; Wait='busy.ani'; Crosshair='precision.cur'
  IBeam='text.cur'; NWPen='handwriting.cur'; No='unavailable.cur'; SizeNS='resize-vertical.cur'
