@@ -66,7 +66,7 @@ Both Mora frontends exchange a portable single-profile JSON document with schema
 - Presets: Nexus, Noir, VHS, Dipset, Matrix, Neon, Philly, Soviet, Elbrus, Minimal, Cinema, Kung-Fu, Grime, Drill, Ukraine and DAK Gold.
 - SVG reference roles: 14 assets under `assets/cursors/nexus/svg/`; native Qt cursors are rendered from the same role/palette contract so presets recolor without duplicating raster files.
 - Native application: `mora/native/cursor_theme.cpp` maps Qt cursor roles to themed pixmaps and applies them to widgets in the Mora process. The Settings Center applies the selected theme/size after a successful profile save.
-- Browser Mora: `desktop/mora-cursor-pack.css` supplies the Nexus SVG cursor defaults and semantic role selectors.
+- Browser Mora: `desktop/mora-cursor-pack.css` emits standard CSS cursor roles, allowing the active host Xcursor/Wayland cursor-shape-v1 provider to render the selected DAK theme instead of hardcoding the Nexus preview SVG.
 - Verification: `dak-mora-cursor-theme` checks 16 presets across 14 Qt roles with hotspot bounds under the offscreen Qt platform; `node --test tests/settings_center.test.mjs` checks the 16-option profile catalog.
 
 The current native desktop target is a host-native Mora application. Its cursor application is process-scoped and must not be described as a global DAK operating-system cursor service. The future compositor/input-provider integration should consume the versioned manifest and reuse the same preset IDs.
