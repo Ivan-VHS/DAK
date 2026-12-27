@@ -1078,6 +1078,7 @@ if(DAK_BUILD_NATIVE_MORA)
                         COMMENT "Building and verifying the DAK Signal cursor pack"
                         VERBATIM
                     )
+                    add_dependencies(dak_mora_native dak_cursor_theme_assets)
                     if(BUILD_TESTING)
                         add_test(
                             NAME dak-cursor-theme-assets
