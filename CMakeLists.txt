@@ -992,6 +992,15 @@ if(DAK_BUILD_NATIVE_MORA)
                 mora/native/main.cpp
                 mora/native/reaper_policy.cpp
                 mora/native/reaper_policy.h
+                mora/native/settings_center.cpp
+                mora/native/settings_center.h
+                mora/native/cursor_theme.cpp
+                mora/native/cursor_theme.h
+                foundation/settings_contract.c
+                foundation/settings_contract.h
+            )
+            target_include_directories(dak_mora_native PRIVATE
+                "${CMAKE_CURRENT_SOURCE_DIR}/foundation"
             )
             target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets)
             if(UNIX AND NOT APPLE)
@@ -1051,6 +1060,10 @@ if(DAK_BUILD_NATIVE_MORA)
                 DESTINATION share/duck/mora/native
                 COMPONENT Runtime
             )
+            install(DIRECTORY assets/cursors/nexus/
+                DESTINATION share/dak/cursors/nexus
+                COMPONENT Runtime
+            )
             install(FILES
                 mora/native/install_windows.ps1
                 mora/native/uninstall_windows.ps1
@@ -1076,7 +1089,25 @@ if(DAK_BUILD_NATIVE_MORA)
                 set_tests_properties(dak-mora-native-smoke PROPERTIES
                     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
                 )
-            endif()        else()
+
+                add_executable(dak_mora_cursor_theme_tests
+                    tests/test_mora_cursor_theme.cpp
+                    mora/native/cursor_theme.cpp
+                    mora/native/cursor_theme.h
+                )
+                target_include_directories(dak_mora_cursor_theme_tests PRIVATE
+                    "${CMAKE_CURRENT_SOURCE_DIR}/mora/native"
+                )
+                target_link_libraries(dak_mora_cursor_theme_tests PRIVATE Qt6::Widgets)
+                add_test(
+                    NAME dak-mora-cursor-theme
+                    COMMAND dak_mora_cursor_theme_tests
+                )
+                set_tests_properties(dak-mora-cursor-theme PROPERTIES
+                    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+                )
+            endif()
+        else()
             message(STATUS "Qt 6 Widgets was not found; the optional native Mora target is skipped.")
         endif()
     else()

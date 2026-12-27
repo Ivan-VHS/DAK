@@ -56,6 +56,7 @@
 #include <QAction>
 #include <QSystemTrayIcon>
 #include "reaper_policy.h"
+#include "settings_center.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1266,7 +1267,10 @@ private:
         settings->setToolTip("Настройки DAK");
         settings->setFixedSize(48, 48);
         layout->addWidget(settings);
-        QObject::connect(settings, &QPushButton::clicked, this, [this]() { openAppWindow("workspace"); });
+        QObject::connect(settings, &QPushButton::clicked, this, [this]() {
+            SettingsCenterDialog dialog(this);
+            dialog.exec();
+        });
 
         auto* power = new QPushButton("⏻");
         power->setAccessibleName("Закрыть DAK");

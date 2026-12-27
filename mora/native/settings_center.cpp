@@ -1,6 +1,7 @@
 #include "settings_center.h"
 
 #include "settings_contract.h"
+#include "cursor_theme.h"
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -159,8 +160,8 @@ QList<DomainSpec> makeSettingsCatalog()
             choice("input.mousePrimaryButton", "Основная кнопка мыши", "Выбор ведущей кнопки для основного действия.", { "Левая", "Правая" }, "Левая", "user", "Глобальное переназначение требует native input provider."),
             integer("input.scrollSpeed", "Скорость прокрутки", "Желаемая чувствительность колеса мыши.", 5, 1, 10, 1, "ур.", "user", "Глобальная скорость колеса пока не меняется."),
             integer("input.doubleClickInterval", "Интервал двойного щелчка", "Максимальная пауза между двумя нажатиями.", 400, 200, 900, 50, "мс", "user", "System double-click provider не подключён."),
-            integer("input.pointerSize", "Размер указателя", "Желаемый размер курсора мыши.", 24, 16, 64, 2, "px", "user", "System cursor theme provider пока отсутствует."),
-            choice("input.pointerTheme", "Тема курсора", "Цветовой вариант указателя в стиле DAK.", { "DAK Gold", "DAK White", "High Contrast" }, "DAK Gold", "user", "Не устанавливает тему курсора хост-системы."),
+            integer("input.pointerSize", "Размер указателя", "Желаемый размер курсора мыши.", 24, 16, 64, 2, "px", "user", "Применяется в окнах Mora; системный compositor требует отдельного input provider."),
+            choice("input.pointerTheme", "Тема курсора", "Один из 16 визуальных пресетов DAK Nexus.", { "Nexus", "Noir", "VHS", "Dipset", "Matrix", "Neon", "Philly", "Soviet", "Elbrus", "Minimal", "Cinema", "Kung-Fu", "Grime", "Drill", "Ukraine", "DAK Gold" }, "Nexus", "user", "Применяется ко всем окнам нативной Mora; вне процесса Mora нужен DAK compositor/input provider."),
             toggle("input.naturalScroll", "Естественная прокрутка", "Предпочитать обратное направление прокрутки.", false, "user", "Глобальный input driver не подключён."),
             toggle("input.touchpadGestures", "Жесты тачпада", "Предпочитать много-пальцевые жесты.", true, "user", "Глобальный gesture service отсутствует.")
         }),
@@ -581,6 +582,9 @@ struct SettingsCenterDialog::Impl {
         }
         settings.setValue(QStringLiteral("SettingsCenter/activeProfile"), activeProfile);
         settings.sync();
+        dak::mora::applyCursorTheme(
+            draftValues.value(QStringLiteral("input.pointerTheme")).toString(),
+            draftValues.value(QStringLiteral("input.pointerSize")).toInt());
     }
 
     bool matchesSearch(const DomainSpec &domainSpec, const SettingSpec *spec = nullptr) const
@@ -848,8 +852,11 @@ struct SettingsCenterDialog::Impl {
             return false;
         }
         savedValues = draftValues;
+        dak::mora::applyCursorTheme(
+            draftValues.value(QStringLiteral("input.pointerTheme")).toString(),
+            draftValues.value(QStringLiteral("input.pointerSize")).toInt());
         renderDomain();
-        status->setText(QStringLiteral("Профиль сохранён. Параметры host OS, ядра, драйверов и оборудования не изменялись."));
+        status->setText(QStringLiteral("Профиль сохранён. Тема и размер курсора применены внутри нативной Mora; системные драйверы и compositor не изменялись."));
         return true;
     }
 
