@@ -8,6 +8,9 @@
 #endif
 #include <QFile>
 #include <QTemporaryDir>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 #include <cassert>
 #include <iostream>
 
@@ -33,6 +36,9 @@ int main(int argc, char **argv)
     const QString hidden = QDir(root).filePath(QStringLiteral(".hidden.wav"));
     assert(writeFile(larger, QByteArray(32, 'x')));
     assert(writeFile(hidden, "hidden"));
+#ifdef Q_OS_WIN
+    assert(SetFileAttributesW(reinterpret_cast<LPCWSTR>(hidden.utf16()), FILE_ATTRIBUTE_HIDDEN) != 0);
+#endif
 
     QString listingError;
     const QStringList visible = DakFileWorkbench::listDirectoryEntries(
