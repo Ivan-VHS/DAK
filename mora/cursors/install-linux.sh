@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+mode=install
+for arg in "$@"; do
+  case "$arg" in --apply) mode=apply;; --uninstall) mode=uninstall;; *) echo "Usage: $0 [--apply|--uninstall]" >&2; exit 2;; esac
+done
+root="$(cd -- "$(dirname -- "$0")" && pwd)"
+data_home="$HOME/.local/share"; [[ -n "$XDG_DATA_HOME" ]] && data_home="$XDG_DATA_HOME"
+config_home="$HOME/.config"; [[ -n "$XDG_CONFIG_HOME" ]] && config_home="$XDG_CONFIG_HOME"
+name=DAK-Signal; target="$data_home/icons/$name"; backup="$config_home/DAK/cursor-theme-backup.env"
+if [[ "$mode" == uninstall ]]; then
+  if [[ -f "$backup" ]]; then
+    # shellcheck disable=SC1090
+    source "$backup"
+    case "$DAK_BACKEND" in
+      gnome) gsettings set org.gnome.desktop.interface cursor-theme "$DAK_OLD_THEME" || true;;
+      xfce) xfconf-query -c xsettings -p /Gtk/CursorThemeName --create --type string --set "$DAK_OLD_THEME" || true;;
+      kde) kwriteconfig6 --file "$HOME/.config/kcminputrc" --group Mouse --key cursorTheme "$DAK_OLD_THEME" || true;;
+    esac
+    rm -f "$backup"
+  fi
+  rm -rf "$target"; echo "Removed DAK Signal; saved host cursor setting restored when available."; exit 0
+fi
+source_dir="$root/dist/linux/$name"
+[[ -d "$source_dir/cursors" && -f "$source_dir/index.theme" ]] || { echo "Build assets first with tools/build_theme.py." >&2; exit 1; }
+mkdir -p "$(dirname "$target")"; rm -rf "$target"; cp -a "$source_dir" "$target"
+if [[ "$mode" == install ]]; then echo "Installed DAK Signal for this user. Run --apply to activate."; exit 0; fi
+mkdir -p "$(dirname "$backup")"
+[[ ! -e "$backup" ]] || { echo "Backup exists; uninstall first."; exit 1; }
+quote(){ printf "%q" "$1"; }
+if command -v gsettings >/dev/null 2>&1 && gsettings list-keys org.gnome.desktop.interface 2>/dev/null | grep -qx cursor-theme; then
+  old="$(gsettings get org.gnome.desktop.interface cursor-theme | tr -d "'\"")"
+  printf 'DAK_BACKEND=gnome\nDAK_OLD_THEME=%s\n' "$(quote "$old")" > "$backup"
+  gsettings set org.gnome.desktop.interface cursor-theme "$name"
+elif command -v xfconf-query >/dev/null 2>&1; then
+  old="$(xfconf-query -c xsettings -p /Gtk/CursorThemeName 2>/dev/null || true)"
+  printf 'DAK_BACKEND=xfce\nDAK_OLD_THEME=%s\n' "$(quote "$old")" > "$backup"
+  xfconf-query -c xsettings -p /Gtk/CursorThemeName --create --type string --set "$name"
+elif command -v kwriteconfig6 >/dev/null 2>&1; then
+  old="$(kreadconfig6 --file "$HOME/.config/kcminputrc" --group Mouse --key cursorTheme 2>/dev/null || true)"
+  printf 'DAK_BACKEND=kde\nDAK_OLD_THEME=%s\n' "$(quote "$old")" > "$backup"
+  kwriteconfig6 --file "$HOME/.config/kcminputrc" --group Mouse --key cursorTheme "$name"
+else
+  rm -f "$backup"; echo "Installed. Select DAK-Signal in desktop mouse settings."; exit 0
+fi
+echo "Activated DAK Signal; some desktop sessions need sign-out/in."
