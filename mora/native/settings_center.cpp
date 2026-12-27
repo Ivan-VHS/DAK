@@ -149,6 +149,13 @@ void signalCursorCompositors()
             value == static_cast<qlonglong>(getpid())) {
             continue;
         }
+        QFile processCommand(QDir(QStringLiteral("/proc"))
+            .filePath(QString::number(value) + QStringLiteral("/cmdline")));
+        if (!processCommand.open(QIODevice::ReadOnly)) continue;
+        const QByteArray command = processCommand.readAll();
+        if (!command.contains("duckos-mora-x11") && !command.contains("dak-compositor")) {
+            continue;
+        }
         (void)kill(static_cast<pid_t>(value), SIGHUP);
     }
 #endif

@@ -411,6 +411,7 @@ static void unmanage(Window window, bool destroyed) {
                 XReparentWindow(display, client->window, root, client->x, client->y);
             }
             if (client->frame) {
+                XUndefineCursor(display, client->frame);
                 XDestroyWindow(display, client->frame);
             }
             if (client->window) XUndefineCursor(display, client->window);
@@ -755,8 +756,10 @@ static void cleanup(void) {
             set_wm_state(client->window, NormalState);
         }
         if (client->frame) {
+            XUndefineCursor(display, client->frame);
             XDestroyWindow(display, client->frame);
         }
+        if (client->window) XUndefineCursor(display, client->window);
         free(client);
         client = next;
     }

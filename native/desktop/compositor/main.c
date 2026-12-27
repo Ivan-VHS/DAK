@@ -418,7 +418,6 @@ static void new_output(struct wl_listener *listener, void *data)
         return;
     }
 
-    wlr_output_create_global(wlr_output, server->display);
     struct duckos_output *output = calloc(1, sizeof(*output));
     if (output == NULL) {
         wlr_log(WLR_ERROR, "out of memory while adding output");
@@ -491,7 +490,7 @@ static bool initialize_server(struct duckos_server *server)
         return false;
     }
 
-    server->output_layout = wlr_output_layout_create();
+    server->output_layout = wlr_output_layout_create(server->display);
     server->scene = wlr_scene_create();
     if (server->scene == NULL || server->output_layout == NULL) {
         wlr_log(WLR_ERROR, "could not create scene/output layout");
