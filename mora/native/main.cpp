@@ -475,10 +475,11 @@ public:
                 return plan;
             }
             const QString bootstrap = QStringLiteral(
-                "import runpy,sys; "
-                "raise SystemExit('Builder-UPT requires Python 3.11+') if sys.version_info < (3,11) else None; "
-                "import tkinter; "
-                "sys.path.insert(0,sys.argv[1]); "
+                "import runpy,sys\n"
+                "if sys.version_info < (3,11):\n"
+                "    raise SystemExit('Builder-UPT requires Python 3.11+')\n"
+                "import tkinter\n"
+                "sys.path.insert(0,sys.argv[1])\n"
                 "runpy.run_path(sys.argv[2],run_name='__main__')"
             );
             plan.program = interpreter;
