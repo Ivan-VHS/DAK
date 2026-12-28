@@ -55,7 +55,7 @@ x11-compositor:
 	@test -n "$(X11_LIBS)" || { echo "x11-compositor: install pkg-config and X11 Composite/Damage/Render/Fixes development packages" >&2; exit 1; }
 	mkdir -p $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow $(X11_CFLAGS) \
-		native/mora-x11.c -o $(BUILD)/duckos-mora-x11 $(X11_LIBS)
+		native/mora-x11.c foundation/mora_window_constraints.c -o $(BUILD)/duckos-mora-x11 $(X11_LIBS)
 
 session:
 	mkdir -p $(BUILD)

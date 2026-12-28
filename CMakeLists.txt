@@ -194,6 +194,24 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     )
 endif()
 
+
+# Safe logical dimensions for Mora X11 client windows, tested without an X server.
+add_library(dak_mora_window_constraints STATIC
+    foundation/mora_window_constraints.c
+    foundation/mora_window_constraints.h
+)
+target_include_directories(dak_mora_window_constraints PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_mora_window_constraints PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_mora_window_constraints PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_mora_window_constraints PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -689,6 +707,17 @@ add_subdirectory(projects/potreby)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
+
+if(BUILD_TESTING)
+    add_executable(dak_mora_window_constraints_tests tests/test_mora_window_constraints.c)
+    target_link_libraries(dak_mora_window_constraints_tests PRIVATE dak_mora_window_constraints)
+    if(MSVC)
+        target_compile_options(dak_mora_window_constraints_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mora_window_constraints_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-mora-window-constraints COMMAND dak_mora_window_constraints_tests)
+endif()
 
 if(BUILD_TESTING)
 

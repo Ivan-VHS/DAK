@@ -43,6 +43,19 @@ static void test_transfer_range_edges(void) {
     assert(dak_syscall_validate_arguments(1u, 0u, USER_LIMIT, 1u,
         USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_INVALID_ARGUMENT);
 }
+static void test_path_argument_bounds(void) {
+    assert(dak_syscall_validate_arguments(3u, 0x1000u, MAX_PATH, 0u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_OK);
+    assert(dak_syscall_validate_arguments(3u, 0x1000u, MAX_PATH + 1u, 0u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_INVALID_ARGUMENT);
+    assert(dak_syscall_validate_arguments(3u, 0u, 1u, 0u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_INVALID_ARGUMENT);
+    assert(dak_syscall_validate_arguments(3u, USER_LIMIT - MAX_PATH + 1u, MAX_PATH, 0u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_INVALID_ARGUMENT);
+    assert(dak_syscall_validate_arguments(3u, UINT64_MAX - 2u, MAX_PATH, 0u,
+        USER_LIMIT, MAX_TRANSFER, MAX_PATH) == DAK_SYSCALL_POLICY_INVALID_ARGUMENT);
+}
+
 static void test_future_and_unknown_numbers_are_not_dispatched(void) {
     const dak_syscall_descriptor *planned = dak_syscall_lookup(10u);
     assert(planned != NULL && planned->maturity == DAK_SYSCALL_MATURITY_PLANNED);
@@ -56,6 +69,7 @@ static void test_future_and_unknown_numbers_are_not_dispatched(void) {
 int main(void) {
     test_live_syscalls();
     test_transfer_range_edges();
+    test_path_argument_bounds();
     test_future_and_unknown_numbers_are_not_dispatched();
     return 0;
 }
