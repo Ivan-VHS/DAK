@@ -47,6 +47,28 @@ class DAKSovereignArchitectureTests(unittest.TestCase):
         self.assertIn("not persistent snapshot storage", spec)
         self.assertIn("live telemetry and qualified hardware adapters", spec)
 
+    def test_primary_ci_display_names_use_dak_identity(self) -> None:
+        workflow_paths = (
+            ".github/workflows/duck-dualboot-qemu.yml",
+            ".github/workflows/duck-ecosystem-map.yml",
+            ".github/workflows/duck-everyday.yml",
+            ".github/workflows/duck-installer-qa.yml",
+            ".github/workflows/duck-native-desktop-core.yml",
+            ".github/workflows/abi.yml",
+            ".github/workflows/dabi64.yml",
+            ".github/workflows/full-system-roadmap.yml",
+        )
+        for relative_path in workflow_paths:
+            with self.subTest(path=relative_path):
+                workflow = (ROOT / relative_path).read_text(encoding="utf-8")
+                display_name = next(
+                    line for line in workflow.splitlines() if line.startswith("name:")
+                )
+                self.assertIn("DAK", display_name)
+                self.assertNotRegex(
+                    display_name, re.compile(r"\\bDuck", re.IGNORECASE)
+                )
+
     def test_integration_references_resolve_to_existing_sources(self) -> None:
         paths = (
             "foundation/product_identity.h",
