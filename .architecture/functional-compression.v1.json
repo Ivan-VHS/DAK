@@ -1,0 +1,112 @@
+{
+  "schema": "ivhs.functional-compression.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "status": "target-contract-added; source-refactor-pending-callgraph-and-parity-audit",
+  "goal": "Expose exactly four orchestration mechanisms while preserving specialized leaf handlers and all current behavior.",
+  "api_contract": {
+    "resolve": "resolve(input, context) -> ResolvedInput | Diagnostic",
+    "plan": "plan(resolved, operation, budget) -> ExecutionPlan | Diagnostic",
+    "execute": "execute(plan, backend) -> ExecutionResult | Diagnostic",
+    "commit": "commit(result, target, telemetry) -> CommitReceipt | Diagnostic"
+  },
+  "mechanisms": [
+    {
+      "id": "resolve",
+      "api": "resolve(input, context)",
+      "responsibility": "Канонизировать boot/platform descriptors, target, DABI64 contracts, capabilities, process/service requests и validated handles.",
+      "absorbs": [
+        "boot-info validation",
+        "ABI decoding",
+        "target/capability lookup",
+        "syscall input validation",
+        "service request normalization"
+      ],
+      "owner_paths": [
+        "DAK/kernel/",
+        "DAK/drivers/",
+        "DAK/platform/",
+        "DAK/module_abi.py",
+        "contracts/"
+      ]
+    },
+    {
+      "id": "plan",
+      "api": "plan(input, context)",
+      "responsibility": "Построить resource/execution plan для memory mapping, scheduling, IPC, driver/service routing и desktop session.",
+      "absorbs": [
+        "memory-region planning",
+        "scheduling/admission",
+        "process/IPC plans",
+        "device/service graph",
+        "budget and fallback selection"
+      ],
+      "owner_paths": [
+        "DAK/kernel/",
+        "DAK/drivers/",
+        "DAK/nexus/",
+        "DAK/gpu/",
+        ".architecture/"
+      ]
+    },
+    {
+      "id": "execute",
+      "api": "execute(input, context)",
+      "responsibility": "Выполнить kernel, memory, scheduler, syscall, driver и service handlers через явные ABI/backend boundaries.",
+      "absorbs": [
+        "VM and physical memory operations",
+        "process/thread lifecycle",
+        "scheduler",
+        "syscall dispatch",
+        "driver ABI",
+        "compositor/service execution"
+      ],
+      "owner_paths": [
+        "DAK/kernel/",
+        "DAK/drivers/",
+        "DAK/graphics/",
+        "DAK/compat/",
+        "DAK/nexus/"
+      ]
+    },
+    {
+      "id": "commit",
+      "api": "commit(input, context)",
+      "responsibility": "Зафиксировать допустимые state transitions, IPC replies, event/telemetry records и persistent outputs через соответствующий authority.",
+      "absorbs": [
+        "state transition commit",
+        "handle/resource release",
+        "event emission",
+        "telemetry",
+        "install/session receipts"
+      ],
+      "owner_paths": [
+        "DAK/kernel/",
+        "DAK/desktop/",
+        "DAK/services/",
+        "DAK/cli.py",
+        "tests/"
+      ]
+    }
+  ],
+  "guards": [
+    "Kernel implementation не зависит от hosted UI/runtime; desktop не знает kernel internals.",
+    "DABI64, driver ABI, syscall ABI и serialized formats versioned и backwards-compatible.",
+    "Privileged mutation идёт только через отдельную capability authority; planning сам по себе ничего не меняет.",
+    "CPU/GPU/architecture-specific handlers остаются отдельными backend implementations."
+  ],
+  "migration_sequence": [
+    "Inventory exported functions and actual callers; classify wrappers, configuration data and leaf algorithms.",
+    "Move repeated formats, presets, thresholds, units and profiles into typed declarative registries.",
+    "Route public operations through the four orchestration mechanisms; retain domain-specific handlers behind them.",
+    "Add old/new parity tests for success, boundary, failure, determinism and compatibility cases.",
+    "Remove duplicate public implementations only after zero-caller proof and passing CI."
+  ],
+  "acceptance": [
+    "There are four public orchestration entry points; internal leaf handlers may be numerous and specialized.",
+    "No mode-flag mega-function, 300-line branch or generic untyped argument bag is introduced.",
+    "Existing API/ABI, serialized forms, identifiers and user-visible behavior are preserved.",
+    "Planning is deterministic and side-effect-free unless the domain explicitly defines a later commit stage.",
+    "Tests and CI validate each stage independently."
+  ]
+}
