@@ -1,0 +1,176 @@
+{
+  "schema": "ecosystem-foundation.profile.v1",
+  "version": 1,
+  "repository": {
+    "name": "DAK",
+    "full_name": "Ivan-VHS/DAK",
+    "kind": "Duck operating-system and repository integration host",
+    "subtitle": "Boot · Kernel · DABI64 · Services · Mora · Media"
+  },
+  "ownership": {
+    "primary_owner": "DAK",
+    "rule": "One canonical owner per subsystem; consumers use versioned adapters."
+  },
+  "media": {
+    "role": "native_os_media_service_owner",
+    "ownership": [
+      "Own native media-service lifecycle, permissions, IPC and buffer transport",
+      "Define DABI64 media-service ABI and device capability boundaries",
+      "Expose approved playback/decode services to first-party applications"
+    ],
+    "consumes": [
+      "Media evidence, artifacts and adapter manifests from domain owners"
+    ],
+    "built_in_foundation_capabilities": [
+      "media-header-probe",
+      "integer-pcm-wav-decode",
+      "pcm16-wav-encode",
+      "bounded-linear-resampling",
+      "packet-timestamp-model",
+      "playback-transport-state-core"
+    ],
+    "host_required": [
+      "Kernel-level codec decode before isolated user-space services exist",
+      "Unprivileged device access",
+      "Bundled codecs without license and conformance review",
+      "Treating federated source presence as runtime integration"
+    ],
+    "honesty_rule": "PCM WAV is the only built-in codec path; other codecs, containers, muxing and physical output require installed, conformance-tested host adapters."
+  },
+  "cross_platform": {
+    "foundation_targets": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "product_targets": {
+      "Duck": "native OS service target",
+      "Windows": "host tools and compatibility",
+      "Linux": "development/host validation",
+      "macOS": "host development only"
+    }
+  },
+  "subsystems": [
+    {
+      "id": "boot",
+      "title": "Boot and platform",
+      "domain": "platform"
+    },
+    {
+      "id": "kernel",
+      "title": "Kernel substrate",
+      "domain": "kernel"
+    },
+    {
+      "id": "abi",
+      "title": "DABI64 and native contracts",
+      "domain": "abi"
+    },
+    {
+      "id": "services",
+      "title": "User-space services",
+      "domain": "services"
+    },
+    {
+      "id": "media_service",
+      "title": "Duck media services",
+      "domain": "media"
+    },
+    {
+      "id": "mora",
+      "title": "Mora desktop shell",
+      "domain": "ui"
+    },
+    {
+      "id": "federation",
+      "title": "Source federation",
+      "domain": "integration"
+    }
+  ],
+  "main_functions": [
+    {
+      "id": "probe_platform",
+      "action": "Probe host and target",
+      "status": "declared-contract"
+    },
+    {
+      "id": "load_backend",
+      "action": "Load approved media backend",
+      "status": "declared-contract"
+    },
+    {
+      "id": "open_media_session",
+      "action": "Open media session",
+      "status": "declared-contract"
+    },
+    {
+      "id": "route_audio",
+      "action": "Route audio output",
+      "status": "declared-contract"
+    },
+    {
+      "id": "schedule_video",
+      "action": "Schedule video frames",
+      "status": "declared-contract"
+    },
+    {
+      "id": "expose_api",
+      "action": "Expose DABI64 media ABI",
+      "status": "declared-contract"
+    },
+    {
+      "id": "verify_artifacts",
+      "action": "Verify media artifacts",
+      "status": "declared-contract"
+    }
+  ],
+  "integrations": [
+    "VentuSample owns audio DSP; Duck owns system audio device and media session services.",
+    "Reaper owns DABI64 compiler target semantics.",
+    "DIND owns production jobs and uses explicit host adapter permissions.",
+    "OPlague owns supported host-driver inspection workflows."
+  ],
+  "verification": {
+    "build_or_check": [
+      "python tools/federate_repositories.py status --json",
+      "python -m unittest tests.test_repository_federation -v"
+    ],
+    "foundation_tests": "python -m unittest discover -s ecosystem-foundation/tests -v"
+  },
+  "observability": {
+    "enabled": false,
+    "mode": "local",
+    "file": ".ecosystem-foundation/events.jsonl",
+    "collect_source_contents": false,
+    "network_export": false
+  },
+  "analysis": {
+    "exclude_dirs": [
+      "source-portfolio",
+      "vendor",
+      "generated",
+      "artifacts",
+      "coverage",
+      "CMakeFiles"
+    ],
+    "max_files": 30000,
+    "max_file_bytes": 8388608
+  },
+  "improvement_policy": {
+    "default": "preview-only",
+    "apply_requires_explicit_flag": true,
+    "backup_directory": ".ecosystem-foundation/backups",
+    "safe_extensions": [
+      ".json",
+      ".md",
+      ".txt",
+      ".toml",
+      ".yaml",
+      ".yml",
+      ".ini",
+      ".cfg"
+    ],
+    "source_code_rewrite": "disabled-without-native-parser-and-formatter",
+    "automatic_merge": "forbidden"
+  }
+}
