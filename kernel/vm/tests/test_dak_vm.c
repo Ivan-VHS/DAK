@@ -27,6 +27,8 @@ typedef struct fake_mapping {
 
 typedef struct fake_page_tables {
     fake_mapping mappings[TEST_MAPPING_COUNT];
+    uint32_t map_calls;
+    uint32_t fail_on_map_call;
 } fake_page_tables;
 
 static int fake_frame_index(uint64_t physical_address)
@@ -113,8 +115,13 @@ static int fake_map_page(
 )
 {
     fake_page_tables *tables = (fake_page_tables *)opaque;
-    if (tables == NULL || fake_find_mapping(tables, virtual_address) != NULL)
+    if (tables == NULL) return 0;
+    ++tables->map_calls;
+    if (tables->fail_on_map_call != 0u &&
+        tables->map_calls == tables->fail_on_map_call) {
         return 0;
+    }
+    if (fake_find_mapping(tables, virtual_address) != NULL) return 0;
     for (uint32_t i = 0u; i < TEST_MAPPING_COUNT; ++i) {
         fake_mapping *mapping = &tables->mappings[i];
         if (mapping->used != 0u) continue;
@@ -291,6 +298,18 @@ static void test_demand_cow_oom_and_release(void)
     ) == DAK_VM_OUT_OF_MEMORY);
     memory.fail_allocations = 0u;
     assert(fake_find_mapping(&parent_tables, UINT64_C(0x40001000)) == NULL);
+
+    /* A failed child map rolls back earlier mappings and parent COW protection. */
+    child_tables.fail_on_map_call = 2u;
+    assert(dak_vm_space_clone_cow(&parent, &child) == DAK_VM_PROVIDER_ERROR);
+    assert(child.mapping_count == 0u && child.region_count == 0u);
+    parent_private = fake_find_mapping(&parent_tables, UINT64_C(0x40000000));
+    assert(parent_private != NULL);
+    assert((parent_private->protection & DAK_VM_PROT_WRITE) != 0u);
+    assert(dak_vm_manager_get_stats(&manager, &stats) == DAK_VM_OK);
+    assert(stats.shared_references == 0u);
+    child_tables.fail_on_map_call = 0u;
+    child_tables.map_calls = 0u;
 
     /* Clone maps the same physical pages read-only for private writable VMAs. */
     assert(dak_vm_space_clone_cow(&parent, &child) == DAK_VM_OK);
