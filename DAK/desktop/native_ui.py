@@ -50,7 +50,7 @@ class DesktopWindow:
         style.configure("Muted.TLabel", foreground=COLORS["muted"])
         style.configure("Title.TLabel", foreground=COLORS["accent"], font=("Segoe UI Semibold", 22))
         style.configure("TButton", padding=(14, 10), background=COLORS["raised"], foreground=COLORS["text"], bordercolor=COLORS["border"])
-        style.map("TButton", background=[("active", COLORS["accent"])], foreground=[("active", COLORS["accent_text"])])
+        style.map("TButton", background=[("disabled", COLORS["raised"]), ("pressed", COLORS["accent"]), ("active", COLORS["accent"])], foreground=[("disabled", COLORS["muted"]), ("pressed", COLORS["accent_text"]), ("active", COLORS["accent_text"])])
         style.configure("Accent.TButton", padding=(16, 10), background=COLORS["accent"], foreground=COLORS["accent_text"], font=("Segoe UI Semibold", 10))
         style.configure("TNotebook", background=COLORS["background"], borderwidth=0)
         style.configure("TNotebook.Tab", padding=(18, 11), background=COLORS["raised"], foreground=COLORS["text"])
@@ -78,7 +78,16 @@ class DesktopWindow:
         style.configure("TLabelframe", background=COLORS["background"], bordercolor=COLORS["border"])
         style.configure("TLabelframe.Label", background=COLORS["background"], foreground=COLORS["accent"], font=("Segoe UI Semibold", 10))
         style.configure("TSeparator", background=COLORS["border"])
-        style.configure("TScrollbar", background=COLORS["raised"], troughcolor=COLORS["background"], bordercolor=COLORS["background"], arrowsize=12)
+        style.configure("TEntry", fieldbackground=COLORS["surface"], foreground=COLORS["text"], insertcolor=COLORS["accent"], bordercolor=COLORS["border"], padding=(10, 8), focusthickness=2)
+        style.map("TEntry", bordercolor=[("focus", COLORS["accent"])], fieldbackground=[("disabled", COLORS["raised"])])
+        style.configure("TCombobox", fieldbackground=COLORS["surface"], background=COLORS["raised"], foreground=COLORS["text"], arrowcolor=COLORS["accent"], bordercolor=COLORS["border"], padding=(9, 7))
+        style.map("TCombobox", fieldbackground=[("readonly", COLORS["surface"]), ("disabled", COLORS["raised"])], foreground=[("readonly", COLORS["text"]), ("disabled", COLORS["muted"])], selectbackground=[("readonly", COLORS["raised"])], selectforeground=[("readonly", COLORS["text"])])
+        style.configure("TCheckbutton", background=COLORS["background"], foreground=COLORS["text"], padding=(6, 6), indicatorcolor=COLORS["raised"])
+        style.map("TCheckbutton", foreground=[("disabled", COLORS["muted"]), ("active", COLORS["accent"])], indicatorcolor=[("selected", COLORS["accent"]), ("active", COLORS["raised"])])
+        style.configure("TRadiobutton", background=COLORS["background"], foreground=COLORS["text"], padding=(6, 6), indicatorcolor=COLORS["raised"])
+        style.map("TRadiobutton", foreground=[("disabled", COLORS["muted"]), ("active", COLORS["accent"])], indicatorcolor=[("selected", COLORS["accent"])])
+        style.configure("TProgressbar", background=COLORS["accent"], troughcolor=COLORS["raised"], bordercolor=COLORS["border"], thickness=8)
+        style.configure("TScrollbar", gripcount=0, background=COLORS["raised"], troughcolor=COLORS["background"], bordercolor=COLORS["background"], arrowsize=12)
 
 
     def _build(self) -> None:
