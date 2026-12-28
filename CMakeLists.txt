@@ -1109,6 +1109,7 @@ if(DAK_BUILD_NATIVE_MORA)
             )
             install(FILES
                 mora/apps.json
+                mora/system-modules.v1.json
                 mora/theme.json
                 mora/shell_contract.rpr
                 mora/experience_shell.rpr

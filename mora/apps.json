@@ -7,6 +7,15 @@
   },
   "built_in_apps": [
     {
+      "id": "dak-system",
+      "name": "DAK System",
+      "category": "system",
+      "panel": "mora/app.js#dak-system",
+      "visibility": "primary",
+      "composition": "one-application-many-internal-modules",
+      "maturity": "unified-mora-system-center"
+    },
+    {
       "id": "cockos",
       "name": "Cockos",
       "category": "audio",
@@ -483,5 +492,12 @@
       "maturity": "optional_native_runtime",
       "scope": "ONNX Runtime CPU session by optional SDK; optional DirectML and ORT 1.22+ plugin EP selection for GPU/NPU with explicit trust prompt and CPU fallback"
     }
-  ]
+  ],
+  "desktop_composition": {
+    "schema": "dak.mora.desktop-composition.v1",
+    "primary_application": "dak-system",
+    "top_level_applications": 1,
+    "module_catalog": "mora/system-modules.v1.json",
+    "rule": "All first-party tools and repository workbenches are internal modules; process and privilege boundaries remain explicit."
+  }
 }

@@ -17,6 +17,7 @@ import {
 const DAK_ACCENT = "#FFD700";
 
 const appDefinitions = {
+  "dak-system": { name: "DAK System", subtitle: "Единый центр управления ОС", color: DAK_ACCENT, glyph: "D" },
   cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
   kavun: { name: "Kavun", subtitle: "Фотографии", color: DAK_ACCENT, glyph: "◒" },
   kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴" },
@@ -63,11 +64,12 @@ let toastTimeout = null;
 
 let preferences = loadPreferences();
 let pendingIntentPlan = null;
+let dakSystemRegistry = null;
 
 const LOCALE_KEY = "DAK.mora.locale.v1";
 const LOCALE_TEXT = {
-  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"34 ПРИЛОЖЕНИЯ И ИНСТРУМЕНТА", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
-  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"34 个应用与工具", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
+  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"1 СИСТЕМНОЕ ПРИЛОЖЕНИЕ", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
+  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"1 个系统应用", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
 };
 function readLocale() {
   try { const value = localStorage.getItem(LOCALE_KEY); return value === "zh-CN" || value === "ru-RU" ? value : "ru-RU"; }
@@ -94,10 +96,10 @@ function setLocale(locale) {
   currentLocale = locale;
   applyChromeLocale();
   updateClock();
-  const control = windowLayer.querySelector('[data-window="workspace"]');
+  const control = findDakSystemPanelWindow("workspace");
   if (control) control.querySelector(".window-body").innerHTML = panelMarkup("workspace");
   updateWorkspacePanel();
-  const sparrow = windowLayer.querySelector('[data-window="red-sparrow"]');
+  const sparrow = findDakSystemPanelWindow("red-sparrow");
   if (sparrow) {
     const note = sparrow.querySelector("[data-red-sparrow-note]")?.value || "";
     sparrow.querySelector(".window-body").innerHTML = redSparrowPanelMarkup();
@@ -190,7 +192,7 @@ function executeApprovedPlan() {
 
   persistPreferences();
   pendingIntentPlan = null;
-  const agentWindow = windowLayer.querySelector('[data-window="mora-ai"]');
+  const agentWindow = findDakSystemPanelWindow("mora-ai");
   if (agentWindow) {
     renderIntentPlan(agentWindow, null);
     agentWindow.querySelector("[data-intent-status]").textContent = "Подтверждённые локальные настройки применены.";
@@ -200,12 +202,13 @@ function executeApprovedPlan() {
 }
 
 function setRecoveryStatus(message) {
-  const status = windowLayer.querySelector('[data-window="updates"] [data-recovery-status]');
+  const owner = findDakSystemPanelWindow("updates");
+  const status = owner && owner.querySelector("[data-recovery-status]");
   if (status) status.textContent = message;
 }
 
 function updateSecurityPanel() {
-  const panel = windowLayer.querySelector('[data-window="security"]');
+  const panel = findDakSystemPanelWindow("security");
   if (!panel) return;
   panel.querySelectorAll("[data-capability]").forEach((button) => {
     const enabled = preferences.permissions[button.dataset.capability] === true;
@@ -215,7 +218,7 @@ function updateSecurityPanel() {
 }
 
 function updateWorkspacePanel() {
-  const panel = windowLayer.querySelector('[data-window="workspace"]');
+  const panel = findDakSystemPanelWindow("workspace");
   if (!panel) return;
   const localeSelect = panel.querySelector("[data-locale-select]");
   if (localeSelect) localeSelect.value = currentLocale;
@@ -731,6 +734,8 @@ function panelMarkup(appId) {
         '<p class="window-copy">Браузерная DAK показывает только точку входа. Она не изображает системный монитор, оконный менеджер или привилегированный доступ.</p>';
     case "mora-commons":
       return commonsPanelMarkup();
+    case "dak-system":
+      return dakSystemPanelMarkup();
     case "mora-ai":
       return '<p class="window-kicker">MORA INTENT ENGINE · ЛОКАЛЬНЫЙ РЕЖИМ</p>' +
         '<h2 class="window-heading">Сформулируйте задачу</h2>' +
@@ -861,6 +866,112 @@ async function initRedSparrowPanel(appWindow) {
   }
 }
 
+
+function dakSystemEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[character]);
+}
+
+function dakSystemPanelMarkup() {
+  return '<div class="dak-system-home">' +
+    '<div class="dak-system-hero"><span class="window-kicker">DAK OS / MORA SYSTEM CENTER</span>' +
+    '<h2>Одна система. Единая точка управления.</h2>' +
+    '<p>Системные инструменты и проекты экосистемы собраны в одном приложении. Разделы открываются внутри этого окна; внешние проекты остаются отдельными пользовательскими компонентами и запускаются только по явному действию.</p>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>Каталог модулей не является доказательством готовности ядра, драйверов или внешних бинарных файлов.</span></div></div>' +
+    '<div class="dak-system-toolbar"><input type="search" maxlength="100" data-dak-system-search placeholder="Найти раздел, проект или инструмент…" aria-label="Поиск разделов DAK System">' +
+    '<span class="dak-system-state" data-dak-system-count>Загрузка каталога…</span></div>' +
+    '<div data-dak-system-content aria-live="polite"><div class="system-notice">Читаю локальный реестр модулей DAK System…</div></div>' +
+    '<p class="window-copy">Все действия остаются в пользовательском контексте. Нет автоматического запуска, произвольного shell или неявного повышения привилегий.</p></div>';
+}
+
+async function initializeDakSystemPanel(appWindow) {
+  const content = appWindow.querySelector("[data-dak-system-content]");
+  const search = appWindow.querySelector("[data-dak-system-search]");
+  const count = appWindow.querySelector("[data-dak-system-count]");
+  if (!content || !search || !count) return;
+  try {
+    if (!dakSystemRegistry) {
+      const response = await fetch("./system-modules.v1.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const registry = await response.json();
+      if (registry.schema !== "dak.mora.system-modules.v1" ||
+          registry.version !== 1 || !Array.isArray(registry.sections) ||
+          !Array.isArray(registry.modules) || registry.modules.length > 64) {
+        throw new Error("Неподдерживаемая схема реестра модулей.");
+      }
+      dakSystemRegistry = registry;
+    }
+    const render = () => {
+      const query = search.value.trim().toLocaleLowerCase("ru-RU");
+      let visible = 0;
+      const groups = [];
+      for (const section of dakSystemRegistry.sections) {
+        const entries = dakSystemRegistry.modules.filter((module) =>
+          module.section === section.id &&
+          (!query || [module.name, module.description, module.repository, module.status_note]
+            .filter(Boolean).join(" ").toLocaleLowerCase("ru-RU").includes(query))
+        );
+        if (!entries.length) continue;
+        visible += entries.length;
+        groups.push('<section class="dak-system-section"><h3>' +
+          dakSystemEscape(section.name) + '</h3><div class="dak-system-grid">' +
+          entries.map((module) => '<button class="dak-system-module" type="button" data-system-module="' +
+            dakSystemEscape(module.id) + '"><strong>' + dakSystemEscape(module.name) +
+            '</strong><small>' + dakSystemEscape(module.description) +
+            '</small><span class="dak-system-state">' + dakSystemEscape(module.maturity) +
+            '</span></button>').join("") + '</div></section>');
+      }
+      content.innerHTML = groups.join("") || '<div class="system-notice">Ничего не найдено.</div>';
+      count.textContent = visible + " внутренних модулей";
+    };
+    search.addEventListener("input", render);
+    render();
+  } catch (error) {
+    count.textContent = "Реестр недоступен";
+    content.innerHTML = '<div class="system-notice warning">Не удалось прочитать локальный каталог: ' +
+      dakSystemEscape(error instanceof Error ? error.message : "неизвестная ошибка") +
+      '</div><p class="window-copy">Остальные функции не запускаются автоматически.</p>';
+  }
+}
+
+function findDakSystemPanelWindow(moduleId) {
+  const standalone = windowLayer.querySelector('[data-window="' + moduleId + '"]');
+  if (standalone) return standalone;
+  return Array.from(windowLayer.querySelectorAll('[data-window="dak-system"]'))
+    .find((item) => item.dataset.activeModule === moduleId) || null;
+}
+
+function initializeDakSystemModulePanel(appWindow, moduleId) {
+  if (moduleId === "mora-commons") initializeCommonsPanel(appWindow);
+  if (moduleId === "system-tools") initializeSystemToolsPanel(appWindow);
+  if (moduleId === "red-sparrow") initRedSparrowPanel(appWindow);
+}
+
+function renderDakSystemModule(appWindow, module) {
+  if (!appWindow || !module) return;
+  const body = appWindow.querySelector(".window-body");
+  if (!body) return;
+  const moduleId = module.panel_id || module.id;
+  appWindow.dataset.activeModule = moduleId;
+  const back = '<button class="dak-system-back" type="button" data-system-home>← DAK System</button>';
+  if (module.panel_id && appDefinitions[module.panel_id]) {
+    body.innerHTML = back + panelMarkup(module.panel_id);
+    initializeDakSystemModulePanel(appWindow, module.panel_id);
+    return;
+  }
+  const url = module.repository_url
+    ? '<p><a href="' + dakSystemEscape(module.repository_url) + '" target="_blank" rel="noopener noreferrer">Открыть репозиторий ' + dakSystemEscape(module.repository || "") + ' ↗</a></p>'
+    : "";
+  body.innerHTML = back + '<div class="dak-system-detail"><span class="window-kicker">' +
+    dakSystemEscape(module.maturity || "UNCLASSIFIED") +
+    '</span><h2 class="window-heading">' + dakSystemEscape(module.name) + '</h2><p>' +
+    dakSystemEscape(module.description) + '</p><div class="system-notice warning">' +
+    dakSystemEscape(module.status_note || "Нет подтверждённого исполняемого адаптера.") +
+    '</div>' + url +
+    '<p class="window-copy">Этот модуль отображается в DAK System как интеграционная точка. Каталожная запись или ссылка не означает, что приложение собрано или установлено.</p></div>';
+}
+
 function updateClock() {
   const now = new Date();
   const locale = currentLocale || "ru-RU";
@@ -919,6 +1030,7 @@ function openApp(appId) {
     '<div class="window-body">' + panelMarkup(appId) + '</div>';
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
+  if (appId === "dak-system") initializeDakSystemPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (appId === "system-tools") initializeSystemToolsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
@@ -1054,8 +1166,45 @@ document.addEventListener("click", (event) => {
     return;
   }
 
+  const systemHome = event.target.closest("[data-system-home]");
+  if (systemHome) {
+    const owner = systemHome.closest(".app-window");
+    if (owner && owner.dataset.window === "dak-system") {
+      owner.dataset.activeModule = "dak-system";
+      owner.querySelector(".window-body").innerHTML = panelMarkup("dak-system");
+      initializeDakSystemPanel(owner);
+    }
+    return;
+  }
+
+  const systemModuleButton = event.target.closest("[data-system-module]");
+  if (systemModuleButton) {
+    const owner = systemModuleButton.closest(".app-window");
+    const module = dakSystemRegistry && dakSystemRegistry.modules.find(
+      (item) => item.id === systemModuleButton.dataset.systemModule
+    );
+    if (owner && owner.dataset.window === "dak-system" && module) {
+      renderDakSystemModule(owner, module);
+    }
+    return;
+  }
+
   const opener = event.target.closest("[data-app]");
   if (opener) {
+    const owner = opener.closest(".app-window");
+    if (owner && owner.dataset.window === "dak-system") {
+      const module = dakSystemRegistry && dakSystemRegistry.modules.find(
+        (item) => item.panel_id === opener.dataset.app || item.id === opener.dataset.app
+      );
+      renderDakSystemModule(owner, module || {
+        id: opener.dataset.app,
+        name: appDefinitions[opener.dataset.app]?.name || opener.dataset.app,
+        description: appDefinitions[opener.dataset.app]?.subtitle || "Внутренний раздел DAK System.",
+        panel_id: opener.dataset.app,
+        maturity: "internal-panel"
+      });
+      return;
+    }
     openApp(opener.dataset.app);
     return;
   }
@@ -1071,12 +1220,13 @@ document.addEventListener("click", (event) => {
     const enabled = switchButton.getAttribute("aria-checked") !== "true";
     switchButton.setAttribute("aria-checked", String(enabled));
     const owner = switchButton.closest(".app-window");
-    if (owner && owner.dataset.window === "gloverty") {
+    const activeModule = owner ? (owner.dataset.activeModule || owner.dataset.window) : "";
+    if (owner && activeModule === "gloverty") {
       const active = Array.from(owner.querySelectorAll('.switch[aria-checked="true"]')).length;
       const status = owner.querySelector("[data-scene-status]");
       status.textContent = active ? "Активных сценариев: " + active + ". Реальные устройства не затрагиваются." : "Все сценарии выключены.";
     }
-    if (owner && owner.dataset.window === "unify") {
+    if (owner && activeModule === "unify") {
       const status = owner.querySelector("[data-device-status]");
       status.textContent = "Состояния демонстрационных подключений обновлены. Реальное подключение не выполняется.";
       const state = switchButton.getAttribute("aria-checked") === "true" ? "ПОДКЛЮЧЕНО" : "ОТКЛЮЧЕНО";
