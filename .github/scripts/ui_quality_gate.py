@@ -84,8 +84,11 @@ def normalized_path(raw_path: str) -> str:
 
 
 def is_ui_path(raw_path: str) -> bool:
+    normalized = normalized_path(raw_path)
     path = Path(raw_path.replace("\\", "/"))
     parts = {part.lower() for part in path.parts}
+    if normalized.startswith(".github/scripts/") or path.name.lower() == "ui_quality_gate.py":
+        return False
     if parts & {"tests", "test", "fixtures"}:
         return False
     if parts & UI_DIRECTORIES:
@@ -118,8 +121,12 @@ def is_visual_change(raw_path: str) -> bool:
     if suffix in {".md", ".rst", ".txt"}:
         return False
     return suffix in UI_SOURCE_EXTENSIONS or (
-        suffix == ".json" and bool(THEME_CONFIG_PATH.search(raw_path.replace("\\", "/")))
+        suffix == ".json" and (
+            bool(THEME_CONFIG_PATH.search(raw_path.replace("\\", "/")))
+            or "porog/manifest.json" in normalized_path(raw_path)
+        )
     )
+
 
 def is_screenshot_path(raw_path: str) -> bool:
     path = Path(raw_path.replace("\\", "/"))
@@ -242,6 +249,10 @@ def self_test() -> None:
     assert is_ui_path("ui/2027/pytyliki_view.rpr")
     assert not is_ui_path("src/lexer.c")
     assert not is_ui_path("tests/test_ui_layout.py")
+    assert not is_ui_path(".github/scripts/ui_quality_gate.py")
+    assert not is_visual_change(".github/scripts/ui_quality_gate.py")
+    assert is_ui_path("assets/illustrations/porog/manifest.json")
+    assert not is_visual_change("assets/illustrations/porog/manifest.json")
     assert not is_visual_change("docs/UI_UX_SYSTEM.md")
     assert legacy_path_reason("Ivan-VHS/Pytyliki", "src/win_gui.c")
     assert legacy_path_reason("Ivan-VHS/DAK", "projects/pytyliki/assets/pytyliki-hero.svg")
