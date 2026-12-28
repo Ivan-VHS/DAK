@@ -38,6 +38,7 @@ private:
     void showLauncher(const QString &initialQuery = QString());
     void showQuickSettings();
     void showNotifications();
+    void showSystemCenter();
     void setWorkspace(const QString &workspaceId);
     void updateGreeting();
     void openApplication(const QString &id);

@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v9-ecosystem";
+const CACHE = "mora-shell-v10-dak-system";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const ASSETS = [
   "./core.js",
   "./local-store.js",
   "./apps.json",
+  "./system-modules.v1.json",
   "./system-policy.json",
   "./theme.json",
   "./manifest.webmanifest",

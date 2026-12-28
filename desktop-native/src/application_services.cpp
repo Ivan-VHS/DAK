@@ -133,6 +133,7 @@ bool readObject(const QString &path, QJsonObject *object, QString *error)
 QString nativeActionFor(const QString &id)
 {
     static const QMap<QString, QString> actions{
+        {QStringLiteral("dak-system"), QStringLiteral("dak-system-center")},
         {QStringLiteral("sestem"), QStringLiteral("system-overview")},
         {QStringLiteral("kavun"), QStringLiteral("local-collection")},
         {QStringLiteral("kabon"), QStringLiteral("local-collection")},
@@ -227,6 +228,13 @@ bool ApplicationCatalog::load(const QString &rootPath, ApplicationCatalog *catal
     }
     if (!loaded.addBuiltIns(mora, preinstalled, error) || !loaded.addWorkbenches(workbenches, launchers, error)) return false;
     if (!loaded.addInstalledPackages(error)) return false;
+    const ApplicationInfo *primary = loaded.find(QStringLiteral("dak-system"));
+    if (primary == nullptr || primary->nativeAction != QStringLiteral("dak-system-center")
+        || !primary->launchable) {
+        if (error) *error = QStringLiteral("DAK System must be the single native desktop composition root.");
+        return false;
+    }
+    loaded.desktopApplications_.push_back(*primary);
     *catalog = std::move(loaded);
     return true;
 }
@@ -630,6 +638,7 @@ bool ApplicationCatalog::addInstalledPackages(QString *error)
 }
 
 const QVector<ApplicationInfo> &ApplicationCatalog::applications() const noexcept { return applications_; }
+const QVector<ApplicationInfo> &ApplicationCatalog::desktopApplications() const noexcept { return desktopApplications_; }
 QString ApplicationCatalog::rootPath() const { return rootPath_; }
 const ApplicationInfo *ApplicationCatalog::find(const QString &id) const noexcept
 {

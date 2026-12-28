@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-mora-skin="kungen-sovereign">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#050505">
-  <meta name="description" content="Duck — единый рабочий стол Duck">
-  <title>Duck Desktop — Ivan-VHS</title>
+  <meta name="description" content="DAK — единое системное приложение и рабочий стол Mora">
+  <title>DAK System — Mora</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="kungen-sovereign.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -67,12 +68,12 @@
     </div>
 
     <header class="statusbar">
-      <div class="brand"><span class="brand-mark">m</span><span>Duck</span></div>
+      <div class="brand"><span class="brand-mark">m</span><span>DAK</span></div>
       <div class="active-app" id="active-app" data-i18n="desktop">Рабочий стол</div>
       <div class="system-status" aria-label="Состояние системы" data-i18n-aria="systemStatus">
         <span class="status-item"><span class="status-dot wifi-dot"></span> Wi-Fi</span>
         <span class="status-item battery"><span class="battery-shape"><i></i></span> 86%</span>
-        <button class="status-control" data-app="workspace" aria-label="Открыть параметры системы" data-i18n="system">Система</button>
+        <button class="status-control" data-app="dak-system" aria-label="Открыть DAK System" data-i18n="system">Система</button>
         <span class="status-control theme-control" role="img" aria-label="Единая палитра Duck: чёрный, белый и жёлтый" title="Чёрный · белый · жёлтый">Duck</span>
         <time id="status-time">--:--</time>
       </div>
@@ -89,39 +90,16 @@
         </div>
       </aside>
 
-      <section class="app-area" aria-label="Приложения">
+      <section class="app-area" aria-label="Единое системное приложение DAK">
         <div class="section-heading">
           <div><span class="eyebrow" data-i18n="yourSpace">ВАШЕ ПРОСТРАНСТВО</span><h1 data-i18n="applications">Приложения</h1></div>
-          <span class="tiny-counter" data-i18n="appsCount">34 ПРИЛОЖЕНИЯ И ИНСТРУМЕНТА</span>
+          <span class="tiny-counter" data-i18n="appsCount">1 СИСТЕМНОЕ ПРИЛОЖЕНИЕ</span>
         </div>
         <div class="app-grid" id="app-grid">
-          <button class="app-tile" data-app="cockos" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M5 25h5l4-11 7 23 7-30 7 27 4-9h4" /></svg></span>
-            <span class="app-name">Cockos</span><span class="app-subtitle" data-i18n="audio">Звук и запись</span>
-          </button>
-          <button class="app-tile" data-app="kavun" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M24 7c-3-5-10-5-13 0M24 7c3-5 10-5 13 0"/><path d="M24 8C12 8 5 17 7 28c2 10 10 15 17 15s15-5 17-15C43 17 36 8 24 8Z"/><path d="M24 10v31M11 18l24 16M37 18 13 34"/></svg></span>
-            <span class="app-name">Kavun</span><span class="app-subtitle" data-i18n="photos">Фотографии</span>
-          </button>
-          <button class="app-tile" data-app="kabon" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M29 16c-1.5-2-9-3-10 2-1.1 5 12 3 11 9-.8 5-9 6-13 2M24 11v26"/></svg></span>
-            <span class="app-name">Ka-bon</span><span class="app-subtitle" data-i18n="finance">Финансы</span>
-          </button>
-          <button class="app-tile" data-app="gloverty" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M27 4 10 27h12l-2 17 18-25H25Z"/></svg></span>
-            <span class="app-name">Gloverty</span><span class="app-subtitle" data-i18n="routines">Сценарии</span>
-          </button>
-          <button class="app-tile" data-app="po" style="--accent:#FFE600">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="m30 13-4 13-13 9 4-13Z"/><circle cx="24" cy="24" r="2"/></svg></span>
-            <span class="app-name">Po</span><span class="app-subtitle" data-i18n="compass">Компас</span>
-          </button>
-          <button class="app-tile" data-app="illidia" style="--accent:#2B2200">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M15 15h18c6 0 10 6 11 15 1 8-5 10-10 3l-4-5H18l-4 5c-5 7-11 5-10-3 1-9 5-15 11-15Z"/><path d="M15 20v10M10 25h10M32 22h.1M37 28h.1"/></svg></span>
-            <span class="app-name">Illidia</span><span class="app-subtitle" data-i18n="games">Игры</span>
-          </button>
-          <button class="app-tile" data-app="unify" style="--accent:#2B2200">
-            <span class="app-icon"><svg viewBox="0 0 48 48"><path d="M19 29 14 34a9 9 0 0 1-13-13l8-8a9 9 0 0 1 13 0l3 3M29 19l5-5a9 9 0 0 1 13 13l-8 8a9 9 0 0 1-13 0l-3-3M16 32l16-16"/></svg></span>
-            <span class="app-name">Unify</span><span class="app-subtitle" data-i18n="devices">Устройства</span>
+          <button class="app-tile dak-system-tile" data-app="dak-system" style="--accent:#FFE600">
+            <span class="app-icon"><span class="system-glyph">D</span></span>
+            <span class="app-name">DAK System</span>
+            <span class="app-subtitle">Единый центр управления ОС</span>
           </button>
         </div>
         <div class="system-section-heading extension-section-heading">
@@ -188,14 +166,8 @@
     </div>
 
     <footer class="dock-wrap">
-      <nav class="dock" aria-label="Панель приложений" data-i18n-aria="dock">
-        <button class="dock-item" data-app="cockos" aria-label="Cockos"><span class="dock-glyph">∿</span><i></i></button>
-        <button class="dock-item" data-app="kavun" aria-label="Kavun"><span class="dock-glyph">◒</span><i></i></button>
-        <button class="dock-item" data-app="kabon" aria-label="Ka-bon"><span class="dock-glyph">₴</span><i></i></button>
-        <button class="dock-item" data-app="gloverty" aria-label="Gloverty"><span class="dock-glyph">ϟ</span><i></i></button>
-        <button class="dock-item" data-app="po" aria-label="Po"><span class="dock-glyph">⌖</span><i></i></button>
-        <button class="dock-item" data-app="illidia" aria-label="Illidia"><span class="dock-glyph">⌘</span><i></i></button>
-        <button class="dock-item" data-app="unify" aria-label="Unify"><span class="dock-glyph">∞</span><i></i></button>
+      <nav class="dock" aria-label="Панель DAK System" data-i18n-aria="dock">
+        <button class="dock-item" data-app="dak-system" aria-label="DAK System"><span class="dock-glyph">D</span><i></i></button>
       </nav>
     </footer>
 

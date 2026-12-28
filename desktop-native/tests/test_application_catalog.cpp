@@ -23,6 +23,16 @@ int main(int argc, char *argv[])
         std::cerr << error.toStdString() << '\n';
         return 1;
     }
+    if (catalog.desktopApplications().size() != 1
+        || catalog.desktopApplications().first().id != QStringLiteral("dak-system")) {
+        std::cerr << "Expected exactly one top-level desktop application: DAK System.\\n";
+        return 20;
+    }
+    const ApplicationInfo *system = catalog.find(QStringLiteral("dak-system"));
+    if (!system || !system->launchable || system->nativeAction != QStringLiteral("dak-system-center")) {
+        std::cerr << "DAK System composition root is not launchable.\\n";
+        return 21;
+    }
     if (catalog.applications().size() < 30) {
         std::cerr << "Expected the full Mora historical app registry.\n";
         return 2;

@@ -30,6 +30,7 @@ class ApplicationCatalog final {
 public:
     static bool load(const QString &rootPath, ApplicationCatalog *catalog, QString *error);
     const QVector<ApplicationInfo> &applications() const noexcept;
+    const QVector<ApplicationInfo> &desktopApplications() const noexcept;
     QString rootPath() const;
     const ApplicationInfo *find(const QString &id) const noexcept;
     int launchableCount() const noexcept;
@@ -39,6 +40,7 @@ public:
 private:
     QString rootPath_;
     QVector<ApplicationInfo> applications_;
+    QVector<ApplicationInfo> desktopApplications_;
     bool addBuiltIns(const QJsonObject &mora, const QJsonObject &preinstalled, QString *error);
     bool addWorkbenches(const QJsonObject &workbenches, const QJsonObject &launchers, QString *error);
     bool addInstalledPackages(QString *error);

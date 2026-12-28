@@ -1244,3 +1244,55 @@ input[type="range"] { accent-color: #FFE600; }
 .system-tools-provider-list{display:grid;gap:8px;margin-top:16px}.system-tools-provider-list h3{margin:0;font-size:14px}
 .system-tool-provider strong{font-size:11px;margin-bottom:5px}
 @media(max-width:560px){.system-tools-filters{grid-template-columns:1fr}.system-tools-summary strong{font-size:16px}}
+
+
+/* DAK System: one installed application; tools and repositories are internal modules. */
+#extension-app-grid,
+.extension-section-heading,
+#system-app-grid,
+.system-section-heading,
+.widgets { display:none !important; }
+#app-grid { grid-template-columns:minmax(240px,340px); justify-content:start; }
+.dak-system-tile { min-height:190px; }
+.app-window[data-window="dak-system"] {
+  width:min(1120px,calc(100vw - 32px));
+  height:min(780px,calc(100vh - 96px));
+  max-height:calc(100vh - 96px);
+}
+.app-window[data-window="dak-system"] .window-body { overflow:auto; }
+.dak-system-home { display:grid; gap:18px; }
+.dak-system-hero {
+  padding:20px; border:1px solid var(--mora-edge); border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,230,0,.10),rgba(20,22,24,.96));
+}
+.dak-system-hero h2 { margin:4px 0 8px; font-size:clamp(22px,3vw,34px); }
+.dak-system-hero p { color:var(--mora-muted); line-height:1.55; }
+.dak-system-toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.dak-system-toolbar input {
+  flex:1 1 260px; min-width:0; padding:12px 14px; border:1px solid var(--mora-edge);
+  border-radius:12px; color:inherit; background:#111315;
+}
+.dak-system-section { margin-top:18px; }
+.dak-system-section h3 { margin:0 0 10px; color:var(--mora-gold); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
+.dak-system-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+.dak-system-module {
+  display:flex; flex-direction:column; align-items:stretch; gap:9px; min-width:0; padding:15px;
+  text-align:left; border:1px solid var(--mora-edge); border-radius:15px; background:#121416; color:#fff; cursor:pointer;
+}
+.dak-system-module:hover,.dak-system-module:focus-visible { border-color:var(--mora-gold); outline:none; }
+.dak-system-module strong { font-size:14px; }
+.dak-system-module small { color:var(--mora-muted); line-height:1.45; }
+.dak-system-state { color:var(--mora-gold); font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.dak-system-back {
+  display:inline-flex; align-items:center; gap:8px; margin:0 0 16px; padding:9px 12px;
+  border:1px solid var(--mora-edge); border-radius:10px; background:#141719; color:#fff; cursor:pointer;
+}
+.dak-system-detail { padding:18px; border:1px solid var(--mora-edge); border-radius:16px; background:#121416; }
+.dak-system-detail p { color:var(--mora-muted); line-height:1.6; }
+.dak-system-detail a { color:var(--mora-gold); }
+@media(max-width:700px) {
+  #app-grid { grid-template-columns:minmax(0,1fr); }
+  .app-window[data-window="dak-system"] {
+    width:calc(100vw - 16px); height:calc(100vh - 72px); max-height:calc(100vh - 72px);
+  }
+}

@@ -1109,6 +1109,7 @@ if(DAK_BUILD_NATIVE_MORA)
             )
             install(FILES
                 mora/apps.json
+                mora/system-modules.v1.json
                 mora/theme.json
                 mora/shell_contract.rpr
                 mora/experience_shell.rpr
@@ -1167,5 +1168,3 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND
     )
 endif()
 
-# Host-testable C17 epoch/rollback workbench; Win32 UI is built only on Windows.
-add_subdirectory(src/dak_upgrade)

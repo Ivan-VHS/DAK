@@ -1,0 +1,300 @@
+{
+  "schema": "dak.mora.system-modules.v1",
+  "version": 1,
+  "operating_system": "DAK",
+  "application": {
+    "id": "dak-system",
+    "name": "DAK System",
+    "composition": "single-top-level-app-with-internal-modules",
+    "desktop_entries": 1
+  },
+  "policy": {
+    "one_top_level_application": true,
+    "modules_are_not_desktop_applications": true,
+    "user_initiated_actions_only": true,
+    "no_automatic_build_or_execution": true,
+    "no_implicit_shell": true,
+    "no_automatic_privilege_escalation": true,
+    "source_presence_is_not_runtime_evidence": true,
+    "hardware_and_kernel_actions_require_native_providers": true
+  },
+  "sections": [
+    {
+      "id": "core",
+      "name": "Система",
+      "description": "Состояние ОС, настройка, файлы, безопасность, восстановление и каталог модулей."
+    },
+    {
+      "id": "devices",
+      "name": "Устройства",
+      "description": "Подключения, диагностика и инспекция драйверов."
+    },
+    {
+      "id": "development",
+      "name": "Разработка и доставка",
+      "description": "Язык Reaper, сборка, тестирование и delivery governance."
+    },
+    {
+      "id": "creative",
+      "name": "Творчество и медиа",
+      "description": "Медиатека, визуальная лаборатория и аудио/DSP."
+    },
+    {
+      "id": "games",
+      "name": "Игры",
+      "description": "Игровая библиотека и игровые проекты."
+    },
+    {
+      "id": "knowledge",
+      "name": "Знания и личные инструменты",
+      "description": "Исследования, справочники и локальные пользовательские инструменты."
+    }
+  ],
+  "modules": [
+    {
+      "id": "system-overview",
+      "name": "Состояние DAK",
+      "section": "core",
+      "panel_id": "system-tools",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "kernel",
+      "maturity": "native-panel",
+      "description": "Единая сводка системных контрактов, доступных инструментов и границ зрелости.",
+      "status_note": "Реестр и исходный код не заменяют успешный запуск DAK на целевом оборудовании."
+    },
+    {
+      "id": "first-run",
+      "name": "Настройка Mora",
+      "section": "core",
+      "panel_id": "workspace",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "mora",
+      "maturity": "local-profile",
+      "description": "Язык, рабочее пространство, параметры интерфейса и локальный профиль.",
+      "status_note": "Эти настройки принадлежат оболочке, а не привилегированному ядру."
+    },
+    {
+      "id": "files-archives",
+      "name": "Файлы и архивы",
+      "section": "core",
+      "panel_id": "desktop",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "foundation",
+      "maturity": "partial-user-space",
+      "description": "Точка входа к файловым и архивным пользовательским инструментам.",
+      "status_note": "Архивные вложения не запускаются; полная системная файловая служба проверяется отдельно."
+    },
+    {
+      "id": "security",
+      "name": "Безопасность и разрешения",
+      "section": "core",
+      "panel_id": "security",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "foundation/capability_broker.c",
+      "maturity": "policy-and-ui",
+      "description": "Модель доверия, разрешения и capability-контракты.",
+      "status_note": "Настройки интерфейса не доказывают фактическое enforcement всех разрешений ядром."
+    },
+    {
+      "id": "recovery",
+      "name": "Обновление и восстановление",
+      "section": "core",
+      "panel_id": "updates",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "aur",
+      "maturity": "host-tested-core",
+      "description": "Локальные точки восстановления и подготовка плана обновления.",
+      "status_note": "Host-tested rollback core не означает, что все образы ОС обновляются атомарно."
+    },
+    {
+      "id": "compatibility",
+      "name": "Совместимость и инспекция",
+      "section": "core",
+      "panel_id": "runtime",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "native/process",
+      "maturity": "inspection-and-contracts",
+      "description": "Инспекция PE/ELF и подготовка диагностического плана совместимости.",
+      "status_note": "Полноценный Win32 runtime и запуск EXE в DAK не заявляются готовыми."
+    },
+    {
+      "id": "app-catalogue",
+      "name": "Каталог модулей",
+      "section": "core",
+      "panel_id": "mora-commons",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "catalogs",
+      "maturity": "local-catalogue",
+      "description": "Единый список встроенных модулей, исходных проектов и интеграционных статусов.",
+      "status_note": "Запись в каталоге не равна установленному бинарному пакету."
+    },
+    {
+      "id": "mora-ai",
+      "name": "Mora AI · планы",
+      "section": "core",
+      "panel_id": "mora-ai",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "mora",
+      "maturity": "bounded-local-policy",
+      "description": "Подготовка планов разрешённых локальных действий с подтверждением.",
+      "status_note": "Не запускает произвольный shell и не получает привилегии ядра."
+    },
+    {
+      "id": "proof",
+      "name": "Proof · SHA-256",
+      "section": "core",
+      "panel_id": "provenance",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "mora",
+      "maturity": "local-sha256",
+      "description": "Локальная проверка контрольных сумм выбранных файлов.",
+      "status_note": "Хеш не подтверждает издателя или происхождение без проверки подписи."
+    },
+    {
+      "id": "pytyliki",
+      "name": "Pytyliki · диагностика",
+      "section": "devices",
+      "panel_id": "pytyliki-workbench",
+      "repository": "Ivan-VHS/Pytyliki",
+      "repository_url": "https://github.com/Ivan-VHS/Pytyliki",
+      "source_path": "projects/pytyliki",
+      "maturity": "source-present-user-space",
+      "description": "C11 диагностика хоста, ограниченные измерения, compute и Embedded C инструменты.",
+      "status_note": "В DAK присутствует исходное дерево; это пользовательский слой, не драйвер ядра."
+    },
+    {
+      "id": "oplague",
+      "name": "OPlague · устройства и драйверы",
+      "section": "devices",
+      "panel_id": "oplague-workbench",
+      "repository": "Ivan-VHS/OPlague",
+      "repository_url": "https://github.com/Ivan-VHS/OPlague",
+      "source_path": "projects/oplague",
+      "maturity": "source-present-read-only",
+      "description": "Инспекция устройств, пакетов драйверов, подписей и свидетельств совместимости.",
+      "status_note": "Инвентаризация read-only; установка драйверов и повышение привилегий не включены."
+    },
+    {
+      "id": "reaper",
+      "name": "Reaper · язык и toolchain",
+      "section": "development",
+      "panel_id": "reaper-workbench",
+      "repository": "Ivan-VHS/Reaper",
+      "repository_url": "https://github.com/Ivan-VHS/Reaper",
+      "source_path": "projects/reaper",
+      "maturity": "source-present-user-space",
+      "description": "Язык Reaper, CLI, compiler/toolchain, диагностика и RPR developer workbench.",
+      "status_note": "Reaper остаётся владельцем языка; наличие исходников не доказывает завершённый freestanding compiler."
+    },
+    {
+      "id": "builder-upt",
+      "name": "Builder-UPT · сборка и упаковка",
+      "section": "development",
+      "repository": "Ivan-VHS/Builder-UPT",
+      "repository_url": "https://github.com/Ivan-VHS/Builder-UPT",
+      "maturity": "external-repository-only",
+      "description": "Планирование сборок, проверка toolchain, portable archives и SHA-256 manifests.",
+      "status_note": "Отдельное исходное дерево или установленный адаптер Builder-UPT в текущем DAK не найден."
+    },
+    {
+      "id": "sam",
+      "name": "SAM · delivery governance",
+      "section": "development",
+      "repository": "Ivan-VHS/SAM",
+      "repository_url": "https://github.com/Ivan-VHS/SAM",
+      "source_path": "projects/sam",
+      "maturity": "integration-reference-only",
+      "description": "Политика безопасной доставки, проверка PR, очереди и аудируемые решения.",
+      "status_note": "В DAK есть интеграционная справка; production GitHub actuator и автономные merge-действия не подключены."
+    },
+    {
+      "id": "dind",
+      "name": "DIND · AI film production",
+      "section": "creative",
+      "repository": "Ivan-VHS/DIND",
+      "repository_url": "https://github.com/Ivan-VHS/DIND",
+      "source_path": "source-portfolio/DIND",
+      "maturity": "declared-source-not-found",
+      "description": "Reaper-native work orders для сцен, кадров, анимации, композитинга и доставки.",
+      "status_note": "Federation manifest декларирует путь, но source-portfolio/DIND отсутствует в текущем дереве DAK."
+    },
+    {
+      "id": "ventusample",
+      "name": "VentuSample · audio/DSP",
+      "section": "creative",
+      "panel_id": "ventusample-workbench",
+      "repository": "Ivan-VHS/VentuSample",
+      "repository_url": "https://github.com/Ivan-VHS/VentuSample",
+      "source_path": "projects/ventusample",
+      "maturity": "source-present-user-space",
+      "description": "Генерация семплов, offline DSP, WAV/MIDI и multitrack production.",
+      "status_note": "Аудиодвижок и DSP остаются только в VentuSample; ядро DAK не получает второй аудиостек."
+    },
+    {
+      "id": "kavun",
+      "name": "Kavun · медиатека",
+      "section": "creative",
+      "panel_id": "kavun",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "mora",
+      "maturity": "local-panel",
+      "description": "Локальная медиатека и визуальные коллекции.",
+      "status_note": "Внешний поиск и облачная индексация требуют отдельных provider."
+    },
+    {
+      "id": "red-sparrow",
+      "name": "Red Sparrow · creative lab",
+      "section": "creative",
+      "panel_id": "red-sparrow",
+      "repository": "Ivan-VHS/DAK",
+      "repository_url": "https://github.com/Ivan-VHS/DAK",
+      "source_path": "mora",
+      "maturity": "local-panel",
+      "description": "Постановочная и визуальная лаборатория с локальными заметками.",
+      "status_note": "Это творческий пользовательский инструмент."
+    },
+    {
+      "id": "potreby",
+      "name": "Potreby · игровое приложение",
+      "section": "games",
+      "repository": "Ivan-VHS/Potreby",
+      "repository_url": "https://github.com/Ivan-VHS/Potreby",
+      "source_path": "projects/potreby",
+      "maturity": "source-present-game-runtime",
+      "description": "Игровой проект, игровой движок и игровые данные.",
+      "status_note": "Potreby — отдельное непривилегированное user-space приложение; запуск зависит от проверенного native build."
+    },
+    {
+      "id": "kaskad",
+      "name": "Kaskad · математика и исследования",
+      "section": "knowledge",
+      "repository": "Ivan-VHS/Kaskad",
+      "repository_url": "https://github.com/Ivan-VHS/Kaskad",
+      "source_path": "projects/kaskad",
+      "maturity": "integration-reference-only",
+      "description": "K3, точная арифметика, исследовательские записи, доказательства и контрпримеры.",
+      "status_note": "DAK содержит интеграционную справку; установленная Workbench сборка не подтверждена."
+    },
+    {
+      "id": "kungen",
+      "name": "Kungen · справочник и обучение",
+      "section": "knowledge",
+      "repository": "Ivan-VHS/Kungen",
+      "repository_url": "https://github.com/Ivan-VHS/Kungen",
+      "source_path": "projects/kungen",
+      "maturity": "external-handbook-reference",
+      "description": "Ссылка на учебный справочник и обучающую библиотеку Kungen.",
+      "status_note": "Kungen исключён из source federation; учебная база не зеркалируется в DAK."
+    }
+  ]
+}
