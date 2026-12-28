@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   materialize:
-    name: Copy all eight source trees into DAK
+    name: Copy all eleven source trees into DAK
     runs-on: ubuntu-latest
     steps:
       - name: Check out the DAK branch
