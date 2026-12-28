@@ -1,13 +1,13 @@
-# Duck OS
+# DAK
 
 <p align="center"><strong>拥有原生桌面与系统工具生态的操作系统项目。</strong></p>
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
-<p align="center"><img src="assets/screenshots/dak-desktop.png" alt="Duck OS 桌面截图" width="100%"></p>
+<p align="center"><img src="assets/screenshots/dak-desktop.png" alt="DAK 桌面截图" width="100%"></p>
 
 ## 项目简介
 
-Duck OS 汇集启动与内核开发、原生系统接口、用户空间服务和 Mora 桌面体验。浏览器与移动端界面用于支持更广泛的平台工作。
+DAK 汇集启动与内核开发、原生系统接口、用户空间服务和 Mora 桌面体验。浏览器与移动端界面用于支持更广泛的平台工作。
 
 ## 主要方向
 
@@ -26,6 +26,6 @@ python -m http.server 4173 --bind 127.0.0.1
 
 ## 当前状态
 
-Duck OS 仍在积极开发中。启动、内核、桌面和主机运行组件的成熟度各不相同；硬件支持与已验证的启动路径按目标单独记录，不会仅凭源码存在就视为已完成。
+DAK 仍在积极开发中。启动、内核、桌面和主机运行组件的成熟度各不相同；硬件支持与已验证的启动路径按目标单独记录，不会仅凭源码存在就视为已完成。
 
 **了解更多：**[架构](ARCHITECTURE.md) · [仓库地图](docs/REPO_MAP.md) · [文档](docs/) · [发布版本](https://github.com/Ivan-VHS/DAK/releases) · [许可证](LICENSE)
