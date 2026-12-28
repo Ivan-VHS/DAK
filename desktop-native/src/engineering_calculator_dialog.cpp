@@ -26,6 +26,7 @@
 #include <QShortcut>
 #include <QSizePolicy>
 #include <QStackedWidget>
+#include <QStringList>
 #include <QRegularExpression>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
@@ -388,6 +389,8 @@ void EngineeringCalculatorDialog::buildUi()
     memoryRow->setSpacing(7);
     auto *memoryTitle = makeEyebrow(QStringLiteral("MEMORY"), this);
     memoryRow->addWidget(memoryTitle);
+    auto *memoryValue = new QLabel(QStringLiteral("M = 0"), this);
+    memoryValue->setObjectName(QStringLiteral("statusLabel"));
     const auto addMemoryButton = [this, memoryRow](const QString &label, const QString &tip, auto callback) {
         auto *button = makeFlatButton(label, QStringLiteral("smallAction"), this);
         button->setToolTip(tip);
@@ -395,14 +398,12 @@ void EngineeringCalculatorDialog::buildUi()
         memoryRow->addWidget(button);
         connect(button, &QPushButton::clicked, this, callback);
     };
-    addMemoryButton(QStringLiteral("MC"), QStringLiteral("Очистить память"), [this] { memory_ = 0.0; status_->setText(QStringLiteral("Память очищена.")); });
+    addMemoryButton(QStringLiteral("MC"), QStringLiteral("Очистить память"), [this, memoryValue] { memory_ = 0.0; memoryValue->setText(QStringLiteral("M = 0")); status_->setText(QStringLiteral("Память очищена.")); });
     addMemoryButton(QStringLiteral("MR"), QStringLiteral("Вставить значение из памяти"), [this] { appendExpression(formattedNumber(memory_)); });
-    addMemoryButton(QStringLiteral("M+"), QStringLiteral("Добавить текущий результат в память"), [this] { memory_ += previousAnswer_; status_->setText(QStringLiteral("Значение добавлено в память.")); });
-    addMemoryButton(QStringLiteral("M−"), QStringLiteral("Вычесть текущий результат из памяти"), [this] { memory_ -= previousAnswer_; status_->setText(QStringLiteral("Значение вычтено из памяти.")); });
-    addMemoryButton(QStringLiteral("MS"), QStringLiteral("Сохранить текущий результат в память"), [this] { memory_ = previousAnswer_; status_->setText(QStringLiteral("Результат сохранён в памяти.")); });
+    addMemoryButton(QStringLiteral("M+"), QStringLiteral("Добавить текущий результат в память"), [this, memoryValue] { memory_ += previousAnswer_; memoryValue->setText(QStringLiteral("M = %1").arg(formattedNumber(memory_))); status_->setText(QStringLiteral("Значение добавлено в память.")); });
+    addMemoryButton(QStringLiteral("M−"), QStringLiteral("Вычесть текущий результат из памяти"), [this, memoryValue] { memory_ -= previousAnswer_; memoryValue->setText(QStringLiteral("M = %1").arg(formattedNumber(memory_))); status_->setText(QStringLiteral("Значение вычтено из памяти.")); });
+    addMemoryButton(QStringLiteral("MS"), QStringLiteral("Сохранить текущий результат в память"), [this, memoryValue] { memory_ = previousAnswer_; memoryValue->setText(QStringLiteral("M = %1").arg(formattedNumber(memory_))); status_->setText(QStringLiteral("Результат сохранён в памяти.")); });
     memoryRow->addStretch();
-    auto *memoryValue = new QLabel(QStringLiteral("M = 0"), this);
-    memoryValue->setObjectName(QStringLiteral("statusLabel"));
     memoryRow->addWidget(memoryValue);
     root->addLayout(memoryRow);
 
@@ -916,7 +917,7 @@ QWidget *EngineeringCalculatorDialog::buildStatisticsPage()
         const double mean = sum / static_cast<double>(samples.size());
         const std::size_t middle = samples.size() / 2U;
         const double median = samples.size() % 2U == 0U
-            ? (samples[middle - 1U] + samples[middle]) / 2.0
+            ? samples[middle - 1U] / 2.0 + samples[middle] / 2.0
             : samples[middle];
         double squared = 0.0;
         for (double sample : samples) {
