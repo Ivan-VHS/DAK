@@ -115,6 +115,20 @@ else()
     target_compile_options(dak-desktop-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-calculator-engine STATIC
+    src/calculator_engine.cpp
+    src/calculator_engine.hpp
+)
+target_include_directories(dak-calculator-engine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(UNIX AND NOT APPLE)
+    target_link_libraries(dak-calculator-engine PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak-calculator-engine PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-calculator-engine PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_library(dak-file-workbench STATIC
     src/file_workbench.cpp
     src/file_workbench.hpp
@@ -133,6 +147,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
+    src/engineering_calculator_dialog.cpp
+    src/engineering_calculator_dialog.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
     src/blackline_shell.cpp
@@ -143,7 +159,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-calculator-engine Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -167,6 +183,10 @@ if(BUILD_TESTING)
         DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
+
+    add_executable(dak-calculator-engine-tests tests/test_calculator_engine.cpp)
+    target_link_libraries(dak-calculator-engine-tests PRIVATE dak-calculator-engine)
+    add_test(NAME native-engineering-calculator COMMAND dak-calculator-engine-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
