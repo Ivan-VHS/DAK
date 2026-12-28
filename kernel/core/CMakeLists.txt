@@ -48,6 +48,20 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
 
+    add_executable(dak_kernel_vfs_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/../src/vfs.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_kernel_vfs.c
+    )
+    target_include_directories(dak_kernel_vfs_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/../include
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_vfs_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_vfs_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME dak-kernel-vfs COMMAND dak_kernel_vfs_tests)
+
     add_executable(dak_kernel_ipc_ring_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_kernel_ipc_ring.c
     )
