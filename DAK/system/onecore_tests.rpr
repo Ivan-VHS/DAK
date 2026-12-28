@@ -1,0 +1,49 @@
+# DAK OneCore Reaper conformance suite.
+import "onecore.rpr" as onecore
+
+make identity := onecore["identity"]()
+assert(identity[0] == "dak.onecore", "OneCore ID is stable")
+assert(identity[1] == "DAK OneCore", "OneCore display name is stable")
+assert(identity[3] == 55, "OneCore composes the 55 existing subsystem IDs")
+
+make ids := onecore["subsystem_ids"]()
+assert(size(ids) == 55, "native registry has exactly 55 subsystem slots")
+assert(ids[0] == 1 and ids[54] == 55, "subsystem IDs preserve the native registry range")
+
+make cores := onecore["core_partition"]()
+assert(size(cores) == 3, "native system has three ordered cores")
+assert(cores[0][2] == 1 and cores[0][3] == 15, "Platform Core owns 1..15")
+assert(cores[1][2] == 16 and cores[1][3] == 30, "Execution & Trust Core owns 16..30")
+assert(cores[2][2] == 31 and cores[2][3] == 55, "Device & I/O Fabric owns 31..55")
+
+vary all_ready := []
+each id in ids {
+    change all_ready := push(all_ready, 1)
+}
+make ready_result := onecore["multiplicative_gate"](all_ready)
+assert(ready_result[0] == "ready" and ready_result[1] == 1, "all 55 READY values multiply to one")
+assert(ready_result[2] == 55 and ready_result[3] == 0, "ready result counts all 55 modules")
+
+vary one_missing := []
+each id in ids {
+    when id == 49 {
+        change one_missing := push(one_missing, 0)
+    } otherwise {
+        change one_missing := push(one_missing, 1)
+    }
+}
+make degraded_result := onecore["multiplicative_gate"](one_missing)
+assert(degraded_result[0] == "not-ready" and degraded_result[1] == 0,
+       "one unavailable subsystem collapses the multiplicative gate")
+assert(degraded_result[2] == 54 and degraded_result[3] == 1,
+       "single unavailable subsystem is counted")
+assert(onecore["multiplicative_gate"]([1, 1])[0] == "invalid",
+       "a shortened status vector is rejected")
+
+make probes := onecore["policy_probe"]()
+assert(size(probes) == 20, "OneCore composes 20 policy contract probes")
+each probe in probes {
+    assert(probe[1], "composed policy contract failed: " ++ probe[0])
+}
+
+emit "DAK_ONECORE_55_SUBSYSTEM_APPLICATION:PASS"
