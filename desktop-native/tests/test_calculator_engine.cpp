@@ -51,7 +51,7 @@ int main()
     failures += check("sin(30)", 0.5, AngleUnit::Degrees);
     failures += check("asin(0.5)", 30.0, AngleUnit::Degrees);
     failures += check("cos(pi)", -1.0);
-    failures += check("2pi", 2.0 * 3.14159265358979323846); // Unknown adjacency is rejected below.
+    failures += check("2pi", 2.0 * 3.14159265358979323846); // Adjacent constants are multiplied implicitly.
     failures += check("5!", 120.0);
     failures += check("12.5%", 0.125);
     failures += check("mod(17,5)", 2.0);
