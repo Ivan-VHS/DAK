@@ -10,7 +10,7 @@
 #include "event_journal.h"
 #include "limine.h"
 #include "interrupts.h"
-#include "../subsystems/registry.h"
+#include "../subsystems/system.h"
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
@@ -100,7 +100,7 @@ static volatile struct limine_stack_size_request stack_size_request = {
 __attribute__((used, section(".limine_requests_end"), aligned(8)))
 static volatile uint64_t requests_end[2] = LIMINE_REQUESTS_END_MARKER;
 
-static dak_kernel_subsystem_registry boot_subsystems;
+static dak_kernel_system boot_system;
 static dakos_memory_region boot_regions[MAX_BOOT_REGIONS];
 static struct limine_framebuffer *active_framebuffer;
 static dakos_frame_allocator early_frame_allocator;
@@ -781,25 +781,40 @@ void DAK_x86_exception_dispatch(const DAK_x86_exception_frame *frame) {
 }
 
 static int boot_mark_subsystem_ready(uint16_t subsystem_id) {
-    if (dak_kernel_subsystem_registry_transition(
-            &boot_subsystems,
-            subsystem_id,
-            DAK_KERNEL_SUBSYSTEM_STARTING
-        ) != DAK_KERNEL_SUBSYSTEM_OK) {
-        return 0;
+    return dak_kernel_system_mark_ready(&boot_system, subsystem_id) == DAK_KERNEL_SYSTEM_OK;
+}
+
+static void report_kernel_core(dak_kernel_system_core_id core_id) {
+    dak_kernel_system_core_snapshot snapshot;
+    if (dak_kernel_system_core_snapshot_get(&boot_system, core_id, &snapshot) != DAK_KERNEL_SYSTEM_OK) {
+        serial_write("kernel_core=invalid\n");
+        return;
     }
-    return dak_kernel_subsystem_registry_transition(
-        &boot_subsystems,
-        subsystem_id,
-        DAK_KERNEL_SUBSYSTEM_READY
-    ) == DAK_KERNEL_SUBSYSTEM_OK;
+    serial_write("kernel_core=");
+    serial_write(snapshot.name);
+    serial_write(" state=");
+    switch (snapshot.state) {
+        case DAK_KERNEL_SUBSYSTEM_DECLARED: serial_write("declared"); break;
+        case DAK_KERNEL_SUBSYSTEM_STARTING: serial_write("starting"); break;
+        case DAK_KERNEL_SUBSYSTEM_READY: serial_write("ready"); break;
+        case DAK_KERNEL_SUBSYSTEM_DEGRADED: serial_write("degraded"); break;
+        case DAK_KERNEL_SUBSYSTEM_FAILED: serial_write("failed"); break;
+        default: serial_write("invalid"); break;
+    }
+    serial_write(" ready=");
+    serial_decimal((uint64_t)snapshot.ready_count);
+    serial_putc('/');
+    serial_decimal((uint64_t)snapshot.subsystem_count);
+    serial_write(" failed=");
+    serial_decimal((uint64_t)snapshot.failed_count);
+    serial_write("\n");
 }
 
 void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
-    dak_kernel_subsystem_registry_init(&boot_subsystems);
+    dak_kernel_system_init(&boot_system);
     if (!boot_mark_subsystem_ready(DAK_KSUB_EARLY_CONSOLE)) {
         boot_failure("could not register the early serial console");
     }
@@ -966,11 +981,10 @@ void _start(void) {
     record_boot_milestone(
         DAK_BOOT_EVENT_STAGE1_READY,
         "Stage 1 boot handoff ready");
-    serial_write("kernel_subsystems_ready=");
-    serial_decimal((uint64_t)dak_kernel_subsystem_registry_count(
-        &boot_subsystems, DAK_KERNEL_SUBSYSTEM_READY
-    ));
-    serial_write("/55 stage=1 registry=live\n");
+    report_kernel_core(DAK_SYSTEM_CORE_PLATFORM);
+    report_kernel_core(DAK_SYSTEM_CORE_EXECUTION_TRUST);
+    report_kernel_core(DAK_SYSTEM_CORE_DEVICE_IO);
+    serial_write("kernel_architecture=three-core cores=3 subsystems=55 registry=live\n");
     serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
     serial_write("DAK_BOOT_STOP stage=1 reason=userspace-not-implemented scheduler=not-started\n");
     serial_write("DAK_STAGE1_SMOKE_OK\n");
