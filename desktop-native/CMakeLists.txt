@@ -133,6 +133,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
+    src/game_catalog.cpp
+    src/game_catalog.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
     src/chrono_vault.cpp
@@ -169,6 +171,21 @@ if(BUILD_TESTING)
         DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
+
+    add_executable(dak-game-catalog-tests
+        tests/test_game_catalog.cpp
+        src/game_catalog.cpp
+    )
+    target_include_directories(dak-game-catalog-tests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
+    )
+    target_link_libraries(dak-game-catalog-tests PRIVATE Qt6::Core)
+    target_compile_definitions(dak-game-catalog-tests PRIVATE
+        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+    )
+    add_test(NAME native-game-catalog-contract COMMAND dak-game-catalog-tests)
+
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
