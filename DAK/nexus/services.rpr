@@ -20,7 +20,8 @@ export craft service_registry() {
 # Stage 1: resolve a service ID to its canonical registry descriptor.
 export craft resolve(service_id) {
     when kind(service_id) != "text" or size(trim(service_id)) == 0 { yield ["error", "invalid-service-id"] }
-    each descriptor in service_registry() {
+    make records := service_registry()
+    each descriptor in records {
         when descriptor[0] == service_id { yield ["resolved", descriptor] }
     }
     yield ["error", "unknown-service"]
