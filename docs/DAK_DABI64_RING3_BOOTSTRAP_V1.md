@@ -1,7 +1,7 @@
 # DAK DABI64 Ring 3 bootstrap v1
 
 **Target:** active Limine x86-64 kernel, single BSP  
-**Status:** source-integrated in `feat/duck-ring3-dabi64-first-process-20261219`; exact BIOS/UEFI QEMU evidence pending.
+**Status:** boot build and Stage 1 entry are wired to launch PID 1 in `feat/dak-ring3-boot-path-20261228`; exact-head BIOS/UEFI QEMU evidence is pending.
 
 ## Active boot path
 
