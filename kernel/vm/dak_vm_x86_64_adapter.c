@@ -203,10 +203,11 @@ static int replace_page(
     }
 
     /* Restore the original mapping before reporting failure. */
-    return duckos_page_table_map(
+    (void)duckos_page_table_map(
         context->page_tables, virtual_address, old_physical,
         old_flags & ~(DUCKOS_PAGE_LARGE | DUCKOS_PAGE_ACCESSED |
-                      DUCKOS_PAGE_DIRTY)) == DUCKOS_PAGE_TABLE_OK ? 0 : 0;
+                      DUCKOS_PAGE_DIRTY));
+    return 0;
 }
 
 dak_vm_status dak_vm_x86_64_memory_ops_init(
