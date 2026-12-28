@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "../foundation/mora_window_constraints.h"
 
 #define TITLE_HEIGHT 30
 #define BORDER_WIDTH 1
@@ -254,8 +255,8 @@ static void manage(Window window) {
     client->window = window;
     client->x = attributes.x;
     client->y = attributes.y;
-    client->width = attributes.width > 0 ? (unsigned int)attributes.width : 640U;
-    client->height = attributes.height > 0 ? (unsigned int)attributes.height : 480U;
+    client->width = dak_mora_window_clamp_dimension(attributes.width, 640U, 320U, 16384U);
+    client->height = dak_mora_window_clamp_dimension(attributes.height, 480U, 200U, 16384U);
     client->border_width = attributes.border_width > 0 ? (unsigned int)attributes.border_width : 0U;
 
     client->frame = XCreateSimpleWindow(
@@ -303,10 +304,10 @@ static void configure_client(XConfigureRequestEvent *request) {
     }
 
     if (request->value_mask & CWWidth) {
-        client->width = request->width > 0 ? (unsigned int)request->width : 1U;
+        client->width = dak_mora_window_clamp_dimension(request->width, client->width, 320U, 16384U);
     }
     if (request->value_mask & CWHeight) {
-        client->height = request->height > 0 ? (unsigned int)request->height : 1U;
+        client->height = dak_mora_window_clamp_dimension(request->height, client->height, 200U, 16384U);
     }
     XWindowChanges changes = {
         .width = (int)client->width,
