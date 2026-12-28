@@ -31,7 +31,7 @@ class DesktopWindow:
         self._reaper_queue: queue.Queue[tuple[str, dict[str, Any] | None, str | None]] = queue.Queue()
         self._reaper_busy = False
         self._reaper_studio_process: subprocess.Popen[str] | None = None
-        root.title("DAK Desktop — обслуживание рабочего пространства")
+        root.title("Duck Desktop — обслуживание рабочего пространства")
         root.geometry("1120x760")
         root.minsize(860, 600)
         root.configure(bg=COLORS["background"])
@@ -87,13 +87,13 @@ class DesktopWindow:
         style.configure("TRadiobutton", background=COLORS["background"], foreground=COLORS["text"], padding=(6, 6), indicatorcolor=COLORS["raised"])
         style.map("TRadiobutton", foreground=[("disabled", COLORS["muted"]), ("active", COLORS["accent"])], indicatorcolor=[("selected", COLORS["accent"])])
         style.configure("TProgressbar", background=COLORS["accent"], troughcolor=COLORS["raised"], bordercolor=COLORS["border"], thickness=8)
-        style.configure("TScrollbar", gripcount=0, background=COLORS["raised"], troughcolor=COLORS["background"], bordercolor=COLORS["background"], arrowsize=12)
+        style.configure("TScrollbar", background=COLORS["raised"], troughcolor=COLORS["background"], bordercolor=COLORS["background"], arrowsize=12)
 
 
     def _build(self) -> None:
         header = ttk.Frame(self.root, padding=(22, 18, 22, 12))
         header.pack(fill="x")
-        ttk.Label(header, text="DAK DESKTOP", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(header, text="DUCK DESKTOP", style="Title.TLabel").pack(anchor="w")
         ttk.Label(header, text="Нативное обслуживание рабочего пространства · только пользовательские данные", style="Muted.TLabel").pack(anchor="w", pady=(4, 0))
 
         tabs = ttk.Notebook(self.root)
