@@ -1,5 +1,6 @@
 #include "duckos/kernel.h"
 
+#include <limits.h>
 #include <string.h>
 
 #define VFS_NODE_COUNT 32u
@@ -129,6 +130,11 @@ int64_t duckos_vfs_read(int64_t descriptor, void *buffer, uint64_t capacity) {
     DuckOsVfsDescriptor *fd = &descriptors[(uint32_t)descriptor];
     if (!fd->used || fd->mode != VFS_MODE_READ || fd->node == NULL)
         return -3;
+    /* Another descriptor may have truncated this node since this fd moved. */
+    if (fd->position >= fd->node->size) {
+        fd->position = fd->node->size;
+        return 0;
+    }
     uint32_t remaining = fd->node->size - fd->position;
     uint64_t count = remaining < capacity ? remaining : capacity;
     if (count != 0u)
@@ -139,7 +145,7 @@ int64_t duckos_vfs_read(int64_t descriptor, void *buffer, uint64_t capacity) {
 
 int64_t duckos_vfs_write(int64_t descriptor, const void *buffer, uint64_t length) {
     if (!vfs_initialized || descriptor < 0 || descriptor >= (int64_t)VFS_FD_COUNT ||
-        (length != 0u && buffer == NULL))
+        (length != 0u && buffer == NULL) || length > (uint64_t)INT64_MAX)
         return -1;
     if (descriptor == 1 || descriptor == 2) {
         const uint8_t *bytes = (const uint8_t *)buffer;
