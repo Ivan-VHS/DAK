@@ -19,7 +19,7 @@ DAK brings together boot and kernel development, native system interfaces, user-
 - Boot, kernel, memory, and system-service foundations.
 - Native interfaces and versioned platform contracts.
 - Mora desktop shell and application surfaces.
-- Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
+- Eleven complete peer source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
 
 ## System Core 55
 
@@ -27,11 +27,11 @@ The 55 core OS subsystem contracts are mapped to their existing Reaper and nativ
 
 ## Full source portfolio
 
-The eight source repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
+The eleven peer repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
 
-Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby and DIND.
+Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby, DIND, Noi, Builder-UPT and Kungen.
 
-Kungen is excluded. Exact source commits, object formats, licenses and file inventories are recorded in federation/repositories.v4.json.
+Exact source commits, object formats, licenses and file inventories are recorded in federation/repositories.v4.json.
 
 To materialize or verify all files:
 
