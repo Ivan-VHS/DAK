@@ -1140,9 +1140,11 @@ foreach(_target IN LISTS _duck_os_core_candidates)
 endforeach()
 
 add_custom_target(duck-os-contracts
-    DEPENDS ${_duck_os_core_dependencies}
     COMMENT "Build Duck OS native contracts and owned subsystem libraries"
 )
+if(_duck_os_core_dependencies)
+    add_dependencies(duck-os-contracts ${_duck_os_core_dependencies})
+endif()
 
 if(BUILD_TESTING)
     set(_duck_os_test_candidates
@@ -1188,20 +1190,22 @@ if(BUILD_TESTING)
 
     add_custom_target(duck-os-check
         COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure
-        DEPENDS ${_duck_os_test_dependencies}
         WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
         USES_TERMINAL
         COMMENT "Run the Duck OS native contract and integration test suite"
     )
+    if(_duck_os_test_dependencies)
+        add_dependencies(duck-os-check ${_duck_os_test_dependencies})
+    endif()
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
    AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$"
    AND TARGET dak-boot-iso)
     add_custom_target(duck-os-image
-        DEPENDS dak-boot-iso
         COMMENT "Build the canonical Duck OS x86_64 BIOS/UEFI Stage 1 image"
     )
+    add_dependencies(duck-os-image dak-boot-iso)
 else()
     message(STATUS
         "Duck OS boot image target is available only on Linux x86_64; "
@@ -1218,6 +1222,6 @@ if(TARGET duck-os-image)
 endif()
 
 add_custom_target(duck-os
-    DEPENDS ${_duck_os_product_dependencies}
     COMMENT "Compose the Duck OS native product graph"
 )
+add_dependencies(duck-os ${_duck_os_product_dependencies})
