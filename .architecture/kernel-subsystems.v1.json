@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "DAK",
-  "title": "DAK Kernel Subsystem Registry",
+  "title": "DAK Three-Core Kernel Architecture",
   "status_semantics": {
     "partial-source": "A relevant source implementation exists, but the complete subsystem contract and runtime/hardware integration are not established.",
     "contract-only": "An adjacent interface, policy or design source exists; a dedicated implementation was not identified.",
@@ -155,7 +155,8 @@
       "integration_evidence": [
         "kernel/boot/entry.c",
         "foundation/boot_info.c"
-      ]
+      ],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-002",
@@ -181,7 +182,8 @@
       "integration_evidence": [
         "kernel/boot/entry.c",
         "boot/build-iso.sh"
-      ]
+      ],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-003",
@@ -205,7 +207,8 @@
       "hardware_qualification": "not_proven",
       "integration_evidence": [
         "kernel/boot/entry.c"
-      ]
+      ],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-004",
@@ -227,7 +230,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-005",
@@ -253,7 +257,8 @@
       "integration_evidence": [
         "kernel/boot/entry.c",
         "kernel/arch/x86_64/interrupts.c"
-      ]
+      ],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-006",
@@ -278,7 +283,8 @@
       "integration_evidence": [
         "kernel/boot/entry.c",
         "foundation/frame_allocator.c"
-      ]
+      ],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-007",
@@ -304,7 +310,8 @@
       "integration_evidence": [
         "kernel/boot/entry.c",
         "foundation/page_table.c"
-      ]
+      ],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-008",
@@ -325,7 +332,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-009",
@@ -343,7 +351,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-010",
@@ -364,7 +373,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-011",
@@ -386,7 +396,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-012",
@@ -408,7 +419,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-013",
@@ -430,7 +442,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-014",
@@ -451,7 +464,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-015",
@@ -473,7 +487,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "platform-core"
     },
     {
       "id": "DAK-KS-016",
@@ -491,7 +506,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-017",
@@ -510,7 +526,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-018",
@@ -530,7 +547,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-019",
@@ -553,7 +571,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-020",
@@ -572,7 +591,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-021",
@@ -594,7 +614,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-022",
@@ -617,7 +638,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-023",
@@ -639,7 +661,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-024",
@@ -660,7 +683,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-025",
@@ -683,7 +707,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-026",
@@ -706,7 +731,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-027",
@@ -728,7 +754,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-028",
@@ -750,7 +777,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-029",
@@ -770,7 +798,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-030",
@@ -789,7 +818,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "execution-trust-core"
     },
     {
       "id": "DAK-KS-031",
@@ -813,7 +843,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-032",
@@ -836,7 +867,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-033",
@@ -855,7 +887,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-034",
@@ -877,7 +910,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-035",
@@ -898,7 +932,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-036",
@@ -919,7 +954,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-037",
@@ -940,7 +976,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-038",
@@ -958,7 +995,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-039",
@@ -977,7 +1015,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-040",
@@ -999,7 +1038,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-041",
@@ -1018,7 +1058,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-042",
@@ -1037,7 +1078,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-043",
@@ -1060,7 +1102,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-044",
@@ -1082,7 +1125,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-045",
@@ -1100,7 +1144,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-046",
@@ -1122,7 +1167,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-047",
@@ -1143,7 +1189,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-048",
@@ -1165,7 +1212,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-049",
@@ -1187,7 +1235,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-050",
@@ -1207,7 +1256,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-051",
@@ -1231,7 +1281,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-052",
@@ -1249,7 +1300,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-053",
@@ -1270,7 +1322,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-054",
@@ -1293,7 +1346,8 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
     },
     {
       "id": "DAK-KS-055",
@@ -1316,7 +1370,80 @@
       "related_tests": [],
       "runtime_integration": "not_proven",
       "hardware_qualification": "not_proven",
-      "integration_evidence": []
+      "integration_evidence": [],
+      "core": "device-io-fabric"
+    }
+  ],
+  "core_architecture": [
+    {
+      "id": "platform-core",
+      "name": "Platform Core",
+      "subsystem_range": [
+        1,
+        15
+      ],
+      "subsystem_count": 15,
+      "owns": "Firmware and boot handoff, CPU discovery, exceptions, physical and virtual memory, kernel allocation, page-fault/COW foundation, context switching, scheduler, SMP/clock/idle foundations.",
+      "inputs": [
+        "Validated firmware and bootloader handoff",
+        "CPU feature and topology inventory",
+        "Physical memory map"
+      ],
+      "outputs": [
+        "Owned page tables and physical frame ownership",
+        "Exception and interrupt entry",
+        "Machine execution prerequisites"
+      ],
+      "prerequisite_cores": [],
+      "implementation_boundary": "Owns machine bring-up and privileged hardware primitives. It does not own process policy or device protocols."
+    },
+    {
+      "id": "execution-trust-core",
+      "name": "Execution & Trust Core",
+      "subsystem_range": [
+        16,
+        30
+      ],
+      "subsystem_count": 15,
+      "owns": "Kernel synchronization, atomics, IPC, notifications, privilege transitions, process/address-space isolation, capabilities and ACLs, credentials, bounds validation, syscall dispatch, DABI64, executable loading/parsing and VDSO.",
+      "inputs": [
+        "Platform Core fully ready",
+        "Address-space and interrupt foundations",
+        "Versioned DABI64 and syscall contracts"
+      ],
+      "outputs": [
+        "Isolated process execution",
+        "Validated syscall boundary",
+        "Capability-checked IPC and user-memory operations"
+      ],
+      "prerequisite_cores": [
+        "platform-core"
+      ],
+      "implementation_boundary": "Owns who may execute, communicate and access resources. It cannot start until every Platform Core subsystem reports ready."
+    },
+    {
+      "id": "device-io-fabric",
+      "name": "Device & I/O Fabric",
+      "subsystem_range": [
+        31,
+        55
+      ],
+      "subsystem_count": 25,
+      "owns": "Bus and device lifecycle, DMA/IOMMU, IRQ routing, firmware delivery, block/VFS/filesystems/caches/journals, packet/NIC/protocol/socket/DNS, HID, display/compositor, audio/fonts, init/services, telemetry/watchdogs/crash and update recovery.",
+      "inputs": [
+        "Execution & Trust Core fully ready",
+        "Capability-checked device and service requests",
+        "Platform DMA, IRQ and memory primitives"
+      ],
+      "outputs": [
+        "Device and driver services",
+        "Persistent and network I/O",
+        "Input/output surfaces and managed recovery"
+      ],
+      "prerequisite_cores": [
+        "execution-trust-core"
+      ],
+      "implementation_boundary": "Owns external devices and operating-system I/O services. It cannot start until Execution & Trust Core is ready."
     }
   ]
 }

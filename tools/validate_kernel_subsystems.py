@@ -10,6 +10,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / ".architecture" / "kernel-subsystems.v1.json"
 ALLOWED_MATURITY = {"partial-source", "contract-only", "planned"}
+EXPECTED_CORES = {"platform-core", "execution-trust-core", "device-io-fabric"}
+EXPECTED_CORE_RANGES = {
+    "platform-core": range(1, 16),
+    "execution-trust-core": range(16, 31),
+    "device-io-fabric": range(31, 56),
+}
 EXPECTED_LAYERS = {
     "boot", "memory", "scheduling", "sync", "security", "abi",
     "drivers", "storage", "network", "media", "observability",
@@ -37,6 +43,19 @@ def main() -> int:
     if layer_ids != EXPECTED_LAYERS:
         fail("layer identifiers do not match the canonical 11-layer set")
 
+    cores = data.get("core_architecture")
+    if not isinstance(cores, list) or len(cores) != 3:
+        fail("expected exactly three kernel cores")
+    core_ids = {item.get("id") for item in cores if isinstance(item, dict)}
+    if core_ids != EXPECTED_CORES:
+        fail("core identifiers do not match the canonical three-core architecture")
+    for core in cores:
+        expected_range = EXPECTED_CORE_RANGES[core["id"]]
+        if core.get("subsystem_range") != [expected_range.start, expected_range.stop - 1]:
+            fail(f"invalid subsystem range for {core['id']}")
+        if core.get("subsystem_count") != len(expected_range):
+            fail(f"invalid subsystem count for {core['id']}")
+
     subsystems = data.get("subsystems")
     if not isinstance(subsystems, list) or len(subsystems) != 55:
         fail("expected exactly 55 subsystem records")
@@ -62,6 +81,13 @@ def main() -> int:
             fail(f"ordinal/id mismatch for {subsystem_id}")
         if record.get("layer") not in EXPECTED_LAYERS:
             fail(f"unknown layer for {subsystem_id}")
+        expected_core = (
+            "platform-core" if ordinal <= 15
+            else "execution-trust-core" if ordinal <= 30
+            else "device-io-fabric"
+        )
+        if record.get("core") != expected_core:
+            fail(f"subsystem-to-core ownership mismatch for {subsystem_id}")
         if record.get("maturity") not in ALLOWED_MATURITY:
             fail(f"unknown maturity for {subsystem_id}")
         runtime_integration = record.get("runtime_integration")
@@ -100,6 +126,12 @@ def main() -> int:
 
     if seen_ids != expected_ids:
         fail("subsystem ids are not the contiguous DAK-KS-001..055 sequence")
+    for core_id, expected_range in EXPECTED_CORE_RANGES.items():
+        assigned = sorted(
+            item["ordinal"] for item in subsystems if item.get("core") == core_id
+        )
+        if assigned != list(expected_range):
+            fail(f"{core_id} does not own its exact contiguous subsystem range")
 
     for subsystem_id, dependencies in graph.items():
         for dependency in dependencies:

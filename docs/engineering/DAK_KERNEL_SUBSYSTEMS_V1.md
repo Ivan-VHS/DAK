@@ -1,52 +1,76 @@
-# DAK Kernel Subsystems v1
+# DAK Three-Core Kernel Architecture v1
 
-DAK now has one versioned inventory for the 55 kernel/platform responsibilities in this map, plus a small allocation-free runtime registry for tracking whether each responsibility has actually started, become ready, degraded or failed.
+The 55 original kernel responsibilities remain individually traceable, but are consolidated into exactly three concrete kernel cores. There is one DAK OS product, one boot path and one subsystem state registry; the three cores are bounded ownership domains, not separate kernels or competing runtimes.
 
-- Machine-readable catalogue: [`.architecture/kernel-subsystems.v1.json`](../../.architecture/kernel-subsystems.v1.json)
-- JSON Schema: [`.architecture/kernel-subsystems.v1.schema.json`](../../.architecture/kernel-subsystems.v1.schema.json)
-- Runtime state registry: [`kernel/subsystems/registry.h`](../../kernel/subsystems/registry.h) and [`registry.c`](../../kernel/subsystems/registry.c)
-- Host test: [`tests/test_kernel_subsystem_registry.c`](../../tests/test_kernel_subsystem_registry.c)
-- Repository validator: [`tools/validate_kernel_subsystems.py`](../../tools/validate_kernel_subsystems.py)
+## The three cores
 
-## Maturity is not a completion claim
+| Core | IDs | Count | Owns |
+|---|---:|---:|---|
+| **Platform Core** | DAK-KS-001–015 | 15 | Firmware/boot handoff, CPU discovery, exceptions, physical and virtual memory, kernel allocation, page-fault/COW foundation, context switching, scheduling, SMP/clock/idle foundations. |
+| **Execution & Trust Core** | DAK-KS-016–030 | 15 | Locking and atomics, sleep/wait primitives, IPC and notifications, privilege transitions, process/address-space isolation, capabilities/ACLs, credentials, bounds validation, syscall dispatch, DABI64, executable loading/parsing and VDSO. |
+| **Device & I/O Fabric** | DAK-KS-031–055 | 25 | Bus/device lifecycle, DMA/IOMMU, IRQ routing, firmware delivery, block/VFS/filesystems/caches/journals, packet/NIC/protocol/socket/DNS, HID/display/compositor/audio/fonts, init/services, telemetry/watchdogs/crash and update recovery. |
 
-Every entry uses one of three evidence labels:
+The complete mapping lives in [\`.architecture/kernel-subsystems.v1.json\`](../../.architecture/kernel-subsystems.v1.json). Every record preserves its original stable ID and layer and adds exactly one authoritative \`core\` owner.
+
+### Platform Core
+
+Owns the machine bring-up path: firmware data, validated boot handoff, early console, CPU and exception setup, physical frame ownership, address translation and the foundations for scheduling/timekeeping. It outputs the owned machine execution environment. Process policy and device protocols do not belong here.
+
+### Execution & Trust Core
+
+Owns the protected execution boundary: synchronization, atomics, IPC, task/process isolation, privilege transitions, capabilities, credentials, user-memory validation, syscall dispatch, DABI64 and executable loading. Every privileged request validates caller, capability, pointer/range, length and ABI version. It cannot start until Platform Core is fully ready.
+
+### Device & I/O Fabric
+
+Owns hardware and system I/O: device discovery/lifecycle, DMA/IOMMU, IRQ routing, storage, filesystems, networking, input, display/composition, audio, font services, service supervision, telemetry and recovery. Device and service operations remain capability-gated. Inventory is not proof of a bound driver, nor is a network protocol implementation proof of a physical NIC path. It cannot start until Execution & Trust Core is fully ready.
+
+## Runtime orchestration
+
+Implementation: \`kernel/subsystems/system.{h,c}\`; stable per-subsystem lifecycle: \`kernel/subsystems/registry.{h,c}\`.
+
+- \`dak_kernel_system_core_for_subsystem()\` maps each of the 55 IDs to one core.
+- \`dak_kernel_system_transition()\` validates lifecycle transitions and rejects attempts to start a downstream core before its prerequisite is fully ready.
+- \`dak_kernel_system_mark_ready()\` performs \`starting → ready\`, or an explicit retry from failed/degraded through the allowed state transition.
+- \`dak_kernel_system_core_snapshot_get()\` reports aggregate core state and counts for declared, starting, ready, degraded and failed members.
+
+A core reports \`failed\` if any member failed, \`degraded\` if any member is degraded, \`ready\` only when every member is ready, \`starting\` when any member has progressed beyond declared, otherwise \`declared\`.
+
+\`\`\`text
+Platform Core (001–015)
+        ↓ all 15 ready
+Execution & Trust Core (016–030)
+        ↓ all 15 ready
+Device & I/O Fabric (031–055)
+\`\`\`
+
+The coordinator is fixed-capacity and allocation-free. Bootstrap is single-writer. Before SMP transitions are enabled, callers must add external serialization; the early-boot coordinator does not introduce locks into the interrupt path.
+
+## Stage 1 integration
+
+The freestanding Stage 1 image compiles and links the same registry and three-core coordinator sources used by the host CMake target. \`kernel/boot/entry.c\` initializes the coordinator and marks the early console, validated firmware/boot handoff, exception IDT, physical frame allocator and live page-table manager ready only after their checks succeed. It prints one aggregate state line for each core.
+
+This is deliberately partial bring-up: Stage 1 advances Platform Core only. The other Platform members remain declared until their real initialization is wired. Execution & Trust and Device & I/O do not become ready because the coordinator exists.
+
+## Maturity and evidence
 
 | Label | Meaning |
 |---|---|
-| `partial-source` | A relevant source implementation exists. The complete contract, runtime wiring and hardware qualification are not established by source presence alone. |
-| `contract-only` | An adjacent interface, policy or design source exists, but a dedicated implementation was not identified. |
-| `planned` | No dedicated implementation source or contract was identified in the inspected kernel tree. |
+| \`partial-source\` | Relevant implementation source exists; complete runtime and hardware qualification are not established. |
+| \`contract-only\` | An adjacent contract or policy exists; a dedicated implementation was not identified. |
+| \`planned\` | No dedicated implementation or contract was identified in the inspected kernel tree. |
 
-Each entry sets `runtime_integration` and `hardware_qualification` independently. Six early-boot paths now carry `stage1-bootstrap` evidence: validated firmware handoff, first-stage boot handoff, serial early console, CPU exception IDT, physical frame allocator and active x86-64 page tables. The other 49 entries remain `not_proven`. Hardware qualification remains `not_proven` for all 55. A file existing in the repository is not proof that a feature is reachable through DABI64, safe under SMP, or qualified on physical hardware.
+The catalogue separates \`runtime_integration\` from \`hardware_qualification\`. Source presence, host tests and aggregate readiness are not interchangeable with physical-device qualification.
 
-The runtime registry state is independent from source maturity. It starts every ID in `declared`; initialization code may transition an ID through `starting` to `ready`, `degraded` or `failed`. The registry never marks a subsystem ready by itself. Bootstrap use is single-writer; after SMP is enabled, callers must provide external serialization.
+## Build and verification
 
-## Integration boundary
+The root CMake graph builds \`dak_kernel_system\` as a C11 static library, runs the three-core orchestration tests and validates the exact 55-entry ownership partition, all source/evidence paths and the dependency graph. The freestanding ISO builder compiles and links \`system.c\` into the kernel image.
 
-The registry is a fixed 55-entry byte table. It performs no allocation, I/O, locking, logging or hardware access and is linked into the freestanding Stage 1 image. The boot entry marks the six proven bootstrap components ready only after their corresponding initialization/checkpoints succeed. Remaining entries stay `declared`; the registry is a lifecycle primitive, not an implementation of the 55 listed facilities. Invalid IDs, states and illegal lifecycle jumps are rejected. A retry path is explicit: `failed → starting`.
+Host tests cover ownership partitioning, prerequisite gates, aggregate state, failed-core reporting, retry and invalid input/transition handling. A CI CTest pass and QEMU boot remain separate evidence gates.
 
-The root CMake graph builds the registry as a C11 static library and runs its host contract tests. The Stage 1 image build also compiles and links the same registry source, then its boot entry updates lifecycle state for the early-boot components. CTest validates the JSON inventory against repository files and checks IDs, layers, evidence paths and dependency edges. These are host-side contract checks; they do not replace a freestanding kernel build or QEMU/physical-hardware qualification.
+## Completion gates
 
-## Delivery sequence
+1. Platform Core: prove timer/preemption, SMP/AP startup and safe synchronization; then qualify page-fault/COW and memory lifecycle.
+2. Execution & Trust Core: prove ring-3 entry/return, user-pointer validation, process isolation, capability enforcement, loader relocations and ABI conformance.
+3. Device & I/O Fabric: qualify DMA/IOMMU and IRQ routing before bus mastering; connect real block/filesystem and NIC paths; qualify HID/display/audio; then prove crash-safe service and image recovery.
 
-1. **Boot and core memory:** make the firmware handoff, early console, CPU feature policy, IDT, frame allocator and page tables one reproducible boot sequence. Then prove page faults and COW with negative/boundary fixtures.
-2. **Preemption and SMP:** qualify context switching, timer/clocksource, interrupt-safe spinlocks, wait queues, IPI/AP startup and cross-core shutdown before enabling preemptive multi-core scheduling.
-3. **Process and authority:** connect process address spaces, DABI64 syscall dispatch, executable parsing, credentials and capabilities; validate every user pointer and resource length at the boundary.
-4. **Device and storage:** complete device lifecycle, IRQ routing and DMA/IOMMU before exposing bus mastering. Add block I/O, one persistent filesystem, page cache and crash-consistent journal/rollback.
-5. **Network and presentation:** finish packet ownership and physical NIC support before claiming end-to-end networking. Qualify HID, framebuffer, compositor, audio DMA and font fallback independently.
-6. **Lifecycle and recovery:** add a native service supervisor, panic record persistence, unified multi-core telemetry, watchdogs and atomic last-known-good image switching.
-
-## Acceptance gates
-
-- Every subsystem has one stable ID and one declared owner.
-- Dependencies remain acyclic and every source/test path in the catalogue resolves inside this repository.
-- Runtime readiness changes only after the owning subsystem's initialization and health checks succeed.
-- Kernel code stays freestanding; host validators and tests do not leak hosted dependencies into the kernel image.
-- Interrupt/early-boot paths remain bounded and allocation-free unless a reviewed contract explicitly permits otherwise.
-- Hardware claims require a named target profile and corresponding build, QEMU or physical-device evidence.
-- DABI64, syscall, boot handoff, storage and driver interfaces change only with versioned contracts and regression fixtures.
-
-## Current priority gaps
-
-The largest integration risks exposed by this map are: a proven COW fault path; synchronized preemptive scheduling and SMP/IPI; wait queues and kernel locking; a complete loader/dynamic linker and VDSO; DMA/IOMMU and physical NIC support; persistent block/filesystem/cache/journal paths; and crash-safe update switching. These are the next engineering targets—not functionality that this registry pretends has already shipped.
+No core may bypass its prerequisite, and no subsystem may be marked ready before its owning initialization and health checks succeed.

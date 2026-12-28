@@ -43,7 +43,7 @@ See docs/REPOSITORY_FEDERATION.md for source paths, synchronization behavior and
 
 DAK is under active development. Boot, kernel, desktop and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A source tree being present in DAK does not by itself make its project a kernel feature or prove runtime integration.
 
-See the [DAK Kernel Subsystems v1 map](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md) for the 55 subsystem ownership, maturity and integration gates.
+See the [DAK Three-Core Kernel Architecture v1](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md) for Platform Core, Execution & Trust Core, Device & I/O Fabric, and the complete 55-subsystem ownership map.
 
 **Explore:** [Architecture](ARCHITECTURE.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [DAK dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
 

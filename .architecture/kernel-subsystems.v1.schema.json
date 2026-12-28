@@ -12,7 +12,8 @@
     "runtime_state_machine",
     "layers",
     "subsystem_count",
-    "subsystems"
+    "subsystems",
+    "core_architecture"
   ],
   "properties": {
     "schema_version": {
@@ -85,7 +86,8 @@
           "related_tests",
           "runtime_integration",
           "hardware_qualification",
-          "integration_evidence"
+          "integration_evidence",
+          "core"
         ],
         "properties": {
           "id": {
@@ -157,6 +159,80 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "core": {
+            "enum": [
+              "platform-core",
+              "execution-trust-core",
+              "device-io-fabric"
+            ]
+          }
+        }
+      }
+    },
+    "core_architecture": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "subsystem_range",
+          "subsystem_count",
+          "owns",
+          "inputs",
+          "outputs",
+          "prerequisite_cores",
+          "implementation_boundary"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "platform-core",
+              "execution-trust-core",
+              "device-io-fabric"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "subsystem_range": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer"
+            }
+          },
+          "subsystem_count": {
+            "type": "integer"
+          },
+          "owns": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prerequisite_cores": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "implementation_boundary": {
+            "type": "string"
           }
         }
       }
