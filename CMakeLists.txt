@@ -1131,6 +1131,19 @@ set(_duck_os_core_candidates
     dak_kernel_device_classes
     duck_language_stack
     dak_language_contract
+    dak_gpu_runtime
+    dak_gpu_fault_guard
+    dak_aether_pulse
+    dak_desktop_core
+    dak_vfs_mem
+    dak_pci_inventory
+    dak_elf64_loader
+    dak_ipc_bus
+    dak_system_pulse
+    dak_dualboot_installer
+    dak_potreby_combat
+    dak_potreby_hyr_engine
+    dak_aur_update
 )
 set(_duck_os_core_dependencies)
 foreach(_target IN LISTS _duck_os_core_candidates)
