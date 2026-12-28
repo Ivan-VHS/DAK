@@ -1244,3 +1244,39 @@ input[type="range"] { accent-color: #FFE600; }
 .system-tools-provider-list{display:grid;gap:8px;margin-top:16px}.system-tools-provider-list h3{margin:0;font-size:14px}
 .system-tool-provider strong{font-size:11px;margin-bottom:5px}
 @media(max-width:560px){.system-tools-filters{grid-template-columns:1fr}.system-tools-summary strong{font-size:16px}}
+
+
+/* DAK System — one application, 22 sections, three kernel-core owners. */
+.dak-system-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.dak-system-summary>div{border:1px solid rgba(255,215,0,.22);border-radius:11px;background:rgba(255,255,255,.035);padding:12px}
+.dak-system-summary strong,.dak-system-summary span{display:block}
+.dak-system-summary strong{font-size:20px;color:var(--mora-brand)}
+.dak-system-summary span{font-size:10px;color:var(--mora-muted)}
+.dak-system-notice{padding:11px 12px;border:1px solid rgba(255,215,0,.24);border-radius:10px;margin:10px 0;font-size:11px;line-height:1.5}
+.dak-system-warning{background:rgba(255,190,0,.07)}
+.dak-system-toolbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:8px;margin:12px 0}
+.dak-system-toolbar input,.dak-system-toolbar select{min-width:0;width:100%;background:#080808;color:#fff;border:1px solid rgba(255,215,0,.25);border-radius:9px;padding:10px}
+.dak-system-count{font-size:11px;color:var(--mora-muted);margin:8px 0}
+.dak-system-workspace{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.3fr);gap:10px;align-items:start}
+.dak-system-list{display:grid;gap:6px;max-height:510px;overflow:auto;padding-right:4px}
+.dak-system-module{text-align:left;display:grid;gap:6px;padding:10px 12px;border:1px solid rgba(255,255,255,.11);border-radius:10px;background:rgba(255,255,255,.025);color:inherit;min-width:0;cursor:pointer}
+.dak-system-module:hover,.dak-system-module[aria-pressed="true"]{border-color:rgba(255,215,0,.65);background:rgba(255,215,0,.065)}
+.dak-system-module-head,.dak-system-module-foot{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dak-system-module-head strong{font-size:11px}
+.dak-system-module-head small,.dak-system-module-foot small{font-size:9px;color:var(--mora-muted)}
+.dak-system-module-foot span{font-size:9px;color:var(--mora-muted)}
+.dak-system-details{min-width:0;border:1px solid rgba(255,215,0,.18);border-radius:12px;background:rgba(255,255,255,.025);padding:14px}
+.dak-system-details h3{font-size:17px;margin:0 0 4px}
+.dak-system-details h4{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mora-brand);margin:16px 0 6px}
+.dak-system-details p{font-size:11px;line-height:1.55;color:var(--mora-muted);overflow-wrap:anywhere}
+.dak-system-id{display:block;color:var(--mora-muted);font-size:9px}
+.dak-system-detail-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.dak-system-detail-meta>div{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px}
+.dak-system-detail-meta small,.dak-system-detail-meta strong{display:block;overflow-wrap:anywhere}
+.dak-system-detail-meta small{font-size:8px;color:var(--mora-muted);margin-bottom:5px}
+.dak-system-detail-meta strong{font-size:10px}
+.dak-system-details ul{padding-left:18px;margin:6px 0}
+.dak-system-details li{font-size:10px;color:var(--mora-muted);padding:3px 0;overflow-wrap:anywhere}
+.dak-system-details code{font-size:9px}
+.dak-system-boundary{border-left:2px solid var(--mora-brand);padding-left:10px}
+@media(max-width:680px){.dak-system-toolbar,.dak-system-workspace{grid-template-columns:1fr}.dak-system-list{max-height:260px}.dak-system-summary strong{font-size:16px}}

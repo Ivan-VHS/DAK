@@ -1,6 +1,5 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { readLocalDocument, writeLocalDocument } from "./local-store.js";
-import {filterDuckSystemTools,summarizeDuckSystemTools,duckSystemToolEvidence,duckSystemToolMaturityLabel} from "./system-tools.js";
 
 import {
   RECOVERY_KEY,
@@ -42,7 +41,7 @@ const appDefinitions = {
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
   workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
-  "system-tools": { name: "Duck System Tools", subtitle: "3 системные программы · зрелость", color: DAK_ACCENT, glyph: "⌘" },
+  "dak-system": { name: "DAK System", subtitle: "22 системных раздела · единый центр", color: DAK_ACCENT, glyph: "⌘" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
   desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
@@ -610,51 +609,195 @@ function federatedProjectPanel(projectId) {
     '<p class="window-copy">Внешнее выполнение отключено. Запускать host-программы следует вручную после проверки целевой платформы и разрешений.</p>';
 }
 
-async function initializeSystemToolsPanel(appWindow){
- const summary=appWindow.querySelector("[data-system-tools-summary]"),notice=appWindow.querySelector("[data-system-tools-notice]");
- const search=appWindow.querySelector("[data-system-tools-search]"),domain=appWindow.querySelector("[data-system-tools-domain]");
- const count=appWindow.querySelector("[data-system-tools-count]"),list=appWindow.querySelector("[data-system-tools-list]");
- const providersNode=appWindow.querySelector("[data-system-tools-providers]");
- if(!summary||!notice||!search||!domain||!list)return;
- try{
-  const [cr,er]=await Promise.all([fetch("../catalogs/duck-system-programs-3.v1.json",{cache:"no-store"}),fetch("../catalogs/duck-system-tools-native-evidence.v1.json",{cache:"no-store"})]);
-  if(!cr.ok||!er.ok)throw new Error("Каталог или native evidence недоступен.");
-  const catalog=await cr.json(),evidence=await er.json(),programs=Array.isArray(catalog.programs)?catalog.programs:[];
-  const stats=summarizeDuckSystemTools(catalog,evidence);summary.replaceChildren();
-  for(const [value,caption] of [[stats.total,"в каталоге"],[stats.liveToolCount,"live DABI64"],[stats.providerEvidenceCount,"native evidence"]]){
-   const cell=document.createElement("div"),strong=document.createElement("strong"),span=document.createElement("span");
-   strong.textContent=String(value);span.textContent=caption;cell.append(strong,span);summary.append(cell);
+async const DAK_SYSTEM_MATURITY_LABELS = {
+  "partial-native": "Частично встроено",
+  "partial-source": "Есть нативный исходный код",
+  "contract-only": "Контракт / спецификация",
+  "policy-only": "Reaper-политика",
+  "shell-only": "Только интерфейс оболочки",
+  "test-infrastructure": "Тестовая инфраструктура",
+  "planned": "Не реализовано",
+  "external-owner": "Внешний владелец"
+};
+
+async function initializeDakSystemPanel(appWindow) {
+  const notice = appWindow.querySelector("[data-dak-system-notice]");
+  const search = appWindow.querySelector("[data-dak-system-search]");
+  const coreFilter = appWindow.querySelector("[data-dak-system-core]");
+  const count = appWindow.querySelector("[data-dak-system-count]");
+  const list = appWindow.querySelector("[data-dak-system-list]");
+  const details = appWindow.querySelector("[data-dak-system-details]");
+  if (!notice || !search || !coreFilter || !count || !list || !details) return;
+
+  try {
+    const response = await fetch("./dak-system-app.v1.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("Манифест DAK System недоступен.");
+    const manifest = await response.json();
+    const modules = Array.isArray(manifest.sections) ? manifest.sections : [];
+    if (manifest.schema !== "dak.system-application.v1" ||
+        manifest.application?.id !== "dak-system" ||
+        modules.length !== 22) {
+      throw new Error("Манифест не прошёл проверку схемы или количества разделов.");
+    }
+
+    const coreNames = new Map(
+      (manifest.architecture?.cores ?? []).map((core) => [core.id, core.name])
+    );
+    for (const module of modules) {
+      if (!module.id || !module.slug || !coreNames.has(module.core_id)) {
+        throw new Error("В реестре найден раздел без стабильного ID или владельца ядра.");
+      }
+    }
+
+    notice.textContent =
+      "Единое приложение · 22 раздела · 3 владельца ядра · 55 низкоуровневых подсистем. " +
+      "Режим просмотра: привилегированные операции не запускаются из Mora.";
+    notice.classList.remove("dak-system-warning");
+
+    const renderDetails = (module) => {
+      details.replaceChildren();
+
+      const heading = document.createElement("h3");
+      heading.textContent = module.title;
+      const id = document.createElement("small");
+      id.className = "dak-system-id";
+      id.textContent = module.id + " · " + module.slug;
+
+      const description = document.createElement("p");
+      description.textContent = module.description;
+
+      const meta = document.createElement("div");
+      meta.className = "dak-system-detail-meta";
+      const fields = [
+        ["ВЛАДЕЛЕЦ", module.core_name],
+        ["ЗРЕЛОСТЬ", DAK_SYSTEM_MATURITY_LABELS[module.maturity] ?? "Не подтверждена"],
+        ["CAPABILITY", module.required_capability]
+      ];
+      for (const [title, value] of fields) {
+        const cell = document.createElement("div");
+        const caption = document.createElement("small");
+        caption.textContent = title;
+        const strong = document.createElement("strong");
+        strong.textContent = value;
+        cell.append(caption, strong);
+        meta.append(cell);
+      }
+
+      const readinessTitle = document.createElement("h4");
+      readinessTitle.textContent = "Текущее состояние";
+      const readiness = document.createElement("p");
+      readiness.textContent = module.readiness;
+
+      const gateTitle = document.createElement("h4");
+      gateTitle.textContent = "Следующий инженерный gate";
+      const gate = document.createElement("p");
+      gate.textContent = module.next_gate;
+
+      const evidenceTitle = document.createElement("h4");
+      evidenceTitle.textContent = "Исходники и доказательства";
+      const evidence = document.createElement("ul");
+      for (const path of module.evidence ?? []) {
+        const item = document.createElement("li");
+        const code = document.createElement("code");
+        code.textContent = path;
+        item.append(code);
+        evidence.append(item);
+      }
+
+      details.append(heading, id, description, meta, readinessTitle, readiness,
+        gateTitle, gate, evidenceTitle, evidence);
+
+      if (module.slug === "graphics-media") {
+        const boundary = document.createElement("p");
+        boundary.className = "dak-system-boundary";
+        boundary.textContent =
+          "Граница владения: аудио и DSP остаются в отдельном проекте VentuSample; " +
+          "этот раздел DAK отвечает только за графику и display/compositor.";
+        details.append(boundary);
+      }
+    };
+
+    const render = () => {
+      const query = search.value.trim().toLocaleLowerCase("ru-RU");
+      const coreId = coreFilter.value;
+      const filtered = modules.filter((module) => {
+        if (coreId !== "all" && module.core_id !== coreId) return false;
+        if (!query) return true;
+        return [
+          module.id, module.slug, module.title, module.description,
+          module.core_name, module.readiness, module.required_capability
+        ].filter(Boolean).join(" ").toLocaleLowerCase("ru-RU").includes(query);
+      });
+
+      count.textContent = "Найдено: " + filtered.length + " из 22";
+      list.replaceChildren();
+      if (!filtered.length) {
+        const empty = document.createElement("p");
+        empty.className = "window-copy";
+        empty.textContent = "Разделы не найдены. Измените запрос или владельца ядра.";
+        list.append(empty);
+        details.replaceChildren();
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const module of filtered) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "dak-system-module";
+        button.dataset.moduleId = module.slug;
+        button.setAttribute("aria-pressed", "false");
+
+        const header = document.createElement("span");
+        header.className = "dak-system-module-head";
+        const title = document.createElement("strong");
+        title.textContent = module.title;
+        const id = document.createElement("small");
+        id.textContent = module.id;
+        header.append(title, id);
+
+        const footer = document.createElement("span");
+        footer.className = "dak-system-module-foot";
+        const owner = document.createElement("span");
+        owner.textContent = module.core_name;
+        const maturity = document.createElement("small");
+        maturity.textContent = DAK_SYSTEM_MATURITY_LABELS[module.maturity] ?? "Не подтверждена";
+        footer.append(owner, maturity);
+
+        button.append(header, footer);
+        button.addEventListener("click", () => {
+          list.querySelectorAll("[data-module-id]").forEach((entry) =>
+            entry.setAttribute("aria-pressed", String(entry === button))
+          );
+          renderDetails(module);
+        });
+        fragment.append(button);
+      }
+      list.append(fragment);
+      const initial = filtered[0];
+      const firstButton = list.querySelector("[data-module-id]");
+      if (firstButton) firstButton.setAttribute("aria-pressed", "true");
+      renderDetails(initial);
+    };
+
+    for (const core of manifest.architecture.cores) {
+      const option = document.createElement("option");
+      option.value = core.id;
+      option.textContent = core.name;
+      coreFilter.append(option);
+    }
+    search.addEventListener("input", render);
+    coreFilter.addEventListener("change", render);
+    render();
+  } catch (error) {
+    notice.textContent = error instanceof Error
+      ? error.message
+      : "Не удалось загрузить DAK System.";
+    notice.classList.add("dak-system-warning");
+    count.textContent = "Реестр недоступен.";
+    list.replaceChildren();
+    details.replaceChildren();
   }
-  notice.textContent="DABI64 dispatcher: не подключён. Все 3 записи остаются policy-catalogued; Mora не отправляет привилегированные команды.";
-  notice.classList.add("system-tools-warning");
-  for(const p of programs)if(!Array.from(domain.options).some(o=>o.value===p.domain)){const option=document.createElement("option");option.value=p.domain;option.textContent=p.domain;domain.append(option);}
-  const render=()=>{
-   const matches=filterDuckSystemTools(programs,{query:search.value,domain:domain.value});
-   count.textContent="Найдено: "+matches.length+" из "+programs.length;list.replaceChildren();
-   if(!matches.length){const empty=document.createElement("p");empty.className="window-copy";empty.textContent="Инструменты по запросу не найдены.";list.append(empty);return;}
-   const fragment=document.createDocumentFragment();
-   for(const p of matches){
-    const provider=duckSystemToolEvidence(evidence,p.id),row=document.createElement("article");row.className="system-tool-row";
-    const head=document.createElement("div");head.className="system-tool-head";
-    const id=document.createElement("strong"),name=document.createElement("span");id.textContent=p.id;name.textContent=p.name;head.append(id,name);
-    const meta=document.createElement("p");meta.textContent=p.domain+" · "+p.capability+" · "+p.effect;
-    const maturity=document.createElement("small");maturity.textContent="Каталог: "+duckSystemToolMaturityLabel(p.maturity)+" · "+p.execution;
-    const providerLine=document.createElement("small");providerLine.textContent=provider?"Evidence: "+provider.title+" · "+duckSystemToolMaturityLabel(provider.maturity):"Native provider evidence: не привязано";
-    row.append(head,meta,maturity,providerLine);fragment.append(row);
-   }
-   list.append(fragment);
-  };
-  search.addEventListener("input",render);domain.addEventListener("change",render);render();
-  if(providersNode){
-   providersNode.replaceChildren();const title=document.createElement("h3");title.textContent="Проверяемые native foundations";providersNode.append(title);
-   for(const p of evidence.providers??[]){
-    const card=document.createElement("article");card.className="system-tool-provider";
-    const heading=document.createElement("strong"),status=document.createElement("small"),details=document.createElement("p");
-    heading.textContent=p.title;status.textContent=duckSystemToolMaturityLabel(p.maturity);details.textContent=p.execution_boundary;
-    card.append(heading,status,details);providersNode.append(card);
-   }
-  }
- }catch(error){notice.textContent=error instanceof Error?error.message:"Не удалось прочитать каталог.";notice.classList.add("system-tools-warning");if(count)count.textContent="Сведения о зрелости недоступны.";}
 }
 
 function panelMarkup(appId) {
@@ -743,18 +886,18 @@ function panelMarkup(appId) {
         '<div class="approval-actions"><button class="action-button" data-action="approve-intent">Подтвердить план</button>' +
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
-    case "system-tools":
-      return '<p class="window-kicker">DUCK KERNEL · SYSTEM TOOL CATALOG</p>' +
-        '<h2 class="window-heading">3 системные программы Duck</h2>' +
-        '<p class="window-copy">Единый каталог Reaper с доказательствами нативной зрелости. Просмотр доступен; выполнение команд из браузерной оболочки отключено.</p>' +
-        '<div class="system-tools-summary" data-system-tools-summary><div><strong>3</strong><span>в каталоге</span></div><div><strong>0</strong><span>live DABI64</span></div><div><strong>—</strong><span>native evidence</span></div></div>' +
-        '<div class="system-tools-notice" data-system-tools-notice>Загрузка каталога и evidence…</div>' +
-        '<div class="system-tools-filters"><input type="search" data-system-tools-search maxlength="120" placeholder="Поиск по ID, имени, capability…"><select data-system-tools-domain aria-label="Фильтр домена"><option value="all">Все домены</option></select></div>' +
-        '<div class="system-tools-count" data-system-tools-count>Ожидание реестра…</div>' +
-        '<div class="system-tools-list" data-system-tools-list aria-live="polite"></div>' +
-        '<div class="system-tools-provider-list" data-system-tools-providers></div>' +
-        '<p class="window-copy">CTest target настроен — это описание конфигурации теста, а не заявление о его успешном прохождении. Исполнение включается только после регистрации kernel-owned DABI64 handler.</p>';
-    case "security":
+    case "dak-system":
+      return '<p class="window-kicker">DAK OS · SOVEREIGN SYSTEM</p>' +
+        '<h2 class="window-heading">DAK System</h2>' +
+        '<p class="window-copy">Один системный центр вместо набора разрозненных панелей. Все 22 направления принадлежат трём kernel cores и используют общий реестр зрелости.</p>' +
+        '<div class="dak-system-summary"><div><strong>22</strong><span>раздела</span></div><div><strong>3</strong><span>kernel cores</span></div><div><strong>55</strong><span>kernel subsystems</span></div></div>' +
+        '<div class="dak-system-notice" data-dak-system-notice>Загрузка единого манифеста…</div>' +
+        '<div class="dak-system-toolbar"><input type="search" data-dak-system-search maxlength="120" placeholder="Найти системный раздел…"><select data-dak-system-core aria-label="Фильтр по kernel core"><option value="all">Все три ядра</option></select></div>' +
+        '<div class="dak-system-count" data-dak-system-count>Ожидание реестра…</div>' +
+        '<div class="dak-system-workspace"><div class="dak-system-list" data-dak-system-list aria-label="22 системных раздела"></div>' +
+        '<section class="dak-system-details" data-dak-system-details aria-live="polite"><p class="window-copy">Выберите раздел слева.</p></section></div>' +
+        '<p class="window-copy">Доступен только просмотр локального manifest и source evidence. Запись дисков, загрузка драйверов, изменение capability, подпись и запуск сборки требуют отдельных нативных adapters и явного допуска.</p>';
+        case "security":
       return '<p class="window-kicker">SENTINEL · МОДЕЛЬ ДОВЕРИЯ</p><h2 class="window-heading">Доступы и изоляция</h2>' +
         '<div class="security-summary"><strong>По умолчанию — запрет</strong><span>Каждое право должно быть запрошено отдельно.</span></div>' +
         capabilityRow("microphone", "Микрофон", "Для приложений, которым нужен аудиоввод") +
@@ -920,7 +1063,7 @@ function openApp(appId) {
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
-  if (appId === "system-tools") initializeSystemToolsPanel(appWindow);
+  if (appId === "dak-system") initializeDakSystemPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));

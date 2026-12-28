@@ -1095,6 +1095,7 @@ if(DAK_BUILD_NATIVE_MORA)
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
                 DAK_DESKTOP_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_DESKTOP_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
+                DAK_MORA_SYSTEM_APP_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/dak-system-app.v1.json\"
                 DAK_MORA_FONT_DIR=\"${DAK_DUCK_FOUNDRY_FONT_DIR}\"
             )
             if(MSVC)
@@ -1110,6 +1111,8 @@ if(DAK_BUILD_NATIVE_MORA)
             install(FILES
                 mora/apps.json
                 mora/theme.json
+                mora/dak-system-app.v1.json
+                mora/system_app_policy.rpr
                 mora/shell_contract.rpr
                 mora/experience_shell.rpr
                 mora/icon.svg
@@ -1164,6 +1167,10 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND
     )
     set_tests_properties(dak-mora-reaper-policy PROPERTIES
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+    )
+    add_test(
+        NAME dak-system-application-catalogue
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_dak_system_app.py"
     )
 endif()
 

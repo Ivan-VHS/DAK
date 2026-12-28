@@ -66,6 +66,9 @@
 #ifndef DAK_DESKTOP_THEME_PATH
 #define DAK_DESKTOP_THEME_PATH "mora/theme.json"
 #endif
+#ifndef DAK_MORA_SYSTEM_APP_PATH
+#define DAK_MORA_SYSTEM_APP_PATH "mora/dak-system-app.v1.json"
+#endif
 
 namespace {
 
@@ -672,8 +675,13 @@ public:
         setAttribute(Qt::WA_DeleteOnClose, true);
         setProperty("dakAppId", app_.id);
         setWindowTitle(app_.name + " — DAK Desktop");
-        setMinimumSize(480, 340);
-        resize(720, 470);
+        if (app_.id == "dak-system") {
+            setMinimumSize(900, 600);
+            resize(1180, 780);
+        } else {
+            setMinimumSize(480, 340);
+            resize(720, 470);
+        }
         setStyleSheet(appWindowStyleSheet());
         buildContent();
     }
@@ -698,7 +706,9 @@ private:
         layout->addWidget(heading);
         layout->addWidget(label(maturityText(app_.maturity), "muted"));
 
-        if (app_.id == "poi") {
+        if (app_.id == "dak-system") {
+            buildSystemCenter(layout);
+        } else if (app_.id == "poi") {
             buildNotes(layout);
         } else if (app_.id == "abriganza") {
             buildFiles(layout);
@@ -709,6 +719,242 @@ private:
         }
 
         setCentralWidget(root);
+    }
+
+    void buildSystemCenter(QVBoxLayout* layout)
+    {
+        const QString manifestPath = resolveMoraAsset(
+            QStringLiteral("dak-system-app.v1.json"),
+            QString::fromUtf8(DAK_MORA_SYSTEM_APP_PATH));
+        QFile file(manifestPath);
+        if (!file.open(QIODevice::ReadOnly)) {
+            auto* warning = label(
+                "Манифест DAK System не найден. Системная панель останется закрытой, "
+                "пока единый каталог не будет установлен.", "muted");
+            warning->setWordWrap(true);
+            layout->addWidget(warning);
+            return;
+        }
+
+        QJsonParseError parseError{};
+        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
+        if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+            layout->addWidget(label("Манифест DAK System повреждён или имеет неверный формат.", "muted"));
+            return;
+        }
+
+        const QJsonObject root = document.object();
+        const QJsonArray modules = root.value(QStringLiteral("sections")).toArray();
+        if (root.value(QStringLiteral("schema")).toString()
+                != QStringLiteral("dak.system-application.v1")
+            || root.value(QStringLiteral("application")).toObject()
+                .value(QStringLiteral("id")).toString() != QStringLiteral("dak-system")
+            || modules.size() != 22) {
+            layout->addWidget(label(
+                "Контракт DAK System отклонён: требуется единый manifest с 22 разделами.", "muted"));
+            return;
+        }
+
+        auto* summary = panel();
+        auto* summaryLayout = new QHBoxLayout(summary);
+        summaryLayout->setContentsMargins(16, 12, 16, 12);
+        summaryLayout->setSpacing(18);
+        summaryLayout->addWidget(label("22  SYSTEM DOMAINS", "eyebrow"));
+        summaryLayout->addWidget(label("3  KERNEL CORES", "eyebrow"));
+        summaryLayout->addWidget(label("55  KERNEL SUBSYSTEMS", "eyebrow"));
+        summaryLayout->addStretch(1);
+        summaryLayout->addWidget(label("READ-ONLY", "eyebrow"));
+        layout->addWidget(summary);
+
+        auto* notice = label(
+            "Один интерфейс · один реестр · три владельца ядра. "
+            "Все панели читают manifest и evidence; привилегированные операции выключены.",
+            "muted");
+        notice->setObjectName("dak-system-policy-status");
+        notice->setWordWrap(true);
+        layout->addWidget(notice);
+
+        auto* filters = new QHBoxLayout;
+        auto* search = new QLineEdit;
+        search->setObjectName("dak-system-search");
+        search->setPlaceholderText("Найти раздел, capability или исходник");
+        search->setClearButtonEnabled(true);
+        filters->addWidget(search, 2);
+
+        auto* coreFilter = new QComboBox;
+        coreFilter->setObjectName("dak-system-core-filter");
+        coreFilter->addItem("Все три ядра", "all");
+        coreFilter->addItem("Platform Core", "DAK_SYSTEM_CORE_PLATFORM");
+        coreFilter->addItem("Execution & Trust Core", "DAK_SYSTEM_CORE_EXECUTION_TRUST");
+        coreFilter->addItem("Device & I/O Fabric", "DAK_SYSTEM_CORE_DEVICE_IO");
+        filters->addWidget(coreFilter, 1);
+        layout->addLayout(filters);
+
+        auto* count = label("22 из 22 разделов", "muted");
+        count->setObjectName("dak-system-section-count");
+        layout->addWidget(count);
+
+        auto* workspace = new QHBoxLayout;
+        workspace->setSpacing(12);
+
+        auto* modulesTree = new QTreeWidget;
+        modulesTree->setObjectName("dak-system-modules");
+        modulesTree->setColumnCount(3);
+        modulesTree->setHeaderLabels({"Системный раздел", "Владелец ядра", "Зрелость"});
+        modulesTree->setRootIsDecorated(false);
+        modulesTree->setAlternatingRowColors(true);
+        modulesTree->setUniformRowHeights(true);
+        modulesTree->setSelectionMode(QAbstractItemView::SingleSelection);
+        modulesTree->setMinimumWidth(500);
+        modulesTree->setColumnWidth(0, 220);
+        modulesTree->setColumnWidth(1, 170);
+        modulesTree->setColumnWidth(2, 145);
+
+        const auto maturityLabel = [](const QString& maturity) {
+            if (maturity == "partial-native") return QStringLiteral("Частично встроено");
+            if (maturity == "partial-source") return QStringLiteral("Есть исходники");
+            if (maturity == "contract-only") return QStringLiteral("Контракт");
+            if (maturity == "policy-only") return QStringLiteral("Reaper policy");
+            if (maturity == "shell-only") return QStringLiteral("UI only");
+            if (maturity == "test-infrastructure") return QStringLiteral("Тестовая база");
+            if (maturity == "external-owner") return QStringLiteral("Внешний владелец");
+            return QStringLiteral("Запланировано");
+        };
+
+        for (const QJsonValue& value : modules) {
+            if (!value.isObject()) continue;
+            const QJsonObject module = value.toObject();
+            auto* item = new QTreeWidgetItem(modulesTree);
+            item->setText(0, module.value(QStringLiteral("title")).toString());
+            item->setText(1, module.value(QStringLiteral("core_name")).toString());
+            item->setText(2, maturityLabel(module.value(QStringLiteral("maturity")).toString()));
+            item->setData(0, Qt::UserRole, module.value(QStringLiteral("slug")).toString());
+            item->setData(0, Qt::UserRole + 1, module.value(QStringLiteral("core_id")).toString());
+            item->setData(0, Qt::UserRole + 2, module.value(QStringLiteral("description")).toString());
+            item->setData(0, Qt::UserRole + 3, module.value(QStringLiteral("required_capability")).toString());
+            item->setToolTip(0, module.value(QStringLiteral("id")).toString());
+        }
+
+        auto* detail = new QTextBrowser;
+        detail->setObjectName("dak-system-details");
+        detail->setOpenLinks(false);
+        detail->setOpenExternalLinks(false);
+        detail->setMinimumWidth(320);
+        detail->setFrameShape(QFrame::NoFrame);
+        detail->setStyleSheet(
+            "QTextBrowser { background: transparent; border: 0; padding: 8px; }");
+        workspace->addWidget(modulesTree, 3);
+        workspace->addWidget(detail, 2);
+        layout->addLayout(workspace, 1);
+
+        auto showModule = [this, modules, detail, notice, maturityLabel](
+            QTreeWidgetItem* selected, QTreeWidgetItem*) {
+            if (selected == nullptr) return;
+            const QString slug = selected->data(0, Qt::UserRole).toString();
+            const ReaperPolicyDecision authorization = policy_
+                ? policy_->authorizeSystemSection(slug)
+                : ReaperPolicyDecision{};
+
+            if (authorization.available && !authorization.allowed) {
+                detail->setPlainText(
+                    "Reaper отклонил просмотр этого раздела: " + authorization.decision);
+                return;
+            }
+            notice->setText(authorization.available
+                ? "Reaper разрешил read-only просмотр. Нативные мутации по-прежнему требуют отдельного adapter."
+                : "Reaper runtime недоступен: локальный manifest доступен только для чтения; "
+                  "системные операции заблокированы.");
+
+            QJsonObject module;
+            for (const QJsonValue& value : modules) {
+                const QJsonObject candidate = value.toObject();
+                if (candidate.value(QStringLiteral("slug")).toString() == slug) {
+                    module = candidate;
+                    break;
+                }
+            }
+            if (module.isEmpty()) {
+                detail->setPlainText("Раздел отсутствует в едином manifest.");
+                return;
+            }
+
+            QString evidenceHtml;
+            for (const QJsonValue& path : module.value(QStringLiteral("evidence")).toArray()) {
+                evidenceHtml += QStringLiteral("<li><code>%1</code></li>")
+                    .arg(path.toString().toHtmlEscaped());
+            }
+            const QString title = module.value(QStringLiteral("title")).toString().toHtmlEscaped();
+            const QString id = module.value(QStringLiteral("id")).toString().toHtmlEscaped();
+            const QString owner = module.value(QStringLiteral("core_name")).toString().toHtmlEscaped();
+            const QString maturity = maturityLabel(
+                module.value(QStringLiteral("maturity")).toString()).toHtmlEscaped();
+            const QString capability = module.value(QStringLiteral("required_capability"))
+                .toString().toHtmlEscaped();
+            const QString description = module.value(QStringLiteral("description"))
+                .toString().toHtmlEscaped();
+            const QString readiness = module.value(QStringLiteral("readiness"))
+                .toString().toHtmlEscaped();
+            const QString nextGate = module.value(QStringLiteral("next_gate"))
+                .toString().toHtmlEscaped();
+
+            detail->setHtml(QStringLiteral(
+                "<h2>%1</h2><p><code>%2</code></p><p>%3</p>"
+                "<table><tr><td><b>CORE</b></td><td>%4</td></tr>"
+                "<tr><td><b>MATURITY</b></td><td>%5</td></tr>"
+                "<tr><td><b>CAPABILITY</b></td><td><code>%6</code></td></tr></table>"
+                "<h3>Текущее состояние</h3><p>%7</p>"
+                "<h3>Следующий инженерный gate</h3><p>%8</p>"
+                "<h3>Исходники и evidence</h3><ul>%9</ul>")
+                .arg(title, id, description, owner, maturity, capability,
+                     readiness, nextGate, evidenceHtml));
+        };
+
+        QObject::connect(modulesTree, &QTreeWidget::currentItemChanged,
+                         modulesTree, showModule);
+
+        auto applyFilter = [modulesTree, search, coreFilter, count, detail]() {
+            const QString query = search->text().trimmed().toCaseFolded();
+            const QString selectedCore = coreFilter->currentData().toString();
+            int visible = 0;
+            QTreeWidgetItem* firstVisible = nullptr;
+            for (int index = 0; index < modulesTree->topLevelItemCount(); ++index) {
+                QTreeWidgetItem* item = modulesTree->topLevelItem(index);
+                const QString title = item->text(0).toCaseFolded();
+                const QString owner = item->text(1).toCaseFolded();
+                const QString id = item->toolTip(0).toCaseFolded();
+                const QString description = item->data(0, Qt::UserRole + 2).toString().toCaseFolded();
+                const QString capability = item->data(0, Qt::UserRole + 3).toString().toCaseFolded();
+                const bool queryMatch = query.isEmpty()
+                    || title.contains(query) || owner.contains(query) || id.contains(query)
+                    || description.contains(query) || capability.contains(query);
+                const bool coreMatch = selectedCore == "all"
+                    || item->data(0, Qt::UserRole + 1).toString() == selectedCore;
+                const bool show = queryMatch && coreMatch;
+                item->setHidden(!show);
+                if (show) {
+                    ++visible;
+                    if (firstVisible == nullptr) firstVisible = item;
+                }
+            }
+            count->setText(QString("%1 из 22 разделов").arg(visible));
+            if (firstVisible != nullptr && modulesTree->currentItem() != firstVisible) {
+                modulesTree->setCurrentItem(firstVisible);
+            } else if (firstVisible == nullptr) {
+                detail->setPlainText("По текущему фильтру разделы не найдены.");
+            }
+        };
+
+        QObject::connect(search, &QLineEdit::textChanged, modulesTree,
+                         [applyFilter](const QString&) { applyFilter(); });
+        QObject::connect(coreFilter, &QComboBox::currentIndexChanged,
+                         modulesTree, [applyFilter](int) { applyFilter(); });
+
+        if (modulesTree->topLevelItemCount() != 22) {
+            notice->setText("Ошибка каталога: число построенных строк не равно 22.");
+            return;
+        }
+        modulesTree->setCurrentItem(modulesTree->topLevelItem(0));
+        applyFilter();
     }
 
     void buildNotes(QVBoxLayout* layout)
@@ -1010,12 +1256,20 @@ public:
             return fail("The Applications navigation action did not change pages.");
         }
         openDesignWorkspace();
+        openAppWindow("dak-system");
         QApplication::processEvents();
+        const QPointer<AppWindow> systemWindow = windows_.value(QStringLiteral("dak-system"));
+        auto* systemModules = systemWindow
+            ? systemWindow->findChild<QTreeWidget*>(QStringLiteral("dak-system-modules"))
+            : nullptr;
+        if (!systemModules || systemModules->topLevelItemCount() != 22) {
+            return fail("The single DAK System application did not load all 22 sections.");
+        }
         int nativeWindows = 0;
         for (QWidget* widget : QApplication::topLevelWidgets()) {
             if (widget->property("dakAppId").isValid()) ++nativeWindows;
         }
-        if (nativeWindows < 3) {
+        if (nativeWindows < 4) {
             return fail("The three-window workspace did not create three native top-level windows.");
         }
         for (QWidget* widget : QApplication::topLevelWidgets()) {
