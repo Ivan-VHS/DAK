@@ -16,6 +16,11 @@ extern "C" {
 #define DAK_AUR_SIGNER_MAX 96u
 #define DAK_AUR_DEFAULT_BOOT_ATTEMPTS 3u
 
+/* Canonical persistent journal envelope: fixed 64-byte little-endian wire form. */
+#define DAK_AUR_JOURNAL_V1_MAGIC UINT32_C(0x31525541)
+#define DAK_AUR_JOURNAL_V1_VERSION 1u
+#define DAK_AUR_JOURNAL_V1_BYTES 64u
+
 typedef enum dak_aur_status {
     DAK_AUR_OK = 0,
     DAK_AUR_INVALID_ARGUMENT,
@@ -30,7 +35,8 @@ typedef enum dak_aur_status {
     DAK_AUR_PAYLOAD_INVALID,
     DAK_AUR_PERSIST_FAILED,
     DAK_AUR_BOOT_CONTROL_FAILED,
-    DAK_AUR_INVALID_STATE
+    DAK_AUR_INVALID_STATE,
+    DAK_AUR_JOURNAL_CORRUPT
 } dak_aur_status;
 
 typedef enum dak_aur_slot {
@@ -78,6 +84,14 @@ typedef struct dak_aur_record {
     uint32_t attempt_limit;
 } dak_aur_record;
 
+/* Bytes 0..11 are magic/version/size, 12..15 are CRC32C, and 16..63 are
+ * transaction_id, release_sequence, three version parts, slots, phase,
+ * boot_attempts and attempt_limit, all encoded little-endian. Do not persist
+ * native structs or compiler padding as an on-disk format. */
+typedef struct dak_aur_journal_record_v1 {
+    uint8_t bytes[DAK_AUR_JOURNAL_V1_BYTES];
+} dak_aur_journal_record_v1;
+
 typedef struct dak_aur_policy {
     const char *architecture;
     dak_aur_version installed_version;
@@ -90,9 +104,10 @@ typedef struct dak_aur_policy {
 
 /* These callbacks are narrow platform seams. Implementations must be backed by
  * DAK's trusted signature, durable-WAL, slot-write and boot-control services.
- * persist_record must return only after its record is durable. mark_slot_good
- * must be idempotent: after a successful mark followed by a failed journal
- * write, the durable phase remains BOOT_PENDING and confirmation can be retried. */
+ * persist_record must return only after its record is durable. The v1 journal
+ * callback receives a canonical little-endian, CRC32C-protected wire envelope.
+ * CRC32C detects accidental corruption; it is not publisher authentication.
+ * mark_slot_good must be idempotent. */
 typedef struct dak_aur_ops {
     bool (*verify_manifest)(const dak_aur_manifest *manifest, void *context);
     bool (*write_inactive_slot)(dak_aur_slot slot,
@@ -106,7 +121,19 @@ typedef struct dak_aur_ops {
     bool (*restore_boot_slot)(dak_aur_slot previous, void *context);
     bool (*mark_slot_good)(dak_aur_slot slot, void *context);
     void *context;
+    bool (*persist_journal_v1)(const dak_aur_journal_record_v1 *journal,
+                               void *context);
 } dak_aur_ops;
+
+uint32_t dak_aur_crc32c(const void *data, size_t length);
+dak_aur_status dak_aur_journal_record_seal_v1(
+    const dak_aur_record *record,
+    dak_aur_journal_record_v1 *journal
+);
+dak_aur_status dak_aur_journal_record_validate_v1(
+    const dak_aur_journal_record_v1 *journal,
+    dak_aur_record *record
+);
 
 dak_aur_status dak_aur_validate_manifest(const dak_aur_manifest *manifest);
 int dak_aur_compare_version(const dak_aur_version *left,

@@ -1098,5 +1098,3 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND
     )
 endif()
 
-# Host-testable C17 epoch/rollback workbench; Win32 UI is built only on Windows.
-add_subdirectory(src/dak_upgrade)
