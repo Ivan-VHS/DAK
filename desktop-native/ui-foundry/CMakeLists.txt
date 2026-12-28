@@ -87,8 +87,8 @@ option(DAK_BUILD_UI_SPATIAL_PREVIEW "Build the optional real Qt Quick 3D materia
 if(DAK_BUILD_UI_SPATIAL_PREVIEW)
     # Keep Quick 3D optional: the existing Quick UI Foundry must remain buildable
     # on machines where the graphics add-on is not installed.
-    find_package(Qt6 6.4 QUIET COMPONENTS Core Gui Qml Quick Quick3D Quick3DHelpers)
-    if(TARGET Qt6::Quick3D AND TARGET Qt6::Quick3DHelpers)
+    find_package(Qt6 6.4 QUIET COMPONENTS Core Gui Qml Quick QuickControls2 Quick3D Quick3DHelpers)
+    if(TARGET Qt6::Quick3D AND TARGET Qt6::Quick3DHelpers AND TARGET Qt6::QuickControls2)
         qt_add_executable(dak-ui-spatial-preview
             src/spatial_preview_main.cpp
         )
@@ -103,6 +103,7 @@ if(DAK_BUILD_UI_SPATIAL_PREVIEW)
             Qt6::Gui
             Qt6::Qml
             Qt6::Quick
+            Qt6::QuickControls2
             Qt6::Quick3D
             Qt6::Quick3DHelpers
         )

@@ -4,7 +4,7 @@ The optional **DAK Spatial Material Lab** adds a real Qt Quick 3D viewport next 
 
 ## Build
 
-The existing C11 layout library and the current Qt Quick studio remain independently buildable. The 3D lab is a separate optional executable and is built only when Qt 6.4+ Quick 3D and Quick 3D Helpers targets are available.
+The existing C11 layout library and the current Qt Quick studio remain independently buildable. The 3D lab is a separate optional executable and is built only when Qt 6.4+ Quick Controls 2, Quick 3D and Quick 3D Helpers targets are available.
 
 ~~~sh
 cmake -S desktop-native/ui-foundry -B build/ui-foundry -DBUILD_TESTING=ON
