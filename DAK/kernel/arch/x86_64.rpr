@@ -87,3 +87,16 @@ export craft port_io_policy(cpl, granted) {
     }
     yield "deny-user-port-io"
 }
+
+# IPI admission is policy only. The APIC backend must validate controller
+# state and perform the actual send after the kernel gate.
+export craft ipi_route_decision(target_mask, online_mask, vector, sender_cpl, queue_depth, queue_limit) {
+    when target_mask <= 0 or online_mask <= 0 or target_mask > 9223372036854775807 or online_mask > 9223372036854775807 {
+        yield "deny-invalid-target-mask"
+    }
+    when (target_mask & online_mask) != target_mask { yield "deny-offline-target" }
+    when vector < 32 or vector > 255 { yield "deny-vector-range" }
+    when sender_cpl != 0 { yield "deny-privilege" }
+    when queue_depth < 0 or queue_limit <= 0 or queue_depth >= queue_limit { yield "deny-ipi-queue-limit" }
+    yield "queue-ipi-policy-only"
+}

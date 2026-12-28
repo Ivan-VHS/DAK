@@ -21,6 +21,10 @@ DAK brings together boot and kernel development, native system interfaces, user-
 - Mora desktop shell and application surfaces.
 - Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
 
+## System Core 55
+
+The 55 core OS subsystem contracts are mapped to their existing Reaper and native owners, with explicit dependencies and maturity gates. See [DAK System Core 55 v1](docs/DAK_SYSTEM_CORE_55_V1.md), [the Reaper registry](DAK/system/core55_registry.rpr) and [its regression tests](tests/reaper/system_core_55_tests.rpr).
+
 ## Full source portfolio
 
 The eight source repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
@@ -47,6 +51,8 @@ See docs/REPOSITORY_FEDERATION.md for source paths, synchronization behavior and
 
 
 DAK is under active development. Boot, kernel, desktop and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A source tree being present in DAK does not by itself make its project a kernel feature or prove runtime integration.
+
+See the [DAK Three-Core Kernel Architecture v1](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md) for Platform Core, Execution & Trust Core, Device & I/O Fabric, and the complete 55-subsystem ownership map.
 
 **Explore:** [Architecture](ARCHITECTURE.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [DAK dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
 

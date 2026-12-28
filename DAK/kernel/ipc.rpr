@@ -22,3 +22,14 @@ export craft receive(queue) {
     }
     yield ["received", remaining, queue[0]]
 }
+
+# Signal/APC-style asynchronous notification admission.
+# Delivery is queued by the trusted scheduler/IPC backend after this decision.
+export craft notification_decision(sender_pid, target_pid, signal_code, target_state, payload_bytes, may_signal) {
+    when sender_pid <= 0 or target_pid <= 0 or signal_code < 1 or signal_code > 64 { yield "deny-invalid-notification" }
+    when payload_bytes < 0 or payload_bytes > 4096 { yield "deny-payload-limit" }
+    when target_state != "running" and target_state != "ready" and target_state != "blocked" { yield "deny-target-state" }
+    when signal_code > 31 and not may_signal { yield "deny-reserved-signal" }
+    when sender_pid != target_pid and not may_signal { yield "deny-signal-capability" }
+    yield "enqueue-notification-policy-only"
+}
