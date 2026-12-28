@@ -332,7 +332,9 @@ public:
         return id == "reaper-workbench"
             || id == "pytyliki-workbench"
             || id == "oplague-workbench"
-            || id == "ventusample-workbench";
+            || id == "ventusample-workbench"
+            || id == "noi-workbench"
+            || id == "builder-upt-workbench";
     }
 
     static EcosystemLaunchPlan resolve(const QString& id)
@@ -351,11 +353,11 @@ public:
 
         if (id == "reaper-workbench") {
             plan.displayName = "Reaper Studio";
-            const QString project = trustedDirectory(root, "projects/reaper");
+            const QString project = trustedDirectory(root, "source-portfolio/Reaper");
             if (project.isEmpty()
-                || trustedFile(root, "projects/reaper/pyproject.toml", false).isEmpty()
-                || trustedFile(root, "projects/reaper/reaper/__main__.py", false).isEmpty()) {
-                plan.explanation = "Исходник Reaper не найден в закреплённом каталоге projects/reaper.";
+                || trustedFile(root, "source-portfolio/Reaper/pyproject.toml", false).isEmpty()
+                || trustedFile(root, "source-portfolio/Reaper/reaper/__main__.py", false).isEmpty()) {
+                plan.explanation = "Исходник Reaper не найден в закреплённом каталоге source-portfolio/Reaper.";
                 return plan;
             }
             QStringList prefix;
@@ -375,10 +377,10 @@ public:
 
         if (id == "oplague-workbench") {
             plan.displayName = "OPlague";
-            const QString project = trustedDirectory(root, "projects/oplague");
-            const QString entry = trustedFile(root, "projects/oplague/oplague_app.py", false);
+            const QString project = trustedDirectory(root, "source-portfolio/OPlague");
+            const QString entry = trustedFile(root, "source-portfolio/OPlague/oplague_app.py", false);
             if (project.isEmpty() || entry.isEmpty()) {
-                plan.explanation = "Исходник OPlague не найден в закреплённом каталоге projects/oplague.";
+                plan.explanation = "Исходник OPlague не найден в закреплённом каталоге source-portfolio/OPlague.";
                 return plan;
             }
             QStringList prefix;
@@ -403,9 +405,9 @@ public:
                 "release/bin/pytyliki-gui.exe",
                 "build/release/build/pytyliki/Release/pytyliki-gui.exe",
                 "build/release/build/pytyliki/pytyliki-gui.exe",
-                "projects/pytyliki/build/Release/pytyliki-gui.exe",
-                "projects/pytyliki/build/Debug/pytyliki-gui.exe",
-                "projects/pytyliki/build/pytyliki-gui.exe"
+                "source-portfolio/Pytyliki/build/Release/pytyliki-gui.exe",
+                "source-portfolio/Pytyliki/build/Debug/pytyliki-gui.exe",
+                "source-portfolio/Pytyliki/build/pytyliki-gui.exe"
             };
             for (const QString& candidate : candidates) {
                 const QString executable = trustedFile(root, candidate, true);
@@ -432,10 +434,10 @@ public:
                 "build/release/payload/DAK/release/bin/VentuSample.exe",
                 "build/release/build/ventusample/VentuSample",
                 "build/release/build/ventusample/VentuSample.exe",
-                "projects/ventusample/build/VentuSample",
-                "projects/ventusample/build/VentuSample.exe",
-                "projects/ventusample/build/Release/VentuSample.exe",
-                "projects/ventusample/build/Debug/VentuSample.exe"
+                "source-portfolio/VentuSample/build/VentuSample",
+                "source-portfolio/VentuSample/build/VentuSample.exe",
+                "source-portfolio/VentuSample/build/Release/VentuSample.exe",
+                "source-portfolio/VentuSample/build/Debug/VentuSample.exe"
             };
             for (const QString& candidate : candidates) {
                 const QString executable = trustedFile(root, candidate, true);
@@ -447,6 +449,58 @@ public:
                 return plan;
             }
             plan.explanation = "Исходник VentuSample подключён, но готовый Qt 6 executable не найден. Mora не запускает сборку автоматически.";
+            return plan;
+        }
+
+        if (id == "builder-upt-workbench") {
+            plan.displayName = "Builder-UPT";
+            const QString project = trustedDirectory(root, "source-portfolio/Builder-UPT");
+            const QString entry = trustedFile(root, "source-portfolio/Builder-UPT/desktop/builder_upt.py", false);
+            if (project.isEmpty() || entry.isEmpty()
+                || trustedFile(root, "source-portfolio/Builder-UPT/pyproject.toml", false).isEmpty()) {
+                plan.explanation = "Полный pinned snapshot Builder-UPT не найден в source-portfolio/Builder-UPT.";
+                return plan;
+            }
+            QStringList prefix;
+            const QString interpreter = pythonInterpreter(prefix);
+            if (interpreter.isEmpty()) {
+                plan.explanation = "Python 3.11+ не найден. Mora не устанавливает Python или Tk.";
+                return plan;
+            }
+            const QString bootstrap = QStringLiteral(
+                "import runpy,sys; "
+                "raise SystemExit('Builder-UPT requires Python 3.11+') if sys.version_info < (3,11) else None; "
+                "import tkinter; "
+                "sys.path.insert(0,sys.argv[1]); "
+                "runpy.run_path(sys.argv[2],run_name='__main__')"
+            );
+            plan.program = interpreter;
+            plan.arguments = prefix;
+            plan.arguments << "-c" << bootstrap << project << entry;
+            plan.workingDirectory = project;
+            plan.ready = true;
+            plan.explanation = "Builder-UPT найден. Python 3.11+ и Tk проверяются при запуске; сборка проекта не начнётся автоматически.";
+            return plan;
+        }
+
+        if (id == "noi-workbench") {
+            plan.displayName = "Noi";
+            const QString project = trustedDirectory(root, "source-portfolio/Noi");
+            if (project.isEmpty()
+                || trustedFile(root, "source-portfolio/Noi/pyproject.toml", false).isEmpty()
+                || trustedFile(root, "source-portfolio/Noi/application.py", false).isEmpty()) {
+                plan.explanation = "Pinned snapshot Noi не найден в source-portfolio/Noi.";
+                return plan;
+            }
+            const QString executable = QStandardPaths::findExecutable("noi");
+            if (executable.isEmpty()) {
+                plan.explanation = "Команда noi не найдена. Установите Noi из source-portfolio/Noi и проверьте FFplay/FFmpeg; Mora не устанавливает зависимости.";
+                return plan;
+            }
+            plan.program = executable;
+            plan.workingDirectory = project;
+            plan.ready = true;
+            plan.explanation = "Установленный entry point Noi найден. Видеодвижок и доступные кодеки проверяются самим Noi при запуске.";
             return plan;
         }
 
@@ -481,8 +535,8 @@ private:
             QDir directory(seed);
             if (!directory.exists()) continue;
             for (int depth = 0; depth < 10; ++depth) {
-                const QString manifest = directory.filePath("federation/repositories.v1.json");
-                const QString modules = directory.filePath(".gitmodules");
+                const QString manifest = directory.filePath("federation/repositories.v4.json");
+                const QString modules = directory.filePath("mora/system-modules.v1.json");
                 if (QFileInfo(manifest).isFile() && QFileInfo(modules).isFile()) {
                     return directory.canonicalPath();
                 }
@@ -993,7 +1047,8 @@ public:
 
         const QStringList workbenches{
             "reaper-workbench", "pytyliki-workbench",
-            "oplague-workbench", "ventusample-workbench"
+            "oplague-workbench", "ventusample-workbench",
+            "noi-workbench", "builder-upt-workbench"
         };
         for (const QString& id : workbenches) {
             if (!EcosystemWorkbenchLauncher::supports(id)) {
