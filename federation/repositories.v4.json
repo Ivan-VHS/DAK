@@ -11,7 +11,7 @@
       "repository": "Ivan-VHS/Pytyliki",
       "url": "https://github.com/Ivan-VHS/Pytyliki.git",
       "default_branch": "main",
-      "pinned_commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
+      "pinned_commit": "bed3339ac4a006c3a979921606fa6dfc507df9d6",
       "object_format": "sha1",
       "path": "source-portfolio/Pytyliki",
       "license": "MIT",
@@ -23,10 +23,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 2046,
-        "tracked_files": 1783,
-        "tracked_bytes": 12312586,
-        "hidden_files": 243
+        "tree_entries": 2190,
+        "tracked_files": 1892,
+        "tracked_bytes": 12761390,
+        "hidden_files": 257
       }
     },
     {
@@ -34,7 +34,7 @@
       "repository": "Ivan-VHS/Reaper",
       "url": "https://github.com/Ivan-VHS/Reaper.git",
       "default_branch": "main",
-      "pinned_commit": "45753838bd714db4bb648aea64665bce7d77a9b0",
+      "pinned_commit": "8d1409f92d4f3fbae4c6384bec7c0f3e8001cb5b",
       "object_format": "sha1",
       "path": "source-portfolio/Reaper",
       "license": "Apache-2.0",
@@ -46,10 +46,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 5689,
-        "tracked_files": 5145,
-        "tracked_bytes": 38538963,
-        "hidden_files": 365
+        "tree_entries": 5977,
+        "tracked_files": 5394,
+        "tracked_bytes": 40504689,
+        "hidden_files": 398
       }
     },
     {
@@ -57,7 +57,7 @@
       "repository": "Ivan-VHS/OPlague",
       "url": "https://github.com/Ivan-VHS/OPlague.git",
       "default_branch": "main",
-      "pinned_commit": "b7b541043422561f28795ad549c52fce116c73c8",
+      "pinned_commit": "636ca2308792ec909428d65cbdce7840a4e8e0e7",
       "object_format": "sha1",
       "path": "source-portfolio/OPlague",
       "license": "Apache-2.0",
@@ -69,10 +69,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 1461,
-        "tracked_files": 1270,
-        "tracked_bytes": 8760383,
-        "hidden_files": 231
+        "tree_entries": 1585,
+        "tracked_files": 1369,
+        "tracked_bytes": 9209830,
+        "hidden_files": 249
       }
     },
     {
@@ -80,7 +80,7 @@
       "repository": "Ivan-VHS/VentuSample",
       "url": "https://github.com/Ivan-VHS/VentuSample.git",
       "default_branch": "main",
-      "pinned_commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
+      "pinned_commit": "01c9a60e94b2b6711138567f99bb8b888445d659",
       "object_format": "sha1",
       "path": "source-portfolio/VentuSample",
       "license": "Apache-2.0",
@@ -92,10 +92,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 1633,
-        "tracked_files": 1403,
-        "tracked_bytes": 9151945,
-        "hidden_files": 220
+        "tree_entries": 1660,
+        "tracked_files": 1423,
+        "tracked_bytes": 9286044,
+        "hidden_files": 222
       }
     },
     {
@@ -103,7 +103,7 @@
       "repository": "Ivan-VHS/Kaskad",
       "url": "https://github.com/Ivan-VHS/Kaskad.git",
       "default_branch": "main",
-      "pinned_commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
+      "pinned_commit": "b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb",
       "object_format": "sha1",
       "path": "source-portfolio/Kaskad",
       "license": "Apache-2.0",
@@ -115,10 +115,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 1215,
-        "tracked_files": 1030,
-        "tracked_bytes": 13916390,
-        "hidden_files": 154
+        "tree_entries": 1233,
+        "tracked_files": 1044,
+        "tracked_bytes": 13853522,
+        "hidden_files": 156
       }
     },
     {
@@ -126,7 +126,7 @@
       "repository": "Ivan-VHS/SAM",
       "url": "https://github.com/Ivan-VHS/SAM.git",
       "default_branch": "main",
-      "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+      "pinned_commit": "c4531f7429caf25a534707d03b3444a28ca8c3134d83022575695c8742a645fb",
       "object_format": "sha256",
       "path": "source-portfolio/SAM",
       "license": "Apache-2.0",
@@ -138,10 +138,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 736,
-        "tracked_files": 605,
-        "tracked_bytes": 3535365,
-        "hidden_files": 93
+        "tree_entries": 758,
+        "tracked_files": 622,
+        "tracked_bytes": 3662629,
+        "hidden_files": 95
       }
     },
     {
@@ -149,7 +149,7 @@
       "repository": "Ivan-VHS/Potreby",
       "url": "https://github.com/Ivan-VHS/Potreby.git",
       "default_branch": "main",
-      "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+      "pinned_commit": "9362f0ef63aa5d791a6987bb68b1b318bb22d49b80a1814d919241b08b3f2a61",
       "object_format": "sha256",
       "path": "source-portfolio/Potreby",
       "license": "Apache-2.0",
@@ -161,10 +161,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 651,
-        "tracked_files": 515,
-        "tracked_bytes": 121000982,
-        "hidden_files": 30
+        "tree_entries": 683,
+        "tracked_files": 541,
+        "tracked_bytes": 121157188,
+        "hidden_files": 33
       }
     },
     {
@@ -172,7 +172,7 @@
       "repository": "Ivan-VHS/DIND",
       "url": "https://github.com/Ivan-VHS/DIND.git",
       "default_branch": "main",
-      "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "pinned_commit": "2b06413392b6268592dcafcf6cd1b722b90d64373e403088ce3ef6b05cfa036a",
       "object_format": "sha256",
       "path": "source-portfolio/DIND",
       "license": "Apache-2.0",
@@ -184,10 +184,10 @@
       "auto_build": false,
       "auto_execute": false,
       "inventory": {
-        "tree_entries": 243,
-        "tracked_files": 205,
-        "tracked_bytes": 692774,
-        "hidden_files": 5
+        "tree_entries": 264,
+        "tracked_files": 222,
+        "tracked_bytes": 820111,
+        "hidden_files": 7
       }
     },
     {
