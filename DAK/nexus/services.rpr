@@ -1,106 +1,115 @@
-# NEXUS component and internal-service admission policy.
-# This is Reaper policy code; it does not spawn or supervise native processes.
+# NEXUS declarative service registry.
+# Four-stage contract: resolve -> plan -> execute -> commit.
+# This remains Reaper policy metadata: no process is spawned and no capability is granted.
 
+export craft component_registry() {
+    yield ["kernel_core", "nexus_shell", "audio_subsys", "security_module", "network_stack", "graphics_engine", "build_toolchain", "ai_layer"]
+}
+
+export craft service_registry() {
+    yield [
+        ["kernel_sentinel", "Ivan-VHS/DAK", "specified", "not_implemented", ["kernel_core", "security_module"], 65536, 300000],
+        ["memory_forge", "Ivan-VHS/DAK", "specified", "not_implemented", ["kernel_core"], 65536, 300000],
+        ["vector_gateway", "Ivan-VHS/DAK", "specified", "not_implemented", ["network_stack", "security_module"], 65536, 300000],
+        ["pixel_pipeline", "Ivan-VHS/DAK", "specified", "not_implemented", ["graphics_engine", "kernel_core"], 65536, 300000],
+        ["data_orchestrator", "Ivan-VHS/DAK", "specified", "not_implemented", ["kernel_core", "nexus_shell"], 65536, 300000],
+        ["build_vanguard", "Ivan-VHS/DAK", "specified", "not_implemented", ["build_toolchain"], 65536, 300000]
+    ]
+}
+
+# Stage 1: resolve a service ID to its canonical registry descriptor.
+export craft resolve(service_id) {
+    when kind(service_id) != "text" or size(trim(service_id)) == 0 { yield ["error", "invalid-service-id"] }
+    each descriptor in service_registry() {
+        when descriptor[0] == service_id { yield ["resolved", descriptor] }
+    }
+    yield ["error", "unknown-service"]
+}
+
+# Stage 2: validate caller-supplied descriptor shape and immutable service metadata.
+export craft plan(descriptor) {
+    when kind(descriptor) != "list" or size(descriptor) != 7 { yield ["error", "invalid-descriptor"] }
+    make resolved := resolve(descriptor[0])
+    when resolved[0] != "resolved" { yield ["error", "unknown-service"] }
+    make canonical := resolved[1]
+    when descriptor[1] != canonical[1] or descriptor[2] != canonical[2] or descriptor[3] != canonical[3] {
+        yield ["error", "service-metadata-mismatch"]
+    }
+    when size(descriptor[4]) == 0 or size(descriptor[4]) > 4 { yield ["error", "dependency-count-out-of-range"] }
+    when descriptor[5] <= 0 or descriptor[5] > canonical[5] { yield ["error", "payload-limit-out-of-range"] }
+    when descriptor[6] <= 0 or descriptor[6] > canonical[6] { yield ["error", "deadline-out-of-range"] }
+    yield ["plan", descriptor]
+}
+
+# Stage 3: execute pure dependency-allowance checks over the normalized plan.
+export craft execute(execution_plan) {
+    when kind(execution_plan) != "list" or size(execution_plan) != 2 or execution_plan[0] != "plan" {
+        yield false
+    }
+    make descriptor := execution_plan[1]
+    make resolved := resolve(descriptor[0])
+    when resolved[0] != "resolved" { yield false }
+    each component_id in descriptor[4] {
+        when not contains(resolved[1][4], component_id) { yield false }
+    }
+    yield true
+}
+
+# Stage 4: publish the policy result; this does not activate a service.
+export craft commit(result) { yield result }
+
+export craft evaluate_descriptor(descriptor) {
+    make planned := plan(descriptor)
+    when planned[0] != "plan" { yield false }
+    yield commit(execute(planned))
+}
+
+# Compatibility facades retained for existing callers.
 export craft component_known(component_id) {
-    yield component_id == "kernel_core" or component_id == "nexus_shell" or component_id == "audio_subsys" or component_id == "security_module" or component_id == "network_stack" or component_id == "graphics_engine" or component_id == "build_toolchain" or component_id == "ai_layer"
+    yield contains(component_registry(), component_id)
 }
 
 export craft service_known(service_id) {
-    yield service_id == "kernel_sentinel" or service_id == "memory_forge" or service_id == "vector_gateway" or service_id == "pixel_pipeline" or service_id == "data_orchestrator" or service_id == "build_vanguard"
+    yield resolve(service_id)[0] == "resolved"
 }
 
 export craft service_owner(service_id) {
-    when service_known(service_id) {
-        yield "Ivan-VHS/DAK"
-    }
+    make resolved := resolve(service_id)
+    when resolved[0] == "resolved" { yield resolved[1][1] }
     yield "unassigned"
 }
 
 export craft service_maturity(service_id) {
-    when service_known(service_id) {
-        yield "specified"
-    }
+    make resolved := resolve(service_id)
+    when resolved[0] == "resolved" { yield resolved[1][2] }
     yield "unknown"
 }
 
 export craft service_runtime_state(service_id) {
-    when service_known(service_id) {
-        yield "not_implemented"
-    }
+    make resolved := resolve(service_id)
+    when resolved[0] == "resolved" { yield resolved[1][3] }
     yield "unknown"
 }
 
 export craft service_dependency_allowed(service_id, component_id) {
-    when not service_known(service_id) or not component_known(component_id) {
-        yield false
-    }
-    when service_id == "kernel_sentinel" {
-        yield component_id == "kernel_core" or component_id == "security_module"
-    }
-    when service_id == "memory_forge" {
-        yield component_id == "kernel_core"
-    }
-    when service_id == "vector_gateway" {
-        yield component_id == "network_stack" or component_id == "security_module"
-    }
-    when service_id == "pixel_pipeline" {
-        yield component_id == "graphics_engine" or component_id == "kernel_core"
-    }
-    when service_id == "data_orchestrator" {
-        yield component_id == "kernel_core" or component_id == "nexus_shell"
-    }
-    when service_id == "build_vanguard" {
-        yield component_id == "build_toolchain"
-    }
-    yield false
+    make resolved := resolve(service_id)
+    when resolved[0] != "resolved" { yield false }
+    yield contains(resolved[1][4], component_id)
 }
 
-# Descriptor layout:
-# [service_id, owner, maturity, runtime_state, component_dependencies, payload_limit_bytes, deadline_ms]
 export craft service_descriptor_valid(descriptor) {
-    when size(descriptor) != 7 {
-        yield false
-    }
-    when not service_known(descriptor[0]) {
-        yield false
-    }
-    when descriptor[1] != "Ivan-VHS/DAK" or descriptor[2] != "specified" or descriptor[3] != "not_implemented" {
-        yield false
-    }
-    when size(descriptor[4]) == 0 or size(descriptor[4]) > 4 {
-        yield false
-    }
-    when descriptor[5] <= 0 or descriptor[5] > 65536 {
-        yield false
-    }
-    when descriptor[6] <= 0 or descriptor[6] > 300000 {
-        yield false
-    }
-    each component_id in descriptor[4] {
-        when not service_dependency_allowed(descriptor[0], component_id) {
-            yield false
-        }
-    }
-    yield true
+    yield evaluate_descriptor(descriptor)
 }
 
 # Reaching this state authorizes a separate implementation review only.
 # It never starts a service or grants a capability.
 export craft activation_gate(process_model_ready, supervisor_ready, authenticated_ipc_ready, kernel_capabilities_enforced, implementation_tests_passed) {
-    when not process_model_ready {
-        yield "blocked-process-model"
-    }
-    when not supervisor_ready {
-        yield "blocked-service-supervisor"
-    }
-    when not authenticated_ipc_ready {
-        yield "blocked-authenticated-ipc"
-    }
-    when not kernel_capabilities_enforced {
-        yield "blocked-kernel-capabilities"
-    }
-    when not implementation_tests_passed {
-        yield "blocked-implementation-evidence"
-    }
+    when not process_model_ready { yield "blocked-process-model" }
+    when not supervisor_ready { yield "blocked-service-supervisor" }
+    when not authenticated_ipc_ready { yield "blocked-authenticated-ipc" }
+    when not kernel_capabilities_enforced { yield "blocked-kernel-capabilities" }
+    when not implementation_tests_passed { yield "blocked-implementation-evidence" }
     yield "eligible-for-separate-review"
 }
+
+emit "DAK_NEXUS_SERVICE_REGISTRY_READY"
