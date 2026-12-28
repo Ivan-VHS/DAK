@@ -25,6 +25,20 @@ print_logs() {
     done
 }
 
+verify_core_summary() {
+    local serial_log="$1"
+    local expected
+    for expected in \
+        'kernel_core=Platform Core state=starting ready=6/15 failed=0' \
+        'kernel_core=Execution & Trust Core state=declared ready=0/15 failed=0' \
+        'kernel_core=Device & I/O Fabric state=declared ready=0/25 failed=0'; do
+        if ! grep -Fq -- "$expected" "$serial_log" 2>/dev/null; then
+            echo "missing three-core boot status: $expected" >&2
+            return 1
+        fi
+    done
+}
+
 stop_qemu() {
     local pid="$1"
     kill -TERM "$pid" 2>/dev/null || true
@@ -140,7 +154,12 @@ run_mode() {
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
+            if ! verify_core_summary "$serial_log"; then
+    echo "FAIL [$mode]: three-core kernel status was not reported" >&2
+    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+    return 1
+fi
+echo "PASS [$mode]: found success marker and all three kernel-core summaries"
             return 0
         fi
 
@@ -155,7 +174,12 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
+                if ! verify_core_summary "$serial_log"; then
+    echo "FAIL [$mode]: three-core kernel status was not reported" >&2
+    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+    return 1
+fi
+echo "PASS [$mode]: found success marker and all three kernel-core summaries"
                 return 0
             fi
 
