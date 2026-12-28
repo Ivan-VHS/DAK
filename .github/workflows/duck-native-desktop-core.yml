@@ -1,4 +1,4 @@
-name: Duck native desktop core
+name: DAK native desktop core
 
 on:
   pull_request:
