@@ -7,6 +7,7 @@ This index separates running applications, native host surfaces, browser preview
 | Beelzebub AV | [apps/beelzebub-av](beelzebub-av/README.md) | Unified local scanner, quarantine, host firewall adapter and native DAK IPv4/UDP policy hooks | Functional Java 21 workbench; partial kernel policy hooks; no operational NIC driver or BAV IPC broker |
 | Digital Necropolis | [apps/digital-necropolis](digital-necropolis/README.md) | Versioned artifact archive and recovery policy | Reaper policy/view models present; trusted durable providers pending |
 | Native DAK Desktop | [desktop-native](../desktop-native/README.md) | Qt 6 native desktop shell and host adapters | Native target; host capabilities remain provider-dependent |
+| DAK Sovereign Application Suite | [docs/DAK_SOVEREIGN_APPLICATION_SUITE_V1.md](../docs/DAK_SOVEREIGN_APPLICATION_SUITE_V1.md) | Ten native Mora applications: monitoring, media, integrity, recovery, power preferences, trust pacts, driver descriptors, Reaper IDE, inventory and command palette | Native Qt host workbenches; privileged/kernel providers remain separately gated |
 | Browser Desktop Preview | [desktop](../desktop/README.md) | Local browser preview of shell UX and Newsroom | Preview only; not the native shell |
 | DAK ANTHEM Mobile | [mobile](../mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md) | Mobile UI and interaction visual system | Design concept/profile only |
 
