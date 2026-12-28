@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.5.0",
+  "schema_version": "1.6.0",
   "shell": {
     "id": "ivan-vhs.duckos.mora",
     "name": "Mora",
@@ -258,7 +258,8 @@
   "integration": {
     "manifest_schema": "mora/app-manifest.schema.json",
     "external_launch": "native_allowlisted_user_confirmed",
-    "execution_rule": "Browser panels remain panel-only. The native Qt desktop uses a hard-coded allowlist, resolves executables under the trusted DAK root, launches with QProcess without a shell, and requires an explicit user confirmation for opening a workbench. No manifest command is executed and auto_execute remains false."
+    "execution_rule": "Mora is the single DAK application entry point. Browser panels are panel-only. Native workspaces use a hard-coded executable allowlist, resolve paths under the trusted DAK root, use QProcess without a shell and require explicit user confirmation. No imported manifest command executes automatically; SAM credentials stay in a separately authorized development host.",
+    "source_materialization": "federation/repositories.v4.json"
   },
   "system_services": [
     {
@@ -404,11 +405,84 @@
       "id": "kaskad-research-workbench",
       "name": "Kaskad Research",
       "project": "kaskad",
-      "path": "projects/kaskad",
+      "path": "source-portfolio/Kaskad",
       "panel": "mora/app.js#kaskad-research-workbench",
-      "documentation": "projects/kaskad/README.md",
+      "documentation": "source-portfolio/Kaskad/README.md",
       "license": "Apache-2.0",
       "runtime_boundary": "static mathematics-first research corpus; authoritative source documents remain read-only",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false,
+      "source_repository": "Ivan-VHS/Kaskad"
+    },
+    {
+      "id": "sam-workbench",
+      "name": "SAM",
+      "project": "sam",
+      "path": "source-portfolio/SAM",
+      "panel": "mora/app.js#sam-workbench",
+      "documentation": "source-portfolio/SAM/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "host-side GitHub governance control plane; credentials and mutation authority remain outside the Duck kernel and Mora browser",
+      "external_launch": "panel-only",
+      "auto_execute": false
+    },
+    {
+      "id": "potreby-workbench",
+      "name": "Potreby",
+      "project": "potreby",
+      "path": "source-portfolio/Potreby",
+      "panel": "mora/app.js#potreby-workbench",
+      "documentation": "source-portfolio/Potreby/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "unprivileged user-space game; launch is delegated to Illidia after explicit user confirmation",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false
+    },
+    {
+      "id": "dind-workbench",
+      "name": "DIND",
+      "project": "dind",
+      "path": "source-portfolio/DIND",
+      "panel": "mora/app.js#dind-workbench",
+      "documentation": "source-portfolio/DIND/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "user-space production work orders; rendering and inference require separately approved host adapters",
+      "external_launch": "panel-only",
+      "auto_execute": false
+    },
+    {
+      "id": "kungen-workbench",
+      "name": "Kungen",
+      "project": "kungen",
+      "path": "source-portfolio/Kungen",
+      "panel": "mora/app.js#kungen-workbench",
+      "documentation": "source-portfolio/Kungen/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "user-space handbook and learning library; not a certification authority",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false
+    },
+    {
+      "id": "noi-workbench",
+      "name": "Noi",
+      "project": "noi",
+      "path": "source-portfolio/Noi",
+      "panel": "mora/app.js#noi-workbench",
+      "documentation": "source-portfolio/Noi/README.md",
+      "license": "MIT",
+      "runtime_boundary": "offline-first user-space video player; not an audio/DSP production engine",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false
+    },
+    {
+      "id": "builder-upt-workbench",
+      "name": "Builder-UPT",
+      "project": "builder-upt",
+      "path": "source-portfolio/Builder-UPT",
+      "panel": "mora/app.js#builder-upt-workbench",
+      "documentation": "source-portfolio/Builder-UPT/README.md",
+      "license": "MIT",
+      "runtime_boundary": "user-space build orchestrator; local build commands require explicit user confirmation and installed toolchains",
       "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
     }
