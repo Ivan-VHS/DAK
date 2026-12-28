@@ -91,6 +91,23 @@ static bool mark_slot_good(dak_aur_slot slot, void *opaque)
     return true;
 }
 
+static bool persist_journal_v1(
+    const dak_aur_journal_record_v1 *journal,
+    void *opaque
+)
+{
+    test_context *context = (test_context *)opaque;
+    dak_aur_record decoded;
+
+    ++context->persists;
+    if (!context->persist_ok ||
+        (context->fail_persist_at != 0u &&
+         context->persists == context->fail_persist_at)) {
+        return false;
+    }
+    return dak_aur_journal_record_validate_v1(journal, &decoded) == DAK_AUR_OK;
+}
+
 static test_context make_context(void)
 {
     test_context context;
@@ -142,14 +159,15 @@ static dak_aur_policy make_policy(void)
 static dak_aur_ops make_ops(test_context *context)
 {
     dak_aur_ops ops = {
-        verify_manifest,
-        write_slot,
-        verify_slot,
-        persist_record,
-        arm_slot,
-        restore_slot,
-        mark_slot_good,
-        context
+        .verify_manifest = verify_manifest,
+        .write_inactive_slot = write_slot,
+        .verify_inactive_slot = verify_slot,
+        .persist_record = persist_record,
+        .arm_boot_slot = arm_slot,
+        .restore_boot_slot = restore_slot,
+        .mark_slot_good = mark_slot_good,
+        .context = context,
+        .persist_journal_v1 = NULL
     };
     return ops;
 }
@@ -343,9 +361,62 @@ static void test_rollback_journal_retry(void)
     assert(record.phase == DAK_AUR_PHASE_ROLLED_BACK);
 }
 
+
+static void test_crc32c_and_versioned_journal(void)
+{
+    static const char sample[] = "123456789";
+    test_context context = make_context();
+    dak_aur_manifest manifest = make_manifest();
+    dak_aur_policy policy = make_policy();
+    dak_aur_ops ops = make_ops(&context);
+    dak_aur_record record;
+    dak_aur_record decoded;
+    dak_aur_journal_record_v1 journal;
+    dak_aur_journal_record_v1 corrupted;
+
+    memset(&journal, 0, sizeof(journal));
+    assert(dak_aur_crc32c(sample, sizeof(sample) - 1u) ==
+           UINT32_C(0xe3069283));
+    assert(dak_aur_crc32c(NULL, 0u) == 0u);
+    assert(dak_aur_journal_record_seal_v1(NULL, &journal) ==
+           DAK_AUR_INVALID_ARGUMENT);
+    assert(dak_aur_journal_record_validate_v1(&journal, &decoded) ==
+           DAK_AUR_JOURNAL_CORRUPT);
+
+    assert(dak_aur_stage_and_arm(
+        &manifest, &policy, &ops, 901u, &record) == DAK_AUR_OK);
+    assert(record.phase == DAK_AUR_PHASE_BOOT_PENDING);
+    assert(dak_aur_journal_record_seal_v1(&record, &journal) == DAK_AUR_OK);
+    assert(dak_aur_journal_record_validate_v1(&journal, &decoded) == DAK_AUR_OK);
+    assert(decoded.transaction_id == record.transaction_id);
+    assert(decoded.release_sequence == record.release_sequence);
+    assert(decoded.previous_slot == record.previous_slot);
+    assert(decoded.candidate_slot == record.candidate_slot);
+    assert(decoded.phase == record.phase);
+    assert(decoded.boot_attempts == record.boot_attempts);
+
+    corrupted = journal;
+    corrupted.bytes[60] ^= UINT8_C(1);
+    decoded.transaction_id = UINT64_C(0xfeed);
+    assert(dak_aur_journal_record_validate_v1(&corrupted, &decoded) ==
+           DAK_AUR_JOURNAL_CORRUPT);
+    assert(decoded.transaction_id == UINT64_C(0xfeed));
+
+    /* Prefer the canonical byte envelope when a storage provider supports it. */
+    context = make_context();
+    ops = make_ops(&context);
+    ops.persist_record = NULL;
+    ops.persist_journal_v1 = persist_journal_v1;
+    assert(dak_aur_stage_and_arm(
+        &manifest, &policy, &ops, 902u, &record) == DAK_AUR_OK);
+    assert(context.persists == 2u);
+    assert(record.phase == DAK_AUR_PHASE_BOOT_PENDING);
+}
+
 int main(void)
 {
     test_admission_and_confirmation();
+    test_crc32c_and_versioned_journal();
     test_arm_failure_and_retry();
     test_persistence_failure_preserves_recovery_state();
     test_abort_journal_failure_recovery();

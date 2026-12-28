@@ -173,40 +173,49 @@ This integration standard is intentionally anchored to existing DAK material:
 This list is a navigation map, not a substitute for the repository's local contracts or implementation evidence.
 
 
-## 9. C17 upgrade epoch workbench
+## 9. Transactional update and recovery integration
 
-The host-side epoch/rollback vertical slice lives in src/dak_upgrade and is composed
-into the root CMake graph. It provides a bounded CRC32C-chained transition journal,
-a deterministic tick scheduler for the harness, checked pointer-span accounting and
-clipped 2-pixel ARGB8888 surface primitives. The Win32 front end is built only on
-Windows and links user32 and gdi32; the core and C contract test remain portable.
+**AUR (aur/) is the single owner of system update and boot rollback.** It validates
+release manifests and architecture/security epochs, writes and verifies the inactive
+A/B slot, durably records PREPARED and BOOT_PENDING before arming boot control, confirms
+only the candidate slot that actually booted, and retries rollback through idempotent
+platform callbacks. The in-memory epoch demo and its parallel rollback log have been
+retired; release sequence and A/B transaction identity come from AUR.
 
-The harness demonstrates an in-memory state machine, not a privileged system update.
-It does not write disks, switch boot slots, install drivers, verify signed system
-images or load kernel code. The rollback history is volatile and fixed-capacity;
-the scheduler budget field is descriptive metadata, not a real-time guarantee.
-Production update work must still use the DAK package/provenance, durable storage,
-capability, boot-health and recovery contracts.
+AUR now exposes a fixed 64-byte little-endian journal envelope (AUR1, v1). The
+envelope serializes transaction ID, release sequence, semantic version, previous and
+candidate slots, phase and boot-attempt counters without persisting compiler padding.
+CRC32C is checked before a recovered record is accepted. CRC32C detects accidental
+corruption only; it is not a signature or publisher-authentication mechanism. The
+manifest signature provider, durable storage provider and boot-control provider remain
+the trust boundaries.
 
-The epoch transition contract is deliberately narrow: a switch accepts exactly
-the next epoch, appends and verifies a CRC32C-linked record before publishing the
-new active epoch, and leaves state unchanged on failure. Undo removes only the
-latest in-memory record, returns to its previous epoch and moves head_seq backward;
-the next sequence identifier remains monotonic and is never reused. Tests cover
-journal corruption, empty undo, capacity exhaustion, epoch limits, scheduler
-coalescing, invalid memory spans and clipped surface drawing.
+The other supplied helpers are dissolved into their existing DAK owners rather than
+creating parallel system services:
 
-Run the portable core and tests with:
+- **Scheduling:** kernel/processor/scheduler.c remains authoritative for priorities,
+  deadlines, affinity, virtual runtime and quantum expiry. No second time-slicing
+  scheduler is linked into the OS.
+- **Graphics:** kernel/graphics/framebuffer_compositor.c remains the owner of
+  validated ARGB8888 surfaces, clipping, blending and scanout. The Win32 QA window
+  contains only its small local test drawing routines; they are not a second DAK UI
+  or compositor.
+- **Boundary checks:** kernel/core/invariants.c, boot-info validation and the
+  existing framebuffer checks remain authoritative for ranges, alignment,
+  overflow and mapped memory.
+- **Observability and recovery:** the existing event journal and service-recovery
+  contracts own audit and recovery state. AUR emits no false claim of a persistent
+  kernel event stream from an in-memory test buffer.
 
-~~~sh
-cmake -S src/dak_upgrade -B build/dak_harness -DBUILD_TESTING=ON
-cmake --build build/dak_harness --config Release
-ctest --test-dir build/dak_harness -C Release --output-on-failure
-~~~
+The optional Win32 transaction harness is under aur/tests/ and is built only with
+-DDAK_BUILD_WIN32_UPDATE_HARNESS=ON on Windows. It uses in-memory QA providers to
+exercise the real AUR state machine; it does not flash storage, change firmware boot
+variables, authenticate a real release or ship as a Mora/DAK application.
 
-On Windows, that build also produces dak_win32_harness.exe. Space advances one
-epoch, R undoes one epoch, and Esc closes the workbench. A Windows SDK build and
-interactive run are required before promoting the GUI target to Windows-tested.
+Run the native AUR contract tests through the repository root CMake/CTest build.
+For the optional QA window, configure a Windows build with the option above, then
+build dak_aur_win32_update_harness. The harness keys are Space (stage), C (confirm
+candidate boot), R (simulate exhausted boot attempts and rollback), and Esc (exit).
 
 ---
 
