@@ -31,7 +31,7 @@
 </p>
 
 <p align="center">
-  <a href="PROJECT_ATLAS.html"><strong>Explore Project Atlas</strong></a> ·
+  <a href="https://cdn.jsdelivr.net/gh/Ivan-VHS/DAK@main/PROJECT_ATLAS.html"><strong>Explore Project Atlas</strong></a> ·
   <a href="ARCHITECTURE.md">System architecture</a> ·
   <a href="docs/IMPLEMENTATION_STATUS.md">Implementation status</a> ·
   <a href="https://github.com/Ivan-VHS/DAK/releases">Releases</a>
@@ -145,18 +145,18 @@ See the [Mora design system](MORA_DESIGN_SYSTEM.md) and [native desktop guide](d
 
 ## Eight projects, one auditable source portfolio
 
-DAK materializes eight upstream projects under `source-portfolio/` as ordinary tracked files. This is a **direct source portfolio**, not a set of Git submodule pointers. Each project keeps its own directory, hidden files, workflows, tests, documentation, assets and licensing information. Imported code is not automatically built or executed by the synchronizer.
+DAK maintains a versioned direct-source federation for eight upstream projects. The registry pins their exact revisions, Git object formats, licenses and file inventories. The synchronizer can materialize these projects under `source-portfolio/` as ordinary tracked files — **not Git submodule pointers** — while preserving their internal structure and provenance. Synchronization is explicit; imported code is not automatically built or executed.
 
 | Project | Responsibility in the wider ecosystem |
 |---|---|
-| [Pytyliki](source-portfolio/Pytyliki/) | Host-side processor and system evidence; read-only diagnostics. |
-| [Reaper](source-portfolio/Reaper/) | Programming language, compiler and policy/tooling semantics. |
-| [OPlague](source-portfolio/OPlague/) | Device and driver-package inspection within supported host boundaries. |
-| [VentuSample](source-portfolio/VentuSample/) | Offline-first audio and DSP ownership. |
-| [Kaskad](source-portfolio/Kaskad/) | Mathematical research and exact-computation workbench. |
-| [SAM](source-portfolio/SAM/) | Host-side GitHub workflow and pull-request automation. |
-| [Potreby](source-portfolio/Potreby/) | Unprivileged game application and its workbench. |
-| [DIND](source-portfolio/DIND/) | Deterministic production plans and user-space workflow tooling. |
+| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Host-side processor and system evidence; read-only diagnostics. |
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language, compiler and policy/tooling semantics. |
+| [OPlague](https://github.com/Ivan-VHS/OPlague) | Device and driver-package inspection within supported host boundaries. |
+| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Offline-first audio and DSP ownership. |
+| [Kaskad](https://github.com/Ivan-VHS/Kaskad) | Mathematical research and exact-computation workbench. |
+| [SAM](https://github.com/Ivan-VHS/SAM) | Host-side GitHub workflow and pull-request automation. |
+| [Potreby](https://github.com/Ivan-VHS/Potreby) | Unprivileged game application and its workbench. |
+| [DIND](https://github.com/Ivan-VHS/DIND) | Deterministic production plans and user-space workflow tooling. |
 
 Source revisions, object formats, license declarations and inventories are recorded in [the federation registry](federation/repositories.v4.json). **Kungen is intentionally excluded from this source snapshot.**
 
@@ -250,7 +250,7 @@ The repository has separate test lanes because a browser shell, a host library a
 <details>
   <summary><strong>More project maps and visual references</strong></summary>
 
-  - [Interactive Project Atlas](PROJECT_ATLAS.html)
+  - [Interactive Project Atlas](https://cdn.jsdelivr.net/gh/Ivan-VHS/DAK@main/PROJECT_ATLAS.html)
   - [Machine-readable Atlas manifest](project-atlas/atlas.json)
   - [Ecosystem overview](assets/readme/screenshots/ecosystem-overview.svg)
   - [System pipeline](assets/readme/pipeline.svg)
