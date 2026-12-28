@@ -13,21 +13,25 @@
 
 DAK brings together boot and kernel development, native system interfaces, user-space services, and the Mora desktop experience. Browser and mobile surfaces support the wider platform work.
 
+## One application
+
+DAK is delivered as one operating-system product with one Mora desktop/application entry point. Every imported repository appears as a workspace inside that environment; modules keep explicit runtime, permission and license boundaries.
+
 ## Highlights
 
 - On-demand user-space capability completion with explicit authority checks and rollback.
 - Boot, kernel, memory, and system-service foundations.
 - Native interfaces and versioned platform contracts.
 - Mora desktop shell and application surfaces.
-- Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
+- Eleven complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
 
 ## Full source portfolio
 
-The eight source repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
+The eleven source repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
 
-Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby and DIND.
+Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby, DIND, Kungen, Noi and Builder-UPT.
 
-Kungen is excluded. Exact source commits, object formats, licenses and file inventories are recorded in federation/repositories.v4.json.
+DAK is the integration host and is not re-imported into itself. Exact source commits, object formats, licenses and file inventories are recorded in federation/repositories.v4.json.
 
 To materialize or verify all files:
 
