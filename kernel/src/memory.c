@@ -1,5 +1,6 @@
 #include "duckos/kernel.h"
 #include "duckos/arch_x86_64.h"
+#include "../core/page_ownership.h"
 
 #include <stdint.h>
 
@@ -45,6 +46,7 @@ extern uint64_t boot_pdpt[];
 extern uint64_t boot_pd[];
 
 static uint8_t page_bitmap[BITMAP_SIZE];
+static uint8_t allocated_page_bitmap[BITMAP_SIZE];
 static DuckOsMemoryStats memory_stats;
 
 static int page_is_used(uint64_t page) {
@@ -97,7 +99,10 @@ int duckos_memory_init(uint64_t multiboot_info) {
     uint64_t offset;
     int found_map = 0;
 
-    for (uint64_t i = 0u; i < BITMAP_SIZE; ++i) page_bitmap[i] = 0xffu;
+    for (uint64_t i = 0u; i < BITMAP_SIZE; ++i) {
+        page_bitmap[i] = 0xffu;
+        allocated_page_bitmap[i] = 0u;
+    }
     memory_stats.free_pages = 0u;
     memory_stats.total_pages = PAGE_COUNT;
     memory_stats.used_pages = PAGE_COUNT;
@@ -157,7 +162,10 @@ void *duckos_alloc_pages(uint64_t count) {
         }
         run_length++;
         if (run_length != count) continue;
-        for (uint64_t i = 0u; i < count; ++i) page_set_used(run_start + i);
+        for (uint64_t i = 0u; i < count; ++i) {
+            page_set_used(run_start + i);
+            dak_page_ownership_mark(allocated_page_bitmap, PAGE_COUNT, run_start + i, 1u);
+        }
         memory_stats.free_pages -= count;
         memory_stats.used_pages += count;
         duckos_irq_restore(irq_flags);
@@ -177,13 +185,19 @@ void duckos_free_pages(void *address, uint64_t count) {
         return;
     uint64_t first = physical / DUCKOS_PAGE_SIZE;
     uint64_t irq_flags = duckos_irq_save();
-    for (uint64_t i = 0u; i < count; ++i) {
-        if (page_is_used(first + i)) {
-            page_set_free(first + i);
-            memory_stats.free_pages++;
-            memory_stats.used_pages--;
-        }
+    /* Only release ranges wholly owned by this allocator. Reserved kernel,
+       module, boot-info and partially allocated ranges must remain in use. */
+    if (!dak_page_ownership_range_is_allocated(
+            allocated_page_bitmap, PAGE_COUNT, first, count)) {
+        duckos_irq_restore(irq_flags);
+        return;
     }
+    for (uint64_t i = 0u; i < count; ++i) {
+        page_set_free(first + i);
+        dak_page_ownership_clear(allocated_page_bitmap, PAGE_COUNT, first + i, 1u);
+    }
+    memory_stats.free_pages += count;
+    memory_stats.used_pages -= count;
     duckos_irq_restore(irq_flags);
 }
 
