@@ -85,3 +85,127 @@ export craft maturity(operation_class) {
     when operation_class == "service-state" { yield "policy-implemented" }
     yield "native-host-adapter-required"
 }
+
+# Single command facade. The public caller provides an operation name and a
+# record payload; existing domain modules remain the sole owners of policy.
+export craft execute(operation, payload) {
+    when operation == "process.create" {
+        yield process["create"](payload["pid"], payload["name"], payload["priority"],
+            payload["state"], payload["memory_bytes"])
+    }
+    when operation == "process.validate" { yield process["is_valid"](payload["process"]) }
+    when operation == "process.all_valid" { yield process["all_valid"](payload["processes"]) }
+    when operation == "process.ready_queue" { yield process["ready_queue"](payload["processes"]) }
+    when operation == "process.schedule" { yield process["schedule"](payload["processes"]) }
+    when operation == "process.next" { yield process["next_process"](payload["processes"]) }
+    when operation == "process.by_state" {
+        yield process["by_state"](payload["processes"], payload["state"])
+    }
+    when operation == "process.count_state" {
+        yield process["count_state"](payload["processes"], payload["state"])
+    }
+    when operation == "process.total_memory" { yield process["total_memory"](payload["processes"]) }
+    when operation == "process.stop" { yield process["stop"](payload["process"]) }
+
+    when operation == "memory.create" {
+        yield memory["create_pool"](payload["total_bytes"], payload["used_bytes"])
+    }
+    when operation == "memory.validate" { yield memory["is_valid"](payload["pool"]) }
+    when operation == "memory.capacity" { yield memory["capacity"](payload["pool"]) }
+    when operation == "memory.used" { yield memory["used"](payload["pool"]) }
+    when operation == "memory.available" { yield memory["available"](payload["pool"]) }
+    when operation == "memory.used_percent" { yield memory["used_percent"](payload["pool"]) }
+    when operation == "memory.can_allocate" {
+        yield memory["can_allocate"](payload["pool"], payload["bytes"])
+    }
+    when operation == "memory.allocate" {
+        yield memory["allocate"](payload["pool"], payload["bytes"])
+    }
+    when operation == "memory.release" {
+        yield memory["release"](payload["pool"], payload["bytes"])
+    }
+    when operation == "memory.pressure" { yield memory["pressure"](payload["pool"]) }
+
+    when operation == "scheduler.create" {
+        yield scheduler["create_queue"](payload["processes"], payload["quantum_ticks"])
+    }
+    when operation == "scheduler.validate" { yield scheduler["is_valid"](payload["queue"]) }
+    when operation == "scheduler.length" { yield scheduler["queue_length"](payload["queue"]) }
+    when operation == "scheduler.current" { yield scheduler["current"](payload["queue"]) }
+    when operation == "scheduler.advance" {
+        yield scheduler["advance"](payload["queue"], payload["ticks"])
+    }
+    when operation == "scheduler.expired" { yield scheduler["expired"](payload["queue"]) }
+    when operation == "scheduler.remaining" { yield scheduler["remaining"](payload["queue"]) }
+    when operation == "scheduler.rotate" { yield scheduler["rotate"](payload["queue"]) }
+
+    when operation == "service.create" {
+        yield services["create_service"](payload["name"], payload["state"], payload["restart_count"])
+    }
+    when operation == "service.validate" { yield services["service_is_valid"](payload["service"]) }
+    when operation == "service.is_running" { yield services["is_running"](payload["service"]) }
+    when operation == "service.start" { yield services["start"](payload["service"]) }
+    when operation == "service.stop" { yield services["stop"](payload["service"]) }
+    when operation == "service.restart" { yield services["restart"](payload["service"]) }
+    when operation == "service.running_count" { yield services["running_count"](payload["services"]) }
+    when operation == "service.create_event" {
+        yield services["create_event"](payload["name"], payload["payload"], payload["sequence"])
+    }
+    when operation == "service.push_event" {
+        yield services["push_event"](payload["queue"], payload["name"],
+            payload["payload"], payload["sequence"])
+    }
+    when operation == "service.event_count" { yield services["event_count"](payload["queue"]) }
+
+    when operation == "device.create" {
+        yield devices["create"](payload["device_id"], payload["name"],
+            payload["device_type"], payload["state"], payload["firmware"])
+    }
+    when operation == "device.validate" { yield devices["is_valid"](payload["device"]) }
+    when operation == "device.is_online" { yield devices["is_online"](payload["device"]) }
+    when operation == "device.online_list" { yield devices["online_list"](payload["devices"]) }
+    when operation == "device.online_count" { yield devices["online_count"](payload["devices"]) }
+    when operation == "device.all_valid" { yield devices["all_valid"](payload["devices"]) }
+    when operation == "device.all_online" { yield devices["all_online"](payload["devices"]) }
+
+    when operation == "security.has" {
+        yield security["has"](payload["granted"], payload["requested"])
+    }
+    when operation == "security.missing" {
+        yield security["missing"](payload["granted"], payload["requested"])
+    }
+    when operation == "security.allows_all" {
+        yield security["allows_all"](payload["granted"], payload["requested"])
+    }
+    when operation == "security.allows_any" {
+        yield security["allows_any"](payload["granted"], payload["requested"])
+    }
+    when operation == "security.report" {
+        yield security["capability_report"](payload["granted"], payload["requested"])
+    }
+    when operation == "security.require_all" {
+        yield security["require_all"](payload["granted"], payload["requested"])
+    }
+    when operation == "security.deny_by_default" {
+        yield security["deny_by_default"](payload["granted"], payload["requested"])
+    }
+
+    when operation == "clock.valid_tick" { yield clock["valid_tick"](payload["tick"]) }
+    when operation == "clock.ms_to_ticks" {
+        yield clock["milliseconds_to_ticks"](payload["milliseconds"], payload["ticks_per_second"])
+    }
+    when operation == "clock.ticks_to_ms" {
+        yield clock["ticks_to_milliseconds"](payload["ticks"], payload["ticks_per_second"])
+    }
+    when operation == "clock.deadline_reached" {
+        yield clock["deadline_reached"](payload["now_tick"], payload["deadline_tick"])
+    }
+    when operation == "clock.ticks_remaining" {
+        yield clock["ticks_remaining"](payload["now_tick"], payload["deadline_tick"])
+    }
+    when operation == "clock.elapsed_ticks" {
+        yield clock["elapsed_ticks"](payload["start_tick"], payload["end_tick"])
+    }
+
+    yield ["error", "unsupported Duck Core operation", operation]
+}
