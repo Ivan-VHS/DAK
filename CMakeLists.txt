@@ -329,6 +329,45 @@ install(FILES
     catalogs/duck-three-system-programs.v1.json
     DESTINATION share/duck/catalogs
 )
+
+# OneCore ships as one Reaper entrypoint with its relative policy imports.
+install(FILES
+    DAK/system/onecore.rpr
+    DAK/system/onecore.v1.json
+    DAK/system/updater.rpr
+    DESTINATION share/dak/system
+)
+install(FILES
+    DAK/kernel/boot.rpr
+    DAK/kernel/memory.rpr
+    DAK/kernel/vm.rpr
+    DAK/kernel/processor.rpr
+    DAK/kernel/atomic.rpr
+    DAK/kernel/synchronization.rpr
+    DAK/kernel/syscall.rpr
+    DAK/kernel/telemetry.rpr
+    DESTINATION share/dak/kernel
+)
+install(FILES DAK/security/capabilities.rpr DESTINATION share/dak/security)
+install(FILES
+    DAK/drivers/abi.rpr
+    DAK/drivers/dma.rpr
+    DAK/drivers/mmio.rpr
+    DESTINATION share/dak/drivers
+)
+install(FILES
+    DAK/storage/path.rpr
+    DAK/storage/vfs.rpr
+    DAK/storage/journal.rpr
+    DESTINATION share/dak/storage
+)
+install(FILES
+    DAK/network/stack.rpr
+    DAK/network/dns.rpr
+    DESTINATION share/dak/network
+)
+install(FILES DAK/graphics/compositor.rpr DESTINATION share/dak/graphics)
+install(FILES DAK/services/supervisor.rpr DESTINATION share/dak/services)
 target_include_directories(dak_reaper_system_abi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
 set_target_properties(dak_reaper_system_abi PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)

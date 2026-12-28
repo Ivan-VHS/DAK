@@ -1,0 +1,54 @@
+{
+  "schema": "dak.onecore.system-application/v1",
+  "version": 1,
+  "application": {
+    "id": "dak.onecore",
+    "name": "DAK OneCore",
+    "kind": "system_application",
+    "entrypoint": "DAK/system/onecore.rpr",
+    "runtime_owner": "kernel/subsystems/system.c",
+    "lifecycle_registry": "kernel/subsystems/registry.c",
+    "native_headers": [
+      "kernel/subsystems/system.h",
+      "kernel/subsystems/registry.h"
+    ],
+    "process_model": "one system application; subsystem orchestration is in-process",
+    "subsystem_count": 55
+  },
+  "canonical_subsystem_map": {
+    "manifest": ".architecture/kernel-subsystems.v1.json",
+    "registry_ids": "DAK_KSUB_* enum values 1..55",
+    "runtime_states": ["declared", "starting", "ready", "degraded", "failed"],
+    "core_architecture": [
+      {"id": "platform-core", "first": 1, "last": 15},
+      {"id": "execution-trust-core", "first": 16, "last": 30},
+      {"id": "device-io-fabric", "first": 31, "last": 55}
+    ]
+  },
+  "multiplicative_composition": {
+    "formula": "P = product(ready_i), i=1..55",
+    "ready_i": "1 only when subsystem i is in READY state; 0 for DECLARED, STARTING, DEGRADED or FAILED",
+    "complete": "P=1 only when all 55 subsystems are READY",
+    "degraded": "P=0 while no subsystem is FAILED",
+    "blocked": "P=0 when one or more subsystems are FAILED",
+    "native_api": "dak_kernel_system_product_snapshot_get",
+    "abi_version": 1
+  },
+  "launch_order": [
+    "Platform Core (1..15)",
+    "Execution & Trust Core (16..30), only after Platform Core is READY",
+    "Device & I/O Fabric (31..55), only after Execution & Trust Core is READY"
+  ],
+  "security_boundary": {
+    "reaper": "policy composition and input validation only",
+    "native_kernel": "owns subsystem lifecycle and three-core admission",
+    "hardware_access": "must remain in qualified native/platform adapters",
+    "failure_policy": "unknown states rejected; no implicit READY promotion"
+  },
+  "maturity_policy": {
+    "source_maturity": "read from .architecture/kernel-subsystems.v1.json",
+    "runtime_readiness": "read from kernel/subsystems/registry.c",
+    "hardware_qualification": "not_proven until supported-target evidence exists",
+    "rule": "source presence never implies runtime readiness"
+  }
+}

@@ -111,3 +111,74 @@ dak_kernel_system_status dak_kernel_system_mark_ready(dak_kernel_system *system,
     }
     return dak_kernel_system_transition(system,id,DAK_KERNEL_SUBSYSTEM_READY);
 }
+
+
+dak_kernel_system_status dak_kernel_system_product_snapshot_get(
+    const dak_kernel_system *system,
+    dak_kernel_system_product_snapshot *out
+) {
+    dak_kernel_system_product_snapshot snapshot = {0};
+
+    if (system == NULL || out == NULL) return DAK_KERNEL_SYSTEM_INVALID_ARGUMENT;
+
+    snapshot.struct_size = (uint32_t)sizeof(snapshot);
+    snapshot.version = DAK_KERNEL_SYSTEM_PRODUCT_ABI;
+    snapshot.subsystem_count = DAK_KERNEL_SUBSYSTEM_COUNT;
+    snapshot.product_gate = 1u;
+    snapshot.product_state = DAK_KERNEL_SYSTEM_PRODUCT_READY;
+
+    for (uint16_t subsystem_id = 1u;
+         subsystem_id <= DAK_KERNEL_SUBSYSTEM_COUNT;
+         ++subsystem_id) {
+        dak_kernel_subsystem_state state;
+        const uint64_t bit = UINT64_C(1) << (subsystem_id - 1u);
+        if (dak_kernel_subsystem_registry_get(
+                &system->subsystems, subsystem_id, &state) != DAK_KERNEL_SUBSYSTEM_OK) {
+            return DAK_KERNEL_SYSTEM_REGISTRY_CORRUPT;
+        }
+
+        switch (state) {
+        case DAK_KERNEL_SUBSYSTEM_DECLARED:
+            ++snapshot.declared_count;
+            break;
+        case DAK_KERNEL_SUBSYSTEM_STARTING:
+            ++snapshot.starting_count;
+            break;
+        case DAK_KERNEL_SUBSYSTEM_READY:
+            ++snapshot.ready_count;
+            break;
+        case DAK_KERNEL_SUBSYSTEM_DEGRADED:
+            ++snapshot.degraded_count;
+            break;
+        case DAK_KERNEL_SUBSYSTEM_FAILED:
+            ++snapshot.failed_count;
+            snapshot.failed_mask |= bit;
+            break;
+        default:
+            return DAK_KERNEL_SYSTEM_REGISTRY_CORRUPT;
+        }
+
+        if (state != DAK_KERNEL_SUBSYSTEM_READY) {
+            snapshot.product_gate = 0u;
+            snapshot.unavailable_mask |= bit;
+        }
+    }
+
+    if (snapshot.failed_count != 0u) {
+        snapshot.product_state = DAK_KERNEL_SYSTEM_PRODUCT_BLOCKED;
+    } else if (snapshot.product_gate == 0u) {
+        snapshot.product_state = DAK_KERNEL_SYSTEM_PRODUCT_DEGRADED;
+    }
+
+    *out = snapshot;
+    return DAK_KERNEL_SYSTEM_OK;
+}
+
+const char *dak_kernel_system_product_state_name(uint32_t state) {
+    switch (state) {
+    case DAK_KERNEL_SYSTEM_PRODUCT_READY: return "ready";
+    case DAK_KERNEL_SYSTEM_PRODUCT_DEGRADED: return "degraded";
+    case DAK_KERNEL_SYSTEM_PRODUCT_BLOCKED: return "blocked";
+    default: return "invalid";
+    }
+}
