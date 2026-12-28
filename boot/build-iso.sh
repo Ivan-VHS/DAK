@@ -112,6 +112,7 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/kernel/net"
+    -I "$ROOT/kernel/vm"
     -I "$ROOT/third_party/limine-protocol"
 )
 
@@ -145,6 +146,8 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c kernel/vm/dak_vm.c dak-vm.o
+compile_kernel_c kernel/vm/dak_vm_x86_64_adapter.c dak-vm-x86_64-adapter.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
@@ -175,6 +178,8 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
+    "$WORK_DIR/objects/dak-vm.o" \
+    "$WORK_DIR/objects/dak-vm-x86_64-adapter.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/segments.o" \
     -o "$WORK_DIR/dak.elf"
