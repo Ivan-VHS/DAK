@@ -42,35 +42,47 @@ class DeliveryManifestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.inventory(self.source)
 
-    def test_cli_emits_consistent_manifest_and_checksums(self):
+    def test_cli_emits_consistent_manifest_for_sha1_and_sha256(self):
         import contextlib
+        import hashlib
         import io
+        import json
         import sys
+
         old_argv = sys.argv
-        output = self.root / "output"
         try:
-            sys.argv = [
-                "create_delivery_manifest.py",
-                "--source-dir", str(self.source),
-                "--output-dir", str(output),
-                "--project", "dak",
-                "--channel", "nightly",
-                "--version", "nightly-test-001",
-                "--repository", "Ivan-VHS/DAK",
-                "--source-ref", "refs/heads/main",
-                "--source-sha", "a" * 40,
-                "--source-run-id", "123456"
-            ]
-            with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(MODULE.main(), 0)
+            for sha_length in (40, 64):
+                with self.subTest(commit_sha_length=sha_length):
+                    output = self.root / f"output-{sha_length}"
+                    source_sha = "a" * sha_length
+                    sys.argv = [
+                        "create_delivery_manifest.py",
+                        "--source-dir", str(self.source),
+                        "--output-dir", str(output),
+                        "--project", "dak",
+                        "--channel", "nightly",
+                        "--version", f"nightly-test-{sha_length}",
+                        "--repository", "Ivan-VHS/DAK",
+                        "--source-ref", "refs/heads/main",
+                        "--source-sha", source_sha,
+                        "--source-run-id", "123456"
+                    ]
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(MODULE.main(), 0)
+
+                    manifest = json.loads(
+                        (output / "delivery-manifest.json").read_text(encoding="utf-8")
+                    )
+                    bundle = output / "release-bundle.tar.gz"
+                    self.assertEqual(manifest["source"]["commit"], source_sha)
+                    self.assertEqual(
+                        manifest["bundle"]["sha256"],
+                        hashlib.sha256(bundle.read_bytes()).hexdigest()
+                    )
+                    self.assertIn("README.txt", [item["path"] for item in manifest["files"]])
+                    self.assertTrue((output / "SHA256SUMS").is_file())
         finally:
             sys.argv = old_argv
-        import hashlib, json
-        manifest = json.loads((output / "delivery-manifest.json").read_text(encoding="utf-8"))
-        bundle = output / "release-bundle.tar.gz"
-        self.assertEqual(manifest["bundle"]["sha256"], hashlib.sha256(bundle.read_bytes()).hexdigest())
-        self.assertIn("README.txt", [item["path"] for item in manifest["files"]])
-        self.assertTrue((output / "SHA256SUMS").is_file())
 
 
 if __name__ == "__main__":
