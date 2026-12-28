@@ -138,6 +138,7 @@ Window {
 
     View3D {
         id: view
+        camera: camera
         anchors.left: inspector.right
         anchors.right: parent.right
         anchors.top: parent.top
