@@ -1,4 +1,4 @@
-name: Duck dual-boot Live ISO and QEMU matrix
+name: DAK dual-boot Live ISO and QEMU matrix
 
 on:
   pull_request:
