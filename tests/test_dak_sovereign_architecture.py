@@ -13,7 +13,7 @@ class DAKSovereignArchitectureTests(unittest.TestCase):
         self.assertTrue(architecture.startswith("# DAK — System Core"))
         self.assertNotRegex(
             architecture,
-            re.compile(r"\\bDuck(?:\\s+OS|Kernel|Boot|Bridge)\\b", re.IGNORECASE),
+            re.compile(r"\bDuck(?:\s+OS|Kernel|Boot|Bridge)\b", re.IGNORECASE),
         )
         self.assertIn("OS identity is **DAK**.", architecture)
         self.assertIn("Mora", architecture)
