@@ -118,10 +118,7 @@ def is_visual_change(raw_path: str) -> bool:
     if suffix in {".md", ".rst", ".txt"}:
         return False
     return suffix in UI_SOURCE_EXTENSIONS or (
-        suffix == ".json" and (
-            bool(THEME_CONFIG_PATH.search(raw_path.replace("\\", "/")))
-            or "porog/manifest.json" in normalized_path(raw_path)
-        )
+        suffix == ".json" and bool(THEME_CONFIG_PATH.search(raw_path.replace("\\", "/")))
     )
 
 
