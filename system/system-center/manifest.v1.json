@@ -100,7 +100,9 @@
       "native-file-workbench-safety",
       "native-hardware-adapters"
     ],
-    "archive": "dak-system-center-windows-x64.zip",
-    "classification": "Windows x64 host-native Mora package; not DAK ring-3 native executable"
+    "archive": "DAK-Native-Desktop-Windows-x64.zip",
+    "classification": "Windows x64 host-native Mora package; not DAK ring-3 native executable",
+    "workflow": ".github/workflows/native-desktop.yml",
+    "artifact": "ivhs-dak-native-desktop-windows-x64"
   }
 }
