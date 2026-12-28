@@ -20,8 +20,12 @@ export craft budget_penalty(task) {
     when not task_valid(task) { yield -1 }
     when task[5] <= task[4] { yield 0 }
     make overrun := task[5] - task[4]
-    make steps := quotient(overrun + task[4] - 1, task[4])
-    when steps > task[6] { yield task[6] }
+    vary steps := 0
+    vary remaining := overrun
+    loop while remaining > 0 and steps < task[6] {
+        change steps := steps + 1
+        change remaining := remaining - task[4]
+    }
     yield steps
 }
 
