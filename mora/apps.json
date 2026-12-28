@@ -267,7 +267,7 @@
   "integration": {
     "manifest_schema": "mora/app-manifest.schema.json",
     "external_launch": "native_allowlisted_user_confirmed",
-    "execution_rule": "Browser panels remain panel-only. The native Qt desktop uses a hard-coded allowlist, resolves executables under the trusted DAK root, launches with QProcess without a shell, and requires an explicit user confirmation for opening a workbench. No manifest command is executed and auto_execute remains false."
+    "execution_rule": "Browser panels remain panel-only. The native Qt desktop uses a hard-coded allowlist, resolves executables under the trusted DAK root, launches with QProcess without a shell, and requires an explicit user confirmation for opening a workbench. No manifest command is executed and auto_execute remains false. Two additional launch adapters (Noi and Builder-UPT) require installed host tools; source manifests never execute commands."
   },
   "system_services": [
     {
@@ -418,6 +418,30 @@
       "documentation": "projects/kaskad/README.md",
       "license": "Apache-2.0",
       "runtime_boundary": "static mathematics-first research corpus; authoritative source documents remain read-only",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false
+    },
+    {
+      "id": "noi-workbench",
+      "name": "Noi",
+      "project": "noi",
+      "path": "source-portfolio/Noi",
+      "panel": "mora/app.js#noi-workbench",
+      "documentation": "source-portfolio/Noi/README.md",
+      "license": "MIT",
+      "runtime_boundary": "offline-first desktop video playback; Python/Tk/FFplay/FFmpeg",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false
+    },
+    {
+      "id": "builder-upt-workbench",
+      "name": "Builder-UPT",
+      "project": "builder-upt",
+      "path": "source-portfolio/Builder-UPT",
+      "panel": "mora/app.js#builder-upt-workbench",
+      "documentation": "source-portfolio/Builder-UPT/README.md",
+      "license": "MIT",
+      "runtime_boundary": "local build orchestration; Python 3.11+ / Tk; explicit build approval",
       "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false
     }
