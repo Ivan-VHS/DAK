@@ -20,6 +20,7 @@ int main(void)
     char content[64] = {0};
     static const char expected[] = "DuckOS kernel is running.\n";
     int64_t reader;
+    int64_t truncate_fd;
     int64_t descriptors[29];
 
     duckos_vfs_init();
@@ -39,7 +40,9 @@ int main(void)
     reader = duckos_vfs_open("/init.txt", 0u);
     assert(reader >= 3);
     assert(duckos_vfs_read(reader, content, 8u) == 8);
-    assert(duckos_vfs_open("/init.txt", 1u) >= 3);
+    truncate_fd = duckos_vfs_open("/init.txt", 1u);
+    assert(truncate_fd >= 3);
+    assert(duckos_vfs_close(truncate_fd) == 0);
     assert(duckos_vfs_read(reader, content, sizeof(content)) == 0);
     assert(duckos_vfs_close(reader) == 0);
 
