@@ -201,7 +201,7 @@
       "section": "development",
       "repository": "Ivan-VHS/Builder-UPT",
       "repository_url": "https://github.com/Ivan-VHS/Builder-UPT",
-      "maturity": "federated-source-pending-materialization",
+      "maturity": "pinned-source-user-space",
       "description": "Планирование сборок, проверка toolchain, portable archives и SHA-256 manifests.",
       "status_note": "Pinned source snapshot is included in the 11-project federation. Desktop execution still requires Python 3.11+ and Tk; build commands stay review-and-approval gated.",
       "source_path": "source-portfolio/Builder-UPT",
@@ -226,7 +226,7 @@
       "repository": "Ivan-VHS/DIND",
       "repository_url": "https://github.com/Ivan-VHS/DIND",
       "source_path": "source-portfolio/DIND",
-      "maturity": "federated-source-pending-materialization",
+      "maturity": "pinned-source-user-space",
       "description": "Reaper-native work orders для сцен, кадров, анимации, композитинга и доставки.",
       "status_note": "Pinned DIND source snapshot is included in the 11-project federation. Real rendering still requires a separately installed and explicitly approved host adapter plus media/QC evidence.",
       "panel_id": "dind-workbench"
@@ -255,7 +255,7 @@
       "repository": "Ivan-VHS/Noi",
       "repository_url": "https://github.com/Ivan-VHS/Noi",
       "source_path": "source-portfolio/Noi",
-      "maturity": "federated-source-pending-materialization",
+      "maturity": "pinned-source-user-space",
       "description": "Офлайн-видеоплеер с Player, Image, Look, Lens, Motion, Tools и Command Deck.",
       "status_note": "Для desktop-запуска требуются Python 3.10+, Tk и FFplay/FFmpeg. Наличие исходников не означает, что зависимости установлены или native launcher включён.",
       "panel_id": "noi-workbench"
@@ -315,7 +315,7 @@
       "repository": "Ivan-VHS/Kungen",
       "repository_url": "https://github.com/Ivan-VHS/Kungen",
       "source_path": "source-portfolio/Kungen",
-      "maturity": "federated-source-pending-materialization",
+      "maturity": "pinned-source-educational-archive",
       "description": "Полный учебный архив: терминология, история, техники, иллюстрации и offline-handbook workflow.",
       "status_note": "Исходники и материалы включены в source federation; архив не является органом сертификации и не заменяет очное обучение с инструктором.",
       "panel_id": "kungen-workbench"
