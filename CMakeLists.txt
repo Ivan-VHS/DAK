@@ -525,6 +525,9 @@ endif()
 
 include(CTest)
 
+# DuckMedia: native, headless codec and playback runtime (user space).
+add_subdirectory(media/duckmedia)
+
 # Host-testable PCI, USB, HID and xHCI descriptor policy.
 add_library(dak_kernel_device_classes STATIC
     kernel/drivers/device_classes.c

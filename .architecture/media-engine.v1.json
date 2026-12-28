@@ -1,0 +1,37 @@
+{
+  "schema": "duck.media-engine.v1",
+  "version": 1,
+  "owner": "Duck",
+  "repository": "DAK",
+  "implementation": "media/duckmedia",
+  "language": "C11",
+  "target": "dak_duckmedia",
+  "role": "headless_codec_and_playback_runtime",
+  "player_ui": false,
+  "implementation_status": "native_baseline_implemented",
+  "runtime_dependencies": [],
+  "external_ffmpeg_or_mpv_dependency": false,
+  "capabilities": {
+    "demux": ["riff-wave", "yuv4mpeg2-yuv420"],
+    "decode": ["pcm-u8", "pcm-s16le", "pcm-s24le", "pcm-s32le", "pcm-f32le", "raw-yuv420p"],
+    "encode_mux": ["pcm-s16le-wave"],
+    "audio_processing": ["f32-gain", "linear-resample", "spsc-ring"],
+    "video_processing": ["yuv420p-to-rgba8"],
+    "playback": ["headless-session", "pause-resume", "seek", "external-audio-video-master-clock", "frame-wait-present-drop"]
+  },
+  "not_implemented": ["mp4", "mov", "mkv", "avi", "mpeg-ts", "h264", "hevc", "av1", "vp9", "aac", "mp3", "opus", "vorbis", "flac", "subtitles", "network-protocols", "hdr-10bit", "multi-stream-interleaving", "hardware-decode"],
+  "integration": {
+    "audio_device_contract": "duckos_pcm_device_v1",
+    "video_surface_contract": "duck_compositor_surface_v1",
+    "kernel_owns_dma": true,
+    "hardware_acceleration_requires_evidence": true
+  },
+  "safety": {
+    "max_packet_bytes": 67108864,
+    "max_dimension": 16384,
+    "max_channels": 8,
+    "codec_plugins_auto_loaded": false,
+    "paths_owned_by_host": true
+  },
+  "parity_claim": "not_claimed"
+}

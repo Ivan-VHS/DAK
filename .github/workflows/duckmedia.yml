@@ -1,0 +1,31 @@
+name: DuckMedia native baseline
+
+on:
+  push:
+    paths:
+      - "media/duckmedia/**"
+      - ".github/workflows/duckmedia.yml"
+  pull_request:
+    paths:
+      - "media/duckmedia/**"
+      - ".github/workflows/duckmedia.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S media/duckmedia -B build/duckmedia -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build/duckmedia --config Release --parallel 2
+      - name: Test
+        run: ctest --test-dir build/duckmedia -C Release --output-on-failure
