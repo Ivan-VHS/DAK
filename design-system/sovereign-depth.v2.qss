@@ -1,0 +1,19 @@
+/* Sovereign Depth Edition 2.0 — Qt Widgets surface kit */
+QWidget { color:#F2F5F8; background-color:#0B0F15; selection-background-color:#3B4560; selection-color:#FFFFFF; font-family:"Segoe UI"; }
+QMainWindow,QDialog { background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #111B27,stop:1 #080B11); }
+QFrame[sovereignSurface="true"],QGroupBox { background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #1D2937,stop:1 #121A24); border:1px solid #38495B; border-radius:15px; margin-top:10px; padding:10px; }
+QGroupBox::title { subcontrol-origin:margin; left:14px; padding:0 6px; color:#D8BD7C; font-weight:700; }
+QPushButton { min-height:36px; padding:7px 14px; color:#EAF0F6; background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #2A394B,stop:1 #182331); border:1px solid #42566B; border-radius:10px; }
+QPushButton:hover { border-color:#D8BD7C; background:#35475A; }
+QPushButton:pressed { padding-top:9px; padding-bottom:5px; background:#121B25; }
+QPushButton[primary="true"],QPushButton:default { color:#101419; border-color:#D8BD7C; background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #F0D994,stop:1 #C6A24D); font-weight:700; }
+QLineEdit,QTextEdit,QPlainTextEdit,QComboBox,QSpinBox,QDoubleSpinBox { color:#F2F5F8; background:#0F1620; border:1px solid #38495B; border-radius:9px; padding:8px 10px; }
+QLineEdit:focus,QTextEdit:focus,QPlainTextEdit:focus,QComboBox:focus { border:1px solid #D8BD7C; }
+QTabWidget::pane { border:1px solid #38495B; border-radius:13px; background:#121A24; }
+QTabBar::tab { color:#AAB7C5; background:#111923; padding:10px 16px; border:1px solid transparent; border-top-left-radius:9px; border-top-right-radius:9px; }
+QTabBar::tab:selected { color:#FFFFFF; background:#26364A; border-color:#435870; border-bottom-color:#D8BD7C; }
+QTreeView,QTableView,QListView { background:#121A24; alternate-background-color:#182331; border:1px solid #38495B; border-radius:10px; gridline-color:#2B3948; }
+QHeaderView::section { color:#AAB7C5; background:#1E2A38; border:0; border-bottom:1px solid #38495B; padding:8px; }
+QProgressBar { color:#FFFFFF; background:#172230; border:1px solid #38495B; border-radius:7px; text-align:center; }
+QProgressBar::chunk { border-radius:6px; background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #D8BD7C,stop:1 #82C9BE); }
+QToolTip { color:#F2F5F8; background:#202C3A; border:1px solid #566B80; padding:6px; }
