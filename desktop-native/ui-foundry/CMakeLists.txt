@@ -81,3 +81,39 @@ endif()
 
 install(TARGETS dak-ui-foundry-layout ARCHIVE DESTINATION release/lib)
 install(FILES include/dak/ui_foundry_layout.h DESTINATION release/include/dak)
+
+
+option(DAK_BUILD_UI_SPATIAL_PREVIEW "Build the optional real Qt Quick 3D material lab" ON)
+if(DAK_BUILD_UI_SPATIAL_PREVIEW)
+    # Keep Quick 3D optional: the existing Quick UI Foundry must remain buildable
+    # on machines where the graphics add-on is not installed.
+    find_package(Qt6 6.4 QUIET COMPONENTS Core Gui Qml Quick Quick3D Quick3DHelpers)
+    if(TARGET Qt6::Quick3D AND TARGET Qt6::Quick3DHelpers)
+        qt_add_executable(dak-ui-spatial-preview
+            src/spatial_preview_main.cpp
+        )
+        qt_add_resources(dak-ui-spatial-preview dak-ui-spatial-preview-qml
+            PREFIX "/spatial"
+            BASE "${CMAKE_CURRENT_SOURCE_DIR}/qml/spatial"
+            FILES
+                qml/spatial/SpatialPreview.qml
+        )
+        target_link_libraries(dak-ui-spatial-preview PRIVATE
+            Qt6::Core
+            Qt6::Gui
+            Qt6::Qml
+            Qt6::Quick
+            Qt6::Quick3D
+            Qt6::Quick3DHelpers
+        )
+        if(MSVC)
+            target_compile_options(dak-ui-spatial-preview PRIVATE /W4 /permissive- /EHsc)
+        else()
+            target_compile_options(dak-ui-spatial-preview PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        endif()
+        install(TARGETS dak-ui-spatial-preview RUNTIME DESTINATION release/bin)
+    else()
+        message(STATUS "DAK Spatial Material Lab: Qt Quick 3D + Helpers not found; optional 3D preview skipped.")
+    endif()
+endif()
+
