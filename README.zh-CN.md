@@ -1,38 +1,32 @@
 # Duck
 
-<p align="center"><strong>Duck 原生操作系统，配备 Mora 桌面 shell 和联邦式系统工具生态。</strong></p>
-<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)</p>
+<p align="center"><strong>DUCK OS / MORA DESKTOP / 原生平台</strong></p>
+<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
+<p align="center"><sub>SOVEREIGN EDITION 2027</sub></p>
 
-<p align="center"><img src="assets/screenshots/dak-desktop.png" alt="Duck desktop environment" width="100%"></p>
+## 1. 🜏 本体契约
 
-[Project Atlas](https://cdn.jsdelivr.net/gh/Ivan-VHS/DAK@main/PROJECT_ATLAS.html) · [Manifest](project-atlas/atlas.json) · [Atlas builder](tools/project_atlas.py)
+Duck 是 DAK 仓库中的操作系统项目：一个将内核、系统 ABI、用户空间服务和 Mora 桌面 shell 明确分层的原生平台。
 
-## 平台概览
+## 2. ⚔️ 主权宣言
 
-Duck 是在 DAK 仓库中开发的操作系统。仓库整合启动与内核基础、原生系统接口、用户空间服务、能力管理、Mora 桌面 shell 以及项目联邦工具。产品名称是 Duck；DAK 是仓库标识。Mora 是统一的图形 shell，也是桌面体验的主要入口。
+Duck 面向本地原生执行。启动固件、工具链、设备支持和部分主机功能仍是明确的平台依赖。仓库也会联邦同步上游源代码树；这不意味着这些上游应用已经成为原生内核模块。DAK 是仓库标识；操作系统名称是 Duck。
 
-## 核心领域
+## 3. 🩸 血契规范
 
-- 启动、内核、内存管理和系统服务基础；每个目标的成熟度单独记录。
-- 面向用户空间组件的原生接口和带版本的平台契约。
-- Mora 桌面 shell 与应用界面构成统一环境。
-- 按需补全用户空间能力，并明确权限检查和回滚边界。
-- 将源项目组合物化到 `source-portfolio/`，以普通跟踪文件保存，而不是 Git 子模块指针。
-- 联邦元数据记录上游修订版本、对象格式、许可证和文件清单。
+- 保持内核、ABI、用户空间服务和桌面 shell 分层。
+- 特权操作必须经过明确的授权边界。
+- 源代码联邦必须保留上游身份和许可证元数据。
+- 模拟器证据不等于实体硬件证据。
+- Mora 是统一桌面入口。
 
-## 源代码组合
+## 4. 🔮 Ω 阶段路线图
 
-当前源代码组合包含八个上游项目，均以普通文件保存：Pytyliki、Reaper、OPlague、VentuSample、Kaskad、SAM、Potreby 和 DIND。Kungen 不包含在其中。源提交和文件清单记录在 `federation/repositories.v4.json`。存在某个源代码树，并不表示其完整应用已经成为内核功能，也不证明每项集成都能在运行时工作。
+当前：内核/启动基础、原生平台契约和 Mora 桌面方向。下一阶段：可复现目标镜像、强化用户空间能力边界和经过测试的设备路径。Ω：形成可独立启动、具备统一原生应用平台的 Duck 系统；每个目标都必须有自己的验证证据。
 
-## 架构与职责分离
+## 5. ⚙️ 自举链
 
-Duck 是操作系统平台，Mora 是其桌面 shell。内核职责、特权操作、用户空间服务和桌面应用必须保持分层。带版本的接口定义组件之间的通信。能力补全按需执行，并必须保留明确的权限检查、有限执行和回滚机制。联邦工具将上游源代码树同步到仓库，但不会将其转换为子模块指针。
-
-安全的平台工作流程从目标配置和明确的层级边界开始。内核和特权代码比普通用户空间工具需要更严格的审查。桌面 shell 应通过稳定且带版本的契约进行交互，而不是直接访问特权内部实现。联邦同步更新应便于审查，并能够追溯到具体的上游提交。
-
-## 仓库联邦
-
-源代码树保存在 `source-portfolio/` 中，作为普通跟踪文件，包括隐藏模块、工作流、测试、文档和资源。联邦清单记录源项目身份。此工作流不包含转换为子模块。
+仓库按子系统使用对应工具链。联邦工具为 `tools/federate_repositories.py`；内核和启动构建取决于目标配置。不宣称单一 C89 种子或一条命令构建通用生产镜像。
 
 ~~~sh
 python tools/federate_repositories.py sync
@@ -40,34 +34,67 @@ python tools/federate_repositories.py status --json
 python -m unittest tests.test_repository_federation -v
 ~~~
 
-## 构建与验证联邦同步
+## 6. 🛡️ 威胁模型矩阵
 
-- 记录目标架构、启动方式、固件模式和工具链。
-- 在系统级测试前，先运行相关组件测试。
-- 区分模拟器证据与实体硬件测试。
-- 同步后验证联邦状态和上游修订元数据。
-- 对任何可能改变系统状态的操作审查权限、错误处理和回滚机制。
+| 威胁面 | 控制 / 响应 | 边界 |
+|---|---|---|
+| 特权操作滥用 | 明确检查权限并限制操作范围。 | 主机侧测试不能认证已启动的内核。 |
+| 上游源码漂移 | 在联邦元数据中记录上游 commit 和文件清单。 | 同步不转移第三方所有权。 |
+| 启动目标 / 固件模式错误 | 记录目标配置、固件假设和镜像修订。 | 模拟器成功不等于实体设备认证。 |
 
-## 成熟度与硬件支持
+## 7. 📐 一致性向量
 
-Duck 仍在积极开发中。启动、内核、桌面和主机运行组件具有不同成熟度；支持的硬件和已完成的启动路径按目标分别记录，不能仅凭源代码存在就推断支持。主机单元测试成功并不证明内核能在物理设备上启动。联邦源代码树也不会自动成为原生内核子系统。用户空间能力补全不授权任意特权操作。
+一致性验证包括联邦 sync/status 测试和各子系统独立的构建/测试流程。核对目标架构、固件模式和精确镜像版本。没有实际目标启动测试，不宣称实体设备启动成功。
 
-Duck 是一个持续演进的操作系统项目。启动支持、硬件兼容性和桌面行为都取决于具体目标；在做部署决策前，请查阅相关文档和测试证据。
+~~~sh
+python tools/federate_repositories.py sync
+python tools/federate_repositories.py status --json
+python -m unittest tests.test_repository_federation -v
+~~~
 
-## 可靠性与证据
+命令定义验证路径，并非固定通过率承诺。当前 CI 证据属于精确 commit。
 
-启动和硬件验证证据必须关联到准确目标、固件设置、工具链和镜像修订版本。模拟器结果应与实体设备结果分开记录。联邦同步时比较记录的上游提交、对象清单和许可证元数据；不得静默覆盖本地修改，也不能不检查状态就声称同步成功。桌面截图是展示素材，不是 compositor 或驱动加速已实现的证据。
+## 8. 🗣️ 错误方言
 
-系统级操作可能导致机器无法启动或数据暴露。实验性启动路径应使用可丢弃目标或备份。不要仅仅因为桌面界面上出现了某个控件就执行特权修改。签名密钥和固件凭据必须保存在仓库之外。物化上游项目时，应检查第三方源代码许可证并保留署名。
+保留错误的子系统来源：boot stage、kernel、ABI、service、Mora 或 federation tool。本文不宣称存在统一的内核数字错误体系。
 
-## 参与贡献
+保留子系统、操作、输入上下文、原生错误详情和恢复步骤。若项目没有公布统一数字错误体系，不要虚构。
 
-保持内核、ABI、服务、桌面和源代码联邦之间的职责分离。为平台契约和失败/回滚路径添加测试。启动支持或硬件假设变化时，同步更新目标文档。不要提交固件二进制、私钥、依赖特定机器的磁盘镜像、本地构建目录或未经许可的第三方材料。说明实际测试的目标，并区分模拟器、主机测试和实体设备验证。
+## 9. 🧬 ABI / 类型代数
 
-## 文档
+Duck 提供原生版本化平台契约；DABI 和子系统接口是明确的 ABI 边界。Mora 消费用户空间/应用契约。`federation/repositories.v4.json` 记录源项目身份，而非统一 runtime ABI。
 
-[架构](ARCHITECTURE.md) · [仓库联邦](docs/REPOSITORY_FEDERATION.md) · [运行时能力补全](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [仓库地图](docs/REPO_MAP.md) · [Duck 双启动安装器](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [文档](docs/) · [发行版本](https://github.com/Ivan-VHS/DAK/releases) · [许可证](LICENSE) · [许可与协作](LICENSING_AND_COLLABORATION.md)
+## 10. ⏳ 时间锚点
+
+- **Anchor date:** 2026-12-28
+- **Baseline commit:** `5c09a29fce3d55ebe8611d750870b4ac0832b102`
+- **Git tree object:** `d9f8f284b366ba8bbdb418744e98633703f90cff`
+- **Digest semantics:** native Git object ID; not SHA-3 or a release signature.
+
+Git commit 和 tree ID 标识本次改版所依据的精确基线。它们是原生 Git 对象标识，不是虚构的 SHA-3 摘要，也不证明发行版已签名。
+
+## 11. 🎭 美学原型
+
+Dark Architect / Mora Signal：黑、白和克制的黄色是产品配色；严格网格、低视觉噪声、直接启动入口和清晰的权限状态。Sovereign README 是编辑风格，不要求所有应用都换肤。
+
+## 12. 🔄 生态共生
+
+Source portfolio 将 Pytyliki、Reaper、OPlague、VentuSample、Kaskad、SAM、Potreby 和 DIND 作为普通跟踪源代码树联邦管理。Kungen 被排除。除非真实原生移植证明，否则 Reaper 等项目仍是用户空间应用。
+
+## 13. 🪦 反模式墓园
+
+不把操作系统命名为 DAK。不静默提升权限。文档化 source portfolio 模式不使用 submodule pointers。不把联邦源代码树等同于内核功能。不把模拟器截图当作实体启动证据。
+
+## 14. 📜 许可证即契约
+
+本仓库原始内容未授予通用再利用许可。相关权利仍属于各自权利人。第三方组件继续受其自身许可证和声明约束。未经权利人单独书面许可，不得复制、修改、发布或再分发原始内容。
+
+## 15. ✍️ 作者签名
+
+仓库所有者 / 维护者标识：`Ivan-VHS`。本文不声明个人 GPG 指纹。请通过 GitHub 元数据验证提交签名。
+
+**Maintainer seal:** Ivan-VHS · DAK · Sovereign Edition 2027
 
 ---
 
-<p align="center"><sub>Duck OS · Mora desktop · Native platform contracts · Four-language documentation</sub></p>
+<p align="center"><sub>Cold clarity. Explicit boundaries. Verifiable claims.</sub></p>
