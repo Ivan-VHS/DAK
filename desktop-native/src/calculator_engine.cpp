@@ -139,7 +139,13 @@ private:
                 }
                 value = checked(value / divisor);
             } else {
-                return value;
+                skipWhitespace();
+                if (atEnd()) return value;
+                const unsigned char next = static_cast<unsigned char>(source_[position_]);
+                if (source_[position_] != '(' && std::isalpha(next) == 0 && next != '_') {
+                    return value;
+                }
+                value = checked(value * parseUnary());
             }
         }
     }
