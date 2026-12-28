@@ -36,7 +36,8 @@ static int valid_path(const char *path) {
         if ((uint8_t)path[length] < 0x20u) return 0;
         length++;
     }
-    if (length <= 1u || length > DUCKOS_MAX_PATH_LENGTH) return 0;
+    if (length <= 1u || length > DUCKOS_MAX_PATH_LENGTH ||
+        path[length - 1u] == '/') return 0;
 
     size_t component_start = 1u;
     for (size_t i = 1u; i <= length; ++i) {
