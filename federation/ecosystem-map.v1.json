@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "duck.ecosystem-map.v1",
+  "version": 1,
+  "as_of": "2026-12-28",
+  "owner": "Ivan-VHS",
+  "system": {
+    "product_name": "Duck",
+    "repository": "Ivan-VHS/DAK",
+    "role": "Operating-system product, platform contracts, desktop integration and pinned source-federation host."
+  },
+  "consolidation_policy": "product-constellations-with-independent-repositories",
+  "decision_summary": {
+    "physical_repository_merges_recommended": [],
+    "federated_source_repositories": 8,
+    "separately_managed_repositories": 4,
+    "principle": "Unify product workflows and versioned interfaces before combining Git histories or release lifecycles."
+  },
+  "groups": [
+    {
+      "id": "duck-platform",
+      "name": "Duck platform and host evidence",
+      "members": [
+        "dak",
+        "pytyliki",
+        "oplague"
+      ],
+      "relationship": "platform-plus-specialist-workbenches",
+      "recommendation": "Keep three repositories. Duck owns the OS and platform contracts; Pytyliki owns bounded C11 host/processor inspection; OPlague owns Windows device and driver-package inspection. Integrate through versioned evidence contracts rather than shared privileged code.",
+      "boundary": "Host inventory and driver evidence do not become kernel code merely because their source trees are federated into the Duck repository."
+    },
+    {
+      "id": "developer-foundry",
+      "name": "Developer toolchain and delivery",
+      "members": [
+        "reaper",
+        "builder-upt",
+        "sam"
+      ],
+      "relationship": "complementary-toolchain-suite",
+      "recommendation": "Present one developer workflow, but keep the language/toolchain, local build orchestrator and GitHub merge control plane independently testable and releasable.",
+      "boundary": "Reaper owns language semantics; Builder-UPT orchestrates installed build tools; SAM evaluates merge eligibility and requests GitHub auto-merge. They must not create competing build or merge authorities."
+    },
+    {
+      "id": "creative-production",
+      "name": "Creative and media production",
+      "members": [
+        "dind",
+        "ventusample"
+      ],
+      "relationship": "orchestration-plus-specialist-engine",
+      "recommendation": "Keep DIND as production planning/orchestration and VentuSample as the audio/DSP engine. Connect them with a versioned audio work-order and render-result contract; do not copy DSP into DIND.",
+      "boundary": "A deterministic work order is not a rendered deliverable. Audio rendering and DSP ownership stay in VentuSample."
+    },
+    {
+      "id": "duck-applications",
+      "name": "Duck application ecosystem",
+      "members": [
+        "potreby"
+      ],
+      "relationship": "independent-application",
+      "recommendation": "Keep Potreby standalone and integrate it with Duck through an application manifest, launch permissions and package metadata.",
+      "boundary": "The game remains an unprivileged application; combat/gameplay code does not move into the operating-system kernel."
+    },
+    {
+      "id": "research",
+      "name": "Mathematical research",
+      "members": [
+        "kaskad"
+      ],
+      "relationship": "independent-research-product",
+      "recommendation": "Keep Kaskad independent. Expose reusable exact-computation capabilities through stable APIs only when a concrete consumer exists.",
+      "boundary": "Research claims, proofs, counterexamples and provenance remain independently versioned; finite computation is not presented as proof."
+    },
+    {
+      "id": "learning",
+      "name": "Knowledge and training",
+      "members": [
+        "kungen"
+      ],
+      "relationship": "independent-content-product",
+      "recommendation": "Keep Kungen independent and publish it as a separate learning/handbook product. Do not add it to the existing Duck source portfolio without a concrete platform requirement.",
+      "boundary": "Training content and editorial authority remain separate from OS and developer-toolchain releases."
+    },
+    {
+      "id": "hold",
+      "name": "Unclassified / hold",
+      "members": [
+        "noi"
+      ],
+      "relationship": "scope-not-yet-established",
+      "recommendation": "Leave Noi untouched and outside consolidation until its current purpose and desired lifecycle are explicitly established.",
+      "boundary": "No files, settings or repository metadata are changed by this plan."
+    }
+  ],
+  "repositories": [
+    {
+      "id": "dak",
+      "repository": "Ivan-VHS/DAK",
+      "product": "Duck",
+      "role": "Operating system, kernel/platform contracts, user-space integration, Mora desktop and source-federation host.",
+      "group": "duck-platform",
+      "federation_member": false,
+      "consolidation_action": "integration-host",
+      "source_of_truth": true
+    },
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "role": "Native C11 host/processor inventory, bounded benchmarks, profiling evidence and Embedded C workbench.",
+      "group": "duck-platform",
+      "federation_member": true,
+      "federation_path": "source-portfolio/Pytyliki",
+      "consolidation_action": "keep-independent-and-federate-pinned-source",
+      "source_of_truth": true
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "role": "General-purpose systems language, compiler/runtime work, CLI, Studio, diagnostics and developer toolchain.",
+      "group": "developer-foundry",
+      "federation_member": true,
+      "federation_path": "source-portfolio/Reaper",
+      "consolidation_action": "keep-independent-and-share-versioned-contracts",
+      "source_of_truth": true
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "role": "Windows device, driver-package and related evidence inspection workbench.",
+      "group": "duck-platform",
+      "federation_member": true,
+      "federation_path": "source-portfolio/OPlague",
+      "consolidation_action": "keep-independent-and-federate-pinned-source",
+      "source_of_truth": true
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "role": "Deterministic sample creation, multitrack audio production and user-space DSP/rendering.",
+      "group": "creative-production",
+      "federation_member": true,
+      "federation_path": "source-portfolio/VentuSample",
+      "consolidation_action": "keep-independent-and-integrate-by-audio-contract",
+      "source_of_truth": true
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "role": "Mathematical research corpus, proof/evidence records, exact computation and K3 positional system.",
+      "group": "research",
+      "federation_member": true,
+      "federation_path": "source-portfolio/Kaskad",
+      "consolidation_action": "keep-independent-and-federate-pinned-source",
+      "source_of_truth": true
+    },
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "role": "Policy-first GitHub pull-request eligibility, queue planning, decision receipts and auto-merge requests.",
+      "group": "developer-foundry",
+      "federation_member": true,
+      "federation_path": "source-portfolio/SAM",
+      "consolidation_action": "keep-independent-and-share-delivery-contracts",
+      "source_of_truth": true
+    },
+    {
+      "id": "kungen",
+      "repository": "Ivan-VHS/Kungen",
+      "role": "Karate handbook, authored training method and digital learning library.",
+      "group": "learning",
+      "federation_member": false,
+      "consolidation_action": "keep-independent",
+      "source_of_truth": true
+    },
+    {
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "role": "Native tactical fighting-game product and fighter/asset library.",
+      "group": "duck-applications",
+      "federation_member": true,
+      "federation_path": "source-portfolio/Potreby",
+      "consolidation_action": "keep-independent-and-integrate-as-duck-app",
+      "source_of_truth": true
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "role": "Reaper-native AI animation and film production planning/orchestration with deterministic work orders.",
+      "group": "creative-production",
+      "federation_member": true,
+      "federation_path": "source-portfolio/DIND",
+      "consolidation_action": "keep-independent-and-integrate-by-versioned-work-orders",
+      "source_of_truth": true
+    },
+    {
+      "id": "noi",
+      "repository": "Ivan-VHS/Noi",
+      "role": "Current scope not established by the repository's minimal README.",
+      "group": "hold",
+      "federation_member": false,
+      "consolidation_action": "hold-no-changes",
+      "source_of_truth": true
+    },
+    {
+      "id": "builder-upt",
+      "repository": "Ivan-VHS/Builder-UPT",
+      "role": "Local project inspection, dependency-aware build planning, execution receipts and portable packaging.",
+      "group": "developer-foundry",
+      "federation_member": false,
+      "consolidation_action": "keep-independent-and-integrate-with-delivery-contracts",
+      "source_of_truth": true
+    }
+  ],
+  "integration_edges": [
+    {
+      "from": "pytyliki",
+      "to": "dak",
+      "kind": "host-evidence",
+      "status": "source-federated-runtime-not-implied",
+      "next_step": "Define a versioned, read-only host-evidence payload before any native Duck integration."
+    },
+    {
+      "from": "oplague",
+      "to": "dak",
+      "kind": "device-and-driver-evidence",
+      "status": "source-federated-runtime-not-implied",
+      "next_step": "Define a Windows-host evidence adapter with explicit read-only and confirmed-change capability states."
+    },
+    {
+      "from": "reaper",
+      "to": "sam",
+      "kind": "canonical-merge-policy-authoring",
+      "status": "documented-in-project-readmes",
+      "next_step": "Keep one normative merge-gate contract and run the same conformance vectors through every adapter."
+    },
+    {
+      "from": "reaper",
+      "to": "builder-upt",
+      "kind": "language-aware-build-adapter",
+      "status": "candidate-integration",
+      "next_step": "Add Reaper project detection/build steps through Builder-UPT's declared toolchain interface; do not duplicate compiler semantics."
+    },
+    {
+      "from": "dind",
+      "to": "ventusample",
+      "kind": "audio-work-order-and-render-result",
+      "status": "candidate-integration",
+      "next_step": "Specify versioned audio inputs, session parameters, output artifacts, provenance and QC receipts before wiring an adapter."
+    },
+    {
+      "from": "potreby",
+      "to": "dak",
+      "kind": "unprivileged-application-manifest",
+      "status": "documented-product-boundary",
+      "next_step": "Keep package identity, launch permissions, input/window lifecycle and compatibility metadata in a versioned app manifest."
+    }
+  ],
+  "guardrails": [
+    "The upstream repository remains the canonical source of truth for each federated project.",
+    "The DAK source-portfolio is a pinned file-level source mirror, not proof of runtime or kernel integration.",
+    "Do not merge repositories physically unless product ownership, release cadence, build graph and code boundaries genuinely coincide.",
+    "Never copy privileged kernel mechanisms into user-space tools or user-space functionality into the kernel to simplify repository layout.",
+    "Keep audio/DSP implementation in VentuSample.",
+    "Keep Reaper language semantics in Reaper and GitHub merge authority in GitHub.",
+    "Do not auto-build or execute imported source trees merely because they are present in the federation.",
+    "Keep Noi unchanged until its scope is explicitly established."
+  ]
+}
