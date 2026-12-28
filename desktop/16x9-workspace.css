@@ -98,3 +98,63 @@
     padding-bottom: 88px;
   }
 }
+
+ 
+/* Sovereign Interface System — final Mora desktop palette layer.
+   Product-specific panels and app identities remain owned by each workspace. */
+:root {
+  --bg: #0A0A0A;
+  --bg-deep: #0A0A0A;
+  --surface: rgba(26, 26, 26, .94);
+  --surface-strong: rgba(42, 42, 42, .98);
+  --surface-soft: rgba(26, 26, 26, .82);
+  --line: rgba(255, 255, 255, .14);
+  --line-bright: rgba(212, 175, 55, .42);
+  --text: #FFFFFF;
+  --muted: #BDBDBD;
+  --muted-soft: #8A8A8A;
+  --cyan: #D4AF37;
+  --blue: #8A8A8A;
+  --violet: #6B46C1;
+  --green: #16A34A;
+  --amber: #D4AF37;
+  --sovereign-grid-unit: 8px;
+  --sovereign-motion-fast: 150ms;
+  --sovereign-motion-panel: 300ms;
+}
+body { color: var(--text); background: #0A0A0A; }
+#shell.app-shell {
+  border-color: rgba(212, 175, 55, .24);
+  background: linear-gradient(155deg, rgba(26,26,26,.98), rgba(10,10,10,.98));
+}
+#shell .topbar, #shell .sidebar {
+  background: rgba(18,18,18,.96);
+  border-color: var(--line);
+}
+#shell .nav-item.active, #shell .project-item.active {
+  color: #FFFFFF;
+  border-color: rgba(212,175,55,.34);
+  background: rgba(212,175,55,.10);
+  box-shadow: inset 3px 0 #D4AF37;
+}
+#shell .primary-button, #shell .button-primary {
+  color: #0A0A0A;
+  background: #D4AF37;
+  border-color: #D4AF37;
+  box-shadow: none;
+}
+#shell :where(button,a,input,select,textarea,[tabindex]):focus-visible {
+  outline: 2px solid #D4AF37;
+  outline-offset: 3px;
+}
+#shell .metric-card, #shell .surface, #shell .panel {
+  border-color: var(--line);
+  background-color: #1A1A1A;
+}
+@media (prefers-reduced-motion: reduce) {
+  #shell *, #shell *::before, #shell *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
