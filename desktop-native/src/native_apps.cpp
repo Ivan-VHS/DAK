@@ -1,5 +1,6 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
+#include "sovereign_apps.hpp"
 #include "desktop_preferences.h"
 #include "mora_v3_panels.hpp"
 #include "native_hardware_panels.hpp"
@@ -140,6 +141,8 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         }
         layout->addWidget(panel);
         dialog->show();
+    } else if (action.startsWith(QStringLiteral("sovereign-"))) {
+        SovereignApps::open(action, repositoryRoot, parent);
     } else {
         QMessageBox::information(parent, appName,
             QStringLiteral("%1 is present in the historical application catalogue, but its native application service has not been ported yet.\n\nThe native shell does not open a browser or pretend a prototype is a finished application.").arg(appName));

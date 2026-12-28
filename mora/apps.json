@@ -455,6 +455,76 @@
       "category": "System",
       "description": "Host-side full-system QEMU virtual machines and Android Emulator AVD management. Requires locally installed QEMU or Android SDK tools; guest images are user supplied.",
       "maturity": "host_side_vm_manager_v1"
+    },
+    {
+      "id": "sovereign-monitor",
+      "name": "Sovereign Monitor",
+      "category": "System",
+      "description": "Native host telemetry panel backed by DAK hardware providers; unavailable sensors remain unknown. Per-core temperature and AVX counters require explicit provider support.",
+      "maturity": "native_host_hardware_panel_v1"
+    },
+    {
+      "id": "sovereign-noi-studio",
+      "name": "Noi Studio",
+      "category": "Multimedia",
+      "description": "Local media library, file metadata inspection and explicit handoff to the operating system media player. No internal HDR/4K decoder or zero-copy NVDEC path is claimed.",
+      "maturity": "native_local_media_workbench_v1"
+    },
+    {
+      "id": "sovereign-manifest-keeper",
+      "name": "Manifest Keeper",
+      "category": "Security",
+      "description": "Bounded local SHA-256 directory manifest creation and verification. A local hash list is not a signed CRI attestation or hardware-backed trust anchor.",
+      "maturity": "native_local_integrity_workbench_v1"
+    },
+    {
+      "id": "sovereign-epoch-switcher",
+      "name": "Epoch Switcher",
+      "category": "Recovery",
+      "description": "Chrono Vault single-file snapshots, digest-checked restore and automatic recovery snapshot. No volume or whole-system rollback is claimed.",
+      "maturity": "native_chrono_vault_file_snapshots_v1"
+    },
+    {
+      "id": "sovereign-power-architect",
+      "name": "Power Architect",
+      "category": "System",
+      "description": "Stores Idle, DSP and Render workload preferences locally. Voltage, frequency, CPU governor and GPU power limits are not changed.",
+      "maturity": "native_local_power_preferences_v1"
+    },
+    {
+      "id": "sovereign-shield-commander",
+      "name": "Shield Commander",
+      "category": "Security",
+      "description": "Local user trust-pact preferences for application/model scopes. NSS runtime enforcement and GPU/NPU firewall integration are not connected.",
+      "maturity": "native_local_trust_preferences_v1"
+    },
+    {
+      "id": "sovereign-driver-forge",
+      "name": "Driver Forge",
+      "category": "Development",
+      "description": "Generates bounded unsigned .udrv.json metadata descriptors with payload SHA-256. Signing, package installation, driver loading and hardware activation are disabled.",
+      "maturity": "native_unsigned_driver_descriptor_v1"
+    },
+    {
+      "id": "sovereign-reaper-ide",
+      "name": "Reaper IDE",
+      "category": "Development",
+      "description": "Native .rpr editor with bounded file handling and local Reaper --check static parse/type-check through a fixed process argument vector; source is not executed by the check action.",
+      "maturity": "native_reaper_static_check_workbench_v1"
+    },
+    {
+      "id": "sovereign-inventory-scout",
+      "name": "Inventory Scout",
+      "category": "System",
+      "description": "Read-only inventory through DAK supported host device adapters. Coverage is provider/allowlist dependent, not a complete PCIe/USB/I2C bus census.",
+      "maturity": "native_host_device_inventory_v1"
+    },
+    {
+      "id": "sovereign-shell-of-sovereignty",
+      "name": "Shell of Sovereignty",
+      "category": "System",
+      "description": "Native allow-listed command palette for DAK suite navigation and status. Arbitrary shell commands, voice control and privileged execution are not enabled.",
+      "maturity": "native_allowlisted_command_palette_v1"
     }
   ],
   "native_host_services": [

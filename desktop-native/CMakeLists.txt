@@ -135,6 +135,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/native_apps.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
+    src/chrono_vault.cpp
+    src/chrono_vault.hpp
     src/blackline_shell.cpp
     src/blackline_shell.hpp
     src/blackline_shell_pages.cpp
