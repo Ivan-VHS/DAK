@@ -1,5 +1,6 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
+#include "game_catalog.hpp"
 #include "desktop_preferences.h"
 #include "mora_v3_panels.hpp"
 #include "native_hardware_panels.hpp"
