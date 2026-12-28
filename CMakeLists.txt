@@ -1148,6 +1148,23 @@ endif()
 
 if(BUILD_TESTING)
     set(_duck_os_test_candidates
+        dak_gpu_runtime_tests
+        dak_gpu_fault_guard_tests
+        dak_aether_pulse_tests
+        dak_desktop_core_tests
+        dak_application_launcher_tests
+        dak_system_monitor_tests
+        dak_input_manager_tests
+        dak_font_engine_tests
+        dak_touchscreen_manager_tests
+        dak_vfs_mem_tests
+        dak_pci_inventory_tests
+        dak_acpi_madt_tests
+        dak_elf64_loader_tests
+        dak_ipc_bus_tests
+        dak_system_pulse_tests
+        dak_dualboot_installer_tests
+        dak_aur_update_tests
         dak_kernel_device_classes_tests
         dak_hid_input_tests
         dak_bluetooth_input_tests
