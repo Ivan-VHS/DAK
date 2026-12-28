@@ -1,8 +1,8 @@
 # DAK: core function compression architecture
 
-**Version:** 1.0  
-**Status:** target architecture / migration blueprint  
-**Target public domain operations:** **24** (within the portfolio standard of 4–40)  
+**Version:** 1.0
+**Status:** target architecture / migration blueprint
+**Target public domain operations:** **24** (within the portfolio standard of 4–40)
 **Primary implementation:** Reaper-language Duck system modules with native C/C++ platform and kernel components
 
 ## 1. Objective and scope
