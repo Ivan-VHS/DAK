@@ -1,0 +1,461 @@
+{
+  "schema": "dak.sovereign-system-layer.v1",
+  "version": 1,
+  "product": "DAK OS",
+  "release_line": "Sovereign Edition 2027",
+  "layer_count": 22,
+  "pillars": [
+    {
+      "id": "boot-firmware",
+      "name": "Boot & Firmware",
+      "layers": [
+        1,
+        2,
+        21
+      ]
+    },
+    {
+      "id": "kernel-execution",
+      "name": "Kernel Execution",
+      "layers": [
+        3,
+        4,
+        9,
+        10
+      ]
+    },
+    {
+      "id": "device-fabric",
+      "name": "Device Fabric",
+      "layers": [
+        5,
+        6,
+        17
+      ]
+    },
+    {
+      "id": "service-storage",
+      "name": "Service & Storage",
+      "layers": [
+        7,
+        8,
+        13
+      ]
+    },
+    {
+      "id": "network-experience",
+      "name": "Network & Experience",
+      "layers": [
+        11,
+        12
+      ]
+    },
+    {
+      "id": "recovery-delivery",
+      "name": "Recovery & Delivery",
+      "layers": [
+        14,
+        15,
+        16,
+        18,
+        19,
+        20,
+        22
+      ]
+    }
+  ],
+  "maturity": [
+    "specified",
+    "policy-implemented",
+    "host-tested",
+    "build-integrated",
+    "boot-tested",
+    "hardware-qualified",
+    "release-verified"
+  ],
+  "policy": {
+    "deny_by_default": true,
+    "reaper_role": "policy validation and request planning only",
+    "native_role": "DAK C11 kernel and trusted services revalidate live caller, capability, bounds and device generation",
+    "no_audio_runtime_in_dak": true,
+    "audio_owner": "VentuSample",
+    "disk_default": "read-only-plan",
+    "partitioning": "add-only-reviewed-free-extent",
+    "secure_boot": "blocked until signed loader, key custody and firmware tests are verified",
+    "release_signature_distinct_from_checksum": true
+  },
+  "layers": [
+    [
+      1,
+      "firmware",
+      "boot-firmware",
+      0,
+      [],
+      "DAK Boot",
+      [
+        "firmware.read",
+        "boot.measure"
+      ],
+      "UEFI/ACPI/Device Tree handoff and GPT metadata contracts",
+      "No native EFI stub or automatic partition mutation is claimed."
+    ],
+    [
+      2,
+      "bootstrap",
+      "boot-firmware",
+      3,
+      [
+        1
+      ],
+      "DAK Boot",
+      [
+        "cpu.init",
+        "memory.map"
+      ],
+      "Limine handoff validation, early kernel entry and boot trace",
+      "The current image follows Limine; no handwritten long-mode jump is substituted."
+    ],
+    [
+      3,
+      "scheduler-smp",
+      "kernel-execution",
+      2,
+      [
+        2,
+        4,
+        10
+      ],
+      "DAK Kernel",
+      [
+        "cpu.init",
+        "scheduler"
+      ],
+      "Bounded scheduler, CPU affinity and SMP lifecycle contracts",
+      "Host tests do not prove AP startup or a booted SMP scheduler."
+    ],
+    [
+      4,
+      "memory",
+      "kernel-execution",
+      2,
+      [
+        2
+      ],
+      "DAK Kernel",
+      [
+        "memory.map",
+        "memory.allocate"
+      ],
+      "Memory-map validation, frame allocation and page-table contracts",
+      "A complete user-space VM lifecycle is not yet present in Stage 1."
+    ],
+    [
+      5,
+      "hal-bus",
+      "device-fabric",
+      2,
+      [
+        1,
+        2,
+        4
+      ],
+      "DAK Device Fabric",
+      [
+        "device.enumerate",
+        "hardware.inspect"
+      ],
+      "Read-only PCI/ACPI inventory and resource descriptions",
+      "Device discovery does not imply driver availability."
+    ],
+    [
+      6,
+      "base-drivers",
+      "device-fabric",
+      2,
+      [
+        4,
+        5
+      ],
+      "DAK Device Fabric",
+      [
+        "driver.bind"
+      ],
+      "Device registry, driver binding and framebuffer handoff",
+      "NVMe, MSI-X and vendor GPU acceleration are not hardware-qualified."
+    ],
+    [
+      7,
+      "vfs",
+      "service-storage",
+      1,
+      [
+        4,
+        6
+      ],
+      "DAK Storage",
+      [
+        "filesystem.mount",
+        "block.io"
+      ],
+      "Path safety, bounded storage accounting and filesystem contracts",
+      "RAM VFS policy is not a persistent on-disk filesystem driver."
+    ],
+    [
+      8,
+      "service-supervisor",
+      "service-storage",
+      0,
+      [
+        3,
+        7,
+        9,
+        10
+      ],
+      "DAK Services",
+      [
+        "service.control",
+        "process.isolate"
+      ],
+      "Dependency-ordered service graph, restart policy and lifecycle",
+      "A complete PID 1 supervisor is not connected to Stage 1."
+    ],
+    [
+      9,
+      "security",
+      "kernel-execution",
+      2,
+      [
+        4
+      ],
+      "DAK Security",
+      [
+        "process.isolate"
+      ],
+      "Deny-by-default capability ledger and bounded isolation policy",
+      "Policy tests do not prove complete runtime process isolation."
+    ],
+    [
+      10,
+      "dabi64-syscall",
+      "kernel-execution",
+      2,
+      [
+        2,
+        4,
+        9
+      ],
+      "DAK ABI",
+      [
+        "syscall.dispatch"
+      ],
+      "Versioned syscall descriptors and ReaperSystem operation ownership",
+      "Host ABI conformance does not prove every syscall is live-dispatched."
+    ],
+    [
+      11,
+      "network",
+      "network-experience",
+      2,
+      [
+        6,
+        8,
+        10
+      ],
+      "DAK Network",
+      [
+        "network.access"
+      ],
+      "IPv4/UDP/firewall policy and explicit capability admission",
+      "A complete NIC DMA datapath and DHCP client are not claimed."
+    ],
+    [
+      12,
+      "graphics",
+      "network-experience",
+      1,
+      [
+        6,
+        8,
+        10
+      ],
+      "Mora Graphics",
+      [
+        "display.present"
+      ],
+      "Framebuffer, display presentation and compositor/session boundary",
+      "No booted accelerated Mora session is implied. Audio/DSP is owned by VentuSample."
+    ],
+    [
+      13,
+      "package-manager",
+      "service-storage",
+      0,
+      [
+        7,
+        8,
+        9
+      ],
+      "DAK Packages",
+      [
+        "package.install"
+      ],
+      "Signed-manifest, bounded extraction and transactional package contract",
+      "A complete live package database and rollback engine are not claimed."
+    ],
+    [
+      14,
+      "live-rescue",
+      "recovery-delivery",
+      3,
+      [
+        1,
+        2,
+        4,
+        7
+      ],
+      "DAK Recovery",
+      [
+        "recovery.write"
+      ],
+      "Initramfs validation and build-integrated recovery image boundary",
+      "Rescue shell availability depends on the selected image profile."
+    ],
+    [
+      15,
+      "partitioner",
+      "recovery-delivery",
+      2,
+      [
+        6,
+        7,
+        9
+      ],
+      "DAK Installer",
+      [
+        "storage.partition"
+      ],
+      "Add-only GPT plan, separate backup and explicit destructive review",
+      "No implicit shrink, whole-disk formatting or partition replacement."
+    ],
+    [
+      16,
+      "deployer",
+      "recovery-delivery",
+      2,
+      [
+        14,
+        15
+      ],
+      "DAK Installer",
+      [
+        "system.deploy",
+        "recovery.write"
+      ],
+      "Transactional image deployment, boot-entry preservation and recovery journal",
+      "Linux installer adapter is not a native kernel block driver."
+    ],
+    [
+      17,
+      "hardware-detector",
+      "device-fabric",
+      2,
+      [
+        5,
+        6
+      ],
+      "DAK Device Fabric",
+      [
+        "device.enumerate",
+        "hardware.inspect"
+      ],
+      "Stable device identity, inventory and driver matching",
+      "A matched driver descriptor does not prove safe hardware binding."
+    ],
+    [
+      18,
+      "oobe",
+      "recovery-delivery",
+      0,
+      [
+        8,
+        12,
+        13
+      ],
+      "Mora Setup",
+      [
+        "user.configure"
+      ],
+      "Locale, account, timezone and privacy-preference setup",
+      "A complete first-boot wizard is not yet part of kernel bring-up."
+    ],
+    [
+      19,
+      "qa-matrix",
+      "recovery-delivery",
+      2,
+      [
+        11,
+        12,
+        16,
+        17
+      ],
+      "DAK QA",
+      [
+        "qa.execute"
+      ],
+      "Host/virtual-device test plans and explicit compatibility profiles",
+      "QEMU evidence and physical hardware qualification remain separate."
+    ],
+    [
+      20,
+      "stress-recovery",
+      "recovery-delivery",
+      0,
+      [
+        7,
+        8,
+        19
+      ],
+      "DAK QA",
+      [
+        "fault.inject"
+      ],
+      "Bounded fault injection, journal recovery and crash-loop tests",
+      "Power-failure tests use virtual/fault-injection fixtures, never unsafe live-disk cuts."
+    ],
+    [
+      21,
+      "secure-boot",
+      "boot-firmware",
+      0,
+      [
+        1,
+        2
+      ],
+      "DAK Security",
+      [
+        "secure.verify"
+      ],
+      "Signature policy, key identity and boot-chain verification contract",
+      "Deployment is blocked until signed loader, key custody and firmware tests pass."
+    ],
+    [
+      22,
+      "build-pipeline",
+      "recovery-delivery",
+      3,
+      [
+        14,
+        16,
+        19,
+        21
+      ],
+      "DAK Delivery",
+      [
+        "build.release"
+      ],
+      "Kernel/initramfs/ISO build, checksum publication and evidence capture",
+      "Checksum publication is not signing; signed release is a separate promotion gate."
+    ]
+  ]
+}

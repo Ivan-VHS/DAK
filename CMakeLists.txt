@@ -1097,3 +1097,67 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
     )
 endif()
+
+# Host-testable C17 epoch/rollback workbench; Win32 UI is built only on Windows.
+add_subdirectory(src/dak_upgrade)
+
+
+# DAK Sovereign System Layer: shared catalogue/admission contract.
+# The same allocation-free core is linked into the bootable Stage 1 image.
+add_library(dak_sovereign_system_layer STATIC
+    foundation/system_layer.c
+    include/dak/system_layer.h
+)
+target_include_directories(dak_sovereign_system_layer PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_sovereign_system_layer PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_sovereign_system_layer PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_sovereign_system_layer PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(dak_sovereign_system_layer_tests
+        tests/test_system_layer.c
+    )
+    target_link_libraries(dak_sovereign_system_layer_tests PRIVATE
+        dak_sovereign_system_layer
+    )
+    if(MSVC)
+        target_compile_options(dak_sovereign_system_layer_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_sovereign_system_layer_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(
+        NAME dak-sovereign-system-layer-c11
+        COMMAND dak_sovereign_system_layer_tests
+    )
+endif()
+
+install(FILES
+    kernel/sovereign_system_layer.rpr
+    catalogs/dak-sovereign-system-layer.v1.json
+    DESTINATION share/dak/system
+)
+
+if(BUILD_TESTING AND Python3_Interpreter_FOUND
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
+    add_test(
+        NAME dak-sovereign-system-layer-reaper
+        COMMAND "${Python3_EXECUTABLE}" -m reaper
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/reaper/sovereign_system_layer_tests.rpr"
+    )
+    set_tests_properties(dak-sovereign-system-layer-reaper PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+    )
+endif()
