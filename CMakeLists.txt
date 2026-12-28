@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(DAKFoundation VERSION 0.1.0 LANGUAGES C)
+project(DuckOS VERSION 0.1.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -1097,3 +1097,127 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
     )
 endif()
+# Canonical Duck OS product graph.
+#
+# These targets compose the existing repository-owned native contracts and
+# the one supported Stage 1 image path. They do not flatten kernel and
+# user-space privilege boundaries or promote host-only components to kernel
+# features.
+set(_duck_os_core_candidates
+    dak_boot_info
+    dak_product_identity
+    dak_kernel_invariants
+    dak_frame_allocator
+    dak_idt
+    dak_gdt_descriptor
+    dak_event_journal
+    dak_fault_guard
+    dak_service_recovery
+    dak_capability_ledger
+    dak_layer_matrix
+    dak_buddy_allocator
+    dak_mora_theme_contract
+    duckos_desktop_ipc
+    dak_reaper_system_abi
+    dak_system_runtime
+    dak_reaper_dabi64_codegen
+    dak_kavun_photo_search
+    dak_game_engine
+    dak_processor_control
+    dak_kavun_vision_search
+    dak_kernel_net
+    dak_input_stack
+    dak_xhci_ring
+    dak_kernel_device_classes
+    duck_language_stack
+    dak_language_contract
+)
+set(_duck_os_core_dependencies)
+foreach(_target IN LISTS _duck_os_core_candidates)
+    if(TARGET "${_target}")
+        list(APPEND _duck_os_core_dependencies "${_target}")
+    endif()
+endforeach()
+
+add_custom_target(duck-os-contracts
+    DEPENDS ${_duck_os_core_dependencies}
+    COMMENT "Build Duck OS native contracts and owned subsystem libraries"
+)
+
+if(BUILD_TESTING)
+    set(_duck_os_test_candidates
+        dak_kernel_device_classes_tests
+        dak_hid_input_tests
+        dak_bluetooth_input_tests
+        dak_xhci_ring_tests
+        dak_kernel_net_firewall_tests
+        dak_product_identity_tests
+        dak_mora_theme_contract_tests
+        dak_kavun_photo_search_tests
+        dak_game_engine_tests
+        dak_processor_control_tests
+        dak_kavun_vision_search_tests
+        dak_reaper_dabi64_program_tests
+        dak_reaper_codegen_tests
+        dak_reaper_dabi64_tests
+        dak_system_program_tests
+        dak_reaper_dabi64_desktop_tests
+        dak_reaper_dabi64_process_tests
+        dak_system_runtime_tests
+        dak_event_journal_tests
+        dak_fault_guard_tests
+        dak_service_recovery_tests
+        dak_layer_matrix_tests
+        dak_buddy_allocator_tests
+        dak_language_matrix_consistency_tests
+        dak_capability_ledger_tests
+        dakos_boot_info_tests
+        dakos_frame_allocator_tests
+        dakos_idt_tests
+        dakos_gdt_tests
+        duck_language_stack_tests
+        dak_language_contract_tests
+        dak_native_desktop_core_tests
+    )
+    set(_duck_os_test_dependencies)
+    foreach(_target IN LISTS _duck_os_test_candidates)
+        if(TARGET "${_target}")
+            list(APPEND _duck_os_test_dependencies "${_target}")
+        endif()
+    endforeach()
+
+    add_custom_target(duck-os-check
+        COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure
+        DEPENDS ${_duck_os_test_dependencies}
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+        USES_TERMINAL
+        COMMENT "Run the Duck OS native contract and integration test suite"
+    )
+endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
+   AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$"
+   AND TARGET dak-boot-iso)
+    add_custom_target(duck-os-image
+        DEPENDS dak-boot-iso
+        COMMENT "Build the canonical Duck OS x86_64 BIOS/UEFI Stage 1 image"
+    )
+else()
+    message(STATUS
+        "Duck OS boot image target is available only on Linux x86_64; "
+        "host contract targets remain available on this platform."
+    )
+endif()
+
+set(_duck_os_product_dependencies duck-os-contracts)
+if(TARGET duck-os-check)
+    list(APPEND _duck_os_product_dependencies duck-os-check)
+endif()
+if(TARGET duck-os-image)
+    list(APPEND _duck_os_product_dependencies duck-os-image)
+endif()
+
+add_custom_target(duck-os
+    DEPENDS ${_duck_os_product_dependencies}
+    COMMENT "Compose the Duck OS native product graph"
+)
