@@ -38,6 +38,8 @@ rendering libraries are used.
 - The rollback log is fixed-capacity, append-only between explicit undo operations,
   CRC32C chained and sequence-monotonic. Undo moves the active head backwards but
   never reuses sequence numbers.
+  CRC32C detects accidental corruption; it is not a signature, authenticity proof,
+  or protection against an attacker who can deliberately recompute the chain.
 - A failed validation or full journal leaves the active epoch unchanged.
 - The scheduler is a deterministic host-side tick model. budget_us is metadata;
   it is not a claim of real-time enforcement or a measured execution budget.
