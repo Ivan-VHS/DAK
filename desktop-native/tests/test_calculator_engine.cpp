@@ -52,6 +52,8 @@ int main()
     failures += check("asin(0.5)", 30.0, AngleUnit::Degrees);
     failures += check("cos(pi)", -1.0);
     failures += check("2pi", 2.0 * 3.14159265358979323846); // Adjacent constants are multiplied implicitly.
+    failures += check("2(3+4)", 14.0);
+    failures += check("2sin(30)", 1.0, AngleUnit::Degrees);
     failures += check("5!", 120.0);
     failures += check("12.5%", 0.125);
     failures += check("mod(17,5)", 2.0);
