@@ -324,8 +324,8 @@ def load_inputs(root: Path = ROOT) -> tuple[dict[str, Any], dict[str, Any], dict
         if not isinstance(entry, dict):
             raise ReadinessError(f"release_gates.{gate_id} must be an object")
         status = entry.get("status", "not_started")
-        if status not in {"in_progress", "verified"}:
-            raise ReadinessError(f"release_gates.{gate_id}.status must be in_progress or verified")
+        if status not in {"not_started", "in_progress", "verified"}:
+            raise ReadinessError(f"release_gates.{gate_id}.status must be not_started, in_progress or verified")
         if status == "verified":
             _validate_verification(
                 root, entry.get("evidence"), entry.get("verification"),
