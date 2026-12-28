@@ -1197,6 +1197,13 @@ if(BUILD_TESTING)
         duck_language_stack_tests
         dak_language_contract_tests
         dak_native_desktop_core_tests
+        dak_mora_native
+        potreby_native
+        dak_potreby_combat_tests
+        dak_potreby_round_director_tests
+        dak_potreby_hyr_ai_tests
+        dak_potreby_hyr_engine_tests
+        potreby_sam_frame_input_abi_tests
     )
     set(_duck_os_test_dependencies)
     foreach(_target IN LISTS _duck_os_test_candidates)
