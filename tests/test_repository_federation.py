@@ -18,11 +18,11 @@ class SourcePortfolioTests(unittest.TestCase):
             (ROOT / "federation" / "repositories.v4.json").read_text(encoding="utf-8")
         )
 
-    def test_registry_has_all_eight_sources_and_excludes_kungen(self):
+    def test_registry_has_all_eleven_external_sources(self):
         self.assertEqual(validate_manifest(self.registry), [])
         ids = {item["id"] for item in self.registry["repositories"]}
         self.assertEqual(ids, set(EXPECTED))
-        self.assertNotIn("kungen", ids)
+        self.assertTrue({"noi", "builder-upt", "kungen"}.issubset(ids))
 
     def test_sha1_and_sha256_sources_have_distinct_valid_formats(self):
         for item in self.registry["repositories"]:
@@ -68,12 +68,11 @@ class SourcePortfolioTests(unittest.TestCase):
             self.assertEqual(inventory["hidden_files"], 2)
             self.assertEqual(inventory["tracked_bytes"], len("hiddenconfigreadme"))
 
-    def test_kungen_cannot_be_added_to_the_exact_portfolio(self):
-        altered = copy.deepcopy(self.registry)
-        kungen = copy.deepcopy(altered["repositories"][0])
-        kungen["id"] = "kungen"
-        altered["repositories"].append(kungen)
-        self.assertTrue(any("exactly 8" in error for error in validate_manifest(altered)))
+    def test_all_eleven_sources_have_unique_materialization_paths(self):
+        paths = [item["path"] for item in self.registry["repositories"]]
+        self.assertEqual(len(paths), 11)
+        self.assertEqual(len(paths), len(set(paths)))
+        self.assertTrue({"source-portfolio/Noi", "source-portfolio/Builder-UPT", "source-portfolio/Kungen"}.issubset(set(paths)))
 
     def test_no_source_is_declared_a_kernel_module(self):
         for item in self.registry["repositories"]:
