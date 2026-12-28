@@ -40,9 +40,9 @@ application runtime remain separate kernel milestones.
 
 ## Build and archive
 
-dak-system-center-package.yml configures the Windows x64 Qt 6 host build, runs
-the native desktop contract tests, deploys the Qt runtime and creates one archive:
-dak-system-center-windows-x64.zip.
+native-desktop.yml configures the Windows x64 Qt 6 host build, runs
+the native desktop contract tests, deploys the Qt runtime and adds the unified System Center to the existing portable DAK desktop archive:
+DAK-Native-Desktop-Windows-x64.zip.
 
 The archive contains the Mora runtime catalogue and the host executable with its
 Qt runtime. Its BUILD-CLASS.txt explicitly identifies it as a Windows host build,
