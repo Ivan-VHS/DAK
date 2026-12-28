@@ -2,6 +2,7 @@
 # CPU descriptor: [logical_id, architecture, vendor, core_id, state, features, capacity, queued_cost].
 # This contract selects an eligible CPU; it does not program APIC/ACPI or migrate execution.
 
+import "runtime_governor.rpr" as runtime
 export craft cpu_descriptor_valid(cpu) {
     when size(cpu) != 8 { yield false }
     when cpu[0] < 0 or cpu[3] < 0 { yield false }
@@ -102,4 +103,38 @@ export craft choose_cpu(cpus, affinity, required_features, required_cost) {
     }
     when not found { yield ["backpressure", -1, 0] }
     yield ["selected", selected_id, selected_load + required_cost]
+}
+
+
+# Thermal-aware variant of choose_cpu. It reuses the kernel's existing topology,
+# feature and affinity checks, then delegates deterministic load/thermal ranking
+# to the runtime governor. A missing sensor is represented as -1 and not admitted.
+export craft choose_cpu_with_thermal(cpus, affinity, required_features,
+                                     required_cost, thermal_samples,
+                                     thermal_limit_c) {
+    when not topology_valid(cpus) or kind(thermal_samples) != "list" {
+        yield ["invalid", -1, 0]
+    }
+    vary workers := []
+    each cpu in cpus {
+        vary temperature := -1
+        each sensor in thermal_samples {
+            when kind(sensor) != "list" or size(sensor) != 2 or
+                 kind(sensor[0]) != "number" or kind(sensor[1]) != "number" {
+                yield ["invalid-thermal-sample", -1, 0]
+            }
+            when sensor[0] == cpu[0] { change temperature := sensor[1] }
+        }
+        make admission := cpu_admission(cpu, affinity, required_features, required_cost)
+        make state := "offline"
+        when admission == "admit-policy-only" { change state := cpu[4] }
+        change workers := push(workers, [cpu[0], state, cpu[6], cpu[7], temperature])
+    }
+    make decision := runtime["dak_choose_worker"](workers, required_cost, thermal_limit_c)
+    when decision[0] != "admit-policy-only" { yield [decision[0], -1, 0] }
+    yield ["selected", decision[1], required_cost]
+}
+
+export craft runtime_monitor_interval_ms() {
+    yield runtime["dak_monitor_interval_ms"]()
 }
