@@ -1189,6 +1189,16 @@ if(DAK_BUILD_NATIVE_MORA)
                 DESTINATION share/duck/mora/native
                 COMPONENT Runtime
             )
+            install(FILES federation/repositories.v4.json
+                DESTINATION share/duck/federation
+                COMPONENT Runtime
+            )
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio")
+                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/"
+                    DESTINATION share/duck/source-portfolio
+                    COMPONENT Runtime
+                )
+            endif()
             install(FILES
                 mora/native/install_windows.ps1
                 mora/native/uninstall_windows.ps1
@@ -1197,8 +1207,8 @@ if(DAK_BUILD_NATIVE_MORA)
                 DESTINATION .
                 COMPONENT Runtime
             )
-            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
-                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/"
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/Reaper/reaper/__main__.py")
+                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/Reaper/reaper/"
                     DESTINATION share/duck/reaper/reaper
                     COMPONENT Runtime
                     PATTERN "__pycache__" EXCLUDE
@@ -1225,14 +1235,14 @@ endif()
 # Reaper-authored Mora host policy is tested independently of Qt availability.
 find_package(Python3 3.10 COMPONENTS Interpreter QUIET)
 if(BUILD_TESTING AND Python3_Interpreter_FOUND
-    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/Reaper/reaper/__main__.py")
     add_test(
         NAME dak-mora-reaper-policy
         COMMAND "${Python3_EXECUTABLE}" -m reaper
             "${CMAKE_CURRENT_SOURCE_DIR}/mora/native/mora_host_policy_checks.rpr"
     )
     set_tests_properties(dak-mora-reaper-policy PROPERTIES
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/Reaper"
     )
 endif()
 
