@@ -1,0 +1,40 @@
+{
+  "schema": "mora.skin.v1",
+  "version": 1,
+  "id": "kungen-sovereign",
+  "name": "Kungen Sovereign",
+  "active": true,
+  "palette": {
+    "background": "#0D0D0D",
+    "surface": "#0D0D0D",
+    "elevated": "#171717",
+    "text": "#FFFFFF",
+    "secondary": "#D8D8D8",
+    "muted": "#A6A6A6",
+    "border": "#414141",
+    "accent": "#FFD600",
+    "accent_hover": "#FFE36A",
+    "focus": "#FFFFFF",
+    "danger": "#FFD600"
+  },
+  "geometry": {
+    "border_width_px": 2,
+    "corner_radius_px": 0,
+    "minimum_target_px": 44
+  },
+  "motion": {
+    "feedback_ms": 90,
+    "timing": "steps(2, end)",
+    "reduced_motion_ms": 0
+  },
+  "accessibility": {
+    "visible_focus": true,
+    "reduced_motion": true,
+    "status_not_color_only": true
+  },
+  "ownership": {
+    "product": "DAK",
+    "shell": "Mora",
+    "renderer": "Mora stylesheet override"
+  }
+}

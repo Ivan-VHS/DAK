@@ -1,0 +1,153 @@
+{
+  "schema": "dak.sovereign-fabric.v1",
+  "version": 1,
+  "product": "DAK",
+  "release_line": "Sovereign Edition 2027",
+  "integration": {
+    "composition_root": "DAK/system/composition_root.rpr",
+    "fabric": "DAK/system/sovereign_fabric.rpr",
+    "test": "tests/reaper/sovereign_fabric_tests.rpr",
+    "workflow": ".github/workflows/reaper-system-platform.yml"
+  },
+  "layers": [
+    {
+      "id": "direct-media",
+      "owner": "DAK",
+      "contract": "DAK/system/media_fabric.rpr",
+      "dependencies": [
+        "DAK/drivers/dma.rpr",
+        "DAK/graphics/compositor.rpr",
+        "DAK/security/capability_broker.rpr",
+        "DAK/audio/pipeline.rpr"
+      ],
+      "maturity": "policy-integrated",
+      "native_requirements": [
+        "decoder-backed NVDEC or VAAPI output",
+        "IOMMU-backed DMA mapping and cache ownership transitions",
+        "display backend colorimetry and tone mapping",
+        "measured audio scheduling and buffer latency"
+      ],
+      "constraints": [
+        "No promise of zero copies until measured native buffer flow proves it.",
+        "HDR10+ and Dolby Vision dynamic metadata require a dedicated decoder/display adapter.",
+        "VentuSample remains the owner of audio DSP; DAK owns OS admission and routing."
+      ]
+    },
+    {
+      "id": "hidv",
+      "owner": "DAK",
+      "contract": "DAK/system/hidv.rpr",
+      "provider": [
+        "Pytyliki normalized CPU inventory",
+        "OPlague verified read-only GPU telemetry"
+      ],
+      "maturity": "normalized-inventory-policy",
+      "constraints": [
+        "CPUID and AVX facts must come from a qualified platform provider.",
+        "Memory stress plans require a reserved region, explicit confirmation and pre-rootfs execution.",
+        "Policy output is not evidence that a memory test ran."
+      ],
+      "dependencies": [
+        "DAK/kernel/processor.rpr",
+        "DAK/gpu/oplage_bridge.rpr"
+      ]
+    },
+    {
+      "id": "udrv",
+      "owner": "DAK",
+      "contract": "DAK/drivers/udrv_package.rpr",
+      "native_manager": "kernel/drivers/driver_package.c",
+      "format": {
+        "extension": ".udrv",
+        "manifest_abi": 1,
+        "signature": "Ed25519",
+        "payload_digest": "SHA-256"
+      },
+      "maturity": "admission-policy-plus-native-transaction-manager",
+      "transaction": [
+        "compatibility-check",
+        "verify-signature-and-digest",
+        "stage",
+        "activate",
+        "self-test",
+        "commit",
+        "rollback-on-failure"
+      ],
+      "constraints": [
+        "No unsigned package is admitted.",
+        "CRI remediation is an operator-facing proposal and never an automatic kernel install.",
+        "Driver bytes are never injected by Reaper policy.",
+        "The production trust store and cryptographic verifier are injected native services; host tests use deterministic test callbacks."
+      ]
+    },
+    {
+      "id": "zanosa-penalty",
+      "owner": "DAK",
+      "contract": "DAK/kernel/zanosa_penalty.rpr",
+      "maturity": "scheduler-policy-integrated",
+      "constraints": [
+        "Policy computes an effective priority from a bounded CPU budget.",
+        "Native scheduler accounting and enforcement remain a separate integration requirement."
+      ]
+    },
+    {
+      "id": "neural-sovereign-shield",
+      "owner": "DAK",
+      "contract": "DAK/security/neural_sovereign.rpr",
+      "maturity": "capability-policy-integrated",
+      "constraints": [
+        "Every NPU session requires a verified signature, verified model digest and explicit approval.",
+        "NPU memory and execution windows are bounded.",
+        "A native isolated NPU driver must enforce the admitted session."
+      ]
+    },
+    {
+      "id": "temporal-filesystem",
+      "owner": "DAK",
+      "contract": "DAK/storage/temporal_fs.rpr",
+      "dependencies": [
+        "DAK/storage/history.rpr",
+        "DAK/storage/journal.rpr"
+      ],
+      "maturity": "journal-history-policy-integrated",
+      "constraints": [
+        "Snapshots are durable only when the native backend confirms ordered flush and commit.",
+        "Rollback timing is not claimed until measured on the actual storage backend."
+      ]
+    },
+    {
+      "id": "kungen-mora-skin",
+      "owner": "DAK",
+      "contract": "mora/themes/kungen-sovereign.v1.json",
+      "stylesheet": "mora/kungen-sovereign.css",
+      "maturity": "active-ui-skin",
+      "palette": {
+        "background": "#0D0D0D",
+        "text": "#FFFFFF",
+        "accent": "#FFD600"
+      },
+      "geometry": {
+        "border_px": 2,
+        "corner_radius_px": 0
+      },
+      "motion": "short, sharp, reduced-motion aware"
+    }
+  ],
+  "governance": {
+    "reaper": "typed policy and service orchestration",
+    "pytyliki": "qualified native hardware mechanisms",
+    "dak": "operating-system integration, authority and lifecycle",
+    "oplage": "host inventory and driver lifecycle evidence",
+    "noi_player": "media source project; DAK integrates the bounded media contract",
+    "kungen": "visual direction for the Mora skin"
+  },
+  "release_status": "integration-pr; native hardware qualification pending",
+  "toolchain": {
+    "policy": "Reaper remains the typed policy and service-orchestration language for DAK-owned contracts.",
+    "compiler": "MOST/Reaper compilation belongs to the controlled build pipeline and verified toolchain.",
+    "runtime_restrictions": [
+      "Do not compile or hot-load kernel or driver code from the running initramfs.",
+      "Driver promotion uses reviewed source, reproducible build, signing, package verification and rollback."
+    ]
+  }
+}

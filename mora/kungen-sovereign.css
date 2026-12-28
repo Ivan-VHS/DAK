@@ -1,0 +1,83 @@
+/* Kungen Sovereign: active Mora skin; strict black / white / signal-yellow. */
+:root[data-mora-skin="kungen-sovereign"] {
+  color-scheme: dark;
+  --mora-page: #0D0D0D;
+  --mora-surface: #0D0D0D;
+  --mora-elevated: #171717;
+  --mora-text: #FFFFFF;
+  --mora-secondary: #D8D8D8;
+  --mora-muted: #A6A6A6;
+  --mora-border: #414141;
+  --mora-brand: #FFD600;
+  --mora-brand-hover: #FFE36A;
+  --mora-focus: #FFFFFF;
+  --mora-radius-control: 0px;
+  --mora-radius-card: 0px;
+  --mora-radius-window: 0px;
+  --mora-motion-feedback: 90ms;
+  --mora-motion-panel: 90ms;
+  --mora-motion-context: 90ms;
+  --line: #414141;
+  --panel: #0D0D0D;
+  --glass: #0D0D0D;
+}
+
+:root[data-mora-skin="kungen-sovereign"] .statusbar,
+:root[data-mora-skin="kungen-sovereign"] .app-tile,
+:root[data-mora-skin="kungen-sovereign"] .widget-card,
+:root[data-mora-skin="kungen-sovereign"] .app-window,
+:root[data-mora-skin="kungen-sovereign"] .dock,
+:root[data-mora-skin="kungen-sovereign"] .time-panel {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-mora-skin="kungen-sovereign"] .app-tile,
+:root[data-mora-skin="kungen-sovereign"] .widget-card,
+:root[data-mora-skin="kungen-sovereign"] .app-window,
+:root[data-mora-skin="kungen-sovereign"] .dock {
+  border: 2px solid var(--mora-border) !important;
+  background: #0D0D0D !important;
+}
+
+:root[data-mora-skin="kungen-sovereign"] .app-tile:hover,
+:root[data-mora-skin="kungen-sovereign"] .app-tile:focus-visible,
+:root[data-mora-skin="kungen-sovereign"] .dock-item:focus-visible {
+  border-color: var(--mora-brand) !important;
+  background: #171717 !important;
+  transform: none !important;
+}
+
+:root[data-mora-skin="kungen-sovereign"] :where(
+  button, input, select, textarea, [role="button"], .status-control
+) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transition-duration: 90ms !important;
+  transition-timing-function: steps(2, end) !important;
+}
+
+:root[data-mora-skin="kungen-sovereign"] :where(
+  button, input, select, textarea, a, [tabindex], [role="button"]
+):focus-visible {
+  outline: 2px solid #FFFFFF !important;
+  outline-offset: 3px;
+}
+
+:root[data-mora-skin="kungen-sovereign"] .app-icon,
+:root[data-mora-skin="kungen-sovereign"] .widget-icon,
+:root[data-mora-skin="kungen-sovereign"] .device-icon,
+:root[data-mora-skin="kungen-sovereign"] .sun-glyph {
+  color: #FFD600 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-mora-skin="kungen-sovereign"] *,
+  :root[data-mora-skin="kungen-sovereign"] *::before,
+  :root[data-mora-skin="kungen-sovereign"] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
