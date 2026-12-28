@@ -1,6 +1,6 @@
 {
   "schema": "dakos.mora-workbenches.v1",
-  "version": 2,
+  "version": 1,
   "policy": {
     "browser_launch": "panel-only",
     "external_process_launch": false,
