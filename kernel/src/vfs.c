@@ -109,9 +109,15 @@ int64_t duckos_vfs_open(const char *path, uint32_t mode) {
         node = create_node(path);
     }
     if (node == NULL) return -3;
-    if (mode == VFS_MODE_WRITE) node->size = 0u;
+    /* Reserve the descriptor before truncating an existing file. A failed
+       open must not destroy data merely because the descriptor table is full. */
     int descriptor = allocate_descriptor(node, (uint8_t)mode);
-    return descriptor < 0 ? -4 : descriptor;
+    if (descriptor < 0) return -4;
+    if (mode == VFS_MODE_WRITE) {
+        node->size = 0u;
+        descriptors[(uint32_t)descriptor].position = 0u;
+    }
+    return descriptor;
 }
 
 int64_t duckos_vfs_read(int64_t descriptor, void *buffer, uint64_t capacity) {
