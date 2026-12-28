@@ -552,10 +552,15 @@ static dak_vm_status rollback_clone_locked(
         uint64_t unmapped_physical = 0u;
         if (!child->ops.unmap_page(
                 child->ops.context, child_mapping->virtual_address,
-                &unmapped_physical) ||
-            unmapped_physical != child_mapping->physical_address) {
+                &unmapped_physical)) {
+            /* Retain metadata so the caller can retry cleanup with destroy(). */
+            child_mapping->rollback_valid = 0u;
             result = DAK_VM_CORRUPT;
-        } else if (drop_frame_reference_locked(
+            continue;
+        }
+        if (unmapped_physical != child_mapping->physical_address)
+            result = DAK_VM_CORRUPT;
+        if (drop_frame_reference_locked(
                 child->manager, child_mapping->physical_address) != DAK_VM_OK) {
             result = DAK_VM_CORRUPT;
         }
@@ -578,9 +583,11 @@ static dak_vm_status rollback_clone_locked(
         if (child->mapping_count != 0u) --child->mapping_count;
     }
 
-    for (uint32_t i = 0u; i < DAK_VM_MAX_REGIONS; ++i)
-        child->regions[i].used = 0u;
-    child->region_count = 0u;
+    if (child->mapping_count == 0u) {
+        for (uint32_t i = 0u; i < DAK_VM_MAX_REGIONS; ++i)
+            child->regions[i].used = 0u;
+        child->region_count = 0u;
+    }
     return result;
 }
 
