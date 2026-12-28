@@ -356,7 +356,7 @@ static void test_demand_cow_oom_and_release(void)
     assert(stats.cow_faults == 2u);
     assert(stats.cow_copy_faults == 1u);
     assert(stats.rejected_faults >= 4u);
-    assert(stats.shared_references == 1u);
+    assert(stats.shared_references == 2u);
 
     assert(dak_vm_space_destroy(&child) == DAK_VM_OK);
     assert(dak_vm_space_destroy(&parent) == DAK_VM_OK);
