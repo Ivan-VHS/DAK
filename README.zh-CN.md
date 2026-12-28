@@ -3,7 +3,6 @@
 <p align="center"><strong>拥有原生桌面与系统工具生态的操作系统项目。</strong></p>
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
-<p align="center"><img src="assets/screenshots/dak-desktop.png" alt="DAK 桌面截图" width="100%"></p>
 
 ## 项目简介
 
