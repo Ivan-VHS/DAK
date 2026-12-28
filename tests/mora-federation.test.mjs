@@ -11,7 +11,7 @@ const federation = JSON.parse(await readFile(new URL("federation/repositories.v1
 const release = JSON.parse(await readFile(new URL("federation/release-edition.v1.json", root), "utf8"));
 const appRegistry = JSON.parse(await readFile(new URL("mora/apps.json", root), "utf8"));
 
-const ids = ["reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench"];
+const ids = ["reaper-workbench", "pytyliki-workbench", "oplague-workbench", "ventusample-workbench", "kaskad-k3-workbench", "kaskad-research-workbench", "sam-workbench", "potreby-workbench", "dind-workbench", "kungen-workbench", "noi-workbench", "builder-upt-workbench"];
 const repoIds = ["pytyliki", "reaper", "oplague", "ventusample"];
 
 test("Mora launcher exposes every pinned ecosystem workbench", () => {
@@ -19,16 +19,19 @@ test("Mora launcher exposes every pinned ecosystem workbench", () => {
   assert.equal(registry.policy.browser_launch, "panel-only");
   assert.equal(registry.policy.external_process_launch, false);
   assert.equal(registry.policy.auto_execute, false);
+  assert.equal(registry.policy.one_application, true);
+  assert.equal(registry.policy.desktop_shell, "Mora");
+  assert.equal(registry.policy.source_root, "source-portfolio");
   assert.deepEqual(registry.workbenches.map((entry) => entry.id), ids);
-  assert.equal(appRegistry.schema_version, "1.4.0");
+  assert.equal(appRegistry.schema_version, "1.6.0");
   assert.deepEqual(appRegistry.ecosystem_workbenches.map((entry) => entry.id), ids);
   assert.ok(appRegistry.ecosystem_workbenches.every((entry) => entry.auto_execute === false));
   for (const entry of registry.workbenches) {
     assert.ok(html.includes('data-app="' + entry.id + '"'), entry.id + " has no desktop launcher");
     assert.ok(app.includes('"' + entry.id + '": { name:'), entry.id + " has no Mora app definition");
     assert.ok(app.includes('case "' + entry.id + '":'), entry.id + " has no panel route");
-    assert.ok(app.includes(entry.documentation.replace("projects/", "../projects/")), entry.id + " has no local documentation route");
-    assert.ok(entry.path.startsWith("projects/"));
+    assert.ok(app.includes("function portfolioProjectPanel"), "shared source-portfolio panel is missing");
+    assert.ok(entry.path.startsWith("source-portfolio/"));
     assert.ok(entry.license);
     assert.ok(entry.build && entry.test);
   }
@@ -36,7 +39,7 @@ test("Mora launcher exposes every pinned ecosystem workbench", () => {
 
 test("federation pins exactly the four active user-space repositories", () => {
   assert.deepEqual(federation.repositories.map((entry) => entry.id), repoIds);
-  assert.deepEqual(registry.workbenches.map((entry) => entry.project), ["reaper", "pytyliki", "oplague", "ventusample"]);
+  assert.deepEqual(registry.workbenches.map((entry) => entry.project), ["reaper", "pytyliki", "oplague", "ventusample", "pytyliki", "kaskad", "sam", "potreby", "dind", "kungen", "noi", "builder-upt"]);
   assert.ok(federation.repositories.every((entry) => entry.auto_execute === false));
   assert.ok(federation.repositories.every((entry) => /^[0-9a-f]{40}$/.test(entry.pinned_commit)));
   assert.ok(federation.repositories.every((entry) => entry.path.startsWith("projects/")));
@@ -54,5 +57,5 @@ test("release metadata declares firmware and application boundaries honestly", (
   assert.equal(release.desktop.external_process_launch, false);
   assert.equal(release.projects.length, 4);
   assert.equal(release.release_policy.artificial_size_padding, false);
-  assert.ok(serviceWorker.includes("mora-shell-v9-ecosystem"));
+  assert.ok(serviceWorker.includes("mora-shell-v10-unified-workspaces"));
 });
