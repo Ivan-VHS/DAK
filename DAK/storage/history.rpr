@@ -68,7 +68,7 @@ export craft append_revision(records, revision, parent, branch, action, payload)
     when not record_valid(candidate) {
         yield ["invalid", records]
     }
-    when has_revision(records, revision) {
+    when has_revision(revisions(records), revision) {
         yield ["duplicate", records]
     }
     when parent != 0 and not has_revision(revisions(records), parent) {
