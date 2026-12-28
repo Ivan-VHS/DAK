@@ -12,6 +12,9 @@ source-portfolio/
   SAM/
   Potreby/
   DIND/
+  Noi/
+  Builder-UPT/
+  Kungen/
 ~~~
 
 This is a file-level source import, not a Git submodule. Each project keeps its original internal directory layout, including hidden files, dotfiles, CI workflows, tests, documentation, source code, assets, manifests, and committed archive files. Same-named files never collide because each repository has its own namespace.
