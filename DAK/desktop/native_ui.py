@@ -1,4 +1,4 @@
-"""Tk-based native user-space maintenance window for DAK Desktop."""
+"""Tk-based native user-space maintenance window for Duck Desktop."""
 from __future__ import annotations
 
 import os
