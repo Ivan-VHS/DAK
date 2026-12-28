@@ -332,10 +332,14 @@ static void test_demand_cow_oom_and_release(void)
     assert((parent_private->protection & DAK_VM_PROT_WRITE) != 0u);
 
     /* Shared writable pages remain shared; read-only and guard VMAs reject writes. */
-    assert(dak_vm_resolve_page_fault(
-        &child, UINT64_C(0x50000000),
-        DAK_VM_PF_PRESENT | DAK_VM_PF_WRITE | DAK_VM_PF_USER
-    ) == DAK_VM_PERMISSION_DENIED);
+    fake_mapping *parent_shared =
+        fake_find_mapping(&parent_tables, UINT64_C(0x50000000));
+    fake_mapping *child_shared =
+        fake_find_mapping(&child_tables, UINT64_C(0x50000000));
+    assert(parent_shared != NULL && child_shared != NULL);
+    assert(parent_shared->physical_address == child_shared->physical_address);
+    assert((parent_shared->protection & DAK_VM_PROT_WRITE) != 0u);
+    assert((child_shared->protection & DAK_VM_PROT_WRITE) != 0u);
     assert(dak_vm_resolve_page_fault(
         &parent, UINT64_C(0x60000000),
         DAK_VM_PF_PRESENT | DAK_VM_PF_WRITE | DAK_VM_PF_USER
@@ -355,7 +359,7 @@ static void test_demand_cow_oom_and_release(void)
     assert(stats.oom_events == 1u);
     assert(stats.cow_faults == 2u);
     assert(stats.cow_copy_faults == 1u);
-    assert(stats.rejected_faults >= 4u);
+    assert(stats.rejected_faults >= 3u);
     assert(stats.shared_references == 2u);
 
     assert(dak_vm_space_destroy(&child) == DAK_VM_OK);
