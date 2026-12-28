@@ -2,6 +2,8 @@
 
 #include <QAction>
 #include <QActionGroup>
+#include <QAbstractSpinBox>
+#include <QAbstractButton>
 #include <QButtonGroup>
 #include <QClipboard>
 #include <QComboBox>
@@ -15,6 +17,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QListWidgetItem>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -23,6 +26,8 @@
 #include <QShortcut>
 #include <QSizePolicy>
 #include <QStackedWidget>
+#include <QRegularExpression>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QApplication>
@@ -202,6 +207,7 @@ EngineeringCalculatorDialog::EngineeringCalculatorDialog(QWidget *parent)
     : QDialog(parent)
 {
     setWindowTitle(QStringLiteral("Duck · Engineering Calculator"));
+    setAttribute(Qt::WA_DeleteOnClose);
     setWindowFlag(Qt::Window, true);
     setMinimumSize(980, 680);
     resize(1440, 900);
@@ -929,13 +935,13 @@ QWidget *EngineeringCalculatorDialog::buildStatisticsPage()
         summary->setText(QStringLiteral(
             "COUNT       %1\nSUM         %2\nMEAN        %3\nMEDIAN      %4\nMIN         %5\nMAX         %6\n"
             "RANGE       %7\nVARIANCE σ² %8\nSAMPLE s²   %9\nSTD DEV σ   %10")
-            .arg(samples.size())
+            .arg(static_cast<qulonglong>(samples.size()))
             .arg(formattedNumber(sum), formattedNumber(mean), formattedNumber(median),
                  formattedNumber(samples.front()), formattedNumber(samples.back()),
                  formattedNumber(samples.back() - samples.front()),
                  formattedNumber(populationVariance), formattedNumber(sampleVariance),
                  formattedNumber(std::sqrt(populationVariance))));
-        note->setText(QStringLiteral("Проверено чисел: %1 · некорректных значений нет.").arg(samples.size()));
+        note->setText(QStringLiteral("Проверено чисел: %1 · некорректных значений нет.").arg(static_cast<qulonglong>(samples.size())));
     };
     connect(calculate, &QPushButton::clicked, page, calculateStats);
     layout->addWidget(card, 1);
