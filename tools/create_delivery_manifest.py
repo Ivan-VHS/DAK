@@ -40,7 +40,7 @@ def main() -> int:
     p.add_argument("--channel",required=True,choices=("nightly","beta","stable","research"))
     a=p.parse_args()
     if not re.fullmatch(r"[a-z][a-z0-9-]*",a.project): p.error("invalid project slug")
-    if not re.fullmatch(r"[0-9a-f]{40}",a.source_sha): p.error("source-sha must be a full commit SHA")
+    if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})",a.source_sha): p.error("source-sha must be a full SHA-1 or SHA-256 commit ID")
     if not a.version or any(c in a.version for c in "/\\: "): p.error("version must be artifact-safe")
     source=a.source_dir.resolve(strict=True); output=a.output_dir.resolve()
     output.mkdir(parents=True,exist_ok=True)
