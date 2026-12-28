@@ -65,9 +65,7 @@ class DAKSovereignArchitectureTests(unittest.TestCase):
                     line for line in workflow.splitlines() if line.startswith("name:")
                 )
                 self.assertIn("DAK", display_name)
-                self.assertNotRegex(
-                    display_name, re.compile(r"\\bDuck", re.IGNORECASE)
-                )
+                self.assertFalse(display_name.casefold().startswith("name: duck"))
 
     def test_integration_references_resolve_to_existing_sources(self) -> None:
         paths = (
