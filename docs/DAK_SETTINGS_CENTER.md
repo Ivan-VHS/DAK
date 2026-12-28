@@ -5,7 +5,7 @@
 
 ## Coverage
 
-The Settings Center is organized around the 13 domains from the supplied DAK settings specification:
+The Settings Center is organized around the 13 domains from the supplied DAK settings specification. Folder controls live under **Storage and backups**; pointer and mouse controls live under **Input and peripherals**:
 
 1. System and performance
 2. Power, energy and thermal behavior
@@ -37,9 +37,13 @@ The browser Mora Settings Center stores its versioned document under `dak.settin
 
 The native Qt Mora app exposes the same 13-domain concept through `SettingsCenterDialog` (`mora/native/settings_center.cpp`) and opens it from the application catalogue. Native user-profile values are persisted through `QSettings`; JSON import/export is capped at 256 KiB and changes stay in a draft until Apply. Its native UI calls the shared C11 scope resolver for source arbitration. Neither browser nor Qt implementation writes privileged host settings yet.
 
+Folder preferences include compact/list versus details view, sort field and direction, and hidden-file visibility. The native Mora Files workbench reads these values from the active QSettings profile when it refreshes the folder inventory. It remains a read-only inventory/inspection workbench; it does not delete, move or grant access to files.
+
+Mouse preferences include pointer speed, acceleration profile, primary button, wheel speed, double-click interval, cursor size/theme and natural scrolling. They are saved in the selected profile, but global pointer settings are not yet applied: a native input provider and target-specific tests are still required.
+
 The documented host/OS setting is not necessarily applied:
-- **Works in Mora** means the value is connected to the existing shell preference model (power-profile UI, focus mode, density, reduced motion/transparency, locale, and Mora-scoped permission preferences).
-- **Saves in profile** means the value is stored as a desired user/workload preference, not enacted on the host.
+- **Works in Mora** means the value is connected to the existing shell preference model (power-profile UI, focus mode, density, reduced motion/transparency, locale, Mora-scoped permission preferences, and the native file-workbench folder listing preferences).
+- **Saves in profile** means the value is stored as a desired user/workload preference, not enacted on the host; mouse acceleration, global pointer speed, button mapping, wheel speed, double-click timing and cursor theme remain in this category until the native input provider exists.
 - **Needs native service** means a privileged native provider, policy arbiter, permission flow and target-specific tests are required before changes can be applied.
 - **Policy** means the value is fixed and read-only.
 

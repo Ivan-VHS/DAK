@@ -8,6 +8,12 @@
 #endif
 #include <QFile>
 #include <QTemporaryDir>
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #include <cassert>
 #include <iostream>
 
@@ -29,6 +35,32 @@ int main(int argc, char **argv)
     const QString second = QDir(root).filePath(QStringLiteral("take two.wav"));
     assert(writeFile(first, "audio-a"));
     assert(writeFile(second, "audio-b"));
+    const QString larger = QDir(root).filePath(QStringLiteral("larger.wav"));
+    const QString hidden = QDir(root).filePath(QStringLiteral(".hidden.wav"));
+    assert(writeFile(larger, QByteArray(32, 'x')));
+    assert(writeFile(hidden, "hidden"));
+#ifdef Q_OS_WIN
+    assert(SetFileAttributesW(reinterpret_cast<LPCWSTR>(hidden.utf16()), FILE_ATTRIBUTE_HIDDEN) != 0);
+#endif
+
+    QString listingError;
+    const QStringList visible = DakFileWorkbench::listDirectoryEntries(
+        root, false, QStringLiteral("Имя"), false, &listingError);
+    assert(listingError.isEmpty());
+    assert(visible.size() == 3);
+    assert(!visible.contains(hidden));
+    const QStringList withHidden = DakFileWorkbench::listDirectoryEntries(
+        root, true, QStringLiteral("Имя"), false, &listingError);
+    assert(listingError.isEmpty());
+    assert(withHidden.size() == 4);
+    assert(withHidden.contains(hidden));
+    const QStringList reverse = DakFileWorkbench::listDirectoryEntries(
+        root, false, QStringLiteral("Имя"), true, &listingError);
+    assert(QFileInfo(reverse.first()).fileName() > QFileInfo(reverse.last()).fileName());
+    const QStringList largestFirst = DakFileWorkbench::listDirectoryEntries(
+        root, false, QStringLiteral("Размер"), true, &listingError);
+    assert(QFileInfo(largestFirst.first()).size() == 32 ||
+           QFileInfo(largestFirst.last()).size() == 32);
 
     auto plan = DakFileWorkbench::buildRenamePlan(root, {first, second},
         QStringLiteral("session-"), QStringLiteral("-final"));
@@ -57,6 +89,8 @@ int main(int argc, char **argv)
     assert(!error.isEmpty());
     assert(QFileInfo::exists(first));
     QFile::remove(first);
+    QFile::remove(larger);
+    QFile::remove(hidden);
 
     DakFileWorkbench::RenamePlan forged;
     QFileInfo secondInfo(second);
