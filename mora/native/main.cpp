@@ -534,8 +534,10 @@ public:
 private:
     static QString repositoryRoot()
     {
+        const QString applicationDirectory = QCoreApplication::applicationDirPath();
         const QStringList seeds{
-            QCoreApplication::applicationDirPath(),
+            applicationDirectory,
+            QDir(applicationDirectory).filePath(QStringLiteral("../share/duck")),
             QDir::currentPath()
         };
         for (const QString& seed : seeds) {
@@ -898,8 +900,14 @@ private:
             description = "Системная диагностика и профиль CPU. Аппаратная информация используется только для чтения; изменение частот, напряжения и прошивки не выполняется.";
         } else if (app_.id == "oplague-workbench") {
             description = "Проверка устройств, пакетов и драйверов. Анализ read-only: эта интеграция не устанавливает, не включает и не обновляет драйверы.";
-        } else {
+        } else if (app_.id == "ventusample-workbench") {
             description = "Генерация семплов и offline DSP. Эта кнопка не включает real-time audio, аудиодрайверы или доступ к аппаратным устройствам.";
+        } else if (app_.id == "noi-workbench") {
+            description = "Офлайн-видеоплеер Noi. Для запуска нужны установленный entry point, FFplay/FFmpeg и совместимые медиакодеки.";
+        } else if (app_.id == "builder-upt-workbench") {
+            description = "Локальная сборочная станция Builder-UPT. Python 3.11+ и Tk проверяются при запуске; выполнение build-команд требует подтверждения в самом приложении.";
+        } else {
+            description = "Рабочая станция экосистемы. Запуск доступен только через закреплённый и проверенный адаптер.";
         }
 
         auto* summary = panel();
