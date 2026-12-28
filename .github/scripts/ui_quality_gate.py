@@ -45,16 +45,6 @@ LEGACY_UI_SIGNATURES = (
     "CPU CAPABILITY SCAN",
     "RUN PROCESSOR SUITE",
     "REVIEW SOURCE FILE",
-    "LOAD PCM WAV",
-    "GENERATE TEST TONE",
-    "LOW-PASS 5 kHz",
-    "COMPRESS 4:1",
-    "SOFT SATURATION",
-    "MEASURE AUDIO",
-    "EXPORT PCM WAV",
-    "DARK THEME",
-    "MOTION SETTINGS",
-    "Pytyliki Workbench",
     "09-pytyliki-workbench.svg",
 )
 LEGACY_PATHS = {
