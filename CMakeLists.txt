@@ -569,6 +569,9 @@ add_subdirectory(native/drivers)
 # Bounded static ELF64 program validation/loading boundary.
 add_subdirectory(native/process)
 
+# Bounded demand-paging, COW and physical-frame reference manager.
+add_subdirectory(kernel/vm)
+
 # Bounded user-space service IPC endpoint broker.
 add_subdirectory(native/ipc)
 
