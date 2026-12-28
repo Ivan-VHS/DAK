@@ -35,13 +35,15 @@ make duck-os-check
 make duck-os-image
 ~~~
 
-The equivalent CMake entry points are:
+For the native CMake and Stage 1 image layer, the equivalent CMake entry points are:
 
 ~~~sh
 cmake --preset duck-os
 cmake --build --preset duck-os
 ctest --preset duck-os
 ~~~
+
+The Makefile entry point is the complete repository-level check: in addition to the CMake/CTest graph it runs Python package, repository-validator and Mora browser-shell checks. The CMake preset covers native CMake contracts and the Stage 1 image only.
 
 **duck-os** is the product composition target. **duck-os-contracts** builds the root-owned native libraries; **duck-os-check** builds the registered test executables and runs CTest; **duck-os-image** is the one supported x86_64 Stage 1 image target. Legacy target names remain available for existing automation, but new scripts should call the Duck OS names.
 
