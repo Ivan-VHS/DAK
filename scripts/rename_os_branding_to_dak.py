@@ -75,9 +75,9 @@ def rewrite(value: str, *, generic_reaper: bool = False) -> str:
     for old, new in REPLACEMENTS:
         value = value.replace(old, new)
     if not generic_reaper:
-        value = re.sub(r"\\bDUCK\\b", "DAK", value)
-        value = re.sub(r"\\bDuck\\b", "DAK", value)
-        value = re.sub(r"\\bduck\\b", "dak", value)
+        value = re.sub(r"\bDUCK\b", "DAK", value)
+        value = re.sub(r"\bDuck\b", "DAK", value)
+        value = re.sub(r"\bduck\b", "dak", value)
     for marker, token in preserved.items():
         value = value.replace(marker, token)
     return value
@@ -126,8 +126,8 @@ def main() -> int:
 
     legacy = re.compile(
         r"(?i)(?:REAPER_DUCK_|ReaperDuck|DUCK_(?:BOOT|SOVEREIGN|PALETTE)|"
-        r"\\bDuckBoot\\b|\\bDUCKBOOT\\b|\\bduckboot\\b|"
-        r"duck-sandbox|duck-os|duck\\.runtime|duck-host)"
+        r"\bDuckBoot\b|\bDUCKBOOT\b|\bduckboot\b|"
+        r"duck-sandbox|duck-os|duck\.runtime|duck-host)"
     )
     leftovers: list[str] = []
     for old, new in renamed.items():
