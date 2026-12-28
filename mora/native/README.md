@@ -47,6 +47,7 @@ Requirements:
 - Qt 6.4+ Widgets
 - Python 3.10+ at runtime for the current Reaper reference policy runtime; Builder-UPT's launcher requires Python 3.11+ and Tk, while Noi requires an installed `noi` entry point plus FFplay/FFmpeg
 - The `source-portfolio/Reaper` source package (materialized source snapshot)
+- The pinned peer source portfolio under `source-portfolio/` when the materialization workflow has completed
 
 From the DAK repository root:
 
@@ -57,7 +58,7 @@ ctest --test-dir build --output-on-failure
 cmake --install build --prefix staging
 ```
 
-The install tree contains the Qt executable, Mora theme/catalogue, Reaper policy modules, and the Reaper policy modules. Project source snapshots are stored separately under `source-portfolio/` and are not silently installed as runtime packages.
+The install tree contains the Qt executable, Mora theme/catalogue, Reaper policy modules, the pinned federation registry, and all 11 peer source snapshots under `share/duck/source-portfolio/`. The complete source archive is installed for browse/build workbench access; third-party runtime dependencies are not silently installed.
 
 Before running the installer, stage the Qt runtime alongside the CMake install tree. The GitHub Actions workflow performs these steps automatically.
 
