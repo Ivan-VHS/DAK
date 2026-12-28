@@ -12,7 +12,7 @@ assert(experience["app_open_decision"]("cockos", false, true) == "open-mora-pane
 assert(experience["app_open_decision"]("not-a-real-app", false, true) == "deny-unknown-application", "unknown panel rejected")
 
 assert(experience["app_open_decision"]("dak-system", false, true) == "open-mora-panel", "single DAK System application is allowlisted")
-assert(not experience["app_open_decision"]("system-tools", false, true) == "open-mora-panel", "legacy system-tools application is absorbed")
+assert(experience["app_open_decision"]("system-tools", false, true) != "open-mora-panel", "legacy system-tools application is absorbed")
 assert(system_app["system_app_section_count"]() == 22, "single system application owns exactly 22 sections")
 assert(system_app["system_app_catalog_valid"](), "all system section identities and owners are unique")
 assert(system_app["system_app_section_core"]("firmware-boot") == "DAK_SYSTEM_CORE_PLATFORM", "firmware section maps to Platform Core")
