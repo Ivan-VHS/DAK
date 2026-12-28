@@ -20,7 +20,8 @@ export craft merge_decision(left, right) {
     when not request_valid(left) or not request_valid(right) { yield ["reject", []] }
     when left[0] == right[0] or left[1] != right[1] or (left[1] != "read" and left[1] != "write") { yield ["reject", []] }
     when left[4] != right[4] or left[5] != right[5] or left[6] != "queued" or right[6] != "queued" { yield ["reject", []] }
-    when left[3] > 9223372036854775807 - left[2] or left[2] + left[3] != right[2] { yield ["reject", []] }
+    when left[3] > 9223372036854775807 - left[2] { yield ["reject", []] }
+    when left[2] + left[3] != right[2] { yield ["reject", []] }
     when right[3] > 1048576 / right[4] - left[3] { yield ["reject", []] }
     yield ["merge-policy-only", [left[0] ++ "+" ++ right[0], left[1], left[2], left[3] + right[3], left[4], left[5], "queued"]]
 }
