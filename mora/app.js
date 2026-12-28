@@ -573,33 +573,33 @@ function federatedProjectPanel(projectId) {
       name: "Reaper", kind: "НАТИВНЫЙ C17 TOOLCHAIN",
       summary: "Язык Reaper, компиляторная инфраструктура, CLI и FFI для пользовательских инструментов.",
       boundary: "User-space only. Это не freestanding kernel compiler и не исполняемая часть ядра DAK.",
-      source: "../projects/reaper/README.md", license: "../projects/reaper/LICENSE",
-      build: "cmake -S projects/reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
+      source: "../source-portfolio/Reaper/README.md", license: "../source-portfolio/Reaper/LICENSE",
+      build: "cmake -S source-portfolio/Reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
       test: "ctest --test-dir build/reaper --output-on-failure", command: "release/bin/reaper-c"
     },
     pytyliki: {
       name: "Pytyliki", kind: "НАТИВНЫЙ C11 COMPUTE",
       summary: "Инструменты измерений, профилирования, системных отчётов и локальной диагностики.",
       boundary: "Пользовательский уровень. Инвентаризация хоста ограничена read-only операциями.",
-      source: "../projects/pytyliki/README.md", license: "../projects/pytyliki/LICENSE",
-      build: "cmake -S projects/pytyliki -B build/pytyliki -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+      source: "../source-portfolio/Pytyliki/README.md", license: "../source-portfolio/Pytyliki/LICENSE",
+      build: "cmake -S source-portfolio/Pytyliki -B build/pytyliki -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
       test: "ctest --test-dir build/pytyliki --output-on-failure", command: "release/bin/pytyliki"
     },
     oplague: {
       name: "OPlague", kind: "READ-ONLY DEVICE WORKBENCH",
       summary: "Инспекция устройств, PE/INF и driver package evidence, хешей и совместимости.",
       boundary: "Python/Tk user-space. Не устанавливает, не включает и не выгружает драйверы.",
-      source: "../projects/oplague/README.md", license: "../projects/oplague/LICENSE",
-      build: "python3 -m compileall -q projects/oplague/oplague_app.py projects/oplague/oplague",
+      source: "../source-portfolio/OPlague/README.md", license: "../source-portfolio/OPlague/LICENSE",
+      build: "python3 -m compileall -q source-portfolio/OPlague/oplague_app.py source-portfolio/OPlague/oplague",
       test: "cd projects/oplague && python3 -m unittest discover -s tests -v",
-      command: "python3 projects/oplague/oplague_app.py"
+      command: "python3 source-portfolio/OPlague/oplague_app.py"
     },
     ventusample: {
       name: "VentuSample", kind: "C++20 · C11 DSP · QT 6",
       summary: "Генерация и обработка сэмплов, WAV/MIDI, офлайн-DSP и локальные пресеты.",
       boundary: "Пользовательский аудиосервис, offline-by-default. Не заменяет kernel audio/driver stack.",
-      source: "../projects/ventusample/README.md", license: "../projects/ventusample/LICENSE",
-      build: "cmake -S projects/ventusample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/projects/reaper",
+      source: "../source-portfolio/VentuSample/README.md", license: "../source-portfolio/VentuSample/LICENSE",
+      build: "cmake -S source-portfolio/VentuSample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/source-portfolio/Reaper",
       test: "ctest --test-dir build/ventusample --output-on-failure", command: "release/bin/VentuSample"
     }
   };
