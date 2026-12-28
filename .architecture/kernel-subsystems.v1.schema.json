@@ -84,7 +84,8 @@
           "dependencies",
           "related_tests",
           "runtime_integration",
-          "hardware_qualification"
+          "hardware_qualification",
+          "integration_evidence"
         ],
         "properties": {
           "id": {
@@ -142,10 +143,20 @@
             }
           },
           "runtime_integration": {
-            "const": "not_proven"
+            "enum": [
+              "not_proven",
+              "stage1-bootstrap"
+            ]
           },
           "hardware_qualification": {
             "const": "not_proven"
+          },
+          "integration_evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }

@@ -56,14 +56,22 @@ def main() -> int:
         if not isinstance(subsystem_id, str) or subsystem_id in seen_ids:
             fail(f"missing or duplicate subsystem id: {subsystem_id!r}")
         seen_ids.add(subsystem_id)
+        if not isinstance(ordinal, int) or isinstance(ordinal, bool):
+            fail(f"ordinal must be an integer for {subsystem_id}")
         if subsystem_id != f"DAK-KS-{ordinal:03d}":
             fail(f"ordinal/id mismatch for {subsystem_id}")
         if record.get("layer") not in EXPECTED_LAYERS:
             fail(f"unknown layer for {subsystem_id}")
         if record.get("maturity") not in ALLOWED_MATURITY:
             fail(f"unknown maturity for {subsystem_id}")
-        if record.get("runtime_integration") != "not_proven":
-            fail(f"catalogue must not overstate runtime integration for {subsystem_id}")
+        runtime_integration = record.get("runtime_integration")
+        integration_evidence = record.get("integration_evidence")
+        if runtime_integration not in {"not_proven", "stage1-bootstrap"}:
+            fail(f"unknown runtime integration state for {subsystem_id}")
+        if not isinstance(integration_evidence, list):
+            fail(f"integration_evidence must be a list for {subsystem_id}")
+        if (runtime_integration == "stage1-bootstrap") != bool(integration_evidence):
+            fail(f"stage1 integration evidence does not match runtime state for {subsystem_id}")
         if record.get("hardware_qualification") != "not_proven":
             fail(f"catalogue must not overstate hardware qualification for {subsystem_id}")
 
@@ -75,7 +83,10 @@ def main() -> int:
         if record["maturity"] == "partial-source" and not source_files:
             fail(f"partial-source subsystem has no evidence files: {subsystem_id}")
 
-        for relative in source_files + record.get("related_tests", []):
+        related_tests = record.get("related_tests", [])
+        if not isinstance(related_tests, list):
+            fail(f"related_tests must be a list for {subsystem_id}")
+        for relative in source_files + related_tests + integration_evidence:
             if not isinstance(relative, str) or not relative:
                 fail(f"invalid repository path in {subsystem_id}")
             candidate = (ROOT / relative).resolve()

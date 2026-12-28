@@ -10,6 +10,7 @@
 #include "event_journal.h"
 #include "limine.h"
 #include "interrupts.h"
+#include "../subsystems/registry.h"
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
@@ -99,6 +100,7 @@ static volatile struct limine_stack_size_request stack_size_request = {
 __attribute__((used, section(".limine_requests_end"), aligned(8)))
 static volatile uint64_t requests_end[2] = LIMINE_REQUESTS_END_MARKER;
 
+static dak_kernel_subsystem_registry boot_subsystems;
 static dakos_memory_region boot_regions[MAX_BOOT_REGIONS];
 static struct limine_framebuffer *active_framebuffer;
 static dakos_frame_allocator early_frame_allocator;
@@ -778,10 +780,29 @@ void DAK_x86_exception_dispatch(const DAK_x86_exception_frame *frame) {
     halt_forever();
 }
 
+static int boot_mark_subsystem_ready(uint16_t subsystem_id) {
+    if (dak_kernel_subsystem_registry_transition(
+            &boot_subsystems,
+            subsystem_id,
+            DAK_KERNEL_SUBSYSTEM_STARTING
+        ) != DAK_KERNEL_SUBSYSTEM_OK) {
+        return 0;
+    }
+    return dak_kernel_subsystem_registry_transition(
+        &boot_subsystems,
+        subsystem_id,
+        DAK_KERNEL_SUBSYSTEM_READY
+    ) == DAK_KERNEL_SUBSYSTEM_OK;
+}
+
 void _start(void) __attribute__((noreturn));
 void _start(void) {
     __asm__ volatile ("cli");
     serial_init();
+    dak_kernel_subsystem_registry_init(&boot_subsystems);
+    if (!boot_mark_subsystem_ready(DAK_KSUB_EARLY_CONSOLE)) {
+        boot_failure("could not register the early serial console");
+    }
     if (dak_fault_guard_init(
             &boot_fault_guard, 3u, 1024u, 1u, 64u
         ) != DAK_FAULT_GUARD_OK) {
@@ -818,6 +839,9 @@ void _start(void) {
     }
     serial_write("exceptions=0..31 idt=loaded maskable_interrupts=disabled\n");
     record_boot_milestone(DAK_BOOT_EVENT_IDT_READY, "CPU exception IDT ready");
+    if (!boot_mark_subsystem_ready(DAK_KSUB_INTERRUPT_EXCEPTION_TABLES)) {
+        boot_failure("could not register the CPU exception IDT");
+    }
     serial_write("exception_ist=double-fault:1 nmi:2 page-fault:3\n");
     serial_write("\nDAK_BOOT begin protocol=limine base_revision=6\n");
 
@@ -854,11 +878,18 @@ void _start(void) {
     record_boot_milestone(
         DAK_BOOT_EVENT_INFO_VALIDATED,
         "firmware boot information validated");
+    if (!boot_mark_subsystem_ready(DAK_KSUB_FIRMWARE_BOOT_ROM) ||
+        !boot_mark_subsystem_ready(DAK_KSUB_FIRST_STAGE_BOOTLOADER)) {
+        boot_failure("could not register the validated firmware/bootloader handoff");
+    }
 
     if (!initialize_early_memory(info.memory_region_count)) {
         boot_failure("bootstrap physical frame allocation failed");
     }
     record_boot_milestone(DAK_BOOT_EVENT_MEMORY_READY, "early frame allocator ready");
+    if (!boot_mark_subsystem_ready(DAK_KSUB_PHYSICAL_PAGE_ALLOCATOR)) {
+        boot_failure("could not register the early physical frame allocator");
+    }
     initialize_kernel_integrity_core();
     record_boot_milestone(
         DAK_BOOT_EVENT_INTEGRITY_READY,
@@ -889,6 +920,9 @@ void _start(void) {
     record_boot_milestone(
         DAK_BOOT_EVENT_PAGING_READY,
         "owned page tables and live mapping checks passed");
+    if (!boot_mark_subsystem_ready(DAK_KSUB_VIRTUAL_MEMORY_MANAGER)) {
+        boot_failure("could not register the active virtual memory manager");
+    }
 
     serial_write("firmware=");
     serial_decimal(info.flags);
@@ -932,6 +966,11 @@ void _start(void) {
     record_boot_milestone(
         DAK_BOOT_EVENT_STAGE1_READY,
         "Stage 1 boot handoff ready");
+    serial_write("kernel_subsystems_ready=");
+    serial_decimal((uint64_t)dak_kernel_subsystem_registry_count(
+        &boot_subsystems, DAK_KERNEL_SUBSYSTEM_READY
+    ));
+    serial_write("/55 stage=1 registry=live\n");
     serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only\n");
     serial_write("DAK_BOOT_STOP stage=1 reason=userspace-not-implemented scheduler=not-started\n");
     serial_write("DAK_STAGE1_SMOKE_OK\n");

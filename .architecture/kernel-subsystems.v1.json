@@ -150,8 +150,12 @@
       ],
       "dependencies": [],
       "related_tests": [],
-      "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "runtime_integration": "stage1-bootstrap",
+      "hardware_qualification": "not_proven",
+      "integration_evidence": [
+        "kernel/boot/entry.c",
+        "foundation/boot_info.c"
+      ]
     },
     {
       "id": "DAK-KS-002",
@@ -172,8 +176,12 @@
         "DAK-KS-001"
       ],
       "related_tests": [],
-      "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "runtime_integration": "stage1-bootstrap",
+      "hardware_qualification": "not_proven",
+      "integration_evidence": [
+        "kernel/boot/entry.c",
+        "boot/build-iso.sh"
+      ]
     },
     {
       "id": "DAK-KS-003",
@@ -193,8 +201,11 @@
         "DAK-KS-002"
       ],
       "related_tests": [],
-      "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "runtime_integration": "stage1-bootstrap",
+      "hardware_qualification": "not_proven",
+      "integration_evidence": [
+        "kernel/boot/entry.c"
+      ]
     },
     {
       "id": "DAK-KS-004",
@@ -215,7 +226,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-005",
@@ -236,8 +248,12 @@
         "DAK-KS-004"
       ],
       "related_tests": [],
-      "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "runtime_integration": "stage1-bootstrap",
+      "hardware_qualification": "not_proven",
+      "integration_evidence": [
+        "kernel/boot/entry.c",
+        "kernel/arch/x86_64/interrupts.c"
+      ]
     },
     {
       "id": "DAK-KS-006",
@@ -257,8 +273,12 @@
         "DAK-KS-001"
       ],
       "related_tests": [],
-      "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "runtime_integration": "stage1-bootstrap",
+      "hardware_qualification": "not_proven",
+      "integration_evidence": [
+        "kernel/boot/entry.c",
+        "foundation/frame_allocator.c"
+      ]
     },
     {
       "id": "DAK-KS-007",
@@ -279,8 +299,12 @@
         "DAK-KS-006"
       ],
       "related_tests": [],
-      "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "runtime_integration": "stage1-bootstrap",
+      "hardware_qualification": "not_proven",
+      "integration_evidence": [
+        "kernel/boot/entry.c",
+        "foundation/page_table.c"
+      ]
     },
     {
       "id": "DAK-KS-008",
@@ -300,7 +324,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-009",
@@ -317,7 +342,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-010",
@@ -337,7 +363,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-011",
@@ -358,7 +385,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-012",
@@ -379,7 +407,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-013",
@@ -400,7 +429,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-014",
@@ -420,7 +450,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-015",
@@ -441,7 +472,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-016",
@@ -458,7 +490,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-017",
@@ -476,7 +509,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-018",
@@ -495,7 +529,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-019",
@@ -517,7 +552,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-020",
@@ -535,7 +571,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-021",
@@ -556,7 +593,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-022",
@@ -578,7 +616,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-023",
@@ -599,7 +638,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-024",
@@ -619,7 +659,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-025",
@@ -641,7 +682,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-026",
@@ -663,7 +705,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-027",
@@ -684,7 +727,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-028",
@@ -705,7 +749,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-029",
@@ -724,7 +769,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-030",
@@ -742,7 +788,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-031",
@@ -765,7 +812,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-032",
@@ -787,7 +835,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-033",
@@ -805,7 +854,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-034",
@@ -826,7 +876,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-035",
@@ -846,7 +897,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-036",
@@ -866,7 +918,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-037",
@@ -886,7 +939,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-038",
@@ -903,7 +957,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-039",
@@ -921,7 +976,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-040",
@@ -942,7 +998,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-041",
@@ -960,7 +1017,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-042",
@@ -978,7 +1036,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-043",
@@ -1000,7 +1059,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-044",
@@ -1021,7 +1081,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-045",
@@ -1038,7 +1099,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-046",
@@ -1059,7 +1121,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-047",
@@ -1079,7 +1142,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-048",
@@ -1100,7 +1164,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-049",
@@ -1121,7 +1186,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-050",
@@ -1140,7 +1206,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-051",
@@ -1163,7 +1230,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-052",
@@ -1180,7 +1248,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-053",
@@ -1200,7 +1269,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-054",
@@ -1222,7 +1292,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     },
     {
       "id": "DAK-KS-055",
@@ -1244,7 +1315,8 @@
       ],
       "related_tests": [],
       "runtime_integration": "not_proven",
-      "hardware_qualification": "not_proven"
+      "hardware_qualification": "not_proven",
+      "integration_evidence": []
     }
   ]
 }

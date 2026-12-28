@@ -18,15 +18,15 @@ Every entry uses one of three evidence labels:
 | `contract-only` | An adjacent interface, policy or design source exists, but a dedicated implementation was not identified. |
 | `planned` | No dedicated implementation source or contract was identified in the inspected kernel tree. |
 
-All catalogue entries deliberately set `runtime_integration` and `hardware_qualification` to `not_proven`. A file existing in the repository is not proof that the feature is built into the boot image, initialized, reachable through DABI64, safe under SMP, or qualified on physical hardware.
+Each entry sets `runtime_integration` and `hardware_qualification` independently. Six early-boot paths now carry `stage1-bootstrap` evidence: validated firmware handoff, first-stage boot handoff, serial early console, CPU exception IDT, physical frame allocator and active x86-64 page tables. The other 49 entries remain `not_proven`. Hardware qualification remains `not_proven` for all 55. A file existing in the repository is not proof that a feature is reachable through DABI64, safe under SMP, or qualified on physical hardware.
 
 The runtime registry state is independent from source maturity. It starts every ID in `declared`; initialization code may transition an ID through `starting` to `ready`, `degraded` or `failed`. The registry never marks a subsystem ready by itself. Bootstrap use is single-writer; after SMP is enabled, callers must provide external serialization.
 
 ## Integration boundary
 
-The registry is a fixed 55-entry byte table. It performs no allocation, I/O, locking, logging or hardware access. It is a lifecycle primitive for boot/service coordination, not an implementation of the 55 listed facilities. Invalid IDs, states and illegal lifecycle jumps are rejected. A retry path is explicit: `failed → starting`.
+The registry is a fixed 55-entry byte table. It performs no allocation, I/O, locking, logging or hardware access and is linked into the freestanding Stage 1 image. The boot entry marks the six proven bootstrap components ready only after their corresponding initialization/checkpoints succeed. Remaining entries stay `declared`; the registry is a lifecycle primitive, not an implementation of the 55 listed facilities. Invalid IDs, states and illegal lifecycle jumps are rejected. A retry path is explicit: `failed → starting`.
 
-The root CMake graph builds the registry as a C11 static library and runs its host contract tests. CTest also validates the JSON inventory against the current repository files and checks that IDs, layers and dependency edges remain consistent. These are host-side structural checks; they do not replace a freestanding kernel build or QEMU/hardware boot tests.
+The root CMake graph builds the registry as a C11 static library and runs its host contract tests. The Stage 1 image build also compiles and links the same registry source, then its boot entry updates lifecycle state for the early-boot components. CTest validates the JSON inventory against repository files and checks IDs, layers, evidence paths and dependency edges. These are host-side contract checks; they do not replace a freestanding kernel build or QEMU/physical-hardware qualification.
 
 ## Delivery sequence
 

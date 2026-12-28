@@ -1,7 +1,5 @@
 #include "registry.h"
 
-#include <string.h>
-
 static int valid_id(uint16_t subsystem_id) {
     return subsystem_id >= 1u &&
            subsystem_id <= DAK_KERNEL_SUBSYSTEM_COUNT;
@@ -43,7 +41,9 @@ void dak_kernel_subsystem_registry_init(
     dak_kernel_subsystem_registry *registry
 ) {
     if (registry == NULL) return;
-    memset(registry, 0, sizeof(*registry));
+    for (size_t index = 0u; index < DAK_KERNEL_SUBSYSTEM_COUNT; ++index) {
+        registry->states[index] = (uint8_t)DAK_KERNEL_SUBSYSTEM_DECLARED;
+    }
 }
 
 dak_kernel_subsystem_status dak_kernel_subsystem_registry_transition(
