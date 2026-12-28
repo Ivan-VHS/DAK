@@ -7,28 +7,60 @@
   },
   "configurePresets": [
     {
+      "name": "duck-os",
+      "displayName": "Duck OS — canonical Linux x86-64 product graph",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/duck-os",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTING": "ON",
+        "DAK_BUILD_NATIVE_MORA": "OFF",
+        "POTREBY_BUILD_NATIVE": "OFF",
+        "DAK_ENABLE_SANITIZERS": "OFF"
+      }
+    },
+    {
       "name": "dak-stage1",
-      "displayName": "DAK Stage 1 — Linux x86-64",
+      "displayName": "Compatibility preset — Duck OS Stage 1",
       "generator": "Unix Makefiles",
       "binaryDir": "${sourceDir}/build/dak-stage1",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "BUILD_TESTING": "ON",
-        "DAK_BUILD_NATIVE_DESKTOP": "OFF",
+        "DAK_BUILD_NATIVE_MORA": "OFF",
+        "POTREBY_BUILD_NATIVE": "OFF",
         "DAK_ENABLE_SANITIZERS": "OFF"
       }
     }
   ],
   "buildPresets": [
     {
+      "name": "duck-os",
+      "displayName": "Build and verify the Duck OS product graph",
+      "configurePreset": "duck-os",
+      "targets": [
+        "duck-os"
+      ],
+      "jobs": 2
+    },
+    {
+      "name": "duck-os-image",
+      "displayName": "Build the canonical Duck OS Stage 1 image",
+      "configurePreset": "duck-os",
+      "targets": [
+        "duck-os-image"
+      ],
+      "jobs": 2
+    },
+    {
       "name": "dak-stage1-host",
-      "displayName": "Build DAK host contracts",
+      "displayName": "Compatibility preset — build Duck OS host contracts",
       "configurePreset": "dak-stage1",
       "jobs": 2
     },
     {
       "name": "dak-stage1-iso",
-      "displayName": "Build DAK Stage 1 ISO",
+      "displayName": "Compatibility preset — build Duck OS Stage 1 ISO",
       "configurePreset": "dak-stage1",
       "targets": [
         "dak-boot-iso"
@@ -38,8 +70,16 @@
   ],
   "testPresets": [
     {
+      "name": "duck-os",
+      "displayName": "Run all Duck OS contract tests",
+      "configurePreset": "duck-os",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
       "name": "dak-stage1-tests",
-      "displayName": "Run DAK host contract tests",
+      "displayName": "Compatibility preset — run Stage 1 contract tests",
       "configurePreset": "dak-stage1",
       "output": {
         "outputOnFailure": true
