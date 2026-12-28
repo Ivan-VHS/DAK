@@ -1,5 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "schema": "duck.ecosystem-map.v1",
   "version": 1,
   "as_of": "2026-12-28",
