@@ -33,6 +33,8 @@ int main(void)
 
     assert(duckos_vfs_open("/../escape", 1u) == -1);
     assert(duckos_vfs_open("/tmp//bad", 1u) == -1);
+    assert(duckos_vfs_open("/tmp/", 1u) == -1);
+    assert(duckos_vfs_open("/tmp/.", 1u) == -1);
     assert(duckos_vfs_open("relative", 1u) == -1);
     assert(duckos_vfs_open("/missing", 0u) == -2);
 
