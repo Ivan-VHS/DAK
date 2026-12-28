@@ -6,6 +6,7 @@ export craft media_engine_descriptor() {
         "owner": "Duck",
         "library": "dak_duckmedia",
         "abi": "duckmedia.v1",
+        "minimum_engine_version": "0.1.1",
         "process_boundary": "user_space",
         "audio_output": "duckos_pcm_device_v1_adapter",
         "video_output": "duck_compositor_surface_v1_adapter",
@@ -18,7 +19,8 @@ export craft media_engine_capabilities() {
     yield [
         "media.probe", "media.demux", "media.decode", "media.encode", "media.mux",
         "media.playback.session", "media.playback.seek", "media.playback.pause",
-        "media.clock.master", "media.audio.resample", "media.video.convert"
+        "media.clock.master", "media.audio.resample", "media.video.convert",
+        "media.container.strict-validation", "media.clock.monotonic-updates"
     ]
 }
 export craft media_engine_request_valid(request) {

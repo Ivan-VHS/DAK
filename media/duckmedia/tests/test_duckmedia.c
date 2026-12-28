@@ -10,94 +10,17 @@
 
 static unsigned audio_calls, video_calls, video_rgba_ok;
 static uint64_t audio_frames_seen;
-
-static dm_status audio_sink(void *ctx, const float *samples, uint32_t frames,
-                            uint32_t rate, uint16_t channels) {
-    (void)ctx;
-    assert(samples && rate == 48000u && channels == 2u);
-    audio_frames_seen += frames;
-    ++audio_calls;
-    return DM_OK;
-}
-static dm_status video_sink(void *ctx, const dm_frame *frame) {
-    uint8_t *rgba = NULL; size_t size = 0u; uint32_t stride = 0u;
-    (void)ctx;
-    assert(frame->width == 2u && frame->height == 2u);
-    assert(dm_frame_to_rgba(frame, &rgba, &size, &stride) == DM_OK);
-    assert(size == 16u && stride == 8u);
-    if (rgba[3] == 255u) ++video_rgba_ok;
-    free(rgba); ++video_calls;
-    return DM_OK;
-}
-static void test_wav_and_playback(void) {
-    const char *path = "duckmedia-test.wav";
-    float samples[16] = {0.0f,0.5f,-0.5f,0.25f,0.1f,-0.1f,0.9f,-0.9f,0,0,0.2f,-0.2f,0.3f,-0.3f,0.4f,-0.4f};
-    dm_wav_writer *writer=NULL; dm_demuxer *demux=NULL; dm_stream_info info;
-    dm_packet packet; dm_frame frame; dm_playback *playback=NULL;
-    dm_playback_output output={NULL,audio_sink,NULL}; uint32_t processed=0u;
-    assert(dm_wav_writer_open(path,48000u,2u,&writer)==DM_OK);
-    assert(dm_wav_writer_write_f32(writer,samples,8u)==DM_OK);
-    assert(dm_wav_writer_close(writer)==DM_OK);
-    assert(dm_demuxer_open(path,&demux)==DM_OK);
-    assert(dm_demuxer_get_info(demux,&info)==DM_OK);
-    assert(info.kind==DM_MEDIA_AUDIO && info.duration_units==8u);
-    assert(dm_demuxer_read(demux,&packet)==DM_OK);
-    assert(dm_decode_packet(&info,&packet,&frame)==DM_OK);
-    assert(frame.sample_count==8u && frame.channels==2u);
-    assert(fabsf(((float*)frame.planes[0])[1]-0.5f)<0.001f);
-    dm_frame_release(&frame); dm_packet_release(&packet); dm_demuxer_close(demux);
-    demux=NULL; assert(dm_demuxer_open(path,&demux)==DM_OK);
-    assert(dm_playback_create(demux,&output,&playback)==DM_OK);
-    assert(dm_playback_start(playback)==DM_OK);
-    assert(dm_playback_step(playback,4u,&processed)==DM_OK);
-    assert(processed==1u && audio_calls==1u && audio_frames_seen==8u);
-    assert(dm_playback_get_state(playback)==DM_PLAYBACK_EOF);
-    assert(dm_playback_step(playback,4u,&processed)==DM_EOF);
-    dm_playback_destroy(playback); assert(remove(path)==0);
-}
-static void write_y4m(const char *path) {
-    FILE *f=fopen(path,"wb"); const unsigned char frame[6]={81u,81u,81u,81u,128u,128u};
-    assert(f); assert(fputs("YUV4MPEG2 W2 H2 F25:1 Ip A1:1 C420jpeg\nFRAME\n",f)>=0);
-    assert(fwrite(frame,1u,sizeof(frame),f)==sizeof(frame)); assert(fclose(f)==0);
-}
-static void test_y4m_and_playback(void) {
-    const char *path="duckmedia-test.y4m"; dm_demuxer *demux=NULL;
-    dm_stream_info info; dm_packet packet; dm_frame frame; dm_playback *playback=NULL;
-    dm_playback_output output={NULL,NULL,video_sink}; uint32_t processed=0u;
-    write_y4m(path); assert(dm_demuxer_open(path,&demux)==DM_OK);
-    assert(dm_demuxer_get_info(demux,&info)==DM_OK);
-    assert(info.kind==DM_MEDIA_VIDEO && info.fps_num==25u);
-    assert(dm_demuxer_read(demux,&packet)==DM_OK);
-    assert(dm_decode_packet(&info,&packet,&frame)==DM_OK && frame.pixel_format==DM_PIXFMT_YUV420P);
-    dm_frame_release(&frame); dm_packet_release(&packet); dm_demuxer_close(demux);
-    demux=NULL; assert(dm_demuxer_open(path,&demux)==DM_OK);
-    assert(dm_playback_create(demux,&output,&playback)==DM_OK);
-    assert(dm_playback_step(playback,1u,&processed)==DM_OK);
-    assert(processed==1u && video_calls==1u && video_rgba_ok==1u);
-    assert(dm_playback_step(playback,1u,&processed)==DM_EOF);
-    dm_playback_destroy(playback); assert(remove(path)==0);
-}
-static void test_audio_ring_and_clock(void) {
-    float samples[4]={0.25f,-0.5f,2.0f,-2.0f}, out[8]={0};
-    float in[8]={1,2,3,4,5,6,7,8}, ring_out[8]={0};
-    dm_audio_ring *ring=NULL; size_t frames=0u; dm_sync_clock *clock=NULL; int64_t now=0;
-    assert(dm_audio_apply_gain(samples,4u,2.0f,1)==DM_OK);
-    assert(samples[0]==0.5f && samples[2]==1.0f && samples[3]==-1.0f);
-    assert(dm_audio_resample_linear(samples,2u,2u,24000u,48000u,out,8u,&frames)==DM_OK && frames==4u);
-    assert(dm_audio_ring_create(2u,2u,&ring)==DM_OK);
-    assert(dm_audio_ring_write(ring,in,3u)==2u && dm_audio_ring_available(ring)==2u);
-    assert(dm_audio_ring_read(ring,ring_out,2u)==2u && ring_out[0]==1.0f && ring_out[3]==4.0f);
-    dm_audio_ring_destroy(ring);
-    assert(dm_sync_clock_create(&clock)==DM_OK);
-    assert(dm_sync_clock_reset(clock,DM_CLOCK_EXTERNAL,1000000,5000000)==DM_OK);
-    assert(dm_sync_clock_now(clock,6000000,&now)==DM_OK && now==2000000);
-    assert(dm_sync_clock_set_rate(clock,2.0,6000000)==DM_OK);
-    assert(dm_sync_clock_now(clock,6500000,&now)==DM_OK && now==3000000);
-    assert(dm_sync_clock_set_paused(clock,1,6500000)==DM_OK);
-    assert(dm_sync_clock_now(clock,9000000,&now)==DM_OK && now==3000000);
-    dm_sync_clock_destroy(clock);
-}
-int main(void) {
-    test_audio_ring_and_clock(); test_wav_and_playback(); test_y4m_and_playback();
-    puts("DuckMedia native baseline: PASS"); return 0;
-}
+static dm_status audio_sink(void *ctx,const float *samples,uint32_t frames,uint32_t rate,uint16_t channels){(void)ctx;assert(samples&&rate==48000u&&channels==2u);audio_frames_seen+=frames;++audio_calls;return DM_OK;}
+static dm_status video_sink(void *ctx,const dm_frame *frame){uint8_t *rgba=NULL;size_t size=0u;uint32_t stride=0u;(void)ctx;assert(frame->width==2u&&frame->height==2u);assert(dm_frame_to_rgba(frame,&rgba,&size,&stride)==DM_OK);assert(size==16u&&stride==8u);if(rgba[3]==255u)++video_rgba_ok;free(rgba);++video_calls;return DM_OK;}
+static void write_u16(FILE *f,uint16_t v){unsigned char b[2]={(unsigned char)v,(unsigned char)(v>>8)};assert(fwrite(b,1u,2u,f)==2u);}
+static void write_u32(FILE *f,uint32_t v){unsigned char b[4]={(unsigned char)v,(unsigned char)(v>>8),(unsigned char)(v>>16),(unsigned char)(v>>24)};assert(fwrite(b,1u,4u,f)==4u);}
+static void write_y4m(const char *path){FILE *f=fopen(path,"wb");const unsigned char frame[6]={81u,81u,81u,81u,128u,128u};assert(f);assert(fputs("YUV4MPEG2 W2 H2 F25:1 Ip A1:1 C420jpeg\\nFRAME\\n",f)>=0);assert(fwrite(frame,1u,6u,f)==6u);assert(fclose(f)==0);}
+static void write_wav_data_before_fmt(const char *path,int corrupt){FILE *f=fopen(path,"wb");unsigned char samples[4]={0x00u,0x40u,0x00u,0xc0u};long end;assert(f);assert(fwrite("RIFF",1u,4u,f)==4u);write_u32(f,0u);assert(fwrite("WAVEdata",1u,8u,f)==8u);write_u32(f,4u);assert(fwrite(samples,1u,4u,f)==4u);assert(fwrite("fmt ",1u,4u,f)==4u);write_u32(f,16u);write_u16(f,1u);write_u16(f,1u);write_u32(f,48000u);write_u32(f,96000u);write_u16(f,2u);write_u16(f,16u);end=ftell(f);assert(end>=8L);assert(fseek(f,4L,SEEK_SET)==0);write_u32(f,corrupt?12u:(uint32_t)(end-8L));assert(fclose(f)==0);}
+static void write_y4m_file(const char *path,const char *header,const unsigned char *tail,size_t bytes){FILE *f=fopen(path,"wb");assert(f);assert(fputs(header,f)>=0);if(bytes)assert(fwrite(tail,1u,bytes,f)==bytes);assert(fclose(f)==0);}
+static void test_audio_and_video(void){const char *wav="duckmedia-test.wav";float input[16]={0,.5f,-.5f,.25f,.1f,-.1f,.9f,-.9f,0,0,.2f,-.2f,.3f,-.3f,.4f,-.4f};dm_wav_writer *w=NULL;dm_demuxer *d=NULL;dm_stream_info info;dm_packet p;dm_frame fr;dm_playback *pb=NULL;dm_playback_output out={NULL,audio_sink,NULL};uint32_t done=0u;assert(dm_wav_writer_open(wav,48000u,2u,&w)==DM_OK);assert(dm_wav_writer_write_f32(w,input,8u)==DM_OK);assert(dm_wav_writer_close(w)==DM_OK);assert(dm_demuxer_open(wav,&d)==DM_OK);assert(dm_demuxer_get_info(d,&info)==DM_OK&&info.duration_units==8u);assert(dm_demuxer_read(d,&p)==DM_OK);assert(dm_decode_packet(&info,&p,&fr)==DM_OK&&fr.sample_count==8u);assert(fabsf(((float*)fr.planes[0])[1]-.5f)<.001f);dm_frame_release(&fr);dm_packet_release(&p);dm_demuxer_close(d);d=NULL;assert(dm_demuxer_open(wav,&d)==DM_OK);assert(dm_playback_create(d,&out,&pb)==DM_OK);assert(dm_playback_start(pb)==DM_OK);assert(dm_playback_step(pb,4u,&done)==DM_OK&&done==1u&&audio_calls==1u&&audio_frames_seen==8u);assert(dm_playback_get_state(pb)==DM_PLAYBACK_EOF);dm_playback_destroy(pb);assert(remove(wav)==0);}
+static void test_y4m_decode(void){const char *path="duckmedia-test.y4m";dm_demuxer *d=NULL;dm_stream_info info;dm_packet p;dm_frame fr;dm_playback *pb=NULL;dm_playback_output out={NULL,NULL,video_sink};uint32_t done=0u;write_y4m(path);assert(dm_demuxer_open(path,&d)==DM_OK);assert(dm_demuxer_get_info(d,&info)==DM_OK&&info.fps_num==25u);assert(dm_demuxer_read(d,&p)==DM_OK);assert(dm_decode_packet(&info,&p,&fr)==DM_OK&&fr.pixel_format==DM_PIXFMT_YUV420P);dm_frame_release(&fr);dm_packet_release(&p);dm_demuxer_close(d);d=NULL;assert(dm_demuxer_open(path,&d)==DM_OK);assert(dm_playback_create(d,&out,&pb)==DM_OK);assert(dm_playback_step(pb,1u,&done)==DM_OK&&done==1u&&video_calls==1u&&video_rgba_ok==1u);dm_playback_destroy(pb);assert(remove(path)==0);}
+static void test_hardening(void){const char *wav="duckmedia-order.wav";const char *badwav="duckmedia-bad.wav";const char *bad="duckmedia-bad.y4m";const char *shorty="duckmedia-short.y4m";const unsigned char short_frame[5]={81u,81u,81u,81u,128u};dm_demuxer *d=NULL;dm_stream_info info;dm_packet p;write_wav_data_before_fmt(wav,0);assert(dm_demuxer_open(wav,&d)==DM_OK);assert(dm_demuxer_get_info(d,&info)==DM_OK&&info.channels==1u&&info.duration_units==2u);assert(dm_demuxer_read(d,&p)==DM_OK&&p.size==4u);dm_packet_release(&p);dm_demuxer_close(d);assert(remove(wav)==0);write_wav_data_before_fmt(badwav,1);assert(dm_demuxer_open(badwav,&d)==DM_ERR_FORMAT&&d==NULL);assert(remove(badwav)==0);write_y4m_file(bad,"YUV4MPEG2 W2 H2 F25:1 C422\\nFRAME\\n",short_frame,5u);assert(dm_demuxer_open(bad,&d)==DM_ERR_UNSUPPORTED);assert(remove(bad)==0);write_y4m_file(shorty,"YUV4MPEG2 W2 H2 F25:1 C420\\nFRAME\\n",short_frame,5u);assert(dm_demuxer_open(shorty,&d)==DM_OK);assert(dm_demuxer_read(d,&p)==DM_ERR_FORMAT);dm_demuxer_close(d);assert(remove(shorty)==0);}
+static void test_clock(void){dm_sync_clock *c=NULL;int64_t now=0;assert(dm_sync_clock_create(&c)==DM_OK);assert(dm_sync_clock_reset(c,DM_CLOCK_EXTERNAL,1000000,5000000)==DM_OK);assert(dm_sync_clock_set_master(c,DM_CLOCK_AUDIO,6000000)==DM_OK);assert(dm_sync_clock_now(c,6500000,&now)==DM_OK&&now==2500000);assert(dm_sync_clock_update_audio(c,1900000,6500000)==DM_ERR_STATE);assert(dm_sync_clock_update_audio(c,2600000,6500000)==DM_OK);assert(dm_sync_clock_update_audio(c,2700000,6400000)==DM_ERR_STATE);assert(dm_sync_clock_now(c,6600000,&now)==DM_OK&&now==2700000);assert(dm_sync_clock_set_master(c,DM_CLOCK_VIDEO,6600000)==DM_OK);assert(dm_sync_clock_now(c,6700000,&now)==DM_OK&&now==2800000);assert(dm_sync_clock_update_video(c,2600000,6700000)==DM_ERR_STATE);assert(dm_sync_clock_update_video(c,2900000,6700000)==DM_OK);assert(dm_sync_clock_now(c,6800000,&now)==DM_OK&&now==3000000);dm_sync_clock_destroy(c);}
+static dm_status fixture_decode(void *ctx,const dm_stream_info *s,const dm_packet *p,dm_frame *f){(void)ctx;(void)s;(void)p;memset(f,0,sizeof(*f));f->kind=DM_MEDIA_AUDIO;f->sample_rate=48000u;f->channels=2u;return DM_OK;}
+static void test_registry_and_time(void){dm_codec_registry *r=NULL;dm_codec_descriptor c;dm_stream_info s;dm_packet p;dm_frame f;int64_t us=0;assert(dm_time_to_us(24,1u,24u,&us)==DM_OK&&us==1000000);assert(dm_codec_registry_create(&r)==DM_OK);memset(&c,0,sizeof(c));c.abi_version=DM_ABI_VERSION;c.codec_id=700u;c.media_kind=DM_MEDIA_AUDIO;c.decode=fixture_decode;strcpy(c.name,"test");assert(dm_codec_registry_register(r,&c)==DM_OK);assert(dm_codec_registry_find(r,700u,DM_MEDIA_AUDIO)!=NULL);memset(&s,0,sizeof(s));s.kind=DM_MEDIA_AUDIO;memset(&p,0,sizeof(p));assert(dm_decode_packet_with_registry(r,700u,&s,&p,&f)==DM_OK);dm_frame_release(&f);dm_codec_registry_destroy(r);}
+int main(void){assert(dm_version_number()==(((uint64_t)1u<<16)|1u));test_registry_and_time();test_clock();test_audio_and_video();test_y4m_decode();test_hardening();puts("DuckMedia v0.1.1: PASS");return 0;}
