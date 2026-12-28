@@ -99,11 +99,13 @@ static dak_vm_status allocate_frame_locked(
         ++manager->stats.oom_events;
         return DAK_VM_OUT_OF_MEMORY;
     }
-    if (physical == 0u || !page_aligned(physical) ||
-        find_frame(manager, physical) != NULL) {
-        manager->memory.release_page(manager->memory.context, physical);
+    if (physical == 0u || !page_aligned(physical)) {
+        if (physical != 0u)
+            manager->memory.release_page(manager->memory.context, physical);
         return DAK_VM_PROVIDER_ERROR;
     }
+    if (find_frame(manager, physical) != NULL)
+        return DAK_VM_PROVIDER_ERROR;
 
     record->physical_address = physical;
     record->references = 1u;
@@ -370,6 +372,7 @@ static dak_vm_status resolve_cow_fault_locked(
     dak_vm_status status;
 
     if (region == NULL || mapping == NULL ||
+        mapping->region_id != region->id ||
         region->type != DAK_VM_REGION_PRIVATE ||
         (region->protection & DAK_VM_PROT_WRITE) == 0u ||
         (mapping->state & DAK_VM_MAPPING_COW) == 0u) {
@@ -480,8 +483,7 @@ dak_vm_status dak_vm_resolve_page_fault(
             return DAK_VM_PERMISSION_DENIED;
         }
         status = resolve_cow_fault_locked(space, region, mapping);
-        if (status == DAK_VM_OK) ++manager->stats.demand_faults;
-        else if (status == DAK_VM_PERMISSION_DENIED)
+        if (status == DAK_VM_PERMISSION_DENIED)
             ++manager->stats.rejected_faults;
         manager_unlock(manager);
         return status;
