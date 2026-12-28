@@ -127,6 +127,29 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-game-catalog STATIC
+    ../src/game_catalog_contract.c
+    ../include/dak/game/catalog_contract.h
+)
+target_link_libraries(dak-game-catalog PUBLIC Qt6::Core)
+target_include_directories(dak-game-catalog PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include"
+)
+set_target_properties(dak-game-catalog PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    CXX_STANDARD 20
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak-game-catalog PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-game-catalog PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/main.cpp
     src/desktop_window.cpp
@@ -145,7 +168,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -163,6 +186,13 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-desktop-game-catalog-tests tests/test_game_catalog.cpp)
+    target_link_libraries(dak-desktop-game-catalog-tests PRIVATE dak-game-catalog Qt6::Core)
+    target_compile_definitions(dak-desktop-game-catalog-tests PRIVATE
+        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+    )
+    add_test(NAME native-game-catalog-contract COMMAND dak-desktop-game-catalog-tests)
+
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
     target_compile_definitions(dak-desktop-catalog-tests PRIVATE
