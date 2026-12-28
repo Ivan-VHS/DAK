@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/.architecture/kernel-subsystems.v1.schema.json",
+  "title": "DAK Kernel Subsystems v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "product",
+    "title",
+    "status_semantics",
+    "runtime_state_machine",
+    "layers",
+    "subsystem_count",
+    "subsystems"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "product": {
+      "const": "DAK"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status_semantics": {
+      "type": "object",
+      "minProperties": 3
+    },
+    "runtime_state_machine": {
+      "type": "object"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "range"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "range": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "subsystem_count": {
+      "const": 55
+    },
+    "subsystems": {
+      "type": "array",
+      "minItems": 55,
+      "maxItems": 55,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ordinal",
+          "key",
+          "name",
+          "layer",
+          "maturity",
+          "owner",
+          "responsibility",
+          "source_files",
+          "dependencies",
+          "related_tests",
+          "runtime_integration",
+          "hardware_qualification"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DAK-KS-[0-9]{3}$"
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 55
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "layer": {
+            "type": "string"
+          },
+          "maturity": {
+            "enum": [
+              "partial-source",
+              "contract-only",
+              "planned"
+            ]
+          },
+          "owner": {
+            "type": "string"
+          },
+          "responsibility": {
+            "type": "string"
+          },
+          "source_files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^DAK-KS-[0-9]{3}$"
+            }
+          },
+          "related_tests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "runtime_integration": {
+            "const": "not_proven"
+          },
+          "hardware_qualification": {
+            "const": "not_proven"
+          }
+        }
+      }
+    }
+  }
+}

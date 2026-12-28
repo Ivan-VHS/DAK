@@ -36,6 +36,26 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
+add_library(dak_kernel_subsystem_registry STATIC
+    kernel/subsystems/registry.c
+    kernel/subsystems/registry.h
+)
+target_include_directories(dak_kernel_subsystem_registry PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/subsystems
+)
+set_target_properties(dak_kernel_subsystem_registry PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_subsystem_registry PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_subsystem_registry PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
@@ -525,6 +545,27 @@ endif()
 
 include(CTest)
 
+# Fixed-capacity DAK kernel subsystem lifecycle registry.
+add_executable(dak_kernel_subsystem_registry_tests
+    tests/test_kernel_subsystem_registry.c
+)
+target_link_libraries(dak_kernel_subsystem_registry_tests PRIVATE
+    dak_kernel_subsystem_registry
+)
+set_target_properties(dak_kernel_subsystem_registry_tests PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_subsystem_registry_tests PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_subsystem_registry_tests PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+add_test(NAME dak-kernel-subsystem-registry COMMAND dak_kernel_subsystem_registry_tests)
+
 # Host-testable PCI, USB, HID and xHCI descriptor policy.
 add_library(dak_kernel_device_classes STATIC
     kernel/drivers/device_classes.c
@@ -750,6 +791,11 @@ if(BUILD_TESTING)
             NAME dak-three-system-catalogue-contract
             COMMAND ${Python3_EXECUTABLE}
                 ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_duck_three_system_programs.py
+        )
+        add_test(
+            NAME dak-kernel-subsystem-catalogue-contract
+            COMMAND ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_kernel_subsystems.py
         )
     endif()
 

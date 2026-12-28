@@ -1,0 +1,1250 @@
+{
+  "schema_version": 1,
+  "product": "DAK",
+  "title": "DAK Kernel Subsystem Registry",
+  "status_semantics": {
+    "partial-source": "A relevant source implementation exists, but the complete subsystem contract and runtime/hardware integration are not established.",
+    "contract-only": "An adjacent interface, policy or design source exists; a dedicated implementation was not identified.",
+    "planned": "No dedicated implementation source or contract was identified in the inspected kernel tree."
+  },
+  "runtime_state_machine": {
+    "owner": "kernel/subsystems/registry.c",
+    "states": [
+      "declared",
+      "starting",
+      "ready",
+      "degraded",
+      "failed"
+    ],
+    "transitions": {
+      "declared": [
+        "starting"
+      ],
+      "starting": [
+        "ready",
+        "degraded",
+        "failed"
+      ],
+      "ready": [
+        "degraded",
+        "failed"
+      ],
+      "degraded": [
+        "ready",
+        "starting",
+        "failed"
+      ],
+      "failed": [
+        "starting"
+      ]
+    },
+    "concurrency": "single-writer during bootstrap; callers must serialize transitions after SMP is enabled",
+    "note": "Runtime readiness is independent from source maturity and must be set only by real initialization code."
+  },
+  "layers": [
+    {
+      "id": "boot",
+      "name": "Загрузка и ранний старт",
+      "range": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "memory",
+      "name": "Память и адресное пространство",
+      "range": [
+        6,
+        10
+      ]
+    },
+    {
+      "id": "scheduling",
+      "name": "Планирование и многозадачность",
+      "range": [
+        11,
+        15
+      ]
+    },
+    {
+      "id": "sync",
+      "name": "Синхронизация и IPC",
+      "range": [
+        16,
+        20
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Безопасность и изоляция",
+      "range": [
+        21,
+        25
+      ]
+    },
+    {
+      "id": "abi",
+      "name": "Системные вызовы и ABI",
+      "range": [
+        26,
+        30
+      ]
+    },
+    {
+      "id": "drivers",
+      "name": "Драйверы и шины",
+      "range": [
+        31,
+        35
+      ]
+    },
+    {
+      "id": "storage",
+      "name": "Хранение данных и файловые системы",
+      "range": [
+        36,
+        40
+      ]
+    },
+    {
+      "id": "network",
+      "name": "Сеть и внешние каналы",
+      "range": [
+        41,
+        45
+      ]
+    },
+    {
+      "id": "media",
+      "name": "Ввод-вывод, графика и звук",
+      "range": [
+        46,
+        50
+      ]
+    },
+    {
+      "id": "observability",
+      "name": "Наблюдаемость, сервисы и восстановление",
+      "range": [
+        51,
+        55
+      ]
+    }
+  ],
+  "subsystem_count": 55,
+  "subsystems": [
+    {
+      "id": "DAK-KS-001",
+      "ordinal": 1,
+      "key": "firmware-boot-rom",
+      "name": "Firmware / Boot ROM interface",
+      "layer": "boot",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Consumes the Limine handoff and inventories firmware/ACPI data; the firmware-specific tables remain platform-bounded.",
+      "source_files": [
+        "kernel/boot/entry.c",
+        "foundation/boot_info.c",
+        "kernel/drivers/firmware_inventory.c",
+        "kernel/drivers/acpi_madt.c"
+      ],
+      "dependencies": [],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-002",
+      "ordinal": 2,
+      "key": "first-stage-bootloader",
+      "name": "First-stage bootloader",
+      "layer": "boot",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "The Limine path and kernel entry exist; legacy and alternate paths are not assumed equivalent.",
+      "source_files": [
+        "boot/entry.S",
+        "boot/limine.conf",
+        "boot/build-iso.sh",
+        "kernel/boot/entry.c"
+      ],
+      "dependencies": [
+        "DAK-KS-001"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-003",
+      "ordinal": 3,
+      "key": "early-console",
+      "name": "Early console / diagnostic sink",
+      "layer": "boot",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Serial and text/framebuffer consoles provide early diagnostics; the full display driver lifecycle is separate.",
+      "source_files": [
+        "kernel/src/serial.c",
+        "kernel/console/text_console.c",
+        "kernel/console/framebuffer_console.c"
+      ],
+      "dependencies": [
+        "DAK-KS-002"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-004",
+      "ordinal": 4,
+      "key": "cpu-topology-features",
+      "name": "CPU feature & topology detector",
+      "layer": "boot",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "CPU identification and ACPI processor inventory exist; per-core feature policy and errata qualification need target evidence.",
+      "source_files": [
+        "kernel/arch/x86_64/cpu.c",
+        "kernel/arch/common/cpu_model.c",
+        "kernel/drivers/acpi_madt.c"
+      ],
+      "dependencies": [
+        "DAK-KS-002"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-005",
+      "ordinal": 5,
+      "key": "interrupt-exception-tables",
+      "name": "Interrupt & exception vector table (IDT/IVT)",
+      "layer": "boot",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "IDT and x86-64 entry stubs exist; complete controller routing and SMP-safe dispatch are tracked separately.",
+      "source_files": [
+        "foundation/idt.c",
+        "kernel/arch/x86_64/interrupts.c",
+        "kernel/arch/x86_64/interrupts.S",
+        "kernel/arch/x86_64/exceptions.S"
+      ],
+      "dependencies": [
+        "DAK-KS-004"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-006",
+      "ordinal": 6,
+      "key": "physical-page-allocator",
+      "name": "Physical page allocator",
+      "layer": "memory",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Bounded frame and buddy allocators exist; per-zone/DMA policy and SMP concurrency are not inferred from allocator presence.",
+      "source_files": [
+        "foundation/frame_allocator.c",
+        "foundation/buddy_allocator.c",
+        "foundation/boot_info.c"
+      ],
+      "dependencies": [
+        "DAK-KS-001"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-007",
+      "ordinal": 7,
+      "key": "virtual-memory-manager",
+      "name": "Virtual memory manager (MMU/paging)",
+      "layer": "memory",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Page-table and address-space machinery exists; all R/W/X/NX and process isolation paths still require target-specific conformance.",
+      "source_files": [
+        "foundation/page_table.c",
+        "kernel/arch/x86_64/address_space.c",
+        "kernel/arch/x86_64/paging.c",
+        "kernel/arch/x86_64/virtual_memory.c"
+      ],
+      "dependencies": [
+        "DAK-KS-006"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-008",
+      "ordinal": 8,
+      "key": "kernel-slab-pool",
+      "name": "Kernel slab / pool allocator",
+      "layer": "memory",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "A kernel heap exists, but a proven slab/cache allocator with per-size-class ownership is not identified.",
+      "source_files": [
+        "kernel/src/heap.c",
+        "foundation/heap_math.h"
+      ],
+      "dependencies": [
+        "DAK-KS-006"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-009",
+      "ordinal": 9,
+      "key": "userspace-heap-arena",
+      "name": "User-space heap / arena interface",
+      "layer": "memory",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Define a user ABI allocator boundary only after process mappings, fault handling and runtime ownership are stable.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-008"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-010",
+      "ordinal": 10,
+      "key": "page-fault-cow",
+      "name": "Page fault & copy-on-write handler",
+      "layer": "memory",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Fault entry and address-space operations exist; a verified COW fork path and zero-page policy are not established.",
+      "source_files": [
+        "kernel/arch/x86_64/exceptions.S",
+        "kernel/arch/x86_64/address_space.c"
+      ],
+      "dependencies": [
+        "DAK-KS-007"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-011",
+      "ordinal": 11,
+      "key": "context-switcher",
+      "name": "Context switcher",
+      "layer": "scheduling",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "x86-64 context save/restore sources exist; lazy FPU/SIMD ownership and preemption safety need dedicated tests.",
+      "source_files": [
+        "kernel/arch/x86_64/context.S",
+        "kernel/arch/x86_64/context.c",
+        "kernel/arch/x86_64/context_switch.S"
+      ],
+      "dependencies": [
+        "DAK-KS-005"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-012",
+      "ordinal": 12,
+      "key": "task-scheduler",
+      "name": "Thread / task scheduler",
+      "layer": "scheduling",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "A scheduler implementation exists; the manifest does not claim production fairness, preemption or SMP behavior.",
+      "source_files": [
+        "kernel/processor/scheduler.c",
+        "kernel/processor/scheduler.h"
+      ],
+      "dependencies": [
+        "DAK-KS-011",
+        "DAK-KS-014"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-013",
+      "ordinal": 13,
+      "key": "smp-ipi-coordinator",
+      "name": "SMP / IPI coordinator",
+      "layer": "scheduling",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Processor inventory and interrupt paths are present; AP startup, IPI policy and cross-core quiescence need a dedicated implementation.",
+      "source_files": [
+        "kernel/drivers/acpi_madt.c",
+        "kernel/arch/x86_64/interrupts.c"
+      ],
+      "dependencies": [
+        "DAK-KS-005",
+        "DAK-KS-012"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-014",
+      "ordinal": 14,
+      "key": "timer-clocksource",
+      "name": "Timer & clocksource subsystem",
+      "layer": "scheduling",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Clock policy is described, but a verified monotonic clocksource, timer wheel and sleep queue are not identified.",
+      "source_files": [
+        "kernel/clock.rpr",
+        "kernel/processor/x86_64_power_discovery.c"
+      ],
+      "dependencies": [
+        "DAK-KS-004"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-015",
+      "ordinal": 15,
+      "key": "idle-power-governor",
+      "name": "Idle & power-state governor",
+      "layer": "scheduling",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Idle and power-governor sources exist; supported C-state transitions remain hardware-profile dependent.",
+      "source_files": [
+        "kernel/arch/x86_64/power_idle.c",
+        "foundation/power_governor.c",
+        "kernel/processor/x86_64_power_discovery.c"
+      ],
+      "dependencies": [
+        "DAK-KS-014"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-016",
+      "ordinal": 16,
+      "key": "spinlock-family",
+      "name": "Spinlocks & ticket/MCS locks",
+      "layer": "sync",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Add IRQ-safe lock variants and documented memory-ordering rules before enabling preemptive SMP.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-011"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-017",
+      "ordinal": 17,
+      "key": "sleep-primitives",
+      "name": "Mutex / semaphore / condition-variable primitives",
+      "layer": "sync",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Blocking primitives must integrate with scheduler wait queues and cancellation/timeout semantics.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-016",
+        "DAK-KS-012"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-018",
+      "ordinal": 18,
+      "key": "atomic-lockfree",
+      "name": "Lock-free / atomic primitives",
+      "layer": "sync",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "A bounded ring exists; a public atomic/memory-barrier layer and lock-free correctness evidence are not identified.",
+      "source_files": [
+        "kernel/core/ipc_ring.c"
+      ],
+      "dependencies": [
+        "DAK-KS-016"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-019",
+      "ordinal": 19,
+      "key": "ipc-transport",
+      "name": "IPC transport (pipes/shared memory/ports)",
+      "layer": "sync",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "IPC ring and desktop IPC contracts exist; kernel pipes, ports and shared-memory authorization still need end-to-end proof.",
+      "source_files": [
+        "kernel/core/ipc_ring.c",
+        "foundation/desktop_ipc.c",
+        "include/dak/ipc/ipc_bus.h"
+      ],
+      "dependencies": [
+        "DAK-KS-017",
+        "DAK-KS-018"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-020",
+      "ordinal": 20,
+      "key": "async-notification",
+      "name": "Signal / APC / async notification engine",
+      "layer": "sync",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Define signal delivery, cancellation, timeout and interrupt-context handoff after stable task state exists.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-019",
+        "DAK-KS-014"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-021",
+      "ordinal": 21,
+      "key": "privilege-ring-controller",
+      "name": "Privilege ring controller",
+      "layer": "security",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "GDT and syscall entry machinery exist; all transitions still require ring-3 QEMU and hardware verification.",
+      "source_files": [
+        "kernel/arch/x86_64/gdt.c",
+        "kernel/arch/x86_64/dabi64_syscall.S",
+        "kernel/src/syscall.c"
+      ],
+      "dependencies": [
+        "DAK-KS-005"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-022",
+      "ordinal": 22,
+      "key": "process-address-isolation",
+      "name": "Process & address-space isolation",
+      "layer": "security",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Process and address-space sources exist; complete descriptor, environment and shared-page isolation is not inferred.",
+      "source_files": [
+        "kernel/arch/x86_64/address_space.c",
+        "kernel/process/user_process.c",
+        "foundation/page_table.c"
+      ],
+      "dependencies": [
+        "DAK-KS-007",
+        "DAK-KS-021"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-023",
+      "ordinal": 23,
+      "key": "capability-acl-checker",
+      "name": "Capability / ACL permission checker",
+      "layer": "security",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Capability ledger and broker code exist; every device, socket and filesystem operation must still be shown to consult them.",
+      "source_files": [
+        "kernel/security/capability_ledger.c",
+        "foundation/capability_broker.c",
+        "foundation/security.c"
+      ],
+      "dependencies": [
+        "DAK-KS-022"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-024",
+      "ordinal": 24,
+      "key": "credentials-session-manager",
+      "name": "Credential & session manager",
+      "layer": "security",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Application-session logic exists; kernel credentials, token lifecycle and privilege-boundary semantics need a dedicated owner.",
+      "source_files": [
+        "kernel/core/app_session.c"
+      ],
+      "dependencies": [
+        "DAK-KS-022",
+        "DAK-KS-023"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-025",
+      "ordinal": 25,
+      "key": "bounds-overflow-guard",
+      "name": "Bounds & integer-overflow guard",
+      "layer": "security",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Bounded validators and fault guards exist; coverage of every syscall/user pointer boundary is not assumed.",
+      "source_files": [
+        "foundation/fault_guard.c",
+        "foundation/boot_info.c",
+        "foundation/frame_allocator.c"
+      ],
+      "dependencies": [
+        "DAK-KS-006",
+        "DAK-KS-007"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-026",
+      "ordinal": 26,
+      "key": "syscall-dispatcher",
+      "name": "Syscall dispatcher",
+      "layer": "abi",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "A dispatcher and policy path exist; syscall numbering and error semantics remain versioned ABI obligations.",
+      "source_files": [
+        "kernel/src/syscall.c",
+        "kernel/arch/x86_64/dabi64_syscall.S",
+        "kernel/core/syscall_policy.c"
+      ],
+      "dependencies": [
+        "DAK-KS-021",
+        "DAK-KS-022"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-027",
+      "ordinal": 27,
+      "key": "abi-calling-convention",
+      "name": "ABI / calling-convention layer",
+      "layer": "abi",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "DABI64 frame and assembly entry sources exist; cross-version compatibility requires conformance fixtures.",
+      "source_files": [
+        "kernel/process/dabi64_frame.c",
+        "kernel/process/dabi64_frame.h",
+        "kernel/arch/x86_64/dabi64_syscall.S"
+      ],
+      "dependencies": [
+        "DAK-KS-026"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-028",
+      "ordinal": 28,
+      "key": "loader-dynamic-linker",
+      "name": "Loader & dynamic linker",
+      "layer": "abi",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Process loading and an ELF loader contract exist; dynamic relocations, TLS and symbol resolution are not proven complete.",
+      "source_files": [
+        "kernel/process/user_process.c",
+        "include/dak/process/elf64_loader.h"
+      ],
+      "dependencies": [
+        "DAK-KS-022",
+        "DAK-KS-027"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-029",
+      "ordinal": 29,
+      "key": "executable-format-parser",
+      "name": "Executable format parser",
+      "layer": "abi",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "ELF64 parsing is represented by an interface; PE and the DAK container need independent bounded parsers and fixtures.",
+      "source_files": [
+        "include/dak/process/elf64_loader.h"
+      ],
+      "dependencies": [
+        "DAK-KS-028"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-030",
+      "ordinal": 30,
+      "key": "vdso-fast-path",
+      "name": "VDso / fast-path gate",
+      "layer": "abi",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "A user-mapped read-only fast path is deferred until timekeeping and process mapping contracts are stable.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-026",
+        "DAK-KS-014"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-031",
+      "ordinal": 31,
+      "key": "bus-enumerator",
+      "name": "Bus enumerator",
+      "layer": "drivers",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "PCI/ACPI and xHCI-related discovery sources exist; SPI/I2C and broad USB enumeration are not implied.",
+      "source_files": [
+        "kernel/drivers/pci.c",
+        "kernel/drivers/acpi_mcfg.c",
+        "kernel/drivers/acpi_madt.c",
+        "kernel/drivers/xhci_ring.c"
+      ],
+      "dependencies": [
+        "DAK-KS-001",
+        "DAK-KS-005"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-032",
+      "ordinal": 32,
+      "key": "device-model-lifecycle",
+      "name": "Device model & lifecycle manager",
+      "layer": "drivers",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Device records and driver registry/fabric exist; full probe/suspend/resume/detach and refcount safety need lifecycle tests.",
+      "source_files": [
+        "kernel/drivers/device.c",
+        "kernel/drivers/device_classes.c",
+        "kernel/drivers/driver_registry.c",
+        "kernel/drivers/driver_fabric.c"
+      ],
+      "dependencies": [
+        "DAK-KS-031"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-033",
+      "ordinal": 33,
+      "key": "dma-iommu-mapper",
+      "name": "DMA & IOMMU mapper",
+      "layer": "drivers",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Implement pinned DMA buffers, IOVA lifecycle, cache coherency and IOMMU isolation before exposing bus mastering.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-006",
+        "DAK-KS-032"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-034",
+      "ordinal": 34,
+      "key": "irq-controller-driver",
+      "name": "IRQ controller driver",
+      "layer": "drivers",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "MADT/APIC inventory and interrupt dispatch exist; complete IOAPIC/MSI/MSI-X routing and affinity remain separate gates.",
+      "source_files": [
+        "kernel/drivers/acpi_madt.c",
+        "kernel/arch/x86_64/interrupts.c"
+      ],
+      "dependencies": [
+        "DAK-KS-005",
+        "DAK-KS-031"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-035",
+      "ordinal": 35,
+      "key": "firmware-microcode-loader",
+      "name": "Firmware / microcode blob loader",
+      "layer": "drivers",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Firmware inventory exists; a trusted, signature-checked, device-specific upload path is not identified.",
+      "source_files": [
+        "kernel/drivers/firmware_inventory.c"
+      ],
+      "dependencies": [
+        "DAK-KS-001",
+        "DAK-KS-032"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-036",
+      "ordinal": 36,
+      "key": "block-io-layer",
+      "name": "Block layer & I/O scheduler",
+      "layer": "storage",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Storage ownership is described; a block request queue, merge policy and device-backed I/O scheduler are not proven.",
+      "source_files": [
+        "kernel/storage.rpr"
+      ],
+      "dependencies": [
+        "DAK-KS-006",
+        "DAK-KS-032"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-037",
+      "ordinal": 37,
+      "key": "virtual-filesystem",
+      "name": "VFS (Virtual File System)",
+      "layer": "storage",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "A bounded VFS implementation and public interface exist; persistent filesystem mounts need separate driver evidence.",
+      "source_files": [
+        "kernel/src/vfs.c",
+        "include/dak/storage/vfs.h"
+      ],
+      "dependencies": [
+        "DAK-KS-036"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-038",
+      "ordinal": 38,
+      "key": "filesystem-driver",
+      "name": "Filesystem driver",
+      "layer": "storage",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Add one journaled on-disk filesystem with mount validation, crash recovery and corruption fixtures.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-037"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-039",
+      "ordinal": 39,
+      "key": "page-buffer-cache",
+      "name": "Page cache / buffer cache",
+      "layer": "storage",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Page cache and dirty writeback are deferred until block I/O and filesystem ownership are real.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-036",
+        "DAK-KS-037"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-040",
+      "ordinal": 40,
+      "key": "journal-rollback-snapshot",
+      "name": "Journal / rollback / snapshot engine",
+      "layer": "storage",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "A bounded in-memory event journal and rule epochs exist; neither is an on-disk filesystem journal or snapshot engine.",
+      "source_files": [
+        "foundation/event_journal.c",
+        "foundation/rule_epoch.c"
+      ],
+      "dependencies": [
+        "DAK-KS-037",
+        "DAK-KS-039"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-041",
+      "ordinal": 41,
+      "key": "packet-buffer-manager",
+      "name": "Packet buffer manager",
+      "layer": "network",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Create bounded packet pools and ownership-transfer semantics before hardware NIC drivers.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-006",
+        "DAK-KS-032"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-042",
+      "ordinal": 42,
+      "key": "nic-link-driver",
+      "name": "NIC / link driver",
+      "layer": "network",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "No qualified physical NIC RX/TX driver is registered by this inventory.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-031",
+        "DAK-KS-033"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-043",
+      "ordinal": 43,
+      "key": "protocol-stack",
+      "name": "Protocol stack (L2–L4)",
+      "layer": "network",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Network stack and firewall sources exist; physical link integration and full protocol coverage require separate tests.",
+      "source_files": [
+        "kernel/net/netstack.c",
+        "kernel/net/firewall.c",
+        "kernel/net/firewall_system.c"
+      ],
+      "dependencies": [
+        "DAK-KS-041",
+        "DAK-KS-042"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-044",
+      "ordinal": 44,
+      "key": "socket-endpoints",
+      "name": "Socket / endpoint layer",
+      "layer": "network",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "UDP sockets exist; TCP, Unix-domain sockets and common endpoint semantics remain open.",
+      "source_files": [
+        "kernel/net/udp_sockets.c",
+        "kernel/net/udp_sockets.h"
+      ],
+      "dependencies": [
+        "DAK-KS-043",
+        "DAK-KS-019"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-045",
+      "ordinal": 45,
+      "key": "dns-resolution",
+      "name": "DNS / name-resolution hook",
+      "layer": "network",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Add bounded DNS parsing, cache invalidation and resolver policy after the socket layer is stable.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-044"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-046",
+      "ordinal": 46,
+      "key": "hid-input-events",
+      "name": "HID / input event queue",
+      "layer": "media",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Desktop input and device-class logic exist; physical keyboard/mouse/HID driver qualification is separate.",
+      "source_files": [
+        "foundation/desktop_input.c",
+        "kernel/drivers/device_classes.c"
+      ],
+      "dependencies": [
+        "DAK-KS-005",
+        "DAK-KS-032"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-047",
+      "ordinal": 47,
+      "key": "framebuffer-modeset",
+      "name": "Framebuffer / display modesetting",
+      "layer": "media",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Framebuffer surfaces and console output exist; native GPU modesetting and hotplug are not implied.",
+      "source_files": [
+        "foundation/framebuffer.c",
+        "kernel/console/framebuffer_console.c"
+      ],
+      "dependencies": [
+        "DAK-KS-001"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-048",
+      "ordinal": 48,
+      "key": "compositor-surfaces",
+      "name": "Compositor / surface manager",
+      "layer": "media",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "A framebuffer compositor and desktop scene exist; full accelerated composition and tear-free vsync require target evidence.",
+      "source_files": [
+        "kernel/graphics/framebuffer_compositor.c",
+        "foundation/desktop_scene.c"
+      ],
+      "dependencies": [
+        "DAK-KS-046",
+        "DAK-KS-047"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-049",
+      "ordinal": 49,
+      "key": "audio-pcm-dma",
+      "name": "Audio PCM / DMA sink",
+      "layer": "media",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Audio-facing kernel sources exist; a real PCM DMA sink, device driver and xrun behavior are not established.",
+      "source_files": [
+        "kernel/src/audio.c",
+        "kernel/include/dak/audio.h"
+      ],
+      "dependencies": [
+        "DAK-KS-032",
+        "DAK-KS-047"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-050",
+      "ordinal": 50,
+      "key": "font-glyph-rasterizer",
+      "name": "Font & glyph rasterizer",
+      "layer": "media",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "A font-engine interface exists; a freestanding glyph rasterizer and font fallback chain are not identified.",
+      "source_files": [
+        "include/dak/desktop/font_engine.h"
+      ],
+      "dependencies": [
+        "DAK-KS-047"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-051",
+      "ordinal": 51,
+      "key": "init-service-supervisor",
+      "name": "Init / service supervisor",
+      "layer": "observability",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Service recovery and service metadata exist; a native PID 1 supervisor with dependency ordering is not proven.",
+      "source_files": [
+        "foundation/service_recovery.c",
+        "kernel/services.rpr",
+        "systemd/dak-hostd.service"
+      ],
+      "dependencies": [
+        "DAK-KS-019",
+        "DAK-KS-023",
+        "DAK-KS-037"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-052",
+      "ordinal": 52,
+      "key": "panic-crash-recorder",
+      "name": "Kernel panic / crash-dump recorder",
+      "layer": "observability",
+      "maturity": "planned",
+      "owner": "DAK kernel",
+      "responsibility": "Add a bounded panic path and crash-record persistence only after a reliable storage target exists.",
+      "source_files": [],
+      "dependencies": [
+        "DAK-KS-053"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-053",
+      "ordinal": 53,
+      "key": "telemetry-ring-logger",
+      "name": "Telemetry & ring-buffer logger",
+      "layer": "observability",
+      "maturity": "partial-source",
+      "owner": "DAK kernel",
+      "responsibility": "Bounded event and IPC rings exist; they are not yet a unified lock-free multi-core kernel logger.",
+      "source_files": [
+        "foundation/event_journal.c",
+        "kernel/core/ipc_ring.c"
+      ],
+      "dependencies": [
+        "DAK-KS-005"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-054",
+      "ordinal": 54,
+      "key": "watchdog-deadlock-detector",
+      "name": "Watchdog & deadlock detector",
+      "layer": "observability",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Cycle-sentinel and service-recovery sources exist; scheduler, bus and I/O watchdog coverage is not proven.",
+      "source_files": [
+        "kernel/core/cycle_sentinel.c",
+        "foundation/service_recovery.c"
+      ],
+      "dependencies": [
+        "DAK-KS-012",
+        "DAK-KS-019",
+        "DAK-KS-037"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    },
+    {
+      "id": "DAK-KS-055",
+      "ordinal": 55,
+      "key": "update-epoch-switch",
+      "name": "Update & epoch-switch manager",
+      "layer": "observability",
+      "maturity": "contract-only",
+      "owner": "DAK kernel",
+      "responsibility": "Rule epochs and recovery policy exist; atomic boot-image switching with verified last-known-good rollback is a separate target.",
+      "source_files": [
+        "foundation/rule_epoch.c",
+        "foundation/service_recovery.c"
+      ],
+      "dependencies": [
+        "DAK-KS-037",
+        "DAK-KS-040",
+        "DAK-KS-051"
+      ],
+      "related_tests": [],
+      "runtime_integration": "not_proven",
+      "hardware_qualification": "not_proven"
+    }
+  ]
+}
