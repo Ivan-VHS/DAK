@@ -148,19 +148,6 @@
       "domain": "device_connectivity",
       "maturity_status": "specified",
       "capabilities": [
-        "paired_device_clipboard",
-        "phone_notification_forwarding",
-        "one_touch_file_transfer",
-        "selected_settings_sync",
-        "browser_tab_sync",
-        "lost_device_discovery"
-      ],
-      "boundaries": [
-        "Pairing must be authenticated and revocable",
-        "Sharing permissions are configurable per data type",
-        "Lost-device discovery is not guaranteed live location tracking"
-      ],
-      "capabilities": [
         "component_formula_parser",
         "bounded_integration_graph",
         "language_toolchain_selection",
@@ -429,6 +416,36 @@
         "No cloud sync, medical advice or secure-vault claim"
       ],
       "naming_review": "not_assessed"
+    },
+    {
+      "id": "system-tools",
+      "name": "DAK System Center",
+      "domain": "system_management",
+      "maturity_status": "native_host_application_integrated_in_mora",
+      "capabilities": [
+        "single_entrypoint_for_ten_system_domains",
+        "reaper_workbench_launch_through_allowlisted_launcher",
+        "read_only_host_hardware_monitor",
+        "read_only_device_inventory",
+        "user_confirmed_device_operations",
+        "local_sha256_verified_package_management",
+        "read_only_host_resource_summary",
+        "linux_bubblewrap_read_only_workspace_execution",
+        "host_analytics_summary",
+        "mora_shell_integration"
+      ],
+      "boundaries": [
+        "The ten domains are sections of one native Mora application, not ten independent executables.",
+        "Host-native Qt desktop functionality is not a DAK ring-3 native executable.",
+        "Noi media playback is not bundled unless its package is separately federated and verified.",
+        "SAM automatic merge is disabled until a SAM runtime and merge authorization contract are present.",
+        "Kaskad reports host resources only; no kernel scheduler control is claimed.",
+        "Builder-UPT functionality is backed only by the existing DAK transactional package store; it does not claim encrypted update containers or BLAKE3.",
+        "DIND isolation is available only through Linux Bubblewrap and refuses an unsandboxed fallback.",
+        "Hardware and driver operations remain platform-dependent and user-confirmed.",
+        "No privileged action, driver installation, firmware change, or kernel update is performed automatically."
+      ],
+      "integration": "Mora native action: system-center"
     }
   ],
   "workflows": [

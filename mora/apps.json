@@ -235,12 +235,12 @@
     },
     {
       "id": "system-tools",
-      "name": "Duck System Tools",
+      "name": "DAK System Center",
       "category": "system",
       "panel": "mora/app.js#system-tools",
-      "maturity": "three_reaper_programs_with_native_evidence",
-      "data_policy": "local_catalog_and_source_evidence",
-      "native_execution": "disabled_until_DABI64_dispatch_is_registered"
+      "maturity": "native_mora_integrated",
+      "data_policy": "read_only_host_observation_and_user_confirmed_local_package_operations",
+      "native_execution": "in_process_native_system_center"
     }
   ],
   "widgets": [

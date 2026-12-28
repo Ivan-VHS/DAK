@@ -42,7 +42,7 @@ const appDefinitions = {
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
   workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
-  "system-tools": { name: "Duck System Tools", subtitle: "3 системные программы · зрелость", color: DAK_ACCENT, glyph: "⌘" },
+  "system-tools": { name: "DAK System Center", subtitle: "10 направлений · единый системный центр", color: DAK_ACCENT, glyph: "⌘" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
   desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
@@ -621,7 +621,7 @@ async function initializeSystemToolsPanel(appWindow){
   if(!cr.ok||!er.ok)throw new Error("Каталог или native evidence недоступен.");
   const catalog=await cr.json(),evidence=await er.json(),programs=Array.isArray(catalog.programs)?catalog.programs:[];
   const stats=summarizeDuckSystemTools(catalog,evidence);summary.replaceChildren();
-  for(const [value,caption] of [[stats.total,"в каталоге"],[stats.liveToolCount,"live DABI64"],[stats.providerEvidenceCount,"native evidence"]]){
+  for(const [value,caption] of [[stats.total,"kernel records"],[stats.liveToolCount,"live DABI64"],[stats.providerEvidenceCount,"provider evidence"]]){
    const cell=document.createElement("div"),strong=document.createElement("strong"),span=document.createElement("span");
    strong.textContent=String(value);span.textContent=caption;cell.append(strong,span);summary.append(cell);
   }
@@ -744,16 +744,20 @@ function panelMarkup(appId) {
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
     case "system-tools":
-      return '<p class="window-kicker">DUCK KERNEL · SYSTEM TOOL CATALOG</p>' +
-        '<h2 class="window-heading">3 системные программы Duck</h2>' +
-        '<p class="window-copy">Единый каталог Reaper с доказательствами нативной зрелости. Просмотр доступен; выполнение команд из браузерной оболочки отключено.</p>' +
-        '<div class="system-tools-summary" data-system-tools-summary><div><strong>3</strong><span>в каталоге</span></div><div><strong>0</strong><span>live DABI64</span></div><div><strong>—</strong><span>native evidence</span></div></div>' +
-        '<div class="system-tools-notice" data-system-tools-notice>Загрузка каталога и evidence…</div>' +
+      return '<p class="window-kicker">DAK SYSTEM CENTER · ЕДИНАЯ СИСТЕМНАЯ ПРОГРАММА</p>' +
+        '<h2 class="window-heading">Единый системный центр DAK</h2>' +
+        '<p class="window-copy">Десять направлений сведены в одно приложение Mora: Reaper Flow Studio, Pytyliki Hardware Sentinel, Noi Viewer, OPlague Device Mapper, SAM Merge Engine, Kaskad Resource Orchestrator, Builder-UPT Deployer, DIND Isolation Core, Potreby System Analytics и Kungen Shell.</p>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>Этот браузерный экран — обзорный и read-only. Полноценные host-панели устройств, аппаратного мониторинга, локальных пакетов и изоляции доступны через native Mora System Center и только при наличии поддерживаемого backend.</span></div>' +
+        '<div class="setting-block"><strong>Единая точка входа</strong><span>Один каталог, один app ID и один нативный desktop surface. Отдельные дублирующие приложения не создаются.</span></div>' +
+        '<div class="system-tools-summary" data-system-tools-summary><div><strong>10</strong><span>направлений</span></div><div><strong>1</strong><span>системное приложение</span></div><div><strong>—</strong><span>kernel runtime</span></div></div>' +
+        '<h3 class="window-subheading">Kernel-level tool evidence</h3>' +
+        '<p class="window-copy">Отдельный реестр ниже показывает три ограниченные kernel-tool записи и их evidence. Они не считаются live DABI64 tools, пока dispatcher не зарегистрирован.</p>' +
+        '<div class="system-tools-notice" data-system-tools-notice>Загрузка kernel tool evidence…</div>' +
         '<div class="system-tools-filters"><input type="search" data-system-tools-search maxlength="120" placeholder="Поиск по ID, имени, capability…"><select data-system-tools-domain aria-label="Фильтр домена"><option value="all">Все домены</option></select></div>' +
         '<div class="system-tools-count" data-system-tools-count>Ожидание реестра…</div>' +
         '<div class="system-tools-list" data-system-tools-list aria-live="polite"></div>' +
         '<div class="system-tools-provider-list" data-system-tools-providers></div>' +
-        '<p class="window-copy">CTest target настроен — это описание конфигурации теста, а не заявление о его успешном прохождении. Исполнение включается только после регистрации kernel-owned DABI64 handler.</p>';
+        '<p class="window-copy">Отсутствующие providers остаются unavailable. Браузерная оболочка не выполняет привилегированные команды.</p>';
     case "security":
       return '<p class="window-kicker">SENTINEL · МОДЕЛЬ ДОВЕРИЯ</p><h2 class="window-heading">Доступы и изоляция</h2>' +
         '<div class="security-summary"><strong>По умолчанию — запрет</strong><span>Каждое право должно быть запрошено отдельно.</span></div>' +

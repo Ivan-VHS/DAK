@@ -169,7 +169,8 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("gamepad-hardware"), QStringLiteral("gamepad-hardware")},
         {QStringLiteral("audio-routing"), QStringLiteral("audio-routing")},
         {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")},
-        {QStringLiteral("vm-center"), QStringLiteral("virtual-machine-center")}
+        {QStringLiteral("vm-center"), QStringLiteral("virtual-machine-center")},
+        {QStringLiteral("system-tools"), QStringLiteral("system-center")}
     };
     return actions.value(id);
 }

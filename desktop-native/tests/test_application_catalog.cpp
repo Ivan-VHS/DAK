@@ -31,7 +31,8 @@ int main(int argc, char *argv[])
                               QStringLiteral("orriganize"), QStringLiteral("red-sparrow"),
                               QStringLiteral("mora-ai"), QStringLiteral("reaper-workbench"),
                               QStringLiteral("pytyliki-workbench"), QStringLiteral("oplague-workbench"),
-                              QStringLiteral("ventusample-workbench"), QStringLiteral("files"),
+                              QStringLiteral("ventusample-workbench"), QStringLiteral("system-tools"),
+                              QStringLiteral("files"),
                               QStringLiteral("notes"), QStringLiteral("calculator")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
@@ -70,6 +71,14 @@ int main(int argc, char *argv[])
             std::cerr << "Missing read-only executable inspector port: " << id.toStdString() << '\n';
             return 9;
         }
+    }
+
+
+    const ApplicationInfo *systemCenter = catalog.find(QStringLiteral("system-tools"));
+    if (systemCenter == nullptr || !systemCenter->launchable ||
+        systemCenter->nativeAction != QStringLiteral("system-center")) {
+        std::cerr << "DAK System Center is not registered as one native Mora application.\n";
+        return 12;
     }
 
     QTemporaryDir packageRoot;

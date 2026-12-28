@@ -3,6 +3,7 @@
 #include "desktop_preferences.h"
 #include "mora_v3_panels.hpp"
 #include "native_hardware_panels.hpp"
+#include "system_center.hpp"
 #include "file_workbench.hpp"
 #include "virtualization_lab.hpp"
 
@@ -72,7 +73,9 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName,
                       const QString &repositoryRoot, QWidget *parent)
 {
-    if (action == QStringLiteral("virtualization-lab")) {
+    if (action == QStringLiteral("system-center")) {
+        showSystemCenter(repositoryRoot, parent);
+    } else if (action == QStringLiteral("virtualization-lab")) {
         showVirtualizationLab(parent);
     } else if (action == QStringLiteral("gaming-center")) {
         showGamingCenter(repositoryRoot, appId, parent);

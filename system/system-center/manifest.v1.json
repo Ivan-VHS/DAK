@@ -1,0 +1,106 @@
+{
+  "schema": "dak.system-center.v1",
+  "version": 1,
+  "application": {
+    "id": "system-tools",
+    "name": "DAK System Center",
+    "surface": "Mora native application",
+    "native_action": "system-center",
+    "binary": "dak-desktop",
+    "process_model": "in-process system panel within Mora host executable",
+    "release_class": "host-native-desktop"
+  },
+  "modules": [
+    {
+      "id": "reaper-flow-studio",
+      "label": "Reaper Flow Studio",
+      "section": "Flow",
+      "backend": "federated Reaper workbench launcher",
+      "status": "conditional-on-installed-package"
+    },
+    {
+      "id": "pytyliki-hardware-sentinel",
+      "label": "Pytyliki Hardware Sentinel",
+      "section": "Hardware",
+      "backend": "DAK native hardware panel",
+      "status": "implemented-host-adapter"
+    },
+    {
+      "id": "noi-sovereign-viewer",
+      "label": "Noi Sovereign Viewer",
+      "section": "Media",
+      "backend": "DAK audio endpoint panel; optional Noi provider",
+      "status": "partial-noi-package-not-in-root"
+    },
+    {
+      "id": "oplague-device-mapper",
+      "label": "OPlague Device Mapper",
+      "section": "Devices",
+      "backend": "DAK native driver inventory panel",
+      "status": "implemented-host-adapter"
+    },
+    {
+      "id": "sam-merge-engine",
+      "label": "SAM Merge Engine",
+      "section": "Merge",
+      "backend": "federated SAM runtime",
+      "status": "blocked-runtime-not-federated"
+    },
+    {
+      "id": "kaskad-resource-orchestrator",
+      "label": "Kaskad Resource Orchestrator",
+      "section": "Resources",
+      "backend": "read-only host resource snapshot",
+      "status": "advisory-no-kernel-scheduler-control"
+    },
+    {
+      "id": "builder-upt-deployer",
+      "label": "Builder-UPT Deployer",
+      "section": "Packages",
+      "backend": "DAK transactional package store",
+      "status": "implemented-sha256-local-package-store"
+    },
+    {
+      "id": "dind-isolation-core",
+      "label": "DIND Isolation Core",
+      "section": "Isolation",
+      "backend": "DAK Bubblewrap sandbox runner",
+      "status": "linux-only-capability-gated"
+    },
+    {
+      "id": "potreby-system-analytics",
+      "label": "Potreby System Analytics",
+      "section": "Analytics",
+      "backend": "read-only Qt host observations",
+      "status": "implemented-host-snapshot"
+    },
+    {
+      "id": "kungen-shell-launcher",
+      "label": "Kungen Shell & Launcher",
+      "section": "Mora",
+      "backend": "Mora native desktop shell",
+      "status": "implemented-shell-integration"
+    }
+  ],
+  "security": {
+    "auto_execute": false,
+    "shell_interpreter": false,
+    "privilege_escalation": false,
+    "package_hooks": false,
+    "driver_actions": "user-confirmed-and-platform-gated",
+    "sandbox_fallback": "fail-closed",
+    "unverified_provider_state": "unavailable"
+  },
+  "build": {
+    "system": "CMake",
+    "project": "desktop-native",
+    "target": "dak-desktop",
+    "tests": [
+      "native-desktop-catalog",
+      "native-file-workbench-safety",
+      "native-hardware-adapters"
+    ],
+    "archive": "dak-system-center-windows-x64.zip",
+    "classification": "Windows x64 host-native Mora package; not DAK ring-3 native executable"
+  }
+}
