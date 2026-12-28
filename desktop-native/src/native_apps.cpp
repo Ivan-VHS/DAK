@@ -1,5 +1,6 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
+#include "engineering_calculator_dialog.hpp"
 #include "desktop_preferences.h"
 #include "mora_v3_panels.hpp"
 #include "native_hardware_panels.hpp"
@@ -522,47 +523,7 @@ void NativeApps::showFileInspector(QWidget *parent, bool hashFile)
 
 void NativeApps::showCalculator(QWidget *parent)
 {
-    auto *dialog = makeDialog(QStringLiteral("Duck Calculator"), parent);
-    auto *layout = new QVBoxLayout(dialog);
-    auto *form = new QFormLayout;
-    auto *left = new QDoubleSpinBox(dialog);
-    auto *right = new QDoubleSpinBox(dialog);
-    left->setRange(-1.0e12, 1.0e12);
-    right->setRange(-1.0e12, 1.0e12);
-    left->setDecimals(6);
-    right->setDecimals(6);
-    auto *operation = new QComboBox(dialog);
-    operation->addItems({QStringLiteral("+"), QStringLiteral("−"), QStringLiteral("×"), QStringLiteral("÷")});
-    auto *result = new QLabel(QStringLiteral("0"), dialog);
-    QFont resultFont = result->font();
-    resultFont.setPixelSize(48);
-    resultFont.setWeight(QFont::Bold);
-    result->setFont(resultFont);
-    result->setWordWrap(true);
-    result->setStyleSheet(QStringLiteral("color:#ffd400;"));
-    form->addRow(QStringLiteral("Первое число"), left);
-    form->addRow(QStringLiteral("Действие"), operation);
-    form->addRow(QStringLiteral("Второе число"), right);
-    layout->addLayout(form);
-    layout->addWidget(result);
-    const auto calculate = [left, right, operation, result] {
-        const double a = left->value();
-        const double b = right->value();
-        const int op = operation->currentIndex();
-        if (op == 3 && qFuzzyIsNull(b)) {
-            result->setText(QStringLiteral("Деление на ноль"));
-            return;
-        }
-        double value = 0.0;
-        if (op == 0) value = a + b;
-        else if (op == 1) value = a - b;
-        else if (op == 2) value = a * b;
-        else value = a / b;
-        result->setText(QString::number(value, 'g', 12));
-    };
-    QObject::connect(left, &QDoubleSpinBox::valueChanged, dialog, calculate);
-    QObject::connect(right, &QDoubleSpinBox::valueChanged, dialog, calculate);
-    QObject::connect(operation, qOverload<int>(&QComboBox::currentIndexChanged), dialog, calculate);
+    auto *dialog = new EngineeringCalculatorDialog(parent);
     dialog->show();
 }
 
