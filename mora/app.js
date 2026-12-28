@@ -607,7 +607,7 @@ function federatedProjectPanel(projectId) {
       boundary: "Пользовательский аудиосервис, offline-by-default. Не заменяет kernel audio/driver stack.",
       sourcePath: "source-portfolio/VentuSample", source: "../source-portfolio/VentuSample/README.md",
       license: "../source-portfolio/VentuSample/LICENSE",
-      build: "cmake -S source-portfolio/VentuSample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON",
+      build: "cmake -S source-portfolio/VentuSample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/source-portfolio/Reaper",
       test: "ctest --test-dir build/ventusample --output-on-failure",
       command: "release/bin/VentuSample"
     },
@@ -633,9 +633,7 @@ function federatedProjectPanel(projectId) {
       boundary: "Непривилегированное игровое приложение. Запуск делегирован Illidia после проверки native build.",
       sourcePath: "source-portfolio/Potreby", source: "../source-portfolio/Potreby/README.md",
       license: "../source-portfolio/Potreby/LICENSE",
-      build: "cmake -S source-portfolio/Potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
-      test: "ctest --test-dir build/potreby --output-on-failure",
-      command: "Запуск через Illidia после сборки и проверки игрового runtime."
+      command: "Запуск через Illidia после отдельной сборки и проверки игрового runtime."
     },
     kaskad: {
       name: "Kaskad", kind: "MATHEMATICAL RESEARCH ATLAS",
