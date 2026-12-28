@@ -134,7 +134,13 @@
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
-      "maturity": "specified_not_activated"
+      "maturity": "source_federation_pending_materialization",
+      "source_revision": "33e2713498a2f5c6ca6ab2fb7b4cc18f1913f1ba2a09ae9a4cde05ad328d478e",
+      "constraints": [
+        "The Kungen source snapshot is preserved for offline handbook and archive access.",
+        "Digital content does not grant rank, certification or teaching authority.",
+        "Partner practice remains consent-based and supervised."
+      ]
     },
     {
       "id": "dind",
@@ -151,10 +157,43 @@
         "No automatic process launch or code execution.",
         "Real media generation/rendering requires a separately installed and approved DIND Host Adapter."
       ]
+    },
+    {
+      "id": "noi",
+      "name": "Noi CineCore Video Workbench",
+      "project": "Ivan-VHS/Noi",
+      "repository": "https://github.com/Ivan-VHS/Noi",
+      "contract_path": "noi_pipeline_contract.v1.json",
+      "documentation_path": "README.md",
+      "integration_mode": "panel_only",
+      "maturity": "source_federation_pending_materialization",
+      "source_revision": "577beb7902b67e582247f8c877786ebc292558562907911af424137766331487",
+      "constraints": [
+        "The browser surface remains panel-only; no remote content is loaded or executed.",
+        "Desktop playback requires Python 3.10+, Tk and compatible FFplay/FFmpeg binaries.",
+        "Native process launch remains disabled until a reviewed adapter verifies the installed runtime."
+      ]
+    },
+    {
+      "id": "builder-upt",
+      "name": "Builder-UPT Build Workbench",
+      "project": "Ivan-VHS/Builder-UPT",
+      "repository": "https://github.com/Ivan-VHS/Builder-UPT",
+      "contract_path": "BUILDER-UPT-MANIFEST.json",
+      "documentation_path": "README.md",
+      "integration_mode": "panel_only",
+      "maturity": "source_federation_pending_materialization",
+      "source_revision": "05744919006ea6a760345b5eb800ce54781878b1b6db62db78219d2b93557678",
+      "constraints": [
+        "The browser surface remains panel-only; project commands are never run from a manifest card.",
+        "Desktop use requires Python 3.11+ and Tk.",
+        "Every build command requires project inspection, a visible plan and explicit user approval."
+      ]
     }
   ],
   "distinction": {
     "kaskad_research_atlas": "The Kaskad repository integration is distinct from the Kaskad K3 bounded calculator panel currently described inside the Pytyliki workbench.",
-    "native_launch": "No new external launcher is enabled by this registry. Native launch remains a separate allowlisted, user-confirmed host capability."
+    "native_launch": "No new external launcher is enabled by this registry. Native launch remains a separate allowlisted, user-confirmed host capability.",
+    "portfolio_scope": "The connected Ivan-VHS owner account currently exposes DAK plus eleven peer repositories; the source federation tracks those eleven peers."
   }
 }
