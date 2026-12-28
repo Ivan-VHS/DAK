@@ -83,7 +83,6 @@ static int protection_to_page_flags(
 
     if (context == NULL || page_flags == NULL || context->nx_enabled == 0u ||
         (protection & ~DAK_VM_PROT_MASK) != 0u ||
-        (protection & DAK_VM_PROT_USER) == 0u ||
         (protection & (DAK_VM_PROT_WRITE | DAK_VM_PROT_EXEC)) ==
             (DAK_VM_PROT_WRITE | DAK_VM_PROT_EXEC)) {
         return 0;
