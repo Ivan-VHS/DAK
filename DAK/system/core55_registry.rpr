@@ -20,7 +20,7 @@ export craft system_registry() {
         [11, "context_switch", "Thread context and switch frame", "DAK/kernel/threads.rpr", "kernel/process/dabi64_frame.c", "tests/test_x86_64_context.c", "DAK C11 + Assembly + Reaper", "partial", [5, 7]],
         [12, "scheduler", "Thread and task scheduler", "DAK/kernel/scheduler.rpr", "kernel/processor/scheduler.c", "tests/test_processor_scheduler.c", "DAK C11 + Reaper", "native-tested", [4, 11]],
         [13, "smp_ipi", "SMP and inter-processor notification", "DAK/kernel/arch/x86_64.rpr", "kernel/arch/x86_64/interrupts.c", "tests/test_idt.c", "DAK C11 + Assembly + Reaper", "partial", [4, 5, 12]],
-        [14, "clocksource", "Monotonic clock and timer deadlines", "DAK/runtime/clock.rpr", "kernel/clock.rpr", "system_platform_tests.rpr", "DAK Reaper + native clock adapter", "policy-tested", [4]],
+        [14, "clocksource", "Monotonic clock and timer deadlines", "DAK/runtime/clock.rpr", "", "system_platform_tests.rpr", "DAK Reaper + native clock adapter", "policy-tested", [4]],
         [15, "idle_power", "Idle and power-state policy", "policy/specs/system/power_governor.rpr", "foundation/power_governor.c", "tests/test_power_manager.c", "DAK C11 + Reaper", "native-tested", [14]],
         [16, "atomic_locks", "Atomic and spin-lock ordering", "DAK/kernel/atomic.rpr", "", "system_platform_tests.rpr", "DAK Reaper + native atomic backend", "policy-tested", [4]],
         [17, "sleep_sync", "Mutex, semaphore and wait-queue policy", "DAK/kernel/synchronization.rpr", "kernel/processor/scheduler.c", "system_platform_tests.rpr", "DAK C11 + Reaper", "policy-tested", [12, 16]],
