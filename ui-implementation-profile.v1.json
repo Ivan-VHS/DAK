@@ -1,0 +1,76 @@
+{
+  "schema": "ivhs.ui-implementation-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "product": "Duck OS / Mora desktop",
+  "status": "existing-native-ui",
+  "primary_surface": "desktop-native/src/desktop_window.cpp",
+  "renderer": {
+    "framework": "Qt 6 Widgets shell; Qt Quick/QML for selected native shell surfaces",
+    "language": "C++20/C11",
+    "platform": "Native Duck host plus host-side development targets",
+    "maturity": "implemented-partial"
+  },
+  "supporting_stack": [
+    "Qt 6.12 LTS target",
+    "Qt Widgets",
+    "Qt Quick/QML",
+    "C++20",
+    "C11",
+    "CMake",
+    "DABI64 and native capability contracts"
+  ],
+  "shared_contracts": [
+    "Ivan-VHS/Reaper:docs/UI_ECOSYSTEM_REWORK_V1.md",
+    "Ivan-VHS/Reaper:schemas/ivhs-ui-implementation-profile.v1.schema.json",
+    "MORA BLACKLINE Shell Visual Standard"
+  ],
+  "reuse_from": [
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "contract": "host inventory and bounded native telemetry",
+      "mode": "versioned-data"
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "contract": "read-only device and package evidence",
+      "mode": "versioned-data"
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "contract": "application manifests and command policy",
+      "mode": "policy"
+    },
+    {
+      "repository": "Ivan-VHS/Builder-UPT",
+      "contract": "local application build and packaging manifests",
+      "mode": "tooling"
+    }
+  ],
+  "owned_surfaces": [
+    "Mora desktop shell",
+    "launcher and app catalogue",
+    "window/workspace management",
+    "control center",
+    "system settings",
+    "service and device status",
+    "DuckBridge launch boundary"
+  ],
+  "guardrails": [
+    "Mora only displays host/kernel capabilities actually supplied by Duck services.",
+    "A browser/host preview is not evidence of native kernel or device behavior.",
+    "Keep kernel, DABI64, IPC and desktop renderer as separate layers.",
+    "Separate desktop pointer layout from BLACKLINE touch-first navigation."
+  ],
+  "next_steps": [
+    "Consolidate duplicate desktop shell styles into the native palette and component adapters.",
+    "Use Qt Quick only for bounded animated shell surfaces; keep system controls native and inspectable.",
+    "Make app launch, permission, update and device states explicit with source and freshness."
+  ],
+  "validation": [
+    "Build desktop-native and ui-foundry targets with their CMake presets.",
+    "Run shell layout, palette, interaction and native capability contract tests.",
+    "Test 1440/1280/1024/820/560/390 logical widths where relevant.",
+    "Verify host preview and Duck-native status are visually distinguished."
+  ]
+}
