@@ -1,6 +1,6 @@
-# DAK direct source portfolio
+# Source federation registry and materialization contract
 
-All eight requested upstream repositories are materialized as ordinary files directly inside the DAK Git tree, under a dedicated root directory:
+The v4 registry records eight pinned upstream repositories and their intended locations. At the reviewed main baseline, the Git tree contained no tracked files under source-portfolio/. The registry is therefore a source-pin and provenance contract, not proof that all eight snapshots are present in the checkout. Run the validator and status command before relying on any materialization claim. The intended layout after a successful sync is:
 
 ~~~text
 source-portfolio/
@@ -14,7 +14,7 @@ source-portfolio/
   DIND/
 ~~~
 
-This is a file-level source import, not a Git submodule. Each project keeps its original internal directory layout, including hidden files, dotfiles, CI workflows, tests, documentation, source code, assets, manifests, and committed archive files. Same-named files never collide because each repository has its own namespace.
+When materialized successfully, this is a file-level source import, not a Git submodule. Each project keeps its original internal directory layout, including hidden files, dotfiles, CI workflows, tests, documentation, source code, assets, manifests, and committed archive files. Same-named files never collide because each repository has its own namespace. A registry entry or an existing project directory elsewhere in the tree is not a materialization receipt.
 
 ## Source versions and scope
 
@@ -35,7 +35,7 @@ Kungen is explicitly excluded.
 
 ## Why ordinary files
 
-A Git submodule stores only a commit pointer; it does not put the source files in the DAK tree. This integration instead exports the exact tracked files from each pinned upstream commit using Git archive. The upstream .git directory is not copied, so the DAK tree has the files themselves rather than nested repositories. The origin URL and immutable source commit are preserved in the v4 registry and materialization receipt.
+A Git submodule stores only a commit pointer; it does not put the source files in the DAK tree. The intended materializer exports the exact tracked files from each pinned upstream commit using Git archive. The upstream .git directory is not copied, so the DAK tree has the files themselves rather than nested repositories. The origin URL and immutable source commit are preserved in the v4 registry and materialization receipt.
 
 Five upstream projects use SHA-1 and three use SHA-256. Direct file export works with both object formats and avoids pretending that SHA-256 commit IDs are valid SHA-1 gitlinks.
 
@@ -55,12 +55,13 @@ The synchronizer:
 4. Checks file count, total tracked bytes, and hidden-file count against the source inventory.
 5. Places the files under the dedicated source-portfolio directory.
 6. Writes the source materialization receipt.
+7. Verifies that the resulting tracked inventory and receipt agree with the registry before the import can be treated as complete.
 
 It never copies upstream .git metadata, never overwrites DAK-owned files outside source-portfolio, and never builds or executes imported code. If a materialized source tree has local edits, the synchronizer refuses to replace it.
 
 ## Automatic GitHub materialization
 
-The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.yml runs from the DAK branch/PR and writes the ordinary source files into that same DAK branch. It commits only the generated source-portfolio tree and provenance receipt. The resulting files are normal, browsable GitHub files; the workflow is not a submodule checkout-only action.
+The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.yml is the automated materialization path. A workflow file existing in the repository does not prove that the job completed successfully or that its output was committed. Treat the export as complete only when the source-portfolio paths and the versioned materialization receipt are present and their inventories validate.
 
 ## Runtime integration boundaries
 
@@ -72,4 +73,4 @@ The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.ym
 - **Potreby** remains an unprivileged game application launched through the approved app path.
 - **DIND** produces deterministic production work orders; actual rendering still requires a separately installed and approved host adapter plus artifact/QC evidence.
 
-The source import makes every tracked upstream file available in DAK. It does not by itself prove that a program has been compiled, launched, ported to the native Duck ABI, integrated into Mora, or made part of the kernel.
+After a successful, inventory-verified export, the tracked upstream files are available inside DAK. This still does not prove that a program has been compiled, launched, ported to the native Duck ABI, integrated into Mora, or made part of the kernel.
