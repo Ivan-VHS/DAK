@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Materialize all pinned Ivan-VHS source repositories as ordinary files in DAK.
+"""Materialize all eleven pinned Ivan-VHS source repositories as ordinary files in DAK.
 
 Every source is exported from its exact upstream commit into source-portfolio/.
 No gitlinks remain, no upstream .git directory is copied, and no source is
@@ -36,6 +36,9 @@ EXPECTED = {
     "sam": ("Ivan-VHS/SAM", "Apache-2.0", "sha256", "SAM", "LICENSE"),
     "potreby": ("Ivan-VHS/Potreby", "Apache-2.0", "sha256", "Potreby", "LICENSE"),
     "dind": ("Ivan-VHS/DIND", "Apache-2.0", "sha256", "DIND", "LICENSE.rpr"),
+    "kungen": ("Ivan-VHS/Kungen", "Apache-2.0", "sha256", "Kungen", "LICENSE"),
+    "noi": ("Ivan-VHS/Noi", "MIT", "sha256", "Noi", "LICENSE"),
+    "builder-upt": ("Ivan-VHS/Builder-UPT", "MIT", "sha256", "Builder-UPT", "LICENSE"),
 }
 
 
