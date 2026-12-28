@@ -1096,4 +1096,12 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND
     set_tests_properties(dak-mora-reaper-policy PROPERTIES
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
     )
+    add_test(
+        NAME dak-duck-core-single-facade
+        COMMAND "${Python3_EXECUTABLE}" -m reaper
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/duck_core_facade.rpr"
+    )
+    set_tests_properties(dak-duck-core-single-facade PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+    )
 endif()
