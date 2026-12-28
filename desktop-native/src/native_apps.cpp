@@ -1,5 +1,6 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
+#include "game_catalog.hpp"
 #include "sovereign_apps.hpp"
 #include "desktop_preferences.h"
 #include "mora_v3_panels.hpp"
@@ -723,7 +724,7 @@ void NativeApps::showSecurityCenter(const QString &repositoryRoot, QWidget *pare
         });
 
     QObject::connect(scan, &QPushButton::clicked, dialog,
-        [scan, cancel, output, process, selectedDirectory, javaPath, canonicalJar, root] {
+        [scan, cancel, output, process, selectedDirectory, scanReport, javaPath, canonicalJar, root] {
             if (selectedDirectory->isEmpty()) {
                 output->appendPlainText(QStringLiteral("Select a folder before starting a scan."));
                 return;
