@@ -5,9 +5,9 @@ add_library(dak_vm STATIC
     dak_vm_x86_64_adapter.h
 )
 target_include_directories(dak_vm PUBLIC
-    \${PROJECT_SOURCE_DIR}/kernel/vm
-    \${PROJECT_SOURCE_DIR}/foundation
-    \${PROJECT_SOURCE_DIR}/kernel/arch/x86_64
+    ${PROJECT_SOURCE_DIR}/kernel/vm
+    ${PROJECT_SOURCE_DIR}/foundation
+    ${PROJECT_SOURCE_DIR}/kernel/arch/x86_64
 )
 target_link_libraries(dak_vm PUBLIC dak_frame_allocator)
 set_target_properties(dak_vm PROPERTIES
