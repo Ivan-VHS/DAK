@@ -1,4 +1,4 @@
-name: Duck installer and storage contracts
+name: DAK installer and storage contracts
 
 on:
   push:
