@@ -7,7 +7,8 @@
     "browser_surface": "panel_only",
     "external_process_launch": false,
     "auto_execute": false,
-    "local_checkout_required_for_future_native_adapter": true
+    "local_checkout_required_for_future_native_adapter": true,
+    "source_revision_policy": "Every workbench source revision is pinned to the exact main-branch commit recorded in federation/repositories.v4.json."
   },
   "workbenches": [
     {
@@ -24,7 +25,8 @@
         "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
         "version": 1,
         "runtime_status": "not_verified"
-      }
+      },
+      "source_revision": "bed3339ac4a006c3a979921606fa6dfc507df9d6"
     },
     {
       "id": "reaper",
@@ -40,7 +42,8 @@
         "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
         "version": 1,
         "runtime_status": "not_verified"
-      }
+      },
+      "source_revision": "8d1409f92d4f3fbae4c6384bec7c0f3e8001cb5b"
     },
     {
       "id": "oplague",
@@ -56,7 +59,8 @@
         "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
         "version": 1,
         "runtime_status": "not_verified"
-      }
+      },
+      "source_revision": "636ca2308792ec909428d65cbdce7840a4e8e0e7"
     },
     {
       "id": "ventusample",
@@ -72,7 +76,8 @@
         "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
         "version": 1,
         "runtime_status": "not_verified"
-      }
+      },
+      "source_revision": "01c9a60e94b2b6711138567f99bb8b888445d659"
     },
     {
       "id": "kaskad",
@@ -88,7 +93,8 @@
         "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
         "version": 1,
         "runtime_status": "not_verified"
-      }
+      },
+      "source_revision": "b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb"
     },
     {
       "id": "ynifed",
@@ -124,7 +130,8 @@
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
-      "maturity": "specified_not_activated"
+      "maturity": "specified_not_activated",
+      "source_revision": "c4531f7429caf25a534707d03b3444a28ca8c3134d83022575695c8742a645fb"
     },
     {
       "id": "kungen",
@@ -134,7 +141,7 @@
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
-      "maturity": "source_federation_pending_materialization",
+      "maturity": "pinned_source_archive",
       "source_revision": "33e2713498a2f5c6ca6ab2fb7b4cc18f1913f1ba2a09ae9a4cde05ad328d478e",
       "constraints": [
         "The Kungen source snapshot is preserved for offline handbook and archive access.",
@@ -151,7 +158,7 @@
       "documentation_path": "ARCHITECTURE.md",
       "integration_mode": "panel_only",
       "maturity": "specified_not_activated",
-      "source_revision": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "source_revision": "2b06413392b6268592dcafcf6cd1b722b90d64373e403088ce3ef6b05cfa036a",
       "constraints": [
         "Mora discovery only; remote content loading is disabled.",
         "No automatic process launch or code execution.",
@@ -166,7 +173,7 @@
       "contract_path": "noi_pipeline_contract.v1.json",
       "documentation_path": "README.md",
       "integration_mode": "panel_only",
-      "maturity": "source_federation_pending_materialization",
+      "maturity": "pinned_source_adapter_pending",
       "source_revision": "577beb7902b67e582247f8c877786ebc292558562907911af424137766331487",
       "constraints": [
         "The browser surface remains panel-only; no remote content is loaded or executed.",
@@ -182,7 +189,7 @@
       "contract_path": "BUILDER-UPT-MANIFEST.json",
       "documentation_path": "README.md",
       "integration_mode": "panel_only",
-      "maturity": "source_federation_pending_materialization",
+      "maturity": "pinned_source_adapter_pending",
       "source_revision": "05744919006ea6a760345b5eb800ce54781878b1b6db62db78219d2b93557678",
       "constraints": [
         "The browser surface remains panel-only; project commands are never run from a manifest card.",
