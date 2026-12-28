@@ -201,9 +201,10 @@
       "section": "development",
       "repository": "Ivan-VHS/Builder-UPT",
       "repository_url": "https://github.com/Ivan-VHS/Builder-UPT",
-      "maturity": "external-repository-only",
+      "maturity": "federated-source-pending-materialization",
       "description": "Планирование сборок, проверка toolchain, portable archives и SHA-256 manifests.",
-      "status_note": "Отдельное исходное дерево или установленный адаптер Builder-UPT в текущем DAK не найден."
+      "status_note": "Pinned source snapshot is included in the 11-project federation. Desktop execution still requires Python 3.11+ and Tk; build commands stay review-and-approval gated.",
+      "source_path": "source-portfolio/Builder-UPT"
     },
     {
       "id": "sam",
@@ -223,9 +224,9 @@
       "repository": "Ivan-VHS/DIND",
       "repository_url": "https://github.com/Ivan-VHS/DIND",
       "source_path": "source-portfolio/DIND",
-      "maturity": "declared-source-not-found",
+      "maturity": "federated-source-pending-materialization",
       "description": "Reaper-native work orders для сцен, кадров, анимации, композитинга и доставки.",
-      "status_note": "Federation manifest декларирует путь, но source-portfolio/DIND отсутствует в текущем дереве DAK."
+      "status_note": "Pinned DIND source snapshot is included in the 11-project federation. Real rendering still requires a separately installed and explicitly approved host adapter plus media/QC evidence."
     },
     {
       "id": "ventusample",
@@ -243,6 +244,17 @@
         "concrete-thump"
       ],
       "audio_ownership": "sole-audio-and-dsp-module"
+    },
+    {
+      "id": "noi",
+      "name": "Noi · video player",
+      "section": "creative",
+      "repository": "Ivan-VHS/Noi",
+      "repository_url": "https://github.com/Ivan-VHS/Noi",
+      "source_path": "source-portfolio/Noi",
+      "maturity": "federated-source-pending-materialization",
+      "description": "Офлайн-видеоплеер с Player, Image, Look, Lens, Motion, Tools и Command Deck.",
+      "status_note": "Для desktop-запуска требуются Python 3.10+, Tk и FFplay/FFmpeg. Наличие исходников не означает, что зависимости установлены или native launcher включён."
     },
     {
       "id": "kavun",
@@ -296,10 +308,10 @@
       "section": "knowledge",
       "repository": "Ivan-VHS/Kungen",
       "repository_url": "https://github.com/Ivan-VHS/Kungen",
-      "source_path": "projects/kungen",
-      "maturity": "external-handbook-reference",
-      "description": "Ссылка на учебный справочник и обучающую библиотеку Kungen.",
-      "status_note": "Kungen исключён из source federation; учебная база не зеркалируется в DAK."
+      "source_path": "source-portfolio/Kungen",
+      "maturity": "federated-source-pending-materialization",
+      "description": "Полный учебный архив: терминология, история, техники, иллюстрации и offline-handbook workflow.",
+      "status_note": "Исходники и материалы включены в source federation; архив не является органом сертификации и не заменяет очное обучение с инструктором."
     },
     {
       "id": "kabon",
