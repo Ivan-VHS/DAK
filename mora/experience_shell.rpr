@@ -43,7 +43,7 @@ export craft native_service_known(service_id) {
 
 export craft workbench_known(workbench_id) {
     when kind(workbench_id) != "text" { yield false }
-    yield workbench_id == "reaper-workbench" or workbench_id == "pytyliki-workbench" or workbench_id == "oplague-workbench" or workbench_id == "ventusample-workbench" or workbench_id == "kaskad-k3-workbench"
+    yield workbench_id == "reaper-workbench" or workbench_id == "pytyliki-workbench" or workbench_id == "oplague-workbench" or workbench_id == "ventusample-workbench" or workbench_id == "kaskad-k3-workbench" or workbench_id == "kaskad-research-workbench" or workbench_id == "sam-workbench" or workbench_id == "dind-workbench" or workbench_id == "potreby-workbench" or workbench_id == "kaskad-workbench" or workbench_id == "kungen-workbench" or workbench_id == "noi-workbench" or workbench_id == "builder-upt-workbench"
 }
 
 
