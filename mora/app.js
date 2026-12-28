@@ -52,7 +52,14 @@ const appDefinitions = {
   "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" }
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
+  "sam-workbench": { name: "SAM", subtitle: "Управление доставкой и GitHub", color: DAK_ACCENT, glyph: "S" },
+  "dind-workbench": { name: "DIND", subtitle: "AI production work orders", color: DAK_ACCENT, glyph: "D" },
+  "potreby-workbench": { name: "Potreby", subtitle: "Игровой проект", color: DAK_ACCENT, glyph: "P" },
+  "kaskad-workbench": { name: "Kaskad", subtitle: "Математика и исследования", color: DAK_ACCENT, glyph: "K" },
+  "kungen-workbench": { name: "Kungen", subtitle: "Учебный архив", color: DAK_ACCENT, glyph: "K" },
+  "noi-workbench": { name: "Noi", subtitle: "Видео и медиа", color: DAK_ACCENT, glyph: "N" },
+  "builder-upt-workbench": { name: "Builder-UPT", subtitle: "Сборка и упаковка", color: DAK_ACCENT, glyph: "B" }
 };
 
 const windowLayer = document.getElementById("window-layer");
@@ -566,53 +573,128 @@ function federatedProjectPanel(projectId) {
   const projects = {
     reaper: {
       name: "Reaper", kind: "НАТИВНЫЙ C17 TOOLCHAIN",
-      summary: "Язык Reaper, компиляторная инфраструктура, CLI и FFI для пользовательских инструментов.",
+      summary: "Язык Reaper, компиляторная инфраструктура, CLI, Studio, LSP/DAP и пользовательские расширения.",
       boundary: "User-space only. Это не freestanding kernel compiler и не исполняемая часть ядра DAK.",
-      source: "../projects/reaper/README.md", license: "../projects/reaper/LICENSE",
-      build: "cmake -S projects/reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
-      test: "ctest --test-dir build/reaper --output-on-failure", command: "release/bin/reaper-c"
+      sourcePath: "source-portfolio/Reaper", source: "../source-portfolio/Reaper/README.md",
+      license: "../source-portfolio/Reaper/LICENSE",
+      build: "cmake -S source-portfolio/Reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
+      test: "ctest --test-dir build/reaper --output-on-failure",
+      command: "release/bin/reaper-c"
     },
     pytyliki: {
       name: "Pytyliki", kind: "НАТИВНЫЙ C11 COMPUTE",
-      summary: "Инструменты измерений, профилирования, системных отчётов и локальной диагностики.",
-      boundary: "Пользовательский уровень. Инвентаризация хоста ограничена read-only операциями.",
-      source: "../projects/pytyliki/README.md", license: "../projects/pytyliki/LICENSE",
-      build: "cmake -S projects/pytyliki -B build/pytyliki -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
-      test: "ctest --test-dir build/pytyliki --output-on-failure", command: "release/bin/pytyliki"
+      summary: "Вычислительные и системные утилиты, профилирование, host inventory, диагностика и C ABI.",
+      boundary: "Пользовательский уровень. Инвентаризация хоста и аппаратные отчёты ограничены read-only операциями.",
+      sourcePath: "source-portfolio/Pytyliki", source: "../source-portfolio/Pytyliki/README.md",
+      license: "../source-portfolio/Pytyliki/LICENSE",
+      build: "cmake -S source-portfolio/Pytyliki -B build/pytyliki -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+      test: "ctest --test-dir build/pytyliki --output-on-failure",
+      command: "release/bin/pytyliki"
     },
     oplague: {
       name: "OPlague", kind: "READ-ONLY DEVICE WORKBENCH",
-      summary: "Инспекция устройств, PE/INF и driver package evidence, хешей и совместимости.",
+      summary: "Инспекция устройств, PE/INF и driver package evidence, хешей, подписей и SBOM.",
       boundary: "Python/Tk user-space. Не устанавливает, не включает и не выгружает драйверы.",
-      source: "../projects/oplague/README.md", license: "../projects/oplague/LICENSE",
-      build: "python3 -m compileall -q projects/oplague/oplague_app.py projects/oplague/oplague",
-      test: "cd projects/oplague && python3 -m unittest discover -s tests -v",
-      command: "python3 projects/oplague/oplague_app.py"
+      sourcePath: "source-portfolio/OPlague", source: "../source-portfolio/OPlague/README.md",
+      license: "../source-portfolio/OPlague/LICENSE",
+      build: "python3 -m compileall -q source-portfolio/OPlague/oplague_app.py source-portfolio/OPlague/oplague",
+      test: "python3 -m unittest discover -s source-portfolio/OPlague/tests -v",
+      command: "python3 source-portfolio/OPlague/oplague_app.py"
     },
     ventusample: {
       name: "VentuSample", kind: "C++20 · C11 DSP · QT 6",
-      summary: "Генерация и обработка сэмплов, WAV/MIDI, офлайн-DSP и локальные пресеты.",
+      summary: "Генерация и обработка сэмплов, WAV/MIDI, офлайн-DSP, синтез, эффекты и анализ.",
       boundary: "Пользовательский аудиосервис, offline-by-default. Не заменяет kernel audio/driver stack.",
-      source: "../projects/ventusample/README.md", license: "../projects/ventusample/LICENSE",
-      build: "cmake -S projects/ventusample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/projects/reaper",
-      test: "ctest --test-dir build/ventusample --output-on-failure", command: "release/bin/VentuSample"
+      sourcePath: "source-portfolio/VentuSample", source: "../source-portfolio/VentuSample/README.md",
+      license: "../source-portfolio/VentuSample/LICENSE",
+      build: "cmake -S source-portfolio/VentuSample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON",
+      test: "ctest --test-dir build/ventusample --output-on-failure",
+      command: "release/bin/VentuSample"
+    },
+    sam: {
+      name: "SAM", kind: "DELIVERY GOVERNANCE · USER-SPACE",
+      summary: "Управление PR eligibility, очередью слияния, required checks, запросами auto-merge и аудитом.",
+      boundary: "GitHub остаётся источником полномочий. SAM не обходит reviews, branch protection или repository rulesets.",
+      sourcePath: "source-portfolio/SAM", source: "../source-portfolio/SAM/README.md",
+      license: "../source-portfolio/SAM/LICENSE",
+      command: "Контрольный центр и CLI — по документации исходного проекта."
+    },
+    dind: {
+      name: "DIND", kind: "AI FILM & ANIMATION WORK ORDERS",
+      summary: "Reaper-native production-планы для сцен, кадров, движения, композитинга, звука и доставки.",
+      boundary: "DIND создаёт work orders; рендер и inference требуют отдельного установленного и подтверждённого host adapter.",
+      sourcePath: "source-portfolio/DIND", source: "../source-portfolio/DIND/README.md",
+      license: "../source-portfolio/DIND/LICENSE.rpr",
+      command: "Открытие DIND work orders выполняется через совместимый Reaper user-space workflow."
+    },
+    potreby: {
+      name: "Potreby", kind: "NATIVE GAME · USER-SPACE",
+      summary: "Игровой проект, движок, игровые данные, контент и ресурсы.",
+      boundary: "Непривилегированное игровое приложение. Запуск делегирован Illidia после проверки native build.",
+      sourcePath: "source-portfolio/Potreby", source: "../source-portfolio/Potreby/README.md",
+      license: "../source-portfolio/Potreby/LICENSE",
+      build: "cmake -S source-portfolio/Potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+      test: "ctest --test-dir build/potreby --output-on-failure",
+      command: "Запуск через Illidia после сборки и проверки игрового runtime."
+    },
+    kaskad: {
+      name: "Kaskad", kind: "MATHEMATICAL RESEARCH ATLAS",
+      summary: "Точная арифметика, математические корпуса, доказательства, контрпримеры и исследовательские материалы.",
+      boundary: "Исследовательский user-space проект. Источники доступны для чтения; сборка и запуск не заявляются без соответствующего адаптера.",
+      sourcePath: "source-portfolio/Kaskad", source: "../source-portfolio/Kaskad/README.md",
+      license: "../source-portfolio/Kaskad/LICENSE",
+      command: "Исследовательский корпус и документы — в исходном дереве Kaskad."
+    },
+    kungen: {
+      name: "Kungen", kind: "EDUCATION & OFFLINE HANDBOOK",
+      summary: "Учебный архив: терминология, история, методические материалы, техники и offline-handbook workflow.",
+      boundary: "Образовательный архив, не орган сертификации и не замена очной практике с квалифицированным инструктором.",
+      sourcePath: "source-portfolio/Kungen", source: "../source-portfolio/Kungen/README.md",
+      license: "../source-portfolio/Kungen/LICENSE",
+      command: "Сборка офлайн-справочника описана в README и tools/ исходного проекта."
+    },
+    noi: {
+      name: "Noi", kind: "OFFLINE VIDEO PLAYER · FFPLAY / FFMPEG",
+      summary: "Полноценный видеоплеер с Player, Image, Look, Lens, Motion, Tools, очередью и Command Deck.",
+      boundary: "Локальное desktop-приложение. Требуются Python 3.10+, Tk, Pillow и совместимые FFplay/FFmpeg; AI/GPU функции зависят от установленных провайдеров.",
+      sourcePath: "source-portfolio/Noi", source: "../source-portfolio/Noi/README.md",
+      license: "../source-portfolio/Noi/LICENSE",
+      build: "python -m pip install -e 'source-portfolio/Noi[test]'",
+      test: "python -m pytest -q source-portfolio/Noi/tests",
+      command: "noi"
+    },
+    "builder-upt": {
+      name: "Builder-UPT", kind: "LOCAL BUILD ORCHESTRATOR",
+      summary: "Инспекция проектов, проверка toolchain, планирование сборок, guarded execution, receipts и portable ZIP.",
+      boundary: "Локальный user-space инструмент. Каждая сборочная команда требует проверки плана и явного подтверждения; автоматический запуск отключён.",
+      sourcePath: "source-portfolio/Builder-UPT", source: "../source-portfolio/Builder-UPT/README.md",
+      license: "../source-portfolio/Builder-UPT/LICENSE",
+      build: "python -m pip install -e 'source-portfolio/Builder-UPT'",
+      test: "python -m pytest -q source-portfolio/Builder-UPT/tests",
+      command: "python source-portfolio/Builder-UPT/desktop/builder_upt.py"
     }
   };
   const project = projects[projectId];
   if (!project) return '<h2 class="window-heading">Workbench not found</h2>';
-  return '<p class="window-kicker">' + project.kind + '</p>' +
-    '<h2 class="window-heading">' + project.name + '</h2>' +
-    '<p class="window-copy">' + project.summary + '</p>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span>' + project.boundary + '</span></div>' +
-    '<div class="setting-block"><strong>В релизном образе</strong><span>Полные исходники, документация и лицензия включены в каталог projects/. Сборки находятся в release/bin/ и предназначены для Linux x86_64 host.</span></div>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span><code>' + project.build + '</code></span></div>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span><code>' + project.test + '</code></span></div>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span>Исполняемая точка: <code>' + project.command + '</code>. DAK показывает команду как справку и не запускает её.</span></div>' +
-    '<div class="approval-actions"><a class="action-button" href="' + project.source + '" target="_blank" rel="noopener">Открыть локальный README</a>' +
-    '<a class="subtle-button" href="' + project.license + '" target="_blank" rel="noopener">Лицензия</a></div>' +
-    '<p class="window-copy">Внешнее выполнение отключено. Запускать host-программы следует вручную после проверки целевой платформы и разрешений.</p>';
+  const build = project.build
+    ? '<div class="system-notice"><span class="notice-dot"></span><span><strong>Build</strong><br><code>' + dakSystemEscape(project.build) + '</code></span></div>'
+    : '';
+  const test = project.test
+    ? '<div class="system-notice"><span class="notice-dot"></span><span><strong>Verify</strong><br><code>' + dakSystemEscape(project.test) + '</code></span></div>'
+    : '';
+  const command = project.command
+    ? '<div class="system-notice"><span class="notice-dot"></span><span><strong>Entry / workflow</strong><br><code>' + dakSystemEscape(project.command) + '</code></span></div>'
+    : '';
+  return '<p class="window-kicker">' + dakSystemEscape(project.kind) + '</p>' +
+    '<h2 class="window-heading">' + dakSystemEscape(project.name) + '</h2>' +
+    '<p class="window-copy">' + dakSystemEscape(project.summary) + '</p>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>' + dakSystemEscape(project.boundary) + '</span></div>' +
+    '<div class="setting-block"><strong>Локальное дерево исходников</strong><span>' + dakSystemEscape(project.sourcePath) + ' · полный pinned snapshot, включая скрытые tracked files и лицензию.</span></div>' +
+    build + test + command +
+    '<div class="approval-actions"><a class="action-button" href="' + project.source + '" target="_blank" rel="noopener noreferrer">Открыть локальный README</a>' +
+    '<a class="subtle-button" href="' + project.license + '" target="_blank" rel="noopener noreferrer">Лицензия</a></div>' +
+    '<p class="window-copy">Команды приведены как справка и не запускаются из браузерной панели. Реальный процесс запускается только отдельным проверенным host adapter с явным подтверждением пользователя.</p>';
 }
-
 async function initializeSystemToolsPanel(appWindow){
  const summary=appWindow.querySelector("[data-system-tools-summary]"),notice=appWindow.querySelector("[data-system-tools-notice]");
  const search=appWindow.querySelector("[data-system-tools-search]"),domain=appWindow.querySelector("[data-system-tools-domain]");
@@ -819,6 +901,20 @@ function panelMarkup(appId) {
       return federatedProjectPanel("oplague");
     case "ventusample-workbench":
       return federatedProjectPanel("ventusample");
+    case "sam-workbench":
+      return federatedProjectPanel("sam");
+    case "dind-workbench":
+      return federatedProjectPanel("dind");
+    case "potreby-workbench":
+      return federatedProjectPanel("potreby");
+    case "kaskad-workbench":
+      return federatedProjectPanel("kaskad");
+    case "kungen-workbench":
+      return federatedProjectPanel("kungen");
+    case "noi-workbench":
+      return federatedProjectPanel("noi");
+    case "builder-upt-workbench":
+      return federatedProjectPanel("builder-upt");
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }
