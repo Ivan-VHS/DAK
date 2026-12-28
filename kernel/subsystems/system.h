@@ -1,0 +1,35 @@
+#ifndef DAK_KERNEL_SYSTEM_H
+#define DAK_KERNEL_SYSTEM_H
+#include <stddef.h>
+#include <stdint.h>
+#include "registry.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef enum dak_kernel_system_core_id {
+    DAK_SYSTEM_CORE_PLATFORM=1, DAK_SYSTEM_CORE_EXECUTION_TRUST=2,
+    DAK_SYSTEM_CORE_DEVICE_IO=3
+} dak_kernel_system_core_id;
+typedef enum dak_kernel_system_status {
+    DAK_KERNEL_SYSTEM_OK=0, DAK_KERNEL_SYSTEM_INVALID_ARGUMENT=-1,
+    DAK_KERNEL_SYSTEM_INVALID_CORE=-2, DAK_KERNEL_SYSTEM_INVALID_SUBSYSTEM=-3,
+    DAK_KERNEL_SYSTEM_DEPENDENCY_NOT_READY=-4, DAK_KERNEL_SYSTEM_INVALID_TRANSITION=-5,
+    DAK_KERNEL_SYSTEM_REGISTRY_CORRUPT=-6
+} dak_kernel_system_status;
+typedef struct dak_kernel_system_core_snapshot {
+    dak_kernel_system_core_id core_id;
+    const char *name;
+    dak_kernel_subsystem_state state;
+    size_t subsystem_count, declared_count, starting_count, ready_count, degraded_count, failed_count;
+} dak_kernel_system_core_snapshot;
+typedef struct dak_kernel_system { dak_kernel_subsystem_registry subsystems; } dak_kernel_system;
+void dak_kernel_system_init(dak_kernel_system *system);
+dak_kernel_system_core_id dak_kernel_system_core_for_subsystem(uint16_t subsystem_id);
+dak_kernel_system_status dak_kernel_system_transition(dak_kernel_system *system,uint16_t subsystem_id,dak_kernel_subsystem_state next_state);
+dak_kernel_system_status dak_kernel_system_mark_ready(dak_kernel_system *system,uint16_t subsystem_id);
+dak_kernel_system_status dak_kernel_system_subsystem_state(const dak_kernel_system *system,uint16_t subsystem_id,dak_kernel_subsystem_state *state);
+dak_kernel_system_status dak_kernel_system_core_snapshot_get(const dak_kernel_system *system,dak_kernel_system_core_id core_id,dak_kernel_system_core_snapshot *snapshot);
+#ifdef __cplusplus
+}
+#endif
+#endif
