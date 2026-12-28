@@ -1,6 +1,6 @@
-# DAK
+# Duck OS (DAK)
 
-<p align="center"><strong>A native operating-system project with a focused desktop and system-tooling ecosystem.</strong></p>
+<p align="center"><strong>Duck OS — a native x86_64 operating-system project with one kernel, one ABI, one service model and the Mora desktop.</strong></p>
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
 <p align="center"><img src="assets/screenshots/dak-desktop.png" alt="DAK desktop screenshot" width="100%"></p>
@@ -19,31 +19,29 @@ DAK brings together boot and kernel development, native system interfaces, user-
 - Boot, kernel, memory, and system-service foundations.
 - Native interfaces and versioned platform contracts.
 - Mora desktop shell and application surfaces.
-- Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
+- Versioned upstream source pins and in-tree user-space workbenches, each kept behind an explicit ownership and runtime boundary.
 
-## Full source portfolio
+## One Duck OS build
 
-The eight source repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
-
-Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby and DIND.
-
-Kungen is excluded. Exact source commits, object formats, licenses and file inventories are recorded in federation/repositories.v4.json.
-
-To materialize or verify all files:
+The root CMake graph and Makefile are the canonical product composition points. On a Linux x86_64 host, build and verify the available native contracts, run the host test suites and produce the supported Stage 1 BIOS/UEFI image with:
 
 ~~~sh
-python tools/federate_repositories.py sync
-python tools/federate_repositories.py status --json
-python -m unittest tests.test_repository_federation -v
+make duck-os
 ~~~
 
-See docs/REPOSITORY_FEDERATION.md for source paths, synchronization behavior and runtime boundaries.
+For the separate checks or image target, use `make duck-os-check` and `make duck-os-image`. See [Duck OS monolith build](docs/DUCK_OS_MONOLITH_BUILD.md) for the build graph, maturity boundaries and required completion gates.
+
+## Upstream source federation
+
+The v4 federation registry records pinned upstream revisions, licenses, object formats and intended source paths. At the reviewed main baseline, the declared `source-portfolio/` tree was not present in Git, so those registry entries must not be described as already materialized source snapshots. The repository also contains working directories under `projects/`; their exact relationship to upstream pins must be verified by the federation synchronizer and its materialization receipt.
+
+See [repository federation](docs/REPOSITORY_FEDERATION.md) for the pin registry, safe export contract and runtime boundaries.
 
 ## Status
 
 DAK is under active development. Boot, kernel, desktop and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A source tree being present in DAK does not by itself make its project a kernel feature or prove runtime integration.
 
-**Explore:** [Architecture](ARCHITECTURE.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [DAK dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
+**Explore:** [Duck OS monolith build](docs/DUCK_OS_MONOLITH_BUILD.md) · [Architecture](ARCHITECTURE.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [DAK dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
 
 ## Duck platform-federation contracts
 
