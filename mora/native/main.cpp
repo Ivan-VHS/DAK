@@ -6,6 +6,8 @@
 #include <QColor>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QDirIterator>
@@ -255,6 +257,11 @@ struct AppInfo {
     QString name;
     QString category;
     QString maturity;
+    QString sourcePath;
+    QString runtimeBoundary;
+    QString documentationUrl;
+    QString repositoryUrl;
+    QString sourceRevision;
 };
 
 QString categoryName(const QString& category)
@@ -982,14 +989,35 @@ private:
         auto* infoLayout = new QVBoxLayout(info);
         infoLayout->setContentsMargins(18, 16, 18, 16);
         infoLayout->setSpacing(8);
-        infoLayout->addWidget(label("Нативное окно DAK", "eyebrow"));
+        infoLayout->addWidget(label("PROJECT WORKBENCH · READ-ONLY ENTRY", "eyebrow"));
+        if (!app_.runtimeBoundary.isEmpty()) {
+            infoLayout->addWidget(label(app_.runtimeBoundary));
+        }
+        if (!app_.sourcePath.isEmpty()) {
+            infoLayout->addWidget(label("Исходники: " + app_.sourcePath, "muted"));
+        }
+        if (!app_.sourceRevision.isEmpty()) {
+            infoLayout->addWidget(label("Закреплённый commit: " + app_.sourceRevision, "muted"));
+        }
         infoLayout->addWidget(label(
-            "Это отдельное окно приложения хостовой ОС. Оно не встроено "
-            "в HTML, WebView или браузерный контейнер."));
-        infoLayout->addWidget(label(
-            "Специализированный исполняемый модуль этой карточки пока не подключён. "
-            "Окно не запускает команды из каталога и не запрашивает привилегии.",
+            "Панель доступна внутри Mora. Отдельный исполняемый адаптер для этого проекта пока не разрешён; "
+            "исходники не собираются и не запускаются автоматически.",
             "muted"));
+        auto* links = new QHBoxLayout;
+        auto* source = actionButton("Открыть исходный репозиторий");
+        source->setEnabled(!app_.repositoryUrl.isEmpty());
+        auto* documentation = actionButton("Документация");
+        documentation->setEnabled(!app_.documentationUrl.isEmpty());
+        links->addWidget(source);
+        links->addWidget(documentation);
+        links->addStretch(1);
+        infoLayout->addLayout(links);
+        QObject::connect(source, &QPushButton::clicked, this, [url = app_.repositoryUrl]() {
+            if (!url.isEmpty()) QDesktopServices::openUrl(QUrl(url));
+        });
+        QObject::connect(documentation, &QPushButton::clicked, this, [url = app_.documentationUrl]() {
+            if (!url.isEmpty()) QDesktopServices::openUrl(QUrl(url));
+        });
         layout->addWidget(info);
         layout->addStretch(1);
     }
@@ -1166,7 +1194,12 @@ private:
                 object.value("id").toString(),
                 object.value("name").toString(),
                 "ecosystem",
-                "partial_native_workbench"
+                "partial_native_workbench",
+                object.value("path").toString(),
+                object.value("runtime_boundary").toString(),
+                object.value("documentation_url").toString(),
+                object.value("repository_url").toString(),
+                object.value("source_revision").toString()
             };
             const bool exists = std::any_of(apps_.cbegin(), apps_.cend(),
                 [&app](const AppInfo& current) { return current.id == app.id; });
