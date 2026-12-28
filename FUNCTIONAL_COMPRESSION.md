@@ -1,6 +1,6 @@
 # Functional Compression Contract — DAK
 
-**Target:** DAK operating system and platform runtime  
+**Target:** DAK operating system and platform runtime
 **Status:** Target architecture added; implementation refactor remains gated on caller/dependency audit and parity tests.
 
 Свести системные запросы к четырём стадиям без объединения ядра, драйверов, DABI64, desktop и host tooling в один монолит.
