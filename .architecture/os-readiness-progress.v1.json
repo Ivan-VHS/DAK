@@ -1,0 +1,156 @@
+{
+  "schema": "ivan-vhs.dak-os-readiness-progress.v1",
+  "version": 1,
+  "updated": "2026-12-28",
+  "policy": "Statuses are evidence-backed overrides. Missing criterion records are not_started. Never mark a criterion verified from a source file, mockup or policy document alone.",
+  "domains": {
+    "memory-management": {
+      "qualification": "native_partial",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "The current frame allocator is an early boot mechanism, not yet a reusable physical-memory manager.",
+        "Per-process address spaces, demand paging, copy-on-write and SMP TLB shootdown remain open."
+      ],
+      "notes": "Current native work is partial; see the canonical full-system roadmap."
+    },
+    "interrupts-time-scheduler": {
+      "qualification": "native_partial",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "External IRQ routing, APIC/IOAPIC, timers, AP startup and a preemptive scheduler remain open."
+      ],
+      "notes": "Exception/IDT work is not equivalent to a complete interrupt and scheduling subsystem."
+    },
+    "processes-ring3-dabi64": {
+      "qualification": "specified",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "No native Ring 3 process launch, per-process address-space switching, ELF loader or kernel DABI64 syscall dispatcher is currently claimed."
+      ],
+      "notes": "Reaper policy contracts are not native process isolation."
+    },
+    "filesystem-user-profiles": {
+      "qualification": "specified",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "No kernel-mounted persistent disk filesystem or reboot-persistent native user profile is currently claimed."
+      ],
+      "notes": "VFS and storage policy specifications are not a mounted, crash-consistent filesystem."
+    },
+    "acpi-pci-usb-drivers": {
+      "qualification": "specified",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "Native ACPI/PCI/USB enumeration, DMA isolation and driver loading remain unimplemented."
+      ],
+      "notes": "Driver ABI and resource policies do not prove live hardware support."
+    },
+    "reaper-runtime-services": {
+      "qualification": "host_tested",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "The freestanding Reaper target, native ELF64/DABI64 output, kernel syscall adapter, PID 1 and service supervisor remain open."
+      ],
+      "notes": "Host-side language tooling and policy tests are not a freestanding OS runtime."
+    },
+    "native-duck-desktop": {
+      "qualification": "host_tested",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "Mora does not yet launch as a native compositor/session from the DAK kernel."
+      ],
+      "notes": "Browser and host-native desktop surfaces are not proof of a kernel-launched desktop."
+    },
+    "device-platform-services": {
+      "qualification": "specified",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "Native GPU, audio, network and power-management providers are still required."
+      ],
+      "notes": "Graphics/audio/network policy contracts are not device drivers or platform services."
+    },
+    "jora-duckbridge-bav": {
+      "qualification": "host_tested",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "Signed transactional packages, isolated compatibility execution and sandboxed scanning require native service boundaries."
+      ],
+      "notes": "Inspection and launch planning must remain distinct from actual execution."
+    },
+    "installer-secure-boot-updates-recovery": {
+      "qualification": "host_tested",
+      "qualification_evidence": [],
+      "qualification_verification": null,
+      "criteria": {},
+      "blockers": [
+        "A host-generated ISO or deployment plan is not a disk installer, authenticated boot chain or A/B update system."
+      ],
+      "notes": "Installer, update, rollback and recovery require end-to-end disposable-disk and fault-injection evidence."
+    }
+  },
+  "release_gates": {
+    "boot_to_native_session": {
+      "status": "not_started",
+      "evidence": [],
+      "verification": null
+    },
+    "persistent_storage_reboot": {
+      "status": "not_started",
+      "evidence": [],
+      "verification": null
+    },
+    "device_baseline": {
+      "status": "not_started",
+      "evidence": [],
+      "verification": null
+    },
+    "installer_bios_uefi": {
+      "status": "not_started",
+      "evidence": [],
+      "verification": null
+    },
+    "secure_boot_chain": {
+      "status": "not_started",
+      "evidence": [],
+      "verification": null
+    },
+    "atomic_update_rollback": {
+      "status": "not_started",
+      "evidence": [],
+      "verification": null
+    },
+    "recovery_data_preservation": {
+      "status": "not_started",
+      "evidence": [],
+      "verification": null
+    },
+    "hardware_qualification": {
+      "status": "not_started",
+      "evidence": [],
+      "verification": null
+    },
+    "release_provenance": {
+      "status": "not_started",
+      "evidence": [],
+      "verification": null
+    }
+  }
+}
