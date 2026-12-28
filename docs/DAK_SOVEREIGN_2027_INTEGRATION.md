@@ -167,9 +167,46 @@ This integration standard is intentionally anchored to existing DAK material:
 - Capabilities: `DAK/security/capabilities.rpr`, `DAK/security/capability_broker.rpr`.
 - Storage and events: `DAK/storage/journal.rpr`, `docs/DAK_RECOVERY_POINT_V1.md`, `docs/DAK_EVENT_JOURNAL_V1.md`.
 - Power and GPU recovery: `docs/DAK_AETHER2X_POWER_SUBSYSTEM_V1.md`, `docs/DAK_GPU_FAULT_GUARD_V1.md`.
+- Upgrade epoch workbench: `src/dak_upgrade/`, `src/dak_upgrade/README.md` and `tests/test_dak_upgrade_harness.py`.
 - Mora: `docs/DAK_MORA_SHELL_CONSOLIDATED_V1.md` and the existing Mora build/test targets.
 
 This list is a navigation map, not a substitute for the repository's local contracts or implementation evidence.
+
+
+## 9. C17 upgrade epoch workbench
+
+The host-side epoch/rollback vertical slice lives in src/dak_upgrade and is composed
+into the root CMake graph. It provides a bounded CRC32C-chained transition journal,
+a deterministic tick scheduler for the harness, checked pointer-span accounting and
+clipped 2-pixel ARGB8888 surface primitives. The Win32 front end is built only on
+Windows and links user32 and gdi32; the core and C contract test remain portable.
+
+The harness demonstrates an in-memory state machine, not a privileged system update.
+It does not write disks, switch boot slots, install drivers, verify signed system
+images or load kernel code. The rollback history is volatile and fixed-capacity;
+the scheduler budget field is descriptive metadata, not a real-time guarantee.
+Production update work must still use the DAK package/provenance, durable storage,
+capability, boot-health and recovery contracts.
+
+The epoch transition contract is deliberately narrow: a switch accepts exactly
+the next epoch, appends and verifies a CRC32C-linked record before publishing the
+new active epoch, and leaves state unchanged on failure. Undo removes only the
+latest in-memory record, returns to its previous epoch and moves head_seq backward;
+the next sequence identifier remains monotonic and is never reused. Tests cover
+journal corruption, empty undo, capacity exhaustion, epoch limits, scheduler
+coalescing, invalid memory spans and clipped surface drawing.
+
+Run the portable core and tests with:
+
+~~~sh
+cmake -S src/dak_upgrade -B build/dak_harness -DBUILD_TESTING=ON
+cmake --build build/dak_harness --config Release
+ctest --test-dir build/dak_harness -C Release --output-on-failure
+~~~
+
+On Windows, that build also produces dak_win32_harness.exe. Space advances one
+epoch, R undoes one epoch, and Esc closes the workbench. A Windows SDK build and
+interactive run are required before promoting the GUI target to Windows-tested.
 
 ---
 

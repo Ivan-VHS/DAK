@@ -43,6 +43,8 @@ See docs/REPOSITORY_FEDERATION.md for source paths, synchronization behavior and
 
 **Architecture:** [DAK Sovereign 2027 integration standard](docs/DAK_SOVEREIGN_2027_INTEGRATION.md) · [System architecture](ARCHITECTURE.md)
 
+**Engineering workbench:** [C17 upgrade epoch harness](src/dak_upgrade/README.md) · portable rollback-core tests; Windows adds the Win32 visual harness.
+
 
 DAK is under active development. Boot, kernel, desktop and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A source tree being present in DAK does not by itself make its project a kernel feature or prove runtime integration.
 
