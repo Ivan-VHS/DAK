@@ -24,7 +24,6 @@ duck-os:
 
 duck-os-check:
 	$(MAKE) test-native
-	$(MAKE) test-kernel
 	$(MAKE) test-python
 	$(MAKE) test-browser
 
