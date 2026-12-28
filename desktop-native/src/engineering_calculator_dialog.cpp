@@ -477,12 +477,6 @@ void EngineeringCalculatorDialog::buildUi()
     connect(enterShortcut, &QShortcut::activated, this, [this] { evaluateExpression(); });
     auto *escapeShortcut = new QShortcut(QKeySequence(Qt::Key_Escape), this);
     connect(escapeShortcut, &QShortcut::activated, this, [this] { clearExpression(); });
-    auto *copyShortcut = new QShortcut(QKeySequence(QStringLiteral("Ctrl+C")), this);
-    connect(copyShortcut, &QShortcut::activated, this, [this] {
-        QApplication::clipboard()->setText(result_->text());
-        status_->setText(QStringLiteral("Результат скопирован."));
-    });
-
     navigation_->button(0)->setChecked(true);
     pages_->setCurrentIndex(0);
     expression_->setFocus();
