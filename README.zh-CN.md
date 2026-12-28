@@ -9,6 +9,10 @@
 
 DAK 汇集启动与内核开发、原生系统接口、用户空间服务和 Mora 桌面体验。浏览器与移动端界面用于支持更广泛的平台工作。
 
+## 一个统一应用
+
+DAK 是唯一的操作系统产品，Mora 是唯一的桌面与应用入口。11 个外部项目作为源码模块保存在同一个 DAK 仓库中，并以 Mora 内部工作区的形式打开：Reaper、Pytyliki、OPlague、VentuSample、Kaskad、SAM、Potreby、DIND、Kungen、Noi 和 Builder-UPT。它们不是各自独立的桌面 Shell。每个模块仍保留自己的许可证和运行边界；导入的代码不会自动构建或执行。
+
 ## 主要方向
 
 - 启动、内核、内存和系统服务基础。
