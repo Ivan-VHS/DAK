@@ -1095,6 +1095,19 @@ public:
         if (EcosystemWorkbenchLauncher::supports("untrusted-command")) {
             return fail("The ecosystem launch allowlist accepts an unknown identifier.");
         }
+        const QStringList peerWorkbenches{
+            "reaper-workbench", "pytyliki-workbench", "oplague-workbench",
+            "ventusample-workbench", "sam-workbench", "dind-workbench",
+            "potreby-workbench", "kaskad-workbench", "kungen-workbench",
+            "noi-workbench", "builder-upt-workbench"
+        };
+        for (const QString& id : peerWorkbenches) {
+            const AppInfo app = findApp(id);
+            if (app.id != id || app.sourcePath.isEmpty() || app.sourceRevision.isEmpty()
+                || app.repositoryUrl.isEmpty() || app.documentationUrl.isEmpty()) {
+                return fail("A peer workbench is missing its pinned source metadata in mora/apps.json.");
+            }
+        }
         auto* appsButton = findChild<QPushButton*>("nav-apps");
         if (!appsButton) return fail("The native app navigation control is missing.");
         appsButton->click();
