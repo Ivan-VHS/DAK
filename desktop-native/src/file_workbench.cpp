@@ -21,6 +21,7 @@
 #include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
+#include <QSettings>
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -106,25 +107,71 @@ QStringList selectedPaths(QTableWidget *table)
     return paths;
 }
 
-void populateTable(QTableWidget *table, const QString &directory, QString *error)
+QStringList listDirectoryEntriesInternal(const QString &directory,
+                                         bool showHiddenFiles,
+                                         const QString &sortBy,
+                                         bool descending,
+                                         QString *error)
 {
-    table->setRowCount(0);
+    if (error) error->clear();
     const QFileInfo root(directory);
     if (!root.exists() || !root.isDir()) {
         if (error) *error = QStringLiteral("Select an existing folder first.");
-        return;
+        return {};
     }
 
-    const QFileInfoList entries = QDir(directory).entryInfoList(
-        QDir::Files | QDir::NoDotAndDotDot | QDir::NoSymLinks,
-        QDir::Name | QDir::IgnoreCase);
+    QDir::Filters filters = QDir::Files | QDir::NoDotAndDotDot | QDir::NoSymLinks;
+    if (showHiddenFiles) filters |= QDir::Hidden | QDir::System;
+
+    QDir::SortFlags sort = QDir::IgnoreCase;
+    if (sortBy == QStringLiteral("Дата изменения")) sort |= QDir::Time;
+    else if (sortBy == QStringLiteral("Размер")) sort |= QDir::Size;
+    else if (sortBy == QStringLiteral("Тип")) sort |= QDir::Type;
+    else sort |= QDir::Name;
+    if (descending) sort |= QDir::Reversed;
+
+    const QFileInfoList entries = QDir(directory).entryInfoList(filters, sort);
     if (entries.size() > kMaximumDirectoryEntries) {
         if (error) *error = QStringLiteral("Folder has more than %1 files. Narrow the selection before inspection.")
             .arg(kMaximumDirectoryEntries);
+        return {};
+    }
+
+    QStringList paths;
+    paths.reserve(entries.size());
+    for (const QFileInfo &info : entries) paths.push_back(info.absoluteFilePath());
+    return paths;
+}
+
+void populateTable(QTableWidget *table, const QString &directory, QString *error)
+{
+    table->setRowCount(0);
+    QSettings preferences(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Mora"));
+    const QString storedProfile = preferences.value(QStringLiteral("SettingsCenter/activeProfile"),
+        QStringLiteral("work")).toString();
+    const QStringList knownProfiles = { "home", "work", "development", "audio", "games", "travel", "presentation" };
+    const QString profile = knownProfiles.contains(storedProfile) ? storedProfile : QStringLiteral("work");
+    const QString prefix = QStringLiteral("SettingsCenter/profiles/") + profile + QLatin1Char('/');
+    const QString viewMode = preferences.value(prefix + QStringLiteral("storage.folderView"),
+        QStringLiteral("Подробности")).toString();
+    const QString sortBy = preferences.value(prefix + QStringLiteral("storage.folderSort"),
+        QStringLiteral("Имя")).toString();
+    const bool descending = preferences.value(prefix + QStringLiteral("storage.folderSortDirection"),
+        QStringLiteral("По возрастанию")).toString() == QStringLiteral("По убыванию");
+    const bool showHidden = preferences.value(prefix + QStringLiteral("storage.showHiddenFiles"), false).toBool();
+
+    QString listingError;
+    const QStringList paths = listDirectoryEntriesInternal(directory, showHidden, sortBy, descending, &listingError);
+    if (!listingError.isEmpty()) {
+        if (error) *error = listingError;
         return;
     }
 
-    for (const QFileInfo &info : entries) {
+    const bool details = viewMode != QStringLiteral("Список");
+    for (int column = 1; column < table->columnCount(); ++column) table->setColumnHidden(column, !details);
+
+    for (const QString &path : paths) {
+        const QFileInfo info(path);
         const int row = table->rowCount();
         table->insertRow(row);
         auto *name = new QTableWidgetItem(info.fileName());
@@ -230,6 +277,15 @@ void showRenamePreview(const QString &directory, const QStringList &paths, QWidg
 }
 
 } // namespace
+
+QStringList listDirectoryEntries(const QString &directory,
+                                 bool showHiddenFiles,
+                                 const QString &sortBy,
+                                 bool descending,
+                                 QString *error)
+{
+    return listDirectoryEntriesInternal(directory, showHiddenFiles, sortBy, descending, error);
+}
 
 RenamePlan buildRenamePlan(const QString &directory, const QStringList &sourcePaths,
                            const QString &prefix, const QString &suffix)

@@ -22,6 +22,12 @@ struct RenamePlan {
     bool isValid() const noexcept { return conflicts.isEmpty() && !entries.isEmpty(); }
 };
 
+QStringList listDirectoryEntries(const QString &directory,
+                                 bool showHiddenFiles,
+                                 const QString &sortBy,
+                                 bool descending,
+                                 QString *error = nullptr);
+
 RenamePlan buildRenamePlan(const QString &directory,
                            const QStringList &sourcePaths,
                            const QString &prefix,
