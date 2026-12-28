@@ -15,7 +15,7 @@ on:
     paths:
       - 'federation/repositories.v4.json'
       - 'tools/federate_repositories.py'
-      - 'tests/test_repository-federation.py'
+      - 'tests/test_repository_federation.py'
       - '.github/workflows/materialize-source-portfolio.yml'
   workflow_dispatch:
 
@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   materialize:
-    name: Copy all eight source trees into DAK
+    name: Copy all eleven peer source trees into DAK
     runs-on: ubuntu-latest
     steps:
       - name: Check out the DAK branch
@@ -48,7 +48,7 @@ jobs:
       - name: Validate source portfolio registry
         run: python tools/federate_repositories.py validate --json
 
-      - name: Materialize all tracked files directly in DAK
+      - name: Materialize all eleven peer repositories directly in DAK
         run: python tools/federate_repositories.py sync --json
 
       - name: Validate materialized source inventories
@@ -64,8 +64,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add source-portfolio federation/source-materialization.v4.json
           if git diff --cached --quiet; then
-            echo "All eight source trees are already materialized at their pins."
+            echo "All eleven peer source trees are already materialized at their pins."
             exit 0
           fi
-          git commit -m "chore: materialize all eight source repositories as DAK files"
+          git commit -m "chore: materialize all eleven peer repositories as DAK files"
           git push origin "HEAD:${BRANCH_NAME}"
