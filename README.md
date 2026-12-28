@@ -47,14 +47,14 @@ See docs/REPOSITORY_FEDERATION.md for source paths, synchronization behavior and
 
 **Architecture:** [DAK Sovereign 2027 integration standard](docs/DAK_SOVEREIGN_2027_INTEGRATION.md) · [System architecture](ARCHITECTURE.md)
 
-**Engineering workbench:** [C17 upgrade epoch harness](src/dak_upgrade/README.md) · portable rollback-core tests; Windows adds the Win32 visual harness.
+**System update:** [AUR transactional A/B update and recovery](aur/include/dak/aur/update.h) · durable boot-attempt journal · rollback retry.
 
 
 DAK is under active development. Boot, kernel, desktop and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A source tree being present in DAK does not by itself make its project a kernel feature or prove runtime integration.
 
 See the [DAK Three-Core Kernel Architecture v1](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md) for Platform Core, Execution & Trust Core, Device & I/O Fabric, and the complete 55-subsystem ownership map.
 
-**Explore:** [Architecture](ARCHITECTURE.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [DAK dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
+**Explore:** [Architecture](ARCHITECTURE.md) · [DAK OneCore: 55-subsystem single application](docs/DAK_ONECORE_55_SUBSYSTEM_APPLICATION_V1.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [DAK dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
 
 ## DAK platform-federation contracts
 
