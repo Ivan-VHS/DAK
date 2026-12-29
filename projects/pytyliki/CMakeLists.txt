@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(PytylikiProcessorWorkstation VERSION 0.8.0 LANGUAGES C)
+project(Pytyliki VERSION 0.8.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -41,10 +41,7 @@ if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
 
-if(WIN32)
-  add_executable(pytyliki-gui WIN32 src/win_gui.c)
-  target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
-endif()
+# The legacy Processor Systems Workstation Win32 form has been retired.
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core)
 target_sources(pytyliki PRIVATE src/division_cli.c)
@@ -74,13 +71,6 @@ if(BUILD_TESTING)
     PASS_REGULAR_EXPRESSION "\"measured_runs\":2")
 
   endif()
-  add_executable(pytyliki-ui-ux-40026-tests tests/test_ui_ux_40026.c)
-  target_include_directories(pytyliki-ui-ux-40026-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-  if(UNIX)
-    target_link_libraries(pytyliki-ui-ux-40026-tests PRIVATE m)
-  endif()
-  add_test(NAME ui-ux-codex-40026 COMMAND pytyliki-ui-ux-40026-tests)
-
   add_executable(pytyliki-interop-tests tests/test_interop.c)
   target_link_libraries(pytyliki-interop-tests PRIVATE pytyliki_ffi)
   add_test(NAME interop-abi-tests COMMAND pytyliki-interop-tests)
