@@ -1,0 +1,267 @@
+{
+  "schema": "kaskad.platform-capability-manifest/v1",
+  "product": {
+    "id": "kaskad-studio",
+    "name": "Kaskad Studio",
+    "positioning": "Integrated scientific-computing and research environment",
+    "design_principles": [
+      "local-first",
+      "reproducible-by-default",
+      "evidence-aware",
+      "Reaper-owned-domain-logic",
+      "capability-gated-acceleration",
+      "accessible-workspace"
+    ]
+  },
+  "status_legend": {
+    "implemented_existing": "Present in the inspected repository baseline with a documented implementation surface.",
+    "added_unverified": "Source added in this change; execution and conformance have not yet been verified in Kaskad CI.",
+    "specified": "Architecture and contract are defined; implementation is not shipped.",
+    "planned": "Roadmap item without a complete implementation contract."
+  },
+  "capabilities": [
+    {
+      "id": "k3-exact-core",
+      "name": "K3 exact finite arithmetic",
+      "domain": "mathematics",
+      "status": "implemented_existing",
+      "owner": "Reaper",
+      "evidence": [
+        "src/kaskad_k3",
+        "tests",
+        "vectors/k3-vectors.json"
+      ],
+      "boundary": "The current reference implementation is legacy Python and the migration policy is not complete; do not claim a fully native Reaper runtime."
+    },
+    {
+      "id": "research-evidence",
+      "name": "Research records and evidence boundaries",
+      "domain": "research",
+      "status": "implemented_existing",
+      "owner": "Kaskad research corpus",
+      "evidence": [
+        "docs/K3_CLAIM_REGISTRY.json",
+        "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md"
+      ],
+      "boundary": "A finite computation or passing software test does not automatically prove a theorem."
+    },
+    {
+      "id": "research-workbench",
+      "name": "Native read-only research workbench",
+      "domain": "desktop",
+      "status": "implemented_existing",
+      "owner": "C11 platform adapter",
+      "evidence": [
+        "native/research_workbench"
+      ],
+      "boundary": "This is not the full Kaskad Studio shell and does not edit records or execute proofs."
+    },
+    {
+      "id": "scientific-numeric-primitives",
+      "name": "Reaper scientific numerical primitives",
+      "domain": "numerics",
+      "status": "added_unverified",
+      "owner": "Reaper",
+      "source": "platform/reaper/scientific_numerics.rpr",
+      "boundary": "Scalar reductions and indexed matrix operations only; no complete array runtime, static type system or native backend parity is implied."
+    },
+    {
+      "id": "array-tensor-runtime",
+      "name": "Typed Array and Matrix Engine v1",
+      "domain": "core-computing",
+      "status": "added_unverified",
+      "owner": "Reaper",
+      "boundary": "Reaper-owned typed flat arrays with dtype, shape, rank and row-major layout; supports rank 1..8, validated construction/casts, flat and multidimensional indexing, update, reshape, rank-one slicing, flattening, elementwise operations, sum and dot. Storage is list-backed in the current Reaper runtime; no native typed buffer, zero-copy views, sparse formats, full broadcasting engine or backend performance claim.",
+      "evidence": [
+        "platform/reaper/typed_array_engine.rpr",
+        "platform/reaper/matrix_engine.rpr",
+        "platform/reaper/scientific_studio_smoke.rpr"
+      ]
+    },
+    {
+      "id": "linear-algebra",
+      "name": "Dense and Sparse Matrix Engines v1",
+      "domain": "numerics",
+      "status": "added_unverified",
+      "owner": "Reaper",
+      "boundary": "Dense row-major operations include matrix-vector and matrix-matrix products, transpose, row/column extraction, identity, trace, Frobenius norm squared, f64 partial-pivot determinant, solve and inverse. Sparse CSR v1 adds canonical descriptor validation, dense conversion, lookup, density, sparse addition, scaling and matrix-vector multiplication. Sparse direct solvers, QR/SVD/Cholesky/LU APIs, condition estimates, native sparse storage and optimized kernels are not implemented.",
+      "evidence": [
+        "platform/reaper/matrix_engine.rpr",
+        "platform/reaper/sparse_csr_engine.rpr",
+        "platform/reaper/scientific_studio_smoke.rpr"
+      ]
+    },
+    {
+      "id": "symbolic-computation",
+      "name": "Symbolic mathematics and assumptions",
+      "domain": "mathematics",
+      "status": "specified",
+      "owner": "Reaper",
+      "boundary": "Exact transformation rules must be separated from heuristic simplification and numeric approximation."
+    },
+    {
+      "id": "data-explorer",
+      "name": "Data import, inspection and transformation",
+      "domain": "data-science",
+      "status": "specified",
+      "owner": "Reaper",
+      "boundary": "Format adapters, schema inference, null semantics and lossy-conversion reporting remain to be implemented."
+    },
+    {
+      "id": "plot-studio",
+      "name": "Plot Scene and Native Plot Engine v1",
+      "domain": "visualization",
+      "status": "added_unverified",
+      "owner": "Reaper scene descriptors + C11 native renderer",
+      "boundary": "Reaper creates validated 2D line scene descriptors; C11 geometry implements finite series validation, bounds, screen mapping, hit-testing and nice ticks. Win32 GDI renders the first line plot. This is not a complete 3D plotting system.",
+      "evidence": [
+        "platform/reaper/plot_engine.rpr",
+        "native/studio/include/plot_engine.h",
+        "native/studio/src/plot_engine.c",
+        "native/studio/tests/test_plot_engine.c"
+      ]
+    },
+    {
+      "id": "notebook-workspace",
+      "name": "Reproducible notebooks and reports",
+      "domain": "research-operations",
+      "status": "specified",
+      "owner": "Reaper",
+      "boundary": "Cell dependency, execution ordering, cached outputs, invalidation and provenance contracts remain to be implemented."
+    },
+    {
+      "id": "workflow-canvas",
+      "name": "Typed visual workflow graph",
+      "domain": "automation",
+      "status": "specified",
+      "owner": "Reaper",
+      "boundary": "Graph validation, deterministic scheduling, cancellation and resource admission remain to be implemented."
+    },
+    {
+      "id": "numerical-analysis",
+      "name": "Numerical Runtime v1",
+      "domain": "numerics",
+      "status": "added_unverified",
+      "owner": "Reaper",
+      "boundary": "Finite-difference derivative/gradient, trapezoid/Simpson quadrature, bisection, Newton, scalar fixed-step RK4 and scalar adaptive Dormand-Prince 5(4) with embedded error control are present in Reaper source. Runtime smoke is the CI gate; vector ODE systems, stiff solvers, interval arithmetic and PDEs are not included.",
+      "evidence": [
+        "platform/reaper/numerical_runtime.rpr",
+        "platform/reaper/adaptive_ode_engine.rpr",
+        "platform/reaper/scientific_studio_smoke.rpr"
+      ]
+    },
+    {
+      "id": "optimization-statistics",
+      "name": "Statistics and least-squares analysis v1",
+      "domain": "data-science",
+      "status": "added_unverified",
+      "owner": "Reaper",
+      "boundary": "Stable online mean/variance moments, sample/population variance, paired covariance, and ordinary least-squares simple linear regression with R-squared and residual diagnostics are present. Distribution inference, hypothesis testing, confidence intervals, robust regression and general optimization remain unimplemented.",
+      "evidence": [
+        "platform/reaper/statistics_engine.rpr",
+        "platform/reaper/scientific_studio_smoke.rpr"
+      ]
+    },
+    {
+      "id": "signal-image-processing",
+      "name": "Signal and image processing",
+      "domain": "engineering",
+      "status": "specified",
+      "owner": "Reaper",
+      "boundary": "Sampling, units, boundary conditions, color spaces and transform conventions must be declared."
+    },
+    {
+      "id": "simulation-systems",
+      "name": "ODE/PDE, control and system simulation",
+      "domain": "engineering",
+      "status": "specified",
+      "owner": "Reaper",
+      "boundary": "Solver stability, stiffness, discretization, conservation and residual tests are required."
+    },
+    {
+      "id": "machine-learning",
+      "name": "Machine learning experiment environment",
+      "domain": "ai-ml",
+      "status": "planned",
+      "owner": "Reaper",
+      "boundary": "Training and inference backends must expose model provenance, determinism and device capabilities."
+    },
+    {
+      "id": "parallel-accelerators",
+      "name": "SIMD, parallel CPU and GPU execution providers",
+      "domain": "runtime",
+      "status": "planned",
+      "owner": "Native capability providers",
+      "boundary": "No acceleration is claimed until numerical parity, resource isolation and benchmark gates pass."
+    },
+    {
+      "id": "toolbox-packages",
+      "name": "Versioned toolbox and extension packages",
+      "domain": "extensibility",
+      "status": "specified",
+      "owner": "Reaper",
+      "boundary": "Requires package identity, dependency lock, signature/trust policy, API compatibility and reproducible resolution."
+    },
+    {
+      "id": "experiment-provenance",
+      "name": "Experiment history and reproducibility bundle",
+      "domain": "research-operations",
+      "status": "specified",
+      "owner": "Kaskad research corpus",
+      "boundary": "Must bind source hashes, data hashes, runtime, backend, parameters, precision, seed and outputs."
+    },
+    {
+      "id": "workspace-interchange-contracts",
+      "name": "Versioned project, dataset, workflow, notebook, experiment and plot schemas",
+      "domain": "platform",
+      "status": "specified",
+      "owner": "Kaskad platform contracts",
+      "evidence": [
+        "schemas/kaskad_project_v1.schema.json",
+        "schemas/kaskad_dataset_v1.schema.json",
+        "schemas/kaskad_workflow_v1.schema.json",
+        "schemas/kaskad_notebook_v1.schema.json",
+        "schemas/kaskad_experiment_v1.schema.json",
+        "schemas/kaskad_plot_v1.schema.json"
+      ],
+      "boundary": "Schemas define portable data contracts only; loaders, validators in CI, serializers and runtime services are not shipped."
+    },
+    {
+      "id": "native-studio-desktop",
+      "name": "Kaskad Studio native Win32 desktop host",
+      "domain": "desktop",
+      "status": "added_unverified",
+      "owner": "C11 Win32 platform adapter",
+      "evidence": [
+        "native/studio/src/studio_main.c",
+        "native/studio/CMakeLists.txt",
+        "native/studio/README.md"
+      ],
+      "boundary": "Native Win32 workspace provides Reaper source editor, open/save, CLI execution, CSV preview, 2D plotting and console. The Windows build is delegated to CI; no local Windows compiler/runtime was available for this session. Notebook cells, dockable layout, full data grid, 3D, project serialization and remote execution remain absent."
+    },
+    {
+      "id": "studio-ci",
+      "name": "Studio conformance and Windows build workflow",
+      "domain": "quality",
+      "status": "added_unverified",
+      "owner": "GitHub Actions",
+      "evidence": [
+        ".github/workflows/scientific-studio.yml"
+      ],
+      "boundary": "Pinned Reaper compatibility runner parses and executes the Reaper smoke source; Linux and Windows CMake jobs build native targets and run portable Plot Engine tests. Workflow result is the release gate, not a mathematical proof."
+    },
+    {
+      "id": "bounded-optimization",
+      "name": "Bounded scalar optimization v1",
+      "domain": "numerics",
+      "status": "added_unverified",
+      "owner": "Reaper",
+      "source": "platform/reaper/optimization_engine.rpr",
+      "boundary": "Golden-section minimization for a caller-supplied finite unimodal objective on a bounded scalar interval. Multidimensional, constrained, stochastic, gradient-based and non-smooth optimization are not implemented.",
+      "evidence": [
+        "platform/reaper/optimization_engine.rpr",
+        "platform/reaper/scientific_studio_smoke.rpr"
+      ]
+    }
+  ]
+}

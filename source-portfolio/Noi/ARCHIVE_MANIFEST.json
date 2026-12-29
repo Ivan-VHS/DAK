@@ -1,0 +1,97 @@
+{
+  "product": "Noi",
+  "version": "1.5.2",
+  "release_name": "Sovereign CineCore / Graphite & Champagne",
+  "created_date": "2026-12-28",
+  "archive_type": "consolidated source release with compact full-bleed video GUI, FFplay/FFmpeg playback, native C++20 helper, Reaper contracts, tests, resources and Windows build recipes",
+  "counts": {
+    "python_tests": 69,
+    "native_ctest": 1,
+    "ui_contract_invariants": 32,
+    "command_deck_actions": 399,
+    "top_navigation_workspaces": 6,
+    "inspector_pages": 5,
+    "tools_subpages": 5,
+    "contextual_rail_actions": 7,
+    "lut_categories": 15,
+    "lut_files": 150,
+    "standard_shader_resources": 12,
+    "focus_shader_resources": 3,
+    "safe_data_only_mods": 33,
+    "lens_profiles": 27,
+    "reaper_modules": 11,
+    "studio_function_groups": 4,
+    "registered_projects": 9,
+    "material_surfaces": 5,
+    "release_screenshots": 4,
+    "project_files": 365,
+    "interaction_pact_rules": 50,
+    "responsive_breakpoint_dp": 1180,
+    "tooltip_delay_ms": 400,
+    "critical_action_debounce_ms": 50,
+    "recent_commands": 3
+  },
+  "verification": {
+    "python_tests": "69 passed",
+    "asset_self_check": "passed; 15 LUT categories, 150 LUTs, 12 standard shaders, 27 lens profiles, 33 safe data-only mods",
+    "native_cpp20": "CMake Release build succeeded; CTest 1/1 passed",
+    "ui_contract": "32/32 passed",
+    "gui_smoke": "passed under Xvfb; full-client 16:9 stage; six workspaces; five inspector pages; five Tools subpages; seven contextual rail actions; frame-counter toggle verified",
+    "live_playback": "Generated MP4 with video and audio streams opened in the embedded FFplay surface; the rendered timecode advanced during capture. The Xvfb environment used a dummy audio device, so physical acoustic output is not certified here.",
+    "release_gate": "PASS WITH WARNINGS; no hard failures; optional local neural AI scale provider is not installed",
+    "release_artifacts": "Wheel and Debian package rebuilt; package contents, local Markdown references, metadata, and the complete SHA-256 inventory are checked by scripts/verify_release_artifacts.py.",
+    "windows_binary_status": "not built in this Linux environment; Windows PowerShell/PyInstaller/Inno Setup recipes included",
+    "github_mutations": "none; local source archive only",
+    "ui_theme": "graphite surfaces; semantic champagne active/focus; separate pending/warning/error roles",
+    "frame_counter": "optional, source-FPS-and-duration based, persisted, tested on/off; unknown source metadata is shown as unknown",
+    "native_scope": "C++20 helper core only; active frontend remains Tk/Canvas + FFplay/SDL; Reaper/Vulkan 1.3/HarfBuzz renderer is a future contract",
+    "linux_wheel": "rebuilt for 1.5.2 using local setuptools/wheel without network build isolation; package contents include 150 LUTs",
+    "linux_deb": "rebuilt for 1.5.2 with dpkg-deb; launcher and application metadata inspected",
+    "interaction_pact": "50 rules audited; statuses: 18 implemented, 20 partial, 2 platform-limited, 8 not-enabled, 2 requires-hardware",
+    "responsive_layout": "compact below 1180 dp; pinned inspector protects expanded mode",
+    "command_deck": "399 searchable actions; fuzzy search and recent 3 enabled"
+  },
+  "ui_architecture": {
+    "layer_base": "full-client video surface, source-aspect fitted",
+    "layer_overlay": "OSD, time feedback, buffering and persistent errors",
+    "layer_control": "floating header, metadata, seek, transport, volume and optional drawers",
+    "drawer_behavior": "queue and inspector are mutually exclusive floating overlays; neither changes video stage geometry",
+    "auto_hide_ms": 2400,
+    "timeline_hit_target_px": 44,
+    "playback_state_priority": [
+      "Error",
+      "Buffering",
+      "Paused",
+      "Playing"
+    ]
+  },
+  "capability_boundaries": [
+    "FFplay/FFmpeg owns demux, decode, presentation, audio output and A/V sync; MPV is not used.",
+    "Audio track selection, volume and A/V sync remain in Noi. Audio mastering and production effects are not part of Noi.",
+    "AI upscale is available only when a compatible local provider is installed; no model weights are bundled.",
+    "Scope artwork is a design preview, not measured waveform or vectorscope telemetry.",
+    "GPU, VRAM, thermal, frame-time and decode-latency metrics remain unknown without a real measurement adapter.",
+    "GLSL files are future compositor resources and are not represented as active FFplay shader passes.",
+    "The Tk/ttk GUI is the active frontend; the C++20 helper is not a complete standalone GUI replacement.",
+    "The Reaper/Vulkan 1.3/HarfBuzz renderer is a future backend contract, not a completed runtime.",
+    "Safe-area/camera-gate guides need a native transparent overlay above the SDL child and are not faked with decoder filters.",
+    "Official APCA, HDR compositor, OLED burn-in, ICC display and native screen-reader validation require calibrated target hardware/platform bridges."
+  ],
+  "windows_outputs_on_windows_runner": [
+    "dist/Noi/Noi.exe",
+    "dist/installer/Noi-Setup-1.5.2-x64.exe"
+  ],
+  "windows_binary_note": "No placeholder binaries are included. The Linux wheel and Debian package are built; Windows executable and installer must be built on a configured Windows x64 host with Python/Tk, a complete shared FFmpeg bin runtime and Inno Setup 6.",
+  "screenshots": [
+    "docs/screenshots/Noi-1.5.2-compact-player.png",
+    "docs/screenshots/Noi-1.5.2-tools-drawer.png",
+    "docs/screenshots/Noi-1.5.2-look-drawer.png",
+    "docs/screenshots/Noi-1.5.2-live-playback.png"
+  ],
+  "source_archive": "Noi 1.5.2 Sovereign CineCore: compact full-bleed video player; graphite/champagne semantic palette; 399 fuzzy actions; six workspaces; 50-rule interaction pact; optional factual frame counter; FFplay/FFmpeg playback; C++20 helper; Reaper contracts; verified Linux packages and Windows build recipes.",
+  "linux_artifacts": [
+    "release/Noi-1.5.2-amd64.deb",
+    "release/noi_video_player-1.5.2-py3-none-any.whl",
+    "release/README.md"
+  ]
+}

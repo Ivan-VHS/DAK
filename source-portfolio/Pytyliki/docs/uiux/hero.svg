@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
+<title id="t">PYTYLIKI — Silicon Instrument Lab</title><desc id="d">A precision silicon measurement instrument rendered as a dimensional concept illustration.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#050607"/><stop offset=".62" stop-color="#121619"/><stop offset="1" stop-color="#25292A"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#FFF5A3"/><stop offset=".3" stop-color="#FFE600"/><stop offset="1" stop-color="#A98D00"/></linearGradient>
+ <linearGradient id="chip" x2="1" y2="1"><stop stop-color="#3A4144"/><stop offset=".4" stop-color="#101416"/><stop offset="1" stop-color="#090B0C"/></linearGradient>
+ <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#FFE600"/><stop offset="1" stop-color="#756300"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9"/></filter>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#D4D7D5" stroke-opacity=".07"/></pattern>
+</defs>
+<rect width="1200" height="320" fill="url(#bg)"/><rect width="1200" height="320" fill="url(#grid)"/>
+<path d="M0 0H1200V5H0Z M0 315H1200V320H0Z" fill="#FFE600"/>
+<text x="60" y="52" fill="#FFE600" font-family="monospace" font-size="12" letter-spacing="3">SILICON TRACE / PROCESSOR LAB</text>
+<text x="56" y="135" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="78" font-weight="900" letter-spacing="-4">PYTYLIKI</text>
+<text x="60" y="176" fill="#FFE600" font-family="monospace" font-size="15" letter-spacing="2">C11 · HARDWARE DIAGNOSTICS</text>
+<text x="60" y="214" fill="#D7D9D5" font-family="Arial,sans-serif" font-size="16">Measured host facts. Bounded workloads. Repeatable evidence.</text>
+<path d="M60 243H660" stroke="#50585A" stroke-width="2"/><path d="M60 243H355" stroke="#FFE600" stroke-width="4"/>
+<text x="60" y="270" fill="#8B9291" font-family="monospace" font-size="10" letter-spacing="2">PROFILE / MEASURE / VERIFY / REPORT</text>
+<g transform="translate(735 28)">
+ <ellipse cx="220" cy="240" rx="205" ry="24" fill="#FFE600" opacity=".22" filter="url(#glow)"/>
+ <path d="M28 112L211 18L408 115L220 217Z" fill="#313B3C" stroke="#687273" stroke-width="2"/>
+ <path d="M28 112L220 217V265L28 160Z" fill="#131A1C" stroke="#4E5859" stroke-width="2"/>
+ <path d="M220 217L408 115V164L220 265Z" fill="#090E10" stroke="#4E5859" stroke-width="2"/>
+ <path d="M55 109L211 32L383 115L220 198Z" fill="url(#chip)" stroke="#FFE600" stroke-width="3"/>
+ <path d="M75 110L211 47L360 116L220 181Z" fill="#1C2426" stroke="#687273"/>
+ <path d="M103 109L211 61L332 117L220 166Z" fill="#101719" stroke="#FFE600" stroke-width="2"/>
+ <path d="M126 111L211 74L309 118L220 154Z" fill="#252E31" stroke="#899395" stroke-width="1.5"/>
+ <path d="M155 111L211 86L281 118L220 144Z" fill="#0B1113" stroke="#FFE600" stroke-width="2"/>
+ <text x="218" y="119" text-anchor="middle" fill="#FFE600" font-family="monospace" font-size="12" font-weight="bold">C11</text>
+ <g stroke="url(#gold)" stroke-width="4"><path d="M57 105L25 89M80 94L50 76M106 82L80 63M133 70L112 49M160 58L145 37M189 44L180 23M246 35L245 12M274 48L287 26M301 61L325 43M329 75L360 59M356 88L394 77"/></g>
+ <g stroke="#FFE600" stroke-width="2" opacity=".9"><path d="M26 236L26 196L86 166M47 252L47 217L102 188M405 226L405 187L351 158M382 248L382 208L328 180"/></g>
+ <path d="M432 68h30v22h-30zM450 178h40v28h-40z" fill="#11191A" stroke="#FFE600"/>
+ <path d="M438 80h18m-18 7h10M458 190h22m-22 8h14" stroke="#E7E9E5" stroke-width="2"/>
+ <path d="M18 285H470" stroke="#657071" stroke-width="1" stroke-dasharray="4 6"/>
+ <text x="20" y="303" fill="#A8B0AE" font-family="monospace" font-size="9" letter-spacing="2">PACKAGE 01 · LOCAL MEASUREMENTS</text>
+</g></svg>

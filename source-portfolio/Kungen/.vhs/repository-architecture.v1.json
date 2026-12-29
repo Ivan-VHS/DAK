@@ -1,0 +1,220 @@
+{
+  "product": "Kungen",
+  "primary_domain": "authored karate curriculum, technique catalogue, learning progression and educational publication",
+  "architecture_mode": "educational_system",
+  "core": {
+    "name": "Curriculum Atlas",
+    "responsibility": "Keep school identity, technique records, kata/bunkai relationships, lesson plans, progression and assessment in one coherent canonical handbook.",
+    "owner": "local_repository"
+  },
+  "layers": [
+    {
+      "id": "foundation",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "data/",
+        "docs/"
+      ],
+      "responsibility": "Canonical school identity, terminology, technique catalogue and teaching principles.",
+      "next_action": "Distinguish established terms from authored concepts."
+    },
+    {
+      "id": "contracts",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "docs/method/",
+        "docs/school/"
+      ],
+      "responsibility": "Technique-entry format, curriculum records, safety notes and assessment criteria.",
+      "next_action": "Define one content schema and versioned lesson/technique fields."
+    },
+    {
+      "id": "systems",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "docs/method/",
+        "data/"
+      ],
+      "responsibility": "Kihon, kata, bunkai, kumite, movement and progression knowledge systems.",
+      "next_action": "Map techniques and combinations to prerequisites and safety criteria."
+    },
+    {
+      "id": "frameworks",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "templates/",
+        "docs/"
+      ],
+      "responsibility": "Lesson, assessment, handbook and editorial templates.",
+      "next_action": "Treat templates as teaching structures, not curriculum content."
+    },
+    {
+      "id": "subroutines",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "tools/"
+      ],
+      "responsibility": "Content validation, cross-reference and publication preparation.",
+      "next_action": "Keep validation deterministic and report broken references."
+    },
+    {
+      "id": "applications",
+      "fit": "not_applicable",
+      "status": "not_applicable",
+      "path_anchors": [],
+      "responsibility": "No general software application is required for the curriculum itself.",
+      "next_action": "Do not create an artificial application layer."
+    },
+    {
+      "id": "tools",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "tools/",
+        "requirements.txt"
+      ],
+      "responsibility": "Handbook build, content quality and asset validation.",
+      "next_action": "Verify each tool against the current publishing workflow."
+    },
+    {
+      "id": "design",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "docs/design/",
+        "templates/"
+      ],
+      "responsibility": "School identity, diagrams, lesson cards, video and editorial assets.",
+      "next_action": "Keep the school identity distinct from portfolio branding."
+    },
+    {
+      "id": "coordination",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "mkdocs.yml",
+        "docs/"
+      ],
+      "responsibility": "Navigation, source references and handbook composition.",
+      "next_action": "Reflect the real curriculum hierarchy."
+    },
+    {
+      "id": "flagship",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "docs/",
+        "mkdocs.yml"
+      ],
+      "responsibility": "Digital handbook as learner/instructor experience.",
+      "next_action": "Verify clean docs build and cross-linked curriculum pages."
+    },
+    {
+      "id": "delivery",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "requirements.txt",
+        "mkdocs.yml",
+        "tools/"
+      ],
+      "responsibility": "Documentation build, validation, localization and release evidence.",
+      "next_action": "Add broken-link, missing-asset and content-schema checks."
+    }
+  ],
+  "integrations": [
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "direction": "incoming",
+      "artifact": "Structured documentation/workflow generation patterns",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "direction": "incoming",
+      "artifact": "No direct native dependency; generic quality principles only",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "direction": "incoming",
+      "artifact": "No device/driver domain overlap",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/VentuSample",
+      "direction": "incoming",
+      "artifact": "Audio assets only when explicitly authored for a lesson",
+      "transfer_mode": "reference_artifact",
+      "maturity": "reference_only",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/DAK",
+      "direction": "incoming",
+      "artifact": "No OS dependency; record platform targets only",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kaskad",
+      "direction": "incoming",
+      "artifact": "Claim/source/evidence discipline for factual teaching material",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Ynifed",
+      "direction": "incoming",
+      "artifact": "Versioned curriculum-change decisions and provenance",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/MEMENTO",
+      "direction": "incoming",
+      "artifact": "Optional lesson schedule and instructor follow-up references",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/SAM",
+      "direction": "incoming",
+      "artifact": "Reviewed documentation-release workflow patterns",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    }
+  ],
+  "guardrails": [
+    "Kungen is an educational/method repository, not a forced software monolith.",
+    "Distinguish established terminology, documented history and authored school material.",
+    "Safety, consent and progressive intensity govern partner practice.",
+    "A handbook build does not prove a teaching or grading process is implemented."
+  ],
+  "schema": "ivan-vhs.repository-architecture.v1",
+  "version": "1.0.0",
+  "portfolio": "Ivan-VHS",
+  "repository": "Ivan-VHS/Kungen",
+  "naming": {
+    "standard": "Ivan-VHS Naming Standard v1",
+    "wordmark": "Ivan-VHS",
+    "reserved_prefix": "VHS",
+    "preserve_domain_vocabulary": true
+  }
+}

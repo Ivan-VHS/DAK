@@ -1,0 +1,144 @@
+{
+  "schema": "project-atlas.v1",
+  "version": 1,
+  "repository": {
+    "name": "VentuSample",
+    "full_name": "Ivan-VHS/VentuSample",
+    "kind": "Offline audio workstation",
+    "subtitle": "Crate · Chop · Pocket · Arrange · Print"
+  },
+  "summary": "VentuSample turns seeded source material and bounded parameters into repeatable samples, arrangements, mixes and PCM exports. The same map connects generation, DSP, editing and delivery without implying a cloud or live-render service.",
+  "flow": [
+    {
+      "label": "Source",
+      "detail": "Select or import bounded audio material with explicit metadata."
+    },
+    {
+      "label": "Chop",
+      "detail": "Split source material into repeatable slices and takes."
+    },
+    {
+      "label": "Pocket",
+      "detail": "Reshape pitch, timing and sample placement."
+    },
+    {
+      "label": "Sound Design",
+      "detail": "Apply supported offline DSP and seeded effects routing."
+    },
+    {
+      "label": "Arrange and mix",
+      "detail": "Compose tracks, buses, sends and repeatable session state."
+    },
+    {
+      "label": "Print",
+      "detail": "Render PCM output and a versioned pack/session manifest."
+    }
+  ],
+  "modules": [
+    {
+      "id": "source",
+      "title": "Source catalog",
+      "layer": "Input",
+      "description": "Audio import, source identity and seed-aware session setup.",
+      "path": "docs/visual-atlas/IDENTITY.md"
+    },
+    {
+      "id": "chop",
+      "title": "Chop and Pocket",
+      "layer": "Sample editing",
+      "description": "Slice, resample and arrange repeatable sample material.",
+      "path": "docs/visual-atlas/IDENTITY.md"
+    },
+    {
+      "id": "dsp",
+      "title": "Offline DSP",
+      "layer": "Sound design",
+      "description": "Supported filters, saturation, compression and seeded effects routing.",
+      "path": "README.md"
+    },
+    {
+      "id": "session",
+      "title": "Arrangement and session",
+      "layer": "Production",
+      "description": "Tracks, buses, sends, alternate takes and versioned creative-session data.",
+      "path": "README.md"
+    },
+    {
+      "id": "print",
+      "title": "Analysis and export",
+      "layer": "Delivery",
+      "description": "Peak/RMS and loudness analysis, PCM16 WAV and pack-manifest output.",
+      "path": "README.md"
+    },
+    {
+      "id": "desktop",
+      "title": "Qt workstation",
+      "layer": "Presentation",
+      "description": "Optional desktop application profile over the portable core.",
+      "path": "README.md"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Product overview",
+      "path": "README.md",
+      "kind": "overview",
+      "note": "Deterministic generation, multitrack production and build profiles."
+    },
+    {
+      "label": "Visual identity and product map",
+      "path": "docs/visual-atlas/IDENTITY.md",
+      "kind": "identity",
+      "note": "The Crate / Chop / Print vocabulary and verified product surfaces."
+    },
+    {
+      "label": "Architecture",
+      "path": "ARCHITECTURE.md",
+      "kind": "architecture",
+      "note": "Core ownership and subsystem boundaries."
+    }
+  ],
+  "verification": [
+    {
+      "label": "Configure portable release",
+      "command": "cmake --preset portable-release",
+      "scope": "Configures the portable core without requiring the Qt workstation."
+    },
+    {
+      "label": "Build portable release",
+      "command": "cmake --build --preset portable-release --parallel 2",
+      "scope": "Builds the portable release profile."
+    },
+    {
+      "label": "Run tests",
+      "command": "ctest --preset portable-release",
+      "scope": "Runs the documented portable test preset."
+    }
+  ],
+  "boundaries": [
+    {
+      "title": "Deterministic offline product",
+      "detail": "The product map describes seeded, bounded, offline generation and processing; it does not claim cloud rendering or a live performance engine."
+    },
+    {
+      "title": "Desktop is a separate profile",
+      "detail": "The Qt workstation is a separate desktop build profile; optional VST3 hosting depends on the official Steinberg SDK."
+    },
+    {
+      "title": "Audio ownership stays here",
+      "detail": "Other repositories may orchestrate or consume rendered audio, but audio-production and DSP ownership remains in VentuSample."
+    }
+  ],
+  "ecosystem": [
+    {
+      "name": "Reaper",
+      "full_name": "Ivan-VHS/Reaper",
+      "role": "Can provide language/tooling integration; it does not duplicate the audio engine."
+    },
+    {
+      "name": "DIND",
+      "full_name": "Ivan-VHS/DIND",
+      "role": "Consumes a mastered VentuSample WAV in the documented short-anime delivery path."
+    }
+  ]
+}

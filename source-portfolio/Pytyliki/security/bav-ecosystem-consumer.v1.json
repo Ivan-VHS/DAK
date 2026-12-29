@@ -1,0 +1,53 @@
+{
+  "schema": "bav.ecosystem.consumer.v1",
+  "ecosystem": "Ivan-VHS",
+  "product": "BAV",
+  "owners": {
+    "endpoint_security": "Ivan-VHS/DAK",
+    "ecosystem_contract": "Ivan-VHS/Reaper",
+    "repository_policy": "Ivan-VHS/Reaper"
+  },
+  "contracts": {
+    "endpoint_bundle": "DAK.bav.security-bundle.v1",
+    "repository_report": "bav.security.report.v1",
+    "repository_policy": "beelzebul.security.v1",
+    "context_policy": "bav.red-sparrow-defender.v1"
+  },
+  "repository": "Ivan-VHS/Pytyliki",
+  "role": "native_adapter",
+  "components": [
+    {
+      "id": "repository.beelzebul-mirror",
+      "surface": "Existing 66-rule repository scanner and policy mirror",
+      "state": "implemented",
+      "mode": "read_only",
+      "evidence": "Must stay byte-identical to Reaper canonical policy."
+    },
+    {
+      "id": "windows.native-diagnostics",
+      "surface": "Windows-native diagnostics and bounded system utility checks",
+      "state": "partial",
+      "mode": "read_only",
+      "evidence": "BAV adapter integration is not yet implemented."
+    },
+    {
+      "id": "endpoint.bundle-consumer",
+      "surface": "DAK endpoint bundle compatibility metadata",
+      "state": "specified",
+      "mode": "read_only",
+      "evidence": "No standalone signature authority."
+    }
+  ],
+  "non_goals": [
+    "No new surveillance runtime.",
+    "No privileged driver enforcement without a separate ABI, threat model and tests."
+  ],
+  "forbidden_side_effects": [
+    "scanned_content_execution",
+    "sample_upload",
+    "silent_delete",
+    "unapproved_quarantine",
+    "covert_monitoring",
+    "secret_value_logging"
+  ]
+}

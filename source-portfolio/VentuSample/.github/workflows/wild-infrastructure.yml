@@ -1,0 +1,41 @@
+name: Wild Infrastructure acoustic evidence
+
+on:
+  pull_request:
+    paths:
+      - "integrations/reaper/wild_acoustic_evidence*.rpr"
+      - "docs/engineering/next10/wild-infrastructure.md"
+      - ".github/workflows/wild-infrastructure.yml"
+  push:
+    branches: [main, "feat/**", "integration/**"]
+    paths:
+      - "integrations/reaper/wild_acoustic_evidence*.rpr"
+      - "docs/engineering/next10/wild-infrastructure.md"
+      - ".github/workflows/wild-infrastructure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acoustic-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 8c84fd6c4213dddd174689d36f22bd7717eaccd3
+          path: _deps/Reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check and execute offline audio evidence contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check integrations/reaper/wild_acoustic_evidence.rpr
+          python -m reaper --check integrations/reaper/wild_acoustic_evidence_tests.rpr
+          python -m reaper integrations/reaper/wild_acoustic_evidence_tests.rpr | tee wild-ventusample.txt
+          grep -qx "VENTUSAMPLE_WILD_ACOUSTIC_EVIDENCE:PASS" wild-ventusample.txt

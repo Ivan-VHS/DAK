@@ -1,0 +1,415 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/axiom-probabilistic-value.v1.schema.json",
+  "title": "AXIOM Probabilistic Value v1",
+  "description": "A typed probabilistic-value and provenance record. Shape validation is not validation of a physical model or a probability law.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "value_id",
+    "quantity",
+    "distribution",
+    "uncertainty",
+    "epistemic_status",
+    "provenance",
+    "interval_evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "axiom.probabilistic-value/v1"
+    },
+    "value_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "quantity": {
+      "$ref": "#/$defs/quantity"
+    },
+    "distribution": {
+      "$ref": "#/$defs/distribution"
+    },
+    "uncertainty": {
+      "$ref": "#/$defs/uncertainty"
+    },
+    "epistemic_status": {
+      "enum": [
+        "measured",
+        "estimated",
+        "assumed",
+        "simulated",
+        "derived",
+        "unknown"
+      ]
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "interval_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/intervalEvidence"
+      }
+    },
+    "precision_budget": {
+      "$ref": "#/$defs/precisionBudget"
+    }
+  },
+  "$defs": {
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "parameters",
+        "mean",
+        "variance"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "normal",
+            "uniform",
+            "empirical",
+            "discrete",
+            "convolution",
+            "moment_only",
+            "unknown",
+            "degenerate"
+          ]
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "mean": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "variance": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "support": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "parameter_units": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "family": {
+                "const": "normal"
+              }
+            },
+            "required": [
+              "family"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mean": {
+                "type": "number"
+              },
+              "variance": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "family": {
+                "const": "degenerate"
+              }
+            },
+            "required": [
+              "family"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mean": {
+                "type": "number"
+              },
+              "variance": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "assumptions"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "aleatory",
+            "epistemic",
+            "mixed",
+            "unclassified"
+          ]
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dependence_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "covariance_group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_revision",
+        "model_id",
+        "model_version",
+        "parent_value_ids",
+        "observed_at_utc"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parent_value_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "observed_at_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "dataset_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "intervalEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "lower",
+        "upper",
+        "level",
+        "method",
+        "method_version",
+        "assumptions",
+        "source_revision"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "confidence",
+            "credible",
+            "prediction",
+            "coverage",
+            "engineering-bound",
+            "deterministic-bound"
+          ]
+        },
+        "lower": {
+          "type": "number"
+        },
+        "upper": {
+          "type": "number"
+        },
+        "level": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "confidence",
+                  "credible",
+                  "prediction",
+                  "coverage"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "level": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "engineering-bound",
+                  "deterministic-bound"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "level": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "precisionBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier",
+        "target_error",
+        "max_operations",
+        "stop_rule"
+      ],
+      "properties": {
+        "tier": {
+          "enum": [
+            "rough",
+            "standard",
+            "critical"
+          ]
+        },
+        "target_error": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_operations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stop_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

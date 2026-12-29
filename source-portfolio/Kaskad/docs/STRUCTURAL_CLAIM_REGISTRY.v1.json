@@ -1,0 +1,681 @@
+{
+  "schema_version": "1.0.0",
+  "schema": "schemas/kaskad-structural-claim-registry.v1.schema.json",
+  "project": "Kaskad",
+  "theory_id": "KASKAD-SIT",
+  "theory": "Структурные инварианты и преобразования Kaskad",
+  "theory_version": "0.1.0",
+  "source_document": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+  "mathematical_profile": {
+    "logic": "classical_first_order_as_expository_profile",
+    "machine_checked_proof": "not_claimed",
+    "consistency_status": "not_established_by_machine_checked_model",
+    "k3_compatibility": "separate_module_does_not_modify_K3_axioms_or_notation",
+    "notation_scope": "KASKAD-SIT-local"
+  },
+  "status_vocabulary": [
+    "definition",
+    "axiom",
+    "proof_written_pending_independent_review",
+    "open_hypothesis",
+    "counterexample"
+  ],
+  "verification_protocol": [
+    "typed_objects_and_domains",
+    "explicit_assumptions_and_quantifiers",
+    "labelled_unions_and_coincidences",
+    "directed_differences_and_multiplicities",
+    "spectral_invariants_where_applicable",
+    "involutions_and_symmetries_where_applicable",
+    "dependency_graph_and_cycle_check",
+    "notation_collision_check",
+    "edge_cases_and_counterexamples",
+    "computational_scope_and_proof_boundary",
+    "independent_review_provenance"
+  ],
+  "review_policy": {
+    "independent_review": "not_recorded_unless_reviewer_date_and_scope_are_supplied",
+    "proof_assistant": "no_machine_checked_proof_is_claimed",
+    "computation": "finite_checks_and_CI_do_not_upgrade_universal_claims_to_theorems",
+    "theory_consistency": "no global consistency proof is claimed"
+  },
+  "claims": [
+    {
+      "id": "KSIT-DEF-001",
+      "kind": "definition",
+      "statement": "Структурная система есть типизированный кортеж (X, R, O, Phi, Ax) с объявленными носителями, отношениями, операциями, характеристиками и аксиоматическим блоком.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§2.1; §3",
+      "dependencies": [],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-002",
+      "kind": "definition",
+      "statement": "Многосортная сигнатура SIT различает объекты, носители, индексы, отношения, операторы, мультимножества, конечные графы, матрицы и утверждения.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§2.1",
+      "dependencies": [],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-003",
+      "kind": "definition",
+      "statement": "Типизированное отношение R между сортами A и B является подмножеством A x B; направление аргументов сохраняется.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§3; аксиома SIT-A2",
+      "dependencies": [
+        "KSIT-DEF-002"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-004",
+      "kind": "definition",
+      "statement": "Частичный оператор T задаётся областью D_T, типом результата и условиями существования результата.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§3; аксиома SIT-A3",
+      "dependencies": [
+        "KSIT-DEF-002"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-005",
+      "kind": "definition",
+      "statement": "Размеченное объединение X^sharp семейства (X_i) равно дизъюнктному объединению пар (i,x), а pi(i,x)=x является отображением забывания метки.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§4",
+      "dependencies": [
+        "KSIT-DEF-001",
+        "KSIT-DEF-002"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-006",
+      "kind": "definition",
+      "statement": "Кратность представления m_X(u) есть число размеченных представителей u в X^sharp и равна сумме индикаторов принадлежности u множествам X_i.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§4",
+      "dependencies": [
+        "KSIT-DEF-005"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-007",
+      "kind": "definition",
+      "statement": "Направленная разность множеств Delta_ij определяется как X_i без X_j и не отождествляется с Delta_ji.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§5.1",
+      "dependencies": [
+        "KSIT-DEF-001"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-008",
+      "kind": "definition",
+      "statement": "Для функций кратности m_i и m_j положительная направленная разность mu_ij(u)=max(m_i(u)-m_j(u),0).",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§5.2",
+      "dependencies": [
+        "KSIT-DEF-006",
+        "KSIT-DEF-007"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-009",
+      "kind": "definition",
+      "statement": "Конечный ориентированный взвешенный граф задаётся конечными множествами вершин и рёбер и весовой функцией; после фиксации порядка вершин строится матрица смежности M_G.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§6.1",
+      "dependencies": [
+        "KSIT-DEF-002",
+        "KSIT-DEF-003"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-010",
+      "kind": "definition",
+      "statement": "Для вещественных симметричных матриц равного размера D_sp есть сумма абсолютных разностей упорядоченных собственных значений; она задаёт псевдометрику на матрицах.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§6.2; §6.3",
+      "dependencies": [
+        "KSIT-DEF-009"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-011",
+      "kind": "definition",
+      "statement": "Инволюция J на X есть отображение с J(J(x))=x; F_J есть множество её неподвижных точек.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§7",
+      "dependencies": [
+        "KSIT-DEF-001",
+        "KSIT-DEF-004"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-012",
+      "kind": "definition",
+      "statement": "Отношение эквивалентности является рефлексивным, симметричным и транзитивным; [x]_~ обозначает класс эквивалентности.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§8",
+      "dependencies": [
+        "KSIT-DEF-003"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-013",
+      "kind": "definition",
+      "statement": "Граф доказательных зависимостей D=(P,E_D) имеет ребро p_i -> p_j, если p_j использует p_i как зависимость.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§9",
+      "dependencies": [
+        "KSIT-DEF-001",
+        "KSIT-DEF-003"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-014",
+      "kind": "definition",
+      "statement": "Оператор замыкания cl на P(U) обширен, монотонен и идемпотентен; оператор эволюционного шага F может быть лишь обширным и требует отдельной спецификации.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§10",
+      "dependencies": [
+        "KSIT-DEF-004"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-DEF-015",
+      "kind": "definition",
+      "statement": "Вектор качества Q(S) хранит независимые координаты типизации, областей, нотации, зависимостей, доказательств, контрпримеров и воспроизводимости.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§15",
+      "dependencies": [
+        "KSIT-DEF-001"
+      ],
+      "evidence_status": "definition",
+      "independent_review": "not_applicable_definition"
+    },
+    {
+      "id": "KSIT-AX-001",
+      "kind": "axiom",
+      "statement": "Объекты используются только внутри объявленного носителя соответствующего сорта.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "Аксиома SIT-A1",
+      "dependencies": [
+        "KSIT-DEF-001",
+        "KSIT-DEF-002"
+      ],
+      "evidence_status": "axiom",
+      "independent_review": "not_applicable_axiom"
+    },
+    {
+      "id": "KSIT-AX-002",
+      "kind": "axiom",
+      "statement": "Каждое отношение имеет объявленные исходный и целевой сорта; его направление не меняется без дополнительного условия.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "Аксиома SIT-A2",
+      "dependencies": [
+        "KSIT-DEF-003"
+      ],
+      "evidence_status": "axiom",
+      "independent_review": "not_applicable_axiom"
+    },
+    {
+      "id": "KSIT-AX-003",
+      "kind": "axiom",
+      "statement": "Каждая операция имеет объявленные типы, область определения и условия существования результата.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "Аксиома SIT-A3",
+      "dependencies": [
+        "KSIT-DEF-004"
+      ],
+      "evidence_status": "axiom",
+      "independent_review": "not_applicable_axiom"
+    },
+    {
+      "id": "KSIT-AX-004",
+      "kind": "axiom",
+      "statement": "Равенство сравнивает объекты одного объявленного сорта; совпадение частичных характеристик не влечёт тождества объектов.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "Аксиома SIT-A4",
+      "dependencies": [
+        "KSIT-DEF-001",
+        "KSIT-DEF-002"
+      ],
+      "evidence_status": "axiom",
+      "independent_review": "not_applicable_axiom"
+    },
+    {
+      "id": "KSIT-THM-001",
+      "kind": "theorem",
+      "statement": "Для конечного индексированного семейства конечных множеств |X^sharp| = sum_i |X_i| = sum_u m_X(u).",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§4; доказательство подсчётом волокон pi",
+      "dependencies": [
+        "KSIT-DEF-005",
+        "KSIT-DEF-006"
+      ],
+      "evidence_status": "proof_written_pending_independent_review",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Конечное семейство конечных множеств в универсуме U.",
+        "assumptions": [
+          "Множества X_i конечны; индексное множество I конечно; кратность считается по размеченным парам."
+        ],
+        "boundary": "Не распространяется на неоговорённые бесконечные кардинальные суммы; здесь используется конечный подсчёт."
+      },
+      "verification": {
+        "typed_objects": "checked_in_written_formulation",
+        "assumptions_and_domain": "checked_in_written_formulation",
+        "dependency_graph": "registered_in_claim_registry",
+        "notation_collisions": "checked_within_KASKAD_SIT; cross_theory_scope_is_explicit",
+        "labelled_unions_and_coincidences": "checked_where_applicable",
+        "directed_multiplicities": "checked_where_applicable",
+        "spectral_invariants": "checked_where_applicable",
+        "involutions_and_symmetries": "checked_where_applicable",
+        "edge_cases_and_counterexamples": "recorded_in_theory_document",
+        "independent_review": "not_recorded",
+        "computational_scope": "no_machine_proof_claimed"
+      },
+      "verification_note": "Доказательство записано в указанном разделе. Протокол Kaskad заполнен на уровне рукописной проверки; независимая проверка и machine-checked proof не зарегистрированы."
+    },
+    {
+      "id": "KSIT-THM-002",
+      "kind": "theorem",
+      "statement": "Для конечных множеств X_i и X_j выполняется |X_i|-|X_j| = |Delta_ij|-|Delta_ji|, где Delta_ij и Delta_ji являются противоположно направленными разностями.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§5.1; разбиение каждого множества на пересечение и направленную разность",
+      "dependencies": [
+        "KSIT-DEF-007"
+      ],
+      "evidence_status": "proof_written_pending_independent_review",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Две конечные подмножества одного универсума.",
+        "assumptions": [
+          "X_i и X_j конечны; Delta_ij=X_i\\\\X_j; Delta_ji=X_j\\\\X_i."
+        ],
+        "boundary": "Формула не утверждает равенства направленных разностей; при бесконечных множествах разность мощностей требует отдельной кардинальной постановки."
+      },
+      "verification": {
+        "typed_objects": "checked_in_written_formulation",
+        "assumptions_and_domain": "checked_in_written_formulation",
+        "dependency_graph": "registered_in_claim_registry",
+        "notation_collisions": "checked_within_KASKAD_SIT; cross_theory_scope_is_explicit",
+        "labelled_unions_and_coincidences": "checked_where_applicable",
+        "directed_multiplicities": "checked_where_applicable",
+        "spectral_invariants": "checked_where_applicable",
+        "involutions_and_symmetries": "checked_where_applicable",
+        "edge_cases_and_counterexamples": "recorded_in_theory_document",
+        "independent_review": "not_recorded",
+        "computational_scope": "no_machine_proof_claimed"
+      },
+      "verification_note": "Доказательство записано в указанном разделе. Протокол Kaskad заполнен на уровне рукописной проверки; независимая проверка и machine-checked proof не зарегистрированы."
+    },
+    {
+      "id": "KSIT-THM-003",
+      "kind": "theorem",
+      "statement": "Для конечных мультимножеств разность суммарных кратностей равна разности размеров положительных направленных разностей: sum_u mu_ij(u)-sum_u mu_ji(u)=sum_u m_i(u)-sum_u m_j(u).",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§5.2; поточечное тождество положительной части",
+      "dependencies": [
+        "KSIT-DEF-006",
+        "KSIT-DEF-008"
+      ],
+      "evidence_status": "proof_written_pending_independent_review",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Функции кратности m_i,m_j с конечным носителем U.",
+        "assumptions": [
+          "m_i,m_j принимают значения в N_0; mu_ij(u)=max(m_i(u)-m_j(u),0); суммирование ведётся по объединению конечных носителей."
+        ],
+        "boundary": "Обычные множества являются частным случаем кратностей 0 или 1; мультимножества не теряют повторений."
+      },
+      "verification": {
+        "typed_objects": "checked_in_written_formulation",
+        "assumptions_and_domain": "checked_in_written_formulation",
+        "dependency_graph": "registered_in_claim_registry",
+        "notation_collisions": "checked_within_KASKAD_SIT; cross_theory_scope_is_explicit",
+        "labelled_unions_and_coincidences": "checked_where_applicable",
+        "directed_multiplicities": "checked_where_applicable",
+        "spectral_invariants": "checked_where_applicable",
+        "involutions_and_symmetries": "checked_where_applicable",
+        "edge_cases_and_counterexamples": "recorded_in_theory_document",
+        "independent_review": "not_recorded",
+        "computational_scope": "no_machine_proof_claimed"
+      },
+      "verification_note": "Доказательство записано в указанном разделе. Протокол Kaskad заполнен на уровне рукописной проверки; независимая проверка и machine-checked proof не зарегистрированы."
+    },
+    {
+      "id": "KSIT-THM-004",
+      "kind": "theorem",
+      "statement": "Для инволюции J на конечном X множество X распадается в дизъюнктное объединение F_J и двухэлементных орбит; следовательно |X|=|F_J|+2q.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§7; разложение на орбиты действия группы C_2",
+      "dependencies": [
+        "KSIT-DEF-011"
+      ],
+      "evidence_status": "proof_written_pending_independent_review",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Конечное множество X и отображение J:X->X.",
+        "assumptions": [
+          "J∘J=id_X; q — число орбит размера 2."
+        ],
+        "boundary": "Равенство не утверждает, что F_J непусто; для свободной инволюции |X| чётно."
+      },
+      "verification": {
+        "typed_objects": "checked_in_written_formulation",
+        "assumptions_and_domain": "checked_in_written_formulation",
+        "dependency_graph": "registered_in_claim_registry",
+        "notation_collisions": "checked_within_KASKAD_SIT; cross_theory_scope_is_explicit",
+        "labelled_unions_and_coincidences": "checked_where_applicable",
+        "directed_multiplicities": "checked_where_applicable",
+        "spectral_invariants": "checked_where_applicable",
+        "involutions_and_symmetries": "checked_where_applicable",
+        "edge_cases_and_counterexamples": "recorded_in_theory_document",
+        "independent_review": "not_recorded",
+        "computational_scope": "no_machine_proof_claimed"
+      },
+      "verification_note": "Доказательство записано в указанном разделе. Протокол Kaskad заполнен на уровне рукописной проверки; независимая проверка и machine-checked proof не зарегистрированы."
+    },
+    {
+      "id": "KSIT-THM-005",
+      "kind": "theorem",
+      "statement": "Если M'=Pi M Pi^{-1} для обратимой перестановочной матрицы Pi, то характеристические многочлены, спектры с алгебраическими кратностями, следы и определители M и M' совпадают.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§7; §11.1; инвариантность определителя при подобии",
+      "dependencies": [
+        "KSIT-DEF-009",
+        "KSIT-DEF-010",
+        "KSIT-DEF-011"
+      ],
+      "evidence_status": "proof_written_pending_independent_review",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Квадратные матрицы одного размера над R или C и матрица перестановки Pi.",
+        "assumptions": [
+          "Pi^{-1} существует; M' является сопряжением M той же перестановкой."
+        ],
+        "boundary": "Спектральная инвариантность не означает равенства матриц или полноты спектральных инвариантов для исходных графов."
+      },
+      "verification": {
+        "typed_objects": "checked_in_written_formulation",
+        "assumptions_and_domain": "checked_in_written_formulation",
+        "dependency_graph": "registered_in_claim_registry",
+        "notation_collisions": "checked_within_KASKAD_SIT; cross_theory_scope_is_explicit",
+        "labelled_unions_and_coincidences": "checked_where_applicable",
+        "directed_multiplicities": "checked_where_applicable",
+        "spectral_invariants": "checked_where_applicable",
+        "involutions_and_symmetries": "checked_where_applicable",
+        "edge_cases_and_counterexamples": "recorded_in_theory_document",
+        "independent_review": "not_recorded",
+        "computational_scope": "no_machine_proof_claimed"
+      },
+      "verification_note": "Доказательство записано в указанном разделе. Протокол Kaskad заполнен на уровне рукописной проверки; независимая проверка и machine-checked proof не зарегистрированы."
+    },
+    {
+      "id": "KSIT-THM-006",
+      "kind": "theorem",
+      "statement": "Каждый конечный ориентированный ациклический граф допускает топологическую сортировку, в которой начало каждого ребра расположено раньше его конца.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§9.1; индуктивное удаление вершины нулевой входящей степени",
+      "dependencies": [
+        "KSIT-DEF-013"
+      ],
+      "evidence_status": "proof_written_pending_independent_review",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Конечный ориентированный граф (V,E).",
+        "assumptions": [
+          "В графе нет ориентированных циклов."
+        ],
+        "boundary": "Топологический порядок подтверждает ацикличность именно зарегистрированного графа; он не проверяет семантическую полноту списка зависимостей."
+      },
+      "verification": {
+        "typed_objects": "checked_in_written_formulation",
+        "assumptions_and_domain": "checked_in_written_formulation",
+        "dependency_graph": "registered_in_claim_registry",
+        "notation_collisions": "checked_within_KASKAD_SIT; cross_theory_scope_is_explicit",
+        "labelled_unions_and_coincidences": "checked_where_applicable",
+        "directed_multiplicities": "checked_where_applicable",
+        "spectral_invariants": "checked_where_applicable",
+        "involutions_and_symmetries": "checked_where_applicable",
+        "edge_cases_and_counterexamples": "recorded_in_theory_document",
+        "independent_review": "not_recorded",
+        "computational_scope": "no_machine_proof_claimed"
+      },
+      "verification_note": "Доказательство записано в указанном разделе. Протокол Kaskad заполнен на уровне рукописной проверки; независимая проверка и machine-checked proof не зарегистрированы."
+    },
+    {
+      "id": "KSIT-THM-007",
+      "kind": "theorem",
+      "statement": "Для конечного U и обширного F:P(U)->P(U) последовательность A_(n+1)=F(A_n) стабилизируется не позднее чем после |U|-|A_0| строгих увеличений.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§10; монотонное возрастание мощности конечных подмножеств",
+      "dependencies": [
+        "KSIT-DEF-014"
+      ],
+      "evidence_status": "proof_written_pending_independent_review",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Конечное множество U, A_0 subseteq U, отображение F:P(U)->P(U).",
+        "assumptions": [
+          "F обширен: A subseteq F(A); последовательность строится точной итерацией F."
+        ],
+        "boundary": "Монотонность F не требуется для этой конкретной цепи; без обширности конечная стабилизация не гарантируется. Теорема не доказывает оптимальность неподвижной точки."
+      },
+      "verification": {
+        "typed_objects": "checked_in_written_formulation",
+        "assumptions_and_domain": "checked_in_written_formulation",
+        "dependency_graph": "registered_in_claim_registry",
+        "notation_collisions": "checked_within_KASKAD_SIT; cross_theory_scope_is_explicit",
+        "labelled_unions_and_coincidences": "checked_where_applicable",
+        "directed_multiplicities": "checked_where_applicable",
+        "spectral_invariants": "checked_where_applicable",
+        "involutions_and_symmetries": "checked_where_applicable",
+        "edge_cases_and_counterexamples": "recorded_in_theory_document",
+        "independent_review": "not_recorded",
+        "computational_scope": "no_machine_proof_claimed"
+      },
+      "verification_note": "Доказательство записано в указанном разделе. Протокол Kaskad заполнен на уровне рукописной проверки; независимая проверка и machine-checked proof не зарегистрированы."
+    },
+    {
+      "id": "KSIT-THM-008",
+      "kind": "theorem",
+      "statement": "D_sp на вещественных симметричных матрицах фиксированного размера является псевдометрикой: она неотрицательна, симметрична, удовлетворяет неравенству треугольника и равна нулю тогда и только тогда, когда спектры совпадают.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§6.2; L1-псевдометрика образов упорядоченных спектров",
+      "dependencies": [
+        "KSIT-DEF-010"
+      ],
+      "evidence_status": "proof_written_pending_independent_review",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Вещественные симметричные матрицы M,N,P одинаковой размерности.",
+        "assumptions": [
+          "Собственные значения вещественны и упорядочены неубывающе; D_sp определяется как сумма попарных абсолютных разностей."
+        ],
+        "boundary": "Не является метрикой на самих матрицах: разные матрицы могут быть изоспектральными. На классах по равенству спектров индуцируется метрика."
+      },
+      "verification": {
+        "typed_objects": "checked_in_written_formulation",
+        "assumptions_and_domain": "checked_in_written_formulation",
+        "dependency_graph": "registered_in_claim_registry",
+        "notation_collisions": "checked_within_KASKAD_SIT; cross_theory_scope_is_explicit",
+        "labelled_unions_and_coincidences": "checked_where_applicable",
+        "directed_multiplicities": "checked_where_applicable",
+        "spectral_invariants": "checked_where_applicable",
+        "involutions_and_symmetries": "checked_where_applicable",
+        "edge_cases_and_counterexamples": "recorded_in_theory_document",
+        "independent_review": "not_recorded",
+        "computational_scope": "no_machine_proof_claimed"
+      },
+      "verification_note": "Доказательство записано в указанном разделе. Протокол Kaskad заполнен на уровне рукописной проверки; независимая проверка и machine-checked proof не зарегистрированы."
+    },
+    {
+      "id": "KSIT-THM-009",
+      "kind": "theorem",
+      "statement": "При согласованном сопряжении J'=sigma J sigma^{-1} и M'=Pi M Pi^{-1} число неподвижных точек J и спектр M сохраняются.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§11.1; композиция результатов о сопряжении",
+      "dependencies": [
+        "KSIT-THM-004",
+        "KSIT-THM-005"
+      ],
+      "evidence_status": "proof_written_pending_independent_review",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Конечный носитель X, инволюция J, биекция sigma и согласованная перестановочная матрица Pi.",
+        "assumptions": [
+          "J'=sigma J sigma^{-1}; M'=Pi M Pi^{-1}; матричная перенумерация соответствует sigma."
+        ],
+        "boundary": "Теорема относится только к согласованному переименованию всех связанных структурных данных."
+      },
+      "verification": {
+        "typed_objects": "checked_in_written_formulation",
+        "assumptions_and_domain": "checked_in_written_formulation",
+        "dependency_graph": "registered_in_claim_registry",
+        "notation_collisions": "checked_within_KASKAD_SIT; cross_theory_scope_is_explicit",
+        "labelled_unions_and_coincidences": "checked_where_applicable",
+        "directed_multiplicities": "checked_where_applicable",
+        "spectral_invariants": "checked_where_applicable",
+        "involutions_and_symmetries": "checked_where_applicable",
+        "edge_cases_and_counterexamples": "recorded_in_theory_document",
+        "independent_review": "not_recorded",
+        "computational_scope": "no_machine_proof_claimed"
+      },
+      "verification_note": "Доказательство записано в указанном разделе. Протокол Kaskad заполнен на уровне рукописной проверки; независимая проверка и machine-checked proof не зарегистрированы."
+    },
+    {
+      "id": "KSIT-HYP-001",
+      "kind": "hypothesis",
+      "statement": "Для отдельных заранее ограниченных семейств структур может существовать конечный набор дополнительных внутренних инвариантов, который классифицирует структуры с точностью до заданного изоморфизма.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§16; открытая задача 1",
+      "dependencies": [
+        "KSIT-DEF-010",
+        "KSIT-DEF-012"
+      ],
+      "evidence_status": "open_hypothesis",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Отдельные классы конечных графов или матрично представимых структур.",
+        "assumptions": [
+          "Класс структур должен быть явно ограничен.",
+          "Тип изоморфизма фиксируется до формулировки."
+        ],
+        "boundary": "Не утверждается для всех конечных графов или всех матриц."
+      },
+      "verification_note": "Открытая исследовательская гипотеза; доказательство и контрпример для заданного класса не зарегистрированы."
+    },
+    {
+      "id": "KSIT-HYP-002",
+      "kind": "hypothesis",
+      "statement": "Некоторые типизированные локальные инварианты могут совместно определять глобальную структуру в специально ограниченных классах моделей.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§16; открытая задача 5",
+      "dependencies": [
+        "KSIT-DEF-001",
+        "KSIT-DEF-015"
+      ],
+      "evidence_status": "open_hypothesis",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Классы моделей с заранее заданными локальными ограничениями.",
+        "assumptions": [
+          "Набор инвариантов и класс моделей объявлены до доказательства."
+        ],
+        "boundary": "Не переносится на произвольные структуры."
+      },
+      "verification_note": "Открытая задача; универсальность и полнота набора инвариантов не установлены."
+    },
+    {
+      "id": "KSIT-CTR-001",
+      "kind": "counterexample",
+      "statement": "Однонаправленное отношение {(a,b)} является контрпримером утверждению, что всякое отношение автоматически симметрично.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§12; контрпример 12.3",
+      "dependencies": [
+        "KSIT-DEF-003"
+      ],
+      "evidence_status": "counterexample",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Носитель {a,b}, бинарное отношение R={(a,b)}.",
+        "assumptions": [
+          "a и b различны."
+        ],
+        "boundary": "Опровергается автоматическая симметрия произвольного отношения, а не свойства специально объявленных симметричных отношений."
+      },
+      "witness": "R(a,b) истинно, R(b,a) ложно."
+    },
+    {
+      "id": "KSIT-CTR-002",
+      "kind": "counterexample",
+      "statement": "Различные матрицы diag(1,2) и diag(2,1) имеют одинаковый спектр, поэтому спектр не является инъективным отображением на множестве матриц.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§12; контрпример 12.4",
+      "dependencies": [
+        "KSIT-DEF-010"
+      ],
+      "evidence_status": "counterexample",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Вещественные матрицы 2x2.",
+        "assumptions": [
+          "Матрицы сравниваются как упорядоченные массивы элементов."
+        ],
+        "boundary": "Не опровергает инвариантность спектра при подобии."
+      },
+      "witness": "Обе матрицы имеют характеристический многочлен (lambda-1)(lambda-2), но не равны."
+    },
+    {
+      "id": "KSIT-CTR-003",
+      "kind": "counterexample",
+      "statement": "Ориентированный цикл из двух вершин с рёбрами p->q и q->p не имеет топологической сортировки.",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§12; контрпример 12.5",
+      "dependencies": [
+        "KSIT-DEF-013",
+        "KSIT-THM-006"
+      ],
+      "evidence_status": "counterexample",
+      "independent_review": "not_recorded",
+      "scope": {
+        "domain": "Конечный ориентированный граф с V={p,q}.",
+        "assumptions": [
+          "Оба противоположных ребра присутствуют."
+        ],
+        "boundary": "Цикл блокирует топологическую сортировку, но сам по себе не доказывает логическую противоречивость формул."
+      },
+      "witness": "Любой порядок p<q нарушает ребро q->p; любой порядок q<p нарушает p->q."
+    }
+  ]
+}

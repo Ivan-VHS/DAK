@@ -1,0 +1,68 @@
+name: UTKA Master Suite Native Integration
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "feat/utka-master-suite-native-integration"]
+    paths:
+      - "CMakeLists.txt"
+      - "src/daw_engine.*"
+      - "src/daw_studio_widget.*"
+      - "src/mainwindow.cpp"
+      - "src/utka_*"
+      - "tests/test_utka_master_suite.cpp"
+      - ".github/workflows/utka-master-suite.yml"
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/daw_engine.*"
+      - "src/daw_studio_widget.*"
+      - "src/mainwindow.cpp"
+      - "src/utka_*"
+      - "tests/test_utka_master_suite.cpp"
+      - ".github/workflows/utka-master-suite.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: utka-master-suite-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable-dsp:
+    name: Native DSP and processor graph
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Configure portable C++20 engine
+        run: cmake --preset portable-release
+      - name: Build native processors and tests
+        run: cmake --build --preset portable-release --parallel 2
+      - name: Run native integration suite
+        run: ctest --preset portable-release
+
+  qt-desktop:
+    name: Qt 6 desktop integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Qt 6 desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ qt6-base-dev qt6-multimedia-dev
+      - name: Configure complete Ventu desktop
+        run: >
+          cmake -S . -B build/qt-desktop -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DVENTU_BUILD_DESKTOP=ON
+          -DVENTU_BUILD_TESTS=ON
+          -DVENTU_BUILD_CSHARP_MUSIC_ENGINE=OFF
+      - name: Build Ventu desktop and native UTKA processors
+        run: cmake --build build/qt-desktop --parallel 2
+      - name: Run desktop and DSP regression suite
+        run: ctest --test-dir build/qt-desktop --output-on-failure

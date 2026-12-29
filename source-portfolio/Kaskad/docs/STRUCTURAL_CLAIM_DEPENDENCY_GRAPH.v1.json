@@ -1,0 +1,575 @@
+{
+  "schema_version": "1.0.0",
+  "graph_id": "KASKAD-SIT-CLAIM-DEPENDENCY-GRAPH",
+  "theory_id": "KASKAD-SIT",
+  "theory": "Структурные инварианты и преобразования Kaskad",
+  "theory_version": "0.1.0",
+  "source_registry_path": "docs/STRUCTURAL_CLAIM_REGISTRY.v1.json",
+  "source_registry_blob_sha": "ffa54786040112f1441e4caa6b74c49e57e132f2",
+  "edge_convention": "from is the dependency; to is the dependent claim",
+  "node_count": 33,
+  "edge_count": 46,
+  "nodes": [
+    {
+      "id": "KSIT-DEF-001",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§2.1; §3"
+    },
+    {
+      "id": "KSIT-DEF-002",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§2.1"
+    },
+    {
+      "id": "KSIT-DEF-003",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§3; аксиома SIT-A2"
+    },
+    {
+      "id": "KSIT-DEF-004",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§3; аксиома SIT-A3"
+    },
+    {
+      "id": "KSIT-DEF-005",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§4"
+    },
+    {
+      "id": "KSIT-DEF-006",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§4"
+    },
+    {
+      "id": "KSIT-DEF-007",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§5.1"
+    },
+    {
+      "id": "KSIT-DEF-008",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§5.2"
+    },
+    {
+      "id": "KSIT-DEF-009",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§6.1"
+    },
+    {
+      "id": "KSIT-DEF-010",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§6.2; §6.3"
+    },
+    {
+      "id": "KSIT-DEF-011",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§7"
+    },
+    {
+      "id": "KSIT-DEF-012",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§8"
+    },
+    {
+      "id": "KSIT-DEF-013",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§9"
+    },
+    {
+      "id": "KSIT-DEF-014",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§10"
+    },
+    {
+      "id": "KSIT-DEF-015",
+      "kind": "definition",
+      "evidence_status": "definition",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§15"
+    },
+    {
+      "id": "KSIT-AX-001",
+      "kind": "axiom",
+      "evidence_status": "axiom",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "Аксиома SIT-A1"
+    },
+    {
+      "id": "KSIT-AX-002",
+      "kind": "axiom",
+      "evidence_status": "axiom",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "Аксиома SIT-A2"
+    },
+    {
+      "id": "KSIT-AX-003",
+      "kind": "axiom",
+      "evidence_status": "axiom",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "Аксиома SIT-A3"
+    },
+    {
+      "id": "KSIT-AX-004",
+      "kind": "axiom",
+      "evidence_status": "axiom",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "Аксиома SIT-A4"
+    },
+    {
+      "id": "KSIT-THM-001",
+      "kind": "theorem",
+      "evidence_status": "proof_written_pending_independent_review",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§4; доказательство подсчётом волокон pi"
+    },
+    {
+      "id": "KSIT-THM-002",
+      "kind": "theorem",
+      "evidence_status": "proof_written_pending_independent_review",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§5.1; разбиение каждого множества на пересечение и направленную разность"
+    },
+    {
+      "id": "KSIT-THM-003",
+      "kind": "theorem",
+      "evidence_status": "proof_written_pending_independent_review",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§5.2; поточечное тождество положительной части"
+    },
+    {
+      "id": "KSIT-THM-004",
+      "kind": "theorem",
+      "evidence_status": "proof_written_pending_independent_review",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§7; разложение на орбиты действия группы C_2"
+    },
+    {
+      "id": "KSIT-THM-005",
+      "kind": "theorem",
+      "evidence_status": "proof_written_pending_independent_review",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§7; §11.1; инвариантность определителя при подобии"
+    },
+    {
+      "id": "KSIT-THM-006",
+      "kind": "theorem",
+      "evidence_status": "proof_written_pending_independent_review",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§9.1; индуктивное удаление вершины нулевой входящей степени"
+    },
+    {
+      "id": "KSIT-THM-007",
+      "kind": "theorem",
+      "evidence_status": "proof_written_pending_independent_review",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§10; монотонное возрастание мощности конечных подмножеств"
+    },
+    {
+      "id": "KSIT-THM-008",
+      "kind": "theorem",
+      "evidence_status": "proof_written_pending_independent_review",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§6.2; L1-псевдометрика образов упорядоченных спектров"
+    },
+    {
+      "id": "KSIT-THM-009",
+      "kind": "theorem",
+      "evidence_status": "proof_written_pending_independent_review",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§11.1; композиция результатов о сопряжении"
+    },
+    {
+      "id": "KSIT-HYP-001",
+      "kind": "hypothesis",
+      "evidence_status": "open_hypothesis",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§16; открытая задача 1"
+    },
+    {
+      "id": "KSIT-HYP-002",
+      "kind": "hypothesis",
+      "evidence_status": "open_hypothesis",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§16; открытая задача 5"
+    },
+    {
+      "id": "KSIT-CTR-001",
+      "kind": "counterexample",
+      "evidence_status": "counterexample",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§12; контрпример 12.3"
+    },
+    {
+      "id": "KSIT-CTR-002",
+      "kind": "counterexample",
+      "evidence_status": "counterexample",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§12; контрпример 12.4"
+    },
+    {
+      "id": "KSIT-CTR-003",
+      "kind": "counterexample",
+      "evidence_status": "counterexample",
+      "source": "docs/STRUCTURAL_INVARIANTS_AND_TRANSFORMATIONS.md",
+      "proof_reference": "§12; контрпример 12.5"
+    }
+  ],
+  "edges": [
+    {
+      "from": "KSIT-DEF-002",
+      "to": "KSIT-DEF-003",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-002",
+      "to": "KSIT-DEF-004",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-001",
+      "to": "KSIT-DEF-005",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-002",
+      "to": "KSIT-DEF-005",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-005",
+      "to": "KSIT-DEF-006",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-001",
+      "to": "KSIT-DEF-007",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-006",
+      "to": "KSIT-DEF-008",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-007",
+      "to": "KSIT-DEF-008",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-002",
+      "to": "KSIT-DEF-009",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-003",
+      "to": "KSIT-DEF-009",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-009",
+      "to": "KSIT-DEF-010",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-001",
+      "to": "KSIT-DEF-011",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-004",
+      "to": "KSIT-DEF-011",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-003",
+      "to": "KSIT-DEF-012",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-001",
+      "to": "KSIT-DEF-013",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-003",
+      "to": "KSIT-DEF-013",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-004",
+      "to": "KSIT-DEF-014",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-001",
+      "to": "KSIT-DEF-015",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-001",
+      "to": "KSIT-AX-001",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-002",
+      "to": "KSIT-AX-001",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-003",
+      "to": "KSIT-AX-002",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-004",
+      "to": "KSIT-AX-003",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-001",
+      "to": "KSIT-AX-004",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-002",
+      "to": "KSIT-AX-004",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-005",
+      "to": "KSIT-THM-001",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-006",
+      "to": "KSIT-THM-001",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-007",
+      "to": "KSIT-THM-002",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-006",
+      "to": "KSIT-THM-003",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-008",
+      "to": "KSIT-THM-003",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-011",
+      "to": "KSIT-THM-004",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-009",
+      "to": "KSIT-THM-005",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-010",
+      "to": "KSIT-THM-005",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-011",
+      "to": "KSIT-THM-005",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-013",
+      "to": "KSIT-THM-006",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-014",
+      "to": "KSIT-THM-007",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-010",
+      "to": "KSIT-THM-008",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-THM-004",
+      "to": "KSIT-THM-009",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-THM-005",
+      "to": "KSIT-THM-009",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-010",
+      "to": "KSIT-HYP-001",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-012",
+      "to": "KSIT-HYP-001",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-001",
+      "to": "KSIT-HYP-002",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-015",
+      "to": "KSIT-HYP-002",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-003",
+      "to": "KSIT-CTR-001",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-010",
+      "to": "KSIT-CTR-002",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-DEF-013",
+      "to": "KSIT-CTR-003",
+      "relation": "registry_dependency_reference"
+    },
+    {
+      "from": "KSIT-THM-006",
+      "to": "KSIT-CTR-003",
+      "relation": "registry_dependency_reference"
+    }
+  ],
+  "topological_order": [
+    "KSIT-DEF-001",
+    "KSIT-DEF-002",
+    "KSIT-DEF-007",
+    "KSIT-DEF-015",
+    "KSIT-DEF-003",
+    "KSIT-DEF-004",
+    "KSIT-DEF-005",
+    "KSIT-AX-001",
+    "KSIT-AX-004",
+    "KSIT-THM-002",
+    "KSIT-HYP-002",
+    "KSIT-DEF-009",
+    "KSIT-DEF-012",
+    "KSIT-DEF-013",
+    "KSIT-AX-002",
+    "KSIT-CTR-001",
+    "KSIT-DEF-011",
+    "KSIT-DEF-014",
+    "KSIT-AX-003",
+    "KSIT-DEF-006",
+    "KSIT-DEF-010",
+    "KSIT-THM-006",
+    "KSIT-THM-004",
+    "KSIT-THM-007",
+    "KSIT-DEF-008",
+    "KSIT-THM-001",
+    "KSIT-THM-005",
+    "KSIT-THM-008",
+    "KSIT-HYP-001",
+    "KSIT-CTR-002",
+    "KSIT-CTR-003",
+    "KSIT-THM-003",
+    "KSIT-THM-009"
+  ],
+  "validation": {
+    "unique_node_ids": true,
+    "every_edge_endpoint_exists": true,
+    "acyclic": true,
+    "topological_order_valid": true,
+    "missing_dependencies": [],
+    "cycle_blocked_nodes": [],
+    "status_counts": {
+      "definition": 15,
+      "axiom": 4,
+      "proof_written_pending_independent_review": 9,
+      "open_hypothesis": 2,
+      "counterexample": 3
+    },
+    "highest_dependency_fanout": [
+      {
+        "claim_id": "KSIT-DEF-001",
+        "dependent_count": 8
+      },
+      {
+        "claim_id": "KSIT-DEF-002",
+        "dependent_count": 6
+      },
+      {
+        "claim_id": "KSIT-DEF-003",
+        "dependent_count": 5
+      },
+      {
+        "claim_id": "KSIT-DEF-010",
+        "dependent_count": 4
+      },
+      {
+        "claim_id": "KSIT-DEF-004",
+        "dependent_count": 3
+      },
+      {
+        "claim_id": "KSIT-DEF-006",
+        "dependent_count": 3
+      },
+      {
+        "claim_id": "KSIT-DEF-005",
+        "dependent_count": 2
+      },
+      {
+        "claim_id": "KSIT-DEF-007",
+        "dependent_count": 2
+      },
+      {
+        "claim_id": "KSIT-DEF-009",
+        "dependent_count": 2
+      },
+      {
+        "claim_id": "KSIT-DEF-011",
+        "dependent_count": 2
+      }
+    ]
+  },
+  "limitations": [
+    "The graph is derived only from dependencies explicitly listed in the KASKAD-SIT claim registry.",
+    "Each edge records a registry dependency reference; the graph does not infer semantic proof roles.",
+    "Acyclicity of this finite graph does not establish correctness of a proof or consistency of the theory.",
+    "Evidence statuses are copied without promotion or reinterpretation."
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schema": "ivan-vhs.language-profile.v1",
+  "contract_version": "1.0.0",
+  "project_id": "oplague",
+  "languages": [
+    {
+      "id": "oplag",
+      "display_name": "OPLAG",
+      "source_extensions": [
+        ".oplag"
+      ],
+      "domain": "declarative platform, cloud topology, workload and driver-package metadata language",
+      "maturity": "bootstrap",
+      "frontend": {
+        "lexer": "implemented",
+        "parser": "implemented",
+        "diagnostics": "implemented"
+      },
+      "semantic": {
+        "types": "partial",
+        "effects": "partial",
+        "modules": "partial"
+      },
+      "ir": {
+        "name": "oplag.manifest.v1+v2",
+        "status": "implemented",
+        "source_spans": "utf8-byte-half-open"
+      },
+      "backends": [
+        {
+          "id": "oplag-static-json-manifest",
+          "kind": "static-manifest",
+          "status": "implemented"
+        },
+        {
+          "id": "oplag-cloud-plan-static-json-v2",
+          "kind": "static-manifest",
+          "status": "implemented"
+        }
+      ],
+      "tooling": {
+        "cli": "implemented",
+        "ide": "missing",
+        "debugger": "not_applicable"
+      },
+      "execution": {
+        "mode": "declarative_build",
+        "deterministic": true,
+        "default_network": "denied",
+        "default_file_access": "declared_only",
+        "default_native_loading": "denied",
+        "default_hardware_access": "denied"
+      },
+      "ownership": [
+        "OPLAG grammar, static parser and declaration validation",
+        "configuration/driver/library resource declarations and requirement references",
+        "deterministic static JSON manifest generation; no native or device execution",
+        "OPLAG v2 cloud provider/region scopes, bounded workload declarations and deterministic data-only cloud plans",
+        "Twenty named English cloud-language capabilities with static semantic and dependency validation; no provider execution"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "oplag-export-manifest-reaper",
+      "peer_project": "reaper",
+      "direction": "export",
+      "transport": "json",
+      "status": "bootstrap",
+      "contract": "oplag.manifest.v1",
+      "evidence": "schemas/oplag.manifest.v1.schema.json"
+    },
+    {
+      "id": "oplague-export-device-snapshot-reaper",
+      "peer_project": "reaper",
+      "direction": "export",
+      "transport": "json",
+      "status": "implemented",
+      "contract": "oplage.device-snapshot.v1",
+      "evidence": "docs/FEDERATED_INTEGRATION.md"
+    },
+    {
+      "id": "oplague-import-reaper-expression",
+      "peer_project": "reaper",
+      "direction": "import",
+      "transport": "c-abi",
+      "status": "implemented",
+      "contract": "reaper.native-expression.abi.v1",
+      "evidence": "docs/REAPER_RUNTIME_INTEGRATION.md"
+    },
+    {
+      "id": "oplague-import-pytyliki-iron-diagnostics",
+      "peer_project": "pytyliki",
+      "direction": "import",
+      "transport": "source-metadata",
+      "status": "implemented",
+      "contract": "pytyliki.iron-syntax-ast.v1",
+      "evidence": "docs/PYTYLIKI_IRON_DIAGNOSTICS_V1.md"
+    },
+    {
+      "id": "oplague-import-ventu-pack-metadata",
+      "peer_project": "ventusample",
+      "direction": "import",
+      "transport": "file",
+      "status": "specified_only",
+      "contract": "ventusample.pack.v2",
+      "evidence": "docs/FEDERATED_INTEGRATION.md"
+    }
+  ],
+  "safety": {
+    "dynamic_loading_denied_by_default": true,
+    "driver_mutation_denied_by_default": true,
+    "hardware_writes_denied_by_default": true,
+    "network_denied_by_default": true,
+    "untrusted_input_bounded": true
+  }
+}

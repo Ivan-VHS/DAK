@@ -1,0 +1,70 @@
+{
+  "schema": "ivan-vhs.repo-lang-symbiosis.profile.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "pytyliki",
+    "full_name": "Ivan-VHS/Pytyliki",
+    "project_name": "Pytyliki"
+  },
+  "role": "C11 processor diagnostics and repeatable measurement toolkit",
+  "language_surfaces": [
+    {
+      "name": "C11",
+      "kind": "native-language",
+      "maturity": "implemented",
+      "role": "Processor inventory, bounded workloads and measurement primitives"
+    },
+    {
+      "name": "Reaper policy input",
+      "kind": "policy-adapter",
+      "maturity": "partial",
+      "role": "CI-only policy checks over versioned records"
+    }
+  ],
+  "domain": {
+    "id": "processor-diagnostics",
+    "summary": "Read-only host processor profiling and bounded, repeatable CPU, memory and numerical measurement."
+  },
+  "language_to_repository": {
+    "status": "implemented",
+    "contracts": [
+      {
+        "id": "pytyliki.c11.processor-profile.v1",
+        "summary": "Expose processor identity, topology, memory and reported ISA facts through bounded C11 APIs.",
+        "binding": "native-c11-api",
+        "maturity": "implemented",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "repository_to_language": {
+    "status": "partial",
+    "target_surfaces": [
+      "Reaper policy source"
+    ],
+    "exports": [
+      {
+        "id": "repo.processor.profile",
+        "summary": "Expose bounded processor and measurement records to Reaper policy checks; measurement execution stays native.",
+        "binding": "versioned-json-report",
+        "maturity": "partial",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "task_evolution": {
+    "mode": "proposal-first",
+    "live_grammar_mutation": false,
+    "apply_stage": "reviewed-build-time",
+    "required_evidence": [
+      "base_revision",
+      "patch_sha256",
+      "conformance_test_ids",
+      "review_evidence_id"
+    ]
+  }
+}

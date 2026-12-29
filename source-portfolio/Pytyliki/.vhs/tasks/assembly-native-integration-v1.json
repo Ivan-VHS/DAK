@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "assembly-native-integration-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": [
+    "c",
+    "pytyliki",
+    "assembly"
+  ],
+  "rationale": "Pytyliki owns target-native mechanisms; Assembly supplies architecture-specific leaf operations through a checked C ABI and C11 remains the native bootstrap anchor."
+}

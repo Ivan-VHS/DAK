@@ -1,0 +1,61 @@
+{
+  "schema": "reaper.backend-binding/v1",
+  "version": 1,
+  "project": {
+    "id": "oplague",
+    "repository": "Ivan-VHS/OPlague",
+    "role": "diagnostics_workbench",
+    "domain": "device-evidence-and-local-transactions"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "contract": "reaper.backend-federation/v1",
+    "contract_version": 1,
+    "abi": "Reaper native C ABI FFI v1; versioned local evidence formats",
+    "ownership": "Reaper owns shared typed admission and ABI dispatch; OPlague owns read-only device/package inspection, evidence snapshots, local reports and user-approved reversible profile transactions."
+  },
+  "binding": {
+    "id": "RPR-FED-004",
+    "adapter": "oplague.local",
+    "transports": [
+      "in_process",
+      "C_ABI",
+      "versioned_file"
+    ],
+    "capabilities": [
+      "read_only_device_evidence",
+      "bounded_package_inspection",
+      "evidence_snapshots",
+      "reversible_profile_transactions"
+    ]
+  },
+  "execution_policy": {
+    "network_mode": "disabled",
+    "privilege": "unprivileged",
+    "resource_limits": {
+      "bounded_payloads": true,
+      "bounded_queues": true,
+      "bounded_execution": true
+    },
+    "restrictions": [
+      "Inspection is read-only and does not imply driver installation, firmware flashing, registry mutation or device writes.",
+      "A signature or hardware identifier is evidence, not an authorization decision.",
+      "Profile changes require explicit user approval and a reversible local transaction.",
+      "Plugin metadata discovery does not authorize automatic loading or execution of untrusted code.",
+      "No remote-control listener or network device access is introduced."
+    ]
+  },
+  "maturity": {
+    "binding": "specified",
+    "runtime_integration": "existing-tested-path",
+    "implementation_claim": "This manifest describes an integration boundary; it does not claim every listed capability is complete."
+  },
+  "evidence": [
+    "tools/reaper_ffi.py",
+    "integrations/reaper/device_policy.rpr",
+    "oplague/transactions.py",
+    "tests/test_reaper_ffi.py",
+    "tests/test_transactions.py",
+    ".architecture/backend-engineering.v1.json"
+  ]
+}

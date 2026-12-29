@@ -1,0 +1,162 @@
+{
+  "schema": "ecosystem-foundation.profile.v1",
+  "version": 1,
+  "repository": {
+    "name": "Kaskad",
+    "full_name": "Ivan-VHS/Kaskad",
+    "kind": "Mathematical research corpus and K3 positional system",
+    "subtitle": "Define · Claim · Prove · Compute · Publish"
+  },
+  "ownership": {
+    "primary_owner": "Kaskad",
+    "rule": "One canonical owner per subsystem; consumers use versioned adapters."
+  },
+  "media": {
+    "role": "scientific_media_evidence_consumer",
+    "ownership": [
+      "Store media-derived numerical measurements and visualization metadata as reproducible evidence",
+      "Track source hashes, parameters, precision and derivation provenance",
+      "Attach charts/frames as evidence without altering proof status"
+    ],
+    "consumes": [
+      "Media evidence, artifacts and adapter manifests from domain owners"
+    ],
+    "built_in_foundation_capabilities": [
+      "media-header-probe",
+      "integer-pcm-wav-decode",
+      "pcm16-wav-encode",
+      "bounded-linear-resampling",
+      "packet-timestamp-model",
+      "playback-transport-state-core"
+    ],
+    "host_required": [
+      "Primary audio/video codec engine",
+      "Treating unverified visualizations as mathematical proof",
+      "Lossy transforms in exact-arithmetic evidence paths"
+    ],
+    "honesty_rule": "PCM WAV is the only built-in codec path; other codecs, containers, muxing and physical output require installed, conformance-tested host adapters."
+  },
+  "cross_platform": {
+    "foundation_targets": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "product_targets": {
+      "Windows": "research and publishing tools",
+      "Linux": "research and reproducible computation",
+      "macOS": "research and publishing tools"
+    }
+  },
+  "subsystems": [
+    {
+      "id": "records",
+      "title": "Research records",
+      "domain": "analysis"
+    },
+    {
+      "id": "proofs",
+      "title": "Proof and counterexample trail",
+      "domain": "research"
+    },
+    {
+      "id": "computation",
+      "title": "Computational evidence",
+      "domain": "analysis"
+    },
+    {
+      "id": "media_evidence",
+      "title": "Media evidence registry",
+      "domain": "media"
+    },
+    {
+      "id": "k3",
+      "title": "K3 positional system",
+      "domain": "research"
+    },
+    {
+      "id": "publication",
+      "title": "Research book and site",
+      "domain": "publishing"
+    }
+  ],
+  "main_functions": [
+    {
+      "id": "register_evidence",
+      "action": "Register research evidence",
+      "status": "declared-contract"
+    },
+    {
+      "id": "validate_claim",
+      "action": "Validate claim status",
+      "status": "declared-contract"
+    },
+    {
+      "id": "render_visualization",
+      "action": "Render evidence visualization",
+      "status": "declared-contract"
+    },
+    {
+      "id": "compare_runs",
+      "action": "Compare computational runs",
+      "status": "declared-contract"
+    },
+    {
+      "id": "publish_corpus",
+      "action": "Publish research material",
+      "status": "declared-contract"
+    },
+    {
+      "id": "analyze_project",
+      "action": "Analyze corpus structure",
+      "status": "declared-contract"
+    }
+  ],
+  "integrations": [
+    "VentuSample may supply audio assets/measurements; Kaskad stores evidence, not DSP.",
+    "DIND may attach computational observations; proof status remains independent.",
+    "Visualization is explanatory evidence, not a mathematical proof."
+  ],
+  "verification": {
+    "build_or_check": [
+      "python -m http.server 8080 --directory site"
+    ],
+    "foundation_tests": "python -m unittest discover -s ecosystem-foundation/tests -v"
+  },
+  "observability": {
+    "enabled": false,
+    "mode": "local",
+    "file": ".ecosystem-foundation/events.jsonl",
+    "collect_source_contents": false,
+    "network_export": false
+  },
+  "analysis": {
+    "exclude_dirs": [
+      "source-portfolio",
+      "vendor",
+      "generated",
+      "artifacts",
+      "coverage",
+      "CMakeFiles"
+    ],
+    "max_files": 30000,
+    "max_file_bytes": 8388608
+  },
+  "improvement_policy": {
+    "default": "preview-only",
+    "apply_requires_explicit_flag": true,
+    "backup_directory": ".ecosystem-foundation/backups",
+    "safe_extensions": [
+      ".json",
+      ".md",
+      ".txt",
+      ".toml",
+      ".yaml",
+      ".yml",
+      ".ini",
+      ".cfg"
+    ],
+    "source_code_rewrite": "disabled-without-native-parser-and-formatter",
+    "automatic_merge": "forbidden"
+  }
+}

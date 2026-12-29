@@ -1,0 +1,27 @@
+name: Native Rust Python-absent core
+on:
+  push:
+    branches: [migration/reaper-native-python-exit-v1]
+  pull_request:
+    branches: [main]
+    paths: ["Cargo.toml", "Cargo.lock", "crates/**", ".github/workflows/native-python-absent.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rust-core-no-python:
+    runs-on: ubuntu-latest
+    container: rust:1.85-bookworm
+    timeout-minutes: 30
+    steps:
+      - run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential pkg-config git ca-certificates
+          rm -rf /var/lib/apt/lists/*
+      - uses: actions/checkout@v4
+      - name: Prove Python is absent
+        run: |
+          ! command -v python >/dev/null 2>&1
+          ! command -v python3 >/dev/null 2>&1
+      - name: Test native inspection crates
+        run: cargo test --locked -p oplague-core -p oplague-hardware

@@ -1,0 +1,166 @@
+{
+  "schema": "ventusample.sonic-language.v1",
+  "version": "1.0.0",
+  "canonical_concept_id": "sonic_expression_system",
+  "purpose": "descriptive audio vocabulary for profile, preset and production notes",
+  "execution": "metadata-only",
+  "language_roles": {
+    "identity": "genre/style identity and user-declared musical dialect; never infer culture or origin",
+    "medium": "sample source, timbre, stereo field and audio delivery medium",
+    "idiom": "user-declared production idioms and recurring stylistic devices",
+    "register": "formal, colloquial or technical production register chosen by the user",
+    "structure": "bar/phrase arrangement, musical roles and offline signal-routing structure",
+    "lexicon": "available sample, instrument, drum-role and DSP vocabulary",
+    "articulation": "attack, voicing, timing, phrasing and transient character",
+    "expression": "energy, density, aggression, brightness and expressive intent"
+  },
+  "audio_mapping": {
+    "identity": [
+      "style_profile",
+      "genre_profile"
+    ],
+    "medium": [
+      "source_asset",
+      "timbre",
+      "stereo"
+    ],
+    "idiom": [
+      "production_technique",
+      "texture_chain"
+    ],
+    "register": [
+      "descriptor_register"
+    ],
+    "structure": [
+      "bars",
+      "phrase_turns",
+      "arrangement_roles",
+      "offline_routing"
+    ],
+    "lexicon": [
+      "sample_palette",
+      "instrument_roles",
+      "dsp_module_ids"
+    ],
+    "articulation": [
+      "swing_percent",
+      "snare_offset_ms",
+      "micro_humanize",
+      "transient_shape"
+    ],
+    "expression": [
+      "energy",
+      "density_percent",
+      "aggression",
+      "brightness"
+    ]
+  },
+  "resolution": {
+    "mode": "exact-label-metadata",
+    "fuzzy_matching": false,
+    "natural_language_inference": false,
+    "cultural_inference": false
+  },
+  "terms": [
+    {
+      "id": "sl-001",
+      "label": "Tongue Tongue Linguistic System",
+      "role": "identity"
+    },
+    {
+      "id": "sl-002",
+      "label": "Speech Lingo Communication Medium",
+      "role": "medium"
+    },
+    {
+      "id": "sl-003",
+      "label": "Lingo Vernacular Speech Form",
+      "role": "identity"
+    },
+    {
+      "id": "sl-004",
+      "label": "Linguistics Idiom Human Speech",
+      "role": "idiom"
+    },
+    {
+      "id": "sl-005",
+      "label": "Dialect Parlance Verbal Communication",
+      "role": "identity"
+    },
+    {
+      "id": "sl-006",
+      "label": "Vernacular Patois Written Communication",
+      "role": "identity"
+    },
+    {
+      "id": "sl-007",
+      "label": "Idiom Dialect Spoken Tongue",
+      "role": "idiom"
+    },
+    {
+      "id": "sl-008",
+      "label": "Expression Jargon Natural Tongue",
+      "role": "expression"
+    },
+    {
+      "id": "sl-009",
+      "label": "Communication Argot Formal Language",
+      "role": "register"
+    },
+    {
+      "id": "sl-010",
+      "label": "Discourse Locution Native Tongue",
+      "role": "structure"
+    },
+    {
+      "id": "sl-011",
+      "label": "Lexicon Discourse Mother Tongue",
+      "role": "lexicon"
+    },
+    {
+      "id": "sl-012",
+      "label": "Vocabulary Speech Foreign Tongue",
+      "role": "lexicon"
+    },
+    {
+      "id": "sl-013",
+      "label": "Terminology Linguistic Medium Artificial Language",
+      "role": "lexicon"
+    },
+    {
+      "id": "sl-014",
+      "label": "Patois Communication Code Constructed Language",
+      "role": "idiom"
+    },
+    {
+      "id": "sl-015",
+      "label": "Diction Linguistic System Symbolic System",
+      "role": "articulation"
+    },
+    {
+      "id": "sl-016",
+      "label": "Manner of Speech Speech Medium Expression System",
+      "role": "articulation"
+    },
+    {
+      "id": "sl-017",
+      "label": "Linguistic System Means of Expression Communication Protocol",
+      "role": "structure"
+    },
+    {
+      "id": "sl-018",
+      "label": "Communication Code Mode of Communication Linguistic Structure",
+      "role": "structure"
+    },
+    {
+      "id": "sl-019",
+      "label": "Speech System Natural Tongue Verbal Code",
+      "role": "structure"
+    },
+    {
+      "id": "sl-020",
+      "label": "Means of Communication Linguistic Framework Means of Expression",
+      "role": "medium"
+    }
+  ]
+}

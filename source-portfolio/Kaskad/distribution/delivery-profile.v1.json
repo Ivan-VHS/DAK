@@ -1,0 +1,47 @@
+{
+  "schema": "ivan-vhs.project-delivery-profile.v1",
+  "version": 1,
+  "project": "kaskad",
+  "repository": "Ivan-VHS/Kaskad",
+  "artifact": {
+    "workflow": "Kaskad Full Research Release + Kaskad Research Snapshot",
+    "name": "Kaskad-Research-Corpus",
+    "kind": "versioned-mathematical-research-corpus",
+    "current_formats": [
+      "source-archive",
+      "offline-atlas-site-zip",
+      "k3-python-sdist",
+      "k3-python-wheel",
+      "json-registries",
+      "schemas",
+      "release-manifest",
+      "sha256-checksums"
+    ],
+    "planned_formats": [
+      "oci-research-bundle"
+    ]
+  },
+  "channels": [
+    "research"
+  ],
+  "publication": {
+    "registry": "ghcr.io/ivan-vhs/kaskad-delivery",
+    "s3_replicas": 3,
+    "delta": "xdelta3-vcdiff",
+    "signature": "keyless-sigstore"
+  },
+  "updates": {
+    "feed": "feeds/kaskad/research/latest.json",
+    "client": "not-applicable",
+    "install_policy": "immutable-snapshot; explicit-version-selection"
+  },
+  "operations": {
+    "telemetry_default": "disabled",
+    "crash_upload": "not-applicable",
+    "research_source_and_provenance": "preserve"
+  },
+  "release_gate": {
+    "research_snapshot_requires_checksums": true,
+    "replica_readback_required_when_configured": true
+  }
+}

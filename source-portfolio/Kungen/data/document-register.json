@@ -1,0 +1,656 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-22",
+  "source_commit": "f644aaadb92ba14748eb1a03253d1ddf35e2cbdb855b78f9877a2a0a6892eebf",
+  "description": "Every tracked Markdown document in KUNGEN. The class identifies the document role; status describes its lifecycle. Active does not mean externally recognized or internally ratified.",
+  "status_semantics": {
+    "active": "Current working source or reference in the repository; does not imply ratification.",
+    "draft": "Proposal or normative project awaiting applicable review and approval.",
+    "historical": "Baseline or history retained for traceability.",
+    "archive": "Superseded edition retained for history; owner points to its successor.",
+    "template": "Reusable document scaffold; not an active rule."
+  },
+  "documents": [
+    {
+      "path": "ARCHITECTURE.md",
+      "area": "architecture",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "ARCHITECTURE.md"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "area": "project",
+      "classification": "change-log",
+      "status": "active",
+      "owner": "CHANGELOG.md"
+    },
+    {
+      "path": "CONFORMANCE.md",
+      "area": "project",
+      "classification": "project-status",
+      "status": "active",
+      "owner": "CONFORMANCE.md"
+    },
+    {
+      "path": "docs/audit/repository-baseline-2026-12-13.md",
+      "area": "docs/audit",
+      "classification": "historical",
+      "status": "historical",
+      "owner": "docs/DOCUMENTATION_OPERATING_MODEL.md"
+    },
+    {
+      "path": "docs/curriculum/12-week-plan.md",
+      "area": "docs/curriculum",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/curriculum/12-week-plan.md"
+    },
+    {
+      "path": "docs/curriculum/annual-program.md",
+      "area": "docs/curriculum",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/curriculum/annual-program.md"
+    },
+    {
+      "path": "docs/curriculum/kungen-18-week-cycle.md",
+      "area": "docs/curriculum",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/curriculum/kungen-18-week-cycle.md"
+    },
+    {
+      "path": "docs/curriculum/learning-map.md",
+      "area": "docs/curriculum",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/curriculum/learning-map.md"
+    },
+    {
+      "path": "docs/design/brand-system-spec-v1.md",
+      "area": "docs/design",
+      "classification": "archive",
+      "status": "archive",
+      "owner": "docs/design/brand-system-spec-v2.md"
+    },
+    {
+      "path": "docs/design/brand-system-spec-v2.md",
+      "area": "docs/design",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/design/brand-system-spec-v2.md"
+    },
+    {
+      "path": "docs/design/editorial-and-graphic-applications.md",
+      "area": "docs/design",
+      "classification": "supporting",
+      "status": "active",
+      "owner": "docs/design/kungen-semiuzor-editorial-system.md"
+    },
+    {
+      "path": "docs/design/kungen-quiet-prism-archive.md",
+      "area": "docs/design",
+      "classification": "archive",
+      "status": "archive",
+      "owner": "docs/design/kungen-quiet-prism.md"
+    },
+    {
+      "path": "docs/design/kungen-quiet-prism.md",
+      "area": "docs/design",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/design/kungen-quiet-prism.md"
+    },
+    {
+      "path": "docs/design/kungen-semiuzor-editorial-system.md",
+      "area": "docs/design",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/design/kungen-semiuzor-editorial-system.md"
+    },
+    {
+      "path": "docs/design/visual-identity.md",
+      "area": "docs/design",
+      "classification": "supporting",
+      "status": "active",
+      "owner": "docs/design/brand-system-spec-v2.md"
+    },
+    {
+      "path": "docs/DOCUMENTATION_COMPRESSION_STANDARD.md",
+      "area": "docs/root",
+      "classification": "governance",
+      "status": "active",
+      "owner": "docs/DOCUMENTATION_COMPRESSION_STANDARD.md"
+    },
+    {
+      "path": "docs/DOCUMENTATION_CONTROL.md",
+      "area": "docs/root",
+      "classification": "governance",
+      "status": "active",
+      "owner": "docs/DOCUMENTATION_CONTROL.md"
+    },
+    {
+      "path": "docs/DOCUMENTATION_OPERATING_MODEL.md",
+      "area": "docs/root",
+      "classification": "governance",
+      "status": "active",
+      "owner": "docs/DOCUMENTATION_OPERATING_MODEL.md"
+    },
+    {
+      "path": "docs/education/competency-framework.md",
+      "area": "docs/education",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/education/competency-framework.md"
+    },
+    {
+      "path": "docs/governance/change-control.md",
+      "area": "docs/governance",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/governance/change-control.md"
+    },
+    {
+      "path": "docs/governance/governance-charter.md",
+      "area": "docs/governance",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/governance/governance-charter.md"
+    },
+    {
+      "path": "docs/index.md",
+      "area": "docs/root",
+      "classification": "entrypoint",
+      "status": "active",
+      "owner": "docs/index.md"
+    },
+    {
+      "path": "docs/method/adaptive-taijutsu.md",
+      "area": "docs/method",
+      "classification": "supporting",
+      "status": "active",
+      "owner": "docs/method/core-methodology.md"
+    },
+    {
+      "path": "docs/method/architecture.md",
+      "area": "docs/method",
+      "classification": "supporting",
+      "status": "active",
+      "owner": "docs/method/okinawan-new-school-shotokan.md"
+    },
+    {
+      "path": "docs/method/bamboo-principle.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/bamboo-principle.md"
+    },
+    {
+      "path": "docs/method/combination-catalog.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/combination-catalog.md"
+    },
+    {
+      "path": "docs/method/core-methodology.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/core-methodology.md"
+    },
+    {
+      "path": "docs/method/feathers.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/feathers.md"
+    },
+    {
+      "path": "docs/method/five-boundary-conditions.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/five-boundary-conditions.md"
+    },
+    {
+      "path": "docs/method/kata-and-bunkai.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/kata-and-bunkai.md"
+    },
+    {
+      "path": "docs/method/kumite-pressure-rhythm.md",
+      "area": "docs/method",
+      "classification": "supporting",
+      "status": "active",
+      "owner": "docs/method/kumite.md"
+    },
+    {
+      "path": "docs/method/kumite.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/kumite.md"
+    },
+    {
+      "path": "docs/method/kungen-18-forms.md",
+      "area": "docs/method",
+      "classification": "supporting",
+      "status": "active",
+      "owner": "docs/method/kungen-18-principles.md"
+    },
+    {
+      "path": "docs/method/kungen-18-principles.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/kungen-18-principles.md"
+    },
+    {
+      "path": "docs/method/kuse.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/kuse.md"
+    },
+    {
+      "path": "docs/method/maai-and-initiative.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/maai-and-initiative.md"
+    },
+    {
+      "path": "docs/method/motaseta.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/motaseta.md"
+    },
+    {
+      "path": "docs/method/nine-functional-profiles.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/nine-functional-profiles.md"
+    },
+    {
+      "path": "docs/method/okinawan-new-school-shotokan.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/okinawan-new-school-shotokan.md"
+    },
+    {
+      "path": "docs/method/quiet-form-midrange.md",
+      "area": "docs/method",
+      "classification": "supporting",
+      "status": "active",
+      "owner": "docs/school/quiet-form-standard.md"
+    },
+    {
+      "path": "docs/method/resolve-control.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/resolve-control.md"
+    },
+    {
+      "path": "docs/method/shoreline-and-conifer.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/shoreline-and-conifer.md"
+    },
+    {
+      "path": "docs/method/soft-power-contour.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/soft-power-contour.md"
+    },
+    {
+      "path": "docs/method/technique-library.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/technique-library.md"
+    },
+    {
+      "path": "docs/method/ten-quality-axes.md",
+      "area": "docs/method",
+      "classification": "supporting",
+      "status": "active",
+      "owner": "docs/school/five-functional-pillars.md"
+    },
+    {
+      "path": "docs/method/torikomu.md",
+      "area": "docs/method",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/method/torikomu.md"
+    },
+    {
+      "path": "docs/operations/assessment-and-quality.md",
+      "area": "docs/operations",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/operations/assessment-and-quality.md"
+    },
+    {
+      "path": "docs/operations/editorial-release-workflow.md",
+      "area": "docs/operations",
+      "classification": "supporting",
+      "status": "draft",
+      "owner": "docs/DOCUMENTATION_OPERATING_MODEL.md"
+    },
+    {
+      "path": "docs/operations/index.md",
+      "area": "docs/operations",
+      "classification": "entrypoint",
+      "status": "active",
+      "owner": "docs/operations/index.md"
+    },
+    {
+      "path": "docs/operations/lesson-design.md",
+      "area": "docs/operations",
+      "classification": "canonical",
+      "status": "draft",
+      "owner": "docs/operations/lesson-design.md"
+    },
+    {
+      "path": "docs/operations/lesson-pattern-library.md",
+      "area": "docs/operations",
+      "classification": "supporting",
+      "status": "draft",
+      "owner": "docs/operations/lesson-design.md"
+    },
+    {
+      "path": "docs/philosophy/mono-no-aware.md",
+      "area": "docs/philosophy",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/philosophy/mono-no-aware.md"
+    },
+    {
+      "path": "docs/practice/home-practice.md",
+      "area": "docs/practice",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/practice/home-practice.md"
+    },
+    {
+      "path": "docs/practice/practical-complex.md",
+      "area": "docs/practice",
+      "classification": "supporting",
+      "status": "active",
+      "owner": "docs/method/core-methodology.md"
+    },
+    {
+      "path": "docs/recognition/conformance-matrix.md",
+      "area": "docs/recognition",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/recognition/conformance-matrix.md"
+    },
+    {
+      "path": "docs/recognition/index.md",
+      "area": "docs/recognition",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/recognition/index.md"
+    },
+    {
+      "path": "docs/recognition/recognition-roadmap.md",
+      "area": "docs/recognition",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/recognition/recognition-roadmap.md"
+    },
+    {
+      "path": "docs/reference/editorial-standard.md",
+      "area": "docs/reference",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/reference/editorial-standard.md"
+    },
+    {
+      "path": "docs/reference/glossary.md",
+      "area": "docs/reference",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/reference/glossary.md"
+    },
+    {
+      "path": "docs/reference/material-integration.md",
+      "area": "docs/reference",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/reference/material-integration.md"
+    },
+    {
+      "path": "docs/reference/naming-standard.md",
+      "area": "docs/reference",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/reference/naming-standard.md"
+    },
+    {
+      "path": "docs/reference/sources.md",
+      "area": "docs/reference",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/reference/sources.md"
+    },
+    {
+      "path": "docs/rules/competition-framework.md",
+      "area": "docs/rules",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/rules/competition-framework.md"
+    },
+    {
+      "path": "docs/safety/safeguarding.md",
+      "area": "docs/safety",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/safety/safeguarding.md"
+    },
+    {
+      "path": "docs/school/dojo-kun.md",
+      "area": "docs/school",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/school/dojo-kun.md"
+    },
+    {
+      "path": "docs/school/five-functional-pillars.md",
+      "area": "docs/school",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/school/five-functional-pillars.md"
+    },
+    {
+      "path": "docs/school/history.md",
+      "area": "docs/school",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/school/history.md"
+    },
+    {
+      "path": "docs/school/identity.md",
+      "area": "docs/school",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/school/identity.md"
+    },
+    {
+      "path": "docs/school/plague-flyte-standard.md",
+      "area": "school",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/school/plague-flyte-standard.md"
+    },
+    {
+      "path": "docs/school/quiet-form-standard.md",
+      "area": "docs/school",
+      "classification": "canonical",
+      "status": "active",
+      "owner": "docs/school/quiet-form-standard.md"
+    },
+    {
+      "path": "docs/school/shin-gi-tai-standard.md",
+      "area": "school",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/school/shin-gi-tai-standard.md"
+    },
+    {
+      "path": "docs/sport/coach-and-judge-accreditation.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/coach-and-judge-accreditation.md"
+    },
+    {
+      "path": "docs/sport/competition-forms.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/competition-forms.md"
+    },
+    {
+      "path": "docs/sport/competition-regulations.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/competition-regulations.md"
+    },
+    {
+      "path": "docs/sport/competition-rules-framework.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/competition-rules-framework.md"
+    },
+    {
+      "path": "docs/sport/development-program.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/development-program.md"
+    },
+    {
+      "path": "docs/sport/document-control.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/document-control.md"
+    },
+    {
+      "path": "docs/sport/event-validation.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/event-validation.md"
+    },
+    {
+      "path": "docs/sport/index.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/index.md"
+    },
+    {
+      "path": "docs/sport/judging-protocols.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/judging-protocols.md"
+    },
+    {
+      "path": "docs/sport/medical-independent-review.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/medical-independent-review.md"
+    },
+    {
+      "path": "docs/sport/protests-and-appeals.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/protests-and-appeals.md"
+    },
+    {
+      "path": "docs/sport/readiness-matrix.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/readiness-matrix.md"
+    },
+    {
+      "path": "docs/sport/references-and-basis.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/references-and-basis.md"
+    },
+    {
+      "path": "docs/sport/safety-and-safeguarding.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/safety-and-safeguarding.md"
+    },
+    {
+      "path": "docs/sport/ukraine-recognition-roadmap.md",
+      "area": "docs/sport",
+      "classification": "draft",
+      "status": "draft",
+      "owner": "docs/sport/ukraine-recognition-roadmap.md"
+    },
+    {
+      "path": "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+      "area": "docs/root",
+      "classification": "governance",
+      "status": "active",
+      "owner": "docs/UNIFIED_DOCUMENTATION_STANDARD.md"
+    },
+    {
+      "path": "README.md",
+      "area": "project",
+      "classification": "entrypoint",
+      "status": "active",
+      "owner": "README.md"
+    },
+    {
+      "path": "REPOSITORY_ORDER.md",
+      "area": "project",
+      "classification": "governance",
+      "status": "active",
+      "owner": "REPOSITORY_ORDER.md"
+    },
+    {
+      "path": "templates/canonical-document.md",
+      "area": "templates",
+      "classification": "template",
+      "status": "template"
+    },
+    {
+      "path": "templates/decision-record.md",
+      "area": "templates",
+      "classification": "template",
+      "status": "template"
+    },
+    {
+      "path": "templates/rule-change-proposal.md",
+      "area": "templates",
+      "classification": "template",
+      "status": "template"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "ivhs.product-core-audit.v1",
+  "version": 1,
+  "audited_at": "2026-12-22",
+  "repository": "Ivan-VHS/Pytyliki",
+  "branch": "feat/product-core-audit-v1",
+  "main_application": {
+    "name": "Pytyliki Workbench",
+    "entrypoint": "desktop/pytyliki_desktop.py",
+    "role": "Лаборатория аппаратной инвентаризации, воспроизводимых измерений и доказательных отчётов."
+  },
+  "selection_policy": "Выбраны 10–22 доменных подсистемы, которые формируют самостоятельную ценность главного приложения; каталоги, темы и CI-инструменты не считаются отдельными пользовательскими продуктами.",
+  "evidence_sources": [
+    "README.md",
+    "PRODUCT_SYSTEM.md",
+    "CONTROL_CENTER.md",
+    "control-center/catalog.json"
+  ],
+  "status_legend": {
+    "primary": "В каталоге отмечено как primary; это не равнозначно release-verified.",
+    "host": "Host-side приложение/поверхность существует; native OS/runtime готовность этим не доказывается.",
+    "partial": "Реализация обозначена как частичная.",
+    "tool": "Вспомогательный инструмент или команда.",
+    "docs": "Документ, контракт, каталог или спецификация; самостоятельный runtime не подтверждён."
+  },
+  "application_level_acceptance": [
+    "Единый versioned API и схема данных; UI не дублирует доменную логику.",
+    "Полный пользовательский workflow: создать, открыть, изменить, сохранить, экспортировать/восстановить собственные данные.",
+    "Состояния loading/empty/error/permission-denied/offline/recovery и стабильные коды ошибок.",
+    "Позитивные, негативные, граничные и миграционные тесты; воспроизводимый CI gate.",
+    "Документация, упаковка, backward-compatibility и доказательство запуска на заявленных платформах."
+  ],
+  "audit_notes": [],
+  "selected_module_count": 13,
+  "modules": [
+    {
+      "priority": 1,
+      "id": "workbench",
+      "name": "Workbench Workspace",
+      "observed_status": "host",
+      "source_paths": [
+        "desktop/pytyliki_desktop.py",
+        "PRODUCT_SYSTEM.md"
+      ],
+      "product_role": "Единая сессия оператора, профили, runbooks и результаты.",
+      "next_productization_step": "Сквозной workflow: создать runbook, выполнить ограниченный план, сравнить и сохранить receipt."
+    },
+    {
+      "priority": 2,
+      "id": "atlas",
+      "name": "Architecture Atlas",
+      "observed_status": "primary",
+      "source_paths": [
+        "src/architecture_atlas.c"
+      ],
+      "product_role": "Факты о CPU, топологии и доступных ISA.",
+      "next_productization_step": "Показывать provenance каждого поля, неизвестные значения и ограничения провайдера."
+    },
+    {
+      "priority": 3,
+      "id": "profile",
+      "name": "Host and CPU Profile",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "adapters"
+      ],
+      "product_role": "Версионированное описание хоста и окружения.",
+      "next_productization_step": "Стабилизировать hardware-profile.v1 и нормализацию разных ОС/архитектур."
+    },
+    {
+      "priority": 4,
+      "id": "measurement",
+      "name": "Measurement Engine",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "include"
+      ],
+      "product_role": "Часы, warm-up, repetitions, affinity и статистика.",
+      "next_productization_step": "Добавить cancellation, clock validation и проверку воспроизводимости."
+    },
+    {
+      "priority": 5,
+      "id": "cpu_suite",
+      "name": "CPU Benchmark Suite",
+      "observed_status": "primary",
+      "source_paths": [
+        "src/cpu_suite.c"
+      ],
+      "product_role": "Ограниченные CPU/numeric workloads.",
+      "next_productization_step": "Набор workloads должен иметь bounded inputs, checksums, validity и per-host receipts."
+    },
+    {
+      "priority": 6,
+      "id": "memory_suite",
+      "name": "Memory and Cache Probes",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "adapters"
+      ],
+      "product_role": "Безопасные process-owned memory/cache observations.",
+      "next_productization_step": "Отделить измеряемую нагрузку от предположений о реальном DRAM/cache bandwidth."
+    },
+    {
+      "priority": 7,
+      "id": "aether",
+      "name": "AETHER Power and Affinity Lease",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "PRODUCT_SYSTEM.md"
+      ],
+      "product_role": "Read-only power telemetry и обратимая affinity lease текущего потока.",
+      "next_productization_step": "Проверять восстановление affinity, stale topology и отказ провайдера; не добавлять глобальный tuning."
+    },
+    {
+      "priority": 8,
+      "id": "embedded",
+      "name": "Embedded C Workbench",
+      "observed_status": "partial",
+      "source_paths": [
+        "desktop",
+        "tools",
+        "docs/EMBEDDED_WORKBENCH_V1.md"
+      ],
+      "product_role": "Проекты, target import, external toolchain и build reports.",
+      "next_productization_step": "Завершить project lifecycle, compiler discovery, diagnostics и reproducible build profiles."
+    },
+    {
+      "priority": 9,
+      "id": "memory_map",
+      "name": "Linker Map and Memory Budget",
+      "observed_status": "partial",
+      "source_paths": [
+        "tools",
+        "docs"
+      ],
+      "product_role": "Разбор linker maps и FLASH/RAM section budgets.",
+      "next_productization_step": "Схема регионов, overflow diagnostics и fixtures для GNU linker variants."
+    },
+    {
+      "priority": 10,
+      "id": "evidence",
+      "name": "Evidence Receipt Store",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/evidence_record.c"
+      ],
+      "product_role": "Inputs, environment, workload, versions, hashes и validity.",
+      "next_productization_step": "Хранить immutable run receipts и валидировать schema/hash при импорте."
+    },
+    {
+      "priority": 11,
+      "id": "compare",
+      "name": "Compatible Run Compare",
+      "observed_status": "tool",
+      "source_paths": [
+        "scripts/compare_benchmarks.py"
+      ],
+      "product_role": "Сопоставление только совместимых runs и workloads.",
+      "next_productization_step": "Добавить compatibility verdict, нормализацию единиц и экспорт отчётов."
+    },
+    {
+      "priority": 12,
+      "id": "qualification",
+      "name": "Hardware Qualification",
+      "observed_status": "partial",
+      "source_paths": [
+        "src",
+        "docs/HARDWARE_QUALIFICATION_V1.md"
+      ],
+      "product_role": "Bounded CPU и process-memory smoke qualification.",
+      "next_productization_step": "Сохранять parameters/checksums и явно ограничивать выводы о physical hardware."
+    },
+    {
+      "priority": 13,
+      "id": "cli",
+      "name": "Native CLI and Report Export",
+      "observed_status": "primary",
+      "source_paths": [
+        "src/cli.c",
+        "src/benchstats_cli.c"
+      ],
+      "product_role": "Автоматизация профилей, измерений и JSON receipts.",
+      "next_productization_step": "Один command contract для desktop, CI и shell; стабильные exit codes."
+    }
+  ]
+}

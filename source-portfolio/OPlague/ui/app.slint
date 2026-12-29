@@ -1,0 +1,596 @@
+// OPlague Device Workbench — MORA 2026 native Slint surface.
+// Device inventory and driver evidence remain read-only; UI events do not authorize mutations.
+// The UI is compiled into the native application; it is not a web view.
+
+component ActionButton inherits Rectangle {
+    in property <string> label;
+    in property <bool> dark-mode: true;
+    in property <color> action-background: root.dark-mode ? #FFD400 : #B89500;
+    in property <color> action-foreground: root.dark-mode ? #070707 : #FFFFFF;
+    callback activated();
+
+    height: 46px;
+    background: action-background;
+    border-width: 1px;
+    border-color: root.dark-mode ? #FFE16A : #D9D2E8;
+    border-radius: 9px;
+
+    Text {
+        text: root.label;
+        color: root.action-foreground;
+        font-size: 16px;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        id: action-area;
+        clicked => { root.activated(); }
+    }
+}
+
+component StatCard inherits Rectangle {
+    in property <string> heading;
+    in property <string> value;
+    in property <string> note;
+    in property <color> accent: root.dark-mode ? #FFD400 : #B89500;
+    in property <bool> dark-mode: false;
+
+    height: 112px;
+    background: root.dark-mode ? #171A1D : #FCFCF8;
+    border-width: 1px;
+    border-color: root.dark-mode ? #3E4447 : #D9DDD4;
+    border-radius: 14px;
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 7px;
+
+        Rectangle {
+            height: 2px;
+            width: 34px;
+            background: root.accent;
+        }
+
+        Text {
+            text: root.heading;
+            color: root.dark-mode ? #D7D7D7 : #414141;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        Text {
+            text: root.value;
+            color: root.accent;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        Text {
+            text: root.note;
+            color: root.dark-mode ? #D7D7D7 : #414141;
+            font-size: 12px;
+        }
+    }
+}
+
+// The window frame remains opaque; depth is reserved for card faces and action controls.
+export component MainWindow inherits Window {
+    title: "OPlague Workbench";
+    width: 1320px;
+    height: 980px;
+    background: #090A0C;
+
+    in-out property <string> status-text: "Ready · no system changes have been made";
+    in-out property <string> device-count: "—";
+    in-out property <string> pci-count: "—";
+    in-out property <string> usb-count: "—";
+    in-out property <string> scan-summary: "Start a scan to inspect connected hardware.";
+    in-out property <string> device-list: "No inventory loaded. Select Scan hardware to begin.";
+    in-out property <string> warnings-text: "No scan has been run.";
+    in-out property <string> source-summary: "Источники не добавлены.";
+    in-out property <string> bundle-summary: "Пакет .udrv ещё не создан.";
+    callback scan-requested();
+    callback export-requested();
+    callback forge-add-folder();
+    callback forge-add-files();
+    callback forge-clear-sources();
+    callback forge-build-requested();
+    callback forge-verify-requested();
+    callback overview-requested();
+    callback topology-requested();
+    callback udb-requested();
+    callback packages-requested();
+    callback latency-requested();
+    callback snapshots-requested();
+    callback warnings-requested();
+
+    VerticalLayout {
+        spacing: 0px;
+
+        // Header / Native Shell
+        Rectangle {
+            height: 68px;
+            background: #121416;
+
+            HorizontalLayout {
+                padding-left: 20px;
+                padding-right: 20px;
+                spacing: 14px;
+
+                Rectangle {
+                    width: 34px;
+                    height: 34px;
+                    border-radius: 17px;
+                    background: root.dark-mode ? #FFD400 : #B89500;
+                    Text {
+                        text: "D";
+                        color: root.dark-mode ? #070707 : #FFFFFF;
+                        font-size: 24px;
+                        font-weight: 800;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
+                }
+
+                VerticalLayout {
+                    spacing: 0px;
+                    Text {
+                        text: "DuckDriver OmniCore";
+                        color: root.dark-mode ? #FFD400 : #805D00;
+                        font-size: 24px;
+                        font-weight: 800;
+                    }
+                    Text {
+                        text: "HARDWARE ABSTRACTION ORCHESTRATOR";
+                        color: root.dark-mode ? #D7D7D7 : #414141;
+                        font-size: 13px;
+                        font-weight: 700;
+                    }
+                }
+
+                Rectangle { horizontal-stretch: 1; background: transparent; }
+
+                Rectangle {
+                    border-radius: 6px;
+                    background: #1F1F1F;
+                    border-width: 1px;
+                    border-color: #4A4A4A;
+                    border-radius: 8px;
+                    VerticalLayout {
+                        padding: 8px;
+                        Text {
+                            text: "UDB · READ-ONLY MVP";
+                            color: root.dark-mode ? #FFD400 : #805D00;
+                            font-size: 13px;
+                            font-weight: 700;
+                        }
+                    }
+                }
+
+                Rectangle {
+                    border-radius: 6px;
+                    background: root.dark-mode ? #2A1718 : #FBEAEC;
+                    VerticalLayout {
+                        padding: 8px;
+                        Text {
+                            text: "RING-0 BRIDGE OFF";
+                            color: root.dark-mode ? #FF6B72 : #A12630;
+                            font-size: 13px;
+                            font-weight: 700;
+                        }
+                    }
+                }
+
+                ActionButton {
+
+                    dark-mode: root.dark-mode;
+                    label: "Export snapshot";
+                    action-background: root.dark-mode ? #242424 : #FFFFFF;
+                    action-foreground: root.dark-mode ? #FFD400 : #805D00;
+                    border-width: 1px;
+                    border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
+                    width: 142px;
+                    activated => { root.export-requested(); }
+                }
+                ActionButton {
+                    dark-mode: root.dark-mode;
+                    label: root.dark-mode ? "MORA Dark" : "MORA Light";
+                    action-background: root.dark-mode ? #FFD400 : #805D00;
+                    action-foreground: root.dark-mode ? #070707 : #FFFFFF;
+                    width: 118px;
+                    activated => { root.dark-mode = !root.dark-mode; }
+                }
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: root.dark-mode ? #3A3A3A : #D5D0C4;
+        }
+
+        HorizontalLayout {
+            spacing: 0px;
+
+            // Wing Sidebar
+            Rectangle {
+                width: 240px;
+                background: #121416;
+                border-color: #4A4A4A;
+                border-width: 1px;
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 8px;
+
+                    Text {
+                        text: "WORKSPACE";
+                        color: root.dark-mode ? #D7D7D7 : #414141;
+                        font-size: 13px;
+                        font-weight: 800;
+                    }
+
+                    Rectangle {
+                        height: 38px;
+                        background: root.dark-mode ? #342D10 : #EEF2E4;
+                        border-width: 1px;
+                        border-color: root.dark-mode ? #74601A : #D9E4D7;
+                        border-radius: 8px;
+                        HorizontalLayout {
+                            padding-left: 10px;
+                            spacing: 8px;
+                            Text { text: "●"; color: root.dark-mode ? #FF6B72 : #A12630; font-size: 15px; }
+                            Text { text: "Обзор и Пульс"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 15px; font-weight: 700; }
+                        }
+                    }
+                    Rectangle {
+                        height: 44px;
+                        background: transparent;
+                        Text { text: "◈  Топология шин"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
+                    }
+                    Rectangle {
+                        height: 44px;
+                        background: transparent;
+                        Text { text: "⌘  Унификатор UDB"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
+                    }
+                    Rectangle {
+                        height: 44px;
+                        background: transparent;
+                        Text { text: "▤  Пакеты и обновления"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
+                    }
+                    Rectangle {
+                        height: 44px;
+                        background: transparent;
+                        Text { text: "◷  Лаборатория задержек"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
+                    }
+                    Rectangle {
+                        height: 44px;
+                        background: transparent;
+                        Text { text: "◌  Снэпшоты Time Duck"; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 15px; }
+                    }
+
+                    Rectangle { vertical-stretch: 1; background: transparent; }
+
+                    Rectangle {
+                        background: root.dark-mode ? #151515 : #FFFFFF;
+                        border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
+                        border-width: 1px;
+                        border-radius: 10px;
+                        VerticalLayout {
+                            padding: 10px;
+                            spacing: 5px;
+                            Text { text: "DUCK AGENT"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 13px; font-weight: 800; }
+                            Text {
+                                text: "Спокойная поверхность. Никаких скрытых изменений системы.";
+                                color: root.dark-mode ? #D7D7D7 : #414141;
+                                font-size: 13px;
+                                wrap: word-wrap;
+                            }
+                            Text { text: "● SAFE MODE"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 13px; font-weight: 700; }
+                        }
+                    }
+                }
+            }
+
+            // Main workspace
+            Rectangle {
+                horizontal-stretch: 1;
+                background: root.dark-mode ? #151515 : #FFFFFF;
+
+                VerticalLayout {
+                    padding: 22px;
+                    spacing: 14px;
+
+                    HorizontalLayout {
+                        spacing: 12px;
+                        VerticalLayout {
+                            spacing: 3px;
+                            Text {
+                                text: "Обзор и Пульс";
+                                color: root.dark-mode ? #F5F5F5 : #171717;
+                                font-size: 30px;
+                                font-weight: 800;
+                            }
+                            Text {
+                                text: "Единая карта оборудования и проверяемое состояние драйверного стека";
+                                color: root.dark-mode ? #D7D7D7 : #414141;
+                                font-size: 15px;
+                            }
+                        }
+                        Rectangle { horizontal-stretch: 1; background: transparent; }
+                        ActionButton {
+                            dark-mode: root.dark-mode;
+                            label: "Сканировать оборудование";
+                            action-background: root.dark-mode ? #FFD400 : #805D00;
+                            action-foreground: root.dark-mode ? #070707 : #FFFFFF;
+                            width: 210px;
+                            activated => { root.scan-requested(); }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+                        StatCard {
+                            dark-mode: root.dark-mode;
+                            horizontal-stretch: 1;
+                            heading: "ОБНАРУЖЕНО УСТРОЙСТВ";
+                            value: root.device-count;
+                            note: "Фактический результат сканирования";
+                        }
+                        StatCard {
+                            dark-mode: root.dark-mode;
+                            heading: "ШИНА PCI / PCIE";
+                            value: root.pci-count;
+                            note: "Узлы из системной инвентаризации";
+                        }
+                        StatCard {
+                            dark-mode: root.dark-mode;
+                            heading: "ШИНА USB";
+                            value: root.usb-count;
+                            note: "Подключённые USB-устройства";
+                        }
+                        StatCard {
+                            dark-mode: root.dark-mode;
+                            heading: "DPC / ISR LATENCY";
+                            value: "N/A";
+                            note: "ETW-провайдер ещё не подключён";
+                            accent: root.dark-mode ? #FF6B72 : #A12630;
+                        }
+                    }
+
+                    Rectangle {
+                        background: root.dark-mode ? #151515 : #FFFFFF;
+                        border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
+                        border-width: 1px;
+                        border-radius: 12px;
+
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 9px;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: "Инвентаризация оборудования";
+                                    color: root.dark-mode ? #F5F5F5 : #171717;
+                                    font-size: 13px;
+                                    font-weight: 700;
+                                }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                                Text {
+                                    text: "READ-ONLY";
+                                    color: root.dark-mode ? #FFD400 : #805D00;
+                                    font-size: 13px;
+                                    font-weight: 800;
+                                }
+                            }
+                            Text {
+                                text: root.scan-summary;
+                                color: root.dark-mode ? #D7D7D7 : #414141;
+                                font-size: 14px;
+                            }
+                            Rectangle {
+                                background: root.dark-mode ? #101010 : #F4F2EA;
+                                border-radius: 8px;
+                                height: 235px;
+                                VerticalLayout {
+                                    padding: 12px;
+                                    Text {
+                                        text: root.device-list;
+                                        color: root.dark-mode ? #F5F5F5 : #171717;
+                                        font-size: 14px;
+                                        font-family: "monospace";
+                                        wrap: word-wrap;
+                                    }
+                                }
+                            }
+                            ActionButton {
+                                label: "Показать предупреждения";
+                                width: 210px;
+                                action-background: #2A1717;
+                                action-foreground: #E62E2D;
+                                border-width: 1px;
+                                border-color: #7A3B3B;
+                                activated => { root.warnings-requested(); }
+                            }
+                        }
+                    }
+
+                    // Omni-Forge: safe, data-only UDRV v1 packaging.
+                    Rectangle {
+                        background: root.dark-mode ? #151515 : #FFFFFF;
+                        border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
+                        border-width: 1px;
+                        border-radius: 12px;
+                        VerticalLayout {
+                            padding: 14px;
+                            spacing: 9px;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                Text {
+                                    text: "Omni-Forge · Универсальный контейнер .UDRV";
+                                    color: root.dark-mode ? #F5F5F5 : #171717;
+                                    font-size: 30px;
+                                    font-weight: 800;
+                                }
+                                Rectangle { horizontal-stretch: 1; background: transparent; }
+                                Text { text: "ZSTD · BLAKE3 · READ-ONLY"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 13px; font-weight: 800; }
+                            }
+                            HorizontalLayout {
+                                spacing: 8px;
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: 4px;
+                                    Text { text: root.source-summary; color: root.dark-mode ? #D7D7D7 : #414141; font-size: 14px; }
+                                    Text { text: root.bundle-summary; color: root.dark-mode ? #F5F5F5 : #171717; font-size: 14px; wrap: word-wrap; }
+                                }
+                                ActionButton {
+                                    dark-mode: root.dark-mode;
+                                    label: "Добавить папку";
+                                    width: 124px;
+                                    action-background: root.dark-mode ? #151515 : #FFFFFF;
+                                    action-foreground: root.dark-mode ? #FFD400 : #B89500;
+                                    border-width: 1px;
+                                    border-color: root.dark-mode ? #FFD400 : #805D00;
+                                    activated => { root.forge-add-folder(); }
+                                }
+                                ActionButton {
+                                    dark-mode: root.dark-mode;
+                                    label: "Добавить файлы";
+                                    width: 124px;
+                                    action-background: root.dark-mode ? #151515 : #FFFFFF;
+                                    action-foreground: root.dark-mode ? #FFD400 : #B89500;
+                                    border-width: 1px;
+                                    border-color: root.dark-mode ? #FFD400 : #805D00;
+                                    activated => { root.forge-add-files(); }
+                                }
+                                ActionButton {
+                                    dark-mode: root.dark-mode;
+                                    label: "Собрать .UDRV";
+                                    width: 132px;
+                                    action-background: root.dark-mode ? #B42332 : #A12630;
+                                    action-foreground: #FFFFFF;
+                                    activated => { root.forge-build-requested(); }
+                                }
+                                ActionButton {
+                                    dark-mode: root.dark-mode;
+                                    label: "Проверить";
+                                    width: 104px;
+                                    action-background: root.dark-mode ? #151515 : #FFFFFF;
+                                    action-foreground: root.dark-mode ? #FF6B72 : #A12630;
+                                    border-width: 1px;
+                                    border-color: root.dark-mode ? #FF6B72 : #A12630;
+                                    activated => { root.forge-verify-requested(); }
+                                }
+                                ActionButton {
+                                    dark-mode: root.dark-mode;
+                                    label: "Очистить";
+                                    width: 88px;
+                                    action-background: root.dark-mode ? #101010 : #F4F2EA;
+                                    action-foreground: root.dark-mode ? #F5F5F5 : #171717;
+                                    activated => { root.forge-clear-sources(); }
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 10px;
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            background: root.dark-mode ? #151515 : #FFFFFF;
+                            border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
+                            border-width: 1px;
+                            border-radius: 12px;
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 7px;
+                                Text { text: "UDB · Единая шина"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 16px; font-weight: 800; }
+                                Text {
+                                    text: "Контракт адаптеров и нормализованная модель устройств готовы к расширению. Управляющие операции пока отключены.";
+                                    color: root.dark-mode ? #D7D7D7 : #414141;
+                                    font-size: 14px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            background: root.dark-mode ? #151515 : #FFFFFF;
+                            border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
+                            border-width: 1px;
+                            border-radius: 12px;
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 7px;
+                                Text { text: "Time Duck · Снимки"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 16px; font-weight: 800; }
+                                Text {
+                                    text: "Доступен экспорт JSON-инвентаризации. Это не точка восстановления ОС и не копия Driver Store.";
+                                    color: root.dark-mode ? #D7D7D7 : #414141;
+                                    font-size: 14px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            background: root.dark-mode ? #151515 : #FFFFFF;
+                            border-color: root.dark-mode ? #3A3A3A : #D5D0C4;
+                            border-width: 1px;
+                            border-radius: 12px;
+                            VerticalLayout {
+                                padding: 14px;
+                                spacing: 7px;
+                                Text { text: "Clean-Extract · Карантин"; color: root.dark-mode ? #FFD400 : #805D00; font-size: 16px; font-weight: 800; }
+                                Text {
+                                    text: "Архивы и подписи не меняются. Проверка пакетов будет добавлена отдельным недеструктивным этапом.";
+                                    color: root.dark-mode ? #D7D7D7 : #414141;
+                                    font-size: 14px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        background: root.dark-mode ? #2A1718 : #FBEAEC;
+                        border-color: root.dark-mode ? #623035 : #E2B7BC;
+                        border-width: 1px;
+                        border-radius: 8px;
+                        VerticalLayout {
+                            padding: 12px;
+                            spacing: 5px;
+                            Text { text: "ДИАГНОСТИКА И ОГРАНИЧЕНИЯ"; color: root.dark-mode ? #FF6B72 : #A12630; font-size: 14px; font-weight: 800; }
+                            Text {
+                                text: root.warnings-text;
+                                color: root.dark-mode ? #F5F5F5 : #171717;
+                                font-size: 13px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+
+                    Rectangle { vertical-stretch: 1; background: transparent; }
+
+                    Rectangle {
+                        background: root.dark-mode ? #101010 : #F4F2EA;
+                        border-radius: 6px;
+                        VerticalLayout {
+                            padding: 9px;
+                            Text {
+                                text: root.status-text;
+                                color: root.dark-mode ? #D7D7D7 : #414141;
+                                font-size: 13px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Steward surface intent: crisp inspection plates, not consumer dashboard cards.
+   All callbacks, read-only semantics and status colours remain unchanged. */

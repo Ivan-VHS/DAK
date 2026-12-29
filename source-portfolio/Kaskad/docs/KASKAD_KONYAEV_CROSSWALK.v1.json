@@ -1,0 +1,1916 @@
+{
+  "schema_version": "1.0.0",
+  "program_id": "KASKAD-KONYAEV-SYNTHESIS-1",
+  "reference_date": "2026-11-28",
+  "kaskad_snapshot": {
+    "repository": "Ivan-VHS/Kaskad",
+    "base_ref": "main",
+    "commit": "fbdc7dd97716c9d9668db6794f85ea3b92af255b",
+    "documentation_files": 121,
+    "coverage": "All docs/ Git blobs in the inspected main tree; directory and root-level project files are outside this documentation count."
+  },
+  "konyaev_bibliography": {
+    "official_catalogue": "https://dfgm.math.msu.ru/English/people/Konyaev/publications.html",
+    "official_record_count": 42,
+    "official_breakdown": {
+      "journal_articles": 34,
+      "chapters_and_collected_papers": 3,
+      "conference_talks": 5
+    },
+    "researchgate_profile": "https://www.researchgate.net/profile/Andrei-Konyaev",
+    "researchgate_display_count": 73,
+    "interpretation": "Counts come from two different catalogues and are not added together or treated as unique publications."
+  },
+  "status_vocabulary": [
+    "DIRECT",
+    "CONDITIONAL",
+    "METHOD",
+    "ANALOGY",
+    "NO_DIRECT_BRIDGE"
+  ],
+  "konyaev_research_families": [
+    {
+      "id": "KNY-01",
+      "title": "Nijenhuis geometry, Nijenhuis torsion, gl-regular operators and singularities",
+      "references": [
+        "https://doi.org/10.1016/j.aim.2021.108001",
+        "https://doi.org/10.1016/j.difgeo.2020.101706",
+        "https://doi.org/10.4171/RMI/1416"
+      ]
+    },
+    {
+      "id": "KNY-02",
+      "title": "Haantjes operators and generalized torsion",
+      "references": [
+        "https://arxiv.org/abs/2606.04985"
+      ]
+    },
+    {
+      "id": "KNY-03",
+      "title": "Poisson–Nijenhuis structures and compatible/non-homogeneous Poisson pencils",
+      "references": [
+        "https://doi.org/10.1007/s12220-023-01237-6",
+        "https://doi.org/10.1134/S1061920822040100"
+      ]
+    },
+    {
+      "id": "KNY-04",
+      "title": "Maximal Nijenhuis pencils, symmetric matrices and multi-Hamiltonian structures",
+      "references": [
+        "https://doi.org/10.4213/sm9862e",
+        "https://www.mathnet.ru/eng/sm9683"
+      ]
+    },
+    {
+      "id": "KNY-05",
+      "title": "Operator Frobenius algebras and duality",
+      "references": [
+        "https://arxiv.org/abs/2604.03195"
+      ]
+    },
+    {
+      "id": "KNY-06",
+      "title": "F-manifolds, unity operators and left-symmetric algebras",
+      "references": [
+        "https://doi.org/10.1112/jlms.12983",
+        "https://doi.org/10.1016/j.difgeo.2020.101706"
+      ]
+    },
+    {
+      "id": "KNY-07",
+      "title": "Small/large Nijenhuis cohomologies and de Rham/logarithmic links",
+      "references": [
+        "https://dfgm.math.msu.ru/English/people/Konyaev/publications.html"
+      ]
+    },
+    {
+      "id": "KNY-08",
+      "title": "Hydrodynamic-type systems, KdV, Camassa–Holm, Harry Dym and Hunter–Saxton",
+      "references": [
+        "https://doi.org/10.4310/DPDE.2023.v20.n1.a4",
+        "https://doi.org/10.1134/S1061920822040100",
+        "https://doi.org/10.1088/1361-6544/ad6acc",
+        "https://doi.org/10.1016/j.physd.2026.135304",
+        "https://arxiv.org/abs/2602.18687"
+      ]
+    },
+    {
+      "id": "KNY-09",
+      "title": "BKM hierarchy, Lax pairs and finite-band spectra",
+      "references": [
+        "https://doi.org/10.1111/sapm.70314",
+        "https://doi.org/10.1111/sapm.70100",
+        "https://arxiv.org/abs/2610.22235"
+      ]
+    },
+    {
+      "id": "KNY-10",
+      "title": "Finite-dimensional reductions, finite-gap solutions and Riemannian invariants",
+      "references": [
+        "https://doi.org/10.1111/sapm.70100",
+        "https://arxiv.org/abs/2602.18687",
+        "https://dfgm.math.msu.ru/English/people/Konyaev/publications.html"
+      ]
+    },
+    {
+      "id": "KNY-11",
+      "title": "Geodesic equivalence, separation of variables, Killing tensors and Stäckel systems",
+      "references": [
+        "https://arxiv.org/abs/2512.17609",
+        "https://arxiv.org/abs/2604.03195"
+      ]
+    },
+    {
+      "id": "KNY-12",
+      "title": "Magnetic geodesic flows and singular symplectic surfaces",
+      "references": [
+        "https://dfgm.math.msu.ru/English/people/Konyaev/publications.html"
+      ]
+    },
+    {
+      "id": "KNY-13",
+      "title": "Jordan–Chevalley decomposition, Toeplitz operator fields and local coordinates",
+      "references": [
+        "https://dfgm.math.msu.ru/English/people/Konyaev/publications.html"
+      ]
+    },
+    {
+      "id": "KNY-14",
+      "title": "Lie algebras, sectional operators, Sokolov–Odessky subalgebras and spectral curves",
+      "references": [
+        "https://www.mathnet.ru/eng/person53326"
+      ]
+    },
+    {
+      "id": "KNY-15",
+      "title": "Banach/Hardy spaces, weak metrics and Hankel operators",
+      "references": [
+        "https://arxiv.org/abs/2610.22235"
+      ]
+    },
+    {
+      "id": "KNY-16",
+      "title": "Deformation quantization, Hamiltonian symmetries, bifurcations and earlier geometric work",
+      "references": [
+        "https://dfgm.math.msu.ru/English/people/Konyaev/publications.html",
+        "https://www.mathnet.ru/eng/person53326"
+      ]
+    }
+  ],
+  "bridges": [
+    {
+      "id": "B-01",
+      "title": "K3 positional integer encoding → exact coefficient domains",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "VYUNENKO_THEORY",
+        "K3_CANONICAL",
+        "K3_STRUCTURAL",
+        "K3_EXPRESSION",
+        "CHAPTER_II",
+        "VYUNENKO_ORDERED",
+        "KTP_1000"
+      ],
+      "konyaev": [
+        "KNY-01",
+        "KNY-03",
+        "KNY-04",
+        "KNY-13",
+        "KNY-14"
+      ],
+      "obligations": [
+        "Define Val_K3 on finite canonical profiles and prove exact value preservation.",
+        "Apply only the standard embeddings Z→Q→R after decoding; never use the lexical separator k as a scalar.",
+        "Keep ring/field and positional-structure boundaries explicit."
+      ]
+    },
+    {
+      "id": "B-02",
+      "title": "Composite radix and CRT → exact arithmetic for matrices and polynomial families",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "K3_COMPOSITE",
+        "K3_CRT",
+        "K3_BIPRIME",
+        "K3_INTEGER_MULTIPLICITY",
+        "K3_REFERENCE_VECTORS"
+      ],
+      "konyaev": [
+        "KNY-04",
+        "KNY-13",
+        "KNY-14"
+      ],
+      "obligations": [
+        "Declare whether coefficients lie in Z, Q, R, a finite ring or a product ring.",
+        "Do not infer field properties for Z/1000^r Z.",
+        "Prove any CRT-to-matrix correspondence preserves the operations used."
+      ]
+    },
+    {
+      "id": "B-03",
+      "title": "Tensor sums and permutation invariants → (1,1)-operator fields",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "K3_TENSOR",
+        "K3_PRODUCT",
+        "K3_STRATIFIED",
+        "HYPERCOMPLEX",
+        "VYUNENKO_SCHWARZ"
+      ],
+      "konyaev": [
+        "KNY-01",
+        "KNY-02",
+        "KNY-13"
+      ],
+      "obligations": [
+        "Define the smooth manifold, tangent bundle and tensor transformation law.",
+        "Specify the exact Nijenhuis/Haantjes convention and prove tensoriality.",
+        "Do not identify combinatorial tensors with geometric tensor fields without a carrier map."
+      ]
+    },
+    {
+      "id": "B-04",
+      "title": "Stratified and hypercomplex models → spectral/Jordan/Haantjes strata",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "K3_STRATIFIED",
+        "HYPERCOMPLEX",
+        "VYUNENKO_SCHWARZ",
+        "VYUNENKO_LARGE",
+        "K3_HIGHER"
+      ],
+      "konyaev": [
+        "KNY-02",
+        "KNY-13",
+        "KNY-11"
+      ],
+      "obligations": [
+        "Compute characteristic/minimal polynomials and geometric multiplicities separately.",
+        "Handle eigenvalue collisions and changing Segre type explicitly.",
+        "Establish smoothness and local normal-form hypotheses."
+      ]
+    },
+    {
+      "id": "B-05",
+      "title": "Graph-category and higher-structure layers → morphisms between geometric structures",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "K3_GRAPH_CATEGORY",
+        "K3_HIGHER",
+        "K3_NUMERATIVE",
+        "VYUNENKO_EXTENSION",
+        "VYUNENKO_OMEGA"
+      ],
+      "konyaev": [
+        "KNY-07",
+        "KNY-09",
+        "KNY-10"
+      ],
+      "obligations": [
+        "Specify categories, objects, morphisms, composition and identity maps.",
+        "Prove that chosen functors preserve the differential or Poisson structures actually used.",
+        "Do not use categorical vocabulary as evidence of equivalence."
+      ]
+    },
+    {
+      "id": "B-06",
+      "title": "Graph theory and computable numberings → dependency and reduction networks",
+      "status": "METHOD",
+      "kaskad": [
+        "VYUNENKO_GRAPH",
+        "K3_COMPUTABLE",
+        "K3_PARADIGMATIC",
+        "K3_NUMBERING",
+        "K3_NEGATIVE"
+      ],
+      "konyaev": [
+        "KNY-08",
+        "KNY-09",
+        "KNY-10",
+        "KNY-14"
+      ],
+      "obligations": [
+        "Keep dependency graphs distinct from manifolds and phase spaces.",
+        "Record whether an edge means implication, symmetry, reduction, or data provenance.",
+        "Prove completeness of any finite graph encoding before classification claims."
+      ]
+    },
+    {
+      "id": "B-07",
+      "title": "Semigroup, annihilation and word operators → operator-algebra comparison",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "K3_RIGHT_ZERO",
+        "K3_SYMMETRIC_ANNIHILATION",
+        "TOPK",
+        "K3_REVERSE",
+        "CHUMNY",
+        "COMPLECTOR"
+      ],
+      "konyaev": [
+        "KNY-05",
+        "KNY-06",
+        "KNY-14"
+      ],
+      "obligations": [
+        "Declare the carrier, binary operations, module action and operator type.",
+        "Prove associativity, unit, invariance or symmetry when required by the target theory.",
+        "Do not identify semigroups with Lie algebras, F-manifolds or Frobenius algebras by analogy."
+      ]
+    },
+    {
+      "id": "B-08",
+      "title": "K3-Omega integrals and boundaries → Poisson/Hamiltonian/cohomology layers",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "VYUNENKO_OMEGA",
+        "K3_TERMINAL_INTEGRAL",
+        "K3_HIGHER",
+        "K3_GRAPH_CATEGORY"
+      ],
+      "konyaev": [
+        "KNY-03",
+        "KNY-05",
+        "KNY-07",
+        "KNY-08"
+      ],
+      "obligations": [
+        "Specify measure spaces, Poisson brackets and Hamiltonian vector fields separately.",
+        "For cohomology, define a complex, show d^2=0 and construct a chain map.",
+        "State nondegeneracy and singularity assumptions."
+      ]
+    },
+    {
+      "id": "B-09",
+      "title": "K3-TI and discrete energies → integrable PDE comparison",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "K3_TERMINAL_INTEGRAL",
+        "K3_NEGATIVE",
+        "K3_ORIGINAL_CASCADE",
+        "K3_REFERENCE_VECTORS"
+      ],
+      "konyaev": [
+        "KNY-08",
+        "KNY-09",
+        "KNY-10"
+      ],
+      "obligations": [
+        "Choose one target PDE and write its precise evolution equation.",
+        "Prove consistency of discretization/limit or invariant embedding.",
+        "Check conserved quantities and compatibility; energy resemblance is insufficient."
+      ]
+    },
+    {
+      "id": "B-10",
+      "title": "Defect/negative-tendency cascades → dynamics and conservation-law tests",
+      "status": "ANALOGY",
+      "kaskad": [
+        "K3_NEGATIVE",
+        "CHUMNY",
+        "VYUNENKO_GRAPH"
+      ],
+      "konyaev": [
+        "KNY-08",
+        "KNY-09"
+      ],
+      "obligations": [
+        "Define the state space and evolution field.",
+        "Separate monotone graph scores from Hamiltonian conservation laws.",
+        "Provide counterexamples to false integrability implications."
+      ]
+    },
+    {
+      "id": "B-11",
+      "title": "K3-MWS and statistical vectors → spectral/genericity diagnostics",
+      "status": "METHOD",
+      "kaskad": [
+        "K3_MANN_WHITNEY",
+        "K3_MWS_VERIFICATION",
+        "EXPERIMENTAL_EMPIRICAL"
+      ],
+      "konyaev": [
+        "KNY-04",
+        "KNY-10",
+        "KNY-13",
+        "KNY-14"
+      ],
+      "obligations": [
+        "Use statistics only to generate or assess conjectures.",
+        "Prove algebraic classifications with exact symbolic/algebraic methods.",
+        "Record sampling assumptions and uncertainty."
+      ]
+    },
+    {
+      "id": "B-12",
+      "title": "K3-SCT-01 candidate theories → staged extension program",
+      "status": "NO_DIRECT_BRIDGE",
+      "kaskad": [
+        "K3_SELF_CREATED_THEORIES",
+        "K3_SELF_CREATED_THEORIES_CATALOGUE"
+      ],
+      "konyaev": [
+        "KNY-01",
+        "KNY-16"
+      ],
+      "obligations": [
+        "Keep all 64 catalog entries in inventory but preserve their maturity status.",
+        "The catalogue itself records 62 as candidates, not completed theories.",
+        "Promote one candidate only after formal signature, semantics, proof and review."
+      ]
+    },
+    {
+      "id": "B-13",
+      "title": "Right-zero words → algebraic operator models",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "K3_RIGHT_ZERO",
+        "K3_EXPRESSION",
+        "VYUNENKO_ORDERED"
+      ],
+      "konyaev": [
+        "KNY-01",
+        "KNY-05",
+        "KNY-06"
+      ],
+      "obligations": [
+        "Construct a module or vector bundle on which the operator acts.",
+        "Prove compatibility with the relevant bracket/product.",
+        "Do not infer a differential-geometric Nijenhuis tensor from a word map."
+      ]
+    },
+    {
+      "id": "B-14",
+      "title": "Schwarz planes and positional geometry → metrics and Stäckel models",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "VYUNENKO_SCHWARZ",
+        "VYUNENKO_PARSEC",
+        "K3_STRATIFIED",
+        "K3_TENSOR"
+      ],
+      "konyaev": [
+        "KNY-11",
+        "KNY-12"
+      ],
+      "obligations": [
+        "Define a smooth metric and its Levi-Civita connection.",
+        "Derive Killing tensors and verify Poisson commutation of integrals.",
+        "State global versus local separability assumptions."
+      ]
+    },
+    {
+      "id": "B-15",
+      "title": "VentuSample/DSP/spectral mathematics → Lax and finite-band operators",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "VYUNENKO_AUDIO",
+        "VYUNENKO_AUDIO_CATALOGUE",
+        "VYUNENKO_K3_AUDIO",
+        "VYUNENKO_VENTUSAMPLE"
+      ],
+      "konyaev": [
+        "KNY-09",
+        "KNY-10",
+        "KNY-15"
+      ],
+      "obligations": [
+        "Declare signal spaces, units, sampling rate, boundary conditions and operator domains.",
+        "Separate FFT/DSP numerical spectra from spectral curves of integrable operators.",
+        "Prove any Lax/commutator relation independently."
+      ]
+    },
+    {
+      "id": "B-16",
+      "title": "Reaper IR and exact runtime → typed symbolic front-end",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "REAPER_MATHEMATICAL",
+        "REAPER_K3",
+        "REAPER_MATHEMATICAL_SOURCE"
+      ],
+      "konyaev": [
+        "KNY-01",
+        "KNY-02",
+        "KNY-03",
+        "KNY-04",
+        "KNY-05",
+        "KNY-07"
+      ],
+      "obligations": [
+        "Define exact scalar, polynomial, matrix, tensor and differential-operator types.",
+        "Prove lowering/IR preserves the declared denotational semantics.",
+        "Unknown host values remain unknown; no invented typing."
+      ]
+    },
+    {
+      "id": "B-17",
+      "title": "Pytyliki compute kernels → bounded numeric back-end",
+      "status": "METHOD",
+      "kaskad": [
+        "PYTYLIKI_TO_K3",
+        "PYTYLIKI_TO_K3_MATHEMATICAL_MAP"
+      ],
+      "konyaev": [
+        "KNY-04",
+        "KNY-10",
+        "KNY-13",
+        "KNY-14"
+      ],
+      "obligations": [
+        "Use numeric kernels only after exact mathematical contract and profiling.",
+        "Record error, conditioning and overflow limits.",
+        "Do not promote floating-point checks to symbolic proof."
+      ]
+    },
+    {
+      "id": "B-18",
+      "title": "DAK/OPlague models → application boundary",
+      "status": "NO_DIRECT_BRIDGE",
+      "kaskad": [
+        "DAK_",
+        "OPLAGUE_"
+      ],
+      "konyaev": [
+        "KNY-01",
+        "KNY-08",
+        "KNY-09"
+      ],
+      "obligations": [
+        "Do not import geometry into OS/driver code without a concrete use case.",
+        "Applications consume validated mathematical contracts; they do not inherit theorem status.",
+        "Keep kernel, device and application boundaries separate."
+      ]
+    },
+    {
+      "id": "B-19",
+      "title": "Scientific provenance and proof governance",
+      "status": "METHOD",
+      "kaskad": [
+        "SCIENTIFIC_",
+        "FORMAL_EPISTEMIC",
+        "RESEARCH_",
+        "ATTRIBUTION",
+        "ERRATA",
+        "THEORY_DEVELOPMENT",
+        "KASKAD_"
+      ],
+      "konyaev": [
+        "KNY-01",
+        "KNY-16"
+      ],
+      "obligations": [
+        "Cite exact publication, theorem/section, version and source snapshot.",
+        "Keep proof, computation, implementation, independent review and publication status separate.",
+        "Preserve original authorship and licenses."
+      ]
+    },
+    {
+      "id": "B-20",
+      "title": "K3 logic and higher homological structures → Nijenhuis cohomology",
+      "status": "CONDITIONAL",
+      "kaskad": [
+        "K3_HIGHER",
+        "K3_GRAPH_CATEGORY",
+        "COMPLECTOR",
+        "VYUNENKO_OMEGA",
+        "FORMAL_EPISTEMIC"
+      ],
+      "konyaev": [
+        "KNY-07"
+      ],
+      "obligations": [
+        "Build small/large Nijenhuis complexes from the cited definitions.",
+        "Prove differential identities and chain-map properties.",
+        "Treat nondegenerate and singular logarithmic cases separately."
+      ]
+    },
+    {
+      "id": "B-21",
+      "title": "Kaskad exact Nijenhuis/Haantjes formula engine → source-level local calculus",
+      "status": "DIRECT",
+      "kaskad": [
+        "research/nijenhuis/symbolic.py",
+        "research/nijenhuis/tests/test_symbolic.py",
+        "research/nijenhuis/README.md"
+      ],
+      "konyaev": [
+        "KNY-01",
+        "KNY-02"
+      ],
+      "obligations": [
+        "The direct bridge is limited to implemented coordinate formulas on finite-dimensional local matrix fields over rational functions over Q.",
+        "Retain independent Lie-bracket cross-checks, exact coordinate-change tests and negative examples.",
+        "Do not claim a formal proof of the published gl-regular normal-form theorems or a global classification."
+      ]
+    },
+    {
+      "id": "B-22",
+      "title": "Kaskad exact Poisson/Jacobi engine → local Poisson pencil identities",
+      "status": "DIRECT",
+      "kaskad": [
+        "research/nijenhuis/symbolic.py",
+        "research/nijenhuis/tests/test_symbolic.py",
+        "research/nijenhuis/README.md"
+      ],
+      "konyaev": [
+        "KNY-03"
+      ],
+      "obligations": [
+        "Direct implementation covers skew bivector Jacobiator components and the mixed coefficient for a linear pencil in the declared rational-function domain.",
+        "Keep endpoint Poissonity and mixed pencil compatibility as separate checks.",
+        "Do not claim a full Schouten–Nijenhuis calculus or a complete Poisson–Nijenhuis structure classifier."
+      ]
+    }
+  ],
+  "kaskad_document_inventory": [
+    {
+      "path": "docs/01-foundations/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/02-core-theory/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/03-proofs-and-theorems/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/04-algebra-and-topology/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/05-classical-crosswalk/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/06-open-problems/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/07-applied-models/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/08-computational-evidence/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/ATTRIBUTION_AND_RIGHTS.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/CHAPTER_II_CASCADE_BALANCE.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/CHUMNY_VERDICT_THEORY.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "B-07",
+        "B-08",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/CLASSICAL_MATHEMATICS_CROSSWALK.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "B-05",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/COMPLECTOR_LOGIC_AND_PSEUDOFOUNDATIONS.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "B-07",
+        "B-08",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/COMPUTATIONAL_RESEARCH_ARCHITECTURE.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/CONSTRUCTIVE_RESEARCH_ROADMAP.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/COOPERATIVE_VITRUVIAN_FORMULA_SYNTHESIS.md",
+      "role": "integral_dynamic_extension",
+      "bridge_ids": [
+        "B-08",
+        "B-09",
+        "B-10",
+        "B-11"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/CROSS_REPOSITORY_MATHEMATICAL_SYNTHESIS_K3X.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/DAK_FORMAL_CONTRACTS.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "B-18",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/DAK_K3_ALIGNMENT_AND_TRACEABILITY.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "B-18",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/DAK_REPOSITORY_MATHEMATICAL_INVENTORY.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "B-18",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/DAK_SYSTEM_MATHEMATICS.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "B-18",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/DEVELOPMENT_STATUS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/DOCUMENTATION_GUIDE.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/ERRATA.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/EXPERIMENTAL_EMPIRICAL_METHOD.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/HYPERCOMPLEX_K3_MATHEMATICS.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-14"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/INDEX.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19",
+        "B-21",
+        "B-22"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/JADE_ATLAS_STYLE.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_BIPRIME_GEOMETRY_AND_CARRY_LAW.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_CANONICAL_SYNTAX.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_CLAIM_REGISTRY.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "B-19",
+        "B-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_COMPOSITE_RADIX_ARITHMETIC.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_COMPUTABLE_NUMBERINGS_AND_TCV_BRIDGE.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "B-05",
+        "B-06",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_COUNTEREXAMPLES_AND_BOUNDARIES.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_CRT_IDEMPOTENTS_AND_INFINITE_CASCADES.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_EXPRESSION_LANGUAGE.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_FIVE_FUNDAMENTAL_RULES_MATHEMATICAL_COSMOLOGY.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_GRAPH_CATEGORY_SEMIOTIC_SYNTHESIS.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "B-05",
+        "B-06",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_HIGHER_STRUCTURES_AND_SEMANTIC_LAYERS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_INTEGER_MULTIPLICITY_AUDIT.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_INTEGER_MULTIPLICITY_EVIDENCE.v1.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "B-19",
+        "B-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_INTEGER_MULTIPLICITY_EVIDENCE_STANDARD.md",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "B-19",
+        "B-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_MANN_WHITNEY_SPIELBERG_WHITNEY_SYNTHESIS.md",
+      "role": "integral_dynamic_extension",
+      "bridge_ids": [
+        "B-08",
+        "B-09",
+        "B-10",
+        "B-11"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_MATHEMATICAL_FOUNDATIONS_AND_4685_INSTANCES.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_MWS_VERIFICATION_VECTOR.v1.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "B-19",
+        "B-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_NEGATIVE_TENDENCIES_AND_DEFECT_CASCADE.md",
+      "role": "integral_dynamic_extension",
+      "bridge_ids": [
+        "B-08",
+        "B-09",
+        "B-10",
+        "B-11"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_NUMBERING_COLLAPSE_VERTEX_CONTROL_AND_PSEUDONULLS.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "B-05",
+        "B-06",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_NUMERATIVE_SEMANTICS.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "B-05",
+        "B-06",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_ORIGINAL_CASCADE_FORMULAS.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_PARADIGMATIC_EROSION_METATHEORY.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "B-05",
+        "B-06",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_POSITIONAL_DISTINCTION_AND_DIRECTED_COMPOSITION.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_PRODUCT_DECOMPOSITION.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-14"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_REFERENCE_VECTORS.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "B-19",
+        "B-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_REVERSE_CURSED_ROOT.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "B-07",
+        "B-08",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_RIGHT_ZERO_WORD_OPERATOR_THEORY.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "B-07",
+        "B-08",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_SCIENTIFIC_CONSOLIDATION.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_SELF_CREATED_THEORIES.v1.json",
+      "role": "research_candidates",
+      "bridge_ids": [
+        "B-12"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_SELF_CREATED_THEORIES_CATALOGUE.md",
+      "role": "research_candidates",
+      "bridge_ids": [
+        "B-12"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_STRATIFIED_MATHEMATICS.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-14"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_STRUCTURAL_SEMANTICS_AND_ORDERED_SUMS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_SYMMETRIC_ANNIHILATION_THEORY.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "B-07",
+        "B-08",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_TENSOR_SUM_AND_PERMUTATION_INVARIANTS.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-14"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K3_TERMINAL_INTEGRAL_OPERATOR.md",
+      "role": "integral_dynamic_extension",
+      "bridge_ids": [
+        "B-08",
+        "B-09",
+        "B-10",
+        "B-11"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/KASKAD_CENTRAL_CONSOLIDATION.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/KASKAD_INSTITUTE_CHARTER.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/KTP_1000_NOTATION.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/K_SUFFIX_SPECULATIVE_RESEARCH_REVIEW.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/LANGUAGE_REGISTER.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/MATHEMATICAL_DOMAIN_ARCHITECTURE.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "B-05",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/MATHEMATICAL_FOUNDATIONS_REFERENCE.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "B-05",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/MATHEMATICAL_GLOSSARY.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "B-05",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/OMEGA_CLAIM_REGISTRY.v1.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "B-19",
+        "B-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/OPLAGUE_K3_MODEL.v1.json",
+      "role": "applied_model",
+      "bridge_ids": [
+        "B-18",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/OPLAGUE_MATHEMATICAL_FOUNDATIONS.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "B-18",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/OPLAGUE_TO_K3_CROSSWALK.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "B-18",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "B-17",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_MAP.v1.json",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "B-17",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/PYTYRE_AUTOMATED_THEORY_EVOLUTION.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/PYTYRE_SIX_REPOSITORY_AUTOMATION_ROADMAP.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19",
+        "B-21",
+        "B-22"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/REAPER_K3_INTEGRATION.md",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "B-16",
+        "B-01",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/REAPER_MATHEMATICAL_FOUNDATIONS.md",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "B-16",
+        "B-01",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/REAPER_MATHEMATICAL_SOURCE_REGISTER.json",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "B-16",
+        "B-01",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/REFERENCE_IMPLEMENTATION.md",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "B-19",
+        "B-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/REPOSITORY_ARCHITECTURE.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/REPOSITORY_STRUCTURE_PROFILE.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/RESEARCH_COMPUTATIONAL_FOUNDATION.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/RESEARCH_MATURITY_AND_RECOGNITION_PATH.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/RESEARCH_PLATFORM_ROADMAP.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/RESEARCH_RECORD_TEMPLATE.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/SCIENTIFIC_MATHEMATICAL_DOCUMENTATION_STANDARD.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/SCIENTIFIC_QUALITY_IMPLEMENTATION_PLAN.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/SCIENTIFIC_REVIEW_GATE.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/SCIENTIFIC_REVIEW_GATE.v1.json",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/SWISS_RESEARCH_ALIGNMENT.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/THEORY_DEVELOPMENT_RULES.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/TOPK_TOTAL_ANNIHILATION_THEORY.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "B-07",
+        "B-08",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_APPLIED_MATHEMATICAL_ATLAS.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "B-05",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_AUDIO_CATALOGUE.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "B-15",
+        "B-09",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_AUDIO_MATHEMATICS.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "B-15",
+        "B-09",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_AUTOMATION_SETUP.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_COGNITIVE_FUNCTIONS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_ECOSYSTEM_SYNC.v1.json",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_EXPANSION_PROGRAM.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_EXTENSION_PRINCIPLES.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_GRAPH_THEORY.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "B-05",
+        "B-06",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_K3_AUDIO_BRIDGE.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "B-15",
+        "B-09",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_LARGE_AND_EXTENDED_NUMBERS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_OMEGA_FORMAL_SYSTEM.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "B-07",
+        "B-08",
+        "B-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_ORDERED_CASCADE_ARITHMETIC.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "B-01",
+        "B-02",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_PARSEC_QUANTIZATION.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-14"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_SCHWARZ_PLANES.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-14"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_THEORY.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_VENTUSAMPLE_PROVENANCE.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "B-15",
+        "B-09",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/VYUNENKO_VENTUSAMPLE_SCOPE_MATRIX.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "B-15",
+        "B-09",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/roadmap.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/status-and-scope.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-28-k3-scientific-consolidation.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-28-k3-scientific-consolidation-design.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "B-03",
+        "B-04",
+        "B-05",
+        "B-08",
+        "B-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Classification is by document scope and index description; claim status remains governed by the source document and claim registry."
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/OPlague/main/schemas/oplage.digital-necropolis-domain.v1.schema.json",
+  "title": "OPlague Digital Necropolis Evidence Profile v1",
+  "description": "Domain metadata for read-only device and driver evidence archived by OPlague.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "provider",
+    "evidence_case",
+    "inspection",
+    "safety"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oplage.digital-necropolis-domain.v1"
+    },
+    "provider": {
+      "const": "oplague.evidence_store"
+    },
+    "evidence_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "sequence",
+        "previous_digest",
+        "record_digest"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previous_digest": {
+          "type": "string",
+          "pattern": "^(?:genesis|[a-f0-9]{64})$"
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "snapshot_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "device_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        }
+      }
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "source_sha256",
+        "inspection_mode",
+        "match_state"
+      ],
+      "properties": {
+        "source_kind": {
+          "enum": [
+            "device_snapshot",
+            "inf_metadata",
+            "udrv_metadata",
+            "pe_metadata",
+            "sys_metadata",
+            "dll_tables",
+            "configuration"
+          ]
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "inspection_mode": {
+          "const": "offline_read_only"
+        },
+        "match_state": {
+          "enum": [
+            "exact_candidate",
+            "partial_candidate",
+            "no_match",
+            "unknown"
+          ]
+        },
+        "hardware_ids": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "manual_review_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_executed",
+        "payload_extracted",
+        "installed",
+        "device_mutated"
+      ],
+      "properties": {
+        "payload_executed": {
+          "const": false
+        },
+        "payload_extracted": {
+          "const": false
+        },
+        "installed": {
+          "const": false
+        },
+        "device_mutated": {
+          "const": false
+        }
+      }
+    }
+  }
+}

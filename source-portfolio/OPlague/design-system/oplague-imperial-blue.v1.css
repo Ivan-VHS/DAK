@@ -1,0 +1,208 @@
+/* OPlague Imperial Blue v1 — project-scoped semantic color adapter. */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  color-scheme: light;
+  --oplague-imperial-blue: #0A2463;
+  --oplague-strawberry-red: #FB3640;
+  --oplague-charcoal: #605F5E;
+  --oplague-cerulean: #247BA0;
+  --oplague-alabaster-grey: #E2E2E2;
+
+  /* Shared semantic aliases. */
+  --ivhs-page: var(--oplague-alabaster-grey);
+  --ivhs-surface: var(--oplague-alabaster-grey);
+  --ivhs-surface-raised: var(--oplague-alabaster-grey);
+  --ivhs-surface-active: var(--oplague-imperial-blue);
+  --ivhs-text: var(--oplague-charcoal);
+  --ivhs-text-secondary: var(--oplague-charcoal);
+  --ivhs-text-muted: var(--oplague-charcoal);
+  --ivhs-border: var(--oplague-charcoal);
+  --ivhs-accent: var(--oplague-imperial-blue);
+  --ivhs-accent-hover: var(--oplague-alabaster-grey);
+  --ivhs-signal: var(--oplague-cerulean);
+  --ivhs-warning: var(--oplague-charcoal);
+  --ivhs-warning-text: var(--oplague-alabaster-grey);
+  --ivhs-danger: var(--oplague-strawberry-red);
+  --ivhs-selection: var(--oplague-imperial-blue);
+  --ivhs-focus: var(--oplague-cerulean);
+
+  /* Compatibility aliases consumed by the current Control Center stylesheet. */
+  --bg: var(--oplague-alabaster-grey);
+  --panel: var(--oplague-alabaster-grey);
+  --ink: var(--oplague-charcoal);
+  --muted: var(--oplague-charcoal);
+  --dim: var(--oplague-charcoal);
+  --line: var(--oplague-charcoal);
+  --yellow: var(--oplague-imperial-blue);
+}
+
+body {
+  background: var(--oplague-alabaster-grey);
+  color: var(--oplague-charcoal);
+  background-image: none;
+}
+.bar {
+  background: var(--oplague-imperial-blue);
+  border-bottom: 1px solid var(--oplague-cerulean);
+}
+.brand,
+.brand b,
+nav a,
+.quick a {
+  color: var(--oplague-alabaster-grey);
+}
+.brand small,
+nav a,
+.quick a {
+  color: var(--oplague-alabaster-grey);
+}
+nav a:hover,
+.quick a:hover {
+  color: var(--oplague-cerulean);
+}
+.hero {
+  background: var(--oplague-alabaster-grey);
+  border-bottom: 1px solid var(--oplague-charcoal);
+}
+.eyebrow,
+.yellow,
+.category,
+.card a,
+aside code,
+.stat b {
+  color: var(--oplague-imperial-blue);
+}
+.tag,
+.desc,
+aside p,
+.card p,
+.quick p:last-child {
+  color: var(--oplague-charcoal);
+}
+.primary {
+  background: var(--oplague-imperial-blue);
+  color: var(--oplague-alabaster-grey);
+  border: 1px solid var(--oplague-imperial-blue);
+}
+.primary:hover {
+  background: var(--oplague-alabaster-grey);
+  color: var(--oplague-imperial-blue);
+  border-color: var(--oplague-cerulean);
+}
+.secondary {
+  background: var(--oplague-alabaster-grey);
+  color: var(--oplague-imperial-blue);
+  border: 1px solid var(--oplague-cerulean);
+}
+.secondary:hover {
+  border-color: var(--oplague-imperial-blue);
+  color: var(--oplague-imperial-blue);
+}
+aside,
+.quick {
+  background: var(--oplague-imperial-blue);
+  color: var(--oplague-alabaster-grey);
+  border: 1px solid var(--oplague-cerulean);
+}
+aside small,
+aside label,
+aside p,
+aside h2,
+aside .status,
+.quick h2,
+.quick p {
+  color: var(--oplague-alabaster-grey);
+}
+.stat,
+.search,
+.card,
+.pill,
+.filter {
+  background: var(--oplague-alabaster-grey);
+  color: var(--oplague-charcoal);
+  border-color: var(--oplague-charcoal);
+}
+.search {
+  border-color: var(--oplague-cerulean);
+}
+.search,
+.search input {
+  color: var(--oplague-charcoal);
+}
+input,
+input::placeholder,
+kbd,
+.filter,
+.pill,
+.card code {
+  color: var(--oplague-charcoal);
+}
+.filter.active,
+.filter:hover,
+.card:hover {
+  border-color: var(--oplague-cerulean);
+}
+.filter.active {
+  color: var(--oplague-imperial-blue);
+}
+.card {
+  background-image: none;
+}
+.card:hover {
+  transform: translateY(-2px);
+}
+.card a {
+  color: var(--oplague-imperial-blue);
+}
+.card a:hover {
+  color: var(--oplague-cerulean);
+}
+footer {
+  color: var(--oplague-charcoal);
+  border-top-color: var(--oplague-charcoal);
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--oplague-cerulean);
+  outline-offset: 3px;
+}
+.danger,
+[data-tone="danger"],
+button[aria-label*="danger" i] {
+  border-color: var(--oplague-strawberry-red);
+}
+
+/* Prism Field adaptation: point-route motif and geometric negative space. */
+.heroGrid aside {
+  position: relative;
+  overflow: hidden;
+  background-image: url("../assets/ui/oplague-ecosystem-motifs.svg");
+  background-position: right 10px top 8px;
+  background-repeat: no-repeat;
+  background-size: 240px 42px;
+}
+.heroGrid aside code,
+.heroGrid aside h2,
+.heroGrid aside p,
+.heroGrid aside small,
+.heroGrid aside label {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* Portfolio synthesis: keep geometry in the chrome; never tint evidence itself. */
+.heroGrid aside {
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(10, 36, 99, .08);
+}
+.heroGrid aside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--oplague-cerulean) 28%, transparent);
+  border-radius: inherit;
+}

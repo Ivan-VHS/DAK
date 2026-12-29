@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Noi
+GenericName=Video Player
+Comment=Noi Signal Cinema desktop video player
+Exec=noi %U
+Icon=noi
+Terminal=false
+Categories=AudioVideo;Video;Player;
+MimeType=video/mp4;video/x-matroska;video/x-msvideo;video/mpeg;video/webm;
+StartupWMClass=Noi

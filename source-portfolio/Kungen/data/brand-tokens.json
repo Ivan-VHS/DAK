@@ -1,0 +1,280 @@
+{
+  "brand": "KUNGEN",
+  "version": "2.1.0",
+  "direction": "KUNGEN Quiet Prism",
+  "identity": {
+    "primary_name": "KUNGEN",
+    "full_name": "KUNGEN KARATE-DŌ",
+    "method_standard": "THE QUIET FORM",
+    "editorial_series": "KUNGEN"
+  },
+  "palette": {
+    "CLR-CORE-01": {
+      "name": "Kungen Violet",
+      "hex": "#3A2454",
+      "rgb": [
+        58,
+        36,
+        84
+      ],
+      "role": "primary_identity"
+    },
+    "CLR-CORE-02": {
+      "name": "Haze Grey",
+      "hex": "#A6A5AE",
+      "rgb": [
+        166,
+        165,
+        174
+      ],
+      "role": "mid_neutral_surface_and_graphic"
+    },
+    "CLR-CORE-03": {
+      "name": "Porcelain White",
+      "hex": "#F6F5F2",
+      "rgb": [
+        246,
+        245,
+        242
+      ],
+      "role": "light_base_and_negative_space"
+    },
+    "CLR-CORE-04": {
+      "name": "Raven Black",
+      "hex": "#111116",
+      "rgb": [
+        17,
+        17,
+        22
+      ],
+      "role": "deep_contrast_and_typography"
+    },
+    "CLR-NEUTRAL-01": {
+      "name": "Graphite",
+      "hex": "#66656F",
+      "rgb": [
+        102,
+        101,
+        111
+      ],
+      "role": "secondary_text"
+    },
+    "CLR-NEUTRAL-02": {
+      "name": "Mist",
+      "hex": "#D8D7DE",
+      "rgb": [
+        216,
+        215,
+        222
+      ],
+      "role": "light_surface_and_rules"
+    },
+    "CLR-NEUTRAL-03": {
+      "name": "Deep Violet",
+      "hex": "#281A3C",
+      "rgb": [
+        40,
+        26,
+        60
+      ],
+      "role": "deep_surface"
+    },
+    "PRISM-01": {
+      "name": "Lilac Refraction",
+      "hex": "#8D74B8",
+      "rgb": [
+        141,
+        116,
+        184
+      ],
+      "role": "limited_prismatic_facet"
+    },
+    "PRISM-02": {
+      "name": "Glacial Blue",
+      "hex": "#6C8DB7",
+      "rgb": [
+        108,
+        141,
+        183
+      ],
+      "role": "limited_prismatic_facet"
+    },
+    "PRISM-03": {
+      "name": "Sea Glass",
+      "hex": "#79AEB2",
+      "rgb": [
+        121,
+        174,
+        178
+      ],
+      "role": "limited_prismatic_facet"
+    },
+    "PRISM-04": {
+      "name": "Dusk Rose",
+      "hex": "#BA83A2",
+      "rgb": [
+        186,
+        131,
+        162
+      ],
+      "role": "limited_prismatic_facet"
+    }
+  },
+  "color_ratio": {
+    "violet_percent": 40,
+    "white_percent": 30,
+    "raven_black_percent": 20,
+    "grey_percent": 10,
+    "prism_max_area_percent": 4
+  },
+  "graphic_modes": {
+    "point": {
+      "name": "Point Field",
+      "base_grid_px": 8,
+      "diameters_px": [
+        1.5,
+        2,
+        3
+      ],
+      "density_percent": {
+        "sparse": [
+          12,
+          18
+        ],
+        "measured": [
+          25,
+          35
+        ],
+        "dense": [
+          45,
+          55
+        ]
+      },
+      "use": "rhythm_route_ripple_scale_and_attention",
+      "avoid_under_logo": true,
+      "avoid_under_small_text": true
+    },
+    "prism": {
+      "name": "Prism Facets",
+      "facets_per_composition": [
+        3,
+        5
+      ],
+      "max_area_percent": 4,
+      "flat_polygons_only": true,
+      "continuous_rainbow_gradient": false,
+      "text_overlay": false
+    }
+  },
+  "marks": {
+    "primary": "docs/assets/identity/kungen-mark.svg",
+    "reverse": "docs/assets/identity/kungen-mark-reverse.svg",
+    "quiet_form": "docs/assets/identity/quiet-form.svg",
+    "primary_geometry": {
+      "view_box": [
+        0,
+        0,
+        96,
+        192
+      ],
+      "aspect_ratio": "1:2",
+      "vertical_stroke": 12,
+      "diagonal_stroke": 4,
+      "stroke_ratio": "3:1",
+      "diagonal_angle_degrees": 45,
+      "minimum_clearance": 12
+    },
+    "primary_single_color": true,
+    "gradients_forbidden": true,
+    "textures_under_mark_forbidden": true
+  },
+  "typography": {
+    "primary": {
+      "preferred": [
+        "Inter Tight",
+        "Neue Haas Grotesk"
+      ],
+      "fallback": [
+        "Arial",
+        "sans-serif"
+      ],
+      "cyrillic_required": true
+    },
+    "display": {
+      "preferred": [
+        "Inter Tight ExtraBold",
+        "Monument Extended"
+      ],
+      "fallback": [
+        "Arial Black",
+        "sans-serif"
+      ],
+      "uppercase": true,
+      "wrap_words": false
+    },
+    "editorial": {
+      "preferred": [
+        "Noto Serif"
+      ],
+      "use": "short_literary_fragments_only"
+    },
+    "mono": {
+      "preferred": [
+        "JetBrains Mono",
+        "IBM Plex Mono"
+      ],
+      "fallback": [
+        "ui-monospace",
+        "Consolas",
+        "monospace"
+      ],
+      "numeric": "tabular"
+    }
+  },
+  "layout": {
+    "base_unit_px": 8,
+    "columns": {
+      "desktop": 12,
+      "tablet": 8,
+      "print": 6,
+      "mobile": 4
+    },
+    "left_margin_extra_px": 8,
+    "divider_px": 1,
+    "minimum_negative_space_percent": 35
+  },
+  "motion": {
+    "duration_ms": [
+      150,
+      200
+    ],
+    "easing": "linear",
+    "bounce": false,
+    "shimmer": false,
+    "respect_reduced_motion": true
+  },
+  "uniform": {
+    "base_options": [
+      "Porcelain White karate-gi",
+      "Raven Black karate-gi"
+    ],
+    "violet_use": "belt_patch_or_small_structural_detail",
+    "chest_logo": "small_only_if_required",
+    "prismatic_thread": "limited_series_patch_only"
+  },
+  "print": {
+    "spot_ink": [
+      "Kungen Violet",
+      "Raven Black"
+    ],
+    "spot_prism_requires_proof": true,
+    "pantone_requires_proof": true
+  },
+  "contrast": {
+    "violet_on_white": "12.35:1",
+    "raven_on_white": "17.27:1",
+    "graphite_on_white": "5.27:1",
+    "violet_on_haze_grey": "5.52:1",
+    "haze_grey_on_raven": "7.72:1"
+  }
+}

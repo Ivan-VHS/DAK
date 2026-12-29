@@ -1,0 +1,40 @@
+{
+  "schema": "vhs.repository-language-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md",
+  "language_ownership": {
+    "control_language": "reaper",
+    "native_mechanism_language": "pytyliki",
+    "existing_domain_languages": [
+      "oplag"
+    ],
+    "bootstrap_compatibility_languages": [
+      "python",
+      "rust",
+      "c",
+      "cpp20",
+      "bash"
+    ],
+    "new_general_product_logic": "reaper"
+  },
+  "execution_policy": {
+    "default_mode": "inspect",
+    "unknown_adapter": "deny_execution",
+    "foreign_code": "adapter_required"
+  },
+  "preservation": [
+    "Do not delete, rename or translate an existing source file solely to make its extension or language uniform.",
+    "Do not add a third general-purpose product implementation language.",
+    "Preserve public APIs, file formats, ABI, source maps, numeric behavior, data provenance and domain-specific semantics.",
+    "OPL and OPLAG remain declarative inspection/manifest surfaces; they do not receive arbitrary host-write or driver-management effects.",
+    "Default discovery and inspection are non-mutating; device and Driver Store writes require the dedicated transaction service, exact target, expiring typed approval and recovery evidence.",
+    "Promote migrations only after behavior parity, negative/boundary tests and target-runtime evidence."
+  ],
+  "role": "windows_device_driver_management_and_evidence_workbench",
+  "routing": {
+    "inspection_policy_package_contracts_evidence": "reaper",
+    "bounded_generic_native_mechanisms": "pytyliki",
+    "windows_pnp_and_driver_store_transactions": "oplague"
+  }
+}

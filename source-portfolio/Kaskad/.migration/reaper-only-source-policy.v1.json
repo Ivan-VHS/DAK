@@ -1,0 +1,51 @@
+{
+  "schema": "ivan-vhs.reaper-only-repository-policy.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Kaskad",
+  "role": "mathematical-research",
+  "target": {
+    "language": "Reaper",
+    "extension": ".rpr"
+  },
+  "inventory": {
+    "path": ".migration/reaper-only-source-inventory.v1.json",
+    "snapshot_tree_sha": "a7de0326ba691b2ed34446ffce969b03cfb742a3",
+    "tracked_source_files": 97,
+    "existing_reaper_profile_files": 12,
+    "legacy_files": 85,
+    "by_language": {
+      "Shell": 3,
+      "Python": 31,
+      "JavaScript": 18,
+      "Swift": 7,
+      "Assembly": 4,
+      "C header": 5,
+      "C": 16,
+      "Reaper": 12,
+      "HTML/UI markup": 1
+    }
+  },
+  "status": {
+    "state": "inventory-captured",
+    "migration_complete": false,
+    "legacy_retirement_allowed": false
+  },
+  "rules": {
+    "new_repository_owned_logic": "Reaper only",
+    "legacy_retirement": "prohibited until replacement and every evidence gate pass",
+    "declarative_assets": "Preserve manifests, schemas, documentation, content and workflow configuration; migrate embedded executable scripts separately",
+    "third_party_code": "Do not rewrite or relicense third-party sources"
+  },
+  "required_gates": [
+    "complete source and embedded-script inventory",
+    "Reaper replacement with matching observable behavior",
+    "differential and boundary test pass",
+    "ABI/protocol/persistent-format compatibility",
+    "security and license review",
+    "clean build without legacy runtimes and compilers",
+    "dependency/package audit",
+    "rollback plan and owner approval"
+  ],
+  "project_focus": "Translate only executable validators, exact arithmetic tools, reference checking, book assembly and automation into Reaper. Preserve mathematical definitions, theorem statements, proofs, LaTeX and research history as authored content; do not mechanically turn proof prose into code.",
+  "coordinator_standard": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/REAPER_ONLY_SOURCE_MIGRATION_V1.md"
+}

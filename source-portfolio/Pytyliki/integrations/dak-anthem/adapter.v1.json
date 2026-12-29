@@ -1,0 +1,58 @@
+{
+  "id": "pytyliki.processor",
+  "contract": "dak-anthem.mobile.v1",
+  "version": 1,
+  "capability": "pytyliki.processor.snapshot",
+  "adapter_kind": "read-only-evidence-adapter",
+  "source_of_truth": "Pytyliki C11 processor-profile APIs, bounded measurement suites and pytyliki.report.v1",
+  "execution": "Read imported report snapshots on the handset; live measurements require a separately reviewed native host adapter",
+  "input": {
+    "type": "pytyliki.report.v1",
+    "max_bytes": 1048576
+  },
+  "output": {
+    "type": "pytyliki.mobile-summary.v1",
+    "must_include": [
+      "source_report",
+      "host_identity",
+      "measurement_scope",
+      "evidence_limits"
+    ]
+  },
+  "readiness": "contract-defined",
+  "product": {
+    "name": "Pytyliki",
+    "repository": "Ivan-VHS/Pytyliki",
+    "role": "Read-only processor evidence and bounded benchmark reports"
+  },
+  "platforms": {
+    "dak_anthem": {
+      "status": "catalogue-only",
+      "delivery": "DAK ANTHEM shell catalogue; native host required for connected services"
+    },
+    "android": {
+      "status": "responsive-web-profile",
+      "delivery": "Browser/PWA surface; no Android system privileges"
+    },
+    "ios": {
+      "status": "responsive-web-profile",
+      "delivery": "Safari-compatible web surface where supported; no iOS entitlements"
+    },
+    "linux_mobile": {
+      "status": "responsive-web-profile",
+      "delivery": "Responsive browser surface; native integration is separate"
+    }
+  },
+  "permissions": [],
+  "limits": {
+    "max_payload_bytes": 1048576,
+    "live_hardware_access": false,
+    "background_benchmarks": false
+  },
+  "deny": [
+    "CPU frequency or voltage tuning",
+    "register or firmware writes",
+    "device affinity or scheduler changes",
+    "claims that a host report proves universal performance"
+  ]
+}

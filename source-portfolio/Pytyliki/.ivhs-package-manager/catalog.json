@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "name": "Pytyliki",
+    "url": "https://github.com/Ivan-VHS/Pytyliki"
+  },
+  "packages": [
+    {
+      "id": "workbench-cli",
+      "name": "Pytyliki Workbench CLI",
+      "type": "application",
+      "description": "Native C11 CLI used by the desktop Workbench; built as a separate executable.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "pytyliki-workbench-cli",
+        "configure_args": [
+          "-DBUILD_TESTING=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "source-checker",
+      "name": "Pytyliki Source Checker",
+      "type": "application",
+      "description": "Independent source diagnostics and validation command.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "pytyliki-source-check",
+        "configure_args": [
+          "-DBUILD_TESTING=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "processor-cli",
+      "name": "Processor CLI",
+      "type": "application",
+      "description": "Standalone processor inventory and bounded measurement command.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "pytyliki",
+        "configure_args": [
+          "-DBUILD_TESTING=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "apsia-tool",
+      "name": "APSIA Utility",
+      "type": "application",
+      "description": "Separate APSIA command-line utility.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "pytyliki-apsia",
+        "configure_args": [
+          "-DBUILD_TESTING=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "workbench-ui",
+      "name": "Pytyliki Workbench Desktop UI",
+      "type": "application",
+      "description": "Tk desktop UI adapter; requires the native Workbench CLI package.",
+      "sources": [
+        "desktop/pytyliki_desktop.py"
+      ],
+      "requires": [
+        "workbench-cli"
+      ],
+      "entrypoint": "pytyliki_desktop.py"
+    },
+    {
+      "id": "source-frontend",
+      "name": "Function-first Source Frontend",
+      "type": "component",
+      "description": "Independently built C11 source-analysis component.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "pytyliki_source_frontend",
+        "configure_args": [
+          "-DBUILD_TESTING=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "benchmark-runner",
+      "name": "Benchmark Runner",
+      "type": "component",
+      "description": "Embedded Workbench capability; installed through the Workbench CLI.",
+      "installable": false,
+      "reason": "The runner is part of the Workbench runtime, not a separate executable."
+    },
+    {
+      "id": "receipt-review",
+      "name": "Receipt Review",
+      "type": "component",
+      "description": "Embedded evidence-review view.",
+      "installable": false,
+      "reason": "This is a Workbench view, not a separate installable application."
+    }
+  ]
+}

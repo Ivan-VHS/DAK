@@ -1,0 +1,174 @@
+{
+  "schema": "ecosystem-foundation.profile.v1",
+  "version": 1,
+  "repository": {
+    "name": "VentuSample",
+    "full_name": "Ivan-VHS/VentuSample",
+    "kind": "Deterministic sample creation and multitrack audio workstation",
+    "subtitle": "Crate · Chop · Pocket · Arrange · Mix · Print"
+  },
+  "ownership": {
+    "primary_owner": "VentuSample",
+    "rule": "One canonical owner per subsystem; consumers use versioned adapters."
+  },
+  "media": {
+    "role": "primary_audio_engine_owner",
+    "ownership": [
+      "Own audio import, PCM conversion, slicing, resampling, DSP graph and offline rendering",
+      "Own session, track, bus, send and sample-pack manifest contracts",
+      "Provide audio backend adapters to clients without duplicating DSP"
+    ],
+    "consumes": [
+      "Media artifacts and adapter manifests from domain owners"
+    ],
+    "built_in_foundation_capabilities": [
+      "media-header-probe",
+      "integer-pcm-wav-decode",
+      "pcm16-wav-encode",
+      "bounded-linear-resampling",
+      "packet-timestamp-model",
+      "playback-transport-state-core"
+    ],
+    "host_required": [
+      "Video decode/encode and muxing",
+      "Unlicensed codec payloads",
+      "Assumed VST3 SDK availability",
+      "Network streaming by default"
+    ],
+    "honesty_rule": "PCM WAV is the only built-in codec path; other codecs, containers, muxing and physical output require installed, conformance-tested host adapters."
+  },
+  "cross_platform": {
+    "foundation_targets": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "product_targets": {
+      "Windows": "desktop workstation profile",
+      "Linux": "portable CMake core",
+      "macOS": "portable core; desktop build verification required"
+    }
+  },
+  "subsystems": [
+    {
+      "id": "source",
+      "title": "Source catalog",
+      "domain": "audio"
+    },
+    {
+      "id": "chop",
+      "title": "Chop and Pocket",
+      "domain": "audio"
+    },
+    {
+      "id": "dsp",
+      "title": "Offline DSP",
+      "domain": "audio"
+    },
+    {
+      "id": "session",
+      "title": "Session engine",
+      "domain": "audio"
+    },
+    {
+      "id": "media_io",
+      "title": "Codec and render I/O",
+      "domain": "media"
+    },
+    {
+      "id": "analysis",
+      "title": "Metering and delivery",
+      "domain": "analysis"
+    },
+    {
+      "id": "desktop",
+      "title": "Qt workstation",
+      "domain": "ui"
+    }
+  ],
+  "main_functions": [
+    {
+      "id": "import_audio",
+      "action": "Import audio material",
+      "status": "declared-contract"
+    },
+    {
+      "id": "slice_sample",
+      "action": "Chop and pocket samples",
+      "status": "declared-contract"
+    },
+    {
+      "id": "process_dsp",
+      "action": "Process audio",
+      "status": "declared-contract"
+    },
+    {
+      "id": "arrange_session",
+      "action": "Arrange multitrack session",
+      "status": "declared-contract"
+    },
+    {
+      "id": "render_audio",
+      "action": "Render PCM output",
+      "status": "declared-contract"
+    },
+    {
+      "id": "analyze_audio",
+      "action": "Analyze audio",
+      "status": "declared-contract"
+    },
+    {
+      "id": "publish_pack",
+      "action": "Publish sample pack",
+      "status": "declared-contract"
+    }
+  ],
+  "integrations": [
+    "DIND owns production plans and consumes mastered audio; audio processing remains here.",
+    "Noi consumes playback/decoder interfaces but does not fork the DSP engine.",
+    "Duck owns system device service and native audio sink."
+  ],
+  "verification": {
+    "build_or_check": [
+      "cmake --preset portable-release",
+      "cmake --build --preset portable-release --parallel 2",
+      "ctest --preset portable-release"
+    ],
+    "foundation_tests": "python -m unittest discover -s ecosystem-foundation/tests -v"
+  },
+  "observability": {
+    "enabled": false,
+    "mode": "local",
+    "file": ".ecosystem-foundation/events.jsonl",
+    "collect_source_contents": false,
+    "network_export": false
+  },
+  "analysis": {
+    "exclude_dirs": [
+      "vendor",
+      "generated",
+      "artifacts",
+      "coverage",
+      "CMakeFiles"
+    ],
+    "max_files": 30000,
+    "max_file_bytes": 8388608
+  },
+  "improvement_policy": {
+    "default": "preview-only",
+    "apply_requires_explicit_flag": true,
+    "backup_directory": ".ecosystem-foundation/backups",
+    "safe_extensions": [
+      ".json",
+      ".md",
+      ".txt",
+      ".toml",
+      ".yaml",
+      ".yml",
+      ".ini",
+      ".cfg"
+    ],
+    "source_code_rewrite": "disabled-without-native-parser-and-formatter",
+    "automatic_merge": "forbidden"
+  }
+}

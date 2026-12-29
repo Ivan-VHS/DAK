@@ -1,0 +1,43 @@
+{
+  "schema": "builder-upt.project.v1",
+  "project_id": "examples",
+  "name": "examples",
+  "version": "0.1.0",
+  "description": "",
+  "targets": [
+    {
+      "target_id": "linux-x86_64",
+      "maturity": "partial",
+      "steps": [
+        {
+          "step_id": "configure",
+          "dependencies": [],
+          "toolchain": "cmake",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "{output}",
+            "-DCMAKE_BUILD_TYPE=Release"
+          ]
+        },
+        {
+          "step_id": "compile",
+          "dependencies": [
+            "configure"
+          ],
+          "toolchain": "cmake",
+          "argv": [
+            "cmake",
+            "--build",
+            "{output}",
+            "--config",
+            "Release",
+            "--parallel"
+          ]
+        }
+      ]
+    }
+  ]
+}

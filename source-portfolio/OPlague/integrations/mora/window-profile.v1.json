@@ -1,0 +1,79 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/mora-window-profile.v1.schema.json",
+  "schema": "mora.window-profile.v1",
+  "version": 1,
+  "id": "oplague",
+  "project": "Ivan-VHS/OPlague",
+  "surface_mode": "registered_application",
+  "windowing": {
+    "owner": "native_app_host",
+    "window_title": "OPlague Workbench",
+    "placement": "native_top_level",
+    "multiple_instances": false,
+    "floating_panels": true,
+    "focus": "host_window_activation",
+    "drag": "native_titlebar_only",
+    "constrain_to_work_area": true,
+    "close": "application_lifecycle",
+    "minimize": "host_managed",
+    "restore": "host_managed"
+  },
+  "composition": {
+    "header_context": [
+      "inspection target",
+      "provider and capture time",
+      "evidence freshness",
+      "read-only status"
+    ],
+    "navigation": [
+      "Devices",
+      "Drivers",
+      "Packages",
+      "Evidence",
+      "History"
+    ],
+    "primary_view": "read-only device and driver inventory with explicit source and freshness labels",
+    "context_panel": "selected device identifiers, driver metadata, signature evidence and provider limitations",
+    "footer_actions": [
+      "refresh on request",
+      "inspect evidence",
+      "export inspection report"
+    ],
+    "filter_chips": [
+      "device class",
+      "vendor",
+      "driver state",
+      "signature",
+      "provider"
+    ],
+    "floating_preview": "selected device evidence card; no persistent live hardware overlay",
+    "dock_actions": [
+      "Devices",
+      "Drivers",
+      "Evidence",
+      "History"
+    ]
+  },
+  "appearance": {
+    "theme_source": "MORA_THEME_MODE",
+    "inherits_shell_tokens": true,
+    "material_style": "warm_matte",
+    "canvas_reference": "#E6DFD3",
+    "text_reference": "#2B2B2B",
+    "accent_reference": "#A83232",
+    "glass_policy": "subtle_overlays_only"
+  },
+  "policy": {
+    "local_only": true,
+    "no_hidden_polling": true,
+    "no_auto_execution": true,
+    "privileged_operations": false,
+    "confirmation": "not_applicable_read_only",
+    "writes": "read_only",
+    "data_owner": "OPlague inspection adapters and evidence records"
+  },
+  "maturity": {
+    "status": "specified",
+    "verification_status": "not_run"
+  }
+}

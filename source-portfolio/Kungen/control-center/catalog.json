@@ -1,0 +1,276 @@
+{
+  "schema": "ivhs.control-center.v1",
+  "repo": "Ivan-VHS/Kungen",
+  "product": "Kungen",
+  "center": "KUNGEN Dojo & Method Control Center",
+  "tagline": "Главный центр школы, учебника, методики, каталога техники и визуальной системы.",
+  "description": "Единая навигация по curriculum, kihon, kata, bunkai, kumite, Renkei, учебным материалам, оцениванию, governance и редакционным графическим ресурсам. Исторические факты отделены от авторских разработок.",
+  "mainApplication": {
+    "name": "KUNGEN Digital Handbook",
+    "path": "docs/index.md",
+    "role": "Главная учебная и навигационная поверхность школы; offline edition собирается отдельным build tool.",
+    "status": "docs"
+  },
+  "groups": [
+    {
+      "id": "apps",
+      "title": "Системные приложения",
+      "items": [
+        {
+          "name": "KUNGEN Dojo Kit",
+          "path": "mini-apps/index.html",
+          "detail": "Локальное приложение-контейнер с 5 мини-приложениями этого репозитория.",
+          "status": "host"
+        },
+        {
+          "name": "Digital Handbook Index",
+          "path": "docs/index.md",
+          "detail": "Главная точка навигации по учебнику.",
+          "status": "primary"
+        },
+        {
+          "name": "Offline Handbook Builder",
+          "path": "tools/build_offline.py",
+          "detail": "Сборка локальной версии учебника.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "product-core",
+      "title": "Основные подсистемы главного приложения",
+      "items": [
+        {
+          "name": "Digital Handbook",
+          "path": "docs/index.md",
+          "detail": "Единая публикационная и учебная точка входа. Следующий шаг: Проверить навигацию, поиск, mobile/print layout, offline build and broken links.",
+          "status": "primary"
+        },
+        {
+          "name": "Curriculum Navigator",
+          "path": "docs/curriculum",
+          "detail": "Учебные пути и prerequisites от kihon до review. Следующий шаг: Связать темы с competency outcomes и понятными progression gates.",
+          "status": "docs"
+        },
+        {
+          "name": "Technique Atlas",
+          "path": "data/technique-catalog.json",
+          "detail": "Структурированный каталог техник с назначением и безопасностью. Следующий шаг: Единая schema техники и проверка связей с учебными разделами.",
+          "status": "docs"
+        },
+        {
+          "name": "Kihon Foundation",
+          "path": "docs/method/technique-system.md",
+          "detail": "Базовый словарь техники и механики движения. Следующий шаг: Для каждой записи определить prerequisites, phases, common errors and supervised safety notes.",
+          "status": "docs"
+        },
+        {
+          "name": "Kata and Bunkai Library",
+          "path": "docs/method/kata-and-bunkai.md",
+          "detail": "Формы ката и контекстный анализ bunkai. Следующий шаг: Разделять описание формы, интерпретацию и доказательность источников.",
+          "status": "docs"
+        },
+        {
+          "name": "Renkei Catalogue",
+          "path": "docs/method/combination-catalog.md",
+          "detail": "Авторский каталог коротких и расширенных связок. Следующий шаг: Проверять технику-референсы, nomenclature, duplicate IDs and progression context.",
+          "status": "docs"
+        },
+        {
+          "name": "Learning Paths and Annual Programme",
+          "path": "docs/curriculum/annual-program.md",
+          "detail": "Недельные/годовые образовательные траектории. Следующий шаг: Prerequisite graph, age/adaptation variants and measurable learning outcomes.",
+          "status": "docs"
+        },
+        {
+          "name": "Practice Planner",
+          "path": "docs/practice",
+          "detail": "Планирование индивидуальных и supervised sessions. Следующий шаг: Пользовательские планы и schedule state отдельно от canonical curriculum.",
+          "status": "docs"
+        },
+        {
+          "name": "Session Log and Progress",
+          "path": "docs/practice",
+          "detail": "Запись практики, наблюдений и личного прогресса. Следующий шаг: Версионируемые session records, privacy controls and export/restore.",
+          "status": "docs"
+        },
+        {
+          "name": "Safety and Partner Practice",
+          "path": "docs/safety/safeguarding.md",
+          "detail": "Consent, supervision, risk and partner-safety guidance. Следующий шаг: Явные ограничения безопасной практики; не превращать опасные действия в домашние пошаговые инструкции.",
+          "status": "docs"
+        },
+        {
+          "name": "Competency and Shinsa Reference",
+          "path": "docs/education/competency-framework.md",
+          "detail": "Прозрачные критерии компетенций и подготовки к оцениванию. Следующий шаг: Критерии, evidence, instructor judgement and approval remain separate.",
+          "status": "docs"
+        },
+        {
+          "name": "Editorial Governance and Provenance",
+          "path": "docs/governance",
+          "detail": "Управление изменениями, источниками и статусами утверждений. Следующий шаг: Разводить исторические факты, общепринятую терминологию и авторские разработки.",
+          "status": "docs"
+        },
+        {
+          "name": "Offline and Publication Builder",
+          "path": "tools/build_offline.py",
+          "detail": "Воспроизводимая сборка локального учебника и публикации. Следующий шаг: Build receipts, link checking, offline search and versioned release checks.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "title": "Вспомогательные приложения",
+      "items": [
+        {
+          "name": "Governance Validator",
+          "path": "tools/validate_governance.py",
+          "detail": "Проверка управления и readiness-данных.",
+          "status": "tool"
+        },
+        {
+          "name": "Technique Catalogue",
+          "path": "data/technique-catalog.json",
+          "detail": "Машиночитаемый каталог техники.",
+          "status": "docs"
+        },
+        {
+          "name": "Readiness Records",
+          "path": "data/governance/readiness.json",
+          "detail": "Данные готовности и допуска.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Системы и подсистемы",
+      "items": [
+        {
+          "name": "Method System",
+          "path": "docs/method",
+          "detail": "Kihon, kata, bunkai, kumite и авторские технические блоки.",
+          "status": "docs"
+        },
+        {
+          "name": "Curriculum System",
+          "path": "docs/curriculum",
+          "detail": "Циклы, учебные карты и программы.",
+          "status": "docs"
+        },
+        {
+          "name": "School Governance",
+          "path": "docs/governance",
+          "detail": "Управление изменениями и передача знаний.",
+          "status": "docs"
+        },
+        {
+          "name": "Technique Catalogue",
+          "path": "data/technique-catalog.json",
+          "detail": "Структурированный реестр техники.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "frameworks",
+      "title": "Фреймворки и учебные контракты",
+      "items": [
+        {
+          "name": "Competency Framework",
+          "path": "docs/education/competency-framework.md",
+          "detail": "Критерии компетенций и прогрессии.",
+          "status": "docs"
+        },
+        {
+          "name": "Readiness Schema",
+          "path": "data/schemas/readiness.schema.json",
+          "detail": "Структура допуска и readiness.",
+          "status": "docs"
+        },
+        {
+          "name": "Method Architecture",
+          "path": "docs/method/architecture.md",
+          "detail": "Связи разделов учебной системы.",
+          "status": "docs"
+        },
+        {
+          "name": "Conformance Standard",
+          "path": "CONFORMANCE.md",
+          "detail": "Требования проверки материалов.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Графика и дизайн",
+      "items": [
+        {
+          "name": "Visual Identity",
+          "path": "docs/design/visual-identity.md",
+          "detail": "Норматив визуальной идентичности.",
+          "status": "docs"
+        },
+        {
+          "name": "KUNGEN Brandboard",
+          "path": "docs/assets/editorial/kungen-brandboard-v2.svg",
+          "detail": "Векторный обзор визуальной системы.",
+          "status": "docs"
+        },
+        {
+          "name": "KUNGEN Mark",
+          "path": "docs/assets/identity/kungen-mark.svg",
+          "detail": "Основной векторный знак школы.",
+          "status": "docs"
+        },
+        {
+          "name": "Lesson Card Template",
+          "path": "docs/assets/editorial/lesson-card-template.svg",
+          "detail": "Шаблон учебной карточки.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "layers",
+      "title": "Остальные программные и редакционные слои",
+      "items": [
+        {
+          "name": "Structured Data",
+          "path": "data",
+          "detail": "Каталоги, governance records и схемы.",
+          "status": "docs"
+        },
+        {
+          "name": "Editorial Templates",
+          "path": "templates",
+          "detail": "Шаблоны публикаций и учебных материалов.",
+          "status": "docs"
+        },
+        {
+          "name": "Documentation Site",
+          "path": "mkdocs.yml",
+          "detail": "Конфигурация цифрового учебника.",
+          "status": "tool"
+        },
+        {
+          "name": "GitHub Workflows",
+          "path": ".github/workflows",
+          "detail": "Проверка документации и публикация handbook.",
+          "status": "tool"
+        }
+      ]
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/Ivan-VHS/Kungen",
+    "readme": "https://github.com/Ivan-VHS/Kungen/blob/main/README.md",
+    "architecture": "https://github.com/Ivan-VHS/Kungen/blob/main/ARCHITECTURE.md",
+    "actions": "https://github.com/Ivan-VHS/Kungen/actions",
+    "releases": "https://github.com/Ivan-VHS/Kungen/releases",
+    "security": "https://github.com/Ivan-VHS/Kungen/security"
+  }
+}

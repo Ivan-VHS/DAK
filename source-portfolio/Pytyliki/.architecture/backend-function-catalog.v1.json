@@ -1,0 +1,3244 @@
+{
+  "schema": "pytyliki.backend-function-catalog.v1",
+  "version": 1,
+  "project": "Pytyliki",
+  "purpose": "Cross-language research inventory of deduplicated backend operation candidates for a bounded local native runtime.",
+  "candidate_count": 512,
+  "implementation_policy": "Every entry is a candidate only. This catalogue does not declare a callable API, shipped implementation, compiler intrinsic or production capability.",
+  "source_languages": [
+    "C11",
+    "Rust",
+    "Go",
+    "Java",
+    "C#/.NET",
+    "Python",
+    "JavaScript/Node.js",
+    "PHP",
+    "Ruby",
+    "Elixir/Erlang"
+  ],
+  "research_basis": [
+    {
+      "language": "C11",
+      "pattern": "optional threading primitives and explicit implementation support",
+      "url": "https://en.cppreference.com/w/c/header/threads"
+    },
+    {
+      "language": "Rust/Tokio",
+      "pattern": "bounded channels, capacity and clean shutdown",
+      "url": "https://docs.rs/tokio/latest/tokio/sync/mpsc/"
+    },
+    {
+      "language": "Go",
+      "pattern": "deadline propagation and cooperative cancellation",
+      "url": "https://pkg.go.dev/context"
+    },
+    {
+      "language": "Java",
+      "pattern": "bounded task queues and explicit rejection policy",
+      "url": "https://docs.oracle.com/en/java/javase/18/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html"
+    },
+    {
+      "language": "C#/.NET",
+      "pattern": "bounded channels and backpressure modes",
+      "url": "https://learn.microsoft.com/dotnet/core/extensions/channels"
+    },
+    {
+      "language": "Python",
+      "pattern": "future lifecycle, pending cancellation and executor shutdown",
+      "url": "https://docs.python.org/3/library/concurrent.futures.html"
+    },
+    {
+      "language": "JavaScript/Node.js",
+      "pattern": "stream high-water marks and drain-based backpressure",
+      "url": "https://nodejs.org/api/stream.html"
+    },
+    {
+      "language": "PHP",
+      "pattern": "cooperative fibers and suspension/resumption",
+      "url": "https://www.php.net/fibers"
+    },
+    {
+      "language": "Elixir/Erlang",
+      "pattern": "task lifecycle and supervised async execution",
+      "url": "https://hexdocs.pm/elixir/Task.html"
+    },
+    {
+      "language": "Ruby",
+      "pattern": "bounded queue capacity and producer blocking",
+      "url": "https://docs.ruby-lang.org/en/master/SizedQueue.html"
+    }
+  ],
+  "families": [
+    {
+      "id": "lifecycle",
+      "title": "Runtime lifecycle and configuration",
+      "purpose": "Creation, validated configuration, lifecycle transitions and health of local runtime instances.",
+      "count": 32
+    },
+    {
+      "id": "admission",
+      "title": "Admission and bounded queues",
+      "purpose": "Capacity-aware producer APIs, explicit rejection, queue inspection and safe queue closure.",
+      "count": 32
+    },
+    {
+      "id": "scheduler",
+      "title": "Scheduling and dispatch",
+      "purpose": "Ready-task selection, priority bands, fairness, budgets and deterministic dispatch.",
+      "count": 32
+    },
+    {
+      "id": "cancellation",
+      "title": "Cancellation, deadlines and task lifecycle",
+      "purpose": "Task state transitions, cooperative cancellation, deadlines, bounded drain and terminal-result handling.",
+      "count": 32
+    },
+    {
+      "id": "pipeline",
+      "title": "Pipelines and dependency flows",
+      "purpose": "Local stages, typed dependencies, batch flow and pipeline checkpointing.",
+      "count": 32
+    },
+    {
+      "id": "memory",
+      "title": "Memory, buffers and resource ownership",
+      "purpose": "Checked allocation, bounded views, arenas, pools and explicit resource lifecycle.",
+      "count": 32
+    },
+    {
+      "id": "snapshot",
+      "title": "Snapshots and local storage",
+      "purpose": "Versioned local snapshot access, integrity checks, retention and restore boundaries.",
+      "count": 32
+    },
+    {
+      "id": "transaction",
+      "title": "Transactions and migrations",
+      "purpose": "Staging, optimistic generation checks, rollback, savepoints and versioned migrations.",
+      "count": 32
+    },
+    {
+      "id": "recovery",
+      "title": "Errors, retries and recovery",
+      "purpose": "Typed failure context, finite retries and explicit recovery plans.",
+      "count": 32
+    },
+    {
+      "id": "observability",
+      "title": "Observability and diagnostics",
+      "purpose": "Bounded structured events, counters, traces, health and local audit records.",
+      "count": 32
+    },
+    {
+      "id": "security",
+      "title": "Capabilities, access and trust",
+      "purpose": "Explicit privilege scope, authorization decisions, taint-aware input and secure diagnostics.",
+      "count": 32
+    },
+    {
+      "id": "codec",
+      "title": "Serialization and boundary validation",
+      "purpose": "Bounded byte, record, frame and text codecs plus schema and integrity validation.",
+      "count": 32
+    },
+    {
+      "id": "host",
+      "title": "Local host adapters",
+      "purpose": "Capability-gated local file, process, IPC and read-only device adapters; no implicit network transport.",
+      "count": 32
+    },
+    {
+      "id": "processor",
+      "title": "Processor and hardware contracts",
+      "purpose": "Read-only processor inventory, capability-gated target plans and simulated low-level interfaces.",
+      "count": 32
+    },
+    {
+      "id": "capacity",
+      "title": "Capacity, rate control and profiling",
+      "purpose": "Resource budgets, load windows, bounded admission rates and performance distributions.",
+      "count": 32
+    },
+    {
+      "id": "extension",
+      "title": "Modules, integration and conformance",
+      "purpose": "Versioned native ABI, extension manifests, local integration and conformance diagnostics.",
+      "count": 32
+    }
+  ],
+  "candidates": [
+    {
+      "id": "PYB-LIFECYCLE-001",
+      "symbol": "backend.lifecycle.create",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-002",
+      "symbol": "backend.lifecycle.initialize",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-003",
+      "symbol": "backend.lifecycle.validate_config",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-004",
+      "symbol": "backend.lifecycle.load_config",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-005",
+      "symbol": "backend.lifecycle.apply_config",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-006",
+      "symbol": "backend.lifecycle.reload_config",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-007",
+      "symbol": "backend.lifecycle.pause",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-008",
+      "symbol": "backend.lifecycle.resume",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-009",
+      "symbol": "backend.lifecycle.quiesce",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-010",
+      "symbol": "backend.lifecycle.restart",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-011",
+      "symbol": "backend.lifecycle.shutdown",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-012",
+      "symbol": "backend.lifecycle.shutdown_gracefully",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-013",
+      "symbol": "backend.lifecycle.close",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-014",
+      "symbol": "backend.lifecycle.destroy",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-015",
+      "symbol": "backend.lifecycle.get_state",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-016",
+      "symbol": "backend.lifecycle.get_version",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-017",
+      "symbol": "backend.lifecycle.get_capabilities",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-018",
+      "symbol": "backend.lifecycle.get_limits",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-019",
+      "symbol": "backend.lifecycle.get_stats",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-020",
+      "symbol": "backend.lifecycle.reset_stats",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-021",
+      "symbol": "backend.lifecycle.set_hooks",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-022",
+      "symbol": "backend.lifecycle.register_hook",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-023",
+      "symbol": "backend.lifecycle.unregister_hook",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-024",
+      "symbol": "backend.lifecycle.set_allocator",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-025",
+      "symbol": "backend.lifecycle.get_allocator",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-026",
+      "symbol": "backend.lifecycle.check_ready",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-027",
+      "symbol": "backend.lifecycle.set_mode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-028",
+      "symbol": "backend.lifecycle.get_mode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-029",
+      "symbol": "backend.lifecycle.checkpoint",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-030",
+      "symbol": "backend.lifecycle.restore",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-031",
+      "symbol": "backend.lifecycle.clone_config",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-LIFECYCLE-032",
+      "symbol": "backend.lifecycle.diff_config",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-001",
+      "symbol": "backend.admission.submit",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-002",
+      "symbol": "backend.admission.try_submit",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-003",
+      "symbol": "backend.admission.reserve_slot",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-004",
+      "symbol": "backend.admission.release_slot",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-005",
+      "symbol": "backend.admission.admit",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-006",
+      "symbol": "backend.admission.reject",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-007",
+      "symbol": "backend.admission.check_capacity",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-008",
+      "symbol": "backend.admission.get_capacity",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-009",
+      "symbol": "backend.admission.set_capacity",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-010",
+      "symbol": "backend.admission.set_full_policy",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-011",
+      "symbol": "backend.admission.get_full_policy",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-012",
+      "symbol": "backend.admission.enqueue",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-013",
+      "symbol": "backend.admission.dequeue",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-014",
+      "symbol": "backend.admission.peek",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-015",
+      "symbol": "backend.admission.drop_oldest",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-016",
+      "symbol": "backend.admission.drop_newest",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-017",
+      "symbol": "backend.admission.clear",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-018",
+      "symbol": "backend.admission.drain_one",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-019",
+      "symbol": "backend.admission.drain_batch",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-020",
+      "symbol": "backend.admission.queue_depth",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-021",
+      "symbol": "backend.admission.queue_bytes",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-022",
+      "symbol": "backend.admission.queue_high_water",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-023",
+      "symbol": "backend.admission.is_full",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-024",
+      "symbol": "backend.admission.is_empty",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-025",
+      "symbol": "backend.admission.wait_for_space",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-026",
+      "symbol": "backend.admission.notify_space",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-027",
+      "symbol": "backend.admission.close_producer",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-028",
+      "symbol": "backend.admission.close_consumer",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-029",
+      "symbol": "backend.admission.reopen",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-030",
+      "symbol": "backend.admission.snapshot",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-031",
+      "symbol": "backend.admission.restore_snapshot",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-ADMISSION-032",
+      "symbol": "backend.admission.compact",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-001",
+      "symbol": "backend.scheduler.run_one",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-002",
+      "symbol": "backend.scheduler.run_batch",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-003",
+      "symbol": "backend.scheduler.select_next",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-004",
+      "symbol": "backend.scheduler.select_priority",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-005",
+      "symbol": "backend.scheduler.select_fifo",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-006",
+      "symbol": "backend.scheduler.advance_cursor",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-007",
+      "symbol": "backend.scheduler.set_priority",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-008",
+      "symbol": "backend.scheduler.get_priority",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-009",
+      "symbol": "backend.scheduler.set_weight",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-010",
+      "symbol": "backend.scheduler.get_weight",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-011",
+      "symbol": "backend.scheduler.set_budget",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-012",
+      "symbol": "backend.scheduler.get_budget",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-013",
+      "symbol": "backend.scheduler.yield_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-014",
+      "symbol": "backend.scheduler.requeue_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-015",
+      "symbol": "backend.scheduler.promote_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-016",
+      "symbol": "backend.scheduler.demote_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-017",
+      "symbol": "backend.scheduler.age_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-018",
+      "symbol": "backend.scheduler.prevent_starvation",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-019",
+      "symbol": "backend.scheduler.bind_worker",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-020",
+      "symbol": "backend.scheduler.unbind_worker",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-021",
+      "symbol": "backend.scheduler.worker_count",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-022",
+      "symbol": "backend.scheduler.worker_state",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-023",
+      "symbol": "backend.scheduler.schedule_at",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-024",
+      "symbol": "backend.scheduler.schedule_after",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-025",
+      "symbol": "backend.scheduler.schedule_periodic",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-026",
+      "symbol": "backend.scheduler.cancel_schedule",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-027",
+      "symbol": "backend.scheduler.get_schedule",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-028",
+      "symbol": "backend.scheduler.compact_ready",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-029",
+      "symbol": "backend.scheduler.steal_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-030",
+      "symbol": "backend.scheduler.handoff_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-031",
+      "symbol": "backend.scheduler.flush_ready",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SCHEDULER-032",
+      "symbol": "backend.scheduler.wake_worker",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-001",
+      "symbol": "backend.cancellation.cancel",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-002",
+      "symbol": "backend.cancellation.cancel_all",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-003",
+      "symbol": "backend.cancellation.request_cancel",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-004",
+      "symbol": "backend.cancellation.ack_cancel",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-005",
+      "symbol": "backend.cancellation.is_cancelled",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-006",
+      "symbol": "backend.cancellation.get_cancel_reason",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-007",
+      "symbol": "backend.cancellation.set_deadline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-008",
+      "symbol": "backend.cancellation.get_deadline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-009",
+      "symbol": "backend.cancellation.clear_deadline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-010",
+      "symbol": "backend.cancellation.check_deadline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-011",
+      "symbol": "backend.cancellation.expire_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-012",
+      "symbol": "backend.cancellation.expire_overdue",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-013",
+      "symbol": "backend.cancellation.set_timeout",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-014",
+      "symbol": "backend.cancellation.remaining_time",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-015",
+      "symbol": "backend.cancellation.deadline_reached",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-016",
+      "symbol": "backend.cancellation.set_budget",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-017",
+      "symbol": "backend.cancellation.consume_budget",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-018",
+      "symbol": "backend.cancellation.reset_budget",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-019",
+      "symbol": "backend.cancellation.set_grace_period",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-020",
+      "symbol": "backend.cancellation.get_grace_period",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-021",
+      "symbol": "backend.cancellation.begin_drain",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-022",
+      "symbol": "backend.cancellation.finish_drain",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-023",
+      "symbol": "backend.cancellation.force_stop",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-024",
+      "symbol": "backend.cancellation.stop_accepting",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-025",
+      "symbol": "backend.cancellation.await_idle",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-026",
+      "symbol": "backend.cancellation.await_terminal",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-027",
+      "symbol": "backend.cancellation.detach_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-028",
+      "symbol": "backend.cancellation.join_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-029",
+      "symbol": "backend.cancellation.get_exit_code",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-030",
+      "symbol": "backend.cancellation.release_task",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-031",
+      "symbol": "backend.cancellation.wait_terminal",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CANCELLATION-032",
+      "symbol": "backend.cancellation.is_terminal",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-001",
+      "symbol": "backend.pipeline.create_pipeline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-002",
+      "symbol": "backend.pipeline.validate_pipeline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-003",
+      "symbol": "backend.pipeline.add_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-004",
+      "symbol": "backend.pipeline.remove_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-005",
+      "symbol": "backend.pipeline.connect_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-006",
+      "symbol": "backend.pipeline.disconnect_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-007",
+      "symbol": "backend.pipeline.start_pipeline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-008",
+      "symbol": "backend.pipeline.step_pipeline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-009",
+      "symbol": "backend.pipeline.pause_pipeline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-010",
+      "symbol": "backend.pipeline.resume_pipeline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-011",
+      "symbol": "backend.pipeline.stop_pipeline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-012",
+      "symbol": "backend.pipeline.reset_pipeline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-013",
+      "symbol": "backend.pipeline.get_stage_state",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-014",
+      "symbol": "backend.pipeline.get_pipeline_state",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-015",
+      "symbol": "backend.pipeline.set_stage_order",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-016",
+      "symbol": "backend.pipeline.sort_dependencies",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-017",
+      "symbol": "backend.pipeline.detect_cycle",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-018",
+      "symbol": "backend.pipeline.resolve_dependencies",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-019",
+      "symbol": "backend.pipeline.propagate_result",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-020",
+      "symbol": "backend.pipeline.propagate_error",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-021",
+      "symbol": "backend.pipeline.map_result",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-022",
+      "symbol": "backend.pipeline.filter_result",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-023",
+      "symbol": "backend.pipeline.reduce_batch",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-024",
+      "symbol": "backend.pipeline.split_batch",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-025",
+      "symbol": "backend.pipeline.merge_batch",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-026",
+      "symbol": "backend.pipeline.checkpoint_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-027",
+      "symbol": "backend.pipeline.resume_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-028",
+      "symbol": "backend.pipeline.retry_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-029",
+      "symbol": "backend.pipeline.skip_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-030",
+      "symbol": "backend.pipeline.abort_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-031",
+      "symbol": "backend.pipeline.get_pipeline_metrics",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PIPELINE-032",
+      "symbol": "backend.pipeline.destroy_pipeline",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-001",
+      "symbol": "backend.memory.allocate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-002",
+      "symbol": "backend.memory.allocate_aligned",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-003",
+      "symbol": "backend.memory.allocate_zeroed",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-004",
+      "symbol": "backend.memory.reallocate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-005",
+      "symbol": "backend.memory.deallocate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-006",
+      "symbol": "backend.memory.copy",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-007",
+      "symbol": "backend.memory.move",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-008",
+      "symbol": "backend.memory.compare",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-009",
+      "symbol": "backend.memory.fill",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-010",
+      "symbol": "backend.memory.clear",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-011",
+      "symbol": "backend.memory.slice",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-012",
+      "symbol": "backend.memory.subslice",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-013",
+      "symbol": "backend.memory.validate_range",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-014",
+      "symbol": "backend.memory.checked_add",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-015",
+      "symbol": "backend.memory.checked_mul",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-016",
+      "symbol": "backend.memory.checked_align",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-017",
+      "symbol": "backend.memory.arena_create",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-018",
+      "symbol": "backend.memory.arena_alloc",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-019",
+      "symbol": "backend.memory.arena_reset",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-020",
+      "symbol": "backend.memory.arena_destroy",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-021",
+      "symbol": "backend.memory.pool_create",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-022",
+      "symbol": "backend.memory.pool_acquire",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-023",
+      "symbol": "backend.memory.pool_release",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-024",
+      "symbol": "backend.memory.pool_trim",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-025",
+      "symbol": "backend.memory.buffer_init",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-026",
+      "symbol": "backend.memory.buffer_reserve",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-027",
+      "symbol": "backend.memory.buffer_append",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-028",
+      "symbol": "backend.memory.buffer_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-029",
+      "symbol": "backend.memory.buffer_write",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-030",
+      "symbol": "backend.memory.buffer_compact",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-031",
+      "symbol": "backend.memory.buffer_release",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-MEMORY-032",
+      "symbol": "backend.memory.resource_track",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-001",
+      "symbol": "backend.snapshot.snapshot_create",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-002",
+      "symbol": "backend.snapshot.snapshot_capture",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-003",
+      "symbol": "backend.snapshot.snapshot_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-004",
+      "symbol": "backend.snapshot.snapshot_hash",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-005",
+      "symbol": "backend.snapshot.snapshot_diff",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-006",
+      "symbol": "backend.snapshot.snapshot_apply",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-007",
+      "symbol": "backend.snapshot.snapshot_restore",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-008",
+      "symbol": "backend.snapshot.snapshot_discard",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-009",
+      "symbol": "backend.snapshot.snapshot_list",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-010",
+      "symbol": "backend.snapshot.snapshot_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-011",
+      "symbol": "backend.snapshot.snapshot_pin",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-012",
+      "symbol": "backend.snapshot.snapshot_unpin",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-013",
+      "symbol": "backend.snapshot.snapshot_export",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-014",
+      "symbol": "backend.snapshot.snapshot_import",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-015",
+      "symbol": "backend.snapshot.store_open",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-016",
+      "symbol": "backend.snapshot.store_close",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-017",
+      "symbol": "backend.snapshot.store_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-018",
+      "symbol": "backend.snapshot.store_write",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-019",
+      "symbol": "backend.snapshot.store_append",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-020",
+      "symbol": "backend.snapshot.store_flush",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-021",
+      "symbol": "backend.snapshot.store_sync",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-022",
+      "symbol": "backend.snapshot.store_compact",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-023",
+      "symbol": "backend.snapshot.store_recover",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-024",
+      "symbol": "backend.snapshot.store_verify",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-025",
+      "symbol": "backend.snapshot.store_checkpoint",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-026",
+      "symbol": "backend.snapshot.store_generation",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-027",
+      "symbol": "backend.snapshot.store_compare_generation",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-028",
+      "symbol": "backend.snapshot.store_lock",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-029",
+      "symbol": "backend.snapshot.store_unlock",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-030",
+      "symbol": "backend.snapshot.store_remove",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-031",
+      "symbol": "backend.snapshot.store_capacity",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SNAPSHOT-032",
+      "symbol": "backend.snapshot.store_stats",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-001",
+      "symbol": "backend.transaction.transaction_begin",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-002",
+      "symbol": "backend.transaction.transaction_stage",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-003",
+      "symbol": "backend.transaction.transaction_patch",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-004",
+      "symbol": "backend.transaction.transaction_rebind",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-005",
+      "symbol": "backend.transaction.transaction_remap",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-006",
+      "symbol": "backend.transaction.transaction_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-007",
+      "symbol": "backend.transaction.transaction_commit",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-008",
+      "symbol": "backend.transaction.transaction_rollback",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-009",
+      "symbol": "backend.transaction.transaction_abort",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-010",
+      "symbol": "backend.transaction.transaction_rebase",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-011",
+      "symbol": "backend.transaction.transaction_retry",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-012",
+      "symbol": "backend.transaction.transaction_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-013",
+      "symbol": "backend.transaction.transaction_write",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-014",
+      "symbol": "backend.transaction.transaction_delete",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-015",
+      "symbol": "backend.transaction.transaction_upsert",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-016",
+      "symbol": "backend.transaction.transaction_compare_exchange",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-017",
+      "symbol": "backend.transaction.transaction_get_generation",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-018",
+      "symbol": "backend.transaction.transaction_set_schema",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-019",
+      "symbol": "backend.transaction.migration_register",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-020",
+      "symbol": "backend.transaction.migration_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-021",
+      "symbol": "backend.transaction.migration_plan",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-022",
+      "symbol": "backend.transaction.migration_apply",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-023",
+      "symbol": "backend.transaction.migration_rollback",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-024",
+      "symbol": "backend.transaction.migration_status",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-025",
+      "symbol": "backend.transaction.migration_history",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-026",
+      "symbol": "backend.transaction.migration_checkpoint",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-027",
+      "symbol": "backend.transaction.transaction_savepoint",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-028",
+      "symbol": "backend.transaction.transaction_release_savepoint",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-029",
+      "symbol": "backend.transaction.transaction_rollback_savepoint",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-030",
+      "symbol": "backend.transaction.transaction_emit",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-031",
+      "symbol": "backend.transaction.transaction_destroy",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-TRANSACTION-032",
+      "symbol": "backend.transaction.transaction_sync",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-001",
+      "symbol": "backend.recovery.error_create",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-002",
+      "symbol": "backend.recovery.error_clear",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-003",
+      "symbol": "backend.recovery.error_copy",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-004",
+      "symbol": "backend.recovery.error_format",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-005",
+      "symbol": "backend.recovery.error_wrap",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-006",
+      "symbol": "backend.recovery.error_chain",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-007",
+      "symbol": "backend.recovery.error_classify",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-008",
+      "symbol": "backend.recovery.error_code_name",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-009",
+      "symbol": "backend.recovery.error_is_retryable",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-010",
+      "symbol": "backend.recovery.error_is_fatal",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-011",
+      "symbol": "backend.recovery.error_attach_context",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-012",
+      "symbol": "backend.recovery.error_get_context",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-013",
+      "symbol": "backend.recovery.retry_policy_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-014",
+      "symbol": "backend.recovery.retry_delay",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-015",
+      "symbol": "backend.recovery.retry_next",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-016",
+      "symbol": "backend.recovery.retry_reset",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-017",
+      "symbol": "backend.recovery.retry_exhausted",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-018",
+      "symbol": "backend.recovery.retry_idempotency_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-019",
+      "symbol": "backend.recovery.recovery_plan",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-020",
+      "symbol": "backend.recovery.recovery_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-021",
+      "symbol": "backend.recovery.recovery_apply",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-022",
+      "symbol": "backend.recovery.recovery_rollback",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-023",
+      "symbol": "backend.recovery.recovery_checkpoint",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-024",
+      "symbol": "backend.recovery.recover_resource",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-025",
+      "symbol": "backend.recovery.recover_snapshot",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-026",
+      "symbol": "backend.recovery.recover_worker",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-027",
+      "symbol": "backend.recovery.quarantine_item",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-028",
+      "symbol": "backend.recovery.release_quarantine",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-029",
+      "symbol": "backend.recovery.replay_event",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-030",
+      "symbol": "backend.recovery.replay_checkpoint",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-031",
+      "symbol": "backend.recovery.safe_degrade",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-RECOVERY-032",
+      "symbol": "backend.recovery.fail_closed",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-001",
+      "symbol": "backend.observability.event_emit",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-002",
+      "symbol": "backend.observability.event_subscribe",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-003",
+      "symbol": "backend.observability.event_unsubscribe",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-004",
+      "symbol": "backend.observability.event_filter",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-005",
+      "symbol": "backend.observability.event_snapshot",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-006",
+      "symbol": "backend.observability.trace_begin",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-007",
+      "symbol": "backend.observability.trace_end",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-008",
+      "symbol": "backend.observability.trace_link",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-009",
+      "symbol": "backend.observability.trace_add_event",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-010",
+      "symbol": "backend.observability.trace_export",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-011",
+      "symbol": "backend.observability.trace_reset",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-012",
+      "symbol": "backend.observability.metric_counter_add",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-013",
+      "symbol": "backend.observability.metric_gauge_set",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-014",
+      "symbol": "backend.observability.metric_histogram_observe",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-015",
+      "symbol": "backend.observability.metric_summary_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-016",
+      "symbol": "backend.observability.metric_reset",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-017",
+      "symbol": "backend.observability.metric_export",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-018",
+      "symbol": "backend.observability.health_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-019",
+      "symbol": "backend.observability.health_set",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-020",
+      "symbol": "backend.observability.health_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-021",
+      "symbol": "backend.observability.readiness_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-022",
+      "symbol": "backend.observability.liveness_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-023",
+      "symbol": "backend.observability.diagnostic_record",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-024",
+      "symbol": "backend.observability.diagnostic_query",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-025",
+      "symbol": "backend.observability.diagnostic_clear",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-026",
+      "symbol": "backend.observability.audit_record",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-027",
+      "symbol": "backend.observability.audit_query",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-028",
+      "symbol": "backend.observability.log_emit",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-029",
+      "symbol": "backend.observability.log_set_level",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-030",
+      "symbol": "backend.observability.log_get_level",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-031",
+      "symbol": "backend.observability.profile_begin",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-OBSERVABILITY-032",
+      "symbol": "backend.observability.profile_end",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-001",
+      "symbol": "backend.security.capability_create",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-002",
+      "symbol": "backend.security.capability_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-003",
+      "symbol": "backend.security.capability_grant",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-004",
+      "symbol": "backend.security.capability_revoke",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-005",
+      "symbol": "backend.security.capability_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-006",
+      "symbol": "backend.security.capability_intersect",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-007",
+      "symbol": "backend.security.capability_subset",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-008",
+      "symbol": "backend.security.capability_get_scope",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-009",
+      "symbol": "backend.security.capability_set_expiry",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-010",
+      "symbol": "backend.security.capability_is_expired",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-011",
+      "symbol": "backend.security.policy_load",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-012",
+      "symbol": "backend.security.policy_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-013",
+      "symbol": "backend.security.policy_evaluate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-014",
+      "symbol": "backend.security.policy_explain",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-015",
+      "symbol": "backend.security.policy_reload",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-016",
+      "symbol": "backend.security.access_admit",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-017",
+      "symbol": "backend.security.access_deny",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-018",
+      "symbol": "backend.security.resource_authorize",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-019",
+      "symbol": "backend.security.operation_authorize",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-020",
+      "symbol": "backend.security.identity_bind",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-021",
+      "symbol": "backend.security.identity_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-022",
+      "symbol": "backend.security.trust_mark",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-023",
+      "symbol": "backend.security.trust_revoke",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-024",
+      "symbol": "backend.security.input_taint",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-025",
+      "symbol": "backend.security.input_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-026",
+      "symbol": "backend.security.path_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-027",
+      "symbol": "backend.security.path_normalize",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-028",
+      "symbol": "backend.security.secret_redact",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-029",
+      "symbol": "backend.security.secret_clear",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-030",
+      "symbol": "backend.security.permission_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-031",
+      "symbol": "backend.security.sandbox_profile",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-SECURITY-032",
+      "symbol": "backend.security.security_audit",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-001",
+      "symbol": "backend.codec.bytes_encode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-002",
+      "symbol": "backend.codec.bytes_decode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-003",
+      "symbol": "backend.codec.json_encode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-004",
+      "symbol": "backend.codec.json_decode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-005",
+      "symbol": "backend.codec.record_encode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-006",
+      "symbol": "backend.codec.record_decode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-007",
+      "symbol": "backend.codec.frame_encode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-008",
+      "symbol": "backend.codec.frame_decode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-009",
+      "symbol": "backend.codec.varint_encode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-010",
+      "symbol": "backend.codec.varint_decode",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-011",
+      "symbol": "backend.codec.utf8_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-012",
+      "symbol": "backend.codec.ascii_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-013",
+      "symbol": "backend.codec.tag_parse",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-014",
+      "symbol": "backend.codec.tag_format",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-015",
+      "symbol": "backend.codec.schema_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-016",
+      "symbol": "backend.codec.schema_migrate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-017",
+      "symbol": "backend.codec.field_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-018",
+      "symbol": "backend.codec.field_normalize",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-019",
+      "symbol": "backend.codec.checksum_compute",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-020",
+      "symbol": "backend.codec.checksum_verify",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-021",
+      "symbol": "backend.codec.hash_compute",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-022",
+      "symbol": "backend.codec.hash_verify",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-023",
+      "symbol": "backend.codec.signature_verify",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-024",
+      "symbol": "backend.codec.length_prefix_write",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-025",
+      "symbol": "backend.codec.length_prefix_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-026",
+      "symbol": "backend.codec.bounded_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-027",
+      "symbol": "backend.codec.bounded_write",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-028",
+      "symbol": "backend.codec.stream_copy",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-029",
+      "symbol": "backend.codec.stream_compare",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-030",
+      "symbol": "backend.codec.cursor_init",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-031",
+      "symbol": "backend.codec.cursor_advance",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CODEC-032",
+      "symbol": "backend.codec.cursor_remaining",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-001",
+      "symbol": "backend.host.file_open",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-002",
+      "symbol": "backend.host.file_close",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-003",
+      "symbol": "backend.host.file_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-004",
+      "symbol": "backend.host.file_write",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-005",
+      "symbol": "backend.host.file_seek",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-006",
+      "symbol": "backend.host.file_tell",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-007",
+      "symbol": "backend.host.file_flush",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-008",
+      "symbol": "backend.host.file_sync",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-009",
+      "symbol": "backend.host.file_stat",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-010",
+      "symbol": "backend.host.file_truncate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-011",
+      "symbol": "backend.host.file_map_readonly",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-012",
+      "symbol": "backend.host.directory_open",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-013",
+      "symbol": "backend.host.directory_next",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-014",
+      "symbol": "backend.host.directory_close",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-015",
+      "symbol": "backend.host.path_join",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-016",
+      "symbol": "backend.host.path_resolve",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-017",
+      "symbol": "backend.host.path_is_within",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-018",
+      "symbol": "backend.host.process_spawn_authorized",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-019",
+      "symbol": "backend.host.process_poll",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-020",
+      "symbol": "backend.host.process_wait",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-021",
+      "symbol": "backend.host.process_terminate_authorized",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-022",
+      "symbol": "backend.host.process_pipe_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-023",
+      "symbol": "backend.host.process_pipe_write",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-024",
+      "symbol": "backend.host.process_release",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-025",
+      "symbol": "backend.host.ipc_channel_open",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-026",
+      "symbol": "backend.host.ipc_channel_close",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-027",
+      "symbol": "backend.host.ipc_send",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-028",
+      "symbol": "backend.host.ipc_receive",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-029",
+      "symbol": "backend.host.device_probe_readonly",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-030",
+      "symbol": "backend.host.device_info_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-031",
+      "symbol": "backend.host.host_capability_query",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-HOST-032",
+      "symbol": "backend.host.host_adapter_close",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-001",
+      "symbol": "backend.processor.cpu_identify",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-002",
+      "symbol": "backend.processor.cpu_topology_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-003",
+      "symbol": "backend.processor.cpu_isa_report",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-004",
+      "symbol": "backend.processor.cpu_xcr0_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-005",
+      "symbol": "backend.processor.cpu_affinity_plan",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-006",
+      "symbol": "backend.processor.cpu_affinity_apply_authorized",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-007",
+      "symbol": "backend.processor.cpu_affinity_restore",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-008",
+      "symbol": "backend.processor.memory_topology_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-009",
+      "symbol": "backend.processor.memory_capacity_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-010",
+      "symbol": "backend.processor.memory_pressure_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-011",
+      "symbol": "backend.processor.cache_topology_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-012",
+      "symbol": "backend.processor.numa_node_read",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-013",
+      "symbol": "backend.processor.simd_dispatch_select",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-014",
+      "symbol": "backend.processor.simd_support_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-015",
+      "symbol": "backend.processor.simd_state_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-016",
+      "symbol": "backend.processor.clock_read_monotonic",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-017",
+      "symbol": "backend.processor.timer_calibrate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-018",
+      "symbol": "backend.processor.benchmark_start",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-019",
+      "symbol": "backend.processor.benchmark_stop",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-020",
+      "symbol": "backend.processor.benchmark_run_bounded",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-021",
+      "symbol": "backend.processor.benchmark_compare",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-022",
+      "symbol": "backend.processor.workload_partition",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-023",
+      "symbol": "backend.processor.workload_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-024",
+      "symbol": "backend.processor.hardware_contract_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-025",
+      "symbol": "backend.processor.mmio_map_simulated",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-026",
+      "symbol": "backend.processor.mmio_read_simulated",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-027",
+      "symbol": "backend.processor.mmio_write_simulated",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-028",
+      "symbol": "backend.processor.irq_route_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-029",
+      "symbol": "backend.processor.dma_plan_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-030",
+      "symbol": "backend.processor.device_state_readonly",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-031",
+      "symbol": "backend.processor.platform_capability_query",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-PROCESSOR-032",
+      "symbol": "backend.processor.processor_report_export",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-001",
+      "symbol": "backend.capacity.budget_create",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-002",
+      "symbol": "backend.capacity.budget_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-003",
+      "symbol": "backend.capacity.budget_reserve",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-004",
+      "symbol": "backend.capacity.budget_release",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-005",
+      "symbol": "backend.capacity.budget_remaining",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-006",
+      "symbol": "backend.capacity.capacity_estimate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-007",
+      "symbol": "backend.capacity.capacity_observe",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-008",
+      "symbol": "backend.capacity.capacity_forecast",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-009",
+      "symbol": "backend.capacity.load_sample",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-010",
+      "symbol": "backend.capacity.load_window",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-011",
+      "symbol": "backend.capacity.pressure_classify",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-012",
+      "symbol": "backend.capacity.shed_optional_work",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-013",
+      "symbol": "backend.capacity.throttle_admission",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-014",
+      "symbol": "backend.capacity.rate_limit_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-015",
+      "symbol": "backend.capacity.token_bucket_refill",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-016",
+      "symbol": "backend.capacity.token_bucket_consume",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-017",
+      "symbol": "backend.capacity.concurrency_limit_set",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-018",
+      "symbol": "backend.capacity.concurrency_limit_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-019",
+      "symbol": "backend.capacity.queue_latency_measure",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-020",
+      "symbol": "backend.capacity.service_time_measure",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-021",
+      "symbol": "backend.capacity.throughput_measure",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-022",
+      "symbol": "backend.capacity.percentile_compute",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-023",
+      "symbol": "backend.capacity.histogram_merge",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-024",
+      "symbol": "backend.capacity.histogram_reset",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-025",
+      "symbol": "backend.capacity.cpu_budget_measure",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-026",
+      "symbol": "backend.capacity.memory_budget_measure",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-027",
+      "symbol": "backend.capacity.io_budget_measure",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-028",
+      "symbol": "backend.capacity.work_size_bound",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-029",
+      "symbol": "backend.capacity.batch_size_plan",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-030",
+      "symbol": "backend.capacity.pool_utilization",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-031",
+      "symbol": "backend.capacity.saturation_detect",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-CAPACITY-032",
+      "symbol": "backend.capacity.capacity_report",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-001",
+      "symbol": "backend.extension.module_register",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-002",
+      "symbol": "backend.extension.module_unregister",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-003",
+      "symbol": "backend.extension.module_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-004",
+      "symbol": "backend.extension.module_initialize",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-005",
+      "symbol": "backend.extension.module_finalize",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-006",
+      "symbol": "backend.extension.extension_discover",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-007",
+      "symbol": "backend.extension.extension_manifest_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-008",
+      "symbol": "backend.extension.extension_capability_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-009",
+      "symbol": "backend.extension.extension_enable",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-010",
+      "symbol": "backend.extension.extension_disable",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-011",
+      "symbol": "backend.extension.extension_reload",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-012",
+      "symbol": "backend.extension.extension_compatibility_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-013",
+      "symbol": "backend.extension.abi_version_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-014",
+      "symbol": "backend.extension.abi_negotiate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-015",
+      "symbol": "backend.extension.abi_symbol_resolve",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-016",
+      "symbol": "backend.extension.abi_layout_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-017",
+      "symbol": "backend.extension.abi_buffer_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-018",
+      "symbol": "backend.extension.abi_result_translate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-019",
+      "symbol": "backend.extension.interop_call_open",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-020",
+      "symbol": "backend.extension.interop_call_close",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-021",
+      "symbol": "backend.extension.interop_payload_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-022",
+      "symbol": "backend.extension.interop_version_check",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-023",
+      "symbol": "backend.extension.feature_flag_get",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-024",
+      "symbol": "backend.extension.feature_flag_set",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-025",
+      "symbol": "backend.extension.config_parse",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-026",
+      "symbol": "backend.extension.config_validate",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-027",
+      "symbol": "backend.extension.config_diff",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-028",
+      "symbol": "backend.extension.config_apply_atomic",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-029",
+      "symbol": "backend.extension.diagnostic_bundle_create",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-030",
+      "symbol": "backend.extension.conformance_case_run",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-031",
+      "symbol": "backend.extension.self_test_run",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    },
+    {
+      "id": "PYB-EXTENSION-032",
+      "symbol": "backend.extension.runtime_report_export",
+      "status": "candidate",
+      "implementation": "not_implemented"
+    }
+  ]
+}

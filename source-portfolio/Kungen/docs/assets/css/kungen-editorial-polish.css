@@ -1,0 +1,54 @@
+/* Kungen editorial polish. Preserves the Quiet Prism / dojo identity from kungen.css. */
+:root{
+  --kungen-reading-measure:78ch;
+  --kungen-panel-radius:14px;
+  --kungen-panel-shadow:0 12px 32px rgba(17,17,22,.08)
+}
+.md-main__inner{max-width:1480px}
+.md-content{max-width:100%}
+.md-content__inner{max-width:960px}
+.md-typeset{line-height:1.78}
+.md-typeset h1{
+  font-weight:800;letter-spacing:-.045em;line-height:1.04;
+  text-wrap:balance
+}
+.md-typeset h2{
+  margin-top:2.4em;padding-bottom:.38em;
+  border-bottom:1px solid color-mix(in srgb,var(--kungen-prism-lilac) 35%,transparent);
+  letter-spacing:-.025em
+}
+.md-typeset h3{letter-spacing:-.018em}
+.md-typeset p,.md-typeset li{max-width:var(--kungen-reading-measure)}
+.md-typeset .admonition,.md-typeset details{
+  border-radius:var(--kungen-panel-radius);box-shadow:var(--kungen-panel-shadow);
+  overflow:hidden
+}
+.md-typeset blockquote{
+  border-left-width:3px;border-left-color:var(--kungen-prism-lilac);
+  border-radius:0 10px 10px 0
+}
+.md-typeset table:not([class]){
+  display:table;width:100%;overflow:hidden;border-radius:12px;
+  border:1px solid color-mix(in srgb,var(--kungen-haze-grey) 55%,transparent)
+}
+.md-typeset table:not([class]) th{font-weight:750;letter-spacing:.025em}
+.md-typeset table:not([class]) td,.md-typeset table:not([class]) th{padding:.72rem .85rem}
+.md-typeset pre{
+  border:1px solid color-mix(in srgb,var(--kungen-haze-grey) 30%,transparent);
+  border-radius:12px;box-shadow:0 10px 28px rgba(17,17,22,.12)
+}
+.md-typeset :is(a,button,input,select,textarea):focus-visible{
+  outline:2px solid var(--kungen-prism-lilac);outline-offset:3px
+}
+.md-nav__link--active{font-weight:750}
+.md-search__form{border:1px solid color-mix(in srgb,var(--kungen-prism-lilac) 28%,transparent);border-radius:12px}
+.md-header,.md-tabs{box-shadow:0 8px 24px rgba(17,17,22,.12)}
+.md-footer{border-top:1px solid color-mix(in srgb,var(--kungen-haze-grey) 45%,transparent)}
+[data-md-color-scheme="slate"] .md-typeset pre{border-color:rgba(216,215,222,.16)}
+@media(max-width:760px){
+  .md-content__inner{padding-inline:.25rem}
+  .md-typeset table:not([class]){display:block;overflow-x:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}

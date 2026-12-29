@@ -1,0 +1,120 @@
+{
+  "schema": "oplage.legacy-work-adoption.v1",
+  "version": 1,
+  "provenance": "conversation_history_and_saved_project_notes",
+  "policy": {
+    "default_mode": "read_only_inspection",
+    "explicit_apply_path": "Windows-only reviewed install/update through tools.driver_apply",
+    "prohibit_unreviewed_firmware_or_driver_mutation": true
+  },
+  "workstreams": [
+    {
+      "id": "toolng-inspection",
+      "historical_name": "ToolNG",
+      "owner": "Pytyliki",
+      "boundary": "OPlague consumes device and driver evidence; it does not duplicate general host diagnostics.",
+      "state": "ownership_resolved"
+    },
+    {
+      "id": "oplague-o7-o14",
+      "historical_name": "OPlague O7-O14",
+      "owner": "OPlague",
+      "state": "adapted_device_evidence_workbench_stages",
+      "evidence_paths": [
+        "docs/DEVICE_EVIDENCE_WORKBENCH_V1.md",
+        "docs/LEGACY_ECOSYSTEM_ADOPTION_V1.md",
+        "src/inventory/linux.rs",
+        "src/inventory/windows.rs",
+        "src/snapshot.rs",
+        "src/udrv.rs",
+        "tools/inf_catalog.py",
+        "tools/driver_compatibility.py",
+        "tools/device_registry.py",
+        "tools/dry_run.py",
+        "docs/GPU_TELEMETRY_BRIDGE_V1.md",
+        "docs/ROLLBACK_EVIDENCE_V1.md"
+      ],
+      "note": "The original O7-O14 item-level definitions are not available in surviving history. This is a new source-backed application reconciliation, not a verbatim historical recovery. No firmware, arbitrary installer execution or automatic rollback is implied.",
+      "adapted_stages": [
+        {
+          "stage": "O7",
+          "id": "device_inventory_and_snapshots",
+          "maturity": "existing"
+        },
+        {
+          "stage": "O8",
+          "id": "driver_package_evidence",
+          "maturity": "existing_partial_parser"
+        },
+        {
+          "stage": "O9",
+          "id": "compatibility_evidence",
+          "maturity": "existing_evidence_ranking"
+        },
+        {
+          "stage": "O10",
+          "id": "device_registry_and_history",
+          "maturity": "existing"
+        },
+        {
+          "stage": "O11",
+          "id": "device_telemetry",
+          "maturity": "provider_limited"
+        },
+        {
+          "stage": "O12",
+          "id": "change_plan_and_freshness",
+          "maturity": "read_only_plan"
+        },
+        {
+          "stage": "O13",
+          "id": "approved_driver_maintenance",
+          "maturity": "narrow_operator_gated"
+        },
+        {
+          "stage": "O14",
+          "id": "recovery_evidence_and_verification",
+          "maturity": "read_only_archive_evidence"
+        }
+      ]
+    },
+    {
+      "id": "driver-vault",
+      "historical_name": "Driver Vault / Clean-Extract",
+      "owner": "OPlague",
+      "state": "implemented_with_explicit_apply_gate",
+      "evidence_paths": [
+        "docs/DRIVER_MANAGEMENT.md",
+        "tools/driver_apply",
+        "src/udrv.rs",
+        "tests/test_authenticode.py"
+      ],
+      "note": "Inspection remains read-only by default. The separate Windows install/update executor has strict revalidation and operator approval gates."
+    },
+    {
+      "id": "device-evidence",
+      "historical_name": "Device and hardware evidence workbench",
+      "owner": "OPlague",
+      "state": "current_canonical_implementation",
+      "evidence_paths": [
+        "src/inventory/linux.rs",
+        "src/inventory/windows.rs",
+        "src/snapshot.rs",
+        "schemas/oplage.device-snapshot.v1.schema.json",
+        "docs/GPU_TELEMETRY_BRIDGE_V1.md"
+      ]
+    },
+    {
+      "id": "security-evidence",
+      "historical_name": "Security and provenance evidence",
+      "owner": "OPlague",
+      "state": "current_canonical_implementation",
+      "evidence_paths": [
+        "docs/OPLAGUE_EVIDENCE_CASE_V1.md",
+        "docs/DRIVER_MANAGEMENT.md",
+        "docs/ROLLBACK_EVIDENCE_V1.md",
+        "docs/SECURITY_MODEL.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/Kaskad",
+  "purpose": "Path-specific agent harness with explicit language ownership and eval evidence requirements",
+  "languages": [
+    {
+      "name": "Python",
+      "extensions": [
+        "py"
+      ],
+      "owner": "Kaskad reference implementation and research tooling",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "JavaScript",
+      "extensions": [
+        "mjs",
+        "js"
+      ],
+      "owner": "Research publishing and validation tooling",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "C",
+      "extensions": [
+        "c",
+        "h"
+      ],
+      "owner": "Native computational examples and bridge",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Reaper",
+      "extensions": [
+        "rpr"
+      ],
+      "owner": "Canonical research policy and cross-project orchestration",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Swift",
+      "extensions": [
+        "swift"
+      ],
+      "owner": "Native bridge examples",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Shell",
+      "extensions": [
+        "sh"
+      ],
+      "owner": "Repository validation and release automation",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Assembly",
+      "extensions": [
+        "s",
+        "asm"
+      ],
+      "owner": "Platform bridge examples",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Web and Qt styles",
+      "extensions": [
+        "html",
+        "css",
+        "qss"
+      ],
+      "owner": "Research website, Control Center and native UI themes",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    }
+  ]
+}

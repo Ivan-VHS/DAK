@@ -1,0 +1,55 @@
+name: Vyunenko ecosystem documentation sync
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/VYUNENKO_THEORY.md"
+      - "docs/K3_CRT_IDEMPOTENTS_AND_INFINITE_CASCADES.md"
+      - "docs/K3_NEGATIVE_TENDENCIES_AND_DEFECT_CASCADE.md"
+      - "docs/VYUNENKO_ECOSYSTEM_SYNC.v1.json"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-plan:
+    name: Validate K3 release and prepare reviewable ecosystem PRs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Kaskad
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Check synchronization script syntax
+        run: node --check scripts/sync_vyunenko_docs.mjs
+
+      - name: Validate source registry
+        run: |
+          node --check scripts/sync-vyunenko-docs.mjs
+          node --input-type=module -e "import fs from 'node:fs'; JSON.parse(fs.readFileSync('docs/VYUNENKO_ECOSYSTEM_SYNC.v1.json', 'utf8'));"
+
+      - name: Detect cross-repository credential
+        id: sync-token
+        env:
+          SYNC_TOKEN: ${{ secrets.IVAN_VHS_SYNC_TOKEN }}
+        run: |
+          if [ -n "$SYNC_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Cross-repository sync skipped: IVAN_VHS_SYNC_TOKEN is not configured. No dependent repository was modified." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open or update draft synchronization PRs
+        if: steps.sync-token.outputs.available == 'true'
+        env:
+          IVAN_VHS_SYNC_TOKEN: ${{ secrets.IVAN_VHS_SYNC_TOKEN }}
+          KASKAD_REPOSITORY: ${{ github.repository }}
+        run: node scripts/sync-vyunenko-docs.mjs

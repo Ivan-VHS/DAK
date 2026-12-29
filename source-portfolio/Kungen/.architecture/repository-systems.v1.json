@@ -1,0 +1,99 @@
+{
+  "schema": "ivhs.repository-systems.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kungen",
+  "baseline_branch": "main",
+  "system_count": 6,
+  "portfolio_policy": {
+    "minimum_systems_per_repository": 6,
+    "maximum_systems_per_repository": 66,
+    "initial_wave": 6,
+    "systems_are_bounded_capabilities_not_separate_products": true
+  },
+  "maturity_legend": {
+    "implemented": "Source and focused test evidence are present in the checked paths; this does not imply production completeness.",
+    "partial": "Some source, contracts or test surfaces exist; the full system contract or cross-surface parity remains incomplete.",
+    "specification_only": "The concept is documented but executable implementation evidence is not mapped."
+  },
+  "systems": [
+    {
+      "id": "KUN-01",
+      "name": "Kihon & Technique Atlas",
+      "responsibility": "Canonical technique records with terminology, purpose, prerequisites, mechanics and common errors.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "data/technique-catalog.json",
+        "docs/method/technique-library.md",
+        "tools/"
+      ],
+      "acceptance_gate": "Every technique distinguishes sourced terminology from Kungen-authored language and includes safe practice boundaries."
+    },
+    {
+      "id": "KUN-02",
+      "name": "Kata Library",
+      "responsibility": "Structured kata catalogue and learning navigation with provenance and progression notes.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "data/kata-catalog.json",
+        "docs/method/",
+        "docs/school/history.md"
+      ],
+      "acceptance_gate": "Kata records separate established sources, authored notes and unverified interpretations."
+    },
+    {
+      "id": "KUN-03",
+      "name": "Bunkai Study",
+      "responsibility": "Contextual analysis of kata movement with alternative interpretations and explicit uncertainty.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "docs/method/kata-and-bunkai.md",
+        "docs/safety/",
+        "README.md"
+      ],
+      "acceptance_gate": "No speculative application is presented as the single historical meaning or as a safe unsupervised drill."
+    },
+    {
+      "id": "KUN-04",
+      "name": "Renkei Grammar",
+      "responsibility": "Authored short combinations linked to canonical techniques and training context.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "data/renkei.json",
+        "docs/method/renkei.md",
+        "data/technique-catalog.json"
+      ],
+      "acceptance_gate": "Every combination resolves to existing technique IDs and declares prerequisites and training context."
+    },
+    {
+      "id": "KUN-05",
+      "name": "Ido, Ukemi & Partner Safety",
+      "responsibility": "Footwork, distance, falling and partner-work progression with explicit instructor/supervision boundaries.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "docs/method/",
+        "docs/practice/home-practice.md",
+        "docs/safety/safeguarding.md"
+      ],
+      "acceptance_gate": "Throws, falls, locks, chokes and free sparring are never presented as solo text-only practice."
+    },
+    {
+      "id": "KUN-06",
+      "name": "Practice, Shinsa & Governance",
+      "responsibility": "Practice observations, instructor assessment criteria, curriculum readiness and editorial review.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "docs/practice/training-notes.md",
+        "data/governance/readiness.json",
+        "tools/validate_governance.py",
+        "COMPETITIVE_READINESS.md"
+      ],
+      "acceptance_gate": "Self-reflection, instructor assessment and externally recognized qualification remain distinct."
+    }
+  ],
+  "invariants": [
+    "Keep one canonical owner for each domain capability.",
+    "Preserve local safety, privacy, language, ABI and content-provenance constraints.",
+    "No system is production-ready merely because a catalog entry or architecture document exists.",
+    "Each system must acquire executable contract and failure-path tests before its maturity is raised."
+  ]
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN Contour Mark</title>
+  <desc id="desc">An original geometric Kungen symbol built from an open contour, a central axis, measured lines and a restrained point field.</desc>
+  <rect width="256" height="256" fill="#F6F5F2"/>
+  <path d="M34 34H222V222H34Z" fill="none" stroke="#D8D7DE" stroke-width="2"/>
+  <path d="M54 54H182L202 74V202H74L54 182Z" fill="none" stroke="#3A2454" stroke-width="12" stroke-linejoin="miter"/>
+  <path d="M86 88H170M86 128H190M86 168H154" fill="none" stroke="#111116" stroke-width="9" stroke-linecap="square"/>
+  <path d="M54 128H74M182 54V74" fill="none" stroke="#6C8DB7" stroke-width="8" stroke-linecap="square"/>
+  <circle cx="202" cy="202" r="9" fill="#8D74B8"/>
+  <circle cx="54" cy="54" r="5" fill="#6C8DB7"/>
+</svg>

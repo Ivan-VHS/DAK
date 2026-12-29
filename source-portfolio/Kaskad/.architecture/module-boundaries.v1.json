@@ -1,0 +1,155 @@
+{
+  "schema": "kaskad.module-boundaries.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Kaskad",
+  "status": "research-module-inventory-defined; computation-and-proof-validation-pending",
+  "composition_roots": [
+    "pyproject.toml",
+    "CMakeLists.txt",
+    "site/"
+  ],
+  "execution_surfaces": [
+    {
+      "id": "python-reference",
+      "paths": [
+        "src/kaskad_k3/"
+      ],
+      "role": "Canonical exact finite K3 reference package."
+    },
+    {
+      "id": "native-c11",
+      "paths": [
+        "native/k3/",
+        "native/research_search/",
+        "native/function_access/",
+        "native/research_workbench/",
+        "native/studio/"
+      ],
+      "role": "Native C11 research and operator utilities; distinct execution adapters, not proof authorities."
+    },
+    {
+      "id": "publication",
+      "paths": [
+        "site/",
+        "book/"
+      ],
+      "role": "Reader-facing publication surfaces derived from the canonical research corpus."
+    }
+  ],
+  "modules": [
+    {
+      "id": "foundation-book",
+      "system_id": "KSK-01",
+      "paths": [
+        "docs/VYUNENKO_THEORY.md",
+        "docs/K3_CANONICAL_SYNTAX.md",
+        "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md"
+      ],
+      "role": "Canonical notation, assumptions, mathematical objects and dependency order for K3.",
+      "maturity": "partial",
+      "depends_on": [],
+      "acceptance_gate": "Every claim and computation resolves to one canonical definition and explicit assumptions."
+    },
+    {
+      "id": "claim-ledger",
+      "system_id": "KSK-02",
+      "paths": [
+        "docs/K3_CLAIM_REGISTRY.json",
+        "schemas/k3-claim-registry.v1.schema.json",
+        "docs/K3_CLAIM_DEPENDENCY_GRAPH.v1.json"
+      ],
+      "role": "Stable claim IDs, exact statements, dependencies and epistemic statuses.",
+      "maturity": "implemented",
+      "depends_on": [
+        "foundation-book"
+      ],
+      "acceptance_gate": "Claim graph is acyclic and status changes require traceable evidence; computation cannot promote a conjecture."
+    },
+    {
+      "id": "proof-desk",
+      "system_id": "KSK-03",
+      "paths": [
+        "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md",
+        "formal/README.md",
+        "docs/03-proofs-and-theorems/"
+      ],
+      "role": "Human-readable derivations, proof obligations, review metadata and formalization boundary.",
+      "maturity": "partial",
+      "depends_on": [
+        "foundation-book",
+        "claim-ledger"
+      ],
+      "acceptance_gate": "No proof-assistant verification is claimed until a selected toolchain and reproducible checked proof exist."
+    },
+    {
+      "id": "finite-lab",
+      "system_id": "KSK-04",
+      "paths": [
+        "src/kaskad_k3/",
+        "native/research_search/",
+        "tests/"
+      ],
+      "role": "Exact finite arithmetic, enumeration, reference vectors and reproducible computation envelopes.",
+      "maturity": "partial",
+      "depends_on": [
+        "foundation-book",
+        "claim-ledger"
+      ],
+      "acceptance_gate": "Every result declares algorithm, exact domain, arithmetic model, source revision and reproduction command."
+    },
+    {
+      "id": "counterexample-atlas",
+      "system_id": "KSK-05",
+      "paths": [
+        "docs/K3_COUNTEREXAMPLES_AND_BOUNDARIES.md",
+        "docs/K3_CLAIM_REGISTRY.json"
+      ],
+      "role": "Minimal counterexamples, failed approaches and explicit boundaries of mathematical claims.",
+      "maturity": "partial",
+      "depends_on": [
+        "foundation-book",
+        "claim-ledger"
+      ],
+      "acceptance_gate": "Counterexamples are stored with admissibility assumptions and never silently rewritten as proofs."
+    },
+    {
+      "id": "review-frontier",
+      "system_id": "KSK-06",
+      "paths": [
+        "docs/INDEX.md",
+        "docs/SCIENTIFIC_MATHEMATICAL_DOCUMENTATION_STANDARD.md",
+        "book/",
+        "docs/engineering/next10/"
+      ],
+      "role": "Independent review, open obligations and reader-facing documents derived from canonical records.",
+      "maturity": "partial",
+      "depends_on": [
+        "claim-ledger",
+        "proof-desk",
+        "finite-lab",
+        "counterexample-atlas"
+      ],
+      "acceptance_gate": "Publication and review status remain separate from proof status; every edition traces to canonical sources."
+    }
+  ],
+  "dependency_rules": [
+    "Definitions, assumptions, notation and mathematical objects have one canonical source in Foundation Book.",
+    "Claim Ledger alone owns stable claim IDs, dependency edges and epistemic statuses.",
+    "Finite computations and software tests never promote a conjecture to a theorem or substitute for a general proof.",
+    "Proof review, machine-checking and publication status remain separate evidence dimensions.",
+    "Python, native C11 and static-site surfaces are adapters around the same research corpus; none may become a competing claim authority."
+  ],
+  "remaining_hotspots": [
+    "Enforce acyclicity and status-transition validation for the claim dependency graph.",
+    "Map each Python and native computation entry point to a bounded API and reproducible focused tests.",
+    "Keep proof-assistant verification claims tied to reproducible checked artifacts.",
+    "Audit publication links and summaries against canonical claim IDs and assumptions."
+  ],
+  "migration_gates": [
+    "Each definition, claim and proof obligation has one canonical identifier and source path.",
+    "Claim-graph validation rejects missing dependencies and forbidden cycles.",
+    "Every computational result records inputs, algorithm, arithmetic model, source revision and reproduction command.",
+    "A theorem or machine-verified proof status is granted only with the corresponding proof evidence.",
+    "Publication material remains traceable to canonical records and does not silently change epistemic status."
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "ivhs.language-portfolio.v1",
+  "repository": "Ivan-VHS/Kungen",
+  "component_catalog": "user-supplied-300-language-components-v1",
+  "component_count": 300,
+  "project_scope": "KUNGEN is a karate study and practice repository, not a programming-language implementation. This profile covers its actual authoring and publication languages without inventing a compiler, runtime or domain DSL.",
+  "surfaces": [
+    {
+      "id": "markdown-method-content",
+      "language": "Markdown",
+      "role": "Primary authored curriculum, method notes, technique references and safety guidance",
+      "maturity": "documentation",
+      "feature_families": [
+        "core-syntax",
+        "tooling-ecosystem",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "structured Markdown documentation",
+        "linkable curriculum and reference material",
+        "explicit source/claim qualification in editorial workflow"
+      ],
+      "source_evidence": [
+        "README.md",
+        "docs/method/architecture.md",
+        "docs/reference/practitioner-standard.md"
+      ],
+      "test_evidence": [],
+      "limits": [
+        "KUNGEN does not claim a general-purpose or domain-specific programming language."
+      ]
+    },
+    {
+      "id": "python-publication-tools",
+      "language": "Python",
+      "role": "Offline handbook and documentation build/validation tooling",
+      "maturity": "partial",
+      "feature_families": [
+        "standard-library",
+        "tooling-ecosystem"
+      ],
+      "capabilities": [
+        "offline publication builder",
+        "governance and continuity validation scripts"
+      ],
+      "source_evidence": [
+        "tools/build_offline.py",
+        "tools/validate_governance.py"
+      ],
+      "test_evidence": [],
+      "limits": [
+        "Publication tooling supports the handbook; it is not a user-facing runtime or compiler."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4916 @@
+{
+  "schema": "ivhs.repository-file-inventory.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kungen",
+  "baseline_ref": "main",
+  "baseline_tree_sha": "196388f5d532198bde201d8f1fa3ee97dc9e93c670d92beca06ddb386e85698c",
+  "generated_at": "2026-12-21",
+  "inventory_method": "complete recursive Git tree; Git blob SHA proves exact content identity",
+  "truncated": false,
+  "file_count": 532,
+  "byte_count": 3968517,
+  "language_counts": {
+    "json": 62,
+    "unknown": 7,
+    "markdown": 215,
+    "yaml": 38,
+    "shell": 3,
+    "python": 24,
+    "reaper": 73,
+    "toml": 1,
+    "javascript": 2,
+    "html": 2,
+    "css": 8,
+    "svg": 96,
+    "text": 1
+  },
+  "category_counts": {
+    "contracts-and-schemas": 16,
+    "other": 14,
+    "ci-and-governance": 47,
+    "documentation": 312,
+    "configuration-and-data": 46,
+    "source": 75,
+    "tooling": 17,
+    "tests-and-conformance": 5
+  },
+  "component_counts": {
+    ".architecture/monolith-binding.v1.json": 1,
+    ".architecture/reaper-integration-profile.v1.json": 1,
+    ".architecture/repository-systems.v1.json": 1,
+    ".ecosystem/adapter.json": 1,
+    ".editorconfig": 1,
+    ".gitattributes": 1,
+    ".github/CODEOWNERS": 1,
+    ".github/ISSUE_TEMPLATE": 3,
+    ".github/auto-merge-omega-policy.v1.json": 1,
+    ".github/auto-merge-omega.sh": 1,
+    ".github/copilot-instructions.md": 1,
+    ".github/dependabot.yml": 1,
+    ".github/instructions": 2,
+    ".github/language-engineering.v1.json": 1,
+    ".github/orchestration-contract.v1.json": 1,
+    ".github/pull_request_template.md": 1,
+    ".github/rulesets": 1,
+    ".github/scripts": 3,
+    ".github/workflows": 30,
+    ".gitignore": 1,
+    ".ivhs-package-manager/README.md": 1,
+    ".ivhs-package-manager/catalog.json": 1,
+    ".ivhs-package-manager/installer.py": 1,
+    ".knowledge/curriculum.yaml": 1,
+    ".knowledge/glossary.toml": 1,
+    ".knowledge/graph.json": 1,
+    ".reaper/symbiosis.profile.v1.json": 1,
+    ".vhs/reciprocal-evolution.v1.json": 1,
+    ".vhs/repo-language-symbiosis.v1.json": 1,
+    ".vhs/repository-architecture.v1.json": 1,
+    "AGENTS.md": 1,
+    "ARCHITECTURE.md": 1,
+    "CHANGELOG.md": 1,
+    "COMPETITIVE_READINESS.md": 1,
+    "CONFORMANCE.md": 1,
+    "CONTRIBUTING.md": 1,
+    "CONTROL_CENTER.md": 1,
+    "DESIGN_REVIEW.md": 1,
+    "ECOSYSTEM_BOUNDARIES.md": 1,
+    "GETTING_STARTED.md": 1,
+    "IVAN_VHS_ENGINEERING_STANDARD.md": 1,
+    "LANGUAGE_PORTFOLIO.json": 1,
+    "LICENSE": 1,
+    "MODULE_WEIGHT_PROFILE.v1.json": 1,
+    "PRODUCT_SYSTEM.md": 1,
+    "README.md": 1,
+    "REPOSITORY_COMPRESSION_STANDARD.md": 1,
+    "REPOSITORY_ORDER.md": 1,
+    "SECURITY.md": 1,
+    "audit": 3,
+    "control-center": 5,
+    "data": 28,
+    "design-system": 11,
+    "distribution": 2,
+    "docs": 268,
+    "integrations": 7,
+    "mini-apps": 3,
+    "mkdocs.yml": 1,
+    "nextgen-rollout-2026-12-19": 10,
+    "reaper": 66,
+    "repository-completeness.v1.json": 1,
+    "requirements.txt": 1,
+    "research": 5,
+    "scripts": 1,
+    "slices": 6,
+    "templates": 9,
+    "tests": 4,
+    "tools": 15,
+    "training": 2,
+    "verify_language_portfolio.py": 1
+  },
+  "within_repository_exact_duplicate_groups": 2,
+  "within_repository_exact_duplicates": [
+    {
+      "git_blob_sha": "54e252cbd7d5ed4812ef211789249b89a845abdd6e65d915d9475ec73916a059",
+      "paths": [
+        "docs/assets/editorial/kungen-video-cover-template-v3.svg",
+        "docs/assets/editorial/kungen-video-cover-template.svg"
+      ]
+    },
+    {
+      "git_blob_sha": "1a99bc16819b4df6f25e5829739d9902b366de3b483e38b9ec8a43db3030f070",
+      "paths": [
+        "docs/assets/editorial/lesson-card-template-v3.svg",
+        "docs/assets/editorial/lesson-card-template.svg"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": ".architecture/monolith-binding.v1.json",
+      "git_blob_sha": "9f0540ffbc81f62445549446ddaea6aae0598e49d63d3ed8bac97785e84d3bb6",
+      "size_bytes": 2751,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": ".architecture/monolith-binding.v1.json"
+    },
+    {
+      "path": ".architecture/reaper-integration-profile.v1.json",
+      "git_blob_sha": "6494c20ae2e4f1cddaf424bdbf98be9e3b1e9afe3f6283740ceab3d120c71a5f",
+      "size_bytes": 2204,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": ".architecture/reaper-integration-profile.v1.json"
+    },
+    {
+      "path": ".architecture/repository-systems.v1.json",
+      "git_blob_sha": "b64d1572bc317be2c8c3f042402dd6f83bc97128dc73a458d3322dc4722400f9",
+      "size_bytes": 4115,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": ".architecture/repository-systems.v1.json"
+    },
+    {
+      "path": ".ecosystem/adapter.json",
+      "git_blob_sha": "d4edacecc7914b27397ac70dc5e76ca06b3caeac8af2ee08a1a19dd3ec488096",
+      "size_bytes": 554,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": ".ecosystem/adapter.json"
+    },
+    {
+      "path": ".editorconfig",
+      "git_blob_sha": "fc6098ba41d9dc6e1c94386a98312a8af57ae33c136ac271cde58b9f06e8916b",
+      "size_bytes": 438,
+      "mode": "100644",
+      "language": "unknown",
+      "category": "other",
+      "component": ".editorconfig"
+    },
+    {
+      "path": ".gitattributes",
+      "git_blob_sha": "5557feeabfbcc973400c200674ca89204b4883b11cc873118779a432330547e8",
+      "size_bytes": 496,
+      "mode": "100644",
+      "language": "unknown",
+      "category": "other",
+      "component": ".gitattributes"
+    },
+    {
+      "path": ".github/CODEOWNERS",
+      "git_blob_sha": "224e713d10f92c1ac037761ecd0c8af57d7836d03b24854633bea2efe68012c9",
+      "size_bytes": 116,
+      "mode": "100644",
+      "language": "unknown",
+      "category": "ci-and-governance",
+      "component": ".github/CODEOWNERS"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "git_blob_sha": "60c9c589580d3c889a8a7b9e47022346d11f1e0d01530abe356f3b2c2eb7c686",
+      "size_bytes": 337,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "ci-and-governance",
+      "component": ".github/ISSUE_TEMPLATE"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "git_blob_sha": "3f472adfb00e997bf40ba86bc3823dcf44fcb3a62f3a9e1fbbd08092fae56e52",
+      "size_bytes": 236,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/ISSUE_TEMPLATE"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "git_blob_sha": "3eb21b7f7ba9128eb653a73274d863fffc574e2dc0900aea2adf0c9e668fc067",
+      "size_bytes": 334,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "ci-and-governance",
+      "component": ".github/ISSUE_TEMPLATE"
+    },
+    {
+      "path": ".github/auto-merge-omega-policy.v1.json",
+      "git_blob_sha": "2686b74d579f4c0f3d6011bfc1d7e2abbd7d6da8d510b0307b784bba86066f58",
+      "size_bytes": 587,
+      "mode": "100644",
+      "language": "json",
+      "category": "ci-and-governance",
+      "component": ".github/auto-merge-omega-policy.v1.json"
+    },
+    {
+      "path": ".github/auto-merge-omega.sh",
+      "git_blob_sha": "0fe0049a0eb9e2e1effe77e1208372c58a8503325b53d0c13360088ca94986f4",
+      "size_bytes": 16802,
+      "mode": "100644",
+      "language": "shell",
+      "category": "ci-and-governance",
+      "component": ".github/auto-merge-omega.sh"
+    },
+    {
+      "path": ".github/copilot-instructions.md",
+      "git_blob_sha": "8e9a48c2dc2b397d0daec9dbda96f86db5d07153c6c8faf89517e2af89b713e9",
+      "size_bytes": 1187,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "ci-and-governance",
+      "component": ".github/copilot-instructions.md"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "git_blob_sha": "085be071fe9246e45c6b8fe83b14536760495960f6e060e4ef4efafd3bc4476f",
+      "size_bytes": 555,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/dependabot.yml"
+    },
+    {
+      "path": ".github/instructions/language-harness.instructions.md",
+      "git_blob_sha": "52ef515d2867951e2f69aa417cf1360c8506babc724a767adbea53d88accfb1e",
+      "size_bytes": 1818,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "ci-and-governance",
+      "component": ".github/instructions"
+    },
+    {
+      "path": ".github/instructions/polyglot-engineering.instructions.md",
+      "git_blob_sha": "3802753f4a90d2ef62440ec8625955dde5fcd6c4b5cad303a0060f4b8f838302",
+      "size_bytes": 3610,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "ci-and-governance",
+      "component": ".github/instructions"
+    },
+    {
+      "path": ".github/language-engineering.v1.json",
+      "git_blob_sha": "686271931060b3866fbc9fd9bc526894e614674eef52b015d59739f8f44d1f0a",
+      "size_bytes": 1493,
+      "mode": "100644",
+      "language": "json",
+      "category": "ci-and-governance",
+      "component": ".github/language-engineering.v1.json"
+    },
+    {
+      "path": ".github/orchestration-contract.v1.json",
+      "git_blob_sha": "08be6ccdae4ab64bede7a053046b55289e45bf2907ada254a9e7a7bb8b4b24be",
+      "size_bytes": 1555,
+      "mode": "100644",
+      "language": "json",
+      "category": "ci-and-governance",
+      "component": ".github/orchestration-contract.v1.json"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "git_blob_sha": "ad652d7c67f38c0ab67c06769ebf46b7d47d80c79eb41386f1bc3a4e4e8fc7ce",
+      "size_bytes": 1893,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "ci-and-governance",
+      "component": ".github/pull_request_template.md"
+    },
+    {
+      "path": ".github/rulesets/kungen-main.json",
+      "git_blob_sha": "6a93560ce91ff40fccf8fd6d0c2db6765a25d8a722bf191c2472565723e083d6",
+      "size_bytes": 1110,
+      "mode": "100644",
+      "language": "json",
+      "category": "ci-and-governance",
+      "component": ".github/rulesets"
+    },
+    {
+      "path": ".github/scripts/design_review_gate.py",
+      "git_blob_sha": "6fae943d6c95d3ed077754b571ab47f88f408e4b80664e02cde5b61a6333fd1c",
+      "size_bytes": 4485,
+      "mode": "100644",
+      "language": "python",
+      "category": "ci-and-governance",
+      "component": ".github/scripts"
+    },
+    {
+      "path": ".github/scripts/validate_language_harness.py",
+      "git_blob_sha": "868d0616bf025911aeab4dec551b807bb2b960e8c87e3cdb66fafea4dfdeda28",
+      "size_bytes": 5027,
+      "mode": "100644",
+      "language": "python",
+      "category": "ci-and-governance",
+      "component": ".github/scripts"
+    },
+    {
+      "path": ".github/scripts/validate_orchestration_contract.py",
+      "git_blob_sha": "425433794871be39689313a24dd187c20cdcbbda20854579e0af9b5a02bd192f",
+      "size_bytes": 13976,
+      "mode": "100644",
+      "language": "python",
+      "category": "ci-and-governance",
+      "component": ".github/scripts"
+    },
+    {
+      "path": ".github/workflows/agent-harness.yml",
+      "git_blob_sha": "4034797202823f3dbbb78a17bfb496ae31e11891d180b50e2e61699a1ac37123",
+      "size_bytes": 1481,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/chatgpt-command-gateway.yml",
+      "git_blob_sha": "2d5ea5a9de6f1e1d81b7ab572d0d5e0fc7bbff6d6b5db0ec32eea14356ef40b6",
+      "size_bytes": 3831,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/chatgpt-github-assistant.yml",
+      "git_blob_sha": "59937e883f429876878bbcf84e45430281d75afa5661e85e5d3901d2b5d1ec54",
+      "size_bytes": 17719,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/chatgpt-github-fabric.yml",
+      "git_blob_sha": "80ca6c508f150b8f57c8b357a16b67661a514bc14eb4120e09fc25f6029a0cca",
+      "size_bytes": 930,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/codeql.yml",
+      "git_blob_sha": "29558c67b7c1791582758312bc3f9b0c9dbad68237e95efa9bc442bc62cacf9c",
+      "size_bytes": 1036,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/continuity-doctrine.yml",
+      "git_blob_sha": "95f1a13fd331aac50533bb870a07ad3d5c37e592d1e1c2bd83b90189a374c6cd",
+      "size_bytes": 921,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/control-center-contract.yml",
+      "git_blob_sha": "a5b3bf2bed4684066343dc0e8f3d00df2b8f34abf275facebddaca07080bfec2",
+      "size_bytes": 858,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/design-review.yml",
+      "git_blob_sha": "74105a1269b865e12bb3301b6e1a01ccc6471d585b0beee2cd518718d90732db",
+      "size_bytes": 1083,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/ecosystem-single-pass.yml",
+      "git_blob_sha": "e268175d58d1f84c77b0365cec265f1f01eaa512e2d9dd8f5b515d208bf21cf5",
+      "size_bytes": 412,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/engineering-platform-matrix.yml",
+      "git_blob_sha": "490e0008f2203529ee11af63980938b9746ad4f1f98209e5c9900dcc8304f0ed",
+      "size_bytes": 753,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/fast-feedback.yml",
+      "git_blob_sha": "032577a4fb3beb367540a169a282760741239c6d5a0a9642049979eb83bf38a2",
+      "size_bytes": 5428,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/language-portfolio.yml",
+      "git_blob_sha": "b6808a2680fff2b71c99e1b1ebff20f7b1c58638913f827ce0c9520e3b10450d",
+      "size_bytes": 640,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/merge-conveyor.yml",
+      "git_blob_sha": "9a640a85aaa3fd2470f374235bf81e427e2b7dfee98f445b077f341cb6e6d740",
+      "size_bytes": 2835,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/nextgen-rollout-20261219-contract-gate.yml",
+      "git_blob_sha": "b0c0d4af18627855f6ece0cf3d51824805f6cf973bdfdce91fd65f3f345cf00f",
+      "size_bytes": 792,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/orchestration-contract.yml",
+      "git_blob_sha": "b6dd6d220f7f32d83f3d6769a8820aee857c9a01fbd2406a044925b5dcfeed34",
+      "size_bytes": 773,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/practice-journal.yml",
+      "git_blob_sha": "cf76986f00b242ff41152ec86d924a9e0ee6fe84745549d5dd12584265b92c9d",
+      "size_bytes": 917,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/publish-delivery.yml",
+      "git_blob_sha": "9227e2a819696a8cf296e401e139c5abcad5f8763ae0aac4cce814bd5b4723f4",
+      "size_bytes": 1140,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/publish-handbook.yml",
+      "git_blob_sha": "666a583941e6e8b23942975a3cf1c786fb588c088043c372d0c40db5bde0b878",
+      "size_bytes": 2233,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/reaper-ci.rpr",
+      "git_blob_sha": "b4226bfb4f60270de90c01e99c9840132af36f9d746a42d460569fdb942d2a2c",
+      "size_bytes": 1338,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/release-handbook.yml",
+      "git_blob_sha": "8cff31419cdd8a715b783e6d5b32cadd6a41a6d3adaf2b8470c9c1f36168d6a7",
+      "size_bytes": 4361,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "git_blob_sha": "67eaece461e168b6dfbb50dd8e4f112745e1faf77ce3bd6beff2bea9e3d4c3ed",
+      "size_bytes": 6330,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/repository-completeness.yml",
+      "git_blob_sha": "f0e94fecc3b4d82b4133acfe88934f4d3dec93363cfd331f68b737926fe67f2a",
+      "size_bytes": 874,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/repository-governance.yml",
+      "git_blob_sha": "ea73b608e07f546383cb60c9d60840df54c74a91161a13975a2b521f9b688376",
+      "size_bytes": 2150,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/repository-layout-audit.yml",
+      "git_blob_sha": "da56f62583a8fe57dc15cd0be244e7759d4e262ce1370d68bf3843af546ea452",
+      "size_bytes": 508,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/repository-structure.yml",
+      "git_blob_sha": "27e0c09e9fd53ffc97db80ccbde387269ace11fe7e2364b57b63ea949185c486",
+      "size_bytes": 787,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/sam-ecosystem.yml",
+      "git_blob_sha": "7f61b43ef603913f22e79b43dc7b0dbbe6d3cb9cf1d8d2badf41e40e06cddd4b",
+      "size_bytes": 1485,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/secret-scan.yml",
+      "git_blob_sha": "fac42e19d96b2d96a9ebf6a112715f791550a28cac46df96827b7a09f8c67ca5",
+      "size_bytes": 840,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/update-behind-pr-branches.yml",
+      "git_blob_sha": "90a571929418d924c44a8cb626dd5e8364d47a5a01192c25692858189977d488",
+      "size_bytes": 5505,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/validate-docs.yml",
+      "git_blob_sha": "a63d33f62b7b39040db78225d65b51983d2097f95be2ec056e83a4ec26951d6a",
+      "size_bytes": 1113,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".github/workflows/workflow-static-analysis.yml",
+      "git_blob_sha": "28eb3fea790e94901f9df027c607f4f132d7ddee42e94a4e411d92f31f8c2e13",
+      "size_bytes": 1688,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "ci-and-governance",
+      "component": ".github/workflows"
+    },
+    {
+      "path": ".gitignore",
+      "git_blob_sha": "0272b86af705de50b109446591bcf4c08ed2d8f61e70e1a2d336a1016bcda17c",
+      "size_bytes": 299,
+      "mode": "100644",
+      "language": "unknown",
+      "category": "other",
+      "component": ".gitignore"
+    },
+    {
+      "path": ".ivhs-package-manager/README.md",
+      "git_blob_sha": "e93d9966a642cd08e9e89b20891e0acae2ca513753ce665bcdabb35914aa02e9",
+      "size_bytes": 1468,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": ".ivhs-package-manager/README.md"
+    },
+    {
+      "path": ".ivhs-package-manager/catalog.json",
+      "git_blob_sha": "262aae8de987ae5fbaf8bfec4b82386285b125163e6f13b817c4278af258ebda",
+      "size_bytes": 1978,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": ".ivhs-package-manager/catalog.json"
+    },
+    {
+      "path": ".ivhs-package-manager/installer.py",
+      "git_blob_sha": "0837e0d542075d88799426fb283518905f3486e1e377001d6fe86f9b2e55d0e9",
+      "size_bytes": 17403,
+      "mode": "100644",
+      "language": "python",
+      "category": "source",
+      "component": ".ivhs-package-manager/installer.py"
+    },
+    {
+      "path": ".knowledge/curriculum.yaml",
+      "git_blob_sha": "2f948afdc7c61bfd1ccaac7091491a0499f04fc80815c9329e9eb0af637edc6d",
+      "size_bytes": 834,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "configuration-and-data",
+      "component": ".knowledge/curriculum.yaml"
+    },
+    {
+      "path": ".knowledge/glossary.toml",
+      "git_blob_sha": "8cf2fdecf7bf3e9476dac95f833dcaf8ec4c9c53e6cae9589a2c7bfb9f009674",
+      "size_bytes": 861,
+      "mode": "100644",
+      "language": "toml",
+      "category": "configuration-and-data",
+      "component": ".knowledge/glossary.toml"
+    },
+    {
+      "path": ".knowledge/graph.json",
+      "git_blob_sha": "c16b75b9be739ac28fabdf89b116a722d062e2a25963333e11aab29db4961ed1",
+      "size_bytes": 1978,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": ".knowledge/graph.json"
+    },
+    {
+      "path": ".reaper/symbiosis.profile.v1.json",
+      "git_blob_sha": "992b96dcf2e5fb9f5a5443a8d0ce47b6d511c8b820b2d6fd687d214d2fe0fcee",
+      "size_bytes": 2005,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": ".reaper/symbiosis.profile.v1.json"
+    },
+    {
+      "path": ".vhs/reciprocal-evolution.v1.json",
+      "git_blob_sha": "d6ffbef96d25856562255fc3eace92377f0184dad0c168e2af9f60a6393259d5",
+      "size_bytes": 1984,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": ".vhs/reciprocal-evolution.v1.json"
+    },
+    {
+      "path": ".vhs/repo-language-symbiosis.v1.json",
+      "git_blob_sha": "d9a18f791de4e840c1c2c1c3c1060e12ddec2ed85af563bd3e27f686326acd96",
+      "size_bytes": 1914,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": ".vhs/repo-language-symbiosis.v1.json"
+    },
+    {
+      "path": ".vhs/repository-architecture.v1.json",
+      "git_blob_sha": "591ad0768cbc409ddf81d43df9cbfb2379c3aafd730edd447ea686d07a8fdf66",
+      "size_bytes": 7144,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": ".vhs/repository-architecture.v1.json"
+    },
+    {
+      "path": "AGENTS.md",
+      "git_blob_sha": "2adc57aa5d2470785881e61dc070d6344f075ca6fcb585a3282e37776e9cab4b",
+      "size_bytes": 2255,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "AGENTS.md"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "git_blob_sha": "97ebffae7ca10d4b2f6a1214e685ee751838962d7b581c3322a1ea90f8ea7f43",
+      "size_bytes": 3744,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "ARCHITECTURE.md"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "git_blob_sha": "6028380a6df890bc82ba019aad6b444fff8ece689cf24f1ec5d4eeb0abf79b7a",
+      "size_bytes": 4252,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "CHANGELOG.md"
+    },
+    {
+      "path": "COMPETITIVE_READINESS.md",
+      "git_blob_sha": "00318b4edb34b0d4643987309d54801a61d3d5a2ea5365f26f0c67657df4069b",
+      "size_bytes": 3959,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "COMPETITIVE_READINESS.md"
+    },
+    {
+      "path": "CONFORMANCE.md",
+      "git_blob_sha": "2ee9e0831d75a41ae311df1dd5a7f22112f6c958a96686e161f087c86581be72",
+      "size_bytes": 10937,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "CONFORMANCE.md"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "git_blob_sha": "00f5594a2d42eff45b3db70d9b6269995bf04a782dc5879ceeb52739b3d34845",
+      "size_bytes": 938,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "CONTRIBUTING.md"
+    },
+    {
+      "path": "CONTROL_CENTER.md",
+      "git_blob_sha": "d93dfea7ea51bd88e3ddcf8db048a6d33e21a97e58c235cd2008b926eca327c3",
+      "size_bytes": 406,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "CONTROL_CENTER.md"
+    },
+    {
+      "path": "DESIGN_REVIEW.md",
+      "git_blob_sha": "531031c3129859dd29fab212d4cea88c0157d9df2a2132b4604ff2a68606532d",
+      "size_bytes": 10736,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "DESIGN_REVIEW.md"
+    },
+    {
+      "path": "ECOSYSTEM_BOUNDARIES.md",
+      "git_blob_sha": "eb47a3f703272f9c0482c3bd8c83261642b9b644eecd3b09e9105fa70d5e3c66",
+      "size_bytes": 3449,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "ECOSYSTEM_BOUNDARIES.md"
+    },
+    {
+      "path": "GETTING_STARTED.md",
+      "git_blob_sha": "4b2f2bdbd8e9b0a3060a6e3d31555b505001bce4ed2b3779c956a3b7fc62119a",
+      "size_bytes": 2906,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "GETTING_STARTED.md"
+    },
+    {
+      "path": "IVAN_VHS_ENGINEERING_STANDARD.md",
+      "git_blob_sha": "1f0fef1df6837738781bc2358c852198dd04ea5b0420e3d4a19bc9e84dcd8685",
+      "size_bytes": 5008,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "IVAN_VHS_ENGINEERING_STANDARD.md"
+    },
+    {
+      "path": "LANGUAGE_PORTFOLIO.json",
+      "git_blob_sha": "30dbf36314b5c9c81a973359e1af9ccc442a7c4535b1ea4268b59e393a819f4e",
+      "size_bytes": 1923,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "LANGUAGE_PORTFOLIO.json"
+    },
+    {
+      "path": "LICENSE",
+      "git_blob_sha": "ed43975fbdc3084195eb94723b5f6df44eeeed1cdda7db0c7121edf5d84569ab",
+      "size_bytes": 11357,
+      "mode": "100644",
+      "language": "unknown",
+      "category": "other",
+      "component": "LICENSE"
+    },
+    {
+      "path": "MODULE_WEIGHT_PROFILE.v1.json",
+      "git_blob_sha": "5ce4d4a1e4769cfd27947b859d65dcee23c6fb80b0b5847fe1a018ca8dd5fd9f",
+      "size_bytes": 10374,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "MODULE_WEIGHT_PROFILE.v1.json"
+    },
+    {
+      "path": "PRODUCT_SYSTEM.md",
+      "git_blob_sha": "58571d1b5c3fec7cb3fd0b1cf2301ce9726cd7f44fcece9ea0afb5e311d01b4f",
+      "size_bytes": 4970,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "PRODUCT_SYSTEM.md"
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha": "a5d4a976a8bf70ae200a146a177b9fad8c667b930a2cd127af7551b71caa1bdd",
+      "size_bytes": 18334,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "README.md"
+    },
+    {
+      "path": "REPOSITORY_COMPRESSION_STANDARD.md",
+      "git_blob_sha": "6df37df4598894970d3cd7ccd990abc93b783644e33d09498eb4123ddb22e429",
+      "size_bytes": 7503,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "REPOSITORY_COMPRESSION_STANDARD.md"
+    },
+    {
+      "path": "REPOSITORY_ORDER.md",
+      "git_blob_sha": "dd0dce23924c78c2dde05772f6405685f09c85e2b6bf78cee71b72ecdf376489",
+      "size_bytes": 19942,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "REPOSITORY_ORDER.md"
+    },
+    {
+      "path": "SECURITY.md",
+      "git_blob_sha": "e8d3149ec43d3572ecc9923abddfeb5ab8281a79af27eee08497f47e5198f5ba",
+      "size_bytes": 1136,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "SECURITY.md"
+    },
+    {
+      "path": "audit/2026-12-13/BASELINE.md",
+      "git_blob_sha": "d9129a22dfea20448a2cd95c6d63a9eb42da17190884c2dba8f3d8484f47a398",
+      "size_bytes": 5351,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "audit"
+    },
+    {
+      "path": "audit/2026-12-13/DEBT_REGISTER.md",
+      "git_blob_sha": "500dc530d64ead28efae23f0d8790418f70b7015364401fa4a54bb5ed6620c72",
+      "size_bytes": 1194,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "audit"
+    },
+    {
+      "path": "audit/2026-12-13/FILE_INVENTORY.csv",
+      "git_blob_sha": "9b3f382333f830582751f25a1b86fe6b1c018cd5b713bf2b52a53b5bf981359b",
+      "size_bytes": 19778,
+      "mode": "100644",
+      "language": "unknown",
+      "category": "other",
+      "component": "audit"
+    },
+    {
+      "path": "control-center/app.js",
+      "git_blob_sha": "cfe508a496a5ea8d9b0aae746538fd37b31bf075300332976432886e65f11c8f",
+      "size_bytes": 10656,
+      "mode": "100644",
+      "language": "javascript",
+      "category": "source",
+      "component": "control-center"
+    },
+    {
+      "path": "control-center/catalog.json",
+      "git_blob_sha": "3ee1b6b120cff697a17ab9bb4f65b2edaee46df8625b3816b1d997f7ba3bd9f8",
+      "size_bytes": 7041,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "control-center"
+    },
+    {
+      "path": "control-center/index.html",
+      "git_blob_sha": "67236ae9adbfe909f9d5a45762e95088651fa30a900ba2e44fa73e0e5de1b40a",
+      "size_bytes": 2607,
+      "mode": "100644",
+      "language": "html",
+      "category": "other",
+      "component": "control-center"
+    },
+    {
+      "path": "control-center/styles.css",
+      "git_blob_sha": "1d2ad1870b32bc61f355b8aaaa4e4f5f50032674d9fc241b07d3bd935eb726c8",
+      "size_bytes": 10758,
+      "mode": "100644",
+      "language": "css",
+      "category": "other",
+      "component": "control-center"
+    },
+    {
+      "path": "control-center/validate.py",
+      "git_blob_sha": "67344c6cdb3b7ba754c9299e111863e46ff1aab969cde802a5a140208b0a0b58",
+      "size_bytes": 6913,
+      "mode": "100644",
+      "language": "python",
+      "category": "source",
+      "component": "control-center"
+    },
+    {
+      "path": "data/archive/brand-tokens-v1.json",
+      "git_blob_sha": "20ca761efbf707d103aa245dd917c59c2160c3d0e5e48a16b9103c5946bb60fe",
+      "size_bytes": 3746,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/brand-tokens.json",
+      "git_blob_sha": "3af7ef638fd2cbeb16ac2be1958ccf971e8c99322d7955c0047b7dcddcc13afc",
+      "size_bytes": 5598,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/comparative/anchors.json",
+      "git_blob_sha": "f16c181c0ed0900cfd4fbc777a0bb4c728a351adc14116d8dad3f9ef7824f955",
+      "size_bytes": 8977,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/comparative/register.json",
+      "git_blob_sha": "4788ab1e3e9150d75288e4bae2eed6ede47d61fa11ade88f5780483fd95bed72",
+      "size_bytes": 718,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/document-register.json",
+      "git_blob_sha": "98d1c0e603441b96e44de65fcda8570fbceebe96b8709045c6a7499d17855817",
+      "size_bytes": 18352,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/feathers.json",
+      "git_blob_sha": "192e3ccffd743b6b25db793b7931c100ce9afde4dba08704619f3064a54f694c",
+      "size_bytes": 2623,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/governance/readiness.json",
+      "git_blob_sha": "70bb6e69688eeaf2a2f08317d134e9f2d3f0ef3516d84b793633351ea2ab99e0",
+      "size_bytes": 4698,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/karate/karate-equipment-concepts.v1.json",
+      "git_blob_sha": "fe6f2604b0748af89bf15476e321f618489a3909c89b96d375058408e2433b84",
+      "size_bytes": 54772,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/kata-catalog.json",
+      "git_blob_sha": "42015b87cb6bf67d84add36911a43af116517d5d0bc9be169368628b305e1ba6",
+      "size_bytes": 28503,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/kcs-preparation.json",
+      "git_blob_sha": "4bdcda3d8f0522262f2605d4158cb2d2837ad4a8a4baeb59670bb14434a4e4a4",
+      "size_bytes": 2651,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/low-transition-renkei.json",
+      "git_blob_sha": "fa900fa72f9128210f7e45ae11f1fdb068d10efdf11650781c7101b754fa94d6",
+      "size_bytes": 34757,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/profiles/kihon-maai-mentor.v2.json",
+      "git_blob_sha": "001dd9abc03800dff5b543e12c0af0142d46a977f9860e6fc3761e1be49a11a4",
+      "size_bytes": 3680,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/renkei-index.json",
+      "git_blob_sha": "9152d1536c62c99647394a884307156f33b3e9c7897aa92fc750fcd2e80356db",
+      "size_bytes": 77956,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/renkei.json",
+      "git_blob_sha": "e90fc6cc10bd9f3634f0ac30c3b7a78e6b8d1b14d142f290e2bb6b1f76be48b1",
+      "size_bytes": 2621,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/repository-inventory.json",
+      "git_blob_sha": "034e47c715af61f07ad263ac730bd7280009b0d5e255b092741751cc2d799a69",
+      "size_bytes": 15408,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/research/anchors.json",
+      "git_blob_sha": "de618c42e5e389b358a658e287cb085b619e94214b2f5d06e795172e0c2f420d",
+      "size_bytes": 6218,
+      "mode": "100644",
+      "language": "json",
+      "category": "documentation",
+      "component": "data"
+    },
+    {
+      "path": "data/research/ontology.json",
+      "git_blob_sha": "1f2920c6d5951369c712f6d96265ca82f4943badabed19bd1188b6858ece6389",
+      "size_bytes": 44,
+      "mode": "100644",
+      "language": "json",
+      "category": "documentation",
+      "component": "data"
+    },
+    {
+      "path": "data/schemas/comparative-register.schema.json",
+      "git_blob_sha": "20f175e6ffc8328c8e56364115248db2cb24bfb182cb3104f236a47638b86673",
+      "size_bytes": 2711,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "data"
+    },
+    {
+      "path": "data/schemas/kata-transition.schema.json",
+      "git_blob_sha": "ce8effe54c4e52aadcef360ecdf71274943aa37c65a4527477622e512508bd3c",
+      "size_bytes": 3402,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "data"
+    },
+    {
+      "path": "data/schemas/low-transition-renkei.schema.json",
+      "git_blob_sha": "45188d9020c2ab0e4e4e1c31b1c494c6510ffc3905c0c0a68199474359e60e98",
+      "size_bytes": 2591,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "data"
+    },
+    {
+      "path": "data/schemas/readiness.schema.json",
+      "git_blob_sha": "49eb7509413d5bcc8b695420e63bfabad2bd8fb2163f6138cbee75f4af8951bd",
+      "size_bytes": 2704,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "data"
+    },
+    {
+      "path": "data/schemas/renkei.schema.json",
+      "git_blob_sha": "739f1b2a3d0c3256685b7497b17732e097365748017ea76bdaae995ec1b875e6",
+      "size_bytes": 3672,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "data"
+    },
+    {
+      "path": "data/schemas/research-invariant.schema.json",
+      "git_blob_sha": "3e5127f33f8c0211fda65c28b887936bc71fbd40a7f5a972ee45c53c4811a064",
+      "size_bytes": 2163,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "data"
+    },
+    {
+      "path": "data/schemas/research-ontology.schema.json",
+      "git_blob_sha": "8743fbe588108177318d1d15ad40b136e262ecb79856eac83f351e8428824f49",
+      "size_bytes": 849,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "data"
+    },
+    {
+      "path": "data/schemas/research-slice.schema.json",
+      "git_blob_sha": "2818de889cd8cdb3d2a652b7209046e6f7f8834e4735cf4aa4ffacc02255ad98",
+      "size_bytes": 2661,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "data"
+    },
+    {
+      "path": "data/schemas/technique.schema.json",
+      "git_blob_sha": "2de998a0fb44b61fc995a59cf5ed862fcdbeccce32bbcaacd248625d1e60115b",
+      "size_bytes": 2457,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "data"
+    },
+    {
+      "path": "data/technique-catalog.json",
+      "git_blob_sha": "2825a0b66180ce61f2e6ceda0789294d3adce26ba4cd90a6dc54288564bf06f2",
+      "size_bytes": 75952,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "data/technique-taxonomy.json",
+      "git_blob_sha": "2fe08b275487211e2842b3873d36f809406e5de5127fd5ca8fb9f7494dec8992",
+      "size_bytes": 6860,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "data"
+    },
+    {
+      "path": "design-system/COMMERCIAL_66_COLOR_SYSTEM_V1.md",
+      "git_blob_sha": "3dea3d9fa628ef2b4ddf0f8beae24548d69b462fa5b22a70b7aab8b66bd7212f",
+      "size_bytes": 5130,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/FUTURE_LUMINOUS_FUNCTIONALISM_V1.md",
+      "git_blob_sha": "5ff75ad1887018ec977ce6adbacb6fd47c47628519132da9f311dbc299bb0acd",
+      "size_bytes": 6757,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/commercial-66.json",
+      "git_blob_sha": "5d34319f0dea22d88294a177d9094ded69db4054dd04737d18ec985ddae42081",
+      "size_bytes": 11825,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/concept-visual-profile.v1.json",
+      "git_blob_sha": "9e7dcfbc35274d349e47871f92e308303a988b0d9fa2e55fe4021b3f72e3d89c",
+      "size_bytes": 1309,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/concept-visual-system.v1.css",
+      "git_blob_sha": "e46b0a21f31ba2fcae941df7d6d6a0e26088ab4dc53296edc6bd0d0ab626a41a",
+      "size_bytes": 12410,
+      "mode": "100644",
+      "language": "css",
+      "category": "other",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/display-profile-16x9-4k.v1.json",
+      "git_blob_sha": "5bc5eb43116af88c16da5e54e459a6762655916257fb72d0bf88abf3b09beabb",
+      "size_bytes": 3540,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/future-luminous-functionalism-v1.css",
+      "git_blob_sha": "8ed04568cbc46c5b7c99e6f0f4506725748ff49ca6fd88aa3098c3830c0b2bab",
+      "size_bytes": 4247,
+      "mode": "100644",
+      "language": "css",
+      "category": "other",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/ivhs-color-system-v1.css",
+      "git_blob_sha": "ffb3626a9f08be714f07e4f24add7fabc8976d8d724aa768dd56af424a6fcadf",
+      "size_bytes": 4598,
+      "mode": "100644",
+      "language": "css",
+      "category": "other",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/ivhs-color-system-v1.qss",
+      "git_blob_sha": "1e51e673c962fb6fb696028fd951361543a795de451bbdfc8d1e1df5ee3b105f",
+      "size_bytes": 1110,
+      "mode": "100644",
+      "language": "unknown",
+      "category": "other",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/ui-resolution-layout-v2.css",
+      "git_blob_sha": "791e9d21e4ee7f0112fdde15ae4ebae1756a9e16f439acfbda899fc961c88d23",
+      "size_bytes": 2429,
+      "mode": "100644",
+      "language": "css",
+      "category": "other",
+      "component": "design-system"
+    },
+    {
+      "path": "design-system/ui-resolution-layout-v2.json",
+      "git_blob_sha": "996e4f6a9323049796fb6d29270e67d9a85b8a24021ae02fc56ac89101f98d85",
+      "size_bytes": 4306,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "design-system"
+    },
+    {
+      "path": "distribution/background-update-profile.v1.json",
+      "git_blob_sha": "be9136dce25694b065a0e45e2d9d58d6bdd79e180c43f73241dccdf135d488b3",
+      "size_bytes": 1582,
+      "mode": "100644",
+      "language": "json",
+      "category": "tooling",
+      "component": "distribution"
+    },
+    {
+      "path": "distribution/delivery-profile.v1.json",
+      "git_blob_sha": "4a7cd949c8779fc1c24b43ad60e2044f653020c4f12f198af15ad3277f6e2fbd",
+      "size_bytes": 1053,
+      "mode": "100644",
+      "language": "json",
+      "category": "tooling",
+      "component": "distribution"
+    },
+    {
+      "path": "docs/APP_CONSOLIDATION_V1.md",
+      "git_blob_sha": "05fa81633241baf58098ccbbdf2a52cfcb62194b7ffbca8cb54a7187d9c15f57",
+      "size_bytes": 5378,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/CONTINUITY_DOCTRINE_V1.md",
+      "git_blob_sha": "81ad79fde3edec857e14e4ac240699be64bb347a14d848035034f50ec4730d5f",
+      "size_bytes": 22017,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/CONTINUITY_EVIDENCE_LEDGER_V1.json",
+      "git_blob_sha": "80d86b4317ffd960437331af376ea64360761cb99e6fb0e2c44642334ce33da6",
+      "size_bytes": 74322,
+      "mode": "100644",
+      "language": "json",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/CONTROLLED_IMPLOSION_V1.md",
+      "git_blob_sha": "2bfa0a88d2a5eb570e1bc6e9880ee880a9633c5cbe8c22aee748b5b361d9c3e9",
+      "size_bytes": 9681,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/COPYRIGHT_AUDIT_2026-12-18.md",
+      "git_blob_sha": "280abbb6b6115ca20a5bc80f3b74cf275a1448ac1ca04295d5db16a99f910b95",
+      "size_bytes": 2107,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/DOCUMENTATION_COMPRESSION_STANDARD.md",
+      "git_blob_sha": "163fa1e6f5eacaaf7ffb91ee92d73bb21a588892a9adbab383fd1dcbf9ca8895",
+      "size_bytes": 19115,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/DOCUMENTATION_CONTROL.md",
+      "git_blob_sha": "c6d09a319eeca7521b8b6307b4e3cb86a0f5fd7592915b647e1f16cacbc07d4c",
+      "size_bytes": 7225,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/DOCUMENTATION_OPERATING_MODEL.md",
+      "git_blob_sha": "4635bd5ea4a688ec13587e2feaf8079bd592b6edb7a2fd655c7892c547e38b77",
+      "size_bytes": 7400,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/EVOLUTION_ATLAS_2026-12-13.md",
+      "git_blob_sha": "539a0c4e31ffca43e4fcf17df9dcb49494fb445033ccb425dd298b0ccd50d06a",
+      "size_bytes": 6422,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/EVOLUTION_ATLAS_2026-12-13.svg",
+      "git_blob_sha": "4f5d955132b226e3113d4a492db2ebe84aedbf300133a382428565a0281d7389",
+      "size_bytes": 10753,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/IVAN_VHS_SYSTEM_ARCHITECTURE_V1.md",
+      "git_blob_sha": "17336a48d3f274ee5e7536200298a651033fa3b514d97f4ec7a12f62163284bb",
+      "size_bytes": 4943,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/KNOWLEDGE_MAP.md",
+      "git_blob_sha": "e9dabbd9509e6c958f6cf6a0a6b431a2dd9fa6a53c5607f8d2098bca1476cb2a",
+      "size_bytes": 3071,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/README.md",
+      "git_blob_sha": "df02825c4b919b5558ec97c2c43f6dfc5b75f413fec6ea35c2b91f31c8207b36",
+      "size_bytes": 1375,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/REAPER_INTEGRATION_BOUNDARY_V1.md",
+      "git_blob_sha": "234a841a6ddea62100985ae3462ecb18b518ed94ca6f807349ffc3c62fa9308c",
+      "size_bytes": 1548,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/REAPER_MIGRATION_BASELINE_V1.md",
+      "git_blob_sha": "d1d8d693deca3dfb74832c0b9095d46eb6a684f0a5ecab43ff4366f488d6780a",
+      "size_bytes": 2725,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+      "git_blob_sha": "109b79bb89d331bdc7a410d3b1aec62670d83bffc849cd2a31aeb2ba37cb1ca7",
+      "size_bytes": 2249,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/REORG_PLAN.md",
+      "git_blob_sha": "0752bcc0b072df96f6b4b77a1ecde8e5a68f7a46af5b4040df0011151a917ad2",
+      "size_bytes": 6891,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/REPOSITORY_BOUNDARIES_ADP_V1.md",
+      "git_blob_sha": "07cdab91055a7abc3cc927ce8f8061f6fc802e287093c1130243120d91d229ac",
+      "size_bytes": 1826,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md",
+      "git_blob_sha": "f13a36933ef9b27d4a794c80799182e1adc842fe825a4d3ddfaf393d9cfc7c86",
+      "size_bytes": 8859,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/REPOSITORY_REORGANIZATION_PLAN.md",
+      "git_blob_sha": "7221cd391fcd09c80fb463366806c7ba2d1f6b33d915055a230588864edf2cb5",
+      "size_bytes": 3019,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/REPOSITORY_STRUCTURE_PROFILE.md",
+      "git_blob_sha": "8070a012805826977b92def53776b61245a530e925786b4e5cd49e90d53382df",
+      "size_bytes": 3374,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/REPOSITORY_TREE_IMPLEMENTATION_GUIDE_RU.md",
+      "git_blob_sha": "a2209bb4ffcbe549b13e9f0e37c7d510d8f755a5f84ac7a8bfc6242e845764dc",
+      "size_bytes": 65315,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+      "git_blob_sha": "fdf267ee85e397a954f9a6dcb604d4bf08e964f4b4632943ef4b3d8bf37dac3c",
+      "size_bytes": 8474,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/UTKA_UNIFIED_UI_UX_2026.md",
+      "git_blob_sha": "9ad84efa974a7af93cbe44a8825d5059fa8b7533290de7bb695e6acdb415bd7c",
+      "size_bytes": 13090,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/application-consolidation.v1.json",
+      "git_blob_sha": "0f98e0e3ddb008afc943d368afd26c2a49de2058f05eff800e567844900c3d5d",
+      "size_bytes": 5267,
+      "mode": "100644",
+      "language": "json",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/css/concept-visual-system.v1.css",
+      "git_blob_sha": "edddfd2b980bbf36cb6eb4f489cf8bd878cdde9a77f01152ec3bb7b07ed1475f",
+      "size_bytes": 2622,
+      "mode": "100644",
+      "language": "css",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/css/kungen.css",
+      "git_blob_sha": "4dd085dba7632ca061b5ad385ab79cb6456727bd78d091ddf7712d8c1c600da4",
+      "size_bytes": 6579,
+      "mode": "100644",
+      "language": "css",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/css/uiux-v2.css",
+      "git_blob_sha": "0c17c430fad54158263b371872444140aa8c234551b34c4be478beb282e4215b",
+      "size_bytes": 2431,
+      "mode": "100644",
+      "language": "css",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/certificate-template.svg",
+      "git_blob_sha": "605efd119c63fca82e09033b13abbecc16c7a4701f686c567ae4a2945b9d509c",
+      "size_bytes": 2382,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/event-poster-template.svg",
+      "git_blob_sha": "da744456c0f76e78004863d2b0693deca1f3d2abf93f1674d37d2a25bae0ba53",
+      "size_bytes": 2036,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-brandboard-v2.svg",
+      "git_blob_sha": "72f0515b526aeb86bf9f2df1647e69b173d37ec50a1726aef5a801259247f211",
+      "size_bytes": 4979,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-brandboard-v3.svg",
+      "git_blob_sha": "90c9417287c6938028320a7a3ecc952d1218b999d934ccfdaf86539d16b9026b",
+      "size_bytes": 4893,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-channel-banner.svg",
+      "git_blob_sha": "a37d1d8b07fa5e8cda529f660f4b9de8a147b5594fb1d648b56789f61ab8effd",
+      "size_bytes": 1877,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-cover-template-v3.svg",
+      "git_blob_sha": "20c32b8ebf2c197cede430568f791c6c745f97c9a81413f69154926e53cd812d",
+      "size_bytes": 2512,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-editorial-cover-template.svg",
+      "git_blob_sha": "c083cd3a8416575570cb0e9002f34b109d2f3ca5754662ba9dd7dc6060180aa5",
+      "size_bytes": 1508,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-quiet-cover-template.svg",
+      "git_blob_sha": "310909078f83b0626722f9da69e3065ea5cb46928d8c6f37798b34f579b8d10c",
+      "size_bytes": 2593,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-thumbnail-bunkai.svg",
+      "git_blob_sha": "389d1e206eb6b818c08b8c82b020d60916657b64e5c609e3d581e303be96f6a1",
+      "size_bytes": 2681,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-thumbnail-kata.svg",
+      "git_blob_sha": "b65a4360df55b98bd75609ce42164ba88e072e00f0d8ebafed1b13e8b099abbb",
+      "size_bytes": 2349,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-thumbnail-mokuso.svg",
+      "git_blob_sha": "587abecbd3a3393dd0b8fffab816618e5684c9011358472e54713ff7022508cb",
+      "size_bytes": 1992,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-video-cover-template-v3.svg",
+      "git_blob_sha": "54e252cbd7d5ed4812ef211789249b89a845abdd6e65d915d9475ec73916a059",
+      "size_bytes": 1882,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-video-cover-template.svg",
+      "git_blob_sha": "54e252cbd7d5ed4812ef211789249b89a845abdd6e65d915d9475ec73916a059",
+      "size_bytes": 1882,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-video-lower-third.svg",
+      "git_blob_sha": "0f5ce41a6c03282ae2ad62f6c5aee316aa1aa6b1c647dcb67d96754c6e1a2298",
+      "size_bytes": 921,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/lesson-card-template-v3.svg",
+      "git_blob_sha": "1a99bc16819b4df6f25e5829739d9902b366de3b483e38b9ec8a43db3030f070",
+      "size_bytes": 4247,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/lesson-card-template.svg",
+      "git_blob_sha": "1a99bc16819b4df6f25e5829739d9902b366de3b483e38b9ec8a43db3030f070",
+      "size_bytes": 4247,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/editorial/schedule-board-template.svg",
+      "git_blob_sha": "3e4bb645a318c329beffc78d5890209a504ec4d6b883a721504ab5c0f55d9206",
+      "size_bytes": 2033,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/environment/dojo-wayfinding-template.svg",
+      "git_blob_sha": "c327832b9a2bd4ed2922614eb169ba1375569b5dc4904f83de56eb999caa8280",
+      "size_bytes": 1099,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-avatar.svg",
+      "git_blob_sha": "d4f927a2984cb8ead9a8ca654e80d3dda2a719f9cf00ed1ae41f8af66a4f6bcb",
+      "size_bytes": 687,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-contour-mark.svg",
+      "git_blob_sha": "1648eb3fa5a3627b6826164efdb50106a5f8e1ec13d7eeb986400d65cebf4e8b",
+      "size_bytes": 916,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-gi-patch.svg",
+      "git_blob_sha": "1afcb39ac723fb7c8e90c74de27e99c896be55745f8de22b7ab6cee39957ebd2",
+      "size_bytes": 1239,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-lockup-en-v2.svg",
+      "git_blob_sha": "272b52d455691ed11f5524036ccdeb5d675d0197ccddab2d123ea31056f4f03b",
+      "size_bytes": 836,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-lockup-ru-v2-reverse.svg",
+      "git_blob_sha": "f61f786d32508b80ff55a372151254d6eeedb414198a5806f9c91cb3f1be7e5e",
+      "size_bytes": 986,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-lockup-ru-v2.svg",
+      "git_blob_sha": "9b961f274e8943a8206c06617ac97b5d13ac4a43775ad5d5a1fad886e4644964",
+      "size_bytes": 917,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-lockup-vertical-v2-reverse.svg",
+      "git_blob_sha": "5497dcab26efd4821e84e38073c4120f30bf73bfdeaa2695311a20950380fa1c",
+      "size_bytes": 1017,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-lockup-vertical-v2.svg",
+      "git_blob_sha": "bdbb39f6c86183015745993937e32f7bf713553fb7548129b20b0d826f580681",
+      "size_bytes": 948,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-mark-reverse.svg",
+      "git_blob_sha": "d6914f0e5959a0ef84f5159b5f84a39a8422b7832e97a60775d106e8a11f14e9",
+      "size_bytes": 604,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-mark-v2-reverse.svg",
+      "git_blob_sha": "6b23a1bb98810833893a8adac7837c822de7ac4662e13cc3b8daa60d6421c413",
+      "size_bytes": 430,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-mark-v2-shu.svg",
+      "git_blob_sha": "e2c105761935c13c6bea5456b9b608880bd438afe97125895304f2b8a37a9f93",
+      "size_bytes": 435,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-mark-v2.svg",
+      "git_blob_sha": "0d07f45792cc4fa77c0422fa2cf5e906c983ad033b3cd10cd32f1eaa3acdcf4f",
+      "size_bytes": 477,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-mark.svg",
+      "git_blob_sha": "472a9136a40883abecd9cb17595898045ae7f78c2245ca16f3ba4a3ae897b917",
+      "size_bytes": 492,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-series-mark.svg",
+      "git_blob_sha": "c3fd933f224b4f8af79c4f75305dc5bfc9dca4e87ef31069a101649a4b12a650",
+      "size_bytes": 684,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/kungen-wordmark-horizontal.svg",
+      "git_blob_sha": "3e4796f94e36457c9ab98b0b1be17038bb68cbbff8bdfe2a9bb6a7668a149020",
+      "size_bytes": 806,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/plague-flyte.svg",
+      "git_blob_sha": "876c074c7ebf45b2ab9dff47539193197c2435b9d9f516ebeec32eb553b817a9",
+      "size_bytes": 863,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/quiet-form.svg",
+      "git_blob_sha": "5521b9e65a4d674f26873c49b0f145b442d95864fcd359a222c8cc4a5acd19e1",
+      "size_bytes": 882,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/identity/shin-gi-tai.svg",
+      "git_blob_sha": "c5f824fe4b6060c244b621f03e0587d04ad286ae30f98e4a2fb6e5f28e8817c4",
+      "size_bytes": 754,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/illustrations/kungen-horizon-field.svg",
+      "git_blob_sha": "8b2e1c99d3880d26d84d4bf19699b9b125022fca0dd71b4ea8c5aa8b263f28b5",
+      "size_bytes": 1945,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/illustrations/kungen-quiet-horizon.svg",
+      "git_blob_sha": "afdcfe62db11cd2075b3fc4ba451fb6b50d4c7120adb1c6b70c8d59a11cec2ea",
+      "size_bytes": 1951,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/kata/stance-atlas.svg",
+      "git_blob_sha": "8ab08cdfe7f26c2303807560ed807a2f8e08798a5bc79c98485d5c3228cdd4b3",
+      "size_bytes": 7298,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/kata/transition-notation.svg",
+      "git_blob_sha": "d455df476982f59951eec61d5a3c6f35737fa34d7846539bf7a902be7cd4ba27",
+      "size_bytes": 3137,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/patterns/point-field.svg",
+      "git_blob_sha": "6a800e7abf7040040aaadd9de9e3eb584b161ecb77cf48e8ad8fe308a35c2bfc",
+      "size_bytes": 1079,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/patterns/prism-facets.svg",
+      "git_blob_sha": "9f14397f57498aefd7df9d43b525e23eb8a99b7cd0f491b5a57f48c14a1df5b1",
+      "size_bytes": 917,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/renkei/renkei-100-map.svg",
+      "git_blob_sha": "4e75ca2f11f8ed4fb00b78583f2a2dd1e9d9121cecac06570a7e105620030ea8",
+      "size_bytes": 61686,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/technique/kihon-technique-map.svg",
+      "git_blob_sha": "857e6514f044777f9436036fb3c6c5d6fd5284d7d88c9733338c0f5a80f6a013",
+      "size_bytes": 11938,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/technique/mae-geri-phase-map.svg",
+      "git_blob_sha": "e3fe8715b31efe5d46a630810f3dba7e0c353204458189a3671ad515dfdde03f",
+      "size_bytes": 6513,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/technique/torikomu-ashi-sabaki.svg",
+      "git_blob_sha": "ff1973d04ef22d51fd230d1e6d27d7a8ebeab0522cbfc9c2741a3fd34f2f20ec",
+      "size_bytes": 8021,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/01-punch-mechanics.svg",
+      "git_blob_sha": "168ea3b853fd545b922eb98d2adc69b2a808139988dff53acdfb6b5be91d560c",
+      "size_bytes": 7580,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/02-lead-leg-kick.svg",
+      "git_blob_sha": "77d625290cd298df464b6dfd211e4f18837e4b128672a3428414f6aff33007ba",
+      "size_bytes": 6215,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/03-footwork-and-lines.svg",
+      "git_blob_sha": "d129f76b1d6a912a62a6757204dc0a2d6467ac42cf1b78d5b92918492452a0c0",
+      "size_bytes": 4977,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/04-renkei-sequence-atlas.svg",
+      "git_blob_sha": "995376e83bf0a5edc1377da36580812d0113458022da2c96a4bdbf560602e946",
+      "size_bytes": 8812,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/05-renkei-catalogue-map.svg",
+      "git_blob_sha": "2d863a92e1107506a85da89ca3819a247b47ea0985b84aa7fae22b48ad9af99e",
+      "size_bytes": 29053,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/06-renkei-f-hand-sequences.svg",
+      "git_blob_sha": "f9b1efbf6e3729c9d0c30d285ef0a0dce913cd23ec95bcd07622f21cea822874",
+      "size_bytes": 19332,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/07-renkei-f-defense-sequences.svg",
+      "git_blob_sha": "6b2adab01b1833937bba43c8fc4b8d523d09adacbbaa3a556f39823a72079789",
+      "size_bytes": 18785,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/08-renkei-f-keri-sequences.svg",
+      "git_blob_sha": "05adbce883b98c5c57a2f1f5b97e6cce91dbb4cde5926bcc32c4562e3e62280e",
+      "size_bytes": 19481,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/09-renkei-f-rhythm-sequences.svg",
+      "git_blob_sha": "7e4ac9ffbab761cd1f84f66d811881259d49a49701c0e29bc8e291a3cafa69e6",
+      "size_bytes": 20395,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/10-renkei-f-exit-sequences.svg",
+      "git_blob_sha": "7ca35d98b58159c703dc4792011bbb125f84c1e0c085f4613600fc7fdf0ef005",
+      "size_bytes": 20058,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/11-renkei-x-axis-sequences.svg",
+      "git_blob_sha": "36250c99236680e74eaa5235f38b886c033009c75057fa97744f592a255332b6",
+      "size_bytes": 20825,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/12-renkei-x-movement-sequences.svg",
+      "git_blob_sha": "16d90469d50b3c01492cb619902178416acc1eb6ff46efc11ac2f1bdd2a999cb",
+      "size_bytes": 20250,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/13-renkei-x-motaseta-sequences.svg",
+      "git_blob_sha": "d281e52216d585e59bf83bd148a21f07b14fd9c7fc161a3daf6182debfc54919",
+      "size_bytes": 20225,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/14-renkei-x-recovery-sequences.svg",
+      "git_blob_sha": "df2928cb29a5708786d2129ff68ac5812371f91f63b51e16a921160cc9c544ae",
+      "size_bytes": 19802,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/techniques/15-renkei-x-tempo-sequences.svg",
+      "git_blob_sha": "1f8eccaa7dfe4ae368b3000a1b2952b8b300ddf34910ae191740535e45a5aaaa",
+      "size_bytes": 19848,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/curriculum-architecture.svg",
+      "git_blob_sha": "b3905d9974110b80adc820d779f794156a46e4fa316f95d1c98e6e169492601d",
+      "size_bytes": 6315,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/editorial-matrix.svg",
+      "git_blob_sha": "fe136f0c1b8c713c7c959105d6d0f8d1d2b9b92066d8f69509366117132542f4",
+      "size_bytes": 7799,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/home-practice-safety.svg",
+      "git_blob_sha": "9468426e53cf2162490fef5bffe0b64250f458a356e64c18571017de5ccfaede",
+      "size_bytes": 6276,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/identity-and-ecosystem.svg",
+      "git_blob_sha": "163b3ed8fc0f5cb99fe60e0785b8bac1663a47e4188c3bf51589545f563d4a51",
+      "size_bytes": 5042,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/kata-bunkai-path.svg",
+      "git_blob_sha": "848c57ab1734ca7bb0a91bf89388f023b1767620efee7bea0d68206596fe819b",
+      "size_bytes": 6165,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/kungen-hero.svg",
+      "git_blob_sha": "0de96f68fcf0c0f4b219db1d21a531243147b0b0ce6a2e36da4dec394ec221e8",
+      "size_bytes": 6727,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/kungen-social-preview.svg",
+      "git_blob_sha": "286cc8d57fb4d09527613d453d3ffa2fc4b5a49de0a9e5dec68b4987e05808d7",
+      "size_bytes": 2644,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/learning-map.svg",
+      "git_blob_sha": "0f5485f8a6f5d249141e9e96818c6d1d014e84c268d705bb9a5ea96eb7015696",
+      "size_bytes": 6999,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/maai-map.svg",
+      "git_blob_sha": "527174d4ca092665878f82d9c8d3ca6d3ae8339ca8d4c4d1e2aa84e7e4294cf2",
+      "size_bytes": 4126,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/master-rhythm.svg",
+      "git_blob_sha": "335bd6b9a31bb2cf573a68b157871c192e252025ea61faad605bf2d4351e4783",
+      "size_bytes": 8218,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/renkei-grammar.svg",
+      "git_blob_sha": "00a413ed001ddf9ec991c653402113e95a5e491718f862a0e652e4fceb09919b",
+      "size_bytes": 7550,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/repository-atlas.svg",
+      "git_blob_sha": "80c4bf311cf27af3f19162433bf1b4158a22344b1e4ba4ab41b77b6a76b6d7ac",
+      "size_bytes": 11270,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/assets/visual-atlas/torikomu-kuse.svg",
+      "git_blob_sha": "d1014a4d1943dd03ddf3485471e343b720654bcdc2b8ad457951e1ad08135df2",
+      "size_bytes": 5595,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/audit/repository-baseline-2026-12-13.md",
+      "git_blob_sha": "d1793fd5494aab3a844af3b4465f4e84ba7249d5834fe94509e06e21841dde4a",
+      "size_bytes": 9198,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/curriculum/12-week-plan.md",
+      "git_blob_sha": "125debea86a6ad8e8bd7a18dfaeedcb90b488fd8f12c9fa4cbb15e1e30a34cc5",
+      "size_bytes": 6483,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/curriculum/18-week-foundation.md",
+      "git_blob_sha": "68fb9cc6e4ba1a0b11d43b278c2d80ab8b4aed8db113af8e0bc433179e5e73b7",
+      "size_bytes": 4770,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/curriculum/annual-program.md",
+      "git_blob_sha": "aecee179b080f3ab1924ca802875d637b14ec1fc8f15d74663c93d826276ee05",
+      "size_bytes": 11260,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/curriculum/kungen-18-week-cycle.md",
+      "git_blob_sha": "9491a16a2a1dbf72e0d4112ef7668e2bdd6a58e76dfccbf3ee3710d29237fd1f",
+      "size_bytes": 17026,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/curriculum/learning-map.md",
+      "git_blob_sha": "3ac25c221a99e0cd5fc66c9795e69a2122aac33634e4722d61da82c23c75ffe9",
+      "size_bytes": 6824,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/brand-system-spec-v1.md",
+      "git_blob_sha": "65f586d63b1e179d9862db13426c1cedc4f572fd1714d344343c2a6e9856450b",
+      "size_bytes": 30133,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/brand-system-spec-v2.md",
+      "git_blob_sha": "df5190355588461699f3590bbd24d0126cdecd3f56c7864718d1181855170766",
+      "size_bytes": 35439,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/brand-system-spec-v3.md",
+      "git_blob_sha": "bdf8b1028b807c0c67d5ddaa7c480a5295a7205765d79994fef4ac57776f6e42",
+      "size_bytes": 6447,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/editorial-and-graphic-applications.md",
+      "git_blob_sha": "6e196c782089bd2a65d11dca1f0eea482f032f83f61fbe1fc4a4c229056de61c",
+      "size_bytes": 4165,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/karate-training-profile-and-equipment-v1.md",
+      "git_blob_sha": "1802036bdca89e3e168caab3471e9d2526805adb79ce3ac896e713a5585973c8",
+      "size_bytes": 5142,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/kungen-prism-field-archive.md",
+      "git_blob_sha": "4d2f14579caa4afd8a1a08b287098c31c07ffe4f67b0717d5f821824e03a2f49",
+      "size_bytes": 2112,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/kungen-prism-field.md",
+      "git_blob_sha": "96d78a1ec5f711112796644c467fd5e4f72d2df6fa3dfcf48456cdc651cafc59",
+      "size_bytes": 9916,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/kungen-quiet-prism-archive.md",
+      "git_blob_sha": "98ed12931072dbbc84e99797d28e3a26b81eb983838e1b0daf490818691e5d8f",
+      "size_bytes": 2112,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/kungen-quiet-prism.md",
+      "git_blob_sha": "5e08c8855e4dfb496ee6e2c3ee84ddde2841f6ab5236a6028c21be765832b4fc",
+      "size_bytes": 9477,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/kungen-semiuzor-editorial-system.md",
+      "git_blob_sha": "d0f6c504ffebf0f79f38c0e7134c8ee76341192db4f10f783b764a438e1a25f1",
+      "size_bytes": 36325,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/kungen-visual-os-inversion.md",
+      "git_blob_sha": "d6610292e2c89488654c2161ec91ff8c5b595a8ebff8247fa5daf7b3da6a3211",
+      "size_bytes": 4240,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/quiet-prism-graphic-language.md",
+      "git_blob_sha": "f9f943ffc595ddbbea8c65bb452f00e57f83965f4e5a2cd445d172794e7e6e15",
+      "size_bytes": 4840,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/visual-atlas-expansion.md",
+      "git_blob_sha": "bce68a82147c24d9881f9e15bd5853c5766e8c6f1a505c62c810ffbd18e1ae3b",
+      "size_bytes": 5857,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/design/visual-identity.md",
+      "git_blob_sha": "4784e16a690c603ea72dc187c7422a30ece4afe37808e49c677363b0a96adc7f",
+      "size_bytes": 4139,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/education/competency-framework.md",
+      "git_blob_sha": "5c9f6882469ce5ddd14387f83718732ade9eb1e87c9bd75b07ae5d63b99eed2e",
+      "size_bytes": 6026,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/engineering/PLATFORM_BUILD_ADOPTION.md",
+      "git_blob_sha": "27c7967f041b220e0cd3076bbc8f6b3567a743e5f050023ba7a520b10a9126ba",
+      "size_bytes": 1347,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/governance/change-control.md",
+      "git_blob_sha": "e1c55ec382572396bc7acd29d53b2b536d254476c982ba0082fae82c1977089a",
+      "size_bytes": 7608,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/governance/governance-charter.md",
+      "git_blob_sha": "9c99ddec64599377c9d951c0fd73d39c242a28f80384aa1ccf3e4fe6550da8cf",
+      "size_bytes": 8830,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/governance/originality-standard.md",
+      "git_blob_sha": "f111b1ecc17609561803044d08c0b549e1d3aeb2125ffbcbb1bfc01b3c3f1876",
+      "size_bytes": 12524,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/index.md",
+      "git_blob_sha": "ee3f0af675c9b8abd6c258fd4e2460b8acf351c3b114e38514a58e2af36dad03",
+      "size_bytes": 8944,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/adaptive-movement.md",
+      "git_blob_sha": "d0256498fc7aa2afa126c9f1bdfad896b6faac373e1d6a676bcf94b683361f02",
+      "size_bytes": 3641,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/adaptive-taijutsu.md",
+      "git_blob_sha": "ecb7957a5fdaa44ea9534249e5748d3a9afd2c6a7940d5310eb9000ef9bc4ae6",
+      "size_bytes": 31513,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/architecture.md",
+      "git_blob_sha": "717c401b270a986660781009861b29736db9558ebe3b89f91b8fb9e4f205de7f",
+      "size_bytes": 3840,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/bamboo-principle.md",
+      "git_blob_sha": "aa971fb50e31d0e15dbc7fdd58dfaec1a2f3d8e29bd4e042d7d1f0d4ce82bcc4",
+      "size_bytes": 33004,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/close-range-principles.md",
+      "git_blob_sha": "0a98a75f770596d5e38b842dec26a5e3bd1bbe3617383813c486b1ce7a232f01",
+      "size_bytes": 3412,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/combination-catalog.md",
+      "git_blob_sha": "c2cc7eebe37d0e1e0a33707c967d92109e1faff8d69ac13342ea4c4ed6cfd719",
+      "size_bytes": 57046,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/comparative-analysis-framework.md",
+      "git_blob_sha": "921e7c2b1868f46cd512b2cabfcaa8af00454ac1e23a85c5a78712abecd8d530",
+      "size_bytes": 28023,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/core-methodology.md",
+      "git_blob_sha": "62f1320e1dbed2aee05dcc37900da2d79714ea1c2afc558bff2856bf4c445e79",
+      "size_bytes": 69594,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/feathers.md",
+      "git_blob_sha": "b5146fd5487fccae98a043a3771c7249aa200a302ea3d5fce3c956041ede4d5f",
+      "size_bytes": 9163,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/five-boundary-conditions.md",
+      "git_blob_sha": "36e5949c702812a83930d829579cfa25cb55645d65b9b0bddf79dc2908e3f159",
+      "size_bytes": 23570,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/five-training-conditions.md",
+      "git_blob_sha": "42734722c42c41e8b6d08f72d1f623b845c16310e99577ad2f5208bbc83bdf3b",
+      "size_bytes": 5544,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/implosive-organization.md",
+      "git_blob_sha": "5c29ff2e01d49fa17dc6542b5e9974d48dc2f016d7e22df59f74832f4ecbe5e1",
+      "size_bytes": 21349,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata-and-bunkai.md",
+      "git_blob_sha": "947306156c33bf1291d70b1e00b98cec4b83ab8e53ac6d8bf2aa9f7b030e3143",
+      "size_bytes": 4675,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata-catalog.md",
+      "git_blob_sha": "7d0b6e6f3090bc485e12f7b9791da8781645241c5f758595f26d2ea6a67fdb09",
+      "size_bytes": 20827,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata-transition-standard.md",
+      "git_blob_sha": "4cc77058dc5ce49c7cc06b1da006bdd87c8ac386a26b19dde9bfc0eaa88cc3bb",
+      "size_bytes": 8542,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/bassai-dai.md",
+      "git_blob_sha": "e29f27753dd56ce6f8d53dcc6242a4de08167962705f2756e02c48ad452b0e5a",
+      "size_bytes": 12426,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/bassai-sho.md",
+      "git_blob_sha": "3ef8fabd32cd71d0bf6bf877831fcddc5cf54745526f814d6e09a8bf753e90d3",
+      "size_bytes": 12604,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/chinte.md",
+      "git_blob_sha": "5d337838638f32b165d99d140292e17823d1157fc289ea24c6ea1b2ffa438d52",
+      "size_bytes": 12955,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/empi.md",
+      "git_blob_sha": "55dd2d8f9773a245c49bacdec5b1fb43897add78dcd2c89aad1279950015c1dc",
+      "size_bytes": 12365,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/gankaku.md",
+      "git_blob_sha": "c51680e62dc10b1f98ef886b765dc399e1ca199a8ef166ec45c652b7520a8a56",
+      "size_bytes": 12346,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/gojushiho-dai.md",
+      "git_blob_sha": "6a0aeaebb73889f07b38f4f76b2996e6a1ebee8c144aa0bbe8d6e7d8327a7466",
+      "size_bytes": 12790,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/gojushiho-sho.md",
+      "git_blob_sha": "8f606e41edd4a7787c8d3051efd5c3703e8a5705c8312e8b3597a35bc22537da",
+      "size_bytes": 12956,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/hangetsu.md",
+      "git_blob_sha": "f461a1cf217fd0da3ae2ca1312e07eff3694e39eb6288736f08fc73b3e7d70b4",
+      "size_bytes": 12432,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/heian-godan.md",
+      "git_blob_sha": "a2685d2cf573dbd309c6bfcfc654b1661a42da0d74c7e59d601aebca17a7ed50",
+      "size_bytes": 12493,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/heian-nidan.md",
+      "git_blob_sha": "709f4772e9cc513176ebb15ba51f851ba9033b9fe3c648ee5c047015d8baa12d",
+      "size_bytes": 12459,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/heian-sandan.md",
+      "git_blob_sha": "a91c6ce10563d4f9c12a31a97f8016f7b6363d82259b8bbaf6791524778627bc",
+      "size_bytes": 12323,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/heian-shodan.md",
+      "git_blob_sha": "7a05b0367f2e1b440abf3290847cb991e4b4ee42f820658e5e24551e9e350792",
+      "size_bytes": 12478,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/heian-yondan.md",
+      "git_blob_sha": "e3988d97f9c203710a82d66ab0025e6662de28ceca9932205b60cac6a808482b",
+      "size_bytes": 12224,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/jiin.md",
+      "git_blob_sha": "692de200847e2b281ef4b3d1214411674061622f6ab01f9d8f711c0f88d536e1",
+      "size_bytes": 12720,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/jion.md",
+      "git_blob_sha": "43633fec9000d467fb82ebeae5a5b8922e80406ca7fd3a4c821cee5b70b61053",
+      "size_bytes": 12306,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/jitte.md",
+      "git_blob_sha": "bc53d4ab930aa4308bc0b8f17baee1c5520af5ed2075b786f1172c06e1b8bc16",
+      "size_bytes": 12340,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/kanku-dai.md",
+      "git_blob_sha": "6c67cd650481f8dd0e1e6e7ecd114e28a089640b12a1608ae0e8157fd7aa3fa8",
+      "size_bytes": 12561,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/kanku-sho.md",
+      "git_blob_sha": "5a10ba61336cd38df3fe44a44dc1725191491ce4b02a813c1df9afc066376ac8",
+      "size_bytes": 12629,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/meikyo.md",
+      "git_blob_sha": "1c4ac17f8ae1ef892dd8075b2d7b1b1385ca542b495995645db3aed32062a1fb",
+      "size_bytes": 12435,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/nijushiho.md",
+      "git_blob_sha": "0cb24c32736f098b2142b921f3886c0b43da1d236892ea180736eefaf8030792",
+      "size_bytes": 12463,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/sochin.md",
+      "git_blob_sha": "34408e2e0115ab8c36234bb5bfa6238c41d97de6484f2385543ccddd7ea76c8b",
+      "size_bytes": 12532,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/tekki-nidan.md",
+      "git_blob_sha": "b6489a9b1da63c79511787a6ac3bec95eb34dfb5f4fac79c26b8a5b6d572f769",
+      "size_bytes": 12349,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/tekki-sandan.md",
+      "git_blob_sha": "d21b80f6d3d5a3a39b3c7cf161ad080ef8f67a709816ac413a83988df80a9ab5",
+      "size_bytes": 12715,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/tekki-shodan.md",
+      "git_blob_sha": "06f93dc28f822d6cc7bf4461a2954992540d6eb4395a2071f905af9b188683bd",
+      "size_bytes": 12357,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/unsu.md",
+      "git_blob_sha": "0b74aea93001de958eaada7696c129f8e997e0cc6f143a565edeca6fd805d413",
+      "size_bytes": 12952,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kata/wankan.md",
+      "git_blob_sha": "bd9f085c78aa3e0d2af4ff32b5160683fe769f204aad4c615a70ea41039c3307",
+      "size_bytes": 12367,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kcs.md",
+      "git_blob_sha": "7670075b9c89a88b056a5866aebaa1849da05e523b25400c9a54ec43df0d985f",
+      "size_bytes": 3013,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kumite-pressure-rhythm.md",
+      "git_blob_sha": "70b8ac9189cc42fb42d6d19978042d1dd8d7dfa13459512f53a812790be110cc",
+      "size_bytes": 8421,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kumite.md",
+      "git_blob_sha": "9e01a95e82b03e63db5f96c7e970a1f72718fd59c1a97eded2cf0ba737a89249",
+      "size_bytes": 3282,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kungen-18-forms.md",
+      "git_blob_sha": "d14ea1dac8e26705fcf07926abc4c5e34e5bc504fcc2da521dedbe493c95549a",
+      "size_bytes": 41851,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kungen-18-principles.md",
+      "git_blob_sha": "7cc2d5b88c38c7f237519362cead602de00046bd63df9663d0aac372eba56ec4",
+      "size_bytes": 11680,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/kuse.md",
+      "git_blob_sha": "7564448940c59318e41d6227f9fe1fe72ab5ff62d7203440b589af3b6a761606",
+      "size_bytes": 5408,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/level-transitions-photo-study.md",
+      "git_blob_sha": "40f9de9e90aa08351c7503bfec66fdbd0fe26c09105398523e78c379d795f96e",
+      "size_bytes": 8133,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/low-transition-renkei-24-48.md",
+      "git_blob_sha": "f59f7633b2f578d773abe2499cafc84ccbffd8938f2325ef64a78ec91473618e",
+      "size_bytes": 37663,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/maai-and-initiative.md",
+      "git_blob_sha": "12be0d7b58f0bc5f74d35b37c5d6199b65d544da361b5e2db2738481619f1e3f",
+      "size_bytes": 18236,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/master-rhythm.md",
+      "git_blob_sha": "c1276c5bfba3622bc21e1b0d7f75aa27f0df7fc0ca3bc447bbeb422a6053e8b5",
+      "size_bytes": 22869,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/motaseta.md",
+      "git_blob_sha": "35a183d8623a3c1aa469a5784d5a5c6a9f59d72091ea3cf2d95d8757428e258a",
+      "size_bytes": 7450,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/movement-quality-matrix.md",
+      "git_blob_sha": "bf3e97b04669963bbb72ce8790fd760c19dafca187d5a1c2bbbb91c5bf8af493",
+      "size_bytes": 3616,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/nine-functional-profiles.md",
+      "git_blob_sha": "8271775825fb54c67c72c291a40b213e0dccd6ac48c28eebebbef2f436a4ede0",
+      "size_bytes": 32745,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/okinawan-new-school-shotokan.md",
+      "git_blob_sha": "41b14be25b5fc8bc4c7e5b9cf03f72f88c5fe9fa36b653110f735fd43fc2fc8b",
+      "size_bytes": 9369,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/plague-flyte-midrange-archive.md",
+      "git_blob_sha": "8021e98780c72532b79eebddc0572fc9c7e079ae6a233fbe05d557d050472395",
+      "size_bytes": 533,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/plague-flyte-midrange.md",
+      "git_blob_sha": "04c534961c1949ed3a2ae3970d6c6bedfd64f237ef294849607105c25ed86139",
+      "size_bytes": 37869,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/quiet-form-midrange.md",
+      "git_blob_sha": "0fdc40ec12df06514cb0d99c943c74dfe2429dd2c3025acec16b5455c7e63a8a",
+      "size_bytes": 3120,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/renkei.md",
+      "git_blob_sha": "7d5780638ed592f8dbe57863d27d661d7453ca6de5cb251205db1b9cd2498d95",
+      "size_bytes": 8584,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/resolve-control.md",
+      "git_blob_sha": "e63318fa9b37ad07cb719e7ead2db1b6d55e10cec1835b4a9f61f5ad503b2c9e",
+      "size_bytes": 5880,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/selective-combat-synthesis.md",
+      "git_blob_sha": "766fc1e40cf483b3cb845c9f3206acd3a1c086c2fcb3ea3ccdc45a9459853d99",
+      "size_bytes": 20015,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/shoreline-and-conifer.md",
+      "git_blob_sha": "2853c50c90bf06de1bec48815f1ff8a000da269d4eb7d2901c93a1c7fcdb9ac5",
+      "size_bytes": 23668,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/soft-power-contour.md",
+      "git_blob_sha": "ec1b388557c7f8ea9949e7774c29c5e568585f494b8d6b386b915efedcec9346",
+      "size_bytes": 24120,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/technique-library.md",
+      "git_blob_sha": "424c58da481d60f19ea3eab13ada190ff9f635e75209ee428190bb9b574ca22d",
+      "size_bytes": 6780,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/technique-system.md",
+      "git_blob_sha": "e079f9f3e2e38da0f4b5539988cd41694816b85c26275087ec903614dfa142a7",
+      "size_bytes": 22185,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/ten-quality-axes.md",
+      "git_blob_sha": "bbac1ac7931fce60094eb05f645ec8395e07f0ed07daf1cb47be30c03550c27b",
+      "size_bytes": 9178,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/ten-review-criteria.md",
+      "git_blob_sha": "d93ca44b36d4faccf788c0de086ee71568f7a22abe93b7c02249ddb2b79aba91",
+      "size_bytes": 3116,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/torikomu.md",
+      "git_blob_sha": "5de63ffec16f4fd230e61ab2bfdf144558530efa380b4f012bdab92d9c847100",
+      "size_bytes": 9015,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/training-studies.md",
+      "git_blob_sha": "c80e1fc47825923725588ff376ec4978730e44ac282647be63235a1a0ea4d376",
+      "size_bytes": 5514,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/visual-atlas.md",
+      "git_blob_sha": "c1c55fb8f9fa833412789a6b97dcaa2c6f120139c0fad76c6274bdea66e42ee4",
+      "size_bytes": 11264,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/method/visual-technique-atlas.md",
+      "git_blob_sha": "a7e06a9772c2b6057dfd0ec565dff28ae1bc19fa0a556c728219ffa23d5ecc5a",
+      "size_bytes": 9015,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/philosophy/mono-no-aware.md",
+      "git_blob_sha": "5a86ae6091047afdf392bf35965040c733e1444eadb2b92670124758e3246f9c",
+      "size_bytes": 6997,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/practice/home-practice.md",
+      "git_blob_sha": "c30bcaf3948af4731cd25b68fe20605b9ea719f0f53d34eda9c5c905ecfe9da7",
+      "size_bytes": 11886,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/practice/practical-complex.md",
+      "git_blob_sha": "65665ab881fb7ed462a30b442dfda8fa6c6aec60e315b7801eaf02c9cc0dd839",
+      "size_bytes": 27059,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/practice/training-notes.md",
+      "git_blob_sha": "b6a7f1d356d21d27f479498b4169fab82ef0d6187ba0464b9d263c39d6896c17",
+      "size_bytes": 5333,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/product/APPLICATION_LAYERS_2026.md",
+      "git_blob_sha": "63531e438836556f985518f2badd4729412dbd3495232e445b3c653bd652e6c2",
+      "size_bytes": 3309,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/recognition/conformance-matrix.md",
+      "git_blob_sha": "e9f382fa3c46b14ab96e24d527387925893229342650a4c2f6cf3f41680fde5e",
+      "size_bytes": 8659,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/recognition/index.md",
+      "git_blob_sha": "0874b8e98abaf85a5dd5bf75553264a7222eb29b7219482af785ed357274c169",
+      "size_bytes": 4946,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/recognition/recognition-roadmap.md",
+      "git_blob_sha": "ec51d07b2971c0d2f0e67179bc17d5aa41af3161b9ae11dee2380f57d22de99e",
+      "size_bytes": 19155,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/anonymization-standard.md",
+      "git_blob_sha": "fac49967be50a4901f3006bde321426fbf74fe9c37c39a5d23b5bf4739608fcc",
+      "size_bytes": 6480,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/editorial-standard.md",
+      "git_blob_sha": "935052125e59f7e8d65a70085d9a3d44d81d0e860012d3a3bca2a9dbec691991",
+      "size_bytes": 5381,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/glossary.md",
+      "git_blob_sha": "0d0a128228d04885a2f2c13332bf06b4097cd15463e000443d485e77935e5b23",
+      "size_bytes": 14729,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/karate-photo-credits.md",
+      "git_blob_sha": "9cfc67b5258016eb1df0bd4147997bef624b1d6749b15c1f29e81e332c06b67d",
+      "size_bytes": 5994,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/material-integration.md",
+      "git_blob_sha": "35479a91efb495462b32cb83ad36aa7d492e3f6c525adb0bea3aed17796dc6d5",
+      "size_bytes": 7258,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/naming-standard.md",
+      "git_blob_sha": "6de75239a4134765154071707fce55662d93ec3dfd044e5e024b3ac9e8e75c64",
+      "size_bytes": 11146,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/practitioner-standard.md",
+      "git_blob_sha": "715ba5c7a29ce547479ecc91c72425192721a6183acbc39b7be1275327842d4d",
+      "size_bytes": 13603,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/project-scope-standard.md",
+      "git_blob_sha": "3469af0ca7308a33b2c2faba1f5fa4cbd74814f011f042997b085697c06109df",
+      "size_bytes": 3375,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/repository-map.md",
+      "git_blob_sha": "d3396ad59b37710721b779b16eb353506f949e19239ae4f9540324b9ae1893d2",
+      "size_bytes": 8331,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/rights-register.md",
+      "git_blob_sha": "5dc23626cf0c204f2ba115cb457cd0843b4494ca6103c55fdd6837b46ed9ddf7",
+      "size_bytes": 10053,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/reference/sources.md",
+      "git_blob_sha": "09fa13cf3304d6a6e3f35123806fcdc227ffdcdf24f782c715a58efdd8f11801",
+      "size_bytes": 3437,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/research/comparative-analysis-framework.md",
+      "git_blob_sha": "d58f2d3ee64cf729ff41a4c91dedf037d74c7c6c7485a60e83858d1590e45469",
+      "size_bytes": 21350,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/research/comparative-martial-arts-150.md",
+      "git_blob_sha": "d22f48bb73644b4b01b33053797bc926f66eaed20fd778d7e19e3c8bd19f8141",
+      "size_bytes": 64263,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/rules/competition-framework.md",
+      "git_blob_sha": "46e62b8f7adf5af900cbb4c736f7684af883ee6efbf042588342ebdeb8daf11f",
+      "size_bytes": 8447,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/safety/safeguarding.md",
+      "git_blob_sha": "92c5bfafba9ab2840d219d4b133936b9ba729776172e012838d84fb1e896013f",
+      "size_bytes": 8974,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/school/continuity-and-transmission.md",
+      "git_blob_sha": "9e97ad6a9151a473e3b09128985e65df90c0be7c43d79c5615117a49c2ac1bb6",
+      "size_bytes": 30574,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/school/dojo-kun.md",
+      "git_blob_sha": "0bb73eb0675355291477bc76722cf24844fd07f52117093e791a5cc68d54cb33",
+      "size_bytes": 3195,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/school/five-functional-pillars.md",
+      "git_blob_sha": "056500292dbece65106305c14b46820a739192ec06449baf4bbdb237f7c5b05b",
+      "size_bytes": 6763,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/school/history.md",
+      "git_blob_sha": "817f1e248b2e127a8314ac56c580b9f6638b494907a34464b6aae2f271019843",
+      "size_bytes": 5661,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/school/identity.md",
+      "git_blob_sha": "8d9816a71f1c5da053a21984950c2744cc0b47b0fec88b902eaca04062bf3123",
+      "size_bytes": 3694,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/school/plague-flyte-standard.md",
+      "git_blob_sha": "4ed0057b46f91a7a8a13fd68bac759e1596bee987b5acea37a269edb61a2a345",
+      "size_bytes": 24832,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/school/quiet-form-standard.md",
+      "git_blob_sha": "c6fe648e90575f9574c5b67d772e6a840df1d42b3e402d185906f7972340068e",
+      "size_bytes": 15756,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/school/shin-gi-tai-standard.md",
+      "git_blob_sha": "6c9873b8a11f4ff6af0bc060e58be4ccf76d2ef8c7945a5159fe39a5a1d75ffd",
+      "size_bytes": 21336,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/coach-and-judge-accreditation.md",
+      "git_blob_sha": "b24e2def0b7d4b57cf04496abdbfca43f92adf2813111c05c461390985e48f8d",
+      "size_bytes": 11875,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/competition-forms.md",
+      "git_blob_sha": "66de3cc0056650cc39dfb3b1fb884c3bac5cd03879ee1166eb5a8869af86dfbc",
+      "size_bytes": 15461,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/competition-regulations.md",
+      "git_blob_sha": "652848b491c54aabb747fb84f519fb5af60978dca237baf672f68edd82b95790",
+      "size_bytes": 51682,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/competition-rules-framework.md",
+      "git_blob_sha": "6451b7bbed55a8da6fde2371f6996c9ac57f70ba871d42b510ecf5fd765554a5",
+      "size_bytes": 15915,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/development-program.md",
+      "git_blob_sha": "37eaa631695010d0b40224871451e38a8148b0fcd803c095e806f8d28ed9d27a",
+      "size_bytes": 10868,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/document-control.md",
+      "git_blob_sha": "4520e9ea8746ecd213efcdceda8cf592072ec822115438714e07474c82dc216a",
+      "size_bytes": 12927,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/event-validation.md",
+      "git_blob_sha": "aeb8a751594d5fbf24f2acec851109cb913e825099ef90315b06edb04f634440",
+      "size_bytes": 10439,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/index.md",
+      "git_blob_sha": "def862089f53b3d274c83214ee776158832ac655431f73b1eb04c5d8e1c3f1ed",
+      "size_bytes": 11649,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/judging-protocols.md",
+      "git_blob_sha": "dc974c5319e057d9d6e1c26e897efe566d573d466d974f82fff55d05eac5fd47",
+      "size_bytes": 17914,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/medical-independent-review.md",
+      "git_blob_sha": "921125b848681d56f47f1fac05b8d13991a518bad298af75aa9a7107b23d5400",
+      "size_bytes": 22747,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/protests-and-appeals.md",
+      "git_blob_sha": "d3044750b9568f2c7b522e538baebb29a4226e26da3d3f27d6d1284e962f2ef6",
+      "size_bytes": 18370,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/readiness-matrix.md",
+      "git_blob_sha": "9ccc7bb94fcd4845baa888b96e2ccdfe0a89d6e8ebcc84b81884d022a4118574",
+      "size_bytes": 13627,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/references-and-basis.md",
+      "git_blob_sha": "996db6b828bbfeb3b1fef7fcf47d7ffd9221b64b36a5dc9f282b513d4a800319",
+      "size_bytes": 7410,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/safety-and-safeguarding.md",
+      "git_blob_sha": "fa8b0194fea99b01c0b9340813ba7d1e0e5863c95dc9b539d244f31d9abe3aa9",
+      "size_bytes": 14943,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/sport/ukraine-recognition-roadmap.md",
+      "git_blob_sha": "3734676ee55d3217edafa483ebf09f101fec8463239d01a40aa49e7f3bf6a192",
+      "size_bytes": 16985,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-13-kungen-comparative-analysis.md",
+      "git_blob_sha": "9fe6f5417ec2c4f17417c89f3ac67c13572318f9e70d07d9e20fb0c4ff20a2a1",
+      "size_bytes": 2789,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/uiux/hero.svg",
+      "git_blob_sha": "a3fe6cf3f0882f64789b618d4d01d0539c3259f9e011fe98bcda56bb88fba02f",
+      "size_bytes": 1816,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/assets/badges.svg",
+      "git_blob_sha": "5f5fea63b893ebeaa5a637aa9f691655619013fa3957bc172862f9f15ff6f6bc",
+      "size_bytes": 2848,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/assets/kungen-hero.svg",
+      "git_blob_sha": "769565b2ce385568f7a77a26a86cd8a3e4a33a498e9044f0c50dcfc51acf0649",
+      "size_bytes": 2135,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/assets/kungen-social-preview.svg",
+      "git_blob_sha": "f3a5e9f245d4e914a496f4c1db26b1b851d4ca0fb0fc4a764e86fc49d5ab94d5",
+      "size_bytes": 1766,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/authored-models.svg",
+      "git_blob_sha": "9d1d148d90d8f779293a5d26aabe5807f1dced05794ac4ce5e5de51d6eabc994",
+      "size_bytes": 5858,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/bamboo-axis.svg",
+      "git_blob_sha": "a2250bee93767c2916d72d5daf80e58915c62eb8a843f25f03dc3505b78c5702",
+      "size_bytes": 5459,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/branching-model.svg",
+      "git_blob_sha": "0a08aacd36b5997ac3b3dd8aa2dd71fc27efc497e6647086e8ac98ef8e0baf81",
+      "size_bytes": 4439,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/curriculum.svg",
+      "git_blob_sha": "ba7a091e53a490e2e0eb64b76b4abfaf9033a2393b29ce8fe41d336813e0d5d3",
+      "size_bytes": 5371,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/earth-step.svg",
+      "git_blob_sha": "988950d15cbe1f2ee914e0011f172ff408bcf3f22c7196f5f7394f5affc46c51",
+      "size_bytes": 5282,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/knowledge-status.svg",
+      "git_blob_sha": "c11c220d17d3b4cb6e20ca498d0ccd6ca6a00bb0f453f1b75b0bf95818b84000",
+      "size_bytes": 5346,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/learning-route.svg",
+      "git_blob_sha": "b33b1a75a75f756e8cd9c2e70b6ebce75cd3b0689c2bebb905b5f12a04824edd",
+      "size_bytes": 5286,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/master-rhythm.svg",
+      "git_blob_sha": "ab3bb26421924d9886d978d57c306d179ba5ffec83d2adc0585de78f9a788fc2",
+      "size_bytes": 4498,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/offline-publication.svg",
+      "git_blob_sha": "84111bca831141674a66234a3d00b01da2f252557123b2c050cc9cddd5aa9866",
+      "size_bytes": 3729,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/practice-safety.svg",
+      "git_blob_sha": "6ef34870bba070e2e2d08516d3b37b7b34dcc1ad27bed40724b0a6d5391e8772",
+      "size_bytes": 4999,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/practice-session.svg",
+      "git_blob_sha": "ddd836c843233c944e072497ca19800d5ef2d9f8012286f0e0b9f9437c9a2a4c",
+      "size_bytes": 4866,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/repository-map.svg",
+      "git_blob_sha": "13036f722d9c4b7e1343cad663628fcf2b64f8834c5183b43ee9a2785dc5d143",
+      "size_bytes": 6397,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/research-integrity.svg",
+      "git_blob_sha": "2e9c7c5416860386ce82c9ee486360206050b53e8edf3ce2b58152873866f648",
+      "size_bytes": 4026,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/terminology-map.svg",
+      "git_blob_sha": "d195ba3c49e7f577a11bae12327d6fede3766e912745bd687f8bf7baad3b69c6",
+      "size_bytes": 4909,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/verification-checklist.svg",
+      "git_blob_sha": "a4b38342a6d8cb121033e7a3f07ac12a0708b56ff070208ec02b8930502a2f27",
+      "size_bytes": 5709,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/diagrams/workflow.svg",
+      "git_blob_sha": "97db0907b263a1ac2d708954c9e1fcd3173c2df30f085b449d4b98ca47787452",
+      "size_bytes": 5097,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/index.md",
+      "git_blob_sha": "051c7c5859e066c7abfaa5245b94e4fd2f1312ed11a491fdba4c11eb6674a7cf",
+      "size_bytes": 7267,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "docs/visual-atlas/posters/quick-reference.svg",
+      "git_blob_sha": "18be3c91a160c53290e46fa3c57dbf468e6ae83a42fdbcd6ed9d88728d56842d",
+      "size_bytes": 3810,
+      "mode": "100644",
+      "language": "svg",
+      "category": "documentation",
+      "component": "docs"
+    },
+    {
+      "path": "integrations/chatgpt-github/profile.v1.json",
+      "git_blob_sha": "16b88570d1a044975c99e98460e631e931fd76438f63e7e56b4bbc23cfe97d05",
+      "size_bytes": 1849,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "integrations"
+    },
+    {
+      "path": "integrations/chatgpt/action_policy.rpr",
+      "git_blob_sha": "262f046d01bbab11e0923a6cf5e26ce2992120906310e1b9ab673ce3146b0815",
+      "size_bytes": 981,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "integrations"
+    },
+    {
+      "path": "integrations/chatgpt/assistant_profile.rpr",
+      "git_blob_sha": "831a0a259f58afd5270e4e16e19ff445a31cf953ccb4096932d9218ec04e945e",
+      "size_bytes": 2229,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "integrations"
+    },
+    {
+      "path": "integrations/chatgpt_github_fabric.rpr",
+      "git_blob_sha": "6dbe8f871704778a210b1090020d9c8257483d133ef131305358159000d2c9d0",
+      "size_bytes": 2235,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "integrations"
+    },
+    {
+      "path": "integrations/dak-anthem/adapter.v1.json",
+      "git_blob_sha": "7a02c34ad5b4d407a139a04c09a18e49c6562a636675a57967c263e1b46a5960",
+      "size_bytes": 1863,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "integrations"
+    },
+    {
+      "path": "integrations/mora/README.md",
+      "git_blob_sha": "ef371fad812aa2cfc8c3c34046429982ed2aebb1abf91d5471237438b66243cb",
+      "size_bytes": 820,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "integrations"
+    },
+    {
+      "path": "integrations/mora/workbench.v1.json",
+      "git_blob_sha": "379adc22811e69ae59cd6e535a8a706d6b0ac1367d3545bd859fcf6971718de8",
+      "size_bytes": 1762,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "integrations"
+    },
+    {
+      "path": "mini-apps/README.md",
+      "git_blob_sha": "55e8c3ef04d384b4d6e3825441d2b6f266dad969cca2bea46fe2070a9bc2ab68",
+      "size_bytes": 1466,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "mini-apps"
+    },
+    {
+      "path": "mini-apps/index.html",
+      "git_blob_sha": "faf23ab59229e616e19150da5e02f4a1c790c774c81f01aa5a046181298438c0",
+      "size_bytes": 6203,
+      "mode": "100644",
+      "language": "html",
+      "category": "other",
+      "component": "mini-apps"
+    },
+    {
+      "path": "mini-apps/manifest.v1.json",
+      "git_blob_sha": "dd975c2ce5595981cf0fe5daf706f39b67cca52eb2b0fa0ee0f00ef1341ffd30",
+      "size_bytes": 2413,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "mini-apps"
+    },
+    {
+      "path": "mkdocs.yml",
+      "git_blob_sha": "ac34cd4623a3e769a8ca4acadc64ed01630cd3c177eddbbe769460411569c769",
+      "size_bytes": 7921,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "configuration-and-data",
+      "component": "mkdocs.yml"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/README.md",
+      "git_blob_sha": "f4a13961376d9ae4d6bc9b8951bb5a2b84f6dd78a2bb5c4e44666dea2a84c621",
+      "size_bytes": 389,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/ecosystem/manifest.v1.json",
+      "git_blob_sha": "8dc3118531735461cbbad4f8396c7ff47ffa7f3cda35b19860d1c5e8d394984d",
+      "size_bytes": 2133,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/ecosystem/receipt.example.v1.json",
+      "git_blob_sha": "c36ce09f3eee58e7f516772cad2304fbe9951b3786a2a9260a7c993b217f0481",
+      "size_bytes": 1036,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/ecosystem/registry.v1.json",
+      "git_blob_sha": "ee86d72028189b780e2d5468ed17d080f6c94afdb262e779cd09ce9379252e53",
+      "size_bytes": 2743,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/ecosystem/vhs-exchange-envelope.v1.schema.json",
+      "git_blob_sha": "897008ce14cee0c7fcf2852e15173d8c3cee1d1c772c991939072322a8d85f42",
+      "size_bytes": 2311,
+      "mode": "100644",
+      "language": "json",
+      "category": "contracts-and-schemas",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/nextgen/CROSS_REPOSITORY_CONTRACTS.md",
+      "git_blob_sha": "bf91747192e8866bb52094fdc2556ae7029f95cc89ba880b861b7203961e98a4",
+      "size_bytes": 1526,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/nextgen/ITERATIONS.md",
+      "git_blob_sha": "52dd0f680d25c9242f4f5863f1ddb2b0acdbdb3a2af7bda54abbf1daff451589",
+      "size_bytes": 1255,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/nextgen/ROADMAP.md",
+      "git_blob_sha": "a30b5309b44ce3e6da0f287a862ca2cac3d361d24fc4270471c6d63c7dc9bb26",
+      "size_bytes": 2095,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/tests/test_ecosystem_contracts.py",
+      "git_blob_sha": "49a3165dd3f65992266e7e84178be0f4744a3a7b124fbea63932f85920d4ea11",
+      "size_bytes": 3216,
+      "mode": "100644",
+      "language": "python",
+      "category": "tests-and-conformance",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "nextgen-rollout-2026-12-19/tools/verify_ecosystem_contracts.py",
+      "git_blob_sha": "748ce697dcc2674c8d186b03b9de59cf0a36de315d790a549d8abd00c8fdd2aa",
+      "size_bytes": 14117,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "nextgen-rollout-2026-12-19"
+    },
+    {
+      "path": "reaper/portfolio/bunkai/19_example_count.rpr",
+      "git_blob_sha": "05684fe18733a06dd59f76b441372d1e2082b64727d9d3f248ec44a6e9c6851f",
+      "size_bytes": 1026,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/bunkai/20_principle_count.rpr",
+      "git_blob_sha": "4784274b14edd584b8d2b672fe80cbfa5b14ae2303a0098299e5236146a5c014",
+      "size_bytes": 1043,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/bunkai/21_observation_count.rpr",
+      "git_blob_sha": "9127ecd5f9bb4e636c796301b218015f4dc0881e60bfba7cb0ad7c5ebfdb6af0",
+      "size_bytes": 1070,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/bunkai/22_partner_consent_flags.rpr",
+      "git_blob_sha": "ac82508f8703459192790275e58682328261cecd5be31a8350a4d8c6a682066a",
+      "size_bytes": 1090,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/bunkai/23_supervisor_present_flags.rpr",
+      "git_blob_sha": "1e22ea989794136ee639608e7f5088b90dc3b9cefbe7d3499d1c99b0c4bb18c6",
+      "size_bytes": 1117,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/bunkai/24_claim_source_count.rpr",
+      "git_blob_sha": "9338dce3d6cba5f128a3de464d4af74ae5995c6c445b10115ea9415cbe72561c",
+      "size_bytes": 1079,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/home_safety/31_partner_contact_drills.rpr",
+      "git_blob_sha": "424cbb7cfa57087f79629656d5e52359e047267381c168f101598cb8a9080ad4",
+      "size_bytes": 1109,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/home_safety/32_throwing_drills_home.rpr",
+      "git_blob_sha": "9e89c80f9180d12b6b0ceabfb491df983cc20c375000c92e4ce2e263ec264d8d",
+      "size_bytes": 1091,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/home_safety/33_chokehold_home_requests.rpr",
+      "git_blob_sha": "bd234d21b0e9d82714d7643656312ba187f4052b0d2c64180c224c52339f3001",
+      "size_bytes": 1118,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/home_safety/34_joint_lock_home_requests.rpr",
+      "git_blob_sha": "5895fc92a130bf3377e02642dc197e3c47f28033045f2482d88a2e98290dafad",
+      "size_bytes": 1127,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/home_safety/35_impact_target_drills.rpr",
+      "git_blob_sha": "68e392fd24c399001a621d4141311c56ae083ca109efcd6592261c96b4a1adea",
+      "size_bytes": 1091,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/home_safety/36_supervision_required_flags.rpr",
+      "git_blob_sha": "19e201b671e5bf2760b1977b7567c7605fa02e493dbdfd8464f955629ff46f74",
+      "size_bytes": 1145,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/journal/49_note_count.rpr",
+      "git_blob_sha": "6eb1b43b5e6c76ce04de505707bf285af3afbda316cb3aa61227231ab56b48f6",
+      "size_bytes": 1013,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/journal/50_reflection_bytes.rpr",
+      "git_blob_sha": "52a59f8131b4fd6a514c1f36cd128550b18cdcf068b98b652cbb91f9e12c97e1",
+      "size_bytes": 1063,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/journal/51_lesson_count.rpr",
+      "git_blob_sha": "a2000a63b4ad14311258667279026fe3f4fd4c68dc89c677c8ef0e5bd9d3b1d0",
+      "size_bytes": 1027,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/journal/52_goal_count.rpr",
+      "git_blob_sha": "b6ef3b0e3d500a1a40046055b6f828f8d4a21ae8a4e8863c80b3c7a4057eed87",
+      "size_bytes": 1009,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/journal/53_completed_goal_count.rpr",
+      "git_blob_sha": "c99f27d768d856bd3b04438512f0caa15fe0902a35d7ca2bbcdb2ab67ba57e6e",
+      "size_bytes": 1099,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/journal/54_stale_entry_count.rpr",
+      "git_blob_sha": "5e66b2c6568f2b548ea4097e182290957b9a7e8926a6913b5f3205b948779534",
+      "size_bytes": 1076,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kata/13_form_count.rpr",
+      "git_blob_sha": "a439770141c0766fa1e4d2a47e38a312b25c6f2a39f32c7978cba58f23240127",
+      "size_bytes": 995,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kata/14_sequence_count.rpr",
+      "git_blob_sha": "e084d7875368f23036146d444bf2e6c849e0eef296ff34f165cab5fcca305415",
+      "size_bytes": 1030,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kata/15_segment_count.rpr",
+      "git_blob_sha": "ce68db30364b00e9216460e26ba8148cee6823e88db375e068a6f17ad78c82bf",
+      "size_bytes": 1021,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kata/16_slow_repetition_count.rpr",
+      "git_blob_sha": "6aa65ace5fed09521365e5fa240a16d1c5005440608f5d59fd7afb7924930bcd",
+      "size_bytes": 1098,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kata/17_tempo_bpm.rpr",
+      "git_blob_sha": "90f5981505a566224a98c989011561d6167cae5f952c91e0a05dc8b3bce8b46f",
+      "size_bytes": 990,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kata/18_review_pass_count.rpr",
+      "git_blob_sha": "73b05936784572edd19e436035c42efc6bd77415db952833e62adbeb6cc916c5",
+      "size_bytes": 1058,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kihon/07_technique_count.rpr",
+      "git_blob_sha": "9e19c9bb723661ac4c010c6c400b0136c056f74fd28e4f5d9370cf348020c24b",
+      "size_bytes": 1041,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kihon/08_repetition_count.rpr",
+      "git_blob_sha": "7fbb9be5c550adee88dbeec244c2f6c2f965effe0b22ce6bee2880fc29ab79b7",
+      "size_bytes": 1054,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kihon/09_stance_hold_seconds.rpr",
+      "git_blob_sha": "f8b9a5e2905fbea24d09158eee33516db18af5d3a63cafd371272332a9ddd974",
+      "size_bytes": 1077,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kihon/10_transition_count.rpr",
+      "git_blob_sha": "be22521eb861abf66c4c8c36d2896dd991c9fce066768ef8f8070cdfe9ba2385",
+      "size_bytes": 1059,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kihon/11_rest_seconds.rpr",
+      "git_blob_sha": "bb58e11954c3df0b842595c029e65854f885cc6c6282233da559b5594438c4b8",
+      "size_bytes": 1014,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kihon/12_precision_review_items.rpr",
+      "git_blob_sha": "b8b70928347b21b47427ca4572b671f06f9e4470efd08d71aa76a05dbae81310",
+      "size_bytes": 1109,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kumite/25_rounds.rpr",
+      "git_blob_sha": "7c49f1c207e4321c751ef13302aeefe6c854890c1ecf843357299e6dee1b1173",
+      "size_bytes": 963,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kumite/26_round_seconds.rpr",
+      "git_blob_sha": "1974cda3cdbe01330b2bf3aaada85f22cfe6a5b64dfc4d1d9701604be6578cdd",
+      "size_bytes": 1025,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kumite/27_contact_level.rpr",
+      "git_blob_sha": "2d87d38cfc76fcdc936c06c3b743c8efd4b3f2fe40cdebbfb249ce284fa3cdc0",
+      "size_bytes": 1018,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kumite/28_protective_checks.rpr",
+      "git_blob_sha": "13245de27ade887c4cd997cd3de0be14cb5d4ac792084b5a18a5f03c60503d9c",
+      "size_bytes": 1061,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kumite/29_supervised_session_flags.rpr",
+      "git_blob_sha": "24beb9c230a8418c629ca98c85e53a31d421dbc413c97d0eb24f9b17d84c245a",
+      "size_bytes": 1117,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/kumite/30_free_sparring_home_requests.rpr",
+      "git_blob_sha": "e5120212e8f42889f4e913783f8241d76961b0c75e5757ef50611566da1f37e9",
+      "size_bytes": 1144,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/learning_materials/61_source_count.rpr",
+      "git_blob_sha": "749c372e833eeddd25f29a21149fbbb0c2a608fa6191cb143cb15866f6bcc5a4",
+      "size_bytes": 1049,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/learning_materials/62_glossary_term_count.rpr",
+      "git_blob_sha": "0914f12e9b895cab2f70ee2e2bac68e18c79ab800d6bc5440c1b08d61c1e9cbb",
+      "size_bytes": 1112,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/learning_materials/63_citation_count.rpr",
+      "git_blob_sha": "e80a2d45769e91830f6899079c9cb8ed5f4a62bede5f0488d95c709ac12f55d0",
+      "size_bytes": 1071,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/learning_materials/64_diagram_count.rpr",
+      "git_blob_sha": "df9198b604799d6affec9a2084fff161b89c2f4075f5b7bfbbff68466f58ada4",
+      "size_bytes": 1058,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/learning_materials/65_revision_number.rpr",
+      "git_blob_sha": "a24b22d2b3e8adbef6d69d5195ab65aeb29d5ddee510099a33e6961f6afcf25c",
+      "size_bytes": 1083,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/learning_materials/66_unverified_claim_count.rpr",
+      "git_blob_sha": "d9748caf8835e1f6910def02ee1eeea2825193e8dd0e88bcb5ec7e65af67d537",
+      "size_bytes": 1143,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/partner_consent/43_consent_record_count.rpr",
+      "git_blob_sha": "763db3359f6dc1b50fc1433a88211603888bd16cacb1c541ae56a32bce909cef",
+      "size_bytes": 1115,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/partner_consent/44_withdrawal_count.rpr",
+      "git_blob_sha": "79d58c09dee0e0f32b6ed9fe653aa09c851e1f51e3d635b92c9c4842a08676cd",
+      "size_bytes": 1079,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/partner_consent/45_unsafe_partner_requests.rpr",
+      "git_blob_sha": "5e0eddbc69365c9d2116dbd26c079b7ef44b382a345d8f4256b93b96b700c782",
+      "size_bytes": 1126,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/partner_consent/46_supervision_ratio_bp.rpr",
+      "git_blob_sha": "d8e924f7019e20a628d0d72c461e76722516a5afc1d2e6af03f8a4ad87d673ee",
+      "size_bytes": 1115,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/partner_consent/47_group_size.rpr",
+      "git_blob_sha": "5ab2da8af7a58a20038dc91cc14c1a549dce8380215dc089e82095b06fa7c7e9",
+      "size_bytes": 1016,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/partner_consent/48_role_clarity_bytes.rpr",
+      "git_blob_sha": "77d22e29018755fd0d9e136e6bcc6cb2955ba8d9dda6e250ae84c1e421a840cd",
+      "size_bytes": 1092,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/progression/37_skill_step_count.rpr",
+      "git_blob_sha": "6070279ff8f0ed98e65f2042147910458b6c1333b8e4eb9851a7db0bba1eea04",
+      "size_bytes": 1066,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/progression/38_weekly_load_increase_bp.rpr",
+      "git_blob_sha": "253789298fe0104b71b58174cb8d72cd8b26cc446a93829ee570273480879592",
+      "size_bytes": 1130,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/progression/39_repeat_quality_score.rpr",
+      "git_blob_sha": "c636f3a4305137d8be338179b755f9ef288eb8ab3c5c96251c3d333fc530b1d8",
+      "size_bytes": 1099,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/progression/40_rest_days_week.rpr",
+      "git_blob_sha": "0177f44ed93eda95addad1016ed5c1008893bdd61a0a6dfb08edab6c0704dcad",
+      "size_bytes": 1037,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/progression/41_review_interval_days.rpr",
+      "git_blob_sha": "c1f50da635340da2a630dea21aabf3f250180994292e5c222148bc6ff33ee5d4",
+      "size_bytes": 1094,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/progression/42_regression_flags.rpr",
+      "git_blob_sha": "c336d93d8fe70a2dfcff55c0016cdd3b67baac0ece7bcf328589d1052b1ac94f",
+      "size_bytes": 1055,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/recovery/55_break_seconds.rpr",
+      "git_blob_sha": "7fd025a02a9242e61517d7dc7b2d318017562d655835189851d56da476db412d",
+      "size_bytes": 1033,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/recovery/56_hydration_reminder_count.rpr",
+      "git_blob_sha": "9005c38afceadb00d19b0f2553de1c467515bed17c1f90b174c9ee0a851520cd",
+      "size_bytes": 1129,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/recovery/57_session_gap_hours.rpr",
+      "git_blob_sha": "983424d5e4428cb857761cc00e8a08c6ffe621c6c4ccf63653f68f76d2da0a05",
+      "size_bytes": 1070,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/recovery/58_missed_session_count.rpr",
+      "git_blob_sha": "cfdaf1ff4f739c44c047454a9a5282c6a5fa3a53713c142a1da7d73a55de53a4",
+      "size_bytes": 1101,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/recovery/59_load_reset_flags.rpr",
+      "git_blob_sha": "50277cdbb8349d0612a165e7f4ea0c3838ea0aa4c06de3fa50be37302d2a68cb",
+      "size_bytes": 1049,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/recovery/60_rest_quality_notes.rpr",
+      "git_blob_sha": "a3c48b053d791932fb7fe7ba20aaf87b76ec10ac5edc9a64c37ab7dc58fb8b40",
+      "size_bytes": 1083,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/session/01_duration_minutes.rpr",
+      "git_blob_sha": "8a03920140c51a857717285d70eed163bcfed78f2e512c62da2945d6f8c0d07a",
+      "size_bytes": 1054,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/session/02_warmup_minutes.rpr",
+      "git_blob_sha": "355624ecbb21246f132790138080533f8d4fc38a5f4a78c6b7d8d2328d4c040e",
+      "size_bytes": 1032,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/session/03_practice_blocks.rpr",
+      "git_blob_sha": "0aed68b52c6ad2055466851951a6dcd4dfa9e39a0157415e9201b07060bc2d6c",
+      "size_bytes": 1041,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/session/04_break_minutes.rpr",
+      "git_blob_sha": "2c1800e584a72a4c32b3d544e05fcccc4df3816b46ff6bd0aa95a0bab5103b92",
+      "size_bytes": 1023,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/session/05_session_frequency_week.rpr",
+      "git_blob_sha": "fbf148bdedb6dbfb62e64cbd6d38cea9fc8b70ae2ec013958941f34e0e98be2e",
+      "size_bytes": 1101,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "reaper/portfolio/session/06_perceived_effort_points.rpr",
+      "git_blob_sha": "2d4d7a64f2195f41e5d8b25bbb48560e88b86ff21dabe4e2c9a01edf28163cc9",
+      "size_bytes": 1114,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "reaper"
+    },
+    {
+      "path": "repository-completeness.v1.json",
+      "git_blob_sha": "7be21086af6431e27d3d201969b478dfd064b0bacd9f15d161952964ce8f8187",
+      "size_bytes": 1174,
+      "mode": "100644",
+      "language": "json",
+      "category": "configuration-and-data",
+      "component": "repository-completeness.v1.json"
+    },
+    {
+      "path": "requirements.txt",
+      "git_blob_sha": "6215e5b0f216faf828e6fe8c8ceefdc4e3db85b1d60c6b65ca48ad3d1a1a6447",
+      "size_bytes": 62,
+      "mode": "100644",
+      "language": "text",
+      "category": "other",
+      "component": "requirements.txt"
+    },
+    {
+      "path": "research/slices/analysis/README.md",
+      "git_blob_sha": "a7f63dadbe88e264665a8e34207d92e1424e644882b24082962e7bd7ce6d9a91",
+      "size_bytes": 335,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "research"
+    },
+    {
+      "path": "research/slices/archive/README.md",
+      "git_blob_sha": "49a4ada9f09fef7d21d20248948b56cf5a02d11164dab001aafb5a6735c3e16c",
+      "size_bytes": 346,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "research"
+    },
+    {
+      "path": "research/slices/proposals/README.md",
+      "git_blob_sha": "772e65cb8ef0a8ac2d7695bd2bb583d218810352ac74491fddca8f489a2af690",
+      "size_bytes": 335,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "research"
+    },
+    {
+      "path": "research/slices/raw/README.md",
+      "git_blob_sha": "e0b506cb42702c3eff16e72f2a2a1c3d62d3107368762fa536270581f5eb9d69",
+      "size_bytes": 351,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "research"
+    },
+    {
+      "path": "research/slices/verified/README.md",
+      "git_blob_sha": "4e0fef5677a8f17e43be3a1f89fbacaf41797185f2f500fc1c2c0e05954c4e5f",
+      "size_bytes": 404,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "research"
+    },
+    {
+      "path": "scripts/repository-layout-audit.sh",
+      "git_blob_sha": "6f93151881ff98f1dceb27152f842decdbffd98b9e8099621f00e2cda1f54e9d",
+      "size_bytes": 1339,
+      "mode": "100644",
+      "language": "shell",
+      "category": "tooling",
+      "component": "scripts"
+    },
+    {
+      "path": "slices/analysis/README.md",
+      "git_blob_sha": "57e1ad7259339764acf08c780f4abe3ff1ef9edeeb16d1a5e19ba95f9f970fdf",
+      "size_bytes": 306,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "slices"
+    },
+    {
+      "path": "slices/archive/README.md",
+      "git_blob_sha": "a9c0f1d758f7f59b61b4859a8041fe3583e0088f7e691a75c6b604041753657a",
+      "size_bytes": 225,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "slices"
+    },
+    {
+      "path": "slices/proposals/KNG-SLC-BIO-001.yml",
+      "git_blob_sha": "56e3e2bbe8e8df8eae82427cd504bc251ea631d48d05a039199c83bbd58c9174",
+      "size_bytes": 3998,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "configuration-and-data",
+      "component": "slices"
+    },
+    {
+      "path": "slices/proposals/README.md",
+      "git_blob_sha": "cda79ceecbfef65db0d0cd2d015563924eb13c95ca6ad703518fc82c88b4d5ca",
+      "size_bytes": 268,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "slices"
+    },
+    {
+      "path": "slices/raw/README.md",
+      "git_blob_sha": "02a7d76faeb9b22d23e1861b4a33ba0fcdaa20a0d90138d21cc89bd0202cf656",
+      "size_bytes": 307,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "slices"
+    },
+    {
+      "path": "slices/verified/README.md",
+      "git_blob_sha": "af93a78b70fa02589b593f4cae5e9356714316a0a3f1bca860686cb717f71370",
+      "size_bytes": 240,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "slices"
+    },
+    {
+      "path": "templates/canonical-document.md",
+      "git_blob_sha": "29fac9a8cac71f5ca3d3affe3cbf9236a6fd0c7fd571b40670cd37d025ac0842",
+      "size_bytes": 2845,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "templates"
+    },
+    {
+      "path": "templates/decision-record.md",
+      "git_blob_sha": "67ebe93ba83043c7821d0ecfa6c6b6bd639671a228bac4b8acef5adfa6626673",
+      "size_bytes": 1518,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "templates"
+    },
+    {
+      "path": "templates/invariant-record.yml",
+      "git_blob_sha": "be737ae46db8e761c6e38a205aef67919906240c84db7a27f824ac1bd1e7083a",
+      "size_bytes": 397,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "configuration-and-data",
+      "component": "templates"
+    },
+    {
+      "path": "templates/invariant.yaml",
+      "git_blob_sha": "8df37298785ccdfbe5f030c1763446b3fd7a26dbe15449c2221471c9268cb39c",
+      "size_bytes": 777,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "configuration-and-data",
+      "component": "templates"
+    },
+    {
+      "path": "templates/rule-change-proposal.md",
+      "git_blob_sha": "923ae895d1fdc3794c482303954d61333d072e3c6ba70b30621a3c85546eb2dc",
+      "size_bytes": 2070,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "templates"
+    },
+    {
+      "path": "templates/slice-analysis.md",
+      "git_blob_sha": "cffb3a101721b376cca94e494aafa083f93629047057c50380761492edadf3f0",
+      "size_bytes": 2127,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "templates"
+    },
+    {
+      "path": "templates/slice-proposal.yaml",
+      "git_blob_sha": "772b8b7d9febe80bfa75e6247e5da56b7b4c7eb333408ef64978a5d2832008fd",
+      "size_bytes": 487,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "configuration-and-data",
+      "component": "templates"
+    },
+    {
+      "path": "templates/slice-proposal.yml",
+      "git_blob_sha": "7e6bfd3a9ae1f900dbcf571200852bd77b20e76f624358bc1a70491a8a5a95eb",
+      "size_bytes": 638,
+      "mode": "100644",
+      "language": "yaml",
+      "category": "configuration-and-data",
+      "component": "templates"
+    },
+    {
+      "path": "templates/slice-review-checklist.md",
+      "git_blob_sha": "abef85a0f297a2c9bd70a1f47b669195facbbe0743c391c55c05c55fa12b31d1",
+      "size_bytes": 3945,
+      "mode": "100644",
+      "language": "markdown",
+      "category": "documentation",
+      "component": "templates"
+    },
+    {
+      "path": "tests/chatgpt_github_fabric.rpr",
+      "git_blob_sha": "32e1c16be71e4967074119ebf3ff8e5c8b6055daa221e9b7ecd89cf880794d42",
+      "size_bytes": 764,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "tests-and-conformance",
+      "component": "tests"
+    },
+    {
+      "path": "tests/test_governance_contract.py",
+      "git_blob_sha": "794671592fded55f24c8185f4bff3a65fb8720a8d8f3af633753ee1e17589c70",
+      "size_bytes": 3067,
+      "mode": "100644",
+      "language": "python",
+      "category": "tests-and-conformance",
+      "component": "tests"
+    },
+    {
+      "path": "tests/test_practice_journal.py",
+      "git_blob_sha": "e2a3b4b0696999151ef575b35d28f51e75cc26a509189a76a749065c5283973f",
+      "size_bytes": 2984,
+      "mode": "100644",
+      "language": "python",
+      "category": "tests-and-conformance",
+      "component": "tests"
+    },
+    {
+      "path": "tests/test_validate_research.py",
+      "git_blob_sha": "5a0ea4f40065b7d6dbf748479b9b5709632d90c2512d9c5c2d0eefd4b0e800da",
+      "size_bytes": 16992,
+      "mode": "100644",
+      "language": "python",
+      "category": "tests-and-conformance",
+      "component": "tests"
+    },
+    {
+      "path": "tools/__init__.py",
+      "git_blob_sha": "ea2cf553dc8997e33035f2af055d8ded77bddc0bf55f9e98bdabe1feb9e40404",
+      "size_bytes": 38,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/build_offline.py",
+      "git_blob_sha": "b55ee41046efa40abca97815fe0052ff457c7b361d034c28552e84620f8d0491",
+      "size_bytes": 1743,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/contracts/__init__.py",
+      "git_blob_sha": "65fd71c6f8cbc9daf9ff87f22ecebde004e2e20b9dbc2a7edb40fb5696ba20b1",
+      "size_bytes": 36,
+      "mode": "100644",
+      "language": "python",
+      "category": "contracts-and-schemas",
+      "component": "tools"
+    },
+    {
+      "path": "tools/contracts/validate_governance.py",
+      "git_blob_sha": "e39ad3d4bcabb5a1192511c41026229f5eaf28c1be140da196d59904b6c7a574",
+      "size_bytes": 4048,
+      "mode": "100644",
+      "language": "python",
+      "category": "contracts-and-schemas",
+      "component": "tools"
+    },
+    {
+      "path": "tools/practice_journal.py",
+      "git_blob_sha": "a477c92a3016733316c0214c3bb3615ac73eaca9b1b201afa75d3fbfb90e2069",
+      "size_bytes": 8404,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/repository_knowledge.py",
+      "git_blob_sha": "5bd9fdd55ea8b212b92693f1c365789a86748030f2230f1c246415e62df438b9",
+      "size_bytes": 9483,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/validate_comparative_analysis.py",
+      "git_blob_sha": "c03fc8383cc97b3acbe29e8b86ff2d091c8afcc6932e9aa838309c7ddb75f4d8",
+      "size_bytes": 9437,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/validate_continuity_doctrine.mjs",
+      "git_blob_sha": "24a1483da1a2d32a006ad567f6cf8de632f88238612ea2000c077ea1c597cd67",
+      "size_bytes": 10019,
+      "mode": "100644",
+      "language": "javascript",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/validate_documentation.py",
+      "git_blob_sha": "54091c8584ec4217fd57d07fb40d169de4cf79bbc0f72e407d5fbc9eb95087cd",
+      "size_bytes": 8993,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/validate_governance.py",
+      "git_blob_sha": "5bbc94b31e4642c285573db675a1649370df52ecf5be31e36dad44f0737be09f",
+      "size_bytes": 3798,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/validate_method_catalogs.py",
+      "git_blob_sha": "a8f98f0d8b04844b6bb7773bf41935e319a4bf2cff1f990501d454ae742b87ba",
+      "size_bytes": 4436,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/validate_research.py",
+      "git_blob_sha": "7ee941c8eb330ba634f756bac9116ffbe22b22b91704010ee9d1d04f6da2bd34",
+      "size_bytes": 14170,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/validate_technique_catalogues.py",
+      "git_blob_sha": "ee7fa0dc69c240ee539b92ffcd5fda2a5492627ef08960528196934e4ab31cfc",
+      "size_bytes": 4964,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/verify_repository_completeness.py",
+      "git_blob_sha": "370402e3d75f529463612da83c7a9421afa9a4a227077f870056de18c0b9e325",
+      "size_bytes": 6030,
+      "mode": "100644",
+      "language": "python",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "tools/verify_repository_structure.sh",
+      "git_blob_sha": "83115a1f7629e91535c15652c9c42bb701d2195d857c5533f1fc468d0a625605",
+      "size_bytes": 2591,
+      "mode": "100644",
+      "language": "shell",
+      "category": "tooling",
+      "component": "tools"
+    },
+    {
+      "path": "training/experience_v1.rpr",
+      "git_blob_sha": "4e861b587b04754b166678338321794cd14ab78dbc3ca438043181e244a3aa42",
+      "size_bytes": 4740,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "training"
+    },
+    {
+      "path": "training/experience_v1_tests.rpr",
+      "git_blob_sha": "4bca4a20e154ab94b8398e3f524fb87cbd1c73382ca159e4a643d98a32581ee0",
+      "size_bytes": 1426,
+      "mode": "100644",
+      "language": "reaper",
+      "category": "source",
+      "component": "training"
+    },
+    {
+      "path": "verify_language_portfolio.py",
+      "git_blob_sha": "1ee6a10ee6aaf16268830a2afb84ee1ee3863d281494cb411e4a30299c52bd6b",
+      "size_bytes": 8686,
+      "mode": "100644",
+      "language": "python",
+      "category": "source",
+      "component": "verify_language_portfolio.py"
+    }
+  ]
+}

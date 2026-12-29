@@ -1,0 +1,7 @@
+id	state	implementation	verification	evidence	next_action_or_blocker
+realization-gate	IMPLEMENTED	tools/realization_gate.c	tools/realization_gate.c	.github/workflows/realization-audit.yml	Await green audit CI on this branch before promoting to VERIFIED
+repo-inventory-completeness	BLOCKED	-	-	README.md	Reconcile every generator workflow sample engine preset format export UI and public API against shipped code and tests
+creative-session-capture	PARTIAL	-	-	README.md	Finish the Creative Session v1 capture path for deterministic seed preset timing source hashes licence IDs and ordered operations
+generator-state-persistence	DECLARED	-	-	README.md	Implement and test automatic generator capture and durable UI persistence; README currently marks both as pending
+sample-pack-end-to-end-validation	BLOCKED	-	-	README.md	Define a complete pack-level acceptance path with repeatable generation listening/export checks and artifact evidence before calling packs complete
+audio-module-realization	BLOCKED	-	-	README.md	For every advertised generator and audio module register a concrete implementation path test path and real output fixture; no catalog-only completion

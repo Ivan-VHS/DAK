@@ -1,0 +1,63 @@
+{
+  "schema": "kaskad.chromatic-adapter.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/VentuSample",
+  "theory": {
+    "id": "KCH-1",
+    "repository": "Ivan-VHS/Kaskad",
+    "document": "docs/KASKAD_CHROMATIC_HARMONY_THEORY_V1.md",
+    "formula_catalogue": "docs/KASKAD_CHROMATIC_FORMULA_CATALOGUE_V1.json"
+  },
+  "palette_authority": {
+    "shared_contract": "design-system/IVHS_COLOR_SYSTEM_V1.md",
+    "shared_tokens": "design-system/ivhs-color-system-v1.json",
+    "local_owner": "src/mora_theme.hpp and Qt theme adapter",
+    "automatic_token_replacement": false
+  },
+  "application_scope": "Qt audio-studio chrome, sample browser, generator controls, presets and non-real-time status surfaces",
+  "semantic_roles": {
+    "page": "existing Qt dark/light/amber page tokens",
+    "surface": "studio panels",
+    "text": "control and label tokens",
+    "brand": "theme primary action",
+    "focus": "theme keyboard-focus token",
+    "status": "existing error/warning/success roles"
+  },
+  "non_recolorable_data": [
+    "waveform and spectral colors as audio data",
+    "meter levels, clipping and DSP measurement meaning",
+    "sample content, render output, preset values and plugin lifecycle",
+    "audio callback and worker-thread safety"
+  ],
+  "geometry": {
+    "hue": "S1 shortest-arc metric",
+    "perceptual": "OKLab/OKLCH",
+    "neutral_chroma_threshold": 0.0001,
+    "contrast": "WCAG relative luminance"
+  },
+  "forge_shells": {
+    "source": "user-provided forge_shells.rpr sketch; syntax reconstruction is not presumed compilable",
+    "variants": [
+      "OBSIDIAN_MONOLITH",
+      "CRYO_ATLAS",
+      "AMBER_FURNACE"
+    ],
+    "adaptation": "OBSIDIAN_MONOLITH for focused controls; CRYO_ATLAS for sample/preset browsing; AMBER_FURNACE only as an explicitly labelled creative theme, never as telemetry.",
+    "glass_budget": "No blur behind waveforms, spectra, parameter controls or render logs; keep audio-critical canvas opaque."
+  },
+  "validation": {
+    "normal_text_contrast": 4.5,
+    "large_text_contrast": 3,
+    "status_not_color_only": true,
+    "opaque_fallback": true,
+    "repository_checks": "Qt material tests, DSP/audio regression suite, theme contrast and sample-preview/render workflows."
+  },
+  "invariants": [
+    "IVHS Triad 22 remains stable; this adapter is additive and does not mutate its 22 values.",
+    "Repository-native theme provider remains the palette owner; KCH proposes and measures but never silently replaces tokens.",
+    "Near-neutral colors with OKLab chroma C <= 0.0001 have undefined hue and are excluded from hue-wheel scoring.",
+    "Check actual WCAG relative-luminance contrast pairs: 4.5:1 normal text, 3:1 large text.",
+    "Statuses and safety meaning are never color-only; data, telemetry, waveforms, diagnostics and evidence colors are hard constraints.",
+    "Weighted harmony scores are context-specific decision aids, not universal theorems of beauty."
+  ]
+}

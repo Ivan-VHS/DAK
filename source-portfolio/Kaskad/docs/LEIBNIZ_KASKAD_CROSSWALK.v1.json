@@ -1,0 +1,2990 @@
+{
+  "schema_version": "1.0.0",
+  "program_id": "KASKAD-LEIBNIZ-MATHEMATICAL-SYNTHESIS-1",
+  "reference_date": "2026-12-01",
+  "kaskad_snapshot": {
+    "repository": "Ivan-VHS/Kaskad",
+    "base_ref": "main",
+    "commit": "ca62c04860653278912946f00e2dffc1ba8e74dc",
+    "documentation_files": 141,
+    "non_document_files": 93,
+    "tracked_blobs": 239,
+    "tree_paths": 266,
+    "coverage": "All docs/ Markdown, JSON and YAML blobs plus all non-doc tracked blobs in the inspected Git tree. The two generated crosswalk documents are excluded from their own input inventory."
+  },
+  "leibniz_corpus_basis": {
+    "academic_edition": "https://www.leibnizedition.de/en/series/series-vii/",
+    "critical_overview": "https://doi.org/10.1016/j.hm.2025.07.004",
+    "scope_note": "Published mathematical writings and academically described manuscript families; not a claim that every surviving manuscript leaf has been transcribed or reviewed in this crosswalk."
+  },
+  "status_vocabulary": [
+    "DIRECT",
+    "CONDITIONAL",
+    "METHOD",
+    "ANALOGY",
+    "NO_DIRECT_BRIDGE"
+  ],
+  "leibniz_research_families": [
+    {
+      "id": "LBN-01",
+      "title": "Binary arithmetic and positional numeration",
+      "scope": "Finite positional numerals, binary digits, powers of the radix, carries and exact conversion.",
+      "references": [
+        "https://archive.org/details/histoiredelacad03laca",
+        "https://old.maa.org/press/periodicals/convergence/russian-multiplication-microprocessors-and-leibniz"
+      ]
+    },
+    {
+      "id": "LBN-02",
+      "title": "Other radices and arithmetic",
+      "scope": "Dyadic, duodecimal and hexadecimal numeration, conversion between radices, positional arithmetic and number-theoretic investigations.",
+      "references": [
+        "https://doi.org/10.1007/978-3-031-40846-5_90",
+        "https://doi.org/10.1016/j.hm.2025.07.002",
+        "https://www.leibnizedition.de/en/series/series-vii/"
+      ]
+    },
+    {
+      "id": "LBN-03",
+      "title": "Differential calculus",
+      "scope": "Differentials, differentiation rules, tangents, extrema and formal symbolic rules.",
+      "references": [
+        "https://old.maa.org/press/periodicals/convergence/mathematical-treasure-leibnizs-papers-on-calculus-differential-calculus",
+        "https://plato.stanford.edu/entries/continuity/"
+      ]
+    },
+    {
+      "id": "LBN-04",
+      "title": "Integral calculus and quadrature",
+      "scope": "Summation, quadratures, integral notation and the inverse relation between differentiation and integration.",
+      "references": [
+        "https://old.maa.org/node/641732",
+        "https://doi.org/10.1016/j.hm.2025.07.004"
+      ]
+    },
+    {
+      "id": "LBN-05",
+      "title": "Sequences, series and finite differences",
+      "scope": "Sequences, summation methods, finite differences and power-series methods.",
+      "references": [
+        "https://www.leibnizedition.de/en/series/series-vii/",
+        "https://www.sciencedirect.com/science/article/pii/S0315086025000424"
+      ]
+    },
+    {
+      "id": "LBN-06",
+      "title": "Ars combinatoria and combinatorial number theory",
+      "scope": "Permutations, combinations, partitions, Stirling numbers and combinatorial recurrences.",
+      "references": [
+        "https://catalogue.bnf.fr/ark:/12148/cb307812450",
+        "https://doi.org/10.1016/0315-0860(74)90032-9"
+      ]
+    },
+    {
+      "id": "LBN-07",
+      "title": "Determinants, elimination and symmetric functions",
+      "scope": "Permutation expansions of determinants, elimination in linear systems and symmetric polynomial methods.",
+      "references": [
+        "https://doi.org/10.1093/oxfordhb/9780199744725.013.005",
+        "https://historico.leibniz.es/volumen7.htm"
+      ]
+    },
+    {
+      "id": "LBN-08",
+      "title": "Characteristica universalis and calculus ratiocinator",
+      "scope": "Formal signs, symbolic languages, calculi of relations and the architecture of reasoning.",
+      "references": [
+        "https://www.cambridge.org/core/journals/review-of-symbolic-logic/article/lingua-characterica-and-calculus-ratiocinator-the-leibnizian-background-of-the-fregeschroder-polemic/78393AB7AD281B185BA971A54267CEC2"
+      ]
+    },
+    {
+      "id": "LBN-09",
+      "title": "Geometry and analysis situs",
+      "scope": "Relational geometry, position, geometric formalization and foundations of geometry.",
+      "references": [
+        "https://doi.org/10.1093/oxfordhb/9780199744725.013.22",
+        "https://www.leibnizedition.de/en/series/series-vii/"
+      ]
+    },
+    {
+      "id": "LBN-10",
+      "title": "Probabilistic reasoning, the probable and uncertainty",
+      "scope": "Leibniz's mathematical-philosophical and logical approaches to the probable, combinatorial reasoning, games of chance and estimates of uncertainty; this is not a claim that he created the modern mathematical calculus of probability.",
+      "references": [
+        "https://doi.org/10.1093/oxfordhb/9780199744725.013.011",
+        "https://doi.org/10.2298/THEO2504006O",
+        "https://doi.org/10.1016/0315-0860(74)90032-9"
+      ]
+    },
+    {
+      "id": "LBN-11",
+      "title": "Continuity, infinitesimals and foundations of analysis",
+      "scope": "Law of continuity, infinitesimal quantities and the foundational interpretation of calculus.",
+      "references": [
+        "https://plato.stanford.edu/entries/continuity/",
+        "https://doi.org/10.1016/j.hm.2025.07.004"
+      ]
+    },
+    {
+      "id": "LBN-12",
+      "title": "Mathematical mechanics and dynamics",
+      "scope": "Extremal problems, dynamical equations, mechanics and mathematical principles of motion.",
+      "references": [
+        "https://www.leibnizedition.de/en/series/series-vii/",
+        "https://plato.stanford.edu/entries/continuity/"
+      ]
+    }
+  ],
+  "bridges": [
+    {
+      "id": "LK-01",
+      "title": "Canonical K3 integer encoding ↔ positional and dyadic numeration",
+      "status": "DIRECT",
+      "leibniz": [
+        "LBN-01",
+        "LBN-02"
+      ],
+      "kaskad": [
+        "docs/VYUNENKO_THEORY.md",
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/K3_CANONICAL_SYNTAX.md",
+        "docs/VYUNENKO_ORDERED_CASCADE_ARITHMETIC.md"
+      ],
+      "obligations": [
+        "Decode each representation to the same integer before comparing values.",
+        "Keep radix 1000 distinct from radix 2; conversion is an explicit algorithm, not an identification.",
+        "Preserve leading/low zero groups according to the declared K3 input type."
+      ]
+    },
+    {
+      "id": "LK-02",
+      "title": "Fixed-width ten-bit K3 coefficient serialization ↔ binary arithmetic",
+      "status": "DIRECT",
+      "leibniz": [
+        "LBN-01"
+      ],
+      "kaskad": [
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/K3_CANONICAL_SYNTAX.md",
+        "docs/K3_REFERENCE_VECTORS.json"
+      ],
+      "obligations": [
+        "Use exactly 10 bits per coefficient in a declared order.",
+        "Reject coefficient bit patterns 1000..1023.",
+        "Do not evaluate the concatenated stream as a radix-1024 positional integer; K3 evaluation keeps weights 1000^i."
+      ]
+    },
+    {
+      "id": "LK-03",
+      "title": "CRT factorization of 1000^n ↔ dyadic primary component",
+      "status": "DIRECT",
+      "leibniz": [
+        "LBN-01",
+        "LBN-02"
+      ],
+      "kaskad": [
+        "docs/K3_COMPOSITE_RADIX_ARITHMETIC.md",
+        "docs/K3_CRT_IDEMPOTENTS_AND_INFINITE_CASCADES.md",
+        "docs/K3_BIPRIME_GEOMETRY_AND_CARRY_LAW.md"
+      ],
+      "obligations": [
+        "State finite modulus n and component rings explicitly.",
+        "Use the explicit CRT inverse or prove the residue map bijective.",
+        "Do not infer that Z/1000^n Z is a field."
+      ]
+    },
+    {
+      "id": "LK-04",
+      "title": "General radix conversion ↔ dyadic, duodecimal and hexadecimal systems",
+      "status": "CONDITIONAL",
+      "leibniz": [
+        "LBN-01",
+        "LBN-02"
+      ],
+      "kaskad": [
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/K3_COMPOSITE_RADIX_ARITHMETIC.md",
+        "docs/KTP_1000_NOTATION.md"
+      ],
+      "obligations": [
+        "Specify source and target radices and digit alphabets.",
+        "Prove termination and value preservation of conversion.",
+        "Record length and positional-padding conventions."
+      ]
+    },
+    {
+      "id": "LK-05",
+      "title": "Finite differences and sequence operators ↔ discrete calculus",
+      "status": "CONDITIONAL",
+      "leibniz": [
+        "LBN-03",
+        "LBN-05"
+      ],
+      "kaskad": [
+        "docs/K3_STRATIFIED_MATHEMATICS.md",
+        "docs/CHAPTER_II_CASCADE_BALANCE.md",
+        "docs/VYUNENKO_ORDERED_CASCADE_ARITHMETIC.md"
+      ],
+      "obligations": [
+        "Declare the sequence domain and boundary extension.",
+        "Distinguish forward/backward differences from a derivative.",
+        "Prove the limiting theorem before passing to classical differential calculus."
+      ]
+    },
+    {
+      "id": "LK-06",
+      "title": "Formal derivative over integer coefficient series ↔ differential rules",
+      "status": "CONDITIONAL",
+      "leibniz": [
+        "LBN-03"
+      ],
+      "kaskad": [
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/K3_STRATIFIED_MATHEMATICS.md",
+        "docs/K3_EXPRESSION_LANGUAGE.md"
+      ],
+      "obligations": [
+        "Declare the coefficient ring, such as Z or Q.",
+        "Define the formal derivative coefficient-wise.",
+        "Prove product/chain rules in the chosen formal setting; do not import infinitesimals implicitly."
+      ]
+    },
+    {
+      "id": "LK-07",
+      "title": "Finite K3 sums and atomic integrals ↔ integral calculus",
+      "status": "CONDITIONAL",
+      "leibniz": [
+        "LBN-04",
+        "LBN-05"
+      ],
+      "kaskad": [
+        "docs/K3_TERMINAL_INTEGRAL_OPERATOR.md",
+        "docs/VYUNENKO_OMEGA_FORMAL_SYSTEM.md",
+        "docs/K3_STRATIFIED_MATHEMATICS.md"
+      ],
+      "obligations": [
+        "Specify the measure space and integrability class.",
+        "Treat finite atomic integration as a finite weighted sum.",
+        "A continuous integral or exchange of limits requires its own analytic proof."
+      ]
+    },
+    {
+      "id": "LK-08",
+      "title": "Exact combinatorial counting ↔ ars combinatoria",
+      "status": "DIRECT",
+      "leibniz": [
+        "LBN-06"
+      ],
+      "kaskad": [
+        "docs/K3_TENSOR_SUM_AND_PERMUTATION_INVARIANTS.md",
+        "docs/K3_STRATIFIED_MATHEMATICS.md",
+        "docs/K3_REFERENCE_VECTORS.json"
+      ],
+      "obligations": [
+        "Preserve integer values of counts and recurrence relations.",
+        "Separate encoding of a combinatorial number from a proof of its combinatorial interpretation.",
+        "Use exact K3 addition/multiplication with normalization."
+      ]
+    },
+    {
+      "id": "LK-09",
+      "title": "Permutation sums and K3 arithmetic ↔ determinant formula",
+      "status": "CONDITIONAL",
+      "leibniz": [
+        "LBN-07",
+        "LBN-06"
+      ],
+      "kaskad": [
+        "docs/K3_TENSOR_SUM_AND_PERMUTATION_INVARIANTS.md",
+        "docs/K3_PRODUCT_DECOMPOSITION.md",
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md"
+      ],
+      "obligations": [
+        "Declare a square matrix over a commutative coefficient ring.",
+        "Use the signed K3 integer extension for determinant terms.",
+        "Prove value preservation of every addition and multiplication used."
+      ]
+    },
+    {
+      "id": "LK-10",
+      "title": "Matrix/algebra layers ↔ symmetric functions and elimination",
+      "status": "CONDITIONAL",
+      "leibniz": [
+        "LBN-07"
+      ],
+      "kaskad": [
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/K3_TENSOR_SUM_AND_PERMUTATION_INVARIANTS.md",
+        "docs/K3_FROBENIUS_NIJENHUIS_GEOMETRY.md"
+      ],
+      "obligations": [
+        "Define the polynomial or matrix carrier and coefficient domain.",
+        "State whether elimination occurs over Z, Q, a field or a ring with zero divisors.",
+        "Do not divide by nonunits in modular rings."
+      ]
+    },
+    {
+      "id": "LK-11",
+      "title": "Graphs, categories and relational structures ↔ analysis situs",
+      "status": "ANALOGY",
+      "leibniz": [
+        "LBN-09"
+      ],
+      "kaskad": [
+        "docs/VYUNENKO_GRAPH_THEORY.md",
+        "docs/K3_GRAPH_CATEGORY_SEMIOTIC_SYNTHESIS.md",
+        "docs/K3_HIGHER_STRUCTURES_AND_SEMANTIC_LAYERS.md"
+      ],
+      "obligations": [
+        "Define the exact topological or geometric carrier.",
+        "A graph is only a discrete relational model unless equipped with a justified geometric realization.",
+        "Prove invariance under the maps being used."
+      ]
+    },
+    {
+      "id": "LK-12",
+      "title": "Typed expression languages and proof DAG ↔ characteristica/calculus ratiocinator",
+      "status": "METHOD",
+      "leibniz": [
+        "LBN-08"
+      ],
+      "kaskad": [
+        "docs/K3_EXPRESSION_LANGUAGE.md",
+        "docs/VYUNENKO_OMEGA_FORMAL_SYSTEM.md",
+        "docs/K3_CLAIM_DEPENDENCY_GRAPH.v1.json",
+        "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md",
+        "docs/REAPER_MATHEMATICAL_FOUNDATIONS.md"
+      ],
+      "obligations": [
+        "Define syntax, typing, denotational semantics and inference rules.",
+        "Prove soundness for each implemented calculus fragment.",
+        "Do not claim universal expressivity, completeness or decidability without proof."
+      ]
+    },
+    {
+      "id": "LK-13",
+      "title": "Metrics, spectra and geometric models ↔ mathematical geometry",
+      "status": "CONDITIONAL",
+      "leibniz": [
+        "LBN-09",
+        "LBN-12"
+      ],
+      "kaskad": [
+        "docs/VYUNENKO_SCHWARZ_PLANES.md",
+        "docs/VYUNENKO_PARSEC_QUANTIZATION.md",
+        "docs/K3_STRATIFIED_MATHEMATICS.md",
+        "docs/HYPERCOMPLEX_K3_MATHEMATICS.md",
+        "docs/VYUNENKO_GRAPH_THEORY.md"
+      ],
+      "obligations": [
+        "Define the carrier space, topology, metric and regularity.",
+        "State coordinate transformations and tensorial laws.",
+        "Prove spectral or metric claims for the specified model, not by analogy."
+      ]
+    },
+    {
+      "id": "LK-14",
+      "title": "Exact combinatorial counts ↔ Leibniz's reasoning about probability and the probable",
+      "status": "CONDITIONAL",
+      "leibniz": [
+        "LBN-06",
+        "LBN-10"
+      ],
+      "kaskad": [
+        "docs/K3_MANN_WHITNEY_SPIELBERG_WHITNEY_SYNTHESIS.md",
+        "docs/K3_MWS_VERIFICATION_VECTOR.v1.json",
+        "docs/EXPERIMENTAL_EMPIRICAL_METHOD.md"
+      ],
+      "obligations": [
+        "Define the finite sample space and probability measure when a modern probability model is intended.",
+        "Separate combinatorial counting and Leibniz's logical treatment of the probable from later measure-theoretic probability.",
+        "Document sampling, independence and uncertainty assumptions; do not project modern axioms onto historical texts without an explicit reconstruction."
+      ]
+    },
+    {
+      "id": "LK-15",
+      "title": "K3-TI, sums and convergence layers ↔ integral and infinite methods",
+      "status": "CONDITIONAL",
+      "leibniz": [
+        "LBN-04",
+        "LBN-05",
+        "LBN-11"
+      ],
+      "kaskad": [
+        "docs/K3_TERMINAL_INTEGRAL_OPERATOR.md",
+        "docs/VYUNENKO_OMEGA_FORMAL_SYSTEM.md",
+        "docs/K3_STRATIFIED_MATHEMATICS.md",
+        "docs/VYUNENKO_LARGE_AND_EXTENDED_NUMBERS.md"
+      ],
+      "obligations": [
+        "Separate finite algebraic sums from infinite series and integrals.",
+        "Prove convergence and justify limit interchange.",
+        "Record the topology/norm/measure defining convergence."
+      ]
+    },
+    {
+      "id": "LK-16",
+      "title": "Ultrametrics and K3 completion ↔ continuity and infinitesimals",
+      "status": "ANALOGY",
+      "leibniz": [
+        "LBN-11"
+      ],
+      "kaskad": [
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/K3_CRT_IDEMPOTENTS_AND_INFINITE_CASCADES.md",
+        "docs/K3_COMPOSITE_RADIX_ARITHMETIC.md"
+      ],
+      "obligations": [
+        "Define the topology and its notion of convergence.",
+        "Do not identify p-adic/ultrametric infinitude with Leibnizian infinitesimals.",
+        "Any transfer requires a stated model and a theorem preserving the relevant structure."
+      ]
+    },
+    {
+      "id": "LK-17",
+      "title": "Energy and dynamic models ↔ mathematical mechanics",
+      "status": "ANALOGY",
+      "leibniz": [
+        "LBN-12"
+      ],
+      "kaskad": [
+        "docs/K3_STRATIFIED_MATHEMATICS.md",
+        "docs/K3_TERMINAL_INTEGRAL_OPERATOR.md",
+        "docs/VYUNENKO_AUDIO_MATHEMATICS.md",
+        "docs/VYUNENKO_GRAPH_THEORY.md"
+      ],
+      "obligations": [
+        "Write the precise state space and evolution equation.",
+        "Derive variational or conservation laws explicitly.",
+        "Do not infer least action or integrability from an energy-shaped expression."
+      ]
+    },
+    {
+      "id": "LK-18",
+      "title": "Exact runtimes and automated proofs ↔ symbolic calculation machinery",
+      "status": "METHOD",
+      "leibniz": [
+        "LBN-01",
+        "LBN-08"
+      ],
+      "kaskad": [
+        "docs/REFERENCE_IMPLEMENTATION.md",
+        "docs/COMPUTATIONAL_RESEARCH_ARCHITECTURE.md",
+        "docs/RESEARCH_COMPUTATIONAL_FOUNDATION.md",
+        "docs/REAPER_MATHEMATICAL_FOUNDATIONS.md"
+      ],
+      "obligations": [
+        "Prove implementation conformance to a typed specification.",
+        "Bind every result to an exact revision and execution protocol.",
+        "Keep tests, exhaustive finite checks and universal proofs distinct."
+      ]
+    },
+    {
+      "id": "LK-19",
+      "title": "Modern operator geometry and Poisson/Nijenhuis structures",
+      "status": "NO_DIRECT_BRIDGE",
+      "leibniz": [
+        "LBN-09",
+        "LBN-12"
+      ],
+      "kaskad": [
+        "docs/K3_FROBENIUS_NIJENHUIS_GEOMETRY.md",
+        "docs/KASKAD_KONYAEV_MATHEMATICAL_SYNTHESIS.md"
+      ],
+      "obligations": [
+        "Keep the modern research lineage separate from Leibniz's own mathematical claims.",
+        "Only add historical links when a source documents them.",
+        "Mathematical comparison still requires the exact modern definitions and assumptions."
+      ]
+    },
+    {
+      "id": "LK-20",
+      "title": "Independent Kaskad branches and application models",
+      "status": "NO_DIRECT_BRIDGE",
+      "leibniz": [
+        "LBN-08",
+        "LBN-12"
+      ],
+      "kaskad": [
+        "docs/DAK_SYSTEM_MATHEMATICS.md",
+        "docs/OPLAGUE_MATHEMATICAL_FOUNDATIONS.md",
+        "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+        "docs/REAPER_K3_INTEGRATION.md",
+        "docs/VYUNENKO_VENTUSAMPLE_SCOPE_MATRIX.md",
+        "docs/K3_SELF_CREATED_THEORIES_CATALOGUE.md"
+      ],
+      "obligations": [
+        "Keep the source-domain model and the software implementation separate.",
+        "Require a concrete mathematical use case before adding a bridge.",
+        "Preserve independent axioms and maturity statuses."
+      ]
+    }
+  ],
+  "formal_results": [
+    {
+      "id": "LK3-P01",
+      "title": "Unique finite K3 expansion",
+      "status": "PROOF_IN_DOCUMENT",
+      "proof_methods": [
+        "Euclidean division and maximal differing coefficient",
+        "Grouping decimal digits into triples"
+      ],
+      "sources": [
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/VYUNENKO_THEORY.md",
+        "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md"
+      ],
+      "note": "Classical positional uniqueness specialized to radix 1000; not a claim of novel arithmetic."
+    },
+    {
+      "id": "LK3-P02",
+      "title": "Injective fixed-width binary serialization of K3 groups",
+      "status": "PROOF_IN_DOCUMENT",
+      "proof_methods": [
+        "Unique partition into 10-bit chunks and reversible coefficient decoding"
+      ],
+      "sources": [
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/K3_CANONICAL_SYNTAX.md",
+        "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md"
+      ],
+      "note": "Preserves the coefficient vector, not radix-1024 numerical place values."
+    },
+    {
+      "id": "LK3-P03",
+      "title": "CRT decomposition of Z/(1000^n)",
+      "status": "CLASSICAL_IDENTITY_REDERIVED",
+      "proof_methods": [
+        "Chinese remainder theorem",
+        "Explicit complementary CRT idempotents"
+      ],
+      "sources": [
+        "docs/K3_COMPOSITE_RADIX_ARITHMETIC.md",
+        "docs/K3_CRT_IDEMPOTENTS_AND_INFINITE_CASCADES.md",
+        "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md"
+      ],
+      "note": "An exact specialization of classical CRT; the ring is not a field."
+    },
+    {
+      "id": "LK3-P04",
+      "title": "Transfer of integer combinatorial recurrences to canonical K3 codes",
+      "status": "CONDITIONAL",
+      "proof_methods": [
+        "Value-preserving transport through the canonical encoding and exact K3 operations"
+      ],
+      "sources": [
+        "docs/K3_STRATIFIED_MATHEMATICS.md",
+        "docs/K3_TENSOR_SUM_AND_PERMUTATION_INVARIANTS.md",
+        "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md"
+      ],
+      "note": "Depends on the declared preservation laws for K3 addition and multiplication."
+    },
+    {
+      "id": "LK3-P05",
+      "title": "Discrete antiderivative in the binomial basis",
+      "status": "CLASSICAL_IDENTITY_REDERIVED",
+      "proof_methods": [
+        "Pascal identity and telescoping"
+      ],
+      "sources": [
+        "docs/K3_STRATIFIED_MATHEMATICS.md",
+        "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md"
+      ],
+      "note": "Exact finite-difference identity; not the continuous integral."
+    },
+    {
+      "id": "LK3-P06",
+      "title": "Formal derivative is a derivation on Z[[x]]",
+      "status": "PROOF_IN_DOCUMENT",
+      "proof_methods": [
+        "Coefficient-wise proof of linearity and product rule"
+      ],
+      "sources": [
+        "docs/K3_STRATIFIED_MATHEMATICS.md",
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md"
+      ],
+      "note": "Uses ordinary formal power-series algebra; K3 is an exact integer coefficient encoding."
+    },
+    {
+      "id": "LK3-P07",
+      "title": "K3 encoding preserves the classical Leibniz determinant value",
+      "status": "CONDITIONAL",
+      "proof_methods": [
+        "Value preservation of signed addition and multiplication in the permutation formula"
+      ],
+      "sources": [
+        "docs/K3_TENSOR_SUM_AND_PERMUTATION_INVARIANTS.md",
+        "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+        "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md"
+      ],
+      "note": "Requires the signed integer extension and exact ring-operation contracts."
+    }
+  ],
+  "kaskad_document_inventory": [
+    {
+      "path": "docs/01-foundations/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/02-core-theory/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/03-proofs-and-theorems/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/04-algebra-and-topology/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/05-classical-crosswalk/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/06-open-problems/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/07-applied-models/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/08-computational-evidence/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/ATTRIBUTION_AND_RIGHTS.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/CHAPTER_II_CASCADE_BALANCE.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/CHUMNY_VERDICT_THEORY.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-11",
+        "LK-12",
+        "LK-15",
+        "LK-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/CLASSICAL_MATHEMATICS_CROSSWALK.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/COMPLECTOR_LOGIC_AND_PSEUDOFOUNDATIONS.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-11",
+        "LK-12",
+        "LK-15",
+        "LK-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/COMPUTATIONAL_RESEARCH_ARCHITECTURE.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/CONSTRUCTIVE_RESEARCH_ROADMAP.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/COOPERATIVE_VITRUVIAN_FORMULA_SYNTHESIS.md",
+      "role": "integral_dynamic_extension",
+      "bridge_ids": [
+        "LK-05",
+        "LK-06",
+        "LK-07",
+        "LK-08",
+        "LK-14",
+        "LK-15",
+        "LK-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/CROSS_REPOSITORY_MATHEMATICAL_SYNTHESIS_K3X.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/DAK_FORMAL_CONTRACTS.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/DAK_K3_ALIGNMENT_AND_TRACEABILITY.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/DAK_REPOSITORY_MATHEMATICAL_INVENTORY.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/DAK_SYSTEM_MATHEMATICS.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/DEVELOPMENT_STATUS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/DOCUMENTATION_GUIDE.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/ERRATA.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/EXPERIMENTAL_EMPIRICAL_METHOD.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/FRAMEWORK_MATHEMATICS.md",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/FRAMEWORK_SYSTEM.v1.json",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/GAUSS_SEA_CLAIM_REGISTRY.v1.json",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/GAUSS_SEA_THEORY.md",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/HYPERCOMPLEX_K3_MATHEMATICS.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "LK-09",
+        "LK-11",
+        "LK-13",
+        "LK-16"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/INDEPENDENT_APPROVAL_PROTOCOL.md",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/INDEX.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-09",
+        "LK-13",
+        "LK-14",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/INSTITUTE_MATHEMATICAL_GOVERNANCE_MODEL.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Newly added to the complete Kaskad documentation inventory; classification identifies possible research interfaces, not a proof of equivalence."
+    },
+    {
+      "path": "docs/JADE_ATLAS_STYLE.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K_SUFFIX_SPECULATIVE_RESEARCH_REVIEW.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_BIPRIME_GEOMETRY_AND_CARRY_LAW.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_CANONICAL_FOUNDATIONS_AND_ALGEBRA.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_CANONICAL_SYNTAX.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_CLAIM_DEPENDENCY_GRAPH.v1.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Newly added to the complete Kaskad documentation inventory; classification identifies possible research interfaces, not a proof of equivalence."
+    },
+    {
+      "path": "docs/K3_CLAIM_REGISTRY.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_COMPOSITE_RADIX_ARITHMETIC.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_COMPUTABLE_NUMBERINGS_AND_TCV_BRIDGE.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_COUNTEREXAMPLES_AND_BOUNDARIES.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_CRT_IDEMPOTENTS_AND_INFINITE_CASCADES.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_EXPRESSION_LANGUAGE.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_FIVE_FUNDAMENTAL_RULES_MATHEMATICAL_COSMOLOGY.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_FROBENIUS_NIJENHUIS_GEOMETRY.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "LK-10",
+        "LK-13",
+        "LK-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Newly added to the complete Kaskad documentation inventory; classification identifies possible research interfaces, not a proof of equivalence."
+    },
+    {
+      "path": "docs/K3_GRAPH_CATEGORY_SEMIOTIC_SYNTHESIS.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_HIGHER_STRUCTURES_AND_SEMANTIC_LAYERS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_INTEGER_MULTIPLICITY_AUDIT.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_INTEGER_MULTIPLICITY_EVIDENCE_STANDARD.md",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_INTEGER_MULTIPLICITY_EVIDENCE.v1.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_MANN_WHITNEY_SPIELBERG_WHITNEY_SYNTHESIS.md",
+      "role": "integral_dynamic_extension",
+      "bridge_ids": [
+        "LK-05",
+        "LK-06",
+        "LK-07",
+        "LK-08",
+        "LK-14",
+        "LK-15",
+        "LK-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_MATHEMATICAL_FOUNDATIONS_AND_4685_INSTANCES.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_MWS_VERIFICATION_VECTOR.v1.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_NEGATIVE_TENDENCIES_AND_DEFECT_CASCADE.md",
+      "role": "integral_dynamic_extension",
+      "bridge_ids": [
+        "LK-05",
+        "LK-06",
+        "LK-07",
+        "LK-08",
+        "LK-14",
+        "LK-15",
+        "LK-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_NUMBERING_COLLAPSE_VERTEX_CONTROL_AND_PSEUDONULLS.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_NUMERATIVE_SEMANTICS.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_ORIGINAL_CASCADE_FORMULAS.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_PARADIGMATIC_EROSION_METATHEORY.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_POSITIONAL_DISTINCTION_AND_DIRECTED_COMPOSITION.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_PRODUCT_DECOMPOSITION.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "LK-09",
+        "LK-11",
+        "LK-13",
+        "LK-16"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_REFERENCE_VECTORS.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_REVERSE_CURSED_ROOT.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-11",
+        "LK-12",
+        "LK-15",
+        "LK-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_RIGHT_ZERO_WORD_OPERATOR_THEORY.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-11",
+        "LK-12",
+        "LK-15",
+        "LK-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_SCIENTIFIC_CONSOLIDATION.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_SELF_CREATED_THEORIES_CATALOGUE.md",
+      "role": "research_candidates",
+      "bridge_ids": [
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_SELF_CREATED_THEORIES.v1.json",
+      "role": "research_candidates",
+      "bridge_ids": [
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_STRATIFIED_MATHEMATICS.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "LK-09",
+        "LK-11",
+        "LK-13",
+        "LK-16"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_STRUCTURAL_SEMANTICS_AND_ORDERED_SUMS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_SYMMETRIC_ANNIHILATION_THEORY.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-11",
+        "LK-12",
+        "LK-15",
+        "LK-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_TENSOR_SUM_AND_PERMUTATION_INVARIANTS.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "LK-09",
+        "LK-11",
+        "LK-13",
+        "LK-16"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/K3_TERMINAL_INTEGRAL_OPERATOR.md",
+      "role": "integral_dynamic_extension",
+      "bridge_ids": [
+        "LK-05",
+        "LK-06",
+        "LK-07",
+        "LK-08",
+        "LK-14",
+        "LK-15",
+        "LK-17"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/KASKAD_3X_UPLIFT_v1.1.md",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/KASKAD_CENTRAL_CONSOLIDATION.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/KASKAD_FORMULA_DEEPENING_STANDARD_KFDS13.md",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/KASKAD_INSTITUTE_CHARTER.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/KASKAD_KONYAEV_CROSSWALK.v1.json",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "LK-13",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Newly added to the complete Kaskad documentation inventory; classification identifies possible research interfaces, not a proof of equivalence."
+    },
+    {
+      "path": "docs/KASKAD_KONYAEV_MATHEMATICAL_SYNTHESIS.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "LK-09",
+        "LK-10",
+        "LK-11",
+        "LK-13",
+        "LK-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Newly added to the complete Kaskad documentation inventory; classification identifies possible research interfaces, not a proof of equivalence."
+    },
+    {
+      "path": "docs/KASKAD_RECIPROCAL_STRENGTHENING_PROGRAM.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Newly added to the complete Kaskad documentation inventory; classification identifies possible research interfaces, not a proof of equivalence."
+    },
+    {
+      "path": "docs/KASKAD_REFLEXIVE_UNIFIED_ARCHITECTURE.md",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/KASKAD_SENIOR_FORMULA_SPEC_v1.0.md",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/KTP_1000_NOTATION.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/LANGUAGE_REGISTER.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/MATHEMATICAL_CLOSURE_PROTOCOL.md",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/MATHEMATICAL_DOMAIN_ARCHITECTURE.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/MATHEMATICAL_FOUNDATIONS_REFERENCE.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/MATHEMATICAL_GLOSSARY.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/OMEGA_CLAIM_REGISTRY.v1.json",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/OPLAGUE_K3_MODEL.v1.json",
+      "role": "applied_model",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/OPLAGUE_MATHEMATICAL_FOUNDATIONS.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/OPLAGUE_TO_K3_CROSSWALK.md",
+      "role": "applied_model",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/PNO_GITHUB_ADMIN_SETUP.md",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_MAP.v1.json",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/PYTYRE_AUTOMATED_THEORY_EVOLUTION.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/PYTYRE_SIX_REPOSITORY_AUTOMATION_ROADMAP.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/README.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-09",
+        "LK-13",
+        "LK-14",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/REAPER_K3_INTEGRATION.md",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-12",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/REAPER_MATHEMATICAL_FOUNDATIONS.md",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-12",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/REAPER_MATHEMATICAL_SOURCE_REGISTER.json",
+      "role": "applied_compute",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-12",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/REAPER_PYTYLIKI_COMPUTATION_BOUNDARY.md",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/REAPER_PYTYLIKI_MIGRATION_2026-11.md",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": "docs/REFERENCE_IMPLEMENTATION.md",
+      "role": "machine_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/REPOSITORY_ARCHITECTURE.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/REPOSITORY_STRUCTURE_PROFILE.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/RESEARCH_COMPUTATIONAL_FOUNDATION.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/RESEARCH_MATURITY_AND_RECOGNITION_PATH.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/RESEARCH_PLATFORM_ROADMAP.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/RESEARCH_RECORD_TEMPLATE.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/roadmap.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/SCIENTIFIC_MATHEMATICAL_DOCUMENTATION_STANDARD.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/SCIENTIFIC_QUALITY_IMPLEMENTATION_PLAN.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/SCIENTIFIC_REVIEW_GATE.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/SCIENTIFIC_REVIEW_GATE.v1.json",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/status-and-scope.md",
+      "role": "navigation",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/superpowers/plans/2026-11-28-k3-scientific-consolidation.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/superpowers/specs/2026-11-28-k3-scientific-consolidation-design.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/SWISS_RESEARCH_ALIGNMENT.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/THEORY_DEVELOPMENT_RULES.md",
+      "role": "methodology_governance",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/TOPK_TOTAL_ANNIHILATION_THEORY.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-11",
+        "LK-12",
+        "LK-15",
+        "LK-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_APPLIED_MATHEMATICAL_ATLAS.md",
+      "role": "crosswalk_reference",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_AUDIO_CATALOGUE.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "LK-05",
+        "LK-13",
+        "LK-15",
+        "LK-17",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_AUDIO_MATHEMATICS.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "LK-05",
+        "LK-13",
+        "LK-15",
+        "LK-17",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_AUTOMATION_SETUP.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_COGNITIVE_FUNCTIONS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_ECOSYSTEM_SYNC.v1.json",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_EXPANSION_PROGRAM.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_EXTENSION_PRINCIPLES.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_GRAPH_THEORY.md",
+      "role": "graph_category_semantics",
+      "bridge_ids": [
+        "LK-11",
+        "LK-12",
+        "LK-18"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_K3_AUDIO_BRIDGE.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "LK-05",
+        "LK-13",
+        "LK-15",
+        "LK-17",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_LARGE_AND_EXTENDED_NUMBERS.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_OMEGA_FORMAL_SYSTEM.md",
+      "role": "operator_logic_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-11",
+        "LK-12",
+        "LK-15",
+        "LK-19"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_ORDERED_CASCADE_ARITHMETIC.md",
+      "role": "canonical_arithmetic",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02",
+        "LK-03",
+        "LK-04",
+        "LK-09",
+        "LK-10",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_PARSEC_QUANTIZATION.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "LK-09",
+        "LK-11",
+        "LK-13",
+        "LK-16"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_SCHWARZ_PLANES.md",
+      "role": "tensor_geometry_extension",
+      "bridge_ids": [
+        "LK-09",
+        "LK-11",
+        "LK-13",
+        "LK-16"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_THEORY.md",
+      "role": "research_extension",
+      "bridge_ids": [
+        "LK-06",
+        "LK-07",
+        "LK-09",
+        "LK-11",
+        "LK-12",
+        "LK-13",
+        "LK-15",
+        "LK-16",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_VENTUSAMPLE_PROVENANCE.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "LK-05",
+        "LK-13",
+        "LK-15",
+        "LK-17",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_VENTUSAMPLE_SCOPE_MATRIX.md",
+      "role": "applied_signal_model",
+      "bridge_ids": [
+        "LK-05",
+        "LK-13",
+        "LK-15",
+        "LK-17",
+        "LK-18",
+        "LK-20"
+      ],
+      "coverage": "indexed_and_classified",
+      "note": "Role inherited from the existing full-corpus Kaskad crosswalk; bridge IDs indicate a review route, not a theorem or a claim of historical equivalence."
+    },
+    {
+      "path": "docs/VYUNENKO_ZERO_INTEGER_THEOREM.md",
+      "bridge_ids": [
+        "LK-01",
+        "LK-02"
+      ]
+    }
+  ],
+  "support_artifact_inventory": [
+    {
+      "path": ".github/AUTO_MERGE_OMEGA.md",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/auto-merge-omega-policy.v1.json",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/auto-merge-omega.sh",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/scripts/pno-independent-review.mjs",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/scripts/pno-independent-review.test.mjs",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/workflows/book-preflight.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/foundation-validation.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/framework-mathematics-validation.yml",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/workflows/gauss-sea-validation.yml",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/workflows/independent-review-gate.yml",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/workflows/integer-multiplicity-validation.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/k3-claim-graph.yml",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/workflows/k3-contract-validation.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/kaskad-konyaev-crosswalk.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/nijenhuis-research.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/omega-framework-validation.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/repository-structure.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/scientific-review-gate.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".github/workflows/verified-auto-merge.yml",
+      "bridge_ids": []
+    },
+    {
+      "path": ".github/workflows/vyunenko-ecosystem-sync.yml",
+      "role": "ci_and_workflows",
+      "bridge_ids": [
+        "LK-18",
+        "LK-20"
+      ]
+    },
+    {
+      "path": ".gitignore",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "assets/kaskad-jade-atlas.svg",
+      "role": "visual_identity",
+      "bridge_ids": []
+    },
+    {
+      "path": "assets/kaskad-mathematical-universe.svg",
+      "bridge_ids": []
+    },
+    {
+      "path": "AUTHORS.md",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "book/CONTENTS.md",
+      "role": "book_and_editorial_pipeline",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "book/edition.v1.json",
+      "role": "book_and_editorial_pipeline",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "book/edition.v1.schema.json",
+      "role": "book_and_editorial_pipeline",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "book/EDITORIAL_CHARTER.md",
+      "role": "book_and_editorial_pipeline",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "book/README.md",
+      "role": "book_and_editorial_pipeline",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "book/ROADMAP.md",
+      "role": "book_and_editorial_pipeline",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "CITATION.bib",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "CITATION.cff",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "engineering-evolution.v1.json",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "formal/README.md",
+      "role": "formalization_status",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "independent-review-policy.v1.json",
+      "bridge_ids": []
+    },
+    {
+      "path": "LICENSE",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "project-contract.json",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "pyproject.toml",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "quality-computation.json",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "quality-mathematics.json",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "README.en.md",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "README.md",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "README.uk.md",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "README.zh-CN.md",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "research/nijenhuis/CLAIM_REGISTRY.json",
+      "role": "independent_research_workbench",
+      "bridge_ids": [
+        "LK-13",
+        "LK-19"
+      ]
+    },
+    {
+      "path": "research/nijenhuis/README.md",
+      "role": "independent_research_workbench",
+      "bridge_ids": [
+        "LK-13",
+        "LK-19"
+      ]
+    },
+    {
+      "path": "research/nijenhuis/requirements.txt",
+      "role": "independent_research_workbench",
+      "bridge_ids": [
+        "LK-13",
+        "LK-19"
+      ]
+    },
+    {
+      "path": "research/nijenhuis/RESEARCH_ROADMAP.md",
+      "role": "independent_research_workbench",
+      "bridge_ids": [
+        "LK-13",
+        "LK-19"
+      ]
+    },
+    {
+      "path": "research/nijenhuis/SOURCES.md",
+      "role": "independent_research_workbench",
+      "bridge_ids": [
+        "LK-13",
+        "LK-19"
+      ]
+    },
+    {
+      "path": "research/nijenhuis/symbolic.py",
+      "role": "independent_research_workbench",
+      "bridge_ids": [
+        "LK-13",
+        "LK-19"
+      ]
+    },
+    {
+      "path": "research/nijenhuis/tests/test_symbolic.py",
+      "role": "independent_research_workbench",
+      "bridge_ids": [
+        "LK-13",
+        "LK-19"
+      ]
+    },
+    {
+      "path": "schemas/gauss-sea-claim-registry.v1.schema.json",
+      "bridge_ids": []
+    },
+    {
+      "path": "schemas/independent-review-policy.v1.schema.json",
+      "bridge_ids": []
+    },
+    {
+      "path": "schemas/k3-claim-dependency-graph.v1.schema.json",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "schemas/k3-claim-registry.v1.schema.json",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "schemas/k3-integer-multiplicity-evidence.v1.schema.json",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "schemas/k3-reference-vectors.v1.schema.json",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "schemas/k3-self-created-theories.v1.schema.json",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "schemas/kaskad-framework-system.v1.schema.json",
+      "bridge_ids": []
+    },
+    {
+      "path": "schemas/kaskad-konyaev-crosswalk.v1.schema.json",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "schemas/omega-claim-registry.v1.schema.json",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "schemas/oplage-k3-model.v1.schema.json",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "schemas/README.md",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "schemas/scientific-review-gate.v1.schema.json",
+      "role": "machine_readable_contracts",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/generate-k3-claim-dependency-graph.mjs",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/README.md",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/sync_vyunenko_docs.mjs",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/validate_book_edition.mjs",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/validate_k3_claim_graph.py",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/validate-foundation.mjs",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/validate-framework-mathematics.mjs",
+      "bridge_ids": []
+    },
+    {
+      "path": "scripts/validate-gauss-sea.mjs",
+      "bridge_ids": []
+    },
+    {
+      "path": "scripts/validate-integer-multiplicity-evidence.mjs",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/validate-k3-contract.mjs",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/validate-kaskad-konyaev-crosswalk.mjs",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/validate-omega-framework.mjs",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/validate-scientific-review-gate.mjs",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "scripts/verify_repository_structure.sh",
+      "role": "validation_and_automation",
+      "bridge_ids": [
+        "LK-18"
+      ]
+    },
+    {
+      "path": "SECURITY.md",
+      "role": "root_governance_and_localization",
+      "bridge_ids": [
+        "LK-20"
+      ]
+    },
+    {
+      "path": "src/kaskad_k3/__init__.py",
+      "role": "reference_implementation",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "src/kaskad_k3/core.py",
+      "role": "reference_implementation",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "src/kaskad_k3/right_zero_words.py",
+      "role": "reference_implementation",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "src/kaskad_k3/terminal.py",
+      "role": "reference_implementation",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "tests/framework-mathematics.test.mjs",
+      "bridge_ids": []
+    },
+    {
+      "path": "tests/README.md",
+      "role": "computational_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "tests/test_core.py",
+      "role": "computational_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "tests/test_k3_claim_graph.py",
+      "bridge_ids": [
+        "LK-12",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "tests/test_right_zero_words.py",
+      "role": "computational_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "tests/test_terminal.py",
+      "role": "computational_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "tests/test_vectors.py",
+      "role": "computational_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    },
+    {
+      "path": "tests/vectors/k3-vectors.json",
+      "role": "computational_evidence",
+      "bridge_ids": [
+        "LK-01",
+        "LK-18"
+      ]
+    }
+  ],
+  "generated_outputs": [
+    "docs/LEIBNIZ_KASKAD_MATHEMATICAL_SYNTHESIS.md",
+    "docs/LEIBNIZ_KASKAD_CROSSWALK.v1.json",
+    "schemas/leibniz-kaskad-crosswalk.v1.schema.json",
+    "scripts/validate-leibniz-kaskad-crosswalk.mjs",
+    ".github/workflows/leibniz-kaskad-crosswalk.yml"
+  ]
+}

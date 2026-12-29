@@ -1,0 +1,47 @@
+name: Validate Auto-Merge Policy
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/auto-merge-omega.sh"
+      - ".github/auto-merge-omega-policy.v1.json"
+      - ".github/AUTO_MERGE_OMEGA.md"
+      - ".github/workflows/verified-auto-merge.yml"
+      - ".github/workflows/validate-auto-merge-policy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate shell syntax and policy schema
+        run: |
+          set -euo pipefail
+          bash -n .github/auto-merge-omega.sh
+          jq -e '
+            .schema_version == 1 and
+            .base_branch == "main" and
+            .merge_method == "squash" and
+            .require_human_approval == true and
+            .require_current_head_approval == true and
+            .require_resolved_review_threads == true and
+            (.required_workflows | type == "array" and length > 0)
+          ' .github/auto-merge-omega-policy.v1.json >/dev/null
+      - name: Ensure privileged controller is not triggered by pull requests
+        run: |
+          set -euo pipefail
+          if grep -Eq '^  pull_request:' .github/workflows/verified-auto-merge.yml; then
+            echo "Privileged auto-merge workflow must not subscribe to pull_request."
+            exit 1
+          fi
+          grep -q "github.event.pull_request.head.repo.full_name == github.repository" .github/workflows/verified-auto-merge.yml

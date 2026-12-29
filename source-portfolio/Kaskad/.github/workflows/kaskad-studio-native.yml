@@ -1,0 +1,83 @@
+name: Kaskad Studio Native Desktop
+
+on:
+  push:
+    paths:
+      - "CMakeLists.txt"
+      - "native/studio/**"
+      - "native/research_workbench/**"
+      - "native/function_access/**"
+      - "native/research_search/**"
+      - ".github/workflows/kaskad-studio-native.yml"
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "native/studio/**"
+      - "native/research_workbench/**"
+      - "native/function_access/**"
+      - "native/research_search/**"
+      - ".github/workflows/kaskad-studio-native.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable-c11:
+    name: Portable catalogs and C11 repository contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure native targets
+        run: cmake -S . -B build/native -DCMAKE_BUILD_TYPE=Release
+      - name: Build all portable native targets
+        run: cmake --build build/native --parallel 2
+      - name: Run all native CTest suites
+        run: ctest --test-dir build/native --output-on-failure
+      - name: Test Studio catalogs
+        run: ctest --test-dir build/native/native/studio --output-on-failure
+      - name: Test Workbench catalogs
+        run: ctest --test-dir build/native/native/research_workbench --output-on-failure
+      - name: Test function registry
+        run: ctest --test-dir build/native/native/function_access --output-on-failure
+      - name: Test native search
+        run: ctest --test-dir build/native/native/research_search --output-on-failure
+
+  windows-desktop:
+    name: Windows x64 native Studio executable
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure MSVC x64
+        run: cmake -S . -B build/native -A x64
+      - name: Build all native repository targets
+        run: cmake --build build/native --config Release --parallel 2
+      - name: Run all native repository CTest suites
+        run: ctest --test-dir build/native -C Release --output-on-failure
+      - name: Run Studio native contract tests
+        run: ctest --test-dir build/native/native/studio -C Release --output-on-failure
+      - name: Run Workbench native tests
+        run: ctest --test-dir build/native/native/research_workbench -C Release --output-on-failure
+      - name: Run Function Access tests
+        run: ctest --test-dir build/native/native/function_access -C Release --output-on-failure
+      - name: Run Search tests
+        run: ctest --test-dir build/native/native/research_search -C Release --output-on-failure
+      - name: Install native Studio
+        run: cmake --install build/native --config Release --prefix dist/kaskad-studio
+      - name: Package Windows x64 application
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/kaskad-studio/kaskad_studio.exe")) {
+            throw "kaskad_studio.exe was not installed"
+          }
+          Copy-Item "native/studio/README.md" "dist/kaskad-studio/README.md"
+          Compress-Archive -Path "dist/kaskad-studio/*" -DestinationPath "dist/Kaskad-Studio-windows-x64.zip" -Force
+      - name: Upload Windows x64 Studio artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kaskad-Studio-windows-x64
+          path: dist/Kaskad-Studio-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30

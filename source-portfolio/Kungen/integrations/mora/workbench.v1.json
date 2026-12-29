@@ -1,0 +1,51 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/mora-workbench.v1.schema.json",
+  "schema": "mora.workbench.v1",
+  "version": 1,
+  "id": "kungen",
+  "project": "Ivan-VHS/Kungen",
+  "repository": "https://github.com/Ivan-VHS/Kungen",
+  "display_name": "Kungen Digital Handbook",
+  "summary": "Offline educational handbook surface for curriculum navigation, technique references, training material and revision context.",
+  "kind": "curriculum_handbook",
+  "surface": {
+    "mode": "panel_only",
+    "entrypoint": null,
+    "default_view": "curriculum_index"
+  },
+  "theme": {
+    "theme_environment": "MORA_THEME_MODE",
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "inherits_shell_tokens": true,
+    "supports_reduced_motion": true,
+    "visual_reference": "warm_boutique_editorial",
+    "visual_reference_status": "design_target_only"
+  },
+  "policy": {
+    "local_only": true,
+    "network_access": false,
+    "external_process_launch": false,
+    "auto_execute": false,
+    "writes": "read_only"
+  },
+  "capabilities": [
+    "curriculum-browsing",
+    "technique-reference-navigation",
+    "training-material-review",
+    "offline-handbook-navigation",
+    "revision-context-review"
+  ],
+  "constraints": [
+    "Kungen source documents remain authoritative for curriculum text, attribution and revision history.",
+    "Mora provides offline browsing only; it does not assess technique or replace qualified instruction.",
+    "The curriculum is a modern authorial synthesis and must not be represented as an official historical lineage or affiliation.",
+    "No remote content loading or external process execution is enabled in this panel."
+  ],
+  "maturity": {
+    "status": "specified",
+    "verification_status": "not_run"
+  }
+}

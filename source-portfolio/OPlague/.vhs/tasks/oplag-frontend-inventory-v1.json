@@ -1,0 +1,15 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "oplag-frontend-inventory-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "language-engineering",
+  "primary_language": "python",
+  "selected_languages": [
+    "python",
+    "oplag",
+    "json",
+    "markdown"
+  ],
+  "rationale": "Extend the OPLAG static manifest compiler with bounded, deterministic frontend source inventory metadata while keeping OPL and OPLAG separate and preserving the read-only non-execution boundary."
+}

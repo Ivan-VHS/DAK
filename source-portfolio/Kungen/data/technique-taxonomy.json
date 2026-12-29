@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "system": "KUNGEN",
+  "method_standard": "THE QUIET FORM",
+  "status": "draft_for_instructor_validation",
+  "principles": [
+    "kihon_precedes_renkei",
+    "Shotokan_remains_the_technical_and_educational_backbone",
+    "minimum_unnecessary_amplitude_without_losing_mechanics",
+    "low_travel_is_contextual_not_a_forced_deep_stance",
+    "short_diagonal_steps_change_position_without_twisting_a_fixed_knee",
+    "boxing_and_muay_thai_are_supporting_sources_not_replacements_for_the_core",
+    "every_action_has_a_controlled_return_and_zanshin"
+  ],
+  "domains": [
+    {
+      "id": "KUN-ST",
+      "key": "stance_and_guard",
+      "name_ru": "Стойки и защитные положения",
+      "includes": [
+        "dachi",
+        "kamae",
+        "weight_distribution",
+        "ready_position"
+      ]
+    },
+    {
+      "id": "KUN-TS",
+      "key": "hand_strikes",
+      "name_ru": "Прямые удары руками",
+      "includes": [
+        "oi-zuki",
+        "gyaku-zuki",
+        "kizami-zuki",
+        "ura-zuki"
+      ]
+    },
+    {
+      "id": "KUN-UC",
+      "key": "other_hand_strikes",
+      "name_ru": "Другие ударные формы рук",
+      "includes": [
+        "uraken-uchi",
+        "shuto-uchi",
+        "empi-uchi",
+        "teisho"
+      ]
+    },
+    {
+      "id": "KUN-UK",
+      "key": "defense_and_redirection",
+      "name_ru": "Защитные и отводящие действия",
+      "includes": [
+        "uke",
+        "barai",
+        "nagashi-uke",
+        "protective_frame"
+      ]
+    },
+    {
+      "id": "KUN-GR",
+      "key": "leg_strikes",
+      "name_ru": "Удары ногами",
+      "includes": [
+        "mae-geri",
+        "yoko-geri",
+        "mawashi-geri",
+        "ushiro-geri"
+      ]
+    },
+    {
+      "id": "KUN-MV",
+      "key": "locomotion_and_body_movement",
+      "name_ru": "Перемещения и работа корпуса",
+      "includes": [
+        "ashi-sabaki",
+        "tai-sabaki",
+        "short_diagonal_step",
+        "stance_transition",
+        "controlled_turn"
+      ]
+    },
+    {
+      "id": "KUN-DT",
+      "key": "distance_timing_and_attention",
+      "name_ru": "Дистанция, тайминг и внимание",
+      "includes": [
+        "maai",
+        "rhythm",
+        "initiative",
+        "zanshin",
+        "visual_tracking"
+      ]
+    },
+    {
+      "id": "KUN-PT",
+      "key": "partner_interaction",
+      "name_ru": "Партнёрское взаимодействие",
+      "includes": [
+        "consented_contact",
+        "range_boundary",
+        "pad_drill",
+        "controlled_distance"
+      ]
+    },
+    {
+      "id": "KUN-UKM",
+      "key": "falling_and_throwing",
+      "name_ru": "Падения и бросковые основы",
+      "includes": [
+        "ukemi",
+        "nage-waza",
+        "kuzushi"
+      ],
+      "access": "instructor_only_mats"
+    }
+  ],
+  "curriculum_layers": [
+    {
+      "id": "kihon",
+      "purpose": "single techniques, posture, trajectory and return"
+    },
+    {
+      "id": "renkei",
+      "purpose": "authored compact combinations and transitions; all components resolve to known techniques or movement primitives"
+    },
+    {
+      "id": "kata",
+      "purpose": "formal kata sequences; traditional forms are not renamed"
+    },
+    {
+      "id": "bunkai",
+      "purpose": "contextual study of kata movement, with uncertainty and safety boundaries"
+    },
+    {
+      "id": "kumite",
+      "purpose": "progressive, consensual partner practice"
+    },
+    {
+      "id": "kuse",
+      "purpose": "turning and angular movement; not merged into linear Renkei identifiers"
+    },
+    {
+      "id": "torikomu",
+      "purpose": "footwork, line change and spatial position"
+    },
+    {
+      "id": "motaseta",
+      "purpose": "separate partner-contact and close-range boundary module"
+    },
+    {
+      "id": "shinsa",
+      "purpose": "assessment of control, repeatability, distance and quality"
+    }
+  ],
+  "naming": {
+    "canonical_combination_term": "Renkei",
+    "legacy_identifiers": "F-01..F-50 and X-01..X-50 remain stable references",
+    "legacy_public_label": "The former 'Feathers/Перья' label is archival only; it is not a separate current method branch.",
+    "japanese_terms": "Use only where common meaning is verified; author-created Kungen labels must be marked as such."
+  },
+  "statuses": [
+    "candidate",
+    "instructor_review",
+    "approved_for_solo",
+    "approved_for_pad",
+    "approved_for_partner"
+  ],
+  "access_profiles": [
+    {
+      "id": "S",
+      "name": "solo_non_contact",
+      "rule": "shadow practice at comfortable range, no hard contact and no maximum effort"
+    },
+    {
+      "id": "I",
+      "name": "instructor_and_equipment",
+      "rule": "in-person validation; pad or shield only when specified"
+    },
+    {
+      "id": "P",
+      "name": "partner_supervised",
+      "rule": "explicit consent, qualified instructor, suitable mats/equipment and stop command"
+    },
+    {
+      "id": "IO",
+      "name": "instructor_only",
+      "rule": "not a home-practice instruction; supervised specialist progression only"
+    }
+  ],
+  "unique_kungen_signature_candidates": [
+    {
+      "id": "SIG-01",
+      "name": "THE QUIET FORM",
+      "description": "quiet start, minimum unnecessary movement, clear line, efficient effort, controlled stop and balanced return",
+      "status": "method_standard"
+    },
+    {
+      "id": "SIG-02",
+      "name": "short diagonal micro-step",
+      "description": "small change of position rather than a long crossing step; keep foot-knee direction aligned",
+      "status": "method_principle"
+    },
+    {
+      "id": "SIG-03",
+      "name": "side-line fist action",
+      "description": "Kungen-authored side-line fist form; do not assign a Japanese historical name without technical and terminology review",
+      "status": "candidate_requires_instructor_validation"
+    },
+    {
+      "id": "SIG-04",
+      "name": "lead-leg direct kick module",
+      "description": "controlled mae-geri with explicit chamber, extension, retraction and stable placement",
+      "status": "candidate_requires_instructor_validation"
+    },
+    {
+      "id": "SIG-05",
+      "name": "support-leg pivot / ura-mawashi relationship",
+      "description": "advanced coordination study only; separate from the basic lead-leg kick and validate support-foot pivot, balance, range and stop condition in person",
+      "status": "instructor_only_candidate"
+    },
+    {
+      "id": "SIG-06",
+      "name": "boxing and Muay Thai support grammar",
+      "description": "selected guard, short hand combinations, rhythm and kicking coordination may enrich Renkei without replacing the Shotokan backbone",
+      "status": "supporting_source_not_lineage_claim"
+    }
+  ]
+}

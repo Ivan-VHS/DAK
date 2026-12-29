@@ -1,0 +1,79 @@
+{
+  "schema": "ivhs.application-consolidation.v1",
+  "project": "Kungen",
+  "status": "contract-added; implementation remains gated by source and test evidence",
+  "product_boundary": "Kungen is an authorial karate school and teaching corpus. Its unified product should feel like one coherent dojo curriculum and learning publication while preserving the distinction between historical sources, school doctrine and original authored material.",
+  "application_shape": [
+    {
+      "owner": "Canonical school doctrine",
+      "responsibility": "The Okinawan New-School Shotokan standard defines identity, technical core, terminology and maturity boundaries."
+    },
+    {
+      "owner": "Curriculum model",
+      "responsibility": "Kihon, kata, bunkai and kumite are the main learning pillars; Feathers is the authored combination library within that curriculum."
+    },
+    {
+      "owner": "Technique data",
+      "responsibility": "Technique records carry name, Japanese term where verified, purpose, mechanics, safety notes, prerequisites and source/authorship status."
+    },
+    {
+      "owner": "Publication layer",
+      "responsibility": "MkDocs pages, templates, diagrams, lesson cards and media assets are views of canonical curriculum records."
+    },
+    {
+      "owner": "Teaching workflow",
+      "responsibility": "Lesson progression, partner-work prerequisites and review criteria connect the corpus into a teachable programme."
+    }
+  ],
+  "canonical_workflows": [
+    "Select curriculum pillar and learner stage.",
+    "Study a single technique or principle with its verified terminology and source status.",
+    "Move from kihon to kata/bunkai explanation and then to appropriately controlled partner practice.",
+    "Use Feathers as compact authored combinations, without replacing standalone technique training.",
+    "Review the lesson through explicit technical, safety and understanding criteria; publish only reviewed material."
+  ],
+  "shared_contracts": [
+    "Separate historical Okinawan/Shotokan facts, general terminology and Kungen-authored techniques; never imply an unverified lineage or official affiliation.",
+    "Japanese terms and kanji must be verified; katakana phonetic rendering of KUNGEN is not presented as a dictionary translation.",
+    "Technique and combination records use stable IDs and explicit prerequisites, teaching intent and safety boundaries.",
+    "The canonical doctrine outranks derivative templates, media cards and website copies.",
+    "Curriculum sequence prioritizes single technique quality before a limited, well-selected combination catalogue."
+  ],
+  "entrypoints": [
+    "`mkdocs.yml` — learning-site configuration.",
+    "`docs/` — canonical doctrine, methodology, technique library, kata/bunkai and Feathers material.",
+    "`data/` — structured learning content.",
+    "`templates/` and `tools/` — publishing assets and support tooling."
+  ],
+  "state_and_lifecycle": "Curriculum source records are versioned. Published pages and graphics are generated or reviewed projections. Learner progress, if later introduced, remains separate from the method corpus and never rewrites technique definitions.",
+  "diagnostics": "Flag missing prerequisites, unverified Japanese text, duplicate technique IDs, conflicting doctrine, absent source attribution and incomplete safety notes. Block publication when an authorial technique is mislabelled as historical.",
+  "security_boundary": "Teaching materials must distinguish controlled practice from unrestricted application. Do not add unsafe partner drills or present a technical description as medical/legal advice. Keep source rights and authorship clear.",
+  "verification_baseline": [
+    "Validate MkDocs configuration and build the site.",
+    "Run repository tools against structured technique/catalog records.",
+    "Check unique IDs, terminology provenance, prerequisite references and curriculum ordering.",
+    "Review historical statements and Japanese terms separately from authorial material.",
+    "Review every partner-work lesson for progression, control and safety notes."
+  ],
+  "unqualified_capabilities": [
+    "A claim of ancient lineage, official JKA affiliation or direct transmission without evidence.",
+    "Replacing kihon/kata with large combination lists.",
+    "Treating media templates as canonical doctrine.",
+    "Publishing unverified kanji as the official translation of KUNGEN."
+  ],
+  "implementation_sequence": [
+    "Build one structured curriculum index that points to canonical doctrine and technique records.",
+    "Connect Kihon, Kata/Bunkai, Kumite and Feathers through prerequisites and progression links.",
+    "Generate navigation, lesson pages and visual templates from stable content IDs rather than copy-paste duplication.",
+    "Add a publishing validator for terminology, source status, duplicate IDs, links and safety notes.",
+    "Add lesson-level conformance reviews before publishing updates to the learning site."
+  ],
+  "acceptance": {
+    "single_owner_per_operation": true,
+    "versioned_request_result_contract": true,
+    "deterministic_errors": true,
+    "explicit_state_and_effects": true,
+    "module_and_end_to_end_tests": true,
+    "no_unverified_backend_parity": true
+  }
+}

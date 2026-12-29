@@ -1,0 +1,350 @@
+name: Pytyliki Cross-Platform Desktop Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["README*", "docs/**"]
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/**"
+      - "desktop/**"
+      - "tests/**"
+      - ".github/workflows/desktop-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pytyliki-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Windows x64 Pytyliki Workbench
+    runs-on: windows-2022
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Configure C11 release build and native regression tests
+        run: cmake -S . -B build -DBUILD_TESTING=ON
+      - name: Build native Workbench CLI and path-policy tests
+        run: cmake --build build --config Release --target pytyliki-workbench-cli pytyliki-project-path-policy-tests --parallel
+      - name: Run native path-policy and desktop adapter tests
+        run: ctest --test-dir build -C Release -R "native-project-path-policy-v1|native-control-center-adapter-v1" --output-on-failure
+      - name: Verify desktop CLI profile and bounded suite
+        shell: pwsh
+        run: |
+          $cli = "build/Release/pytyliki-workbench-cli.exe"
+          $profileText = & $cli --profile --json
+          if ($LASTEXITCODE -ne 0) { throw "Processor profile command failed." }
+          $profile = ($profileText -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop
+          if ($profile.schema -ne "pytyliki.report.v1" -or -not $profile.profile.architecture) { throw "Processor profile JSON did not satisfy its schema contract." }
+          $suiteText = & $cli --suite --repeat 3 --json
+          if ($LASTEXITCODE -ne 0) { throw "Bounded processor suite failed." }
+          $suite = ($suiteText -join [Environment]::NewLine) | ConvertFrom-Json -ErrorAction Stop
+          if ($suite.schema -ne "pytyliki.report.v1" -or $suite.suite.measured_runs -ne 3 -or $suite.suite.integrity_ok -ne $true) { throw "Measurement suite JSON did not satisfy its report contract." }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Verify native UI theme and token parity
+        run: python -m unittest tests.test_pytyliki_native_theme
+      - name: Install desktop packager
+        run: python -m pip install --disable-pip-version-check --upgrade pyinstaller
+      - name: Package desktop workbench with native CLI
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/Release/pytyliki-workbench-cli.exe;bin" --add-data "control-center/catalog.json;control-center" desktop/pytyliki_desktop.py
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller packaging failed." }
+      - name: Verify frozen desktop package
+        shell: pwsh
+        run: |
+          $smoke = Start-Process -FilePath "dist/Pytyliki-Workbench.exe" -ArgumentList "--smoke-test" -PassThru -Wait
+          if ($smoke.ExitCode -ne 0) { throw "Frozen desktop package smoke test failed (exit $($smoke.ExitCode))." }
+      - name: Prepare IVHS v1 application package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/package/bin | Out-Null
+          Copy-Item dist/Pytyliki-Workbench.exe dist/package/
+          Copy-Item build/Release/pytyliki-workbench-cli.exe dist/package/bin/
+          Copy-Item README.md dist/package/
+          Copy-Item LICENSE dist/package/
+          Compress-Archive -Path dist/package/* -DestinationPath Pytyliki-Workbench-windows-x64.zip -Force
+      - name: Attest Windows workbench package
+        uses: actions/attest@v4
+        with:
+          subject-path: Pytyliki-Workbench-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pytyliki-Workbench-windows-x64
+          path: Pytyliki-Workbench-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 90
+  build-linux:
+    name: Linux x86_64 Pytyliki Workbench
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify native UI theme and token parity
+        run: python -m unittest tests.test_pytyliki_native_theme
+      - name: Install Tk and native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb python3-tk cmake ninja-build
+          python -m pip install --upgrade pyinstaller
+      - name: Configure and test C11 workbench
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+      - name: Package desktop workbench with native CLI
+        run: python -m PyInstaller --noconfirm --clean --onefile --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" desktop/pytyliki_desktop.py
+      - name: Verify frozen package and native CLI
+        run: xvfb-run -a ./dist/Pytyliki-Workbench --smoke-test
+      - name: Prepare portable Linux distribution
+        run: |
+          mkdir -p package/bin
+          cp dist/Pytyliki-Workbench build/pytyliki-workbench-cli README.md LICENSE package/
+          cp build/pytyliki-workbench-cli package/bin/
+          tar -czf Pytyliki-Workbench-linux-x86_64.tar.gz -C package .
+      - name: Attest Linux workbench package
+        uses: actions/attest@v4
+        with:
+          subject-path: Pytyliki-Workbench-linux-x86_64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pytyliki-Workbench-linux-x86_64
+          path: Pytyliki-Workbench-linux-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 90
+
+  build-macos:
+    name: macOS arm64 Pytyliki Workbench
+    runs-on: macos-15
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify native UI theme and token parity
+        run: python -m unittest tests.test_pytyliki_native_theme
+      - name: Configure and test C11 workbench
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+      - name: Install desktop packager
+        run: python -m pip install --upgrade pyinstaller
+      - name: Package macOS workbench with native CLI
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --target-architecture arm64 --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" desktop/pytyliki_desktop.py
+      - name: Verify frozen macOS package and native CLI
+        run: dist/Pytyliki-Workbench.app/Contents/MacOS/Pytyliki-Workbench --smoke-test
+      - name: Smoke test native app launch
+        run: |
+          open -n dist/Pytyliki-Workbench.app
+          sleep 8
+          pgrep -f Pytyliki-Workbench >/dev/null
+          pkill -f Pytyliki-Workbench || true
+      - name: Prepare macOS distribution archive
+        run: |
+          mkdir -p package/bin
+          cp build/pytyliki-workbench-cli package/bin/
+          cp README.md LICENSE package/
+          ditto -c -k --sequesterRsrc --keepParent dist/Pytyliki-Workbench.app package/Pytyliki-Workbench.app
+          ditto -c -k --sequesterRsrc package Pytyliki-Workbench-macos-arm64.zip
+      - name: Attest macOS workbench package
+        uses: actions/attest@v4
+        with:
+          subject-path: Pytyliki-Workbench-macos-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pytyliki-Workbench-macos-arm64
+          path: Pytyliki-Workbench-macos-arm64.zip
+          if-no-files-found: error
+          retention-days: 90
+
+  build-unix:
+    name: ${{ matrix.platform }} Pytyliki Workbench
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux-x86_64
+          - os: macos-15-intel
+            platform: macos-native
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Install native build and Tk dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake python3-tk tk-dev
+      - name: Configure C11 release build
+        run: cmake -S . -B build -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - name: Build native workbench CLI
+        run: cmake --build build --config Release --target pytyliki-workbench-cli --parallel 2
+      - name: Verify native CLI profile and measurement suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./build/pytyliki-workbench-cli --profile --json > profile.json
+          ./build/pytyliki-workbench-cli --suite --repeat 3 --json > suite.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          profile = json.loads(Path("profile.json").read_text(encoding="utf-8"))
+          suite = json.loads(Path("suite.json").read_text(encoding="utf-8"))
+          assert profile["schema"] == "pytyliki.report.v1"
+          assert profile["profile"]["architecture"]
+          assert suite["schema"] == "pytyliki.report.v1"
+          assert suite["suite"]["measured_runs"] == 3
+          assert suite["suite"]["integrity_ok"] is True
+          print("PYTYLIKI_NATIVE_CLI_CONFORMANCE:PASS")
+          PY
+      - name: Install desktop packager
+        run: python -m pip install --disable-pip-version-check --upgrade pyinstaller
+      - name: Package desktop workbench with native CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Pytyliki-Workbench --add-binary "build/pytyliki-workbench-cli:bin" desktop/pytyliki_desktop.py
+      - name: Verify frozen desktop package
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            "dist/Pytyliki-Workbench.app/Contents/MacOS/Pytyliki-Workbench" --smoke-test
+            mkdir -p package
+            ditto "dist/Pytyliki-Workbench.app" "package/Pytyliki-Workbench.app"
+          else
+            "dist/Pytyliki-Workbench" --smoke-test
+            mkdir -p package
+            cp "dist/Pytyliki-Workbench" package/
+          fi
+          mkdir -p package/bin
+          cp build/pytyliki-workbench-cli package/bin/
+          cp README.md LICENSE package/
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            ditto -c -k --sequesterRsrc --keepParent package "Pytyliki-${{ matrix.platform }}.zip"
+          else
+            (cd package && zip -qr "../Pytyliki-${{ matrix.platform }}.zip" .)
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Pytyliki-${{ matrix.platform }}
+          path: Pytyliki-${{ matrix.platform }}.zip
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [build-windows, build-linux, build-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pytyliki-Workbench-windows-x64
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pytyliki-Workbench-linux-x86_64
+          path: release-assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pytyliki-Workbench-macos-arm64
+          path: release-assets
+      - name: Create IVHS release index and checksums
+        shell: bash
+        run: python scripts/ivhs_release.py finalize --asset-dir release-assets --repository Ivan-VHS/Pytyliki --version "$GITHUB_REF_NAME" --commit "$GITHUB_SHA"
+      - uses: softprops/action-gh-release@v2
+        with:
+          path: release-assets
+          format: cyclonedx-json
+          output-file: release-assets/SBOM.cdx.json
+          upload-artifact: false
+      - name: Generate release manifest and SHA-256 checksums
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          RELEASE_VERSION: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          root = Path("release-assets")
+          files = sorted(p for p in root.iterdir() if p.is_file())
+          manifest = {
+              "schema": "ivan-vhs.release-manifest.v1",
+              "schema_version": 1,
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "version": os.environ["RELEASE_VERSION"],
+              "source_ref": os.environ["SOURCE_REF"],
+              "source_commit": os.environ["SOURCE_COMMIT"],
+              "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+              "artifacts": [
+                  {"name": p.name, "size_bytes": p.stat().st_size,
+                   "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                  for p in files
+              ],
+          }
+          (root / "RELEASE-MANIFEST.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          with (root / "SHA256SUMS.txt").open("w", encoding="ascii", newline="\n") as stream:
+              for path in sorted(p for p in root.iterdir() if p.is_file() and p.name != "SHA256SUMS.txt"):
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  stream.write(f"{digest}  {path.name}\n")
+          PY
+          cd release-assets
+          sha256sum --check SHA256SUMS.txt
+      - name: Attest release assets
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: "release-assets/*"
+      - name: Publish draft release
+        uses: softprops/action-gh-release@72f2c25fcb47643c292f7107632f7a47c1df5cd8 # v2.3.2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: release-assets/*

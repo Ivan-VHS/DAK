@@ -1,0 +1,108 @@
+name: Reaper native C17 integration
+on:
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/reaper_expression.*"
+      - "tests/test_reaper_expression.cpp"
+      - "integrations/reaper/**"
+      - ".github/workflows/reaper-native-integration.yml"
+      - "tests/fixtures/genref/**"
+      - "tests/genreflow/**"
+      - "docs/GENREFLOW_INTEROP_V1.md"
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+
+  genreflow-midi-interop:
+    name: GENREFLOW compiler to bounded VentuSample MIDI parser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: a0376c91e5cb5921b0907c873aea4b75fa5f9358
+          path: _deps/Reaper-genreflow
+          persist-credentials: false
+      - name: Verify and extract the pinned C17 GENREFLOW source
+        run: |
+          set -euo pipefail
+          (cd _deps/Reaper-genreflow/domains/genreflow/bootstrap-c17 && sha256sum --check SOURCE-SHA256SUMS)
+          tar -xzf _deps/Reaper-genreflow/domains/genreflow/bootstrap-c17/source.tar.gz -C "$RUNNER_TEMP"
+      - name: Build and test GENREFLOW bootstrap compiler
+        run: |
+          set -euo pipefail
+          cmake -S "$RUNNER_TEMP/genref-bootstrap" -B "$RUNNER_TEMP/genref-build" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build "$RUNNER_TEMP/genref-build" --parallel 2
+          ctest --test-dir "$RUNNER_TEMP/genref-build" --output-on-failure
+      - name: Compile the GENREFLOW source fixture to MIDI
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/genref-build/genref" compile tests/fixtures/genref/harlem_after_dark.gen --emit midi --out tests/fixtures/genref/harlem_after_dark.mid
+      - name: Build the existing bounded VentuSample MIDI parser test
+        run: |
+          set -euo pipefail
+          cmake -S tests/genreflow -B build-genref -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-genref --parallel 2
+      - name: Validate MIDI compiler output with VentuSample parser
+        run: ctest --test-dir build-genref --output-on-failure
+
+  reaper-abi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: a0376c91e5cb5921b0907c873aea4b75fa5f9358
+          path: _deps/Reaper
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate and execute offline neural audio contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check integrations/reaper/neural_audio_contract.rpr
+          python -m reaper integrations/reaper/neural_audio_contract.rpr | tee reaper-neural-audio.txt
+          grep -qx "VENTUSAMPLE_REAPER_NEURAL_AUDIO:PASS" reaper-neural-audio.txt
+      - name: Validate and execute Reaper audio contracts
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check integrations/reaper/audio_contract.rpr
+          python -m reaper integrations/reaper/audio_contract.rpr | tee reaper-audio-contract.txt
+          grep -qx "VENTUSAMPLE_REAPER_AUDIO_CONTRACT:PASS" reaper-audio-contract.txt
+      - name: Validate and execute Sound Truth Duties v1 contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check integrations/reaper/sound_truth_duties.rpr
+          python -m reaper integrations/reaper/sound_truth_duties.rpr | tee reaper-sound-truth.txt
+          grep -qx "VENTUSAMPLE_SOUND_TRUTH_DUTIES:PASS" reaper-sound-truth.txt
+      - name: Validate and execute audio workstation shell contracts
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check integrations/reaper/audio_shell.rpr
+          python -m reaper --check integrations/reaper/audio_shell_tests.rpr
+          python -m reaper integrations/reaper/audio_shell_tests.rpr | tee audio-shell.txt
+          grep -qx "VENTUSAMPLE_REAPER_AUDIO_SHELL:PASS" audio-shell.txt
+
+      - name: Configure linked C++20 + C17 build
+        run: cmake -S . -B build -DVENTU_BUILD_DESKTOP=OFF -DREAPER_SOURCE_DIR="$GITHUB_WORKSPACE/_deps/Reaper" -DCMAKE_BUILD_TYPE=Release
+      - name: Build the linked expression bridge
+        run: cmake --build build --parallel --target ventusample_reaper_expression_tests
+      - name: Test native evaluation and exact selfhood lookup
+        run: ctest --test-dir build --output-on-failure -R '^ventusample-reaper-expression-bridge$'

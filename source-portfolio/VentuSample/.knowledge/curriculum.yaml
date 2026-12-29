@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "tracks": {
+    "newcomer": {
+      "title": "Newcomer — create and render a first sample",
+      "steps": [
+        "overview",
+        "onboarding",
+        "architecture",
+        "audio_rendering",
+        "knowledge_map"
+      ]
+    },
+    "contributor": {
+      "title": "Contributor — add a deterministic audio feature",
+      "steps": [
+        "overview",
+        "architecture",
+        "audio_rendering",
+        "documentation_standard",
+        "knowledge_map",
+        "completeness_profile",
+        "changelog"
+      ]
+    },
+    "maintainer": {
+      "title": "Maintainer — qualify builds and repeatability",
+      "steps": [
+        "architecture",
+        "audio_rendering",
+        "documentation_standard",
+        "completeness_profile",
+        "changelog"
+      ]
+    }
+  }
+}

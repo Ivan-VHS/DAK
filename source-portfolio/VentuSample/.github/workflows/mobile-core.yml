@@ -1,0 +1,90 @@
+name: VentuSample Mobile Core
+
+on:
+  push:
+    branches: [main, "feat/**", "integration/**"]
+    paths:
+      - "CMakeLists.txt"
+      - "src/**"
+      - "modules/**"
+      - ".github/workflows/mobile-core.yml"
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "src/**"
+      - "modules/**"
+      - ".github/workflows/mobile-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-arm64:
+    name: Android arm64-v8a static core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+      - name: Install pinned Android toolchain
+        run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Configure portable core
+        shell: bash
+        run: |
+          set -euo pipefail
+          ndk="$ANDROID_HOME/ndk/27.2.12479018"
+          test -f "$ndk/build/cmake/android.toolchain.cmake"
+          cmake -S . -B build/android-arm64 \
+            -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-26 \
+            -DVENTU_BUILD_DESKTOP=OFF \
+            -DVENTU_BUILD_TESTS=OFF \
+            -DCMAKE_BUILD_TYPE=Release
+      - name: Build C11 and C++20 core
+        run: cmake --build build/android-arm64 --target ventusample_core --parallel 2
+      - name: Stage static integration library
+        run: |
+          set -euo pipefail
+          test -s build/android-arm64/libventusample_core.a
+          mkdir -p artifacts/mobile/android-arm64
+          cp build/android-arm64/libventusample_core.a artifacts/mobile/android-arm64/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ventusample-mobile-core-android-arm64
+          path: artifacts/mobile/android-arm64/libventusample_core.a
+          if-no-files-found: error
+
+  ios-arm64:
+    name: iOS arm64 static core
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Report Apple toolchain
+        run: |
+          xcodebuild -version
+          cmake --version
+      - name: Configure portable core
+        run: |
+          cmake -S . -B build/ios-arm64 -G Xcode \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT=iphoneos \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+            -DVENTU_BUILD_DESKTOP=OFF \
+            -DVENTU_BUILD_TESTS=OFF
+      - name: Build C11 and C++20 core
+        run: cmake --build build/ios-arm64 --config Release --target ventusample_core --parallel 2
+      - name: Stage static integration library
+        shell: bash
+        run: |
+          set -euo pipefail
+          library="$(find build/ios-arm64 -name libventusample_core.a -print -quit)"
+          test -n "$library" && test -s "$library"
+          mkdir -p artifacts/mobile/ios-arm64
+          cp "$library" artifacts/mobile/ios-arm64/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ventusample-mobile-core-ios-arm64
+          path: artifacts/mobile/ios-arm64/libventusample_core.a
+          if-no-files-found: error

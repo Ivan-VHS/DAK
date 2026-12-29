@@ -1,0 +1,5588 @@
+{
+  "schema": "ivan-vhs.reaper-only-source-inventory.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "captured_from": "main",
+  "snapshot_tree_sha": "470d0400bc5c39493ca66f8fb1804f6b3e0db9d9",
+  "captured_on": "2026-12-11",
+  "inventory_scope": "Tracked repository-owned source files using recognized general-purpose and repository DSL extensions. Generated and third-party ownership is not inferred. Embedded scripts inside declarative workflow/config files require separate review.",
+  "target_language": "Reaper",
+  "target_extension": ".rpr",
+  "summary": {
+    "tracked_source_files": 616,
+    "existing_reaper_files": 26,
+    "legacy_files": 590,
+    "by_language": {
+      "Python": 110,
+      "Shell": 5,
+      "PowerShell": 1,
+      "JavaScript": 6,
+      "C": 268,
+      "C header": 119,
+      "Rust": 2,
+      "Swift": 11,
+      "TypeScript": 2,
+      "Reaper": 26,
+      "Pytyliki DSL": 12,
+      "HTML/UI markup": 1,
+      "GodRa DSL": 1,
+      "Syntax DSL": 32,
+      "Iron DSL": 3,
+      "Assembly": 6,
+      "QCS DSL": 1,
+      "Workbench DSL": 3,
+      "Brainfuck-93 DSL": 1,
+      "Brainfuck-family DSL": 2,
+      "Forth": 1,
+      "Lisp": 1,
+      "Pipeline DSL": 1,
+      "Polyglot DSL": 1
+    }
+  },
+  "files": [
+    {
+      "path": ".clife/engine.py",
+      "blob_sha": "108146907bcd9c49b0fd3f06dc9b20f7935d8e6d",
+      "bytes": 17295,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".clife/test_engine.py",
+      "blob_sha": "6bc30afc777bcc94d21a7a366bb7686480303771",
+      "bytes": 4087,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/auto-merge-omega.sh",
+      "blob_sha": "3bbe8371b9c375ecd7bbe86caab138909089c4c7",
+      "bytes": 17135,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/capture_desktop_screenshot.ps1",
+      "blob_sha": "1a6cdbfa539fc693d922ec8f9478c9ce59d6e31b",
+      "bytes": 2542,
+      "extension": ".ps1",
+      "language": "PowerShell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/check_readme_links.py",
+      "blob_sha": "291a153fc97560e41fe91963c82e7b243bbe4aa9",
+      "bytes": 5165,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/check_readme_parity.py",
+      "blob_sha": "aedad0378746ffaa9af1377cda99c82a119c4cd2",
+      "bytes": 6589,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/pno-independent-review.mjs",
+      "blob_sha": "c97c7c9ccc6f819e3f22c9590c63350338e43ed8",
+      "bytes": 12062,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/guard.py",
+      "blob_sha": "49530429fa5c6982ca7597418a53199a9c00b4e5",
+      "bytes": 8985,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/runtime/appguard.c",
+      "blob_sha": "ef8e0eb4261af8d35dfc71365e68e62a4d57f676",
+      "bytes": 6288,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/runtime/appguard.h",
+      "blob_sha": "fdc26b2836432a070462e42d694312c8e0eff4e2",
+      "bytes": 2542,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/runtime/test_appguard.c",
+      "blob_sha": "e39d6d71afff83813f4dddc61dc35f90ada5527f",
+      "bytes": 2307,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/linux-edac/src/lib.rs",
+      "blob_sha": "2f14ab8cea6e7cec7b8b62fa8d580f939858b511",
+      "bytes": 7724,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/rust/src/lib.rs",
+      "blob_sha": "f30d27484c77abe9f24c4c203b8af90850c6ff10",
+      "bytes": 11941,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/swift-evidence/Package.swift",
+      "blob_sha": "31ded1793319ab9f268e061f979a5fee8223b6b4",
+      "bytes": 555,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/swift-evidence/Sources/EvidenceCLI/main.swift",
+      "blob_sha": "e90827f0369010ac6235f490221bbaa9a1b5ccdd",
+      "bytes": 700,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/swift-evidence/Sources/PlatformEvidence/PlatformEvidence.swift",
+      "blob_sha": "5d869771e7878361056143aeb3785c72f9ee844a",
+      "bytes": 4420,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/swift-evidence/Tests/PlatformEvidenceTests/PlatformEvidenceTests.swift",
+      "blob_sha": "f48e1b9fc921cc1e012133c0ffe1732c7ff35bf7",
+      "bytes": 1916,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/swift/Package.swift",
+      "blob_sha": "c0863895c0a8e6ed06827855b999bc139bd25a59",
+      "bytes": 365,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/swift/Sources/PTFRPlatform/RASReport.swift",
+      "blob_sha": "85413bf177a1de8ad5bd2e1f1cc88e70d458c44d",
+      "bytes": 4545,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/swift/Tests/PTFRPlatformTests/RASReportTests.swift",
+      "blob_sha": "214e4c363e246686520dc9a38e7305b110b2126e",
+      "bytes": 2520,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/typescript-evidence/src/verify.ts",
+      "blob_sha": "9ed3a9c1ea1344d568bb254841f97214ded45b1b",
+      "bytes": 9287,
+      "extension": ".ts",
+      "language": "TypeScript",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "adapters/typescript/src/index.ts",
+      "blob_sha": "31c353fe690a500a01d6667598ffb2b85a6a3221",
+      "bytes": 6416,
+      "extension": ".ts",
+      "language": "TypeScript",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "automation/reaper/neural_metrics.rpr",
+      "blob_sha": "45a864c2a57895d5fd2357c46dd36ff408c493f6",
+      "bytes": 4355,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/platform_evidence.rpr",
+      "blob_sha": "cf33982d7153e552e4d0d43be417ad0d67732abd",
+      "bytes": 1632,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor/hardware.rpr",
+      "blob_sha": "5e2d062d651ac4d01c4dc8a3e2eca455f4147ee5",
+      "bytes": 3188,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor/memory.rpr",
+      "blob_sha": "7472adcb9d9366d8661eddfa35379ab3b95391a5",
+      "bytes": 2065,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor/scheduler.rpr",
+      "blob_sha": "5881c31660cf16c911bf032eb49bb171a5ab6cc3",
+      "bytes": 5086,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor/state.rpr",
+      "blob_sha": "b9f7d359404cb998aeafd0b0457be66d0bcef556",
+      "bytes": 5898,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor/tray.rpr",
+      "blob_sha": "626e7538c797f80bc98056d17038bb397437c9cc",
+      "bytes": 3631,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor/verification.rpr",
+      "blob_sha": "51afb9e0a9078853cfdb44ca029445cd6b577a01",
+      "bytes": 4848,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor_intelligence.rpr",
+      "blob_sha": "22eedf3854ddeb4ef7fc7b33c5d2230af4e45135",
+      "bytes": 3775,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor_kernel.rpr",
+      "blob_sha": "d1c2acf36d365a92d3882bc592500e563d612f42",
+      "bytes": 8753,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor_metrics.rpr",
+      "blob_sha": "220424ce88730ef7c4e31b7c5828eefcad132573",
+      "bytes": 1801,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/processor_thread_recovery.rpr",
+      "blob_sha": "86b06eb9117ecde15a8b0999cf05b6cc738a60f1",
+      "bytes": 11151,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/ras_evidence.rpr",
+      "blob_sha": "6c42a206aae676e9fb9152c52646f4927cb2a0cd",
+      "bytes": 2683,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/silicon_profile.rpr",
+      "blob_sha": "4ad3c5075ce39a6b6da2a987d4e7c4eb17ea5206",
+      "bytes": 4057,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/workstation_shell.rpr",
+      "blob_sha": "392f6d42aec1c5afab0cfc93026ff0e171fb8ff3",
+      "bytes": 7640,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/workstation_shell_tests.rpr",
+      "blob_sha": "e9a3cbcdcd8c39a984c8066a8965a824b50aafcf",
+      "bytes": 2900,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/duplicate-irq-vector.ptl",
+      "blob_sha": "c7e0c9951d16bdd436de4a0d99e47a1f5eb46dd0",
+      "bytes": 240,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/misaligned-offset.ptl",
+      "blob_sha": "79030e82a58cd4c905c4f684ea0216da721b6b81",
+      "bytes": 262,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/overlapping-offset.ptl",
+      "blob_sha": "7183ede889e42fe3cfb57d9e21d6ffc7d9cf4344",
+      "bytes": 262,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/overlapping-regions.ptl",
+      "blob_sha": "53bf4d9d60b6d55ed37206da533b6de9d1098072",
+      "bytes": 247,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/physical-mmio-alias.ptl",
+      "blob_sha": "f490b1e24e3c55ccba3deb57abe03316e5aadcb4",
+      "bytes": 259,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/port-range-overflow.ptl",
+      "blob_sha": "c68ff675131a3faac4a2dbd639c6b3c3b3e5c4ff",
+      "bytes": 189,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/reserved-irq-vector.ptl",
+      "blob_sha": "dcb3d1a57be8182a0251a1da235fb3b324e699e6",
+      "bytes": 203,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/invalid/unknown-memory-order.ptl",
+      "blob_sha": "e32549e2e7bc3a7f5541b4630e236bcfab02ee4b",
+      "bytes": 157,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/valid/hardware-contracts.ptl",
+      "blob_sha": "05a34837adcdbf81fccba2577ceb7826756fd36f",
+      "bytes": 547,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/valid/natural-struct.ptl",
+      "blob_sha": "7182bbd9c270d2e4432ddf820057eabe0135496b",
+      "bytes": 429,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/valid/packed-struct.ptl",
+      "blob_sha": "487cff0665726fcfdf6e82eaa60ea642842aff00",
+      "bytes": 331,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "conformance/kremniy/v1/valid/union-layout.ptl",
+      "blob_sha": "e4288ac20cd42818e92dd7fdcf6f77b98bff8b84",
+      "bytes": 272,
+      "extension": ".ptl",
+      "language": "Pytyliki DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "design-system/validate_palette.py",
+      "blob_sha": "f342f6a2bfff498e398879179d75bd2e58fa305a",
+      "bytes": 6454,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "desktop/pytyliki_desktop.py",
+      "blob_sha": "2dcb147cbaae6258c112a307ed8d5dac9f6a3b5e",
+      "bytes": 18689,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "docs/resource-allocation-500-uah.html",
+      "blob_sha": "13ff6bbc563929c96ee69c94dd18d1b1459d4e14",
+      "bytes": 11556,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/01_processor_profile.c",
+      "blob_sha": "55da2f70f6d13f9213a21e948fe9d852810a10c4",
+      "bytes": 880,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/02_memory_arena.c",
+      "blob_sha": "81ec7c7b270f7f0181c3c6fcb4020194016081fe",
+      "bytes": 1906,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/03_metric_geometry.c",
+      "blob_sha": "e08b65385a43d26ee70cbdb0867e309794bbf36a",
+      "bytes": 1292,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/04_benchmark_stats.c",
+      "blob_sha": "2a1afff010d00594a6122a7c7f585c99251c88b9",
+      "bytes": 1119,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/05_audio_analysis.c",
+      "blob_sha": "2b73457f9deb0f8e63157ff772454a55f6494e52",
+      "bytes": 1390,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/godra_nijenhuis.gdr",
+      "blob_sha": "cf88964688fedb45c98ff262d5e2ab2555de9e4f",
+      "bytes": 195,
+      "extension": ".gdr",
+      "language": "GodRa DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/01_irq_dispatch.syntax",
+      "blob_sha": "0419506ea4b3c823a103c359c6868e4312673f05",
+      "bytes": 273,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/02_cpu_pulse.syntax",
+      "blob_sha": "56486b3b73318481d4b0cb3bbb9afa45d660ac7d",
+      "bytes": 240,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/03_boot_guard.syntax",
+      "blob_sha": "637accb83cafc795417b5a8341a43ffcefb273ee",
+      "bytes": 196,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/04_core_power_state.syntax",
+      "blob_sha": "f853ead2376db461bfba7e5a57f1cfae6ad06dc2",
+      "bytes": 433,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/05_bus_alignment_rule.syntax",
+      "blob_sha": "f2fb8406aa866af5ecdbab4f04c926bce15488c8",
+      "bytes": 258,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/06_microcode_section.syntax",
+      "blob_sha": "32c784708d5d25197852b8e653a0faed2e1e1b69",
+      "bytes": 268,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/07_cache_react.syntax",
+      "blob_sha": "27311a2ff65a44ae3c012a04131e63de36a62b45",
+      "bytes": 258,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/08_trace_mode_matrix.syntax",
+      "blob_sha": "4a73f8a04f4a03552c6d8c538a0fe32d56402d87",
+      "bytes": 368,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/09_fold_address_tree.syntax",
+      "blob_sha": "4df70db95605e8bbc75001d62f77f16511563f23",
+      "bytes": 417,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/10_quantum_wheel.syntax",
+      "blob_sha": "ab9868f8005be2ff1e53ebe75e3d48992bcbea39",
+      "bytes": 479,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/11_apocrypha_noise_gate.syntax",
+      "blob_sha": "e0962cab667371988e46470735a6b914c374db28",
+      "bytes": 256,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/12_register_transaction.syntax",
+      "blob_sha": "950d2c7c939eb4145bd6b29ea91a7f474748f7aa",
+      "bytes": 324,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/13_pipeline_graph.syntax",
+      "blob_sha": "e7d2824e1bfe5089bf30f286f4e171a4f1bc85c6",
+      "bytes": 340,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/14_vector_lane_shift.syntax",
+      "blob_sha": "c6a9757d86f4bf801885b1adfc382e830c4cd8f2",
+      "bytes": 204,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/15_overlay_swap.syntax",
+      "blob_sha": "a720c2d40d92376effb09dfdf1d945360ef95b91",
+      "bytes": 287,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/16_ipc_watch.syntax",
+      "blob_sha": "714e4acd3ec132ef805be278ea1a75d11c76ccbc",
+      "bytes": 389,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/17_dma_ring_worker.syntax",
+      "blob_sha": "2f680a03724eee98bf2698e5c2e56d88de2593da",
+      "bytes": 512,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/18_hardware_sanity.syntax",
+      "blob_sha": "6b3d012980c9941f623918d5b3f808d3265812ca",
+      "bytes": 149,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/19_cpu_window_layout.syntax",
+      "blob_sha": "26d58c485c29be28ea4680a59d09cfdf2a8fcbfd",
+      "bytes": 504,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/20_step_debugger.syntax",
+      "blob_sha": "63f199384d7d2914db973f9837cca611b49453e0",
+      "bytes": 295,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/hardware-constructs/21_physical_model.syntax",
+      "blob_sha": "bff8f716de5063b194bd7cb8c6c0b8a797285e36",
+      "bytes": 472,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/iron.syntax",
+      "blob_sha": "a980429ece5396b359699f06ef1a46bb6bd6dd31",
+      "bytes": 206,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/iron/01_sequential_pr_rollout.iron",
+      "blob_sha": "a0cc9422d82e14c0f9017855a548073074f86317",
+      "bytes": 2336,
+      "extension": ".iron",
+      "language": "Iron DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/Package.swift",
+      "blob_sha": "99f2cdd97f71dc17589e0b8b638e5eeebb5cf29a",
+      "bytes": 997,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/arm/cortex_m4_barrier.S",
+      "blob_sha": "5583cc0a2696d28e557e4af6ae3b495421514fb6",
+      "bytes": 256,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_gas.S",
+      "blob_sha": "c7518dcffbbbddf65956fc5fe754261eb73377c0",
+      "bytes": 200,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_nasm.asm",
+      "blob_sha": "8765fa2e3be33a7f3ddbedf24cbb4702ec280288",
+      "bytes": 104,
+      "extension": ".asm",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/include/ivhs_native.h",
+      "blob_sha": "bf5daab5f629b3385b2fd5ad31adbbb2d8408774",
+      "bytes": 420,
+      "extension": ".h",
+      "language": "C header",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/ivhs_native.c",
+      "blob_sha": "8020cb989bbc59b477f1c7aa894ec96c1860415e",
+      "bytes": 367,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeDemo/main.swift",
+      "blob_sha": "38fecfa38fa122c4bcc457e67133cbcbe53a6661",
+      "bytes": 179,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeSwift/NativeBridge.swift",
+      "blob_sha": "7f6d21fbddc5b938dbf683b21b3b59854683747c",
+      "bytes": 274,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Tests/IVHSNativeSwiftTests/NativeBridgeTests.swift",
+      "blob_sha": "363a9c03a1e43eb1a6f14415f1e22310afe4942c",
+      "bytes": 296,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/tests/native_language_tests.c",
+      "blob_sha": "1789cb29324b0b2ed703d8314eabb7afdc4817c7",
+      "bytes": 1071,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/01_target_contract.syntax",
+      "blob_sha": "61dd23f22c453ddabdc780f7cec1490c716c10a4",
+      "bytes": 183,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/02_processor_pipeline.syntax",
+      "blob_sha": "2a563b699f728f5dd5e088a5b19f32e3e379cf9d",
+      "bytes": 317,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/03_processor_lifecycle.syntax",
+      "blob_sha": "15d7f2a9bbd26bd814a5597a03fb88cc2e7946f5",
+      "bytes": 314,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/04_dma_ownership.syntax",
+      "blob_sha": "ec0a78597c36bf0e04d5b316923ea80dde67e079",
+      "bytes": 223,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/05_physical_decay.syntax",
+      "blob_sha": "bff8f716de5063b194bd7cb8c6c0b8a797285e36",
+      "bytes": 472,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/06_detector_stream.syntax",
+      "blob_sha": "1458ebd00c06ad62bd5f2ba893f9a483364dab11",
+      "bytes": 200,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/07_decay_function.syntax",
+      "blob_sha": "76bdef1317d930fe6766302cfefbbe45902d0c81",
+      "bytes": 375,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-domain/processor-domain.iron",
+      "blob_sha": "f6406d30c0b699f4612dc2e8ec699f33cf91f618",
+      "bytes": 7394,
+      "extension": ".iron",
+      "language": "Iron DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/processor-studio/20_domain_processor_studio.iron",
+      "blob_sha": "01eb4c18d33b2085ab2d2720a85ec20b36ffe78d",
+      "bytes": 2173,
+      "extension": ".iron",
+      "language": "Iron DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/profiles/01_hyper_switch_reality_synthesizer.syntax",
+      "blob_sha": "29ce899325018f54b8090ae2c0741f4e534d891c",
+      "bytes": 4190,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/profiles/02_epoch_4m_vacuum_lattice.syntax",
+      "blob_sha": "f28ae26c8c0511e514ad5d1f9541e8b02c3c3933",
+      "bytes": 3816,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/qcs_irq.qcs",
+      "blob_sha": "bbf0b989e59a898a581c4109852a8f2028da0fa9",
+      "bytes": 150,
+      "extension": ".qcs",
+      "language": "QCS DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/reaper_compute_contract.rpr",
+      "blob_sha": "4a66b70ce993c4ddb01a198a835247aa08c1f1d4",
+      "bytes": 1327,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "example",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "examples/reaper_processor_policy.rpr",
+      "blob_sha": "26c627b5607ccce63eb0342d2cf704f7f41e7a72",
+      "bytes": 7182,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "example",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "examples/reaper_processor_policy_tests.rpr",
+      "blob_sha": "658ccee36294740488802b8004a420b80dc0588c",
+      "bytes": 3168,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "example",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "examples/reaper_resource_policy.rpr",
+      "blob_sha": "d65e6eaa96c2de9d94252cbd44fd54da91985512",
+      "bytes": 3531,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "example",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "examples/semantic-hardware/kinematics.shw",
+      "blob_sha": "9d44504902fa8cd8eb1b376bb756d9649abbd3f7",
+      "bytes": 159,
+      "extension": ".shw",
+      "language": "Workbench DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/semantic-hardware/mmio_probe.shw",
+      "blob_sha": "f3236321b1249f91b6433d11fef10ea19b6f3a2c",
+      "bytes": 136,
+      "extension": ".shw",
+      "language": "Workbench DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/semantic-hardware/radioactive_activity.shw",
+      "blob_sha": "f93880d1b0ccc066e179b3f6901e52ebfc37428f",
+      "bytes": 148,
+      "extension": ".shw",
+      "language": "Workbench DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/system_array.syntax",
+      "blob_sha": "703e0c25350402055d2fa28d5ff83dfdc25a16a5",
+      "bytes": 13,
+      "extension": ".syntax",
+      "language": "Syntax DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "federation/creative_identity_lexicon.rpr",
+      "blob_sha": "403bf345c2573bad836c536177652a3cb11667b6",
+      "bytes": 8268,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/befunge/program.bf93",
+      "blob_sha": "223ecc0a38acaba2597940fcf7f196a78fdc29de",
+      "bytes": 6,
+      "extension": ".bf93",
+      "language": "Brainfuck-93 DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/brainfuck/balanced.bf",
+      "blob_sha": "53cefecb279ad43a8463956f815b187874542ebf",
+      "bytes": 7,
+      "extension": ".bf",
+      "language": "Brainfuck-family DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/brainfuck/unmatched.bf",
+      "blob_sha": "f971a3275098d381ae6bb8421ab8666b5f450734",
+      "bytes": 4,
+      "extension": ".bf",
+      "language": "Brainfuck-family DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/forth/stack.forth",
+      "blob_sha": "9fee3e47a0324aef506d19f576e4fc4cbf31c460",
+      "bytes": 28,
+      "extension": ".forth",
+      "language": "Forth",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/lisp/lists.lisp",
+      "blob_sha": "91dfe273fd921846527440c532366b063e53d67e",
+      "bytes": 69,
+      "extension": ".lisp",
+      "language": "Lisp",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/pipeline/chain.pipe",
+      "blob_sha": "a3cac2a0412486e485280787a677894ca3fe5cb3",
+      "bytes": 50,
+      "extension": ".pipe",
+      "language": "Pipeline DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/polyglot/project.polyglot",
+      "blob_sha": "dd185cb5bd882f743d510a7f98d23ad53765f548",
+      "bytes": 78,
+      "extension": ".polyglot",
+      "language": "Polyglot DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/python/basic.py",
+      "blob_sha": "42a6fc8fa9354697a9fc26a2487b88b7e8719db9",
+      "bytes": 49,
+      "extension": ".py",
+      "language": "Python",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "fixtures/multisyntax/v1/reaper/basic.rpr",
+      "blob_sha": "23695d35241043e3c077cec1f6762671eea7c3b7",
+      "bytes": 30,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "example",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "modules/memory/include/pytyliki/memory.h",
+      "blob_sha": "a18e588bc73fbde61c82b36c511c032f8a91d3b8",
+      "bytes": 3715,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "modules/memory/src/memory.c",
+      "blob_sha": "bb61becaefa81da8d12c173b627a519f043964ff",
+      "bytes": 14104,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "robotics/robotics_core.rpr",
+      "blob_sha": "3b6e442eb57608c948709bebdc6f0a6e43b695cc",
+      "bytes": 11723,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "robotics/wild_sensor_core.rpr",
+      "blob_sha": "09b53a61296ad221c49b8d427d1350b2f4de7d2c",
+      "bytes": 3271,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "robotics/wild_sensor_core_tests.rpr",
+      "blob_sha": "2b430a185ff9b8f79847ba9121ad3f4405e37c8f",
+      "bytes": 1824,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "scripts/__init__.py",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/check_architecture_contract.py",
+      "blob_sha": "6a3f8d2ef9e016ccf3bd996fa99a103a086d0e78",
+      "bytes": 2923,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/check_chinese_proverbs_profile.py",
+      "blob_sha": "8650b8c8fbc29aac73de16382e6a4be980eb8f04",
+      "bytes": 1050,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/check_mental_wellbeing_guardrails.py",
+      "blob_sha": "1f13308024bc0d37900e6f0f90a277faedc5a64c",
+      "bytes": 7429,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/ci/__init__.py",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/ci/cross_compile.sh",
+      "blob_sha": "b29b11112c77f5a1499bada22bca7b9d300cbe5f",
+      "bytes": 900,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/ci/write_telemetry.py",
+      "blob_sha": "1c5100b9ea6e9a2d4d42ae9a77f3206e19b038d6",
+      "bytes": 1448,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/compare_benchmarks.py",
+      "blob_sha": "3684c70d8283b225540972837ff9554d6c9d5796",
+      "bytes": 5692,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/cross_repository_audit.py",
+      "blob_sha": "8cac16c9cf1cd62f73cd4220cdf4515472ab3bf3",
+      "bytes": 8630,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/dakstory.py",
+      "blob_sha": "63c89c37efb635baefd8315b94afe6a70a799965",
+      "bytes": 23883,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/dependency_audit.py",
+      "blob_sha": "fd08340a5b2cd79c6e5865a42351d6fa3272e1c8",
+      "bytes": 7338,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/docs/__init__.py",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/docs/hermeneutic_compiler.py",
+      "blob_sha": "72463b8e9b1f628f71e500af52fbf9088e499c4d",
+      "bytes": 2939,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/docs/verify_readme_invariants.py",
+      "blob_sha": "3d4720837ae1d2a156d7bc18196256d3759c4f8c",
+      "bytes": 1211,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/elbrus/build-e2k.sh",
+      "blob_sha": "523df3af5151fcd69206f7d2e9f8b33c72b5f752",
+      "bytes": 627,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/fuzz_smoke.py",
+      "blob_sha": "0d4267b69f83ada8cf95866253c612832757b293",
+      "bytes": 802,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/meta/__init__.py",
+      "blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/meta/analyze_telemetry.py",
+      "blob_sha": "e235d0817a0ddae3fc88be83dd9ad33255893849",
+      "bytes": 3314,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/meta/collect_telemetry.py",
+      "blob_sha": "1d3deaa1cbeafaff34590524da9b15857450dfc6",
+      "bytes": 1464,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/meta/evolve_verification_rules.py",
+      "blob_sha": "a02f9b9c750b9fde27c7638fe7a1de26d7008165",
+      "bytes": 2281,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/security_audit.py",
+      "blob_sha": "fc3ff367ab25e8121478d70493c5f8507d07a7c8",
+      "bytes": 6970,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/security_score.py",
+      "blob_sha": "ad0941fcd6eba51a1449f677c2f50bad26d4fe0c",
+      "bytes": 5292,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/test_privacy_regressions.py",
+      "blob_sha": "dfcf1c1ee36fca3002ccf25bd2037df766191e93",
+      "bytes": 3664,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_automation_roadmap.py",
+      "blob_sha": "306eba26ee88fc24104ca98dd1297ad18be36709",
+      "bytes": 7474,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_beelzebul_appguard.py",
+      "blob_sha": "06e461d945e6937e24cf471aca0b08f4fbe2cdb7",
+      "bytes": 10866,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_errors.py",
+      "blob_sha": "259566dd3b7ee6fd5c953c91cdd2ad8dbbed6ac3",
+      "bytes": 1233,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_resilience_policy.py",
+      "blob_sha": "3a146abed24f654018595f79676ec6310d269ddc",
+      "bytes": 8410,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_safe_rerun.py",
+      "blob_sha": "a610d0cca77e282d5762c4b54955f96bc55e8343",
+      "bytes": 6100,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/verify_repository_structure.sh",
+      "blob_sha": "b35680f865fc2b9211be5c2621ee1d5844b37415",
+      "bytes": 2460,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "security/beelzebul/federation.py",
+      "blob_sha": "c135c5a11bc87717790174f5e755f4fc7d15d37e",
+      "bytes": 2088,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "security/beelzebul/scanner.py",
+      "blob_sha": "bc05d42a82b212f6bb5db12fdcd9bda6a87a67c8",
+      "bytes": 31141,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "security/beelzebul/test_scanner.py",
+      "blob_sha": "026fdc55c01b48e6532bab8bdb21ed997eec13dc",
+      "bytes": 6735,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/abi_layout.c",
+      "blob_sha": "42673f3f0f4f88f8f93556f1cf2051648cc46099",
+      "bytes": 10217,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/abi_layout.h",
+      "blob_sha": "a2e04e30f7aefd34280cad263193216edd06a1c5",
+      "bytes": 3012,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/apsia.c",
+      "blob_sha": "a4cac6d2bdae34c7e47a9bb8bdbe405322bcfb8e",
+      "bytes": 5118,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/apsia.h",
+      "blob_sha": "e7229a5aef5ec582f28163300aed01bc6575602b",
+      "bytes": 2254,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/apsia_cli.c",
+      "blob_sha": "667976d77325dc068b052b54f7040ed637b0ab50",
+      "bytes": 7389,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/arch/x86_64/ptfr_cpu_relax.S",
+      "blob_sha": "7553e541a89c33cd99e6ad58dfa4fac8dbf22ec8",
+      "bytes": 184,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "platform-substrate",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/arch/x86_64/ptfr_cpu_relax.asm",
+      "blob_sha": "ed98be4bea304dfc141fdbe5390eb80193fe865d",
+      "bytes": 113,
+      "extension": ".asm",
+      "language": "Assembly",
+      "role": "platform-substrate",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/architecture_atlas.c",
+      "blob_sha": "2aa7166e13581a9cc3bd84a22effe0824ca9cfa0",
+      "bytes": 5359,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/architecture_atlas.h",
+      "blob_sha": "3d4317aaf1686cf819b3e1f3b98ab405a5d6cf2f",
+      "bytes": 740,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/asm/ptfr_cpuid_x86_64.S",
+      "blob_sha": "9637aefa8309f4c3aae62d58c04204e8d5f75659",
+      "bytes": 512,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "platform-substrate",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/atomic_quantum.c",
+      "blob_sha": "2635305b3080ecda43f1b9ff4801b0c6246c753a",
+      "bytes": 15295,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/atomic_quantum.h",
+      "blob_sha": "363e28e899654cbfa36be2c47181e8491c806d31",
+      "bytes": 1941,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_dsp.c",
+      "blob_sha": "dfbd632833bf96d44ba561f5b801aec8f50b02e5",
+      "bytes": 6232,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_dsp.h",
+      "blob_sha": "e77003d3626edc505c3bfe52769eb3dd157e0ecd",
+      "bytes": 3893,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_genre.c",
+      "blob_sha": "3c0434fc04e1577b5595dccc7923c6506ab6b444",
+      "bytes": 6462,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_genre.h",
+      "blob_sha": "9f6861e6a12966e3954113d44eeb008803529dde",
+      "bytes": 1922,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_loudness.c",
+      "blob_sha": "630bffdff4922ae69f8665fa7dadc5e774f6131f",
+      "bytes": 11203,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/backend_runtime.c",
+      "blob_sha": "473974d534367f1e586b6cf556337bdd2051d57b",
+      "bytes": 17468,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/backend_runtime.h",
+      "blob_sha": "4615129f8bf9329728f39cda852eb8c280578189",
+      "bytes": 5116,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/benchmark_regression.c",
+      "blob_sha": "0271f7d0e4b997b0e2fd5d0dbc3ea1f0d21a5da0",
+      "bytes": 2207,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/benchmark_regression.h",
+      "blob_sha": "028c0cf998524b047ae0818e6cfd02b0ebd819b5",
+      "bytes": 1154,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/benchmark_stats.c",
+      "blob_sha": "3043327f87f2df5368d683375801f95bc12b7875",
+      "bytes": 2833,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/benchmark_stats.h",
+      "blob_sha": "2508738d298bbee94283b78b2b8d18b8198a551e",
+      "bytes": 910,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/benchstats_cli.c",
+      "blob_sha": "c95ac89610c679c5b818986b6e202606ed264ca1",
+      "bytes": 2209,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/berry_core.c",
+      "blob_sha": "8de8dfba2939c0219a3a149e530a1ee6f2f49404",
+      "bytes": 4237,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/berry_core.h",
+      "blob_sha": "0e2acf20f0cf3d13ac93e3a005a3efab63e4d8c7",
+      "bytes": 1711,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/budget.c",
+      "blob_sha": "dc40cd9e16054d0224bd7d84fa702b9548240187",
+      "bytes": 4772,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/budget.h",
+      "blob_sha": "52faf60936836d728c2550df60fc97c85514cae9",
+      "bytes": 774,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/careguard.c",
+      "blob_sha": "c6b3649cc9f13ea86f9deea0bbb004fd56641428",
+      "bytes": 4221,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/careguard.h",
+      "blob_sha": "1b7ac9f70907115adbf444c6041b3d5f9b1074e4",
+      "bytes": 1526,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/cli.c",
+      "blob_sha": "14cb5d229f6e158b055170a61600070d04733307",
+      "bytes": 31315,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/clife.c",
+      "blob_sha": "f91cccff28022fc04c63b43169ec2520a5a06eae",
+      "bytes": 6276,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/clife.h",
+      "blob_sha": "49819e458dd9ddadf6f13a3dba6af79d514ea569",
+      "bytes": 2607,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/clock.c",
+      "blob_sha": "998bda89ad2862e3080942bce7a2a5d1e59ca046",
+      "bytes": 740,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/clock.h",
+      "blob_sha": "236dc54cbedf547e0f768a4a44aa8d58d6ae703c",
+      "bytes": 170,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/code_wellbeing_cli.c",
+      "blob_sha": "b19e0b4743f394d6554ffc25626795084ace5be9",
+      "bytes": 16586,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compute_ops.c",
+      "blob_sha": "0c107a498273ae70a9c624d25fb3934d6ae83276",
+      "bytes": 10438,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compute_ops.h",
+      "blob_sha": "b0c6f4563a160999ac43da67f5d1df6fa20600f5",
+      "bytes": 3131,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/concat.c",
+      "blob_sha": "491d635155d83ad97ca227412dbc0a495488514a",
+      "bytes": 3779,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/concat.h",
+      "blob_sha": "5d62be639dc2308adb2cc0c4e814aa5848d32aad",
+      "bytes": 970,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/core.c",
+      "blob_sha": "be23261c8f780da8dde35d620c515e99c195f847",
+      "bytes": 9812,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/core.h",
+      "blob_sha": "8c247c862509602e1a2b5212ad14e6d38018342a",
+      "bytes": 810,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/cpu_suite.c",
+      "blob_sha": "583f1958f46c4b8bdfdf9e3858cbf9e9a5902e9e",
+      "bytes": 11303,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/cpu_suite.h",
+      "blob_sha": "9ac33db6bb7063880a157266e4dcbb0e860eca05",
+      "bytes": 1504,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/diagnostics_abi.c",
+      "blob_sha": "df0ebb59023fac9b862d92893c74f886e597e3fa",
+      "bytes": 2309,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/division.c",
+      "blob_sha": "5fe0d024b59b665405fa967729aa02ad143a5d88",
+      "bytes": 6210,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/division.h",
+      "blob_sha": "0770529f2a428c53353b839a05322dff03748620",
+      "bytes": 2396,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/division_cli.c",
+      "blob_sha": "9713f08b54e4b49169e001a16b9ffce8dbc7996a",
+      "bytes": 9673,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/division_cli.h",
+      "blob_sha": "742813ac634e9404abffc641dc3bd2314d3ccc30",
+      "bytes": 194,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/embedded.c",
+      "blob_sha": "28329426e91b82e94da0edad991d14f031bb2d32",
+      "bytes": 15510,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/embedded.h",
+      "blob_sha": "d3ba7a42828b8a07b847477e0bd414d2b1298e65",
+      "bytes": 3726,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/embedded_kernel.c",
+      "blob_sha": "555c1abe1ed2072e7f1294d9ed7a781c97e2b139",
+      "bytes": 9114,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/embedded_kernel.h",
+      "blob_sha": "cc87e75b11fdfecaf968863455870a375fc42911",
+      "bytes": 4203,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/errors.c",
+      "blob_sha": "58fbf5d4769d0e18df83cbf8ffdc42e3ce64ebb2",
+      "bytes": 2540,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/errors.h",
+      "blob_sha": "1b8d2416709e3d5d074a9f803db13afe7b84f1de",
+      "bytes": 529,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/evidence_record.c",
+      "blob_sha": "247c3a8fde13f9010ae96414413ce09a1ed6b83f",
+      "bytes": 5119,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/evidence_record.h",
+      "blob_sha": "46d7cc9c3881cc06f6263161473f682c02fbc183",
+      "bytes": 1545,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/evolution.c",
+      "blob_sha": "cdf31fb90d018ac6a86a6fb37ec46fed989d8b56",
+      "bytes": 5521,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/evolution.h",
+      "blob_sha": "97a33c6d160c2ebb6225d9f56653cd9afc6d3d4c",
+      "bytes": 1937,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/flow_contract.c",
+      "blob_sha": "cf4911e2fb57bb28f82e750ceb8aae8804ea55ac",
+      "bytes": 16115,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/flow_contract.h",
+      "blob_sha": "8508598a1773be14c4106f16274ee02defaa82af",
+      "bytes": 3755,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/forge66.c",
+      "blob_sha": "7bb4dd18df9971ccf96643dd3a31547dd0cfabae",
+      "bytes": 18824,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/forge66.h",
+      "blob_sha": "9918ad2770ae09b5611a8ed66e776c8ef79238ea",
+      "bytes": 7002,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/framework_catalog.c",
+      "blob_sha": "46df60df96b12b3c39b161ccf1ff0fd76d641cf7",
+      "bytes": 17577,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/framework_catalog.h",
+      "blob_sha": "5935d7bb24223b9e9cdde3b35705a0afc93318d4",
+      "bytes": 1014,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/framework_catalog_cli.c",
+      "blob_sha": "49e343609e5ead5d08a5bfd49a12405d058717e7",
+      "bytes": 1972,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/gift_planner.c",
+      "blob_sha": "4026f47b384e90566585d7a6f3f973c4dc2693ca",
+      "bytes": 5897,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/gift_planner.h",
+      "blob_sha": "06c6961340423327a1da969f271664c37daa65a7",
+      "bytes": 2028,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/godra.c",
+      "blob_sha": "448115a286c45055cbc242bd255aa900beeb250e",
+      "bytes": 35238,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/godra.h",
+      "blob_sha": "274ab61f80f5b6050be238228c02d5f24c96fa9b",
+      "bytes": 1461,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/godra_cli.c",
+      "blob_sha": "ceeda5b4acbc1cccaf7f47dd711a215633e4ad38",
+      "bytes": 2787,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/gorn.c",
+      "blob_sha": "627af978f1314719218245836adec2be19361ffd",
+      "bytes": 15626,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/gorn.h",
+      "blob_sha": "0cdbd1386cb8315873c65a4bce80cf6ef334b81a",
+      "bytes": 4335,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/gorn_cli.c",
+      "blob_sha": "549a8e94ec358f29a79c36b2938424e9003ac2e3",
+      "bytes": 3269,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hardware_resource.c",
+      "blob_sha": "c0c8b6b1eb600620c7c7e123a01446eb246a7b62",
+      "bytes": 14098,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hardware_resource.h",
+      "blob_sha": "4925faba75455bde3afe44cbd416adff66a82ffb",
+      "bytes": 4247,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hardware_resources.c",
+      "blob_sha": "a9fbdd8756b5e8dad5c4bb5ba0d400b5c118f479",
+      "bytes": 13776,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hardware_resources.h",
+      "blob_sha": "1991a02bfc72a1e99e737739727aaa2fcdf50ff8",
+      "bytes": 4581,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hardware_syntax.c",
+      "blob_sha": "5b61213703445549dc3755448e89dc8fc9ccd411",
+      "bytes": 23825,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hardware_syntax.h",
+      "blob_sha": "8ae96affabdeedfabf3d4b586df7751976e311c1",
+      "bytes": 2242,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hardware_syntax_cli.c",
+      "blob_sha": "e5264341417fae28329bfb6c821dbbfe7e3c5972",
+      "bytes": 3218,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hmga_v3.c",
+      "blob_sha": "f458d2e49983272bbc9fcd71aedc54bc2d1fa9dd",
+      "bytes": 2313,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hmga_v3.h",
+      "blob_sha": "affd0d00a82b1757c0312d41218548afd4aa6367",
+      "bytes": 1071,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hw_rules.c",
+      "blob_sha": "c37c2850ff3754d9f1831177cccea62c92353184",
+      "bytes": 8150,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/hw_rules.h",
+      "blob_sha": "49665fdab2d53fa4d11f489f1311b39b5790cec8",
+      "bytes": 2115,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/impact.c",
+      "blob_sha": "5b41188575a0a556d11893ffd2a0d58ac2767272",
+      "bytes": 4477,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/impact.h",
+      "blob_sha": "8e7dfffa6995a869c85e77d1d00e48ed1b3a7970",
+      "bytes": 1054,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/improvement.c",
+      "blob_sha": "35b5e513905a39db426e884e17c7ecf7903ab091",
+      "bytes": 4651,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/improvement.h",
+      "blob_sha": "115a848bbbad9c3556c396b15aede5d33505c16e",
+      "bytes": 2442,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/interop.c",
+      "blob_sha": "5050e4534113969ccb921f9575c69a6406e852a0",
+      "bytes": 15283,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/interop.h",
+      "blob_sha": "ced84a32ed43c4b68e231dfd72dbcf7b84d8d9f6",
+      "bytes": 14314,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/iron_core.c",
+      "blob_sha": "9b7b30f1c028e66ac2fab676087caedbed0bde40",
+      "bytes": 11272,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/iron_core.h",
+      "blob_sha": "109d4ce1866274416135fd21f7150a01ecb1a9b3",
+      "bytes": 2002,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/iron_core_cli.c",
+      "blob_sha": "c4a5561ad962f5fb7723067baffb58897baa2172",
+      "bytes": 2052,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/iron_syntax.c",
+      "blob_sha": "54a1e36241c054e20523c1fcefcaaf7e5e3f2b47",
+      "bytes": 8788,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/iron_syntax.h",
+      "blob_sha": "1f5e88709fe9c633b4a1fd1ebb0bdfecb4b57924",
+      "bytes": 2164,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/iron_syntax_cli.c",
+      "blob_sha": "d130f82c566a0d5517edc1f5a88359632dc6ac68",
+      "bytes": 2603,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ironclad_systems.c",
+      "blob_sha": "f6b714717686b6eee8cf2e5a6d2658ee28bd8429",
+      "bytes": 4780,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ironclad_systems.h",
+      "blob_sha": "eb7604face35ffba1bc55fc51e605487abde9a40",
+      "bytes": 1175,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/json_output.c",
+      "blob_sha": "dc14cfb82a04c7d2f73c1fd884ab1116addecc1c",
+      "bytes": 1143,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/json_output.h",
+      "blob_sha": "37aa399d1c2c776a2152d8b08f218153c4720339",
+      "bytes": 307,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/k3.c",
+      "blob_sha": "b75ed7e68d2b99c65e49a761911d4f2d480e029e",
+      "bytes": 6823,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/k3.h",
+      "blob_sha": "c727661dbae322577857494faad47eccbad2aa91",
+      "bytes": 1473,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/k3_cli.c",
+      "blob_sha": "efdd6066725d9db7573c54b77cc1e038677a591a",
+      "bytes": 4602,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kremniy_cli.c",
+      "blob_sha": "66dc3275581c9a13a2e85d0beea6f73112ffeab3",
+      "bytes": 2066,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kremniy_elf64.c",
+      "blob_sha": "f1dbe54e1818bdd3037ad87fd0d3c34380342c09",
+      "bytes": 6038,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kremniy_elf64.h",
+      "blob_sha": "37dcdb01d3a8f8e56177087abbf0b0f713796f26",
+      "bytes": 789,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kremniy_elf64_cli.c",
+      "blob_sha": "a7522d79df56e4116d823afe2ba39e44ae7645d5",
+      "bytes": 1142,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kremniy_frontend.c",
+      "blob_sha": "bc82ecf43598f17c3f47ef9026a036244125835a",
+      "bytes": 37543,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kremniy_frontend.h",
+      "blob_sha": "9c539fd53b725baffb0a24e14458c40391263ae0",
+      "bytes": 1473,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/layout_contract.c",
+      "blob_sha": "02fb46aa34a7f1a16522db342722ca323f4eac73",
+      "bytes": 11909,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/layout_contract.h",
+      "blob_sha": "c5b6cb7220aea40e9d416f5a1eb6d91e14685f40",
+      "bytes": 2186,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/linguistic_system.c",
+      "blob_sha": "cd0d209565bce5631593c836db61e7ab405e8048",
+      "bytes": 15291,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/linguistic_system.h",
+      "blob_sha": "c162a9ea5ce9136bba4894293162ca0ea4857a4f",
+      "bytes": 1217,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/locale_tag.c",
+      "blob_sha": "c29ad071bce3c46515f378906393f73d3a4645f4",
+      "bytes": 9369,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/locale_tag.h",
+      "blob_sha": "d91165001e76577b86dfc794ddc5341afeb307af",
+      "bytes": 677,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/low_level_contract.c",
+      "blob_sha": "de27b2639747668d678881981390ca10fc218026",
+      "bytes": 22082,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/low_level_contract.h",
+      "blob_sha": "04dcbdb6e253da75ab2132d072ceb0d3142bcfcd",
+      "bytes": 7357,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/metric_cli.c",
+      "blob_sha": "ec3a10b38932aeca1d7cfc57e49f1ee10d594c56",
+      "bytes": 3134,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/metric_geometry.c",
+      "blob_sha": "3e2322106ac370bd499ef9fcb720eae805b1862a",
+      "bytes": 12517,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/metric_geometry.h",
+      "blob_sha": "5aa0b3a2ddaa5cd3da834299171a63c6d24859cc",
+      "bytes": 3259,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/metric_registry.c",
+      "blob_sha": "ac33715de6a577d596673dd49831fe8abc6aa642",
+      "bytes": 6798,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/metric_registry.h",
+      "blob_sha": "f3c7b9db6e84adaa97f2da25ff80d042e0d29767",
+      "bytes": 1709,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mora_theme.h",
+      "blob_sha": "cd0b24889353dfea4342ac2d0851d3674a2c55ed",
+      "bytes": 4578,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mos_switch.c",
+      "blob_sha": "311fd919f1764f64742dd3f1739b76ddf21fa5b0",
+      "bytes": 7179,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mos_switch.h",
+      "blob_sha": "7e1765a3a4e5a8a6038afcd59665c07dd1675c60",
+      "bytes": 2529,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mos_switch_cli.c",
+      "blob_sha": "dba66b743eb77972d3ef4b5331b8c9e5a96adb8a",
+      "bytes": 1859,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mtte.c",
+      "blob_sha": "75ba99226102e82a34802651977004b2303ecdb1",
+      "bytes": 6104,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mtte.h",
+      "blob_sha": "f23c987e97355048344249c5747be4d132315889",
+      "bytes": 1028,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/native_frameworks.c",
+      "blob_sha": "53257f0070668a000e04e1fad5a1e812883f828e",
+      "bytes": 51806,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/native_frameworks.h",
+      "blob_sha": "4a1f4f36cf5b5995b8df58bbc7793a9fcb361f03",
+      "bytes": 20960,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/native_intelligence.c",
+      "blob_sha": "988e31c70a8d0f0c00780c193262821a9f7d3f8e",
+      "bytes": 56608,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/native_intelligence.h",
+      "blob_sha": "2be77bfbf9cf66145cf6b7e85bd704855ce8a97c",
+      "bytes": 6447,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/neuro_suite.c",
+      "blob_sha": "8481646cbe23f889ceff55fccf1e4964cd233daa",
+      "bytes": 26098,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/neuro_suite.h",
+      "blob_sha": "927b329eaf71e4010869f7116674cff892be23c8",
+      "bytes": 6663,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/octa8.h",
+      "blob_sha": "c56c60aa963b95dcaae706356865bf30497bcbf3",
+      "bytes": 2872,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/pfl_dependency.c",
+      "blob_sha": "bcad18343bfc8c1a1d3c8ddc23f80184d8ab8577",
+      "bytes": 26212,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/pfl_dependency.h",
+      "blob_sha": "6a14ccb79b52279005577ee0341682bca2311297",
+      "bytes": 5434,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/pipeline.c",
+      "blob_sha": "1a7936635a95714a4e945096ca4a98a76024aaa2",
+      "bytes": 1546,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/pipeline.h",
+      "blob_sha": "a83edb85f6855ab1ef76814e81d04f7c143d6406",
+      "bytes": 926,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/platform_adapters.h",
+      "blob_sha": "23d34a3fe42c8e05a3c9ef7fd8db513f88402b8d",
+      "bytes": 1063,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/platform_linux_edac.c",
+      "blob_sha": "52e399418283b63e6e002b10065cc79342950b0d",
+      "bytes": 1104,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/platform_windows_whea.c",
+      "blob_sha": "4c226600087d0e9ef59b1698516822b821ac8fa8",
+      "bytes": 7382,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/policy.c",
+      "blob_sha": "3b4804353e67b00e52a997e0bcf6ac2376a2b67b",
+      "bytes": 4609,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/policy.h",
+      "blob_sha": "c5694f318f24a4767d18d40d920786f83d1439f6",
+      "bytes": 2213,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/portable_atomic.h",
+      "blob_sha": "8caa56f3c10a10d3a490a266460f823e6f5f0178",
+      "bytes": 7937,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/preservation_manifest.c",
+      "blob_sha": "51ddef53081a834623803bbbd0231d4a029fb151",
+      "bytes": 3444,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/preservation_manifest.h",
+      "blob_sha": "9156f5445d327c6bb0f66d071ccd20e1628d2990",
+      "bytes": 1341,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor.c",
+      "blob_sha": "78340b46ba8f8e9317adf388fc990ce1a922850c",
+      "bytes": 6272,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor.h",
+      "blob_sha": "1132110dec7fb126c96db2a2a6262ea5c1561e1b",
+      "bytes": 1025,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_affinity.c",
+      "blob_sha": "42651dc7745a5660e5ec9ca5cc1e0a38c3bfc720",
+      "bytes": 4838,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_affinity.h",
+      "blob_sha": "bb59f3aa036357ca2b966b8a400893e801647c50",
+      "bytes": 1149,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_arch.c",
+      "blob_sha": "431a60b6c182033fbb433c9865b77908874ec661",
+      "bytes": 455,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_arch.h",
+      "blob_sha": "d96945c434b23de08985b06f81502163166d439b",
+      "bytes": 307,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_catalog.c",
+      "blob_sha": "c41a5a8fefe271173943c7e6f9a225993187278a",
+      "bytes": 1999,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_catalog.h",
+      "blob_sha": "786037c419c69f7767ec10916993f06fbb98b64a",
+      "bytes": 802,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_control.c",
+      "blob_sha": "3f46e609c1e452aacebabf59db6950811e63fd02",
+      "bytes": 8759,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_control.h",
+      "blob_sha": "8fa5f38c8a0b610a60950ce515381b76a147f95c",
+      "bytes": 3817,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_evidence.c",
+      "blob_sha": "79d667d71637601f1159c7249e1e3d4cf3fe57a0",
+      "bytes": 8558,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_evidence.h",
+      "blob_sha": "d4d39cab280dcde855707e998f6f150164dd12a3",
+      "bytes": 2928,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_fabric.c",
+      "blob_sha": "b63e71a07335958d2ecacf4491696e101f3f918b",
+      "bytes": 60712,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_fabric.h",
+      "blob_sha": "3173ebcdeb867344360e17951dc6e4669d349a45",
+      "bytes": 9201,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_fabric_cli.c",
+      "blob_sha": "2628657193e49a4c03ef603d5fe4906a52e147d2",
+      "bytes": 2123,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_ide.c",
+      "blob_sha": "9a7e977daf26dc5f61315099e9a23710bb6afccd",
+      "bytes": 5388,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_ide.h",
+      "blob_sha": "2344305b21067e77a11d7bf3ff2232b069006f21",
+      "bytes": 2538,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_languages.c",
+      "blob_sha": "1931bc552493bfdb42faa4518e3909a683791406",
+      "bytes": 37584,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_languages.h",
+      "blob_sha": "16f80c789f49849b553cc8880cc025977e9f8701",
+      "bytes": 3038,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_languages_cli.c",
+      "blob_sha": "8ed992cdb12c5fe1b21b7d4c55cb90deda149caa",
+      "bytes": 7211,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_languages_cli.h",
+      "blob_sha": "3788ca2070f8a80cf6ab61a650e967614a04aa1e",
+      "bytes": 139,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_placement.c",
+      "blob_sha": "37a5060ca1e60461ba9600eda111061e7f2b6d10",
+      "bytes": 18833,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_placement.h",
+      "blob_sha": "52ef4e53b93d7ee1a3659fe8001e6f973630a92f",
+      "bytes": 3529,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_placement_cli.c",
+      "blob_sha": "219997e705a1167a6e22aa15cc468dc07e36a7d7",
+      "bytes": 3966,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_silicon.c",
+      "blob_sha": "6f08a7d1f7ea25a7f2e866bc171d9664ae45edd1",
+      "bytes": 24478,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_silicon.h",
+      "blob_sha": "acb2094285de82003ac05b3960df1a302fa9603a",
+      "bytes": 6386,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_studio.c",
+      "blob_sha": "c4169ce308a5aa421bed8d50cbbe15cc680eec0d",
+      "bytes": 42103,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_studio.h",
+      "blob_sha": "dc4bb35b7e606e7f921f6cfb5ea1992519c97778",
+      "bytes": 9007,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_studio_cli.c",
+      "blob_sha": "de8e40c67355636f48dc103a0e4a615a3d955c99",
+      "bytes": 5957,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_thread_recovery.c",
+      "blob_sha": "293c6d4b692e67e127c5a53d2b418df9f93d3240",
+      "bytes": 13020,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_thread_recovery.h",
+      "blob_sha": "7d73e417ce03f3d62fc9e2a51d25b6c269a1aa5d",
+      "bytes": 3556,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_thread_recovery_arch.h",
+      "blob_sha": "6f770c23249603e89046366dd95caffc6fd6f83b",
+      "bytes": 292,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_thread_recovery_arch_stub.c",
+      "blob_sha": "2a0fe6b3a429511663c63e7fc3e2d1c6c4d16949",
+      "bytes": 154,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_thread_recovery_cli.c",
+      "blob_sha": "7cf90b3c3a711979a047cc259ddfde914f1feeb5",
+      "bytes": 9660,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_thread_recovery_cli.h",
+      "blob_sha": "88cd203fdc59e1abe8b1f67da6bdd6cbb07d83e9",
+      "bytes": 192,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_topology.c",
+      "blob_sha": "c2479664dbbcbcadc87147e7ac2a11929f92a2a3",
+      "bytes": 35024,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_topology.h",
+      "blob_sha": "d610b641ab26f306c0f6d561b8bfe6b06c42591e",
+      "bytes": 3547,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/processor_topology_cli.c",
+      "blob_sha": "0cbe3fa12acd738e9edca28641abbff88815dd6f",
+      "bytes": 817,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/project_quality.c",
+      "blob_sha": "69f26a475f78f67cf9533dee701bd3409333e4df",
+      "bytes": 18079,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/project_quality.h",
+      "blob_sha": "c8b1d32969cad3a231d26d46088b3c0adeaeceac",
+      "bytes": 3768,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ptfr_cli.c",
+      "blob_sha": "0f942cfc55af3dfb161f16cd255e814d9d6d4466",
+      "bytes": 4008,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ptfr_evidence_link.c",
+      "blob_sha": "54314af99f90c363bcfc9b45375f47bf2a4487be",
+      "bytes": 7681,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ptfr_evidence_link.h",
+      "blob_sha": "08fb4612e9623e94acc1b05409d86638305adf78",
+      "bytes": 2107,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/pulse_contract.c",
+      "blob_sha": "d8662e9334b10fff089865137f8133e8265aa028",
+      "bytes": 14116,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/pulse_contract.h",
+      "blob_sha": "8766ce27538fe158f917211e79d9b10cb5a907e2",
+      "bytes": 4976,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/qcs.c",
+      "blob_sha": "603e631874ec0cbfcc62cc0bcc8192c706aad450",
+      "bytes": 21332,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/qcs.h",
+      "blob_sha": "8057202f72d9649f2a664f1f2895ce2146142c3c",
+      "bytes": 1801,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/qcs_cli.c",
+      "blob_sha": "98f06abe4861491321501d3e5492c14ed9e4edaf",
+      "bytes": 2738,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ras_evidence.c",
+      "blob_sha": "2eb0b46c0216aa74d68e6ce744f1cfec066efd25",
+      "bytes": 10386,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ras_evidence.h",
+      "blob_sha": "a9d40b4c49b8f72ff0132d65c81d07065edbd650",
+      "bytes": 2246,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ras_provider.h",
+      "blob_sha": "15fc584271a3b38a974c39f52e0116bbec10cbeb",
+      "bytes": 1928,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ras_provider_cli.c",
+      "blob_sha": "636c7eb39951612addefedfdc3a616570bc4ede4",
+      "bytes": 2615,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ras_provider_cli.h",
+      "blob_sha": "9c03e09644c26b6c1e0b5debfd3ba02dd455f7fc",
+      "bytes": 112,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ras_provider_stub.c",
+      "blob_sha": "657722493fd1b9c1ac48bfd3da396dcc3e9f0863",
+      "bytes": 529,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ras_provider_windows.c",
+      "blob_sha": "0f73de5858df6dd774a221c7dc268a5016008502",
+      "bytes": 6465,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/reaper_frontend_cli.c",
+      "blob_sha": "afd25f8167dd5bdc35d4abace941d1a96b59fd14",
+      "bytes": 3703,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/research_math.c",
+      "blob_sha": "666dbeaebddb87f286d75c850043c04b63863b98",
+      "bytes": 47003,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/research_math.h",
+      "blob_sha": "957a9eb2d2e1c42dfb5ea1487c7f7b81360f1446",
+      "bytes": 11206,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/resilience.c",
+      "blob_sha": "450e5de84b31e2f9d93e99c63291bda3c02fa0db",
+      "bytes": 3262,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/resilience.h",
+      "blob_sha": "4f3ac61e623e21210840acc0ebfbe35a9917318c",
+      "bytes": 1264,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/rfs_contract.c",
+      "blob_sha": "a01834d302d5cbea077988f7d3924171097312d0",
+      "bytes": 9297,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/robotics.c",
+      "blob_sha": "30d83d69793b62d2134b7abf795d49169cda230c",
+      "bytes": 30405,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/robotics.h",
+      "blob_sha": "d15c82f1a0b9148e595cba4e5934f71315be1273",
+      "bytes": 9566,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/runtime_transaction.c",
+      "blob_sha": "81a3d2ee258fc39388a28f068aa2966f900f66c0",
+      "bytes": 9950,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/runtime_transaction.h",
+      "blob_sha": "72d9f29bf7f44a85a23431d7c87904f518fd9300",
+      "bytes": 3490,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/sasv_evaluator.c",
+      "blob_sha": "e404a5cb85f9b8a94f8f4ffc3e89c09481ac119e",
+      "bytes": 5696,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/sasv_evaluator.h",
+      "blob_sha": "a904542d17991a813e40edbb477a23b09e0728b8",
+      "bytes": 2913,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/self_product.c",
+      "blob_sha": "cbd5b943d7a00e97bebaa6b5289f4243f0571cfb",
+      "bytes": 2083,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/self_product.h",
+      "blob_sha": "560a1bbf98317222c6f5f5e28a832afcec0f2b56",
+      "bytes": 724,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/semantic_hardware.c",
+      "blob_sha": "74a74ebbf198916a25c81b83ed275f6c78cd965a",
+      "bytes": 50383,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/semantic_hardware.h",
+      "blob_sha": "6a7340bcdf95f6940e8f250b3735e20eb9bce997",
+      "bytes": 3846,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/semantic_hardware_cli.c",
+      "blob_sha": "d4cbe7744573cefccb8ecdcfa11ceb1bba742d7f",
+      "bytes": 2544,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/sha256.c",
+      "blob_sha": "301f09d02e065553fe8b6e1bcb0db08e6337c166",
+      "bytes": 4811,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/silicon_atomic.h",
+      "blob_sha": "0592db7781018867b472f2b97f7be68a8dba9f9b",
+      "bytes": 1181,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/silicon_runtime.c",
+      "blob_sha": "6fb77b7da8ee5e4bf2155e8196fa616b4748eafa",
+      "bytes": 27314,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/silicon_runtime.h",
+      "blob_sha": "ad8c3ae109ba2e6d2d66d6f5e5a3581643115623",
+      "bytes": 12496,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/silicon_runtime_integrity.c",
+      "blob_sha": "32b89200e23252e23a793d9913550bb3998caa02",
+      "bytes": 14000,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/snapshot_store.c",
+      "blob_sha": "e753835446bca0bf266d2d5c938f876b210954a8",
+      "bytes": 10335,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/snapshot_store.h",
+      "blob_sha": "50e0b9dd3d1c9afb4242bb48dcaa0bb5a0202d89",
+      "bytes": 1369,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/syntax_pie.c",
+      "blob_sha": "468f6d45f6b5389655ca5d0e4df0ae07eb9253f8",
+      "bytes": 6763,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/syntax_pie.h",
+      "blob_sha": "10fb426935053b3d9348e5d2affeaf46a75b721d",
+      "bytes": 1436,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/system_array.c",
+      "blob_sha": "8a8c2a9657d89f38ae2729df7665d8e3bb4af9cd",
+      "bytes": 3958,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/system_array.h",
+      "blob_sha": "0d1a6fca11754a23c3aabf35090d35d1e1fabdd5",
+      "bytes": 1755,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/system_array_cli.c",
+      "blob_sha": "07f50df72a8569fe07664171c60e8233be11c63e",
+      "bytes": 1494,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/system_sigil.c",
+      "blob_sha": "c6fa603883bbbbebe74f2e1ec0ce2e4e8eb78d16",
+      "bytes": 11898,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/system_sigil.h",
+      "blob_sha": "ee5192ac5bc7f336f6cc969cc9be1d9801ef95d1",
+      "bytes": 2507,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/system_sigil_cli.c",
+      "blob_sha": "6b2189ca8992fc80a168cc333ed037ec7f5d9fcd",
+      "bytes": 1949,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/systems_accel.c",
+      "blob_sha": "52936a0a23fc4e6b6f12fef8a5fb31e207a5cdd1",
+      "bytes": 50136,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/systems_accel.h",
+      "blob_sha": "d97bf428e203691759b42733613ba4363b27e997",
+      "bytes": 22029,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/three_medium.c",
+      "blob_sha": "835dae36446f7974aaad169ef1e8c3c2e8205469",
+      "bytes": 2447,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/three_medium.h",
+      "blob_sha": "4f274715d1803f81ae0c6b3fa3d9ccc894afabaf",
+      "bytes": 1622,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/trace.c",
+      "blob_sha": "f60ab0c36ea84cbc87666d7c12acb121008ef212",
+      "bytes": 5431,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/trace.h",
+      "blob_sha": "831884b588b29650708cc839781e574f257f7532",
+      "bytes": 2575,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/trace_ledger.c",
+      "blob_sha": "4b2a27f7dc19ef371a5ba1bd4285215b7cfd252e",
+      "bytes": 4724,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/trace_ledger.h",
+      "blob_sha": "64b6ce00e6d6506e1a0070551ff0f2ffff9979ea",
+      "bytes": 1573,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/trimatrix_autoforge.c",
+      "blob_sha": "b21d109be9d00d25a079e1bb0a88d932c0232634",
+      "bytes": 5432,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/trimatrix_autoforge.h",
+      "blob_sha": "e95c4b8caa572a34d974dd774b9153b5000fc34c",
+      "bytes": 1750,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ui_theme.h",
+      "blob_sha": "7f6990b72ebefe221bb31d57e7fe676bf1c23a49",
+      "bytes": 812,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ui_ux_policy.h",
+      "blob_sha": "bf00b2213ec63d809303ac06df811b07ea2fc9c4",
+      "bytes": 2151,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/vhs_foundry_win32.c",
+      "blob_sha": "a1d3766d935c007b846cf0c8497a8bbf474aa09f",
+      "bytes": 17082,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/vhs_ir_verify.c",
+      "blob_sha": "cb28cf907c4d4b0a512faecf97e677e620bac417",
+      "bytes": 34101,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/vhs_ir_verify.h",
+      "blob_sha": "dbdac2e17dad2f78ed4c343d4a39d71672b0baad",
+      "bytes": 5455,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/vhs_language_host.c",
+      "blob_sha": "500b4f4410ec994a5c666cdead7c3b7805bb80e0",
+      "bytes": 63859,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/vhs_language_host.h",
+      "blob_sha": "c7906b1456fbacaa1c9999bc2cfb50fcb96fbe1f",
+      "bytes": 7229,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/virtual_programmer.c",
+      "blob_sha": "face74fbb9aa773760f219d1199da042b55c557e",
+      "bytes": 7861,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/virtual_programmer.h",
+      "blob_sha": "fd290fae1a9ae3363457df96eb5118b755998e71",
+      "bytes": 2494,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/win_gui.c",
+      "blob_sha": "c82709e16c7243e3bbd3bd6af29ec47dbc6edaee",
+      "bytes": 37651,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/workbench_cli.c",
+      "blob_sha": "821a6527ad4bf444a42882ae98039ae0ca0760bf",
+      "bytes": 6933,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/workframe.c",
+      "blob_sha": "8e236f7056400d08937616dd63d40c7525c49314",
+      "bytes": 16221,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/workframe.h",
+      "blob_sha": "810d57465d53d80d15583badfdfd5ab718cb3464",
+      "bytes": 2619,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/creative_identity_lexicon.rpr",
+      "blob_sha": "2a243ecefd71fbc5c27fcb63365f15f71908e53f",
+      "bytes": 696,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "test",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "tests/fixtures/abi/x86_64_layout_probe.c",
+      "blob_sha": "af1ee7f4b2ead93157db63a3f0a312b75383b062",
+      "bytes": 909,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_abi_layout.c",
+      "blob_sha": "452ed024c1566650de0381f4c66abea5cb59b99a",
+      "bytes": 8006,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_apsia.c",
+      "blob_sha": "422cfd493ba4860cdd8f887193d99d5e4b936302",
+      "bytes": 3584,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_architecture_atlas.c",
+      "blob_sha": "345be8c76b49b28be91d5348958f2072f36a2145",
+      "bytes": 1533,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_atomic_quantum.c",
+      "blob_sha": "46f065957cccc5374f9ef77c1eea676ec187f193",
+      "bytes": 1948,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_audio_dsp.c",
+      "blob_sha": "b42afa733628753ec52cb68b63dc2f3d57034e62",
+      "bytes": 5669,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_audio_genre.c",
+      "blob_sha": "12dc83d32e6894c3dbe435b47cb1c3e42dc69681",
+      "bytes": 3257,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_audio_loudness.c",
+      "blob_sha": "e150c304289737aac18a886443a7737f80f8e742",
+      "bytes": 9058,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_automation_roadmap.py",
+      "blob_sha": "9784e09cb322b5c2f4d7817659dd7f0128abe88a",
+      "bytes": 2862,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_backend_runtime.c",
+      "blob_sha": "17bc753ecadeb3f59f6102b8fdfc4fefc760af3e",
+      "bytes": 12987,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_beelzebul.py",
+      "blob_sha": "92d70923092f66af6347d192da87af23e8933b9d",
+      "bytes": 6257,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_beelzebul_appguard.py",
+      "blob_sha": "d2b69753a9da38c8439e1bf6ad26021b974ca950",
+      "bytes": 2065,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_benchmark_archive.py",
+      "blob_sha": "684d691b0b7abb16d5f5b9dfc41557d911a27cb6",
+      "bytes": 3462,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_benchmark_compare.py",
+      "blob_sha": "ca7e76c96a369e81f3f3cb2474b398ee7ad6f08a",
+      "bytes": 2754,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_benchmark_regression.c",
+      "blob_sha": "7e7516a0ee937fdda04ec26ce6a88a9960741de1",
+      "bytes": 3027,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_benchmark_stats.c",
+      "blob_sha": "efeba53c046d0df1956a0eab429a348bde23dfd1",
+      "bytes": 1858,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_berry_core.c",
+      "blob_sha": "7c37b22b4a1ba03b97e2f04ed30011edcb9d07fc",
+      "bytes": 1618,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_budget.c",
+      "blob_sha": "85f1f5a2a1a3ca707eb1d637dc53c632afdb693d",
+      "bytes": 1001,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_careguard.c",
+      "blob_sha": "6e5578fa0128cd2701e8c7868b857a81719411ec",
+      "bytes": 1428,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clife.c",
+      "blob_sha": "81adbaf9e0570b56bc7acf091715a8ec424331e7",
+      "bytes": 1777,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clife.py",
+      "blob_sha": "2753e36bfae28741b9e3fe3c263e219f82f3f51a",
+      "bytes": 4586,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clife_resynthesis.py",
+      "blob_sha": "78e98bafa56f7bf4dc0d84bd214ed703057b8ac9",
+      "bytes": 5182,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clinical_systems.py",
+      "blob_sha": "2b453c7b80186c3997ac2c949b1be63e1d086fe7",
+      "bytes": 1402,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clock.c",
+      "blob_sha": "74f2b26936b46d20b1c79e12e820f8b7fb5ce308",
+      "bytes": 502,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_compare_suite_runs.py",
+      "blob_sha": "d9f71fd8e4e5e9b6c8f93a06bdb0e7084b211216",
+      "bytes": 4244,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_computation_models_integration.c",
+      "blob_sha": "c692fe6a35095d7137408784f2b393a7976fa5ce",
+      "bytes": 3296,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_compute_ops.c",
+      "blob_sha": "fcec1b8df5a37ca8a19c74b308f8bd6f73d2c3d5",
+      "bytes": 4667,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_concat.c",
+      "blob_sha": "476fe045a7e9fa232db4897885471d6037d602d9",
+      "bytes": 1843,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_core.c",
+      "blob_sha": "11f9e458292e26f593a68eec350bbea8561b8fe3",
+      "bytes": 4660,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_cpu_suite.c",
+      "blob_sha": "71d9d5476242b01afbce859ee649cd66f6e6a470",
+      "bytes": 2022,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_delivery_contracts.py",
+      "blob_sha": "8cec41c1de8f07ff0fe10285a8bc592966f6791c",
+      "bytes": 4165,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_diagnostics_abi.c",
+      "blob_sha": "cd97409799fc372f07151d634afcc11ce269c06d",
+      "bytes": 7795,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_division.c",
+      "blob_sha": "eef389901af02106e6bfb2931440dd8a39ec574f",
+      "bytes": 4090,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ecosystem_cloud_contract.py",
+      "blob_sha": "38dbb280083229aab529141698f9731bd10cab6e",
+      "bytes": 1975,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_elbrus_profile.c",
+      "blob_sha": "a538eeafcd1e8e5f5d1eccc88faf4951aad964c7",
+      "bytes": 909,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_embedded.c",
+      "blob_sha": "c6c7dbfcd797e9682a3904c861f19e4f38ee79c5",
+      "bytes": 3825,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_embedded_kernel.c",
+      "blob_sha": "a3df3f25236092b3665a6d14e4ab6f59efe6228a",
+      "bytes": 3997,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_engineering_evolution.py",
+      "blob_sha": "4e14f0a6ed25f0abe61ed43edc65b5e2bf33fcc3",
+      "bytes": 3964,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_engineering_foundations.c",
+      "blob_sha": "b89d6899cd7dda0ea316840c2d851c4ae0431a6f",
+      "bytes": 2089,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_errors.c",
+      "blob_sha": "f98c1b907c3df1b6a3bf7b758f0be0ced9f7e5c8",
+      "bytes": 1092,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_evidence_record.c",
+      "blob_sha": "5f77dc767fa9a49204e3bf607586625c4a6359dd",
+      "bytes": 2718,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_evolution.c",
+      "blob_sha": "980e1ec0ef22c3b4398371c0eb0f4671d5b4379b",
+      "bytes": 1850,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_flow_contract.c",
+      "blob_sha": "2d799ac79ee8d214bcc47d7f0ab98ba5abed16ed",
+      "bytes": 12425,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_forge66.c",
+      "blob_sha": "765d10083751d2f9a11cddbdf3391c829a611cdf",
+      "bytes": 2280,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_framework_catalog.c",
+      "blob_sha": "07c24014024e2272edae956beeb2714861d847d0",
+      "bytes": 1778,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_game_session_report.py",
+      "blob_sha": "2daa375233572acc3e4ae1d5ab7ad32a5de5ffbb",
+      "bytes": 3658,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_gaming_performance_assessor.py",
+      "blob_sha": "8e65404ef0232970bc558b5b9c397332c8dae9f5",
+      "bytes": 4152,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_genreflow_audio_boundary.c",
+      "blob_sha": "f3d21509a527e40a3eed97bc4d8441df24ba87ff",
+      "bytes": 2154,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_gift_planner.c",
+      "blob_sha": "b542f3a47d752074efa149b3e275907ef0a58ac5",
+      "bytes": 2225,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_godra.c",
+      "blob_sha": "53dc83c5e80c6a2493e028642eedbe167ba836e1",
+      "bytes": 5298,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_gorn.c",
+      "blob_sha": "ab81616af019e1cd03c8640ced8d9ae7dcebf759",
+      "bytes": 8472,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_governance.c",
+      "blob_sha": "186bc6c7c4967d48e286469448b1839542ff5906",
+      "bytes": 4119,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_hardware_resource.c",
+      "blob_sha": "c36a8f881c565f0cc8cfb686620ddcd75a5d7b18",
+      "bytes": 4616,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_hardware_resources.c",
+      "blob_sha": "cde2f5d9a8e81aae34656a0f753e81ba99f94fc8",
+      "bytes": 3627,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_hardware_syntax.c",
+      "blob_sha": "bdb6737437307aa53d2749ff5e5a27a4ca01e368",
+      "bytes": 6742,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_hmga_audit.py",
+      "blob_sha": "b89bd84d1daf0eeae7dbcacbd232c36ff95ab96f",
+      "bytes": 3057,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_hmga_v3.c",
+      "blob_sha": "e3eb721cb797517bae3e7c1b4e64114dffd28f05",
+      "bytes": 2309,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_hw_rules.c",
+      "blob_sha": "a8346603f7871cefd5d315adba0dc3b91cbf0fa9",
+      "bytes": 1481,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_impact_profiles.c",
+      "blob_sha": "26932e21f24070277848c2930432a56d28585320",
+      "bytes": 1381,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_improvement.c",
+      "blob_sha": "81721a4105eb8ce1f01f06b625a6ac6bb4cde015",
+      "bytes": 4139,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_improvement_conflict.py",
+      "blob_sha": "db9d6fa82840d62c869e48e90ad844dbe051cc7f",
+      "bytes": 3294,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_interop.c",
+      "blob_sha": "52e0bee7b26cf7ec2fb35356dd0b49c20d32a468",
+      "bytes": 8378,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_iron_core.c",
+      "blob_sha": "3bbe9a6a6249ddf524e0c2c83c9cd25ef9f853f9",
+      "bytes": 4987,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_iron_core_contract.py",
+      "blob_sha": "72efbbe50969eff65545caeba158055eb4c5fe6c",
+      "bytes": 5006,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_iron_syntax.c",
+      "blob_sha": "edb601b09853b4e9c293fc7f5191283803622920",
+      "bytes": 5258,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ironclad_systems.c",
+      "blob_sha": "6336622d57ba07c0bdc117aec4f07cd78f806381",
+      "bytes": 940,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_json_output.c",
+      "blob_sha": "80a360d355789f87891dce2907ade48e2e89bbbb",
+      "bytes": 1511,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_k3.c",
+      "blob_sha": "4959e7892bdb8aa5695566f11dd7533c4444db02",
+      "bytes": 3970,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_kremniy_elf64.c",
+      "blob_sha": "de09eda514f80a8b8fcb7db3fa206bb84f9b88c6",
+      "bytes": 1273,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_kremniy_frontend.c",
+      "blob_sha": "4519fc77d5b58b6a8189ca78f9c4ba0bf5fed895",
+      "bytes": 6049,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_language_federation_profile.py",
+      "blob_sha": "271c185ebbb93f01ac37a0be772fa9a7b6b11e5e",
+      "bytes": 1860,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_layout_contract.c",
+      "blob_sha": "8330f5c2edd5174d8a6b26de4e31fd64b4a31c44",
+      "bytes": 6172,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_linguistic_system.c",
+      "blob_sha": "fe05e809fe3498de78ac3e1adf30d6c384032f1e",
+      "bytes": 1868,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_locale_tag.c",
+      "blob_sha": "0d7de2281902bfebbf896b18f61b4c676d897cb8",
+      "bytes": 2955,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_low_level_contract.c",
+      "blob_sha": "cb1941d303bedca418d941e09f30fc1e3a18ebc1",
+      "bytes": 16906,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_markdown_inventory.py",
+      "blob_sha": "dab733361b06342385267e21d20d4a3e38224553",
+      "bytes": 3136,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_memory.c",
+      "blob_sha": "70378e77ccd866a251a6607e9b48563cefa507c6",
+      "bytes": 4154,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_metric_geometry.c",
+      "blob_sha": "0e176dad64cec704fb6a419870e24476a9cc93d9",
+      "bytes": 3511,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_metric_registry.c",
+      "blob_sha": "a442921ba248e66ff7cc84f5103c42b2ff7d0d09",
+      "bytes": 2671,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_mos_switch.c",
+      "blob_sha": "0084b8cf2dea3f6c49614a1cdfd52419e71a9029",
+      "bytes": 6067,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_mtte.c",
+      "blob_sha": "514108163d8277ddcda14b45443b10c9af8c7d3f",
+      "bytes": 2442,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_multisyntax_conformance.py",
+      "blob_sha": "8e71e8b2923bd9d96e593462ba8e8a3229aa5650",
+      "bytes": 5066,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_native_frameworks.c",
+      "blob_sha": "c56a6679f71cdad3185489a6d5451dc60ad234a9",
+      "bytes": 24889,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_native_intelligence.c",
+      "blob_sha": "dd8c7ee86ce2f5a8129446e73345d5d64900cdac",
+      "bytes": 11539,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_neuro_suite.c",
+      "blob_sha": "6c37b7f9f7239422e3d90546937fff9a1068158a",
+      "bytes": 6349,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_octa8.c",
+      "blob_sha": "1faa5db3c5ddfc105a885bac13be5df391ffc627",
+      "bytes": 1321,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_octa_pyramid.py",
+      "blob_sha": "d3091e757a678d6df8485205ec2891229dbc30c6",
+      "bytes": 2146,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_omega_null_contract.py",
+      "blob_sha": "99999f4c7f7f405359cc2ab9dcf3cf1bb4074192",
+      "bytes": 4777,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pfl_dependency.c",
+      "blob_sha": "6a815444dafff42dc32c83b242a5196eddf7c76e",
+      "bytes": 11018,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_preservation_manifest.c",
+      "blob_sha": "688ac7d73964ef8c889fc4aa25e8920cbff43955",
+      "bytes": 1018,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_control.c",
+      "blob_sha": "e49e28a127e2401abc35a4d57d16321145c2a563",
+      "bytes": 4258,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_evidence.c",
+      "blob_sha": "89559fd50ce75d50e20f33462b1662fea69b8d61",
+      "bytes": 4179,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_fabric.c",
+      "blob_sha": "3b8085ea85e9df0b8cb9ed929144413ab310d8be",
+      "bytes": 14456,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_fabric_topology.c",
+      "blob_sha": "9db69a545bba875839518aeff022696900dec04c",
+      "bytes": 10639,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_ide.c",
+      "blob_sha": "17b5f808ce97a58dbe980b92b9de24112cd1bb8e",
+      "bytes": 5827,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_ide_contract.py",
+      "blob_sha": "ff485e51ab1fe9b0fb7d66756a3987b5cfe1f2f3",
+      "bytes": 5957,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_languages.c",
+      "blob_sha": "c72c61489dce98e0c8d25a24cd0cf455fc348c42",
+      "bytes": 6725,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_placement.c",
+      "blob_sha": "7fd69db70f0544983784395c626d5128b7257176",
+      "bytes": 5311,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_silicon.c",
+      "blob_sha": "46fdce0b0956e2fd448218800033e18a5af4a0c6",
+      "bytes": 10098,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_studio.c",
+      "blob_sha": "8a3a526330d2682053921749aef7e2c9bb857ce7",
+      "bytes": 12225,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_thread_recovery.c",
+      "blob_sha": "ec46a7cd2a2cf02196b4cba8396a53b5d63dc527",
+      "bytes": 8125,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_processor_topology.c",
+      "blob_sha": "ce1322b047ae15efda6e05ccec415aa2f1dae828",
+      "bytes": 3314,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_profile_import.py",
+      "blob_sha": "7ba64df4779b10dcd34a8196f1960811a202499a",
+      "bytes": 2400,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_project_quality.c",
+      "blob_sha": "aa66ac0aad81a80311dc60c68e4d6b84bff42fe8",
+      "bytes": 5423,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ptfr_evidence_link.c",
+      "blob_sha": "c49e638dfc2020624e9c9bf86f803af464c59500",
+      "bytes": 4433,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pulse_contract.c",
+      "blob_sha": "61a47ffaf7c3332d47063db1b5f2ad7f84a19600",
+      "bytes": 6965,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pytyliki_watch.py",
+      "blob_sha": "a4391a9eac498a5068f3f4b49414103db2fee41d",
+      "bytes": 3010,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pytyre_contract.py",
+      "blob_sha": "0573d472d6a72937fc9a7b0d55b9d8af9de1a36d",
+      "bytes": 1332,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_qcs.c",
+      "blob_sha": "80c0358d55beecbf89f15106fc945cd38be54b04",
+      "bytes": 3078,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_quality_commercial.py",
+      "blob_sha": "2ce7d443b353c42280af3402dede3fcdd4f24b18",
+      "bytes": 3534,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_quality_remediation.py",
+      "blob_sha": "f0c856098799d6a315259199b35b7acc68029ec9",
+      "bytes": 3272,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ras_evidence.c",
+      "blob_sha": "5129058740cdd11b041a8d7b99a7b20699dc4abd",
+      "bytes": 3565,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_readme_parity.py",
+      "blob_sha": "b2aa131524439bc62090103f90d58e5519a3b5b9",
+      "bytes": 3838,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_reaper_frontend.c",
+      "blob_sha": "efe163ff7918376e31d168d876e5930b09c6639c",
+      "bytes": 2105,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_report_envelope.py",
+      "blob_sha": "8053449772640754ea2e3a620f44d6097a6cf262",
+      "bytes": 3390,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_research_math.c",
+      "blob_sha": "4fe24197c31428ad2a4d4eac465398e5ed1db8b8",
+      "bytes": 10346,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_resilience.c",
+      "blob_sha": "dd3704e8fb249f241fa11ef4b43c4a0a4c9074cd",
+      "bytes": 1957,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_resilience_policy.py",
+      "blob_sha": "caf9c63371900ff4797792e0b5de7bb9db0badae",
+      "bytes": 2790,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_rfs_contract.c",
+      "blob_sha": "d7a59962447a95fe14159000986daf4e69439930",
+      "bytes": 5747,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_robotics.c",
+      "blob_sha": "a7e9bf47ca90b1358df93581a4a6e94da44989f1",
+      "bytes": 12956,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_robotics_core.c",
+      "blob_sha": "33dbd5de6fd2beb447b5fd094780342107b3b959",
+      "bytes": 11162,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_runtime_transaction.c",
+      "blob_sha": "9395b3feb3c18f3d94e1a84335060bd8af8bd485",
+      "bytes": 4017,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_safe_rerun.py",
+      "blob_sha": "bf6353789577111cdf8cf59a8799297fa2926525",
+      "bytes": 4284,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_sasv_evaluator.c",
+      "blob_sha": "9fa60d5de7f288b6ec81eddf621448c5030f44f7",
+      "bytes": 3091,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_self_product.c",
+      "blob_sha": "8de789def373e90549ba7dfd7b833690004aa738",
+      "bytes": 1257,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_semantic_hardware.c",
+      "blob_sha": "f633a9cb5ace86be8e337a17d4fb688b478c92d9",
+      "bytes": 7766,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_sensor_snapshot.py",
+      "blob_sha": "f25edfecca4033859decf6f15b6d1563c86e0b73",
+      "bytes": 2276,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_sha256.c",
+      "blob_sha": "a772cb6b4c9760ab546a62ad9b429bdd99a2a63b",
+      "bytes": 322,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_silicon_runtime.c",
+      "blob_sha": "dff69ed5a4c7774a00de9008afba78400d4eb822",
+      "bytes": 13761,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_snapshot_store.c",
+      "blob_sha": "69aa889909f24f67f18a3e95b2a2281dd581ef82",
+      "bytes": 2126,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_source_review.c",
+      "blob_sha": "4b4f4432b0bf1ddf9ca4dbac633bd596d413cfdd",
+      "bytes": 3697,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_supabase_adapter_contract.py",
+      "blob_sha": "09b43aecd87324c4dba15941d20414c45bb34a3e",
+      "bytes": 2038,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_syntax_pie.c",
+      "blob_sha": "fc95620e3a86ada3b87d00cf90e3eb1d0c4a3594",
+      "bytes": 2230,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_sysmon_pulse.py",
+      "blob_sha": "0ae5a171c68553850655c7ae85144f22813b05ca",
+      "bytes": 3189,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_system_array.c",
+      "blob_sha": "0d79420a4072e978d24cb7f400d1c1cf4957f318",
+      "bytes": 3334,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_system_sigil.c",
+      "blob_sha": "855044f0ea99c9ddf1190f05c0263d59d908501a",
+      "bytes": 4960,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_systems_accel.c",
+      "blob_sha": "c84c6f4352371b0ffd37146f3c8e42d79d6dd6c9",
+      "bytes": 16192,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_three_medium.c",
+      "blob_sha": "15c75a37a02840582b7067c117169705cebb4601",
+      "bytes": 1723,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_tooling.py",
+      "blob_sha": "39a9f8e92fb1bf9bb340ee831b9763e38f9b5a1c",
+      "bytes": 763,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_trace.c",
+      "blob_sha": "25043a1168fa03233d5ff5b7d984ab755440ad69",
+      "bytes": 4215,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_trace_ledger.c",
+      "blob_sha": "03c56aa655fc990225d22a5308c0591a17dbd159",
+      "bytes": 2574,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_trimatrix_autoforge.c",
+      "blob_sha": "d628f719cb235714b14223de59bafacef2e5fee5",
+      "bytes": 2707,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ui_ux_40026.c",
+      "blob_sha": "2ebe07a1ca410bed6f0c87fd9b093ccb7f143399",
+      "bytes": 3751,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_vhs_ir_verify.c",
+      "blob_sha": "a4b336ba1fb339ecee325b13df1b7bf0a3488f6d",
+      "bytes": 14714,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_vhs_language_host.c",
+      "blob_sha": "3760ce704b8ad1801f545c4a7a82926dfeef81e1",
+      "bytes": 16596,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_virtual_programmer.c",
+      "blob_sha": "a2c4c18f3a8ca7c14875bc5436dfd8f1f813396b",
+      "bytes": 4821,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_workframe.c",
+      "blob_sha": "8381ce2ee34c719356e2397f27009f120ace25f1",
+      "bytes": 5273,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/x86_64_abi_probe.c",
+      "blob_sha": "20af2613895d40734a297ca55017f5e6ed4b0cd1",
+      "bytes": 2162,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/__init__.py",
+      "blob_sha": "6387c396eea3b206bfc24b54a5d0121206da31ff",
+      "bytes": 36,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/beelzebul.py",
+      "blob_sha": "e503dd43320aeaca38b885cdfbf92e56379161fe",
+      "bytes": 29813,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/benchmark_archive.py",
+      "blob_sha": "9f16055d550485f26ce640886169b3f9d8a0de12",
+      "bytes": 8895,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/check_elf64_conformance.sh",
+      "blob_sha": "b3519773da170c81b0741fc43dbc55d78767c7dc",
+      "bytes": 2187,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/check_i18n.mjs",
+      "blob_sha": "106968745512eb4ac36d6b155bbde19ce687173a",
+      "bytes": 7938,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/check_prose_quality.py",
+      "blob_sha": "aae5408f0ed930ae6895a80c7ffd941958de068f",
+      "bytes": 4818,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clife.py",
+      "blob_sha": "b6d082421e7b7725c2c441e85f15b4b4891dacca",
+      "bytes": 15139,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clife/clife.py",
+      "blob_sha": "d9766e93f4b72033c5869ed18e55344a64da9f42",
+      "bytes": 21285,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clife/test_clife.py",
+      "blob_sha": "45735d223a8e24a9f68c07329d058c686ce24bc1",
+      "bytes": 4636,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clinical_systems.py",
+      "blob_sha": "a0baa424248300a47735ee2ebf6df8d89ab09d93",
+      "bytes": 9356,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/compare_suite_runs.py",
+      "blob_sha": "3217de05272cf9dc7f57237c89179608dbeaa98c",
+      "bytes": 9867,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/game_session_report.py",
+      "blob_sha": "d5830a19e31786399fa925d49ef1da80b646d491",
+      "bytes": 7635,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/gaming_performance_assessor.py",
+      "blob_sha": "383e556fdf68b2dfaf1077a9e5cf9b8139fcecbb",
+      "bytes": 8927,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/hmga_audit.py",
+      "blob_sha": "2b10e79a241a6c9de8f52b4e6d2afc79c3a50622",
+      "bytes": 4839,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/improvement_conflict.py",
+      "blob_sha": "8267b5a11f1fb516e15b10ea3d3ad308e11ccc69",
+      "bytes": 8290,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/multisyntax_conformance.py",
+      "blob_sha": "10c19ee705a66f4dd6c04434d6ca13ea605ff5fc",
+      "bytes": 12928,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/profile_import.py",
+      "blob_sha": "53e56702917677dc0e4fc7b9cb2c875c7628593b",
+      "bytes": 11370,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/pytyliki_watch.py",
+      "blob_sha": "08eeb15b210dbc8a7ea131261afc78914741e372",
+      "bytes": 13594,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/quality_commercial.py",
+      "blob_sha": "b48db997e427ea5a9663d24a9e2eeb8ebf1bf8ff",
+      "bytes": 11269,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/quality_remediation.py",
+      "blob_sha": "52beaa79247a5de78681a01b3660b062c97c68aa",
+      "bytes": 8303,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/report_envelope.py",
+      "blob_sha": "1598deef22fcc572ae2c5127ee87ccb3bb2eb704",
+      "bytes": 6278,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/sensor_snapshot.py",
+      "blob_sha": "2e0a0b2064cf298385443fc930b1d320f5cfdcc9",
+      "bytes": 5300,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/sysmon_pulse.py",
+      "blob_sha": "3f75a2dea43f610336e48d9ea73a6ba5e4f64025",
+      "bytes": 7910,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/systems_languages.py",
+      "blob_sha": "7d83aff92ce17026114c646bba9d5470b47cd7fd",
+      "bytes": 6580,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_abi_layout_manifest.mjs",
+      "blob_sha": "6724a835392ae820624ea8e5bd94bc0a92bf7e3d",
+      "bytes": 1804,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_backend_engineering.py",
+      "blob_sha": "52cb811aaadef9682bb4046551a8ec56f5fc969a",
+      "bytes": 9824,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_clife.py",
+      "blob_sha": "713091b008c2435141b2686a233c78a17931caaa",
+      "bytes": 1323,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_clife_resynthesis.py",
+      "blob_sha": "12919f3c87de8b77b5809ed51ca77ee46e8a44c6",
+      "bytes": 11538,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_delivery_contracts.py",
+      "blob_sha": "ebf08f344f0c14339c182974d76cf7e651c31b10",
+      "bytes": 12786,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_engineering_evolution.py",
+      "blob_sha": "cad9abbad3cc15ff437ae200ef3305d4f18f8e48",
+      "bytes": 12247,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_gui_neuro_profile.mjs",
+      "blob_sha": "ddd025e6d7260403cc427a668f86660febd1b3b3",
+      "bytes": 5140,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_iron_core.py",
+      "blob_sha": "f9149e46967b4a1c4856dd070973838c215feae8",
+      "bytes": 9956,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_markdown_inventory.py",
+      "blob_sha": "7dc4f1ce7028a3caeaa0bbe3dc0916632ac53cb8",
+      "bytes": 7392,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_octa_pyramid.py",
+      "blob_sha": "55a0a7ead68767d6a6685bf559d4b227c313a3de",
+      "bytes": 8687,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_omega_null.py",
+      "blob_sha": "850294731a34fc616fb7554a491fa21a61e90939",
+      "bytes": 9888,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_plugin_federation.py",
+      "blob_sha": "1c76d199a4d0567e7d83f3f1cab44c17b76d98ec",
+      "bytes": 3269,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_processor_ide.py",
+      "blob_sha": "6afffdf705c1031beb16bb690cc96177672f6a1a",
+      "bytes": 10981,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_processor_report.mjs",
+      "blob_sha": "7cc09dacde9f81ba8487f38d97eb8c8cfd0f5cf4",
+      "bytes": 4646,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_project_contract.py",
+      "blob_sha": "b6dea41e1f59ea77db8200856b61b2d490d0aa88",
+      "bytes": 13082,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_project_ladder.mjs",
+      "blob_sha": "e06d211693b9f912ecdeeacf61e0808b3cb637b9",
+      "bytes": 7791,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_quality_repeatability_native.py",
+      "blob_sha": "419c4506728f5894ee29b7c9a36d8e0db3b333de",
+      "bytes": 7078,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_system_capability_profile.py",
+      "blob_sha": "3690089ea35dcf1c7d0457eaa5a0f6665fb6e793",
+      "bytes": 9431,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_visual_canon.py",
+      "blob_sha": "a8098c0eacf6af4d908a58466dc1e3abc8f3f38f",
+      "bytes": 3158,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "vendor/reaper_frontend/include/reaper/ast.h",
+      "blob_sha": "44747bdc5af9f3a09422e69005a469e9f88d8161",
+      "bytes": 1062,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "vendor/reaper_frontend/include/reaper/lexer.h",
+      "blob_sha": "73236e0bd22a8671b30b7183a922c865a5296677",
+      "bytes": 983,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "vendor/reaper_frontend/include/reaper/token_catalog.h",
+      "blob_sha": "dd7609d8fb025acf720b876c4489077754500aad",
+      "bytes": 561,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "vendor/reaper_frontend/src/ast_json.c",
+      "blob_sha": "75d748ee1d3244aeaee22f9f2a89a0dbef7f5af4",
+      "bytes": 2705,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "vendor/reaper_frontend/src/lexer.c",
+      "blob_sha": "96123bcce0023a87abd4a6e0879c2ea9bcc3d6f0",
+      "bytes": 8470,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "vendor/reaper_frontend/src/parser.c",
+      "blob_sha": "1aaf7fb0a1da0449ec5d9449193f16de26f4d408",
+      "bytes": 6176,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "vendor/reaper_frontend/src/token_catalog.c",
+      "blob_sha": "353eec174f04236ac009340ce8a563c1bf059eba",
+      "bytes": 125650,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    }
+  ]
+}

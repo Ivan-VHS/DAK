@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "id": "kungen",
+    "name": "Kungen",
+    "repository": "Ivan-VHS/Kungen",
+    "domain": "Authored modern Shotokan learning curriculum, practice notes, technique references and progression"
+  },
+  "releaseTrain": "nextgen-2026.12",
+  "contracts": {
+    "provided": [
+      {
+        "id": "org.ivanvhs.curriculum-unit/1.0",
+        "version": "1.0",
+        "direction": "provided"
+      }
+    ],
+    "consumed": []
+  },
+  "capabilities": [
+    {
+      "id": "karate.kihon",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "karate.kata",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "karate.bunkai",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "karate.kumite",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "karate.renkei",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "karate.training-log",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "karate.progression",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    }
+  ],
+  "guardrails": [
+    "Describe Kungen as an authored modern learning system; do not claim ancient lineage or official affiliation.",
+    "Distinguish sourced material from authored interpretation.",
+    "Partner practice requires consent, control and suitable supervision.",
+    "Do not present high-risk throws, locks or contact as safe unsupervised solo practice.",
+    "Formal grading or rank standards require separate review and evidence."
+  ],
+  "qualityGates": [
+    "manifest-and-example-validation",
+    "provider-consumer-contract-graph",
+    "foreign-producer-rejection",
+    "undeclared-contract-rejection",
+    "payload-integrity-validation",
+    "project-native-ci-before-merge"
+  ]
+}

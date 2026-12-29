@@ -1,0 +1,50 @@
+name: Structural invariants validation
+
+on:
+  push:
+    branches:
+      - main
+      - "research/**"
+      - "theory/**"
+      - "docs/**"
+    paths:
+      - "docs/STRUCTURAL_*.md"
+      - "docs/STRUCTURAL_*.json"
+      - "schemas/kaskad-structural-*.json"
+      - "scripts/*structural*.mjs"
+      - "scripts/generate-structural-claim-dependency-graph.mjs"
+      - "project-contract.json"
+      - ".github/workflows/structural-invariants-validation.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-structural-theory:
+    name: Validate KASKAD-SIT claims, notation and dependency graph
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Check validator and graph generator syntax
+        run: |
+          node --check scripts/validate-structural-claims.mjs
+          node --check scripts/generate-structural-claim-dependency-graph.mjs
+
+      - name: Validate structural claim registry contract
+        run: node scripts/validate-structural-claims.mjs
+
+      - name: Verify derived structural dependency graph
+        run: node scripts/generate-structural-claim-dependency-graph.mjs --check

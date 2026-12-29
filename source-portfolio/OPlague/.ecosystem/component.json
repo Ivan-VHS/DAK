@@ -1,0 +1,29 @@
+{
+  "schema_version": "ivan-vhs.ecosystem-component.v1",
+  "component_id": "oplague.evidence-policy",
+  "repository": "Ivan-VHS/OPlague",
+  "component_version": "1.0.0",
+  "contract": "rforge.saas-control-plane.v1",
+  "compatibility_profile": "rforge.saas-control-plane.v1",
+  "runtime": {
+    "repository": "Ivan-VHS/Reaper",
+    "ref": "078861783000f4c5cf943b208faf6ad43679e757"
+  },
+  "requires": [
+    "reaper.control-plane"
+  ],
+  "contract_file": "automation/reaper/tenant_evidence_policy.rpr",
+  "test_file": "automation/reaper/tenant_evidence_policy_tests.rpr",
+  "workflow_file": ".github/workflows/reaper-saas-evidence-policy.yml",
+  "release_channel": "preview",
+  "capabilities": [
+    "tenant-scoped-evidence",
+    "local-inspection",
+    "redacted-export-consent",
+    "external-transfer-deny"
+  ],
+  "theme_file": "mora/theme.json",
+  "design_system_version": 3,
+  "icon_sprite": "assets/identity/mora-icons.svg",
+  "iconography_version": 1
+}

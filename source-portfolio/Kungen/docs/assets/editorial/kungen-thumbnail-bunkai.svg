@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN BUNKAI thumbnail master</title>
+  <desc id="desc">Editable light technical-analysis thumbnail master with a sparse vector diagram and clear title hierarchy.</desc>
+  <rect width="1920" height="1080" fill="#F6F5F2"/>
+  <text x="88" y="112" font-family="JetBrains Mono, IBM Plex Mono, monospace" font-size="28" letter-spacing="6" fill="#66656F">BUNKAI / STRUCTURE STUDY</text>
+  <text x="88" y="278" font-family="Inter Tight, Arial, sans-serif" font-size="104" font-weight="800" fill="#111116">ОДИН</text>
+  <text x="88" y="392" font-family="Inter Tight, Arial, sans-serif" font-size="104" font-weight="800" fill="#111116">ПРИНЦИП</text>
+  <path d="M92 448 H812" stroke="#A6A5AE" stroke-width="2"/><circle cx="94" cy="448" r="7" fill="#8D74B8"/>
+  <text x="92" y="526" font-family="Inter Tight, Arial, sans-serif" font-size="32" fill="#66656F">Проблема → наблюдение → коррекция</text>
+  <g transform="translate(890 180)">
+    <rect x="0" y="0" width="920" height="690" fill="#D8D7DE" opacity=".38"/>
+    <path d="M60 120 H820 M60 250 H820 M60 380 H820 M60 510 H820" stroke="#A6A5AE" stroke-width="2" opacity=".65"/>
+    <path d="M170 70 V610 M340 70 V610 M510 70 V610 M680 70 V610" stroke="#A6A5AE" stroke-width="2" opacity=".45"/>
+    <path d="M160 540 L360 310 L550 410 L744 150" fill="none" stroke="#3A2454" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter"/>
+    <path d="M680 150 L744 150 L744 214" fill="none" stroke="#3A2454" stroke-width="8"/>
+    <circle cx="160" cy="540" r="16" fill="#111116"/><circle cx="360" cy="310" r="16" fill="#3A2454"/><circle cx="550" cy="410" r="16" fill="#111116"/><circle cx="744" cy="150" r="20" fill="#8D74B8"/>
+    <path d="M160 540 L360 310 L550 410" fill="none" stroke="#66656F" stroke-width="2" stroke-dasharray="8 12"/>
+    <text x="60" y="654" font-family="JetBrains Mono, IBM Plex Mono, monospace" font-size="20" letter-spacing="2" fill="#66656F">SCHEMATIC / NOT TO SCALE</text>
+  </g>
+  <text x="88" y="960" font-family="JetBrains Mono, IBM Plex Mono, monospace" font-size="24" letter-spacing="3" fill="#66656F">KUNGEN / OKINAWAN NEW-SCHOOL SHOTOKAN</text>
+  <g transform="translate(1780 850) scale(.42)">
+    <g fill="none" stroke="#3A2454" stroke-linecap="square" stroke-linejoin="miter">
+      <path d="M14 16 H82 V176 H14" stroke-width="4"/><path d="M14 16 V176" stroke-width="12"/><path d="M66 57 A21 21 0 1 0 66 87" stroke-width="4"/><path d="M29 124 L66 87" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

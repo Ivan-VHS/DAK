@@ -1,0 +1,52 @@
+{
+  "schema": "noi.studio-fabric-contract.v1",
+  "product": "Noi",
+  "version": "1.5.2",
+  "source_language": "Reaper",
+  "source_of_truth": "reaper/noi_pipeline.rpr",
+  "function_count": 4,
+  "feature_catalog": "integrations/feature_catalog.v1.json",
+  "functions": [
+    {
+      "id": "cinecore_engine",
+      "name": "CineCore Engine",
+      "owner_project": "Reaper",
+      "source_module": "reaper/noi_cinecore_engine.rpr",
+      "contract": "cinecore_engine-function.v1"
+    },
+    {
+      "id": "visual_lab",
+      "name": "Visual Lab",
+      "owner_project": "OPlague",
+      "source_module": "reaper/noi_visual_lab.rpr",
+      "contract": "visual_lab-function.v1"
+    },
+    {
+      "id": "motion_frame_review",
+      "name": "Motion & Frame Review",
+      "owner_project": "Reaper",
+      "source_module": "reaper/noi_motion_review.rpr",
+      "contract": "motion-review-function.v1"
+    },
+    {
+      "id": "studio_control",
+      "name": "Studio Control",
+      "owner_project": "Pytyliki",
+      "source_module": "reaper/noi_studio_control.rpr",
+      "contract": "studio_control-function.v1"
+    }
+  ],
+  "privacy": {
+    "offline_first": true,
+    "telemetry": false,
+    "network_required": false,
+    "remote_inference": false
+  },
+  "capability_policy": "Unknown hardware, renderer, codec or model capabilities remain null/conditional until verified by a local adapter.",
+  "adapter_protocols": {
+    "Pytyliki": "noi.pytyliki-host.v1",
+    "OPlague": "noi.oplague-graphics.v1",
+    "VentuSample": "external-owner-only",
+    "Reaper": "noi.reaper-pipeline.v1"
+  }
+}

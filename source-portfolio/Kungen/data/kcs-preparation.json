@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "system": "KUNGEN",
+  "collection": "KCS preparation and coordination drills",
+  "status": "draft-coordination-examples",
+  "rule": "P-01 to P-05 are preparation-only, non-contact coordination sketches for the KUNGEN Compact Sequences programme. Canonical sequences KCS-01 to KCS-50 are documented in docs/method/combination-catalog.md.",
+  "items": [
+    {
+      "id": "P-01",
+      "name": "Ясная линия",
+      "actions": [
+        "kamae",
+        "kizami-zuki",
+        "gyaku-zuki",
+        "mae-geri_low_controlled",
+        "return_to_stable_stance",
+        "zanshin"
+      ],
+      "purpose": "Согласование передней и задней сторон тела; сохранение опоры после движения.",
+      "practice": "solo_non_contact_after_instruction"
+    },
+    {
+      "id": "P-02",
+      "name": "Отвод и восстановление",
+      "actions": [
+        "kamae",
+        "soto-uke",
+        "gyaku-zuki_air",
+        "tai-sabaki_small_angle",
+        "return_to_stable_stance",
+        "zanshin"
+      ],
+      "purpose": "Связать защитное движение, координацию корпуса и безопасное завершение.",
+      "practice": "solo_non_contact_after_instruction"
+    },
+    {
+      "id": "P-03",
+      "name": "Низкая линия",
+      "actions": [
+        "kamae",
+        "gedan-barai",
+        "oi-zuki",
+        "mae-geri_low_controlled",
+        "return_to_stable_stance",
+        "zanshin"
+      ],
+      "purpose": "Изучить изменение уровня без потери равновесия.",
+      "practice": "solo_non_contact_after_instruction"
+    },
+    {
+      "id": "P-04",
+      "name": "Смена угла",
+      "actions": [
+        "kamae",
+        "tai-sabaki_small_angle",
+        "kizami-zuki",
+        "gyaku-zuki_air",
+        "step_to_clear_space",
+        "zanshin"
+      ],
+      "purpose": "Соединить перемещение с контролем корпуса и свободного пространства.",
+      "practice": "solo_non_contact_after_instruction"
+    },
+    {
+      "id": "P-05",
+      "name": "Вертикаль и контроль",
+      "actions": [
+        "kamae",
+        "age-uke",
+        "uraken-uchi_air",
+        "gyaku-zuki_air",
+        "step_back",
+        "zanshin"
+      ],
+      "purpose": "Сохранить осанку и завершить композицию без инерционного падения вперёд.",
+      "practice": "solo_non_contact_after_instruction"
+    }
+  ]
+}

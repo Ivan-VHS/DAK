@@ -1,0 +1,14 @@
+# Preserve default Gitleaks rules and suppress only one historical synthetic
+# password fixture used by scripts/test_privacy_regressions.py.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+  [[rules.allowlists]]
+  description = "One synthetic regression fixture from commit 1accdab; exact commit, path and value must all match."
+  condition = "AND"
+  commits = ["1accdab605c43dd4bb6c503aa4f2f77bc7785ac2"]
+  paths = ['''^scripts/test_privacy_regressions\.py$''']
+  regexes = ['''correct-horse-battery-staple-77''']

@@ -1,0 +1,42 @@
+name: Gauss Sea theory validation
+
+on:
+  push:
+    branches:
+      - main
+      - "research/**"
+      - "theory/**"
+    paths:
+      - "docs/GAUSS_SEA_THEORY.md"
+      - "docs/GAUSS_SEA_CLAIM_REGISTRY.v1.json"
+      - "schemas/gauss-sea-claim-registry.v1.schema.json"
+      - "scripts/validate-gauss-sea.mjs"
+      - ".github/workflows/gauss-sea-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/GAUSS_SEA_THEORY.md"
+      - "docs/GAUSS_SEA_CLAIM_REGISTRY.v1.json"
+      - "schemas/gauss-sea-claim-registry.v1.schema.json"
+      - "scripts/validate-gauss-sea.mjs"
+      - ".github/workflows/gauss-sea-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-gauss-sea:
+    name: Validate Gauss Sea axioms, claims and dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check validator syntax
+        run: node --check scripts/validate-gauss-sea.mjs
+      - name: Validate Gauss Sea claim registry
+        run: node scripts/validate-gauss-sea.mjs

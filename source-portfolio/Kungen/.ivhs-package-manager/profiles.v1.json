@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/Kungen",
+  "profiles": [
+    {
+      "id": "foundation",
+      "name": "Foundation study pack",
+      "description": "Core handbook, technique atlas and kata/bunkai references.",
+      "packages": ["kungen-handbook", "technique-atlas", "kata-bunkai-library"]
+    },
+    {
+      "id": "self-study",
+      "name": "Self-study library",
+      "description": "Foundation materials with Renkei catalogue and practice notes.",
+      "packages": ["kungen-handbook", "technique-atlas", "kata-bunkai-library", "renkei-catalogue", "practice-notes"]
+    },
+    {
+      "id": "instructor-review",
+      "name": "Instructor review pack",
+      "description": "Reference material for technique review and Shinsa assessment.",
+      "packages": ["kungen-handbook", "technique-atlas", "kata-bunkai-library", "practice-notes", "shinsa-reference"]
+    }
+  ]
+}

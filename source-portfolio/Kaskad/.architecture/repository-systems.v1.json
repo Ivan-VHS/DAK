@@ -1,0 +1,98 @@
+{
+  "schema": "ivhs.repository-systems.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kaskad",
+  "baseline_branch": "main",
+  "system_count": 6,
+  "portfolio_policy": {
+    "minimum_systems_per_repository": 6,
+    "maximum_systems_per_repository": 66,
+    "initial_wave": 6,
+    "systems_are_bounded_capabilities_not_separate_products": true
+  },
+  "maturity_legend": {
+    "implemented": "Source and focused test evidence are present in the checked paths; this does not imply production completeness.",
+    "partial": "Some source, contracts or test surfaces exist; the full system contract or cross-surface parity remains incomplete.",
+    "specification_only": "The concept is documented but executable implementation evidence is not mapped."
+  },
+  "systems": [
+    {
+      "id": "KSK-01",
+      "name": "Foundation Book",
+      "responsibility": "Canonical notation, assumptions, mathematical objects and dependency order for K3.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "docs/VYUNENKO_THEORY.md",
+        "docs/K3_CANONICAL_SYNTAX.md",
+        "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md"
+      ],
+      "acceptance_gate": "Every claim and computation resolves to one canonical definition and explicit assumptions."
+    },
+    {
+      "id": "KSK-02",
+      "name": "Claim Ledger",
+      "responsibility": "Stable claim IDs, exact statements, dependencies and epistemic statuses.",
+      "maturity": "implemented",
+      "evidence_paths": [
+        "docs/K3_CLAIM_REGISTRY.json",
+        "schemas/k3-claim-registry.v1.schema.json",
+        "docs/K3_CLAIM_DEPENDENCY_GRAPH.v1.json"
+      ],
+      "acceptance_gate": "Claim graph is acyclic and status changes require traceable evidence; computation cannot promote a conjecture."
+    },
+    {
+      "id": "KSK-03",
+      "name": "Proof Desk",
+      "responsibility": "Human-readable derivations, proof obligations, review metadata and formalization boundary.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md",
+        "formal/README.md",
+        "docs/03-proofs-and-theorems/"
+      ],
+      "acceptance_gate": "No proof-assistant verification is claimed until a selected toolchain and reproducible checked proof exist."
+    },
+    {
+      "id": "KSK-04",
+      "name": "Finite Lab",
+      "responsibility": "Exact finite arithmetic, enumeration, reference vectors and reproducible computation envelopes.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "src/kaskad_k3/",
+        "native/research_search/",
+        "tests/"
+      ],
+      "acceptance_gate": "Every result declares algorithm, exact domain, arithmetic model, source revision and reproduction command."
+    },
+    {
+      "id": "KSK-05",
+      "name": "Counterexample Atlas",
+      "responsibility": "Minimal counterexamples, failed approaches and explicit boundaries of mathematical claims.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "docs/K3_COUNTEREXAMPLES_AND_BOUNDARIES.md",
+        "docs/K3_CLAIM_REGISTRY.json"
+      ],
+      "acceptance_gate": "Counterexamples are stored with admissibility assumptions and never silently rewritten as proofs."
+    },
+    {
+      "id": "KSK-06",
+      "name": "Review Frontier & Publication Press",
+      "responsibility": "Independent review, open obligations and reader-facing documents derived from canonical records.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "docs/INDEX.md",
+        "docs/SCIENTIFIC_MATHEMATICAL_DOCUMENTATION_STANDARD.md",
+        "book/",
+        "docs/engineering/next10/"
+      ],
+      "acceptance_gate": "Publication and review status remain separate from proof status; every edition traces to canonical sources."
+    }
+  ],
+  "invariants": [
+    "Definitions, axioms, proofs and claim statuses have one canonical source.",
+    "Finite computation and software tests never substitute for a general mathematical proof.",
+    "Machine-checking is claimed only when a proof assistant actually verifies the artifact.",
+    "Keep Kaskad mathematics-first and do not turn it into a general-purpose application platform."
+  ]
+}

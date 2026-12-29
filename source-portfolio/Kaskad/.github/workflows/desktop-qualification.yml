@@ -1,0 +1,53 @@
+name: Kaskad native desktop qualification
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "CMakeLists.txt"
+      - "native/**"
+      - ".github/workflows/desktop-qualification.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "native/**"
+      - ".github/workflows/desktop-qualification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-win32-live-window:
+    name: Win32 · real HWND · Per-Monitor-V2 · monitors
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout DAK desktop qualification tools
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/DAK
+          ref: feat/native-desktop-window-qualification
+          path: .dak-qa
+
+      - name: Configure MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure native research workbench
+        run: cmake -S . -B build/native -A x64 -DBUILD_TESTING=ON
+
+      - name: Build native libraries, workbench and tests
+        run: cmake --build build/native --config Release --parallel 2
+
+      - name: Run native catalog and contract tests
+        run: ctest --test-dir build/native -C Release --output-on-failure
+
+      - name: Inspect the real Kaskad Win32 window, DPI and monitor transitions
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "build/native/native/research_workbench/Release/kaskad_research_workbench.exe").Path
+          & pwsh -NoProfile -File ".dak-qa/tools/desktop-qa/Invoke-WindowQualification.ps1" -FilePath $exe -WorkingDirectory (Resolve-Path ".").Path -StartupSeconds 25 -WindowTitlePattern '^Kaskad \| Native Research Workbench$'
+          if ($LASTEXITCODE -ne 0) { throw "Kaskad live-window qualification failed." }

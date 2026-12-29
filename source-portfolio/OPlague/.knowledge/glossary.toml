@@ -1,0 +1,21 @@
+schema_version = 1
+
+[terms.device_inventory]
+name = "Device inventory"
+definition = "A record of hardware identities and properties discovered from the current host without changing device state."
+
+[terms.package_inspection]
+name = "Driver-package inspection"
+definition = "Read-only analysis of a driver package's files, metadata, target declarations and available signatures."
+
+[terms.read_only]
+name = "Read-only operation"
+definition = "An operation that inspects inputs and reports evidence without installing, loading, modifying or deleting a driver."
+
+[terms.source_evidence]
+name = "Source evidence"
+definition = "A traceable source path, metadata field or platform observation supporting an inspection result."
+
+[terms.authenticode]
+name = "Authenticode"
+definition = "The Windows code-signing format used to inspect signer and signature metadata; a valid signature alone is not a security verdict."

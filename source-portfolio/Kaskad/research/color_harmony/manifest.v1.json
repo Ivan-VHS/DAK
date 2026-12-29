@@ -1,0 +1,516 @@
+{
+  "schema": "kaskad.color-harmony.manifest/v1",
+  "version": 1,
+  "system": "CASCADE-H",
+  "owner": "Kaskad",
+  "canonical_language": "Reaper",
+  "source": "research/color_harmony.rpr",
+  "conformance": "tests/color_harmony_tests.rpr",
+  "documentation": "docs/COLOR_HARMONY_THEORY_V1.md",
+  "coordinate_space": {
+    "name": "OKLCH-like polar OKLab",
+    "fields": [
+      "L",
+      "C",
+      "h"
+    ],
+    "hue_unit": "radians",
+    "source_profile": "sRGB D65"
+  },
+  "evidence_policy": {
+    "tests_are_proofs": false,
+    "computational_observations_promote_claims": false,
+    "universal_beauty_claim": false
+  },
+  "public_api": [
+    "color_from_srgb",
+    "palette_from_srgb",
+    "harmony_scheme",
+    "palette_geometry_report",
+    "model_catalog",
+    "color_harmony_contract_report",
+    "color_to_srgb",
+    "harmony_palette_srgb"
+  ],
+  "pillars": [
+    {
+      "id": "CH-PILLAR-01",
+      "name": "Cyclic Chromatic Manifold",
+      "short_name": "CCM",
+      "scope": "Polar OKLab chromatic space; all zero-chroma hue labels are identified as one neutral point; hue salience is chroma-dependent; display gamut is a constrained subset.",
+      "models": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13"
+      ]
+    },
+    {
+      "id": "CH-PILLAR-02",
+      "name": "Anisotropic Perceptual Metric",
+      "short_name": "APM",
+      "scope": "Lightness, chroma and hue contribute with unequal, chroma-dependent metric weights.",
+      "models": [
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20",
+        "M21",
+        "M22",
+        "M23",
+        "M24",
+        "M25",
+        "M26"
+      ]
+    },
+    {
+      "id": "CH-PILLAR-03",
+      "name": "Orbital Symmetry Geometry",
+      "short_name": "OSG",
+      "scope": "Cyclic rotations, reflections, finite group orbits and phase-aligned color schemes.",
+      "models": [
+        "M27",
+        "M28",
+        "M29",
+        "M30",
+        "M31",
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37",
+        "M38"
+      ]
+    },
+    {
+      "id": "CH-PILLAR-04",
+      "name": "Harmony Potential Geometry",
+      "short_name": "HPG",
+      "scope": "Task-specific weighted potentials and constrained, finite, local and robust optimization.",
+      "models": [
+        "M39",
+        "M40",
+        "M41",
+        "M42",
+        "M43",
+        "M44",
+        "M45",
+        "M46",
+        "M47",
+        "M48",
+        "M49",
+        "M50",
+        "M51",
+        "M52",
+        "M53"
+      ]
+    }
+  ],
+  "model_count": 53,
+  "models": [
+    {
+      "id": "M01",
+      "name": "srgb_decode",
+      "area": "coordinate",
+      "definition": "IEC sRGB encoded-channel decoding",
+      "numerical_class": "approximate-float"
+    },
+    {
+      "id": "M02",
+      "name": "linear_rgb_to_xyz",
+      "area": "coordinate",
+      "definition": "Linear sRGB to CIE XYZ D65 matrix",
+      "numerical_class": "matrix-transform"
+    },
+    {
+      "id": "M03",
+      "name": "xyz_to_oklab",
+      "area": "coordinate",
+      "definition": "XYZ D65 to OKLab transform",
+      "numerical_class": "matrix-and-cube-root"
+    },
+    {
+      "id": "M04",
+      "name": "chroma",
+      "area": "coordinate",
+      "definition": "OKLab chroma magnitude",
+      "numerical_class": "euclidean-norm"
+    },
+    {
+      "id": "M05",
+      "name": "hue",
+      "area": "coordinate",
+      "definition": "Wrapped OKLab hue angle in radians",
+      "numerical_class": "atan2"
+    },
+    {
+      "id": "M06",
+      "name": "hue_delta",
+      "area": "coordinate",
+      "definition": "Shortest signed hue difference",
+      "numerical_class": "circular-distance"
+    },
+    {
+      "id": "M07",
+      "name": "hue_salience",
+      "area": "coordinate",
+      "definition": "Chroma-dependent hue salience",
+      "numerical_class": "rational-function"
+    },
+    {
+      "id": "M08",
+      "name": "normalize_weights",
+      "area": "coordinate",
+      "definition": "Normalize nonnegative composition weights",
+      "numerical_class": "normalization"
+    },
+    {
+      "id": "M09",
+      "name": "hue_resultant_x",
+      "area": "circular-statistics",
+      "definition": "Horizontal weighted hue resultant",
+      "numerical_class": "circular-statistics"
+    },
+    {
+      "id": "M10",
+      "name": "hue_resultant_y",
+      "area": "circular-statistics",
+      "definition": "Vertical weighted hue resultant",
+      "numerical_class": "circular-statistics"
+    },
+    {
+      "id": "M11",
+      "name": "circular_mean",
+      "area": "circular-statistics",
+      "definition": "Hue mean on S1",
+      "numerical_class": "circular-statistics"
+    },
+    {
+      "id": "M12",
+      "name": "hue_concentration",
+      "area": "circular-statistics",
+      "definition": "Normalized hue-resultant concentration",
+      "numerical_class": "circular-statistics"
+    },
+    {
+      "id": "M13",
+      "name": "gamut_margin",
+      "area": "gamut",
+      "definition": "Signed minimum distance to caller-supplied sampled boundary",
+      "numerical_class": "sampled-approximation"
+    },
+    {
+      "id": "M14",
+      "name": "lightness_delta",
+      "area": "perception",
+      "definition": "Signed OKLab lightness difference",
+      "numerical_class": "exact-subtraction"
+    },
+    {
+      "id": "M15",
+      "name": "chroma_delta",
+      "area": "perception",
+      "definition": "Signed chroma difference",
+      "numerical_class": "exact-subtraction"
+    },
+    {
+      "id": "M16",
+      "name": "pair_chroma",
+      "area": "perception",
+      "definition": "Harmonic mean chroma for a pair",
+      "numerical_class": "rational-function"
+    },
+    {
+      "id": "M17",
+      "name": "hue_chord",
+      "area": "perception",
+      "definition": "Unit-circle chord distance",
+      "numerical_class": "approximate-trigonometry"
+    },
+    {
+      "id": "M18",
+      "name": "pair_distance",
+      "area": "perception",
+      "definition": "Weighted anisotropic pair distance in L/C/h",
+      "numerical_class": "metric-distance"
+    },
+    {
+      "id": "M19",
+      "name": "metric_tensor",
+      "area": "perception",
+      "definition": "Diagonal hue/chroma/lightness metric tensor",
+      "numerical_class": "metric-construction"
+    },
+    {
+      "id": "M20",
+      "name": "line_element",
+      "area": "perception",
+      "definition": "Local quadratic metric line element",
+      "numerical_class": "quadratic-form"
+    },
+    {
+      "id": "M21",
+      "name": "polyline_geodesic",
+      "area": "perception",
+      "definition": "Discrete path-length approximation",
+      "numerical_class": "polyline-approximation"
+    },
+    {
+      "id": "M22",
+      "name": "adjacency_matrix",
+      "area": "composition-graph",
+      "definition": "Symmetric composition adjacency matrix",
+      "numerical_class": "finite-construction"
+    },
+    {
+      "id": "M23",
+      "name": "palette_distance",
+      "area": "composition-graph",
+      "definition": "Adjacency-weighted mean squared pair distance",
+      "numerical_class": "finite-aggregation"
+    },
+    {
+      "id": "M24",
+      "name": "relative_luminance",
+      "area": "perception",
+      "definition": "Extract XYZ Y luminance",
+      "numerical_class": "coordinate-projection"
+    },
+    {
+      "id": "M25",
+      "name": "contrast_ratio",
+      "area": "accessibility",
+      "definition": "WCAG-style luminance contrast ratio",
+      "numerical_class": "ratio"
+    },
+    {
+      "id": "M26",
+      "name": "cvd_min_distance",
+      "area": "accessibility",
+      "definition": "Minimum pair distance across supplied CVD transforms",
+      "numerical_class": "transform-minimum"
+    },
+    {
+      "id": "M27",
+      "name": "regular_scheme",
+      "area": "hue-geometry",
+      "definition": "Regular n-fold cyclic hue scheme",
+      "numerical_class": "closed-form"
+    },
+    {
+      "id": "M28",
+      "name": "offset_scheme",
+      "area": "hue-geometry",
+      "definition": "User-defined asymmetric offset scheme",
+      "numerical_class": "closed-form"
+    },
+    {
+      "id": "M29",
+      "name": "complement",
+      "area": "hue-geometry",
+      "definition": "Half-turn complementary pair",
+      "numerical_class": "closed-form"
+    },
+    {
+      "id": "M30",
+      "name": "triad",
+      "area": "hue-geometry",
+      "definition": "Third-turn triad",
+      "numerical_class": "closed-form"
+    },
+    {
+      "id": "M31",
+      "name": "tetrad",
+      "area": "hue-geometry",
+      "definition": "Quarter-turn tetrad",
+      "numerical_class": "closed-form"
+    },
+    {
+      "id": "M32",
+      "name": "reflect",
+      "area": "hue-geometry",
+      "definition": "Reflection around a hue axis",
+      "numerical_class": "closed-form"
+    },
+    {
+      "id": "M33",
+      "name": "group_orbit",
+      "area": "hue-geometry",
+      "definition": "Finite supplied rotation/reflection orbit",
+      "numerical_class": "finite-construction"
+    },
+    {
+      "id": "M34",
+      "name": "symmetry_error",
+      "area": "hue-geometry",
+      "definition": "Minimum squared residual over one-degree phase grid",
+      "numerical_class": "grid-approximation"
+    },
+    {
+      "id": "M35",
+      "name": "angular_gaps",
+      "area": "hue-geometry",
+      "definition": "Sorted cyclic gaps between hue positions",
+      "numerical_class": "finite-sort"
+    },
+    {
+      "id": "M36",
+      "name": "gap_variance",
+      "area": "hue-geometry",
+      "definition": "Variance of cyclic gaps from equal spacing",
+      "numerical_class": "finite-statistic"
+    },
+    {
+      "id": "M37",
+      "name": "gap_entropy",
+      "area": "hue-geometry",
+      "definition": "Shannon entropy of normalized cyclic gaps",
+      "numerical_class": "approximate-logarithm"
+    },
+    {
+      "id": "M38",
+      "name": "alignment_score",
+      "area": "hue-geometry",
+      "definition": "Maximum weighted cosine alignment on phase grid",
+      "numerical_class": "grid-approximation"
+    },
+    {
+      "id": "M39",
+      "name": "lightness_energy",
+      "area": "potential",
+      "definition": "Weighted lightness target penalty",
+      "numerical_class": "quadratic-energy"
+    },
+    {
+      "id": "M40",
+      "name": "chroma_energy",
+      "area": "potential",
+      "definition": "Weighted chroma target penalty",
+      "numerical_class": "quadratic-energy"
+    },
+    {
+      "id": "M41",
+      "name": "hue_energy",
+      "area": "potential",
+      "definition": "Adjacency-weighted angular target penalty",
+      "numerical_class": "pair-potential"
+    },
+    {
+      "id": "M42",
+      "name": "contrast_energy",
+      "area": "potential",
+      "definition": "One-sided contrast shortfall penalty",
+      "numerical_class": "constraint-penalty"
+    },
+    {
+      "id": "M43",
+      "name": "balance_energy",
+      "area": "potential",
+      "definition": "Squared chromatic-vector balance residual",
+      "numerical_class": "quadratic-energy"
+    },
+    {
+      "id": "M44",
+      "name": "gamut_energy",
+      "area": "potential",
+      "definition": "Penalty for negative gamut margins",
+      "numerical_class": "constraint-penalty"
+    },
+    {
+      "id": "M45",
+      "name": "redundancy_energy",
+      "area": "potential",
+      "definition": "Penalty for pair distances below a threshold",
+      "numerical_class": "constraint-penalty"
+    },
+    {
+      "id": "M46",
+      "name": "semantic_energy",
+      "area": "potential",
+      "definition": "Negative log of supplied context probability",
+      "numerical_class": "log-potential"
+    },
+    {
+      "id": "M47",
+      "name": "total_energy",
+      "area": "potential",
+      "definition": "Weighted sum of nonnegative energy components",
+      "numerical_class": "weighted-aggregation"
+    },
+    {
+      "id": "M48",
+      "name": "harmony_index",
+      "area": "potential",
+      "definition": "Exponentially normalized energy index",
+      "numerical_class": "bounded-transform"
+    },
+    {
+      "id": "M49",
+      "name": "finite_argmin",
+      "area": "optimization",
+      "definition": "Argmin over explicitly supplied finite candidates",
+      "numerical_class": "exact-finite-search"
+    },
+    {
+      "id": "M50",
+      "name": "projected_step",
+      "area": "optimization",
+      "definition": "One projected diagonal-metric gradient step",
+      "numerical_class": "single-iteration"
+    },
+    {
+      "id": "M51",
+      "name": "local_minimum_check",
+      "area": "optimization",
+      "definition": "Sylvester positive-definite and stationarity check",
+      "numerical_class": "sufficient-condition-check"
+    },
+    {
+      "id": "M52",
+      "name": "pareto_candidate",
+      "area": "optimization",
+      "definition": "Tolerance-aware Pareto non-dominance check",
+      "numerical_class": "finite-pareto-check"
+    },
+    {
+      "id": "M53",
+      "name": "robust_objective",
+      "area": "optimization",
+      "definition": "Sample mean plus weighted population variance",
+      "numerical_class": "finite-sample-statistic"
+    }
+  ],
+  "numeric_kernel": {
+    "sin_cos": "bounded Taylor series",
+    "sqrt": "bounded Newton iteration",
+    "cbrt": "bounded Newton iteration",
+    "atan2": "half-angle series approximation",
+    "ln": "range-reduced atanh series",
+    "exp": "range-reduced Taylor series",
+    "status": "deterministic numerical approximations; no certified correctly-rounded guarantee"
+  },
+  "known_limits": [
+    "M13 requires caller-supplied sampled gamut boundary and inside/outside label",
+    "M21 is a polyline path-length approximation, not an exact geodesic solver",
+    "M26 requires caller-supplied CVD transform matrices",
+    "M34 and M38 use a 1-degree phase grid",
+    "M49 optimizes only an explicit finite candidate set",
+    "M50 performs one projected gradient step",
+    "M51 checks a caller-supplied gradient and Hessian",
+    "M53 is a finite-sample mean-variance statistic",
+    "harmony_palette_srgb performs bounded per-hue chroma bisection and assumes the in-gamut interval from neutral to the chroma boundary is contiguous; it is an sRGB-specific fitting heuristic"
+  ]
+}

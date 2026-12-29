@@ -1,0 +1,58 @@
+name: README live Kaskad site screenshot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "assets/identity/tokens.css"
+      - "assets/kaskad-jade-atlas.svg"
+      - "README.md"
+      - ".github/workflows/readme-screenshots.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture-live-site:
+    name: Render the Kaskad research site
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: npx --yes playwright@1.51.1 install --with-deps chromium
+      - name: Capture the rendered research site
+        run: |
+          mkdir -p artifacts
+          npx --yes playwright@1.51.1 screenshot \
+            --browser chromium \
+            --viewport-size="1440,1000" \
+            "file://$PWD/site/index.html" \
+            "artifacts/kaskad-live-site.png"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: readme-screenshot-kaskad
+          path: artifacts/kaskad-live-site.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Refresh the README screenshot in the PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          mkdir -p assets/screenshots
+          cp artifacts/kaskad-live-site.png assets/screenshots/kaskad-live-site.png
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/screenshots/kaskad-live-site.png
+          if git diff --cached --quiet; then
+            echo "README screenshot is already current."
+            exit 0
+          fi
+          git commit -m "docs(readme): refresh live Kaskad screenshot"
+          git push origin "HEAD:${TARGET_BRANCH}"

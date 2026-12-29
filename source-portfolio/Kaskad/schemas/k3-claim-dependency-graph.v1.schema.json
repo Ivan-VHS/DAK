@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/k3-claim-dependency-graph.v1.schema.json",
+  "title": "Kaskad K3 Claim Dependency Graph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "graph_id",
+    "theory",
+    "theory_version",
+    "source_registry_path",
+    "source_registry_blob_sha",
+    "edge_convention",
+    "node_count",
+    "edge_count",
+    "nodes",
+    "edges",
+    "topological_order",
+    "validation",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "graph_id": {
+      "const": "KASKAD-K3-CLAIM-DEPENDENCY-GRAPH"
+    },
+    "theory": {
+      "const": "Vyunenko K3"
+    },
+    "theory_version": {
+      "type": "string"
+    },
+    "source_registry_path": {
+      "const": "docs/K3_CLAIM_REGISTRY.json"
+    },
+    "source_registry_blob_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "edge_convention": {
+      "const": "from is the dependency; to is the dependent claim"
+    },
+    "node_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "edge_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "evidence_status",
+          "source",
+          "proof_reference"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]+$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "evidence_status": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "proof_reference": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to",
+          "relation"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]+$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Z0-9-]+$"
+          },
+          "relation": {
+            "const": "registry_dependency_reference"
+          }
+        }
+      }
+    },
+    "topological_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9-]+$"
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": [
+        "unique_node_ids",
+        "every_edge_endpoint_exists",
+        "acyclic",
+        "topological_order_valid",
+        "missing_dependencies",
+        "cycle_blocked_nodes",
+        "status_counts",
+        "highest_dependency_fanout"
+      ],
+      "properties": {
+        "unique_node_ids": {
+          "type": "boolean"
+        },
+        "every_edge_endpoint_exists": {
+          "type": "boolean"
+        },
+        "acyclic": {
+          "type": "boolean"
+        },
+        "topological_order_valid": {
+          "type": "boolean"
+        },
+        "missing_dependencies": {
+          "type": "array"
+        },
+        "cycle_blocked_nodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "highest_dependency_fanout": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "claim_id",
+              "dependent_count"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string"
+              },
+              "dependent_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    }
+  }
+}

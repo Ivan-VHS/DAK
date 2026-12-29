@@ -1,0 +1,75 @@
+name: README live desktop screenshot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/readme-screenshots.yml"
+      - ".github/scripts/capture_desktop_screenshot.ps1"
+      - "src/**"
+      - "CMakeLists.txt"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture-live-studio:
+    name: Build and capture VentuSample
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: jurplel/install-qt-action@v4.5.0
+        with:
+          version: "6.8.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Configure and build the Qt workstation
+        run: |
+          cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON
+          cmake --build build --config Release --target VentuSample --parallel 2
+      - name: Capture the running workstation
+        shell: pwsh
+        run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "build/Release/VentuSample.exe" -OutputPath "assets/screenshots/ventusample-studio.png" -StartupSeconds 15
+      - name: Commit fresh capture to the pull request
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: pwsh
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          $generatedScreenshot = Join-Path $env:RUNNER_TEMP "ventusample-studio.png"
+          Copy-Item "assets/screenshots/ventusample-studio.png" $generatedScreenshot -Force
+
+          git fetch origin "$env:TARGET_BRANCH"
+          if ($LASTEXITCODE -ne 0) { throw "Could not fetch the current PR branch." }
+
+          # Start from the current PR branch and re-apply only the captured image.
+          git reset --hard "origin/$env:TARGET_BRANCH"
+          if ($LASTEXITCODE -ne 0) { throw "Could not reset to the current PR branch." }
+          git clean -ffdx
+          if ($LASTEXITCODE -ne 0) { throw "Could not clean the build workspace." }
+
+          Copy-Item $generatedScreenshot "assets/screenshots/ventusample-studio.png" -Force
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/screenshots/ventusample-studio.png
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "docs(readme): refresh live VentuSample screenshot"
+            if ($LASTEXITCODE -ne 0) { throw "Could not commit the refreshed screenshot." }
+            git push origin "HEAD:$env:TARGET_BRANCH"
+            if ($LASTEXITCODE -ne 0) { throw "Could not push the refreshed screenshot to the PR branch." }
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ventusample-live-studio
+          path: assets/screenshots/ventusample-studio.png
+          if-no-files-found: error
+          retention-days: 30

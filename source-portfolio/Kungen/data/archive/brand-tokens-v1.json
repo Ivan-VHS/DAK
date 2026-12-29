@@ -1,0 +1,195 @@
+{
+  "brand": "KUNGEN",
+  "version": "1.0.0",
+  "direction": "Okinawan Neo-Modern / Infernal Minimalism",
+  "palette": {
+    "CLR-BASE-01": {
+      "name": "Ryukyu Indigo",
+      "hex": "#1B263B",
+      "rgb": [
+        27,
+        38,
+        59
+      ],
+      "role": "primary_dark_base"
+    },
+    "CLR-BASE-02": {
+      "name": "Limestone Grey",
+      "hex": "#E5E1DA",
+      "rgb": [
+        229,
+        225,
+        218
+      ],
+      "role": "light_base"
+    },
+    "CLR-ACCENT-01": {
+      "name": "Kime Ochre",
+      "hex": "#C45D3E",
+      "rgb": [
+        196,
+        93,
+        62
+      ],
+      "role": "accent_focus"
+    },
+    "CLR-ACCENT-02": {
+      "name": "Zanshin Black",
+      "hex": "#0A0A0A",
+      "rgb": [
+        10,
+        10,
+        10
+      ],
+      "role": "print_and_high_contrast_neutral"
+    },
+    "CLR-SYS-ERR": {
+      "name": "Fault Red",
+      "hex": "#D93025",
+      "rgb": [
+        217,
+        48,
+        37
+      ],
+      "role": "system_error_stop_only"
+    }
+  },
+  "color_ratio": {
+    "base_primary_percent": 60,
+    "base_secondary_percent": 30,
+    "accent_percent": 10,
+    "fault_red": "status_only",
+    "black": "functional_neutral"
+  },
+  "mark": {
+    "primary": "docs/assets/identity/kungen-mark.svg",
+    "reverse": "docs/assets/identity/kungen-mark-reverse.svg",
+    "aspect_ratio": "1:2",
+    "view_box": [
+      0,
+      0,
+      96,
+      192
+    ],
+    "tatami_reference_module": [
+      90,
+      180
+    ],
+    "vertical_stroke": 12,
+    "diagonal_stroke": 4,
+    "stroke_ratio": "3:1",
+    "diagonal_angle_degrees": 45,
+    "minimum_clearance": 12,
+    "allowed_backgrounds": [
+      "#1B263B",
+      "#E5E1DA",
+      "#C45D3E"
+    ],
+    "forbid_gradient": true,
+    "forbid_texture_under_mark": true,
+    "forbid_shadow": true,
+    "forbid_glow": true,
+    "forbid_outline_effect": true
+  },
+  "typography": {
+    "primary": {
+      "preferred": [
+        "Inter Tight",
+        "Neue Haas Grotesk"
+      ],
+      "fallback": [
+        "Arial",
+        "sans-serif"
+      ],
+      "tracking_headline_em": [
+        0.02,
+        0.04
+      ]
+    },
+    "display": {
+      "preferred": [
+        "Monument Extended",
+        "Druk Wide"
+      ],
+      "fallback": [
+        "Arial Black",
+        "sans-serif"
+      ],
+      "case": "uppercase",
+      "line_height_ratio": 0.9,
+      "wrap_words": false
+    },
+    "mono": {
+      "preferred": [
+        "JetBrains Mono",
+        "IBM Plex Mono"
+      ],
+      "fallback": [
+        "ui-monospace",
+        "Consolas",
+        "monospace"
+      ],
+      "numeric": "tabular"
+    }
+  },
+  "layout": {
+    "base_unit_px": 8,
+    "columns": {
+      "desktop": 12,
+      "tablet": 8,
+      "print": 6,
+      "mobile": 4
+    },
+    "left_margin_extra_units": 1,
+    "divider_px": 1,
+    "max_grid_breaks_per_screen_or_spread": 1
+  },
+  "texture": {
+    "grain_percent": [
+      3,
+      5
+    ],
+    "default_enabled": true,
+    "forbid_under_mark": true,
+    "apply_to": [
+      "solid_surface_backgrounds"
+    ],
+    "exclude": [
+      "logomark",
+      "small_text",
+      "technical_diagrams",
+      "data_visualizations"
+    ]
+  },
+  "motion": {
+    "duration_ms": [
+      150,
+      200
+    ],
+    "easing": "linear",
+    "bounce": false,
+    "respect_reduced_motion": true
+  },
+  "uniform": {
+    "silhouette": [
+      "Samue",
+      "modernized karate-gi"
+    ],
+    "chest_logo": "none",
+    "mark_placement": [
+      "nape",
+      "back_collar",
+      "inside_pocket"
+    ],
+    "patch_method": "embroidery"
+  },
+  "print": {
+    "paper": "unbleached heavy stock",
+    "ochre_foil_allowed_only": [
+      "business_cards",
+      "certificates"
+    ],
+    "pantone_requires_proof": true
+  },
+  "format_version": "1.0.0"
+}

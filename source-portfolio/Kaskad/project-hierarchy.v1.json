@@ -1,0 +1,320 @@
+{
+  "schema": "ivan-vhs.project-hierarchy.v1",
+  "version": 1,
+  "schema_ref": "schemas/project-hierarchy.v1.schema.json",
+  "project": {
+    "id": "kaskad",
+    "repository": "Ivan-VHS/Kaskad",
+    "domain": "Mathematical research corpus, formalization, proofs, claims, citations and reproducible computational evidence."
+  },
+  "coverage": "top-level-roots-and-declared-patterns",
+  "identity": {
+    "pathEncoding": "UTF-8",
+    "pathSeparator": "/",
+    "pathBase": "repository-root",
+    "unicodeNormalization": "NFC",
+    "collisionPolicy": "reject-NFC-casefold-collisions",
+    "directoryNaming": "preserve-existing; lowercase-kebab-case-for-new-neutral-directories",
+    "fileNaming": "preserve-language-conventions; lowercase-kebab-case-for-new-neutral-files",
+    "symbolNaming": "follow-language-or-domain-style; never derive-from-path",
+    "idsImmutable": true,
+    "aliasesResolveToCanonical": true,
+    "noImplicitRename": true
+  },
+  "directoryRoots": [
+    {
+      "path": ".github",
+      "type": "governance",
+      "owner": "governance",
+      "purpose": "Repository governance, contribution policy and CI workflow ownership."
+    },
+    {
+      "path": "assets",
+      "type": "assets",
+      "owner": "design",
+      "purpose": "Owned visual, audio or other immutable project assets."
+    },
+    {
+      "path": "book",
+      "type": "documentation",
+      "owner": "documentation",
+      "purpose": "Human-readable architecture, usage and decision records."
+    },
+    {
+      "path": "docs",
+      "type": "documentation",
+      "owner": "documentation",
+      "purpose": "Human-readable architecture, usage and decision records."
+    },
+    {
+      "path": "federation",
+      "type": "integration-contracts",
+      "owner": "federation",
+      "purpose": "Cross-repository producer/consumer contracts and federation metadata."
+    },
+    {
+      "path": "formal",
+      "type": "formal-research",
+      "owner": "research",
+      "purpose": "Formal systems and mathematical source material."
+    },
+    {
+      "path": "research",
+      "type": "research-content",
+      "owner": "research",
+      "purpose": "Research notes, claims, datasets and source evidence."
+    },
+    {
+      "path": "schemas",
+      "type": "schemas",
+      "owner": "architecture",
+      "purpose": "Versioned structural schemas for serialized contracts."
+    },
+    {
+      "path": "scripts",
+      "type": "tooling",
+      "owner": "tooling",
+      "purpose": "Developer and maintenance tools; execution boundaries remain explicit."
+    },
+    {
+      "path": "site",
+      "type": "site-content",
+      "owner": "documentation",
+      "purpose": "Static site, portal and publication content."
+    },
+    {
+      "path": "src",
+      "type": "source-code",
+      "owner": "implementation",
+      "purpose": "Primary implementation source for the project domain."
+    },
+    {
+      "path": "tests",
+      "type": "tests",
+      "owner": "verification",
+      "purpose": "Automated checks and regression fixtures."
+    }
+  ],
+  "pathTypes": [
+    {
+      "id": "tree-dot-github",
+      "glob": ".github/**",
+      "nodeType": "directory-content",
+      "owner": "governance"
+    },
+    {
+      "id": "tree-assets",
+      "glob": "assets/**",
+      "nodeType": "directory-content",
+      "owner": "design"
+    },
+    {
+      "id": "tree-book",
+      "glob": "book/**",
+      "nodeType": "directory-content",
+      "owner": "documentation"
+    },
+    {
+      "id": "tree-docs",
+      "glob": "docs/**",
+      "nodeType": "directory-content",
+      "owner": "documentation"
+    },
+    {
+      "id": "tree-federation",
+      "glob": "federation/**",
+      "nodeType": "directory-content",
+      "owner": "federation"
+    },
+    {
+      "id": "tree-formal",
+      "glob": "formal/**",
+      "nodeType": "directory-content",
+      "owner": "research"
+    },
+    {
+      "id": "tree-research",
+      "glob": "research/**",
+      "nodeType": "directory-content",
+      "owner": "research"
+    },
+    {
+      "id": "tree-schemas",
+      "glob": "schemas/**",
+      "nodeType": "directory-content",
+      "owner": "architecture"
+    },
+    {
+      "id": "tree-scripts",
+      "glob": "scripts/**",
+      "nodeType": "directory-content",
+      "owner": "tooling"
+    },
+    {
+      "id": "tree-site",
+      "glob": "site/**",
+      "nodeType": "directory-content",
+      "owner": "documentation"
+    },
+    {
+      "id": "tree-src",
+      "glob": "src/**",
+      "nodeType": "directory-content",
+      "owner": "implementation"
+    },
+    {
+      "id": "tree-tests",
+      "glob": "tests/**",
+      "nodeType": "directory-content",
+      "owner": "verification"
+    }
+  ],
+  "identifierNamespaces": [
+    {
+      "prefix": "project:",
+      "subject": "project",
+      "uniqueness": "organization-global",
+      "stability": "immutable",
+      "example": "project:kaskad"
+    },
+    {
+      "prefix": "directory:",
+      "subject": "directory",
+      "uniqueness": "repository-global",
+      "stability": "path-derived; aliases-required-on-move",
+      "example": "directory:kaskad/docs"
+    },
+    {
+      "prefix": "file:",
+      "subject": "file",
+      "uniqueness": "repository-global",
+      "stability": "path-derived; aliases-required-on-move",
+      "example": "file:kaskad/schemas/project-hierarchy.v1.schema.json"
+    },
+    {
+      "prefix": "module:",
+      "subject": "module",
+      "uniqueness": "repository-global",
+      "stability": "semantic-stable",
+      "example": "module:kaskad/core.frontend"
+    },
+    {
+      "prefix": "symbol:",
+      "subject": "symbol",
+      "uniqueness": "namespace-global",
+      "stability": "semantic-stable",
+      "example": "symbol:kaskad/core.frontend#resolve"
+    },
+    {
+      "prefix": "resource:",
+      "subject": "resource",
+      "uniqueness": "repository-global",
+      "stability": "semantic-stable",
+      "example": "resource:kaskad/domain/catalog"
+    },
+    {
+      "prefix": "schema:",
+      "subject": "schema",
+      "uniqueness": "repository-global",
+      "stability": "immutable",
+      "example": "schema:kaskad/project-hierarchy.v1"
+    },
+    {
+      "prefix": "dependency:",
+      "subject": "dependency",
+      "uniqueness": "repository-global",
+      "stability": "semantic-stable",
+      "example": "dependency:kaskad/peer-contract.v1"
+    }
+  ],
+  "referenceTypes": [
+    {
+      "id": "repository-path",
+      "source": "manifest, documentation, build metadata or source record",
+      "target": "repository file or directory",
+      "resolver": "repository-root-relative POSIX path; verify target kind and containment",
+      "strict": true
+    },
+    {
+      "id": "typed-identifier",
+      "source": "module, component, resource or contract",
+      "target": "stable identifier in a declared namespace",
+      "resolver": "namespace prefix then canonical identifier registry",
+      "strict": true
+    },
+    {
+      "id": "schema-reference",
+      "source": "serialized manifest or payload",
+      "target": "versioned JSON Schema",
+      "resolver": "explicit schema_ref path and schema version",
+      "strict": true
+    },
+    {
+      "id": "module-dependency",
+      "source": "module or subsystem",
+      "target": "declared module or project",
+      "resolver": "explicit identifier before any path alias",
+      "strict": true
+    },
+    {
+      "id": "symbol-reference",
+      "source": "typed source unit or interface",
+      "target": "qualified symbol identifier",
+      "resolver": "language-specific symbol table; file paths are not symbol identities",
+      "strict": true
+    },
+    {
+      "id": "external-url",
+      "source": "documentation or external integration metadata",
+      "target": "external resource",
+      "resolver": "HTTPS only; credentials prohibited; mutable resources require a pinned revision or digest",
+      "strict": true
+    },
+    {
+      "id": "git-revision",
+      "source": "dependency or provenance record",
+      "target": "repository revision",
+      "resolver": "full commit SHA for reproducible dependency locks",
+      "strict": true
+    },
+    {
+      "id": "content-digest",
+      "source": "artifact or evidence record",
+      "target": "content-addressed object",
+      "resolver": "SHA-256 over exact stored bytes and declared encoding",
+      "strict": true
+    }
+  ],
+  "resolution": {
+    "pathResolutionBase": "repository-root",
+    "internalPathFormat": "relative-posix",
+    "allowAbsolutePaths": false,
+    "allowParentTraversal": false,
+    "allowBackslashSeparators": false,
+    "symlinkPolicy": "reject-escape-from-repository-root",
+    "unresolvedInternalReference": "error",
+    "externalUrlSchemes": [
+      "https"
+    ],
+    "gitRevisionPolicy": "pin-commit-sha-for-reproducible-dependencies",
+    "digestAlgorithm": "sha-256",
+    "caseComparison": "unicode-nfc-casefold"
+  },
+  "invariants": [
+    "A repository path is an address, not a durable identity for a module, symbol or resource.",
+    "Every stable identifier belongs to exactly one declared namespace and has one canonical spelling.",
+    "Moving a path-derived entity requires an explicit alias or migration record; silent identity changes are forbidden.",
+    "Identifier resolution is type-directed; file paths, symbols, URLs, Git revisions and content digests are not interchangeable.",
+    "All internal paths are UTF-8, Unicode NFC normalized, repository-root-relative POSIX paths.",
+    "Absolute paths, parent traversal, control characters and backslash path separators are rejected in canonical references.",
+    "A resolved filesystem target must remain inside the repository root after symbolic-link resolution.",
+    "NFC-normalized case-folded path collisions are errors even when the current host filesystem is case-sensitive.",
+    "Directory containment and dependency edges are separate graphs; dependency cycles require an explicit domain contract.",
+    "Every internal reference resolves to an existing target of the declared kind or fails validation.",
+    "External references use HTTPS and never embed credentials, tokens or other secrets.",
+    "Reproducible external dependencies pin immutable Git commit identifiers or content digests.",
+    "Existing public names and paths remain compatible unless a separately reviewed migration defines aliases and retirement criteria.",
+    "Generated, vendored and third-party content retains its own source of truth, license and provenance.",
+    "The declared root inventory describes top-level roots only; it must not be represented as a complete file inventory."
+  ]
+}

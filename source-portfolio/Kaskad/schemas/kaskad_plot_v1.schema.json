@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "kaskad.plot.v1.schema.json",
+  "title": "Kaskad Plot Scene v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "plot_id",
+    "title",
+    "layers"
+  ],
+  "properties": {
+    "schema": {
+      "const": "kaskad.plot/v1"
+    },
+    "plot_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "subtitle": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "coordinate_system": {
+      "enum": [
+        "cartesian-2d",
+        "cartesian-3d",
+        "polar",
+        "geographic",
+        "custom"
+      ]
+    },
+    "axes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "scale": {
+            "enum": [
+              "linear",
+              "log",
+              "symlog",
+              "time",
+              "category"
+            ]
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "maximum": {
+            "type": "number"
+          },
+          "reversed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "layer_id",
+          "kind",
+          "data_ref"
+        ],
+        "properties": {
+          "layer_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "line",
+              "scatter",
+              "bar",
+              "histogram",
+              "surface",
+              "mesh",
+              "contour",
+              "heatmap",
+              "vector-field",
+              "network",
+              "uncertainty-band",
+              "residual"
+            ]
+          },
+          "data_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mapping": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "string"
+              },
+              "y": {
+                "type": "string"
+              },
+              "z": {
+                "type": "string"
+              },
+              "color": {
+                "type": "string"
+              },
+              "size": {
+                "type": "string"
+              },
+              "weight": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              }
+            }
+          },
+          "label": {
+            "type": "string"
+          },
+          "visible": {
+            "type": "boolean",
+            "default": true
+          },
+          "style": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "text",
+              "marker",
+              "region",
+              "reference-line"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "background": {
+          "type": "string"
+        },
+        "legend": {
+          "type": "boolean"
+        },
+        "grid": {
+          "type": "boolean"
+        },
+        "sampling_note": {
+          "type": "string"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "experiment_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "data_hashes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

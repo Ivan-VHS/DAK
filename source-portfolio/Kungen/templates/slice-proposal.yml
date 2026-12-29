@@ -1,0 +1,30 @@
+# Copy this file to slices/proposals/KNG-SLC-<ANCHOR>-<NNN>.yml.
+# Keep one research question and no more than two primary Anchors.
+id: KNG-SLC-BIO-001
+title: ""
+status: proposed # proposed | in_progress | review | verified | deprecated | archived
+anchors:
+  - biomechanics
+question: ""
+rationale: ""
+object:
+  systems: []
+  variants: []
+task: ""
+boundaries:
+  population: ""
+  experience: ""
+  setting: ""
+  equipment: ""
+  contact_level: ""
+  ruleset: ""
+  inclusion: []
+  exclusion: []
+preliminary_sources: []
+required_expertise: []
+success_criteria: []
+risks: []
+reviewers: []
+author: ""
+date_proposed: 2026-12-13
+analysis_path: null

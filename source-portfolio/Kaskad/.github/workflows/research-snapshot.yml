@@ -1,0 +1,81 @@
+name: Kaskad Research Snapshot
+
+on:
+  push:
+    tags: ["kaskad-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  packages: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: kaskad-research-snapshot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build immutable research corpus snapshot
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.snapshot.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Archive complete tracked research source
+        id: snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=tar --prefix=Kaskad-Research-Corpus/ "$GITHUB_SHA" | gzip -n -9 > dist/Kaskad-Research-Corpus.tar.gz
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          archive=pathlib.Path("dist/Kaskad-Research-Corpus.tar.gz")
+          digest=hashlib.sha256(archive.read_bytes()).hexdigest()
+          version=os.environ["GITHUB_REF_NAME"] if os.environ.get("GITHUB_REF_TYPE")=="tag" else "research-"+os.environ["GITHUB_SHA"]
+          doc={
+            "schema":"ivan-vhs.kaskad-research-snapshot.v1",
+            "repository":os.environ["GITHUB_REPOSITORY"],
+            "ref":os.environ["GITHUB_REF"],
+            "commit":os.environ["GITHUB_SHA"],
+            "version":version,
+            "format":"git-archive+gzip",
+            "file":archive.name,
+            "size_bytes":archive.stat().st_size,
+            "sha256":digest
+          }
+          pathlib.Path("dist/research-manifest.json").write_text(json.dumps(doc,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+          pathlib.Path("dist/SHA256SUMS").write_text(
+            digest+"  "+archive.name+"\n"+
+            hashlib.sha256(pathlib.Path("dist/research-manifest.json").read_bytes()).hexdigest()+"  research-manifest.json\n",
+            encoding="ascii")
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as stream:
+            stream.write("version="+version+"\n")
+          PY
+      - name: Upload immutable snapshot handoff
+        uses: actions/upload-artifact@v7
+        with:
+          name: Kaskad-Research-Corpus
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Publish research snapshot through DAK fabric
+    needs: build
+    uses: Ivan-VHS/DAK/.github/workflows/reusable-delivery.yml@main
+    with:
+      project: kaskad
+      artifact_name: Kaskad-Research-Corpus
+      source_run_id: ${{ github.run_id }}
+      source_sha: ${{ github.sha }}
+      source_ref: ${{ github.ref }}
+      version: ${{ needs.build.outputs.version }}
+      channel: research

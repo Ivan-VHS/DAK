@@ -1,0 +1,12 @@
+{
+  "schema":"ivan-vhs.project-delivery-profile.v1",
+  "version":1,
+  "project":"pytyliki",
+  "repository":"Ivan-VHS/Pytyliki",
+  "artifact":{"workflow":"Pytyliki Desktop Build","name":"Pytyliki-windows-x64","kind":"native-c11-workstation","current_formats":["windows-x64-zip","native-ci-artifacts"],"planned_formats":["msi","msix","deb","rpm","appimage"]},
+  "channels":["nightly","beta","stable"],
+  "publication":{"registry":"ghcr.io/ivan-vhs/pytyliki-delivery","s3_replicas":3,"delta":"xdelta3-vcdiff","signature":"keyless-preview-vault-transit-stable"},
+  "updates":{"feed":"feeds/pytyliki/{channel}/latest.json","client":"not-integrated","install_policy":"user-confirmed-atomic-install"},
+  "operations":{"telemetry_default":"disabled","crash_upload":"explicit-user-submission","device_serials_and_raw_hardware_ids":"never-upload"},
+  "release_gate":{"stable_requires_vault":true,"stable_requires_three_mirrors":true,"review_environment":"release-production"}
+}

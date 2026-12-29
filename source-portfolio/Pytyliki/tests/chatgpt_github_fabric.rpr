@@ -1,0 +1,10 @@
+# Pytyliki ChatGPT/GitHub policy conformance.
+import "../integrations/chatgpt_github_fabric.rpr" as fabric
+assert(fabric["cghf_module_known"]("abi_compatibility_guard"), "ABI guard is registered")
+assert(fabric["cghf_module_known"]("memory_safety_auditor"), "memory safety module is registered")
+assert(fabric["cghf_action_allowed"]("read.pull_request_files"), "diff reads are allowed")
+assert(not fabric["cghf_action_allowed"]("write.firmware"), "firmware writes are denied")
+assert(not fabric["cghf_action_allowed"]("load.driver"), "driver loading is denied")
+assert(not fabric["cghf_action_allowed"]("push.branch"), "code pushes are denied")
+assert(fabric["cghf_action_requires_human"]("write.device"), "device writes need a human gate")
+emit "CHATGPT_GITHUB_FABRIC_PYTYLIKI:PASS"

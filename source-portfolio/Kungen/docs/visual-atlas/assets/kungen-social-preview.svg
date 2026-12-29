@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
+<title id="t">KUNGEN — repository social preview</title><desc id="d">High contrast KUNGEN repository card with the authored karate curriculum and its visual language.</desc>
+<defs><pattern id="p" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".055"/></pattern></defs>
+<rect width="1280" height="640" fill="#090909"/><rect width="1280" height="640" fill="url(#p)"/>
+<circle cx="1060" cy="300" r="205" fill="#F1C400"/>
+<path d="M845 525L1000 365L1090 420L1200 300L1280 390V640H820Z" fill="#161616" stroke="#EEE9DD" stroke-opacity=".5" stroke-width="3"/>
+<path d="M860 505L1010 380L1110 450L1220 325" fill="none" stroke="#F1C400" stroke-width="5"/>
+<g fill="#F4F1E8" font-family="Inter,Arial,sans-serif">
+<text x="64" y="92" font-size="20" fill="#F1C400" font-weight="800" letter-spacing="5">KARATE-DŌ / VISUAL ATLAS</text>
+<text x="58" y="258" font-size="132" font-weight="900" letter-spacing="-6">KUNGEN</text>
+<path d="M68 295H760" stroke="#F1C400" stroke-width="7"/>
+<text x="68" y="360" font-size="28" font-weight="700">Okinawan New-School Shotokan</text>
+<text x="68" y="415" font-size="24" fill="#D4D0C7">Kihon → Kata → Bunkai → Kumite</text>
+<text x="68" y="475" font-size="22" fill="#D4D0C7">Авторские модели · практика · безопасность</text>
+<text x="68" y="535" font-size="22" fill="#D4D0C7">учебник · исследования · визуальный атлас</text>
+<text x="68" y="590" font-size="15" fill="#A5A198" letter-spacing="4">IVAN-VHS / KUNGEN</text>
+</g></svg>

@@ -1,0 +1,20 @@
+physical_model capacitor_reverse_current_recovery {
+    input capacitance: Quantity<Capacitance>;
+    input voltage: Quantity<Voltage>;
+    input reverse_current: Quantity<Current>;
+    input interval: Quantity<Time>;
+    input converter_efficiency: Ratio;
+    input voltage_ceiling: Quantity<Voltage>;
+    require capacitance > 0_F;
+    require voltage >= 0_V;
+    require reverse_current >= 0_A;
+    require interval > 0_s;
+    require converter_efficiency > 0.0;
+    require converter_efficiency <= 1.0;
+    derive stored_energy = 0.5 * capacitance * voltage * voltage;
+    derive regenerative_bus_energy = voltage * reverse_current * interval;
+    derive recoverable_energy = regenerative_bus_energy * converter_efficiency;
+    invariant stored_energy >= 0_J;
+    invariant voltage <= voltage_ceiling;
+    uncertainty propagate_capacitance_voltage_and_sensor_tolerance;
+}

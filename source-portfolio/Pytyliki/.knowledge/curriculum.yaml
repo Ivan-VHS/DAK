@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "tracks": {
+    "newcomer": {
+      "title": "Newcomer — understand and run the project",
+      "steps": [
+        "overview",
+        "onboarding",
+        "architecture",
+        "processor_domain",
+        "knowledge_map"
+      ]
+    },
+    "contributor": {
+      "title": "Contributor — make a verified change",
+      "steps": [
+        "overview",
+        "architecture",
+        "processor_domain",
+        "documentation_standard",
+        "knowledge_map",
+        "completeness_profile",
+        "changelog"
+      ]
+    },
+    "maintainer": {
+      "title": "Maintainer — govern a delivery stage",
+      "steps": [
+        "architecture",
+        "processor_domain",
+        "documentation_standard",
+        "completeness_profile",
+        "changelog"
+      ]
+    }
+  }
+}

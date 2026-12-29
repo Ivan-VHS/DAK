@@ -1,0 +1,39 @@
+{
+  "schema": "vhs.reciprocal-evolution.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/VentuSample",
+  "canonical_policy": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+  "local_policy": "docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+  "language_owner": "ventu",
+  "language_maturity": "specified_only",
+  "reciprocal_directions": [
+    "repository_to_language",
+    "language_to_repository"
+  ],
+  "task_policy": "mandatory_assess_and_distill",
+  "evolution_policy": "when_a_missing_language_capability_blocks_sound_native_implementation_evolve_the_owning_language_in_the_same_task_where_feasible",
+  "repository_to_language": [
+    "Audio graph, sample/frame/time units, channel layouts, DSP semantics, deterministic render budgets and provenance enrich VENTU's types, graph model and future compiler.",
+    "Ventu-owned DSP invariants and migrated algorithms remain owned here."
+  ],
+  "language_to_repository": [
+    "Mature VENTU graph and render semantics become native project, pack, preset and offline-render workflows.",
+    "Reaper orchestrates product policy; Pytyliki may supply only generic native primitives through a verified ABI."
+  ],
+  "preservation": [
+    "Preserve the existing C++20 renderer and C11 DSP until VENTU frontend/compiler and numerical, audio, performance and output-parity gates pass.",
+    "Do not move audio algorithms to other repositories, add live-audio/DAW/VST claims or execute foreign adapters inside real-time callbacks without separate deadline evidence.",
+    "Sonic Language stays descriptive; it is not an executable DSP command language."
+  ],
+  "transfer_gates": [
+    "single_owner",
+    "purpose_fit",
+    "maturity_evidence",
+    "compatibility",
+    "versioned_peer_contract_when_cross_repository",
+    "bounded_effects",
+    "positive_negative_boundary_tests",
+    "migration_parity"
+  ],
+  "no_transfer_policy": "record_reason; do_not_duplicate_ownership"
+}

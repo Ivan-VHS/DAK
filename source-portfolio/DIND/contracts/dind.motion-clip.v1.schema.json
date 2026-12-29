@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dind.motion-clip.v1",
+  "title": "DIND deterministic motion clip v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "clip_id",
+    "source",
+    "timebase",
+    "frame_count",
+    "frames",
+    "provenance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dind.motion-clip.v1"
+    },
+    "clip_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "manifest",
+        "revision"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "manifest": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timebase": {
+      "type": "object",
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "frame_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "loop": {
+      "type": "boolean"
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "pose_id"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pose_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration_ticks": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "transform": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "generator",
+        "generator_version"
+      ],
+      "properties": {
+        "generator": {
+          "type": "string"
+        },
+        "generator_version": {
+          "type": "string"
+        },
+        "source_hash": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

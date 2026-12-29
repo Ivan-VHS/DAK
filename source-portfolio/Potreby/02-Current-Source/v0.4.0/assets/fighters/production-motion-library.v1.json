@@ -1,0 +1,6548 @@
+{
+  "schema": "potreby.fighter-motion-library.v1",
+  "version": 1,
+  "runtime": "deterministic-60hz-skeletal-pose-frames",
+  "render_rate_fps": 12,
+  "fighter_count": 29,
+  "roster_capacity": 30,
+  "reserved_slot": 30,
+  "frame_coordinates": {
+    "space": "character-local",
+    "origin": "pelvis baseline",
+    "x_axis": "anatomical left/right, mirrored by facing",
+    "y_axis": "downward",
+    "units": "design pixels before renderer scale",
+    "transparency": "native vector draw; no raster alpha is implied"
+  },
+  "clip_policy": {
+    "authored_png_sheets": false,
+    "frame_poses_generated_per_tick": true,
+    "right_left_facing": "horizontal pose transform",
+    "right_left_limbs": "separate clip IDs and independently tracked attack-side state",
+    "missing_art_policy": "keep vector rig; never use placeholder duplicate frames"
+  },
+  "clips": [
+    {
+      "name": "idle",
+      "frame_count": 8,
+      "loop": true,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "walk",
+      "frame_count": 8,
+      "loop": true,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "run",
+      "frame_count": 8,
+      "loop": true,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "dash",
+      "frame_count": 6,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "crouch",
+      "frame_count": 4,
+      "loop": true,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "jump_start",
+      "frame_count": 4,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "jump_flight",
+      "frame_count": 6,
+      "loop": true,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "jump_land",
+      "frame_count": 4,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "backstep",
+      "frame_count": 6,
+      "loop": true,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "punch_right_hand",
+      "frame_count": 6,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "punch_left_hand",
+      "frame_count": 6,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "kick_right_leg",
+      "frame_count": 8,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "kick_left_leg",
+      "frame_count": 8,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "guard",
+      "frame_count": 6,
+      "loop": true,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "parry",
+      "frame_count": 6,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "combo_03",
+      "frame_count": 6,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "combo_04",
+      "frame_count": 7,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "combo_05",
+      "frame_count": 8,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "combo_06",
+      "frame_count": 9,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "combo_07",
+      "frame_count": 10,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "combo_08",
+      "frame_count": 11,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "combo_09",
+      "frame_count": 12,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "combo_10",
+      "frame_count": 13,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "special",
+      "frame_count": 12,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "ultimate",
+      "frame_count": 16,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "hit_react",
+      "frame_count": 4,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "combo_react",
+      "frame_count": 5,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "fall",
+      "frame_count": 8,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "get_up",
+      "frame_count": 8,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "defeat",
+      "frame_count": 10,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "taunt",
+      "frame_count": 8,
+      "loop": true,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "greeting",
+      "frame_count": 8,
+      "loop": false,
+      "frame_source": "fighter_motion.cpp"
+    },
+    {
+      "name": "mockery",
+      "frame_count": 8,
+      "loop": true,
+      "frame_source": "fighter_motion.cpp"
+    }
+  ],
+  "profiles": [
+    {
+      "slot": 1,
+      "id": "ivan",
+      "name": "VAYN",
+      "legacy_name": "Ivan",
+      "profile_index": 0,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1,
+        "reach": 1,
+        "kick_lift": 1,
+        "forward_lean": 1,
+        "idle_bob": 1,
+        "cadence": 1,
+        "guard_height": 1,
+        "weight": 1
+      }
+    },
+    {
+      "slot": 2,
+      "id": "mora",
+      "name": "MORVA",
+      "legacy_name": "Mora",
+      "profile_index": 1,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.15,
+        "reach": 1.05,
+        "kick_lift": 1.1,
+        "forward_lean": 0.9,
+        "idle_bob": 1.15,
+        "cadence": 1.12,
+        "guard_height": 1.08,
+        "weight": 0.92
+      }
+    },
+    {
+      "slot": 3,
+      "id": "kurt",
+      "name": "KAIRO",
+      "legacy_name": "Kurt",
+      "profile_index": 2,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.92,
+        "reach": 1.08,
+        "kick_lift": 0.92,
+        "forward_lean": 1.04,
+        "idle_bob": 0.8,
+        "cadence": 1.15,
+        "guard_height": 1,
+        "weight": 0.96
+      }
+    },
+    {
+      "slot": 4,
+      "id": "vita",
+      "name": "VYRA",
+      "legacy_name": "Vita",
+      "profile_index": 3,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.96,
+        "reach": 0.98,
+        "kick_lift": 1,
+        "forward_lean": 0.94,
+        "idle_bob": 0.88,
+        "cadence": 0.96,
+        "guard_height": 1.18,
+        "weight": 1.08
+      }
+    },
+    {
+      "slot": 5,
+      "id": "r01",
+      "name": "RUNE",
+      "legacy_name": "R-01",
+      "profile_index": 4,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.65,
+        "reach": 1.02,
+        "kick_lift": 0.72,
+        "forward_lean": 1.15,
+        "idle_bob": 0.42,
+        "cadence": 0.72,
+        "guard_height": 1.24,
+        "weight": 1.48
+      }
+    },
+    {
+      "slot": 6,
+      "id": "blop",
+      "name": "BRIX",
+      "legacy_name": "Blop",
+      "profile_index": 5,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.7,
+        "reach": 1.12,
+        "kick_lift": 0.82,
+        "forward_lean": 1.18,
+        "idle_bob": 0.48,
+        "cadence": 0.78,
+        "guard_height": 1.08,
+        "weight": 1.38
+      }
+    },
+    {
+      "slot": 7,
+      "id": "shadow",
+      "name": "SHADE",
+      "legacy_name": "Shadow",
+      "profile_index": 6,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.2,
+        "reach": 1.08,
+        "kick_lift": 1.14,
+        "forward_lean": 0.76,
+        "idle_bob": 0.88,
+        "cadence": 1.2,
+        "guard_height": 0.95,
+        "weight": 0.86
+      }
+    },
+    {
+      "slot": 8,
+      "id": "skech",
+      "name": "KREO",
+      "legacy_name": "Skech",
+      "profile_index": 7,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.84,
+        "reach": 0.94,
+        "kick_lift": 0.84,
+        "forward_lean": 0.92,
+        "idle_bob": 0.86,
+        "cadence": 1.04,
+        "guard_height": 1.12,
+        "weight": 1.02
+      }
+    },
+    {
+      "slot": 9,
+      "id": "vera",
+      "name": "VEXA",
+      "legacy_name": "Vera",
+      "profile_index": 8,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.9,
+        "reach": 1.04,
+        "kick_lift": 0.94,
+        "forward_lean": 0.92,
+        "idle_bob": 0.8,
+        "cadence": 0.9,
+        "guard_height": 1.18,
+        "weight": 0.98
+      }
+    },
+    {
+      "slot": 10,
+      "id": "leia",
+      "name": "LYRA",
+      "legacy_name": "Leia",
+      "profile_index": 9,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.22,
+        "reach": 1.03,
+        "kick_lift": 1.16,
+        "forward_lean": 0.82,
+        "idle_bob": 1.12,
+        "cadence": 1.2,
+        "guard_height": 0.96,
+        "weight": 0.84
+      }
+    },
+    {
+      "slot": 11,
+      "id": "marta",
+      "name": "MARZ",
+      "legacy_name": "Marta",
+      "profile_index": 10,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.08,
+        "reach": 1.12,
+        "kick_lift": 0.96,
+        "forward_lean": 0.98,
+        "idle_bob": 1.02,
+        "cadence": 1.12,
+        "guard_height": 0.98,
+        "weight": 0.96
+      }
+    },
+    {
+      "slot": 12,
+      "id": "nika",
+      "name": "NYX",
+      "legacy_name": "Nika",
+      "profile_index": 11,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.02,
+        "reach": 1.02,
+        "kick_lift": 1.14,
+        "forward_lean": 0.84,
+        "idle_bob": 0.78,
+        "cadence": 1.04,
+        "guard_height": 1.04,
+        "weight": 0.92
+      }
+    },
+    {
+      "slot": 13,
+      "id": "boris",
+      "name": "BORO",
+      "legacy_name": "Boris",
+      "profile_index": 12,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.62,
+        "reach": 1.14,
+        "kick_lift": 0.7,
+        "forward_lean": 1.22,
+        "idle_bob": 0.38,
+        "cadence": 0.7,
+        "guard_height": 1.24,
+        "weight": 1.56
+      }
+    },
+    {
+      "slot": 14,
+      "id": "max",
+      "name": "MAKO",
+      "legacy_name": "Max",
+      "profile_index": 13,
+      "style": "fighter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.28,
+        "reach": 1.16,
+        "kick_lift": 1.08,
+        "forward_lean": 0.86,
+        "idle_bob": 1.18,
+        "cadence": 1.28,
+        "guard_height": 0.92,
+        "weight": 0.88
+      }
+    },
+    {
+      "slot": 15,
+      "id": "sambo",
+      "name": "GRIP",
+      "legacy_name": "SAMBO",
+      "profile_index": 14,
+      "style": "Sambo / Counter grappler",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.74,
+        "reach": 1.18,
+        "kick_lift": 0.82,
+        "forward_lean": 1.12,
+        "idle_bob": 0.52,
+        "cadence": 0.78,
+        "guard_height": 1.12,
+        "weight": 1.34
+      }
+    },
+    {
+      "slot": 16,
+      "id": "utka",
+      "name": "DUKA",
+      "legacy_name": "UTKA",
+      "profile_index": 15,
+      "style": "Agile / Rushdown feinter",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.3,
+        "reach": 1.02,
+        "kick_lift": 1.2,
+        "forward_lean": 0.78,
+        "idle_bob": 1.2,
+        "cadence": 1.28,
+        "guard_height": 0.92,
+        "weight": 0.82
+      }
+    },
+    {
+      "slot": 17,
+      "id": "kloz",
+      "name": "KLO",
+      "legacy_name": "KLOZ",
+      "profile_index": 16,
+      "style": "Technical / Trap builder",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.86,
+        "reach": 0.98,
+        "kick_lift": 0.92,
+        "forward_lean": 0.94,
+        "idle_bob": 0.82,
+        "cadence": 0.96,
+        "guard_height": 1.12,
+        "weight": 1.02
+      }
+    },
+    {
+      "slot": 18,
+      "id": "illidia",
+      "name": "ILIX",
+      "legacy_name": "ILLIDIA",
+      "profile_index": 17,
+      "style": "Agile / Precision striker",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.25,
+        "reach": 1.08,
+        "kick_lift": 1.24,
+        "forward_lean": 0.82,
+        "idle_bob": 1.12,
+        "cadence": 1.24,
+        "guard_height": 0.96,
+        "weight": 0.84
+      }
+    },
+    {
+      "slot": 19,
+      "id": "hellduck",
+      "name": "HELIX",
+      "legacy_name": "HELLDUCK",
+      "profile_index": 18,
+      "style": "Heavy / Armored machine",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.58,
+        "reach": 1.18,
+        "kick_lift": 0.62,
+        "forward_lean": 1.24,
+        "idle_bob": 0.28,
+        "cadence": 0.62,
+        "guard_height": 1.28,
+        "weight": 1.68
+      }
+    },
+    {
+      "slot": 20,
+      "id": "blob",
+      "name": "BRUT",
+      "legacy_name": "BLOB",
+      "profile_index": 19,
+      "style": "Power / Heavy brawler",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.6,
+        "reach": 1.22,
+        "kick_lift": 0.66,
+        "forward_lean": 1.26,
+        "idle_bob": 0.32,
+        "cadence": 0.66,
+        "guard_height": 1.16,
+        "weight": 1.62
+      }
+    },
+    {
+      "slot": 21,
+      "id": "reaper",
+      "name": "VANTA",
+      "legacy_name": "REAPER",
+      "profile_index": 20,
+      "style": "Evasive / Ambush rushdown",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.22,
+        "reach": 1.08,
+        "kick_lift": 1.18,
+        "forward_lean": 0.78,
+        "idle_bob": 0.96,
+        "cadence": 1.2,
+        "guard_height": 0.94,
+        "weight": 0.92
+      }
+    },
+    {
+      "slot": 22,
+      "id": "nun",
+      "name": "NULL",
+      "legacy_name": "NUN",
+      "profile_index": 21,
+      "style": "Defensive / Punish specialist",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.68,
+        "reach": 1.02,
+        "kick_lift": 0.74,
+        "forward_lean": 1.16,
+        "idle_bob": 0.46,
+        "cadence": 0.76,
+        "guard_height": 1.3,
+        "weight": 1.32
+      }
+    },
+    {
+      "slot": 23,
+      "id": "saintsi",
+      "name": "SAINT",
+      "legacy_name": "SAINTSI",
+      "profile_index": 22,
+      "style": "Balanced / Chain technician",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.94,
+        "reach": 1.06,
+        "kick_lift": 0.98,
+        "forward_lean": 0.96,
+        "idle_bob": 0.88,
+        "cadence": 0.96,
+        "guard_height": 1.08,
+        "weight": 1
+      }
+    },
+    {
+      "slot": 24,
+      "id": "fragile",
+      "name": "FRAY",
+      "legacy_name": "FRAGILE",
+      "profile_index": 23,
+      "style": "Counter / Evasive recovery",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.18,
+        "reach": 0.98,
+        "kick_lift": 1.12,
+        "forward_lean": 0.82,
+        "idle_bob": 1.08,
+        "cadence": 1.16,
+        "guard_height": 0.96,
+        "weight": 0.86
+      }
+    },
+    {
+      "slot": 25,
+      "id": "luci",
+      "name": "LUX",
+      "legacy_name": "LUCI",
+      "profile_index": 24,
+      "style": "Technical / Rhythm pressure",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.06,
+        "reach": 1.06,
+        "kick_lift": 0.96,
+        "forward_lean": 0.94,
+        "idle_bob": 0.92,
+        "cadence": 1.1,
+        "guard_height": 1,
+        "weight": 0.92
+      }
+    },
+    {
+      "slot": 26,
+      "id": "klipot",
+      "name": "KLYRA",
+      "legacy_name": "KLIPOT",
+      "profile_index": 25,
+      "style": "Control / Mid-range specialist",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.92,
+        "reach": 1.1,
+        "kick_lift": 1.08,
+        "forward_lean": 0.9,
+        "idle_bob": 0.88,
+        "cadence": 1.02,
+        "guard_height": 1.14,
+        "weight": 1.04
+      }
+    },
+    {
+      "slot": 27,
+      "id": "toolng",
+      "name": "TORQ",
+      "legacy_name": "TOOLNG",
+      "profile_index": 26,
+      "style": "Heavy / Utility grappler",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.66,
+        "reach": 1.16,
+        "kick_lift": 0.72,
+        "forward_lean": 1.18,
+        "idle_bob": 0.4,
+        "cadence": 0.72,
+        "guard_height": 1.22,
+        "weight": 1.5
+      }
+    },
+    {
+      "slot": 28,
+      "id": "reapercripple",
+      "name": "RIOT",
+      "legacy_name": "REAPERCRIPPLE",
+      "profile_index": 27,
+      "style": "Rushdown / Stylish mix-up",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 1.26,
+        "reach": 1.18,
+        "kick_lift": 1.04,
+        "forward_lean": 0.88,
+        "idle_bob": 1.14,
+        "cadence": 1.24,
+        "guard_height": 0.92,
+        "weight": 0.9
+      }
+    },
+    {
+      "slot": 29,
+      "id": "oplague",
+      "name": "OXIDE",
+      "legacy_name": "OPLAGUE",
+      "profile_index": 28,
+      "style": "Control / Debuff specialist",
+      "clips": [
+        {
+          "name": "idle",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "walk",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "run",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "dash",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "crouch",
+          "frame_count": 4,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_start",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_flight",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "jump_land",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "backstep",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_right_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "punch_left_hand",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_right_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "kick_left_leg",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "guard",
+          "frame_count": 6,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "parry",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_03",
+          "frame_count": 6,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_04",
+          "frame_count": 7,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_05",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_06",
+          "frame_count": 9,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_07",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_08",
+          "frame_count": 11,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_09",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_10",
+          "frame_count": 13,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "special",
+          "frame_count": 12,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "ultimate",
+          "frame_count": 16,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "hit_react",
+          "frame_count": 4,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "combo_react",
+          "frame_count": 5,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "fall",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "get_up",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "defeat",
+          "frame_count": 10,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "taunt",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "greeting",
+          "frame_count": 8,
+          "loop": false,
+          "source": "runtime-skeletal"
+        },
+        {
+          "name": "mockery",
+          "frame_count": 8,
+          "loop": true,
+          "source": "runtime-skeletal"
+        }
+      ],
+      "motion_profile": {
+        "stride": 0.84,
+        "reach": 1.04,
+        "kick_lift": 0.9,
+        "forward_lean": 0.98,
+        "idle_bob": 0.74,
+        "cadence": 0.92,
+        "guard_height": 1.16,
+        "weight": 1.12
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "potreby.moveset.v1",
+  "version": 1,
+  "moves": [
+    {
+      "id": "basic_attack",
+      "startup_frames": 5,
+      "active_frames": 2,
+      "recovery_frames": 10,
+      "damage": 80,
+      "hitstun_frames": 12,
+      "blockstun_frames": 7,
+      "range_units": 180,
+      "pushback_units": 45,
+      "hitstop_frames": 4,
+      "hitbox": {
+        "forward_offset_units": 0,
+        "vertical_offset_units": 0,
+        "width_units": 180,
+        "height_units": 120,
+        "active_offset_frames": 0
+      }
+    }
+  ]
+}

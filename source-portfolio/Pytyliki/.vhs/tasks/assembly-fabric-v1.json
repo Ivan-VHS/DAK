@@ -1,0 +1,12 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "assembly-fabric-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c"
+  ],
+  "rationale": "C11 implements a bounded native x86-64 instruction encoder and deterministic ELF64 relocatable-object writer without introducing a competing source-language frontend."
+}

@@ -1,0 +1,70 @@
+name: Ventu C# Music Engine
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    paths:
+      - "engines/Ventu.MusicEngine/**"
+      - "engines/Ventu.MusicEngine.Tests/**"
+      - "docs/MUSIC_ENGINE_CSHARP.md"
+      - ".github/workflows/music-engine.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "engines/Ventu.MusicEngine/**"
+      - "engines/Ventu.MusicEngine.Tests/**"
+      - "docs/MUSIC_ENGINE_CSHARP.md"
+      - "CMakeLists.txt"
+      - "src/mainwindow.cpp"
+      - "src/mainwindow.hpp"
+      - ".github/workflows/music-engine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ventu-csharp-music-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-render:
+    name: .NET 10 build, deterministic tests and CLI smoke render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up .NET 10 LTS
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - name: Print SDK and runtime
+        run: dotnet --info
+      - name: Build engine and test harness
+        run: |
+          dotnet build engines/Ventu.MusicEngine/Ventu.MusicEngine.csproj --configuration Release --warnaserror
+          dotnet build engines/Ventu.MusicEngine.Tests/Ventu.MusicEngine.Tests.csproj --configuration Release --warnaserror
+      - name: Run deterministic generation and export tests
+        run: dotnet run --project engines/Ventu.MusicEngine.Tests/Ventu.MusicEngine.Tests.csproj --configuration Release --no-build
+      - name: Run complete-song CLI smoke render
+        run: |
+          dotnet run --project engines/Ventu.MusicEngine/Ventu.MusicEngine.csproj --configuration Release --no-build -- --request engines/Ventu.MusicEngine.Tests/fixtures/smoke-request.json > music-engine-smoke-result.json
+          test -s artifacts/ventu-music-engine-smoke/master.wav
+          test -s artifacts/ventu-music-engine-smoke/arrangement.mid
+          test -s artifacts/ventu-music-engine-smoke/generation-manifest.json
+          test -s artifacts/ventu-music-engine-smoke/vocals.wav
+      - name: Publish self-contained Linux executable
+        run: |
+          dotnet publish engines/Ventu.MusicEngine/Ventu.MusicEngine.csproj --configuration Release --runtime linux-x64 --self-contained true --output artifacts/published-music-engine -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:NuGetAudit=false
+          test -x artifacts/published-music-engine/Ventu.MusicEngine
+      - name: Upload generated song and executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ventu-csharp-music-engine-linux
+          path: |
+            music-engine-smoke-result.json
+            artifacts/ventu-music-engine-smoke/
+            artifacts/published-music-engine/
+          if-no-files-found: error
+          retention-days: 30

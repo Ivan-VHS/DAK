@@ -1,0 +1,51 @@
+{
+  "schema": "vhs.chatgpt-github-profile.v1",
+  "repository": "Ivan-VHS/Kungen",
+  "domain": "karate_handbook_and_practice_documentation",
+  "language": "Reaper",
+  "modules": [
+    "repo_sentinel",
+    "pr_reviewer",
+    "issue_triage",
+    "citation_checker",
+    "content_safety_guard",
+    "terminology_steward",
+    "document_structure_auditor",
+    "attribution_guard",
+    "release_readiness",
+    "architecture_drift",
+    "practice_material_review",
+    "portfolio_digest",
+    "interactive_repository_assistant"
+  ],
+  "triggers": [
+    "pull_request",
+    "issues",
+    "issue_comment",
+    "workflow_run",
+    "workflow_dispatch",
+    "schedule"
+  ],
+  "allowed_actions": [
+    "read.repository",
+    "read.pull_requests",
+    "read.issues",
+    "read.workflow_runs",
+    "read.pull_request_files",
+    "write.issue_comment",
+    "write.step_summary"
+  ],
+  "denied_actions": [
+    "write.repository_content",
+    "push.branch",
+    "merge.pull_request",
+    "enable.auto_merge",
+    "bypass.branch_protection",
+    "change.repository_settings",
+    "change.actions_secrets",
+    "deploy.release",
+    "delete.branch",
+    "write.remote_memory"
+  ],
+  "domain_guidance": "KUNGEN is a personal karate handbook and practice notebook. Review structure, terminology, source attribution, citations, age-appropriate safety language, and whether claims are clearly marked as sourced, author-created, or unverified. Do not invent lineage, rank, recognition, instructor credentials, historical facts, or proven effectiveness. Do not generate combat coaching or technique instructions as a substitute for qualified in-person instruction. Keep partner drills, throws, falls, joint locks, chokes, and sparring inside explicitly supervised safety boundaries. AI findings are editorial suggestions, never authoritative martial-arts certification."
+}

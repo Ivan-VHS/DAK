@@ -1,0 +1,193 @@
+{
+  "schema": "ivan-vhs.language-profile.v1",
+  "contract_version": "1.0.0",
+  "project_id": "pytyliki",
+  "languages": [
+    {
+      "id": "iron-syntax",
+      "display_name": "Iron Syntax",
+      "source_extensions": [],
+      "domain": "bounded structural syntax and diagnostics metadata",
+      "maturity": "partial",
+      "frontend": {
+        "lexer": "implemented",
+        "parser": "partial",
+        "diagnostics": "partial"
+      },
+      "semantic": {
+        "types": "partial",
+        "effects": "missing",
+        "modules": "missing"
+      },
+      "ir": {
+        "name": "Iron AST v1 structural records",
+        "status": "partial",
+        "source_spans": "mixed"
+      },
+      "backends": [
+        {
+          "id": "iron-syntax-inspection",
+          "kind": "metadata",
+          "status": "partial"
+        }
+      ],
+      "tooling": {
+        "cli": "partial",
+        "ide": "missing",
+        "debugger": "missing"
+      },
+      "execution": {
+        "mode": "static_inspection",
+        "deterministic": true,
+        "default_network": "denied",
+        "default_file_access": "none",
+        "default_native_loading": "denied",
+        "default_hardware_access": "denied"
+      },
+      "ownership": [
+        "Iron Syntax grammar and its bounded AST/diagnostic vocabulary",
+        "read-only syntax normalization; no lowering to hardware operations"
+      ]
+    },
+    {
+      "id": "pfl",
+      "display_name": "PFL Dependency Language",
+      "source_extensions": [
+        ".pfl"
+      ],
+      "domain": "typed bounded dependency graphs for measurement and invariant evaluation",
+      "maturity": "partial",
+      "frontend": {
+        "lexer": "missing",
+        "parser": "missing",
+        "diagnostics": "missing"
+      },
+      "semantic": {
+        "types": "implemented",
+        "effects": "partial",
+        "modules": "missing"
+      },
+      "ir": {
+        "name": "PFL native dependency graph API v1",
+        "status": "implemented",
+        "source_spans": "not_applicable"
+      },
+      "backends": [
+        {
+          "id": "pytyliki-pfl-c11-evaluator",
+          "kind": "native",
+          "status": "implemented"
+        }
+      ],
+      "tooling": {
+        "cli": "partial",
+        "ide": "missing",
+        "debugger": "missing"
+      },
+      "execution": {
+        "mode": "native_system",
+        "deterministic": true,
+        "default_network": "denied",
+        "default_file_access": "none",
+        "default_native_loading": "denied",
+        "default_hardware_access": "explicit"
+      },
+      "ownership": [
+        "PFL dependency graph records and bounded evaluation",
+        "unit-aware native graph operations and measurement provenance",
+        "no implied live sensor polling or hardware writes"
+      ]
+    },
+    {
+      "id": "system-array",
+      "display_name": "System Array Syntax",
+      "source_extensions": [],
+      "domain": "system-array expression normalization and structural recognition",
+      "maturity": "partial",
+      "frontend": {
+        "lexer": "partial",
+        "parser": "partial",
+        "diagnostics": "partial"
+      },
+      "semantic": {
+        "types": "missing",
+        "effects": "missing",
+        "modules": "missing"
+      },
+      "ir": {
+        "name": "system.array normalized syntax forms",
+        "status": "partial",
+        "source_spans": "not_applicable"
+      },
+      "backends": [
+        {
+          "id": "system-array-normalizer",
+          "kind": "metadata",
+          "status": "partial"
+        }
+      ],
+      "tooling": {
+        "cli": "partial",
+        "ide": "missing",
+        "debugger": "missing"
+      },
+      "execution": {
+        "mode": "static_inspection",
+        "deterministic": true,
+        "default_network": "denied",
+        "default_file_access": "none",
+        "default_native_loading": "denied",
+        "default_hardware_access": "denied"
+      },
+      "ownership": [
+        "system-array spelling normalization only",
+        "not a typed hardware memory model or general array compiler"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "id": "pytyliki-export-cabi-reaper",
+      "peer_project": "reaper",
+      "direction": "export",
+      "transport": "c-abi",
+      "status": "implemented",
+      "contract": "pytyliki.c-abi.v1",
+      "evidence": "src/interop.h"
+    },
+    {
+      "id": "pytyliki-export-iron-diagnostics-oplage",
+      "peer_project": "oplague",
+      "direction": "export",
+      "transport": "source-metadata",
+      "status": "implemented",
+      "contract": "pytyliki.iron-syntax-ast.v1",
+      "evidence": "docs/IRON_SYNTAX_V1.md"
+    },
+    {
+      "id": "pytyliki-import-reaper-flow-plan",
+      "peer_project": "reaper",
+      "direction": "import",
+      "transport": "json",
+      "status": "partial",
+      "contract": "reaper.flow-plan.v1",
+      "evidence": "docs/FLOW_CONTRACT_V1.md"
+    },
+    {
+      "id": "pytyliki-ventu-generic-primitives",
+      "peer_project": "ventusample",
+      "direction": "export",
+      "transport": "c-abi",
+      "status": "planned",
+      "contract": "pytyliki.native-primitives.v1",
+      "evidence": "docs/PYTYLIKI_DSP_MIGRATION.md"
+    }
+  ],
+  "safety": {
+    "dynamic_loading_denied_by_default": true,
+    "driver_mutation_denied_by_default": true,
+    "hardware_writes_denied_by_default": true,
+    "network_denied_by_default": true,
+    "untrusted_input_bounded": true
+  }
+}

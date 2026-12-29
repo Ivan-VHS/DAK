@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">THE QUIET FORM v2</title>
+  <desc id="desc">A calm open contour, measured central line and sparse point field in the Kungen palette.</desc>
+  <path d="M128 20 A108 108 0 1 0 236 128" fill="none" stroke="#3A2454" stroke-width="12" stroke-linecap="square"/>
+  <path d="M91 103 L128 75 L165 103" fill="none" stroke="#3A2454" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M67 136 H189 M83 164 H173 M101 192 H155" fill="none" stroke="#111116" stroke-width="10" stroke-linecap="square"/>
+  <circle cx="128" cy="48" r="11" fill="#6C8DB7"/>
+  <circle cx="80" cy="65" r="3" fill="#A6A5AE"/>
+  <circle cx="96" cy="54" r="2" fill="#A6A5AE"/>
+  <circle cx="176" cy="63" r="2" fill="#A6A5AE"/>
+</svg>

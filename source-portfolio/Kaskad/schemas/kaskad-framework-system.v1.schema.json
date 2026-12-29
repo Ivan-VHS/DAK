@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/kaskad-framework-system.v1.schema.json",
+  "title": "Kaskad Frame-Work Mathematical System Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","system_id","system_name","specification_version","status","independent_from_k3","foundation","source_vocabulary","terms","axioms","operators","laws","theorems","relations","open_obligations","boundaries"],
+  "properties": {
+    "schema_version": {"const":"1.0.0"},
+    "system_id": {"const":"KFW"},
+    "system_name": {"type":"string","minLength":1},
+    "specification_version": {"const":"0.1.0"},
+    "status": {"const":"proposed_formal_research_model"},
+    "independent_from_k3": {"const":true},
+    "foundation": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["logic","set_theory","frame_model","work_model","workframe_model","composition","hierarchy","resource_policy"],
+      "properties": {
+        "logic":{"type":"string"},
+        "set_theory":{"type":"string"},
+        "frame_model":{"type":"string"},
+        "work_model":{"type":"string"},
+        "workframe_model":{"type":"string"},
+        "composition":{"type":"string"},
+        "hierarchy":{"type":"string"},
+        "resource_policy":{"type":"string"}
+      }
+    },
+    "source_vocabulary": {
+      "type":"object",
+      "additionalProperties":false,
+      "required":["origin","rows","token_occurrences","unique_term_count","duplicate_counts"],
+      "properties": {
+        "origin":{"type":"string"},
+        "rows":{"type":"array","minItems":20,"maxItems":20,"items":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"string","minLength":1}}},
+        "token_occurrences":{"const":60},
+        "unique_term_count":{"type":"integer","minimum":1},
+        "duplicate_counts":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["surface","occurrences"],"properties":{"surface":{"type":"string"},"occurrences":{"type":"integer","minimum":2}}}}
+      }
+    },
+    "terms": {
+      "type":"array","minItems":1,
+      "items":{
+        "type":"object","additionalProperties":false,
+        "required":["id","surface","english","category","definition_ref","definition"],
+        "properties":{
+          "id":{"type":"string","pattern":"^kfw-term-[a-z0-9-]+$"},
+          "surface":{"type":"string","minLength":1},
+          "english":{"type":"string","minLength":1},
+          "category":{"enum":["frame","work","workframe","framework","hierarchy","relation","process"]},
+          "definition_ref":{"type":"string","minLength":1},
+          "definition":{"type":"string","minLength":1}
+        }
+      }
+    },
+    "axioms":{"type":"array","minItems":10,"items":{"type":"object","additionalProperties":false,"required":["id","name","statement"],"properties":{"id":{"type":"string"},"name":{"type":"string"},"statement":{"type":"string"}}}},
+    "operators":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","name","signature","definition"],"properties":{"id":{"type":"string"},"name":{"type":"string"},"signature":{"type":"string"},"definition":{"type":"string"}}}},
+    "laws":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","name","statement"],"properties":{"id":{"type":"string"},"name":{"type":"string"},"statement":{"type":"string"}}}},
+    "theorems":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","name","proof_status","depends_on"],"properties":{"id":{"type":"string"},"name":{"type":"string"},"proof_status":{"type":"string"},"depends_on":{"type":"array","items":{"type":"string"}}}}},
+    "relations":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["from","to","kind"],"properties":{"from":{"type":"string"},"to":{"type":"string"},"kind":{"type":"string"}}}},
+    "open_obligations":{"type":"array","minItems":1,"items":{"type":"string"}},
+    "boundaries":{"type":"object","additionalProperties":false,"required":["k3_axioms_changed","k3_radix_changed","k3_syntax_changed","shared_repository_does_not_imply_shared_axioms","no_absolute_universal_frame","software_implementation_status"],"properties":{"k3_axioms_changed":{"const":false},"k3_radix_changed":{"const":false},"k3_syntax_changed":{"const":false},"shared_repository_does_not_imply_shared_axioms":{"const":true},"no_absolute_universal_frame":{"const":true},"software_implementation_status":{"type":"string"}}}
+  }
+}

@@ -1,0 +1,48 @@
+name: Visual asset or presentation request
+description: Propose a visual change, asset import, animation, or arena presentation update.
+title: "[Visual]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use this form for art and presentation work. A visual preference is not an engine regression."
+  - type: dropdown
+    id: asset_type
+    attributes:
+      label: Asset type
+      options:
+        - Fighter sprite or portrait
+        - Animation sequence
+        - Arena background or layer
+        - Palette or color role
+        - Hit effect / VFX
+        - HUD or interface
+        - Web presentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Target fighter, arena, screen, or file
+    validations:
+      required: true
+  - type: textarea
+    id: visual_goal
+    attributes:
+      label: Visual goal
+      description: Describe silhouette, composition, movement, contrast, and intended use.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source and rights
+      description: Provide creator, source URL or supplied-file reference, and license/permission status. Do not submit unlicensed third-party material.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance checks
+      description: Include dimensions, frame count, pivot, palette, readability, or atlas requirements where relevant.

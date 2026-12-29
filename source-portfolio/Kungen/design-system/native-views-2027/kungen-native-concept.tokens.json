@@ -1,0 +1,94 @@
+{
+  "schema": "ivhs.native-visual-concept.v1",
+  "version": "2027.1",
+  "product": "Kungen",
+  "status": "visual-concept-not-runtime-verified",
+  "figma_sources": [
+    {
+      "name": "Reaper Application Windows",
+      "file_key": "eVrKE5zXo7xUqgss6bQ5Ub"
+    },
+    {
+      "name": "Mora OS native",
+      "file_key": "VEB2C0YtVYwtbdRxY677D0"
+    }
+  ],
+  "palette": {
+    "bg": "#0A0B0B",
+    "surface": "#151817",
+    "raised": "#202724",
+    "line": "#3B4842",
+    "text": "#F4F2EA",
+    "muted": "#A4ABA2",
+    "accent": "#D8BD7A",
+    "second": "#A6C2A3",
+    "good": "#77B58C",
+    "warn": "#E7E0CC"
+  },
+  "geometry": {
+    "base_grid_px": 8,
+    "radii_px": {
+      "control": 8,
+      "card": 14,
+      "window": 18
+    },
+    "spacing_px": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      40,
+      48
+    ],
+    "reference_canvas": {
+      "width": 1920,
+      "height": 1200
+    },
+    "navigation_rail_px": 252
+  },
+  "typography": {
+    "family": "Inter, Segoe UI, system-ui, sans-serif",
+    "scale_px": [
+      9,
+      10,
+      11,
+      13,
+      19,
+      25,
+      34
+    ]
+  },
+  "materials": {
+    "content_surfaces": "opaque",
+    "overlays": "reserved for navigation and non-content utility",
+    "reduced_transparency": "opaque raised surface"
+  },
+  "accessibility": {
+    "minimum_text_contrast": 4.5,
+    "color_not_only_status": true,
+    "keyboard_focus": "2 px accent outline",
+    "reduced_motion": "replace spatial transitions with opacity/state changes",
+    "text_scaling": "preserve hierarchy and reflow cards"
+  },
+  "native_stack": "Digital handbook, curriculum, technique atlas and local practice journal.",
+  "application_surfaces": [
+    "Curriculum",
+    "Kihon atlas",
+    "Kata & bunkai",
+    "Renkei",
+    "Safety",
+    "Practice log",
+    "CURRICULUM",
+    "KIHON",
+    "RENKEI",
+    "PRACTICE"
+  ],
+  "constraints": [
+    "Technique graphics stay separate from UI diagrams.",
+    "Practice records remain local unless a sync provider is configured."
+  ],
+  "asset_policy": "Use repository-owned or properly licensed imagery only. Domain logic and authenticated action boundaries remain authoritative.",
+  "preview_svg": "kungen-native-concept.svg"
+}

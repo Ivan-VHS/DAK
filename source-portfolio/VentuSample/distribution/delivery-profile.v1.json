@@ -1,0 +1,12 @@
+{
+  "schema":"ivan-vhs.project-delivery-profile.v1",
+  "version":1,
+  "project":"ventusample",
+  "repository":"Ivan-VHS/VentuSample",
+  "artifact":{"workflow":"VentuSample Windows Release","name":"ventusample-windows-x64-release","kind":"offline-audio-desktop","current_formats":["windows-x64-zip","release-manifest"],"planned_formats":["msi","msix","deb","rpm","appimage","sample-pack-oci"]},
+  "channels":["nightly","beta","stable"],
+  "publication":{"registry":"ghcr.io/ivan-vhs/ventusample-delivery","s3_replicas":3,"delta":"xdelta3-vcdiff","signature":"keyless-preview-vault-transit-stable"},
+  "updates":{"feed":"feeds/ventusample/{channel}/latest.json","client":"not-integrated","install_policy":"user-confirmed; never replace active sessions"},
+  "operations":{"telemetry_default":"disabled","crash_upload":"explicit-user-submission","audio_recordings_sessions_and_local_samples":"never-upload-by-default"},
+  "release_gate":{"stable_requires_vault":true,"stable_requires_three_mirrors":true,"review_environment":"release-production"}
+}

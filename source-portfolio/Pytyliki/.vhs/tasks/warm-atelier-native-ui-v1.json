@@ -1,0 +1,12 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "warm-atelier-native-ui-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c"
+  ],
+  "rationale": "The existing C11 Win32 workstation theme constants and their native contrast regression test are updated together without adding a runtime, dependency, or foreign implementation language."
+}

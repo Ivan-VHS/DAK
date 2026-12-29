@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "mora-native-shell-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp",
+  "selected_languages": [
+    "cpp",
+    "c"
+  ],
+  "rationale": "VentuSample owns the Qt/C++20 desktop shell and offline audio workflow; existing C11 DSP boundaries and output contracts remain unchanged."
+}

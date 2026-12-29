@@ -1,0 +1,17 @@
+{
+  "Prompt": "Cinematic modern trap with soulful piano chords, deep bass, heavy drums and melodic lead motifs",
+  "Lyrics": "City lights are calling, we keep rising through the night",
+  "Style": "modern trap",
+  "Mood": "cinematic",
+  "Key": "D minor",
+  "TempoBpm": 93,
+  "DurationSeconds": 12,
+  "SampleRate": 44100,
+  "Seed": 2500,
+  "GenerateVocals": true,
+  "ExportStems": true,
+  "ExportMidi": true,
+  "ExportPcm24": true,
+  "OutputDirectory": "artifacts/ventu-music-engine-smoke",
+  "MasterCeilingDbfs": -1.0
+}

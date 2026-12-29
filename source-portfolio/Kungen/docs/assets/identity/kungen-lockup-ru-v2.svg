@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="160" viewBox="0 0 620 160" role="img" aria-labelledby="title desc">
+  <title id="title">КУНГЕН — горизонтальный логотип v2.0</title>
+  <desc id="desc">Геометрический знак слева и название КУНГЕН справа.</desc>
+  <path d="M20 10 V90 M20 50 H55 L85 20" transform="translate(25 30)" fill="none" stroke="#252622" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter"/>
+  <text x="165" y="91" font-family="Lato, Inter, Arial, sans-serif" font-size="55" font-weight="700" letter-spacing="3.3" fill="#252622">КУНГЕН</text>
+  <text x="168" y="119" font-family="Lato, Inter, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.05" fill="#252622">ОКИНАВСКИЙ НЕО-МОДЕРН / СЁТОКАН</text>
+</svg>

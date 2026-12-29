@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1188" role="img" aria-labelledby="title desc"><title id="title">KUNGEN editorial cover v3.0</title><desc id="desc">Kinari editorial cover with axis-angle mark, measured geometry and minimal typography.</desc>
+<rect width="840" height="1188" fill="#F2EEE5"/><rect x="32" y="32" width="776" height="1124" fill="none" stroke="#D8D4CA" stroke-width="2"/>
+<g transform="translate(78 80) scale(.82)" fill="none" stroke="#252622" stroke-width="10" stroke-linecap="square"><path d="M20 12 V88"/><path d="M20 50 H56"/><path d="M45 68 L81 32"/></g>
+<text x="700" y="112" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="18" letter-spacing="3" fill="#686B65">KUNGEN / EDITION 03</text><text x="78" y="410" font-family="Inter Tight,Arial,sans-serif" font-size="96" font-weight="800" fill="#252622">KUNGEN</text>
+<text x="82" y="470" font-family="Inter,Arial,sans-serif" font-size="22" letter-spacing="5" fill="#686B65">KARATE-DŌ</text><path d="M78 520 H760" stroke="#AD432F" stroke-width="6"/><text x="78" y="690" font-family="Inter Tight,Arial,sans-serif" font-size="34" font-weight="700" fill="#252622">НАЗВАНИЕ МАТЕРИАЛА</text>
+<text x="82" y="744" font-family="Inter,Arial,sans-serif" font-size="22" fill="#686B65">Короткий тезис / Контекст</text><text x="82" y="1088" font-family="JetBrains Mono,monospace" font-size="16" fill="#686B65">V3.0 / 2026</text></svg>

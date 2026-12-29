@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/book/edition.v1.schema.json",
+  "title": "Kaskad Book Edition Passport",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "identity",
+    "volume",
+    "sources",
+    "build"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "project",
+        "institute",
+        "book_series"
+      ],
+      "properties": {
+        "project": {
+          "type": "object",
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "const": "KASKAD"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "institute": {
+          "type": "object",
+          "required": [
+            "id",
+            "charter_path",
+            "legal_entity_claimed"
+          ],
+          "properties": {
+            "id": {
+              "const": "KASKAD-ISM"
+            },
+            "charter_path": {
+              "type": "string"
+            },
+            "legal_entity_claimed": {
+              "const": false
+            }
+          }
+        },
+        "book_series": {
+          "type": "object",
+          "required": [
+            "id",
+            "legal_publisher_claimed"
+          ],
+          "properties": {
+            "id": {
+              "const": "KASKAD-MATHEMATICAL-LIBRARY"
+            },
+            "legal_publisher_claimed": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "volume": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "edition_version",
+        "edition_status",
+        "canonical_source",
+        "author_id",
+        "isbn",
+        "doi",
+        "public_release_tag"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "edition_version": {
+          "type": "string"
+        },
+        "edition_status": {
+          "enum": [
+            "planned",
+            "editorial-preparation",
+            "content-review",
+            "mathematical-review-pending",
+            "copyediting",
+            "proof-ready",
+            "published",
+            "corrected",
+            "withdrawn"
+          ]
+        },
+        "canonical_source": {
+          "type": "string"
+        },
+        "author_id": {
+          "type": "string"
+        },
+        "isbn": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "doi": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "public_release_tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "role",
+          "inclusion",
+          "order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "inclusion": {
+            "enum": [
+              "full-text",
+              "reference-only"
+            ]
+          },
+          "order": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "required": [
+        "draft_output",
+        "provenance_output",
+        "public_formats_enabled",
+        "public_release_enabled"
+      ],
+      "properties": {
+        "draft_output": {
+          "type": "string"
+        },
+        "provenance_output": {
+          "type": "string"
+        },
+        "public_formats_enabled": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "public_release_enabled": {
+          "const": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "arm-isa-evidence-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": ["c", "pytyliki"],
+  "rationale": "Pytyliki owns bounded native hardware discovery. C11 implements the real host HWCAP query and regression coverage; Pytyliki remains the canonical native task language."
+}

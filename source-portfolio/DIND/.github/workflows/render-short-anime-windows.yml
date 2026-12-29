@@ -1,0 +1,117 @@
+name: Render short anime (Windows GPU)
+
+on:
+  workflow_dispatch:
+    inputs:
+      approve_generation:
+        description: "Submit local GPU inference jobs and create MP4 + MP3"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: ComfyUI render and FFmpeg delivery
+    runs-on: [self-hosted, windows, x64, gpu]
+    timeout-minutes: 720
+    env:
+      DIND_HOST_CONFIG: 'C:\DIND\host.local.json'
+      DIND_PROJECT_ROOT: 'C:\DIND\projects\short-anime'
+    steps:
+      - name: Checkout selected DIND revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check local render host
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not (Test-Path -LiteralPath $env:DIND_HOST_CONFIG -PathType Leaf)) { throw "Missing $env:DIND_HOST_CONFIG" }
+          if (-not (Test-Path -LiteralPath "$env:DIND_PROJECT_ROOT\workflows\anime_t2v_api.json" -PathType Leaf)) { throw "Missing ComfyUI API workflow JSON" }
+          if (-not (Test-Path -LiteralPath "$env:DIND_PROJECT_ROOT\audio\short_anime_premix.wav" -PathType Leaf)) { throw "Missing VentuSample mastered WAV" }
+          foreach ($tool in @("python", "ffmpeg", "ffprobe")) {
+            if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "Required tool not found: $tool" }
+          }
+          $encoders = (& ffmpeg -hide_banner -encoders 2>&1 | Out-String)
+          if ($encoders -notmatch "libmp3lame") { throw "FFmpeg must include libmp3lame" }
+          python --version
+          if ($LASTEXITCODE -ne 0) { throw "Python is unavailable" }
+          python -m reaper --check examples/short_anime.rpr
+          if ($LASTEXITCODE -ne 0) { throw "Reaper source check failed" }
+          python -m reaper --check examples/audio_export.rpr
+          if ($LASTEXITCODE -ne 0) { throw "Reaper audio delivery check failed" }
+
+      - name: Reassemble trusted host adapter and run its tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python tools/assemble_source_bundle.py --extract
+          if ($LASTEXITCODE -ne 0) { throw "Host adapter source bundle installation failed" }
+          python -m unittest tests.test_dind_host_adapter -v
+          if ($LASTEXITCODE -ne 0) { throw "Host adapter tests failed" }
+
+      - name: Compile production dispatch (dry-run only)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python tools/dind_host_adapter.py --config "$env:DIND_HOST_CONFIG" --source examples/short_anime.rpr --dry-run
+          if ($LASTEXITCODE -ne 0) { throw "DIND dry-run failed" }
+
+      - name: Run local ComfyUI generation and assemble MP4
+        if: ${{ inputs.approve_generation }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python tools/dind_host_adapter.py --config "$env:DIND_HOST_CONFIG" --source examples/short_anime.rpr --approve
+          if ($LASTEXITCODE -ne 0) { throw "DIND host render failed" }
+
+      - name: Export MP3 sidecar from the VentuSample master WAV
+        if: ${{ inputs.approve_generation }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $delivery = Join-Path $env:DIND_PROJECT_ROOT "deliveries"
+          New-Item -ItemType Directory -Force -Path $delivery | Out-Null
+          $wav = Join-Path $env:DIND_PROJECT_ROOT "audio\short_anime_premix.wav"
+          $mp3 = Join-Path $delivery "short_anime.mp3"
+          & ffmpeg -hide_banner -y -i $wav -map 0:a:0 -vn -c:a libmp3lame -b:a 320k -ar 48000 -ac 2 -id3v2_version 3 -write_xing 1 -metadata title="Last Light Courier - Original Score" -metadata album="DIND Original Soundtrack" $mp3
+          if ($LASTEXITCODE -ne 0) { throw "MP3 encoding failed" }
+
+      - name: Decode, probe and checksum both masters
+        if: ${{ inputs.approve_generation }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $mp4 = Join-Path $env:DIND_PROJECT_ROOT "deliveries\short_anime.mp4"
+          $mp3 = Join-Path $env:DIND_PROJECT_ROOT "deliveries\short_anime.mp3"
+          if (-not (Test-Path -LiteralPath $mp4 -PathType Leaf)) { throw "MP4 master missing" }
+          if (-not (Test-Path -LiteralPath $mp3 -PathType Leaf)) { throw "MP3 master missing" }
+          & ffmpeg -v error -i $mp4 -f null -
+          if ($LASTEXITCODE -ne 0) { throw "MP4 decode check failed" }
+          & ffmpeg -v error -i $mp3 -f null -
+          if ($LASTEXITCODE -ne 0) { throw "MP3 decode check failed" }
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $mp4Probe = & ffprobe -v error -show_entries "format=duration:stream=codec_name,width,height,r_frame_rate,sample_rate,channels" -of json $mp4
+          if ($LASTEXITCODE -ne 0) { throw "MP4 probe failed" }
+          $mp3Probe = & ffprobe -v error -show_entries "format=duration:stream=codec_name,sample_rate,channels,bit_rate" -of json $mp3
+          if ($LASTEXITCODE -ne 0) { throw "MP3 probe failed" }
+          $mp4Probe | Set-Content -Encoding utf8 artifacts/mp4_probe.json
+          $mp3Probe | Set-Content -Encoding utf8 artifacts/mp3_probe.json
+          Copy-Item -LiteralPath $mp4 -Destination artifacts/short_anime.mp4
+          Copy-Item -LiteralPath $mp3 -Destination artifacts/short_anime.mp3
+          $hashLines = Get-FileHash -Algorithm SHA256 -Path @("artifacts/short_anime.mp4", "artifacts/short_anime.mp3") | ForEach-Object { "$($_.Hash.ToLower())  $([IO.Path]::GetFileName($_.Path))" }
+          $hashLines | Set-Content -Encoding ascii artifacts/SHA256SUMS.txt
+
+      - name: Upload MP4 and MP3 masters
+        if: ${{ inputs.approve_generation }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dind-short-anime-masters-windows
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

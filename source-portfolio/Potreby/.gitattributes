@@ -1,0 +1,33 @@
+# Keep source and documentation stable across operating systems.
+* text=auto eol=lf
+
+# Binary artwork, audio references, archives and office documents.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.bmp binary
+*.ico binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.flac binary
+*.zip binary
+*.7z binary
+*.tar binary
+*.gz binary
+*.xz binary
+*.pdf binary
+*.xlsx binary
+*.xls binary
+*.pptx binary
+*.docx binary
+*.exe binary
+*.dll binary
+*.so binary
+*.a binary
+*.lib binary
+*.o binary
+*.obj binary
+*.elf binary

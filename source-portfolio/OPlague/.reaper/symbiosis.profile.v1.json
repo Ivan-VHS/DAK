@@ -1,0 +1,83 @@
+{
+  "schema": "ivan-vhs.repo-lang-symbiosis.profile.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "oplague",
+    "full_name": "Ivan-VHS/OPlague",
+    "project_name": "OPlague"
+  },
+  "role": "Read-only hardware inventory and driver-package evidence analysis",
+  "language_surfaces": [
+    {
+      "name": "OPL v1",
+      "kind": "inspection-language",
+      "maturity": "implemented",
+      "role": "Typed bounded inspection plans"
+    },
+    {
+      "name": "Rust / Slint",
+      "kind": "native-application",
+      "maturity": "implemented",
+      "role": "Desktop and inspection services"
+    },
+    {
+      "name": "C / C++",
+      "kind": "native-library",
+      "maturity": "partial",
+      "role": "Native helpers and focused APIs"
+    },
+    {
+      "name": "Python packaging",
+      "kind": "host-adapter",
+      "maturity": "partial",
+      "role": "Release and desktop packaging boundary"
+    }
+  ],
+  "domain": {
+    "id": "hardware-package-evidence",
+    "summary": "Bounded device inventory and driver-package inspection with source-attributed evidence."
+  },
+  "language_to_repository": {
+    "status": "partial",
+    "contracts": [
+      {
+        "id": "oplague.opl.inspection-plan.v1",
+        "summary": "Describe bounded read-only device and package inspection operations.",
+        "binding": "OPL-plan-and-evidence",
+        "maturity": "partial",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "repository_to_language": {
+    "status": "partial",
+    "target_surfaces": [
+      "OPL v1",
+      "Reaper policy input"
+    ],
+    "exports": [
+      {
+        "id": "repo.device.snapshot",
+        "summary": "Expose normalized device/package evidence as bounded records; never install or load drivers.",
+        "binding": "bounded-json",
+        "maturity": "partial",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "task_evolution": {
+    "mode": "proposal-first",
+    "live_grammar_mutation": false,
+    "apply_stage": "reviewed-build-time",
+    "required_evidence": [
+      "base_revision",
+      "patch_sha256",
+      "conformance_test_ids",
+      "review_evidence_id"
+    ]
+  }
+}

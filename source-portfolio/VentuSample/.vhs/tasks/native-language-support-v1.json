@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-language-support-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "ventu-audio-script",
+  "selected_languages": ["c", "assembly", "swift", "ventu-audio-script"],
+  "rationale": "VentuSample owns offline audio DSP; C11 provides a fixed-point primitive, Assembly is parity-gated, and Swift is a typed host adapter."
+}

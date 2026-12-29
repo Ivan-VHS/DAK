@@ -1,0 +1,175 @@
+{
+  "schema": "ivhs.design-map.v1",
+  "version": "1.0.0",
+  "project": "Kaskad",
+  "scope": "research index, mathematical documentation, K3 atlas, claim registries, computational evidence and editorial assets",
+  "primaryJourney": {
+    "name": "Evaluate a mathematical claim",
+    "steps": [
+      "Locate the claim in the research atlas",
+      "Read its definitions, domain and assumptions",
+      "Inspect the formal statement and dependency graph",
+      "Review the proof or declared open obligation",
+      "Check counterexamples and computational evidence",
+      "Record the exact version and evidence boundary"
+    ]
+  },
+  "informationArchitecture": [
+    "Research atlas",
+    "Programmes",
+    "Canonical theory",
+    "Definitions and notation",
+    "Claims and dependencies",
+    "Proofs",
+    "Counterexamples",
+    "Computational evidence",
+    "Sources and versions"
+  ],
+  "surfaceMap": [
+    {
+      "id": "atlas",
+      "name": "Research atlas and index",
+      "purpose": "Orient the reader by research programme, canonical source and evidence status",
+      "modules": [
+        "topic and programme index",
+        "canonical reading routes",
+        "document type labels",
+        "source and version metadata"
+      ]
+    },
+    {
+      "id": "theory",
+      "name": "Theory and definitions",
+      "purpose": "Present objects, notation and assumptions before derived statements",
+      "modules": [
+        "definition blocks",
+        "notation and domain panel",
+        "assumption list",
+        "cross-reference navigation"
+      ]
+    },
+    {
+      "id": "claims",
+      "name": "Claim registry",
+      "purpose": "Expose stable IDs, status and dependency relationships",
+      "modules": [
+        "claim identity",
+        "statement type",
+        "status text",
+        "dependency graph"
+      ]
+    },
+    {
+      "id": "proofs",
+      "name": "Proofs and counterexamples",
+      "purpose": "Keep proof obligations and negative evidence visible",
+      "modules": [
+        "proof body",
+        "assumption ledger",
+        "counterexample block",
+        "open obligation list"
+      ]
+    },
+    {
+      "id": "computation",
+      "name": "Computational evidence",
+      "purpose": "Make finite experiments reproducible without overstating what they prove",
+      "modules": [
+        "input vector and version",
+        "method and environment",
+        "expected/observed result",
+        "scope and limitations"
+      ]
+    },
+    {
+      "id": "programmes",
+      "name": "Research programmes",
+      "purpose": "Separate distinct theories until a formal mapping is defined",
+      "modules": [
+        "programme identity",
+        "formal crosswalk",
+        "shared vs local definitions",
+        "open research questions"
+      ]
+    }
+  ],
+  "componentFamilies": [
+    "editorial-atlas-shell",
+    "toc-rail",
+    "claim-card",
+    "statement-type-label",
+    "status-text",
+    "assumption-panel",
+    "definition-block",
+    "proof-block",
+    "counterexample-panel",
+    "dependency-graph",
+    "evidence-table",
+    "source-version-chip"
+  ],
+  "stateVocabulary": [
+    "definition",
+    "axiom",
+    "theorem-proved",
+    "theorem-unreviewed",
+    "conjecture",
+    "open-problem",
+    "counterexample",
+    "computational-result",
+    "test-pass",
+    "test-fail",
+    "independent-review-pending",
+    "superseded"
+  ],
+  "layout": {
+    "desktop": "editorial reading column + persistent contents rail + contextual evidence/claim sidebar",
+    "tablet": "single reading column with collapsible contents and source panels",
+    "compact": "linear reading flow; claim identity and evidence status remain adjacent to the statement"
+  },
+  "interaction": {
+    "principles": [
+      "anchor every claim to a stable ID and version",
+      "show assumptions before proof or result",
+      "make dependencies navigable in both directions",
+      "counterexamples are first-class content",
+      "source and scope remain visible on copied/exported material"
+    ],
+    "keyboard": "contents, formulas, claim links and diagrams are keyboard reachable",
+    "feedback": "type/status label + explicit wording + shape; never colour alone"
+  },
+  "dataVisualization": {
+    "rules": [
+      "dependency graphs distinguish prerequisite from derived relation",
+      "edge direction and claim IDs are labelled",
+      "computational output shows input vector, version and method",
+      "hypotheses and unreviewed statements are visually distinct from proved theorems",
+      "unknown/absent evidence is not represented as a pass"
+    ]
+  },
+  "accessibility": {
+    "minimumTargetPx": 44,
+    "normalContrast": 4.5,
+    "focusVisible": true,
+    "reducedMotion": true,
+    "screenReaderLabels": true,
+    "formulaAlternativeText": true
+  },
+  "implementationBoundary": {
+    "nativeAdapter": "semantic HTML/CSS site and Markdown/GitHub documentation; maintain formula and statement integrity",
+    "cssExport": "assets/identity/tokens.css",
+    "nonGoals": [
+      "no automatic promotion of claim status",
+      "no claim of external scientific recognition",
+      "no merging of independent theories without a formal crosswalk"
+    ]
+  },
+  "rollout": {
+    "foundation": "existing jade editorial identity is preserved and formalised as token/data contracts with a repository-wide map",
+    "adoption": "map site components and Markdown patterns to semantic claim/evidence roles",
+    "acceptance": [
+      "proof and computation are labelled separately",
+      "every claim status is textual",
+      "research programme boundaries remain visible"
+    ]
+  }
+}

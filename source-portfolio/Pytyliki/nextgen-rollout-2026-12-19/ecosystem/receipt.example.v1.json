@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "artifactId": "urn:ivanvhs:pytyliki:fixture-001",
+  "contractId": "org.ivanvhs.measurement-receipt/1.0",
+  "artifactType": "measurement.receipt.v1",
+  "createdAt": "2026-12-19T00:00:00Z",
+  "traceId": "7df5e8f3-93ad-5da4-bbf8-6349f4e7b191",
+  "producer": {
+    "id": "pytyliki",
+    "version": "0.1.0-fixture"
+  },
+  "consumer": null,
+  "payload": {
+    "runbookId": "cpu-cache-latency-smoke-v1",
+    "hostProfileRef": "sha256:example-host-profile",
+    "workload": "bounded-cache-walk",
+    "iterations": 5,
+    "durationMs": 250,
+    "validity": "fixture-only",
+    "metrics": {
+      "medianNs": 12.4,
+      "p95Ns": 15.1,
+      "unit": "ns"
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "eb5db8057570ab348e5c97d3176ec49e3b9b1ac188a1fe5921ae5b5f9f66a203"
+  },
+  "provenance": {
+    "sourceRef": "synthetic-fixture",
+    "toolVersion": "nextgen-contract-validator/1.0.0",
+    "limitations": [
+      "fixture data only; not a production execution result"
+    ]
+  }
+}

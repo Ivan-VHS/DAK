@@ -1,0 +1,12 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-shell-ux-2027",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "python",
+  "selected_languages": [
+    "python"
+  ],
+  "rationale": "Existing processor-workbench Tk compatibility shell only; native C11 diagnostics, measurements and report semantics remain unchanged."
+}

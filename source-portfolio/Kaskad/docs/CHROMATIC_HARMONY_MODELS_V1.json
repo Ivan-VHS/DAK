@@ -1,0 +1,516 @@
+{
+  "schema": "kaskad.chromatic-harmony.models/v1",
+  "title": "CASCADE-H model registry",
+  "source": "reaper/chromatic_harmony.rpr",
+  "formula_count": 53,
+  "pillars": [
+    {
+      "id": "P1",
+      "name": "Cyclic Chromatic Manifold",
+      "abbreviation": "CCM",
+      "models": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "M07",
+        "M08",
+        "M09",
+        "M10",
+        "M11",
+        "M12",
+        "M13"
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Anisotropic Perceptual Metric",
+      "abbreviation": "APM",
+      "models": [
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20",
+        "M21",
+        "M22",
+        "M23",
+        "M24",
+        "M25",
+        "M26"
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Orbit-Symmetry Geometry",
+      "abbreviation": "OSG",
+      "models": [
+        "M27",
+        "M28",
+        "M29",
+        "M30",
+        "M31",
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37",
+        "M38"
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Potential Geometry of Harmony",
+      "abbreviation": "PGH",
+      "models": [
+        "M39",
+        "M40",
+        "M41",
+        "M42",
+        "M43",
+        "M44",
+        "M45",
+        "M46",
+        "M47",
+        "M48",
+        "M49",
+        "M50",
+        "M51",
+        "M52",
+        "M53"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "M01",
+      "name": "sRGB transfer decoding",
+      "function": "ch_m01_linearize_srgb",
+      "domain": "coordinates",
+      "definition": "sRGB decoding transfer curve",
+      "limitations": "Encoded channel must be in [0,1]."
+    },
+    {
+      "id": "M02",
+      "name": "Linear sRGB to XYZ D65",
+      "function": "ch_m02_linear_rgb_to_xyz",
+      "domain": "coordinates",
+      "definition": "3x3 D65 linear sRGB matrix",
+      "limitations": "Input must be linear RGB."
+    },
+    {
+      "id": "M03",
+      "name": "Linear sRGB to OKLab",
+      "function": "ch_m03_linear_rgb_to_oklab",
+      "domain": "coordinates",
+      "definition": "OKLab D65 matrix and signed cube-root transform",
+      "limitations": ""
+    },
+    {
+      "id": "M04",
+      "name": "OKLab chroma",
+      "function": "ch_m04_chroma",
+      "domain": "coordinates",
+      "definition": "sqrt(a*a+b*b)",
+      "limitations": ""
+    },
+    {
+      "id": "M05",
+      "name": "OKLab hue",
+      "function": "ch_m05_hue",
+      "domain": "coordinates",
+      "definition": "atan2(b,a) mod 2pi",
+      "limitations": "Neutral hue is represented as zero; hue confidence is zero."
+    },
+    {
+      "id": "M06",
+      "name": "Circular hue difference",
+      "function": "ch_m06_delta_hue",
+      "domain": "coordinates",
+      "definition": "atan2(sin(h1-h2),cos(h1-h2))",
+      "limitations": "Result is in [-pi,pi]."
+    },
+    {
+      "id": "M07",
+      "name": "Hue confidence",
+      "function": "ch_m07_hue_confidence",
+      "domain": "coordinates",
+      "definition": "C^2/(C^2+C0^2)",
+      "limitations": "C0 must be positive."
+    },
+    {
+      "id": "M08",
+      "name": "Normalize composition weights",
+      "function": "ch_m08_normalize_weights",
+      "domain": "coordinates",
+      "definition": "alpha_i=w_i/sum(w)",
+      "limitations": "Negative weights and zero total return an empty list."
+    },
+    {
+      "id": "M09",
+      "name": "Horizontal hue resultant",
+      "function": "ch_m09_horizontal_resultant",
+      "domain": "coordinates",
+      "definition": "sum(alpha_i*q_i*cos(h_i))",
+      "limitations": ""
+    },
+    {
+      "id": "M10",
+      "name": "Vertical hue resultant",
+      "function": "ch_m10_vertical_resultant",
+      "domain": "coordinates",
+      "definition": "sum(alpha_i*q_i*sin(h_i))",
+      "limitations": ""
+    },
+    {
+      "id": "M11",
+      "name": "Circular mean hue",
+      "function": "ch_m11_mean_hue",
+      "domain": "coordinates",
+      "definition": "atan2(V,U) mod 2pi",
+      "limitations": "Returns zero for a degenerate resultant vector."
+    },
+    {
+      "id": "M12",
+      "name": "Hue concentration",
+      "function": "ch_m12_hue_concentration",
+      "domain": "coordinates",
+      "definition": "sqrt(U^2+V^2)/sum(alpha_i*q_i)",
+      "limitations": "Range [0,1] for valid weights."
+    },
+    {
+      "id": "M13",
+      "name": "Radial sRGB gamut margin",
+      "function": "ch_m13_radial_gamut_margin",
+      "domain": "coordinates",
+      "definition": "Cmax(L,h)-C via binary search",
+      "limitations": "Radial margin, not nearest-boundary distance."
+    },
+    {
+      "id": "M14",
+      "name": "Lightness difference",
+      "function": "ch_m14_delta_lightness",
+      "domain": "perception",
+      "definition": "L_i-L_j",
+      "limitations": ""
+    },
+    {
+      "id": "M15",
+      "name": "Chroma difference",
+      "function": "ch_m15_delta_chroma",
+      "domain": "perception",
+      "definition": "C_i-C_j",
+      "limitations": ""
+    },
+    {
+      "id": "M16",
+      "name": "Pair harmonic chroma",
+      "function": "ch_m16_pair_chroma",
+      "domain": "perception",
+      "definition": "2*C_i*C_j/(C_i+C_j+epsilon)",
+      "limitations": ""
+    },
+    {
+      "id": "M17",
+      "name": "Hue chord distance",
+      "function": "ch_m17_hue_chord",
+      "domain": "perception",
+      "definition": "2*abs(sin(delta_h/2))",
+      "limitations": ""
+    },
+    {
+      "id": "M18",
+      "name": "Weighted cylindrical OKLab distance",
+      "function": "ch_m18_perceptual_distance",
+      "domain": "perception",
+      "definition": "sqrt(wL*dL^2+wC*dC^2+wH*(Cpair*dHueChord)^2)",
+      "limitations": "A tunable metric, not CIEDE2000 or CAM16-UCS."
+    },
+    {
+      "id": "M19",
+      "name": "Anisotropic metric tensor",
+      "function": "ch_m19_metric_tensor",
+      "domain": "perception",
+      "definition": "diag(wL,wC,wH*C^2*q(C))",
+      "limitations": ""
+    },
+    {
+      "id": "M20",
+      "name": "Metric line element",
+      "function": "ch_m20_metric_line_element",
+      "domain": "perception",
+      "definition": "sqrt(wL*dL^2+wC*dC^2+wH*C^2*q(C)*dh^2)",
+      "limitations": ""
+    },
+    {
+      "id": "M21",
+      "name": "Sampled path-length estimate",
+      "function": "ch_m21_geodesic_path_length",
+      "domain": "perception",
+      "definition": "32-point midpoint quadrature along shortest-angle straight path",
+      "limitations": "Not a global geodesic solver or certified quadrature bound."
+    },
+    {
+      "id": "M22",
+      "name": "Adjacency matrix",
+      "function": "ch_m22_adjacency_matrix",
+      "domain": "perception",
+      "definition": "Undirected adjacency from index pairs",
+      "limitations": "Maximum palette size is 64."
+    },
+    {
+      "id": "M23",
+      "name": "Mean squared adjacent distance",
+      "function": "ch_m23_palette_distance",
+      "domain": "perception",
+      "definition": "sum(Aij*Dij^2)/sum(Aij)",
+      "limitations": ""
+    },
+    {
+      "id": "M24",
+      "name": "Relative sRGB luminance",
+      "function": "ch_m24_relative_luminance",
+      "domain": "perception",
+      "definition": "0.2126*Rlin+0.7152*Glin+0.0722*Blin",
+      "limitations": "Assumes linear sRGB channels."
+    },
+    {
+      "id": "M25",
+      "name": "Contrast ratio",
+      "function": "ch_m25_contrast_ratio",
+      "domain": "perception",
+      "definition": "(max(Y1,Y2)+0.05)/(min(Y1,Y2)+0.05)",
+      "limitations": "Apply role-appropriate WCAG thresholds."
+    },
+    {
+      "id": "M26",
+      "name": "CVD matrix simulation",
+      "function": "ch_m26_cvd_simulation",
+      "domain": "perception",
+      "definition": "Linear-RGB protan/deutan/tritan matrix transform",
+      "limitations": "Diagnostic approximation; validate with users."
+    },
+    {
+      "id": "M27",
+      "name": "Regular cyclic scheme",
+      "function": "ch_m27_regular_cycle",
+      "domain": "geometry",
+      "definition": "h_k=(h0+2*pi*k/n) mod 2pi",
+      "limitations": ""
+    },
+    {
+      "id": "M28",
+      "name": "Asymmetric cyclic scheme",
+      "function": "ch_m28_asymmetric_cycle",
+      "domain": "geometry",
+      "definition": "h_k=(h0+offset_k) mod 2pi",
+      "limitations": ""
+    },
+    {
+      "id": "M29",
+      "name": "Complementary pair",
+      "function": "ch_m29_complement",
+      "domain": "geometry",
+      "definition": "{h,h+pi}",
+      "limitations": ""
+    },
+    {
+      "id": "M30",
+      "name": "Triad",
+      "function": "ch_m30_triad",
+      "domain": "geometry",
+      "definition": "{h,h+2*pi/3,h+4*pi/3}",
+      "limitations": ""
+    },
+    {
+      "id": "M31",
+      "name": "Tetrad",
+      "function": "ch_m31_tetrad",
+      "domain": "geometry",
+      "definition": "{h,h+pi/2,h+pi,h+3*pi/2}",
+      "limitations": ""
+    },
+    {
+      "id": "M32",
+      "name": "Reflection",
+      "function": "ch_m32_reflect",
+      "domain": "geometry",
+      "definition": "(2*axis-h) mod 2pi",
+      "limitations": ""
+    },
+    {
+      "id": "M33",
+      "name": "Finite symmetry orbit",
+      "function": "ch_m33_orbit",
+      "domain": "geometry",
+      "definition": "Orbit under supplied rotations and optional reflections",
+      "limitations": "Duplicates are removed."
+    },
+    {
+      "id": "M34",
+      "name": "Symmetry fit error",
+      "function": "ch_m34_symmetry_error",
+      "domain": "geometry",
+      "definition": "Squared wrapped residual after circular-mean rotation fit",
+      "limitations": "Not guaranteed global least-squares minimizer for every configuration."
+    },
+    {
+      "id": "M35",
+      "name": "Cyclic hue gaps",
+      "function": "ch_m35_cyclic_gaps",
+      "domain": "geometry",
+      "definition": "Sorted adjacent angular gaps including wraparound",
+      "limitations": ""
+    },
+    {
+      "id": "M36",
+      "name": "Gap variance",
+      "function": "ch_m36_gap_variance",
+      "domain": "geometry",
+      "definition": "Mean squared deviation of cyclic gaps",
+      "limitations": ""
+    },
+    {
+      "id": "M37",
+      "name": "Gap entropy",
+      "function": "ch_m37_gap_entropy",
+      "domain": "geometry",
+      "definition": "-sum((gap/2pi)*ln(gap/2pi))",
+      "limitations": ""
+    },
+    {
+      "id": "M38",
+      "name": "Weighted symmetry alignment",
+      "function": "ch_m38_alignment_score",
+      "domain": "geometry",
+      "definition": "Weighted mean cosine after optimal circular rotation",
+      "limitations": ""
+    },
+    {
+      "id": "M39",
+      "name": "Lightness target energy",
+      "function": "ch_m39_lightness_energy",
+      "domain": "energy",
+      "definition": "sum(alpha_i*penalty_i*(L_i-Ltarget_i)^2)",
+      "limitations": ""
+    },
+    {
+      "id": "M40",
+      "name": "Chroma target energy",
+      "function": "ch_m40_chroma_energy",
+      "domain": "energy",
+      "definition": "sum(alpha_i*penalty_i*(C_i-Ctarget_i)^2)",
+      "limitations": ""
+    },
+    {
+      "id": "M41",
+      "name": "Pairwise hue energy",
+      "function": "ch_m41_hue_energy",
+      "domain": "energy",
+      "definition": "sum(Aij*penalty_ij*q_i*q_j*wrap(delta_h-target_ij)^2)",
+      "limitations": ""
+    },
+    {
+      "id": "M42",
+      "name": "Contrast shortfall energy",
+      "function": "ch_m42_contrast_energy",
+      "domain": "energy",
+      "definition": "sum(penalty*max(0,minimum-CR)^2)",
+      "limitations": ""
+    },
+    {
+      "id": "M43",
+      "name": "Chromatic balance energy",
+      "function": "ch_m43_balance_energy",
+      "domain": "energy",
+      "definition": "Squared distance of weighted hue resultant from target vector",
+      "limitations": ""
+    },
+    {
+      "id": "M44",
+      "name": "Linear-sRGB gamut excursion energy",
+      "function": "ch_m44_gamut_energy",
+      "domain": "energy",
+      "definition": "Weighted squared channel excursion outside [0,1]^3",
+      "limitations": "Not a perceptual nearest-gamut distance."
+    },
+    {
+      "id": "M45",
+      "name": "Minimum pair separation energy",
+      "function": "ch_m45_minimum_separation_energy",
+      "domain": "energy",
+      "definition": "sum(weight*max(0,minimum-Dij)^2)",
+      "limitations": ""
+    },
+    {
+      "id": "M46",
+      "name": "Context probability energy",
+      "function": "ch_m46_context_energy",
+      "domain": "energy",
+      "definition": "-ln(p), 0<p<=1",
+      "limitations": "Invalid p returns a large penalty."
+    },
+    {
+      "id": "M47",
+      "name": "Total weighted energy",
+      "function": "ch_m47_total_energy",
+      "domain": "energy",
+      "definition": "sum(lambda_r*E_r)",
+      "limitations": "Caller supplies eight non-negative weights."
+    },
+    {
+      "id": "M48",
+      "name": "Normalized harmony index",
+      "function": "ch_m48_harmony_index",
+      "domain": "energy",
+      "definition": "exp(-E/E0)",
+      "limitations": "Model score, not universal human beauty measure."
+    },
+    {
+      "id": "M49",
+      "name": "Finite-candidate global argmin",
+      "function": "ch_m49_discrete_global_min",
+      "domain": "optimization",
+      "definition": "argmin over explicitly supplied finite candidate list",
+      "limitations": "Global only over the supplied finite set."
+    },
+    {
+      "id": "M50",
+      "name": "Projected finite-difference descent",
+      "function": "ch_m50_projected_descent",
+      "domain": "optimization",
+      "definition": "Box-projected gradient descent using central finite differences",
+      "limitations": "No general convergence or global-optimum guarantee."
+    },
+    {
+      "id": "M51",
+      "name": "Positive-definite matrix test",
+      "function": "ch_m51_positive_definite",
+      "domain": "optimization",
+      "definition": "Symmetry and Sylvester leading principal minors for dimension 1..3",
+      "limitations": "For constrained minima use the restricted Hessian."
+    },
+    {
+      "id": "M52",
+      "name": "Finite Pareto frontier",
+      "function": "ch_m52_pareto_frontier",
+      "domain": "optimization",
+      "definition": "Retain objective vectors not dominated by any other vector",
+      "limitations": "All objectives are minimized."
+    },
+    {
+      "id": "M53",
+      "name": "Finite-scenario robust objective",
+      "function": "ch_m53_robust_objective",
+      "domain": "optimization",
+      "definition": "Mean scenario energy + risk_weight * population variance",
+      "limitations": "Finite-sample estimator, not exact expectation."
+    }
+  ],
+  "epistemic_note": "Executable formulas are model definitions and computational routines. Mathematical theorems apply only under stated assumptions; perceptual validity requires empirical calibration."
+}

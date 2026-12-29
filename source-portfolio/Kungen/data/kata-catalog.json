@@ -1,0 +1,514 @@
+{
+  "schema_version": 1,
+  "catalog_id": "KNGN-KATA-26",
+  "version": "1.0.0",
+  "status": "draft",
+  "as_of": "2026-12-14",
+  "sequence_policy": "No universal step numbering asserted. Each local execution must be version-locked to an instructor-selected organisation/manual and independently reviewed.",
+  "forms": [
+    {
+      "id": "KNGN-KAT-101",
+      "name": "Heian Shodan",
+      "slug": "heian-shodan",
+      "reference_level": "Начальный",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Базовая линейная организация формы: ясная смена направления, опора в передней и задней стойках, чистое начало и завершение.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi"
+      ],
+      "learning_program": "docs/method/kata/heian-shodan.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/heian-shodan/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/heian-shodan/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/heian-shodan-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не скручивать колено на приклеенной стопе; не проваливать переднее колено внутрь."
+    },
+    {
+      "id": "KNGN-KAT-102",
+      "name": "Heian Nidan",
+      "slug": "heian-nidan",
+      "reference_level": "Начальный",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Координация открытых и закрытых положений рук, смены направления и ножной техники.",
+      "primary_stances": [
+        "kokutsu-dachi",
+        "zenkutsu-dachi",
+        "heisoku-dachi"
+      ],
+      "learning_program": "docs/method/kata/heian-nidan.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/heian-nidan/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/heian-nidan/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/heian-nidan-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Удары ногами и повороты — сначала медленно и под присмотром; не увеличивать высоту ради амплитуды."
+    },
+    {
+      "id": "KNGN-KAT-103",
+      "name": "Heian Sandan",
+      "slug": "heian-sandan",
+      "reference_level": "Начальный",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Поперечная ось, короткие переходы и согласование корпуса с боковым перемещением.",
+      "primary_stances": [
+        "kiba-dachi",
+        "kokutsu-dachi",
+        "heisoku-dachi"
+      ],
+      "learning_program": "docs/method/kata/heian-sandan.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/heian-sandan/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/heian-sandan/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/heian-sandan-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не расширять kiba-dachi сверх комфортной базы; не вращаться на фиксированном колене."
+    },
+    {
+      "id": "KNGN-KAT-104",
+      "name": "Heian Yondan",
+      "slug": "heian-yondan",
+      "reference_level": "Начальный",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Согласование высоких и низких уровней, открытых защитных форм и ножных элементов.",
+      "primary_stances": [
+        "kokutsu-dachi",
+        "zenkutsu-dachi",
+        "kiba-dachi"
+      ],
+      "learning_program": "docs/method/kata/heian-yondan.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/heian-yondan/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/heian-yondan/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/heian-yondan-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не форсировать высоту mae-geri/yoko-geri и не приземляться на жёстко выпрямленное колено."
+    },
+    {
+      "id": "KNGN-KAT-105",
+      "name": "Heian Godan",
+      "slug": "heian-godan",
+      "reference_level": "Начальный",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Ритмическая вариативность, смена опоры и сложный переходный фрагмент с прыжком в выбранной версии.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kosa-dachi",
+        "heisoku-dachi"
+      ],
+      "learning_program": "docs/method/kata/heian-godan.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/heian-godan/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/heian-godan/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/heian-godan-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Прыжок и приземление изучаются только на подходящем покрытии под очным наблюдением; домашняя версия — без прыжка."
+    },
+    {
+      "id": "KNGN-KAT-106",
+      "name": "Tekki Shodan",
+      "slug": "tekki-shodan",
+      "reference_level": "Средний",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Боковая ось и непрерывная работа в kiba-dachi без незаметного смещения вперёд или назад.",
+      "primary_stances": [
+        "kiba-dachi"
+      ],
+      "learning_program": "docs/method/kata/tekki-shodan.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/tekki-shodan/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/tekki-shodan/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/tekki-shodan-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не удерживать чрезмерно низкую стойку; прекращать работу при боли в колене, паху или голеностопе."
+    },
+    {
+      "id": "KNGN-KAT-107",
+      "name": "Tekki Nidan",
+      "slug": "tekki-nidan",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Развитие боковой линии Tekki с более сложной координацией рук, корпуса и переноса веса.",
+      "primary_stances": [
+        "kiba-dachi",
+        "переходные собранные положения"
+      ],
+      "learning_program": "docs/method/kata/tekki-nidan.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/tekki-nidan/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/tekki-nidan/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/tekki-nidan-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не превращать компактность в зажатость плеч и кистей; не расширять стойку силой."
+    },
+    {
+      "id": "KNGN-KAT-108",
+      "name": "Tekki Sandan",
+      "slug": "tekki-sandan",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Сложная боковая последовательность и координация центральной оси.",
+      "primary_stances": [
+        "kiba-dachi",
+        "собранные переходные положения"
+      ],
+      "learning_program": "docs/method/kata/tekki-sandan.md",
+      "step_reference": null,
+      "embusen_reference": null,
+      "embusen_image": null,
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Нагрузку на приводящие мышцы и колени повышать постепенно; не добиваться глубины через боль."
+    },
+    {
+      "id": "KNGN-KAT-109",
+      "name": "Bassai Dai",
+      "slug": "bassai-dai",
+      "reference_level": "Средний",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Смена широкой и компактной структуры, направленный импульс и ясная геометрия поворотов.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi"
+      ],
+      "learning_program": "docs/method/kata/bassai-dai.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/bassai-dai/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/bassai-dai/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/bassai-dai-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не выполнять резкие развороты на фиксированной стопе и не вкладывать максимальную силу в воздух."
+    },
+    {
+      "id": "KNGN-KAT-110",
+      "name": "Bassai Sho",
+      "slug": "bassai-sho",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Компактная версия семейства Bassai с быстрой сменой рисунка и точным управлением верхней частью тела.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi"
+      ],
+      "learning_program": "docs/method/kata/bassai-sho.md",
+      "step_reference": null,
+      "embusen_reference": null,
+      "embusen_image": null,
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не ускорять резкие смены направления до устойчивого контроля стоп и корпуса."
+    },
+    {
+      "id": "KNGN-KAT-111",
+      "name": "Kanku Dai",
+      "slug": "kanku-dai",
+      "reference_level": "Средний",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Пространственно протяжённая форма с крупной картой направлений и несколькими динамическими фразами.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi",
+        "переходные положения"
+      ],
+      "learning_program": "docs/method/kata/kanku-dai.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/kanku-dai/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/kanku-dai/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/kanku-dai-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Динамические и прыжковые элементы — только после базовой координации и под наблюдением."
+    },
+    {
+      "id": "KNGN-KAT-112",
+      "name": "Kanku Sho",
+      "slug": "kanku-sho",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Более компактный и динамичный рисунок семейства Kanku; важны ясные короткие фразы и точность смен направлений.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi",
+        "переходные положения"
+      ],
+      "learning_program": "docs/method/kata/kanku-sho.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/kanku-sho/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/kanku-sho/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/kanku-sho-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не форсировать скорость, повороты и прыжковые фрагменты; сначала контролируемая посадка и остановка."
+    },
+    {
+      "id": "KNGN-KAT-113",
+      "name": "Jion",
+      "slug": "jion",
+      "reference_level": "Средний",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Сдержанная формальная последовательность, ясная геометрия и устойчивое соединение длинных фраз.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi"
+      ],
+      "learning_program": "docs/method/kata/jion.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/jion/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/jion/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/jion-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Проверять колени и таз при длинных стойках; не удерживать статическое положение через боль."
+    },
+    {
+      "id": "KNGN-KAT-114",
+      "name": "Jiin",
+      "slug": "jiin",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Отдельная форма семейства Jion; каталог требует самостоятельной фиксации варианта, а не копирования карточки Jion.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi"
+      ],
+      "learning_program": "docs/method/kata/jiin.md",
+      "step_reference": null,
+      "embusen_reference": null,
+      "embusen_image": null,
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не считать сходство названий основанием для взаимозамены движений."
+    },
+    {
+      "id": "KNGN-KAT-115",
+      "name": "Jitte",
+      "slug": "jitte",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Координация ручных защитных форм, оси корпуса и поворотов в плотной последовательности.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi"
+      ],
+      "learning_program": "docs/method/kata/jitte.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/jitte/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/jitte/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/jitte-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не выполнять силовые захваты или контактные интерпретации самостоятельно; кисти и локти не перегружать."
+    },
+    {
+      "id": "KNGN-KAT-116",
+      "name": "Empi",
+      "slug": "empi",
+      "reference_level": "Средний",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Переменный ритм, короткие фразы и контролируемая вертикальная смена уровня.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kosa-dachi",
+        "переходные положения"
+      ],
+      "learning_program": "docs/method/kata/empi.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/empi/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/empi/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/empi-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Прыжки и динамические приземления — в зале, после подготовки; без ударного приземления на прямую ногу."
+    },
+    {
+      "id": "KNGN-KAT-117",
+      "name": "Hangetsu",
+      "slug": "hangetsu",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Полукруглая организация шага, контролируемая ось и контраст медленной и более быстрой фраз.",
+      "primary_stances": [
+        "hangetsu-dachi",
+        "zenkutsu-dachi",
+        "собранные положения"
+      ],
+      "learning_program": "docs/method/kata/hangetsu.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/hangetsu/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/hangetsu/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/hangetsu-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не форсировать дыхательные режимы, изометрическое напряжение или глубину стойки."
+    },
+    {
+      "id": "KNGN-KAT-118",
+      "name": "Gankaku",
+      "slug": "gankaku",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Баланс на одной опоре, контроль свободной ноги и точное восстановление устойчивости.",
+      "primary_stances": [
+        "tsuru-ashi-dachi",
+        "kokutsu-dachi",
+        "zenkutsu-dachi"
+      ],
+      "learning_program": "docs/method/kata/gankaku.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/gankaku/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/gankaku/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/gankaku-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Упражнять рядом с безопасной опорой; не фиксировать колено и не продолжать при головокружении."
+    },
+    {
+      "id": "KNGN-KAT-119",
+      "name": "Sochin",
+      "slug": "sochin",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Укоренённая, но подвижная база; организация направления усилия и контролируемые повороты таза.",
+      "primary_stances": [
+        "sochin-dachi",
+        "zenkutsu-dachi",
+        "kokutsu-dachi"
+      ],
+      "learning_program": "docs/method/kata/sochin.md",
+      "step_reference": null,
+      "embusen_reference": null,
+      "embusen_image": null,
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не удерживать глубокую стойку и не вращать таз при неподвижной стопе."
+    },
+    {
+      "id": "KNGN-KAT-120",
+      "name": "Nijushiho",
+      "slug": "nijushiho",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Текучие короткие фразы, точные смены темпа и координация круговых траекторий.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi",
+        "переходные положения"
+      ],
+      "learning_program": "docs/method/kata/nijushiho.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/nijushiho/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/nijushiho/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/nijushiho-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Круговые переходы выполнять за счёт согласованного движения стоп и таза, без скручивания колена."
+    },
+    {
+      "id": "KNGN-KAT-121",
+      "name": "Chinte",
+      "slug": "chinte",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Компактные ручные траектории и круговые координационные элементы; ясное различие формы и прикладной интерпретации.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi",
+        "собранные положения"
+      ],
+      "learning_program": "docs/method/kata/chinte.md",
+      "step_reference": null,
+      "embusen_reference": null,
+      "embusen_image": null,
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не направлять пальцевые движения в глаза или лицо партнёра; прикладные версии только после отдельного допуска."
+    },
+    {
+      "id": "KNGN-KAT-122",
+      "name": "Unsu",
+      "slug": "unsu",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Высокая координационная сложность, смена уровней и динамические эпизоды, зависящие от выбранной версии.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi",
+        "переходные низкие положения"
+      ],
+      "learning_program": "docs/method/kata/unsu.md",
+      "step_reference": null,
+      "embusen_reference": null,
+      "embusen_image": null,
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Прыжки, вращения и низкие переходы — только под наблюдением, на подходящем покрытии и после подготовки."
+    },
+    {
+      "id": "KNGN-KAT-123",
+      "name": "Meikyo",
+      "slug": "meikyo",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Точность геометрии, баланс и собранность форм; динамические фрагменты должны оставаться управляемыми.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi",
+        "переходные положения"
+      ],
+      "learning_program": "docs/method/kata/meikyo.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/meikyo/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/meikyo/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/meikyo-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Прыжковые и балансные элементы — только после отдельного освоения и очной проверки."
+    },
+    {
+      "id": "KNGN-KAT-124",
+      "name": "Wankan",
+      "slug": "wankan",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Компактная форма, точный тайминг и переходы между короткими фразами.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi",
+        "собранные положения"
+      ],
+      "learning_program": "docs/method/kata/wankan.md",
+      "step_reference": "https://www.shotokan-kata.org/kata/wankan/steps",
+      "embusen_reference": "https://www.shotokan-kata.org/kata/wankan/embusen",
+      "embusen_image": "https://www.shotokan-kata.org/maps/wankan-thumb.webp",
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не ускорять короткие развороты за счёт фиксации стопы или жёсткого колена."
+    },
+    {
+      "id": "KNGN-KAT-125",
+      "name": "Gojushiho Dai",
+      "slug": "gojushiho-dai",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Длинная многофазная последовательность и точная координация тонких ручных траекторий.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi",
+        "переходные положения"
+      ],
+      "learning_program": "docs/method/kata/gojushiho-dai.md",
+      "step_reference": null,
+      "embusen_reference": null,
+      "embusen_image": null,
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не перегружать запястья и пальцы; прикладная работа по уязвимым зонам не входит в домашнюю практику."
+    },
+    {
+      "id": "KNGN-KAT-126",
+      "name": "Gojushiho Sho",
+      "slug": "gojushiho-sho",
+      "reference_level": "Продвинутый",
+      "traditional_status": "Shotokan kata repertoire; not an original KUNGEN choreography",
+      "kungen_focus": "Самостоятельная версия семейства Gojushiho с отдельной последовательностью и близкими по характеру тонкими траекториями.",
+      "primary_stances": [
+        "zenkutsu-dachi",
+        "kokutsu-dachi",
+        "kiba-dachi",
+        "переходные положения"
+      ],
+      "learning_program": "docs/method/kata/gojushiho-sho.md",
+      "step_reference": null,
+      "embusen_reference": null,
+      "embusen_image": null,
+      "transition_lock": "pending_instructor_line_selection",
+      "special_control": "Не форсировать мелкую работу кистей; сохранять свободное дыхание и нейтральное положение запястья."
+    }
+  ],
+  "rhythm_reference": "docs/method/master-rhythm.md",
+  "footwork_reference": "docs/method/torikomu.md",
+  "quality_standard_reference": "docs/school/plague-flyte-standard.md",
+  "movement_principle_reference": "docs/method/bamboo-principle.md"
+}

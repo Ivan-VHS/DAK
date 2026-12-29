@@ -1,0 +1,71 @@
+{
+  "schema": "kaskad.color-harmony.claims/v1",
+  "version": 1,
+  "system": "CASCADE-H",
+  "policy": "A computational test never promotes a claim to proof status.",
+  "claims": [
+    {
+      "id": "CH-THM-001",
+      "kind": "conditional_theorem",
+      "statement": "If the feasible palette set is nonempty and compact and E is continuous, E attains a global minimum on that set.",
+      "assumptions": [
+        "Feasible set F is nonempty",
+        "F is compact",
+        "E:F->R is continuous"
+      ],
+      "proof_obligation": "Apply the Weierstrass extreme value theorem.",
+      "status": "formal_statement_recorded_proof_not_independently_reviewed",
+      "evidence_class": "mathematical"
+    },
+    {
+      "id": "CH-THM-002",
+      "kind": "conditional_theorem",
+      "statement": "A hue energy depending only on pairwise hue differences is invariant under a common rotation h_i -> h_i + phi.",
+      "assumptions": [
+        "Every hue term depends on h_i-h_j only",
+        "Other objective terms are hue-rotation invariant",
+        "The feasible set is rotated with the palette or is rotation invariant"
+      ],
+      "proof_obligation": "Substitute (h_i+phi)-(h_j+phi)=h_i-h_j into each term.",
+      "status": "formal_statement_recorded_proof_not_independently_reviewed",
+      "evidence_class": "mathematical"
+    },
+    {
+      "id": "CH-THM-003",
+      "kind": "limit_statement",
+      "statement": "For q(C)=C^2/(C^2+C0^2) with C0>0, q(C) tends to zero as C tends to zero.",
+      "assumptions": [
+        "C0>0"
+      ],
+      "proof_obligation": "Direct limit of a rational function with positive denominator.",
+      "status": "proof_from_definition_pending_independent_review",
+      "evidence_class": "mathematical"
+    },
+    {
+      "id": "CH-THM-004",
+      "kind": "conditional_theorem",
+      "statement": "For a twice continuously differentiable objective, a stationary point with a positive-definite Hessian on the feasible tangent space is a strict local minimum.",
+      "assumptions": [
+        "Twice continuous differentiability near the point",
+        "Stationarity on the feasible tangent space",
+        "Positive-definite restricted Hessian"
+      ],
+      "proof_obligation": "Second-order Taylor expansion on feasible tangent directions.",
+      "status": "formal_statement_recorded_proof_not_independently_reviewed",
+      "evidence_class": "mathematical"
+    },
+    {
+      "id": "CH-THM-005",
+      "kind": "conditional_theorem",
+      "statement": "A continuous finite-dimensional vector objective on a nonempty compact feasible set has at least one Pareto-optimal point.",
+      "assumptions": [
+        "Feasible set F is nonempty and compact",
+        "Each objective component is continuous",
+        "Objective count is finite"
+      ],
+      "proof_obligation": "Minimize a strictly positive weighted sum of all objective components; any minimizer is Pareto-optimal.",
+      "status": "formal_statement_recorded_proof_not_independently_reviewed",
+      "evidence_class": "mathematical"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+name: Auto-merge
+
+on:
+  pull_request_target:
+    types:
+      - labeled
+      - unlabeled
+      - ready_for_review
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-merge-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  manage-auto-merge:
+    if: >-
+      (github.event.action == 'labeled' && github.event.label.name == 'automerge' && !github.event.pull_request.draft) ||
+      (github.event.action == 'ready_for_review' && contains(github.event.pull_request.labels.*.name, 'automerge')) ||
+      (github.event.action == 'unlabeled' && github.event.label.name == 'automerge')
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Enable auto-merge
+        if: github.event.action != 'unlabeled'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_PROMPT_DISABLED: "1"
+        run: |
+          set -euo pipefail
+          gh pr merge "$PR_NUMBER" \
+            --repo "$GITHUB_REPOSITORY" \
+            --auto \
+            --squash
+
+      - name: Disable auto-merge after label removal
+        if: github.event.action == 'unlabeled'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_PROMPT_DISABLED: "1"
+        run: |
+          set -euo pipefail
+          auto_merge_enabled="$(gh pr view "$PR_NUMBER" \
+            --repo "$GITHUB_REPOSITORY" \
+            --json autoMergeRequest \
+            --jq '.autoMergeRequest != null')"
+
+          if [[ "$auto_merge_enabled" == "true" ]]; then
+            gh pr merge "$PR_NUMBER" \
+              --repo "$GITHUB_REPOSITORY" \
+              --disable-auto
+          else
+            echo "Auto-merge is already disabled."
+          fi

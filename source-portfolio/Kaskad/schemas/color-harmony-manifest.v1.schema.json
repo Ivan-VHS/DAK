@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/color-harmony-manifest.v1.schema.json",
+  "title": "Kaskad CASCADE-H model manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "system",
+    "owner",
+    "canonical_language",
+    "source",
+    "conformance",
+    "documentation",
+    "coordinate_space",
+    "evidence_policy",
+    "public_api",
+    "pillars",
+    "model_count",
+    "models",
+    "numeric_kernel",
+    "known_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "kaskad.color-harmony.manifest/v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "system": {
+      "const": "CASCADE-H"
+    },
+    "owner": {
+      "const": "Kaskad"
+    },
+    "canonical_language": {
+      "const": "Reaper"
+    },
+    "source": {
+      "const": "research/color_harmony.rpr"
+    },
+    "conformance": {
+      "const": "tests/color_harmony_tests.rpr"
+    },
+    "documentation": {
+      "const": "docs/COLOR_HARMONY_THEORY_V1.md"
+    },
+    "coordinate_space": {
+      "type": "object",
+      "required": [
+        "name",
+        "fields",
+        "hue_unit",
+        "source_profile"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fields": {
+          "const": [
+            "L",
+            "C",
+            "h"
+          ]
+        },
+        "hue_unit": {
+          "const": "radians"
+        },
+        "source_profile": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence_policy": {
+      "type": "object",
+      "required": [
+        "tests_are_proofs",
+        "computational_observations_promote_claims",
+        "universal_beauty_claim"
+      ],
+      "properties": {
+        "tests_are_proofs": {
+          "const": false
+        },
+        "computational_observations_promote_claims": {
+          "const": false
+        },
+        "universal_beauty_claim": {
+          "const": false
+        }
+      }
+    },
+    "public_api": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "string"
+      }
+    },
+    "pillars": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "short_name",
+          "scope",
+          "models"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "short_name": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "model_count": {
+      "const": 53
+    },
+    "models": {
+      "type": "array",
+      "minItems": 53,
+      "maxItems": 53,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "area",
+          "definition",
+          "numerical_class"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^M(0[1-9]|[1-4][0-9]|5[0-3])$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string"
+          },
+          "numerical_class": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "numeric_kernel": {
+      "type": "object",
+      "required": [
+        "sin_cos",
+        "sqrt",
+        "cbrt",
+        "atan2",
+        "ln",
+        "exp",
+        "status"
+      ],
+      "properties": {
+        "sin_cos": {
+          "type": "string"
+        },
+        "sqrt": {
+          "type": "string"
+        },
+        "cbrt": {
+          "type": "string"
+        },
+        "atan2": {
+          "type": "string"
+        },
+        "ln": {
+          "type": "string"
+        },
+        "exp": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "known_limits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

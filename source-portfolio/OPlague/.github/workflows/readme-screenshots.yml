@@ -1,0 +1,51 @@
+name: README live desktop screenshot
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/readme-screenshots.yml"
+      - ".github/scripts/capture_desktop_screenshot.ps1"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "apps/desktop/**"
+      - "crates/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: readme-screenshot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture-live-workbench:
+    name: Build and capture the Rust/Slint desktop application
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.85.0
+
+      - name: Build OPlague desktop
+        run: cargo build -p oplague-desktop
+
+      - name: Capture the running desktop application
+        shell: pwsh
+        run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "target/debug/oplague-desktop.exe" -OutputPath "assets/screenshots/oplague-workbench.png" -StartupSeconds 12
+
+      - name: Upload live screenshot
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: readme-screenshot-oplage
+          path: assets/screenshots/oplague-workbench.png
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "pytyliki-catch-buffer-preservation-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": [
+    "c",
+    "pytyliki"
+  ],
+  "rationale": "The change hardens the existing C11 bootstrap transaction boundary while keeping Pytyliki the canonical native-mechanism owner."
+}

@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/Pytyliki",
+  "purpose": "Path-specific agent harness with explicit language ownership and eval evidence requirements",
+  "languages": [
+    {
+      "name": "C11",
+      "extensions": [
+        "c",
+        "h"
+      ],
+      "owner": "Pytyliki native core",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Python",
+      "extensions": [
+        "py"
+      ],
+      "owner": "Pytyliki tooling and diagnostics",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Reaper",
+      "extensions": [
+        "rpr"
+      ],
+      "owner": "Reaper language and policy",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Swift",
+      "extensions": [
+        "swift"
+      ],
+      "owner": "Platform evidence adapters",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "JavaScript and TypeScript",
+      "extensions": [
+        "mjs",
+        "js",
+        "ts"
+      ],
+      "owner": "Node adapters and tooling",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Rust",
+      "extensions": [
+        "rs"
+      ],
+      "owner": "Specialized native adapters",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Shell",
+      "extensions": [
+        "sh"
+      ],
+      "owner": "Build and verification scripts",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Assembly",
+      "extensions": [
+        "s",
+        "asm"
+      ],
+      "owner": "Architecture-specific native routines",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Web UI",
+      "extensions": [
+        "html",
+        "css"
+      ],
+      "owner": "Workbench and documentation surfaces",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Qt Style Sheets",
+      "extensions": [
+        "qss"
+      ],
+      "owner": "Shared Qt design system",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "C++ interoperability",
+      "extensions": [
+        "cpp",
+        "hpp"
+      ],
+      "owner": "Existing C++ ABI bridges, polyglot interfaces and native-language conformance surfaces; not a second canonical runtime",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "C# interoperability",
+      "extensions": [
+        "cs"
+      ],
+      "owner": "Existing .NET contract adapters and polyglot conformance surfaces; not a second canonical runtime",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    }
+  ]
+}

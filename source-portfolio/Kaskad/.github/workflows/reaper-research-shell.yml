@@ -1,0 +1,95 @@
+name: Reaper research shell contracts
+
+on:
+  pull_request:
+    paths:
+      - "reaper_ecosystem/**"
+      - "research/experience_shell.rpr"
+      - "tests/research_experience_shell.rpr"
+      - "research/omnipotence_paradox.rpr"
+      - "tests/omnipotence_paradox_tests.rpr"
+      - ".github/workflows/reaper-research-shell.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "research/reaper_evidence_main.rpr"
+      - "research/experience_shell.rpr"
+      - "tests/research_experience_shell.rpr"
+      - "research/reaper_evidence_workflow.rpr"
+      - "tests/reaper_evidence_workflow_checks.rpr"
+      - ".github/workflows/reaper-research-shell.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research-shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: d34e34f3d92a313391e038fd1059559cc04f5587
+          path: _deps/Reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate mathematics-first research shell
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check research/experience_shell.rpr
+          python -m reaper --check tests/research_experience_shell.rpr
+          python -m reaper tests/research_experience_shell.rpr | tee research-shell.txt
+          grep -qx "KASKAD_RESEARCH_EXPERIENCE_SHELL:PASS" research-shell.txt
+
+      - name: Validate omnipotence paradox model
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check research/omnipotence_paradox.rpr
+          python -m reaper --check tests/omnipotence_paradox_tests.rpr
+          python -m reaper tests/omnipotence_paradox_tests.rpr | tee omnipotence-paradox.txt
+          grep -qx "KASKAD_OMNIPOTENCE_PARADOX_V1:PASS" omnipotence-paradox.txt
+
+      - name: Validate tenant-scoped research workspace policy
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check research/tenant_workspace.rpr
+          python -m reaper --check tests/tenant_workspace_tests.rpr
+          python -m reaper tests/tenant_workspace_tests.rpr | tee tenant-workspace.txt
+          grep -qx "KASKAD_SAAS_RESEARCH_WORKSPACE_V1:PASS" tenant-workspace.txt
+
+      - name: Validate Reaper research evidence workflow
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          python -m reaper --check research/reaper_evidence_workflow.rpr
+          python -m reaper --check tests/reaper_evidence_workflow_checks.rpr
+      - name: Execute Reaper research evidence workflow
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper tests/reaper_evidence_workflow_checks.rpr | tee research-evidence-workflow.txt
+          grep -qx "KASKAD_REAPER_EVIDENCE_WORKFLOW:PASS" research-evidence-workflow.txt
+
+      - name: Validate Reaper application CLI entry point
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper --check research/reaper_evidence_main.rpr
+      - name: Execute Reaper application CLI entry point
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper research/reaper_evidence_main.rpr | tee reaper-application-main.txt
+          grep -qx "KASKAD_REAPER_EVIDENCE_APP:READY" reaper-application-main.txt

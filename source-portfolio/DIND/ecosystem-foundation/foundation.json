@@ -1,0 +1,177 @@
+{
+  "schema": "ecosystem-foundation.profile.v1",
+  "version": 1,
+  "repository": {
+    "name": "DIND",
+    "full_name": "Ivan-VHS/DIND",
+    "kind": "Reaper-native AI multimedia production studio",
+    "subtitle": "Brief · Storyboard · Shots · Continuity · QC · Delivery"
+  },
+  "ownership": {
+    "primary_owner": "DIND",
+    "rule": "One canonical owner per subsystem; consumers use versioned adapters."
+  },
+  "media": {
+    "role": "multimedia_production_orchestrator",
+    "ownership": [
+      "Own project/scene/shot/asset graphs and production job orchestration",
+      "Define format-independent audio/video/image/subtitle timeline and handoff contracts",
+      "Coordinate approved render/transcode/mux/compositing host adapters",
+      "Verify checksums, timebases, frame counts, audio layouts and QC evidence"
+    ],
+    "consumes": [
+      "Approved media artifacts, manifests and host-backend declarations"
+    ],
+    "built_in_foundation_capabilities": [
+      "media-header-probe",
+      "integer-pcm-wav-decode",
+      "pcm16-wav-encode",
+      "bounded-linear-resampling",
+      "packet-timestamp-model",
+      "playback-transport-state-core"
+    ],
+    "host_required": [
+      "Treating PLAN_READY as a rendered film",
+      "Implicit provider submission or cloud spending",
+      "Reimplementing VentuSample DSP",
+      "Unapproved external media uploads"
+    ],
+    "honesty_rule": "PCM WAV is the only built-in codec path; other codecs, containers, muxing and physical output require installed, conformance-tested host adapters."
+  },
+  "cross_platform": {
+    "foundation_targets": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "product_targets": {
+      "Reaper": "native .rpr orchestration",
+      "Windows": "approved host adapters",
+      "Linux": "approved local GPU/CPU adapters",
+      "macOS": "host adapter support requires verification"
+    }
+  },
+  "subsystems": [
+    {
+      "id": "studio",
+      "title": "Reaper production entry",
+      "domain": "orchestration"
+    },
+    {
+      "id": "storyboard",
+      "title": "Storyboard compiler",
+      "domain": "planning"
+    },
+    {
+      "id": "shots",
+      "title": "Shot/frame/chunk planner",
+      "domain": "video"
+    },
+    {
+      "id": "continuity",
+      "title": "Temporal continuity",
+      "domain": "video"
+    },
+    {
+      "id": "media_graph",
+      "title": "Media graph",
+      "domain": "media"
+    },
+    {
+      "id": "providers",
+      "title": "Provider contracts",
+      "domain": "integration"
+    },
+    {
+      "id": "qc_delivery",
+      "title": "QC and delivery",
+      "domain": "quality"
+    }
+  ],
+  "main_functions": [
+    {
+      "id": "compile_brief",
+      "action": "Compile creative brief",
+      "status": "declared-contract"
+    },
+    {
+      "id": "plan_timeline",
+      "action": "Plan multimedia timeline",
+      "status": "declared-contract"
+    },
+    {
+      "id": "submit_host_job",
+      "action": "Submit approved host job",
+      "status": "declared-contract"
+    },
+    {
+      "id": "track_frames",
+      "action": "Track frame continuity",
+      "status": "declared-contract"
+    },
+    {
+      "id": "assemble_master",
+      "action": "Assemble output master",
+      "status": "declared-contract"
+    },
+    {
+      "id": "run_qc",
+      "action": "Run master QC",
+      "status": "declared-contract"
+    },
+    {
+      "id": "publish_manifest",
+      "action": "Publish delivery manifest",
+      "status": "declared-contract"
+    }
+  ],
+  "integrations": [
+    "VentuSample owns audio DSP; DIND owns creative audio direction and timeline integration.",
+    "Duck owns OS/media device services; DIND requests explicit host execution.",
+    "Reaper owns .rpr language/runtime; DIND owns production domain logic.",
+    "SAM owns repository delivery and merge policy."
+  ],
+  "verification": {
+    "build_or_check": [
+      "python -m reaper --check dind_studio.rpr",
+      "python -m reaper tests/test_dind_studio.rpr",
+      "python -m reaper tests/test_dind_ai_video_v4.rpr"
+    ],
+    "foundation_tests": "python -m unittest discover -s ecosystem-foundation/tests -v"
+  },
+  "observability": {
+    "enabled": false,
+    "mode": "local",
+    "file": ".ecosystem-foundation/events.jsonl",
+    "collect_source_contents": false,
+    "network_export": false
+  },
+  "analysis": {
+    "exclude_dirs": [
+      "vendor",
+      "generated",
+      "artifacts",
+      "coverage",
+      "CMakeFiles"
+    ],
+    "max_files": 30000,
+    "max_file_bytes": 8388608
+  },
+  "improvement_policy": {
+    "default": "preview-only",
+    "apply_requires_explicit_flag": true,
+    "backup_directory": ".ecosystem-foundation/backups",
+    "safe_extensions": [
+      ".json",
+      ".md",
+      ".txt",
+      ".toml",
+      ".yaml",
+      ".yml",
+      ".ini",
+      ".cfg"
+    ],
+    "source_code_rewrite": "disabled-without-native-parser-and-formatter",
+    "automatic_merge": "forbidden"
+  }
+}

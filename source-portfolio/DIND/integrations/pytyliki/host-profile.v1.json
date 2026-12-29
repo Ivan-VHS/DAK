@@ -1,0 +1,30 @@
+{
+  "schema": "dind.pytyliki-host-profile.v1",
+  "version": "1.0.0",
+  "upstream_schema": "pytyliki.report.v1",
+  "upstream_schema_url": "https://github.com/Ivan-VHS/Pytyliki/blob/main/schemas/pytyliki.report.v1.schema.json",
+  "import_policy": {
+    "read_only": true,
+    "max_report_bytes": 1048576,
+    "unknown_schema": "reject",
+    "missing_fields": "mark_unavailable"
+  },
+  "consume": [
+    "program.version",
+    "profile.architecture",
+    "profile.cpu",
+    "profile.vendor",
+    "profile.logical_processors",
+    "profile.physical_memory_mib",
+    "profile.available_memory_mib",
+    "profile.isa",
+    "suite.statistics",
+    "suite.timing_note"
+  ],
+  "use_policy": {
+    "purpose": "display host facts and correlate bounded benchmark evidence",
+    "never_auto_change_host": true,
+    "benchmark_is_not_a_performance_guarantee": true
+  },
+  "maturity": "contract_defined_not_runtime_connected"
+}

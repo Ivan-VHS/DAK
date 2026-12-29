@@ -1,0 +1,51 @@
+import json
+from types import SimpleNamespace
+
+from noi.media_probe import MediaInfo, probe_media, recommend_scaler
+
+
+def test_probe_reads_codec_color_and_scan_type(monkeypatch, tmp_path):
+    payload = {
+        "format": {"format_name": "avi", "bit_rate": "12000000"},
+        "streams": [{
+            "codec_type": "video", "codec_name": "mpeg2video", "profile": "Main",
+            "width": 1920, "height": 1080, "pix_fmt": "yuv420p10le",
+            "avg_frame_rate": "30000/1001", "field_order": "tt",
+            "color_primaries": "bt2020", "color_transfer": "smpte2084", "color_space": "bt2020nc",
+        }],
+    }
+    monkeypatch.setattr("noi.media_probe.shutil.which", lambda _: "/usr/bin/ffprobe")
+    monkeypatch.setattr("noi.media_probe.subprocess.run", lambda *a, **k: SimpleNamespace(returncode=0, stdout=json.dumps(payload)))
+    info = probe_media(str(tmp_path / "sample.avi"))
+    assert info.container == "avi"
+    assert info.video_codec == "mpeg2video"
+    assert info.resolution == "1920 × 1080"
+    assert info.interlaced is True
+    assert info.display_aspect == 16 / 9
+    assert info.hdr is True
+    assert info.bit_depth == "10-bit"
+    assert recommend_scaler(info) == "Spline36 Cinema"
+
+
+def test_remote_stream_probe_is_local_only(monkeypatch):
+    monkeypatch.setattr("noi.media_probe.shutil.which", lambda _: "/usr/bin/ffprobe")
+    assert probe_media("https://example.invalid/stream.m3u8").video_codec == "—"
+
+
+def test_recommended_scaler_is_deterministic():
+    assert recommend_scaler(MediaInfo(path="x", video_codec="h264")) == "Smart Edge Adaptive"
+
+
+def test_probe_uses_sample_aspect_for_anamorphic_display(monkeypatch, tmp_path):
+    payload = {
+        "format": {"format_name": "mpegts"},
+        "streams": [{
+            "codec_type": "video", "codec_name": "mpeg2video", "width": 720, "height": 576,
+            "sample_aspect_ratio": "16:15", "display_aspect_ratio": "4:3",
+            "avg_frame_rate": "25/1", "field_order": "progressive",
+        }],
+    }
+    monkeypatch.setattr("noi.media_probe.shutil.which", lambda _: "/usr/bin/ffprobe")
+    monkeypatch.setattr("noi.media_probe.subprocess.run", lambda *a, **k: SimpleNamespace(returncode=0, stdout=json.dumps(payload)))
+    info = probe_media(str(tmp_path / "anamorphic.mpg"))
+    assert info.display_aspect == 4 / 3

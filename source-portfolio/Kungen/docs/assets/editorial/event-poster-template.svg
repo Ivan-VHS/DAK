@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" role="img" aria-labelledby="title desc">
+<title id="title">KUNGEN event poster template v3.0</title><desc id="desc">Kinari event poster with Sumi type and Shu directional accent.</desc>
+<rect width="1080" height="1350" fill="#F2EEE5"/><rect x="48" y="48" width="984" height="1254" fill="none" stroke="#D8D4CA" stroke-width="2"/>
+<text x="82" y="120" fill="#686B65" font-family="JetBrains Mono,monospace" font-size="20" letter-spacing="3">KUNGEN / OPEN EVENT / V3.0</text>
+<g transform="translate(830 180) scale(1.3)" fill="none" stroke="#252622" stroke-width="10" stroke-linecap="square"><path d="M20 12 V88"/><path d="M20 50 H56"/><path d="M45 68 L81 32"/></g>
+<text x="82" y="340" fill="#252622" font-family="Inter Tight,Arial,sans-serif" font-size="82" font-weight="800">НАЗВАНИЕ</text><text x="82" y="430" fill="#252622" font-family="Inter Tight,Arial,sans-serif" font-size="82" font-weight="800">СОБЫТИЯ</text>
+<path d="M82 478 H998" stroke="#AD432F" stroke-width="6"/><text x="82" y="568" fill="#686B65" font-family="JetBrains Mono,monospace" font-size="22">ДАТА / ВРЕМЯ / МЕСТО</text>
+<text x="82" y="660" fill="#252622" font-family="Inter,Arial,sans-serif" font-size="28">Короткое описание и условия участия.</text>
+<rect x="82" y="910" width="916" height="270" fill="#252622"/><text x="120" y="980" fill="#D8D4CA" font-family="JetBrains Mono,monospace" font-size="18">PROGRAM / ПРОГРАММА</text>
+<text x="120" y="1052" fill="#F2EEE5" font-family="Inter Tight,Arial,sans-serif" font-size="34" font-weight="700">ФОКУС · МЕТОД · ПРОВЕРКА</text><text x="120" y="1122" fill="#D8D4CA" font-family="Inter,Arial,sans-serif" font-size="22">Допуск, безопасность, связь со школой.</text>
+<text x="82" y="1252" fill="#686B65" font-family="JetBrains Mono,monospace" font-size="16">KUNGEN KARATE-DŌ / V3.0</text></svg>

@@ -1,0 +1,2445 @@
+{
+  "schema": "ivan-vhs.reaper-only-source-inventory.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/VentuSample",
+  "captured_from": "main",
+  "snapshot_tree_sha": "8d1d98a6dfccec4d99b217c716112b2ed53f9384",
+  "captured_on": "2026-12-11",
+  "inventory_scope": "Tracked repository-owned source files using recognized general-purpose and repository DSL extensions. Generated and third-party ownership is not inferred. Embedded scripts inside declarative workflow/config files require separate review.",
+  "target_language": "Reaper",
+  "target_extension": ".rpr",
+  "summary": {
+    "tracked_source_files": 268,
+    "existing_reaper_files": 9,
+    "legacy_files": 259,
+    "by_language": {
+      "Python": 80,
+      "Shell": 3,
+      "PowerShell": 1,
+      "JavaScript": 4,
+      "C": 23,
+      "C header": 11,
+      "Reaper": 9,
+      "HTML/UI markup": 1,
+      "Swift": 4,
+      "Assembly": 3,
+      "Lua": 6,
+      "C++ header": 45,
+      "C++": 78
+    }
+  },
+  "files": [
+    {
+      "path": ".clife/engine.py",
+      "blob_sha": "108146907bcd9c49b0fd3f06dc9b20f7935d8e6d",
+      "bytes": 17295,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".clife/test_engine.py",
+      "blob_sha": "6bc30afc777bcc94d21a7a366bb7686480303771",
+      "bytes": 4087,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/auto-merge-omega.sh",
+      "blob_sha": "3bbe8371b9c375ecd7bbe86caab138909089c4c7",
+      "bytes": 17135,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/capture_desktop_screenshot.ps1",
+      "blob_sha": "8ddcd8ab491a518dddaff6d48c8f610918f4d7a3",
+      "bytes": 2095,
+      "extension": ".ps1",
+      "language": "PowerShell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/check_readme_links.py",
+      "blob_sha": "291a153fc97560e41fe91963c82e7b243bbe4aa9",
+      "bytes": 5165,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/check_readme_parity.py",
+      "blob_sha": "aedad0378746ffaa9af1377cda99c82a119c4cd2",
+      "bytes": 6589,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/pno-independent-review.mjs",
+      "blob_sha": "c97c7c9ccc6f819e3f22c9590c63350338e43ed8",
+      "bytes": 12062,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/guard.py",
+      "blob_sha": "49530429fa5c6982ca7597418a53199a9c00b4e5",
+      "bytes": 8985,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/runtime/appguard.c",
+      "blob_sha": "b38fa34023e53793bcf9af69127e26bc9651e80c",
+      "bytes": 4604,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/runtime/appguard.h",
+      "blob_sha": "86c3093f2a0ee3483c37b685473a88469fb166a9",
+      "bytes": 1871,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/runtime/test_appguard.c",
+      "blob_sha": "0104c3fcc68e2475999186ce10ae8d3a27734e0c",
+      "bytes": 1984,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "automation/reaper/pack_audit.rpr",
+      "blob_sha": "8009f601fc152bb98948c125a2208c9d02123926",
+      "bytes": 1621,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "automation/reaper/prepare_fixture.py",
+      "blob_sha": "c2d653d32e794521a800562cb346ba5e4d00cb1e",
+      "bytes": 1092,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "design-system/validate_palette.py",
+      "blob_sha": "f342f6a2bfff498e398879179d75bd2e58fa305a",
+      "bytes": 6454,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "docs/resource-allocation-500-uah.html",
+      "blob_sha": "13ff6bbc563929c96ee69c94dd18d1b1459d4e14",
+      "bytes": 11556,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/compare_packs.py",
+      "blob_sha": "5c96113c9f254dd167b66dd6f0b02571a407fab2",
+      "bytes": 1106,
+      "extension": ".py",
+      "language": "Python",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/Package.swift",
+      "blob_sha": "99f2cdd97f71dc17589e0b8b638e5eeebb5cf29a",
+      "bytes": 997,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/arm/cortex_m4_barrier.S",
+      "blob_sha": "5583cc0a2696d28e557e4af6ae3b495421514fb6",
+      "bytes": 256,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_gas.S",
+      "blob_sha": "c7518dcffbbbddf65956fc5fe754261eb73377c0",
+      "bytes": 200,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_nasm.asm",
+      "blob_sha": "8765fa2e3be33a7f3ddbedf24cbb4702ec280288",
+      "bytes": 104,
+      "extension": ".asm",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/include/ivhs_native.h",
+      "blob_sha": "bf5daab5f629b3385b2fd5ad31adbbb2d8408774",
+      "bytes": 420,
+      "extension": ".h",
+      "language": "C header",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/ivhs_native.c",
+      "blob_sha": "8020cb989bbc59b477f1c7aa894ec96c1860415e",
+      "bytes": 367,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeDemo/main.swift",
+      "blob_sha": "38fecfa38fa122c4bcc457e67133cbcbe53a6661",
+      "bytes": 179,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeSwift/NativeBridge.swift",
+      "blob_sha": "7f6d21fbddc5b938dbf683b21b3b59854683747c",
+      "bytes": 274,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Tests/IVHSNativeSwiftTests/NativeBridgeTests.swift",
+      "blob_sha": "363a9c03a1e43eb1a6f14415f1e22310afe4942c",
+      "bytes": 296,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/tests/native_language_tests.c",
+      "blob_sha": "1789cb29324b0b2ed703d8314eabb7afdc4817c7",
+      "bytes": 1071,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/reaper_offline_render_policy.rpr",
+      "blob_sha": "0ba1ef34dfe90f990e3dd143fec09e4a77247f0d",
+      "bytes": 4076,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "example",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/cockos-reaper/Kora_Marker_Region_Report.lua",
+      "blob_sha": "ae97d33fcf781ddec340966f7a3c33ea1f190ef2",
+      "bytes": 787,
+      "extension": ".lua",
+      "language": "Lua",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "integrations/cockos-reaper/Kora_Prefix_Selected_Tracks.lua",
+      "blob_sha": "7dd9c32a00a82d4861138bfc236411a8fa87a088",
+      "bytes": 729,
+      "extension": ".lua",
+      "language": "Lua",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "integrations/cockos-reaper/Kora_Track_Health.lua",
+      "blob_sha": "6c26179c01eff17ba18e8d9b9e525c49b6fc058c",
+      "bytes": 780,
+      "extension": ".lua",
+      "language": "Lua",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "integrations/cockos-reaper/kora/Kora_Marker_Region_Report.lua",
+      "blob_sha": "ae97d33fcf781ddec340966f7a3c33ea1f190ef2",
+      "bytes": 787,
+      "extension": ".lua",
+      "language": "Lua",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "integrations/cockos-reaper/kora/Kora_Prefix_Selected_Tracks.lua",
+      "blob_sha": "7dd9c32a00a82d4861138bfc236411a8fa87a088",
+      "bytes": 729,
+      "extension": ".lua",
+      "language": "Lua",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "integrations/cockos-reaper/kora/Kora_Track_Health.lua",
+      "blob_sha": "6c26179c01eff17ba18e8d9b9e525c49b6fc058c",
+      "bytes": 780,
+      "extension": ".lua",
+      "language": "Lua",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "integrations/reaper/audio_contract.rpr",
+      "blob_sha": "004aa4f7f985b18e2b2e5eece6070f2fbe0c2a6d",
+      "bytes": 6268,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/audio_shell.rpr",
+      "blob_sha": "4ff469f3545fa1393bb385ff156142b721ed905d",
+      "bytes": 9464,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/audio_shell_tests.rpr",
+      "blob_sha": "05c5ba4f7374196087b3a5e041772ceb56f21e64",
+      "bytes": 3577,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/neural_audio_contract.rpr",
+      "blob_sha": "703010682cd3693de2cc59096a887b586d1295c5",
+      "bytes": 4034,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/sound_truth_duties.rpr",
+      "blob_sha": "d192d9b160fd913168dcb7088923af66e57ade7b",
+      "bytes": 12173,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/wild_acoustic_evidence.rpr",
+      "blob_sha": "4b3cb3ce164faed26104f3196971d86e11a60ba0",
+      "bytes": 2493,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/wild_acoustic_evidence_tests.rpr",
+      "blob_sha": "ccf138dcac67ce5df27164b76e36584e948d4641",
+      "bytes": 1711,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "modules/budget-planner/include/ventusample/budget_planner.hpp",
+      "blob_sha": "98187e6e6925d040b04177af78f846b8684c4fbf",
+      "bytes": 878,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "modules/budget-planner/src/budget_planner.cpp",
+      "blob_sha": "e8a170ccc3cbd1df6ce6dedd02f89ce6df2438ad",
+      "bytes": 2386,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/check_mental_wellbeing_guardrails.py",
+      "blob_sha": "1f13308024bc0d37900e6f0f90a277faedc5a64c",
+      "bytes": 7429,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/cross_repository_audit.py",
+      "blob_sha": "bc7e0f29d1cafddd9bd24976221e91caaa2297c4",
+      "bytes": 7829,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/dakstory.py",
+      "blob_sha": "63c89c37efb635baefd8315b94afe6a70a799965",
+      "bytes": 23883,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/dependency_audit.py",
+      "blob_sha": "fd08340a5b2cd79c6e5865a42351d6fa3272e1c8",
+      "bytes": 7338,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/elbrus/build-e2k.sh",
+      "blob_sha": "b94afb4a85113da114a37a9539d56b2e262e6f27",
+      "bytes": 665,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/fuzz_smoke.py",
+      "blob_sha": "bfd99a98ca5650bad4df3b545f2edff8ee167d4d",
+      "bytes": 810,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/security_audit.py",
+      "blob_sha": "9ad8252437445ceeebd86a11af7c091c2e8c616c",
+      "bytes": 6969,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/security_score.py",
+      "blob_sha": "710b6ec56dc6521da84674fe7ef12d71b4c6500e",
+      "bytes": 5263,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/test_privacy_regressions.py",
+      "blob_sha": "dfcf1c1ee36fca3002ccf25bd2037df766191e93",
+      "bytes": 3664,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_automation_roadmap.py",
+      "blob_sha": "4ce2115f5b365319ab1c290684cfbc12f4070d96",
+      "bytes": 7050,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_beelzebul_appguard.py",
+      "blob_sha": "06e461d945e6937e24cf471aca0b08f4fbe2cdb7",
+      "bytes": 10866,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_resilience_policy.py",
+      "blob_sha": "3a146abed24f654018595f79676ec6310d269ddc",
+      "bytes": 8410,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_safe_rerun.py",
+      "blob_sha": "bd92cb2a7b1710cfd8326180b05151b70163836a",
+      "bytes": 5474,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/verify_repository_structure.sh",
+      "blob_sha": "a0d3a904790a87b3dace141707ec11337e4aeb19",
+      "bytes": 2455,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "security/beelzebul/federation.py",
+      "blob_sha": "c135c5a11bc87717790174f5e755f4fc7d15d37e",
+      "bytes": 2088,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "security/beelzebul/scanner.py",
+      "blob_sha": "20805a34b831599c1e4f988bfa8fc27b6b8d4adb",
+      "bytes": 27426,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "security/beelzebul/test_scanner.py",
+      "blob_sha": "72840eafce3b284d239b08aa1b7df4e5768ccdc7",
+      "bytes": 3164,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/atomic_quantum.cpp",
+      "blob_sha": "44864c2307e2f0fc494dc6f6e70ac47398a4c704",
+      "bytes": 14738,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/atomic_quantum.hpp",
+      "blob_sha": "1f685daed8601a9b6404d8c51a438b30730ff5b7",
+      "bytes": 2092,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_diagnostics.cpp",
+      "blob_sha": "c923234fe50a142ef150bd51196eae1dbc3663dd",
+      "bytes": 4522,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_diagnostics.hpp",
+      "blob_sha": "76fec4ec92d98b14a93fa1bef4f259d35fd8cee9",
+      "bytes": 933,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_evidence.cpp",
+      "blob_sha": "62bd52b25ec81561973fa3f16c54730f8a18503b",
+      "bytes": 4895,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_evidence.hpp",
+      "blob_sha": "a06784daf6a41f3b4992740a1513659bd0c67d87",
+      "bytes": 903,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_loudness.cpp",
+      "blob_sha": "71541313662a7dda380f071488a28c85aa1407f4",
+      "bytes": 7870,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_loudness.hpp",
+      "blob_sha": "546156233dd70483a74d8c3124f08f5b4c24caae",
+      "bytes": 519,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_script.cpp",
+      "blob_sha": "6571f087d7b394f1baa683581cf60836b038aec5",
+      "bytes": 18073,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_script.hpp",
+      "blob_sha": "9014997251585291774037d54663f57f698e917c",
+      "bytes": 1150,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_suite.cpp",
+      "blob_sha": "ab415728a151ac2482bc01f1531315f361a43c05",
+      "bytes": 37610,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_suite.hpp",
+      "blob_sha": "74da4db85432a7d047d78d6009c2f225b9f5f76f",
+      "bytes": 1834,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_suite_dialog.cpp",
+      "blob_sha": "957e1804b33e47a914dfa678cea79e426841fa08",
+      "bytes": 13408,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_suite_dialog.hpp",
+      "blob_sha": "c5ea29b3f5df2d2a3d399c39c3824c213df1dbdc",
+      "bytes": 1326,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_telemetry.cpp",
+      "blob_sha": "89b46cab7345b493e751d7d87749beb65c421853",
+      "bytes": 9368,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/audio_telemetry.hpp",
+      "blob_sha": "ab19a5fded2142b3662cec401015ed4c9f0a2ac0",
+      "bytes": 4288,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/budget_planner.hpp",
+      "blob_sha": "28ed7c6e9fc3fda3514ac03988acd21901bd8982",
+      "bytes": 144,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/budget_planner_dialog.cpp",
+      "blob_sha": "8f4d0912fd6f3759add6737d5163aaec436e8236",
+      "bytes": 10039,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/budget_planner_dialog.hpp",
+      "blob_sha": "a5e5d59fcaebb337f41e4501f5f877d8819ae38e",
+      "bytes": 91,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/builtin_plugins.cpp",
+      "blob_sha": "b63fa7c70ae3600b4c9b533ec36834df1ccc5486",
+      "bytes": 29413,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/careguard.cpp",
+      "blob_sha": "1b30c0740c47a5b27f4eb273105b33a3bfdd942a",
+      "bytes": 4005,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/careguard.hpp",
+      "blob_sha": "38ee7ca6bea78eb477c0eb640fa7cb0ce4d8b08e",
+      "bytes": 1326,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/cineforge.cpp",
+      "blob_sha": "c7352be5fe067cda149cce61dbec4c63468b9116",
+      "bytes": 18658,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/cineforge.hpp",
+      "blob_sha": "b628202642900fb705f6073f20e270c6eeeb88a4",
+      "bytes": 1114,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/cineforge_dialog.cpp",
+      "blob_sha": "ac77216619c38ede9ab744895dc15086e7c4e4ba",
+      "bytes": 7429,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/cineforge_dialog.hpp",
+      "blob_sha": "35f29ffc38ef7b68a5706457ba1dc21892968665",
+      "bytes": 666,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/cineforge_window.cpp",
+      "blob_sha": "83d3c2436fd6879494975dd676810fb3ad743cb4",
+      "bytes": 7864,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/cineforge_window.hpp",
+      "blob_sha": "4c357f9b1ca85a463383cf5a2c3cfc278d547645",
+      "bytes": 316,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/clife.cpp",
+      "blob_sha": "4900a9cd5ffc57f8b07fdb75791fe767f1d9c950",
+      "bytes": 4515,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/clife.hpp",
+      "blob_sha": "2f0619e087d20073852b14abe3b92d26dec36d95",
+      "bytes": 1849,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/audio_errors.c",
+      "blob_sha": "a7abae9166c0c7b9e2a3693d065102c8d277df2f",
+      "bytes": 2741,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/audio_errors.h",
+      "blob_sha": "2afb1c5a0d1569a316113d6bed254913b573830c",
+      "bytes": 599,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/dsp.c",
+      "blob_sha": "7df96460d460a5b1d4f2299e3e821994fd2ce1f0",
+      "bytes": 9271,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/dsp.h",
+      "blob_sha": "ec737800c70f49dad791b69265fdf3b6d71d1188",
+      "bytes": 1018,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/dsp_engine.c",
+      "blob_sha": "36b5c2a071b079d6330cc0cf9067955839378a4b",
+      "bytes": 4861,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/dsp_engine.h",
+      "blob_sha": "0142cf999c606ca55eae4a9797183a4b7b243a58",
+      "bytes": 1757,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/midi_file.c",
+      "blob_sha": "1fdf19ff3278c8d50a83bccc118d4d06bcb406bd",
+      "bytes": 8812,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/midi_file.h",
+      "blob_sha": "8662baf80de0c5cb9e6f03cb89af04308ebd7c6b",
+      "bytes": 1224,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/resample.c",
+      "blob_sha": "efa17aaacf09a63cd90ec1224695f549de95e54e",
+      "bytes": 3269,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/resample.h",
+      "blob_sha": "bbde7b7d012b2b04594df1b1b2ba6aa3a051101d",
+      "bytes": 299,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/sound_truth.c",
+      "blob_sha": "e6fccedb4e34ee20c09ad1dc5f7b62cd0097bcff",
+      "bytes": 35213,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/sound_truth.h",
+      "blob_sha": "6b4f2f45adb9d8f2fd875c5223f89fa4f276b7f1",
+      "bytes": 5697,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/spectrum.c",
+      "blob_sha": "eff815cbf74a96610e2f5a9fb916c6f4b2b06bd9",
+      "bytes": 6540,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/compat/pytyliki-dsp/spectrum.h",
+      "blob_sha": "073813d33b592a55d725f7f950b60593302337bb",
+      "bytes": 1322,
+      "extension": ".h",
+      "language": "C header",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/creative_identity_catalog.hpp",
+      "blob_sha": "70200ae910d4c395e19b0049a7bf3ad9f9dfaf46",
+      "bytes": 11461,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/creative_session.cpp",
+      "blob_sha": "eb0b4ba51a6f74efa6b3a5fd332ef0bc3b9c2a68",
+      "bytes": 7310,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/creative_session.hpp",
+      "blob_sha": "d5cb09df0dbbfc31226a7d839176333a92d9582f",
+      "bytes": 1409,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/gaming_audio_profile.cpp",
+      "blob_sha": "dd1a2c715709d9540756ae8a82ddd127d86e8477",
+      "bytes": 3486,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/gaming_audio_profile.hpp",
+      "blob_sha": "2c43c8b7c22885b8dcfdc6a7af7bfe8e0bfa0b78",
+      "bytes": 1039,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/generator.cpp",
+      "blob_sha": "dcb56b49df3859d0a68ef71f20ca29a00c9a5f1e",
+      "bytes": 80585,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/generator.hpp",
+      "blob_sha": "e9b6ff935aa20cb929c595098bf4bf5081ca2b3c",
+      "bytes": 5375,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/genre_contract.cpp",
+      "blob_sha": "35036677ca63265161d4f3d33863b53c558fc335",
+      "bytes": 10623,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/genre_contract.hpp",
+      "blob_sha": "da1446927e59b57aed5e487060065a17cbaea203",
+      "bytes": 1030,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/locale_controller.hpp",
+      "blob_sha": "d4ec053423e92396f35f4ae9565c34d09e619616",
+      "bytes": 530,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/main.cpp",
+      "blob_sha": "8c59204b3e8ac3d8fa60cbbdd55242a2e55b2fd6",
+      "bytes": 678,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mainwindow.cpp",
+      "blob_sha": "6055e26df9f64d60d99b167b27d4c7b58d011ef6",
+      "bytes": 77605,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mainwindow.hpp",
+      "blob_sha": "1f7e7df7177bfba4affbaade0064cf95eeb0c8e6",
+      "bytes": 3813,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mastering.cpp",
+      "blob_sha": "7abea7889f002c3938ec93975ff32bb4a1ed3a54",
+      "bytes": 14567,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mastering.hpp",
+      "blob_sha": "a7f656796af57c33a56e6745ecac2f22f173c82b",
+      "bytes": 1082,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/midi_export.cpp",
+      "blob_sha": "27675fa45e79400cb185d3d714ff8c5b31f4f77a",
+      "bytes": 11072,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/midi_export.hpp",
+      "blob_sha": "c9c1c8f333e682aa1c964e838385abdaed7b7bd9",
+      "bytes": 413,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/mora_theme.hpp",
+      "blob_sha": "5e9faf3542b73a5f8c841ae6f17e787088c61cf8",
+      "bytes": 2508,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/musical_time.cpp",
+      "blob_sha": "eb2373e39767ff6388e8a5797acb90a0a0007eab",
+      "bytes": 13507,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/musical_time.hpp",
+      "blob_sha": "961241fbee428d0f8c04d36d115be6026f7e979a",
+      "bytes": 2154,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/native_dsp/block_engine.c",
+      "blob_sha": "658f4dbca0beedcdf9a7b0c1886a704c1f62dcbd",
+      "bytes": 4989,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/native_dsp/ventu_audio.h",
+      "blob_sha": "00cff07cb183958e5b14bec9b8c520acfeedffd5",
+      "bytes": 1150,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/native_dsp/ventu_block_engine.h",
+      "blob_sha": "9a042d290e28ea65309c4a7a849d15e0fa7368c9",
+      "bytes": 1946,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/native_dsp/wav_processor.c",
+      "blob_sha": "fcc49ddb028638596d419aaac74079322fb21516",
+      "bytes": 9366,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/occasion_planner.cpp",
+      "blob_sha": "40222eb866c099e0cce0d506344b1f524dc8bd53",
+      "bytes": 8190,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/occasion_planner.hpp",
+      "blob_sha": "078d4748f54b0e6ef65f7719874496aa0879e224",
+      "bytes": 2296,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/octa8.hpp",
+      "blob_sha": "65437da3f950db1ed114557387c322c3974c7847",
+      "bytes": 2841,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/pattern_cycle.cpp",
+      "blob_sha": "83e464cced7c88fc32828c96e112fe8f32c2cd72",
+      "bytes": 2349,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/pattern_cycle.hpp",
+      "blob_sha": "d6d06cd63630c23b9df6d97e58d876cf180abeba",
+      "bytes": 751,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/plugin_manager.cpp",
+      "blob_sha": "cafb1ac31bc1d320eef8e1fdb4736c870cdb544f",
+      "bytes": 32587,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/plugin_manager.hpp",
+      "blob_sha": "d60d9289a0f18f86cc6de0dd14673d92e0f212e3",
+      "bytes": 4688,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/preset_store.cpp",
+      "blob_sha": "40124f40b3e19bc081c28eeda704d34dcb0bb70b",
+      "bytes": 14886,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/preset_store.hpp",
+      "blob_sha": "455502c9b27fda3b4f41fba42dbf88345225f492",
+      "bytes": 713,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/project_quality.cpp",
+      "blob_sha": "334a8e17ad9b876feaf1c0b01773b56a9c6b413b",
+      "bytes": 18379,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/project_quality.hpp",
+      "blob_sha": "c63b3a1d027242a80ca77cce9c73a7add93ad237",
+      "bytes": 2492,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/quantum_audio.cpp",
+      "blob_sha": "4285aa36a21cbf1173c9d4e66cf016e591fd6032",
+      "bytes": 71387,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/quantum_audio.hpp",
+      "blob_sha": "efddc4355adb393107acf13b5a61fdf859bbe77d",
+      "bytes": 2190,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/quantum_audio_lab.cpp",
+      "blob_sha": "af2d82c01aef9099530f00f189cc1f0b0adac254",
+      "bytes": 19834,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/quantum_audio_lab.hpp",
+      "blob_sha": "481bd153e7c48c4c8cd61faaed85297af57039e7",
+      "bytes": 103,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/realtime_spsc_queue.hpp",
+      "blob_sha": "5e0d6c2c5598cdaba96fcc37ee9fc5ce103a1c46",
+      "bytes": 3072,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/reaper_expression.cpp",
+      "blob_sha": "b500923f7aba18075260c42d37ad62e7d5fb4204",
+      "bytes": 2272,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/reaper_expression.hpp",
+      "blob_sha": "cef32d9c03ba7b573c3235dd3a3bfd34c57cfe51",
+      "bytes": 574,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/runtime_transaction.cpp",
+      "blob_sha": "7b3863d8f0cc639970ea6bf6de19d44ce4832356",
+      "bytes": 11639,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/runtime_transaction.hpp",
+      "blob_sha": "4ee53d8a5cabc3221870b450b99853e98a01b461",
+      "bytes": 3785,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/stereo_phase.cpp",
+      "blob_sha": "a557d9347a3760777b9058ba94601f3311ffeda2",
+      "bytes": 3989,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/stereo_phase.hpp",
+      "blob_sha": "ffee1ba9011d880ce79816b267fa69acdbc4394e",
+      "bytes": 737,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/stochastic_dialog.cpp",
+      "blob_sha": "cf1ce9fb5e2ae2a37e7374430b2a139155ba2208",
+      "bytes": 12228,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/stochastic_dialog.hpp",
+      "blob_sha": "60969722a52ee04977fb12a6a252d21511200c2b",
+      "bytes": 1028,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/stochastic_router.cpp",
+      "blob_sha": "c20b33c04bde80ac24f4f38cfa30979a3364d8a6",
+      "bytes": 25596,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/stochastic_router.hpp",
+      "blob_sha": "f22d93b6be919dcf176a689950e8665ecc5138db",
+      "bytes": 2573,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/stochastic_routing.cpp",
+      "blob_sha": "91493997acbe5ed26160090d6626ee93abe9ae40",
+      "bytes": 12984,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/stochastic_routing.hpp",
+      "blob_sha": "afdede2454c5bbb3b9bf4ee2171f35bef62caef7",
+      "bytes": 1854,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ui_motion.cpp",
+      "blob_sha": "9ebcbb5e3fb4ad07a232b3b129ddb66dacec1d92",
+      "bytes": 9504,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ui_motion.hpp",
+      "blob_sha": "c3efecb4c9e879ca34495c6bd6e484bb2b3e7bd0",
+      "bytes": 1085,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ui_ux.cpp",
+      "blob_sha": "9622f1463a4ac6c9720041b207ad8b20bbc3908d",
+      "bytes": 3902,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/ui_ux.hpp",
+      "blob_sha": "688e1c8c87c17b1d5c134539ad1eca77d2d7eeb4",
+      "bytes": 379,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/verse_product_catalog.cpp",
+      "blob_sha": "9164f680600c4b89819bf984b6d7138fc5b32963",
+      "bytes": 17424,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/verse_product_catalog.hpp",
+      "blob_sha": "98cf986a13eb6679813426d5ae791bec4f4d79c6",
+      "bytes": 931,
+      "extension": ".hpp",
+      "language": "C++ header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/__init__.py",
+      "blob_sha": "c1f92a27519bdd532589b93711074575c65a84e7",
+      "bytes": 32,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/compat/test_audio_errors.c",
+      "blob_sha": "b2810b9c1a4f5b9bdc4730a89cd425f26719b1a6",
+      "bytes": 1187,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/compat/test_midi_file.c",
+      "blob_sha": "4dcf71cd2d3983723d575318fd0667a46007be1f",
+      "bytes": 1562,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/compat/test_pytyliki_dsp_engine.c",
+      "blob_sha": "9ae93554488303b973650a8df46c95ace3b6c73b",
+      "bytes": 2930,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/compat/test_pytyliki_wav_boundaries.c",
+      "blob_sha": "8be03c16771fa6841de215686f260db9b1a9b492",
+      "bytes": 2419,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/compat/test_resample.c",
+      "blob_sha": "3797a22ba459d3dc1b902677f1dbc11af6926387",
+      "bytes": 913,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/compat/test_sound_truth.c",
+      "blob_sha": "44d0b1c53f89c0b684a2c1dcb1ce38a1a89fdad6",
+      "bytes": 10255,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/compat/test_spectrum.c",
+      "blob_sha": "24ab0bf22e41182277cac040cdd673fc0da08b17",
+      "bytes": 1726,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/genreflow/test_genref_midi.c",
+      "blob_sha": "1efed4ebdeb34d38b873d88ada1fa77ad19fd655",
+      "bytes": 1231,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_atomic_quantum.cpp",
+      "blob_sha": "4b7899f55ad5130bb66938a349a5c2a43ba374a4",
+      "bytes": 2985,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_audio_diagnostics.cpp",
+      "blob_sha": "c1266b747fa5d7137c40f977e67fbdb6dcf5ca98",
+      "bytes": 5451,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_audio_evidence.cpp",
+      "blob_sha": "d97d8d7e80a6aa1530dd51ff54ae93383283509c",
+      "bytes": 2829,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_audio_loudness.cpp",
+      "blob_sha": "6fe78e3ad13f35ef3e0633e399094294a3bebed1",
+      "bytes": 6224,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_audio_script.cpp",
+      "blob_sha": "3eb45e66e311cd0348244e39fbb62f9bf2caec26",
+      "bytes": 6544,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_audio_suite.cpp",
+      "blob_sha": "3db7b55119ef72873bd880965e1a1298c315ad59",
+      "bytes": 5102,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_audio_telemetry.cpp",
+      "blob_sha": "9b397f93dffa6118ec4aef501dde89a6cae08a5d",
+      "bytes": 4559,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_automation_roadmap.py",
+      "blob_sha": "9784e09cb322b5c2f4d7817659dd7f0128abe88a",
+      "bytes": 2862,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_beelzebul.py",
+      "blob_sha": "347b97007bf674541ca5068812bf8da7812a1951",
+      "bytes": 6135,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_beelzebul_appguard.py",
+      "blob_sha": "d2b69753a9da38c8439e1bf6ad26021b974ca950",
+      "bytes": 2065,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_budget_planner.cpp",
+      "blob_sha": "aa16ddb504dafac3167e9f30b603468e44787a49",
+      "bytes": 951,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_careguard.cpp",
+      "blob_sha": "ad1bd34d3ab12a8fc5fd0c1c6113a8b71de9261c",
+      "bytes": 1211,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_cineforge.cpp",
+      "blob_sha": "420016345415b4f7bad446e73c81f016a5047ef8",
+      "bytes": 4549,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clife.cpp",
+      "blob_sha": "4637ce22447659ff036b69bdc1935773902385ac",
+      "bytes": 1286,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clife.py",
+      "blob_sha": "2753e36bfae28741b9e3fe3c263e219f82f3f51a",
+      "bytes": 4586,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clife_resynthesis.py",
+      "blob_sha": "78e98bafa56f7bf4dc0d84bd214ed703057b8ac9",
+      "bytes": 5182,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_cockos_reaper_scripts.py",
+      "blob_sha": "398540312e6e0d05efc4450542499e21f0142014",
+      "bytes": 825,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_cockos_reascripts.py",
+      "blob_sha": "ac3cd8b7b9a3e8d97541c2f2574dfa76e8a4f18b",
+      "bytes": 1167,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_creative_identity_catalog.cpp",
+      "blob_sha": "80f996c9faca356d8b6d8b4605ef7b256308cb35",
+      "bytes": 1110,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_creative_session.cpp",
+      "blob_sha": "4077ec9eeee3b2bcbae2919b26599977aa2dccd5",
+      "bytes": 2654,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_delivery_contracts.py",
+      "blob_sha": "d24cc8e858425dc3b6db9d0d626df3afcf5ae6d1",
+      "bytes": 4531,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_dsp_engine.c",
+      "blob_sha": "a5843e4e79d982ff1740a7ec7b7346b5f4900ca3",
+      "bytes": 3010,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ecosystem_cloud_contract.py",
+      "blob_sha": "559c3d63d70b0d65f803db2d3f8b0008ea236524",
+      "bytes": 1929,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_engineering_evolution.py",
+      "blob_sha": "1ae16671b183db84cf6ba072604978f35341c60c",
+      "bytes": 4882,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_gaming_audio_profile.cpp",
+      "blob_sha": "fc2d946781fed7c1ed1cd99cb6a3351e7d90b346",
+      "bytes": 3966,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_generator.cpp",
+      "blob_sha": "6dc7d9a6d5c5bb12dbacf9cd6285de2b9838faef",
+      "bytes": 28647,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_genre_contract.cpp",
+      "blob_sha": "d5f1d2b2b622b31ab4dcebbd4ec149ee35a57d58",
+      "bytes": 3470,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_improvement_conflict.py",
+      "blob_sha": "4114c0e27d54de2941b915388b658ee63d2e1cad",
+      "bytes": 3261,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_language_federation_profile.py",
+      "blob_sha": "e5d9c6e593bb8550ac0db496d70cc3569f1579a9",
+      "bytes": 1776,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_lco_sonify.py",
+      "blob_sha": "0173d6b19224e196e0857cfe77f8e4570e137db8",
+      "bytes": 2857,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_legacy_game_audio.py",
+      "blob_sha": "0ef774b0f306c4a356edf1aefcd933f2f5f03eca",
+      "bytes": 2382,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_markdown_inventory.py",
+      "blob_sha": "dab733361b06342385267e21d20d4a3e38224553",
+      "bytes": 3136,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_mastering.cpp",
+      "blob_sha": "697ce720181a3f42a2b6af3be784410d5f97ca2a",
+      "bytes": 5794,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_media_preservation.py",
+      "blob_sha": "6c42ffd0a40ed56c54cec4875aa77f90020b8d65",
+      "bytes": 2486,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_midi_export.cpp",
+      "blob_sha": "7250d289145223f8975fd82a4addcfdc5c76bb8b",
+      "bytes": 3760,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_musical_time.cpp",
+      "blob_sha": "776d3a70eb224c39371f09ed0fbe2ab1746dd645",
+      "bytes": 5650,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_occasion_planner.cpp",
+      "blob_sha": "337d8eb29a9b4de3d787af34b185cc889208ba13",
+      "bytes": 2189,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_octa8.cpp",
+      "blob_sha": "87acaad58769c0091c1af0222f4a9068baaf9ed6",
+      "bytes": 1118,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_octa_pyramid.py",
+      "blob_sha": "d3091e757a678d6df8485205ec2891229dbc30c6",
+      "bytes": 2146,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pattern_cycle.cpp",
+      "blob_sha": "e1cdac803322df7140c3e37ba6205e4ace5eb5ab",
+      "bytes": 2685,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_plugins.cpp",
+      "blob_sha": "b14a5999e9e58da12fc2b91ec2f24b42b43b36f9",
+      "bytes": 22131,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_preset_store.cpp",
+      "blob_sha": "51fdfa41704fc2f2a2a517785e97b6cc1032f1dc",
+      "bytes": 6550,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_project_quality.cpp",
+      "blob_sha": "f9b04ebb8af2b2806cecc13232b62bd6d0489490",
+      "bytes": 5372,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_quality_commercial.py",
+      "blob_sha": "f6260eda926f88f24a725381684eb32ae20ea98e",
+      "bytes": 3446,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_quality_remediation.py",
+      "blob_sha": "f0c856098799d6a315259199b35b7acc68029ec9",
+      "bytes": 3272,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_quantum_audio.cpp",
+      "blob_sha": "8d368c44df7b2d888099a4e0032f3a45ba8a8931",
+      "bytes": 8348,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_quantum_audio_chain.cpp",
+      "blob_sha": "c9e66d389aad2e455108e32f8c6ae037d406a8c7",
+      "bytes": 4233,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_readme_parity.py",
+      "blob_sha": "b2aa131524439bc62090103f90d58e5519a3b5b9",
+      "bytes": 3838,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_realtime_spsc_queue.cpp",
+      "blob_sha": "e5983eff9136d43dbd6fc71135f021cc39987836",
+      "bytes": 1045,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_reaper_expression.cpp",
+      "blob_sha": "27c73506c63738144f0ad1721bdd37957458a77d",
+      "bytes": 1756,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_release_manifest.py",
+      "blob_sha": "f6ccd89e770648f821064c3242a6bb2555424a79",
+      "bytes": 3234,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_report_envelope.py",
+      "blob_sha": "8053449772640754ea2e3a620f44d6097a6cf262",
+      "bytes": 3390,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_resilience_policy.py",
+      "blob_sha": "caf9c63371900ff4797792e0b5de7bb9db0badae",
+      "bytes": 2790,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_runtime_transaction.cpp",
+      "blob_sha": "3d23fc3e1fca7544ae1edffe3bfa2e3e8b26dc82",
+      "bytes": 5958,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_safe_rerun.py",
+      "blob_sha": "f3e78b0b858f6dc398304db1e1a9484e703de262",
+      "bytes": 4287,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_stereo_phase.cpp",
+      "blob_sha": "57ea2ec7039193720fd70051a74198310b3bce87",
+      "bytes": 2869,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_stochastic_router.cpp",
+      "blob_sha": "3ef2c4abfc0121797f5fad522047d75774fc7f9b",
+      "bytes": 6275,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_stochastic_routing.cpp",
+      "blob_sha": "26f402aa480753d7de1dd758748c16a629af90b5",
+      "bytes": 5757,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_supabase_adapter_contract.py",
+      "blob_sha": "b6f66e7e7402038fa757519938ef4ad03a746183",
+      "bytes": 2048,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ui_materials.cpp",
+      "blob_sha": "f928fbd232bdc337828018ba37cd5daf89ac30f4",
+      "bytes": 2217,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ui_motion.cpp",
+      "blob_sha": "2bc11b4660810801f536e056cafc01a33cae20ae",
+      "bytes": 1200,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ui_ux_40026.cpp",
+      "blob_sha": "db430254c3123f82474c2b37d307a5f3c26285fe",
+      "bytes": 3460,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ventu_wav_inspect.py",
+      "blob_sha": "a4acd64527a00b043f1a1c23237181c30d0277ea",
+      "bytes": 3427,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ventusample_pack_audit.py",
+      "blob_sha": "07f4980f32cd215c6f9f24a7a7fc852cb65f8b6c",
+      "bytes": 5210,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_verse_product_catalog.cpp",
+      "blob_sha": "9b4a70dd7d89cdafe238117d63577ca8843d52cb",
+      "bytes": 1670,
+      "extension": ".cpp",
+      "language": "C++",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_wav_boundaries.c",
+      "blob_sha": "21975939c610d679c9cfc75a59389731f546206e",
+      "bytes": 2464,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/__init__.py",
+      "blob_sha": "f46457acc9d11f8cc14569d85fde54f849f7435c",
+      "bytes": 50,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/beelzebul.py",
+      "blob_sha": "e503dd43320aeaca38b885cdfbf92e56379161fe",
+      "bytes": 29813,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/check_i18n.mjs",
+      "blob_sha": "f96d41462eba45db5bce17c3a1e6fc14538679a5",
+      "bytes": 3275,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/check_prose_quality.py",
+      "blob_sha": "aae5408f0ed930ae6895a80c7ffd941958de068f",
+      "bytes": 4818,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clife.py",
+      "blob_sha": "b6d082421e7b7725c2c441e85f15b4b4891dacca",
+      "bytes": 15139,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clife/clife.py",
+      "blob_sha": "8ae30f50dc3ce246505f3a033b9d37288269c7de",
+      "bytes": 22632,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clife/test_clife.py",
+      "blob_sha": "f3876e9b12fe5b2468171b91d87dc4dcd5e02c8c",
+      "bytes": 5395,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/create_release_manifest.py",
+      "blob_sha": "9bc2f123e69a858f5b4160bd504772ce59610793",
+      "bytes": 3838,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/improvement_conflict.py",
+      "blob_sha": "8267b5a11f1fb516e15b10ea3d3ad308e11ccc69",
+      "bytes": 8290,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/lco_sonify.py",
+      "blob_sha": "936f46cc1d52b3908009653637af567ab416829f",
+      "bytes": 9188,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/legacy_game_audio.py",
+      "blob_sha": "4b14fa09908e1236623361e918dc8be067a1ad25",
+      "bytes": 6426,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/quality_commercial.py",
+      "blob_sha": "b48db997e427ea5a9663d24a9e2eeb8ebf1bf8ff",
+      "bytes": 11269,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/quality_remediation.py",
+      "blob_sha": "52beaa79247a5de78681a01b3660b062c97c68aa",
+      "bytes": 8303,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/report_envelope.py",
+      "blob_sha": "1598deef22fcc572ae2c5127ee87ccb3bb2eb704",
+      "bytes": 6278,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_backend_engineering.py",
+      "blob_sha": "52cb811aaadef9682bb4046551a8ec56f5fc969a",
+      "bytes": 9824,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_clife.py",
+      "blob_sha": "713091b008c2435141b2686a233c78a17931caaa",
+      "bytes": 1323,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_clife_resynthesis.py",
+      "blob_sha": "b9469d39efaea808d719783ad893f7146e28165e",
+      "bytes": 11543,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_delivery_contracts.py",
+      "blob_sha": "c0a76e3735bd74ea2cf3a07b771998e429a5e7b3",
+      "bytes": 12782,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_engineering_evolution.py",
+      "blob_sha": "bd783fe437bb18c3998396c7a7e28dc9883faf85",
+      "bytes": 17037,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_generated_fixture.py",
+      "blob_sha": "b260deba56f59015c9e2fe73dd5d9de393447262",
+      "bytes": 4489,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_gui_neuro_profile.mjs",
+      "blob_sha": "482f4057286fc7a1fb25efc32d3d8f3efd118d0c",
+      "bytes": 4878,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_markdown_inventory.py",
+      "blob_sha": "7dc4f1ce7028a3caeaa0bbe3dc0916632ac53cb8",
+      "bytes": 7392,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_octa_pyramid.py",
+      "blob_sha": "55a0a7ead68767d6a6685bf559d4b227c313a3de",
+      "bytes": 8687,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_plugin_federation.py",
+      "blob_sha": "1c76d199a4d0567e7d83f3f1cab44c17b76d98ec",
+      "bytes": 3269,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_project_contract.py",
+      "blob_sha": "e195c3d277ef522eb0571853134983b18a924a66",
+      "bytes": 7568,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_project_ladder.mjs",
+      "blob_sha": "e06d211693b9f912ecdeeacf61e0808b3cb637b9",
+      "bytes": 7791,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_quality_repeatability_native.py",
+      "blob_sha": "204bc53a932aebddbb73e3130bd26032c2b09281",
+      "bytes": 6481,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_system_capability_profile.py",
+      "blob_sha": "3690089ea35dcf1c7d0457eaa5a0f6665fb6e793",
+      "bytes": 9431,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_visual_canon.py",
+      "blob_sha": "cd3fd1b08641271d50e5c6dddc4ad42fecb8c009",
+      "bytes": 3564,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/ventu_preserve.py",
+      "blob_sha": "3d6986e4b1ce0acd9bdd691f9254f5470af149e2",
+      "bytes": 10516,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/ventu_wav_inspect.py",
+      "blob_sha": "db2656e8d7428915e3b9360364630cc1b01bfb8c",
+      "bytes": 12517,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/ventusample_pack_audit.py",
+      "blob_sha": "5d5b5b087485b3ee520baa153deff322fa4233fe",
+      "bytes": 13756,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    }
+  ]
+}

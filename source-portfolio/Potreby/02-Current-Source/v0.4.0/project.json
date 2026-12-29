@@ -1,0 +1,116 @@
+{
+  "schema": "potreby.project.v1",
+  "version": "0.4.0",
+  "id": "potreby",
+  "name": "Potreby",
+  "product": "DAK",
+  "category": "Games",
+  "kind": "2d-fighting-game",
+  "project_root": "projects/potreby",
+  "source_of_truth": {
+    "fighter_roster": "data/fighters.v1.json",
+    "arenas": "data/arenas.v1.json",
+    "reaper_public_api": "reaper/source/potreby.rpr",
+    "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
+    "reaper_game_data": "reaper/source/potreby_data.rpr",
+    "reaper_cpu": "reaper/source/potreby_ai.rpr",
+    "reaper_campaign": "reaper/source/potreby_arcade.rpr",
+    "visual_standard": "docs/visual-standard.md",
+    "implementation_status": "docs/status.md",
+    "reaper_clock": "reaper/source/potreby_time.rpr",
+    "reaper_replay": "reaper/source/potreby_replay.rpr",
+    "reaper_scene_profiles": "reaper/source/potreby_scene.rpr",
+    "reaper_acceptance": "reaper/tests/test_potreby.rpr",
+    "reaper_replay_acceptance": "reaper/tests/test_replay.rpr",
+    "architecture_update": "docs/status-2026-12-24.md",
+    "audio_source_library": "../../Manifests/audio-source-library.v1.json",
+    "music_playback": "source/music_player.cpp",
+    "music_playback_tests": "tests/music_director_tests.cpp"
+  },
+  "roster": [
+    "ivan",
+    "mora",
+    "kurt",
+    "vita",
+    "r01",
+    "blop",
+    "shadow",
+    "skech",
+    "vera",
+    "leya",
+    "marta",
+    "nika",
+    "boris",
+    "max"
+  ],
+  "stage_count": 9,
+  "canonical_runtime": {
+    "language": "Reaper",
+    "source_extension": ".rpr",
+    "simulation_rate_hz": 60,
+    "network_authority": "deterministic-local-simulation"
+  },
+  "host_prototype": {
+    "language": "C++20",
+    "backend": "X11",
+    "mode": "legacy-tactical-presentation",
+    "entrypoint": "source/main.cpp",
+    "build_target": "potreby",
+    "dependencies": [
+      "X11",
+      "libpng",
+      "FFplay (FFmpeg; runtime music playback)"
+    ]
+  },
+  "content_policy": {
+    "allow_unapproved_roster_entries": false,
+    "allow_workbook_placeholders_as_game_content": false,
+    "allow_audio_production_modules": false,
+    "online_pvp_claimed": false,
+    "final_sprite_assets_claimed": false,
+    "runtime_audio_claimed": true,
+    "allow_audio_playback": true
+  },
+  "artwork": {
+    "portrait_atlas": "assets/fighters/fighters_atlas.png",
+    "portrait_index": "assets/fighters/fighter-art-index.json",
+    "portrait_count": 14,
+    "tile_size": [
+      64,
+      64
+    ],
+    "animation_references": [
+      "ChatGPT Library:/Potreby/Character Art/Animation References/vera-select-sequence.png"
+    ],
+    "portrait_crops_library": "/Potreby/Character Art/Portrait Crops"
+  },
+  "release": {
+    "source_archive": "source-package-v0.4.0.tar.xz",
+    "art_sources": 8,
+    "named_fighters": 14,
+    "arenas": 9,
+    "legacy_art_sources": 1,
+    "derived_portrait_crops": 14
+  },
+  "scene_profiles": [
+    "helios",
+    "industar"
+  ],
+  "runtime_music": {
+    "backend": "FFplay child process",
+    "asset_root": "Audio/MP3",
+    "source_manifest": "Manifests/audio-source-library.v1.json",
+    "toggle_key": "F10",
+    "default_volume_percent": 72,
+    "playback": "single track; loops by clean restart at end-of-file; old player is stopped before a new theme starts",
+    "theme_routing": {
+      "title_training_gallery": "SAMBO — Arcade Fighting Anthem",
+      "factory_yard": "Boss Stage Protocol",
+      "night_bridge_tower_rooftop": "Slavic Raijin",
+      "arcade_hall_neon_dock": "SAMBO — Arcade Fighting Anthem",
+      "harbor_crane": "Boss Stage Protocol 2",
+      "underground_ring_16_bit_rooftop": "Terminal Knockout",
+      "metro_depot_final_arcade_stage": "Terminal Knockout 2"
+    }
+  }
+}

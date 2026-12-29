@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/research-asset-integrity.v1.schema.json",
+  "title": "Kaskad Research Asset Integrity Record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "asset_id", "source_id", "source_revision", "relative_path", "file_bytes", "sha256", "asset_class", "integrity_relation", "recorded_at_ms", "proof_status"],
+  "properties": {
+    "schema": { "const": "kaskad.research-asset-integrity.v1" },
+    "version": { "const": "1.0.0" },
+    "asset_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "source_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "source_revision": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(/|$))(?!.*\\\\)(?!.*:).+$"
+    },
+    "file_bytes": { "type": "integer", "minimum": 0, "maximum": 1099511627776 },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "asset_class": { "enum": ["source_document", "dataset", "figure", "citation_export", "computation_fixture"] },
+    "integrity_relation": { "enum": ["not_compared", "matches_reference", "mismatch"] },
+    "recorded_at_ms": { "type": "integer", "minimum": 0 },
+    "proof_status": {
+      "const": "not-a-proof",
+      "description": "File hashes and asset inventory are not mathematical proof and cannot change any theorem or claim status."
+    },
+    "authorship_status": { "const": "not-established-by-digest" }
+  }
+}

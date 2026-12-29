@@ -1,0 +1,81 @@
+{
+  "schema": "ivhs.application-consolidation.v1",
+  "project": "Kaskad",
+  "status": "contract-added; implementation remains gated by source and test evidence",
+  "product_boundary": "Kaskad is a mathematics-first research workbench for the K3 positional system, formal claims, proofs, counterexamples, finite computations and explanatory publications.",
+  "application_shape": [
+    {
+      "owner": "Canonical research corpus",
+      "responsibility": "Definitions, assumptions, claims, proof records, counterexamples, citations and source documents are authoritative."
+    },
+    {
+      "owner": "Exact computation",
+      "responsibility": "The Python K3 reference package and finite exact arithmetic own declared finite operations."
+    },
+    {
+      "owner": "Native utilities",
+      "responsibility": "C11 search and bounded function-access tools are supporting adapters, not competing sources of mathematical truth."
+    },
+    {
+      "owner": "Workbench",
+      "responsibility": "The desktop presents navigation, exact K3 parsing/arithmetic and explicit-file search over canonical local records."
+    },
+    {
+      "owner": "Publication",
+      "responsibility": "The static research site and book are read-only views derived from canonical research records."
+    }
+  ],
+  "canonical_workflows": [
+    "Select a mathematical object, claim or K3 value from the canonical corpus.",
+    "Resolve linked definitions, assumptions, dependencies, proof status and counterexamples.",
+    "Run exact finite operations or a declared computational experiment with inputs and algorithm version fixed.",
+    "Display proof evidence and computational evidence in visibly separate channels.",
+    "Publish a reader-facing page from reviewed source records without upgrading the epistemic status."
+  ],
+  "shared_contracts": [
+    "Preserve the distinction between definition, assumption, theorem with proof, conjecture, independent review and finite computation.",
+    "K3 parsing/formatting uses exact positional groups and preserves required zero groups.",
+    "Exact integer/rational results remain exact; every approximation must state precision, units, rounding and error bounds.",
+    "Every computational result records inputs, algorithm/version, seed where applicable and source revision.",
+    "A software test, finite search or passing build is never promoted to a proof."
+  ],
+  "entrypoints": [
+    "`python -m pip install -e .` — Python reference package.",
+    "`python desktop/kaskad_desktop.py` — Kaskad Workbench.",
+    "`python -m http.server 8080 --directory site` — static research site.",
+    "Root CMake build and CTest — native research utilities.",
+    "`build/native/native/research_workbench/Release/kaskad_research_workbench` — native Windows research workbench target."
+  ],
+  "state_and_lifecycle": "Research records are versioned source artifacts. Workbench filters and search state are ephemeral. Computation artifacts bind to immutable input/source revisions. Publication output is a projection and must never overwrite canonical claims.",
+  "diagnostics": "Use typed outcomes for malformed notation, unsupported operation, overflow/bounds, missing source, unavailable proof tool and timeout. `UNKNOWN` remains distinct from `REFUTED` and `PROVEN`.",
+  "security_boundary": "Search and workbench operations are read-only over explicit files. Do not recursively index or rewrite the research corpus by default. Preserve attribution, citations, license and proof status. No automatic modification of axioms, theorems or proofs.",
+  "verification_baseline": [
+    "`python -m pip install -e .`",
+    "Run exact K3 package tests and boundary/reference vectors.",
+    "`cmake -S . -B build && cmake --build build --parallel`",
+    "`ctest --test-dir build --output-on-failure`",
+    "Build/test the native Win32 workbench separately.",
+    "Review claim/proof status transitions and publication links."
+  ],
+  "unqualified_capabilities": [
+    "A generic productivity app or programming-language product.",
+    "A theorem prover claim beyond the implemented proof tools.",
+    "Treating finite enumeration as a proof of an unbounded theorem.",
+    "Treating the website as the source of mathematical truth."
+  ],
+  "implementation_sequence": [
+    "Build one canonical record index that links definitions, claims, proof obligations, counterexamples, computations and publications.",
+    "Normalize workbench search/navigation around stable record IDs and source citations.",
+    "Connect exact K3 operations to the workbench through versioned requests/results without duplicating arithmetic.",
+    "Add provenance and status checks to every generated report/page.",
+    "Add end-to-end trace tests from a published statement back to its canonical research record and evidence."
+  ],
+  "acceptance": {
+    "single_owner_per_operation": true,
+    "versioned_request_result_contract": true,
+    "deterministic_errors": true,
+    "explicit_state_and_effects": true,
+    "module_and_end_to_end_tests": true,
+    "no_unverified_backend_parity": true
+  }
+}

@@ -1,0 +1,22 @@
+Potreby release-quality change set
+Observed base snapshot: bd158cff0e75101ae4c004e0f7a8fa1f6275970fbb429445d95f65b945641752
+
+Verified locally:
+- Python byte compilation: PASS
+- Release-preflight unit tests: 11/11 PASS
+- Workflow YAML parsing (CI, release, Reaper contracts): PASS
+- Isolated root CMake configure: PASS
+- CTest integration (`potreby.release-preflight`): PASS
+- Generated patch application check against captured baseline: PASS
+- Overlay equality check after applying patch: PASS
+
+Not run locally:
+- Full Potreby C++ build (full source checkout unavailable in this tool session)
+- Native combat/replay CTest suite against full sources
+- X11/Xvfb interactive smoke test
+- Reaper reference-engine and VM jobs
+- Actual tagged release publication
+
+GitHub upload blocker:
+- GitHub API returned HTTP 403 rate-limit exceeded when creating a fresh branch from the current `main` snapshot.
+- The initial working branch was created, but no source commit was pushed and no pull request was opened in this turn.

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1360" viewBox="0 0 1800 1360" role="img" aria-labelledby="t d">
+<title id="t">KUNGEN — четыре иллюстрированных разбора Renkei</title>
+<desc id="d">Четыре полнофигурных анатомических векторных концепта сопровождают учебные последовательности F-01, F-06, F-21 и F-36. Иллюстрации условны и требуют проверки преподавателем.</desc>
+<defs>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#FCFBF8"/><stop offset="1" stop-color="#EFEEE9"/></linearGradient>
+ <linearGradient id="gi" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E8E6E0"/><stop offset="1" stop-color="#C7C6C0"/></linearGradient>
+ <linearGradient id="pants" x2="1" y2="1"><stop stop-color="#45434B"/><stop offset=".55" stop-color="#25232A"/><stop offset="1" stop-color="#101015"/></linearGradient>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#DFB69A"/><stop offset="1" stop-color="#986B59"/></linearGradient>
+ <linearGradient id="belt" x2="0" y2="1"><stop stop-color="#B1A2CE"/><stop offset="1" stop-color="#4F3E67"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter>
+ <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#3A2454" opacity=".08"/></pattern>
+ <style>
+  .panel{fill:#FFFFFF;stroke:#D7D4CE;stroke-width:2}
+  .title{font:700 43px Arial,sans-serif;fill:#17161B}
+  .sub{font:18px Arial,sans-serif;fill:#68656D}
+  .kicker{font:700 15px Arial,sans-serif;fill:#6C8DB7;letter-spacing:1.5px}
+  .head{font:700 26px Arial,sans-serif;fill:#3A2454}
+  .body{font:17px Arial,sans-serif;fill:#24232A}
+  .small{font:14px Arial,sans-serif;fill:#77747C}
+  .ink{stroke:#24232A;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+  .fold{fill:none;stroke:#A5A39D;stroke-width:2;stroke-linecap:round}
+  .route{fill:none;stroke:#8D74B8;stroke-width:5;stroke-linecap:round;stroke-dasharray:8 9}
+  .node{fill:#3A2454}
+  .nodeText{font:700 14px Arial,sans-serif;fill:#FFFFFF}
+ </style>
+ <g id="personCore">
+  <ellipse cx="0" cy="-4" rx="104" ry="11" fill="#25232A" opacity=".16" filter="url(#shadow)"/>
+  <path class="ink" fill="url(#pants)" d="M-31 -165Q-54 -142 -69 -102L-102 -36Q-110 -20 -91 -12L-45 -7Q-29 -12 -22 -29L8 -101L45 -32Q54 -15 72 -12L114 -17Q126 -24 115 -40L74 -114Q59 -150 30 -170Z"/>
+  <path class="ink" fill="#24232A" d="M-90 -13Q-120 -10 -132 2Q-139 10 -122 15L-53 14Q-34 11 -38 0L-45 -8Z"/>
+  <path class="ink" fill="#24232A" d="M74 -13Q98 -9 127 -5Q142 1 130 13L69 16Q48 12 48 1L55 -8Z"/>
+  <path class="fold" d="M-52 -140L-67 -92L-49 -54M-16 -155L-29 -110M41 -148L58 -106L47 -74M68 -85L91 -47"/>
+  <path class="ink" fill="url(#gi)" d="M-38 -298Q-16 -316 13 -309L43 -291Q54 -268 43 -226L37 -165Q3 -151 -35 -166L-47 -226Q-54 -270 -38 -298Z"/>
+  <path class="ink" fill="#FBFAF6" d="M-30 -297L-4 -270L-18 -235L-43 -261ZM20 -305L-4 -270L18 -235L44 -265Z"/>
+  <path class="fold" d="M-27 -288L-13 -259L-25 -236M28 -288L12 -258L23 -236M-37 -216L-7 -202M36 -215L8 -201"/>
+  <path class="ink" fill="url(#belt)" d="M-40 -177Q0 -170 40 -177L43 -157Q0 -151 -42 -159Z"/>
+  <path class="ink" fill="url(#skin)" d="M-13 -327L-13 -304Q0 -294 14 -304L13 -328Z"/>
+  <ellipse class="ink" cx="0" cy="-349" rx="30" ry="36" fill="url(#skin)"/>
+  <path d="M-30 -354Q-28 -390 7 -388Q30 -382 30 -353L18 -366L-10 -372L-24 -360Z" fill="#24232A" stroke="#24232A" stroke-width="3"/>
+  <path d="M8 -347l11 2M-8 -345l-14 1M-8 -323Q0 -318 8 -323" fill="none" stroke="#6B4A40" stroke-width="2"/>
+ </g>
+ <g id="guardArms">
+  <path class="ink" fill="url(#gi)" d="M-39 -287Q-72 -294 -90 -267L-108 -239Q-112 -226 -98 -217L-80 -213Q-64 -241 -47 -247L-25 -260Z"/>
+  <path class="ink" fill="url(#gi)" d="M-101 -223Q-125 -211 -115 -191L-94 -171Q-79 -164 -69 -179L-61 -196L-80 -213Z"/>
+  <path class="ink" fill="url(#skin)" d="M-94 -173Q-86 -158 -67 -162L-53 -173L-65 -191L-82 -189Z"/>
+  <path class="ink" fill="url(#gi)" d="M39 -287Q72 -294 90 -267L108 -239Q112 -226 98 -217L80 -213Q64 -241 47 -247L25 -260Z"/>
+  <path class="ink" fill="url(#gi)" d="M101 -223Q125 -211 115 -191L94 -171Q79 -164 69 -179L61 -196L80 -213Z"/>
+  <path class="ink" fill="url(#skin)" d="M94 -173Q86 -158 67 -162L53 -173L65 -191L82 -189Z"/>
+  <path class="fold" d="M-88 -264L-65 -248L-76 -231M88 -264L65 -248L76 -231"/>
+ </g>
+ <g id="punchArm">
+  <path class="ink" fill="url(#gi)" d="M39 -287Q69 -300 91 -281L122 -270L179 -267L180 -243L112 -239Q80 -236 51 -248L27 -258Z"/>
+  <path class="ink" fill="url(#skin)" d="M180 -270Q199 -274 210 -263L229 -262Q239 -256 230 -244L212 -232Q196 -227 180 -238L164 -245L165 -264Z"/>
+  <path class="fold" d="M91 -278L118 -258M145 -260L175 -254"/>
+  <path class="ink" fill="url(#gi)" d="M-39 -287Q-72 -294 -90 -267L-108 -239Q-112 -226 -98 -217L-80 -213Q-64 -241 -47 -247L-25 -260Z"/>
+  <path class="ink" fill="url(#gi)" d="M-101 -223Q-125 -211 -115 -191L-94 -171Q-79 -164 -69 -179L-61 -196L-80 -213Z"/>
+  <path class="ink" fill="url(#skin)" d="M-94 -173Q-86 -158 -67 -162L-53 -173L-65 -191L-82 -189Z"/>
+ </g>
+ <g id="kickLeg">
+  <path class="ink" fill="url(#pants)" d="M26 -166Q56 -151 65 -126L83 -112L145 -109L200 -109Q217 -111 220 -96L214 -77Q207 -67 190 -72L127 -74L57 -71Q23 -78 8 -108Q-4 -142 26 -166Z"/>
+  <path class="ink" fill="url(#skin)" d="M212 -107Q236 -116 256 -107L267 -96Q267 -83 249 -80L217 -78L204 -89Z"/>
+  <path class="fold" d="M45 -145L74 -111L109 -103M103 -91L151 -92"/>
+ </g>
+</defs>
+<rect width="1800" height="1360" fill="url(#paper)"/><rect width="1800" height="1360" fill="url(#dots)"/>
+<text x="70" y="78" class="title">KUNGEN / RENKEI — ЧЕТЫРЕ ИЛЛЮСТРИРОВАННЫХ РАЗБОРА</text>
+<text x="72" y="116" class="sub">Последовательность = действие + опора + направление + возврат</text>
+<path d="M70 145H1730" stroke="#D7D4CE" stroke-width="2"/>
+<g transform="translate(70 170)">
+ <rect class="panel" width="800" height="520" rx="20"/>
+ <text x="34" y="50" class="kicker">F-01 / HAND LINE</text><text x="34" y="87" class="head">Классическая пара</text>
+ <text x="34" y="132" class="body">kamae → kizami-zuki → gyaku-zuki</text><text x="34" y="160" class="body">→ выход → zanshin</text>
+ <path class="route" d="M42 219H315"/><g><circle class="node" cx="42" cy="219" r="12"/><circle class="node" cx="111" cy="219" r="12"/><circle class="node" cx="180" cy="219" r="12"/><circle class="node" cx="249" cy="219" r="12"/><circle class="node" cx="315" cy="219" r="12"/></g>
+ <text x="34" y="270" class="small">Фазы рук различимы, между ними сохраняется возврат.</text>
+ <text x="34" y="300" class="small">Не объединять движения в один рывок.</text>
+ <g transform="translate(565 485) scale(.74)"><use href="#personCore"/><use href="#punchArm"/></g>
+ <text x="34" y="461" class="kicker">КОНТРОЛЬ</text><text x="34" y="490" class="body">Ясная линия · устойчивая база</text><text x="34" y="518" class="body">· управляемое завершение</text>
+</g>
+<g transform="translate(930 170)">
+ <rect class="panel" width="800" height="520" rx="20"/>
+ <text x="34" y="50" class="kicker">F-06 / DIAGONAL EXIT</text><text x="34" y="87" class="head">Короткий диагональный выход</text>
+ <text x="34" y="132" class="body">kamae → kizami-zuki → короткий шаг</text><text x="34" y="160" class="body">→ восстановление опоры → gyaku-zuki</text>
+ <path class="route" d="M42 219L112 219L178 174L251 174L315 130"/><g><circle class="node" cx="42" cy="219" r="12"/><circle class="node" cx="112" cy="219" r="12"/><circle class="node" cx="178" cy="174" r="12"/><circle class="node" cx="251" cy="174" r="12"/><circle class="node" cx="315" cy="130" r="12"/></g>
+ <text x="34" y="270" class="small">Шаг показан отдельно от линии руки.</text><text x="34" y="300" class="small">Сначала восстановить опору, затем продолжить.</text>
+ <g transform="translate(565 485) rotate(-5) scale(.74)"><use href="#personCore"/><use href="#guardArms"/></g>
+ <text x="34" y="461" class="kicker">КОНТРОЛЬ</text><text x="34" y="490" class="body">Диагональ без скручивания колена</text><text x="34" y="518" class="body">и без скрещивания стоп</text>
+</g>
+<g transform="translate(70 720)">
+ <rect class="panel" width="800" height="520" rx="20"/>
+ <text x="34" y="50" class="kicker">F-21 / LEG TO HAND</text><text x="34" y="87" class="head">Нога — затем рука</text>
+ <text x="34" y="132" class="body">kamae → mae-geri → возврат стопы</text><text x="34" y="160" class="body">→ gyaku-zuki → выход</text>
+ <path class="route" d="M42 219H110L178 168L246 219L315 219"/><g><circle class="node" cx="42" cy="219" r="12"/><circle class="node" cx="110" cy="219" r="12"/><circle class="node" cx="178" cy="168" r="12"/><circle class="node" cx="246" cy="219" r="12"/><circle class="node" cx="315" cy="219" r="12"/></g>
+ <text x="34" y="270" class="small">Нога полностью возвращается под контроль</text><text x="34" y="300" class="small">до следующего ручного действия.</text>
+ <g transform="translate(565 485) scale(.74)"><use href="#personCore"/><use href="#guardArms"/></g>
+ <text x="34" y="461" class="kicker">КОНТРОЛЬ</text><text x="34" y="490" class="body">Равновесие · мягкая амплитуда</text><text x="34" y="518" class="body">· возврат до смены фазы</text>
+</g>
+<g transform="translate(930 720)">
+ <rect class="panel" width="800" height="520" rx="20"/>
+ <text x="34" y="50" class="kicker">F-36 / ANGLE CHANGE</text><text x="34" y="87" class="head">Смена угла и повторная опора</text>
+ <text x="34" y="132" class="body">kamae → kizami-zuki → диагональный шаг</text><text x="34" y="160" class="body">→ восстановление → gyaku-zuki → выход</text>
+ <path class="route" d="M42 219H112L175 174L246 174L315 126"/><g><circle class="node" cx="42" cy="219" r="12"/><circle class="node" cx="112" cy="219" r="12"/><circle class="node" cx="175" cy="174" r="12"/><circle class="node" cx="246" cy="174" r="12"/><circle class="node" cx="315" cy="126" r="12"/></g>
+ <text x="34" y="270" class="small">Новая линия не означает вращение на</text><text x="34" y="300" class="small">зафиксированной стопе.</text>
+ <g transform="translate(565 485) scale(.74)"><use href="#personCore"/><use href="#punchArm"/></g>
+ <text x="34" y="461" class="kicker">КОНТРОЛЬ</text><text x="34" y="490" class="body">Положение стоп и корпуса согласованы</text><text x="34" y="518" class="body">· движение можно остановить</text>
+</g>
+<text x="72" y="1300" class="small">Иллюстрации — концептуальные учебные положения, не эталон исполнения и не тактическая инструкция. Контактные варианты и сложные переходы требуют очной проверки преподавателем.</text>
+</svg>

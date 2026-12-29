@@ -1,0 +1,83 @@
+{
+  "schema": "noi.ui-tokens.v2",
+  "release": "1.5.2",
+  "name": "Noi Sovereign / Graphite & Champagne",
+  "color": {
+    "canvas": "#0A0A0C",
+    "surface": "#121214",
+    "surface_raised": "#19191C",
+    "surface_hover": "#252529",
+    "border": "#343438",
+    "border_emphasis": "#6B5A3A",
+    "text": "#ECE9E1",
+    "text_muted": "#E3DFD5",
+    "text_subtle": "#928D84",
+    "accent_primary": "#F7E5B7",
+    "accent_hover": "#FFE2A4",
+    "accent_ink": "#171512",
+    "signal_cyan": "#8DAEC0",
+    "state_success": "#84B99F",
+    "state_warning": "#D8A95D",
+    "state_pending": "#8DAEC0",
+    "state_error": "#E27C75",
+    "video_base": "#070709",
+    "shadow": "#030304",
+    "shadow_soft": "#08080A",
+    "focus": "#FFE2A4",
+    "selection": "#47391F",
+    "accent_metal": "#C5A059"
+  },
+  "metrics": {
+    "base_unit_px": 4,
+    "minimum_interaction_px": 44,
+    "chrome_hide_delay_ms": 2400,
+    "toast_lifetime_ms": 1800,
+    "hover_transition_ms": 120,
+    "panel_transition_ms": 180,
+    "minimum_spacing_px": 8,
+    "video_aspect_ratio": "source",
+    "timecode_font": "Consolas",
+    "body_font": "Segoe UI",
+    "major_grid_dp": 8,
+    "group_gap_dp": 16,
+    "tooltip_delay_ms": 400,
+    "critical_action_debounce_ms": 50
+  },
+  "layers": {
+    "base": "FFplay video surface only; owns decode presentation and source aspect ratio",
+    "overlay": "OSD, timecode preview, buffering and error announcements; never owns decode",
+    "control": "Transport, seek bar, volume, queue, inspector and menus; always independently focusable"
+  },
+  "playback_states": [
+    "error",
+    "buffering",
+    "paused",
+    "playing"
+  ],
+  "accessibility": {
+    "keyboard_order": [
+      "play_pause",
+      "seek",
+      "volume",
+      "settings"
+    ],
+    "focus_ring": true,
+    "reduced_motion_respected": true,
+    "high_contrast_variant": true,
+    "osd_contrast_backing": true
+  },
+  "motion": {
+    "enter": "ease-out",
+    "exit": "ease-in",
+    "interruption": "immediate-reverse",
+    "error_motion": "none",
+    "reduced_motion": "disable-nonessential-motion"
+  },
+  "volume": {
+    "control_domain": "perceptual-dB",
+    "minimum_db": -60,
+    "maximum_db": 0,
+    "engine_domain": "0..100-percent",
+    "mute_is_separate_control": true
+  }
+}

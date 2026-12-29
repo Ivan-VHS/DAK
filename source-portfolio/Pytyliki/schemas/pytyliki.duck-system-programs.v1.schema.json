@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Pytyliki/blob/main/schemas/pytyliki.duck-system-programs.v1.schema.json",
+  "title": "Pytyliki Duck system-program catalogue v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "operating_system",
+    "owner_repository",
+    "primary_language",
+    "source_contract",
+    "source_frontend",
+    "target",
+    "program_count",
+    "catalogue_maturity",
+    "distribution",
+    "shared_primitives",
+    "execution_policy",
+    "categories",
+    "forbidden_operations",
+    "programs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pytyliki.duck-system-programs.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "operating_system": {
+      "const": "Duck"
+    },
+    "owner_repository": {
+      "const": "Ivan-VHS/Pytyliki"
+    },
+    "primary_language": {
+      "const": "Pytyliki"
+    },
+    "source_contract": {
+      "const": "pytyliki.core.functions/v1"
+    },
+    "source_frontend": {
+      "type": "object",
+      "required": [
+        "revision",
+        "status",
+        "target",
+        "execution_supported",
+        "native_codegen_supported"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string"
+        },
+        "status": {
+          "const": "bounded_parser_and_type_effect_checker"
+        },
+        "target": {
+          "const": "x86_64"
+        },
+        "execution_supported": {
+          "const": false
+        },
+        "native_codegen_supported": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "architecture",
+        "abi",
+        "abi_status"
+      ],
+      "properties": {
+        "architecture": {
+          "const": "x86_64"
+        },
+        "abi": {
+          "const": "DABI64"
+        },
+        "abi_status": {
+          "const": "not_qualified_for_this_source_frontend"
+        }
+      },
+      "additionalProperties": false
+    },
+    "program_count": {
+      "const": 563
+    },
+    "catalogue_maturity": {
+      "const": "contract_catalogue"
+    },
+    "distribution": {
+      "type": "object",
+      "required": [
+        "mode",
+        "executable_artifacts",
+        "package_installation"
+      ],
+      "properties": {
+        "mode": {
+          "const": "catalogue_only"
+        },
+        "executable_artifacts": {
+          "const": false
+        },
+        "package_installation": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "shared_primitives": {
+      "type": "object",
+      "required": [
+        "source",
+        "function_count",
+        "validation",
+        "scope"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "function_count": {
+          "const": 16
+        },
+        "validation": {
+          "const": "pytyliki-source-check"
+        },
+        "scope": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution_policy": {
+      "type": "object",
+      "required": [
+        "default",
+        "capability_grants_are_authority",
+        "host_effects_enabled",
+        "privileged_device_access",
+        "mmio_write",
+        "dma_map",
+        "firmware_write",
+        "kernel_module_load",
+        "network_egress",
+        "require_target_qualified_backend",
+        "require_capability_broker",
+        "require_runtime_adapter"
+      ],
+      "properties": {
+        "default": {
+          "const": "deny"
+        },
+        "capability_grants_are_authority": {
+          "const": false
+        },
+        "host_effects_enabled": {
+          "const": false
+        },
+        "privileged_device_access": {
+          "const": false
+        },
+        "mmio_write": {
+          "const": false
+        },
+        "dma_map": {
+          "const": false
+        },
+        "firmware_write": {
+          "const": false
+        },
+        "kernel_module_load": {
+          "const": false
+        },
+        "network_egress": {
+          "const": false
+        },
+        "require_target_qualified_backend": {
+          "const": true
+        },
+        "require_capability_broker": {
+          "const": true
+        },
+        "require_runtime_adapter": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "program_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "program_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "forbidden_operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "programs": {
+      "type": "array",
+      "minItems": 563,
+      "maxItems": 563,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "display_name",
+          "category",
+          "purpose",
+          "required_capabilities",
+          "requested_effects",
+          "pytyliki_primitives",
+          "maturity",
+          "runtime_adapter",
+          "native_emission",
+          "execution_policy"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^duck\\.sys\\.[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "category": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 40
+          },
+          "required_capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "requested_effects": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "pytyliki_primitives": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "checked-arithmetic",
+                "bit-operations",
+                "memory-views",
+                "text-validation",
+                "capability-io",
+                "atomic-state",
+                "telemetry"
+              ]
+            }
+          },
+          "maturity": {
+            "const": "contract_only"
+          },
+          "runtime_adapter": {
+            "const": "not_connected"
+          },
+          "native_emission": {
+            "const": "not_available"
+          },
+          "execution_policy": {
+            "const": "deny"
+          }
+        }
+      }
+    },
+    "additionalProperties": false
+  }
+}

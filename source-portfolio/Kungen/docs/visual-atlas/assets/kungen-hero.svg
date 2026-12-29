@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="640" viewBox="0 0 1920 640" role="img" aria-labelledby="t d">
+<title id="t">KUNGEN — PRISM FIELD</title><desc id="d">A quiet editorial karate identity built from a dot field, open horizon, broken axis and restrained geometric facets. Practice remains central.</desc>
+<defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#F4F1E8" opacity=".22"/></pattern></defs>
+<rect width="1920" height="640" fill="#090909"/><rect width="1920" height="640" fill="url(#dots)"/>
+<path d="M0 0H1920V12H0Z" fill="#F1C400"/>
+<path d="M1010 0H1920V640H1010Z" fill="#090909" opacity=".35"/>
+<path d="M1190 110L1500 20L1720 210L1485 412Z" fill="#F1C400" opacity=".12"/>
+<path d="M1500 20L1810 70L1720 210Z" fill="#F4F1E8" opacity=".13"/>
+<path d="M1485 412L1720 210L1885 430L1630 570Z" fill="#F1C400" opacity=".1"/>
+<path d="M1180 500L1485 412L1630 570L1330 640Z" fill="#F4F1E8" opacity=".09"/>
+<path d="M1040 320H1880" stroke="#F1C400" stroke-width="2" opacity=".8"/>
+<path d="M1455 268V378M1438 323H1472" stroke="#F4F1E8" stroke-width="2"/>
+<g fill="#F4F1E8" font-family="Inter Tight,Inter,Arial,sans-serif">
+<text x="110" y="136" font-size="26" font-weight="800" letter-spacing="9" fill="#F1C400">OKINAWAN NEW-SCHOOL SHOTOKAN</text>
+<text x="100" y="315" font-size="174" font-weight="900" letter-spacing="-9">KUNGEN</text>
+<path d="M108 356H860" stroke="#F1C400" stroke-width="6"/>
+<text x="112" y="430" font-size="31" font-weight="700">КАРАТЭ · ПРАКТИКА · МЕТОД · ИССЛЕДОВАНИЕ</text>
+<text x="112" y="490" font-size="23" fill="#BFBAB0">Авторская учебная система. Практика важнее оформления.</text>
+<text x="112" y="560" font-family="JetBrains Mono,IBM Plex Mono,monospace" font-size="18" letter-spacing="5" fill="#BFBAB0">KIHON / KATA / BUNKAI / KUMITE</text>
+</g>
+<path d="M72 68V574M72 68H98M72 574H98" stroke="#F1C400" stroke-width="6"/>
+<path d="M110 596H840" stroke="#F4F1E8" stroke-opacity=".35"/>
+</svg>

@@ -1,0 +1,161 @@
+{
+  "schema": "ecosystem-foundation.profile.v1",
+  "version": 1,
+  "repository": {
+    "name": "OPlague",
+    "full_name": "Ivan-VHS/OPlague",
+    "kind": "Windows device, driver and package inspection workbench",
+    "subtitle": "Inventory · Inspect · Validate · Plan · Verify"
+  },
+  "ownership": {
+    "primary_owner": "OPlague",
+    "rule": "One canonical owner per subsystem; consumers use versioned adapters."
+  },
+  "media": {
+    "role": "device_backend_and_media_inspector",
+    "ownership": [
+      "Inspect codec/device-driver package metadata without executing payloads",
+      "Validate signatures, architecture, hashes and backend inventory",
+      "Produce media-device compatibility evidence"
+    ],
+    "consumes": [
+      "Media artifacts and adapter manifests from domain owners"
+    ],
+    "built_in_foundation_capabilities": [
+      "media-header-probe",
+      "integer-pcm-wav-decode",
+      "pcm16-wav-encode",
+      "bounded-linear-resampling",
+      "packet-timestamp-model",
+      "playback-transport-state-core"
+    ],
+    "host_required": [
+      "Live Plug and Play outside Windows",
+      "Codec decode/transcode",
+      "Driver changes without elevation and explicit confirmation"
+    ],
+    "honesty_rule": "PCM WAV is the only built-in codec path; other codecs, containers, muxing and physical output require installed, conformance-tested host adapters."
+  },
+  "cross_platform": {
+    "foundation_targets": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "product_targets": {
+      "Windows": "live device-management adapter",
+      "Linux": "offline package and manifest inspection",
+      "macOS": "offline package and manifest inspection"
+    }
+  },
+  "subsystems": [
+    {
+      "id": "inventory",
+      "title": "Device inventory",
+      "domain": "platform"
+    },
+    {
+      "id": "inspection",
+      "title": "Package inspector",
+      "domain": "analysis"
+    },
+    {
+      "id": "matching",
+      "title": "Validation and matching",
+      "domain": "security"
+    },
+    {
+      "id": "transactions",
+      "title": "Transaction planner",
+      "domain": "security"
+    },
+    {
+      "id": "media_drivers",
+      "title": "Media backend inventory",
+      "domain": "media"
+    },
+    {
+      "id": "workbench",
+      "title": "Windows Workbench",
+      "domain": "ui"
+    }
+  ],
+  "main_functions": [
+    {
+      "id": "inventory",
+      "action": "Inventory devices",
+      "status": "declared-contract"
+    },
+    {
+      "id": "inspect_package",
+      "action": "Inspect packages",
+      "status": "declared-contract"
+    },
+    {
+      "id": "validate_driver",
+      "action": "Validate driver evidence",
+      "status": "declared-contract"
+    },
+    {
+      "id": "probe_media_backend",
+      "action": "Inspect media backend",
+      "status": "declared-contract"
+    },
+    {
+      "id": "plan_change",
+      "action": "Prepare expiring change plan",
+      "status": "declared-contract"
+    },
+    {
+      "id": "verify_change",
+      "action": "Verify authorized change",
+      "status": "declared-contract"
+    }
+  ],
+  "integrations": [
+    "Duck owns OS media-service lifecycle.",
+    "OPlague owns supported host-driver inspection.",
+    "Reaper owns language and toolchain services."
+  ],
+  "verification": {
+    "build_or_check": [
+      "make check"
+    ],
+    "foundation_tests": "python -m unittest discover -s ecosystem-foundation/tests -v"
+  },
+  "observability": {
+    "enabled": false,
+    "mode": "local",
+    "file": ".ecosystem-foundation/events.jsonl",
+    "collect_source_contents": false,
+    "network_export": false
+  },
+  "analysis": {
+    "exclude_dirs": [
+      "vendor",
+      "generated",
+      "artifacts",
+      "coverage",
+      "CMakeFiles"
+    ],
+    "max_files": 30000,
+    "max_file_bytes": 8388608
+  },
+  "improvement_policy": {
+    "default": "preview-only",
+    "apply_requires_explicit_flag": true,
+    "backup_directory": ".ecosystem-foundation/backups",
+    "safe_extensions": [
+      ".json",
+      ".md",
+      ".txt",
+      ".toml",
+      ".yaml",
+      ".yml",
+      ".ini",
+      ".cfg"
+    ],
+    "source_code_rewrite": "disabled-without-native-parser-and-formatter",
+    "automatic_merge": "forbidden"
+  }
+}

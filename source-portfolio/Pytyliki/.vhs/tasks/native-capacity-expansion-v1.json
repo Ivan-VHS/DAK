@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-capacity-expansion-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "pytyliki"
+  ],
+  "rationale": "Remove arbitrary resource-catalogue and planning ceilings while preserving native ABI widths, hardware address bounds and overflow safety."
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="kungen-dojo-seal-title kungen-dojo-seal-desc">
+<title id="kungen-dojo-seal-title">kungen dojo seal visual atmosphere</title>
+<desc id="kungen-dojo-seal-desc">Original layered vector atmosphere with gradients, fine technical geometry and controlled luminous accents.</desc>
+
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#090A0C"/><stop offset="1" stop-color="#171A1D"/></linearGradient><radialGradient id="seal"><stop stop-color="#FFC714" stop-opacity=".22"/><stop offset="1" stop-color="#FFC714" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#bg)"/><ellipse cx="1200" cy="360" rx="500" ry="420" fill="url(#seal)"/>
+<g fill="none" stroke-linecap="round"><circle cx="1210" cy="355" r="285" stroke="#FFC714" stroke-opacity=".42" stroke-width="8"/><circle cx="1210" cy="355" r="246" stroke="#E8EAE5" stroke-opacity=".18" stroke-width="2"/><circle cx="1210" cy="355" r="195" stroke="#FFC714" stroke-opacity=".18" stroke-width="2"/><path d="M990 520C1030 270 1260 160 1435 260C1510 305 1515 410 1460 510" stroke="#E8EAE5" stroke-opacity=".46" stroke-width="18"/><path d="M1050 200C1170 310 1215 420 1325 520" stroke="#FFC714" stroke-opacity=".66" stroke-width="6"/><path d="M920 640L1450 70M950 720L1520 150" stroke="#E8EAE5" stroke-opacity=".12" stroke-width="2"/></g>
+<g stroke="#FFC714" stroke-opacity=".35"><path d="M0 760H1600M0 805H1600" stroke-width="2"/><path d="M1120 700V880M1170 700V880M1220 700V880M1270 700V880" stroke-width="2"/></g>
+</svg>

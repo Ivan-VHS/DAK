@@ -1,0 +1,9 @@
+id	state	implementation	verification	evidence	next_action_or_blocker
+realization-gate	IMPLEMENTED	tools/realization_gate.c	tools/realization_gate.c	.github/workflows/realization-audit.yml	Await green audit CI on this branch before promoting to VERIFIED
+repo-inventory-completeness	BLOCKED	-	-	README.md	Exhaustively reconcile roadmaps feature catalogues public APIs exported symbols and tests; bootstrap list is not complete
+embedded-workbench	PARTIAL	-	-	docs/FEATURES.md	Complete remaining embedded workbench slices; reference contracts and fake backend do not imply physical device support
+machine-language-frameworks	DECLARED	-	-	docs/FEATURES.md	Implement invocation parsing and execution for the framework descriptors with positive and negative conformance tests
+semantic-hardware-compiler	PARTIAL	-	-	docs/FEATURES.md	Complete semantic lowering and runtime behavior; declarative MMIO IR is not physical hardware execution
+systemarray-evaluation	PARTIAL	-	-	README.md	Add overload resolution and executable evaluation; current syntax and metadata registry are not an evaluator
+offline-audio-analysis	PARTIAL	-	-	README.md	Complete documented audio path only after defining missing shipped formats and end-to-end verification
+physical-mmio-dma	BLOCKED	-	-	README.md	Requires a separately qualified privileged platform backend and hardware tests; reference models remain non-hardware

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900" role="img" aria-labelledby="t d">
+<title id="t">KUNGEN visual badge set</title><desc id="d">A sheet of reusable black, ivory and yellow labels for KUNGEN documentation.</desc>
+<rect width="1800" height="900" fill="#090909"/><path d="M0 0H1800V12H0Z" fill="#F1C400"/><g font-family="Inter,Arial,sans-serif">
+<text x="70" y="80" fill="#F1C400" font-size="22" font-weight="800" letter-spacing="5">KUNGEN / IDENTITY KIT</text><text x="70" y="145" fill="#F4F1E8" font-size="54" font-weight="900">БЕЙДЖИ И МАРКЕРЫ</text>
+<g fill="#151515" stroke="#F1C400" stroke-width="3">
+<rect x="70" y="220" width="500" height="130" rx="20"/><rect x="650" y="220" width="500" height="130" rx="20"/><rect x="1230" y="220" width="500" height="130" rx="20"/>
+<rect x="70" y="410" width="500" height="130" rx="20"/><rect x="650" y="410" width="500" height="130" rx="20"/><rect x="1230" y="410" width="500" height="130" rx="20"/>
+<rect x="70" y="600" width="500" height="130" rx="20"/><rect x="650" y="600" width="500" height="130" rx="20"/><rect x="1230" y="600" width="500" height="130" rx="20"/>
+</g>
+<g fill="#F1C400" font-size="25" font-weight="900">
+<text x="320" y="275" text-anchor="middle">KUNGEN / KARATE-DŌ</text><text x="900" y="275" text-anchor="middle">KIHON · KATA · BUNKAI</text><text x="1480" y="275" text-anchor="middle">AUTHORIAL METHOD</text>
+<text x="320" y="465" text-anchor="middle">VISUAL ATLAS</text><text x="900" y="465" text-anchor="middle">PRACTICE NOTES</text><text x="1480" y="465" text-anchor="middle">SOURCE-AWARE RESEARCH</text>
+<text x="320" y="655" text-anchor="middle">SAFETY BOUNDARIES</text><text x="900" y="655" text-anchor="middle">MARKDOWN HANDBOOK</text><text x="1480" y="655" text-anchor="middle">OFFLINE BUILD</text>
+</g>
+<g fill="#BDBAB1" font-size="18"><text x="320" y="315" text-anchor="middle">Core school identity</text><text x="900" y="315" text-anchor="middle">Traditional learning axis</text><text x="1480" y="315" text-anchor="middle">KUNGEN-created models</text><text x="320" y="505" text-anchor="middle">Diagrams and visual guides</text><text x="900" y="505" text-anchor="middle">Observations, not invented results</text><text x="1480" y="505" text-anchor="middle">History, evidence and context</text><text x="320" y="695" text-anchor="middle">Consent, control and supervision</text><text x="900" y="695" text-anchor="middle">Canonical source material</text><text x="1480" y="695" text-anchor="middle">Build from the repository source</text></g>
+<text x="70" y="820" font-size="18" fill="#9F9A90">Neutral descriptive labels only — no invented percentages, certification, coverage or release status.</text></g><rect y="888" width="1800" height="12" fill="#F1C400"/></svg>

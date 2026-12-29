@@ -1,0 +1,155 @@
+site_name: Kungen — учебник школы
+site_description: Методика, философия и справочник авторской системы карате Kungen
+site_url: https://ivan-vhs.github.io/Kungen/
+repo_url: https://github.com/Ivan-VHS/Kungen
+repo_name: Ivan-VHS/Kungen
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+strict: true
+exclude_docs: |
+  README.md
+
+theme:
+  name: material
+  language: ru
+  font: false
+  logo: assets/identity/kungen-mark.svg
+  favicon: assets/identity/kungen-mark.svg
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.path
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: purple
+      accent: indigo
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: deep orange
+
+plugins:
+  - search:
+      lang:
+        - ru
+        - en
+  - offline:
+      enabled: !ENV [OFFLINE, false]
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+
+extra_css:
+  - assets/css/kungen.css
+  - assets/css/kungen-editorial-polish.css
+extra:
+  generator: false
+
+nav:
+  - Об учебнике: index.md
+  - Школа:
+      - Ядро — нео-модерн окинавский Shotokan: method/okinawan-new-school-shotokan.md
+      - Идентичность Kungen: school/identity.md
+      - Додзё-кун: school/dojo-kun.md
+      - Plague Flyte — единый стандарт качества KUNGEN: school/plague-flyte-standard.md
+      - "Архив: THE QUIET FORM": school/quiet-form-standard.md
+      - "Архив: SHIN-GI-TAI": school/shin-gi-tai-standard.md
+      - Пятиосие KUNGEN: school/five-functional-pillars.md
+      - Историческая основа: school/history.md
+  - Айдентика:
+      - Визуальная система: design/visual-identity.md
+      - System Specification v2.0: design/brand-system-spec-v2.md
+      - KUNGEN QUIET PRISM: design/kungen-quiet-prism.md
+      - Редакционная архитектура: design/editorial-and-graphic-applications.md
+      - Семиузор KUNGEN: design/kungen-semiuzor-editorial-system.md
+      - Архив QUIET PRISM: design/kungen-quiet-prism-archive.md
+      - Archive — System Specification v1.0: design/brand-system-spec-v1.md
+  - Метод:
+      - Полная методология Kungen: method/core-methodology.md
+      - Архитектура системы: method/architecture.md
+      - Каталог одиночных техник: method/technique-library.md
+      - Единый стандарт Kihon и Renkei: method/technique-system.md
+      - Визуальный атлас техники и связок: method/visual-technique-atlas.md
+      - Ката и bunkai: method/kata-and-bunkai.md
+      - "Архив: прежнее название Renkei": method/feathers.md
+      - Каталог 100 связок Renkei: method/combination-catalog.md
+      - Kuse: method/kuse.md
+      - Maai, taisabaki и инициатива: method/maai-and-initiative.md
+      - Адаптивное тайдзюцу: method/adaptive-taijutsu.md
+      - Selective Combat Synthesis: method/selective-combat-synthesis.md
+      - Сравнительный анализ 150 боевых систем: research/comparative-martial-arts-150.md
+      - Девять функциональных профилей KUNGEN: method/nine-functional-profiles.md
+      - KUNGEN-18 — принципы: method/kungen-18-principles.md
+      - KUNGEN-18 — 36 учебных форм: method/kungen-18-forms.md
+      - Пять предельных условий KUNGEN: method/five-boundary-conditions.md
+      - Десять осей качества: method/ten-quality-axes.md
+      - Метод бамбука: method/bamboo-principle.md
+      - Контур мягкой силы KUNGEN: method/soft-power-contour.md
+      - Plague Flyte — средняя дистанция и комментарии: method/plague-flyte-midrange.md
+      - Torikomu: method/torikomu.md
+      - Motaseta: method/motaseta.md
+      - Кумитэ: method/kumite.md
+      - Kumite — ритм-контур и опорное давление: method/kumite-pressure-rhythm.md
+      - «Кромка океана» и хвойная тропа: method/shoreline-and-conifer.md
+      - Контур решимости: method/resolve-control.md
+  - Философия:
+      - Mono no aware: philosophy/mono-no-aware.md
+  - Практика:
+      - Домашняя практика и безопасность: practice/home-practice.md
+      - Практический комплекс: practice/practical-complex.md
+  - Операционная практика:
+      - Обзор: operations/index.md
+      - Проектирование занятия: operations/lesson-design.md
+      - Библиотека учебных форматов: operations/lesson-pattern-library.md
+      - Оценка и качество обучения: operations/assessment-and-quality.md
+      - Редакционный конвейер: operations/editorial-release-workflow.md
+  - Учебная карта:
+      - Порядок освоения: curriculum/learning-map.md
+      - Годовая программа на 52 недели: curriculum/annual-program.md
+      - KUNGEN-18 — цикл на 18 недель: curriculum/kungen-18-week-cycle.md
+      - Вводный цикл на 12 недель: curriculum/12-week-plan.md
+  - Управление и признание:
+      - Обзор и текущий статус: recognition/index.md
+      - Дорожная карта признания: recognition/recognition-roadmap.md
+      - Матрица доказательств: recognition/conformance-matrix.md
+      - Устав управления: governance/governance-charter.md
+      - Управление изменениями: governance/change-control.md
+      - Каркас правил соревнований: rules/competition-framework.md
+      - Безопасность и safeguarding: safety/safeguarding.md
+      - Компетенции инструкторов и судей: education/competency-framework.md
+  - Спортивный контур — проект внутренних пилотов:
+      - Обзор и ограничения допуска: sport/index.md
+      - Регламент пилотных мероприятий: sport/competition-regulations.md
+      - Протоколы судейства: sport/judging-protocols.md
+      - Протесты и апелляции: sport/protests-and-appeals.md
+      - Независимая медицинская экспертиза: sport/medical-independent-review.md
+      - Формы и приложения: sport/competition-forms.md
+      - Проверка пилотных мероприятий: sport/event-validation.md
+      - Безопасность и safeguarding: sport/safety-and-safeguarding.md
+      - Компетенции тренеров и судей: sport/coach-and-judge-accreditation.md
+      - Управление спортивными документами: sport/document-control.md
+      - Матрица готовности: sport/readiness-matrix.md
+      - Программа развития: sport/development-program.md
+      - Нормативные источники: sport/references-and-basis.md
+      - Рамка правил — обоснование: sport/competition-rules-framework.md
+      - Правовой обзор и резервный маршрут: sport/ukraine-recognition-roadmap.md
+  - Справочник:
+      - Стандарт авторской номенклатуры: reference/naming-standard.md
+      - Глоссарий: reference/glossary.md
+      - Стандарт редакции: reference/editorial-standard.md
+      - Единый стандарт документации: UNIFIED_DOCUMENTATION_STANDARD.md
+      - Контроль документации: DOCUMENTATION_CONTROL.md
+      - Стандарт уплотнения документации: DOCUMENTATION_COMPRESSION_STANDARD.md
+      - Источники: reference/sources.md
+      - Интеграция материалов: reference/material-integration.md

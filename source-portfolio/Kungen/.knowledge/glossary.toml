@@ -1,0 +1,25 @@
+schema_version = 1
+
+[terms.kihon]
+name = "Kihon"
+definition = "Fundamental technique and movement study within the school's training structure."
+
+[terms.kata]
+name = "Kata"
+definition = "A formal sequence used to study form, rhythm and principles, with interpretation developed through bunkai."
+
+[terms.kumite]
+name = "Kumite"
+definition = "Partner practice with explicit progression, control and the applicable safety requirements."
+
+[terms.feathers]
+name = "Feathers"
+definition = "Kungen's authorial combination format: compact, selected sequences organized around a clear training line."
+
+[terms.torikomu]
+name = "Torikomu"
+definition = "Kungen's authorial system for steps, foot placement and weight transfer."
+
+[terms.motaseta]
+name = "Motaseta"
+definition = "Kungen's authorial area for throwing culture, falling skills and supervised partner practice."

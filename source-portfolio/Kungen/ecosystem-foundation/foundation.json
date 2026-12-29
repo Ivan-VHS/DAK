@@ -1,0 +1,162 @@
+{
+  "schema": "ecosystem-foundation.profile.v1",
+  "version": 1,
+  "repository": {
+    "name": "Kungen",
+    "full_name": "Ivan-VHS/Kungen",
+    "kind": "Karate learning handbook and digital reference library",
+    "subtitle": "Method · Curriculum · Practice · Reflect · Publish"
+  },
+  "ownership": {
+    "primary_owner": "Kungen",
+    "rule": "One canonical owner per subsystem; consumers use versioned adapters."
+  },
+  "media": {
+    "role": "handbook_asset_validation_consumer",
+    "ownership": [
+      "Validate image/audio/video metadata and file integrity for offline handbook builds",
+      "Track captions, source attribution, format and accessibility metadata",
+      "Publish static/offline media assets without requiring live streaming"
+    ],
+    "consumes": [
+      "Approved media artifacts, manifests and host-backend declarations"
+    ],
+    "built_in_foundation_capabilities": [
+      "media-header-probe",
+      "integer-pcm-wav-decode",
+      "pcm16-wav-encode",
+      "bounded-linear-resampling",
+      "packet-timestamp-model",
+      "playback-transport-state-core"
+    ],
+    "host_required": [
+      "Primary codec/DSP implementation",
+      "Infer technical fighting claims solely from video",
+      "Remote collection of learner activity"
+    ],
+    "honesty_rule": "PCM WAV is the only built-in codec path; other codecs, containers, muxing and physical output require installed, conformance-tested host adapters."
+  },
+  "cross_platform": {
+    "foundation_targets": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "product_targets": {
+      "Windows": "offline handbook and media review",
+      "Linux": "offline handbook and media review",
+      "macOS": "offline handbook and media review"
+    }
+  },
+  "subsystems": [
+    {
+      "id": "method",
+      "title": "Core methodology",
+      "domain": "content"
+    },
+    {
+      "id": "curriculum",
+      "title": "Learning map",
+      "domain": "content"
+    },
+    {
+      "id": "techniques",
+      "title": "Technique references",
+      "domain": "content"
+    },
+    {
+      "id": "safety",
+      "title": "Safeguarding",
+      "domain": "security"
+    },
+    {
+      "id": "asset_pipeline",
+      "title": "Handbook asset pipeline",
+      "domain": "media"
+    },
+    {
+      "id": "handbook",
+      "title": "Offline handbook",
+      "domain": "publishing"
+    }
+  ],
+  "main_functions": [
+    {
+      "id": "catalog_asset",
+      "action": "Catalog learning asset",
+      "status": "declared-contract"
+    },
+    {
+      "id": "validate_media",
+      "action": "Validate media package",
+      "status": "declared-contract"
+    },
+    {
+      "id": "attach_caption",
+      "action": "Attach captions/transcript",
+      "status": "declared-contract"
+    },
+    {
+      "id": "build_handbook",
+      "action": "Build offline handbook",
+      "status": "declared-contract"
+    },
+    {
+      "id": "review_safety",
+      "action": "Review practice material",
+      "status": "declared-contract"
+    },
+    {
+      "id": "analyze_project",
+      "action": "Analyze library structure",
+      "status": "declared-contract"
+    }
+  ],
+  "integrations": [
+    "VentuSample may supply audio references; Kungen owns educational context and asset attribution.",
+    "DIND remains separate production tooling; learner analytics are not exported by default.",
+    "Published instructional media does not establish certification or historical provenance."
+  ],
+  "verification": {
+    "build_or_check": [
+      "python -m pip install -r requirements.txt",
+      "python tools/build_offline.py"
+    ],
+    "foundation_tests": "python -m unittest discover -s ecosystem-foundation/tests -v"
+  },
+  "observability": {
+    "enabled": false,
+    "mode": "local",
+    "file": ".ecosystem-foundation/events.jsonl",
+    "collect_source_contents": false,
+    "network_export": false
+  },
+  "analysis": {
+    "exclude_dirs": [
+      "vendor",
+      "generated",
+      "artifacts",
+      "coverage",
+      "CMakeFiles"
+    ],
+    "max_files": 30000,
+    "max_file_bytes": 8388608
+  },
+  "improvement_policy": {
+    "default": "preview-only",
+    "apply_requires_explicit_flag": true,
+    "backup_directory": ".ecosystem-foundation/backups",
+    "safe_extensions": [
+      ".json",
+      ".md",
+      ".txt",
+      ".toml",
+      ".yaml",
+      ".yml",
+      ".ini",
+      ".cfg"
+    ],
+    "source_code_rewrite": "disabled-without-native-parser-and-formatter",
+    "automatic_merge": "forbidden"
+  }
+}

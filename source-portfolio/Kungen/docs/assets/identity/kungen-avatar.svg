@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN avatar</title>
+  <desc id="desc">A square Raven Black avatar with the unchanged Kungen primary mark in Porcelain White.</desc>
+  <rect width="512" height="512" fill="#111116"/>
+  <g transform="translate(160 64) scale(2)" fill="none" stroke="#F6F5F2" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M14 16 H82 V176 H14" stroke-width="4"/>
+    <path d="M14 16 V176" stroke-width="12"/>
+    <path d="M66 57 A21 21 0 1 0 66 87" stroke-width="4"/>
+    <path d="M29 124 L66 87" stroke-width="4"/>
+  </g>
+</svg>

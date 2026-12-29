@@ -1,0 +1,80 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/mora-window-profile.v1.schema.json",
+  "schema": "mora.window-profile.v1",
+  "version": 1,
+  "id": "kaskad",
+  "project": "Ivan-VHS/Kaskad",
+  "surface_mode": "panel_only",
+  "windowing": {
+    "owner": "mora_panel_host",
+    "window_title": "Kaskad Research Atlas",
+    "placement": "embedded_panel",
+    "multiple_instances": false,
+    "floating_panels": false,
+    "focus": "panel_focus",
+    "drag": "host_panel_reorder",
+    "constrain_to_work_area": true,
+    "close": "hide_panel_preserve_context",
+    "minimize": "not_applicable",
+    "restore": "restore_last_context"
+  },
+  "composition": {
+    "header_context": [
+      "research programme",
+      "source revision",
+      "evidence class",
+      "claim status"
+    ],
+    "navigation": [
+      "Programmes",
+      "Definitions",
+      "Claims",
+      "Proofs",
+      "Dependencies",
+      "Counterexamples",
+      "Evidence"
+    ],
+    "primary_view": "read-only research atlas with selectable formulas, definitions and proof references",
+    "context_panel": "assumptions, dependencies, provenance, source revision and evidence classification",
+    "footer_actions": [
+      "open canonical source",
+      "copy stable claim reference",
+      "compare evidence provenance"
+    ],
+    "filter_chips": [
+      "programme",
+      "claim status",
+      "evidence class",
+      "source revision"
+    ],
+    "floating_preview": "optional proof or counterexample reference; content remains selectable",
+    "dock_actions": [
+      "Research Atlas",
+      "Claims",
+      "Proofs",
+      "Evidence"
+    ]
+  },
+  "appearance": {
+    "theme_source": "MORA_THEME_MODE",
+    "inherits_shell_tokens": true,
+    "material_style": "warm_matte",
+    "canvas_reference": "#E6DFD3",
+    "text_reference": "#2B2B2B",
+    "accent_reference": "#A83232",
+    "glass_policy": "avoid_translucency"
+  },
+  "policy": {
+    "local_only": true,
+    "no_hidden_polling": true,
+    "no_auto_execution": true,
+    "privileged_operations": false,
+    "confirmation": "not_applicable_read_only",
+    "writes": "read_only",
+    "data_owner": "Kaskad canonical definitions, proofs, claims and evidence registries"
+  },
+  "maturity": {
+    "status": "specified",
+    "verification_status": "not_run"
+  }
+}

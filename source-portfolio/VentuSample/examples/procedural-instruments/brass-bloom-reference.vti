@@ -1,0 +1,20 @@
+VENTU_INSTRUMENT_V1
+id=brass-bloom-reference
+name=Brass Bloom
+family=brass
+partials=18
+inharmonicity=0.0018
+spectral_tilt=0.62
+attack_ms=18
+decay_ms=780
+sustain=0.68
+release_ms=540
+transient=0.16
+noise=0.019
+body=0.48
+breath=0.022
+vibrato_cents=4.2
+vibrato_hz=4.7
+drift_cents=2.8
+detune_cents=6
+stereo_spread=0.52

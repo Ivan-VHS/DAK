@@ -1,0 +1,459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/computational-evidence-envelope.v1.schema.json",
+  "title": "Kaskad Computational Evidence Envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "run_id",
+    "model",
+    "inputs",
+    "result",
+    "evidence",
+    "precision",
+    "provenance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "kaskad.computational-evidence-envelope.v1"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "example_only": {
+      "type": "boolean"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "$ref": "#/$defs/model"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/measurement"
+      }
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidence"
+    },
+    "precision": {
+      "$ref": "#/$defs/precision"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "source_revision"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "revision"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "unit",
+        "dimension",
+        "source",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "value": {
+          "$ref": "#/$defs/uncertain_value"
+        }
+      }
+    },
+    "uncertain_value": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/exact"
+        },
+        {
+          "$ref": "#/$defs/interval"
+        },
+        {
+          "$ref": "#/$defs/distribution"
+        }
+      ]
+    },
+    "exact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "decimal"
+      ],
+      "properties": {
+        "kind": {
+          "const": "exact"
+        },
+        "decimal": {
+          "type": "string",
+          "pattern": "^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$"
+        }
+      }
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "lower",
+        "upper",
+        "semantics"
+      ],
+      "properties": {
+        "kind": {
+          "const": "interval"
+        },
+        "lower": {
+          "type": "number"
+        },
+        "upper": {
+          "type": "number"
+        },
+        "semantics": {
+          "enum": [
+            "guaranteed_bound",
+            "confidence",
+            "credible",
+            "prediction",
+            "tolerance_coverage"
+          ]
+        },
+        "level": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "family",
+        "parameters",
+        "assumptions",
+        "dependence"
+      ],
+      "properties": {
+        "kind": {
+          "const": "distribution"
+        },
+        "family": {
+          "enum": [
+            "normal",
+            "uniform",
+            "lognormal",
+            "bernoulli",
+            "binomial",
+            "poisson",
+            "empirical",
+            "custom"
+          ]
+        },
+        "parameters": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dependence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "independent",
+                "dependent",
+                "unspecified"
+              ]
+            },
+            "model": {
+              "type": "string"
+            },
+            "group_id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "unit",
+        "dimension",
+        "value",
+        "decision"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "$ref": "#/$defs/uncertain_value"
+        },
+        "decision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "rule",
+            "reason"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "accepted",
+                "review_required",
+                "rejected",
+                "not_evaluated"
+              ]
+            },
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "claim_status"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "exact_computation",
+            "finite_exhaustive_verification",
+            "numerical_approximation",
+            "computational_observation",
+            "empirical_observation",
+            "heuristic",
+            "mathematical_proof"
+          ]
+        },
+        "claim_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "precision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "maximum_evaluations",
+        "actual_evaluations",
+        "termination"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "rough",
+            "standard",
+            "critical",
+            "custom"
+          ]
+        },
+        "requested_absolute_error": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "requested_relative_error": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maximum_evaluations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "actual_evaluations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "termination": {
+          "enum": [
+            "certified",
+            "converged",
+            "budget_exhausted",
+            "not_executed",
+            "failed"
+          ]
+        },
+        "error_bound": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "prng": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_revision",
+        "created_at",
+        "algorithm",
+        "parent_nodes"
+      ],
+      "properties": {
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dataset_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "algorithm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "parent_nodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

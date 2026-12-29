@@ -1,0 +1,39 @@
+{
+  "schema": "vhs.reciprocal-evolution.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kungen",
+  "canonical_policy": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+  "local_policy": "docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+  "language_owner": "none; Reaper-only-if-executable-tooling-is-needed",
+  "language_maturity": "not_applicable",
+  "reciprocal_directions": [
+    "repository_to_language",
+    "language_to_repository"
+  ],
+  "task_policy": "mandatory_assess_and_distill",
+  "evolution_policy": "when_a_missing_language_capability_blocks_sound_native_implementation_evolve_the_owning_language_in_the_same_task_where_feasible",
+  "repository_to_language": [
+    "Stable curriculum structures, method constraints and recognition criteria may inform Reaper validation tools only when a concrete executable workflow is needed.",
+    "Human judgment, technique interpretation and pedagogical rationale remain authored domain material."
+  ],
+  "language_to_repository": [
+    "Mature Reaper validation or structured-content tooling may support curriculum consistency, versioned references and repeatable editorial workflows.",
+    "Do not turn the method itself into an automated combat or grading engine."
+  ],
+  "preservation": [
+    "Do not invent a Kungen DSL, manufacture code targets or convert instructional prose into executable rules.",
+    "Preserve human review, safeguarding, source attribution and distinction between authorial synthesis and historical lineage.",
+    "No executable-language migration is required for this content-first repository."
+  ],
+  "transfer_gates": [
+    "single_owner",
+    "purpose_fit",
+    "maturity_evidence",
+    "compatibility",
+    "versioned_peer_contract_when_cross_repository",
+    "bounded_effects",
+    "positive_negative_boundary_tests",
+    "migration_parity"
+  ],
+  "no_transfer_policy": "record_reason; do_not_invent_a_language_or_duplicate_ownership"
+}

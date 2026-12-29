@@ -1,0 +1,379 @@
+name: VentuSample Windows Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact vX.Y.Z tag to package; it must match the selected workflow ref
+        required: true
+        type: string
+      confirm_release:
+        description: Approve building a release candidate and creating a draft GitHub Release
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ventusample-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Build and verify Windows x64 distribution
+    runs-on: windows-2022
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Checkout the selected release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Validate release tag and explicit confirmation
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+          CONFIRM_RELEASE: ${{ inputs.confirm_release || false }}
+        run: |
+          if ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch" -and $env:CONFIRM_RELEASE -ne "true") {
+            throw "Manual release dispatch requires explicit confirm_release=true."
+          }
+          if ($env:GITHUB_REF_TYPE -ne "tag") {
+            throw "Release workflow must run from a Git tag, not a branch."
+          }
+          if ($env:GITHUB_REF_NAME -ne $env:RELEASE_VERSION) {
+            throw "The supplied version must exactly match the selected tag."
+          }
+          if ($env:RELEASE_VERSION -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$') {
+            throw "Version must use a v-prefixed semantic version."
+          }
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
+
+      - name: Install Qt 6 Widgets
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06
+        with:
+          version: '6.8.3'
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          cache: true
+
+      - name: Configure, build and run native tests
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64 -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed." }
+          cmake --build build --config Release --parallel 2
+          if ($LASTEXITCODE -ne 0) { throw "Native build failed." }
+          ctest --test-dir build -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw "CTest failed." }
+
+      - name: Test release manifest generator
+        shell: pwsh
+        run: python -m unittest discover -s tests -p "test_release_manifest.py" -v
+
+      - name: Stage application and Qt runtime dependencies
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          windeployqt --release --compiler-runtime --dir package build/Release/VentuSample.exe
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed." }
+          Copy-Item build/Release/VentuSample.exe package/VentuSample.exe -Force
+          Copy-Item README.md package/README.md
+          Copy-Item LICENSE package/LICENSE
+          New-Item -ItemType Directory -Force -Path package/schemas | Out-Null
+          Copy-Item schemas/ventusample.pack.v1.schema.json package/schemas/
+          Copy-Item schemas/ventusample.pack.v2.schema.json package/schemas/
+          Copy-Item schemas/ventusample.preset.v1.schema.json package/schemas/
+
+      - name: Generate release provenance manifest
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          python tools/create_release_manifest.py --package-dir package --version "$env:RELEASE_VERSION" --commit "$env:SOURCE_COMMIT" --platform windows-x64 --compiler "MSVC 2022" --qt-version "6.8.3"
+          if ($LASTEXITCODE -ne 0) { throw "Release manifest generation failed." }
+
+      - name: Install JSON Schema validator
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check jsonschema
+
+      - name: Validate release manifest against schema
+        shell: pwsh
+        run: |
+          python -c "import json, pathlib, jsonschema; schema=json.loads(pathlib.Path('schemas/ventusample.release.v1.schema.json').read_text(encoding='utf-8')); manifest=json.loads(pathlib.Path('package/release-manifest.json').read_text(encoding='utf-8')); jsonschema.validate(manifest, schema)"
+          if ($LASTEXITCODE -ne 0) { throw "Release manifest schema validation failed." }
+
+      - name: Smoke-test packaged desktop executable without an audio device
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = "offscreen"
+          & "build/Release/VentuSample.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "VentuSample desktop self-test failed." }
+
+      - name: Create release archive and checksum
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          Compress-Archive -Path package/* -DestinationPath VentuSample-windows-x64.zip -Force
+          $hash = (Get-FileHash VentuSample-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  VentuSample-windows-x64.zip" | Set-Content -Encoding ascii SHA256SUMS.txt
+
+      - name: Attest Windows release archive
+        uses: actions/attest@v4
+        with:
+          subject-path: VentuSample-windows-x64.zip
+      - name: Verify archive checksum
+        shell: pwsh
+        run: |
+          $expected = (Get-Content SHA256SUMS.txt).Split(' ')[0]
+          $actual = (Get-FileHash VentuSample-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Release archive checksum mismatch." }
+          choco install innosetup --no-progress --yes
+          $appVersion = $env:RELEASE_VERSION.TrimStart("v")
+          $sourceRoot = (Resolve-Path "package").Path
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe" }
+          $outputRoot = Join-Path $PWD "dist/installer"
+          New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
+          & $iscc "/DOutputDir=$outputRoot" "/DAppVersion=$appVersion" "/DAppSourceDir=$sourceRoot" "/DMainExecutable=VentuSample.exe" "packaging/windows/installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer compilation failed." }
+
+      - name: Upload verified release candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ventusample-windows-x64-release
+          path: |
+            VentuSample-windows-x64.zip
+            SHA256SUMS.txt
+            dist/installer/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+
+  build-linux:
+    name: Build and package VentuSample Linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install native Qt and AppImage build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build libgl1-mesa-dev libegl1-mesa-dev libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libx11-xcb-dev libxcb-cursor-dev libxcb-icccm4-dev libxcb-keysyms1-dev libxcb-randr0-dev libxcb-xinerama0-dev libxcb-xkb-dev libxcb-sync-dev libxcb-image0-dev libxcb-util-dev libxcb-xinput-dev libxcb-xfixes0-dev fuse3 file patchelf wget
+      - name: Install pinned Qt 6 Widgets toolchain
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: "6.8.3"
+          host: linux
+          target: desktop
+          arch: gcc_64
+          cache: true
+      - name: Configure, build and test native C++20 desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+          QT_QPA_PLATFORM=offscreen build/VentuSample --self-test
+          build/VentuSample --version
+      - name: Download and verify pinned AppImage deployment tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/appimage-tools"
+          cd "$RUNNER_TEMP/appimage-tools"
+          curl --fail --location --retry 3 --output linuxdeploy.AppImage https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl --fail --location --retry 3 --output linuxdeploy-plugin-qt.AppImage https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          curl --fail --location --retry 3 --output linuxdeploy-plugin-appimage.AppImage https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases/download/continuous/linuxdeploy-plugin-appimage-x86_64.AppImage
+          echo "36afdc02a991409fc418c110ecc23b1d0e89b792b437551d64a165c585efb0a1  linuxdeploy.AppImage" | sha256sum --check
+          echo "cfc1055b2b9dbc08412b579f20990b7b41a17b61beaa5847dc9477c96c9e9617  linuxdeploy-plugin-qt.AppImage" | sha256sum --check
+          echo "31e9f25d8f6169cd27cf443facf36232f95a47dd890b007adcda375cacc1b098  linuxdeploy-plugin-appimage.AppImage" | sha256sum --check
+          chmod +x *.AppImage
+      - name: Assemble and deploy AppImage
+        shell: bash
+        env:
+          LINUXDEPLOY: ${{ runner.temp }}/appimage-tools/linuxdeploy.AppImage
+          LINUXDEPLOY_PLUGIN_QT: ${{ runner.temp }}/appimage-tools/linuxdeploy-plugin-qt.AppImage
+          LINUXDEPLOY_PLUGIN_APPIMAGE: ${{ runner.temp }}/appimage-tools/linuxdeploy-plugin-appimage.AppImage
+        run: |
+          set -euo pipefail
+          mkdir -p AppDir/usr/bin AppDir/usr/share/icons/hicolor/scalable/apps
+          cp build/VentuSample AppDir/usr/bin/VentuSample
+          cp assets/ivan-vhs-brand.svg AppDir/usr/share/icons/hicolor/scalable/apps/ventusample.svg
+          cat > AppDir/ventusample.desktop <<'EOF'
+          [Desktop Entry]
+          Type=Application
+          Name=VentuSample
+          Comment=Native audio workstation and sample generator
+          Exec=VentuSample
+          Icon=ventusample
+          Categories=AudioVideo;Audio;
+          Terminal=false
+          EOF
+          export QMAKE="$QT_ROOT_DIR/bin/qmake"
+          export LINUXDEPLOY_PLUGIN_QT
+          export LINUXDEPLOY_PLUGIN_APPIMAGE
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          export PATH="$RUNNER_TEMP/appimage-tools:$PATH"
+          ln -sf "$LINUXDEPLOY" "$RUNNER_TEMP/appimage-tools/linuxdeploy"
+          ln -sf "$LINUXDEPLOY_PLUGIN_QT" "$RUNNER_TEMP/appimage-tools/linuxdeploy-plugin-qt"
+          ln -sf "$LINUXDEPLOY_PLUGIN_APPIMAGE" "$RUNNER_TEMP/appimage-tools/linuxdeploy-plugin-appimage"
+          "$LINUXDEPLOY" --appdir AppDir --plugin qt --output appimage
+          appimage="$(find . -maxdepth 1 -type f -name '*.AppImage' -print -quit)"
+          test -n "$appimage"
+          mv "$appimage" VentuSample-linux-x86_64.AppImage
+          chmod +x VentuSample-linux-x86_64.AppImage
+          mkdir -p release-package
+          cp VentuSample-linux-x86_64.AppImage README.md LICENSE release-package/
+          tar -czf VentuSample-linux-x86_64.tar.gz -C release-package .
+      - name: Upload Linux release candidates
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ventusample-linux-x86_64-release
+          path: |
+            VentuSample-linux-x86_64.AppImage
+            VentuSample-linux-x86_64.tar.gz
+          if-no-files-found: error
+          retention-days: 90
+
+  build-macos:
+    name: Build and package VentuSample macOS
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Qt 6 Widgets toolchain
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: "6.8.3"
+          host: mac
+          target: desktop
+          arch: clang_64
+          cache: true
+      - name: Configure, build and test native C++20 desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+          QT_QPA_PLATFORM=offscreen build/VentuSample.app/Contents/MacOS/VentuSample --self-test
+          build/VentuSample.app/Contents/MacOS/VentuSample --version
+      - name: Bundle Qt runtime and create DMG
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$QT_ROOT_DIR/bin/macdeployqt" build/VentuSample.app -always-overwrite -dmg
+          test -s build/VentuSample.dmg
+          mkdir -p release-package
+          cp build/VentuSample.dmg release-package/VentuSample-macos.dmg
+          cp README.md LICENSE release-package/
+          ditto -c -k --sequesterRsrc --keepParent release-package VentuSample-macos-native.zip
+      - name: Upload macOS release candidates
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ventusample-macos-native-release
+          path: |
+            build/VentuSample.dmg
+            VentuSample-macos-native.zip
+          if-no-files-found: error
+          retention-days: 90
+
+  create-draft-release:
+    name: Assemble verified cross-platform draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-windows, build-linux, build-macos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release-review
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: ventusample-*-release
+          path: release-assets
+          merge-multiple: true
+      - name: Generate CycloneDX source SBOM
+        uses: anchore/sbom-action@f8bdd1d8ac5e901a77a92f111440fdb1b593736b # v0.20.6
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: release-assets/SBOM.cdx.json
+          upload-artifact: false
+      - name: Generate release manifest and SHA-256 checksums
+        env:
+          RELEASE_VERSION: ${{ inputs.version || github.ref_name }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          root = Path("release-assets")
+          artifacts = []
+          for path in sorted(p for p in root.rglob("*") if p.is_file()):
+              artifacts.append({
+                  "path": path.relative_to(root).as_posix(),
+                  "size_bytes": path.stat().st_size,
+                  "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+              })
+          manifest = {
+              "schema": "ivan-vhs.release-manifest.v1",
+              "schema_version": 1,
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "version": os.environ["RELEASE_VERSION"],
+              "source_ref": os.environ["SOURCE_REF"],
+              "source_commit": os.environ["SOURCE_COMMIT"],
+              "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+              "artifacts": artifacts,
+          }
+          (root / "RELEASE-MANIFEST.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          with (root / "SHA256SUMS.txt").open("w", encoding="ascii", newline="\n") as stream:
+              for path in sorted(p for p in root.rglob("*") if p.is_file() and p.name != "SHA256SUMS.txt"):
+                  stream.write(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(root).as_posix()}\n")
+          PY
+          cd release-assets
+          sha256sum --check SHA256SUMS.txt
+      - name: Attest release assets
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: "release-assets/*"
+      - name: Create GitHub draft release
+        uses: softprops/action-gh-release@72f2c25fcb47643c292f7107632f7a47c1df5cd8 # v2.3.2
+        with:
+          tag_name: ${{ inputs.version || github.ref_name }}
+          name: VentuSample ${{ inputs.version || github.ref_name }}
+          draft: true
+          generate_release_notes: true
+          files: release-assets/*

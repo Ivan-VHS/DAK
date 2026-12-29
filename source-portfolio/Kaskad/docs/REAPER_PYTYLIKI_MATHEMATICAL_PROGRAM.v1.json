@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0.0",
+  "schema": "schemas/reaper-pytyliki-mathematical-program.v1.schema.json",
+  "program_id": "K3-REAPER-PYTYLIKI-MATH-4B",
+  "title": "Четырёхблочная архитектура математизации Reaper и Pytyliki",
+  "owner": "Ivan-VHS/Kaskad",
+  "theory": "Vyunenko K3",
+  "radix": 1000,
+  "status": "research_program_with_block_I_formal_specification",
+  "source_snapshots": {
+    "kaskad": {
+      "repository": "Ivan-VHS/Kaskad",
+      "branch": "math/k3-10-integration-registry",
+      "commit": "0d80fb87b145fe94cca85f3ae771e336c023504a"
+    },
+    "reaper": {
+      "repository": "Ivan-VHS/Reaper",
+      "branch": "main",
+      "commit": "8b8007b534f104238d9414445e33b7092bacd34f"
+    },
+    "pytyliki": {
+      "repository": "Ivan-VHS/Pytyliki",
+      "branch": "main",
+      "commit": "5a35bb23c949c5d4e96f841a60df8f6029e78bef"
+    }
+  },
+  "ownership": {
+    "kaskad": "mathematical definitions, proofs, counterexamples, evidence status and reference data",
+    "reaper": "source grammar, AST/Typed IR, semantic analysis, application policy, lowering and orchestration",
+    "pytyliki": "bounded native mechanisms, hardware and signal measurement, memory/numeric kernels, ABI and flow-plan validation"
+  },
+  "blocks": [
+    {
+      "id": "I",
+      "name": "Формальная семантика и графовая алгебра потоков Reaper",
+      "specification_status": "specified_in_kaskad",
+      "upstream_status": "partial_substrate_compiler_and_runtime_gates_open",
+      "owner": "Reaper",
+      "dependencies": [],
+      "source_contracts": [
+        "Ivan-VHS/Reaper:docs/DEPENDENCY_FIRST_FLOW_V1.md",
+        "Ivan-VHS/Reaper:docs/REAPER_IR_V1.md",
+        "Ivan-VHS/Reaper:docs/NATIVE_LOCALE_IDENTIFIER_V1.md"
+      ],
+      "deliverables": [
+        "Typed dependency multigraph and exact port/type rules",
+        "AST-level localization morphism Phi_ru with source-map preservation",
+        "Operational semantics for queues, node state, EOS, errors and backpressure",
+        "Denotational semantics for pure DAG and stream transducers",
+        "Type preservation, topological-order independence and independent-step commutation proofs",
+        "Boolean and max-plus matrix models with dimensionally consistent weights"
+      ],
+      "acceptance_gates": [
+        "Reaper grammar remains unchanged unless a separate versioned language proposal is accepted",
+        "Typed graph projection is proven consistent with canonical AST/IR",
+        "CFG, loops, state and observable effects are not replaced by a DAG",
+        "Localized and core programs pass semantic, error, effect-order and Span/SourceMap conformance"
+      ],
+      "implementation_limits": [
+        "SemanticGraph analysis substrate exists; automatic compiler lowering and runtime execution are not claimed",
+        "NLI identifies locale; it does not implement a Russian language grammar",
+        "reaper.ir.v1 is a basic-block CFG contract, not a complete typed dataflow IR"
+      ]
+    },
+    {
+      "id": "II",
+      "name": "Метрическая геометрия, ортогональность и спектральный анализ Pytyliki",
+      "specification_status": "research_contract_defined",
+      "upstream_status": "measurement_catalogue_partial_and_numeric_models_proposed",
+      "owner": "Pytyliki",
+      "dependencies": [
+        "I"
+      ],
+      "source_contracts": [
+        "Ivan-VHS/Pytyliki:docs/CPU_SUITE_PRO_78.md",
+        "Ivan-VHS/Pytyliki:docs/AUDIO_DSP_CORE_V1.md",
+        "Ivan-VHS/Pytyliki:docs/MEMORY_ARENA.md"
+      ],
+      "deliverables": [
+        "Hybrid system-state and signal-state domains with separate metrics",
+        "CPUID/cache/memory evidence model with provenance and validity",
+        "AVX/SSE runtime gate including operating-system vector-state checks",
+        "PCM16 sample and WAV-container separation",
+        "Gram-Schmidt/MGS/QR contracts with rank-deficiency and floating-point error policy",
+        "Memory-region bounds, alignment, ownership and integrity model"
+      ],
+      "acceptance_gates": [
+        "Numeric features carry units and normalization scales",
+        "Discrete CPU-feature sets are not silently embedded as Euclidean measurements",
+        "Scalar reference behavior precedes SIMD dispatch",
+        "PCM16/WAV adapters have explicit byte order, frame shape, clipping and quantization bounds",
+        "Memory integrity claims are tied to exact checks and threat model"
+      ],
+      "implementation_limits": [
+        "CPU Suite Pro 78 is a module catalogue and advisory-plan surface; it does not prove every live hardware backend exists",
+        "The current audio analysis API accepts interleaved float mono/stereo buffers, not PCM16/WAV directly",
+        "AVX requires CPU feature and OS vector-state validation; CPUID alone is insufficient"
+      ]
+    },
+    {
+      "id": "III",
+      "name": "Межпроектный мост Reaper ↔ Pytyliki",
+      "specification_status": "research_contract_defined",
+      "upstream_status": "bounded_flow_validation_exists_execution_and_feedback_future",
+      "owner": "Reaper + Pytyliki",
+      "dependencies": [
+        "I",
+        "II"
+      ],
+      "source_contracts": [
+        "Ivan-VHS/Pytyliki:docs/FLOW_CONTRACT_V1.md",
+        "Ivan-VHS/Reaper:docs/DEPENDENCY_FIRST_FLOW_V1.md",
+        "Ivan-VHS/Kaskad:docs/REAPER_PYTYLIKI_COMPUTATION_BOUNDARY.md"
+      ],
+      "deliverables": [
+        "Versioned telemetry envelope with units, validity, uncertainty, timestamps and provenance",
+        "Reaper-owned mapping from accepted telemetry to bounded scheduler constraints",
+        "Read-only-by-default capability contract",
+        "Discrete-time control model and Lyapunov/ISS proof obligations",
+        "Information-theoretic channel model with units and declared probability assumptions"
+      ],
+      "acceptance_gates": [
+        "Stale, invalid or unit-incompatible measurements fail closed",
+        "Scheduler outputs remain within declared step, memory and effect budgets",
+        "No hardware write is inferred from telemetry or a validated plan",
+        "Stability is claimed only for an explicit plant, controller, disturbance and sampling model"
+      ],
+      "implementation_limits": [
+        "The current Pytyliki flow validator validates descriptors and does not execute stages",
+        "Automatic Reaper IR-to-flow-plan lowering is not claimed",
+        "No closed-loop hardware-control or scheduler-stability result is currently claimed"
+      ]
+    },
+    {
+      "id": "IV",
+      "name": "Спецификация верификации, property-based инварианты и эталонные алгоритмы",
+      "specification_status": "verification_contract_defined",
+      "upstream_status": "existing_native_contract_tests_extendable",
+      "owner": "Reaper + Pytyliki",
+      "dependencies": [
+        "I",
+        "II",
+        "III"
+      ],
+      "source_contracts": [
+        "Ivan-VHS/Reaper:docs/REAPER_IR_V1.md",
+        "Ivan-VHS/Pytyliki:docs/FLOW_CONTRACT_V1.md",
+        "Ivan-VHS/Pytyliki:docs/AUDIO_DSP_CORE_V1.md"
+      ],
+      "deliverables": [
+        "Preconditions, postconditions and inductive state invariants",
+        "Property-based graph, queue, memory, telemetry and numeric fixtures",
+        "IEEE 754 and scalar/SIMD reproducibility policy",
+        "AVX/SSE runtime dispatch and fallback conformance",
+        "PCM16 quantization, clipping and reconstruction bounds",
+        "Exact reference vectors and stable failure diagnostics"
+      ],
+      "acceptance_gates": [
+        "Every property is scoped to a domain and explicit assumptions",
+        "Failures do not mutate caller-owned outputs unless partial mutation is specified",
+        "Floating-point tolerances name units, norm, rounding and ULP/relative/absolute criteria",
+        "Reference fixtures are shared across owners without introducing a third runtime"
+      ],
+      "implementation_limits": [
+        "Kaskad remains documentation-first; new executable validators and test runners are not added here",
+        "C11 ABI is documented as an existing Pytyliki compatibility boundary; native target ownership remains Pytyliki",
+        "Python is not introduced as a new permanent test/runtime dependency"
+      ]
+    }
+  ],
+  "global_constraints": [
+    "Kaskad remains a mathematical research corpus.",
+    "Reaper owns source-language semantics and application policy; Pytyliki owns native mechanisms and bounded measurement.",
+    "No source syntax or public ABI is silently changed.",
+    "Proof, finite computation, numerical approximation and implementation evidence retain distinct statuses.",
+    "No implicit device, file, process, network, clock or hardware-write capability is granted.",
+    "New executable ecosystem logic and canonical tests are authored in Reaper or Pytyliki; compatibility code is retained only behind explicit migration gates."
+  ],
+  "references": [
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "path": "docs/DEPENDENCY_FIRST_FLOW_V1.md",
+      "commit": "8b8007b534f104238d9414445e33b7092bacd34f"
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "path": "docs/REAPER_IR_V1.md",
+      "commit": "8b8007b534f104238d9414445e33b7092bacd34f"
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "path": "docs/NATIVE_LOCALE_IDENTIFIER_V1.md",
+      "commit": "8b8007b534f104238d9414445e33b7092bacd34f"
+    },
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "path": "docs/FLOW_CONTRACT_V1.md",
+      "commit": "5a35bb23c949c5d4e96f841a60df8f6029e78bef"
+    },
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "path": "docs/CPU_SUITE_PRO_78.md",
+      "commit": "5a35bb23c949c5d4e96f841a60df8f6029e78bef"
+    },
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "path": "docs/AUDIO_DSP_CORE_V1.md",
+      "commit": "5a35bb23c949c5d4e96f841a60df8f6029e78bef"
+    }
+  ]
+}

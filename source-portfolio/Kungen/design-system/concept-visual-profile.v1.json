@@ -1,0 +1,44 @@
+{
+  "schema": "ivhs.concept-visual-profile.v1",
+  "profile_version": "1.0.0",
+  "repository": "Ivan-VHS/Kungen",
+  "product_surface": "karate-learning-and-reference-system",
+  "default_family": "bioroot",
+  "available_families": [
+    "aether",
+    "neonpulse",
+    "bioroot",
+    "chronos",
+    "voxel",
+    "origami"
+  ],
+  "enabled_mechanics": [
+    "accordion-kata",
+    "docs-files-folio",
+    "tactile-unfold-gesture",
+    "chat-envelope"
+  ],
+  "application_patterns": [
+    "kata-sequence-accordion",
+    "technique-study-folio",
+    "movement-principle-cards",
+    "instructor-feedback-envelope"
+  ],
+  "invariants": {
+    "preserve_existing_brand_palette": true,
+    "preserve_status_and_data_visualization_semantics": true,
+    "preserve_accessible_focus_and_keyboard_navigation": true,
+    "honor_reduced_motion": true,
+    "keep_domain_workers_and_real_time_paths_free_of_presentation_code": true
+  },
+  "do_not_do": [
+    "visuals must distinguish documented technique from interpretation",
+    "no unsafe unsupervised-partner instruction",
+    "preserve KUNGEN identity, source credits and practice cautions"
+  ],
+  "adapters": {
+    "web": "design-system/concept-visual-system.v1.css",
+    "qt": "design-system/concept-visual-system.v1.qss",
+    "tkinter": "design-system/concept_tk.py"
+  }
+}

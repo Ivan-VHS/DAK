@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-inventory-workbench-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "rust",
+  "selected_languages": [
+    "rust",
+    "slint",
+    "json"
+  ],
+  "rationale": "Connect existing read-only inventory evidence to native Slint workbench pages. Rust owns projection and bounded diagnostics; Slint renders the same provider-backed records. No host mutation or fabricated telemetry is introduced."
+}

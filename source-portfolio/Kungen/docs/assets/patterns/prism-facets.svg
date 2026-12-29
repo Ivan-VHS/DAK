@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN Prism Facets</title>
+  <desc id="desc">Five independent flat prismatic planes on a Porcelain White field. No continuous rainbow gradient is used.</desc>
+  <rect width="480" height="220" fill="#F6F5F2"/>
+  <path d="M34 176 L112 66 L164 176 Z" fill="#8D74B8"/>
+  <path d="M112 66 L219 34 L230 176 L164 176 Z" fill="#6C8DB7"/>
+  <path d="M219 34 L325 88 L286 176 L230 176 Z" fill="#79AEB2"/>
+  <path d="M325 88 L420 66 L384 176 L286 176 Z" fill="#BA83A2"/>
+  <path d="M34 176 H420" stroke="#3A2454" stroke-width="2"/>
+  <g fill="#A6A5AE">
+    <circle cx="56" cy="43" r="2"/><circle cx="72" cy="35" r="2"/><circle cx="88" cy="27" r="2"/>
+    <circle cx="385" cy="31" r="2"/><circle cx="401" cy="39" r="2"/><circle cx="417" cy="47" r="2"/>
+  </g>
+</svg>

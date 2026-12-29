@@ -1,0 +1,97 @@
+{
+  "schema": "ivhs.language-portfolio.v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "component_catalog": "user-supplied-300-language-components-v1",
+  "component_count": 300,
+  "project_scope": "Audio sample and stem production application. C++ owns the product/runtime layer, C hosts compatibility DSP components, and Reaper scripts carry explicit integration contracts. Audio modules remain scoped to this repository.",
+  "surfaces": [
+    {
+      "id": "cpp-audio-runtime",
+      "language": "C++",
+      "role": "Sample generation, audio script runtime, genre contracts and application services",
+      "maturity": "implemented",
+      "feature_families": [
+        "types-contracts",
+        "runtime-memory",
+        "backend-optimization",
+        "standard-library",
+        "tooling-ecosystem"
+      ],
+      "capabilities": [
+        "native generator and audio-script modules",
+        "genre contract model",
+        "transactional runtime coverage"
+      ],
+      "source_evidence": [
+        "src/generator.cpp",
+        "src/audio_script.cpp",
+        "src/genre_contract.cpp",
+        "src/runtime_transaction.cpp"
+      ],
+      "test_evidence": [
+        "tests/test_audio_script.cpp",
+        "tests/test_genre_contract.cpp",
+        "tests/test_runtime_transaction.cpp"
+      ],
+      "limits": [
+        "The profile records repository-local audio implementation; it does not authorize audio subsystems to be copied into unrelated repositories."
+      ]
+    },
+    {
+      "id": "c-dsp-compatibility",
+      "language": "C11",
+      "role": "Bounded DSP compatibility layer and sample-processing primitives",
+      "maturity": "implemented",
+      "feature_families": [
+        "runtime-memory",
+        "backend-optimization",
+        "standard-library",
+        "tooling-ecosystem"
+      ],
+      "capabilities": [
+        "DSP processing primitives",
+        "MIDI parsing support",
+        "resampling and spectrum test coverage"
+      ],
+      "source_evidence": [
+        "src/compat/pytyliki-dsp/dsp.c",
+        "src/compat/pytyliki-dsp/dsp_engine.c",
+        "src/compat/pytyliki-dsp/resample.c"
+      ],
+      "test_evidence": [
+        "tests/compat/test_pytyliki_dsp_engine.c",
+        "tests/compat/test_resample.c",
+        "tests/compat/test_spectrum.c"
+      ],
+      "limits": [
+        "Compatibility code remains bounded by the tested API and fixture set."
+      ]
+    },
+    {
+      "id": "reaper-audio-contracts",
+      "language": "Reaper (.rpr)",
+      "role": "Reaper-side audio and neural-audio integration contract examples",
+      "maturity": "adapter",
+      "feature_families": [
+        "core-syntax",
+        "types-contracts",
+        "runtime-memory",
+        "tooling-ecosystem"
+      ],
+      "capabilities": [
+        "audio contract source",
+        "explicit integration boundary",
+        "neural-audio contract fixture"
+      ],
+      "source_evidence": [
+        "integrations/reaper/audio_contract.rpr",
+        "integrations/reaper/neural_audio_contract.rpr",
+        "docs/REAPER_LANGUAGE_INTEGRATION.md"
+      ],
+      "test_evidence": [],
+      "limits": [
+        "These contracts do not claim a full Reaper-hosted audio engine or unrestricted host dispatch."
+      ]
+    }
+  ]
+}

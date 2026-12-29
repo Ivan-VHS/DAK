@@ -1,0 +1,177 @@
+{
+  "schema": "ivhs.brand-system.v1",
+  "version": "1.0.0",
+  "project": "VentuSample",
+  "repository": "Ivan-VHS/VentuSample",
+  "identity": {
+    "publicName": "VentuSample",
+    "descriptor": "Offline procedural audio and sample-pack workstation",
+    "tagline": "Shape the sound. Control the signal. Keep the process reproducible.",
+    "essence": "Creative exploration with deterministic control and a visible offline signal path.",
+    "personality": [
+      "expressive",
+      "hands-on",
+      "rhythmic",
+      "craft-led",
+      "technically transparent"
+    ],
+    "audiences": [
+      "hip-hop and beat producers",
+      "sound designers",
+      "sample-pack creators"
+    ],
+    "symbolConcept": "A sample waveform split into four editable regions, with a loop path that returns to a defined render point: creativity held inside a reproducible process.",
+    "lockup": {
+      "primary": "waveform/slice mark + VentuSample wordmark + Offline sample workstation descriptor",
+      "minimumSymbolPx": 24,
+      "minimumLockupWidthPx": 200,
+      "clearSpace": "one waveform-bar width"
+    }
+  },
+  "palette": {
+    "dark": {
+      "canvas": "#14121A",
+      "surface": "#211C29",
+      "elevated": "#2C2537",
+      "text": "#F5F0F8",
+      "secondary": "#DCCFE6",
+      "muted": "#B8ABBF",
+      "border": "#493C55",
+      "brand": "#B78AE6",
+      "onBrand": "#21152C",
+      "brandSubtle": "#382646",
+      "accent": "#FF9F69",
+      "success": "#7CD5C0",
+      "warning": "#E9C36A",
+      "danger": "#D87882",
+      "info": "#83BDE7",
+      "focus": "#D4B5F4"
+    },
+    "light": {
+      "canvas": "#F7F3F8",
+      "surface": "#FFFFFF",
+      "elevated": "#FFFFFF",
+      "text": "#2A2032",
+      "secondary": "#51445A",
+      "muted": "#73667C",
+      "border": "#E0D5E5",
+      "brand": "#70429A",
+      "onBrand": "#FFFFFF",
+      "brandSubtle": "#EFE4F7",
+      "accent": "#9A4D22",
+      "success": "#226B5E",
+      "warning": "#82540B",
+      "danger": "#A43C50",
+      "info": "#2B6896",
+      "focus": "#70429A"
+    }
+  },
+  "typography": {
+    "ui": [
+      "Inter",
+      "Segoe UI",
+      "Arial",
+      "sans-serif"
+    ],
+    "display": [
+      "Space Grotesk",
+      "Inter",
+      "Segoe UI",
+      "sans-serif"
+    ],
+    "code": [
+      "Cascadia Code",
+      "Consolas",
+      "monospace"
+    ],
+    "scalePx": {
+      "caption": 12,
+      "small": 14,
+      "body": 16,
+      "lead": 18,
+      "h3": 20,
+      "h2": 26,
+      "h1": 36,
+      "display": 48
+    }
+  },
+  "geometry": {
+    "spacingBasePx": 4,
+    "spacingScalePx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64
+    ],
+    "radiusPx": {
+      "control": 8,
+      "card": 12,
+      "panel": 16
+    },
+    "minimumTargetPx": 44,
+    "focusRingPx": 2
+  },
+  "accessibility": {
+    "normalTextContrast": 4.5,
+    "largeTextContrast": 3,
+    "focusContrast": 3,
+    "colorAloneNeverEncodesStatus": true,
+    "keyboardRequired": true,
+    "dpiAndTextScaling": true,
+    "reducedMotion": "disable-nonessential"
+  },
+  "motion": {
+    "feedbackMs": [
+      80,
+      140
+    ],
+    "panelMs": [
+      160,
+      240
+    ],
+    "contextMs": [
+      260,
+      380
+    ],
+    "animateLayoutDimensions": false,
+    "perpetualMotion": false
+  },
+  "voice": {
+    "traits": [
+      "expressive",
+      "hands-on",
+      "rhythmic",
+      "craft-led",
+      "transparent"
+    ],
+    "principles": [
+      "show seed, profile and parameters together",
+      "distinguish a preview from a committed render",
+      "label offline processing and output format",
+      "keep provenance and licence notes attached to source material"
+    ],
+    "avoid": [
+      "claiming real-time DAW or plugin-host capability",
+      "promising automatic genre recognition",
+      "implying generated material is automatically rights-cleared"
+    ]
+  },
+  "imagery": {
+    "style": "waveform slices, sample crates, signal-flow diagrams, tactile editing surfaces and real rendered assets",
+    "avoid": [
+      "generic EDM equalizer wallpaper",
+      "fake DAW screenshots",
+      "visualisers that imply live playback where only offline render exists"
+    ]
+  },
+  "claimGuardrails": [
+    "VentuSample is an offline renderer/workstation, not a real-time DAW or VST/AU host.",
+    "Seeds and parameters support reproducibility only within the declared version and rendering contract.",
+    "A generated or imported sample is not automatically cleared for commercial distribution.",
+    "Genre and anthem identity vocabulary is metadata unless a separately versioned renderer mapping exists."
+  ]
+}

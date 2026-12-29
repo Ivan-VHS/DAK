@@ -1,0 +1,51 @@
+name: IVHS chromatic shell contracts
+
+on:
+  pull_request:
+    paths:
+      - "research/chromatic_shell_v1.rpr"
+      - "tests/chromatic_shell_v1.rpr"
+      - "design-system/ivhs-chromatic-shell-v1.css"
+      - "design-system/IVHS_CHROMATIC_SHELL_V1.md"
+      - "site/index.html"
+      - ".github/workflows/chromatic-shell-contract.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "research/chromatic_shell_v1.rpr"
+      - "tests/chromatic_shell_v1.rpr"
+      - "design-system/ivhs-chromatic-shell-v1.css"
+      - "design-system/IVHS_CHROMATIC_SHELL_V1.md"
+      - "site/index.html"
+      - ".github/workflows/chromatic-shell-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromatic-shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: d34e34f3d92a313391e038fd1059559cc04f5587
+          path: _deps/Reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Reaper sources and deterministic chromatic contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check research/chromatic_shell_v1.rpr
+          python -m reaper --check tests/chromatic_shell_v1.rpr
+          python -m reaper tests/chromatic_shell_v1.rpr | tee chromatic-shell.txt
+          grep -qx "KASKAD_IVHS_CHROMATIC_SHELL_V1:PASS" chromatic-shell.txt
+      - name: Seal reviewed source checksums
+        run: |
+          set -euo pipefail
+          sha256sum research/chromatic_shell_v1.rpr tests/chromatic_shell_v1.rpr design-system/ivhs-chromatic-shell-v1.css

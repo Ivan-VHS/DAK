@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "audio-player-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp20",
+  "selected_languages": [
+    "c",
+    "cpp20"
+  ],
+  "rationale": "VentuSample owns local playback in its C++20 desktop; C11 adds only a bounded PCM16 waveform envelope and Qt Multimedia remains desktop-only."
+}

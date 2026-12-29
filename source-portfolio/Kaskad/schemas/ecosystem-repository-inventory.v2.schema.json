@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/ecosystem-repository-inventory.v2.schema.json",
+  "title": "Ivan-VHS ecosystem repository inventory v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "inventory_id",
+    "snapshot_date",
+    "scope",
+    "completeness_note",
+    "repositories",
+    "totals",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "inventory_id": {
+      "const": "ivan-vhs-six-repository-full-formalization-inventory"
+    },
+    "snapshot_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "completeness_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repositories": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "repository_full_name",
+          "branch",
+          "commit_sha",
+          "tree_sha",
+          "tracked_blob_count",
+          "tree_truncated",
+          "integration_status",
+          "pull_request"
+        ],
+        "properties": {
+          "repository_full_name": {
+            "type": "string",
+            "pattern": "^Ivan-VHS/"
+          },
+          "branch": {
+            "type": "string"
+          },
+          "commit_sha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "tree_sha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "tracked_blob_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tree_truncated": {
+            "const": false
+          },
+          "integration_status": {
+            "type": "string"
+          },
+          "pull_request": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "totals": {
+      "type": "object",
+      "required": [
+        "repository_count",
+        "tracked_blob_count",
+        "tracked_file_counts",
+        "role_counts",
+        "file_entries_excluding_manifest"
+      ],
+      "properties": {
+        "repository_count": {
+          "const": 6
+        },
+        "tracked_blob_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tracked_file_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "role_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "file_entries_excluding_manifest": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "repository",
+          "path",
+          "blob_sha",
+          "bytes",
+          "artifact_role",
+          "formalization_route"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blob_sha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "artifact_role": {
+            "type": "string"
+          },
+          "formalization_route": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

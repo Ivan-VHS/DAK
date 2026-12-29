@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "tracks": {
+    "newcomer": {
+      "title": "Newcomer — inspect the project safely",
+      "steps": [
+        "overview",
+        "onboarding",
+        "architecture",
+        "inspection_boundary",
+        "knowledge_map"
+      ]
+    },
+    "contributor": {
+      "title": "Contributor — evolve inspection and evidence",
+      "steps": [
+        "overview",
+        "architecture",
+        "inspection_boundary",
+        "documentation_standard",
+        "knowledge_map",
+        "completeness_profile",
+        "changelog"
+      ]
+    },
+    "maintainer": {
+      "title": "Maintainer — preserve product boundaries and delivery evidence",
+      "steps": [
+        "architecture",
+        "inspection_boundary",
+        "documentation_standard",
+        "completeness_profile",
+        "changelog"
+      ]
+    }
+  }
+}

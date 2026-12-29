@@ -1,0 +1,1891 @@
+{
+  "schema_version": 1,
+  "catalogue": "KUNGEN RENKEI",
+  "version": "1.0.0-draft",
+  "status": "candidate_index",
+  "generated_from": "docs/method/combination-catalog.md",
+  "editorial_rule": "This file is an index, not a second source of technique sequences. The Markdown catalogue remains canonical for the complete sequence text. Existing F/X identifiers are preserved.",
+  "counts": {
+    "short_linear": 50,
+    "extended": 50,
+    "total": 100
+  },
+  "entries": [
+    {
+      "id": "F-01",
+      "title": "Классическая пара",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "координация передней и задней руки, возврат после каждого действия.",
+      "diagram_status": "representative_diagram_in_visual_atlas"
+    },
+    {
+      "id": "F-02",
+      "title": "Двойной щуп",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "ритм двух коротких движений без провала корпуса.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-03",
+      "title": "Средний — верхний уровень",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "различать уровни и сохранять положение головы и корпуса.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-04",
+      "title": "Три уровня",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "смена уровня без чрезмерного наклона и потери опоры.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-05",
+      "title": "Вход шагом",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "освоить вход и завершение, не «проваливаться» за переднюю стопу.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-06",
+      "title": "Щуп с уходом",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "связать действие рукой со сменой линии.",
+      "diagram_status": "representative_diagram_in_visual_atlas"
+    },
+    {
+      "id": "F-07",
+      "title": "Прямой и тыльная сторона кулака",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "согласовать разные траектории руки.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-08",
+      "title": "Тихий подшаг",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "приближение без высокого подпрыгивания и лишнего шума.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-09",
+      "title": "Смена ведущей стороны",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "развивать обе стороны тела и контролировать смену ведущей руки.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-10",
+      "title": "Щуп — пауза — молот",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-HAND",
+      "source_group": "I. «Щуп» и «Молот» — базовая работа руками",
+      "primary_domain": "hand_striking_and_entry",
+      "geometry": "linear",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "не путать паузу с потерей внимания.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-11",
+      "title": "Внешняя защита и ответ",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 5,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "соединить защитное движение и короткий ответ.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-12",
+      "title": "Внутренняя защита и двойной ответ",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "последовательность без лишнего замаха.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-13",
+      "title": "Верхняя защита",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "удерживать корпус собранным при смене уровня.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-14",
+      "title": "Нижняя защита и ответ",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "координация рук и ног без контакта с конечностью партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-15",
+      "title": "Отведение и короткий ответ",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "отводить линию, не сталкиваясь предплечьями с силой.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-16",
+      "title": "Shuto и ладонная форма",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "почувствовать различие открытой кисти и кулака. Nukite допускается только как бесконтактная форма kata под проверкой преподавателя.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-17",
+      "title": "Нижняя линия и боковой удар ногой",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "сочетать верхнюю и нижнюю координацию. Не атаковать суставы и опорные ноги партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-18",
+      "title": "Уход с линии",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "сначала изменить положение, затем завершить учебную форму.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-19",
+      "title": "Защита и локтевая форма",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "изучить траекторию локтя на оборудовании. Не выполнять локтевой контакт с партнёром в этом упражнении.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-20",
+      "title": "Двойная защита",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-DEFENSE",
+      "source_group": "II. Защита и ответ — uke-waza",
+      "primary_domain": "defense_and_response",
+      "geometry": "linear_or_exit",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "не терять обзор и не превращать блоки в силовую борьбу.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-21",
+      "title": "Нога — рука",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "возвращать ногу, не падая вперёд.",
+      "diagram_status": "representative_diagram_in_visual_atlas"
+    },
+    {
+      "id": "F-22",
+      "title": "Рука — нога — рука",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "согласовать три разных действия.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-23",
+      "title": "Круговой удар и прямой ответ",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "контролировать поворот опорной стопы и таза.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-24",
+      "title": "Передняя нога",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "не заваливать корпус и не превращать удар в прыжок.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-25",
+      "title": "Толчковая форма",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "отличать толчковую форму от хлёсткой и не переразгибать колено.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-26",
+      "title": "Боковой и прямой",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "связать боковую линию с прямой работой рук.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-27",
+      "title": "Смена высоты",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "менять высоту мишени без наклона и потери равновесия.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-28",
+      "title": "Шаг и подсечка как отдельная дисциплина",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "понять тайминг и культуру безопасного падения, а не соединять подсечку с ударом.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-29",
+      "title": "Прямые руки и задняя линия",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "безопасно организовать разворот и не бить вслепую.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-30",
+      "title": "Два удара ногой",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-KERI",
+      "source_group": "III. Keri-waza — работа ногами",
+      "primary_domain": "leg_striking_and_coordination",
+      "geometry": "linear_mixed",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "качество возврата между ударами важнее скорости.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-31",
+      "title": "Ложный щуп",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "изучить обман ритма без угрозы партнёру.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-32",
+      "title": "Сломанный ритм",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "различать намеренную паузу и задержку из-за потери координации.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-33",
+      "title": "Ускорение",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "начать медленно, затем увеличить темп только при сохранении формы.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-34",
+      "title": "Ложный шаг",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "почувствовать дистанцию, не провоцируя столкновение.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-35",
+      "title": "Финт коленом",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "работать с ожиданием движения; это не удар коленом.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-36",
+      "title": "Смена угла",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "согласовать руки и Torikomu.",
+      "diagram_status": "representative_diagram_in_visual_atlas"
+    },
+    {
+      "id": "F-37",
+      "title": "Обманная форма блока",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "переключать траекторию без ложного контакта с партнёром.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-38",
+      "title": "Три уровня — координационная форма",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "изучать направления в воздухе или на разметке, не атаковать ноги и суставы партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-39",
+      "title": "Спокойствие перед входом",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "убрать лишнее напряжение перед началом движения.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-40",
+      "title": "Зеркальная связка",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-RHYTHM",
+      "source_group": "IV. Ритм, пауза и смена направления",
+      "primary_domain": "rhythm_angle_and_timing",
+      "geometry": "linear_with_variation",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "развивать обе стороны, не закрепляя техническую зависимость от одной стойки.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-41",
+      "title": "Вход и короткая дистанция",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "различать среднюю и ближнюю дистанцию.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-42",
+      "title": "Hikite и подъём колена",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "понимать hikite и координацию корпуса. Удар коленом по партнёру не входит в самостоятельную версию.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-43",
+      "title": "Короткий круг",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "не разрывать защиту при смене руки.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-44",
+      "title": "Локтевая траектория",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "изучить локоть на оборудовании, без контакта с головой, шеей или корпусом партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-45",
+      "title": "Ладонный толчок и выход",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "создавать дистанцию и завершать движение без преследования.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-46",
+      "title": "Вертикальный кулак",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "сравнить вертикальную и восходящую траектории.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-47",
+      "title": "Рамка и разъединение",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "не входить в неуправляемый клинч и уметь прекратить упражнение.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-48",
+      "title": "Подсечка и восстановление",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "изучать безопасность падения и ответственность за партнёра. Здесь нет удара после падения.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-49",
+      "title": "Два прямых на разных уровнях",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "сохранять ось корпуса при изменении высоты.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "F-50",
+      "title": "Завершающий выход",
+      "family": "renkei_linear",
+      "family_label": "short_linear_renkei",
+      "group_id": "F-EXIT",
+      "source_group": "V. Ближняя дистанция и безопасный выход",
+      "primary_domain": "close_distance_and_safe_exit",
+      "geometry": "short_range_or_exit",
+      "sequence_steps": 5,
+      "teaching_modes": [
+        "S",
+        "I",
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "завершать каждую учебную форму, не отворачиваться и не продолжать действие после команды остановки.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-01",
+      "title": "Мягкий штиль и сдвиг",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "плавно перейти от готовности к действию.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-02",
+      "title": "Волна с палубы",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "использовать таз и корпус согласованно, не раскачивая плечи.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-03",
+      "title": "Риф на входе",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "сменить линию без столкновения и без броскового завершения.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-04",
+      "title": "Прилив и отлив",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "управлять дистанцией, а не тянуть партнёра за руку.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-05",
+      "title": "Тихий подход",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "бесшумный подшаг и смена линии.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-06",
+      "title": "Удар в пустоту",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "управлять собственной инерцией, не проваливаться вперёд.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-07",
+      "title": "Глубинный толчок",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "изучить короткую траекторию руки без захвата и скручивания партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-08",
+      "title": "Волновой разгон",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "соединить плавную подготовку и собранное завершение, не ставя целью максимальную силу.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-09",
+      "title": "Короткий прибой",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "понять смену функции предплечья без давления на шею или захвата головы.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-10",
+      "title": "Сдвиг оси",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-AXIS",
+      "source_group": "I. «Штиль — Волна — Риф»: опора, вход, смена линии",
+      "primary_domain": "axis_entry_and_line",
+      "geometry": "linear_or_axis_shift",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "ориентироваться в пространстве без скручивания колена на фиксированной стопе.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-11",
+      "title": "Мёртвая точка шага",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "отличать работу ногой от партнёрской подсечки.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-12",
+      "title": "Двойной ритм стоп",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I",
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "наблюдать тайминг; не соединять подсечку и удар в непроверенную парную атаку.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-13",
+      "title": "Подхват волны",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "почувствовать направление движения без зацепов голенью и рывков за партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-14",
+      "title": "Палуба уходит",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "боковая устойчивость и безопасная постановка стоп.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-15",
+      "title": "Винт на опоре",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "безопасная ориентация при развороте; не разворачиваться на зафиксированной стопе.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-16",
+      "title": "Качели центра тяжести",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "координация дуги и центра тяжести, без силового входа в партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-17",
+      "title": "Встречная волна",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 5,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "учиться распознавать момент начала движения, не бить по опорной ноге.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-18",
+      "title": "Обвал пятки",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "нижний уровень как координация, а не удар по конечности.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-19",
+      "title": "Спиральный подсед",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "смена уровня и линии без внутренней подсечки и без рывка за партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-20",
+      "title": "Контроль угла",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOVEMENT",
+      "source_group": "II. Ноги, равновесие и тайминг",
+      "primary_domain": "footwork_balance_and_timing",
+      "geometry": "multi_directional",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "соединить боковой удар с контролем maai. Бросок не является автоматическим продолжением.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-21",
+      "title": "Крюк и упор",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "безопасно обозначать пространство между участниками, не давить на шею или ключицу.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-22",
+      "title": "Контакт и обзор",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "не терять обзор и не переходить к контролю головы или шеи.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-23",
+      "title": "Скользящий перехват",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "развивать чувствительность к контакту без выкручивания запястья и локтя.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-24",
+      "title": "Таран плечом — версия Kungen",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "изучить дистанцию ближнего контакта, не таранить партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-25",
+      "title": "Колено в шторм",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "координация колена и возвращения ноги. Удары коленом в партнёра не входят в учебную форму.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-26",
+      "title": "Зажим контура — безопасная рамка",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "позиционная защита без суставного замка и прижатия конечности партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-27",
+      "title": "Сброс захвата",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 5,
+      "teaching_modes": [
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "безопасно прекращать нежелательный контакт. Не добавлять удар в момент освобождения.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-28",
+      "title": "Боковой узел",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "боковой выход без захвата дальнего плеча и без скручивания партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-29",
+      "title": "Перевод в бок — пространственное упражнение",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "понять геометрию бокового положения. Бросок через бедро и силовое сваливание изучаются отдельно с инструктором.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-30",
+      "title": "Жёсткий отжим — мягкий выход",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-MOTASETA",
+      "source_group": "III. Ближний контакт — Motaseta",
+      "primary_domain": "partner_contact_boundaries",
+      "geometry": "partner_or_spatial",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "не использовать давление на подбородок, шею или голову.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-31",
+      "title": "Щит и выход",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "соединить два уровня защиты и выйти, не заходя за спину с захватом корпуса.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-32",
+      "title": "Поглощение и ответ",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "смягчать дистанцию и сохранять структуру без жёсткого столкновения предплечий.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-33",
+      "title": "Контроль после удара",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "не преследовать партнёра и не продолжать атаку при потере им равновесия.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-34",
+      "title": "Защита от сближения",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "P",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "учиться создавать пространство без давления на голову, шею и позвоночник.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-35",
+      "title": "Контратака из угла",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "соединить угол и технику ноги, не атаковать опорный сустав.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-36",
+      "title": "Перехват без скручивания",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "различать контакт и захват; исключить выкручивание запястья и падение от рывка.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-37",
+      "title": "Двойной отвод",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "согласовать верхний и нижний уровни без атак по ногам партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-38",
+      "title": "Выход из прессинга",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "не разворачиваться спиной и не выполнять резкий разворот на фиксированной стопе.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-39",
+      "title": "Возврат центра",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "развивать контроль положения тела после смещения, а не опрокидывать партнёра толчком в шею или плечо.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-40",
+      "title": "Быстрый подъём и рестарт",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-RECOVERY",
+      "source_group": "IV. Защита, переход к полу и возвращение",
+      "primary_domain": "defense_recovery_and_restart",
+      "geometry": "multi_phase",
+      "sequence_steps": 5,
+      "teaching_modes": [
+        "S",
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "безопасно вернуться в стойку. Перекаты и падения изучаются отдельно на матах с инструктором.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-41",
+      "title": "Взрывной импульс",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "ускорять действие без потери контроля и без максимального усилия.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-42",
+      "title": "Асимметричный маятник",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "разрешить рабочую специализацию, но не закреплять одностороннюю зависимость.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-43",
+      "title": "Тройной темп",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "повышать скорость только после устойчивого медленного исполнения.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-44",
+      "title": "Холодный расчёт",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "связывать момент действия с дистанцией, а не с попыткой попасть в дыхательную фазу или уязвимую область партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-45",
+      "title": "Смена верхнего и нижнего уровня",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "управлять уровнем движения без удара по суставам или конечностям.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-46",
+      "title": "Маятник с обратным ходом",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "использовать инерцию собственного тела, не подсекать партнёра в момент его шага.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-47",
+      "title": "Клинч через встречный шаг — учебная версия",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "P",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "распознавать ближнюю дистанцию и выходить из неё, не скручивая руку или корпус партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-48",
+      "title": "Удар-переключатель",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "S",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "переключать работу рук и ног без перехода в захват и сваливание.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-49",
+      "title": "Тихая волна — резкий обрыв",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 6,
+      "teaching_modes": [
+        "P",
+        "I"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "тренировать контроль торможения и дистанции, не провоцировать падение партнёра.",
+      "diagram_status": "diagram_to_be_added"
+    },
+    {
+      "id": "X-50",
+      "title": "Полный цикл Kungen",
+      "family": "renkei_extended",
+      "family_label": "extended_renkei_form",
+      "group_id": "X-TEMPO",
+      "source_group": "V. Темп, асимметрия и импульс",
+      "primary_domain": "tempo_asymmetry_and_impulse",
+      "geometry": "mixed",
+      "sequence_steps": 7,
+      "teaching_modes": [
+        "S",
+        "P"
+      ],
+      "editorial_status": "candidate_needs_instructor_review",
+      "sequence_source": "docs/method/combination-catalog.md",
+      "source_note": "соединить защиту, перемещение, понимание Motaseta и безопасное завершение. Подсечка не является обязательной частью формы и не продолжается ударом по падающему партнёру.",
+      "diagram_status": "diagram_to_be_added"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Verified ownership; Kaskad currently has one confirmed maintainer.
+/docs/01-foundations/ @Ivan-VHS
+/docs/02-core-theory/ @Ivan-VHS
+/docs/03-proofs-and-theorems/ @Ivan-VHS
+/docs/04-algebra-and-topology/ @Ivan-VHS
+/docs/05-classical-crosswalk/ @Ivan-VHS
+/docs/06-open-problems/ @Ivan-VHS
+/docs/07-applied-models/ @Ivan-VHS
+/docs/08-computational-evidence/ @Ivan-VHS
+/src/ @Ivan-VHS
+/tests/ @Ivan-VHS
+/tests/vectors/ @Ivan-VHS
+/schemas/ @Ivan-VHS
+/formal/ @Ivan-VHS
+/.github/ @Ivan-VHS
+* @Ivan-VHS

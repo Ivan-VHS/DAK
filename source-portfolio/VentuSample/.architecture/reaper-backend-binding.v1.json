@@ -1,0 +1,62 @@
+{
+  "schema": "reaper.backend-binding/v1",
+  "version": 1,
+  "project": {
+    "id": "ventusample",
+    "repository": "Ivan-VHS/VentuSample",
+    "role": "audio_workbench",
+    "domain": "offline-audio-processing"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "contract": "reaper.backend-federation/v1",
+    "contract_version": 1,
+    "abi": "Reaper native C ABI bridge where linked; versioned offline audio contracts",
+    "ownership": "Reaper owns shared typed orchestration and capability admission; VentuSample owns offline audio domain rules, DSP graph/rendering and preset state; Pytyliki may provide independently verified native kernels."
+  },
+  "binding": {
+    "id": "RPR-FED-005",
+    "adapter": "ventusample.audio",
+    "transports": [
+      "in_process",
+      "C_ABI",
+      "versioned_file"
+    ],
+    "capabilities": [
+      "offline_DSP",
+      "audio_graph_contracts",
+      "preset_storage",
+      "bounded_render_jobs",
+      "audio_error_contracts"
+    ]
+  },
+  "execution_policy": {
+    "network_mode": "disabled",
+    "privilege": "unprivileged",
+    "resource_limits": {
+      "bounded_payloads": true,
+      "bounded_queues": true,
+      "bounded_execution": true
+    },
+    "restrictions": [
+      "The current product boundary is offline processing, not an audio-device host or hosted streaming service.",
+      "No disk, network, UI, compiler or blocking control-plane call may run inside a future real-time DSP callback.",
+      "Parameter updates cross the processing boundary as bounded immutable snapshots or fixed-size messages.",
+      "Preset and project writes are versioned local transactions with explicit rollback/conflict behavior.",
+      "Plugin metadata does not grant permission to load arbitrary native code."
+    ]
+  },
+  "maturity": {
+    "binding": "specified",
+    "runtime_integration": "existing-tested-path",
+    "implementation_claim": "This manifest describes an integration boundary; it does not claim every listed capability is complete."
+  },
+  "evidence": [
+    "integrations/reaper/audio_contract.rpr",
+    "integrations/reaper/neural_audio_contract.rpr",
+    "src/preset_store.cpp",
+    "src/runtime_transaction.cpp",
+    "tests/test_runtime_transaction.cpp",
+    ".architecture/backend-engineering.v1.json"
+  ]
+}

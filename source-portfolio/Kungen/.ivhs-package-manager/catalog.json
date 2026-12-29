@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "name": "Kungen",
+    "url": "https://github.com/Ivan-VHS/Kungen"
+  },
+  "packages": [
+    {
+      "id": "kungen-handbook",
+      "name": "Kungen Handbook",
+      "type": "application",
+      "description": "Offline handbook source package; can be built locally with MkDocs after installing requirements.",
+      "sources": [
+        "docs",
+        "mkdocs.yml",
+        "requirements.txt"
+      ],
+      "entrypoint": "mkdocs.yml"
+    },
+    {
+      "id": "offline-book-builder",
+      "name": "Offline Book Builder",
+      "type": "application",
+      "description": "Separate offline-book build utility.",
+      "sources": [
+        "tools/build_offline.py"
+      ],
+      "entrypoint": "tools/build_offline.py"
+    },
+    {
+      "id": "technique-atlas",
+      "name": "Kihon Technique Atlas",
+      "type": "component",
+      "description": "Selectable curriculum content bundle.",
+      "sources": [
+        "docs/method/technique-library.md"
+      ]
+    },
+    {
+      "id": "kata-bunkai-library",
+      "name": "Kata and Bunkai Library",
+      "type": "component",
+      "description": "Selectable curriculum content bundle.",
+      "sources": [
+        "docs/method/kata-and-bunkai.md"
+      ]
+    },
+    {
+      "id": "renkei-catalogue",
+      "name": "Renkei Combination Catalogue",
+      "type": "component",
+      "description": "Selectable curriculum content bundle.",
+      "sources": [
+        "docs/method/renkei.md"
+      ]
+    },
+    {
+      "id": "practice-notes",
+      "name": "Practice Notes",
+      "type": "component",
+      "description": "Selectable practice and session-note content bundle.",
+      "sources": [
+        "docs/practice/training-notes.md"
+      ]
+    },
+    {
+      "id": "shinsa-reference",
+      "name": "Shinsa Assessment Reference",
+      "type": "component",
+      "description": "Assessment reference content.",
+      "sources": [
+        "docs/sport/index.md"
+      ]
+    }
+  ]
+}

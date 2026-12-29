@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/oplage-station-profile.v1.schema.json",
+  "title": "OPlague Steward Station Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "repository",
+    "product",
+    "station",
+    "language",
+    "default_mode",
+    "modes",
+    "modules",
+    "triggers",
+    "allowed_actions",
+    "denied_actions",
+    "explicit_command_required_for",
+    "human_gated_actions",
+    "branch_policy",
+    "protected_paths",
+    "limits",
+    "device_lifecycle",
+    "domain_guidance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "vhs.oplage-station-profile.v1"
+    },
+    "repository": {
+      "const": "Ivan-VHS/OPlague"
+    },
+    "product": {
+      "const": "OPlague"
+    },
+    "station": {
+      "const": "Steward"
+    },
+    "language": {
+      "const": "Reaper"
+    },
+    "default_mode": {
+      "enum": [
+        "review",
+        "implement"
+      ]
+    },
+    "modes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "review",
+          "implement"
+        ]
+      }
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "issue_comment",
+          "pull_request",
+          "workflow_dispatch"
+        ]
+      }
+    },
+    "allowed_actions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "denied_actions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "explicit_command_required_for": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "human_gated_actions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "branch_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "prefix",
+        "direct_protected_branch_writes",
+        "merge_by_agent"
+      ],
+      "properties": {
+        "base": {
+          "const": "main"
+        },
+        "prefix": {
+          "const": "ai/oplage/"
+        },
+        "direct_protected_branch_writes": {
+          "const": false
+        },
+        "merge_by_agent": {
+          "const": false
+        }
+      }
+    },
+    "protected_paths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool_calls_per_run",
+        "read_file_bytes",
+        "write_file_bytes",
+        "feature_branches_per_run"
+      ],
+      "properties": {
+        "tool_calls_per_run": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "read_file_bytes": {
+          "type": "integer",
+          "maximum": 120000
+        },
+        "write_file_bytes": {
+          "type": "integer",
+          "maximum": 120000
+        },
+        "feature_branches_per_run": {
+          "const": 1
+        }
+      }
+    },
+    "device_lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_inspection",
+        "driver_apply_requires",
+        "approval_bound_to_plan_hash",
+        "maximum_approval_seconds",
+        "package_payload_execution",
+        "firmware_write"
+      ],
+      "properties": {
+        "default_inspection": {
+          "const": "non_mutating"
+        },
+        "driver_apply_requires": {
+          "const": "separate_pytiliki_native_broker"
+        },
+        "approval_bound_to_plan_hash": {
+          "const": true
+        },
+        "maximum_approval_seconds": {
+          "type": "integer",
+          "maximum": 300
+        },
+        "package_payload_execution": {
+          "const": false
+        },
+        "firmware_write": {
+          "const": false
+        }
+      }
+    },
+    "domain_guidance": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 8000
+    }
+  }
+}

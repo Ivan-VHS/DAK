@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-shell-ux-2027",
+  "repository": "Ivan-VHS/Kaskad",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "python"
+  ],
+  "rationale": "The active native C11/Win32 Research Workbench and Function Access utility plus the existing Tk K3 arithmetic desktop shell are updated in their current hosts. No new runtime is introduced; exact arithmetic, selected-file read-only research and registry capability gates remain unchanged."
+}

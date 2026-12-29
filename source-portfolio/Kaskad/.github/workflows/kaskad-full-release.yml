@@ -1,0 +1,329 @@
+name: Kaskad Full Research Release
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/kaskad-full-release.yml"
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "LICENSE"
+      - "project-contract.json"
+      - "pyproject.toml"
+      - "src/**"
+      - "tests/**"
+      - "docs/**"
+      - "site/**"
+      - "assets/**"
+      - "book/**"
+      - "distribution/**"
+  push:
+    branches:
+      - main
+      - "release/**"
+    paths:
+      - ".github/workflows/kaskad-full-release.yml"
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "LICENSE"
+      - "project-contract.json"
+      - "pyproject.toml"
+      - "src/**"
+      - "tests/**"
+      - "docs/**"
+      - "site/**"
+      - "assets/**"
+      - "book/**"
+      - "distribution/**"
+    tags:
+      - "kaskad-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaskad-full-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Verify and package the complete research corpus
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      release_version: ${{ steps.version.outputs.release_version }}
+      theory_version: ${{ steps.version.outputs.theory_version }}
+      package_version: ${{ steps.version.outputs.package_version }}
+    steps:
+      - name: Check out the exact source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+
+      - name: Verify release identity and independent version lines
+        id: version
+        env:
+          RELEASE_REF: ${{ github.ref }}
+          RELEASE_REF_NAME: ${{ github.ref_name }}
+          RELEASE_REF_TYPE: ${{ github.ref_type }}
+          SOURCE_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          package = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          contract = json.loads(Path("project-contract.json").read_text(encoding="utf-8"))
+          theory_text = Path("docs/VYUNENKO_THEORY.md").read_text(encoding="utf-8")
+          match = re.search(r"^\*\*Версия:\*\*\s*(\d+\.\d+\.\d+)", theory_text, re.MULTILINE)
+          if not match:
+              raise SystemExit("Canonical theory version is missing or malformed.")
+
+          theory_version = match.group(1)
+          package_version = package["version"]
+          contract_version = contract["theory"]["specification_version"]
+          if contract_version != theory_version:
+              raise SystemExit(
+                  f"project-contract theory version {contract_version} "
+                  f"does not match canonical theory {theory_version}"
+              )
+
+          ref_type = os.environ["RELEASE_REF_TYPE"]
+          ref_name = os.environ["RELEASE_REF_NAME"]
+          if ref_type == "tag":
+              prefix = "kaskad-v"
+              if not ref_name.startswith(prefix):
+                  raise SystemExit(f"Unsupported full-release tag: {ref_name}")
+              release_version = ref_name[len(prefix):]
+              if release_version != theory_version:
+                  raise SystemExit(
+                      f"Release tag version {release_version} does not match theory {theory_version}"
+                  )
+          else:
+              release_version = "research-" + os.environ["SOURCE_SHA"][:12]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              stream.write(f"release_version={release_version}\n")
+              stream.write(f"theory_version={theory_version}\n")
+              stream.write(f"package_version={package_version}\n")
+
+          print(f"KASKAD_RESEARCH_RELEASE={release_version}")
+          print(f"KASKAD_THEORY_VERSION={theory_version}")
+          print(f"KASKAD_K3_PACKAGE_VERSION={package_version}")
+          PY
+
+      - name: Compile the K3 reference package and tests
+        env:
+          PYTHONPATH: src
+        run: python -m compileall -q src tests
+
+      - name: Run K3 reference and property tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+
+      - name: Install Python distribution validators
+        run: python -m pip install --upgrade build twine
+
+      - name: Build the K3 source distribution and wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/k3-python
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct "$GITHUB_SHA")"
+          python -m build --sdist --wheel --outdir dist/k3-python
+          python -m twine check dist/k3-python/*
+
+      - name: Install and smoke-test the built wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv .release-venv
+          wheel="$(find dist/k3-python -maxdepth 1 -type f -name '*.whl' -print -quit)"
+          test -n "$wheel"
+          .release-venv/bin/python -m pip install --no-deps "$wheel"
+          .release-venv/bin/python - <<'PY'
+          from importlib.metadata import version
+          import kaskad_k3
+
+          assert kaskad_k3.__version__ == version("kaskad-k3")
+          assert kaskad_k3.parse_k3("1k0k") == 1_000_000
+          assert kaskad_k3.format_k3(1_000_000) == "1k0k"
+          print(f"KASKAD_K3_WHEEL_SMOKE_TEST:PASS ({kaskad_k3.__version__})")
+          PY
+
+      - name: Assemble immutable full-source and offline-atlas archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          git archive --format=tar --prefix=Kaskad-Research-Corpus/ "$GITHUB_SHA" \
+            | gzip -n -9 > dist/Kaskad-Research-Corpus.tar.gz
+          git archive --format=zip --prefix=Kaskad-Research-Atlas/ "$GITHUB_SHA" \
+            site docs assets book README.md CONTRIBUTING.md LICENSE \
+            > dist/Kaskad-Research-Atlas.zip
+          test -s dist/Kaskad-Research-Corpus.tar.gz
+          test -s dist/Kaskad-Research-Atlas.zip
+
+      - name: Generate CycloneDX source SBOM
+        uses: anchore/sbom-action@f8bdd1d8ac5e901a77a92f111440fdb1b593736b # v0.20.6
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: dist/SBOM.cdx.json
+          upload-artifact: false
+
+      - name: Generate release manifest and SHA-256 checksums
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.release_version }}
+          THEORY_VERSION: ${{ steps.version.outputs.theory_version }}
+          PACKAGE_VERSION: ${{ steps.version.outputs.package_version }}
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          root = Path("dist")
+          artifacts = []
+          for path in sorted(p for p in root.rglob("*") if p.is_file()):
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              artifacts.append({
+                  "path": path.relative_to(root).as_posix(),
+                  "sha256": digest,
+                  "size_bytes": path.stat().st_size,
+              })
+
+          manifest = {
+              "schema": "ivan-vhs.kaskad-full-research-release.v1",
+              "schema_version": 1,
+              "release_version": os.environ["RELEASE_VERSION"],
+              "release_channel": "research-prerelease",
+              "theory": {
+                  "id": "K3",
+                  "version": os.environ["THEORY_VERSION"],
+              },
+              "reference_package": {
+                  "name": "kaskad-k3",
+                  "version": os.environ["PACKAGE_VERSION"],
+              },
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "source_ref": os.environ["SOURCE_REF"],
+              "source_commit": os.environ["SOURCE_COMMIT"],
+              "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+              "artifacts": artifacts,
+          }
+          (root / "RELEASE-MANIFEST.json").write_text(
+              json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          (
+            cd dist
+            find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+            sha256sum --check SHA256SUMS
+          )
+
+      - name: Upload the complete research release build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: kaskad-full-research-release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Publish immutable GitHub research prerelease
+    if: startsWith(github.ref, 'refs/tags/kaskad-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Check out the release commit and verify it belongs to main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release tag ancestry
+        run: |
+          set -euo pipefail
+          git fetch origin main --no-tags
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Download the verified build artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: kaskad-full-research-release
+          path: release-assets
+
+      - name: Attest release assets
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: "release-assets/*"
+
+      - name: Publish the research prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_VERSION: ${{ needs.build.outputs.release_version }}
+          THEORY_VERSION: ${{ needs.build.outputs.theory_version }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.package_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Refusing to overwrite existing immutable release: $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+          cat > release-notes.md <<EOF
+          # Kaskad Research Release ${RELEASE_VERSION}
+
+          **Channel:** research prerelease  
+          **Canonical theory:** K3 ${THEORY_VERSION}  
+          **Reference package:** kaskad-k3 ${PACKAGE_VERSION}
+
+          ## Included assets
+
+          - Complete tracked Kaskad source corpus archive.
+          - Offline research atlas bundle (HTML/CSS, documentation, figures and book navigation sources).
+          - K3 Python reference package source distribution and wheel.
+          - CycloneDX SBOM, SHA-256 checksums and a provenance-linked release manifest.
+
+          This is a research-corpus release, not a desktop/GUI application, installer, or final book publication. The editorial manuscript remains under preparation. The source archive is the complete project snapshot; the K3 package is a separate reference library.
+
+          The DAK research-snapshot workflow publishes the same source revision to the research OCI channel and handles its own signature/provenance steps.
+          EOF
+
+          gh release create "$RELEASE_TAG" \
+            release-assets/Kaskad-Research-Corpus.tar.gz \
+            release-assets/Kaskad-Research-Atlas.zip \
+            release-assets/k3-python/* \
+            release-assets/RELEASE-MANIFEST.json \
+            release-assets/SBOM.cdx.json \
+            release-assets/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "Kaskad Research Release ${RELEASE_VERSION}" \
+            --notes-file release-notes.md \
+            --prerelease \
+            --draft

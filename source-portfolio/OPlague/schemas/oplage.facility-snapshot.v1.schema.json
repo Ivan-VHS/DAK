@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/oplage.facility-snapshot.v1.schema.json",
+  "title": "OPlague Facility Evidence Snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "captured_utc",
+    "source",
+    "facility_id",
+    "inventory",
+    "integrity"
+  ],
+  "properties": {
+    "schema": {
+      "const": "oplage.facility-snapshot.v1"
+    },
+    "captured_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "mode"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "mode": {
+          "const": "read_only"
+        },
+        "adapter_revision": {
+          "type": "string",
+          "maxLength": 160
+        }
+      }
+    },
+    "facility_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "inventory": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "category",
+          "status"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "category": {
+            "enum": [
+              "sensor",
+              "power_supply",
+              "ups",
+              "cooling_unit",
+              "network_device",
+              "storage_device",
+              "controller",
+              "robot",
+              "other"
+            ]
+          },
+          "manufacturer": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "firmware_revision": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "warning",
+              "fault",
+              "offline",
+              "unknown"
+            ]
+          },
+          "identity_sha256": {
+            "type": "string",
+            "pattern": "^(?:[a-f0-9]{64})?$"
+          },
+          "last_observed_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "measurement_modalities": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          "reported_ranges": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "quantity_id",
+                "unit_ucum"
+              ],
+              "properties": {
+                "quantity_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "unit_ucum": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "minimum": {
+                  "type": "number"
+                },
+                "maximum": {
+                  "type": "number"
+                },
+                "evidence_ref": {
+                  "type": "string",
+                  "maxLength": 160
+                }
+              }
+            }
+          },
+          "capability_evidence_refs": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "maxLength": 160
+            }
+          }
+        }
+      }
+    },
+    "alerts": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "severity",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "snapshot_sha256"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "SHA-256"
+        },
+        "snapshot_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

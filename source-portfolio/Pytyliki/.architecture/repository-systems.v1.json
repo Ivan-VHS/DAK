@@ -1,0 +1,100 @@
+{
+  "schema": "ivhs.repository-systems.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "baseline_branch": "main",
+  "system_count": 6,
+  "portfolio_policy": {
+    "minimum_systems_per_repository": 6,
+    "maximum_systems_per_repository": 66,
+    "initial_wave": 6,
+    "systems_are_bounded_capabilities_not_separate_products": true
+  },
+  "maturity_legend": {
+    "implemented": "Source and focused test evidence are present in the checked paths; this does not imply production completeness.",
+    "partial": "Some source, contracts or test surfaces exist; the full system contract or cross-surface parity remains incomplete.",
+    "specification_only": "The concept is documented but executable implementation evidence is not mapped."
+  },
+  "systems": [
+    {
+      "id": "PYT-01",
+      "name": "Host Atlas",
+      "responsibility": "Canonical read-only host identity, processor topology, memory facts and reported ISA capabilities.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "README.md",
+        "ARCHITECTURE.md",
+        "contracts/processor-ide.v1.json",
+        "src/"
+      ],
+      "acceptance_gate": "Emit one versioned host profile with unknown facts explicit; no tuning or device writes."
+    },
+    {
+      "id": "PYT-02",
+      "name": "Probe",
+      "responsibility": "Short-lived source-attributed observations separated from stable host identity.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "ARCHITECTURE.md",
+        "src/",
+        "tests/"
+      ],
+      "acceptance_gate": "Every observation carries source, timestamp, validity and host-snapshot reference."
+    },
+    {
+      "id": "PYT-03",
+      "name": "Gauge",
+      "responsibility": "Bounded CPU, memory and numerical workload execution.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "README.md",
+        "src/",
+        "modules/memory/",
+        "tests/"
+      ],
+      "acceptance_gate": "Reject unbounded workloads and emit inconclusive when timing or host conditions are invalid."
+    },
+    {
+      "id": "PYT-04",
+      "name": "Runbook",
+      "responsibility": "Versioned measurement plans with warm-up, repetitions, limits and stop conditions.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "ARCHITECTURE.md",
+        "contracts/",
+        "tests/"
+      ],
+      "acceptance_gate": "Validate plan bounds before workload execution and preserve plan version in receipts."
+    },
+    {
+      "id": "PYT-05",
+      "name": "Receipt",
+      "responsibility": "Reproducible evidence envelope joining host, build, plan, measurements and checksums.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "README.md",
+        "contracts/",
+        "src/"
+      ],
+      "acceptance_gate": "No result exists without its host snapshot, workload identity, timing source and checksum."
+    },
+    {
+      "id": "PYT-06",
+      "name": "Compare",
+      "responsibility": "Statistical comparison of compatible receipts, never detached leaderboard scores.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "scripts/compare_benchmarks.py",
+        "README.md",
+        "tests/"
+      ],
+      "acceptance_gate": "Reject incompatible workloads or host profiles; disclose sample count and uncertainty."
+    }
+  ],
+  "invariants": [
+    "Do not duplicate another repository's domain ownership.",
+    "Do not claim a system is complete from a catalogue, mock, manifest or design document.",
+    "Every system must acquire executable contract tests before its maturity is raised.",
+    "Preserve local language, ABI, safety, privacy and release constraints."
+  ]
+}

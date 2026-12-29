@@ -1,0 +1,29 @@
+id: slice-[topic]-001
+title: ""
+anchors:
+  - biomechanics
+question: ""
+boundaries:
+  participants: ""
+  conditions: ""
+  included: ""
+  excluded: ""
+rationale: ""
+status: proposed
+author: ""
+date_proposed: YYYY-MM-DD
+estimated_effort: ""
+required_expertise: []
+preliminary_sources:
+  - ""
+sources:
+  - id: src-[topic]-01
+    type: secondary_research
+    title: ""
+    creator: ""
+    published: ""
+    locator: ""
+    accessed_on: YYYY-MM-DD
+    notes: ""
+success_criteria: ""
+risks: ""

@@ -1,0 +1,54 @@
+{
+  "schema": "bav.ecosystem.consumer.v1",
+  "ecosystem": "Ivan-VHS",
+  "product": "BAV",
+  "owners": {
+    "endpoint_security": "Ivan-VHS/DAK",
+    "ecosystem_contract": "Ivan-VHS/Reaper",
+    "repository_policy": "Ivan-VHS/Reaper"
+  },
+  "contracts": {
+    "endpoint_bundle": "DAK.bav.security-bundle.v1",
+    "repository_report": "bav.security.report.v1",
+    "repository_policy": "beelzebul.security.v1",
+    "context_policy": "bav.red-sparrow-defender.v1"
+  },
+  "repository": "Ivan-VHS/VentuSample",
+  "role": "native_adapter",
+  "components": [
+    {
+      "id": "repository.beelzebul-mirror",
+      "surface": "Existing read-only 66-rule repository scanner and policy mirror",
+      "state": "implemented",
+      "mode": "read_only",
+      "evidence": "Must stay byte-identical to Reaper canonical policy."
+    },
+    {
+      "id": "audio.project-integrity",
+      "surface": "Offline project, sample, preset and plugin-metadata integrity",
+      "state": "specified",
+      "mode": "read_only",
+      "evidence": "No plugin or sample is loaded as a scan side effect."
+    },
+    {
+      "id": "endpoint.bundle-consumer",
+      "surface": "DAK endpoint bundle compatibility metadata",
+      "state": "specified",
+      "mode": "read_only",
+      "evidence": "No microphone or process-monitoring agent."
+    }
+  ],
+  "non_goals": [
+    "No microphone surveillance or background recording.",
+    "No endpoint process monitor or network telemetry in the audio product.",
+    "No executing/loading scanned plugins or sample content."
+  ],
+  "forbidden_side_effects": [
+    "microphone_capture",
+    "background_recording",
+    "scanned_content_execution",
+    "sample_upload",
+    "covert_monitoring",
+    "silent_delete"
+  ]
+}

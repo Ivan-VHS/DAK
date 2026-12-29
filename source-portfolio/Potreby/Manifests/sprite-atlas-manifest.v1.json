@@ -1,0 +1,747 @@
+{
+  "schema": "potreby.sprite-atlas-manifest.v1",
+  "version": 1,
+  "note": "The first sheet maps the existing roster 1-15. The second sheet introduces fifteen new character identities, IDs 16-30. Source art is preserved by SHA-256 and transparent atlas cuts are derived from black backgrounds.",
+  "atlases": [
+    {
+      "source_name": "image(20261221-122845).webp",
+      "source_sha256": "90a95d670d6cb47e606547f9c91c4a9ee169c250a903bdb339a7127dde94f72d",
+      "source_dimensions": [
+        1024,
+        921
+      ],
+      "atlas": "fighter-sprite-atlas-1.png",
+      "atlas_dimensions": [
+        1280,
+        864
+      ],
+      "atlas_sha256": "c752b78e86de7e1a87391a94dbe672679476dae1db081b65f5844655c0ec1657",
+      "atlas_bytes": 174603,
+      "grid": [
+        5,
+        3
+      ],
+      "cell_size": [
+        256,
+        288
+      ],
+      "fighters": [
+        {
+          "id": 1,
+          "slot": 1,
+          "cell_index": 0,
+          "atlas_rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 31,
+            "y": 110,
+            "width": 194,
+            "height": 166
+          },
+          "source_crop": [
+            5,
+            139,
+            199,
+            305
+          ]
+        },
+        {
+          "id": 2,
+          "slot": 2,
+          "cell_index": 1,
+          "atlas_rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 287,
+            "y": 77,
+            "width": 194,
+            "height": 199
+          },
+          "source_crop": [
+            5,
+            106,
+            199,
+            305
+          ]
+        },
+        {
+          "id": 3,
+          "slot": 3,
+          "cell_index": 2,
+          "atlas_rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 543,
+            "y": 88,
+            "width": 194,
+            "height": 188
+          },
+          "source_crop": [
+            5,
+            117,
+            199,
+            305
+          ]
+        },
+        {
+          "id": 4,
+          "slot": 4,
+          "cell_index": 3,
+          "atlas_rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 799,
+            "y": 86,
+            "width": 194,
+            "height": 190
+          },
+          "source_crop": [
+            6,
+            115,
+            200,
+            305
+          ]
+        },
+        {
+          "id": 5,
+          "slot": 5,
+          "cell_index": 4,
+          "atlas_rect": {
+            "x": 1024,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 1055,
+            "y": 110,
+            "width": 194,
+            "height": 166
+          },
+          "source_crop": [
+            6,
+            139,
+            200,
+            305
+          ]
+        },
+        {
+          "id": 6,
+          "slot": 6,
+          "cell_index": 5,
+          "atlas_rect": {
+            "x": 0,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 30,
+            "y": 387,
+            "width": 195,
+            "height": 177
+          },
+          "source_crop": [
+            5,
+            128,
+            200,
+            305
+          ]
+        },
+        {
+          "id": 7,
+          "slot": 7,
+          "cell_index": 6,
+          "atlas_rect": {
+            "x": 256,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 287,
+            "y": 391,
+            "width": 194,
+            "height": 173
+          },
+          "source_crop": [
+            5,
+            132,
+            199,
+            305
+          ]
+        },
+        {
+          "id": 8,
+          "slot": 8,
+          "cell_index": 7,
+          "atlas_rect": {
+            "x": 512,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 543,
+            "y": 407,
+            "width": 194,
+            "height": 157
+          },
+          "source_crop": [
+            5,
+            148,
+            199,
+            305
+          ]
+        },
+        {
+          "id": 9,
+          "slot": 9,
+          "cell_index": 8,
+          "atlas_rect": {
+            "x": 768,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 799,
+            "y": 374,
+            "width": 194,
+            "height": 190
+          },
+          "source_crop": [
+            6,
+            115,
+            200,
+            305
+          ]
+        },
+        {
+          "id": 10,
+          "slot": 10,
+          "cell_index": 9,
+          "atlas_rect": {
+            "x": 1024,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 1055,
+            "y": 382,
+            "width": 194,
+            "height": 182
+          },
+          "source_crop": [
+            6,
+            123,
+            200,
+            305
+          ]
+        },
+        {
+          "id": 11,
+          "slot": 11,
+          "cell_index": 10,
+          "atlas_rect": {
+            "x": 0,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 30,
+            "y": 645,
+            "width": 195,
+            "height": 207
+          },
+          "source_crop": [
+            5,
+            98,
+            200,
+            305
+          ]
+        },
+        {
+          "id": 12,
+          "slot": 12,
+          "cell_index": 11,
+          "atlas_rect": {
+            "x": 256,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 287,
+            "y": 659,
+            "width": 194,
+            "height": 193
+          },
+          "source_crop": [
+            5,
+            112,
+            199,
+            305
+          ]
+        },
+        {
+          "id": 13,
+          "slot": 13,
+          "cell_index": 12,
+          "atlas_rect": {
+            "x": 512,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 543,
+            "y": 681,
+            "width": 194,
+            "height": 171
+          },
+          "source_crop": [
+            5,
+            134,
+            199,
+            305
+          ]
+        },
+        {
+          "id": 14,
+          "slot": 14,
+          "cell_index": 13,
+          "atlas_rect": {
+            "x": 768,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 799,
+            "y": 683,
+            "width": 194,
+            "height": 169
+          },
+          "source_crop": [
+            6,
+            136,
+            200,
+            305
+          ]
+        },
+        {
+          "id": 15,
+          "slot": 15,
+          "cell_index": 14,
+          "atlas_rect": {
+            "x": 1024,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 1055,
+            "y": 680,
+            "width": 194,
+            "height": 172
+          },
+          "source_crop": [
+            6,
+            133,
+            200,
+            305
+          ]
+        }
+      ]
+    },
+    {
+      "source_name": "image(20261221-122836).webp",
+      "source_sha256": "c0717df36668efd0128630dd4ed15066714f457b04e2cb0e46357aed9b62021e",
+      "source_dimensions": [
+        1056,
+        949
+      ],
+      "atlas": "fighter-sprite-atlas-2.png",
+      "atlas_dimensions": [
+        1280,
+        864
+      ],
+      "atlas_sha256": "d88478e74560352cd5a64a96b1ca4d22b80d4f17cbbde7ad018e3857720d2507",
+      "atlas_bytes": 233032,
+      "grid": [
+        5,
+        3
+      ],
+      "cell_size": [
+        256,
+        288
+      ],
+      "fighters": [
+        {
+          "id": 16,
+          "slot": 1,
+          "cell_index": 0,
+          "atlas_rect": {
+            "x": 0,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 44,
+            "y": 23,
+            "width": 168,
+            "height": 253
+          },
+          "source_crop": [
+            19,
+            62,
+            187,
+            315
+          ]
+        },
+        {
+          "id": 17,
+          "slot": 2,
+          "cell_index": 1,
+          "atlas_rect": {
+            "x": 256,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 293,
+            "y": 24,
+            "width": 182,
+            "height": 252
+          },
+          "source_crop": [
+            15,
+            63,
+            197,
+            315
+          ]
+        },
+        {
+          "id": 18,
+          "slot": 3,
+          "cell_index": 2,
+          "atlas_rect": {
+            "x": 512,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 552,
+            "y": 35,
+            "width": 175,
+            "height": 241
+          },
+          "source_crop": [
+            13,
+            74,
+            188,
+            315
+          ]
+        },
+        {
+          "id": 19,
+          "slot": 4,
+          "cell_index": 3,
+          "atlas_rect": {
+            "x": 768,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 797,
+            "y": 41,
+            "width": 198,
+            "height": 235
+          },
+          "source_crop": [
+            4,
+            80,
+            202,
+            315
+          ]
+        },
+        {
+          "id": 20,
+          "slot": 5,
+          "cell_index": 4,
+          "atlas_rect": {
+            "x": 1024,
+            "y": 0,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 1060,
+            "y": 12,
+            "width": 184,
+            "height": 264
+          },
+          "source_crop": [
+            9,
+            49,
+            195,
+            316
+          ]
+        },
+        {
+          "id": 21,
+          "slot": 6,
+          "cell_index": 5,
+          "atlas_rect": {
+            "x": 0,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 40,
+            "y": 309,
+            "width": 175,
+            "height": 255
+          },
+          "source_crop": [
+            13,
+            60,
+            188,
+            315
+          ]
+        },
+        {
+          "id": 22,
+          "slot": 7,
+          "cell_index": 6,
+          "atlas_rect": {
+            "x": 256,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 291,
+            "y": 309,
+            "width": 185,
+            "height": 255
+          },
+          "source_crop": [
+            22,
+            61,
+            207,
+            316
+          ]
+        },
+        {
+          "id": 23,
+          "slot": 8,
+          "cell_index": 7,
+          "atlas_rect": {
+            "x": 512,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 551,
+            "y": 312,
+            "width": 177,
+            "height": 252
+          },
+          "source_crop": [
+            15,
+            63,
+            192,
+            315
+          ]
+        },
+        {
+          "id": 24,
+          "slot": 9,
+          "cell_index": 8,
+          "atlas_rect": {
+            "x": 768,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 804,
+            "y": 308,
+            "width": 183,
+            "height": 256
+          },
+          "source_crop": [
+            11,
+            59,
+            194,
+            315
+          ]
+        },
+        {
+          "id": 25,
+          "slot": 10,
+          "cell_index": 9,
+          "atlas_rect": {
+            "x": 1024,
+            "y": 288,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 1060,
+            "y": 300,
+            "width": 184,
+            "height": 264
+          },
+          "source_crop": [
+            7,
+            43,
+            197,
+            316
+          ]
+        },
+        {
+          "id": 26,
+          "slot": 11,
+          "cell_index": 10,
+          "atlas_rect": {
+            "x": 0,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 32,
+            "y": 596,
+            "width": 192,
+            "height": 256
+          },
+          "source_crop": [
+            12,
+            57,
+            204,
+            313
+          ]
+        },
+        {
+          "id": 27,
+          "slot": 12,
+          "cell_index": 11,
+          "atlas_rect": {
+            "x": 256,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 298,
+            "y": 588,
+            "width": 172,
+            "height": 264
+          },
+          "source_crop": [
+            18,
+            45,
+            193,
+            314
+          ]
+        },
+        {
+          "id": 28,
+          "slot": 13,
+          "cell_index": 12,
+          "atlas_rect": {
+            "x": 512,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 555,
+            "y": 605,
+            "width": 169,
+            "height": 247
+          },
+          "source_crop": [
+            20,
+            67,
+            189,
+            314
+          ]
+        },
+        {
+          "id": 29,
+          "slot": 14,
+          "cell_index": 13,
+          "atlas_rect": {
+            "x": 768,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 800,
+            "y": 606,
+            "width": 192,
+            "height": 246
+          },
+          "source_crop": [
+            8,
+            67,
+            200,
+            313
+          ]
+        },
+        {
+          "id": 30,
+          "slot": 15,
+          "cell_index": 14,
+          "atlas_rect": {
+            "x": 1024,
+            "y": 576,
+            "width": 256,
+            "height": 288
+          },
+          "sprite_rect": {
+            "x": 1058,
+            "y": 588,
+            "width": 187,
+            "height": 264
+          },
+          "source_crop": [
+            11,
+            49,
+            198,
+            313
+          ]
+        }
+      ]
+    }
+  ]
+}

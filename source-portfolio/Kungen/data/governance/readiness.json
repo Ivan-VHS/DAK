@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-14",
+  "overall_status": "foundation",
+  "recognition_route": "existing_sport_path",
+  "external_status": {
+    "ukraine_register": {
+      "status": "not_listed_in_snapshot",
+      "checked_on": "2026-10-27",
+      "evidence_url": "https://mms.gov.ua/npas/pro-zatverdzhennya-reyestru-viznanih-vidiv-sportu-v-ukrayini"
+    },
+    "national_federation_status": "not_confirmed_in_repository",
+    "international_federation_status": "not_confirmed_in_repository",
+    "ioc_recognition": "not_claimed",
+    "wada_signatory": "not_claimed"
+  },
+  "documents": [
+    {
+      "id": "KNGN-GOV-001",
+      "path": "docs/governance/governance-charter.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-GOV-002",
+      "path": "docs/governance/change-control.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-REC-001",
+      "path": "docs/recognition/recognition-roadmap.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-REC-002",
+      "path": "docs/recognition/conformance-matrix.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-RULE-001",
+      "path": "docs/rules/competition-framework.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-SAFE-001",
+      "path": "docs/safety/safeguarding.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-EDU-001",
+      "path": "docs/education/competency-framework.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-SCH-001",
+      "path": "docs/school/continuity-and-transmission.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-001",
+      "path": "docs/method/kata-catalog.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-002",
+      "path": "docs/method/kata-transition-standard.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-101",
+      "path": "docs/method/kata/heian-shodan.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-102",
+      "path": "docs/method/kata/heian-nidan.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-103",
+      "path": "docs/method/kata/heian-sandan.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-104",
+      "path": "docs/method/kata/heian-yondan.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-105",
+      "path": "docs/method/kata/heian-godan.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-106",
+      "path": "docs/method/kata/tekki-shodan.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-107",
+      "path": "docs/method/kata/tekki-nidan.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-108",
+      "path": "docs/method/kata/tekki-sandan.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-109",
+      "path": "docs/method/kata/bassai-dai.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-110",
+      "path": "docs/method/kata/bassai-sho.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-111",
+      "path": "docs/method/kata/kanku-dai.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-112",
+      "path": "docs/method/kata/kanku-sho.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-113",
+      "path": "docs/method/kata/jion.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-114",
+      "path": "docs/method/kata/jiin.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-115",
+      "path": "docs/method/kata/jitte.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-116",
+      "path": "docs/method/kata/empi.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-117",
+      "path": "docs/method/kata/hangetsu.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-118",
+      "path": "docs/method/kata/gankaku.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-119",
+      "path": "docs/method/kata/sochin.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-120",
+      "path": "docs/method/kata/nijushiho.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-121",
+      "path": "docs/method/kata/chinte.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-122",
+      "path": "docs/method/kata/unsu.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-123",
+      "path": "docs/method/kata/meikyo.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-124",
+      "path": "docs/method/kata/wankan.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-125",
+      "path": "docs/method/kata/gojushiho-dai.md",
+      "status": "draft"
+    },
+    {
+      "id": "KNGN-KAT-126",
+      "path": "docs/method/kata/gojushiho-sho.md",
+      "status": "draft"
+    }
+  ]
+}

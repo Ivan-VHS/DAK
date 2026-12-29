@@ -1,0 +1,59 @@
+name: Bug report
+description: Report a reproducible runtime, build, or tooling defect.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Use this form for a defect in existing behavior. Balance proposals and visual-asset requests have separate forms."
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed behavior
+      description: State what failed and where it happened.
+      placeholder: The second fighter remains in Guarding after the blockstun timer expires.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Include the smallest repeatable sequence.
+      placeholder: |
+        1. Configure ...
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Native combat core
+        - Reaper source/runtime
+        - DAK integration
+        - Game data or manifests
+        - Build or CI
+        - Web/UI prototype
+        - Asset tooling
+        - Documentation
+        - Unknown
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Commit or branch
+      placeholder: main@<sha> or PR number
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs and evidence
+      description: Paste relevant test output. Remove personal paths and private data.

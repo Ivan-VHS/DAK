@@ -1,0 +1,2094 @@
+{
+  "schema": "ventusample.live-humanizer-133.v1",
+  "version": "1.0.0",
+  "source": {
+    "document": "VentuSample_133_Plugins.docx",
+    "registry": "1. Реестр из 133 модулей",
+    "source_defaults_preserved": true
+  },
+  "execution": {
+    "mode": "offline_audio_dsp",
+    "owner": "VentuSample",
+    "orchestrator": "Reaper",
+    "real_time_callback": false
+  },
+  "parameter_contract": {
+    "source_parameter_labels": null,
+    "slots": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5"
+    ],
+    "defaults_are_source_exact": true,
+    "adapter_projection": {
+      "P1": "depth",
+      "P2": "motion",
+      "P3": "tone",
+      "P4": "space/mix (family-dependent)",
+      "P5": "signed bias"
+    },
+    "note": "The source document supplies five numeric values but does not name their controls. P1-P5 are retained as opaque compatibility slots; the adapter projection is an explicit implementation mapping, not source terminology.",
+    "source_observed": {
+      "P1_to_P4": "All source defaults fall in 0..100; the source does not name these controls.",
+      "P5": "Every source default is exactly -0.5; the source does not specify a permitted range."
+    },
+    "adapter_range": {
+      "P1": [
+        0,
+        100
+      ],
+      "P2": [
+        0,
+        100
+      ],
+      "P3": [
+        0,
+        100
+      ],
+      "P4": [
+        0,
+        100
+      ],
+      "P5": [
+        -1,
+        1
+      ]
+    }
+  },
+  "families": [
+    {
+      "id": "timing-rhythm",
+      "name_ru": "Тайминг и ритм",
+      "modules": 19
+    },
+    {
+      "id": "pitch-intonation",
+      "name_ru": "Питч и интонация",
+      "modules": 19
+    },
+    {
+      "id": "dynamics-transients",
+      "name_ru": "Динамика и транзиенты",
+      "modules": 19
+    },
+    {
+      "id": "saturation-tape",
+      "name_ru": "Сатурация и плёнка",
+      "modules": 19
+    },
+    {
+      "id": "filters-timbre",
+      "name_ru": "Фильтры и тембр",
+      "modules": 18
+    },
+    {
+      "id": "space-rooms",
+      "name_ru": "Пространство и комнаты",
+      "modules": 19
+    },
+    {
+      "id": "modulation-psychoacoustics",
+      "name_ru": "Модуляция и психоакустика",
+      "modules": 20
+    }
+  ],
+  "modules": [
+    {
+      "index": 1,
+      "id": "microswing",
+      "name": "MicroSwing",
+      "description_ru": "Плавающий свинг по долям",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        15,
+        20,
+        10,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 2,
+      "id": "drunkgroove",
+      "name": "DrunkGroove",
+      "description_ru": "Мягкое отставание/спешка в рамках фразы",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        12,
+        35,
+        15,
+        8,
+        -0.5
+      ]
+    },
+    {
+      "index": 3,
+      "id": "breathclock",
+      "name": "BreathClock",
+      "description_ru": "Темп, дышащий под динамику",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        10,
+        25,
+        20,
+        6,
+        -0.5
+      ]
+    },
+    {
+      "index": 4,
+      "id": "flamsculptor",
+      "name": "FlamSculptor",
+      "description_ru": "Управляемые микро-фламы на транзиентах",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        18,
+        15,
+        25,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 5,
+      "id": "pocketlock",
+      "name": "PocketLock",
+      "description_ru": "Подтяжка слабых долей к сетке без убийства грува",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        8,
+        10,
+        12,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 6,
+      "id": "subgridjitter",
+      "name": "SubGridJitter",
+      "description_ru": "Сверхмалый джиттер в сэмплах",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        5,
+        40,
+        10,
+        1,
+        -0.5
+      ]
+    },
+    {
+      "index": 7,
+      "id": "phraserubato",
+      "name": "PhraseRubato",
+      "description_ru": "Локальное замедление/ускорение на каденциях",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        10,
+        30,
+        15,
+        18,
+        -0.5
+      ]
+    },
+    {
+      "index": 8,
+      "id": "humangatedelay",
+      "name": "HumanGateDelay",
+      "description_ru": "Задержка открытия гейта по огибающей",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        12,
+        15,
+        10,
+        9,
+        -0.5
+      ]
+    },
+    {
+      "index": 9,
+      "id": "transientslip",
+      "name": "TransientSlip",
+      "description_ru": "Сдвиг атаки без изменения хвоста",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        16,
+        20,
+        18,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 10,
+      "id": "ghostnoteinjector",
+      "name": "GhostNoteInjector",
+      "description_ru": "Подмешивание тихих призрачных ударов",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        14,
+        25,
+        22,
+        7,
+        -0.5
+      ]
+    },
+    {
+      "index": 11,
+      "id": "polyrhythmwarp",
+      "name": "PolyrhythmWarp",
+      "description_ru": "Плавный морфинг 3:2 / 4:3",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        15,
+        35,
+        30,
+        14,
+        -0.5
+      ]
+    },
+    {
+      "index": 12,
+      "id": "flamstereospread",
+      "name": "FlamStereoSpread",
+      "description_ru": "Разведение левой/правой руки во времени",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        12,
+        20,
+        65,
+        11,
+        -0.5
+      ]
+    },
+    {
+      "index": 13,
+      "id": "anticipationlift",
+      "name": "AnticipationLift",
+      "description_ru": "Предвосхищение сильной доли",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        14,
+        18,
+        20,
+        6,
+        -0.5
+      ]
+    },
+    {
+      "index": 14,
+      "id": "downbeatweight",
+      "name": "DownbeatWeight",
+      "description_ru": "Микро-компенсация веса первой доли",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        20,
+        12,
+        15,
+        3,
+        -0.5
+      ]
+    },
+    {
+      "index": 15,
+      "id": "tempodriftbus",
+      "name": "TempoDriftBus",
+      "description_ru": "Медленный дрейф плёночного темпа",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        10,
+        45,
+        20,
+        22,
+        -0.5
+      ]
+    },
+    {
+      "index": 16,
+      "id": "stepinertia",
+      "name": "StepInertia",
+      "description_ru": "Инерция переключения нот/аккордов",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        12,
+        25,
+        18,
+        10,
+        -0.5
+      ]
+    },
+    {
+      "index": 17,
+      "id": "staggeredarp",
+      "name": "StaggeredArp",
+      "description_ru": "Несинхронный старт голосов в аккорде",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        11,
+        22,
+        40,
+        13,
+        -0.5
+      ]
+    },
+    {
+      "index": 18,
+      "id": "livequantblend",
+      "name": "LiveQuantBlend",
+      "description_ru": "Кроссфейд между raw и grid",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        10,
+        30,
+        25,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 19,
+      "id": "noteofftailguard",
+      "name": "NoteOffTailGuard",
+      "description_ru": "Естественное затухание при отпускании",
+      "family": "timing-rhythm",
+      "family_index": 0,
+      "parameter_defaults": [
+        8,
+        15,
+        20,
+        16,
+        -0.5
+      ]
+    },
+    {
+      "index": 20,
+      "id": "stringdrift",
+      "name": "StringDrift",
+      "description_ru": "Расстройка струн как в ансамбле",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        12,
+        38,
+        45,
+        10,
+        -0.5
+      ]
+    },
+    {
+      "index": 21,
+      "id": "lipbend",
+      "name": "LipBend",
+      "description_ru": "Микро-подъезд питча на атаке духовых/вокала",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        14,
+        25,
+        20,
+        8,
+        -0.5
+      ]
+    },
+    {
+      "index": 22,
+      "id": "vibratobloom",
+      "name": "VibratoBloom",
+      "description_ru": "Запаздывающий вход вибрато",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        10,
+        30,
+        35,
+        15,
+        -0.5
+      ]
+    },
+    {
+      "index": 23,
+      "id": "formantpitchlock",
+      "name": "FormantPitchLock",
+      "description_ru": "Сохранение формант при питч-дрифте",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        15,
+        22,
+        30,
+        6,
+        -0.5
+      ]
+    },
+    {
+      "index": 24,
+      "id": "detunescatter",
+      "name": "DetuneScatter",
+      "description_ru": "Случайное распределение центов по голосам",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        16,
+        42,
+        55,
+        9,
+        -0.5
+      ]
+    },
+    {
+      "index": 25,
+      "id": "tapewowflutter",
+      "name": "TapeWowFlutter",
+      "description_ru": "Вау и флаттер лентопротяжки",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        22,
+        55,
+        30,
+        19,
+        -0.5
+      ]
+    },
+    {
+      "index": 26,
+      "id": "unisonbreath",
+      "name": "UnisonBreath",
+      "description_ru": "Независимое дыхание унисона",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        14,
+        35,
+        60,
+        12,
+        -0.5
+      ]
+    },
+    {
+      "index": 27,
+      "id": "microtuningmap",
+      "name": "MicroTuningMap",
+      "description_ru": "Живой микро-строй (just/pythagorean)",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        8,
+        18,
+        20,
+        3,
+        -0.5
+      ]
+    },
+    {
+      "index": 28,
+      "id": "portamentocurve",
+      "name": "PortamentoCurve",
+      "description_ru": "Нелинейное глиссандо",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        13,
+        24,
+        25,
+        14,
+        -0.5
+      ]
+    },
+    {
+      "index": 29,
+      "id": "pitchovershoot",
+      "name": "PitchOvershoot",
+      "description_ru": "Проскок и возврат в ноту",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        15,
+        28,
+        18,
+        7,
+        -0.5
+      ]
+    },
+    {
+      "index": 30,
+      "id": "inharmonicity",
+      "name": "Inharmonicity",
+      "description_ru": "Жёсткость струны/деки на верхах",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        18,
+        20,
+        35,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 31,
+      "id": "choirdrift",
+      "name": "ChoirDrift",
+      "description_ru": "Медленное плавание строя хора",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        12,
+        48,
+        70,
+        20,
+        -0.5
+      ]
+    },
+    {
+      "index": 32,
+      "id": "benddamping",
+      "name": "BendDamping",
+      "description_ru": "Затухание вибрато к концу ноты",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        10,
+        20,
+        25,
+        11,
+        -0.5
+      ]
+    },
+    {
+      "index": 33,
+      "id": "octaveslip",
+      "name": "OctaveSlip",
+      "description_ru": "Редкие суб-октавные провалы",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        19,
+        30,
+        15,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 34,
+      "id": "glidehumanizer",
+      "name": "GlideHumanizer",
+      "description_ru": "Вариативность времени портаменто",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        12,
+        26,
+        22,
+        12,
+        -0.5
+      ]
+    },
+    {
+      "index": 35,
+      "id": "harmonicpull",
+      "name": "HarmonicPull",
+      "description_ru": "Притяжение к чистым интервалам",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        9,
+        14,
+        18,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 36,
+      "id": "pitchnoisefloor",
+      "name": "PitchNoiseFloor",
+      "description_ru": "Сверхтихий частотный шум",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        6,
+        35,
+        25,
+        1,
+        -0.5
+      ]
+    },
+    {
+      "index": 37,
+      "id": "keytrackingwarp",
+      "name": "KeyTrackingWarp",
+      "description_ru": "Нелинейный трекинг высоты",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        11,
+        20,
+        28,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 38,
+      "id": "pitchslewlimit",
+      "name": "PitchSlewLimit",
+      "description_ru": "Ограничение скорости изменения тона",
+      "family": "pitch-intonation",
+      "family_index": 1,
+      "parameter_defaults": [
+        14,
+        16,
+        15,
+        8,
+        -0.5
+      ]
+    },
+    {
+      "index": 39,
+      "id": "velocitybloom",
+      "name": "VelocityBloom",
+      "description_ru": "Нелинейный отклик на силу удара",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        16,
+        20,
+        22,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 40,
+      "id": "attacksculptor",
+      "name": "AttackSculptor",
+      "description_ru": "Форма начального щелчка/смычка",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        18,
+        12,
+        18,
+        3,
+        -0.5
+      ]
+    },
+    {
+      "index": 41,
+      "id": "releaseair",
+      "name": "ReleaseAir",
+      "description_ru": "Хвост дыхания после релиза",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        10,
+        25,
+        45,
+        18,
+        -0.5
+      ]
+    },
+    {
+      "index": 42,
+      "id": "envfollowermorph",
+      "name": "EnvFollowerMorph",
+      "description_ru": "Адаптивная атака/релиз",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        14,
+        28,
+        24,
+        9,
+        -0.5
+      ]
+    },
+    {
+      "index": 43,
+      "id": "transientrounder",
+      "name": "TransientRounder",
+      "description_ru": "Скругление цифровых пиков",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        20,
+        10,
+        12,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 44,
+      "id": "punchlift",
+      "name": "PunchLift",
+      "description_ru": "Локальный подъём тела удара",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        24,
+        14,
+        16,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 45,
+      "id": "duckingbreath",
+      "name": "DuckingBreath",
+      "description_ru": "Мягкий сайдчейн на базе RMS",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        12,
+        22,
+        25,
+        14,
+        -0.5
+      ]
+    },
+    {
+      "index": 46,
+      "id": "dynamicshelf",
+      "name": "DynamicShelf",
+      "description_ru": "Плавающая полка при громких пассажах",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        13,
+        24,
+        38,
+        6,
+        -0.5
+      ]
+    },
+    {
+      "index": 47,
+      "id": "leveldriftcomp",
+      "name": "LevelDriftComp",
+      "description_ru": "Медленная автокомпенсация уровня",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        8,
+        35,
+        15,
+        20,
+        -0.5
+      ]
+    },
+    {
+      "index": 48,
+      "id": "microcompglue",
+      "name": "MicroCompGlue",
+      "description_ru": "Склейка на 0.5-1.5 dB",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        15,
+        12,
+        25,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 49,
+      "id": "picknoisemix",
+      "name": "PickNoiseMix",
+      "description_ru": "Медиатор/плектр по динамике",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        17,
+        20,
+        30,
+        3,
+        -0.5
+      ]
+    },
+    {
+      "index": 50,
+      "id": "bowpressure",
+      "name": "BowPressure",
+      "description_ru": "Давление смычка на струну",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        19,
+        30,
+        35,
+        7,
+        -0.5
+      ]
+    },
+    {
+      "index": 51,
+      "id": "softkneeguard",
+      "name": "SoftKneeGuard",
+      "description_ru": "Прозрачное колено компрессии",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        11,
+        10,
+        15,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 52,
+      "id": "peakwhisper",
+      "name": "PeakWhisper",
+      "description_ru": "Сохранение микро-пиков на тихих местах",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        12,
+        22,
+        28,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 53,
+      "id": "sustainswell",
+      "name": "SustainSwell",
+      "description_ru": "Естественное набухание сустейна",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        14,
+        26,
+        40,
+        24,
+        -0.5
+      ]
+    },
+    {
+      "index": 54,
+      "id": "gatehysteresis",
+      "name": "GateHysteresis",
+      "description_ru": "Анти-дребезг шумодава",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        9,
+        15,
+        10,
+        6,
+        -0.5
+      ]
+    },
+    {
+      "index": 55,
+      "id": "rmspacer",
+      "name": "RMSPacer",
+      "description_ru": "Сглаживание резких скачков громкости",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        13,
+        20,
+        18,
+        12,
+        -0.5
+      ]
+    },
+    {
+      "index": 56,
+      "id": "envelopesh",
+      "name": "EnvelopeSH",
+      "description_ru": "Ступенчатая огибающая по сэмплам",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        16,
+        45,
+        25,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 57,
+      "id": "dynamicsmap",
+      "name": "DynamicsMap",
+      "description_ru": "Кривая тихо/громко под жанр",
+      "family": "dynamics-transients",
+      "family_index": 2,
+      "parameter_defaults": [
+        14,
+        24,
+        30,
+        8,
+        -0.5
+      ]
+    },
+    {
+      "index": 58,
+      "id": "triodewarmth",
+      "name": "TriodeWarmth",
+      "description_ru": "Чётные гармоники каскада",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        24,
+        18,
+        22,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 59,
+      "id": "pentodecrunch",
+      "name": "PentodeCrunch",
+      "description_ru": "Жёсткий, но музыкальный верх",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        32,
+        16,
+        28,
+        3,
+        -0.5
+      ]
+    },
+    {
+      "index": 60,
+      "id": "tapebiassculpt",
+      "name": "TapeBiasSculpt",
+      "description_ru": "Смещение подмагничивания",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        21,
+        25,
+        24,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 61,
+      "id": "transformerthump",
+      "name": "TransformerThump",
+      "description_ru": "Насыщение сердечника на НЧ",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        28,
+        15,
+        14,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 62,
+      "id": "asymclipper",
+      "name": "AsymClipper",
+      "description_ru": "Асимметричный мягкий клиппер",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        26,
+        12,
+        16,
+        1,
+        -0.5
+      ]
+    },
+    {
+      "index": 63,
+      "id": "consolebus",
+      "name": "ConsoleBus",
+      "description_ru": "Суммирование с лёгким кросс-током",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        18,
+        20,
+        42,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 64,
+      "id": "classasag",
+      "name": "ClassASag",
+      "description_ru": "Просадка питания под басом",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        22,
+        24,
+        18,
+        6,
+        -0.5
+      ]
+    },
+    {
+      "index": 65,
+      "id": "saturationsplit",
+      "name": "SaturationSplit",
+      "description_ru": "Разный драйв для НЧ/СЧ/ВЧ",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        25,
+        22,
+        35,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 66,
+      "id": "biaswander",
+      "name": "BiasWander",
+      "description_ru": "Медленный дрейф точки смещения",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        16,
+        44,
+        20,
+        10,
+        -0.5
+      ]
+    },
+    {
+      "index": 67,
+      "id": "harmonicexciter",
+      "name": "HarmonicExciter",
+      "description_ru": "Деликатная генерация обертонов",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        20,
+        14,
+        48,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 68,
+      "id": "tubesagenv",
+      "name": "TubeSagEnv",
+      "description_ru": "Огибающая усталости ламп",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        19,
+        28,
+        22,
+        12,
+        -0.5
+      ]
+    },
+    {
+      "index": 69,
+      "id": "tapehissgate",
+      "name": "TapeHissGate",
+      "description_ru": "Шипение ленты, живущее только в сигнале",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        12,
+        30,
+        25,
+        1,
+        -0.5
+      ]
+    },
+    {
+      "index": 70,
+      "id": "overdrivebloom",
+      "name": "OverdriveBloom",
+      "description_ru": "Раскрытие гармоник при сустейне",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        27,
+        20,
+        30,
+        8,
+        -0.5
+      ]
+    },
+    {
+      "index": 71,
+      "id": "diodefold",
+      "name": "DiodeFold",
+      "description_ru": "Лёгкое складывание волны",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        23,
+        18,
+        24,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 72,
+      "id": "preampcolor",
+      "name": "PreampColor",
+      "description_ru": "Характер входного каскада",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        17,
+        15,
+        26,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 73,
+      "id": "slewdistortion",
+      "name": "SlewDistortion",
+      "description_ru": "Искажение скорости нарастания",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        25,
+        20,
+        18,
+        3,
+        -0.5
+      ]
+    },
+    {
+      "index": 74,
+      "id": "subharmonicgen",
+      "name": "SubHarmonicGen",
+      "description_ru": "Чистый суб-октавный слой",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        20,
+        12,
+        10,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 75,
+      "id": "clipceiling",
+      "name": "ClipCeiling",
+      "description_ru": "Прозрачный лимитер без пампинга",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        15,
+        5,
+        12,
+        1,
+        -0.5
+      ]
+    },
+    {
+      "index": 76,
+      "id": "analognoisefloor",
+      "name": "AnalogNoiseFloor",
+      "description_ru": "Профилированный шум тракта",
+      "family": "saturation-tape",
+      "family_index": 3,
+      "parameter_defaults": [
+        10,
+        38,
+        30,
+        1,
+        -0.5
+      ]
+    },
+    {
+      "index": 77,
+      "id": "zdfladderlp",
+      "name": "ZdfLadderLP",
+      "description_ru": "Лестничный фильтр с обратной связью",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        20,
+        22,
+        25,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 78,
+      "id": "svfmorph",
+      "name": "SvfMorph",
+      "description_ru": "Плавный переход LP/BP/HP",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        16,
+        25,
+        30,
+        6,
+        -0.5
+      ]
+    },
+    {
+      "index": 79,
+      "id": "formantvowel",
+      "name": "FormantVowel",
+      "description_ru": "Вокальные форманты (A/E/I/O/U)",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        18,
+        28,
+        40,
+        8,
+        -0.5
+      ]
+    },
+    {
+      "index": 80,
+      "id": "resonancetamer",
+      "name": "ResonanceTamer",
+      "description_ru": "Подавление свистящих пиков фильтра",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        12,
+        16,
+        20,
+        3,
+        -0.5
+      ]
+    },
+    {
+      "index": 81,
+      "id": "filterdrift",
+      "name": "FilterDrift",
+      "description_ru": "Медленное блуждание среза",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        14,
+        46,
+        32,
+        14,
+        -0.5
+      ]
+    },
+    {
+      "index": 82,
+      "id": "combbody",
+      "name": "CombBody",
+      "description_ru": "Резонанс корпуса инструмента",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        17,
+        20,
+        36,
+        9,
+        -0.5
+      ]
+    },
+    {
+      "index": 83,
+      "id": "tilttone",
+      "name": "TiltTone",
+      "description_ru": "Баланс теплоты и воздуха",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        15,
+        15,
+        35,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 84,
+      "id": "dynamiceqlive",
+      "name": "DynamicEQЖивой",
+      "description_ru": "Полоса, реагирующая на плотность",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        13,
+        24,
+        28,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 85,
+      "id": "dcblockerpro",
+      "name": "DCBlockerPro",
+      "description_ru": "Устранение смещения нуля",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        5,
+        5,
+        10,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "index": 86,
+      "id": "cabinetirlite",
+      "name": "CabinetIRLite",
+      "description_ru": "Лёгкий импульсный отклик кабинета",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        19,
+        12,
+        42,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 87,
+      "id": "shelfair",
+      "name": "ShelfAir",
+      "description_ru": "Открытый верх без песка",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        14,
+        14,
+        58,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 88,
+      "id": "lowmidclean",
+      "name": "LowMidClean",
+      "description_ru": "Уборка коробочного резонанса",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        12,
+        12,
+        22,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 89,
+      "id": "notchtracker",
+      "name": "NotchTracker",
+      "description_ru": "Следящий вырез стоячих волн",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        10,
+        22,
+        18,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 90,
+      "id": "vowelsweep",
+      "name": "VowelSweep",
+      "description_ru": "Авто-артикуляция по огибающей",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        18,
+        30,
+        34,
+        10,
+        -0.5
+      ]
+    },
+    {
+      "index": 91,
+      "id": "bandpassfocus",
+      "name": "BandpassFocus",
+      "description_ru": "Телефон/радио/мегафон с характером",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        24,
+        20,
+        15,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 92,
+      "id": "phasetilt",
+      "name": "PhaseTilt",
+      "description_ru": "Фазовый сдвиг для объёма",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        13,
+        24,
+        55,
+        7,
+        -0.5
+      ]
+    },
+    {
+      "index": 93,
+      "id": "filterslew",
+      "name": "FilterSlew",
+      "description_ru": "Инерция ручки Cutoff",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        14,
+        26,
+        20,
+        11,
+        -0.5
+      ]
+    },
+    {
+      "index": 94,
+      "id": "subhpfguard",
+      "name": "SubHPFGuard",
+      "description_ru": "Защита саба от инфразвука",
+      "family": "filters-timbre",
+      "family_index": 4,
+      "parameter_defaults": [
+        8,
+        5,
+        10,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "index": 95,
+      "id": "earlyreflections",
+      "name": "EarlyReflections",
+      "description_ru": "Первые отражения комнаты",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        12,
+        18,
+        52,
+        14,
+        -0.5
+      ]
+    },
+    {
+      "index": 96,
+      "id": "haashumanizer",
+      "name": "HaasHumanizer",
+      "description_ru": "Микро-задержка с контролем моносовместимости",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        10,
+        15,
+        68,
+        12,
+        -0.5
+      ]
+    },
+    {
+      "index": 97,
+      "id": "roomtonegen",
+      "name": "RoomToneGen",
+      "description_ru": "Фоновый воздух помещения",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        8,
+        35,
+        45,
+        25,
+        -0.5
+      ]
+    },
+    {
+      "index": 98,
+      "id": "plateshimmeroff",
+      "name": "PlateShimmerOff",
+      "description_ru": "Тёплая пластина без синтетического мерцания",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        14,
+        22,
+        60,
+        32,
+        -0.5
+      ]
+    },
+    {
+      "index": 99,
+      "id": "springboing",
+      "name": "SpringBoing",
+      "description_ru": "Пружинный ревербератор с демпфированием",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        20,
+        30,
+        48,
+        28,
+        -0.5
+      ]
+    },
+    {
+      "index": 100,
+      "id": "fdnchamber",
+      "name": "FDNChamber",
+      "description_ru": "Плотная камера на матрице задержек",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        12,
+        24,
+        65,
+        36,
+        -0.5
+      ]
+    },
+    {
+      "index": 101,
+      "id": "predelayduck",
+      "name": "PredelayDuck",
+      "description_ru": "Приседание хвоста под голос/лид",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        11,
+        18,
+        55,
+        24,
+        -0.5
+      ]
+    },
+    {
+      "index": 102,
+      "id": "stereowidthfreq",
+      "name": "StereoWidthFreq",
+      "description_ru": "Частотно-зависимая ширина",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        13,
+        20,
+        72,
+        6,
+        -0.5
+      ]
+    },
+    {
+      "index": 103,
+      "id": "midsideair",
+      "name": "MidSideAir",
+      "description_ru": "Раздельная эквализация центра и краёв",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        14,
+        14,
+        64,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 104,
+      "id": "ambienceglue",
+      "name": "AmbienceGlue",
+      "description_ru": "Склейка ударных в одном пространстве",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        16,
+        16,
+        46,
+        18,
+        -0.5
+      ]
+    },
+    {
+      "index": 105,
+      "id": "taildamping",
+      "name": "TailDamping",
+      "description_ru": "Естественное затухание ВЧ в хвосте",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        10,
+        20,
+        40,
+        30,
+        -0.5
+      ]
+    },
+    {
+      "index": 106,
+      "id": "monosublock",
+      "name": "MonoSubLock",
+      "description_ru": "Жёсткий моно-перевод ниже порога",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        8,
+        5,
+        10,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "index": 107,
+      "id": "crosstalkmatrix",
+      "name": "CrosstalkMatrix",
+      "description_ru": "Аналоговое взаимопроникновение каналов",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        15,
+        22,
+        38,
+        3,
+        -0.5
+      ]
+    },
+    {
+      "index": 108,
+      "id": "dopplerpan",
+      "name": "DopplerPan",
+      "description_ru": "Плавное движение источника с эффектом Доплера",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        12,
+        38,
+        75,
+        20,
+        -0.5
+      ]
+    },
+    {
+      "index": 109,
+      "id": "hrtfnode",
+      "name": "HRTFNode",
+      "description_ru": "Упрощённая бинауральная локализация",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        11,
+        26,
+        80,
+        15,
+        -0.5
+      ]
+    },
+    {
+      "index": 110,
+      "id": "slapbackecho",
+      "name": "SlapbackEcho",
+      "description_ru": "Короткое эхо для плотности",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        16,
+        18,
+        44,
+        38,
+        -0.5
+      ]
+    },
+    {
+      "index": 111,
+      "id": "diffusionmod",
+      "name": "DiffusionMod",
+      "description_ru": "Модуляция плотности диффузора",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        13,
+        36,
+        58,
+        26,
+        -0.5
+      ]
+    },
+    {
+      "index": 112,
+      "id": "freezegrain",
+      "name": "FreezeGrain",
+      "description_ru": "Заморозка текстуры без щелчков",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        10,
+        28,
+        62,
+        40,
+        -0.5
+      ]
+    },
+    {
+      "index": 113,
+      "id": "distancetilt",
+      "name": "DistanceTilt",
+      "description_ru": "Имитация расстояния (ВЧ + уровень + ревер)",
+      "family": "space-rooms",
+      "family_index": 5,
+      "parameter_defaults": [
+        12,
+        22,
+        50,
+        30,
+        -0.5
+      ]
+    },
+    {
+      "index": 114,
+      "id": "microgranular",
+      "name": "MicroGranular",
+      "description_ru": "Зёрна 5-30 мс для живой фактуры",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        16,
+        42,
+        62,
+        22,
+        -0.5
+      ]
+    },
+    {
+      "index": 115,
+      "id": "chorusensemble",
+      "name": "ChorusEnsemble",
+      "description_ru": "Многоголосный ансамблевый хорус",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        14,
+        32,
+        70,
+        18,
+        -0.5
+      ]
+    },
+    {
+      "index": 116,
+      "id": "flangerjetslow",
+      "name": "FlangerJetSlow",
+      "description_ru": "Медленный флэнжер без металла",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        15,
+        36,
+        56,
+        14,
+        -0.5
+      ]
+    },
+    {
+      "index": 117,
+      "id": "phaserstage",
+      "name": "PhaserStage",
+      "description_ru": "Ступенчатый фейзер с огибающей",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        15,
+        34,
+        60,
+        12,
+        -0.5
+      ]
+    },
+    {
+      "index": 118,
+      "id": "sampleholdmod",
+      "name": "SampleHoldMod",
+      "description_ru": "Случайная ступенчатая модуляция",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        14,
+        55,
+        40,
+        9,
+        -0.5
+      ]
+    },
+    {
+      "index": 119,
+      "id": "lfoorganic",
+      "name": "LfoOrganic",
+      "description_ru": "LFO с неидеальной формой волны",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        12,
+        44,
+        45,
+        11,
+        -0.5
+      ]
+    },
+    {
+      "index": 120,
+      "id": "randomseedlock",
+      "name": "RandomSeedLock",
+      "description_ru": "Воспроизводимый рандом для экспортов",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        10,
+        25,
+        25,
+        5,
+        -0.5
+      ]
+    },
+    {
+      "index": 121,
+      "id": "phaserandomizer",
+      "name": "PhaseRandomizer",
+      "description_ru": "Случайная фаза старта слоёв",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        11,
+        38,
+        42,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 122,
+      "id": "subtleringmod",
+      "name": "SubtleRingMod",
+      "description_ru": "Лёгкая кольцевая модуляция на атаке",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        18,
+        26,
+        32,
+        4,
+        -0.5
+      ]
+    },
+    {
+      "index": 123,
+      "id": "tapestoplite",
+      "name": "TapeStopLite",
+      "description_ru": "Плавное торможение на паузах",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        16,
+        30,
+        20,
+        25,
+        -0.5
+      ]
+    },
+    {
+      "index": 124,
+      "id": "vinylcrackle",
+      "name": "VinylCrackle",
+      "description_ru": "Дозированный треск пластинки",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        10,
+        40,
+        35,
+        1,
+        -0.5
+      ]
+    },
+    {
+      "index": 125,
+      "id": "detunechorus",
+      "name": "DetuneChorus",
+      "description_ru": "Тёплый дабл-трек",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        14,
+        28,
+        66,
+        15,
+        -0.5
+      ]
+    },
+    {
+      "index": 126,
+      "id": "pitchgrainscatter",
+      "name": "PitchGrainScatter",
+      "description_ru": "Микро-рассыпание обертонов",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        15,
+        46,
+        58,
+        12,
+        -0.5
+      ]
+    },
+    {
+      "index": 127,
+      "id": "dynamicpanlfo",
+      "name": "DynamicPanLFO",
+      "description_ru": "Панорамирование, зависящее от уровня",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        12,
+        34,
+        74,
+        10,
+        -0.5
+      ]
+    },
+    {
+      "index": 128,
+      "id": "maskingguard",
+      "name": "MaskingGuard",
+      "description_ru": "Снижение маскирования в верхней середине",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        11,
+        18,
+        26,
+        3,
+        -0.5
+      ]
+    },
+    {
+      "index": 129,
+      "id": "loudnesscontour",
+      "name": "LoudnessContour",
+      "description_ru": "Компенсация кривых равной громкости",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        13,
+        14,
+        30,
+        2,
+        -0.5
+      ]
+    },
+    {
+      "index": 130,
+      "id": "dithertpdf",
+      "name": "DitherTPDF",
+      "description_ru": "Дизеринг для 16/24-bit экспорта",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        5,
+        5,
+        10,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "index": 131,
+      "id": "truepeakguard",
+      "name": "TruePeakGuard",
+      "description_ru": "Контроль межсэмпловых пиков",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        10,
+        5,
+        12,
+        0,
+        -0.5
+      ]
+    },
+    {
+      "index": 132,
+      "id": "tailautotrim",
+      "name": "TailAutoTrim",
+      "description_ru": "Умная обрезка хвоста с фейдом",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        8,
+        10,
+        15,
+        15,
+        -0.5
+      ]
+    },
+    {
+      "index": 133,
+      "id": "masterhumanbus",
+      "name": "MasterHumanBus",
+      "description_ru": "Финальный живой мастер-контроллер",
+      "family": "modulation-psychoacoustics",
+      "family_index": 6,
+      "parameter_defaults": [
+        16,
+        24,
+        38,
+        10,
+        -0.5
+      ]
+    }
+  ]
+}

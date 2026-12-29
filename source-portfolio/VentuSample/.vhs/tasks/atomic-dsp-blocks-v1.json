@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "atomic-dsp-blocks-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "ventu-audio-script",
+  "selected_languages": ["c", "ventu-audio-script"],
+  "rationale": "VentuSample owns deterministic offline DSP. C11 provides the existing bounded kernel boundary; this change makes block publication failure-atomic without introducing real-time device I/O or changing the canonical Ventu DSP semantics."
+}

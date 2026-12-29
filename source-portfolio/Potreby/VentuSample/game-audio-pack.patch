@@ -1,0 +1,24 @@
+*** Begin Patch
+*** Update File: src/game_audio_pack.cpp
+@@
+ #include "game_audio_pack.hpp"
++#include "impact_signal_bus.hpp"
++#include <utility>
+@@
+ Buffer makeEffect(const EffectRecipe& recipe, int sample_rate, std::uint32_t seed) {
+     Buffer audio;
+     audio.sample_rate = sample_rate;
++    if (recipe.kind == EffectKind::BladeImpact) {
++        ImpactRequest request;
++        request.sample_rate = sample_rate;
++        request.seed = seed;
++        request.strength_permille = 860u;
++        request.duration_ms = static_cast<std::uint32_t>(std::lround(recipe.duration * 1000.0));
++        request.impact_class = ImpactClass::Heavy;
++        auto impact = MaxPuritySignalBus::render(request);
++        if (!impact) return audio;
++        audio.samples = std::move(impact.interleaved);
++        return audio;
++    }
+     const auto frames = frameCount(recipe.duration, sample_rate);
+*** End Patch

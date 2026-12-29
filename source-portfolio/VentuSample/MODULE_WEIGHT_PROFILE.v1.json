@@ -1,0 +1,216 @@
+{
+  "schema": "ivan-vhs.module-weight-profile.v1",
+  "version": 1,
+  "project": {
+    "id": "ventusample",
+    "repository": "Ivan-VHS/VentuSample",
+    "domain": "Deterministic audio production, sample generation, DSP, musical analysis, routing and rendering."
+  },
+  "objective": "Make VentuSample the complete and sole audio owner: every audio capability belongs to this engine and is traceable from source material to rendered receipt.",
+  "weighting": {
+    "scale": "1-5; 5 is highest architectural criticality and engineering priority, not a claim about current implementation quality",
+    "dimensions": [
+      {
+        "id": "functional_depth",
+        "weight": 25
+      },
+      {
+        "id": "contract_integrity",
+        "weight": 20
+      },
+      {
+        "id": "tests_and_conformance",
+        "weight": 20
+      },
+      {
+        "id": "reliability_and_safety",
+        "weight": 15
+      },
+      {
+        "id": "operations_and_observability",
+        "weight": 10
+      },
+      {
+        "id": "documentation_and_examples",
+        "weight": 10
+      }
+    ],
+    "maturity_states": [
+      "specified",
+      "implemented",
+      "tested",
+      "integrated",
+      "release_verified"
+    ],
+    "evidence_rule": "A module advances to a maturity state only when the corresponding implementation, automated checks and reproducible evidence exist. Documentation alone never proves implementation."
+  },
+  "module_completion_contract": [
+    "One stable owner and a narrow responsibility; no duplicate domain engine in another repository.",
+    "A versioned public contract for inputs, outputs, errors, state transitions and compatibility.",
+    "Bounded resource use, explicit cancellation and deterministic behavior wherever the domain permits it.",
+    "Positive, negative, boundary, malformed-input and regression tests.",
+    "Failure recovery and migration behavior documented and tested where persistent state exists.",
+    "Structured diagnostics and traceable evidence for operationally significant actions.",
+    "A runnable example and user-facing documentation tied to the actual implementation.",
+    "CI verifies the module's build, tests, contracts and package boundaries."
+  ],
+  "scoring_rule": "Priority weight and implementation maturity are separate fields. Do not invent a current percentage or mark a module release_verified until CI and release evidence prove it.",
+  "baseline_status": "not_scored",
+  "modules": [
+    {
+      "id": "crate-session",
+      "name": "Crate and creative-session model",
+      "path": "src/creative_session.cpp",
+      "weight": 5,
+      "purpose": "Store project identity, source references, seed, presets, graph and edit history.",
+      "uplift": [
+        "Version the project graph and preserve backward-compatible migration paths.",
+        "Fingerprint imported sources and external dependencies.",
+        "Add atomic save, recovery snapshots and undo history.",
+        "Keep session state independent of the desktop widget tree.",
+        "Test corrupted, incomplete and older project files."
+      ],
+      "exit_gate": "A project reopens with the same graph, seed, source fingerprints and declared versions.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "chop-desk",
+      "name": "Chop Desk and sample ingestion",
+      "path": "src/native_dsp",
+      "weight": 5,
+      "purpose": "Import, inspect, slice, map and resample sample material.",
+      "uplift": [
+        "Add bounded format parsing and clear unsupported-format diagnostics.",
+        "Store non-destructive slice markers and beat/transient annotations.",
+        "Make pitch, speed and resampling quality modes explicit.",
+        "Add source-to-slice provenance and audition previews.",
+        "Test malformed PCM, zero-length audio and extreme sample rates."
+      ],
+      "exit_gate": "Every slice is reproducible from source fingerprint and versioned edit parameters.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "pocket-engine",
+      "name": "Pocket Engine — musical time and groove",
+      "path": "src/musical_time.cpp",
+      "weight": 5,
+      "purpose": "Represent tempo, meter, swing, quantization and rhythmic patterns.",
+      "uplift": [
+        "Use a stable tick/sample-time conversion contract.",
+        "Represent groove templates as composable bounded transformations.",
+        "Add deterministic variation with explicit seeds.",
+        "Preserve timing through tempo and sample-rate changes.",
+        "Add golden groove and quantization conformance tests."
+      ],
+      "exit_gate": "Musical events retain predictable timing across supported tempo and render configurations.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "tone-lab",
+      "name": "Tone Lab — synthesis, sampler and DSP",
+      "path": "src/generator.cpp",
+      "weight": 5,
+      "purpose": "Generate and transform sound through bounded, testable DSP components.",
+      "uplift": [
+        "Standardize parameter ranges, units and smoothing behavior.",
+        "Add impulse, frequency-response and numerical stability tests.",
+        "Separate audio-thread-safe processing from offline-only processing.",
+        "Document latency and state requirements for each processor.",
+        "Keep all audio/DSP ownership centralized here."
+      ],
+      "exit_gate": "Each DSP component has numerical tests, parameter contract and real-time classification.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "route-graph",
+      "name": "Route Graph and stochastic routing",
+      "path": "src/stochastic_routing.cpp",
+      "weight": 5,
+      "purpose": "Route tracks, buses and effect chains with explicit graph semantics.",
+      "uplift": [
+        "Validate graph cycles and unsupported feedback paths.",
+        "Track channel layouts, latency and sidechain dependencies.",
+        "Make stochastic routing seedable and receipt-backed.",
+        "Support deterministic graph serialization and restore.",
+        "Test clipping, cycles, missing nodes and routing changes."
+      ],
+      "exit_gate": "A routing graph validates before playback or print and can be serialized without ambiguity.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "plugin-system",
+      "name": "Plugin host and effect lifecycle",
+      "path": "src/plugin_manager.cpp",
+      "weight": 4,
+      "purpose": "Manage built-in and supported external processors under stable lifecycle rules.",
+      "uplift": [
+        "Define plugin identity, version, parameter schema and compatibility.",
+        "Isolate crashes and invalid parameter responses where possible.",
+        "Expose latency, tail and realtime-safety declarations.",
+        "Persist plugin state with versioned migration metadata.",
+        "Test missing plugins and replaced versions during project restore."
+      ],
+      "exit_gate": "A project reports missing or incompatible processors instead of silently substituting behavior.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "meter-room",
+      "name": "Meter Room and audio diagnostics",
+      "path": "src/audio_diagnostics.cpp",
+      "weight": 4,
+      "purpose": "Measure peak, RMS, crest, loudness, phase and export integrity.",
+      "uplift": [
+        "Define units, channel aggregation and meter integration windows.",
+        "Test numerical behavior at silence, clipping and near-zero values.",
+        "Keep analysis results attached to the rendered source and version.",
+        "Separate metering from subjective quality claims.",
+        "Add regression fixtures for mono, stereo and multichannel data."
+      ],
+      "exit_gate": "Every displayed metric includes unit, measurement window and applicable limitations.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "print-engine",
+      "name": "Print Engine and deterministic export",
+      "path": "src/audio_evidence.cpp",
+      "weight": 5,
+      "purpose": "Render offline projects and export verifiable production assets.",
+      "uplift": [
+        "Define render graph snapshot and deterministic seed handling.",
+        "Record engine, processor, source and export settings in receipts.",
+        "Hash output files and verify manifest integrity.",
+        "Support bounded job queues, cancellation and resumable status.",
+        "Test repeated renders and platform variance with explicit tolerances."
+      ],
+      "exit_gate": "A print receipt identifies the exact inputs, versions and output hashes.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "workstation",
+      "name": "VentuSample Workstation and batch tools",
+      "path": "src/mainwindow.cpp",
+      "weight": 3,
+      "purpose": "Expose project, editing, routing, metering and print workflows.",
+      "uplift": [
+        "Unify desktop and CLI operations on the same engine services.",
+        "Add non-destructive preview versus final-print indicators.",
+        "Expose queue state, errors and recovery actions.",
+        "Add keyboard-first operation and accessible control states.",
+        "Verify packaged builds and offline operation."
+      ],
+      "exit_gate": "A project can be created, edited, rendered, reopened and verified end-to-end.",
+      "maturity": "not_scored"
+    }
+  ],
+  "cross_cutting_requirements": [
+    "A module's priority weight is not a measured maturity score.",
+    "No module is considered complete solely because a directory, manifest, mockup or roadmap exists.",
+    "Cross-repository dependencies use versioned contracts and explicit producer/consumer ownership.",
+    "Build and test commands must be taken from the repository's actual toolchain; do not assume a universal build command."
+  ],
+  "exclusions": [
+    "All audio generation, DSP, music analysis, sample processing and audio plugin hosting belong here; peer repositories must consume artifacts or contracts rather than duplicate the audio engine."
+  ],
+  "cleanup_targets": [],
+  "review_note": "This profile records a concrete uplift target. Existing implementation maturity must be assessed from code, CI and release evidence before it is upgraded."
+}

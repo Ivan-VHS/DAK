@@ -1,0 +1,15 @@
+CASE "network-driver-review" ROOT "./fixtures"
+LIMIT FILES 64 TOTAL 536870912 EACH 536870912
+
+ADMIT PE "bin/net.sys" AS $driver
+ADMIT INF "packages/net.inf" AS $manifest
+
+EXAMINE $driver USING pe.machine, pe.sections, pe.imports, signature.summary
+EXAMINE $manifest USING inf.provider, inf.class, inf.hardware_ids
+
+PAIR $driver WITH $manifest ON hardware_ids
+ASK $driver.machine IN ["x86_64", "arm64"] OTHERWISE FLAG "architecture-review"
+ASK $driver.signature.state == "valid" OTHERWISE FLAG "signature-review"
+
+ISSUE JSON CASE "network-driver-review"
+SEAL

@@ -1,0 +1,133 @@
+{
+  "schema": "project-atlas.v1",
+  "version": 1,
+  "repository": {
+    "name": "Pytyliki",
+    "full_name": "Ivan-VHS/Pytyliki",
+    "kind": "Native C11 workstation",
+    "subtitle": "Host inspection · bounded measurements · Embedded C"
+  },
+  "summary": "A native workstation that turns read-only host facts and bounded measurement runs into structured, reproducible evidence, with a separate Embedded C workspace.",
+  "flow": [
+    {
+      "label": "Discover",
+      "detail": "Read CPU topology, memory and reported ISA capabilities without changing host state."
+    },
+    {
+      "label": "Measure",
+      "detail": "Run bounded CPU, memory and numerical workloads with checksums."
+    },
+    {
+      "label": "Normalize",
+      "detail": "Convert observations into versioned report records."
+    },
+    {
+      "label": "Review",
+      "detail": "Inspect results through CLI and the Windows Workbench."
+    },
+    {
+      "label": "Integrate",
+      "detail": "Connect Embedded C targets, builds and linker-memory reports."
+    }
+  ],
+  "modules": [
+    {
+      "id": "host",
+      "title": "Host discovery",
+      "layer": "Evidence input",
+      "description": "Read-only CPU, memory and ISA characterization.",
+      "path": "docs/ARCHITECTURE.md"
+    },
+    {
+      "id": "compute",
+      "title": "Bounded compute core",
+      "layer": "Native C11",
+      "description": "Checked arithmetic and bounded numerical/measurement modules.",
+      "path": "docs/ARCHITECTURE.md"
+    },
+    {
+      "id": "trace",
+      "title": "TRACE and report model",
+      "layer": "Data contracts",
+      "description": "Context-bound measurements, cadence analysis and pytyliki.report.v1 exports.",
+      "path": "README.md"
+    },
+    {
+      "id": "embedded",
+      "title": "Embedded C workspace",
+      "layer": "Workbench",
+      "description": "Project, target, build and linker-memory reporting surfaces.",
+      "path": "README.md"
+    },
+    {
+      "id": "frontends",
+      "title": "CLI and desktop Workbench",
+      "layer": "Presentation",
+      "description": "User-facing clients of the shared native core.",
+      "path": "README.md"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Product overview",
+      "path": "README.md",
+      "kind": "overview",
+      "note": "Capabilities, build steps and explicit maturity boundaries."
+    },
+    {
+      "label": "Architecture map",
+      "path": "docs/ARCHITECTURE.md",
+      "kind": "architecture",
+      "note": "Native targets, functional layers and safety boundaries."
+    },
+    {
+      "label": "Feature boundaries",
+      "path": "docs/FEATURES.md",
+      "kind": "guide",
+      "note": "Feature inventory and the boundary between implemented and planned behavior."
+    }
+  ],
+  "verification": [
+    {
+      "label": "Configure",
+      "command": "cmake -S . -B build -DBUILD_TESTING=ON",
+      "scope": "Creates a test-enabled CMake build tree."
+    },
+    {
+      "label": "Build",
+      "command": "cmake --build build --config Release --parallel",
+      "scope": "Builds the Release configuration."
+    },
+    {
+      "label": "Run tests",
+      "command": "ctest --test-dir build -C Release --output-on-failure",
+      "scope": "Runs the registered CTest suite."
+    }
+  ],
+  "boundaries": [
+    {
+      "title": "Not a native compiler yet",
+      "detail": "The Pytyliki Core frontend is documented as a bounded bootstrap parser/type checker, not a native compiler or runtime."
+    },
+    {
+      "title": "No hardware programmer implied",
+      "detail": "Embedded MMIO/DMA examples are test models; the repository does not claim to include a physical hardware programmer or driver."
+    },
+    {
+      "title": "Evidence, not a host mutation",
+      "detail": "Host discovery is read-only; measurements describe the tested host and run."
+    }
+  ],
+  "ecosystem": [
+    {
+      "name": "Reaper",
+      "full_name": "Ivan-VHS/Reaper",
+      "role": "May consume a validated hardware-profile.v1 as optional target input; host probing remains owned here."
+    },
+    {
+      "name": "DAK",
+      "full_name": "Ivan-VHS/DAK",
+      "role": "Can consume bounded host-characterization evidence without duplicating probe logic."
+    }
+  ]
+}

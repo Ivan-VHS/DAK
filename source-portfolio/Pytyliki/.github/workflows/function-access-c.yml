@@ -1,0 +1,48 @@
+name: Native C Function Access
+
+on:
+  push:
+    paths:
+      - "native/function_access/**"
+      - "src/**"
+      - "modules/memory/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/function-access-c.yml"
+  pull_request:
+    paths:
+      - "native/function_access/**"
+      - "src/**"
+      - "modules/memory/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/function-access-c.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  c11:
+    name: C11 Processor core with native access registry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure native root graph
+        run: cmake -S . -B build/function-access -DCMAKE_BUILD_TYPE=Release
+      - name: Build C access entry points and required native core
+        run: cmake --build build/function-access --target function_access function_access_tests --parallel 2
+      - name: Test C function access registry
+        run: ctest --test-dir build/function-access -R "^function_access_registry$" --output-on-failure
+
+  windows-gui:
+    name: Win32 native function browser
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure MSVC root graph
+        run: cmake -S . -B build/function-access -A x64
+      - name: Build C access CLI, tests and Win32 GUI
+        run: cmake --build build/function-access --config Release --target function_access function_access_tests function_access_gui --parallel 2
+      - name: Run C registry tests
+        run: ctest --test-dir build/function-access -C Release -R "^function_access_registry$" --output-on-failure

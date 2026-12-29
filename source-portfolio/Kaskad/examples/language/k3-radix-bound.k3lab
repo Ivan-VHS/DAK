@@ -1,0 +1,28 @@
+K3-LAB / 1
+RADIX K3 = 1000
+
+CLAIM C17
+  TEXT "The selected finite carry transformation preserves value."
+  STATE conjecture
+  DOMAIN natural
+  ASSUME n >= 0
+
+DERIVE D17 FROM C17
+  RULE positional-expansion
+  EQUATION 1k + 1 = 1k1
+
+COMPUTE W17 FOR C17
+  RANGE n = 0 .. 999
+  METHOD exact-integer-reference
+  RESULT finite-pass
+
+COUNTEREXAMPLE SEARCH C17
+  RANGE n = 0 .. 999
+  RESULT none-found
+
+EVIDENCE E17 FOR C17 RELATION supports
+  SOURCE "fixture:k3-carry-v1"
+  DIGEST "sha256:..."
+
+REVIEW C17 STATE pending
+SEAL C17

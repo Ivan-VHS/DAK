@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kungen.example/schema/low-transition-renkei.schema.json",
+  "title": "Kungen Low Transition Renkei catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "system",
+    "collection",
+    "status",
+    "source",
+    "rule",
+    "items",
+    "links"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "system": {
+      "const": "Kungen"
+    },
+    "collection": {
+      "const": "Low Transition Renkei"
+    },
+    "status": {
+      "enum": [
+        "draft-coordination-examples",
+        "reviewed"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 20
+    },
+    "rule": {
+      "type": "string",
+      "minLength": 20
+    },
+    "items": {
+      "type": "array",
+      "minItems": 24,
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/sequence"
+      }
+    },
+    "links": {
+      "type": "array",
+      "minItems": 48,
+      "maxItems": 48,
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    }
+  },
+  "$defs": {
+    "sequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "sequence",
+        "goal",
+        "practice",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^RK-(0[1-9]|1[0-9]|2[0-4])$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "sequence": {
+          "type": "string",
+          "minLength": 10
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 10
+        },
+        "practice": {
+          "type": "string",
+          "const": "S → I"
+        },
+        "status": {
+          "const": "candidate"
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "sequence",
+        "goal",
+        "practice",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^RL-(0[1-9]|[1-4][0-9])$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3
+        },
+        "sequence": {
+          "type": "string",
+          "minLength": 8
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 10
+        },
+        "practice": {
+          "const": "S"
+        },
+        "status": {
+          "const": "candidate"
+        }
+      }
+    }
+  }
+}

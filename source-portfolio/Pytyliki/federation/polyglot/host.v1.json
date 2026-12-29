@@ -1,0 +1,266 @@
+{
+  "schema": "pytyliki.polyglot-host.v1",
+  "contract_version": "1.0.0",
+  "host": {
+    "id": "pytyliki",
+    "language": "Pytyliki",
+    "responsibility": "native memory, compute, DSP and target-specific mechanisms",
+    "bootstrap_abi": "pytyliki_ffi",
+    "abi_version": 1,
+    "abi_status": "implemented"
+  },
+  "catalog": {
+    "authority": "Reaper",
+    "schema": "reaper.polyglot-toolchain-catalog.v1",
+    "version": "1.0.0",
+    "uri": "https://github.com/Ivan-VHS/Reaper/blob/main/language/polyglot-toolchain-catalog.v1.json"
+  },
+  "execution_policy": {
+    "external_adapter_execution": "disabled",
+    "dynamic_loading": false,
+    "runtime_codegen": false,
+    "process_spawn": false,
+    "shell_dispatch": false,
+    "network_access": false,
+    "automatic_install": false,
+    "discovery": "read-only",
+    "artifact_admission": "reviewed-build-time-link-only"
+  },
+  "native_boundary": {
+    "abi": "C fixed-width pytyliki_ffi/v1",
+    "abi_version": 1,
+    "struct_size_checks": true,
+    "fixed_width_types": true,
+    "caller_owned_buffers": true,
+    "implicit_pointer_retention": false,
+    "symbol_allowlist_required": true,
+    "dependency_closure_required": true,
+    "build_target_must_match": true,
+    "artifact_sha256_required": true,
+    "runtime_dynamic_loading": false,
+    "jit_compilation": false
+  },
+  "realtime_policy": {
+    "default_eligible": false,
+    "requires_preallocated_buffers": true,
+    "allocation_allowed": false,
+    "blocking_locks_allowed": false,
+    "filesystem_allowed": false,
+    "network_allowed": false,
+    "process_spawn_allowed": false,
+    "syscalls_allowed": false,
+    "unbounded_loops_allowed": false,
+    "irq_ffi_callbacks_allowed": false,
+    "audio_callback_ffi_callbacks_allowed": false,
+    "admission_requires_target_deadline_evidence": true
+  },
+  "proof_policy": {
+    "tool_exit_code_is_proof": false,
+    "bind_to_source_digest": true,
+    "bind_to_artifact_digest": true,
+    "assumptions_must_be_recorded": true,
+    "independent_checker_required": true
+  },
+  "adapter_candidates": [
+    {
+      "technology_id": "rustic",
+      "route": "offline-native-artifact-candidate",
+      "scope": "memory and ownership profile",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "ziggy",
+      "route": "offline-native-artifact-candidate",
+      "scope": "compile-time and allocation profile",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "carbon",
+      "route": "offline-native-artifact-candidate",
+      "scope": "C ABI interoperability candidate",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "odin",
+      "route": "offline-native-artifact-candidate",
+      "scope": "data-oriented native code candidate",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "jai",
+      "route": "offline-native-artifact-candidate",
+      "scope": "compile-time code generation candidate",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "hare",
+      "route": "offline-native-artifact-candidate",
+      "scope": "minimal native target candidate",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "v",
+      "route": "offline-native-artifact-candidate",
+      "scope": "static native artifact candidate",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "nim",
+      "route": "offline-native-artifact-candidate",
+      "scope": "offline generated-code candidate",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "faust",
+      "route": "offline-dsp-artifact-candidate",
+      "scope": "DSP code generation candidate",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "pure-data",
+      "route": "external-dsp-host",
+      "scope": "separate patch host; no audio callback entry",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "max-msp",
+      "route": "external-dsp-host",
+      "scope": "separate patch host; no audio callback entry",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "supercollider",
+      "route": "external-audio-service",
+      "scope": "separate audio server; no embedded runtime",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "chuck",
+      "route": "offline-dsp-artifact-candidate",
+      "scope": "time-typed DSP candidate; deadline proof required",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "csound",
+      "route": "offline-dsp-artifact-candidate",
+      "scope": "offline instrument and DSP candidate",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "axoloti",
+      "route": "target-specific-dsp-artifact",
+      "scope": "board-specific generated artifact only",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "coq",
+      "route": "proof-evidence-only",
+      "scope": "proof metadata bound to exact artifact digest",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "agda",
+      "route": "proof-evidence-only",
+      "scope": "proof metadata bound to exact artifact digest",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "idris",
+      "route": "proof-evidence-only",
+      "scope": "proof metadata bound to exact artifact digest",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "lean",
+      "route": "proof-evidence-only",
+      "scope": "proof metadata bound to exact artifact digest",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    },
+    {
+      "technology_id": "isabelle-hol",
+      "route": "proof-evidence-only",
+      "scope": "proof metadata bound to exact artifact digest",
+      "status": "catalogued",
+      "execution": "disabled",
+      "may_enter_audio_callback": false,
+      "may_enter_irq": false,
+      "requires_explicit_host_review": true
+    }
+  ]
+}

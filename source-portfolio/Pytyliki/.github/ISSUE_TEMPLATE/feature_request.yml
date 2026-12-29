@@ -1,0 +1,47 @@
+name: Feature request
+description: Propose a focused, testable improvement to the processor workstation.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What user task is difficult, slow, or unreliable today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Describe the smallest useful change and how a user would reach the result.
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility impact
+      description: Explain effects on CLI output, public C interfaces and ABI, file formats, measurement semantics, performance, and existing scripts.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Safety, portability and resource boundaries
+      description: Explain how the proposal preserves read-only processor inspection, bounded resource use, and supported platform boundaries. Do not propose implicit hardware-control behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance checks and measurable outcome
+      description: List observable results and positive, negative, and boundary tests that demonstrate completion.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and related work
+      description: Link related issues or PRs and identify cross-repository contracts or merge ordering, if applicable.
+    validations:
+      required: false

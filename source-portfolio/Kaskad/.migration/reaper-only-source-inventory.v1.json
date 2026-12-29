@@ -1,0 +1,902 @@
+{
+  "schema": "ivan-vhs.reaper-only-source-inventory.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/Kaskad",
+  "captured_from": "main",
+  "snapshot_tree_sha": "a7de0326ba691b2ed34446ffce969b03cfb742a3",
+  "captured_on": "2026-12-11",
+  "inventory_scope": "Tracked repository-owned source files using recognized general-purpose and repository DSL extensions. Generated and third-party ownership is not inferred. Embedded scripts inside declarative workflow/config files require separate review.",
+  "target_language": "Reaper",
+  "target_extension": ".rpr",
+  "summary": {
+    "tracked_source_files": 97,
+    "existing_reaper_files": 12,
+    "legacy_files": 85,
+    "by_language": {
+      "Shell": 3,
+      "Python": 31,
+      "JavaScript": 18,
+      "Swift": 7,
+      "Assembly": 4,
+      "C header": 5,
+      "C": 16,
+      "Reaper": 12,
+      "HTML/UI markup": 1
+    }
+  },
+  "files": [
+    {
+      "path": ".github/auto-merge-omega.sh",
+      "blob_sha": "acf3e047a90a26c54a8ce5c499d14557e26779e9",
+      "bytes": 16742,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/check_ivan_vhs_brand.py",
+      "blob_sha": "53642dee20672ed8fc07db3abb927f90a0fdd449",
+      "bytes": 6740,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/pno-independent-review.mjs",
+      "blob_sha": "c97c7c9ccc6f819e3f22c9590c63350338e43ed8",
+      "bytes": 12062,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "design-system/validate_palette.py",
+      "blob_sha": "f342f6a2bfff498e398879179d75bd2e58fa305a",
+      "bytes": 6454,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "desktop/kaskad_desktop.py",
+      "blob_sha": "74bf1b3cb2053665585c767accaba14e0bbead74",
+      "bytes": 9007,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/Package.swift",
+      "blob_sha": "99f2cdd97f71dc17589e0b8b638e5eeebb5cf29a",
+      "bytes": 997,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/arm/cortex_m4_barrier.S",
+      "blob_sha": "5583cc0a2696d28e557e4af6ae3b495421514fb6",
+      "bytes": 256,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_gas.S",
+      "blob_sha": "c7518dcffbbbddf65956fc5fe754261eb73377c0",
+      "bytes": 200,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_nasm.asm",
+      "blob_sha": "8765fa2e3be33a7f3ddbedf24cbb4702ec280288",
+      "bytes": 104,
+      "extension": ".asm",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/include/ivhs_native.h",
+      "blob_sha": "bf5daab5f629b3385b2fd5ad31adbbb2d8408774",
+      "bytes": 420,
+      "extension": ".h",
+      "language": "C header",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/ivhs_native.c",
+      "blob_sha": "8020cb989bbc59b477f1c7aa894ec96c1860415e",
+      "bytes": 367,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeDemo/main.swift",
+      "blob_sha": "38fecfa38fa122c4bcc457e67133cbcbe53a6661",
+      "bytes": 179,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeSwift/NativeBridge.swift",
+      "blob_sha": "7f6d21fbddc5b938dbf683b21b3b59854683747c",
+      "bytes": 274,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Tests/IVHSNativeSwiftTests/NativeBridgeTests.swift",
+      "blob_sha": "363a9c03a1e43eb1a6f14415f1e22310afe4942c",
+      "bytes": 296,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/tests/native_language_tests.c",
+      "blob_sha": "1789cb29324b0b2ed703d8314eabb7afdc4817c7",
+      "bytes": 1071,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "mobile/backend/runtime_v1.py",
+      "blob_sha": "184ed531d2be47dc6d769657158d009adb5a7b62",
+      "bytes": 3855,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "mobile/backend/server.py",
+      "blob_sha": "758b3857195d711ca2ef1a2baff48c0dd5679dc6",
+      "bytes": 2459,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "mobile/backend/test_runtime_v1.py",
+      "blob_sha": "ecba9c6f8428017ef3ac342144634e09f0a86f36",
+      "bytes": 1414,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Package.swift",
+      "blob_sha": "a17c4ed14c9e56480b81d55e21f56f1a3919c89a",
+      "bytes": 520,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Sources/RepoBridgeC/bridge.c",
+      "blob_sha": "c75a61148b8c573220bc3f795c3aa61ac91d63e8",
+      "bytes": 1095,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Sources/RepoBridgeC/include/RepoBridge.h",
+      "blob_sha": "a388850eabb8fe58e059888ec2e82546aed48da4",
+      "bytes": 235,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Sources/RepoBridgeSwift/RepoBridge.swift",
+      "blob_sha": "5b3e7d4716f52151249598b33f688efd21b0e298",
+      "bytes": 324,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/Tests/RepoBridgeTests/RepoBridgeTests.swift",
+      "blob_sha": "ac34fce453893ae59fed79a4e3b237ad622196fe",
+      "bytes": 383,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/embedded/asm/x86_64/bridge.S",
+      "blob_sha": "4784144c84bab5d3c9a237b2df7d4a415fe22f75",
+      "bytes": 555,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "platform-substrate",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/include/ivh/function_access.h",
+      "blob_sha": "b58cb5a6c9f82f37eddf98dd8441be6944d46f91",
+      "bytes": 1589,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/main.c",
+      "blob_sha": "f607efb42163d8e2ea03be19ca22c8880900a98b",
+      "bytes": 4062,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/project_actions.c",
+      "blob_sha": "e9ace9ece45a0e3de4fab7a8ce3881a31bd537ae",
+      "bytes": 3210,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/project_catalog.c",
+      "blob_sha": "04147547a6f32f18fc51e5a12a713439d62fbcdc",
+      "bytes": 1774,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/registry.c",
+      "blob_sha": "88a374e3ccdcbc3c8c7ea475ffebf3af6583de8d",
+      "bytes": 5801,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/src/win32_main.c",
+      "blob_sha": "5a60cde65a097d57c094ef8dc9ce14f751702b53",
+      "bytes": 11504,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/function_access/tests/test_registry.c",
+      "blob_sha": "2abcb6d66ad092452e3cd122f7999de49004e9b6",
+      "bytes": 2239,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/research_search/include/kaskad/research_search.h",
+      "blob_sha": "f4063f11d24072d934d055036bbf97640b010cb4",
+      "bytes": 1233,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/research_search/src/main.c",
+      "blob_sha": "3ce32f7a35e704f672b939651da8d79983d1a4f2",
+      "bytes": 940,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/research_search/src/research_search.c",
+      "blob_sha": "c3f791d09785dc205bfbc769323a7a8b69fdccad",
+      "bytes": 5219,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/research_search/tests/test_search.c",
+      "blob_sha": "d7d0c5f3bf7787621199e75bb28d34c531784b3b",
+      "bytes": 1583,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/research_workbench/include/kaskad/workbench_catalog.h",
+      "blob_sha": "755dedc26382c71085b2acf249104f213cf2d903",
+      "bytes": 516,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/research_workbench/src/catalog.c",
+      "blob_sha": "3bcbeeeec66db4d9b21ce39940bdaedd909f7036",
+      "bytes": 4000,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/research_workbench/src/win32_main.c",
+      "blob_sha": "1d703021ae647d5efa541bb3c174ea305693eb8d",
+      "bytes": 51963,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "native/research_workbench/tests/test_catalog.c",
+      "blob_sha": "a2f4a804ef05bc86fdea3f494a2f9685356bf8c5",
+      "bytes": 836,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "research/creative_identity_lexicon.rpr",
+      "blob_sha": "403bf345c2573bad836c536177652a3cb11667b6",
+      "bytes": 8268,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "research/experience_shell.rpr",
+      "blob_sha": "5c10059212db0ff6e4f3bb0947110c81a663e1ef",
+      "bytes": 13449,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "research/file_asset_integrity.rpr",
+      "blob_sha": "4963e2428a9f303e2a0b22feb1f25038c785b54e",
+      "bytes": 3308,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "research/nijenhuis/symbolic.py",
+      "blob_sha": "5446e8760bff50e96c4b8859c10b196dfb24b2a1",
+      "bytes": 12264,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "research/nijenhuis/tests/test_symbolic.py",
+      "blob_sha": "373100dc02dbc87bfa5b595bd6ea2b80a5edbfb2",
+      "bytes": 9745,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "research/tenant_workspace.rpr",
+      "blob_sha": "1e1905e80fbe2531f882756be3f7b3cc206f559b",
+      "bytes": 3951,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "research/wild_infrastructure_observation.rpr",
+      "blob_sha": "1745b12147d3ffd656d666eb7cab616858d840a0",
+      "bytes": 2126,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "scripts/check-math-rendering.mjs",
+      "blob_sha": "665974f8ba197851ff492f66e91a0c01fc514567",
+      "bytes": 2861,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/generate-k3-claim-dependency-graph.mjs",
+      "blob_sha": "20dfe064228cd04ec72abf60647a215914ef737c",
+      "bytes": 6614,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/generate-structural-claim-dependency-graph.mjs",
+      "blob_sha": "695bf3696ba2556107745f49a3ee21fed341e72e",
+      "bytes": 6636,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/sync-vyunenko-docs.mjs",
+      "blob_sha": "34cd726ef7d40affe298fe63e99c956d456394c1",
+      "bytes": 15182,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/sync_vyunenko_docs.mjs",
+      "blob_sha": "32117d13824bafa9d98bfd113fdbebc8b8f01389",
+      "bytes": 121,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-book-edition.mjs",
+      "blob_sha": "46a0ca79e807ceb58248fce9232465615f1c32ce",
+      "bytes": 9307,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-foundation.mjs",
+      "blob_sha": "48778819d544b13517ac9f8242bae09fce814215",
+      "bytes": 24975,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-framework-mathematics.mjs",
+      "blob_sha": "83e740504f0979e84b4e30e3a3dc342277aa51b2",
+      "bytes": 8051,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-gauss-sea.mjs",
+      "blob_sha": "ff71cc9e64639f7d78cab8521ecd17272dc0a5d0",
+      "bytes": 5061,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-integer-multiplicity-evidence.mjs",
+      "blob_sha": "931e5e053d7edcdc8e2cc5a24d5dd1082d6531c7",
+      "bytes": 10857,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-k3-contract.mjs",
+      "blob_sha": "cbbe25e228140ad09d27b04a43a8680d34790bbf",
+      "bytes": 25418,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-kaskad-konyaev-crosswalk.mjs",
+      "blob_sha": "31d2f20c98f3f731774efe7734a0b3a31df44a03",
+      "bytes": 3168,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-leibniz-kaskad-crosswalk.mjs",
+      "blob_sha": "9de346e98ae818958d0a8be4aab12776ceb4fe7b",
+      "bytes": 5136,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-omega-framework.mjs",
+      "blob_sha": "93854adc295c442d4d226130de4229fa7b6835f7",
+      "bytes": 3273,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-scientific-review-gate.mjs",
+      "blob_sha": "f84876e35d17bb7bde135220f7538909366aae1f",
+      "bytes": 5740,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate-structural-claims.mjs",
+      "blob_sha": "25eb01e1fefe15ecad618f1f8a3a9f68cfa62405",
+      "bytes": 7707,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_book_edition.mjs",
+      "blob_sha": "27ce5d4c7d79a6d4ec94e7fa60e1f59f233e27e3",
+      "bytes": 127,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_k3_claim_graph.py",
+      "blob_sha": "a57bfc32aa38afa4b85e7a1b5bb1177b9120425b",
+      "bytes": 4067,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_lco_claims.py",
+      "blob_sha": "da3d17105d57fb55e16861c163a03476881b2f54",
+      "bytes": 4477,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/verify-repository-structure.sh",
+      "blob_sha": "46cf923c167cb80f5eed85752316c2411e9af8bc",
+      "bytes": 3698,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/verify_ivhs_brand.py",
+      "blob_sha": "9c6a4483b67c5a22b444d934fef195c5ec356024",
+      "bytes": 5112,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/verify_repository_structure.sh",
+      "blob_sha": "e6d5255f757e288ddf25fce5518291c99bdcd313",
+      "bytes": 185,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "site/index.html",
+      "blob_sha": "d3fab66ace2131ead1d1e5666da746b03bf229b0",
+      "bytes": 25433,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/__init__.py",
+      "blob_sha": "02d9b0223339608c7d30ff61db1efd77d4e9e73d",
+      "bytes": 1485,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/arithmetic.py",
+      "blob_sha": "decb6b46fe2cc07ff34bfd5e41774eea3ada8580",
+      "bytes": 4232,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/core.py",
+      "blob_sha": "4b88b851783d9a4ed4aea9f9eb545d1f1e176d90",
+      "bytes": 11092,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/proof_frontier.py",
+      "blob_sha": "98dbda4b9f0341de6bfb7c60d428035af440f7d3",
+      "bytes": 334,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/research_ledger.py",
+      "blob_sha": "d19cb91777e6b4935e3e163f9e533b18252d4c4a",
+      "bytes": 9569,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/review_frontier.py",
+      "blob_sha": "b3336cbfc1d2ac214550a42d14a85e0a279c901d",
+      "bytes": 6408,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/right_zero_words.py",
+      "blob_sha": "b8ed9a7d6ffe7bf73ca24bfc1c1c86439de05291",
+      "bytes": 861,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/serialization.py",
+      "blob_sha": "61bccd12285961bf05d8ca7b183ade2db8b86845",
+      "bytes": 2873,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/syntax.py",
+      "blob_sha": "ffd2f37cee3f95ca2fae484d3878183bcf05c114",
+      "bytes": 8985,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/kaskad_k3/terminal.py",
+      "blob_sha": "485355092e9cffcae0fba991f9fb373cddec4e37",
+      "bytes": 3614,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/creative_identity_lexicon.rpr",
+      "blob_sha": "a70b502e93ed0929b60df2b6416b2e23f74f55d8",
+      "bytes": 647,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "test",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "tests/file_asset_integrity.rpr",
+      "blob_sha": "b5aa3af70b11325d04b9e2c857dc2791141bb616",
+      "bytes": 2583,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "test",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "tests/research_experience_shell.rpr",
+      "blob_sha": "7e3a9d23153b931f42fcfae46efa3bd68a598502",
+      "bytes": 6564,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "test",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "tests/tenant_workspace_tests.rpr",
+      "blob_sha": "eb9a82ff3572591cf177353eae1ffb845385b424",
+      "bytes": 2095,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "test",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "tests/test_core.py",
+      "blob_sha": "5db329ba34cd64b0185c89051f7035a64cf6c19c",
+      "bytes": 9461,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_k3_claim_graph.py",
+      "blob_sha": "689a10eef1ee3f029c95b0e2abf60abb7e8eb481",
+      "bytes": 2151,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_lco_continuity_claims.py",
+      "blob_sha": "1e95f8f4157cc24359b896d8873b862e70ff9185",
+      "bytes": 1882,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_research_ledger.py",
+      "blob_sha": "9a4e62e20004ad1e3d23bad6061370f1cde3f75e",
+      "bytes": 2855,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_review_frontier.py",
+      "blob_sha": "028b6b284f7d94f371f0f070168c08e088c5301e",
+      "bytes": 3998,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_right_zero_words.py",
+      "blob_sha": "08c0e43d9f135447f38a04e4629e7e51486cdae9",
+      "bytes": 2473,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_site_visual_system.py",
+      "blob_sha": "3f7d63a983747cc6309b422c792c07fc2970227b",
+      "bytes": 4427,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_terminal.py",
+      "blob_sha": "808eb5e2db2b702c848c576b8b99939e8f8e3761",
+      "bytes": 2541,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_vectors.py",
+      "blob_sha": "973a8be726b710a8a2489dd80841b1bac39829a0",
+      "bytes": 6660,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/wild_infrastructure_observation.rpr",
+      "blob_sha": "5246099255716e04fec539fc5e5527836a66f876",
+      "bytes": 1911,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "test",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "tools/realization_gate.c",
+      "blob_sha": "b184d0a43ffcf3d1f891f7a4336be67f926f5670",
+      "bytes": 14510,
+      "extension": ".c",
+      "language": "C",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_identity_map.py",
+      "blob_sha": "79d0894bff99f65ffee90254e9ad5eb50b3e1f37",
+      "bytes": 1405,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "vhs/k3_exact.rpr",
+      "blob_sha": "4b8ed9085742db79938619221b5f62bc719a8788",
+      "bytes": 10036,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "vhs/tests/k3_exact.rpr",
+      "blob_sha": "0c5c17875c4e7259d66c1dc6772c7fce1d1b3887",
+      "bytes": 2270,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "test",
+      "migration_status": "existing-reaper-source"
+    }
+  ]
+}

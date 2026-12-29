@@ -1,0 +1,110 @@
+/* IVHS UI Resolution & Layout v2 — geometry only; product colors remain local. */
+:root {
+  --ui-unit: 4px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-space-12: 48px;
+  --ui-space-16: 64px;
+  --ui-gutter: clamp(16px, 2vw, 56px);
+  --ui-panel-gap: clamp(12px, 1vw, 24px);
+  --ui-control-height: 44px;
+  --ui-content-max: 2560px;
+  --ui-density: 1;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+img, video { max-inline-size: 100%; block-size: auto; }
+picture, canvas, svg { max-inline-size: 100%; }
+button, input, select, textarea { font: inherit; }
+:where(.ui-touch-target) { min-block-size: var(--ui-control-height); }
+:where(.ui-scroll-region) { min-inline-size: 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; }
+:where(.ui-grid-12) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--ui-panel-gap); }
+:where(.ui-grid-8) { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--ui-panel-gap); }
+:where(.ui-grid-4) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-panel-gap); }
+:where(.ui-ratio-16-9) { aspect-ratio: 16 / 9; }
+:where(.ui-ratio-16-10) { aspect-ratio: 16 / 10; }
+:where(.ui-ratio-4-3) { aspect-ratio: 4 / 3; }
+:where(.ui-ratio-square) { aspect-ratio: 1 / 1; }
+:where(.ui-media-cover) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+:where(.ui-media-contain) { inline-size: 100%; block-size: 100%; object-fit: contain; }
+:where(:focus-visible) { outline-offset: 3px; }
+@media (min-width: 1920px) {
+  :root {
+    --ui-density: 1.1;
+    --ui-gutter: clamp(32px, 2.4vw, 72px);
+    --ui-panel-gap: clamp(16px, 1vw, 28px);
+    --ui-control-height: 48px;
+  }
+}
+@media (max-width: 1023px) {
+  :root { --ui-gutter: clamp(16px, 2vw, 28px); --ui-control-height: 44px; }
+  :where(.ui-grid-12) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  :root { --ui-gutter: 16px; --ui-panel-gap: 12px; }
+  :where(.ui-grid-12, .ui-grid-8) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* 16:9 workspace and 8K delivery helpers. These classes are opt-in: long documents
+   and editorial pages keep intrinsic height and normal page scrolling. */
+:root {
+  --ui-workspace-max-inline: 2560px;
+  --ui-workspace-inline-coverage: 94vw;
+  --ui-workspace-block-coverage: 90dvh;
+}
+:where(.ui-16x9-workspace) {
+  inline-size: min(var(--ui-workspace-inline-coverage), var(--ui-workspace-max-inline), calc(var(--ui-workspace-block-coverage) * 16 / 9));
+  max-block-size: var(--ui-workspace-block-coverage);
+  aspect-ratio: 16 / 9;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+:where(.ui-workspace-scroll) {
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+:where(.ui-modal-surface) {
+  inline-size: min(96vw, 1120px);
+  max-block-size: calc(100dvh - 2 * var(--ui-gutter));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+:where(.ui-workspace-grid) {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--ui-panel-gap);
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+@media (min-width: 2560px) {
+  :root { --ui-density: 1.15; --ui-gutter: clamp(48px, 2.4vw, 96px); }
+}
+@media (max-width: 1023px), (max-height: 700px) {
+  :where(.ui-16x9-workspace) { inline-size: 100%; max-block-size: none; aspect-ratio: auto; }
+  :where(.ui-workspace-grid) { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  :where(.ui-workspace-grid) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+
+/* 16:9 workspace and 8K delivery helpers. Opt-in only; documents keep intrinsic height. */
+:root { --ui-workspace-max-inline: 2560px; --ui-workspace-inline-coverage: 94vw; --ui-workspace-block-coverage: 90dvh; }
+:where(.ui-16x9-workspace) { inline-size:min(var(--ui-workspace-inline-coverage),var(--ui-workspace-max-inline),calc(var(--ui-workspace-block-coverage) * 16 / 9)); max-block-size:var(--ui-workspace-block-coverage); aspect-ratio:16 / 9; min-inline-size:0; min-block-size:0; }
+:where(.ui-workspace-scroll) { min-inline-size:0; min-block-size:0; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+:where(.ui-modal-surface) { inline-size:min(96vw,1120px); max-block-size:calc(100dvh - 2 * var(--ui-gutter)); overflow:auto; overscroll-behavior:contain; }
+:where(.ui-workspace-grid) { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:var(--ui-panel-gap); min-inline-size:0; min-block-size:0; }
+@media (min-width:2560px) { :root { --ui-density:1.15; --ui-gutter:clamp(48px,2.4vw,96px); } }
+@media (max-width:1023px),(max-height:700px) { :where(.ui-16x9-workspace) { inline-size:100%; max-block-size:none; aspect-ratio:auto; } :where(.ui-workspace-grid) { grid-template-columns:repeat(8,minmax(0,1fr)); } }
+@media (max-width:767px) { :where(.ui-workspace-grid) { grid-template-columns:repeat(4,minmax(0,1fr)); } }

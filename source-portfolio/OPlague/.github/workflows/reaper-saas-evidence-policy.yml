@@ -1,0 +1,42 @@
+name: OPlague SaaS evidence policy conformance
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths: ["automation/reaper/tenant_evidence_policy.rpr", "automation/reaper/tenant_evidence_policy_tests.rpr", ".github/workflows/reaper-saas-evidence-policy.yml", ".ecosystem/component.json", "mora/theme.json", "ui/app.slint", "ui_theme.py", "tests/test_ui_theme.py", "docs/DESIGN_SYSTEM.md", "assets/identity/mora-icons.svg", "docs/MORA_ICONOGRAPHY.md", "tools/ui_theme.py"]
+  pull_request:
+    paths: ["automation/reaper/tenant_evidence_policy.rpr", "automation/reaper/tenant_evidence_policy_tests.rpr", ".github/workflows/reaper-saas-evidence-policy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 078861783000f4c5cf943b208faf6ad43679e757
+          path: _deps/Reaper
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check policy and regression sources
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check automation/reaper/tenant_evidence_policy.rpr
+          python -m reaper --check automation/reaper/tenant_evidence_policy_tests.rpr
+      - name: Execute policy regression suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper automation/reaper/tenant_evidence_policy_tests.rpr | tee policy-tests.txt
+          grep -qx "OPLAGUE_SAAS_TENANT_EVIDENCE_V1:PASS" policy-tests.txt
+          python -m reaper --engine vm automation/reaper/tenant_evidence_policy_tests.rpr

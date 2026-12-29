@@ -1,0 +1,52 @@
+{
+  "schema": "vhs.feature-adoption.v1",
+  "portfolio": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/VHS_ECOSYSTEM_2035_FEATURE_PORTFOLIO.md"
+  },
+  "repository": "Ivan-VHS/Kaskad",
+  "features": [
+    {
+      "id": "KAS-01",
+      "name": "Proof Frontier Planner",
+      "status": "implemented_in_branch",
+      "module": "src/kaskad_k3/proof_frontier.py",
+      "tests": "tests/test_proof_frontier.py"
+    },
+    {
+      "id": "KAS-02",
+      "name": "Claim Assumption Impact Map",
+      "status": "planned"
+    },
+    {
+      "id": "KAS-03",
+      "name": "Counterexample Scope Explorer",
+      "status": "planned"
+    },
+    {
+      "id": "KAS-04",
+      "name": "Dimensional Consistency Auditor",
+      "status": "planned"
+    },
+    {
+      "id": "KAS-05",
+      "name": "Crosswalk Divergence Detector",
+      "status": "planned"
+    },
+    {
+      "id": "KAS-06",
+      "name": "Evidence Reproducibility Capsule",
+      "status": "planned"
+    },
+    {
+      "id": "KAS-07",
+      "name": "Hypothesis Maturity Gate",
+      "status": "planned"
+    },
+    {
+      "id": "KAS-08",
+      "name": "Proof Dependency Heatmap",
+      "status": "planned"
+    }
+  ]
+}

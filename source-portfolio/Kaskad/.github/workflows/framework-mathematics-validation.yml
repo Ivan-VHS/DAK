@@ -1,0 +1,38 @@
+name: KFW framework mathematics validation
+
+on:
+  pull_request:
+    paths:
+      - "docs/FRAMEWORK_MATHEMATICS.md"
+      - "docs/FRAMEWORK_SYSTEM.v1.json"
+      - "schemas/kaskad-framework-system.v1.schema.json"
+      - "scripts/validate-framework-mathematics.mjs"
+      - "tests/framework-mathematics.test.mjs"
+      - ".github/workflows/framework-mathematics-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/FRAMEWORK_MATHEMATICS.md"
+      - "docs/FRAMEWORK_SYSTEM.v1.json"
+      - "schemas/kaskad-framework-system.v1.schema.json"
+      - "scripts/validate-framework-mathematics.mjs"
+      - "tests/framework-mathematics.test.mjs"
+      - ".github/workflows/framework-mathematics-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Validate KFW registry integrity
+        run: node scripts/validate-framework-mathematics.mjs
+      - name: Test KFW registry invariants
+        run: node --test tests/framework-mathematics.test.mjs

@@ -1,0 +1,59 @@
+name: Wild Infrastructure Kaskad evidence
+
+on:
+  pull_request:
+    paths:
+      - "research/wild_infrastructure_observation.rpr"
+      - "research/file_asset_integrity.rpr"
+      - "tests/file_asset_integrity.rpr"
+      - "schemas/research-asset-integrity.v1.schema.json"
+      - "tests/wild_infrastructure_observation.rpr"
+      - "schemas/wild-infrastructure-observation.v1.schema.json"
+      - "docs/engineering/next10/wild-infrastructure.md"
+      - ".github/workflows/wild-infrastructure.yml"
+  push:
+    branches: [main, "feat/**", "integration/**"]
+    paths:
+      - "research/wild_infrastructure_observation.rpr"
+      - "research/file_asset_integrity.rpr"
+      - "tests/file_asset_integrity.rpr"
+      - "schemas/research-asset-integrity.v1.schema.json"
+      - "tests/wild_infrastructure_observation.rpr"
+      - "schemas/wild-infrastructure-observation.v1.schema.json"
+      - "docs/engineering/next10/wild-infrastructure.md"
+      - ".github/workflows/wild-infrastructure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: d34e34f3d92a313391e038fd1059559cc04f5587
+          path: _deps/Reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate research evidence contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check research/wild_infrastructure_observation.rpr
+          python -m reaper --check tests/wild_infrastructure_observation.rpr
+          python -m reaper tests/wild_infrastructure_observation.rpr | tee wild-kaskad.txt
+          grep -qx "KASKAD_WILD_INFRASTRUCTURE_EVIDENCE:PASS" wild-kaskad.txt
+          python -m reaper --check research/file_asset_integrity.rpr
+          python -m reaper --check tests/file_asset_integrity.rpr
+          python -m reaper tests/file_asset_integrity.rpr | tee asset-integrity-kaskad.txt
+          grep -qx "KASKAD_RESEARCH_ASSET_INTEGRITY:PASS" asset-integrity-kaskad.txt
+      - name: Validate observation schema
+        run: |
+          python -m json.tool schemas/wild-infrastructure-observation.v1.schema.json > /dev/null
+          python -m json.tool schemas/research-asset-integrity.v1.schema.json > /dev/null

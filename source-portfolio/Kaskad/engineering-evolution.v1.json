@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0.0",
+  "contract_id": "KASKAD-ENGINEERING-EVOLUTION",
+  "current_stage": "stage-9-institute-governance",
+  "stages": [
+    {
+      "id": "stage-0-specification-consolidation",
+      "status": "in_progress",
+      "deliverables": [
+        "unified_theory_governance",
+        "domain_architecture",
+        "computational_contracts",
+        "experimental_method",
+        "research_record_template"
+      ]
+    },
+    {
+      "id": "stage-1-k3-core",
+      "status": "planned",
+      "deliverables": [
+        "parser",
+        "canonical_encoder_decoder",
+        "normalizer",
+        "exact_arithmetic",
+        "reference_vectors",
+        "proof_and_property_tests"
+      ]
+    },
+    {
+      "id": "stage-2-exact-algebra",
+      "status": "planned",
+      "deliverables": [
+        "big_integer",
+        "rational",
+        "modular",
+        "polynomial",
+        "matrix",
+        "algebraic_structures"
+      ]
+    },
+    {
+      "id": "stage-3-proof-registry",
+      "status": "planned",
+      "deliverables": [
+        "statement_ids",
+        "dependency_graph",
+        "counterexample_registry",
+        "formalization_decision",
+        "K3-TI stable claim identities and dependency registration",
+        "sine-Gordon square-completion proof record",
+        "real quadratic escape-radius proof record",
+        "K3-RZ-WORD right-zero semigroup definitions and proof records",
+        "word-operator translation and fiber-cardinality theorem statements",
+        "mutual-information and privacy boundary claim records",
+        "right-image variant associativity criterion"
+      ]
+    },
+    {
+      "id": "stage-4-geometry-and-trigonometry",
+      "status": "planned",
+      "deliverables": [
+        "typed_geometry",
+        "metrics",
+        "coordinate_transforms",
+        "trigonometric_core"
+      ]
+    },
+    {
+      "id": "stage-5-analysis-and-numerics",
+      "status": "planned",
+      "deliverables": [
+        "symbolic_analysis",
+        "numerical_methods",
+        "interval_arithmetic",
+        "error_analysis",
+        "typed_postfix_terminal_integral_notation",
+        "finite_atomic_exact_integral_reference_implementation",
+        "measure_domain_and_integrability_contract",
+        "sine_gordon_disjoint_union_measure_with_topological_atom",
+        "limit_integral_interchange_requires_named_convergence_theorem"
+      ]
+    },
+    {
+      "id": "stage-6-probability-and-combinatorics",
+      "status": "planned",
+      "deliverables": [
+        "combinatorics",
+        "probability_models",
+        "statistics",
+        "reproducible_prng"
+      ]
+    },
+    {
+      "id": "stage-7-research-laboratory",
+      "status": "planned",
+      "deliverables": [
+        "experiment_runner",
+        "dataset_registry",
+        "benchmarks",
+        "evidence_reports",
+        "finite exhaustive models for K3-RZ-WORD",
+        "right-zero operator preimage and cardinality fixtures",
+        "counterexample fixtures for gated and two-layer variants"
+      ]
+    },
+    {
+      "id": "stage-8-applied-mathematical-models",
+      "status": "in_progress",
+      "deliverables": [
+        "DAK mathematical contracts and source provenance",
+        "Reaper typed mathematical models and source register",
+        "VentuSample discrete signal and DSP mathematics",
+        "K3 typed bridges with explicit domains and limitations",
+        "open proof obligations retained in the registry",
+        "K3 paradigmatic-erosion metatheory specification and proof-obligation registry",
+        "CV-1 1.2.1 and model-specific CV-K3-M1 monotonicity theorem with explicit nonnegative recurrence assumptions"
+      ]
+    },
+    {
+      "id": "stage-9-institute-governance",
+      "status": "in_progress",
+      "deliverables": [
+        "Kaskad Institute charter and repository-native governance",
+        "orthogonal mathematical computational implementation and external-recognition status axes",
+        "independent proof-review records and conflict-of-interest disclosures",
+        "claim dependency graph and auditable status-transition history",
+        "commit-scoped reproducibility and external-replication records",
+        "institutional maturity gates without unsupported recognition claims",
+        "multilingual institute documentation and consistent navigation"
+      ]
+    },
+    {
+      "id": "stage-9-higher-structures-and-semantic-models",
+      "status": "in_progress",
+      "deliverables": [
+        "typed K3 bridges to hypergraphs and simplicial/CW complexes",
+        "chain and cochain complexes with explicit coefficient objects",
+        "homology and cohomology with boundary-squared-zero obligations",
+        "stratification and sheaf gluing contracts",
+        "lattice, category, HoTT and topos research models",
+        "composite-adic and scheme-theoretic compatibility",
+        "fractal IFS models with explicit open-set conditions",
+        "versioned semiotic and interpretive mappings",
+        "cryptographic and steganographic threat-boundary documentation",
+        "claim registry, classical crosswalk and repository navigation synchronization",
+        "category-valued local-passport descent with overlap isomorphisms and cocycle coherence",
+        "triadic graph node statuses with four-valued guard evidence kept as separate types",
+        "cascade short-circuit/state/writer effect stack with explicit monad operations",
+        "local graph context comonad candidate with counit, comultiplication and law obligations",
+        "well-founded termination or finite-height fixpoint criterion; W_max is only a safety budget",
+        "K3 graph-category-semiotic passport presheaf with explicit site and restriction laws",
+        "sheaf-of-passport-classes versus category-valued stack descent boundary",
+        "local dependency-context comonad candidate with counit, comultiplication and law obligations",
+        "wave-limit and finite-termination criteria kept separate from successful convergence",
+        "finite-word universal and typed empty-word boundary",
+        "right-zero word semigroup and classical algebra crosswalk",
+        "word translations congruences and morphism classification",
+        "operator variants with guarded and partial domains",
+        "self-application and higher-order type boundaries",
+        "K3-SCT-01 eight-category research catalogue and machine schema"
+      ]
+    }
+  ],
+  "merge_policy": {
+    "protected_default_branch_expected": true,
+    "reviewable_pull_requests": true,
+    "conventional_commits": true,
+    "no_unverified_completion_claims": true,
+    "every_stage_requires_tests_and_documentation": true
+  },
+  "documentation_governance": {
+    "standard": "Cascade Edition 1.0.0",
+    "normative_document": "docs/SCIENTIFIC_MATHEMATICAL_DOCUMENTATION_STANDARD.md",
+    "language_register": "docs/LANGUAGE_REGISTER.md",
+    "citation_metadata": [
+      "CITATION.cff",
+      "CITATION.bib"
+    ],
+    "mathematical_reference_vectors": "docs/K3_REFERENCE_VECTORS.json",
+    "rule": "Documentation and computation support mathematical research; they do not redefine project scope.",
+    "institute_charter": "docs/KASKAD_INSTITUTE_CHARTER.md",
+    "institutional_status_record": "docs/DEVELOPMENT_STATUS.md"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "capacitor-reverse-current-recovery-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": ["c", "pytyliki"],
+  "rationale": "Pytyliki owns the bounded native energy-accounting mechanism. C11 is the current bootstrap integration anchor; the Pytyliki physical-model example is structural syntax only and is not represented as a compiler or physical hardware backend."
+}

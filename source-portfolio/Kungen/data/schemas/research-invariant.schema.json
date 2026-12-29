@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kungen.example/schema/research-invariant.schema.json",
+  "title": "Kungen evidence-backed research invariant",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "statement", "evidence", "limitations", "practical_application", "ontology_reference", "verification_status", "independence_rationale", "reviewers"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^invariant-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "title": {"type": "string", "minLength": 3},
+    "statement": {"type": "string", "minLength": 15},
+    "evidence": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["slice_id", "source_ids"],
+        "properties": {
+          "slice_id": {"type": "string"},
+          "source_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+        }
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 5}},
+    "practical_application": {"type": "string", "minLength": 10},
+    "ontology_reference": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*:[a-z0-9][a-z0-9_-]*$"},
+    "verification_status": {"enum": ["partially_verified", "fully_verified"]},
+    "independence_rationale": {"type": "string", "minLength": 20},
+    "reviewers": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["reviewer_id", "expertise", "decision", "reviewed_on"],
+        "properties": {
+          "reviewer_id": {"type": "string", "minLength": 2},
+          "expertise": {"type": "string", "minLength": 2},
+          "decision": {"enum": ["accepted", "revise", "rejected"]},
+          "reviewed_on": {"type": "string", "format": "date"}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"verification_status": {"const": "fully_verified"}}, "required": ["verification_status"]},
+      "then": {"properties": {"evidence": {"minItems": 2}, "reviewers": {"minItems": 2}}}
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "schema": "builder-upt.package-manifest.v1",
+  "name": "Builder-UPT",
+  "version": "1.0.0",
+  "platform": "source",
+  "architecture": "any",
+  "created_at": "2026-12-28T14:48:27.303993+00:00",
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "size": 675,
+      "sha256": "b7e1a40dd61094c460fab4191f99e8dee6b365ad351a4e2ae1c175a79f2d9676"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "size": 553,
+      "sha256": "efb89d223fa1bd3c1e234f9703d5b7fa3ac4296f88aa75864ab5c7ca06ea7262"
+    },
+    {
+      "path": "LICENSE",
+      "size": 822,
+      "sha256": "22504b5ad29098468c57f2ff103210d2f25e671e9f6ddc664d7159f580f6ae47"
+    },
+    {
+      "path": "README.md",
+      "size": 7814,
+      "sha256": "40952434352b2b4acbc02fee0b9daeff64de82b34928e2b909c9850388cf975a"
+    },
+    {
+      "path": "VERSION",
+      "size": 6,
+      "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03"
+    },
+    {
+      "path": "builder-upt.example.json",
+      "size": 797,
+      "sha256": "5a8820c1138fa9d9cb460abfc2e882afc88d97976734c447b844c80bc73d6c64"
+    },
+    {
+      "path": "builder_upt/__init__.py",
+      "size": 96,
+      "sha256": "09c3ee642ffe869c89ce12b1feaa6eb66226deb0f73ef3b11bc430de818a93a0"
+    },
+    {
+      "path": "builder_upt/cli.py",
+      "size": 8452,
+      "sha256": "8af526d9a7ff1af69ae6451c8c728141205e55e5eaae9cf57ab5b2c69ea45403"
+    },
+    {
+      "path": "builder_upt/detect.py",
+      "size": 2675,
+      "sha256": "30023127d890acfbd5cb5ae41147f205c5d6a49ec7a851d7b8dc2a1012224555"
+    },
+    {
+      "path": "builder_upt/doctor.py",
+      "size": 753,
+      "sha256": "a56e07b92a34f90046779e44c8242a3ee424059215afd82a2814c12ae9efe193"
+    },
+    {
+      "path": "builder_upt/errors.py",
+      "size": 826,
+      "sha256": "3af471ea08741c64c6fcf3c76c6ddefc7f4d81afa13aad3079e9fa78ee18f3f0"
+    },
+    {
+      "path": "builder_upt/executor.py",
+      "size": 4385,
+      "sha256": "b78589efc561f1036426e24b4b87f55266f92d8cb87b76ecf70a457f12ca750f"
+    },
+    {
+      "path": "builder_upt/manifest.py",
+      "size": 3007,
+      "sha256": "b99203f54a04d4e905bf29168125e25a056609ad3d0290bd9c9556515c8dd94d"
+    },
+    {
+      "path": "builder_upt/models.py",
+      "size": 1609,
+      "sha256": "549af241cd219448670fda405b5059dfe0e4e35484690bab93d5efe78fcdca75"
+    },
+    {
+      "path": "builder_upt/packaging.py",
+      "size": 3856,
+      "sha256": "2f80b9552ef12d3849fed8b8010a3a60f362e2acca75e27dbbab905cd364729e"
+    },
+    {
+      "path": "builder_upt/planner.py",
+      "size": 2387,
+      "sha256": "c2ec85992e5327c3f17f43562d50c7970d5887e23a609905903405683b58ddd1"
+    },
+    {
+      "path": "builder_upt/receipts.py",
+      "size": 766,
+      "sha256": "231746586b77406991d2f5b96d8989c00ee2caaf014e748a3b6b6cfe029ca963"
+    },
+    {
+      "path": "builder_upt/safety.py",
+      "size": 2068,
+      "sha256": "e2a9a3dc613a026b72cd42807bf6cb07d397bd986f1e512a5c1c2ac06538beb3"
+    },
+    {
+      "path": "desktop/builder_upt.py",
+      "size": 15044,
+      "sha256": "cbd2b076cd2a2cdf4f11ed76225d0b105080e679b6f151e462adac213db8aed0"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "size": 2633,
+      "sha256": "53b5bf38374348ba3ce55d780be8fa446cb80a75fa039d2ea71a2c5849f3bcbd"
+    },
+    {
+      "path": "docs/RELEASE_CHECKLIST.md",
+      "size": 1203,
+      "sha256": "bd0381b8819a438e0a0295eb049ee97124aa055c2b5e197b0b623a987b202820"
+    },
+    {
+      "path": "docs/UPSTREAM_RECONSTRUCTION.md",
+      "size": 2983,
+      "sha256": "36314e90ea09be8deabd2fc1c8061d06a956d4dea714544e66dbbe575b6642b9"
+    },
+    {
+      "path": "docs/VALIDATION_REPORT.md",
+      "size": 1504,
+      "sha256": "0eaafb69df48bd7d62bebe8b5ee0c22901128bfe66d52ab9cddfeb6a2c093fa5"
+    },
+    {
+      "path": "examples/CMakeLists.txt",
+      "size": 198,
+      "sha256": "1605896d81f5e5510e7003e1b858ca6caf7ca7364031f09a3f65addefd82006c"
+    },
+    {
+      "path": "examples/builder-upt.json",
+      "size": 864,
+      "sha256": "76bea8ced5929043433632f28656a4094c9a12783c9f1be8900d3c6d5dc7ac98"
+    },
+    {
+      "path": "examples/main.cpp",
+      "size": 108,
+      "sha256": "5ff07665211647afe367f1996d09c61069a56f1e8460a9604b74bcfc4004bb1c"
+    },
+    {
+      "path": "packaging/Builder-UPT.iss",
+      "size": 1148,
+      "sha256": "959d74268cd01e0e024e8a9e3d9d9843ca7f3ef611b0861483b96a269a9b16ae"
+    },
+    {
+      "path": "packaging/build_portable.ps1",
+      "size": 504,
+      "sha256": "76c68b99f76ef70ab86f45c63105a47c095fac62e418534da09d6a45538931d8"
+    },
+    {
+      "path": "packaging/build_portable.sh",
+      "size": 272,
+      "sha256": "f4cca4e2b1c81c0a8e9cc2124e76f0834424011eaf7e9dfeff437579460e8541"
+    },
+    {
+      "path": "packaging/build_windows_exe.ps1",
+      "size": 1329,
+      "sha256": "c7b484195427c23a5e350e95b48eb51b319b9c1d953498966b0a36396c87c091"
+    },
+    {
+      "path": "packaging/cli_entry.py",
+      "size": 72,
+      "sha256": "ef5d7d975a2dc1fa86ff6c14d23b012f67fa62d56adf5790a64c737d0e412534"
+    },
+    {
+      "path": "pyproject.toml",
+      "size": 596,
+      "sha256": "74f71da443c52e9e5c18761645ab9bae262039dc32f1a297b2849fcb4534b6d7"
+    },
+    {
+      "path": "reaper-ops/README.md",
+      "size": 833,
+      "sha256": "99291d500b8340b269328e4b2afe38109b272a274fb0cfc18a4038c7b0d8ea5b"
+    },
+    {
+      "path": "reaper-ops/build_graph.rpr",
+      "size": 4090,
+      "sha256": "edfeff935e54012c1d1d5b8452e9af1b2a40a3ddcb0b1133210832d6f1200181"
+    },
+    {
+      "path": "reaper-ops/test_build_graph.rpr",
+      "size": 1156,
+      "sha256": "b682d7cdcf441c8a15c16e9ee01897f8bd81a0b6ccb7ec0ff520b1052ea2673f"
+    },
+    {
+      "path": "tests/test_executor.py",
+      "size": 2021,
+      "sha256": "f71cdd662220304c6c94e072dcbbd0f44586a3a8ab5147390fa01b7c1f6733df"
+    },
+    {
+      "path": "tests/test_manifest.py",
+      "size": 756,
+      "sha256": "5bbeec032df7b89ecef2139c4be0f6f4237f03bde435b3addb82cba6c48c144a"
+    },
+    {
+      "path": "tests/test_packaging.py",
+      "size": 1027,
+      "sha256": "1eb6fbe28eac719c3941829be0f757a8184ec281e63b3f30d37a96a01449fa5c"
+    },
+    {
+      "path": "tests/test_planner.py",
+      "size": 1675,
+      "sha256": "8fb935d6d3678a0bd20cc92cc0ec5f4451536d1fe6ffebaa7c157a859f9998c3"
+    },
+    {
+      "path": "tests/test_receipts.py",
+      "size": 495,
+      "sha256": "e51aa477d387f8190b0f38c3eebd0d07e6f73435e17b28863ae9436b7aba0bd1"
+    },
+    {
+      "path": "tests/test_safety.py",
+      "size": 997,
+      "sha256": "2bf4879460f11f84ac51b03d3e7f46159c6cf5cc2030ba8cdec68906ea72dd38"
+    },
+    {
+      "path": "upstream-pr2/desktop/README.md",
+      "size": 253,
+      "sha256": "1b0bc50c9db3f5f9a2ce1d395ad01afa053ceed46a76103efe35b53d68fc7e1d"
+    },
+    {
+      "path": "upstream-pr2/desktop/builder_upt.py",
+      "size": 12008,
+      "sha256": "70f86e735e3d3b06d31b038c9649d36f971f5871a9883424f9b081ac8a579ac7"
+    }
+  ]
+}

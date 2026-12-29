@@ -1,0 +1,74 @@
+{
+  "schema": "kaskad.computational-evidence-envelope.v1",
+  "version": "1.0.0",
+  "example_only": true,
+  "run_id": "illustrative-thermal-model",
+  "model": {
+    "id": "thermal-model",
+    "version": "1.0.0",
+    "source_revision": "example-revision"
+  },
+  "inputs": [
+    {
+      "id": "melting-temperature",
+      "unit": "K",
+      "dimension": "temperature",
+      "source": {
+        "kind": "illustrative_sensor",
+        "id": "sensor-example",
+        "revision": "calibration-example"
+      },
+      "value": {
+        "kind": "distribution",
+        "family": "normal",
+        "parameters": {
+          "mean": 1500,
+          "standard_deviation": 2.5
+        },
+        "assumptions": [
+          "Normality is an explicit illustrative assumption; it is not inferred from an interval."
+        ],
+        "dependence": {
+          "kind": "unspecified"
+        }
+      }
+    }
+  ],
+  "result": {
+    "id": "thermal-threshold",
+    "unit": "K",
+    "dimension": "temperature",
+    "value": {
+      "kind": "interval",
+      "lower": 1495,
+      "upper": 1505,
+      "semantics": "guaranteed_bound",
+      "method": "illustrative enclosure; not an executed statistical interval"
+    },
+    "decision": {
+      "status": "review_required",
+      "rule": "illustrative decision threshold",
+      "reason": "Example only; operational suitability has not been evaluated."
+    }
+  },
+  "evidence": {
+    "class": "numerical_approximation",
+    "claim_status": "EXPERIMENTAL_EVIDENCE_ONLY",
+    "note": "Illustrative data only; not an executed experiment or theorem."
+  },
+  "precision": {
+    "mode": "standard",
+    "maximum_evaluations": 100000,
+    "actual_evaluations": 0,
+    "termination": "not_executed"
+  },
+  "provenance": {
+    "source_revision": "example-revision",
+    "created_at": "2026-12-02T00:00:00Z",
+    "algorithm": {
+      "id": "illustrative-envelope",
+      "version": "1.0.0"
+    },
+    "parent_nodes": []
+  }
+}

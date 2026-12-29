@@ -1,0 +1,99 @@
+diff --git a/integrated/DAK/projects/potreby/src/replay.c b/integrated/DAK/projects/potreby/src/replay.c
+--- a/integrated/DAK/projects/potreby/src/replay.c
++++ b/integrated/DAK/projects/potreby/src/replay.c
+@@ -16,8 +16,17 @@ static int match_compatible(const PotrebyReplay *replay, const PotrebyMatch *mat
+         strcmp(replay->fighter_ids[1], match->fighters[1].definition->id) == 0;
+ }
+ 
++/*
++ * Replay eligibility follows the canonical compiled roster. This avoids a
++ * second, stale allowlist that silently rejects later playable fighters.
++ * The v1 wire header stores each fighter ID in a fixed 16-byte field.
++ */
+ static int supported_fighter(const char *id) {
+-    return id != NULL && (strcmp(id, "ivan") == 0 || strcmp(id, "mora") == 0);
++    const PotrebyFighterDefinition *fighter;
++    if (id == NULL) return 0;
++    fighter = potreby_fighter_find(id);
++    return fighter != NULL &&
++        strlen(fighter->id) < POTREBY_REPLAY_FIGHTER_ID_CAPACITY;
+ }
+ 
+ static uint32_t crc32_bytes(const uint8_t *bytes, size_t length) {
+
+diff --git a/integrated/DAK/projects/potreby/tests/test_combat.c b/integrated/DAK/projects/potreby/tests/test_combat.c
+--- a/integrated/DAK/projects/potreby/tests/test_combat.c
++++ b/integrated/DAK/projects/potreby/tests/test_combat.c
+@@ -38,4 +38,45 @@ static void test_roster_contains_fifteen_named_fighters(void) {
+     assert(potreby_fighter_find("unknown") == NULL);
+ }
+ 
++static void test_replay_accepts_every_distinct_roster_pair(void) {
++    PotrebyMatch live;
++    PotrebyMatch playback_match;
++    PotrebyReplay replay;
++    PotrebyReplay decoded;
++    PotrebyReplayPlayback playback;
++    PotrebyReplayEvent events[1];
++    PotrebyReplayEvent decoded_events[1];
++    uint8_t bytes[POTREBY_REPLAY_HEADER_BYTES + POTREBY_REPLAY_TRAILER_BYTES];
++    size_t written = 0U;
++
++    for (size_t first_index = 0U; first_index < POTREBY_ROSTER_COUNT; ++first_index) {
++        const PotrebyFighterDefinition *first = potreby_fighter_at(first_index);
++        assert(first != NULL);
++        for (size_t second_index = 0U; second_index < POTREBY_ROSTER_COUNT; ++second_index) {
++            const PotrebyFighterDefinition *second = potreby_fighter_at(second_index);
++            uint64_t seed;
++            if (first_index == second_index) continue;
++            assert(second != NULL);
++            seed = UINT64_C(0xABCDEF00) +
++                (uint64_t)(first_index * (size_t)POTREBY_ROSTER_COUNT + second_index);
++
++            assert(potreby_match_init_seeded(&live, first->id, second->id,
++                960U, 99U, seed) == POTREBY_OK);
++            assert(potreby_replay_init(&replay, events, 1U, &live) == POTREBY_REPLAY_OK);
++            assert(potreby_replay_encoded_size(&replay) == sizeof(bytes));
++            assert(potreby_replay_encode(&replay, bytes, sizeof(bytes), &written) == POTREBY_REPLAY_OK);
++            assert(written == sizeof(bytes));
++            assert(potreby_replay_decode(bytes, written, &decoded,
++                decoded_events, 1U) == POTREBY_REPLAY_OK);
++            assert(strcmp(decoded.fighter_ids[0], first->id) == 0);
++            assert(strcmp(decoded.fighter_ids[1], second->id) == 0);
++            assert(potreby_replay_playback_start(&decoded,
++                &playback_match, &playback) == POTREBY_REPLAY_OK);
++            assert(strcmp(playback_match.fighters[0].definition->id, first->id) == 0);
++            assert(strcmp(playback_match.fighters[1].definition->id, second->id) == 0);
++            assert(playback.cursor == 0U);
++        }
++    }
++}
++
+ static void test_match_uses_fixed_60_hz_and_bounded_round_timer(void) {
+@@ -300,5 +341,5 @@ static void test_replay_round_trip_and_digest_verification(void) {
+     uint8_t bytes[POTREBY_REPLAY_HEADER_BYTES + 160U * POTREBY_REPLAY_EVENT_BYTES + POTREBY_REPLAY_TRAILER_BYTES];
+     size_t written = 0U;
+     uint64_t sequence[POTREBY_FIGHTER_COUNT] = {0U, 0U};
+-    assert(potreby_match_init_seeded(&live, "ivan", "mora", 960U, 99U, UINT64_C(0xC0FFEE)) == POTREBY_OK);
++    assert(potreby_match_init_seeded(&live, "kurt", "shcherbaty", 960U, 99U, UINT64_C(0xC0FFEE)) == POTREBY_OK);
+     assert(potreby_replay_init(&replay, events, 160U, &live) == POTREBY_REPLAY_OK);
+@@ -360,6 +403,7 @@ int main(void) {
+     test_digest_is_deterministic_for_same_input_stream();
+     test_seeded_rng_and_render_interpolation();
++    test_replay_accepts_every_distinct_roster_pair();
+     test_replay_round_trip_and_digest_verification();
+     puts("POTREBY_COMBAT_V1:PASS");
+     return 0;
+ }
+
+diff --git a/integrated/DAK/projects/potreby/docs/COMBAT_RULES.md b/integrated/DAK/projects/potreby/docs/COMBAT_RULES.md
+--- a/integrated/DAK/projects/potreby/docs/COMBAT_RULES.md
++++ b/integrated/DAK/projects/potreby/docs/COMBAT_RULES.md
+@@ -48,5 +48,6 @@ The seeded PCG32 state and seed are part of the match digest.
+ - Snapshots include previous/current positions. Hosts may interpolate with Q16.16 alpha for presentation only; the interpolated value must never feed back into the simulation.
+ - Replays contain ordered accepted input samples, step markers with expected state digests, and explicit round-transition markers. Playback stops on the first digest mismatch.
+ - Replay buffers are caller-owned and bounded. The `.rpl` format is fixed-width little-endian with CRC32 corruption detection.
++- Replay eligibility is resolved against the canonical 15-fighter roster, not a hard-coded subset. Every distinct ordered fighter pairing must pass encode, decode and playback initialization tests. The v1 header keeps stable fighter IDs in fixed 16-byte fields; IDs too long for that field are rejected.
+ 
+ ## Release and host integration
+*** End Patch

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="320" viewBox="0 0 360 320" role="img" aria-labelledby="title desc">
+  <title id="title">КУНГЕН — вертикальный логотип додзё v2.0</title>
+  <desc id="desc">Геометрический знак над названием школы.</desc>
+  <path d="M20 10 V90 M20 50 H55 L85 20" transform="translate(130 25)" fill="none" stroke="#252622" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter"/>
+  <text x="180" y="205" text-anchor="middle" font-family="Lato, Inter, Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="3.2" fill="#252622">КУНГЕН</text>
+  <text x="180" y="242" text-anchor="middle" font-family="Lato, Inter, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="1.15" fill="#252622">ОКИНАВСКИЙ НЕО-МОДЕРН / СЁТОКАН</text>
+</svg>

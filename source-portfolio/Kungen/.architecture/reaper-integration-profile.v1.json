@@ -1,0 +1,45 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/reaper-integration-profile.v1.schema.json",
+  "schema": "ivan-vhs.reaper-integration-profile/v1",
+  "version": 1,
+  "project": {
+    "id": "kungen",
+    "repository": "Ivan-VHS/Kungen",
+    "role": "martial_arts_handbook"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "registry": "https://github.com/Ivan-VHS/Reaper/blob/main/.architecture/ecosystem-repository-registry.v1.json",
+    "relationship": "documentation_governance",
+    "maturity": "documentation_only",
+    "adapter": "none"
+  },
+  "ownership": [
+    "Kungen owns its curriculum, training method, authored terminology, sources, evidence labels and safety guidance.",
+    "Reaper's shared code standard applies only to Kungen's software, scripts, build/validation tooling and technical assets.",
+    "The editorial, martial-arts, historical and practitioner standards remain authoritative for handbook content."
+  ],
+  "runtime_integration": {
+    "status": "documentation_only",
+    "claim": "No Reaper language runtime, backend or executable adapter dependency is appropriate for this handbook. The reaper-ci.rpr file is a layout-check source artifact, not evidence of runtime integration.",
+    "evidence": [
+      "README.md",
+      "ARCHITECTURE.md",
+      "docs/reference/practitioner-standard.md",
+      "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+      ".github/workflows/validate-docs.yml",
+      ".github/workflows/reaper-ci.rpr"
+    ]
+  },
+  "shared_standard": {
+    "version": "1.1",
+    "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_CODE_STYLE.md",
+    "local_rule": "Repository-local domain, language, ABI, security and documentation standards refine this baseline; they do not weaken it."
+  },
+  "invariants": [
+    "Do not rewrite karate curriculum or historical source material as Reaper code.",
+    "Keep authored concepts distinct from accepted historical terminology and sourced facts.",
+    "Do not claim effectiveness, safety, historical authenticity or formal status without appropriately described evidence.",
+    "Preserve training-safety boundaries, editorial provenance and strict MkDocs validation."
+  ]
+}

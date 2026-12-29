@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/ecosystem-vyunenko-k3-multistage-bridge.v1.schema.json",
+  "title": "Ivan-VHS ecosystem Vyunenko K3 multistage bridge v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "registry_id",
+    "title",
+    "snapshot_date",
+    "central_theory",
+    "source_catalogue",
+    "method_standard",
+    "kfds13_layers",
+    "repositories",
+    "mapping_profiles",
+    "formula_mappings",
+    "epistemic_policy",
+    "totals",
+    "core_claim_relations",
+    "ecosystem_claim_mappings",
+    "claim_sources",
+    "theory_family_mappings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "registry_id": {
+      "const": "ivan-vhs-ecosystem-vyunenko-k3-multistage-bridge-v1"
+    },
+    "title": {
+      "type": "string"
+    },
+    "snapshot_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "central_theory": {
+      "type": "object"
+    },
+    "source_catalogue": {
+      "type": "object"
+    },
+    "method_standard": {
+      "type": "object"
+    },
+    "kfds13_layers": {
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "items": {
+        "type": "object",
+        "required": [
+          "layer",
+          "name",
+          "requirement"
+        ],
+        "properties": {
+          "layer": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "requirement": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "repositories": {
+      "type": "object",
+      "minProperties": 5
+    },
+    "mapping_profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "carrier",
+          "encoding",
+          "preserved_invariants",
+          "transfer_limits",
+          "k3_theorem_refs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "carrier": {
+            "type": "string"
+          },
+          "encoding": {
+            "type": "string"
+          },
+          "preserved_invariants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transfer_limits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "k3_theorem_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "formula_mappings": {
+      "type": "array",
+      "minItems": 69,
+      "maxItems": 69,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "original_formula",
+          "source_repository",
+          "source_revision",
+          "mapping_profile",
+          "k3_relation",
+          "preserves",
+          "transfer_limits",
+          "k3_theorem_refs",
+          "original_epistemic_status",
+          "kfds13_layers",
+          "passport_state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "original_formula": {
+            "type": "string"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "invariants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_repository": {
+            "type": "string"
+          },
+          "source_revision": {
+            "type": "string"
+          },
+          "source_atlas": {
+            "type": "string"
+          },
+          "local_crosswalk": {
+            "type": "string"
+          },
+          "crosswalk_branch": {
+            "type": "string"
+          },
+          "crosswalk_branch_head": {
+            "type": "string"
+          },
+          "mapping_profile": {
+            "type": "string"
+          },
+          "k3_relation": {
+            "type": "string"
+          },
+          "preserves": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transfer_limits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "k3_theorem_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "original_epistemic_status": {
+            "type": "string"
+          },
+          "kfds13_layers": {
+            "type": "string",
+            "const": "L1-L13"
+          },
+          "passport_state": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "epistemic_policy": {
+      "type": "string"
+    },
+    "totals": {
+      "type": "object",
+      "required": [
+        "formulas",
+        "profiles",
+        "applied_repositories",
+        "tracked_files",
+        "k3_claims",
+        "ecosystem_claims"
+      ],
+      "properties": {
+        "formulas": {
+          "const": 69
+        },
+        "profiles": {
+          "type": "integer"
+        },
+        "applied_repositories": {
+          "const": 5
+        },
+        "tracked_files": {
+          "type": "integer"
+        },
+        "k3_claims": {
+          "const": 123
+        },
+        "ecosystem_claims": {
+          "const": 40
+        }
+      }
+    },
+    "core_claim_relations": {
+      "type": "array",
+      "minItems": 123,
+      "maxItems": 123,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "statement",
+          "source",
+          "dependencies",
+          "evidence_status",
+          "independent_review",
+          "relation_to_k3_core",
+          "declared_dependency_path_to_core",
+          "kfds13_review_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "proof_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_status": {
+            "type": "string"
+          },
+          "independent_review": {
+            "type": "string"
+          },
+          "scope": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "relation_to_k3_core": {
+            "type": "string"
+          },
+          "declared_dependency_path_to_core": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kfds13_review_status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ecosystem_claim_mappings": {
+      "type": "array",
+      "minItems": 40,
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "theory_id",
+          "kind",
+          "statement",
+          "status",
+          "independent_review",
+          "related_formula_ids",
+          "related_k3_profiles",
+          "bridge_kind",
+          "k3_transfer_limit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "theory_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proof_sketch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string"
+          },
+          "independent_review": {
+            "type": "string"
+          },
+          "source_refs": {
+            "type": "array"
+          },
+          "related_formula_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "related_k3_profiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bridge_kind": {
+            "type": "string"
+          },
+          "k3_transfer_limit": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "claim_sources": {
+      "type": "object"
+    },
+    "theory_family_mappings": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "scope",
+          "source_repositories",
+          "source_documents",
+          "source_objects",
+          "source_relations",
+          "source_boundaries",
+          "k3_relation",
+          "related_formula_ids",
+          "k3_theorem_refs",
+          "preserved_structure",
+          "prohibited_inferences",
+          "review_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "source_repositories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_documents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_objects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_relations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_boundaries": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "k3_relation": {
+            "type": "string"
+          },
+          "related_formula_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "k3_theorem_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preserved_structure": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prohibited_inferences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "review_status": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

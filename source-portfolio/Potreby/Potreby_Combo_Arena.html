@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ПОТРЕБЫ — Combo Arena</title>
+<style>
+:root{--bg:#090a0c;--panel:#1b1d1f;--line:#3b4144;--ink:#f2f2e8;--muted:#a0a49b;--gold:#ffc714;--red:#d42629;--amber:#e59114;--blue:#21b2c7;--green:#7fae87;--arcane:#7a52bf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#25292c 0%,#101214 46%,#090a0c 100%);color:var(--ink);font:15px/1.4 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}button:disabled{opacity:.38;cursor:not-allowed}
+.shell{max-width:1120px;margin:auto;padding:22px 18px 42px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ffd95f,#f07a38 55%,#cf315f);display:grid;place-items:center;color:#17120a;font-weight:1000;font-size:22px;box-shadow:0 0 32px #f5b33b44}.brand h1{font-size:clamp(20px,4vw,30px);letter-spacing:.12em;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:11px;letter-spacing:.22em;text-transform:uppercase}.topTag{border:1px solid #65542d;background:#2a2416;color:#ffdc78;border-radius:999px;padding:8px 13px;font-size:11px;font-weight:800;letter-spacing:.12em}
+.scorebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#10131bcc;border:1px solid var(--line);border-radius:17px;padding:12px 16px;margin-bottom:14px}.score{text-align:center}.score strong{display:block;font-size:27px;line-height:1;color:var(--gold)}.score small{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.18em}.round{text-align:center;color:var(--gold);font-weight:900;letter-spacing:.14em;font-size:12px}.round span{display:block;color:#f1ebd8;font-size:18px;letter-spacing:.04em;margin-top:2px}
+.arena{position:relative;overflow:hidden;border:1px solid #35364a;border-radius:24px;min-height:300px;background:radial-gradient(ellipse at 50% 80%,#41464a 0,#25292c 37%,#16191b 70%,#101214 100%);box-shadow:0 20px 70px #0008}.arena:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 10%,#ff43500b 42%,#3dbaf30b 60%,transparent 85%),repeating-linear-gradient(0deg,transparent 0 47px,#ffffff08 48px);pointer-events:none}.lights{position:absolute;left:0;right:0;top:-65px;height:150px;background:linear-gradient(90deg,#ff405222,#ffdb5b20,#37baf225);filter:blur(36px)}.floor{position:absolute;bottom:0;left:0;right:0;height:73px;background:linear-gradient(180deg,#29263a,#12131d);border-top:1px solid #ffffff16}.floor:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 80px,#ffffff0a 81px 82px);transform:perspective(110px) rotateX(18deg);transform-origin:top}
+.fighters{position:relative;z-index:1;display:flex;align-items:end;justify-content:space-around;height:300px;padding:20px 7% 28px}.fighterWrap{width:34%;display:flex;flex-direction:column;align-items:center;gap:9px}.fighterName{font-weight:1000;letter-spacing:.16em;font-size:12px}.fighterSub{font-size:9px;color:#aab2c4;letter-spacing:.16em;text-transform:uppercase}.fighter{width:126px;height:190px;position:relative;filter:drop-shadow(0 15px 16px #0008);transform-origin:bottom center;transition:transform .18s,filter .18s}.fighter .body{position:absolute;left:36px;top:61px;width:55px;height:88px;border-radius:23px 23px 15px 15px;background:linear-gradient(100deg,#8a1c30,#f35362 48%,#641827);border:2px solid #ff9c9e;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}.fighter .head{position:absolute;left:43px;top:15px;width:43px;height:48px;border-radius:43% 43% 40% 40%;background:linear-gradient(120deg,#f6c39e,#b26d60);border:2px solid #ffe0c4}.fighter .hair{position:absolute;left:40px;top:9px;width:49px;height:25px;border-radius:60% 60% 20% 20%;background:#191923}.fighter .arm{position:absolute;top:70px;width:26px;height:75px;border-radius:18px;background:linear-gradient(90deg,#be795f,#ffcfaa);transform-origin:top center}.fighter .arm.left{left:21px;transform:rotate(30deg)}.fighter .arm.right{right:15px;transform:rotate(-38deg)}.fighter .leg{position:absolute;top:135px;width:25px;height:55px;border-radius:14px;background:#292e42;transform-origin:top center}.fighter .leg.left{left:38px;transform:rotate(8deg)}.fighter .leg.right{right:33px;transform:rotate(-10deg)}.fighter.blue .body{background:linear-gradient(100deg,#15527f,#44bdf3 48%,#173d73);border-color:#8be0ff}.fighter.blue .head{background:linear-gradient(120deg,#f0c39b,#a66b58)}.fighter.blue .hair{background:#101b2a}.fighter.blue .arm{background:linear-gradient(90deg,#b7775d,#ffceaa)}.fighter.hit{animation:hit .28s ease}.fighter.attack{animation:attack .3s ease}.fighter.guard .body:after{content:"";position:absolute;inset:-6px;border:3px solid #fff4a5;border-radius:25px;box-shadow:0 0 25px #ffe76d}
+@keyframes hit{0%{transform:translateX(0) rotate(0)}25%{transform:translateX(22px) rotate(8deg);filter:brightness(2)}100%{transform:translateX(0) rotate(0)}}@keyframes attack{0%{transform:translateX(0)}45%{transform:translateX(43px) scale(1.06)}100%{transform:translateX(0)}}
+.vs{align-self:center;font-size:17px;font-weight:1000;color:#ffe27e;text-shadow:0 0 20px #ffb33a;letter-spacing:.22em;margin-top:-40px}.healthrow{display:flex;justify-content:space-between;gap:18px;margin:14px 2px 2px}.hpbox{flex:1}.hpTop{display:flex;justify-content:space-between;font-size:10px;color:#d4d8e2;letter-spacing:.1em;margin-bottom:6px}.hpTrack{height:11px;background:#2d3040;border:1px solid #50566d;border-radius:99px;overflow:hidden}.hpFill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#e63d58,#ffbd61);transition:width .28s}.hpFill.enemy{margin-left:auto;background:linear-gradient(90deg,#36b3e8,#8be2ee)}
+.panel{border:1px solid var(--line);background:linear-gradient(160deg,#25292c,#171a1c);border-radius:20px;padding:16px;margin-top:14px}.panelHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.panelHead h2{font-size:13px;letter-spacing:.13em;margin:0;text-transform:uppercase}.panelHead p{font-size:11px;color:var(--muted);margin:3px 0 0}.counter{font-size:11px;color:var(--gold);font-weight:900;white-space:nowrap}
+.cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}.cell{min-width:0;aspect-ratio:1/1;border:1px dashed #444b60;border-radius:13px;background:#0b0e16;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;position:relative;transition:.15s}.cell .n{font-size:9px;color:#788195}.cell .symbol{font-size:24px;font-weight:1000;line-height:1}.cell.filled{border-style:solid;box-shadow:inset 0 0 20px #ffffff0a}.cell.a{background:#4a1725;border-color:#e34b5c;color:#ff8d96}.cell.s{background:#4a3114;border-color:#e3a03d;color:#ffd274}.cell.d{background:#113a50;border-color:#41aee4;color:#8ddcff}.cell.active{outline:2px solid #fff4aa;box-shadow:0 0 22px #fff2a5aa;transform:translateY(-3px)}.cell.done{filter:saturate(.8);opacity:.84}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.action{min-height:77px;border-radius:15px;padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;border:1px solid #ffffff2a;transition:transform .12s,filter .12s}.action:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.12)}.action .key{font-size:10px;font-weight:900;border:1px solid #ffffff60;border-radius:6px;padding:2px 6px;opacity:.9}.action strong{font-size:14px;letter-spacing:.1em}.action small{font-size:10px;opacity:.78}.action.a{background:linear-gradient(135deg,#9f2023,#d42629);box-shadow:0 7px 24px #e63d5830}.action.s{background:linear-gradient(135deg,#a7650e,#e59114);box-shadow:0 7px 24px #e9a53628}.action.d{background:linear-gradient(135deg,#146b78,#21b2c7);box-shadow:0 7px 24px #258dbd28}
+.controls{display:flex;gap:9px;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap}.utility{background:#202534;border:1px solid #3a4359;color:#d9dfed;border-radius:10px;padding:9px 13px;font-size:11px;font-weight:800}.fightBtn{background:linear-gradient(100deg,#ffc714,#e59114);color:#201707;border-radius:11px;padding:12px 22px;font-weight:1000;letter-spacing:.13em;box-shadow:0 5px 24px #f4b9473c}.fightBtn:disabled{filter:grayscale(.65);box-shadow:none}.hint{font-size:10px;color:#8e98aa}.log{height:114px;overflow:auto;background:#090c13;border:1px solid #262d3c;border-radius:12px;padding:10px 12px;font-size:11px;color:#c5ccda}.log p{margin:0 0 6px}.log .gold{color:#ffdc75}.log .red{color:#ff7883}.log .blue{color:#73d5ff}.log .green{color:#80e6b0}.comboName{font-weight:1000;color:#ffe18a}.result{display:none;position:absolute;z-index:5;inset:0;background:#080a10dd;backdrop-filter:blur(7px);align-items:center;justify-content:center;text-align:center;padding:20px}.result.show{display:flex}.resultCard{max-width:460px;width:100%;border:1px solid #74603a;border-radius:22px;padding:28px;background:linear-gradient(150deg,#282c2f,#141719);box-shadow:0 20px 80px #000b}.resultCard h2{font-size:30px;margin:0 0 8px;color:#ffdf77}.resultCard p{color:#c5ccda}.resultCard button{margin-top:12px}
+.toast{position:fixed;top:15px;left:50%;transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:#f5ca53;color:#1b160a;padding:9px 16px;border-radius:999px;font-size:11px;font-weight:1000;z-index:10;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.burst{position:absolute;z-index:4;pointer-events:none;width:12px;height:12px;border-radius:50%;background:#fff3a1;box-shadow:0 0 25px 10px #ffcc4f,0 0 60px 24px #ff4c77;animation:burst .45s ease-out forwards}.burst.blue{background:#b5f2ff;box-shadow:0 0 25px 10px #4cc8ff,0 0 60px 24px #397fff}@keyframes burst{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(8)}}
+@media(max-width:650px){.shell{padding:14px 10px 28px}.fighters{height:250px;padding-left:3%;padding-right:3%}.fighter{transform:scale(.82);margin-bottom:-28px}.fighter.hit{animation:hit .28s ease}.fighter.attack{animation:attack .3s ease}.arena{min-height:250px}.cells{gap:5px}.cell{border-radius:9px}.cell .symbol{font-size:19px}.panel{padding:12px}.action{min-height:70px}.scorebar{padding:10px}.topTag{font-size:9px}.healthrow{gap:10px}}
+
+/* Potreby combat surface — high-contrast arcade HUD with touch-first layout. */
+:root{
+  color-scheme:dark;
+  --bg:#070707;--panel:#111111;--line:#353535;--ink:#f7f7f2;--muted:#b9b9b2;
+  --gold:#ffe600;--red:#d94a4f;--amber:#f1b62b;--blue:#469ad5;--green:#8ebd83;--arcane:#9b82d7;
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(255,230,0,.075),transparent 38rem),
+    linear-gradient(180deg,#0c0c0c 0%,#070707 62%,#050505 100%);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.shell{max-width:1240px;padding:clamp(14px,2.2vw,26px) clamp(14px,2.5vw,28px) calc(40px + env(safe-area-inset-bottom))}
+.top{padding:8px 0 18px;margin-bottom:18px;border-bottom:1px solid rgba(255,255,255,.09)}
+.logo{
+  width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#fff27a,var(--gold) 58%,#d9bd00);
+  color:#090909;box-shadow:0 8px 26px rgba(255,230,0,.16),inset 0 1px rgba(255,255,255,.55);
+}
+.brand h1{letter-spacing:.08em}
+.brand p{letter-spacing:.16em}
+.topTag{
+  border:1px solid rgba(255,230,0,.36);background:rgba(255,230,0,.075);
+  color:var(--gold);padding:9px 14px;letter-spacing:.1em;
+}
+.scorebar{
+  border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px 18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012)),rgba(12,12,12,.92);
+  box-shadow:0 14px 36px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.06);
+}
+.score strong{font-size:clamp(26px,3vw,34px);font-variant-numeric:tabular-nums}
+.round{font-size:10px}
+.round span{font-size:17px}
+.arena{
+  min-height:320px;border:1px solid rgba(255,255,255,.16);border-radius:24px;
+  background:
+    radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.12),transparent 54%),
+    radial-gradient(ellipse at 50% -10%,rgba(255,230,0,.10),transparent 44%),
+    linear-gradient(145deg,#202020 0%,#111 54%,#090909 100%);
+  box-shadow:0 24px 64px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08);
+}
+.arena:before{
+  background:
+    linear-gradient(110deg,transparent 8%,rgba(217,74,79,.06) 42%,rgba(70,154,213,.06) 60%,transparent 88%),
+    repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.035) 48px);
+}
+.lights{opacity:.72}
+.floor{background:linear-gradient(180deg,#252525,#101010);border-top:1px solid rgba(255,255,255,.14)}
+.fighter{filter:drop-shadow(0 18px 18px rgba(0,0,0,.62))}
+.fighterName{font-size:12px;letter-spacing:.18em}
+.fighterSub{color:#c5c5be;letter-spacing:.14em}
+.vs{font-weight:900;color:var(--gold);text-shadow:0 0 24px rgba(255,230,0,.22)}
+.panel{
+  border:1px solid rgba(255,255,255,.12);border-radius:20px;
+  background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.01)),#101010;
+  box-shadow:0 16px 42px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.045);
+  padding:clamp(15px,2vw,22px);
+}
+.panelHead{border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:12px;margin-bottom:14px}
+.panelHead h2,.panelHead h3{letter-spacing:-.025em}
+.counter{color:var(--gold);font-variant-numeric:tabular-nums}
+.healthrow{gap:12px}
+.hpbox{min-width:0}
+.hpTop{font-size:10px;letter-spacing:.1em}
+.hpTrack{height:12px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:#090909;overflow:hidden}
+.hpFill{border-radius:inherit;box-shadow:0 0 16px rgba(255,230,0,.16)}
+.actions{gap:9px}
+.action{
+  min-height:70px;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.015)),#151515;
+  text-align:left;transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.action:hover{transform:translateY(-2px);border-color:rgba(255,230,0,.38);background:rgba(255,230,0,.055)}
+.action .key{color:var(--gold);border-color:rgba(255,230,0,.28);background:rgba(255,230,0,.07)}
+.fightBtn{
+  min-height:52px;border-radius:13px;background:linear-gradient(145deg,#fff27a,var(--gold));
+  color:#080808;font-weight:950;letter-spacing:.07em;
+  box-shadow:0 10px 25px rgba(255,230,0,.14),inset 0 1px rgba(255,255,255,.62);
+}
+.utility{
+  min-height:44px;border:1px solid rgba(255,255,255,.14);border-radius:11px;
+  background:rgba(255,255,255,.035);color:var(--ink);padding:10px 14px;
+}
+.utility:hover{border-color:rgba(255,230,0,.36);background:rgba(255,230,0,.06)}
+.resultCard{border:1px solid rgba(255,230,0,.24);border-radius:18px;background:rgba(255,230,0,.045)}
+.log{border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#090909}
+.gold{color:var(--gold)}
+:where(button,a,[tabindex]):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:760px){
+  .shell{padding:12px 13px calc(30px + env(safe-area-inset-bottom))}
+  .top{align-items:flex-start;flex-direction:column;gap:12px}
+  .topTag{align-self:flex-start}
+  .scorebar{grid-template-columns:1fr auto 1fr;gap:7px;padding:11px 10px;border-radius:15px}
+  .score strong{font-size:24px}
+  .score small{font-size:8px;letter-spacing:.1em}
+  .round{font-size:9px}
+  .round span{font-size:14px}
+  .arena{min-height:250px;border-radius:20px}
+  .fighters{height:250px;padding:16px 4% 22px}
+  .fighterWrap{width:42%;gap:7px}
+  .fighter{transform:scale(.84);margin-bottom:-24px}
+  .fighterName{font-size:10px;letter-spacing:.12em;text-align:center}
+  .fighterSub{font-size:8px;text-align:center}
+  .panel{padding:15px;border-radius:17px}
+  .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .action{min-height:66px;padding:11px;border-radius:12px}
+  .fightBtn{width:100%;min-height:50px}
+  .controls{flex-wrap:wrap;gap:8px}
+  .utility{flex:1 1 calc(50% - 8px);min-height:46px}
+}
+@media(max-width:430px){
+  .brand h1{font-size:20px;letter-spacing:.06em}
+  .scorebar{padding:10px 8px}
+  .arena{min-height:224px}
+  .fighters{height:224px}
+  .fighter{transform:scale(.72);margin-bottom:-38px}
+  .fighterSub{letter-spacing:.08em}
+  .actions{gap:7px}
+  .action{min-height:62px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .action,.utility{transition:none}
+  .action:hover{transform:none}
+}
+
+</style>
+
+<style>
+/* POTREBY 2027 visual system — native game palette and condensed display hierarchy. */
+.brand h1,.fighterName,.panelHead h2,.fightBtn,.score strong,.resultCard h2 {
+  font-family: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  font-stretch: condensed;
+}
+.fighterName { letter-spacing: .14em; }
+.fightBtn { border: 1px solid #ffd95a; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+  <link rel="stylesheet" href="design-system/potreby-portfolio-polish-2027.css">
+
+<style>
+/* POTREBY 2027 — 16:9 desktop game surface; scroll inside the frame, never clip. */
+@media (min-width: 901px) and (min-height: 621px) {
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  body {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 16px;
+    background:
+      radial-gradient(ellipse at 50% -18%, rgba(255, 230, 0, .075), transparent 42rem),
+      #070707;
+  }
+  .shell {
+    width: min(2560px, 94vw, calc(90dvh * 16 / 9));
+    height: min(1440px, 90dvh, calc(94vw * 9 / 16));
+    max-width: none;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: clamp(14px, 1.8vw, 26px);
+    border: 1px solid rgba(255, 230, 0, .20);
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(255,255,255,.025), transparent 38%), #090909;
+    box-shadow: 0 32px 100px rgba(0,0,0,.56), inset 0 1px rgba(255,255,255,.06);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,230,0,.34) transparent;
+  }
+  .shell::-webkit-scrollbar { width: 8px; height: 8px; }
+  .shell::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: rgba(255,230,0,.34);
+    background-clip: padding-box;
+  }
+}
+@media (max-width: 900px), (max-height: 620px) {
+  body { display: block; overflow: auto; padding: 0; }
+  .shell { width: auto; height: auto; max-width: 1240px; aspect-ratio: auto; overflow: visible; }
+}
+</style>
+
+<style>
+/* Wide 16:9 composition: arena left, action board right, all secondary data reachable. */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.16fr) minmax(360px, .84fr);
+    grid-template-rows: auto auto minmax(240px, 1fr) auto minmax(96px, auto);
+    align-content: stretch;
+    gap: 12px;
+  }
+  .top { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  .scorebar { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .arena {
+    grid-column: 1;
+    grid-row: 3;
+    min-height: 250px;
+    height: 100%;
+    border-radius: 18px;
+  }
+  .fighters { height: 250px; min-height: 0; padding-top: 10px; padding-bottom: 20px; }
+  .healthrow {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: center;
+    margin: 0 2px;
+  }
+  .shell > section.panel:nth-of-type(3) {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    min-height: 0;
+    margin: 0;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+  .shell > section.panel:nth-of-type(3) .cells { gap: 6px; }
+  .shell > section.panel:nth-of-type(3) .cell { aspect-ratio: auto; min-height: 48px; }
+  .shell > section.panel:nth-of-type(3) .actions { gap: 8px; margin-top: 10px; }
+  .shell > section.panel:nth-of-type(3) .action { min-height: 66px; }
+  .shell > section.panel:nth-of-type(3) .controls { margin-top: 10px; }
+  .shell > section.panel:nth-of-type(4) {
+    grid-column: 1;
+    grid-row: 5;
+    min-width: 0;
+    margin: 0;
+  }
+  .shell > section.panel:nth-of-type(5) {
+    grid-column: 2;
+    grid-row: 5;
+    min-width: 0;
+    margin: 0;
+  }
+  .shell > section.panel:nth-of-type(4) .log { height: 90px; }
+}
+</style>
+<link rel="stylesheet" href="design-system/ui-resolution-layout-v2.css">
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><div class="logo">П</div><div><h1>ПОТРЕБЫ</h1><p>Three buttons. Eight cells. One arena.</p></div></div>
+    <div class="topTag">COMBO ARENA · PROTOTYPE 01</div>
+  </header>
+  <section class="scorebar">
+    <div class="score"><strong id="playerScore">0</strong><small>Победы игрока</small></div>
+    <div class="round">БОЙ ДО ДВУХ ПОБЕД<span id="roundLabel">РАУНД 1 / 3</span></div>
+    <div class="score"><strong id="enemyScore">0</strong><small>Победы соперника</small></div>
+  </section>
+  <section class="arena" id="arena">
+    <div class="lights"></div>
+    <div class="fighters">
+      <div class="fighterWrap"><div class="fighter" id="playerFighter"><div class="hair"></div><div class="head"></div><div class="body"></div><div class="arm left"></div><div class="arm right"></div><div class="leg left"></div><div class="leg right"></div></div><div class="fighterName">ПЫЛЬНЫЙ</div><div class="fighterSub">Игрок · Комбо-мастер</div></div>
+      <div class="vs">VS</div>
+      <div class="fighterWrap"><div class="fighter blue" id="enemyFighter"><div class="hair"></div><div class="head"></div><div class="body"></div><div class="arm left"></div><div class="arm right"></div><div class="leg left"></div><div class="leg right"></div></div><div class="fighterName">СИНИЙ ШТОРМ</div><div class="fighterSub">Соперник · Адаптивный боец</div></div>
+    </div>
+    <div class="floor"></div>
+    <div class="result" id="result"><div class="resultCard"><h2 id="resultTitle">ПОБЕДА!</h2><p id="resultText"></p><button class="fightBtn" id="resultButton">СЛЕДУЮЩИЙ БОЙ</button></div></div>
+  </section>
+  <div class="healthrow">
+    <div class="hpbox"><div class="hpTop"><span>ПЫЛЬНЫЙ · ЗДОРОВЬЕ</span><b id="playerHpText">100 / 100</b></div><div class="hpTrack"><div class="hpFill" id="playerHp"></div></div></div>
+    <div class="hpbox"><div class="hpTop"><span>СИНИЙ ШТОРМ · ЗДОРОВЬЕ</span><b id="enemyHpText">100 / 100</b></div><div class="hpTrack"><div class="hpFill enemy" id="enemyHp"></div></div></div>
+  </div>
+  <section class="panel">
+    <div class="panelHead"><div><h2>Твоя комбинация раунда</h2><p>Заполни восемь ячеек тремя действиями. Порядок создаёт технику.</p></div><div class="counter"><span id="cellCount">0</span> / 8</div></div>
+    <div class="cells" id="cells"></div>
+    <div class="actions">
+      <button class="action a" data-action="A"><span class="key">A</span><strong>УДАР</strong><small>Напор и прямое попадание</small></button>
+      <button class="action s" data-action="S"><span class="key">S</span><strong>ФИНТ</strong><small>Обман и обход защиты</small></button>
+      <button class="action d" data-action="D"><span class="key">D</span><strong>БЛОК</strong><small>Защита и контратака</small></button>
+    </div>
+    <div class="controls"><div style="display:flex;gap:8px"><button class="utility" id="undo">ОТМЕНИТЬ ШАГ</button><button class="utility" id="clear">ОЧИСТИТЬ</button></div><button class="fightBtn" id="fight" disabled>ЗАПУСТИТЬ РАУНД</button></div>
+    <div class="hint" style="margin-top:9px">Клавиши A / S / D · Восемь ячеек — одна комбинация · Победа в двух из трёх раундов</div>
+  </section>
+  <section class="panel">
+    <div class="panelHead"><div><h2>Хроника столкновения</h2><p>Раунд показывает, как две комбинации встречаются по шагам.</p></div><span class="counter">LIVE LOG</span></div>
+    <div class="log" id="log"><p class="gold">Арена готова. Выбери три действия и собери первую восьмёрку.</p></div>
+  </section>
+  <section class="panel" aria-labelledby="installHeading">
+    <div class="panelHead">
+      <div><h2 id="installHeading">Установка Potreby</h2><p>Браузерный Combo Arena остаётся игровым preview. Для нативной Linux x86_64 версии используй проверенный установщик опубликованного релиза.</p></div>
+    </div>
+    <div class="controls">
+      <a class="utility" href="README.md">ИНСТРУКЦИЯ УСТАНОВКИ ↗</a>
+      <a class="fightBtn" href="https://github.com/Ivan-VHS/Potreby/releases">ОТКРЫТЬ РЕЛИЗЫ ↗</a>
+    </div>
+    <p class="hint">Команда из корня репозитория: <code>python3 tools/install_potreby.py</code>. Путь установки: <code>~/.local/opt/potreby/&lt;tag&gt;</code>; запуск: <code>~/.local/bin/potreby</code>. Сейчас совместимый пакет ещё не опубликован — установщик сообщит об этом, не выдавая preview за готовый релиз.</p>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const symbols={A:'✦',S:'◇',D:'⬡'};
+const names={A:'УДАР',S:'ФИНТ',D:'БЛОК'};
+let sequence=[],round=1,playerWins=0,enemyWins=0,playerHp=100,enemyHp=100,busy=false;
+let roundFinished=false;
+const cells=$('cells');
+function log(message,kind=''){const p=document.createElement('p');if(kind)p.className=kind;p.innerHTML=message;$('log').prepend(p)}
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1100)}
+function renderCells(active=-1){cells.innerHTML='';for(let i=0;i<8;i++){const v=sequence[i];const d=document.createElement('div');d.className='cell'+(v?' filled '+v.toLowerCase():'')+(i===active?' active':'')+(i<active?' done':'');d.innerHTML=`<span class="n">${String(i+1).padStart(2,'0')}</span><span class="symbol">${v?symbols[v]:'·'}</span>`;cells.appendChild(d)}$('cellCount').textContent=sequence.length}
+function updateHp(){$('playerHp').style.width=playerHp+'%';$('enemyHp').style.width=enemyHp+'%';$('playerHpText').textContent=`${playerHp} / 100`;$('enemyHpText').textContent=`${enemyHp} / 100`}
+function updateScore(){$('playerScore').textContent=playerWins;$('enemyScore').textContent=enemyWins;$('roundLabel').textContent=round<=3?`РАУНД ${round} / 3`:`ОВЕРТАЙМ ${round-3}`}
+function setControls(){document.querySelectorAll('.action').forEach(b=>b.disabled=busy||sequence.length>=8||roundFinished);$('undo').disabled=busy||!sequence.length||roundFinished;$('clear').disabled=busy||!sequence.length||roundFinished;$('fight').disabled=busy||sequence.length!==8||roundFinished}
+function addAction(a){if(busy||roundFinished||sequence.length>=8)return;sequence.push(a);renderCells();setControls();if(sequence.length===8){toast('КОМБИНАЦИЯ СОБРАНА');log('Восемь ячеек заполнены. Запускай столкновение.','gold')}}
+function popAction(){if(busy||roundFinished)return;sequence.pop();renderCells();setControls()}
+function clearSequence(){if(busy||roundFinished)return;sequence=[];renderCells();setControls()}
+function has(seq,pat){return seq.join('').includes(pat)}
+function comboBonus(seq){const s=seq.join('');let bonus={damage:0,meter:0,title:'',detail:''};if(s==='ASADASSA'){bonus={damage:22,meter:18,title:'КАСКАДНЫЙ РАЗЛОМ',detail:'Редкая восьмишаговая формула: обман, удар, блок и двойная развязка.'};}
+else if(has(seq,'ASA'))bonus={damage:10,meter:10,title:'АЛЫЙ ОБМАН',detail:'Удар через ложное движение.'};
+else if(has(seq,'SAS'))bonus={damage:12,meter:10,title:'ФАНТОМНЫЙ ШАГ',detail:'Два финта прячут настоящий удар.'};
+else if(has(seq,'DAD'))bonus={damage:13,meter:12,title:'ЖЕЛЕЗНЫЙ ОТВЕТ',detail:'Блок превращается в контратаку.'};
+else if(has(seq,'SSD')||has(seq,'DSS'))bonus={damage:8,meter:8,title:'ЛОЖНЫЙ РИТМ',detail:'Смена темпа открывает защиту.'};
+else if(/A{3,}/.test(s))bonus={damage:7,meter:5,title:'ШКВАЛ УДАРОВ',detail:'Серия прямых попаданий.'};
+else if(/D{3,}/.test(s))bonus={damage:4,meter:7,title:'НЕПРОБИВАЕМАЯ СТЕНА',detail:'Выдержка копит преимущество.'};
+else if(seq.includes('A')&&seq.includes('S')&&seq.includes('D'))bonus={damage:5,meter:12,title:'ТРИ ГРАНИ',detail:'Все три действия собраны в одну связку.'};
+return bonus}
+function counter(a){return a==='A'?'D':a==='S'?'A':'S'}
+function makeEnemy(){const arr=[];for(let i=0;i<8;i++){const p=sequence[i];let pick;if(Math.random()<.48)pick=counter(p);else if(i>0&&Math.random()<.35)pick=arr[i-1];else pick=['A','S','D'][Math.floor(Math.random()*3)];arr.push(pick)}return arr}
+function exchange(p,e){if(p==='A'&&e==='S')return{toEnemy:14,toPlayer:0,text:'Удар прерывает финт',kind:'red'};
+if(p==='S'&&e==='A')return{toEnemy:0,toPlayer:14,text:'Финт пойман прямой атакой',kind:'red'};
+if(p==='S'&&e==='D')return{toEnemy:11,toPlayer:0,text:'Финт обходит блок',kind:'blue'};
+if(p==='D'&&e==='S')return{toEnemy:0,toPlayer:11,text:'Соперник обходит защиту',kind:'red'};
+if(p==='D'&&e==='A')return{toEnemy:12,toPlayer:0,text:'Чистая защита и контратака',kind:'green'};
+if(p==='A'&&e==='D')return{toEnemy:0,toPlayer:12,text:'Удар встречает контратаку',kind:'red'};
+if(p==='A'&&e==='A')return{toEnemy:4,toPlayer:4,text:'Встречный размен',kind:'gold'};
+if(p==='S'&&e==='S')return{toEnemy:0,toPlayer:0,text:'Оба бойца читают обман',kind:''};
+return{toEnemy:0,toPlayer:0,text:'Двойная защита — пауза',kind:''}}
+function burst(target,blue=false){const r=$('arena').getBoundingClientRect(),t=target.getBoundingClientRect();const b=document.createElement('div');b.className='burst'+(blue?' blue':'');b.style.left=(t.left-r.left+t.width/2-6)+'px';b.style.top=(t.top-r.top+t.height*.55-6)+'px';$('arena').appendChild(b);setTimeout(()=>b.remove(),500)}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+async function resolveRound(){
+if(busy||sequence.length!==8||roundFinished)return;
+busy=true;setControls();const enemy=makeEnemy();const bonus=comboBonus(sequence);const enemyBonus=comboBonus(enemy);let playerDealt=0,enemyDealt=0;
+log(`<b>ТВОЯ ФОРМУЛА:</b> ${sequence.join(' · ')} <span class="gold">${bonus.title||'Боевая последовательность'}</span>`,'gold');
+log('<b>Соперник выбрал скрытую последовательность.</b> Раунд начался.');
+for(let i=0;i<8;i++){
+ const p=sequence[i],e=enemy[i],r=exchange(p,e);renderCells(i);
+ const pf=$('playerFighter'),ef=$('enemyFighter');pf.classList.remove('attack','hit','guard');ef.classList.remove('attack','hit','guard');
+ if(r.toEnemy>0){pf.classList.add('attack');ef.classList.add('hit');burst(ef,false);playerDealt+=r.toEnemy}
+ if(r.toPlayer>0){ef.classList.add('attack');pf.classList.add('hit');burst(pf,true);enemyDealt+=r.toPlayer}
+ if(p==='D'&&r.toEnemy>0)pf.classList.add('guard');
+ playerHp=Math.max(0,playerHp-r.toPlayer);enemyHp=Math.max(0,enemyHp-r.toEnemy);updateHp();
+ log(`<b>${i+1}.</b> Ты: <span class="gold">${names[p]}</span> · Соперник: <span class="blue">${names[e]}</span> — ${r.text}${r.toEnemy?` <span class="green">-${r.toEnemy} сопернику</span>`:''}${r.toPlayer?` <span class="red">-${r.toPlayer} тебе</span>`:''}`,r.kind);
+ await sleep(610);if(playerHp<=0||enemyHp<=0)break;
+}
+if(bonus.damage>0&&enemyHp>0){enemyHp=Math.max(0,enemyHp-bonus.damage);playerDealt+=bonus.damage;updateHp();log(`<span class="comboName">ТВОЯ ТЕХНИКА: ${bonus.title}!</span> ${bonus.detail} <span class="green">Бонусный урон: ${bonus.damage}</span>`,'gold');burst($('enemyFighter'),false);$('enemyFighter').classList.add('hit');await sleep(450)}
+if(enemyBonus.damage>0&&playerHp>0){playerHp=Math.max(0,playerHp-enemyBonus.damage);enemyDealt+=enemyBonus.damage;updateHp();log(`<span class="comboName">ТЕХНИКА СОПЕРНИКА: ${enemyBonus.title}!</span> ${enemyBonus.detail} <span class="red">Бонусный урон: ${enemyBonus.damage}</span>`,'red');burst($('playerFighter'),true);$('playerFighter').classList.add('hit');await sleep(450)}
+let outcome='draw';
+if(playerHp<=0&&enemyHp>0)outcome='enemy';
+else if(enemyHp<=0&&playerHp>0)outcome='player';
+else if(playerHp>enemyHp)outcome='player';
+else if(enemyHp>playerHp)outcome='enemy';
+else if(playerDealt>enemyDealt)outcome='player';
+else if(enemyDealt>playerDealt)outcome='enemy';
+if(outcome==='player'){playerWins++;log('<b class="green">РАУНД ЗА ТОБОЙ!</b>','green')}
+else if(outcome==='enemy'){enemyWins++;log('<b class="red">РАУНД ЗА СОПЕРНИКОМ.</b>','red')}
+else log('<b class="gold">НИЧЬЯ! Раунд не приносит очко.</b>','gold');
+updateScore();roundFinished=true;busy=false;setControls();
+const matchDone=playerWins===2||enemyWins===2||(round>=3&&playerWins!==enemyWins);
+showResult(matchDone,outcome,bonus.title);
+}
+function showResult(matchDone,outcome,title){
+ $('result').classList.add('show');
+ if(matchDone){
+  $('resultTitle').textContent=playerWins>enemyWins?'ПОБЕДА В МАТЧЕ!':'СОПЕРНИК ПОБЕДИЛ';
+  $('resultText').textContent=playerWins>enemyWins?`Ты забрал матч ${playerWins}:${enemyWins}. Три кнопки, восемь ячеек — и идеальная комбинация.`:`Матч завершён со счётом ${playerWins}:${enemyWins}. Перестрой последовательность и попробуй снова.`;
+  $('resultButton').textContent='НОВЫЙ МАТЧ';
+ }else{
+  $('resultTitle').textContent=outcome==='player'?'РАУНД ВЗЯТ!':outcome==='enemy'?'РАУНД ПРОИГРАН':'НИЧЬЯ В РАУНДЕ';
+  $('resultText').textContent=outcome==='draw'?`Счёт раундов ${playerWins}:${enemyWins}. Никто не получает очко. Следующая комбинация решит исход.`:`Счёт раундов ${playerWins}:${enemyWins}. ${title?'Распознанная техника: '+title+'. ':''}Следующая восьмёрка решит исход боя.`;
+  $('resultButton').textContent='СЛЕДУЮЩИЙ РАУНД';
+ }
+}
+function nextRound(){const matchDone=playerWins===2||enemyWins===2||(round>=3&&playerWins!==enemyWins);if(matchDone){round=1;playerWins=0;enemyWins=0;log('Новый матч. Арена сбрасывает счёт.','gold')}else round++;playerHp=100;enemyHp=100;sequence=[];roundFinished=false;busy=false;$('result').classList.remove('show');$('log').innerHTML='';log(round<=3?`Раунд ${round}. Собери новую последовательность из восьми действий.`:`Овертайм ${round-3}. Собери решающую комбинацию.`,'gold');updateHp();updateScore();renderCells();setControls()}
+document.querySelectorAll('.action').forEach(b=>b.addEventListener('click',()=>addAction(b.dataset.action)));$('undo').addEventListener('click',popAction);$('clear').addEventListener('click',clearSequence);$('fight').addEventListener('click',resolveRound);$('resultButton').addEventListener('click',nextRound);
+document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;const k=e.key.toUpperCase();if(['A','S','D'].includes(k)){e.preventDefault();addAction(k)}else if(k==='BACKSPACE'){e.preventDefault();popAction()}else if(k==='ENTER'&&sequence.length===8&&!busy&&!roundFinished)resolveRound()});
+renderCells();updateHp();updateScore();setControls();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noi-video-player"
+version = "1.5.2"
+description = "Noi — an offline-first Signal Cinema desktop video player."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Noi Project" }]
+keywords = ["video-player", "ffplay", "ffmpeg", "desktop", "media"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Operating System :: OS Independent",
+  "Topic :: Multimedia :: Video :: Display",
+]
+dependencies = ["Pillow>=10.4"]
+
+[project.scripts]
+noi = "noi.app:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+noi = ["assets/*.json", "assets/*.png", "assets/*.md", "assets/LICENSE", "assets/luts/*/*.cube", "assets/shaders/*.glsl", "assets/mods/*.noi-mod", "assets/reaper/*.rpr"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"

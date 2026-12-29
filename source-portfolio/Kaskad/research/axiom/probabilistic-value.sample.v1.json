@@ -1,0 +1,59 @@
+{
+  "schema_version": "axiom.probabilistic-value/v1",
+  "value_id": "melt.point.sample-001",
+  "quantity": {
+    "unit": "degC",
+    "dimension": "temperature"
+  },
+  "distribution": {
+    "family": "normal",
+    "parameters": {
+      "standard_deviation": 2.5
+    },
+    "mean": 1500,
+    "variance": 6.25,
+    "parameter_units": {
+      "standard_deviation": "degC"
+    }
+  },
+  "uncertainty": {
+    "kind": "aleatory",
+    "assumptions": [
+      "normal family is an explicit modeling assumption",
+      "measurement process is stable over the declared revision"
+    ],
+    "dependence_model": "independence-not-assumed",
+    "covariance_group": "lab.batch-17"
+  },
+  "epistemic_status": "measured",
+  "provenance": {
+    "source_id": "lab.meltpoint.sensor-03",
+    "source_revision": "calibration-2026-11",
+    "model_id": "meltpoint.instrument-model",
+    "model_version": "1.2.0",
+    "parent_value_ids": [],
+    "observed_at_utc": null,
+    "dataset_sha256": null
+  },
+  "interval_evidence": [
+    {
+      "kind": "coverage",
+      "lower": 1495.1,
+      "upper": 1504.9,
+      "level": 0.95,
+      "method": "normal-z-approximation",
+      "method_version": "z=1.96",
+      "assumptions": [
+        "normal model assumed",
+        "standard deviation treated as known"
+      ],
+      "source_revision": "calibration-2026-11"
+    }
+  ],
+  "precision_budget": {
+    "tier": "standard",
+    "target_error": 0.1,
+    "max_operations": 100000,
+    "stop_rule": "stop when declared absolute error bound is below target_error"
+  }
+}

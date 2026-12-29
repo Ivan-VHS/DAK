@@ -1,0 +1,1250 @@
+{
+  "schema": "kungen.karate-equipment-concept-catalog.v1",
+  "version": 1,
+  "collection": "KUNGEN Karate Practice Equipment",
+  "scope": "Karate-specific uniforms, obi, protective equipment, dojo training wear and karate teaching aids.",
+  "brand_alignment": "KUNGEN PRISM FIELD: Kungen Violet #3A2454, Haze Grey #A6A5AE, Kungen White #F6F5F2 and Raven Black #111116. Violet is a restrained patch or structural detail; uniform base options remain white or black where appropriate.",
+  "design_rules": [
+    "Every item must have an explicit karate training, teaching, safety, uniform or dojo function.",
+    "No external sportswear brand names, collaboration claims or unrelated fashion concepts.",
+    "Karate is practised barefoot; no ordinary sneaker line is included. Protective foot guards belong only in the protective-equipment category.",
+    "Do not invent belt ranks, colours or gradings; follow documented KUNGEN grading rules.",
+    "Protective concepts are not certified or competition-approved until independently tested against applicable current rules.",
+    "All concepts remain proposals until fit, material, safety and instructor reviews are completed."
+  ],
+  "groups": [
+    {
+      "id": "karategi_jackets",
+      "title": "Karategi jackets",
+      "item_count": 10
+    },
+    {
+      "id": "karategi_trousers",
+      "title": "Karategi trousers",
+      "item_count": 10
+    },
+    {
+      "id": "obi",
+      "title": "Karate obi belts",
+      "item_count": 10
+    },
+    {
+      "id": "kumite_protection",
+      "title": "Karate protective equipment",
+      "item_count": 10
+    },
+    {
+      "id": "dojo_training_wear",
+      "title": "Dojo training wear",
+      "item_count": 10
+    },
+    {
+      "id": "karate_training_equipment",
+      "title": "Karate training equipment",
+      "item_count": 10
+    }
+  ],
+  "item_count": 60,
+  "items": [
+    {
+      "id": "karategi-01",
+      "code": "KARATEGI-01",
+      "name": "Kihon Standard Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "Daily kihon and kata practice",
+      "practice_context": "Daily kihon and kata practice",
+      "design_features": "Balanced cut for punches, blocks and turns; reinforced shoulder and side seams; traditional wrap closure.",
+      "material_direction": "Midweight cotton or cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-02",
+      "code": "KARATEGI-02",
+      "name": "Kata Heavy Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "Kata practice and movement feedback",
+      "practice_context": "Kata practice and movement feedback",
+      "design_features": "Structured fabric with controlled snap; reinforced collar; broad but non-restrictive sleeves.",
+      "material_direction": "Heavyweight woven cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-03",
+      "code": "KARATEGI-03",
+      "name": "Kumite Light Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "Fast footwork and controlled kumite drills",
+      "practice_context": "Fast footwork and controlled kumite drills",
+      "design_features": "Low-bulk construction; secure sleeves; breathable panels outside gripping zones.",
+      "material_direction": "Lightweight durable cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-04",
+      "code": "KARATEGI-04",
+      "name": "Beginner Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "First-year karate practice",
+      "practice_context": "First-year karate practice",
+      "design_features": "Soft seams; forgiving shoulder ease; simple fastening; clear sizing and care label.",
+      "material_direction": "Soft midweight cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-05",
+      "code": "KARATEGI-05",
+      "name": "Youth Growth Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "Youth classes with supervised fit checks",
+      "practice_context": "Youth classes with supervised fit checks",
+      "design_features": "Alteration allowance at sleeve and body; reinforced stress points; no loose hems.",
+      "material_direction": "Wash-stable cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-06",
+      "code": "KARATEGI-06",
+      "name": "Adaptive Closure Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "Easier independent dressing",
+      "practice_context": "Easier independent dressing",
+      "design_features": "Low-force internal fastening; covered closures; secure overlap during movement.",
+      "material_direction": "Soft woven cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-07",
+      "code": "KARATEGI-07",
+      "name": "Women's Fit Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "Alternate torso shaping for karate movement",
+      "practice_context": "Alternate torso shaping for karate movement",
+      "design_features": "Shoulder and torso ease; secure wrap overlap; no restriction during hikite or rotation.",
+      "material_direction": "Midweight cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-08",
+      "code": "KARATEGI-08",
+      "name": "Summer Dojo Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "Warm dojo conditions",
+      "practice_context": "Warm dojo conditions",
+      "design_features": "Breathable weave; reinforced high-stress seams; modest opacity; durable collar.",
+      "material_direction": "Lightweight cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-09",
+      "code": "KARATEGI-09",
+      "name": "Cold-Dojo Layer Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "Cool training environments",
+      "practice_context": "Cool training environments",
+      "design_features": "Room for a thin base layer; clean sleeve geometry; secure cuffs; no dangling parts.",
+      "material_direction": "Brushed cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-10",
+      "code": "KARATEGI-10",
+      "name": "Reinforced Practice Uwagi",
+      "category": "karategi_jackets",
+      "karate_function": "High-frequency technical practice",
+      "practice_context": "High-frequency technical practice",
+      "design_features": "Replaceable reinforcement panels at shoulder and underarm; repairable seam layout.",
+      "material_direction": "Heavy-duty cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z01",
+      "code": "KARATEGI-Z01",
+      "name": "Kihon Straight Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Daily stance and footwork practice",
+      "practice_context": "Daily stance and footwork practice",
+      "design_features": "Straight leg; reinforced crotch gusset; stable waistband; hem clear of the floor.",
+      "material_direction": "Midweight cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z02",
+      "code": "KARATEGI-Z02",
+      "name": "Kata Pleat Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Kata and stance transitions",
+      "practice_context": "Kata and stance transitions",
+      "design_features": "Traditional pleat treatment; controlled volume; reinforced knee and inner-leg seams.",
+      "material_direction": "Heavyweight woven cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z03",
+      "code": "KARATEGI-Z03",
+      "name": "Kumite Mobility Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Fast footwork and controlled kumite",
+      "practice_context": "Fast footwork and controlled kumite",
+      "design_features": "Wide movement gusset; lightweight weave; secure waist; no excess fabric at ankle.",
+      "material_direction": "Lightweight cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z04",
+      "code": "KARATEGI-Z04",
+      "name": "Youth Adjustable Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Youth classes and growth allowance",
+      "practice_context": "Youth classes and growth allowance",
+      "design_features": "Internal waist adjustment; durable knee area; hem alteration allowance.",
+      "material_direction": "Wash-stable cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z05",
+      "code": "KARATEGI-Z05",
+      "name": "Adaptive Waist Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Easier independent dressing",
+      "practice_context": "Easier independent dressing",
+      "design_features": "Low-force waist adjustment; flat internal hardware; secure closure under movement.",
+      "material_direction": "Soft woven cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z06",
+      "code": "KARATEGI-Z06",
+      "name": "Wide-Stance Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Deep kiba-dachi and kokutsu-dachi practice",
+      "practice_context": "Deep kiba-dachi and kokutsu-dachi practice",
+      "design_features": "Patterned hip and crotch ease; reinforced inseam; stable knee width.",
+      "material_direction": "Heavyweight cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z07",
+      "code": "KARATEGI-Z07",
+      "name": "Light Dojo Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Warm-weather daily training",
+      "practice_context": "Warm-weather daily training",
+      "design_features": "Breathable construction; reduced bulk; durable hem and seat.",
+      "material_direction": "Lightweight cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z08",
+      "code": "KARATEGI-Z08",
+      "name": "Repairable Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Frequent practice and long service life",
+      "practice_context": "Frequent practice and long service life",
+      "design_features": "Replaceable knee panels; visible repair allowance; reinforced waistband and seat.",
+      "material_direction": "Repairable cotton canvas",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z09",
+      "code": "KARATEGI-Z09",
+      "name": "Instructor Practice Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Demonstration and teaching sessions",
+      "practice_context": "Demonstration and teaching sessions",
+      "design_features": "Comfortable standing and kneeling range; clean silhouette; robust seams.",
+      "material_direction": "Midweight cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "karategi-z10",
+      "code": "KARATEGI-Z10",
+      "name": "Cold-Dojo Zubon",
+      "category": "karategi_trousers",
+      "karate_function": "Cool dojo floor conditions",
+      "practice_context": "Cool dojo floor conditions",
+      "design_features": "Room for thin thermal layer; stable waist; hem remains clear of the foot.",
+      "material_direction": "Cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-01",
+      "code": "OBI-01",
+      "name": "Beginner White Obi",
+      "category": "obi",
+      "karate_function": "Entry-level karate uniform",
+      "practice_context": "Entry-level karate uniform",
+      "design_features": "Reliable knot hold; durable stitching; clear length sizing; no ornamental rank symbols.",
+      "material_direction": "Cotton webbing",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-02",
+      "code": "OBI-02",
+      "name": "Student Colour Obi",
+      "category": "obi",
+      "karate_function": "Kyu-grade practice where the school uses colour ranks",
+      "practice_context": "Kyu-grade practice where the school uses colour ranks",
+      "design_features": "Colour must match documented KUNGEN grading; stable weave; durable end stitching.",
+      "material_direction": "Cotton webbing",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-03",
+      "code": "OBI-03",
+      "name": "Black Obi Standard",
+      "category": "obi",
+      "karate_function": "Black-belt practice uniform",
+      "practice_context": "Black-belt practice uniform",
+      "design_features": "Traditional width and hand; secure knot; restrained KUNGEN label on the inside only.",
+      "material_direction": "Cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-04",
+      "code": "OBI-04",
+      "name": "Kata Obi",
+      "category": "obi",
+      "karate_function": "Kata demonstration and practice",
+      "practice_context": "Kata demonstration and practice",
+      "design_features": "Consistent stiffness and width; knot stability; no rigid inserts or hardware.",
+      "material_direction": "Dense cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-05",
+      "code": "OBI-05",
+      "name": "Kumite Obi",
+      "category": "obi",
+      "karate_function": "Controlled kumite training uniform",
+      "practice_context": "Controlled kumite training uniform",
+      "design_features": "Low-bulk secure knot; ends sized to avoid movement interference.",
+      "material_direction": "Soft cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-06",
+      "code": "OBI-06",
+      "name": "Youth Length Obi",
+      "category": "obi",
+      "karate_function": "Youth uniforms",
+      "practice_context": "Youth uniforms",
+      "design_features": "Accurate length increments; soft edges; colour controlled by documented rank rules.",
+      "material_direction": "Cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-07",
+      "code": "OBI-07",
+      "name": "Adaptive Tie Obi",
+      "category": "obi",
+      "karate_function": "Practitioners needing easier fastening",
+      "practice_context": "Practitioners needing easier fastening",
+      "design_features": "Guided tie markers on inner face; no external clips or hard fasteners.",
+      "material_direction": "Soft cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-08",
+      "code": "OBI-08",
+      "name": "Dojo Training Obi",
+      "category": "obi",
+      "karate_function": "Daily practice and repeated tying",
+      "practice_context": "Daily practice and repeated tying",
+      "design_features": "Abrasion-resistant stitching; stable edge; replaceable label.",
+      "material_direction": "Cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-09",
+      "code": "OBI-09",
+      "name": "Competition Presentation Obi",
+      "category": "obi",
+      "karate_function": "Only where event rules specify belt format",
+      "practice_context": "Only where event rules specify belt format",
+      "design_features": "Must conform to current event uniform rules; no unsupported approval claims.",
+      "material_direction": "Rule-dependent cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "obi-10",
+      "code": "OBI-10",
+      "name": "Repairable Obi",
+      "category": "obi",
+      "karate_function": "Long-term training use",
+      "practice_context": "Long-term training use",
+      "design_features": "Reinforced end stitching; repairable construction; consistent width and colour.",
+      "material_direction": "Dense cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-01",
+      "code": "PROTECT-01",
+      "name": "Kumite Hand Guard",
+      "category": "kumite_protection",
+      "karate_function": "Controlled kumite under instructor supervision",
+      "practice_context": "Controlled kumite under instructor supervision",
+      "design_features": "Anatomical padding; secure wrist retention; no hard exposed edges; fit validated across sizes.",
+      "material_direction": "Impact foam and washable cover",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-02",
+      "code": "PROTECT-02",
+      "name": "Foot Instep Guard",
+      "category": "kumite_protection",
+      "karate_function": "Controlled kumite foot protection",
+      "practice_context": "Controlled kumite foot protection",
+      "design_features": "Instep coverage; stable heel and ankle retention; no loose straps; barefoot-compatible fit.",
+      "material_direction": "Impact foam and durable textile",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-03",
+      "code": "PROTECT-03",
+      "name": "Shin Guard",
+      "category": "kumite_protection",
+      "karate_function": "Drill and event-specific lower-leg protection",
+      "practice_context": "Drill and event-specific lower-leg protection",
+      "design_features": "Contoured profile; secure retention; no migration during footwork; ruleset dependent.",
+      "material_direction": "Impact foam and textile shell",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-04",
+      "code": "PROTECT-04",
+      "name": "Groin Protector",
+      "category": "kumite_protection",
+      "karate_function": "Karate practice where required by risk assessment or rules",
+      "practice_context": "Karate practice where required by risk assessment or rules",
+      "design_features": "Secure fit under karategi; no exposed hard edges; correct sizing and hygiene protocol.",
+      "material_direction": "Protective cup with textile support",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-05",
+      "code": "PROTECT-05",
+      "name": "Chest Protector",
+      "category": "kumite_protection",
+      "karate_function": "Practice where required by participant category and rules",
+      "practice_context": "Practice where required by participant category and rules",
+      "design_features": "Stable torso coverage; no restriction to breathing or shoulder movement; qualified fit review.",
+      "material_direction": "Impact foam and textile",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-06",
+      "code": "PROTECT-06",
+      "name": "Mouthguard",
+      "category": "kumite_protection",
+      "karate_function": "Contact training where approved and required",
+      "practice_context": "Contact training where approved and required",
+      "design_features": "Individual fit; safe breathing and speech; replaceable hygienic case.",
+      "material_direction": "Dental-grade thermoplastic",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-07",
+      "code": "PROTECT-07",
+      "name": "Head Guard",
+      "category": "kumite_protection",
+      "karate_function": "Only for training formats whose rules require it",
+      "practice_context": "Only for training formats whose rules require it",
+      "design_features": "Full visibility; secure fit; no pressure points; instructor compatibility review.",
+      "material_direction": "Impact foam and wipe-clean cover",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-08",
+      "code": "PROTECT-08",
+      "name": "Forearm Guard",
+      "category": "kumite_protection",
+      "karate_function": "Specified partner drills with controlled contact",
+      "practice_context": "Specified partner drills with controlled contact",
+      "design_features": "Low-profile padding; full elbow and wrist motion; no rigid protrusions.",
+      "material_direction": "Impact foam and textile",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-09",
+      "code": "PROTECT-09",
+      "name": "Torso Guard",
+      "category": "kumite_protection",
+      "karate_function": "Youth or event formats requiring torso coverage",
+      "practice_context": "Youth or event formats requiring torso coverage",
+      "design_features": "Correct body-size grading; stable coverage; breathability; rule-set review.",
+      "material_direction": "Impact foam and textile",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "protect-10",
+      "code": "PROTECT-10",
+      "name": "Protection Carry Set",
+      "category": "kumite_protection",
+      "karate_function": "Transport and hygienic storage of personal protective gear",
+      "practice_context": "Transport and hygienic storage of personal protective gear",
+      "design_features": "Ventilated compartments; separate clean and used zones; washable lining; size label.",
+      "material_direction": "Washable textile mesh",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-01",
+      "code": "DOJO-01",
+      "name": "Kihon Warm-Up Top",
+      "category": "dojo_training_wear",
+      "karate_function": "Warm-up before karate practice",
+      "practice_context": "Warm-up before karate practice",
+      "design_features": "Shoulder mobility; close cuffs; no loose cords; removed before uniform work.",
+      "material_direction": "Breathable knit",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-02",
+      "code": "DOJO-02",
+      "name": "Kata Study Shirt",
+      "category": "dojo_training_wear",
+      "karate_function": "Kata review and movement analysis",
+      "practice_context": "Kata review and movement analysis",
+      "design_features": "Plain training shirt with subtle posture reference marks; no distracting graphics.",
+      "material_direction": "Cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-03",
+      "code": "DOJO-03",
+      "name": "Kumite Drill Top",
+      "category": "dojo_training_wear",
+      "karate_function": "Non-contact footwork and tactical drills",
+      "practice_context": "Non-contact footwork and tactical drills",
+      "design_features": "Close fit; no grab points; high-mobility shoulder construction.",
+      "material_direction": "Technical knit",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-04",
+      "code": "DOJO-04",
+      "name": "Instructor Demonstration Top",
+      "category": "dojo_training_wear",
+      "karate_function": "Teaching and demonstration",
+      "practice_context": "Teaching and demonstration",
+      "design_features": "Clear school identification; durable collar; unrestricted arm elevation.",
+      "material_direction": "Cotton blend",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-05",
+      "code": "DOJO-05",
+      "name": "Youth Dojo Shirt",
+      "category": "dojo_training_wear",
+      "karate_function": "Youth karate classes",
+      "practice_context": "Youth karate classes",
+      "design_features": "Soft seams; durable print; age-appropriate fit; no dangling elements.",
+      "material_direction": "Cotton",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-06",
+      "code": "DOJO-06",
+      "name": "Dojo Warm-Up Trousers",
+      "category": "dojo_training_wear",
+      "karate_function": "Mobility preparation before putting on karategi",
+      "practice_context": "Mobility preparation before putting on karategi",
+      "design_features": "Ankle-safe taper; full hip and knee movement; secure waistband.",
+      "material_direction": "Stretch knit",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-07",
+      "code": "DOJO-07",
+      "name": "Cold-Dojo Midlayer",
+      "category": "dojo_training_wear",
+      "karate_function": "Warm-up in cool training spaces",
+      "practice_context": "Warm-up in cool training spaces",
+      "design_features": "Light insulation; close cuffs; easy removal; not worn if it obstructs technique.",
+      "material_direction": "Technical fleece",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-08",
+      "code": "DOJO-08",
+      "name": "Mobility Shorts",
+      "category": "dojo_training_wear",
+      "karate_function": "Warm-up and flexibility work",
+      "practice_context": "Warm-up and flexibility work",
+      "design_features": "Secure inseam; unrestricted hip range; modest coverage; no hard fasteners.",
+      "material_direction": "Stretch woven fabric",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-09",
+      "code": "DOJO-09",
+      "name": "Dojo Track Jacket",
+      "category": "dojo_training_wear",
+      "karate_function": "Travel to and from karate practice",
+      "practice_context": "Travel to and from karate practice",
+      "design_features": "School-only identity; secure pockets; removed before kihon or kumite.",
+      "material_direction": "Lightweight woven fabric",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "dojo-10",
+      "code": "DOJO-10",
+      "name": "Post-Training Recovery Layer",
+      "category": "dojo_training_wear",
+      "karate_function": "Changing and cooling down after class",
+      "practice_context": "Changing and cooling down after class",
+      "design_features": "Soft fabric; easy care; separate storage from protective equipment.",
+      "material_direction": "Cotton knit",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-01",
+      "code": "TRAIN-01",
+      "name": "Karate Focus Mitt",
+      "category": "karate_training_equipment",
+      "karate_function": "Instructor-led precision drills",
+      "practice_context": "Instructor-led precision drills",
+      "design_features": "Compact target face; hand protection for holder; controlled load; inspected seams.",
+      "material_direction": "Impact foam and reinforced textile",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-02",
+      "code": "TRAIN-02",
+      "name": "Kicking Shield",
+      "category": "karate_training_equipment",
+      "karate_function": "Instructor-led controlled kicking drills",
+      "practice_context": "Instructor-led controlled kicking drills",
+      "design_features": "Large impact surface; multiple safe handles; clear holder positioning; inspect before use.",
+      "material_direction": "Multi-density foam",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-03",
+      "code": "TRAIN-03",
+      "name": "Adjustable Makiwara Pad",
+      "category": "karate_training_equipment",
+      "karate_function": "Striking-mechanics practice under instruction",
+      "practice_context": "Striking-mechanics practice under instruction",
+      "design_features": "Progressive resistance; replaceable face; stable mounting; conservative load progression.",
+      "material_direction": "Replaceable resilient striking face",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-04",
+      "code": "TRAIN-04",
+      "name": "Maai Floor Markers",
+      "category": "karate_training_equipment",
+      "karate_function": "Distance and movement lessons",
+      "practice_context": "Distance and movement lessons",
+      "design_features": "Low-profile non-slip markers; clear spacing notation; no raised trip hazard.",
+      "material_direction": "Non-slip floor-safe polymer",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-05",
+      "code": "TRAIN-05",
+      "name": "Kata Embusen Floor Grid",
+      "category": "karate_training_equipment",
+      "karate_function": "Kata line and direction study",
+      "practice_context": "Kata line and direction study",
+      "design_features": "Removable non-slip grid; consistent scale; no obstruction to pivoting feet.",
+      "material_direction": "Thin floor-safe textile",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-06",
+      "code": "TRAIN-06",
+      "name": "Kihon Footwork Line",
+      "category": "karate_training_equipment",
+      "karate_function": "Basic stepping and stance transitions",
+      "practice_context": "Basic stepping and stance transitions",
+      "design_features": "Flat low-profile guide; clear step intervals; easy removal; no raised edges.",
+      "material_direction": "Floor-safe tape or mat inlay",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-07",
+      "code": "TRAIN-07",
+      "name": "Balance and Stance Pad",
+      "category": "karate_training_equipment",
+      "karate_function": "Supervised balance and stance-control drills",
+      "practice_context": "Supervised balance and stance-control drills",
+      "design_features": "Stable low-height surface; anti-slip base; progressive difficulty; no unstable stacking.",
+      "material_direction": "Dense closed-cell foam",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-08",
+      "code": "TRAIN-08",
+      "name": "Partner Distance Pointer",
+      "category": "karate_training_equipment",
+      "karate_function": "Non-contact maai explanation and spacing demonstrations",
+      "practice_context": "Non-contact maai explanation and spacing demonstrations",
+      "design_features": "Soft flexible pointer used only as visual aid; never used to strike a partner.",
+      "material_direction": "Flexible foam or soft polymer",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-09",
+      "code": "TRAIN-09",
+      "name": "Karate Drill Timer",
+      "category": "karate_training_equipment",
+      "karate_function": "Structured kihon, kata and rest intervals",
+      "practice_context": "Structured kihon, kata and rest intervals",
+      "design_features": "Large readable display; simple interval presets; no performance or health claims.",
+      "material_direction": "Durable electronic enclosure",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    },
+    {
+      "id": "train-10",
+      "code": "TRAIN-10",
+      "name": "Karate Practice Logbook",
+      "category": "karate_training_equipment",
+      "karate_function": "Training observations and instructor feedback",
+      "practice_context": "Training observations and instructor feedback",
+      "design_features": "Fields for kihon, kata, bunkai, kumite, corrections, safety notes and next goal.",
+      "material_direction": "Recycled paper or durable digital format",
+      "status": "karate_concept_only",
+      "production_status": "not_patterned_or_sampled",
+      "validation_required": [
+        "technical front/back/side drawings",
+        "karate instructor review for intended use",
+        "measured sizing and fit trials",
+        "material, wash, wear and seam testing",
+        "item-specific safety assessment",
+        "event-rule and certification review where protective equipment is involved"
+      ]
+    }
+  ]
+}

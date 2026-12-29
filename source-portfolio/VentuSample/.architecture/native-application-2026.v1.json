@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "contract": "ivhs.native-application.2026.v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "product": {
+    "name": "VentuSample",
+    "role": "Offline audio generation, sample processing and production workstation",
+    "kind": "native-creative-workstation",
+    "primary_surface": "C11 DSP engine, C++20 creative core and optional Qt 6 desktop workstation",
+    "implementation_stack": [
+      "C11 portable DSP and audio primitives",
+      "C++20 session, arrangement and creative-domain modules",
+      "Qt 6 native desktop when available",
+      "Deterministic seeded offline rendering"
+    ]
+  },
+  "architecture": {
+    "domain_core": "Pure domain rules, validated state transitions and versioned contracts; no UI or network dependency.",
+    "platform_abstraction": "Narrow per-OS adapters; no platform conditionals scattered through domain logic.",
+    "persistence": "Local source of truth where durable user data exists; schema versioning, atomic commits and recovery.",
+    "privileged_host": "Separate least-privilege service only when genuinely required; inspection products remain read-only.",
+    "presentation": "Native host UI and shell adapters remain separate from domain state and worker/I/O execution.",
+    "concurrency": [
+      "UI thread handles input, layout and frame submission only.",
+      "Disk, network, parsing and indexing run on bounded workers or async I/O.",
+      "Publish immutable state snapshots; never block the UI on worker locks.",
+      "No periodic polling when event subscriptions or OS wait primitives exist."
+    ]
+  },
+  "maturity": {
+    "native_ui": {
+      "status": "PARTIAL",
+      "note": "The Qt 6 desktop workstation is conditionally buildable; individual audio surfaces retain their documented maturity.",
+      "evidence": [
+        "README.md",
+        "CMakeLists.txt",
+        "src/native_dsp/",
+        "src/mainwindow.cpp",
+        "src/creative_session.cpp"
+      ]
+    },
+    "local_first": {
+      "status": "IMPLEMENTED",
+      "note": "The core generation and creative-session workflow is offline and persists local versioned session/preset data; this is not cloud sync.",
+      "evidence": [
+        "README.md",
+        "CMakeLists.txt",
+        "src/native_dsp/",
+        "src/mainwindow.cpp",
+        "src/creative_session.cpp"
+      ]
+    },
+    "command_palette": {
+      "status": "PLANNED",
+      "note": "A keyboard-first action search is a target; it must not block the audio callback.",
+      "evidence": [
+        "README.md",
+        "CMakeLists.txt",
+        "src/native_dsp/",
+        "src/mainwindow.cpp",
+        "src/creative_session.cpp"
+      ]
+    },
+    "shell_integration": {
+      "status": "PLANNED",
+      "note": "File association and project deep links may be added only through separate opt-in native adapters.",
+      "evidence": [
+        "README.md",
+        "CMakeLists.txt",
+        "src/native_dsp/",
+        "src/mainwindow.cpp",
+        "src/creative_session.cpp"
+      ]
+    },
+    "gpu_materials": {
+      "status": "NOT_APPLICABLE",
+      "note": "Audio callback stability and waveform accuracy take priority over decorative GPU materials.",
+      "evidence": [
+        "README.md",
+        "CMakeLists.txt",
+        "src/native_dsp/",
+        "src/mainwindow.cpp",
+        "src/creative_session.cpp"
+      ]
+    },
+    "accessibility": {
+      "status": "NOT_VERIFIED",
+      "note": "The current build notes do not establish full Qt accessibility and reduced-motion coverage.",
+      "evidence": [
+        "README.md",
+        "CMakeLists.txt",
+        "src/native_dsp/",
+        "src/mainwindow.cpp",
+        "src/creative_session.cpp"
+      ]
+    }
+  },
+  "graphics": {
+    "tokens": "design-system/native-application-2026.tokens.json",
+    "illustration": "assets/native-2026/ventusample-mark.svg",
+    "glass_policy": "Glass only for non-content chrome, with opaque fallback; disable in high-contrast or reduced-transparency modes.",
+    "content_policy": "Logs, forms, tables and user data remain on high-contrast opaque surfaces."
+  },
+  "shell": {
+    "principles": [
+      "Each integration has an independent opt-in switch.",
+      "Quick overlays restore previous foreground focus.",
+      "Context actions are registered only for supported types.",
+      "Notifications are actionable and respect focus/full-screen modes.",
+      "Deep links validate object identity and confirm destructive actions."
+    ],
+    "applicable_scope": "Implement only adapters justified by the product and current platform."
+  },
+  "performance_targets": {
+    "cold_start_first_usable_ms": 250,
+    "idle_average_cpu_percent_max": 0.1,
+    "search_p95_ms": 50,
+    "frame_pacing": "Match active display refresh up to 240 Hz where supported.",
+    "memory_idle_mb": null,
+    "measurement_status": "TARGET_ONLY_NOT_MEASURED",
+    "qualification": "Targets become release gates only after a reproducible reference-hardware fixture is checked in."
+  },
+  "security": {
+    "secret_storage": "OS credential stores only.",
+    "transport": "TLS 1.3 and strict certificate validation when network transport exists.",
+    "artifact_integrity": "Verify signed manifests and SHA-256 or BLAKE3 digests.",
+    "ipc": "Authenticate peer identity, validate bounded schemas and enforce path confinement.",
+    "privacy": "No hidden telemetry; explicit opt-in for data leaving the device."
+  },
+  "accessibility": {
+    "contrast_body_min": 4.5,
+    "contrast_enhanced_target": 7,
+    "minimum_pointer_target_css_px": 44,
+    "text_scale_max_percent": 200,
+    "keyboard_complete": true,
+    "focus_visible": true,
+    "reduced_motion": "Honor OS setting and remove spatial motion.",
+    "semantic_tree": "Expose role, name, value, state and actions through native accessibility APIs."
+  },
+  "verification": {
+    "required": [
+      "Positive, negative, malformed-input and boundary tests.",
+      "Deterministic replay and persistence recovery tests where state is persisted.",
+      "Visual snapshots in light, dark, high-contrast and reduced-motion modes for GUI products.",
+      "Measure startup, idle CPU, search and frame pacing before promoting targets to gates.",
+      "Exercise offline, interrupted I/O, full-disk and permission-denied paths where applicable."
+    ],
+    "evidence_paths": [
+      "README.md",
+      "CMakeLists.txt",
+      "src/native_dsp/",
+      "src/mainwindow.cpp",
+      "src/creative_session.cpp"
+    ],
+    "non_goals": [
+      "Do not add audio modules to peer repositories through this contract",
+      "Do not route real-time audio callbacks through network, blocking UI or allocation-heavy paths",
+      "Do not claim full arrangement-editor or plugin-host parity beyond verified README capability"
+    ]
+  }
+}

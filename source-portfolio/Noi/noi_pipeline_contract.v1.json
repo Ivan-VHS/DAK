@@ -1,0 +1,145 @@
+{
+  "schema": "noi.pipeline-contract.v1",
+  "product": "Noi",
+  "version": "1.5.2",
+  "source_language": "Reaper",
+  "source_of_truth": "reaper/noi_pipeline.rpr",
+  "pipeline_order": [
+    "demux_and_decode",
+    "field_order_analysis",
+    "motion_adaptive_deinterlace",
+    "source_cleanup_and_detail_recovery",
+    "bounded_user_mod_stages",
+    "optical_character_filtering",
+    "display_referred_3d_lut",
+    "ffmpeg_native_spatial_scaling",
+    "ffmpeg_focus_peaking_overlay",
+    "display_color_management",
+    "presentation_and_telemetry"
+  ],
+  "allowed_mod_steps": [
+    "eq",
+    "unsharp",
+    "hqdn3d",
+    "deband",
+    "vignette",
+    "gblur",
+    "chromashift",
+    "lenscorrection",
+    "noise",
+    "colorbalance"
+  ],
+  "mod_protocol": "noi.mod.v1",
+  "ai_scale_protocol": "noi.ai-scale.v1",
+  "focus_modes": [
+    "Off",
+    "Smart",
+    "Low",
+    "Standard",
+    "Strong"
+  ],
+  "focus_shader_files": {
+    "Low": "noi_focus_peaking_soft.glsl",
+    "Standard": "noi_focus_peaking.glsl",
+    "Strong": "noi_focus_peaking_strong.glsl"
+  },
+  "color": {
+    "branded_mode": "Noi 666 Extended Precision",
+    "clarification": "666 is a product codename, not a bit-depth standard. FFplay does not expose an FP16 swapchain or FBO request. FFmpeg filter precision and SDL output depend on the build, GPU, OS and display.",
+    "preferred_framebuffer": null,
+    "target_colorspace_hint": "auto"
+  },
+  "quality_gates": [
+    "media_opens",
+    "filter_chain_accepted",
+    "lut_is_valid_cube",
+    "mod_archive_is_safe",
+    "unsupported_ai_backend_is_not_advertised_as_active",
+    "rpr_source_modules_present",
+    "all_ecosystem_adapters_registered",
+    "review_markers_are_local_only",
+    "ffmpeg_focus_peaking_filter_is_valid",
+    "glsl_assets_are_not_claimed_active"
+  ],
+  "source_modules": [
+    "reaper/noi_pipeline.rpr",
+    "reaper/noi_cinecore_engine.rpr",
+    "reaper/noi_visual_lab.rpr",
+    "reaper/noi_motion_review.rpr",
+    "reaper/noi_studio_control.rpr",
+    "reaper/noi_optics.rpr",
+    "reaper/noi_focus.rpr",
+    "reaper/noi_mods.rpr",
+    "reaper/noi_dind_bridge.rpr",
+    "reaper/noi_ecosystem.rpr"
+  ],
+  "integration_repositories": [
+    "Noi",
+    "Pytyliki",
+    "Reaper",
+    "OPlague",
+    "VentuSample",
+    "DAK",
+    "Kaskad",
+    "DIND",
+    "SAM"
+  ],
+  "review_workflows": [
+    "General Frame Review",
+    "Slow Motion Review",
+    "Precision Frame Analysis"
+  ],
+  "lens_profile_ids": {
+    "Off / Original": "off",
+    "Majestic 65mm": "majestic-65mm",
+    "IMAX 70mm": "imax-70mm",
+    "Paramount Anamorphic": "paramount-anamorphic",
+    "Hit Maker Vintage Glass": "hit-maker-vintage-glass",
+    "Emperor Portrait Prime": "emperor-portrait-prime",
+    "Makestic Swirl": "makestic-swirl",
+    "Vintage Helios": "vintage-helios",
+    "Clean Broadcast": "clean-broadcast",
+    "Soft Cinema": "soft-cinema",
+    "Anamorphic Blue Streak": "anamorphic-blue-streak",
+    "Vintage 16mm": "vintage-16mm",
+    "Neutral Prime": "neutral-prime",
+    "Soviet · Helios 44-2 58mm": "soviet-helios-44-2",
+    "Soviet · Helios 40-2 85mm": "soviet-helios-40-2",
+    "Soviet · Jupiter-9 85mm": "soviet-jupiter-9",
+    "Soviet · Jupiter-37A 135mm": "soviet-jupiter-37a",
+    "Soviet · Mir-1B 37mm": "soviet-mir-1b",
+    "Soviet · Industar-61 L/Z 50mm": "soviet-industar-61",
+    "Soviet · Industar-50-2 50mm": "soviet-industar-50-2",
+    "Soviet · Zenitar-M 50mm": "soviet-zenitar-m",
+    "Soviet · Tair-11A 135mm": "soviet-tair-11a",
+    "Soviet · Vega-12B 90mm": "soviet-vega-12b",
+    "Century Glass · Biotar 58mm": "century-biotar-58",
+    "Century Glass · Sonnar 50mm": "century-sonnar-50",
+    "Century Glass · Petzval 85mm": "century-petzval-85",
+    "Century Glass · Soft Focus Portrait": "century-soft-focus-portrait"
+  },
+  "studio_fabric_contract": "integrations/studio_fabric_contract.v1.json",
+  "feature_catalog": "integrations/feature_catalog.v1.json",
+  "function_groups": [
+    {
+      "id": "cinecore_engine",
+      "owner": "Reaper",
+      "module": "reaper/noi_cinecore_engine.rpr"
+    },
+    {
+      "id": "visual_lab",
+      "owner": "OPlague",
+      "module": "reaper/noi_visual_lab.rpr"
+    },
+    {
+      "id": "motion_frame_review",
+      "owner": "Reaper",
+      "module": "reaper/noi_motion_review.rpr"
+    },
+    {
+      "id": "studio_control",
+      "owner": "Pytyliki",
+      "module": "reaper/noi_studio_control.rpr"
+    }
+  ]
+}

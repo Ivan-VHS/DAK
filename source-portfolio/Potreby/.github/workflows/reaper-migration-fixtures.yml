@@ -1,0 +1,56 @@
+name: Reaper migration fixtures
+
+on:
+  pull_request:
+    paths:
+      - '**/*.rpr'
+      - '.github/workflows/reaper-migration-fixtures.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-reference-fixtures:
+    name: Reaper reference runtime fixtures (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: main
+          path: .reaper-runtime
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Reaper reference runtime
+        run: python -m pip install --editable ./.reaper-runtime
+      - name: Check and execute Reaper migration fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Checking reaper/tests/combat_simulation_v1_tests.rpr"
+          python -m reaper --check "reaper/tests/combat_simulation_v1_tests.rpr"
+          python -m reaper "reaper/tests/combat_simulation_v1_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-0.log"
+          grep -Fxq "POTREBY_REAPER_COMBAT_SIMULATION_V1:PASS" "$RUNNER_TEMP/reaper-fixture-0.log"
+          echo "Checking reaper/tests/validate_project_data_v1_tests.rpr"
+          python -m reaper --check "reaper/tests/validate_project_data_v1_tests.rpr"
+          python -m reaper "reaper/tests/validate_project_data_v1_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-1.log"
+          grep -Fxq "POTREBY_REAPER_PROJECT_DATA_V1:PASS" "$RUNNER_TEMP/reaper-fixture-1.log"
+          echo "Checking reaper/tests/validate_asset_manifests_v1_tests.rpr"
+          python -m reaper --check "reaper/tests/validate_asset_manifests_v1_tests.rpr"
+          python -m reaper "reaper/tests/validate_asset_manifests_v1_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-2.log"
+          grep -Fxq "POTREBY_REAPER_ASSET_MANIFESTS_V1:PASS" "$RUNNER_TEMP/reaper-fixture-2.log"
+          echo "Checking reaper/tests/install_release_policy_v1_tests.rpr"
+          python -m reaper --check "reaper/tests/install_release_policy_v1_tests.rpr"
+          python -m reaper "reaper/tests/install_release_policy_v1_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-3.log"
+          grep -Fxq "POTREBY_REAPER_INSTALL_RELEASE_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-3.log"
+          echo "Checking reaper/tests/presentation_contracts_v1_tests.rpr"
+          python -m reaper --check "reaper/tests/presentation_contracts_v1_tests.rpr"
+          python -m reaper "reaper/tests/presentation_contracts_v1_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-4.log"
+          grep -Fxq "POTREBY_REAPER_PRESENTATION_CONTRACTS_V1:PASS" "$RUNNER_TEMP/reaper-fixture-4.log"

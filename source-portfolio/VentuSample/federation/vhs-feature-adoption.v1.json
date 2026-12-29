@@ -1,0 +1,52 @@
+{
+  "schema": "vhs.feature-adoption.v1",
+  "portfolio": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/VHS_ECOSYSTEM_2035_FEATURE_PORTFOLIO.md"
+  },
+  "repository": "Ivan-VHS/VentuSample",
+  "features": [
+    {
+      "id": "VEN-01",
+      "name": "Windowed Stereo Phase Watch",
+      "status": "implemented_in_branch",
+      "module": "src/stereo_phase.cpp",
+      "tests": "tests/test_stereo_phase.cpp"
+    },
+    {
+      "id": "VEN-02",
+      "name": "Transient Shape Fingerprint",
+      "status": "planned"
+    },
+    {
+      "id": "VEN-03",
+      "name": "Spectral Motion Envelope",
+      "status": "planned"
+    },
+    {
+      "id": "VEN-04",
+      "name": "LUFS Target Match Planner",
+      "status": "planned"
+    },
+    {
+      "id": "VEN-05",
+      "name": "Preset Morph Trajectory",
+      "status": "planned"
+    },
+    {
+      "id": "VEN-06",
+      "name": "Render Determinism Seal",
+      "status": "planned"
+    },
+    {
+      "id": "VEN-07",
+      "name": "Sample Pack Similarity Atlas",
+      "status": "planned"
+    },
+    {
+      "id": "VEN-08",
+      "name": "Modulation Dependency Map",
+      "status": "planned"
+    }
+  ]
+}

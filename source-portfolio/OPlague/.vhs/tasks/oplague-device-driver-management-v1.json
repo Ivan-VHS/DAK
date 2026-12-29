@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "oplague-device-driver-management-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "python",
+  "selected_languages": [
+    "python",
+    "c"
+  ],
+  "rationale": "Python owns the user-facing Windows transaction service and desktop flow; C11 implements and tests the narrow native mutation-request allowlist."
+}

@@ -1,0 +1,29 @@
+# OPLAG v2 cloud planning example. Compilation is offline and data-only.
+oplag 2
+project wuxia.cloud_platform version "2.0.0" target "cloud-neutral"
+
+cloud primary provider generic region "eu-central-1" topology multi_region
+compute api_pool cloud primary class container min 2 max 12 cpu_millis 2000 memory_mib 4096
+compute worker_pool cloud primary class serverless min 0 max 24 cpu_millis 1000 memory_mib 2048
+storage evidence_archive cloud primary kind object retention_days 365 encryption required residency "eu-central-1"
+queue evidence_events cloud primary max_messages 250000 visibility_seconds 60
+network private_ingress cloud primary exposure private
+identity service_identity cloud primary auth workload_identity
+
+service inspection_api cloud primary kind api replicas 2 compute api_pool network private_ingress identity service_identity
+service evidence_worker cloud primary kind worker replicas 1 compute worker_pool network private_ingress identity service_identity
+autoscale worker_scaling target evidence_worker min 0 max 24 metric queue_depth
+replica archive_replica source evidence_archive region "eu-west-1" mode async
+slo api_slo target inspection_api availability_milli 99900 latency_ms 300
+depends evidence_worker on evidence_events
+depends evidence_worker on evidence_archive
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy allow_cloud_provisioning false
+policy allow_remote_execution false
+policy allow_public_network false
+policy allow_secret_export false
+policy static_inspection_only true
+policy max_file_bytes 536870912

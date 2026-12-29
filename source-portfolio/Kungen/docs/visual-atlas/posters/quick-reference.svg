@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" role="img" aria-labelledby="t d">
+<title id="t">KUNGEN quick reference</title><desc id="d">A precise one-page reference for KUNGEN's curriculum, authored models, safety boundaries, and practice principles.</desc>
+<defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern></defs>
+<rect width="1800" height="1200" fill="#090909"/><rect width="1800" height="1200" fill="url(#grid)"/><rect width="1800" height="12" fill="#F1C400"/>
+<g font-family="Inter,Arial,sans-serif" fill="#F4F1E8">
+<text x="72" y="78" font-size="20" fill="#F1C400" font-weight="800" letter-spacing="5">KUNGEN / FIELD CARD</text><text x="72" y="152" font-size="58" font-weight="900">КРАТКАЯ ШПАРГАЛКА</text>
+<text x="74" y="198" font-size="22" fill="#BDBAB1">Смысл системы, порядок изучения и границы самостоятельной практики</text>
+<rect x="70" y="255" width="1660" height="140" rx="18" fill="#191919" stroke="#F1C400" stroke-width="3"/>
+<text x="900" y="315" font-size="38" text-anchor="middle" font-weight="900">KIHON → KATA → BUNKAI → KUMITE</text><text x="900" y="360" font-size="20" text-anchor="middle" fill="#C9C4B9">Традиционная учебная основа карате в системе KUNGEN</text>
+<g stroke="#DAB500" stroke-width="2" fill="#151515">
+<rect x="70" y="455" width="520" height="220" rx="16"/><rect x="640" y="455" width="520" height="220" rx="16"/><rect x="1210" y="455" width="520" height="220" rx="16"/>
+<rect x="70" y="725" width="520" height="220" rx="16"/><rect x="640" y="725" width="520" height="220" rx="16"/><rect x="1210" y="725" width="520" height="220" rx="16"/>
+</g>
+<g fill="#F1C400" font-size="24" font-weight="800">
+<text x="100" y="505">RENKEI</text><text x="670" y="505">KUSE</text><text x="1240" y="505">TORIKOMU</text><text x="100" y="775">МЕТОД БАМБУКА</text><text x="670" y="775">MOTASETA</text><text x="1240" y="775">ГЛАВНЫЙ РИТМ</text>
+</g>
+<g font-size="20">
+<text x="100" y="552">Короткие авторские композиции</text><text x="100" y="588">из уже освоенных элементов.</text><text x="670" y="552">Авторская классификация</text><text x="670" y="588">вращательных последовательностей.</text><text x="1240" y="552">Авторская система шага,</text><text x="1240" y="588">опоры и переноса веса.</text>
+<text x="100" y="822">Убирать лишнее, сохраняя</text><text x="100" y="858">опору, свободу и контроль.</text><text x="670" y="822">Партнёрская область: только</text><text x="670" y="858">с отдельным допуском и надзором.</text><text x="1240" y="822">Референс 140,04 секунды:</text><text x="1240" y="858">ритмический ориентир, не метроном.</text>
+</g>
+<rect x="70" y="995" width="1660" height="130" rx="16" fill="#211A08" stroke="#F1C400" stroke-width="2"/>
+<text x="900" y="1048" text-anchor="middle" font-size="25" font-weight="900" fill="#FFE66D">СНАЧАЛА БЕЗОПАСНОСТЬ · ПОТОМ ТОЧНОСТЬ · ЗАТЕМ СЛОЖНОСТЬ</text>
+<text x="900" y="1090" text-anchor="middle" font-size="19">Домашняя практика бесконтактна; потенциально травмоопасные разделы изучаются очно с инструктором.</text>
+</g><rect y="1188" width="1800" height="12" fill="#F1C400"/></svg>
