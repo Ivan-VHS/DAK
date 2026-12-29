@@ -1,13 +1,12 @@
-# Pytyliki — рабочая станция процессорных систем
+# Pytyliki
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
 [![C11 CI](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/Pytyliki/ci.yml?branch=main&label=C11%20CI)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/ci.yml) [![Сборка Windows](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/Pytyliki/desktop-build.yml?branch=main&label=Windows%20build)](https://github.com/Ivan-VHS/Pytyliki/actions/workflows/desktop-build.yml) [![MIT](https://img.shields.io/github/license/Ivan-VHS/Pytyliki)](LICENSE)
 
 <p align="center"><img src="assets/readme/dashboard.svg" alt="Обзор Pytyliki" width="100%"></p>
-<p align="center"><a href="assets/screenshots/pytyliki-workstation.png"><img src="assets/screenshots/pytyliki-workstation.png" alt="Pytyliki в Windows" width="100%"></a></p>
 
-Pytyliki — локальная рабочая станция для анализа процессорных систем на базе ограниченного ядра C11, интерфейса Windows и переносимых CLI-инструментов.
+Pytyliki — локальный набор инструментов для анализа процессорных систем на базе ограниченного ядра C11 и переносимых CLI-инструментов.
 
 **Границы:** инвентаризация процессора и файлов, локальный анализ с заданными лимитами и диагностические отчёты. Обнаружение оборудования работает только на чтение: приложение не меняет планирование ОС, affinity, частоты, напряжение или прошивку.
 
@@ -22,7 +21,7 @@ Pytyliki — локальная рабочая станция для анали�
 
 ## Сборка и тесты
 
-Требуются CMake 3.16+, компилятор C11 (MSVC, GCC или Clang) и Git. Win32 GUI доступен только в Windows; ядро и CLI переносимы. Python необязателен и нужен только отдельным проверкам контрактов, не среде C11.
+Требуются CMake 3.16+, компилятор C11 (MSVC, GCC или Clang) и Git. Устаревший Win32-интерфейс рабочей станции удалён; ядро C11 и CLI остаются переносимыми. Python необязателен и нужен только отдельным проверкам контрактов, не среде C11.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
