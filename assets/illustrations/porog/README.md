@@ -2,7 +2,7 @@
 
 **Threshold Realism / Пороговая графика** — самостоятельная визуальная система для приложений Ivan-VHS.
 
-В пакете 12 отдельных векторных иллюстраций SVG, каждая с холстом **1600 × 2000**. Вектор масштабируется без потери чёткости и подходит для карточек приложений, обложек, документации и промоматериалов.
+В пакете 11 отдельных векторных иллюстраций SVG, каждая с холстом **1600 × 2000**. Вектор масштабируется без потери чёткости и подходит для карточек приложений, обложек, документации и промоматериалов.
 
 ## Галерея
 
@@ -16,7 +16,6 @@
 | 06 | **Ka-bon** | [SVG](artworks/06-ka-bon.svg) | finance & expenses |
 | 07 | **Gloverty** | [SVG](artworks/07-gloverty.svg) | automation & gestures |
 | 08 | **Reaper Studio** | [SVG](artworks/08-reaper-studio.svg) | developer studio |
-| 09 | **Pytyliki Workbench** | [SVG](artworks/09-pytyliki-workbench.svg) | hardware diagnostics |
 | 10 | **OPlague Workbench** | [SVG](artworks/10-oplague-workbench.svg) | device & driver inventory |
 | 11 | **VentuSample** | [SVG](artworks/11-ventusample.svg) | sample workstation |
 | 12 | **MEMENTO Desktop** | [SVG](artworks/12-memento-desktop.svg) | local-first workspace |

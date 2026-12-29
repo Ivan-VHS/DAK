@@ -2,6 +2,7 @@
 #include "native_apps.hpp"
 
 #include <QApplication>
+#include <QDir>
 #include <QDesktopServices>
 #include <QFile>
 #include <QJsonArray>
