@@ -9,7 +9,8 @@ static int direction_valid(uint8_t direction) {
 }
 
 static int protocol_valid(uint8_t protocol) {
-    return protocol == (uint8_t)DAK_NET_TRANSPORT_TCP ||
+    return protocol == (uint8_t)DAK_NET_TRANSPORT_ARP ||
+           protocol == (uint8_t)DAK_NET_TRANSPORT_TCP ||
            protocol == (uint8_t)DAK_NET_TRANSPORT_UDP ||
            protocol == (uint8_t)DAK_NET_TRANSPORT_ICMP ||
            protocol == (uint8_t)DAK_NET_TRANSPORT_ICMPV6;
