@@ -1,6 +1,7 @@
 #include "duckos/kernel.h"
 #include "duckos/arch_x86_64.h"
 #include "../core/page_ownership.h"
+#include "limine.h"
 
 #include <stdint.h>
 
@@ -39,11 +40,19 @@ typedef struct {
     uint32_t module_end;
 } MultibootModuleTag;
 
-extern uint8_t __kernel_start[];
-extern uint8_t __kernel_end[];
-extern uint64_t boot_pml4[];
-extern uint64_t boot_pdpt[];
-extern uint64_t boot_pd[];
+static uint64_t direct_map_offset;
+
+static void *physical_to_virtual(uint64_t physical)
+{
+    if (physical > UINT64_MAX - direct_map_offset) return NULL;
+    return (void *)(uintptr_t)(physical + direct_map_offset);
+}
+
+static uint64_t virtual_to_physical(const void *address)
+{
+    const uint64_t value = (uint64_t)(uintptr_t)address;
+    return value >= direct_map_offset ? value - direct_map_offset : UINT64_MAX;
+}
 
 static uint8_t page_bitmap[BITMAP_SIZE];
 static uint8_t allocated_page_bitmap[BITMAP_SIZE];
@@ -143,9 +152,41 @@ int duckos_memory_init(uint64_t multiboot_info) {
     if (!found_map) return 0;
 
     reserve_range(0u, 0x100000u);
-    reserve_range((uint64_t)(uintptr_t)__kernel_start,
-                  (uint64_t)(uintptr_t)__kernel_end);
     reserve_range(multiboot_info, multiboot_info + total_size);
+    return memory_stats.free_pages != 0u;
+}
+
+int duckos_memory_init_limine(
+    const struct limine_memmap_response *response,
+    uint64_t hhdm_offset)
+{
+    const struct limine_memmap_entry *const *entries;
+    if (response == NULL || response->entries == NULL ||
+        response->entry_count == 0u || response->entry_count > 65536u)
+        return 0;
+
+    for (uint64_t index = 0u; index < BITMAP_SIZE; ++index) {
+        page_bitmap[index] = 0xffu;
+        allocated_page_bitmap[index] = 0u;
+    }
+    memory_stats.free_pages = 0u;
+    memory_stats.total_pages = PAGE_COUNT;
+    memory_stats.used_pages = PAGE_COUNT;
+    direct_map_offset = hhdm_offset;
+
+    entries = (const struct limine_memmap_entry *const *)(uintptr_t)
+        response->entries;
+    for (uint64_t index = 0u; index < response->entry_count; ++index) {
+        const struct limine_memmap_entry *entry =
+            (const struct limine_memmap_entry *)(uintptr_t)entries[index];
+        if (entry == NULL || entry->base > UINT64_MAX - entry->length)
+            return 0;
+        if (entry->type == LIMINE_MEMMAP_USABLE)
+            release_usable_range(entry->base, entry->length);
+    }
+
+    /* Low memory remains reserved; only Limine's USABLE ranges are released. */
+    reserve_range(0u, UINT64_C(0x100000));
     return memory_stats.free_pages != 0u;
 }
 
@@ -169,7 +210,16 @@ void *duckos_alloc_pages(uint64_t count) {
         memory_stats.free_pages -= count;
         memory_stats.used_pages += count;
         duckos_irq_restore(irq_flags);
-        uint8_t *address = (uint8_t *)(uintptr_t)(run_start * DUCKOS_PAGE_SIZE);
+        uint8_t *address = (uint8_t *)physical_to_virtual(run_start * DUCKOS_PAGE_SIZE);
+        if (address == NULL) {
+            for (uint64_t i = 0u; i < count; ++i) {
+                page_set_free(run_start + i);
+                dak_page_ownership_clear(allocated_page_bitmap, PAGE_COUNT, run_start + i, 1u);
+            }
+            memory_stats.free_pages += count;
+            memory_stats.used_pages -= count;
+            return NULL;
+        }
         for (uint64_t i = 0u; i < count * DUCKOS_PAGE_SIZE; ++i) address[i] = 0u;
         return address;
     }
@@ -178,7 +228,8 @@ void *duckos_alloc_pages(uint64_t count) {
 }
 
 void duckos_free_pages(void *address, uint64_t count) {
-    uint64_t physical = (uint64_t)(uintptr_t)address;
+    uint64_t physical = virtual_to_physical(address);
+    if (physical == UINT64_MAX) return;
     if (count == 0u || (physical & (DUCKOS_PAGE_SIZE - 1u)) != 0u ||
         physical < 0x100000u || physical >= DUCKOS_MAX_PHYSICAL_ADDRESS ||
         count > (DUCKOS_MAX_PHYSICAL_ADDRESS - physical) / DUCKOS_PAGE_SIZE)
@@ -234,7 +285,7 @@ static uint64_t *next_level(uint64_t *parent, uint16_t index, int user,
     if ((*entry & PAGE_PRESENT) == 0u) {
         uint64_t *table = allocate_table();
         if (table == NULL) return NULL;
-        *entry = ((uint64_t)(uintptr_t)table & PAGE_ADDRESS_MASK) |
+        *entry = (virtual_to_physical(table) & PAGE_ADDRESS_MASK) |
                  PAGE_PRESENT | PAGE_WRITE | (user ? PAGE_USER : 0u);
         return table;
     }
@@ -242,7 +293,7 @@ static uint64_t *next_level(uint64_t *parent, uint16_t index, int user,
     if (split_large && (*entry & PAGE_LARGE) != 0u) {
         if (!split_large_page(entry)) return NULL;
     }
-    return (uint64_t *)(uintptr_t)(*entry & PAGE_ADDRESS_MASK);
+    return (uint64_t *)physical_to_virtual(*entry & PAGE_ADDRESS_MASK);
 }
 
 int duckos_vm_map_page(uint64_t virtual_address, uint64_t physical_address,
@@ -258,7 +309,7 @@ int duckos_vm_map_page(uint64_t virtual_address, uint64_t physical_address,
     uint16_t pd_index = (uint16_t)((virtual_address >> 21u) & 0x1ffu);
     uint16_t pt_index = (uint16_t)((virtual_address >> 12u) & 0x1ffu);
 
-    uint64_t *root = (uint64_t *)(uintptr_t)(duckos_read_cr3() & PAGE_ADDRESS_MASK);
+    uint64_t *root = (uint64_t *)physical_to_virtual(duckos_read_cr3() & PAGE_ADDRESS_MASK);
     uint64_t *pdpt = next_level(root, pml4_index, user, 0);
     if (pdpt == NULL) return 0;
     uint64_t *pd = next_level(pdpt, pdpt_index, user, 0);
@@ -284,13 +335,13 @@ int duckos_vm_unmap_page(uint64_t virtual_address) {
     uint16_t pt_index = (uint16_t)((virtual_address >> 12u) & 0x1ffu);
     uint64_t *root = (uint64_t *)(uintptr_t)(duckos_read_cr3() & PAGE_ADDRESS_MASK);
     if ((root[pml4_index] & PAGE_PRESENT) == 0u) return 0;
-    uint64_t *pdpt = (uint64_t *)(uintptr_t)(root[pml4_index] & PAGE_ADDRESS_MASK);
+    uint64_t *pdpt = (uint64_t *)physical_to_virtual(root[pml4_index] & PAGE_ADDRESS_MASK);
     if ((pdpt[pdpt_index] & PAGE_PRESENT) == 0u) return 0;
-    uint64_t *pd = (uint64_t *)(uintptr_t)(pdpt[pdpt_index] & PAGE_ADDRESS_MASK);
+    uint64_t *pd = (uint64_t *)physical_to_virtual(pdpt[pdpt_index] & PAGE_ADDRESS_MASK);
     if ((pd[pd_index] & PAGE_PRESENT) == 0u) return 0;
     if ((pd[pd_index] & PAGE_LARGE) != 0u &&
         !split_large_page(&pd[pd_index])) return 0;
-    uint64_t *pt = (uint64_t *)(uintptr_t)(pd[pd_index] & PAGE_ADDRESS_MASK);
+    uint64_t *pt = (uint64_t *)physical_to_virtual(pd[pd_index] & PAGE_ADDRESS_MASK);
     if ((pt[pt_index] & PAGE_PRESENT) == 0u) return 0;
     pt[pt_index] = 0u;
     duckos_invlpg(virtual_address);
@@ -308,12 +359,21 @@ int duckos_vm_create_address_space(uint64_t *root_physical) {
         if (directory != NULL) duckos_free_page(directory);
         return 0;
     }
-    for (uint32_t i = 0u; i < 512u; ++i) directory[i] = boot_pd[i];
-    root[0] = ((uint64_t)(uintptr_t)pdpt & PAGE_ADDRESS_MASK) |
-              PAGE_PRESENT | PAGE_WRITE | PAGE_USER;
-    pdpt[0] = ((uint64_t)(uintptr_t)directory & PAGE_ADDRESS_MASK) |
-              PAGE_PRESENT | PAGE_WRITE | PAGE_USER;
-    *root_physical = (uint64_t)(uintptr_t)root;
+    (void)pdpt;
+    (void)directory;
+    uint64_t *current_root = (uint64_t *)physical_to_virtual(
+        duckos_read_cr3() & PAGE_ADDRESS_MASK);
+    if (current_root == NULL) {
+        duckos_free_page(root);
+        duckos_free_page(pdpt);
+        duckos_free_page(directory);
+        return 0;
+    }
+    for (uint32_t index = 256u; index < 512u; ++index)
+        root[index] = current_root[index];
+    *root_physical = virtual_to_physical(root);
+    duckos_free_page(pdpt);
+    duckos_free_page(directory);
     return 1;
 }
 
