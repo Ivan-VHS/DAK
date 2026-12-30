@@ -78,11 +78,15 @@ export craft neon_scene(state) {
     make lane_l := arcade["arcade_line"]("neon.lane.left", "Left lane marker", 675, 175, 560, 795, "muted", 2)
     make lane_r := arcade["arcade_line"]("neon.lane.right", "Right lane marker", 925, 175, 1040, 795, "muted", 2)
     make horizon := arcade["arcade_line"]("neon.horizon", "City horizon", 430, 300, 1170, 300, "brand", 1)
-    make car_shadow := arcade["arcade_round_rect"]("neon.car.shadow", "Vehicle light pool", 710 + state[3] * 125, 650, 180, 90, "glass", "brand", 2, 34)
-    make car := arcade["arcade_round_rect"]("neon.car", "Player vehicle", 745 + state[3] * 125, 675, 110, 62, "brand", "text", 2, 20)
-    make obstacle_a := arcade["arcade_round_rect"]("neon.obstacle.a", "Traffic obstacle", 520, 350, 88, 48, "surface", "brand", 2, 14)
-    make obstacle_b := arcade["arcade_round_rect"]("neon.obstacle.b", "Traffic obstacle", 770, 440, 88, 48, "surface", "text", 2, 14)
-    make obstacle_c := arcade["arcade_round_rect"]("neon.obstacle.c", "Traffic obstacle", 1000, 260, 88, 48, "surface", "brand", 2, 14)
+    make car_x := 495 + state[3] * 250
+    make hazard := neon_hazard_lane((state[1] // NEON_OBSTACLE_PERIOD) + 1)
+    make hazard_x := 510 + hazard * 250
+    make next_hazard := neon_hazard_lane((state[1] // NEON_OBSTACLE_PERIOD) + 2)
+    make next_hazard_x := 510 + next_hazard * 250
+    make car_shadow := arcade["arcade_round_rect"]("neon.car.shadow", "Vehicle light pool", car_x - 35, 650, 180, 90, "glass", "brand", 2, 34)
+    make car := arcade["arcade_round_rect"]("neon.car", "Player vehicle", car_x, 675, 110, 62, "brand", "text", 2, 20)
+    make obstacle_a := arcade["arcade_round_rect"]("neon.obstacle.a", "Incoming traffic obstacle", hazard_x, 360, 88, 48, "surface", "brand", 2, 14)
+    make obstacle_b := arcade["arcade_round_rect"]("neon.obstacle.b", "Next traffic obstacle", next_hazard_x, 235, 88, 48, "surface", "text", 2, 14)
     make title := arcade["arcade_text"]("neon.title", "Game title", 88, 62, 420, 36, "NEON OVERDRIVE", "text")
     make subtitle := arcade["arcade_text"]("neon.subtitle", "Game subtitle", 90, 103, 440, 24, "ENDLESS HIGHWAY // NIGHT RUN", "secondary")
     make score := arcade["arcade_text"]("neon.score", "Score", 1120, 62, 360, 34, "DISTANCE  " ++ text(state[8]), "text")
@@ -90,5 +94,5 @@ export craft neon_scene(state) {
     make meter := arcade["arcade_progress"]("neon.streak", "Clean pass streak", 600, 790, 400, 10, arcade["arcade_clamp"](state[5] % 20, 0, 20), 20)
     make button := arcade["arcade_button"]("neon.shift", "SHIFT LANE — TAP", 610, 820, 380, 58, state[6] > 0, "brand")
 
-    yield arcade["arcade_base_scene"]("neon.scene", "NEON OVERDRIVE — 2027 arcade scene", [bg[1], track[1], glass[1], shoulder_l[1], shoulder_r[1], lane_l[1], lane_r[1], horizon[1], car_shadow[1], car[1], obstacle_a[1], obstacle_b[1], obstacle_c[1], title[1], subtitle[1], score[1], telemetry[1], meter[1], button[1]])
+    yield arcade["arcade_base_scene"]("neon.scene", "NEON OVERDRIVE — 2027 arcade scene", [bg[1], track[1], glass[1], shoulder_l[1], shoulder_r[1], lane_l[1], lane_r[1], horizon[1], car_shadow[1], car[1], obstacle_a[1], obstacle_b[1], title[1], subtitle[1], score[1], telemetry[1], meter[1], button[1]])
 }
