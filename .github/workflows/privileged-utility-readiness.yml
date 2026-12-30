@@ -1,0 +1,80 @@
+name: Duck privileged utility readiness
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "catalogs/duck-system-programs-563.v1.json"
+      - "catalogs/duck-native-utility-readiness.v1.json"
+      - "schemas/duck-native-utility-readiness.v1.schema.json"
+      - "tools/validate_privileged_utility_readiness.py"
+      - "tests/test_privileged_utility_readiness.py"
+      - "docs/PRIVILEGED_UTILITY_ARCHITECTURE.md"
+      - ".github/workflows/privileged-utility-readiness.yml"
+      - "kernel/**"
+      - "native/kernel/**"
+      - "native/services/**"
+      - "kernel/drivers/**"
+      - "kernel/security/**"
+  pull_request:
+    paths:
+      - "catalogs/duck-system-programs-563.v1.json"
+      - "catalogs/duck-native-utility-readiness.v1.json"
+      - "schemas/duck-native-utility-readiness.v1.schema.json"
+      - "tools/validate_privileged_utility_readiness.py"
+      - "tests/test_privileged_utility_readiness.py"
+      - "docs/PRIVILEGED_UTILITY_ARCHITECTURE.md"
+      - ".github/workflows/privileged-utility-readiness.yml"
+      - "kernel/**"
+      - "native/kernel/**"
+      - "native/services/**"
+      - "kernel/drivers/**"
+      - "kernel/security/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  readiness-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate all 563 utility contracts and native evidence
+        run: python tools/validate_privileged_utility_readiness.py --self-test
+      - name: Run readiness regression tests
+        run: python -m unittest discover -s tests -p "test_privileged_utility_readiness.py" -v
+
+  native-device-registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run native device-registry contract tests
+        run: |
+          set -euo pipefail
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -I native/kernel/src \
+            native/kernel/src/device_registry.c \
+            native/kernel/tests/test_device_registry.c \
+            -o /tmp/duck-device-registry-tests
+          /tmp/duck-device-registry-tests
+
+  native-kernel-capabilities:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run kernel capability-ledger contract tests
+        run: |
+          set -euo pipefail
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
+            -I kernel/core \
+            kernel/core/capability_ledger.c \
+            tests/test_capability_ledger.c \
+            -o /tmp/duck-capability-ledger-tests
+          /tmp/duck-capability-ledger-tests

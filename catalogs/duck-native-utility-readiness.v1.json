@@ -1,0 +1,118 @@
+{
+  "schema_id": "duck.native-utility-readiness.v1",
+  "version": 1,
+  "source_catalog": "catalogs/duck-system-programs-563.v1.json",
+  "execution_rule": "Catalogue admission is not execution. A utility is not installable or runnable as privileged until its owning native backend has a real entrypoint, a built binary target, capability enforcement, independent native tests, integration evidence and a CI workflow that executes those tests.",
+  "ready_program_ids": [],
+  "backend_families": [
+    {
+      "id": "kernel",
+      "providers": ["native.process", "native.memory", "native.filesystem", "native.ipc", "native.security"],
+      "status": "blocked",
+      "entrypoint": null,
+      "binary_target": null,
+      "missing_gates": [
+        "A complete DABI64 syscall entry and user/kernel transition are not yet integrated in the native bring-up kernel.",
+        "The kernel must resolve caller identity and generation, verify a kernel-owned capability handle, reserve quotas before the effect, and commit or abort the reservation.",
+        "Process, memory, filesystem, IPC and security mutations need real kernel-owned implementations; Reaper admission alone is not execution.",
+        "A process-owned handle table and an audited privilege broker must exist before user-mode binaries can request privileged operations."
+      ],
+      "required_test_layers": [
+        "C11 unit tests for the native operation and all invalid-state paths",
+        "Capability-ledger tests for wrong principal, stale generation, expired grant, wrong object, rights escalation, quota exhaustion and replay",
+        "Freestanding x86_64 kernel build with no hosted-library dependency",
+        "QEMU integration tests that invoke the actual syscall path and verify the resulting kernel state",
+        "Binary inspection proving the utility is linked to the declared ABI and does not carry ambient root authority"
+      ]
+    },
+    {
+      "id": "device",
+      "providers": ["native.device", "native.power"],
+      "status": "blocked",
+      "entrypoint": null,
+      "binary_target": null,
+      "missing_gates": [
+        "The existing device registry is a bounded metadata/state model; it is not a live PCI/USB/ACPI device-control backend.",
+        "A device operation must resolve a discovered device generation and a driver binding, then validate the exact MMIO, port-I/O, DMA or IRQ capability before touching hardware.",
+        "Driver lifecycle, interrupt routing, DMA isolation and firmware/device reset paths need explicit rollback and hardware-specific failure handling.",
+        "Power controls must be tied to an identified ACPI/platform provider and must refuse unsupported or unsafe transitions."
+      ],
+      "required_test_layers": [
+        "Native C11 unit tests for device identity, generation, state transitions, range validation and stale revisions",
+        "Driver-fabric and capability-ledger tests for denied or out-of-scope resources",
+        "QEMU device-model tests for each supported emulated device operation",
+        "Hardware-in-the-loop qualification for any operation that cannot be faithfully emulated",
+        "Failure-injection tests proving no device write occurs after failed authorization or validation"
+      ]
+    },
+    {
+      "id": "services",
+      "providers": ["native.services", "native.logging", "native.diagnostics"],
+      "status": "blocked",
+      "entrypoint": null,
+      "binary_target": null,
+      "missing_gates": [
+        "The current native service package is host-side Python and is not the Duck service manager or a cross-process privileged service daemon.",
+        "A native Service Yard process, versioned IPC protocol, authenticated peer identity and service lifecycle provider must exist before service mutations are exposed.",
+        "Restart, stop, reload, log mutation and diagnostic repair requests must be individually scoped and must not be translated into arbitrary shell execution.",
+        "Service mutations must use an explicit operator request, bounded timeout, idempotency key and post-operation state verification."
+      ],
+      "required_test_layers": [
+        "Native service-provider unit tests for lifecycle state machine and malformed IPC",
+        "IPC identity and capability tests for forged peer, replay, stale generation and denied service scope",
+        "Integration tests against the actual service manager process",
+        "Crash/restart and timeout tests with durable audit records",
+        "End-to-end binary tests proving that denied requests leave service state unchanged"
+      ]
+    },
+    {
+      "id": "package",
+      "providers": ["native.packages"],
+      "status": "blocked",
+      "entrypoint": null,
+      "binary_target": null,
+      "missing_gates": [
+        "The package installer must be connected to a Duck-native package authority, signature trust store and rollback transaction before privileged installation is exposed."
+      ],
+      "required_test_layers": [
+        "Native package transaction tests",
+        "Signature, provenance, path traversal and rollback tests",
+        "Unprivileged-to-broker IPC authorization tests",
+        "Reproducible binary/package installation tests"
+      ]
+    },
+    {
+      "id": "toolchain",
+      "providers": ["native.toolchain"],
+      "status": "blocked",
+      "entrypoint": null,
+      "binary_target": null,
+      "missing_gates": [
+        "Build and linker actions need a bounded native toolchain service with target allow-lists, output-path confinement and resource limits."
+      ],
+      "required_test_layers": [
+        "Native compiler/linker service tests",
+        "Output-path and resource-limit negative tests",
+        "Reproducible build tests",
+        "Binary artifact inspection"
+      ]
+    },
+    {
+      "id": "desktop",
+      "providers": ["native.desktop"],
+      "status": "blocked",
+      "entrypoint": null,
+      "binary_target": null,
+      "missing_gates": [
+        "Mora session, display, input and startup mutations need a native session/compositor authority and per-object capability checks."
+      ],
+      "required_test_layers": [
+        "Native compositor/session tests",
+        "Input/display permission tests",
+        "IPC authorization and denial tests",
+        "Live-session integration tests"
+      ]
+    }
+  ],
+  "native_evidence": []
+}
