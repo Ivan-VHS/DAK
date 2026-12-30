@@ -99,3 +99,24 @@ jobs:
           grep -qx "DUCK_PLATFORM_FOUNDATIONS:PASS" duck-platform-foundations-vm.txt
           PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper examples/reaper-heritage/duck_platform_audit.rpr | tee duck-platform-audit.txt
           grep -qx "DUCK_PLATFORM_AUDIT:PASS" duck-platform-audit.txt
+      - name: Check and execute the DAK sovereign kernel policy suite in both Reaper engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          reaper() { PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper "$@"; }
+          for source in \
+            DAK/kernel/hal_x86_64.rpr \
+            DAK/kernel/physical_allocator.rpr \
+            DAK/drivers/nvme.rpr \
+            DAK/storage/dakfs.rpr \
+            DAK/runtime/userland.rpr \
+            DAK/system/kernel_build.rpr \
+            DAK/system/sovereign_kernel.rpr \
+            tests/reaper/dak_sovereign_kernel_tests.rpr
+          do
+            reaper --check "$source"
+          done
+          reaper tests/reaper/dak_sovereign_kernel_tests.rpr | tee dak-sovereign-kernel.txt
+          grep -qx "DAK_SOVEREIGN_KERNEL:PASS" dak-sovereign-kernel.txt
+          reaper --engine vm tests/reaper/dak_sovereign_kernel_tests.rpr | tee dak-sovereign-kernel-vm.txt
+          grep -qx "DAK_SOVEREIGN_KERNEL:PASS" dak-sovereign-kernel-vm.txt
