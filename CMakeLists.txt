@@ -1244,6 +1244,27 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-bav-kernel-enforcement COMMAND dak_bav_kernel_enforcement_tests)
 
+    add_executable(dak_bav_vfs_hook_tests
+        tests/test_bav_vfs_hooks.c
+        native/kernel/src/duck_vfs.c
+    )
+    target_include_directories(dak_bav_vfs_hook_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
+    )
+    set_target_properties(dak_bav_vfs_hook_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_bav_vfs_hook_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_bav_vfs_hook_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-bav-vfs-hooks COMMAND dak_bav_vfs_hook_tests)
+
     add_executable(dak_bundle_loader_tests native/installer/tests/test_bundle_loader.c)
     target_link_libraries(dak_bundle_loader_tests PRIVATE dak_bundle_loader)
     if(MSVC)
