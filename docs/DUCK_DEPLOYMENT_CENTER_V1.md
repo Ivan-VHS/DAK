@@ -2,7 +2,7 @@
 
 **Owner:** DAK repository  
 **Surface:** Mora native Qt 6 / C++20  
-**Scope:** host-side deployment, firmware boot selection and package-catalog inspection  
+**Scope:** host-side deployment, firmware boot selection, build-catalog inspection and per-user package staging  
 **Maturity:** native host UI and bounded metadata model; hardware-dependent operations require a Linux UEFI Live environment
 
 ## What this adds
@@ -16,7 +16,7 @@ The four pages have deliberately different authority:
 | Overview | Reports repository boot inputs, installer source and the host session | Read-only |
 | Install & Repair | Starts the existing duck-installer entry point and opens local build documentation | Launches the existing installer; that application owns its separate confirmation and disk transaction |
 | Startup | Reads UEFI entries through efibootmgr -v; can request one selected entry for the next boot | On Linux UEFI only, requests efibootmgr --bootnext XXXX through pkexec after a fresh inventory and explicit confirmation |
-| Packages | Reads .ivhs-package-manager/catalog.json and inspects build metadata | Read-only; does not build, install, remove or execute packages |
+| Packages | Inspects .ivhs-package-manager/catalog.json and operates the existing dakpkg store in a per-user staging root | Build metadata is read-only; local package archives can be installed, verified and removed without privilege escalation or writes to the live OS root |
 
 The appearance uses native Qt painting, translucent material layers, edge highlights, gradients and drop shadows. It does not embed HTML, CSS, JavaScript, a browser engine or remote assets. The material effect is a native layered-glass treatment; it does not claim that the host compositor exposes a backdrop-blur API.
 
@@ -41,7 +41,14 @@ If pkexec, the firmware interface or a current boot inventory is missing, the ac
 
 ## Package-manager boundary
 
-The package page validates schema v1, bounded entry count, unique package identifiers, required names/types, and repository-relative build source paths. It displays CMake/build metadata and whether a release artifact is declared in the catalog. It does not execute catalog commands.
+The Packages view has two tabs:
+
+- **Build Catalog** validates schema v1, bounded entry count, unique package identifiers, required names/types, and repository-relative build source paths. It displays CMake/build metadata only; it never executes build recipes.
+- **Local Package Store** invokes the existing native/pkg/dakpkg.py command through an explicit Python executable and QProcess argument vector (no shell). It supports list, local archive install, per-package hash verification and removal.
+
+The package store root is inside the current user's application data directory (a private `package-root`). It is not `/`, does not use pkexec/sudo, and does not modify the installed operating system. The CLI backend rejects traversal, duplicate archive entries, links and special files, verifies the manifest's complete file set and SHA-256 digests, stages extracted files and atomically publishes the version directory.
+
+**Trust boundary:** SHA-256 is an integrity check, not publisher authentication. The repository explicitly documents that signed repository metadata, key rotation, dependency resolution/version constraints, rollback policy and service activation are not implemented. Do not install untrusted archives and do not use this user-space prototype as a privileged system update manager.
 
 The repository does not yet have a complete signed binary repository plus target-root transaction service for the kernel OS. A real install manager still needs:
 - a versioned package manifest and trust root;

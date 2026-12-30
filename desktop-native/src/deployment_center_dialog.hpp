@@ -9,6 +9,7 @@
 class QComboBox;
 class QLabel;
 class QListWidget;
+class QListWidgetItem;
 class QPlainTextEdit;
 class QPushButton;
 class QProcess;
@@ -32,6 +33,13 @@ private:
     void refreshOverview();
     void refreshBootInventory();
     void refreshPackageCatalog();
+    void refreshInstalledPackages();
+    void installPackageArchive();
+    void verifySelectedPackage();
+    void removeSelectedPackage();
+    void runPackageManager(const QStringList &arguments, const QString &actionLabel);
+    void updatePackageControls();
+    QString findPackageManagerScript() const;
     void launchInstaller();
     void openInstallationGuide();
     void scheduleNextBoot();
@@ -42,6 +50,10 @@ private:
     dak::deployment::BootInventory bootInventory_;
     QVector<dak::deployment::PackageInfo> packages_;
     QPointer<QProcess> bootProcess_;
+    QPointer<QProcess> packageProcess_;
+    QString packageStoreRoot_;
+    QString packageManagerScript_;
+    QString pythonInterpreter_;
 
     QLabel *runtimeLabel_ = nullptr;
     QLabel *bootloaderLabel_ = nullptr;
@@ -57,6 +69,13 @@ private:
     QListWidget *packageList_ = nullptr;
     QPlainTextEdit *packageDetails_ = nullptr;
     QLabel *packageStatusLabel_ = nullptr;
+    QLabel *packageStoreStatusLabel_ = nullptr;
+    QLabel *packageStoreRootLabel_ = nullptr;
+    QListWidget *installedPackageList_ = nullptr;
+    QPushButton *installPackageButton_ = nullptr;
+    QPushButton *refreshInstalledPackagesButton_ = nullptr;
+    QPushButton *verifyPackageButton_ = nullptr;
+    QPushButton *removePackageButton_ = nullptr;
     QLabel *installerStatusLabel_ = nullptr;
     QTabWidget *tabs_ = nullptr;
 };

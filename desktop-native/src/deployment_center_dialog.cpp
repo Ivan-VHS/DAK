@@ -1,10 +1,12 @@
 #include "deployment_center_dialog.hpp"
 
+#include <QAbstractItemView>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QFrame>
 #include <QGridLayout>
@@ -392,6 +394,23 @@ DeploymentCenterDialog::DeploymentCenterDialog(
 
     refreshOverview();
     refreshPackageCatalog();
+    const QString applicationData = QStandardPaths::writableLocation(
+        QStandardPaths::AppLocalDataLocation);
+    const QString dataRoot = applicationData.isEmpty()
+        ? QDir::home().filePath(QStringLiteral(".local/share/DuckOS"))
+        : applicationData;
+    packageStoreRoot_ = QDir(dataRoot).filePath(QStringLiteral("package-root"));
+    if (packageStoreRootLabel_ != nullptr) {
+        packageStoreRootLabel_->setText(
+            QStringLiteral("User package root: %1").arg(packageStoreRoot_));
+    }
+    packageManagerScript_ = findPackageManagerScript();
+    pythonInterpreter_ = QStandardPaths::findExecutable(QStringLiteral("python3"));
+    if (pythonInterpreter_.isEmpty()) {
+        pythonInterpreter_ = QStandardPaths::findExecutable(QStringLiteral("python"));
+    }
+    refreshInstalledPackages();
+    updatePackageControls();
     updateBootControls();
     QTimer::singleShot(0, this, [this] { refreshBootInventory(); });
 }
@@ -587,14 +606,23 @@ QWidget *DeploymentCenterDialog::buildPackagesPage()
     layout->setContentsMargins(12, 15, 12, 14);
     layout->setSpacing(13);
 
+    auto *packageTabs = new QTabWidget(page);
+    packageTabs->setDocumentMode(true);
+    layout->addWidget(packageTabs, 1);
+
+    // Development/build catalogue. This view never executes build recipes.
+    auto *catalogPage = new QWidget(packageTabs);
+    auto *catalogPageLayout = new QVBoxLayout(catalogPage);
+    catalogPageLayout->setContentsMargins(0, 8, 0, 0);
     QVBoxLayout *catalogLayout = nullptr;
-    auto *catalogCard = makePanel(page, &catalogLayout);
-    catalogLayout->addWidget(makeEyebrow(QStringLiteral("LOCAL PACKAGE CATALOG"), catalogCard));
-    catalogLayout->addWidget(makeHeading(QStringLiteral("Inspect the package and build inventory"), catalogCard));
+    auto *catalogCard = makePanel(catalogPage, &catalogLayout);
+    catalogLayout->addWidget(makeEyebrow(QStringLiteral("BUILD CATALOG"), catalogCard));
+    catalogLayout->addWidget(makeHeading(
+        QStringLiteral("Inspect the package and build inventory"), catalogCard));
     catalogLayout->addWidget(makeBody(
         QStringLiteral("This repository catalog describes build targets and application components. "
-                       "It is not a signed binary repository and does not provide an operating-system "
-                       "install/remove transaction. The list below is inspection-only."), catalogCard));
+                       "It is not a binary package repository. CMake recipes are shown as metadata and "
+                       "are never executed from this screen."), catalogCard));
 
     auto *content = new QHBoxLayout;
     packageList_ = new QListWidget(catalogCard);
@@ -602,12 +630,14 @@ QWidget *DeploymentCenterDialog::buildPackagesPage()
     packageList_->setMaximumWidth(430);
     packageDetails_ = new QPlainTextEdit(catalogCard);
     packageDetails_->setReadOnly(true);
-    packageDetails_->setPlaceholderText(QStringLiteral("Select a package to inspect its local metadata."));
+    packageDetails_->setPlaceholderText(
+        QStringLiteral("Select a package to inspect its local metadata."));
     content->addWidget(packageList_, 1);
     content->addWidget(packageDetails_, 2);
     catalogLayout->addLayout(content, 1);
 
-    packageStatusLabel_ = makeBody(QStringLiteral("Loading package catalog…"), catalogCard);
+    packageStatusLabel_ = makeBody(
+        QStringLiteral("Loading package catalog…"), catalogCard);
     packageStatusLabel_->setObjectName(QStringLiteral("deploymentMuted"));
     catalogLayout->addWidget(packageStatusLabel_);
     connect(packageList_, &QListWidget::currentRowChanged, this, [this](int row) {
@@ -635,16 +665,342 @@ QWidget *DeploymentCenterDialog::buildPackagesPage()
         lines << QStringLiteral("Published artifact with SHA-256: %1").arg(
             package.hasPublishedArtifact ? QStringLiteral("present") : QStringLiteral("not present"));
         lines << QString();
-        lines << QStringLiteral("Runtime installation: not available from this catalog.");
-        lines << QStringLiteral("No package files were extracted, executed or modified.");
+        lines << QStringLiteral("This build catalog is inspection-only.");
         packageDetails_->setPlainText(lines.join(QLatin1Char('\n')));
     });
-    layout->addWidget(catalogCard, 1);
+    catalogPageLayout->addWidget(catalogCard, 1);
 
-    auto *refresh = makeButton(QStringLiteral("RELOAD PACKAGE CATALOG"), page);
-    connect(refresh, &QPushButton::clicked, this, [this] { refreshPackageCatalog(); });
-    layout->addWidget(refresh, 0, Qt::AlignLeft);
+    auto *refreshCatalog = makeButton(
+        QStringLiteral("RELOAD BUILD CATALOG"), catalogPage);
+    connect(refreshCatalog, &QPushButton::clicked, this,
+        [this] { refreshPackageCatalog(); });
+    catalogPageLayout->addWidget(refreshCatalog, 0, Qt::AlignLeft);
+    packageTabs->addTab(catalogPage, QStringLiteral("BUILD CATALOG"));
+
+    // The existing dakpkg backend runs only against an application-owned root.
+    auto *storePage = new QWidget(packageTabs);
+    auto *storePageLayout = new QVBoxLayout(storePage);
+    storePageLayout->setContentsMargins(0, 8, 0, 0);
+    QVBoxLayout *storeLayout = nullptr;
+    auto *storeCard = makePanel(storePage, &storeLayout);
+    storeLayout->addWidget(makeEyebrow(
+        QStringLiteral("LOCAL DAK PACKAGE STORE"), storeCard));
+    storeLayout->addWidget(makeHeading(
+        QStringLiteral("Install, verify and remove local package archives"), storeCard));
+    storeLayout->addWidget(makeBody(
+        QStringLiteral("Uses the existing native/pkg/dakpkg.py backend with no shell and no "
+                       "privilege escalation. Packages are staged in this user's private application "
+                       "data root, never in the live system root. SHA-256 validates file integrity; "
+                       "it does not authenticate the publisher. Do not use untrusted archives."), storeCard));
+
+    packageStoreRootLabel_ = makeBody(
+        QStringLiteral("User package root: %1").arg(packageStoreRoot_), storeCard);
+    packageStoreRootLabel_->setObjectName(QStringLiteral("deploymentMuted"));
+    packageStoreRootLabel_->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    storeLayout->addWidget(packageStoreRootLabel_);
+
+    installedPackageList_ = new QListWidget(storeCard);
+    installedPackageList_->setMinimumHeight(230);
+    installedPackageList_->setSelectionMode(QAbstractItemView::SingleSelection);
+    installedPackageList_->setToolTip(
+        QStringLiteral("Packages stored under this user's Duck package staging root."));
+    storeLayout->addWidget(installedPackageList_, 1);
+
+    auto *actions = new QHBoxLayout;
+    installPackageButton_ = makeButton(
+        QStringLiteral("INSTALL ARCHIVE"), storeCard, true);
+    refreshInstalledPackagesButton_ = makeButton(
+        QStringLiteral("REFRESH"), storeCard);
+    verifyPackageButton_ = makeButton(
+        QStringLiteral("VERIFY SELECTED"), storeCard);
+    removePackageButton_ = makeButton(
+        QStringLiteral("REMOVE SELECTED"), storeCard);
+    connect(installPackageButton_, &QPushButton::clicked, this,
+        [this] { installPackageArchive(); });
+    connect(refreshInstalledPackagesButton_, &QPushButton::clicked, this,
+        [this] { refreshInstalledPackages(); });
+    connect(verifyPackageButton_, &QPushButton::clicked, this,
+        [this] { verifySelectedPackage(); });
+    connect(removePackageButton_, &QPushButton::clicked, this,
+        [this] { removeSelectedPackage(); });
+    actions->addWidget(installPackageButton_);
+    actions->addWidget(refreshInstalledPackagesButton_);
+    actions->addWidget(verifyPackageButton_);
+    actions->addWidget(removePackageButton_);
+    storeLayout->addLayout(actions);
+
+    connect(installedPackageList_, &QListWidget::currentItemChanged, this,
+        [this](QListWidgetItem *, QListWidgetItem *) { updatePackageControls(); });
+
+    packageStoreStatusLabel_ = makeBody(
+        QStringLiteral("Checking dakpkg and the user package root…"), storeCard);
+    packageStoreStatusLabel_->setObjectName(QStringLiteral("deploymentMuted"));
+    storeLayout->addWidget(packageStoreStatusLabel_);
+    storePageLayout->addWidget(storeCard, 1);
+    packageTabs->addTab(storePage, QStringLiteral("LOCAL PACKAGE STORE"));
     return page;
+}
+
+QString DeploymentCenterDialog::findPackageManagerScript() const
+{
+    const QFileInfo rootInfo(repositoryRoot_);
+    const QString candidate = QDir(repositoryRoot_).filePath(
+        QStringLiteral("native/pkg/dakpkg.py"));
+    const QFileInfo scriptInfo(candidate);
+    if (rootInfo.canonicalFilePath().isEmpty()
+        || !scriptInfo.exists() || !scriptInfo.isFile() || scriptInfo.isSymLink()) {
+        return {};
+    }
+
+    const QString canonical = scriptInfo.canonicalFilePath();
+    const QString relative = QDir(rootInfo.canonicalFilePath()).relativeFilePath(canonical);
+    if (relative == QStringLiteral("..")
+        || relative.startsWith(QStringLiteral("../"))
+        || QDir::isAbsolutePath(relative)) {
+        return {};
+    }
+    return canonical;
+}
+
+void DeploymentCenterDialog::refreshInstalledPackages()
+{
+    if (installedPackageList_ == nullptr || packageStoreStatusLabel_ == nullptr) {
+        return;
+    }
+    if (packageManagerScript_.isEmpty() || pythonInterpreter_.isEmpty()) {
+        installedPackageList_->clear();
+        packageStoreStatusLabel_->setText(
+            QStringLiteral("dakpkg unavailable: a verified repository script and Python 3 are required."));
+        updatePackageControls();
+        return;
+    }
+    runPackageManager({QStringLiteral("list")}, QStringLiteral("Listing installed packages"));
+}
+
+void DeploymentCenterDialog::installPackageArchive()
+{
+    const QString archivePath = QFileDialog::getOpenFileName(
+        this,
+        QStringLiteral("Select a DAK package archive"),
+        QDir::homePath(),
+        QStringLiteral("DAK packages (*.tar *.tar.gz *.tgz);;All files (*)"));
+    if (archivePath.isEmpty()) {
+        return;
+    }
+
+    const QFileInfo archiveInfo(archivePath);
+    if (!archiveInfo.exists() || !archiveInfo.isFile() || archiveInfo.isSymLink()
+        || archiveInfo.size() <= 0
+        || archiveInfo.size() > 512LL * 1024LL * 1024LL) {
+        showMessage(QStringLiteral("Package archive rejected"),
+            QStringLiteral("Select a regular, non-symlink archive no larger than 512 MiB."), true);
+        return;
+    }
+
+    const QString confirmation = QStringLiteral(
+        "Install this package archive into the current user's staging root?\n\n"
+        "File: %1\nCompressed size: %2\nTarget root: %3\n\n"
+        "No system files, EFI entries or live OS packages will be modified.")
+        .arg(archiveInfo.fileName(),
+             humanBytes(static_cast<quint64>(archiveInfo.size())),
+             packageStoreRoot_);
+    if (QMessageBox::warning(
+            this, QStringLiteral("Confirm local package installation"),
+            confirmation, QMessageBox::Yes | QMessageBox::No,
+            QMessageBox::No) != QMessageBox::Yes) {
+        return;
+    }
+
+    runPackageManager(
+        {QStringLiteral("install"), archiveInfo.canonicalFilePath()},
+        QStringLiteral("Installing into the user package store"));
+}
+
+void DeploymentCenterDialog::verifySelectedPackage()
+{
+    if (installedPackageList_ == nullptr
+        || installedPackageList_->currentItem() == nullptr) {
+        return;
+    }
+    const QString name = installedPackageList_->currentItem()
+        ->data(Qt::UserRole).toString();
+    if (name.isEmpty()) {
+        return;
+    }
+    runPackageManager(
+        {QStringLiteral("verify"), name},
+        QStringLiteral("Verifying package files"));
+}
+
+void DeploymentCenterDialog::removeSelectedPackage()
+{
+    if (installedPackageList_ == nullptr
+        || installedPackageList_->currentItem() == nullptr) {
+        return;
+    }
+
+    const auto *item = installedPackageList_->currentItem();
+    const QString name = item->data(Qt::UserRole).toString();
+    const QString version = item->data(Qt::UserRole + 1).toString();
+    if (name.isEmpty() || version.isEmpty()) {
+        return;
+    }
+
+    const QString message = QStringLiteral(
+        "Remove %1 %2 from this user's Duck package staging root?\n\n"
+        "Only the selected staged version and its registry record are affected.")
+        .arg(name, version);
+    if (QMessageBox::warning(
+            this, QStringLiteral("Confirm local package removal"),
+            message, QMessageBox::Yes | QMessageBox::No,
+            QMessageBox::No) != QMessageBox::Yes) {
+        return;
+    }
+
+    runPackageManager(
+        {QStringLiteral("remove"), name, version},
+        QStringLiteral("Removing the selected staged package"));
+}
+
+void DeploymentCenterDialog::runPackageManager(
+    const QStringList &commandArguments,
+    const QString &actionLabel)
+{
+    if (packageProcess_ != nullptr
+        && packageProcess_->state() != QProcess::NotRunning) {
+        return;
+    }
+    if (packageManagerScript_.isEmpty() || pythonInterpreter_.isEmpty()) {
+        packageStoreStatusLabel_->setText(
+            QStringLiteral("Package manager unavailable: repository script or Python 3 is missing."));
+        updatePackageControls();
+        return;
+    }
+
+    if (!QDir().mkpath(packageStoreRoot_)) {
+        packageStoreStatusLabel_->setText(
+            QStringLiteral("Cannot create the per-user package staging root."));
+        updatePackageControls();
+        return;
+    }
+    const QFileInfo rootInfo(packageStoreRoot_);
+    if (!rootInfo.isDir() || rootInfo.isSymLink()
+        || rootInfo.canonicalFilePath().isEmpty()) {
+        packageStoreStatusLabel_->setText(
+            QStringLiteral("Package root failed the local directory safety check."));
+        updatePackageControls();
+        return;
+    }
+
+    auto *process = new QProcess(this);
+    packageProcess_ = process;
+    process->setProgram(pythonInterpreter_);
+    QStringList arguments{
+        packageManagerScript_,
+        QStringLiteral("--root"),
+        rootInfo.canonicalFilePath()
+    };
+    arguments.append(commandArguments);
+    process->setArguments(arguments);
+    process->setWorkingDirectory(QFileInfo(packageManagerScript_).absolutePath());
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    packageStoreStatusLabel_->setText(actionLabel + QStringLiteral("…"));
+    updatePackageControls();
+
+    const bool isListCommand = !commandArguments.isEmpty()
+        && commandArguments.first() == QStringLiteral("list");
+    connect(process, &QProcess::finished, this,
+        [this, process, isListCommand, actionLabel](int exitCode, QProcess::ExitStatus status) {
+            const QString output = QString::fromLocal8Bit(
+                process->readAllStandardOutput()).trimmed();
+
+            if (packageProcess_ == process) {
+                packageProcess_.clear();
+            }
+
+            if (isListCommand) {
+                installedPackageList_->clear();
+                if (status == QProcess::NormalExit && exitCode == 0) {
+                    const QStringList lines = output.split(
+                        QLatin1Char('\n'), Qt::SkipEmptyParts);
+                    for (const QString &lineValue : lines) {
+                        const QString line = lineValue.trimmed();
+                        if (line.isEmpty()
+                            || line == QStringLiteral("no packages installed")) {
+                            continue;
+                        }
+                        const qsizetype separator = line.indexOf(QLatin1Char(' '));
+                        if (separator <= 0 || separator >= line.size() - 1) {
+                            continue;
+                        }
+                        const QString name = line.left(separator).trimmed();
+                        const QString version = line.mid(separator + 1).trimmed();
+                        if (name.isEmpty() || version.isEmpty()) {
+                            continue;
+                        }
+                        auto *item = new QListWidgetItem(
+                            QStringLiteral("%1  ·  %2").arg(name, version),
+                            installedPackageList_);
+                        item->setData(Qt::UserRole, name);
+                        item->setData(Qt::UserRole + 1, version);
+                    }
+                    packageStoreStatusLabel_->setText(
+                        QStringLiteral("%1 package version(s) in the per-user staging store.")
+                            .arg(installedPackageList_->count()));
+                } else {
+                    packageStoreStatusLabel_->setText(
+                        QStringLiteral("Package inventory failed: %1").arg(output));
+                }
+            } else if (status == QProcess::NormalExit && exitCode == 0) {
+                packageStoreStatusLabel_->setText(
+                    QStringLiteral("%1\n%2").arg(actionLabel, output));
+                QTimer::singleShot(0, this, [this] { refreshInstalledPackages(); });
+            } else {
+                packageStoreStatusLabel_->setText(
+                    QStringLiteral("%1 failed (exit %2): %3")
+                        .arg(actionLabel).arg(exitCode).arg(output));
+            }
+
+            process->deleteLater();
+            updatePackageControls();
+        });
+    connect(process, &QProcess::errorOccurred, this,
+        [this, process](QProcess::ProcessError error) {
+            if (error != QProcess::FailedToStart) {
+                return;
+            }
+            if (packageProcess_ == process) {
+                packageProcess_.clear();
+            }
+            packageStoreStatusLabel_->setText(
+                QStringLiteral("Could not start dakpkg: %1").arg(process->errorString()));
+            process->deleteLater();
+            updatePackageControls();
+        });
+    process->start();
+}
+
+void DeploymentCenterDialog::updatePackageControls()
+{
+    const bool busy = packageProcess_ != nullptr
+        && packageProcess_->state() != QProcess::NotRunning;
+    const bool available = !packageManagerScript_.isEmpty()
+        && !pythonInterpreter_.isEmpty();
+
+    if (installPackageButton_ != nullptr) {
+        installPackageButton_->setEnabled(available && !busy);
+    }
+    if (refreshInstalledPackagesButton_ != nullptr) {
+        refreshInstalledPackagesButton_->setEnabled(available && !busy);
+    }
+    const bool hasSelection = installedPackageList_ != nullptr
+        && installedPackageList_->currentItem() != nullptr;
+    if (verifyPackageButton_ != nullptr) {
+        verifyPackageButton_->setEnabled(available && !busy && hasSelection);
+    }
+    if (removePackageButton_ != nullptr) {
+        removePackageButton_->setEnabled(available && !busy && hasSelection);
+    }
 }
 
 void DeploymentCenterDialog::refreshOverview()
