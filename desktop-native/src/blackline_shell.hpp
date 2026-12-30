@@ -2,10 +2,12 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
-#include "command_palette.hpp"
+#include "live_activity_model.hpp"
 
 #include <dak/continuum_state.h>
+#include <QHash>
 #include <QMainWindow>
+#include <QPointer>
 #include <QResizeEvent>
 #include <QString>
 
@@ -20,7 +22,7 @@ class QPlainTextEdit;
 class QStackedWidget;
 class QButtonGroup;
 class QFrame;
-class QProgressBar;
+class QProcess;
 class QWidget;
 class QShortcut;
 
@@ -50,14 +52,16 @@ private:
     QWidget *buildWorkspacesPage();
     QWidget *buildNotificationsPage();
     QWidget *buildControlPage();
-    void openCommandPalette();
-    void activateWorkspace(const QString &workspaceId, const QString &profileId);
+    QWidget *buildActivityPage();
     void rebuildApplicationCards();
     void navigateTo(int index);
     void applyProfile(const QString &profileId, bool persist = true);
     void refreshDynamicWallpaper();
     void refreshSystemFacts();
     void refreshNotifications();
+    void refreshActivity();
+    void trackProcess(const ApplicationInfo &application, QProcess *process);
+    void requestStopActivity(quint64 activityId);
     void postNotification(const QString &message);
     void openCommandPalette();
     void runTerminalCommand();
@@ -85,31 +89,17 @@ private:
     QComboBox *applicationCategory_ = nullptr;
     QStackedWidget *applicationResults_ = nullptr;
     QListWidget *notificationList_ = nullptr;
-    QCheckBox *focusMode_ = nullptr;
-    QComboBox *notificationFilter_ = nullptr;
-    QPushButton *notificationButton_ = nullptr;
-    QSystemTrayIcon *trayIcon_ = nullptr;
-    dak::notifications::Model notificationModel_;
-    bool focusModeActive_ = false;
+    QListWidget *activityList_ = nullptr;
     QPlainTextEdit *terminalOutput_ = nullptr;
     QLineEdit *terminalInput_ = nullptr;
     QLabel *clock_ = nullptr;
     QLabel *pageTitle_ = nullptr;
     QLabel *status_ = nullptr;
     QLabel *workspaceStatus_ = nullptr;
+    QLabel *activityBadge_ = nullptr;
+    QLabel *homeActivitySummary_ = nullptr;
+    QLabel *activitySummary_ = nullptr;
     QLabel *fileSelection_ = nullptr;
-    QLabel *systemPulseSummary_ = nullptr;
-    QLabel *systemPulseUpdated_ = nullptr;
-    QLabel *sessionState_ = nullptr;
-    QLabel *kernelState_ = nullptr;
-    QLabel *applicationState_ = nullptr;
-    QLabel *applicationInventory_ = nullptr;
-    QLabel *continuumState_ = nullptr;
-    QLabel *continuumValue_ = nullptr;
-    QLabel *storageState_ = nullptr;
-    QLabel *storageValue_ = nullptr;
-    QLabel *networkState_ = nullptr;
-    QLabel *computeState_ = nullptr;
-    QLabel *securityState_ = nullptr;
-    QProgressBar *storageProgress_ = nullptr;
+    LiveActivityModel activityModel_;
+    QHash<quint64, QPointer<QProcess>> activityProcesses_;
 };

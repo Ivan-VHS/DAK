@@ -90,6 +90,7 @@ BlacklineShellWindow::BlacklineShellWindow(
     applyProfile(settings.value(QStringLiteral("appearance/profile"), QStringLiteral("nxe-noir")).toString(), false);
     refreshSystemFacts();
     refreshNotifications();
+    refreshActivity();
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
@@ -97,6 +98,7 @@ BlacklineShellWindow::BlacklineShellWindow(
             clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd · dd MMM yyyy · HH:mm:ss")));
         }
         refreshSystemFacts();
+        refreshActivity();
     });
     timer->start(1000);
     auto *wallpaperTimer = new QTimer(this);
@@ -135,7 +137,7 @@ void BlacklineShellWindow::buildUi()
         QStringLiteral("КОМАНДНЫЙ ЦЕНТР"), QStringLiteral("ПРИЛОЖЕНИЯ"), QStringLiteral("ФАЙЛЫ"),
         QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМА"), QStringLiteral("НАСТРОЙКИ"),
         QStringLiteral("МАГАЗИН"), QStringLiteral("РАБОЧИЕ СТОЛЫ"), QStringLiteral("УВЕДОМЛЕНИЯ"),
-        QStringLiteral("СОСТОЯНИЕ ОС")
+        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ"), QStringLiteral("АКТИВНОСТЬ")
     };
     navigation_ = new QButtonGroup(this);
     navigation_->setExclusive(true);
@@ -181,10 +183,9 @@ void BlacklineShellWindow::buildUi()
     connect(quickOpen, &QPushButton::clicked, this, [this] { openCommandPalette(); });
     topbarLayout->addWidget(quickOpen);
     topbarLayout->addStretch(1);
-    auto *commandDeckButton = makeAction(QStringLiteral("⌕  ПОИСК / CTRL+K"), topbar, true);
-    commandDeckButton->setObjectName(QStringLiteral("commandDeckButton"));
-    connect(commandDeckButton, &QPushButton::clicked, this, [this] { openCommandPalette(); });
-    topbarLayout->addWidget(commandDeckButton);
+    activityBadge_ = new QLabel(QStringLiteral("PULSE · 0"), topbar);
+    activityBadge_->setObjectName(QStringLiteral("statusLabel"));
+    topbarLayout->addWidget(activityBadge_);
     profileSelector_ = new QComboBox(topbar);
     profileSelector_->setObjectName(QStringLiteral("profileSelector"));
     for (size_t index = 0U; index < dak_blackline_profile_count(); ++index) {
@@ -217,6 +218,7 @@ void BlacklineShellWindow::buildUi()
     pages_->addWidget(buildWorkspacesPage());
     pages_->addWidget(buildNotificationsPage());
     pages_->addWidget(buildControlPage());
+    pages_->addWidget(buildActivityPage());
     contentLayout->addWidget(pages_, 1);
 
     auto *dock = new QFrame(content);
@@ -227,7 +229,8 @@ void BlacklineShellWindow::buildUi()
     dockLayout->setSpacing(8);
     const QList<QPair<QString, int>> dockEntries = {
         {QStringLiteral("HOME"), 0}, {QStringLiteral("APPS"), 1}, {QStringLiteral("FILES"), 2},
-        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4}, {QStringLiteral("PULSE"), 9}
+        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4}, {QStringLiteral("CONTROL"), 9},
+        {QStringLiteral("PULSE"), 10}
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
@@ -580,9 +583,9 @@ void BlacklineShellWindow::openCommandPalette()
 bool BlacklineShellWindow::shellContractSatisfied() const
 {
     return pages_ != nullptr
-        && pages_->count() == 10
+        && pages_->count() == 11
         && navigation_ != nullptr
-        && navigation_->buttons().size() == 10
+        && navigation_->buttons().size() == 11
         && profileSelector_ != nullptr
         && commandPaletteShortcut_ != nullptr
         && profileSelector_->count() > 0
@@ -780,7 +783,7 @@ void BlacklineShellWindow::navigateTo(int index)
         QStringLiteral("COMMAND"), QStringLiteral("APPLICATIONS"), QStringLiteral("FILES"),
         QStringLiteral("TERMINAL"), QStringLiteral("SYSTEM"), QStringLiteral("SETTINGS"),
         QStringLiteral("STORE"), QStringLiteral("WORKSPACES"), QStringLiteral("NOTIFICATIONS"),
-        QStringLiteral("CONTROL")
+        QStringLiteral("CONTROL"), QStringLiteral("LIVE PULSE")
     };
     if (pageTitle_ != nullptr) pageTitle_->setText(titles.at(index));
     if (workspaceStatus_ != nullptr) workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
