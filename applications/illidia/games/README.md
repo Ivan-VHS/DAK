@@ -12,7 +12,7 @@ One rising-edge PULSE performs all three original actions at once:
 | OVERDRIVE | Endless three-lane highway, traffic gates, drift timing and automatic forward motion | Moves the car one lane clockwise and opens a short drift window |
 | CIRKUS | Circus canopy, aerial hoops, high/low gates and gravity physics | Reverses gravity and launches the acrobat |
 
-All three hazards spawn together. At each shared gate the game evaluates the orbit target, road lane and circus altitude independently. Each clean system contributes to the same score and tri-combo; any missed system resets the combo and costs one shared life, with at most one life lost per checkpoint. Boss cores appear on every fifth gate and require three radial hits.
+All three hazards spawn together. At each shared gate the game evaluates the orbit target, road lane and circus altitude independently. Each clean system contributes to the same score and tri-combo; any missed system resets the combo and costs one shared life, with at most one life lost per checkpoint. Boss cores appear on every fifth gate and require three radial hits. Clean road gates charge automatic nitro; the racer accelerates every five seconds and records distance. Perfect three-system gates grant a shared shield that can absorb one failed checkpoint.
 
 The player has one shared score, one combo, three lives and one locally saved best. There are no mode-select screens, no separate level transitions and no loadouts. The highway, orbit ring and circus stage are drawn together as one panoramic arena for the full run.
 
