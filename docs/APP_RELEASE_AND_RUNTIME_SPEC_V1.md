@@ -124,6 +124,22 @@ The authoritative DAK shell catalogue is `mora/apps.json`. Catalogue panels are 
 
 The spelling in the inventory is the stable catalogue ID; display names are user-facing. Correct any legacy display-name typo in the catalogue as a separate reviewed change rather than silently changing an ID.
 
+#### Mora Office release treatment
+
+Mora Office is a first-party productivity workbench integrated through the existing Mora native catalogue. Its current release claim is limited to the tested local host surface: UTF-8 TXT/Markdown, bounded CSV and the versioned Mora slide-outline JSON format. PDF opens only through the system viewer. This entry is not a claim of DOCX/XLSX/PPTX compatibility, a full PDF editor, formulas, co-authoring or an independently packaged product.
+
+The full module ownership and feature inventory are maintained in `docs/DUCK_OFFICE_SUITE_V1.md` and the Reaper contract at `domains/office_suite/contract.rpr`. The product stays offline-first. Network sync, hosted AI, telemetry, macros and third-party plugins are not enabled by this integration.
+
+Before the suite can be marked distributable, it must pass the existing application package contract plus:
+- DOCX/ODT, XLSX/ODS, PPTX/ODP and PDF import/export round-trip corpora on each claimed platform;
+- formula, document-layout, slide-rendering, PDF-signature and irreversible-redaction conformance;
+- accessibility and Ukrainian/English localization reviews;
+- crash recovery, autosave, encrypted local storage and backup/restore tests;
+- fuzzing, dependency/license review, SBOM, signed artifacts and update/rollback qualification;
+- documented support window, privacy policy, data migration and security response process.
+
+Applicable format and accessibility baselines: [ECMA-376 / Office Open XML](https://ecma-international.org/publications-and-standards/standards/ecma-376/), [OASIS OpenDocument 1.4](https://www.oasis-open.org/standard/odf/), [ISO 32000-2 / PDF 2.0](https://www.iso.org/standard/75839.html) and [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/). A standards reference is a target, not a conformance assertion.
+
 ### 6.2 Federated workbenches
 
 The DAK repository pins these independent projects as submodules. Their source, licensing, build and release ownership remain in their own repositories; DAK coordinates integration and records exact commit/version references.
@@ -245,20 +261,3 @@ Until those conditions are met, report the application as `specified`, `building
 7. Publish coordinated release manifests pinning all four submodules.
 
 This specification is the shared baseline. Each project must implement its own repository-specific build and tests in separate reviewable changes; no project is considered complete merely because this document exists.
-
-
-### 6.3 Mora Office release treatment
-
-Mora Office is a first-party productivity workbench integrated through the existing Mora native catalogue. Its current release claim is limited to the tested local host surface: UTF-8 TXT/Markdown, bounded CSV and the versioned Mora slide-outline JSON format. PDF opens only through the system viewer. This entry is not a claim of DOCX/XLSX/PPTX compatibility, a full PDF editor, formulas, co-authoring or an independently packaged product.
-
-The full module ownership and feature inventory are maintained in `docs/DUCK_OFFICE_SUITE_V1.md` and the Reaper contract at `domains/office_suite/contract.rpr`. The product stays offline-first. Network sync, hosted AI, telemetry, macros and third-party plugins are not enabled by this integration.
-
-Before the suite can be marked distributable, it must pass the existing application package contract plus:
-- DOCX/ODT, XLSX/ODS, PPTX/ODP and PDF import/export round-trip corpora on each claimed platform;
-- formula, document-layout, slide-rendering, PDF-signature and irreversible-redaction conformance;
-- accessibility and Ukrainian/English localization reviews;
-- crash recovery, autosave, encrypted local storage and backup/restore tests;
-- fuzzing, dependency/license review, SBOM, signed artifacts and update/rollback qualification;
-- documented support window, privacy policy, data migration and security response process.
-
-Applicable format and accessibility baselines: [ECMA-376 / Office Open XML](https://ecma-international.org/publications-and-standards/standards/ecma-376/), [OASIS OpenDocument 1.4](https://www.oasis-open.org/standard/odf/), [ISO 32000-2 / PDF 2.0](https://www.iso.org/standard/75839.html) and [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/). A standards reference is a target, not a conformance assertion.
