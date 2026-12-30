@@ -6,6 +6,9 @@
 
 <h1 align="center">DAK — One System. Clear Boundaries.</h1>
 
+> **Shared style canon:** [Ivan-VHS / Infernal Systems](IVAN_VHS_STYLE_MANIFESTO.md) · [AI context](SYSTEM_CONTEXT.prompt)
+
+
 <p align="center">
   <strong>An experimental x86_64 operating-system project built around a verifiable native core, explicit trust boundaries and one coherent desktop experience.</strong>
 </p>
