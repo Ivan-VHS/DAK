@@ -275,7 +275,7 @@ int main(void)
     }
 
     if (!test_initramfs_file_read()) {
-        fputs("bounded initramfs file read failed\\n", stderr);
+        fputs("bounded initramfs file read failed\n", stderr);
         return 1;
     }
 

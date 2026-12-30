@@ -312,7 +312,7 @@
       "name": "Duck Deployment Center",
       "category": "system",
       "panel": "native:deployment-center",
-      "visibility": "internal",
+      "visibility": "primary",
       "execution_surface": "native-host-panel",
       "maturity": "native_host_deployment_and_firmware_panel",
       "data_policy": "local_read_only_inventory; explicit_one_shot_uefi_bootnext; existing_installer_only"
