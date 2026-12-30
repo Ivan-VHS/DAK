@@ -154,3 +154,23 @@ This v1 retrieval layer is lexical/full-text BM25, not dense-vector semantic sea
 ## Local model inventory and hardware diagnostics
 
 `agent/offline_model_manager.py` scans only existing GGUF weights, writes a SHA-256-pinned catalog with `license_accepted=false`, verifies each reviewed local model through the host's strict admission gate, and reports CPU/RAM plus optional local `nvidia-smi` data. It does not download packages, models or drivers, load the weights, or change system firewall settings. Review every model licence and explicitly accept it before model admission.
+
+
+## Offline speech and OCR adapters
+
+`agent/offline_media_tools.py` adds local-only ASR, TTS and OCR:
+
+- ASR uses a preinstalled `faster-whisper` runtime and a complete local Whisper model directory. It passes `local_files_only=True`, defaults to CPU and allows CUDA only when that local runtime supports it.
+- TTS invokes an already-installed Piper executable with a local ONNX voice and its `.onnx.json` sidecar. It uses an argument vector, `shell=False`, a timeout and an offline process environment.
+- OCR invokes an already-installed Tesseract executable with already-installed language data. There is no language-pack download.
+- Audio/image input and output paths are local regular files. Model paths and sidecars must already exist. Symlink inputs and outputs are rejected.
+
+Examples:
+
+~~~sh
+python agent/offline_media_tools.py asr --audio ./voice.wav --model-dir ./models/whisper-small --language uk
+python agent/offline_media_tools.py tts --text "Offline speech." --model ./models/piper/uk_UA-voice.onnx --output ./speech.wav
+python agent/offline_media_tools.py ocr --image ./scan.png --languages eng+ukr
+~~~
+
+The repository does not bundle voice/ASR model weights, Piper, Tesseract, tokenizer files or language packs. Install dependencies and assets from an operator-managed offline wheelhouse/media library. Missing assets fail closed; there is no download or cloud fallback.
