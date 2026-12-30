@@ -341,10 +341,12 @@ install(FILES
     kernel/duck_core.rpr
     kernel/duck_storage.rpr
     kernel/duck_net.rpr
+    kernel/duck_nocturne_codex.rpr
     DESTINATION share/duck/reaper/system
 )
 install(FILES
     catalogs/duck-three-system-programs.v1.json
+    catalogs/dak-nocturne-codex.v1.json
     DESTINATION share/duck/catalogs
 )
 
