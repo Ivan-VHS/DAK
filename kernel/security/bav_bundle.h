@@ -22,6 +22,7 @@ typedef enum dak_bav_rule_kind {
 } dak_bav_rule_kind;
 
 typedef enum dak_bav_rule_verdict {
+    DAK_BAV_RULE_NO_MATCH = 0u,
     DAK_BAV_RULE_SUSPICIOUS = 1u,
     DAK_BAV_RULE_MALICIOUS = 2u
 } dak_bav_rule_verdict;
