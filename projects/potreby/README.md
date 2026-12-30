@@ -157,3 +157,13 @@ The playable arena reads each fighter's own `signature_input` and `desperation_i
 
 A root-scoped service worker caches only the Potreby launcher, Fighter Lab, manifest/icon, canonical fighter/arena/arsenal/asset data and the fifteen SVG atlases. It does not cache or intercept unrelated DAK resources. A local HTTP(S) host is required for the first load and service-worker installation; after the cache is warm, the game can be relaunched offline on the same origin.
 
+Potreby now consumes more than the HopeYouRise CPU policy: the native C17 HYR world runtime, fixed-step accumulator, generation-checked entities, Q16.16 transforms, AABB broad-phase, canonical world hash, ARGB software fallback renderer, nearest-neighbour sprite-atlas renderer and deterministic animation clip player.
+
+The separate `dak_potreby_hyr_engine` target projects the two authoritative Potreby fighters into a HYR world for clock budgeting, diagnostics and rendering. Potreby remains the combat authority; HYR collision pairs are broad-phase evidence only and never confirm hits or apply damage.
+
+See [HopeYouRise engine integration](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md). Build and test both HYR targets with `dak_potreby_hyr_ai_tests` and `dak_potreby_hyr_engine_tests`.
+
+
+## Gameplay RPR Pack v1
+
+New Reaper policies for HopeYouRise action admission, AXIS-7/LOOM-3 semantic animation clips and local replay validation are documented in docs/GAMEPLAY_RPR_PACK_V1.md. Potreby remains the sole combat/world authority and remains offline-only.
