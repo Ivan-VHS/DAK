@@ -1,85 +1,96 @@
 {
   "schema": "dak.system-center.v1",
-  "version": 1,
+  "version": 2,
   "application": {
     "id": "system-tools",
-    "name": "DAK System Center",
+    "name": "Duck OneCore",
     "surface": "Mora native application",
     "native_action": "system-center",
     "binary": "dak-desktop",
-    "process_model": "in-process system panel within Mora host executable",
+    "process_model": "one native system application with in-process nested domains",
     "release_class": "host-native-desktop"
   },
   "modules": [
     {
-      "id": "reaper-flow-studio",
-      "label": "Reaper Flow Studio",
-      "section": "Flow",
-      "backend": "federated Reaper workbench launcher",
-      "status": "conditional-on-installed-package"
-    },
-    {
-      "id": "pytyliki-hardware-sentinel",
-      "label": "Pytyliki Hardware Sentinel",
-      "section": "Hardware",
-      "backend": "DAK native hardware panel",
-      "status": "implemented-host-adapter"
-    },
-    {
-      "id": "noi-sovereign-viewer",
-      "label": "Noi Sovereign Viewer",
-      "section": "Media",
-      "backend": "DAK audio endpoint panel; optional Noi provider",
-      "status": "partial-noi-package-not-in-root"
-    },
-    {
-      "id": "oplague-device-mapper",
-      "label": "OPlague Device Mapper",
-      "section": "Devices",
-      "backend": "DAK native driver inventory panel",
-      "status": "implemented-host-adapter"
-    },
-    {
-      "id": "sam-merge-engine",
-      "label": "SAM Merge Engine",
-      "section": "Merge",
-      "backend": "federated SAM runtime",
-      "status": "blocked-runtime-not-federated"
-    },
-    {
-      "id": "kaskad-resource-orchestrator",
-      "label": "Kaskad Resource Orchestrator",
-      "section": "Resources",
-      "backend": "read-only host resource snapshot",
-      "status": "advisory-no-kernel-scheduler-control"
-    },
-    {
-      "id": "builder-upt-deployer",
-      "label": "Builder-UPT Deployer",
-      "section": "Packages",
-      "backend": "DAK transactional package store",
-      "status": "implemented-sha256-local-package-store"
-    },
-    {
-      "id": "dind-isolation-core",
-      "label": "DIND Isolation Core",
-      "section": "Isolation",
-      "backend": "DAK Bubblewrap sandbox runner",
-      "status": "linux-only-capability-gated"
-    },
-    {
-      "id": "potreby-system-analytics",
-      "label": "Potreby System Analytics",
-      "section": "Analytics",
-      "backend": "read-only Qt host observations",
-      "status": "implemented-host-snapshot"
-    },
-    {
-      "id": "kungen-shell-launcher",
-      "label": "Kungen Shell & Launcher",
-      "section": "Mora",
-      "backend": "Mora native desktop shell",
-      "status": "implemented-shell-integration"
+      "id": "onecore",
+      "label": "Duck OneCore",
+      "section": "Root",
+      "backend": "native OneCore catalogue federation and nested system domains",
+      "status": "single-top-level-entry",
+      "catalog_manifest": "system/onecore/catalogs.v1.json",
+      "root_entry_count": 1,
+      "domains": [
+        {
+          "id": "reaper-flow-studio",
+          "label": "Reaper Flow Studio",
+          "section": "Flow",
+          "backend": "federated Reaper workbench launcher",
+          "status": "conditional-on-installed-package"
+        },
+        {
+          "id": "pytyliki-hardware-sentinel",
+          "label": "Pytyliki Hardware Sentinel",
+          "section": "Hardware",
+          "backend": "DAK native hardware panel",
+          "status": "implemented-host-adapter"
+        },
+        {
+          "id": "noi-sovereign-viewer",
+          "label": "Noi Sovereign Viewer",
+          "section": "Media",
+          "backend": "DAK audio endpoint panel; optional Noi provider",
+          "status": "partial-noi-package-not-in-root"
+        },
+        {
+          "id": "oplague-device-mapper",
+          "label": "OPlague Device Mapper",
+          "section": "Devices",
+          "backend": "DAK native driver inventory panel",
+          "status": "implemented-host-adapter"
+        },
+        {
+          "id": "sam-merge-engine",
+          "label": "SAM Merge Engine",
+          "section": "Merge",
+          "backend": "federated SAM runtime",
+          "status": "blocked-runtime-not-federated"
+        },
+        {
+          "id": "kaskad-resource-orchestrator",
+          "label": "Kaskad Resource Orchestrator",
+          "section": "Resources",
+          "backend": "read-only host resource snapshot",
+          "status": "advisory-no-kernel-scheduler-control"
+        },
+        {
+          "id": "builder-upt-deployer",
+          "label": "Builder-UPT Deployer",
+          "section": "Packages",
+          "backend": "DAK transactional package store",
+          "status": "implemented-sha256-local-package-store"
+        },
+        {
+          "id": "dind-isolation-core",
+          "label": "DIND Isolation Core",
+          "section": "Isolation",
+          "backend": "DAK Bubblewrap sandbox runner",
+          "status": "linux-only-capability-gated"
+        },
+        {
+          "id": "potreby-system-analytics",
+          "label": "Potreby System Analytics",
+          "section": "Analytics",
+          "backend": "read-only Qt host observations",
+          "status": "implemented-host-snapshot"
+        },
+        {
+          "id": "kungen-shell-launcher",
+          "label": "Kungen Shell & Launcher",
+          "section": "Mora",
+          "backend": "Mora native desktop shell",
+          "status": "implemented-shell-integration"
+        }
+      ]
     }
   ],
   "security": {
@@ -96,12 +107,13 @@
     "project": "desktop-native",
     "target": "dak-desktop",
     "tests": [
+      "native-onecore-catalog-federation",
       "native-desktop-catalog",
       "native-file-workbench-safety",
       "native-hardware-adapters"
     ],
     "archive": "DAK-Native-Desktop-Windows-x64.zip",
-    "classification": "Windows x64 host-native Mora package; not DAK ring-3 native executable",
+    "classification": "Windows x64 host-native Mora package; not Duck ring-3 native executable",
     "workflow": ".github/workflows/native-desktop.yml",
     "artifact": "ivhs-dak-native-desktop-windows-x64"
   }
