@@ -902,6 +902,8 @@ add_library(dak_bav_kernel_enforcement STATIC
     kernel/security/bav_bundle.h
     kernel/security/bav_file_guard.c
     kernel/security/bav_file_guard.h
+    kernel/security/bav_file_events.c
+    kernel/security/bav_file_events.h
 )
 target_include_directories(dak_bav_kernel_enforcement PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
