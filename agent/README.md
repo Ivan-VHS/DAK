@@ -21,13 +21,20 @@ Linux snapshot collection reads sysfs/procfs/DMI/EFI where available. It does no
 Reports are local JSON files. Do not upload them publicly without reviewing them; hardware identifiers and machine details can be sensitive.
 
 
-## Neuro code improvement
+## Neuro code improvement — offline-only
 
-The optional developer-side AI reviewer is separate from the hardware agent. Build the DAK C11 admission library first, then configure `DAK_NEURO_ENDPOINT`, `DAK_NEURO_MODEL` and `DAK_NEURO_API_KEY` before running:
+The reviewer now uses the DAK local GGUF host. It does not accept provider API keys or non-loopback endpoints.
+
+1. Install `llama-cpp-python` only from an operator-provided offline wheelhouse.
+2. Place a GGUF model under the local model root and register it in `agent/models/catalog.local.json`, with its real SHA-256, context limit and reviewed licence.
+3. Start `python agent/offline_ai_host.py --catalog agent/models/catalog.local.json --model <local-model-id> serve`.
+4. Set `DAK_NEURO_MODEL` to that exact catalog id, then run:
 
 ```powershell
 python agent/neuro_improve.py propose --root . --base-ref origin/main --output build/neuro/neuro-proposal.json
 python agent/neuro_improve.py apply --root . --proposal build/neuro/neuro-proposal.json --confirm-sha256 <exact-patch-sha256>
 ```
 
-Review findings and the patch before applying. The tool cannot execute model-generated commands or make changes in protected kernel, boot, ABI, driver or CI areas.
+The endpoint defaults to `http://127.0.0.1:8765/v1/chat/completions`; an override must use numeric loopback HTTP. The model may return findings and a patch, but cannot execute commands, write files directly, approve a review or merge. The native admission gate and exact patch-hash confirmation remain mandatory.
+
+See [Offline AI Fabric v1](../docs/OFFLINE_AI_FABRIC_V1.md) for model setup, the local API and the limits of the network-isolation guarantee.
