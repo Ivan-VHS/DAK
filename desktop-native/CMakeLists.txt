@@ -251,7 +251,7 @@ else()
     target_compile_options(dak-desktop PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-option(DAK_BUILD_BROWSER "Build the standalone Mora Browser when Qt WebEngine is available" ON)
+option(DAK_BUILD_BROWSER "Build Glassinecracks when Qt WebEngine is available" ON)
 if(DAK_BUILD_BROWSER)
     find_package(Qt6 6.4 QUIET COMPONENTS WebEngineWidgets)
     if(TARGET Qt6::WebEngineWidgets)
