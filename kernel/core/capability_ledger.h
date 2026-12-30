@@ -43,7 +43,9 @@ typedef enum dak_capability_resource_type {
     DAK_RESOURCE_AUDIO = 13u,
     DAK_RESOURCE_NETWORK = 14u,
     DAK_RESOURCE_POWER = 15u,
-    DAK_RESOURCE_EVENT_STREAM = 16u
+    DAK_RESOURCE_EVENT_STREAM = 16u,
+    DAK_RESOURCE_PLATFORM_INFO = 17u,
+    DAK_RESOURCE_TYPE_MAX = DAK_RESOURCE_PLATFORM_INFO
 } dak_capability_resource_type;
 
 typedef struct dak_capability_principal {
