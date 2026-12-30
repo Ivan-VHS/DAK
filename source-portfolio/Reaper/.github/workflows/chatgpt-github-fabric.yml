@@ -1,10 +1,10 @@
-name: ChatGPT × GitHub Fabric
+name: VHS Agent × GitHub Fabric
 
 on:
   workflow_call:
     inputs:
       profile_path:
-        description: Repository-local ChatGPT/GitHub capability profile.
+        description: Repository-local VHS Agent/GitHub capability profile.
         required: true
         type: string
       model:
@@ -24,7 +24,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: chatgpt-github-fabric-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.head_sha || github.ref }}
+  group: vhs-agent-github-fabric-${{ github.repository }}-${{ github.event.pull_request.number || github.event.issue.number || github.event.workflow_run.head_sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -49,14 +49,14 @@ jobs:
         if: ${{ env.OPENAI_API_KEY == '' }}
         run: |
           {
-            echo "## ChatGPT × GitHub Fabric"
+            echo "## VHS Agent × GitHub Fabric"
             echo ""
             echo "The repository integration is installed, but no OpenAI API key is configured."
             echo "Add OPENAI_API_KEY as an Actions secret (repository or organization scope) to activate model analysis."
             echo "No key is read from source files, issue text, pull requests, or workflow artifacts."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Analyze repository event with ChatGPT
+      - name: Analyze repository event with VHS Agent
         if: ${{ env.OPENAI_API_KEY != '' }}
         shell: bash
         run: |
@@ -70,9 +70,9 @@ jobs:
           }
 
           profile_response="$(api "$API_ROOT/repos/$GITHUB_REPOSITORY/contents/$PROFILE_PATH?ref=$PROFILE_REF")"
-          printf '%s' "$profile_response" | jq -er '.content' | tr -d '\n' | base64 --decode > "$RUNNER_TEMP/cghf-profile.json"
+          printf '%s' "$profile_response" | jq -er '.content' | tr -d '\n' | base64 --decode > "$RUNNER_TEMP/vagf-profile.json"
           jq -e '
-            .schema == "vhs.chatgpt-github-profile.v1" and
+            .schema == "vhs.agent-github-profile.v1" and
             (.repository | type == "string") and
             (.domain | type == "string") and
             (.modules | type == "array" and length > 0) and
@@ -80,22 +80,22 @@ jobs:
             (.allowed_actions | type == "array") and
             (.denied_actions | type == "array") and
             (.domain_guidance | type == "string")
-          ' "$RUNNER_TEMP/cghf-profile.json" >/dev/null
+          ' "$RUNNER_TEMP/vagf-profile.json" >/dev/null
 
           require_action() {
             jq -e --arg action "$1" '
               (.allowed_actions | index($action)) != null and
               (.denied_actions | index($action)) == null
-            ' "$RUNNER_TEMP/cghf-profile.json" >/dev/null
+            ' "$RUNNER_TEMP/vagf-profile.json" >/dev/null
           }
 
           event="$GITHUB_EVENT_NAME"
-          if ! jq -e --arg event "$event" '.triggers | index($event) != null' "$RUNNER_TEMP/cghf-profile.json" >/dev/null; then
+          if ! jq -e --arg event "$event" '.triggers | index($event) != null' "$RUNNER_TEMP/vagf-profile.json" >/dev/null; then
             echo "Profile does not admit event: $event"
             exit 0
           fi
           require_action "read.repository"
-          profile="$(jq -c '{repository,domain,modules,allowed_actions,denied_actions,domain_guidance}' "$RUNNER_TEMP/cghf-profile.json")"
+          profile="$(jq -c '{repository,domain,modules,allowed_actions,denied_actions,domain_guidance}' "$RUNNER_TEMP/vagf-profile.json")"
           event_data="$(cat "$GITHUB_EVENT_PATH")"
           issue_number=""
           context=""
@@ -136,7 +136,7 @@ jobs:
             workflow_run)
               require_action "read.workflow_runs"
               run_name="$(jq -r '.workflow_run.name // ""' <<< "$event_data")"
-              if [[ "$run_name" == "ChatGPT x GitHub Fabric"* ]]; then
+              if [[ "$run_name" == "VHS Agent x GitHub Fabric"* ]]; then
                 echo "Assistant workflow run ignored to prevent recursive dispatch."
                 exit 0
               fi
@@ -165,7 +165,7 @@ jobs:
               }')"
               if [[ "$(jq '[.open_pull_requests[],.open_issues[]] | length' <<< "$context")" == "0" ]]; then
                 {
-                  echo "## ChatGPT × GitHub Fabric"
+                  echo "## VHS Agent × GitHub Fabric"
                   echo ""
                   echo "No open pull requests or issues were found. No model request was made."
                 } >> "$GITHUB_STEP_SUMMARY"
@@ -194,13 +194,13 @@ jobs:
             https://api.openai.com/v1/chat/completions \
             --data "$request")"
           answer="$(jq -er '.choices[0].message.content | strings | select(length > 0)' <<< "$response")"
-          marker="<!-- chatgpt-github-fabric:v1 -->"
-          report="$marker"$'\n'"## ChatGPT × GitHub Fabric"$'\n\n'"$answer"$'\n\n'"_Read-only advisory. No source files, branches, merge settings, or secrets were changed._"
+          marker="<!-- vhs-agent-github-fabric:v1 -->"
+          report="$marker"$'\n'"## VHS Agent × GitHub Fabric"$'\n\n'"$answer"$'\n\n'"_Read-only advisory. No source files, branches, merge settings, or secrets were changed._"
 
           if [[ -n "$issue_number" ]] && jq -e --arg action "write.issue_comment" '
             (.allowed_actions | index($action)) != null and
             (.denied_actions | index($action)) == null
-          ' "$RUNNER_TEMP/cghf-profile.json" >/dev/null; then
+          ' "$RUNNER_TEMP/vagf-profile.json" >/dev/null; then
             comments="$(api "$API_ROOT/repos/$GITHUB_REPOSITORY/issues/$issue_number/comments?per_page=100")"
             comment_id="$(jq -r --arg marker "$marker" '[.[] | select((.body // "") | contains($marker))][0].id // empty' <<< "$comments")"
             body="$(jq -n --arg body "$report" '{body:$body}')"
@@ -223,9 +223,9 @@ jobs:
             if jq -e --arg action "write.step_summary" '
               (.allowed_actions | index($action)) != null and
               (.denied_actions | index($action)) == null
-            ' "$RUNNER_TEMP/cghf-profile.json" >/dev/null; then
+            ' "$RUNNER_TEMP/vagf-profile.json" >/dev/null; then
               {
-                echo "## ChatGPT × GitHub Fabric"
+                echo "## VHS Agent × GitHub Fabric"
                 echo ""
                 printf '%s\\n' "$answer"
               } >> "$GITHUB_STEP_SUMMARY"
