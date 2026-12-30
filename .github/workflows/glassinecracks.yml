@@ -51,7 +51,11 @@ jobs:
             qt6-base-dev \
             qt6-declarative-dev \
             qt6-webengine-dev \
-            qt6-webengine-dev-tools
+            qt6-webengine-dev-tools \
+            qt6-qpa-plugins \
+            libgl1 \
+            libxkbcommon-x11-0 \
+            libxcb-cursor0
 
       - name: Configure Glassinecracks and native desktop dependencies
         run: |
