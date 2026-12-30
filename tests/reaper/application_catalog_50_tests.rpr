@@ -5,13 +5,17 @@ import "../../applications/runtime.rpr" as apps
 import "../../applications/domain_contracts.rpr" as domains
 import "../../applications/workflows.rpr" as workflows
 
-assert(apps["app_count"]() == 50, "canonical Reaper runtime registers fifty applications")
-assert(apps["catalog_valid"](), "all fifty descriptors have unique canonical identities")
+assert(apps["app_count"]() == 51, "canonical Reaper runtime registers fifty-one applications")
+assert(apps["catalog_valid"](), "all fifty-one descriptors have unique canonical identities")
 assert(apps["find_app"]("dak.news") != [], "News is a registered system application")
 assert(apps["find_app"]("seamvault") != [], "Seamvault is a registered application")
 assert(apps["find_app"]("beelzebub-av") != [], "Beelzebub AV is a registered application")
 assert(apps["find_app"]("jora") != [], "Jora is a registered application")
 assert(apps["find_app"]("potreby") != [], "Potreby is a registered application")
+assert(apps["find_app"]("mora-office") != [], "Mora Office is a registered application")
+assert(apps["capability_declared"]("mora-office", "files.read.selected"), "Mora Office declares selected-file read capability")
+assert(apps["capability_declared"]("mora-office", "documents.export"), "Mora Office declares document export capability")
+assert(apps["operation_declared"]("mora-office", "export"), "Mora Office declares export operation")
 
 assert(apps["resolve_app_id"]("settings") == "dak.settings", "legacy Settings ID resolves to canonical identity")
 assert(apps["resolve_app_id"]("sys-settings") == "dak.settings", "system settings alias resolves to canonical identity")
