@@ -1,6 +1,4 @@
-# Duck
-
-> **Experience system:** [IVHS Design System 2027](https://github.com/Ivan-VHS/Reaper/blob/chore/ivhs-experience-system-2026-12/docs/IVHS_DESIGN_SYSTEM_2027.md) · [Local product profile](docs/IVHS_EXPERIENCE_PROFILE.md)
+# Duck — experimental x86_64 operating-system foundation
 
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 > **Unified experience:** [IVHS Unified Experience 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_UNIFIED_EXPERIENCE_2027.md)
@@ -15,7 +13,9 @@
 
 DAK brings the low-level system foundation and the user-facing desktop into one OS project. The repository contains C11 boot and kernel foundations, memory and subsystem contracts, native services and drivers, application integration, and the Mora desktop shell.
 
-![Duck — Boot Deck](docs/uiux/hero.svg)
+![DUCK — visual concept board](docs/uiux/concept-board.svg)
+
+> **Visual concept:** [Open board](docs/uiux/concept-board.svg) · [Refresh specification](docs/uiux/CONCEPT_REFRESH_2026.md) — concept reference, not a live build screenshot.
 
 - Boot metadata, kernel invariants and subsystem registration.
 - C11 foundation libraries for memory allocation, interrupt descriptors and system interfaces.
@@ -41,7 +41,7 @@ Requirements: CMake 3.21 or newer and a C11 compiler.
 
 [**GitHub Releases — no Duck Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
 
-The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable Duck operating system. The Qt host desktop is a source-controlled host application, not a kernel-native Duck desktop session.
+The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable Duck desktop operating system. The Qt host desktop is a source-controlled host application, not a Duck kernel desktop session.
 
 
 ## System surfaces
@@ -59,7 +59,7 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 
 ## Canonical product identity
 
-The operating system's only product name is **Duck**. See [Duck Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
+The operating system's only product name is **Duck**. See [Duck Product Identity v2](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
 
 ## Architecture
 

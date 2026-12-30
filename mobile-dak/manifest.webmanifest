@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Duck Anthem",
-  "short_name": "Anthem",
-  "description": "Duck OS mobile shell — black and yellow edition",
-  "start_url": "./index.html",
+  "name": "Duck ANTHEM",
+  "short_name": "Duck",
+  "description": "Duck ANTHEM touch-first mobile shell",
+  "start_url": "./blackline.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
