@@ -205,7 +205,7 @@ bool OneCoreCatalog::load(const QString &repositoryRoot,
         || !requiredString(application, QStringLiteral("name"),
                            &snapshot->applicationName, error)
         || !requiredString(application, QStringLiteral("entrypoint"),
-                           &snapshot->description, error)) {
+                           &snapshot->entrypoint, error)) {
         snapshot->error = *error;
         return false;
     }
