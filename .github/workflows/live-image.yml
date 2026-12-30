@@ -18,10 +18,10 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Check out DuckOS
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Check out the pinned Reaper runtime
         if: inputs.include_reaper
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
           ref: b7c11257bef2f1cb9b2d75bfd0896774665ba301

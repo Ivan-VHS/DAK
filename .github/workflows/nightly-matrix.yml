@@ -24,7 +24,7 @@ jobs:
         vcpus: [1, 2]
     steps:
       - name: Checkout DAK and pinned source dependencies
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
           persist-credentials: false

@@ -34,7 +34,7 @@ jobs:
         os: [ubuntu-24.04, windows-2025, macos-15]
     steps:
       - name: Check out DAK
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configure native deterministic core
         shell: bash

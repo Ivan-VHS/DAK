@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out the exact revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -76,7 +76,7 @@ jobs:
       contents: write
     steps:
       - name: Check out main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
