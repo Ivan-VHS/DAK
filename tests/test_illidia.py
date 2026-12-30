@@ -122,6 +122,27 @@ class IllidiaTests(unittest.TestCase):
         self.assertEqual(calls[0][1]["env"]["WINEPREFIX"], str(self.library_path.parent / "compatdata" / "sample"))
         self.assertEqual(illidia.inspect_game("sample", self.library_path)["trust"], "approved-digest")
 
+    def test_redacted_report_hides_posix_windows_and_runtime_paths(self) -> None:
+        payload = {
+            "binary": {"path": "/home/alice/Games/Fighter/game.exe"},
+            "runtime": {"command": [r"C:\\Users\\alice\\Wine\\bin\\wine64"]},
+            "launch": {
+                "environment": {
+                    "WINEPREFIX": "/home/alice/.local/share/illidia/compatdata/fighter",
+                    "MODE": "game",
+                }
+            },
+            "other_path": "/opt/dak/runtime/tool",
+        }
+
+        redacted = illidia._redact_report_paths(payload)
+
+        self.assertEqual(redacted["binary"]["path"], "game.exe")
+        self.assertEqual(redacted["runtime"]["command"][0], "wine64")
+        self.assertEqual(redacted["launch"]["environment"]["WINEPREFIX"], "fighter")
+        self.assertEqual(redacted["launch"]["environment"]["MODE"], "game")
+        self.assertEqual(redacted["other_path"], "tool")
+
     def test_native_linux_host_launches_elf_with_literal_argv(self) -> None:
         binary = self.make_elf(self.root / "native-game")
         illidia.add_game(binary, name="Native Game", library_path=self.library_path)
