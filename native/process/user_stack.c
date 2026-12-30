@@ -37,7 +37,11 @@ static bool environment_key_valid(const char *value, size_t length)
 
 static void write_u64(uint8_t *destination, uint64_t value)
 {
-    memcpy(destination, &value, sizeof(value));
+    size_t index;
+    for (index = 0u; index < sizeof(value); ++index) {
+        destination[index] = (uint8_t)(value & UINT64_C(0xff));
+        value >>= 8u;
+    }
 }
 
 static dak_user_stack_status measure_strings(
@@ -114,6 +118,7 @@ dak_user_stack_status dak_user_stack_build_v1(
         return DAK_USER_STACK_LIMIT;
     }
     if (stack_virtual_base < DAK_ELF64_USER_MIN ||
+        stack_virtual_base >= DAK_ELF64_USER_MAX ||
         (uint64_t)stack_bytes > DAK_ELF64_USER_MAX - stack_virtual_base) {
         return DAK_USER_STACK_RANGE;
     }
