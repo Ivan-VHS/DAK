@@ -869,11 +869,36 @@ else()
     )
 endif()
 
+# A SHA-256 and detached-signature verification boundary used by BAV. The
+# kernel supplies memory primitives through DAK_CRYPTO_FREESTANDING; an
+# Ed25519-capable trusted provider must still be configured at runtime.
+add_library(dak_crypto_fabric STATIC
+    foundation/crypto_fabric.c
+    foundation/crypto_fabric.h
+)
+target_include_directories(dak_crypto_fabric PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_crypto_fabric PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_crypto_fabric PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_crypto_fabric PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 # BAV's process-scoped kernel firewall broker keeps raw Capability Ledger
 # handles inside the kernel and binds every mutation to pid + generation.
 add_library(dak_bav_kernel_enforcement STATIC
     kernel/security/bav_kernel_broker.c
     kernel/security/bav_kernel_broker.h
+    kernel/security/bav_bundle.c
+    kernel/security/bav_bundle.h
 )
 target_include_directories(dak_bav_kernel_enforcement PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
@@ -882,6 +907,7 @@ target_include_directories(dak_bav_kernel_enforcement PUBLIC
 target_link_libraries(dak_bav_kernel_enforcement PUBLIC
     dak_kernel_net
     dak_capability_ledger
+    dak_crypto_fabric
 )
 set_target_properties(dak_bav_kernel_enforcement PROPERTIES
     C_STANDARD 11
