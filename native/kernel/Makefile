@@ -27,7 +27,8 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/bav-kernel-broker.o $(BUILD_DIR)/crypto-fabric.o \
 	$(BUILD_DIR)/bav-bundle.o $(BUILD_DIR)/bav-file-guard.o \
 	$(BUILD_DIR)/bav-file-events.o $(BUILD_DIR)/duckos-memory.o $(BUILD_DIR)/duckos-heap.o \
-	$(BUILD_DIR)/duckos-process.o $(BUILD_DIR)/duckos-vfs.o $(BUILD_DIR)/duckos-serial.o
+	$(BUILD_DIR)/duckos-process.o $(BUILD_DIR)/duckos-vfs.o $(BUILD_DIR)/duckos-serial.o \
+	$(BUILD_DIR)/page-ownership.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
@@ -61,16 +62,16 @@ $(BUILD_DIR)/udp-sockets.o: ../../kernel/net/udp_sockets.c ../../kernel/net/udp_
 $(BUILD_DIR)/firewall.o: ../../kernel/net/firewall.c ../../kernel/net/firewall.h ../../kernel/net/netstack.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(BUILD_DIR)/firewall-control.o: ../../kernel/net/firewall_control.c ../../kernel/net/firewall_control.h ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
+$(BUILD_DIR)/firewall-control.o: ../../kernel/net/firewall_control.c ../../kernel/net/firewall_control.h ../../kernel/core/capability_ledger.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(BUILD_DIR)/firewall-system.o: ../../kernel/net/firewall_system.c ../../kernel/net/firewall_system.h ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
+$(BUILD_DIR)/firewall-system.o: ../../kernel/net/firewall_system.c ../../kernel/net/firewall_system.h ../../kernel/core/capability_ledger.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/capability-ledger.o: ../../kernel/core/capability_ledger.c ../../kernel/core/capability_ledger.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(BUILD_DIR)/bav-kernel-broker.o: ../../kernel/security/bav_kernel_broker.c ../../kernel/security/bav_kernel_broker.h ../../kernel/net/firewall_control.h ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
+$(BUILD_DIR)/bav-kernel-broker.o: ../../kernel/security/bav_kernel_broker.c ../../kernel/security/bav_kernel_broker.h ../../kernel/net/firewall_control.h ../../kernel/core/capability_ledger.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/crypto-fabric.o: ../../foundation/crypto_fabric.c ../../foundation/crypto_fabric.h | $(BUILD_DIR)
@@ -98,6 +99,9 @@ $(BUILD_DIR)/duckos-vfs.o: ../../kernel/src/vfs.c ../../kernel/include/duckos/ke
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/duckos-serial.o: ../../kernel/src/serial.c ../../kernel/include/duckos/kernel.h ../../kernel/include/duckos/arch_x86_64.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/page-ownership.o: ../../kernel/core/page_ownership.c ../../kernel/core/page_ownership.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/memory.o: src/memory.c include/runtime_memory.h | $(BUILD_DIR)
