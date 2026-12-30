@@ -21,7 +21,7 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o \
 	$(BUILD_DIR)/cycle-sentinel.o $(BUILD_DIR)/desktop-core.o \
 	$(BUILD_DIR)/resource-governor.o \
-	$(BUILD_DIR)/netstack.o $(BUILD_DIR)/udp-sockets.o \
+	$(BUILD_DIR)/netstack.o $(BUILD_DIR)/netstack-ipv6.o $(BUILD_DIR)/udp-sockets.o \\
 	$(BUILD_DIR)/firewall.o $(BUILD_DIR)/firewall-control.o \
 	$(BUILD_DIR)/firewall-system.o $(BUILD_DIR)/capability-ledger.o
 
@@ -77,6 +77,9 @@ $(BUILD_DIR)/desktop-core.o: ../../kernel/core/desktop_core.c ../../kernel/core/
 
 
 $(BUILD_DIR)/netstack.o: ../../kernel/net/netstack.c ../../kernel/net/netstack.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/netstack-ipv6.o: ../../kernel/net/netstack_ipv6.c ../../kernel/net/netstack.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/heap.o: ../../kernel/src/heap.c ../../kernel/include/duckos/kernel.h | $(BUILD_DIR)
