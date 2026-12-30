@@ -1,0 +1,95 @@
+{
+  "schema": "duck.system-program-target.v1",
+  "version": "1.0.0",
+  "product": "Duck",
+  "target_program_count": 56783,
+  "counting_rule": "Count only distinct, useful, independently identifiable programs with implementation source, contracts, tests, reproducible build artifacts, and a declared installation owner. Do not count catalog rows, aliases, wrappers, or placeholder files as programs.",
+  "current_delivery": {
+    "integration_contract": "integrations/pytyliki/duck-system-primitives.v1.json",
+    "source_repository": "Ivan-VHS/Pytyliki",
+    "source_branch": "feat/duck-system-primitives-v1",
+    "source_path": "examples/function-first/duck_system_primitives.ptl",
+    "source_module": "duck.system.primitives",
+    "source_function_count": 16,
+    "source_functions_counted_as_programs": 0,
+    "source_validation": "pending_pull_request_ci",
+    "machine_code_objects": 0,
+    "executable_programs": 0,
+    "programs_installed_into_duck": 0,
+    "native_source_commit": "9fa12b9d82912ef42e8248b4d3e95dce9f65fc5d",
+    "frontend_build_commit": "f4a5485463c55bb571045156c098514dd4b1566a",
+    "codegen_tool": "pytyliki-dabi64-compile",
+    "codegen_fixtures": [
+      "return_first",
+      "return_second"
+    ],
+    "codegen_status": "pending_pull_request_ci",
+    "codegen_scope": "pure i64 identity functions only; DABI64-marked ELF64 ET_REL",
+    "linked_programs": 0,
+    "abi_layout_test": "dak-pytyliki-dabi64-v1-layout-contract",
+    "elf_loader_admission": "Duck user-process loader now has strict DABI64 OSABI/PT_NOTE validation; CI pending"
+  },
+  "program_domains": [
+    "boot_and_platform",
+    "kernel_core_and_syscalls",
+    "physical_and_virtual_memory",
+    "processor_isa_topology_and_scheduling",
+    "processes_threads_and_lifecycle",
+    "ipc_and_service_discovery",
+    "vfs_filesystems_and_storage",
+    "networking_and_protocols",
+    "device_discovery_and_driver_contracts",
+    "security_capabilities_and_audit",
+    "system_services_and_daemons",
+    "shell_cli_and_user_utilities",
+    "diagnostics_monitoring_and_logs",
+    "packages_updates_and_repositories",
+    "backup_recovery_and_integrity",
+    "power_thermal_and_energy_observation",
+    "virtualization_and_compatibility",
+    "developer_tooling_and_debugging",
+    "desktop_session_and_system_apps",
+    "localization_accessibility_and_input",
+    "verification_fuzzing_and_system_maintenance"
+  ],
+  "maturity_model": [
+    "specified",
+    "source_written",
+    "source_checked",
+    "object_built",
+    "unit_tested",
+    "abi_qualified",
+    "duck_integrated",
+    "target_verified",
+    "release_verified"
+  ],
+  "counting_policy": {
+    "program_must_reach": "duck_integrated",
+    "target_verification_required_for_release_claim": true,
+    "source_function_is_not_program": true,
+    "missing_evidence_is_not_success": true
+  },
+  "privilege_policy": {
+    "default": "deny",
+    "ambient_authority": "none",
+    "ordinary_hardware_discovery": "read_only",
+    "initial_slice_effects": [
+      "pure",
+      "memory_read",
+      "memory_write_on_explicit_caller_owned_views",
+      "concurrency_on_explicit_caller_owned_atomics"
+    ],
+    "not_granted": [
+      "driver.bind",
+      "device.mmio_write",
+      "device.dma_map",
+      "firmware.write",
+      "power.request",
+      "boot.signature_verify",
+      "process.spawn",
+      "network.open",
+      "filesystem.mount"
+    ],
+    "platform_grant_file_unchanged": "integrations/pytyliki/dak-platform.v1.json"
+  }
+}
