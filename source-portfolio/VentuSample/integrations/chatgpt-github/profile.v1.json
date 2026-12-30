@@ -1,5 +1,5 @@
 {
-  "schema": "vhs.chatgpt-github-profile.v1",
+  "schema": "vhs.agent-github-profile.v1",
   "repository": "Ivan-VHS/VentuSample",
   "domain": "offline_audio_generation_dsp_sample_and_music_workflows",
   "language": "Reaper",
@@ -52,5 +52,5 @@
     "write.audio_output_device",
     "write.remote_memory"
   ],
-  "domain_guidance": "VentuSample owns offline audio generation, sample packs, deterministic rendering, DSP and music-domain workflows. Preserve the established C++20 DSP and native project toolchain; do not add new Python product logic. Review sample-rate, channel-count, bit-depth, PCM bounds, deterministic seeds, DSP numerical behavior, loudness, resampling, clipping, metadata and export compatibility. Any ChatGPT analysis must remain outside real-time audio callbacks and offline render workers. Do not open or control audio devices, add network work to real-time paths, change output devices, or invent listening/benchmark evidence. Keep this integration metadata and source review only; it must not alter existing audio modules."
+  "domain_guidance": "VentuSample owns offline audio generation, sample packs, deterministic rendering, DSP and music-domain workflows. Preserve the established C++20 DSP and native project toolchain; do not add new Python product logic. Review sample-rate, channel-count, bit-depth, PCM bounds, deterministic seeds, DSP numerical behavior, loudness, resampling, clipping, metadata and export compatibility. Any VHS Agent analysis must remain outside real-time audio callbacks and offline render workers. Do not open or control audio devices, add network work to real-time paths, change output devices, or invent listening/benchmark evidence. Keep this integration metadata and source review only; it must not alter existing audio modules."
 }
