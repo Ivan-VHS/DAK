@@ -1029,7 +1029,7 @@ public:
         };
         updateCounter();
         auto *note = new QLabel(
-            QStringLiteral("Статус: активны фильтр ограниченного набора доменов и GPC. Это не является полной защитой от fingerprinting и не заменяет проверяемый anti-malware список."),
+            QStringLiteral("Статус: активны фильтр ограниченного набора доменов, GPC и частичное ограничение WebRTC/Canvas. Это не является полной защитой от fingerprinting и не заменяет полноценный обновляемый privacy-фильтр."),
             &dialog);
         note->setWordWrap(true);
         auto *close = new QPushButton(QStringLiteral("Готово"), &dialog);
@@ -1236,6 +1236,11 @@ BrowserTab::BrowserTab(BrowserWindow *owner, QWebEngineProfile *persistentProfil
     settings->setAttribute(QWebEngineSettings::PluginsEnabled, false);
     settings->setAttribute(QWebEngineSettings::FullScreenSupportEnabled, true);
     settings->setAttribute(QWebEngineSettings::DnsPrefetchEnabled, false);
+    settings->setAttribute(QWebEngineSettings::HyperlinkAuditingEnabled, false);
+    settings->setAttribute(QWebEngineSettings::WebRTCPublicInterfacesOnly, true);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+    settings->setAttribute(QWebEngineSettings::ReadingFromCanvasEnabled, false);
+#endif
     page_->setBackgroundColor(QColor(QStringLiteral("#F7F5EF")));
 
     if (tubeMode_) {
