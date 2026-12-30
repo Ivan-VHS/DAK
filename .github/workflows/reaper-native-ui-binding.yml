@@ -5,9 +5,8 @@ on:
     paths:
       - "dak/ui/reaper_scene_binding_v1.rpr"
       - "dak/ui/reaper_scene_binding_v1.checks.rpr"
-      - "dak/ui/mora_visual_policy_v1.rpr"
-      - "dak/ui/mora_visual_policy_v1.checks.rpr"
-      - "dak/ui/theme.rpr"
+      - "web-surfaces/**"
+      - "frameworks/native_ui_scene_v1.rpr"
       - ".gitmodules"
       - ".github/workflows/reaper-native-ui-binding.yml"
   push:
@@ -15,10 +14,11 @@ on:
     paths:
       - "dak/ui/reaper_scene_binding_v1.rpr"
       - "dak/ui/reaper_scene_binding_v1.checks.rpr"
-      - "dak/ui/mora_visual_policy_v1.rpr"
-      - "dak/ui/mora_visual_policy_v1.checks.rpr"
-      - "dak/ui/theme.rpr"
+      - "web-surfaces/**"
+      - "frameworks/native_ui_scene_v1.rpr"
       - ".gitmodules"
+      - "web-surfaces/**"
+      - "frameworks/native_ui_scene_v1.rpr"
       - ".github/workflows/reaper-native-ui-binding.yml"
 
 permissions:
@@ -33,13 +33,19 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Checkout Reaper web adapter
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: feat/native-scene-web-adapter-v1
+          path: vendor/Reaper
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install canonical Reaper toolchain
-        run: python -m pip install -e ecosystem/Reaper
-      - name: Check DAK-to-Reaper visual and scene contracts
+        run: python -m pip install -e vendor/Reaper
+      - name: Check DAK-to-Reaper bridge
         run: |
           python -m reaper --check dak/ui/mora_visual_policy_v1.rpr
           python -m reaper --check dak/ui/mora_visual_policy_v1.checks.rpr
@@ -54,3 +60,10 @@ jobs:
         run: |
           python -m reaper dak/ui/reaper_scene_binding_v1.checks.rpr | tee dak-reaper-native-ui.txt
           grep -qx "DAK_REAPER_NATIVE_UI_BINDING_V1:PASS" dak-reaper-native-ui.txt
+      - name: Validate DAK Reaper web surface scenes
+        run: |
+          python -m reaper --check web-surfaces/apps-potreby-preview-index.rpr
+          python -m reaper --check web-surfaces/mobile-dak-downloads.rpr
+          python -m reaper --check web-surfaces/checks.rpr
+          python -m reaper web-surfaces/checks.rpr | tee dak-reaper-web-surfaces.txt
+          grep -qx "DAK_REAPER_WEB_SURFACES:PASS" dak-reaper-web-surfaces.txt
