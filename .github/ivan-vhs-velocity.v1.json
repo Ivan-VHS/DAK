@@ -1,0 +1,93 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/Builder-UPT/main/schemas/ivan-vhs-velocity-profile.v1.schema.json",
+  "schema": "ivan-vhs.velocity-profile.v1",
+  "version": 1,
+  "project": {
+    "id": "dak",
+    "repository": "Ivan-VHS/DAK",
+    "role": "Native operating system, boot/kernel foundation, system services, Mora desktop and application integration.",
+    "primary_lane": "System & Platform Engineering"
+  },
+  "style": {
+    "signature": "Ivan-VHS / VHS Signal Architect",
+    "operating_mode": [
+      "high-agency",
+      "builder-first",
+      "low-ceremony",
+      "evidence-led",
+      "reversible-by-default"
+    ],
+    "code": "Human-written native C/C++/Python where appropriate, direct flow, clear invariants, small cohesive units, no ceremonial abstraction layers.",
+    "visual": "Mora as one desktop identity: black/graphite, white and signal-yellow; analog VHS accents kept restrained; crisp typography, strong hierarchy, minimal visual noise.",
+    "interaction": "One command surface, keyboard-first navigation, instant launch, visible build evidence, local-first control and no redundant confirmation loops."
+  },
+  "autonomy": {
+    "default_required_approvals_for_routine_changes": 0,
+    "do_not_forge_github_reviews": true,
+    "fast_lane": {
+      "enabled": true,
+      "opt_in_marker": "[VHS-FASTLANE]",
+      "label": "vhs:auto-merge",
+      "merge_method": "squash",
+      "requires_same_repository_branch": true,
+      "requires_all_workflows_success": true,
+      "requires_all_check_runs_success": true,
+      "docs_only": true,
+      "allowed_prefixes": [
+        "docs/"
+      ],
+      "allowed_root_files": [
+        "README.md",
+        "README.ru.md",
+        "README.uk.md",
+        "README.zh-CN.md",
+        "CHANGELOG.md"
+      ],
+      "blocked_prefixes": [
+        ".github/",
+        "kernel/",
+        "boot/",
+        "dakboot/",
+        "drivers/",
+        "devices/",
+        "system/",
+        "services/",
+        "security/",
+        "rootfs/",
+        "packaging/",
+        "runtime/",
+        "foundation/",
+        "include/",
+        "src/",
+        "tests/",
+        "docs/kernel/",
+        "docs/boot/",
+        "docs/driver-abi/",
+        "docs/security/"
+      ],
+      "max_changed_files": 25,
+      "max_changed_lines": 500
+    },
+    "human_review_required_for": [
+      "Boot protocol, kernel memory, interrupt and scheduler invariants.",
+      "Driver ABI, syscall contracts, package signatures, rootfs and install/image formats.",
+      "Security boundaries, privileged operations, device or firmware writes.",
+      "Mora system-level navigation changes that alter access to privileged controls."
+    ]
+  },
+  "delivery": {
+    "build_orchestrator": "Builder-UPT",
+    "manifest": "builder-upt.json",
+    "fast_feedback": [
+      "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+      "cmake --build build --parallel",
+      "ctest --test-dir build --output-on-failure"
+    ],
+    "verification_status": "partial-unverified-on-this-run"
+  },
+  "boundaries": [
+    "DAK remains the operating-system product; Mora is its unified desktop shell and application entry point.",
+    "A native foundation build is not a claim of a complete bootable OS image.",
+    "VentuSample remains the only portfolio owner for new audio-production/DSP modules."
+  ]
+}
