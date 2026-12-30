@@ -18,7 +18,8 @@
 #include "../net/firewall_system.h"
 #include "../../foundation/rule_epoch.h"
 #include "../../foundation/predictive_guard.h"
-#include "../process/user_process.h"
+#include "../../foundation/fault_guard.h"
+#include "../../include/dak/system_layer.h"
 
 #define SERIAL_PORT 0x3f8u
 #define MAX_BOOT_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
@@ -844,6 +845,15 @@ void _start(void) {
         boot_failure("could not initialize boot capability ledger and audit journal");
     }
     serial_write("security=capability-ledger-v1 audit=bounded-memory-journal\n");
+    size_t sovereign_layer_count = 0u;
+    (void)dak_system_layer_catalog(&sovereign_layer_count);
+    if (dak_system_layer_validate_catalog() != DAK_SYSTEM_LAYER_OK ||
+        sovereign_layer_count != DAK_SYSTEM_LAYER_COUNT) {
+        boot_failure("Sovereign System Layer catalogue or dependency DAG is invalid");
+    }
+    serial_write("system_layer=sovereign-v1 domains=");
+    serial_decimal((uint64_t)sovereign_layer_count);
+    serial_write(" dependency_dag=verified admission=capability-gated\n");
     if (dak_net_firewall_system_init() != DAK_NET_FIREWALL_OK) {
         boot_failure("could not initialize native network firewall policy core");
     }

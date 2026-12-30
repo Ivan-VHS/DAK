@@ -20,7 +20,12 @@ Duck's target is local, native execution. Boot firmware, toolchains, device supp
 - Emulator evidence is not physical-hardware evidence.
 - Mora remains the unified desktop entry point.
 
-## 4. 🔮 STAGE Ω ROADMAP
+- On-demand user-space capability completion with explicit authority checks and rollback.
+- Boot, kernel, memory, and system-service foundations.
+- One 22-domain [Sovereign System Layer](docs/SOVEREIGN_SYSTEM_LAYER_2027.md), validated by Reaper IR and a freestanding C11 contract in the bootable Stage 1 image.
+- Native interfaces and versioned platform contracts.
+- Mora desktop shell and application surfaces.
+- Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
 
 Current: kernel/boot foundations, native platform contracts, and Mora desktop direction. Next: reproducible target images, hardened user-space capability boundaries, and tested device paths. Ω: an independently bootable Duck system with a coherent native application platform; each target requires its own evidence.
 
@@ -54,11 +59,16 @@ The command path is a verification route, not a blanket pass-rate promise. Curre
 
 ## 8. 🗣️ ERROR DIALECT
 
-Preserve the originating subsystem and error context: boot stage, kernel, ABI, service, Mora, or federation tool. No single public cross-kernel numeric error dialect is asserted here.
+**Architecture:** [DAK Sovereign 2027 integration standard](docs/DAK_SOVEREIGN_2027_INTEGRATION.md) · [Sovereign System Layer](docs/SOVEREIGN_SYSTEM_LAYER_2027.md) · [System architecture](ARCHITECTURE.md)
+
+**Engineering workbench:** [C17 upgrade epoch harness](src/dak_upgrade/README.md) · portable rollback-core tests; Windows adds the Win32 visual harness.
+
+
+DAK is under active development. Boot, kernel, desktop and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A source tree being present in DAK does not by itself make its project a kernel feature or prove runtime integration.
 
 Preserve subsystem, operation, input context, native error details, and recovery steps. Do not invent a unified numeric code registry where one is not published.
 
-## 9. 🧬 ABI / TYPE ALGEBRA
+## DAK platform-federation contracts
 
 Duck exposes native, versioned platform contracts; DABI and subsystem interfaces must be treated as explicit ABI boundaries. Mora consumes user-space/application contracts. Federation manifest `federation/repositories.v4.json` records source identities, not a unified runtime ABI.
 
