@@ -1,6 +1,6 @@
-# Duck repository federation
+# Source federation registry and materialization contract
 
-All eleven non-DAK upstream repositories are materialized as ordinary files directly inside the DAK Git tree, under a dedicated root directory:
+The v4 registry records eight pinned upstream repositories and their intended locations. At the reviewed main baseline, the Git tree contained no tracked files under source-portfolio/. The registry is therefore a source-pin and provenance contract, not proof that all eight snapshots are present in the checkout. Run the validator and status command before relying on any materialization claim. The intended layout after a successful sync is:
 
 ~~~text
 source-portfolio/
@@ -17,7 +17,13 @@ source-portfolio/
   Builder-UPT/
 ~~~
 
-| Layer | Path | Authority | Mutation rule |
+When materialized successfully, this is a file-level source import, not a Git submodule. Each project keeps its original internal directory layout, including hidden files, dotfiles, CI workflows, tests, documentation, source code, assets, manifests, and committed archive files. Same-named files never collide because each repository has its own namespace. A registry entry or an existing project directory elsewhere in the tree is not a materialization receipt.
+
+## Source versions and scope
+
+The authoritative v4 registry is federation/repositories.v4.json. It records exact upstream commit IDs, hash format, license, original license-file name, responsibility, runtime boundary, and recursive Git-tree inventory. A materialization receipt is written to federation/source-materialization.v4.json after a successful export.
+
+| Project | Source directory | Git objects | License |
 |---|---|---|---|
 | Pytyliki | source-portfolio/Pytyliki | SHA-1 | MIT |
 | Reaper | source-portfolio/Reaper | SHA-1 | Apache-2.0 |
@@ -35,12 +41,7 @@ Kungen, Noi and Builder-UPT are included. DAK itself is the integration host and
 
 ## Upstream repositories
 
-| Upstream checkout | Duck-owned overlay | Project | Domain | License |
-|---|---|---|---|---|
-| \`ecosystem/Pytyliki\` | \`projects/pytyliki\` | [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | C11 processor and host systems workstation | MIT |
-| \`ecosystem/Reaper\` | \`projects/reaper\` | [Reaper](https://github.com/Ivan-VHS/Reaper) | Language, reference runtime, IDE and toolchain | Apache-2.0 |
-| \`ecosystem/OPlague\` | \`projects/oplague\` | [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device and driver evidence workstation | Apache-2.0 |
-| \`ecosystem/VentuSample\` | \`projects/ventusample\` | [VentuSample](https://github.com/Ivan-VHS/VentuSample) | C++20 procedural audio and offline DSP | Apache-2.0 |
+A Git submodule stores only a commit pointer; it does not put the source files in the DAK tree. The intended materializer exports the exact tracked files from each pinned upstream commit using Git archive. The upstream .git directory is not copied, so the DAK tree has the files themselves rather than nested repositories. The origin URL and immutable source commit are preserved in the v4 registry and materialization receipt.
 
 Five upstream projects use SHA-1 and six use SHA-256. Direct file export works with both object formats and avoids pretending that SHA-256 commit IDs are valid SHA-1 gitlinks.
 
@@ -63,12 +64,14 @@ python tools/federate_repositories.py sync
 python -m unittest tests.test_repository_federation -v
 ~~~
 
-The validator checks:
-- v2 schema invariants, exact source IDs, canonical URLs, 40-character pins, licenses and dependency graph;
-- a one-to-one mapping between \`.gitmodules\` and the four \`ecosystem/*\` registry entries;
-- each Gitlink SHA against the v2 manifest;
-- the absence of Gitlinks under \`federation/\` and anywhere outside \`ecosystem/\`;
-- the presence of each \`projects/*\` overlay as a normal Git tree, not a submodule.
+The synchronizer:
+1. Clones each canonical upstream repository into a temporary workspace.
+2. Verifies the repository object format, canonical origin, and exact pinned commit.
+3. Exports the complete tracked tree, including dotfiles and hidden directories.
+4. Checks file count, total tracked bytes, and hidden-file count against the source inventory.
+5. Places the files under the dedicated source-portfolio directory.
+6. Writes the source materialization receipt.
+7. Verifies that the resulting tracked inventory and receipt agree with the registry before the import can be treated as complete.
 
 The sync command runs \`git submodule sync --recursive\` and \`git submodule update --init --recursive\` without \`--remote\`. It does not copy, replace or reset files under \`projects/\` or \`federation/\`. Before syncing it refuses to proceed when an initialized upstream checkout has local modifications or untracked files.
 
@@ -76,7 +79,7 @@ The sync command runs \`git submodule sync --recursive\` and \`git submodule upd
 
 The Qt host-native Mora shell has explicit per-launch entry points for the four federated workbenches. It uses a fixed ID allowlist and fixed relative executable/script locations beneath the validated Duck checkout. It does not execute manifest strings, build missing projects, use a shell command line or elevate privileges.
 
-The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.yml runs from the DAK branch/PR and writes the ordinary source files into that same DAK branch. It commits only the generated source-portfolio tree and provenance receipt. The resulting files are normal, browsable GitHub files; the workflow is not a submodule checkout-only action.
+The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.yml is the automated materialization path. A workflow file existing in the repository does not prove that the job completed successfully or that its output was committed. Treat the export as complete only when the source-portfolio paths and the versioned materialization receipt are present and their inventories validate.
 
 Each launch is an explicit user action with a confirmation prompt. This is a development/host integration only; it does not replace the missing Duck process model, syscall ABI, capability enforcement, service supervisor, native filesystem or compositor. A successful host launch is not evidence that a project runs inside the Duck kernel session.
 
@@ -91,4 +94,4 @@ Each launch is an explicit user action with a confirmation prompt. This is a dev
 - **Noi** supplies offline-first video playback and picture workspaces; it does not replace VentuSample as the sole audio/DSP production owner.
 - **Builder-UPT** plans and executes local builds only after explicit approval and toolchain checks.
 
-The source import makes every tracked upstream file available inside the single DAK repository. Mora exposes these projects as one set of in-app workspaces; source materialization does not claim that every backend is already runnable. It does not by itself prove that a program has been compiled, launched, ported to the native Duck ABI, integrated into Mora, or made part of the kernel.
+After a successful, inventory-verified export, the tracked upstream files are available inside DAK. This still does not prove that a program has been compiled, launched, ported to the native Duck ABI, integrated into Mora, or made part of the kernel.

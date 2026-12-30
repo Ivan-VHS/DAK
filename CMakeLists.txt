@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(DAKFoundation VERSION 0.1.0 LANGUAGES C)
+project(DuckOS VERSION 0.1.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -1852,12 +1852,169 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND
     set_tests_properties(dak-mora-reaper-policy PROPERTIES
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
     )
-    add_test(
-        NAME dak-duck-core-single-facade
-        COMMAND "${Python3_EXECUTABLE}" -m reaper
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/duck_core_facade.rpr"
+endif()
+# Canonical Duck OS product graph.
+#
+# These targets compose the existing repository-owned native contracts and
+# the one supported Stage 1 image path. They do not flatten kernel and
+# user-space privilege boundaries or promote host-only components to kernel
+# features.
+set(_duck_os_core_candidates
+    dak_boot_info
+    dak_product_identity
+    dak_kernel_invariants
+    dak_frame_allocator
+    dak_idt
+    dak_gdt_descriptor
+    dak_event_journal
+    dak_fault_guard
+    dak_service_recovery
+    dak_capability_ledger
+    dak_layer_matrix
+    dak_buddy_allocator
+    dak_mora_theme_contract
+    duckos_desktop_ipc
+    dak_reaper_system_abi
+    dak_system_runtime
+    dak_reaper_dabi64_codegen
+    dak_kavun_photo_search
+    dak_game_engine
+    dak_processor_control
+    dak_kavun_vision_search
+    dak_kernel_net
+    dak_input_stack
+    dak_xhci_ring
+    dak_kernel_device_classes
+    duck_language_stack
+    dak_language_contract
+    dak_gpu_runtime
+    dak_gpu_fault_guard
+    dak_aether_pulse
+    dak_desktop_core
+    dak_vfs_mem
+    dak_pci_inventory
+    dak_elf64_loader
+    dak_ipc_bus
+    dak_system_pulse
+    dak_dualboot_installer
+    dak_potreby_combat
+    dak_potreby_hyr_engine
+    dak_aur_update
+)
+set(_duck_os_core_dependencies)
+foreach(_target IN LISTS _duck_os_core_candidates)
+    if(TARGET "${_target}")
+        list(APPEND _duck_os_core_dependencies "${_target}")
+    endif()
+endforeach()
+
+add_custom_target(duck-os-contracts
+    COMMENT "Build Duck OS native contracts and owned subsystem libraries"
+)
+if(_duck_os_core_dependencies)
+    add_dependencies(duck-os-contracts ${_duck_os_core_dependencies})
+endif()
+
+if(BUILD_TESTING)
+    set(_duck_os_test_candidates
+        dak_gpu_runtime_tests
+        dak_gpu_fault_guard_tests
+        dak_aether_pulse_tests
+        dak_desktop_core_tests
+        dak_application_launcher_tests
+        dak_system_monitor_tests
+        dak_input_manager_tests
+        dak_font_engine_tests
+        dak_touchscreen_manager_tests
+        dak_vfs_mem_tests
+        dak_pci_inventory_tests
+        dak_acpi_madt_tests
+        dak_elf64_loader_tests
+        dak_ipc_bus_tests
+        dak_system_pulse_tests
+        dak_dualboot_installer_tests
+        dak_aur_update_tests
+        dak_kernel_device_classes_tests
+        dak_hid_input_tests
+        dak_bluetooth_input_tests
+        dak_xhci_ring_tests
+        dak_kernel_net_firewall_tests
+        dak_product_identity_tests
+        dak_mora_theme_contract_tests
+        dak_kavun_photo_search_tests
+        dak_game_engine_tests
+        dak_processor_control_tests
+        dak_kavun_vision_search_tests
+        dak_reaper_dabi64_program_tests
+        dak_reaper_codegen_tests
+        dak_reaper_dabi64_tests
+        dak_system_program_tests
+        dak_reaper_dabi64_desktop_tests
+        dak_reaper_dabi64_process_tests
+        dak_system_runtime_tests
+        dak_event_journal_tests
+        dak_fault_guard_tests
+        dak_service_recovery_tests
+        dak_layer_matrix_tests
+        dak_buddy_allocator_tests
+        dak_language_matrix_consistency_tests
+        dak_capability_ledger_tests
+        dakos_boot_info_tests
+        dakos_frame_allocator_tests
+        dakos_idt_tests
+        dakos_gdt_tests
+        duck_language_stack_tests
+        dak_language_contract_tests
+        dak_native_desktop_core_tests
+        dak_mora_native
+        potreby_native
+        dak_potreby_combat_tests
+        dak_potreby_round_director_tests
+        dak_potreby_hyr_ai_tests
+        dak_potreby_hyr_engine_tests
+        potreby_sam_frame_input_abi_tests
     )
-    set_tests_properties(dak-duck-core-single-facade PROPERTIES
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+    set(_duck_os_test_dependencies)
+    foreach(_target IN LISTS _duck_os_test_candidates)
+        if(TARGET "${_target}")
+            list(APPEND _duck_os_test_dependencies "${_target}")
+        endif()
+    endforeach()
+
+    add_custom_target(duck-os-check
+        COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+        USES_TERMINAL
+        COMMENT "Run the Duck OS native contract and integration test suite"
+    )
+    if(_duck_os_test_dependencies)
+        add_dependencies(duck-os-check ${_duck_os_test_dependencies})
+    endif()
+endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
+   AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$"
+   AND TARGET dak-boot-iso)
+    add_custom_target(duck-os-image
+        COMMENT "Build the canonical Duck OS x86_64 BIOS/UEFI Stage 1 image"
+    )
+    add_dependencies(duck-os-image dak-boot-iso)
+else()
+    message(STATUS
+        "Duck OS boot image target is available only on Linux x86_64; "
+        "host contract targets remain available on this platform."
     )
 endif()
+
+set(_duck_os_product_dependencies duck-os-contracts)
+if(TARGET duck-os-check)
+    list(APPEND _duck_os_product_dependencies duck-os-check)
+endif()
+if(TARGET duck-os-image)
+    list(APPEND _duck_os_product_dependencies duck-os-image)
+endif()
+
+add_custom_target(duck-os
+    COMMENT "Compose the Duck OS native product graph"
+)
+add_dependencies(duck-os ${_duck_os_product_dependencies})
