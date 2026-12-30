@@ -65,14 +65,14 @@ jobs:
           cmake -S desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build/desktop --parallel 2
           QT_QPA_PLATFORM=offscreen ctest --test-dir build/desktop --output-on-failure
-          QT_QPA_PLATFORM=offscreen build/desktop/duckos-desktop.app/Contents/MacOS/duckos-desktop --validate-catalog --root "$PWD"
+          QT_QPA_PLATFORM=offscreen build/desktop/dak-desktop.app/Contents/MacOS/dak-desktop --validate-catalog --root "$PWD"
       - name: Deploy Qt frameworks and smoke-test MORA bundle
         run: |
-          "$(brew --prefix qt@6)/bin/macdeployqt" build/desktop/duckos-desktop.app
-          open -n build/desktop/duckos-desktop.app
+          "$(brew --prefix qt@6)/bin/macdeployqt" build/desktop/dak-desktop.app
+          open -n build/desktop/dak-desktop.app
           sleep 8
-          pgrep -f 'duckos-desktop.app/Contents/MacOS/duckos-desktop' >/dev/null
-          pkill -f 'duckos-desktop.app/Contents/MacOS/duckos-desktop' || true
+          pgrep -f 'dak-desktop.app/Contents/MacOS/dak-desktop' >/dev/null
+          pkill -f 'dak-desktop.app/Contents/MacOS/dak-desktop' || true
       - name: Build and test DAK C11 app-install admission library
         run: |
           cmake -S native/pkg -B build/app-policy -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -173,6 +173,12 @@ jobs:
           & $windeployqt --release --no-translations "$bin\dak-desktop.exe"
           & $windeployqt --release --no-translations "$bin\dak-browser.exe"
           & $windeployqt --release --no-translations "$bin\VentuSample.exe"
+          $webEngineProcess = Get-ChildItem -Path $bin -Filter "QtWebEngineProcess.exe" -Recurse -File | Select-Object -First 1
+          $webEngineResources = Get-ChildItem -Path $bin -Filter "qtwebengine_resources.pak" -Recurse -File | Select-Object -First 1
+          $webEngineLocales = Get-ChildItem -Path $bin -Directory -Recurse | Where-Object { $_.Name -eq "qtwebengine_locales" } | Select-Object -First 1
+          if (-not $webEngineProcess -or -not $webEngineResources -or -not $webEngineLocales) {
+            throw "The DAK Browser package is missing Qt WebEngine process/resources/locales."
+          }
           $requiredFiles = @(
             "$bin\dak-desktop.exe",
             "$bin\dak-browser.exe",
@@ -187,7 +193,7 @@ jobs:
           foreach ($requiredPath in $requiredFiles) {
             if (-not (Test-Path -LiteralPath $requiredPath)) { throw "Required packaged component is missing: $requiredPath" }
           }
-          $catalogReport = & "$bin\duckos-desktop.exe" --validate-catalog --root "$package" 2>&1
+          $catalogReport = & "$bin\dak-desktop.exe" --validate-catalog --root "$package" 2>&1
           $catalogExitCode = $LASTEXITCODE
           $catalogText = ($catalogReport | Out-String)
           Write-Output $catalogText
@@ -199,7 +205,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ivhs-dak-native-desktop-windows-x64
-          path: dist/release-assets/ivhs-dak-native-desktop-windows-x64.zip
+          path: dist/DAK-Native-Desktop-Windows-x64.zip
           if-no-files-found: error
           retention-days: 90
 
