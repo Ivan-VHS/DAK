@@ -22,7 +22,8 @@ typedef enum dak_net_firewall_direction {
 enum dak_net_firewall_match_flags {
     DAK_NET_FIREWALL_MATCH_REMOTE_IPV4 = 1u << 0,
     DAK_NET_FIREWALL_MATCH_PROTOCOL = 1u << 1,
-    DAK_NET_FIREWALL_MATCH_DESTINATION_PORT = 1u << 2
+    DAK_NET_FIREWALL_MATCH_DESTINATION_PORT = 1u << 2,
+    DAK_NET_FIREWALL_MATCH_REMOTE_IPV6 = 1u << 3
 };
 
 #define DAK_NET_FIREWALL_MATCH_KNOWN \
@@ -37,6 +38,7 @@ typedef struct dak_net_firewall_rule_v1 {
     uint8_t match_flags;
     uint8_t protocol;
     uint8_t reserved[3];
+    uint8_t remote_ipv6[16];
 } dak_net_firewall_rule_v1;
 
 typedef enum dak_net_firewall_status {
@@ -100,7 +102,7 @@ dak_net_firewall_decision dak_net_firewall_evaluate(
     const dak_net_packet *packet,
     size_t *matched_rule_index);
 
-/* Parses a raw Ethernet/IPv4 frame and evaluates the same policy. */
+/* Parses a raw Ethernet IPv4/IPv6 frame and evaluates the same policy. */
 dak_net_firewall_decision dak_net_firewall_filter_frame(
     dak_net_firewall *firewall,
     dak_net_firewall_direction direction,
