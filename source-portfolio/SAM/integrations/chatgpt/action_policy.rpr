@@ -5,7 +5,7 @@ craft assistant_allowed_operations() {
 
 craft assistant_forbidden_operations() {
     yield [
-        "Never merge a PR or enable auto-merge from ChatGPT analysis alone.",
+        "Never merge a PR or enable auto-merge from VHS Agent analysis alone.",
         "Never bypass required checks, reviews, branch protection or merge queues.",
         "Never convert missing evidence into an eligible decision.",
         "Never use immediate merge, force-push or protection bypass as a recovery shortcut.",
