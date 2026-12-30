@@ -80,6 +80,13 @@
       "layer": "Repository integration",
       "description": "Pinned upstream source trees materialized as tracked files and verified by a dedicated tool.",
       "path": "docs/REPOSITORY_FEDERATION.md"
+    },
+    {
+      "id": "mora-pulse",
+      "title": "Mora Pulse health aggregation",
+      "layer": "System observability",
+      "description": "Bounded C11 snapshot contract for resource pressure, service heartbeats, freshness and health severity.",
+      "path": "docs/MORA_PULSE_V1.md"
     }
   ],
   "sources": [
@@ -118,6 +125,12 @@
       "path": "tools/federate_repositories.py",
       "kind": "tool",
       "note": "Read-only status and controlled source synchronization commands."
+    },
+    {
+      "label": "Mora Pulse v1",
+      "path": "docs/MORA_PULSE_V1.md",
+      "kind": "system contract",
+      "note": "Versioned health aggregation API, stale-data behavior and native build/test commands."
     }
   ],
   "verification": [
@@ -130,6 +143,16 @@
       "label": "Run federation tests",
       "command": "python -m unittest tests.test_repository_federation -v",
       "scope": "Checks the repository-federation contract and tool behavior."
+    },
+    {
+      "label": "Build Mora Pulse tests",
+      "command": "cmake --build build --target dak_mora_pulse_tests --parallel",
+      "scope": "Builds the bounded C11 health snapshot conformance test."
+    },
+    {
+      "label": "Run Mora Pulse contract",
+      "command": "ctest --test-dir build -R dak-mora-pulse-contracts --output-on-failure",
+      "scope": "Checks metric thresholds, service states, stale evidence, monotonic time and fixed capacity."
     }
   ],
   "boundaries": [

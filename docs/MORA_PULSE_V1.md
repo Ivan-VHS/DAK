@@ -1,38 +1,35 @@
 # Mora Pulse v1
 
-Mora Pulse is the compact, native status entry point in the BLACKLINE dock. It reduces the distance between the desktop shell and the System page while keeping the shell honest about which machine and execution layer it can observe.
+**Status:** implemented as a bounded, host-testable C11 health-aggregation core. Live kernel counters, device sensors and Service Yard heartbeat transport are not connected by this module.
 
-## Current host-side slice
+## Purpose
 
-The Qt desktop can observe only its host process environment. The status button reports:
+Mora Pulse gives the System Monitor one compact, versioned snapshot for resource pressure and user-space service health. Providers publish samples; the core validates freshness and monotonic timestamps, applies provider-owned warning/critical thresholds, and composes an overall state.
 
-- the current host operating system, kernel version and architecture;
-- the host root filesystem's free-space percentage when the provider returns a valid reading;
-- the host's reported logical CPU thread count;
-- the explicit fact that native DAK kernel telemetry and the native service bus are not attached to this host preview.
+## Contract
 
-The root filesystem is sampled every five seconds. Storage thresholds are semantic: above 15% free is healthy, 6–15% is a warning, and 0–5% is critical. An absent or invalid reading remains UNKNOWN; it is never converted to a healthy state.
+Public API: \`include/dak/system/pulse.h\`.
 
-## Interaction and trust boundary
+- CPU load, memory pressure, storage pressure and swap pressure use a normalized \`0..1000\` scale (permille).
+- Thresholds travel with each metric sample; the core does not invent hardware-specific limits.
+- Service identities are stable non-zero IDs. A provider publishes \`running\`, \`degraded\` or \`stopped\`, its last heartbeat and a restart counter.
+- All timestamps must use one monotonic clock domain. Regressing or future timestamps fail closed.
+- Samples older than \`stale_after_ms\` become \`unknown\`; stale data is never silently presented as healthy.
+- A stopped service is critical even when its last heartbeat is old. Degraded services are warnings while their heartbeat is fresh.
+- Overall health is the worst known state. When no critical/warning state exists, any stale or missing evidence yields \`unknown\` rather than a false green state.
 
-Activating the button opens the existing System page. Its tooltip provides the current snapshot and states that this is a read-only host diagnostic, not a kernel-launched DAK session. Mora Pulse does not change host services, mounts, devices, power settings, packages, or kernel state.
+## Resource and execution bounds
 
-Native kernel and service-bus readings remain NOT ATTACHED until versioned DABI64/service providers are registered and qualified. Host metrics must never be relabelled as native DAK telemetry.
+The core uses fixed arrays for four resource metrics and 24 service records. It performs no allocation, I/O, syscalls, threading, locking or privileged work. Callers own synchronization and provider collection; take a snapshot from a consistent copy or while holding the caller's lock.
 
-## Implementation
-
-- desktop-native/src/mora_pulse.hpp
-- desktop-native/src/mora_pulse.cpp
-- desktop-native/src/blackline_shell.cpp
-- desktop-native/src/blackline_shell_services.cpp
-- desktop-native/tests/test_mora_pulse.cpp
-
-Build and run the focused test with the regular desktop-native CMake build:
+## Build and test
 
 ~~~sh
-cmake -S desktop-native -B build/dak-desktop-native -DBUILD_TESTING=ON
-cmake --build build/dak-desktop-native --target dak-mora-pulse-tests dak-desktop
-ctest --test-dir build/dak-desktop-native --output-on-failure -R native-mora-pulse
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build --target dak_mora_pulse_tests --parallel
+ctest --test-dir build -R dak-mora-pulse-contracts --output-on-failure
 ~~~
 
-The test covers healthy, warning, critical, unknown and out-of-range storage readings, plus the UI's provider-disclosure contract.
+## Integration boundary
+
+This is the aggregation contract, not a live collector. A later integration slice must add read-only CPU/memory/storage providers, a Service Yard heartbeat adapter, capability-checked IPC to Mora and an explicit \`unavailable\` state when a provider is absent. It must not infer kernel or hardware support from host-side samples or mock providers.
