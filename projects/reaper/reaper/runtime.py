@@ -22,8 +22,6 @@ from .lexer import Token
 from .parser import Node, parse
 from .impact import catalog as impact_catalog, find_profile as impact_profile, rank_profiles as impact_rank, search_profiles as impact_search
 from . import arithmetic, metric_space, native as pytyliki_native
-from pathlib import Path
-
 from .debugger import RuntimeDebugger
 from .ffi import CAbiLibrary, NativeFunction, PytylikiBridge
 from .memory import HeapLimitError, MemoryManager, RegionError
@@ -112,6 +110,7 @@ class Interpreter:
         debugger: RuntimeDebugger | None = None,
         consent_authority: ConsentAuthority | None = None,
         allow_process_execution: bool = False,
+        allow_destructive_filesystem: bool = False,
         program_arguments: list[str] | None = None,
     ) -> None:
         if (
@@ -132,6 +131,7 @@ class Interpreter:
         self.globals = Environment()
         self.allow_native_ffi = allow_native_ffi
         self.allow_process_execution = bool(allow_process_execution)
+        self.allow_destructive_filesystem = bool(allow_destructive_filesystem)
         self.program_arguments = list(program_arguments or [])
         if len(self.program_arguments) > 256 or any(
             not isinstance(item, str) or "\x00" in item or len(item.encode("utf-8")) > 16_384
@@ -866,7 +866,7 @@ class Interpreter:
                     object_pairs_hook=_json_pairs,
                     parse_constant=_reject_json_constant,
                 )
-            except (json.JSONDecodeError, UnicodeError) as error:
+            except (json.JSONDecodeError, UnicodeError, RecursionError) as error:
                 raise ValueError(f"invalid JSON: {error}") from error
             return _validate_json_tree(value)
 
@@ -877,7 +877,7 @@ class Interpreter:
                     value, ensure_ascii=False, sort_keys=True,
                     separators=(",", ":"), allow_nan=False,
                 )
-            except (TypeError, ValueError, OverflowError) as error:
+            except (TypeError, ValueError, OverflowError, RecursionError) as error:
                 raise ValueError(f"value cannot be encoded as JSON: {error}") from error
             if len(encoded.encode("utf-8")) > self.max_text_length:
                 raise ValueError("JSON output exceeds the Reaper text limit")
@@ -990,9 +990,13 @@ class Interpreter:
             if not path.is_file() or path.stat().st_size > limit:
                 raise ValueError(f"file is missing, not regular, or larger than {limit} bytes")
             try:
-                return path.read_text(encoding="utf-8")
+                with path.open("rb") as stream:
+                    raw = stream.read(limit + 1)
+                if len(raw) > limit:
+                    raise ValueError(f"file exceeds the {limit}-byte read limit")
+                return raw.decode("utf-8")
             except (OSError, UnicodeError) as error:
-                raise ValueError(f"cannot read UTF-8 file: {error}") from error
+                raise ValueError(f"cannot read bounded UTF-8 file: {error}") from error
 
         def file_read_bytes(value: Any, offset: Any = 0, count: Any = 64) -> list[int]:
             if not isinstance(value, str) or not value or "\x00" in value:
@@ -1064,6 +1068,8 @@ class Interpreter:
             return str(directory)
 
         def path_remove_tree(value: Any, allowed_root: Any) -> bool:
+            if not self.allow_destructive_filesystem:
+                raise ValueError("path_remove_tree is disabled; run Reaper with --allow-destructive-fs")
             if not all(isinstance(item, str) and item and "\x00" not in item for item in (value, allowed_root)):
                 raise TypeError("path_remove_tree expects target and allowed root text")
             target = Path(value).expanduser()
