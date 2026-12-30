@@ -1,4 +1,4 @@
-import "projects/potreby/policy/offline_profile.rpr" as offline
+import "offline_profile.rpr" as offline
 
 make arcade := ["potreby.offline-session.v1", "arcade", 60, 2, 1, true, false, 0]
 make local_versus := ["potreby.offline-session.v1", "local-versus", 60, 2, 2, true, false, 0]

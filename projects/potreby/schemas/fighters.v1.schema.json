@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Ivan-VHS/DAK/blob/main/projects/potreby/schemas/fighters.v1.schema.json",
-  "title": "Potreby Fifteen-Fighter Unified Roster v1",
+  "title": "Potreby Fighter Roster v1",
   "type": "object",
   "additionalProperties": false,
   "required": [

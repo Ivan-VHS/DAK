@@ -105,7 +105,7 @@ endif()
 
 if(POTREBY_BUILD_NATIVE)
     find_package(Qt6 6.4 COMPONENTS Widgets REQUIRED)
-    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_art.qrc)
+    add_executable(potreby_native host/qt/hyr_main.cpp)
     set_target_properties(potreby_native PROPERTIES AUTORCC ON)
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets

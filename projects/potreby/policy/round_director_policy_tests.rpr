@@ -1,4 +1,4 @@
-import "projects/potreby/policy/round_director_policy.rpr" as director
+import "round_director_policy.rpr" as director
 
 assert(director["potreby_director_actor_eligible"](true, false, true), "AI can receive director input")
 assert(not director["potreby_director_actor_eligible"](false, false, true), "player fighter cannot be directed")

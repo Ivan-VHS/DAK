@@ -49,33 +49,42 @@ jobs:
         env:
           POTREBY_STAGE: ${{ runner.temp }}/potreby-stage
         run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          "$POTREBY_STAGE/bin/potreby" --asset-audit | tee "$RUNNER_TEMP/potreby-asset-audit.txt"
-          grep -F "/share/potreby/fighters/fighters_atlas.png" "$RUNNER_TEMP/potreby-asset-audit.txt"
-          "$POTREBY_STAGE/bin/potreby" --version | grep -Fx "Potreby 0.7.0"
-          "$POTREBY_STAGE/bin/potreby" --help | grep -F -- "--asset-audit"
+          cmake --build build --parallel 2 --target \
+            dak_game_engine_tests \
+            dak_potreby_combat_tests \
+            dak_potreby_round_director_tests \
+            dak_potreby_hyr_ai_tests \
+            dak_potreby_hyr_engine_tests \
+            potreby-package
+      - name: Test Potreby and HopeYouRise
+        run: ctest --test-dir build --output-on-failure -R 'dak-potreby|dak-game-engine-core'
 
-      - name: Installed GUI window smoke test
-        env:
-          POTREBY_STAGE: ${{ runner.temp }}/potreby-stage
+  offline-reaper-policy:
+    name: Reaper offline policies / Tree-walk and VM
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out Potreby source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check out the Reaper reference runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 1e39880d97eefcb239cc1b9b585470e68a5d2a12
+          path: reaper-source
+      - name: Install Reaper reference runtime
+        run: python -m pip install --no-deps -e ./reaper-source
+      - name: Check and execute Potreby RPR policy fixtures
         run: |
-          xvfb-run -a bash -euo pipefail -c '
-            cd "$RUNNER_TEMP"
-            "$POTREBY_STAGE/bin/potreby" >"$RUNNER_TEMP/potreby-gui.log" 2>&1 &
-            app_pid=$!
-            trap "kill $app_pid 2>/dev/null || true" EXIT
-            for attempt in $(seq 1 40); do
-              if xwininfo -root -tree | grep -F "Potreby 0.7.0"; then
-                exit 0
-              fi
-              if ! kill -0 "$app_pid" 2>/dev/null; then
-                cat "$RUNNER_TEMP/potreby-gui.log"
-                exit 1
-              fi
-              sleep 0.25
-            done
-            cat "$RUNNER_TEMP/potreby-gui.log"
-            echo "Potreby window did not appear under Xvfb."
-            exit 1
-          '
+          set -euo pipefail
+          for source in projects/potreby/policy/combat_policy_tests.rpr projects/potreby/policy/round_director_policy_tests.rpr projects/potreby/policy/offline_profile_tests.rpr projects/potreby/policy/training_policy_tests.rpr
+          do
+            python -m reaper --check "$source"
+            python -m reaper "$source"
+            python -m reaper --engine vm "$source"
+          done
+

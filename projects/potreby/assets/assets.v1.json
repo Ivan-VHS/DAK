@@ -1,13 +1,13 @@
 {
   "schema": "potreby.asset-manifest.v1",
-  "version": 2,
+  "version": 1,
   "grid": {
     "unit": "px",
     "atlas_padding_min_px": 0,
     "atlas_padding_max_px": 0,
     "pivot": "feet_center",
-    "palette_colors_min": 7,
-    "palette_colors_max": 10
+    "palette_colors_min": 16,
+    "palette_colors_max": 32
   },
   "roster_order": [
     "kurt",
@@ -28,206 +28,62 @@
     {
       "key": "potreby.kurt.body",
       "fighter_id": "kurt",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/kurt.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.vita.body",
       "fighter_id": "vita",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/vita.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.r01.body",
       "fighter_id": "r01",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/r01.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.blop.body",
       "fighter_id": "blop",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/blop.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.shadow.body",
       "fighter_id": "shadow",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/shadow.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.skech.body",
       "fighter_id": "skech",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/skech.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.vera.body",
       "fighter_id": "vera",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/vera.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.leya.body",
       "fighter_id": "leya",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/leya.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.marta.body",
       "fighter_id": "marta",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/marta.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.nika.body",
       "fighter_id": "nika",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/nika.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.boris.body",
       "fighter_id": "boris",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/boris.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.max.body",
       "fighter_id": "max",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/max.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     },
     {
       "key": "potreby.shcherbaty.body",
@@ -235,198 +91,5 @@
       "status": "awaiting_source_art"
     }
   ],
-  "voice_bank": "audio/voice-bank.v1.json",
-  "voice_profiles": [
-    {
-      "fighter_id": "ivan",
-      "key": "potreby.audio.ivan",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "mora",
-      "key": "potreby.audio.mora",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "kurt",
-      "key": "potreby.audio.kurt",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "vita",
-      "key": "potreby.audio.vita",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "r01",
-      "key": "potreby.audio.r01",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "blop",
-      "key": "potreby.audio.blop",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "shadow",
-      "key": "potreby.audio.shadow",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "skech",
-      "key": "potreby.audio.skech",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "vera",
-      "key": "potreby.audio.vera",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "leya",
-      "key": "potreby.audio.leya",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "marta",
-      "key": "potreby.audio.marta",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "nika",
-      "key": "potreby.audio.nika",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "boris",
-      "key": "potreby.audio.boris",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "max",
-      "key": "potreby.audio.max",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    },
-    {
-      "fighter_id": "shcherbaty",
-      "key": "potreby.audio.shcherbaty",
-      "status": "awaiting_source_audio",
-      "events": [
-        "attack_active",
-        "hitstun",
-        "blockstun",
-        "ko"
-      ],
-      "runtime_enabled": false
-    }
-  ],
-  "palettes": [],
-  "audio_policy": {
-    "runtime_enabled": false,
-    "reason": "No verified per-fighter WAV bank is present in the active source tree.",
-    "required_before_enablement": [
-      "source file",
-      "authorship and licence record",
-      "cue-to-fighter mapping",
-      "format and loudness validation"
-    ]
-  }
+  "palettes": []
 }
