@@ -7,7 +7,6 @@ import json
 import os
 import platform
 import re
-import shlex
 import shutil
 import stat
 import struct
@@ -295,9 +294,28 @@ def inspect_game(game_id: str, library_path: str | Path | None = None) -> dict[s
     digest = sha256_file(current["path"])
     approved = record.get("approved_sha256")
     trust = "approval-required" if approved is None else "executable-changed" if approved != digest else "approved-digest"
+    try:
+        current_plan = plan_game(game_id, library_path=library_path)
+        current_plan_digest = current_plan["plan_digest"]
+        plan_approval = (
+            "approved"
+            if record.get("approved_plan_sha256") == current_plan_digest
+            else "approval-required"
+        )
+        plan_status = current_plan["status"]
+    except IllidiaError:
+        current_plan_digest = None
+        plan_approval = "not-reviewable"
+        plan_status = "unavailable"
     return {
         "schema": "dak.illidia-inspection.v1", "game": record,
         "current_executable": current, "sha256": digest, "trust": trust,
+        "launch_approval": {
+            "executable": "approved" if approved == digest else "approval-required",
+            "execution_plan": plan_approval,
+            "current_plan_digest": current_plan_digest,
+            "plan_status": plan_status,
+        },
         "host_os": _host_os(), "host_architecture": _host_architecture(),
     }
 
@@ -577,107 +595,14 @@ def load_frame_time_samples(path: str | Path) -> list[float]:
 
 def _compatibility_directory(game_id: str, library_path: str | Path | None) -> Path:
     root = (Path(library_path).expanduser() if library_path is not None else default_library_path()).parent / "compatdata"
-    if root.exists() and root.is_symlink():
+    if root.is_symlink():
         raise IllidiaError("Illidia compatibility-data root must not be a symlink")
     root.mkdir(parents=True, exist_ok=True)
     target = root / game_id
-    if target.exists() and target.is_symlink():
+    if target.is_symlink():
         raise IllidiaError("per-game compatibility directory must not be a symlink")
     target.mkdir(mode=0o700, exist_ok=True)
     return target.resolve()
-
-
-def _launch_plan(
-    record: dict[str, Any], *, backend_override: str | None = None,
-    bottle_override: str | None = None, extra_arguments: list[str] | None = None,
-    library_path: str | Path | None = None,
-) -> tuple[list[str], dict[str, str], str, str | None]:
-    info = inspect_executable(record["executable"])
-    executable = Path(info["path"])
-    arguments = _validate_arguments(list(record.get("arguments", [])) + list(extra_arguments or []))
-    backend = backend_override or record.get("backend", "auto")
-    bottle = bottle_override or record.get("bottle")
-
-    if info["format"].startswith("PE") and _host_os() == "windows":
-        if info["architecture"] != _host_architecture() and not (
-            info["architecture"] == "x86" and _host_architecture() == "x86_64"
-        ):
-            raise IllidiaError("PE architecture does not match the Windows host")
-        if backend not in {"auto", "native"}:
-            raise IllidiaError("Windows launches PE files natively; compatibility backends are Linux-only")
-        return [str(executable), *arguments], dict(os.environ), "native", None
-
-    if info["format"].startswith("ELF") and _host_os() != "linux":
-        raise IllidiaError("Linux ELF launch is currently supported only on Linux hosts")
-
-    if info["format"].startswith("PE") and _host_os() != "linux":
-        raise IllidiaError("Windows PE launch is supported natively on Windows or through Wine-compatible runtimes on Linux")
-
-    if info["format"].startswith("ELF") and backend not in {"auto", "native"}:
-        raise IllidiaError("Linux ELF applications use auto or native launch; PE compatibility backends do not apply")
-    if info["format"].startswith("PE") and backend == "native":
-        raise IllidiaError("the native backend is not available for Windows PE files on Linux")
-
-    if backend == "native":
-        if not info["format"].startswith("ELF"):
-            raise IllidiaError("the native backend is reserved for Linux ELF applications")
-        if info["architecture"] != _host_architecture():
-            raise IllidiaError(
-                f"ELF architecture {info['architecture']} does not match host {_host_architecture()}"
-            )
-        if os.name != "nt" and not os.access(executable, os.X_OK):
-            raise IllidiaError(f"ELF executable lacks execute permission: {executable}; use chmod +x explicitly")
-        return [str(executable), *arguments], dict(os.environ), "native", None
-
-    compat_data: str | None = None
-    try:
-        plan = build_bridge_launch_plan(
-            executable,
-            purpose="game",
-            backend=backend,
-            bottle=bottle,
-            arguments=arguments,
-        )
-    except DAKBridgeError as error:
-        raise IllidiaError(f"DuckBridge rejected the launch request: {error}") from error
-    selected_backend = plan.get("backend")
-    if plan.get("status") == "needs_configuration" and selected_backend == "proton":
-        compat_data = str(_compatibility_directory(record["id"], library_path))
-        try:
-            plan = build_bridge_launch_plan(
-                executable,
-                purpose="game",
-                backend="proton",
-                bottle=bottle,
-                compat_data=compat_data,
-                arguments=arguments,
-            )
-        except DAKBridgeError as error:
-            raise IllidiaError(f"DuckBridge rejected the Proton launch request: {error}") from error
-    elif plan.get("status") == "ready" and selected_backend == "wine":
-        compat_data = str(_compatibility_directory(record["id"], library_path))
-        try:
-            plan = build_bridge_launch_plan(
-                executable,
-                purpose="game",
-                backend="wine",
-                bottle=bottle,
-                wine_prefix=compat_data,
-                arguments=arguments,
-            )
-        except DAKBridgeError as error:
-            raise IllidiaError(f"DuckBridge rejected the Wine launch request: {error}") from error
-
-    if plan.get("status") != "ready" or not plan.get("argv"):
-        details = "; ".join(plan.get("warnings", [])) or plan.get("status", "no launch plan")
-        configuration = plan.get("required_configuration") or []
-        if configuration:
-            details += f"; required configuration: {', '.join(configuration)}"
-        raise IllidiaError(f"DuckBridge could not prepare this game launch: {details}")
-
-    environment = dict(os.environ)
-    environment.update(plan.get("environment", {}))
-    return list(plan["argv"]), environment, str(plan["backend"]), compat_data
 
 
 def launch_game(
