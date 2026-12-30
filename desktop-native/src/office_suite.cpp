@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <memory>
 
 namespace {
 
@@ -215,6 +216,11 @@ QString saveFilter(int index)
     default: return QString();
     }
 }
+
+struct OfficeWorkspaceState {
+    QString paths[3];
+    bool dirty[3] = {false, false, false};
+};
 
 QDialog *makeOfficeWindow(QWidget *parent)
 {
@@ -527,43 +533,8 @@ void open(const QString &repositoryRoot, QWidget *parent)
     status->setObjectName(QStringLiteral("officeMuted"));
     layout->addWidget(status);
 
-    QString paths[3];
-    bool dirty[3] = {false, false, false};
-
-    const auto workspaceIndex = [tabs]() {
-        return std::min(tabs->currentIndex(), 2);
-    };
-    const auto setDirty = [&]() {
-        const int index = workspaceIndex();
-        dirty[index] = true;
-        dialog->setWindowModified(true);
-    };
-    QObject::connect(writer, &QPlainTextEdit::textChanged, dialog, setDirty);
-    QObject::connect(slides, &QPlainTextEdit::textChanged, dialog, setDirty);
-    QObject::connect(sheets, &QTableWidget::itemChanged, dialog, setDirty);
-
-    std::function<bool(int, bool)> saveWorkspace;
-
-    const auto confirmDiscard = [&](int index) -> bool {
-        if (!dirty[index]) return true;
-        const QMessageBox::StandardButton choice = QMessageBox::warning(
-            dialog, QStringLiteral("Unsaved changes"),
-            QStringLiteral("This workspace has unsaved changes."),
-            QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel,
-            QMessageBox::Save);
-        if (choice == QMessageBox::Cancel) return false;
-        if (choice == QMessageBox::Discard) {
-            dirty[index] = false;
-            return true;
-        }
-        if (choice == QMessageBox::Save) {
-            if (index > 2 || !saveWorkspace) return false;
-            return saveWorkspace(index, false);
-        }
-        return false;
-    };
-
-    const auto currentBytes = [&](int index, QString *error) -> QByteArray {
+    auto state = std::make_shared<OfficeWorkspaceState>();
+    const auto currentBytes = [writer, sheets, slides](int index, QString *error) -> QByteArray {
         if (index == 0) {
             const QByteArray bytes = writer->toPlainText().toUtf8();
             if (bytes.size() > kMaximumFileBytes && error)
@@ -571,8 +542,9 @@ void open(const QString &repositoryRoot, QWidget *parent)
             return bytes.size() <= kMaximumFileBytes ? bytes : QByteArray();
         }
         if (index == 1) {
-            const QByteArray bytes = encodeCsv(tableRows(sheets));
-            if (bytes.isEmpty() && !tableRows(sheets).isEmpty() && error)
+            const QVector<QStringList> rows = tableRows(sheets);
+            const QByteArray bytes = encodeCsv(rows);
+            if (bytes.isEmpty() && !rows.isEmpty() && error)
                 *error = QStringLiteral("Workbook exceeds the CSV limits.");
             return bytes;
         }
@@ -581,22 +553,23 @@ void open(const QString &repositoryRoot, QWidget *parent)
         return bytes;
     };
 
-    saveWorkspace = [&](int index, bool choosePath) -> bool {
+    auto saveWorkspace = std::make_shared<std::function<bool(int, bool)>>();
+    *saveWorkspace = [dialog, state, writer, sheets, slides, status, currentBytes]
+                     (int index, bool choosePath) -> bool {
         if (index < 0 || index > 2) return false;
-        QString path = paths[index];
+        QString path = state->paths[index];
         if (choosePath || path.isEmpty()) {
             path = QFileDialog::getSaveFileName(
-                dialog, QStringLiteral("Save Mora Office file"), path,
-                saveFilter(index));
+                dialog, QStringLiteral("Save Mora Office file"), path, saveFilter(index));
             if (path.isEmpty()) return false;
             if (QFileInfo(path).suffix().isEmpty()) {
                 path += QLatin1Char('.') + expectedSuffix(index);
             }
         }
-        if (!supportsFileExtension(index == 0 ? QStringLiteral("writer")
-                                    : index == 1 ? QStringLiteral("sheets")
-                                                 : QStringLiteral("slides"),
-                                   QFileInfo(path).suffix())) {
+        const QString workspace = index == 0 ? QStringLiteral("writer")
+                                  : index == 1 ? QStringLiteral("sheets")
+                                               : QStringLiteral("slides");
+        if (!supportsFileExtension(workspace, QFileInfo(path).suffix())) {
             QMessageBox::warning(dialog, QStringLiteral("Unsupported format"),
                 QStringLiteral("This workspace only writes its documented native formats. "
                                "DOCX, XLSX and PPTX are not silently rewritten."));
@@ -612,14 +585,40 @@ void open(const QString &repositoryRoot, QWidget *parent)
             QMessageBox::warning(dialog, QStringLiteral("Cannot save"), error);
             return false;
         }
-        paths[index] = path;
-        dirty[index] = false;
-        dialog->setWindowModified(dirty[0] || dirty[1] || dirty[2]);
+        state->paths[index] = path;
+        state->dirty[index] = false;
+        dialog->setWindowModified(state->dirty[0] || state->dirty[1] || state->dirty[2]);
         status->setText(QStringLiteral("Saved locally · %1").arg(QFileInfo(path).fileName()));
         return true;
     };
 
-    const auto openWorkspace = [&](int index) {
+    const auto confirmDiscard = [dialog, state, saveWorkspace](int index) -> bool {
+        if (index < 0 || index > 2 || !state->dirty[index]) return true;
+        const QMessageBox::StandardButton choice = QMessageBox::warning(
+            dialog, QStringLiteral("Unsaved changes"),
+            QStringLiteral("This workspace has unsaved changes."),
+            QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel,
+            QMessageBox::Save);
+        if (choice == QMessageBox::Cancel) return false;
+        if (choice == QMessageBox::Discard) {
+            state->dirty[index] = false;
+            return true;
+        }
+        if (choice == QMessageBox::Save) return (*saveWorkspace)(index, false);
+        return false;
+    };
+
+    const auto setDirty = [dialog, tabs, state]() {
+        const int index = std::min(tabs->currentIndex(), 2);
+        state->dirty[index] = true;
+        dialog->setWindowModified(true);
+    };
+    QObject::connect(writer, &QPlainTextEdit::textChanged, dialog, setDirty);
+    QObject::connect(slides, &QPlainTextEdit::textChanged, dialog, setDirty);
+    QObject::connect(sheets, &QTableWidget::itemChanged, dialog,
+                     [setDirty](QTableWidgetItem *) { setDirty(); });
+
+    const auto openWorkspace = [dialog, writer, sheets, slides, status, state](int index) {
         if (index == 3) {
             const QString path = QFileDialog::getOpenFileName(
                 dialog, QStringLiteral("Open PDF"), QString(), openFilter(index));
@@ -639,6 +638,7 @@ void open(const QString &repositoryRoot, QWidget *parent)
             }
             return;
         }
+        if (index < 0 || index > 2) return;
         const QString path = QFileDialog::getOpenFileName(
             dialog, QStringLiteral("Open Mora Office file"), QString(), openFilter(index));
         if (path.isEmpty()) return;
@@ -696,35 +696,41 @@ void open(const QString &repositoryRoot, QWidget *parent)
             }
             slides->setPlainText(values.join(QStringLiteral("\n---\n")));
         }
-        paths[index] = path;
-        dirty[index] = false;
-        dialog->setWindowModified(dirty[0] || dirty[1] || dirty[2]);
+        state->paths[index] = path;
+        state->dirty[index] = false;
+        dialog->setWindowModified(state->dirty[0] || state->dirty[1] || state->dirty[2]);
         status->setText(QStringLiteral("Opened locally · %1").arg(QFileInfo(path).fileName()));
     };
 
-    QObject::connect(openPdf, &QPushButton::clicked, dialog, [&]() { openWorkspace(3); });
-    QObject::connect(newButton, &QPushButton::clicked, dialog, [&]() {
+    QObject::connect(openPdf, &QPushButton::clicked, dialog, [openWorkspace]() { openWorkspace(3); });
+    QObject::connect(newButton, &QPushButton::clicked, dialog,
+                     [dialog, tabs, writer, sheets, slides, status, state, confirmDiscard]() {
         const int index = tabs->currentIndex();
-        if (index > 2) return;
-        if (!confirmDiscard(index)) return;
+        if (index < 0 || index > 2 || !confirmDiscard(index)) return;
         if (index == 0) writer->clear();
         else if (index == 1) sheets->clearContents();
         else slides->clear();
-        paths[index].clear();
-        dirty[index] = false;
-        dialog->setWindowModified(dirty[0] || dirty[1] || dirty[2]);
+        state->paths[index].clear();
+        state->dirty[index] = false;
+        dialog->setWindowModified(state->dirty[0] || state->dirty[1] || state->dirty[2]);
         status->setText(QStringLiteral("New local workspace"));
     });
-    QObject::connect(openButton, &QPushButton::clicked, dialog, [&]() {
+    QObject::connect(openButton, &QPushButton::clicked, dialog,
+                     [tabs, confirmDiscard, openWorkspace]() {
         const int index = tabs->currentIndex();
+        if (index < 0 || index > 2 && index != 3) return;
         if (index <= 2 && !confirmDiscard(index)) return;
         openWorkspace(index);
     });
-    QObject::connect(saveButton, &QPushButton::clicked, dialog, [&]() {
-        saveWorkspace(tabs->currentIndex(), false);
-    });
-    QObject::connect(saveAsButton, &QPushButton::clicked, dialog, [&]() {
-        saveWorkspace(tabs->currentIndex(), true);
+    QObject::connect(saveButton, &QPushButton::clicked, dialog,
+                     [tabs, saveWorkspace]() { (*saveWorkspace)(tabs->currentIndex(), false); });
+    QObject::connect(saveAsButton, &QPushButton::clicked, dialog,
+                     [tabs, saveWorkspace]() { (*saveWorkspace)(tabs->currentIndex(), true); });
+    QObject::connect(tabs, &QTabWidget::currentChanged, dialog,
+                     [newButton, saveButton, saveAsButton](int index) {
+        newButton->setEnabled(index <= 2);
+        saveButton->setEnabled(index <= 2);
+        saveAsButton->setEnabled(index <= 2);
     });
 
     dialog->show();
