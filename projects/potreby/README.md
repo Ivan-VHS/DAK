@@ -77,8 +77,8 @@ ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engi
 ```
 
 
-## Visual production contract v2
+## C# impact presentation companion
 
-The numbered source standard remains 100 rules. The expanded production text is `docs/VISUAL_STANDARD_100_EXPANDED_V2.md`; the machine-readable rule registry is `visual/standard.v2.json`. Native code in `src/visual_contract.c` validates the 320×180 / 3× canvas profile, feet-center pivot, indexed/RGBA atlas page compatibility, padding and mip extrusion, animation phase parity with authoritative combat frame data, VFX limits and documented exceptions. The Qt host refuses startup if the compiled visual profile is invalid.
+A separate .NET 10 module is supplied in `projects/potreby/csharp/`. It turns impacts already confirmed by the native combat resolver into deterministic animation, VFX, camera, audio and haptics cue packets. C17/Reaper retain ownership of hit confirmation, damage, stun, hit-stop timing and replay state. The current Qt host still needs a native confirmed-impact event adapter and an `IPotrebyPresentationSink` implementation before these cues execute in the running game.
 
-Metadata validation is not proof of visual completion. Production atlases, golden frames, rendered diffs and manual readability reviews remain separate release evidence gates.
+The source and 100-item requirement traceability are stored in the SHA-256-pinned archive `csharp/potreby-csharp-presentation-v1.tar.gz.b64`. The dedicated workflow verifies the archive, extracts it, builds with .NET 10 and runs the smoke tests. The 8192 px value is a source-texture ceiling, not a claim of an operational 8K framebuffer; the current HYR renderer remains a 2D software/pixel-art backend.
