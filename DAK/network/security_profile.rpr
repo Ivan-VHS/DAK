@@ -108,5 +108,5 @@ export craft intrusion_response(sensor_present, event_verified, capability_grant
 }
 
 export craft default_network_policy() {
-    yield "deny-unmatched-rules"
+    yield "allow-unmatched-traffic; deny-explicit-matches"
 }
