@@ -31,7 +31,7 @@ The shared system is a foundation, not a brand replacement:
 - **Reaper:** language tooling, compiler surfaces and Reaper Studio.
 - **OPlague:** device inventory, driver evidence and controlled lifecycle operations; retain its scoped product identity.
 - **VentuSample:** audio workstation and deterministic sample generation; preserve audio-domain colors and its product theme.
-- **Duck:** operating-system foundation with the Mora desktop shell; keep host-side and kernel capabilities clearly distinguished. The DAK repository name and legacy machine identifiers are separate from the product name.
+- **DAK OS:** operating-system foundation with the Mora desktop shell; keep host-side and kernel capabilities clearly distinguished. Legacy machine identifiers remain technical compatibility names, not user-facing product labels.
 - **Kaskad:** mathematical research, proof records and the K3 positional system.
 - **SAM:** merge orchestration and audit queues; keep terminal and log surfaces text-first.
 - **Kungen:** Shotokan learning and editorial training records; preserve the KUNGEN visual identity.
