@@ -1,34 +1,47 @@
-# TRI//SHIFT Reaper acceptance tests.
+# TRI//SHIFT Reaper acceptance tests — all three original mechanics are live together.
 import "../applications/illidia/games/triad_shift.rpr" as triad
 
 make initial := triad["triad_new_game"]()
-assert(triad["triad_state_valid"](initial), "initial game state must validate")
-assert(triad["triad_phase_for_tick"](0) == 0, "first act is Orbit")
-assert(triad["triad_phase_for_tick"](1080) == 1, "second act begins after exactly 18 seconds")
-assert(triad["triad_phase_for_tick"](2160) == 2, "third act begins after exactly 36 seconds")
-assert(triad["triad_phase_for_tick"](3240) == 0, "the equal three-act circuit repeats after 54 seconds")
+assert(triad["triad_state_valid"](initial), "initial combined state must validate")
+assert(triad["triad_hazard_lane"](0) == 1, "first road gate targets the centre lane")
+assert(triad["triad_ceiling_gate"](0), "first circus gate is high")
+assert(triad["triad_boss_gate"](4), "every fifth shared gate is a boss")
 
-make orbit_spawn := triad["triad_advance"](initial, false)
-assert(orbit_spawn[12] == true and orbit_spawn[13] == 1, "Orbit spawns a one-hit radial target")
-make orbit_hit := triad["triad_advance"](orbit_spawn, true)
-assert(orbit_hit[12] == false and orbit_hit[2] > orbit_spawn[2], "one pulse clears the radial target and scores")
-make orbit_hold := triad["triad_advance"](orbit_hit, true)
-assert(orbit_hold[2] == orbit_hit[2] + 1, "holding gives only the passive survival point, not another shot")
+# Spawn all threats, then one PULSE must perform all three actions in one tick.
+make spawned := triad["triad_advance"](initial, false)
+assert(spawned[11] and spawned[12] == 1, "orbit target spawns on tick one")
+make pulse := triad["triad_advance"](spawned, true)
+assert(pulse[5] == 2, "the same PULSE shifts the road runner one lane")
+assert(pulse[8] == -1 and pulse[7] < 0, "the same PULSE reverses gravity and launches the acrobat")
+assert(pulse[11] == false and pulse[13] == true, "the same PULSE destroys the single-hit radial target")
+make held := triad["triad_advance"](pulse, true)
+assert(held[5] == pulse[5] and held[8] == pulse[8], "holding cannot repeat shift or gravity inversion")
 
-make boss_seed := [triad["TRIAD_SCHEMA"], 600, 10, 3, 0, 600, 1, 420, 0, 1, false, 0, false, 0, 0]
+# Two deliberate pulses clear all three worlds in the same 120-tick checkpoint.
+make run_3 := triad["triad_advance"](pulse, false)
+vary run := run_3
+loop while run[1] < 29 {
+    change run := triad["triad_advance"](run, false)
+}
+change run := triad["triad_advance"](run, true)
+change run := triad["triad_advance"](run, false)
+loop while run[1] < 120 {
+    change run := triad["triad_advance"](run, false)
+}
+assert(run[4] == 0, "shared gate resolves exactly at tick 120")
+assert(run[16] == triad["TRIAD_ALL_MASK"] and run[17] == 0,
+    "one shared gate records clean Orbit, Road and Circus results")
+assert(run[3] == 3 and run[2] > 100, "clean combined play preserves lives and awards one shared score")
+
+# The fifth gate spawns a three-hit boss; every pulse still shifts and flips.
+make boss_seed := [triad["TRIAD_SCHEMA"],480,10,3,0,1,420,0,1,
+    false,0,false,0,false,0,0,0,0]
 make boss_spawn := triad["triad_advance"](boss_seed, false)
-assert(boss_spawn[13] == 3, "every fifth orbital gate spawns a three-hit boss core")
+assert(boss_spawn[11] and boss_spawn[12] == 3, "fifth shared gate spawns a three-hit boss core")
 make boss_hit := triad["triad_advance"](boss_spawn, true)
-assert(boss_hit[13] == 2, "one pulse damages the boss core once")
-
-make road_seed := [triad["TRIAD_SCHEMA"], 1080, 100, 3, 1, 0, 1, 420, 0, 1, false, 0, false, 0, 0]
-make road_shift := triad["triad_advance"](road_seed, true)
-assert(road_shift[6] == 2 and road_shift[14] > 0, "the same pulse changes lane and opens a short drift window")
-
-make circus_seed := [triad["TRIAD_SCHEMA"], 2160, 100, 3, 2, 0, 1, 420, 0, 1, false, 0, false, 0, 0]
-make circus_flip := triad["triad_advance"](circus_seed, true)
-assert(circus_flip[9] == -1 and circus_flip[8] < 0, "the same pulse flips gravity and launches the acrobat upward")
+assert(boss_hit[12] == 2 and boss_hit[5] == 2 and boss_hit[8] == -1,
+    "one boss shot also shifts the car and flips circus gravity")
 
 make invalid_input := triad["triad_advance"](initial, "tap")
-assert(invalid_input == [], "invalid host input must fail closed")
-emit "TRI_SHIFT_REAPER_RULES:PASS"
+assert(invalid_input == [], "invalid host input fails closed")
+emit "TRI_SHIFT_SIMULTANEOUS_RULES:PASS"
