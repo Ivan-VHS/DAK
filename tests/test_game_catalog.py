@@ -22,26 +22,28 @@ class GameCatalogueTests(unittest.TestCase):
     def test_catalogue_matches_its_versioned_schema(self) -> None:
         self.validator.validate(self.catalogue)
 
-    def test_all_known_games_are_registered_once(self) -> None:
+    def test_catalogue_contains_potreby_and_two_fused_games(self) -> None:
         games = self.catalogue["games"]
         ids = [game["id"] for game in games]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(
-            set(ids),
-            {
-                "potreby",
-                "pendulum-latch-dx",
-                "phase-shift-dx",
-                "pulse-vault-dx",
-                "ponble",
-                "orbital-breach",
-            },
-        )
+        self.assertEqual(set(ids), {"potreby", "aether-relay", "rift-warden"})
 
-    def test_no_unverified_game_is_advertised_as_playable(self) -> None:
-        for game in self.catalogue["games"]:
-            self.assertFalse(game["launchable"], game["id"])
-            self.assertIn(game["status"], {"in_review", "external_pending", "planned"})
+    def test_fused_titles_are_review_only_until_runtime_qualification(self) -> None:
+        for game_id in ("aether-relay", "rift-warden"):
+            game = next(item for item in self.catalogue["games"] if item["id"] == game_id)
+            self.assertEqual(game["status"], "in_review")
+            self.assertEqual(game["collection"], "DAK Native Fusion")
+            self.assertFalse(game["launchable"])
+
+    def test_legacy_and_external_game_ids_are_not_built_in_entries(self) -> None:
+        ids = {game["id"] for game in self.catalogue["games"]}
+        self.assertTrue(ids.isdisjoint({
+            "pendulum-latch-dx",
+            "phase-shift-dx",
+            "pulse-vault-dx",
+            "orbital-breach",
+            "ponble",
+        }))
 
     def test_potreby_metadata_matches_merged_v0_6_release_scope(self) -> None:
         game = next(item for item in self.catalogue["games"] if item["id"] == "potreby")
