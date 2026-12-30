@@ -1,0 +1,72 @@
+{
+  "schema": "duckos.pytyliki-system-tools.v1",
+  "version": 1,
+  "operating_system": "Duck",
+  "provider_repository": "Ivan-VHS/Pytyliki",
+  "provider_branch": "feat/duck-system-tools-563-20261225",
+  "provider_commit": "5959215e3f703cd89ae43b02f40ab3f9ab42341a",
+  "provider_contract": "integrations/duck-system-tools.v1.json",
+  "native_library": "pytyliki_duck_tool_provider",
+  "admission_module": "DAK/system/pytyliki_tools.rpr",
+  "status": "admission_contract_only",
+  "duck_service_runtime": "not_connected",
+  "process_execution": "not_implemented",
+  "process_creation_owner": "Duck service supervisor",
+  "default_policy": "deny",
+  "tools": [
+    {
+      "id": "DKSYS-0065",
+      "name": "scheduler-cpu-topology-profile",
+      "argv": [
+        "pytyliki-workbench-cli",
+        "--profile",
+        "--json"
+      ],
+      "capability": "system.scheduler.read",
+      "max_output_bytes": 65536,
+      "effect": "read",
+      "privileged": false
+    },
+    {
+      "id": "DKSYS-0063",
+      "name": "scheduler-cpu-topology-inspect",
+      "argv": [
+        "pytyliki-topology",
+        "--json"
+      ],
+      "capability": "system.scheduler.read",
+      "max_output_bytes": 1048576,
+      "effect": "read",
+      "privileged": false
+    },
+    {
+      "id": "DKSYS-0389",
+      "name": "diagnostics-benchmark-result-inspect",
+      "argv": [
+        "pytyliki-benchstats",
+        "<samples_csv>"
+      ],
+      "capability": "system.diagnostics.read",
+      "max_output_bytes": 65536,
+      "effect": "read",
+      "privileged": false
+    }
+  ],
+  "denied_operations": [
+    "shell_interpretation",
+    "driver.bind",
+    "device.mmio_write",
+    "device.dma_map",
+    "firmware.write",
+    "power.request",
+    "system_configuration.write"
+  ],
+  "invariants": [
+    "The canonical DAK catalogue remains DKSYS-0001 through DKSYS-0563; this manifest adds no parallel IDs.",
+    "The three host commands are read-only providers and have not been connected to Duck's process supervisor.",
+    "Reaper admits only exact argv vectors with a matching capability grant and active caller state.",
+    "Successful admission means eligible for supervisor review only; it does not execute the process.",
+    "Unknown, unavailable and unsupported providers fail closed.",
+    "Pytyliki host evidence does not grant driver, MMIO, DMA, firmware, power or kernel authority."
+  ]
+}
