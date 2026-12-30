@@ -34,7 +34,7 @@
       ],
       "properties": {
         "provider": {
-          "const": "nvidia-smi"
+          "enum": ["nvidia-smi", "amd-smi"]
         },
         "mode": {
           "const": "read_only"
