@@ -16,7 +16,7 @@ It does **not** map pages, create a process, construct an auxiliary vector, set 
 - The caller owns and maps the writable memory region; byte zero corresponds to `stack_virtual_base`.
 - The base and entire region must stay inside the configured DAK user-address range.
 - The region is capped at 1 MiB; all argument and environment strings together are capped at 64 KiB.
-- At most 128 arguments and 128 environment entries are accepted; each string is bounded to 4096 bytes.
+- At most 128 arguments and 128 environment entries are accepted; each string is bounded to 4096 bytes **including its terminating NUL byte** (maximum 4095 payload bytes).
 - `argv[0]` is required and non-empty. Each environment entry must use `KEY=VALUE` with a non-empty key.
 - The stack pointer is 16-byte aligned. The table contains a 64-bit argument count, argument pointers, a null argument terminator, environment pointers and a null environment terminator.
 - Pointers are encoded as little-endian 64-bit virtual addresses into the supplied region.
