@@ -6,6 +6,8 @@
 
 <h1 align="center">DAK — One System. Clear Boundaries.</h1>
 
+> **Product core:** [Signature feature and unified architecture contract](PRODUCT_CORE_V1.md)
+
 > **Shared style canon:** [Ivan-VHS / Infernal Systems](IVAN_VHS_STYLE_MANIFESTO.md) · [AI context](SYSTEM_CONTEXT.prompt)
 
 
