@@ -1,0 +1,19 @@
+<RCC>
+  <qresource prefix="/potreby/audio">
+    <file alias="ivan.wav">../../assets/audio/fighters/ivan.wav</file>
+    <file alias="mora.wav">../../assets/audio/fighters/mora.wav</file>
+    <file alias="kurt.wav">../../assets/audio/fighters/kurt.wav</file>
+    <file alias="vita.wav">../../assets/audio/fighters/vita.wav</file>
+    <file alias="r01.wav">../../assets/audio/fighters/r01.wav</file>
+    <file alias="blop.wav">../../assets/audio/fighters/blop.wav</file>
+    <file alias="shadow.wav">../../assets/audio/fighters/shadow.wav</file>
+    <file alias="skech.wav">../../assets/audio/fighters/skech.wav</file>
+    <file alias="vera.wav">../../assets/audio/fighters/vera.wav</file>
+    <file alias="leya.wav">../../assets/audio/fighters/leya.wav</file>
+    <file alias="marta.wav">../../assets/audio/fighters/marta.wav</file>
+    <file alias="nika.wav">../../assets/audio/fighters/nika.wav</file>
+    <file alias="boris.wav">../../assets/audio/fighters/boris.wav</file>
+    <file alias="max.wav">../../assets/audio/fighters/max.wav</file>
+    <file alias="shcherbaty.wav">../../assets/audio/fighters/shcherbaty.wav</file>
+  </qresource>
+</RCC>

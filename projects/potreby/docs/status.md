@@ -1,55 +1,41 @@
-# Potreby — фактическая готовность 0.5.x
+# Potreby — статус интеграции
 
-## Единая игровая линия
+**Срез:** 24 декабря 2026 года.  
+**Канонический target:** C17 combat core + Qt 6 native host + HopeYouRise presentation runtime.  
+**Сетевая модель:** offline 1×1.
 
-Potreby использует один авторитетный цикл: ввод Qt host → проверка и подача команд в C17 combat core → fixed-step simulation на 60 Hz → синхронизация HYR world → software presentation. Reaper-файлы остаются спецификациями и проверяемыми контрактами, а не второй исполняемой боевой реализацией.
+## Реализовано в исходниках
 
-## Подключено в текущей ветке
+- 15 именованных fighter definitions и move slots.
+- Детерминированная 60 Hz симуляция: startup/active/recovery, hit/hurt geometry, block, hit/blockstun, hitstop, pushback, combo window, таймер и раунды.
+- Seeded RNG и state digest.
+- Bounded input queue и CPU decision adapter.
+- Replay API с версионированной сериализацией, CRC32 и digest checks.
+- Procedural round director для AI-вводов с повторной валидацией.
+- HYR C17 fixed-step clock, fighter projection, AABB candidate diagnostics, canonical world hash и ARGB8888 software renderer.
+- Qt 6 host с экраном выбора 15 бойцов, CPU/local 2P, health HUD, pause/restart.
+- 15 индивидуальных PCM16 mono 48 kHz voice clips; source bank и Qt resource manifest включены.
 
-- Канонический roster: 15 бойцов; 9 арен определены в игровых данных.
-- Боевой resolver: движение, startup/active/recovery, hit/hurt boxes, hit, block, chip damage, stun, hitstop, таймер и серия first-to-two rounds.
-- HYR runtime: accumulator, generation-checked entities, AABB broadphase, deterministic world hash и software renderer.
-- CPU Duelist и локальные два игрока через keyboard host.
-- Экран выбора ростера с индексированными 64×64 портретами для 14 бойцов и текстовым fallback для Shcherbaty.
-- Qt host обрабатывает полный набор действий игрока 1 и игрока 2; Space — дополнительная клавиша лёгкого удара.
-- Завершение раунда ведёт к следующему раунду через API ядра; после двух побед доступен rematch.
-- Replay codec/playback, round director и их C тесты находятся в том же пакете, но пользовательский UI для них ещё не подключён.
-- Пакет содержит manifest отключённого voice bank; отсутствующий звук не подменяется фиктивными файлами.
+## Интеграционный increment
 
-## Проверяемые команды
+- Восстановлены 15 WAV-ресурсов и source voice-bank manifest, на которые ссылались host и package script.
+- Добавлен Qt resource collection с alias, совпадающими с `qrc:/potreby/audio/<fighter>.wav`.
+- Исправлено управление P1: раньше host обрабатывал только Space, хотя UI показывал A/D + F/G/H + S. Теперь P1 использует общий input-mask path; Space остаётся alias лёгкой атаки.
+- Project manifest и документация выровнены под реальные C17/Qt/HYR исходники; ограниченная Reaper policy не выдаётся за runtime.
+- Статичные концепты отделены от production animation assets.
 
-Core + package:
+## Проверка
 
-~~~sh
-cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=OFF
-cmake --build build/potreby --parallel --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
-ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core'
-~~~
+Этот increment отправляется отдельной веткой. Успешная сборка и тесты считаются подтверждёнными только после завершения GitHub Actions для commit/PR; локальное изменение исходников само по себе не является доказательством.
 
-Native Qt host:
+## Не завершено
 
-~~~sh
-cmake -S . -B build/potreby-native -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
-cmake --build build/potreby-native --parallel --target potreby_native
-ctest --test-dir build/potreby-native --output-on-failure -R 'potreby-native-smoke'
-~~~
+- Полные индивидуальные sprite atlases, animation frame sets и authored move presentation для 15 бойцов.
+- Вывод animation clip poses в финальный Qt render loop и production GPU backend.
+- Девять полноценных сцен с art, transitions и playable stage hazards; текущий JSON — каталог данных.
+- Полноценные меню Training/Replay/Story, matchup tuning и соревновательный balance review.
+- Проверенный Mora registrar/launcher и package lifecycle.
+- Gamepad hotplug, focus recovery, accessibility и cross-platform release qualification.
+- Online PvP и rollback.
 
-Наличие тестовой цели не означает, что конкретный commit уже прошёл её. Статус исполнения следует брать из Actions для этого commit.
-
-## Открытые производственные этапы
-
-1. Боевые sprite sheets и полные animation clips для всех 15 бойцов; текущий portrait atlas не является анимацией.
-2. Реальные визуальные сцены девяти арен и выбор арены в host.
-3. Arcade/Story/Training/Fighter Archive/Replay UI; replay и round director пока только библиотечные API.
-4. Проверенные оригинальные WAV/OST, voice cue mapping и включение audio runtime после подтверждения происхождения и прав.
-5. Сохранения, прогрессия и полноценные опции матча.
-6. Нативный GPU backend и визуальная/performance qualification.
-7. Network PvP, rollback, ranked и tournament flow — только после deterministic cross-platform, packet-loss, jitter и resync тестов.
-
-## Работа с архивом библиотеки
-
-Консолидированный архив /Potreby/Consolidated Production Library/Potreby_Complete_Fighting_Library_v1.zip содержит 53 индексированных оригинальных файла; полный индекс с размерами и SHA-256 каждого файла находится в assets/production-library-manifest.v1.json; архивный SHA-256: 29212037be7451e9787eb6397373bb3951bdb7baeb2734f585e5b623567121b2. Два 15-клеточных атласа и девять WAV/девять MP3 сохранены в архиве как источник. Новые 15 концептов 16–30 не добавляются в играбельный roster автоматически. MP3 остаются reference-only до аудита прав; WAV требуют cue mapping и подтверждения происхождения.
-
-## Release rule
-
-Release-ready означает чистую сборку, CTest, potreby_native --self-test, проверку целостности пакета и отдельный визуальный QA. Данный документ перечисляет подключённые модули и известные границы; CI результаты публикуются только по фактическим run IDs.
+Ни один из этих пунктов не следует считать готовым до появления реализации и проверок.

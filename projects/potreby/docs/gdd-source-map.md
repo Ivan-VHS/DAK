@@ -1,38 +1,32 @@
-# Карта игровых наработок Potreby
+# Карта консолидации игровых наработок
 
-Корневая точка интеграции: projects/potreby/. Эта карта связывает GDD, программные модули и исходный арт, но не повышает проектные идеи до статуса готовых функций.
+`projects/potreby/` — единственная точка сборки файтинга. Рабочие книги и production library используются как источники требований и референсов; шаблонные placeholder-значения не превращаются в игровой контент.
 
-## GDD-источники
+## Fighting_Game_Design_48x272.xlsx — 48 листов
 
-**Fighting_Game_Design_48x272.xlsx (48 листов):** simulation loop, state machine и input — src/combat.c, include/potreby/combat.h, policy/combat_policy.rpr; visual pipeline — data/fighter-presentation.v1.json и assets/assets.v1.json; fighter data — data/fighters.v1.json; AI/stages — src/hyr_ai.c и data/arenas.v1.json; HUD/voice — host/qt/hyr_main.cpp и assets/audio/voice-bank.v1.json; QA — schemas/ и tests/.
-
-**Fighting_Game_Master_GDD_45x272.xlsx (45 листов):** gameplay/combat/frame data, collision, input buffer, cancel/combo, martial arts styles, meter, fighter archetypes, movesets, AI, training, tutorial, stages, VFX, HUD, accessibility, sound, replay, networking, localization и QA. Используется как карта требований; placeholders вроде Имя Бойца_001 и случайные числовые значения не становятся canon/balance.
-
-## Визуальные наработки
-
-- Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx — visual production workbook на 90 листов; provenance/hash зарегистрированы в assets/artwork/visual-modkit-release.v1.json. Бинарный файл находится в Library, не в Git source tree.
-- data/fighter-presentation.v1.json — профиль 15 canonical IDs: body/rig, palette, атаки, signature move, motion notes.
-- docs/FIGHTER_ART_PRODUCTION_V1_RU.md — 64 SVG frames per fighter, 960 roster frames, 64×64 cells in one 512×512 8×8 source atlas.
-- assets/assets.v1.json — 15 SVG source atlases are committed (source_atlas_committed) but are not consumed by the live Qt host; palette records remain concept_profile_only.
-
-## Боевые модули и роли
-
-| Путь | Роль |
+| Темы | Сведение в Potreby |
 |---|---|
-| src/combat.c, src/replay.c, src/round_director.c | Авторитетная C17 симуляция, локальные реплеи, round director |
-| src/hyr_ai.c | CPU предлагает локальные команды; combat runtime проверяет их |
-| src/hyr_engine.c и HopeYouRise | Clock, world projection, broad-phase diagnostics, software rendering |
-| reaper/gameplay_rpr_pack.rpr | Action admission и move contract |
-| reaper/gameplay_animation_pack.rpr | 60 Hz semantic animation events, presentation-only |
-| reaper/gameplay_replay_pack.rpr | Проверка порядка локальных replay events |
-| gdd-core/ | Отдельный C17 compatibility profile в общем build/test/package, не live match authority |
+| 01–06: pillars, simulation loop, real-time/state machine, input | `src/combat.c`, `include/potreby/combat.h`, `docs/product-canon.md` |
+| 07–15: deformation, pixel pipeline, parts, palette, parallax, VFX, camera, hitstop, ragdoll | `docs/visual-standard.md`, `assets/assets.v1.json`; полные animation/atlas pipelines остаются gate |
+| 16–22: roster, frame data, hit/hurt, combos, specials, unlocks | `src/combat.c`, `data/fighters.v1.json`, `tests/test_combat.c` |
+| 23–31: arcade levels, AI, prediction, PvP, arenas, hazards, lighting | `src/hyr_ai.c`, `data/arenas.v1.json`; network/hazards/scene host ещё не завершены |
+| 32–37: music/SFX/voice, HUD/menu/localization | только 15 game voice clips и host event adapter включены; music/audio-production suites не импортируются |
+| 38–45: sprite import, naming, performance, telemetry, QA, regression, content queue | `docs/visual-standard.md`, `tests/`, workflow CI; art/runtime gates остаются |
+| 46–48: save schema, mod hooks, release checklist | контракт и будущая работа, не объявлены готовыми |
 
-## Canon и правила переноса
+## Fighting_Game_Master_GDD_45x272.xlsx — 45 листов
 
-- Ростер фиксирован: ivan, mora, kurt, vita, r01, blop, shadow, skech, vera, leya, marta, nika, boris, max, shcherbaty. В матче ровно два бойца.
-- Каталог содержит девять arena records; полноценный stage select и интерактивные hazards ещё не в live Qt host.
-- Не импортировать конфликтующие альтернативные 30-бойцовые ростеры и отдельные JS-симуляторы как вторую боевую authority.
-- Не добавлять audio-production generators/plugins в игру; оставить game-event voice boundary.
-- Workbook binaries в Library не являются Git blobs. Нельзя утверждать, что бинарная книга загружена в Git, если в репозитории её нет.
-- Placeholder rows и незавершённые art rows не считаются готовым контентом.
+- 01–10: combat, frame data, collision boxes, input buffer, cancel/combo, movement, defense — сопоставлены с C17 combat API; throws/parry/advanced movement остаются backlog.
+- 11–18: grappling/style, meter, archetypes, movesets, matchup, AI — roster and CPU foundations exist; full style kits and balance chart не завершены.
+- 19–25: training, tutorial, ranked, stages, camera/game feel — stage data and renderer foundations exist; full interfaces/modes неполные.
+- 26–35: art, sprites, VFX, lighting, HUD/menu/accessibility — visual standards exist; approved production animation assets отсутствуют.
+- 36–45: soundtrack/voice, rollback, performance, replay/spectator, localization, QA/live ops — game voices and local replay primitives exist; music, online/rollback, spectator and live ops не входят в эту сборку.
 
+## Правила качества импорта
+
+1. Стабильный roster ID — единственный ключ персонажа.
+2. Placeholder rows типа `Имя Бойца_001`, `Название Комбо_001` и произвольные numeric placeholders не считаются каноном.
+3. Не назначать персонажей по безымянным портретным плиткам.
+4. Статичный pose sheet или key art не является sprite animation atlas.
+5. Числа из таблиц — design proposal до matchup review и regression.
+6. Hit confirmation, health и round state принадлежат `src/combat.c`; renderer, AI и procedural director не могут обходить resolver.
