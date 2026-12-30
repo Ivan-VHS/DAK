@@ -111,3 +111,23 @@ The file paths were verified in the repository tree on 2026-12-30. This document
 Invalid boot metadata, unmapped or incorrectly permissioned virtual ranges, ABI layout mismatches, missing device providers and failed user-space service startup must remain explicit failures. A failed stage must not be hidden by a host preview or a fallback that changes the execution layer.
 
 The OS is named **Duck**; **DAK** is the repository/project identifier. Preserve that distinction in user-facing and technical documentation. Use the boot/runtime status records and CI evidence for the exact commit when changing any capability from specified or partial to verified.
+
+
+## Boot-to-desktop state flow
+
+```mermaid
+flowchart TD
+    A[Platform handoff] --> B[Validate boot metadata]
+    B -->|invalid| X[Stop boot and retain diagnostic]
+    B -->|valid| C[Initialize architecture and memory]
+    C --> D[Initialize kernel services]
+    D --> E[Expose DABI64 and user-space contracts]
+    E --> F[Start required user-space services]
+    F --> G[Start Mora session]
+    G --> H[Expose applications and system tools]
+    C -->|invariant failure| X
+    D -->|required service unavailable| X
+    E -->|ABI or loader failure| X
+```
+
+A desktop shell preview is not a transition through these kernel boot states. Record the exact stage, platform/emulator and commit for each boot or integration result.
