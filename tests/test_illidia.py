@@ -125,7 +125,7 @@ class IllidiaTests(unittest.TestCase):
     def test_redacted_report_hides_posix_windows_and_runtime_paths(self) -> None:
         payload = {
             "binary": {"path": "/home/alice/Games/Fighter/game.exe"},
-            "runtime": {"command": [r"C:\\Users\\alice\\Wine\\bin\\wine64"]},
+            "runtime": {"command": [r"C:\Users\alice\Wine\bin\wine64"]},
             "launch": {
                 "environment": {
                     "WINEPREFIX": "/home/alice/.local/share/illidia/compatdata/fighter",
