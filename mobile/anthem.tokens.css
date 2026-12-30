@@ -1,4 +1,4 @@
-/* DAK ANTHEM / BLACKLINE — shared semantic tokens v1.1.0.
+/* DAK ANTHEM / BLACKLINE / VOLT — shared semantic tokens v1.2.0.
  * This is the single palette source for the mobile shell and its preview pages.
  * Scope: DAK ANTHEM mobile only; never import into MORA desktop or kernel UI.
  */
@@ -7,23 +7,23 @@
 @layer tokens {
   :root, [data-theme="dark"] {
     color-scheme: dark;
-    --anthem-chassis: #08090A;
-    --anthem-screen: #101112;
-    --anthem-panel: #191A1B;
-    --anthem-panel-raised: #242527;
-    --anthem-border: #414245;
-    --anthem-border-strong: #6A6B6E;
-    --anthem-text: #F0ECE4;
-    --anthem-secondary: #C9C5BC;
-    --anthem-muted: #999791;
-    --anthem-red: #E12C28;
-    --anthem-red-strong: #F13A34;
-    --anthem-olive: #A0A672;
-    --anthem-amber: #D2A34C;
-    --anthem-steel: #A5A7A6;
-    --anthem-success: #A7B27A;
+    --anthem-chassis: #050505;
+    --anthem-screen: #0A0A0A;
+    --anthem-panel: #141414;
+    --anthem-panel-raised: #202020;
+    --anthem-border: #3D3D3D;
+    --anthem-border-strong: #626262;
+    --anthem-text: #FFFFFF;
+    --anthem-secondary: #D1D1D1;
+    --anthem-muted: #A0A0A0;
+    --anthem-red: #D7FF00;
+    --anthem-red-strong: #E6FF55;
+    --anthem-olive: #D7FF00;
+    --anthem-amber: #B7B7B7;
+    --anthem-steel: #8F8F8F;
+    --anthem-success: #D7FF00;
     --anthem-danger: #E13B35;
-    --anthem-focus: #F2C96D;
+    --anthem-focus: #FFFFFF;
     --anthem-grid: rgba(224, 221, 211, .055);
     --anthem-glass: rgba(16, 17, 18, .94);
     --anthem-frame-shadow: 0 22px 60px rgba(0,0,0,.56), inset 0 1px rgba(255,255,255,.07);
@@ -44,23 +44,23 @@
 
   [data-theme="light"] {
     color-scheme: light;
-    --anthem-chassis: #C9C6BE;
-    --anthem-screen: #F0EEE8;
-    --anthem-panel: #FBFAF6;
-    --anthem-panel-raised: #E7E4DC;
-    --anthem-border: #C7C3B9;
-    --anthem-border-strong: #89867E;
-    --anthem-text: #202124;
-    --anthem-secondary: #3F4142;
-    --anthem-muted: #666660;
-    --anthem-red: #C92521;
-    --anthem-red-strong: #AE211E;
-    --anthem-olive: #626B3F;
-    --anthem-amber: #875E1D;
-    --anthem-steel: #62676A;
-    --anthem-success: #52633A;
+    --anthem-chassis: #EAEAEA;
+    --anthem-screen: #FFFFFF;
+    --anthem-panel: #FFFFFF;
+    --anthem-panel-raised: #F0F0F0;
+    --anthem-border: #C6C6C6;
+    --anthem-border-strong: #777777;
+    --anthem-text: #080808;
+    --anthem-secondary: #333333;
+    --anthem-muted: #606060;
+    --anthem-red: #526300;
+    --anthem-red-strong: #405000;
+    --anthem-olive: #526300;
+    --anthem-amber: #656565;
+    --anthem-steel: #666666;
+    --anthem-success: #526300;
     --anthem-danger: #B52622;
-    --anthem-focus: #7A4D0C;
+    --anthem-focus: #000000;
     --anthem-grid: rgba(38, 38, 35, .055);
     --anthem-glass: rgba(250,249,244,.96);
     --anthem-frame-shadow: 0 14px 36px rgba(27,27,25,.16), inset 0 1px #fff;

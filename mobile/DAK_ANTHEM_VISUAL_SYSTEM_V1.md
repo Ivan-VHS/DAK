@@ -4,7 +4,7 @@
 
 ## Design thesis
 
-BLACKLINE is DAK ANTHEM's industrial instrument-panel language: graphite chassis, chalk-white information, a restrained red command signal and olive operational indicators. It combines the directness of late-1990s instrumentation with compact 2003 PDA command bars, contemporary responsive composition and 2026 accessibility / privacy expectations.
+BLACKLINE is DAK ANTHEM's industrial instrument-panel language: black chassis, white information and a sharp Volt-lime command signal (`#D7FF00`). Neutral greys carry secondary information; red is reserved only for destructive/error semantics. It combines the directness of late-1990s instrumentation with compact 2003 PDA command bars, contemporary responsive composition and 2026 accessibility / privacy expectations.
 
 The supplied BLACKLINE reference is the visual target: dense but legible modules, strong horizontal rules, squared frames, large condensed headings, small monospaced metadata, clear active tabs and an intentionally tactile hardware-console character. Recreate its design principles, not its exact device artwork or proprietary assets.
 
@@ -16,16 +16,16 @@ The supplied BLACKLINE reference is the visual target: dense but legible modules
 | screen | `#101112` | primary display canvas |
 | panel | `#191A1B` | module surface |
 | panel-raised | `#242527` | selected / elevated controls |
-| red | `#E12C28` | brand slash, active tab and primary command |
-| olive | `#A0A672` | available / local / healthy status, only when provider-backed |
-| amber | `#D2A34C` | attention and pending state |
+| Volt | `#D7FF00` | brand slash, active tab and primary command |
+| operational accent | `#D7FF00` | available / selected status, only when provider-backed |
+| neutral | `#B7B7B7` | attention and pending state; do not imply warning severity by accent colour alone |
 | steel | `#A5A7A6` | neutral signal / metadata |
 | primary text | `#F0ECE4` | high-contrast copy |
 | secondary text | `#C9C5BC` | supporting copy |
 | muted text | `#999791` | tertiary labels |
 | border | `#414245` | structural separation |
 
-Use red sparingly: one active command, selected tab, title slash or critical action at a time. Olive and amber are semantic, not decoration. Never use color as the only status cue. Light appearance is a paper / graphite alternative; it preserves the same semantic red, olive and amber roles.
+Use Volt sparingly: one active command, selected tab, title slash or primary action at a time. Black and white carry the structure; neutral greys are secondary. Never use color as the only status cue. Light appearance is a paper / graphite alternative; it preserves the same semantic red, olive and amber roles.
 
 ## Geometry and typography
 

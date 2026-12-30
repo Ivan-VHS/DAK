@@ -86,10 +86,13 @@ A checked-in Gradle wrapper and dependency-verification/lockfiles are still requ
 See [ROADMAP.md](ROADMAP.md), [mobile architecture](docs/DAK_ANTHEM_MOBILE_ARCHITECTURE_V1.md), [native continuum](docs/DAK_ANTHEM_NATIVE_CONTINUUM_V1.md), [threat model](docs/DAK_ANTHEM_THREAT_MODEL_V1.md) and [release gates](docs/DAK_ANTHEM_RELEASE_GATES.md).
 
 
-## Duck Anthem — yellow mobile shell
+## Arrival Suite and DVIZ
 
-The ANTHEM PWA now opens into a Duck-branded welcome screen and provides the matching black/yellow home screen, app library, Settings and About pages. Its responsive UI uses the same design tokens as the concept: deep black surfaces, high-contrast white typography, diagonal yellow highlights and rounded mobile cards.
+The mobile shell now includes two local-first first-party workspaces on the feature branch `feature/dviz-anthem-volt`:
 
-The welcome screen is an **in-app PWA entry screen**, not an Android system lock screen. The PWA is not a mobile ROM, firmware, kernel session or privileged device manager. It deliberately shows device, network, storage and kernel values as unavailable until their real native providers are connected. The existing catalogue and Android companion adapters remain intact.
+- **Arrival Suite** — 13 focused workbenches for properties, reservations, guest registration, host review, house rules, fee estimates, key handoff, guest notes, local guide, check-out, housekeeping, provider registry and local insights.
+- **DVIZ** — 18 city-participation categories, a local initiative feed, author-controlled ECHO confirmation, support/join actions and shareable invitation text. DVIZ is a voluntary civic/cultural layer and can appear in Arrival's guest guide.
 
-Start locally from the repository root with `python -m http.server 8000`, then open `/mobile-dak/`. The service worker caches the yellow theme and Duck mark for offline shell startup.
+Both experiences use the black / white / Volt palette (`#D7FF00`) and persist only in the current browser profile. The PWA does not claim cloud collaboration, real-time location, AR camera rendering, identity-document OCR, biometric checks, legal reporting, electronic signature validity, payments, PMS sync or smart-lock execution. Those require authenticated and audited provider/native adapters. The current PWA implementation is a usable local workspace, not a hosted multi-tenant hospitality service or a signed Android release.
+
+The offline cache includes the Arrival and DVIZ code and styles. Verify with `npm test` and `npm run catalog:verify`; native Android parity remains a separate implementation gate.
