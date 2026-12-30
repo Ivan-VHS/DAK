@@ -3,12 +3,17 @@
 #include <cstdlib>
 #include <iostream>
 
-using dak::games::triad::Phase;
 using dak::games::triad::State;
 using dak::games::triad::advance;
+using dak::games::triad::bossGate;
+using dak::games::triad::ceilingGate;
+using dak::games::triad::hazardLane;
 using dak::games::triad::newGame;
-using dak::games::triad::phaseForTick;
 using dak::games::triad::stateValid;
+using dak::games::triad::kAllCleanMask;
+using dak::games::triad::kCircusMask;
+using dak::games::triad::kOrbitMask;
+using dak::games::triad::kRoadMask;
 
 namespace {
 bool check(bool condition, const char *message)
@@ -23,68 +28,83 @@ int main()
     bool ok = true;
     const State initial = newGame();
     ok &= check(stateValid(initial), "initial state is valid");
-    ok &= check(phaseForTick(0) == Phase::Orbit, "circuit begins in Orbit");
-    ok &= check(phaseForTick(1080) == Phase::Overdrive, "Overdrive begins after 18 seconds");
-    ok &= check(phaseForTick(2160) == Phase::Circus, "Circus begins after 36 seconds");
-    ok &= check(phaseForTick(3240) == Phase::Orbit, "all three equal acts repeat after 54 seconds");
+    ok &= check(hazardLane(0) == 1 && hazardLane(1) == 0
+                && hazardLane(2) == 2, "road hazard cycles deterministically across three lanes");
+    ok &= check(ceilingGate(0) && !ceilingGate(1), "circus gates alternate ceiling and floor");
+    ok &= check(!bossGate(0) && bossGate(4) && bossGate(9),
+                "multi-hit orbital boss appears on every fifth gate");
 
-    State orbit = advance(initial, false);
-    ok &= check(orbit.orbitTargetActive && orbit.orbitTargetHealth == 1,
-                "first orbital target appears at the opening beat");
-    orbit = advance(orbit, true);
-    ok &= check(!orbit.orbitTargetActive && orbit.score > 1,
-                "one pulse clears a regular orbital target");
-    const auto scoreAfterHit = orbit.score;
-    orbit = advance(orbit, true);
-    ok &= check(orbit.score == scoreAfterHit + 1,
-                "holding the button does not repeat the pulse action");
+    // A single rising edge performs all three former game actions at once.
+    State pulse = advance(initial, true);
+    ok &= check(pulse.lane == 2, "one pulse moves the racer one lane");
+    ok &= check(pulse.gravity == -1 && pulse.verticalVelocity < 0,
+                "the same pulse flips gravity and launches the acrobat");
+    ok &= check(pulse.pulseFlashTicks > 0, "the same pulse fires the radial weapon");
+    const State held = advance(pulse, true);
+    ok &= check(held.lane == pulse.lane && held.gravity == pulse.gravity,
+                "holding the button does not repeat lane or gravity actions");
 
-    State boss = initial;
-    boss.tick = 600;
-    boss.phaseTick = 600;
-    boss.score = 10;
+    // First gate: target, road hazard and circus gate are all present in parallel.
+    State run = newGame();
+    run = advance(run, false); // Tick 1 spawns the orbit target and all world hazards.
+    ok &= check(run.orbitTargetActive && run.orbitTargetHealth == 1,
+                "regular orbit target spawns alongside road and circus hazards");
+    const auto firstGateLane = hazardLane(0);
+    ok &= check(firstGateLane == 1 && ceilingGate(0),
+                "first gate exposes a shared road lane and high circus gate");
+
+    // Enter next lane and keep the performer below the first ceiling gate.
+    run = advance(run, true);
+    for (int tick = 0; tick < 118; ++tick) run = advance(run, false);
+    ok &= check(run.tick == 120, "first gate closes at exactly 120 fixed ticks");
+    ok &= check((run.lastCleanMask & kOrbitMask) != 0U,
+                "orbital pulse clear is scored independently");
+    ok &= check((run.lastCleanMask & kRoadMask) != 0U,
+                "lane change is scored independently");
+    ok &= check((run.lastCleanMask & kCircusMask) != 0U,
+                "gravity route is scored independently");
+    ok &= check(run.lastCleanMask == kAllCleanMask && run.lastHitMask == 0,
+                "all three systems can be cleared in one shared gate");
+    ok &= check(run.lives == 3 && run.score > 100,
+                "clean combined play retains shared health and awards a shared score");
+    ok &= check(stateValid(run), "gate resolution preserves state invariants");
+
+    State boss = newGame();
+    boss.tick = 480;
+    boss.gateTick = static_cast<std::uint16_t>(boss.tick % 120U);
     boss = advance(boss, false);
     ok &= check(boss.orbitTargetActive && boss.orbitTargetHealth == 3,
-                "every fifth orbital gate spawns a three-hit boss core");
+                "fifth shared gate spawns a three-hit orbital boss");
     boss = advance(boss, true);
-    ok &= check(boss.orbitTargetHealth == 2, "one pulse damages the boss once");
+    ok &= check(boss.orbitTargetHealth == 2 && boss.lane == 2 && boss.gravity == -1,
+                "one pulse damages boss, changes lane and flips gravity together");
 
-    State road;
-    road.tick = 1080;
-    road.phase = Phase::Overdrive;
-    road.phaseTick = 0;
-    road = advance(road, true);
-    ok &= check(road.lane == 2 && road.driftTicks > 0,
-                "the pulse shifts one lane and starts the drift window");
-
-    State circus;
-    circus.tick = 2160;
-    circus.phase = Phase::Circus;
-    circus.phaseTick = 0;
-    circus = advance(circus, true);
-    ok &= check(circus.gravity == -1 && circus.verticalVelocity < 0,
-                "the pulse flips gravity and launches the acrobat upward");
-
-    State hit = initial;
+    State hit = newGame();
     hit.orbitTargetActive = true;
     hit.orbitTargetHealth = 1;
-    hit.phaseTick = 119;
+    hit.orbitCleared = false;
     hit.tick = 119;
+    hit.gateTick = 119;
+    hit.lane = 1;
     hit = advance(hit, false);
-    ok &= check(hit.lives == 2, "an uncleared orbital gate costs one shared life");
+    ok &= check(hit.lives == 2 && hit.lastHitMask != 0U,
+                "a missed combined gate costs one shared life, not one per failed layer");
 
     State first = newGame();
     State second = newGame();
-    for (int i = 0; i < 500; ++i) {
-        const bool pulse = (i % 71) == 0;
-        first = advance(first, pulse);
-        second = advance(second, pulse);
+    for (int tick = 0; tick < 1200; ++tick) {
+        const bool pulseDown = (tick % 37) == 0;
+        first = advance(first, pulseDown);
+        second = advance(second, pulseDown);
     }
     ok &= check(first.tick == second.tick && first.score == second.score
-                && first.lives == second.lives && first.phase == second.phase,
-                "equal input streams replay deterministically");
+                && first.lives == second.lives && first.lane == second.lane
+                && first.gravity == second.gravity
+                && first.orbitTargetHealth == second.orbitTargetHealth,
+                "identical input streams produce identical combined runs");
 
     if (!ok) return EXIT_FAILURE;
-    std::cout << "TRI//SHIFT rules passed: fixed 60 Hz, three equal acts, single pulse, replay determinism.\n";
+    std::cout << "TRI//SHIFT integrated rules passed: radial fire + lane shift + gravity flip, "
+                 "three parallel hazards, shared score and health.\n";
     return EXIT_SUCCESS;
 }
