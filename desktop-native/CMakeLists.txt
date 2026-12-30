@@ -285,6 +285,12 @@ if(BUILD_TESTING)
     )
     target_link_libraries(dak-desktop-money-core-tests PRIVATE dak-approval-money)
     target_compile_definitions(dak-desktop-money-core-tests PRIVATE DAK_APPROVAL_MONEY_BUILD=1)
+    # The core contract test uses assert(); keep those checks enabled in Release builds.
+    if(MSVC)
+        target_compile_options(dak-desktop-money-core-tests PRIVATE /UNDEBUG)
+    else()
+        target_compile_options(dak-desktop-money-core-tests PRIVATE -UNDEBUG)
+    endif()
     add_test(NAME native-money-integer-core COMMAND dak-desktop-money-core-tests)
 
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
