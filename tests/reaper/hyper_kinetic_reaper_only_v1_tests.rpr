@@ -14,6 +14,7 @@ import "../../DAK/services/application_catalog.rpr" as catalogue
 import "../../DAK/services/sam_telemetry.rpr" as sam
 import "../../DAK/services/mora_supervisor.rpr" as supervisor
 import "../../DAK/system/hyper_kinetic_registry.rpr" as hyper_kinetic_registry
+import "../../DAK/system/core55_registry.rpr" as core55
 
 make surface := [
     1, 7, 101, 2, 1920, 1080, 7680, 8294400,
@@ -124,5 +125,14 @@ make hyper_kinetic_systems := hyper_kinetic_registry["system_registry"]()
 assert(hyper_kinetic_registry["registry_valid"](hyper_kinetic_systems), "all nine new subsystems are registered as Reaper source")
 assert(hyper_kinetic_registry["subsystem_by_key"](hyper_kinetic_systems, "frame-pipeline")[0] == 2, "stable subsystem keys resolve")
 assert(size(hyper_kinetic_registry["subsystem_by_key"](hyper_kinetic_systems, "unknown")) == 0, "unknown subsystem keys fail closed")
+
+make core55_systems := core55["system_registry"]()
+assert(core55["system_registry_valid"](core55_systems), "canonical 55-system registry remains valid")
+assert(core55["component_by_id"](core55_systems, 24)[3] == "DAK/security/secure_session.rpr", "session subsystem resolves to secure Reaper module")
+assert(core55["component_by_id"](core55_systems, 46)[3] == "DAK/input/focus.rpr", "input subsystem resolves to focus Reaper module")
+assert(core55["component_by_id"](core55_systems, 47)[3] == "DAK/graphics/surface.rpr", "framebuffer subsystem resolves to surface Reaper module")
+assert(core55["component_by_id"](core55_systems, 48)[3] == "DAK/graphics/compositor.rpr", "compositor subsystem resolves to integrated Reaper module")
+assert(core55["component_by_id"](core55_systems, 51)[3] == "DAK/services/mora_supervisor.rpr", "supervisor subsystem resolves to Mora supervisor")
+assert(core55["component_by_id"](core55_systems, 53)[3] == "DAK/services/sam_telemetry.rpr", "telemetry subsystem resolves to SAM provider contract")
 
 emit "DAK_HYPER_KINETIC_REAPER_ONLY_V1:PASS"
