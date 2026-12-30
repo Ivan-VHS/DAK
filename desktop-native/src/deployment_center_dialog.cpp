@@ -203,6 +203,49 @@ bool runReadOnlyCommand(
     return true;
 }
 
+QString trustedSystemExecutable(const QString &name)
+{
+#if defined(Q_OS_LINUX)
+    const QStringList systemDirectories{
+        QStringLiteral("/usr/bin"),
+        QStringLiteral("/usr/sbin"),
+        QStringLiteral("/bin"),
+        QStringLiteral("/sbin")
+    };
+    for (const QString &directory : systemDirectories) {
+        const QFileInfo candidate(QDir(directory).filePath(name));
+        if (!candidate.exists() || !candidate.isFile() || !candidate.isExecutable()) {
+            continue;
+        }
+
+        const QString canonicalPath = candidate.canonicalFilePath();
+        if (canonicalPath.isEmpty()) {
+            continue;
+        }
+        const QFileInfo executable(canonicalPath);
+        if (!executable.exists() || !executable.isFile()
+            || !executable.isExecutable() || executable.ownerId() != 0) {
+            continue;
+        }
+
+        const QFile::Permissions permissions = executable.permissions();
+        if (permissions.testFlag(QFile::GroupWrite)
+            || permissions.testFlag(QFile::OtherWrite)) {
+            continue;
+        }
+
+        const QString canonicalDirectory = QFileInfo(canonicalPath).absolutePath();
+        if (!systemDirectories.contains(canonicalDirectory)) {
+            continue;
+        }
+        return canonicalPath;
+    }
+#else
+    Q_UNUSED(name);
+#endif
+    return {};
+}
+
 QString readinessValue(bool ready, const QString &yes, const QString &no)
 {
     return ready ? yes : no;
@@ -1047,7 +1090,7 @@ void DeploymentCenterDialog::refreshBootInventory()
 
 #if defined(Q_OS_LINUX)
     const bool uefi = QFileInfo::exists(QStringLiteral("/sys/firmware/efi"));
-    const QString program = QStandardPaths::findExecutable(QStringLiteral("efibootmgr"));
+    const QString program = trustedSystemExecutable(QStringLiteral("efibootmgr"));
     if (!uefi) {
         bootInventory_.error = QStringLiteral("This session does not expose a UEFI firmware interface.");
     } else if (program.isEmpty()) {
@@ -1217,8 +1260,8 @@ void DeploymentCenterDialog::scheduleNextBoot()
         return;
     }
 
-    const QString firmwareTool = QStandardPaths::findExecutable(QStringLiteral("efibootmgr"));
-    const QString privilegeTool = QStandardPaths::findExecutable(QStringLiteral("pkexec"));
+    const QString firmwareTool = trustedSystemExecutable(QStringLiteral("efibootmgr"));
+    const QString privilegeTool = trustedSystemExecutable(QStringLiteral("pkexec"));
     if (firmwareTool.isEmpty() || privilegeTool.isEmpty()) {
         showMessage(QStringLiteral("Firmware update unavailable"),
             QStringLiteral("Both efibootmgr and pkexec are required. No firmware setting was changed."), true);
