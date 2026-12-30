@@ -29,6 +29,14 @@ enum class PeSubsystem {
     efi_application
 };
 
+struct PeExport {
+    std::string name;
+    std::uint32_t ordinal{};
+    std::uint32_t rva{};
+    bool forwarded{};
+    std::string forwarder;
+};
+
 struct PeImageInfo {
     std::filesystem::path file;
     PeArchitecture architecture{PeArchitecture::unknown};
