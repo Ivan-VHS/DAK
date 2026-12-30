@@ -449,7 +449,7 @@ void AlarmClockWindow::build_ui() {
     alarm_table_->setShowGrid(false);
     alarm_table_->setMinimumHeight(260);
     alarm_table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    connect(alarm_table_, &QTableWidget::itemChanged,
+    connect(alarm_table_, &QTableWidget::cellChanged,
             this, &AlarmClockWindow::handle_enabled_changed);
     connect(alarm_table_, &QTableWidget::itemDoubleClicked,
             this, [this](QTableWidgetItem*) { edit_selected_alarm(); });
@@ -945,10 +945,8 @@ void AlarmClockWindow::closeEvent(QCloseEvent* event) {
 
     stop_alarm_sound();
     save_alarms();
-    if (!exiting_) {
-        exiting_ = true;
-        QCoreApplication::quit();
-    }
+    exiting_ = true;
+    QCoreApplication::quit();
     event->accept();
 }
 
