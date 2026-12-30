@@ -10,6 +10,11 @@ make FRAME_MAX_BUDGET_US := 41667
 export craft frame_descriptor_valid(frame, surface) {
     when kind(frame) != "list" or size(frame) != 12 or
          not surfaces["surface_descriptor_valid"](surface) { yield false }
+    vary index := 0
+    loop while index < 12 {
+        when kind(frame[index]) != "number" or frame[index] % 1 != 0 { yield false }
+        change index := index + 1
+    }
     when frame[0] < 1 or frame[1] != surface[0] or frame[2] != surface[1] { yield false }
     when frame[3] != surface[2] or frame[4] != surface[3] { yield false }
     when frame[5] < 0 or frame[6] < 0 or frame[7] < 1 or frame[8] < 1 { yield false }
@@ -22,6 +27,10 @@ export craft frame_descriptor_valid(frame, surface) {
 
 export craft frame_admission(frame, surface, queue_depth, queue_limit, now_us, frame_budget_us) {
     when not frame_descriptor_valid(frame, surface) { yield "deny-invalid-frame" }
+    when kind(queue_depth) != "number" or kind(queue_limit) != "number" or
+         kind(now_us) != "number" or kind(frame_budget_us) != "number" {
+        yield "deny-invalid-queue"
+    }
     when queue_limit < 1 or queue_limit > FRAME_MAX_QUEUE or
          queue_depth < 0 or queue_depth > queue_limit { yield "deny-invalid-queue" }
     when queue_depth == queue_limit { yield "deny-queue-full" }
@@ -31,6 +40,10 @@ export craft frame_admission(frame, surface, queue_depth, queue_limit, now_us, f
 }
 
 export craft presentation_admission(frame_budget_us, refresh_hz, provider_ready, fence_signaled) {
+    when kind(refresh_hz) != "number" or kind(frame_budget_us) != "number" or
+         kind(provider_ready) != "boolean" or kind(fence_signaled) != "boolean" {
+        yield "deny-invalid-presentation-budget"
+    }
     when refresh_hz < 24 or refresh_hz > 360 or frame_budget_us < 1 { yield "deny-invalid-presentation-budget" }
     when provider_ready != true { yield "deny-provider-unavailable" }
     when fence_signaled != true { yield "deny-unsignaled-fence" }
