@@ -88,7 +88,8 @@ int command_plan(int argc, char** argv) {
     const auto plan = duckos::compat::build_win32_intent_plan(image);
     std::cout << "Win32 intent plan v" << plan.version << ": " << image.file.string() << '\n';
     for (const auto& declaration : plan.declarations) {
-        std::cout << "  " << declaration.module << '!';
+        std::cout << "  [" << declaration.module_index << ':' << declaration.thunk_index << "] "
+                  << declaration.module << '!';
         if (declaration.by_ordinal) std::cout << '#' << declaration.ordinal;
         else std::cout << declaration.symbol;
         std::cout << " -> " << duckos::compat::to_string(declaration.intent) << '\n';
