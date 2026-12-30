@@ -249,7 +249,7 @@ export craft nvme_submission_valid(entry) {
     when entry[1] <= 0 or entry[1] > 4294967295 {
         yield false
     }
-    when entry[5] < 4096 or entry[5] % 4096 != 0 {
+    when entry[5] < 4096 {
         yield false
     }
     when entry[6] != 0 and entry[6] % 4096 != 0 {
