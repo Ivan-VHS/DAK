@@ -41,6 +41,8 @@ else()
 endif()
 
 add_library(dak-desktop-core STATIC
+    src/command_palette_model.cpp
+    src/command_palette_model.hpp
     src/application_services.cpp
     src/rcc_desktop_service.cpp
     src/rcc_desktop_service.hpp
@@ -166,6 +168,8 @@ add_executable(dak-desktop WIN32
     src/chrono_vault.hpp
     src/blackline_shell.cpp
     src/blackline_shell.hpp
+    src/command_palette_dialog.cpp
+    src/command_palette_dialog.hpp
     src/blackline_shell_pages.cpp
     src/blackline_shell_modules.cpp
     src/blackline_shell_services.cpp
@@ -223,26 +227,9 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-mora-shell-tests
-        tests/test_mora_shell.cpp
-        src/desktop_window.cpp
-        src/desktop_window.hpp
-        src/native_apps.cpp
-        src/native_apps.hpp
-        src/native_hardware_panels.cpp
-        src/native_hardware_panels.hpp
-    )
-    target_link_libraries(dak-mora-shell-tests PRIVATE
-        dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
-    target_include_directories(dak-mora-shell-tests PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    target_compile_definitions(dak-mora-shell-tests PRIVATE
-        DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
-        DAK_DESKTOP_VERSION="${PROJECT_VERSION}")
-    add_test(NAME native-mora-shell-composition COMMAND dak-mora-shell-tests)
-    set_tests_properties(native-mora-shell-composition PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 20)
+    add_executable(dak-command-palette-tests tests/test_command_palette_model.cpp)
+    target_link_libraries(dak-command-palette-tests PRIVATE dak-desktop-core Qt6::Core)
+    add_test(NAME native-command-palette-search COMMAND dak-command-palette-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)

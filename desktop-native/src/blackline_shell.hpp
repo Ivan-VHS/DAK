@@ -59,6 +59,7 @@ private:
         const QString &source = QString(),
         dak::notifications::Severity severity = dak::notifications::Severity::Info);
     void runTerminalCommand();
+    void openCommandPalette();
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
     QString systemStatusText() const;

@@ -1,6 +1,7 @@
 #include "blackline_shell.hpp"
 #include "desktop_palette.h"
 #include "blackline_shell_helpers.hpp"
+#include "command_palette_dialog.hpp"
 
 #include "native_apps.hpp"
 #include "blackline_desktop_profiles.h"
@@ -252,6 +253,81 @@ void BlacklineShellWindow::buildUi()
     for (int index = 0; index < 9; ++index) {
         auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
         connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
+    }
+}
+
+void BlacklineShellWindow::openCommandPalette()
+{
+    QVector<CommandPaletteEntry> entries = {
+        {QStringLiteral("page.home"), QStringLiteral("Главная"),
+         QStringLiteral("Рабочий стол, виджеты и избранное"),
+         QStringLiteral("home desktop start старт рабочий стол"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("0")},
+        {QStringLiteral("page.applications"), QStringLiteral("Приложения"),
+         QStringLiteral("Каталог и запуск доступных приложений"),
+         QStringLiteral("apps applications каталог запуск launcher"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("1")},
+        {QStringLiteral("page.files"), QStringLiteral("Файлы"),
+         QStringLiteral("Файловое пространство и локальные папки"),
+         QStringLiteral("files file manager explorer файлы проводник"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("2")},
+        {QStringLiteral("page.terminal"), QStringLiteral("Терминал"),
+         QStringLiteral("Локальная командная строка оболочки"),
+         QStringLiteral("terminal shell console терминал консоль"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("3")},
+        {QStringLiteral("page.system"), QStringLiteral("Система"),
+         QStringLiteral("Сведения о платформе, ресурсах и состоянии"),
+         QStringLiteral("system status monitor hardware диагностика ресурсы"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("4")},
+        {QStringLiteral("page.settings"), QStringLiteral("Настройки"),
+         QStringLiteral("Внешний вид, рабочий стол и параметры сеанса"),
+         QStringLiteral("settings preferences appearance theme настройки тема"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("5")},
+        {QStringLiteral("page.store"), QStringLiteral("Каталог"),
+         QStringLiteral("Доступные пакеты и приложения"),
+         QStringLiteral("store catalog packages магазин пакеты"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("6")},
+        {QStringLiteral("page.workspaces"), QStringLiteral("Рабочие столы"),
+         QStringLiteral("Профили и контексты рабочего пространства"),
+         QStringLiteral("workspace desktop workspaces профили проекты"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("7")},
+        {QStringLiteral("page.notifications"), QStringLiteral("Уведомления"),
+         QStringLiteral("История локальных событий оболочки"),
+         QStringLiteral("notifications activity history уведомления события"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("8")},
+        {QStringLiteral("page.control"), QStringLiteral("Центр управления"),
+         QStringLiteral("Системная аналитика и управление обновлениями MoonTreach"),
+         QStringLiteral("control center intelligence updates moontreach системный центр"), QStringLiteral("Навигация"),
+         QStringLiteral("navigate"), QStringLiteral("9")}
+    };
+
+    for (const ApplicationInfo &application : catalog_.applications()) {
+        if (!application.launchable) continue;
+
+        CommandPaletteEntry entry;
+        entry.id = QStringLiteral("app.%1").arg(application.id);
+        entry.title = application.name;
+        entry.description = application.description;
+        entry.keywords = QStringLiteral("%1 %2 app application открыть запуск")
+            .arg(application.id, application.category);
+        entry.category = application.category.isEmpty()
+            ? QStringLiteral("Приложение")
+            : application.category;
+        entry.action = QStringLiteral("application");
+        entry.target = application.id;
+        entries.push_back(std::move(entry));
+    }
+
+    CommandPaletteDialog dialog(std::move(entries), this);
+    if (dialog.exec() != QDialog::Accepted || !dialog.hasSelection()) return;
+
+    const CommandPaletteEntry selected = dialog.selectedEntry();
+    if (selected.action == QStringLiteral("navigate")) {
+        bool ok = false;
+        const int page = selected.target.toInt(&ok);
+        if (ok) navigateTo(page);
+    } else if (selected.action == QStringLiteral("application")) {
+        openApplication(selected.target);
     }
 }
 
