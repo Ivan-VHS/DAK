@@ -458,7 +458,7 @@ export craft provider_eligible(provider, target_format, source_arch, host_arch, 
     when not unique_text_list(required_capabilities, MAX_CAPABILITIES, 96) {
         yield false
     }
-    yield capabilities["child_is_subset"](required_capabilities, provider[7])
+    yield capabilities["child_is_subset"](provider[7], required_capabilities)
 }
 
 # Selection is deterministic: exact target, ABI, capability and sandbox match
@@ -581,7 +581,7 @@ export craft provider_extension_decision(provider, signature_verified, sandbox_r
     when sandbox_ready != true or provider[9] != true {
         yield ["deny", "provider-sandbox-required"]
     }
-    when not capabilities["child_is_subset"](provider[7], granted_capabilities) {
+    when not capabilities["child_is_subset"](granted_capabilities, provider[7]) {
         yield ["deny", "provider-capability-escalation"]
     }
     yield ["provider-metadata-admitted", "native-loader-still-required"]
