@@ -88,6 +88,13 @@ static dak_mora_native_layout_status validate_inputs(
         }
     }
 
+    if (viewport->width < nodes[0].min_width ||
+        viewport->width > nodes[0].max_width ||
+        viewport->height < nodes[0].min_height ||
+        viewport->height > nodes[0].max_height) {
+        return DAK_MORA_NATIVE_LAYOUT_INSUFFICIENT_SPACE;
+    }
+
     return DAK_MORA_NATIVE_LAYOUT_OK;
 }
 
