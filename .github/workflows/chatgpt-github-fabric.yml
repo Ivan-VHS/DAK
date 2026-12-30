@@ -1,8 +1,8 @@
-name: ChatGPT x GitHub Fabric - DAK
+name: VHS Agent x GitHub Fabric - DAK
 on:
   push:
     paths:
-      - ".github/workflows/chatgpt-github-fabric.yml"
+      - ".github/workflows/vhs-agent-github-fabric.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   issues:
@@ -25,17 +25,17 @@ permissions:
   actions: read
 jobs:
   skip-filtered-events:
-    if: ${{ github.event_name == 'push' || (github.event_name == 'issue_comment' && !startsWith(github.event.comment.body, '/ai')) || (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.name, 'ChatGPT x GitHub Fabric')) }}
+    if: ${{ github.event_name == 'push' || (github.event_name == 'issue_comment' && !(startsWith(github.event.comment.body, '/vhs-agent') || startsWith(github.event.comment.body, '/ai'))) || (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.name, 'VHS Agent x GitHub Fabric')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Mark intentionally filtered event as successful
         run: echo "This event is intentionally filtered to avoid unrequested comments and recursive workflow runs."
 
   assistant:
-    if: ${{ github.event_name != 'push' && (github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/ai')) && (github.event_name != 'workflow_run' || !startsWith(github.event.workflow_run.name, 'ChatGPT x GitHub Fabric')) }}
-    uses: Ivan-VHS/Reaper/.github/workflows/chatgpt-github-fabric.yml@02f213bb0cf154b10f7796cb5dd10d679a9cb102
+    if: ${{ github.event_name != 'push' && (github.event_name != 'issue_comment' || (startsWith(github.event.comment.body, '/vhs-agent') || startsWith(github.event.comment.body, '/ai'))) && (github.event_name != 'workflow_run' || !startsWith(github.event.workflow_run.name, 'VHS Agent x GitHub Fabric')) }}
+    uses: Ivan-VHS/Reaper/.github/workflows/vhs-agent-github-fabric.yml@main
     with:
-      profile_path: integrations/chatgpt-github/profile.v1.json
+      profile_path: integrations/vhs-agent-github/profile.v1.json
       model: ${{ vars.OPENAI_MODEL || 'gpt-6.2-sol' }}
     secrets:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
