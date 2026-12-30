@@ -1,4 +1,7 @@
 # DAK live desktop and native X11 runtime
+qt6-base-dev
+qt6-webengine-dev
+qt6-qpa-plugins
 live-boot
 live-config
 systemd
