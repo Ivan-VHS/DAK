@@ -514,12 +514,11 @@ def diagnose_game(game_id: str, library_path: str | Path | None = None) -> dict[
 
 
 def _is_absolute_path_text(value: str) -> bool:
-    normalized = value.replace("\\\\", "/")
-    return (
-        Path(value).is_absolute()
-        or value.startswith(("\\\\\\\\", "//"))
-        or bool(re.match(r"^[A-Za-z]:[\\\\/]", value))
+    is_windows_drive = (
+        len(value) >= 3 and value[0].isalpha() and value[1] == ":"
+        and value[2] in ("\\\\", "/")
     )
+    return Path(value).is_absolute() or is_windows_drive or value.startswith(("\\\\\\\\", "//"))
 
 
 def _redact_report_paths(value: Any, key: str | None = None) -> Any:
@@ -528,20 +527,14 @@ def _redact_report_paths(value: Any, key: str | None = None) -> Any:
         "WINEPREFIX", "STEAM_COMPAT_DATA_PATH", "STEAM_COMPAT_CLIENT_INSTALL_PATH",
     }
     if isinstance(value, dict):
-        return {
-            item_key: _redact_report_paths(item, str(item_key))
-            for item_key, item in value.items()
-        }
+        return {item_key: _redact_report_paths(item, str(item_key)) for item_key, item in value.items()}
     if isinstance(value, list):
         return [_redact_report_paths(item, key) for item in value]
     if isinstance(value, str):
-        should_redact = key in path_keys or (
-            key is not None and key.endswith("_PATH")
-        ) or _is_absolute_path_text(value)
-        if should_redact and (value.strip()):
+        should_redact = key in path_keys or (key is not None and key.endswith("_PATH")) or _is_absolute_path_text(value)
+        if should_redact and value.strip():
             return value.rstrip("\\\\/").replace("\\\\", "/").split("/")[-1]
     return value
-
 
 def report_game(
     game_id: str, *, redact: bool = False,
