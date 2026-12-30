@@ -13,6 +13,7 @@ import "../../DAK/ui/workspace_isolation.rpr" as workspace
 import "../../DAK/services/application_catalog.rpr" as catalogue
 import "../../DAK/services/sam_telemetry.rpr" as sam
 import "../../DAK/services/mora_supervisor.rpr" as supervisor
+import "../../DAK/system/hyper_kinetic_registry.rpr" as hyper_kinetic_registry
 
 make surface := [
     1, 7, 101, 2, 1920, 1080, 7680, 8294400,
@@ -118,5 +119,10 @@ assert(supervisor["recovery_decision"](recovery_policy, 1, 2000000) == ["restart
 assert(supervisor["recovery_decision"](recovery_policy, 0, 2000000) == ["stopped", 1], "clean shell exit is not restarted")
 assert(supervisor["recovery_decision"](["mora", 3, 3, 10000000, 1000000, 100000, 800000, false], 1, 2000000) == ["quarantined", 3], "retry exhaustion quarantines the shell")
 assert(supervisor["recovery_decision"](["mora", 3, 1, 10000000, 1000000, 100000, 800000, true], 1, 2000000) == ["quarantined", 1], "quarantine blocks automatic relaunch")
+
+make hyper_kinetic_systems := hyper_kinetic_registry["system_registry"]()
+assert(hyper_kinetic_registry["registry_valid"](hyper_kinetic_systems), "all nine new subsystems are registered as Reaper source")
+assert(hyper_kinetic_registry["subsystem_by_key"](hyper_kinetic_systems, "frame-pipeline")[0] == 2, "stable subsystem keys resolve")
+assert(size(hyper_kinetic_registry["subsystem_by_key"](hyper_kinetic_systems, "unknown")) == 0, "unknown subsystem keys fail closed")
 
 emit "DAK_HYPER_KINETIC_REAPER_ONLY_V1:PASS"
