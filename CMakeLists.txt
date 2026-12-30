@@ -869,6 +869,33 @@ else()
     )
 endif()
 
+# BAV's process-scoped kernel firewall broker keeps raw Capability Ledger
+# handles inside the kernel and binds every mutation to pid + generation.
+add_library(dak_bav_kernel_enforcement STATIC
+    kernel/security/bav_kernel_broker.c
+    kernel/security/bav_kernel_broker.h
+)
+target_include_directories(dak_bav_kernel_enforcement PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
+)
+target_link_libraries(dak_bav_kernel_enforcement PUBLIC
+    dak_kernel_net
+    dak_capability_ledger
+)
+set_target_properties(dak_bav_kernel_enforcement PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_bav_kernel_enforcement PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_bav_kernel_enforcement PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 # Native read-only platform providers and Capability Ledger bridge.
 # This library implements boot evidence, frame accounting, firewall policy,
 # service registry and configuration snapshots; runtime boot wiring is separate.
@@ -1201,6 +1228,21 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-kernel-net-firewall COMMAND dak_kernel_net_firewall_tests)
+
+    add_executable(dak_bav_kernel_enforcement_tests
+        tests/test_bav_kernel_broker.c
+    )
+    target_link_libraries(dak_bav_kernel_enforcement_tests PRIVATE
+        dak_bav_kernel_enforcement
+    )
+    if(MSVC)
+        target_compile_options(dak_bav_kernel_enforcement_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_bav_kernel_enforcement_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-bav-kernel-enforcement COMMAND dak_bav_kernel_enforcement_tests)
 
     add_executable(dak_bundle_loader_tests native/installer/tests/test_bundle_loader.c)
     target_link_libraries(dak_bundle_loader_tests PRIVATE dak_bundle_loader)
