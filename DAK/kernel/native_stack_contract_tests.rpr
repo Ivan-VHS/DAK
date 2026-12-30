@@ -116,4 +116,42 @@ assert(x86_64["ipi_route_decision"](1, 3, 64, 0, 0, 8) == "queue-ipi-policy-only
 assert(x86_64["ipi_route_decision"](4, 3, 64, 0, 0, 8) == "deny-offline-target",
        "offline IPI target is rejected")
 
+# Negative cases at the shared boundaries.
+assert(memory["align_up"](9223372036854775800, 16) == -1,
+       "page alignment rejects signed-address overflow")
+assert(not memory["region_fits"](4096, 4096, 4096, 4096),
+       "a non-empty range cannot begin at its exclusive upper limit")
+assert(not memory["ranges_overlap"](-1, 4096, 8192, 4096),
+       "invalid signed address input is rejected")
+
+make waiting_parent := [1, 0, 10, 4096, 80, "waiting", ["sys.read", "sys.write"]]
+make foreign_child := [4, 99, 5, 2048, 50, "created", ["sys.write"]]
+assert(process["spawn_policy"](waiting_parent, child) == "reject-parent-not-running",
+       "waiting process cannot create a child")
+assert(process["spawn_policy"](parent, foreign_child) == "reject-parent-mismatch",
+       "child parent identity must match the spawning process")
+assert(scheduler["pick_ready"]([
+    ["sleeping", 255, 0, "waiting"],
+    ["terminated", 255, 0, "terminated"]
+]) == "", "scheduler returns no task when no task is ready")
+
+assert(syscall["request_decision"](write_descriptor, [128], 4097, "running", ["sys.write"]) == "deny-payload-limit",
+       "syscall payload is bounded before handler dispatch")
+assert(syscall["request_decision"](write_descriptor, [128], 64, "waiting", ["sys.write"]) == "deny-caller-state",
+       "non-running process cannot dispatch a syscall")
+
+make no_long_mode := ["intel", 1, false, true, true, true, true, true]
+assert(not x86_64["boot_requirements_met"](no_long_mode),
+       "CPU without long mode is rejected before boot")
+assert(not x86_64["idt_gate_valid"]([128, 8, 14, 2, 0, true, true]),
+       "IDT gate rejects unsupported privilege level")
+assert(not x86_64["context_frame_valid"]([0, 8388608, 514, 27, 35, 1048576]),
+       "user context cannot return to a null instruction pointer")
+assert(x86_64["port_io_policy"](4, true) == "deny-invalid-privilege",
+       "out-of-range privilege level is rejected")
+assert(x86_64["ipi_route_decision"](1, 3, 64, 3, 0, 8) == "deny-privilege",
+       "userspace cannot queue a hardware IPI")
+assert(x86_64["ipi_route_decision"](1, 3, 64, 0, 8, 8) == "deny-ipi-queue-limit",
+       "full IPI queue rejects additional work")
+
 emit "DAK_REAPER_NATIVE_STACK_CONTRACTS:PASS"
