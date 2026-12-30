@@ -121,7 +121,7 @@ A stopped application cannot be reopened by an implicit state transition. A pack
 
 ## Illidia native arcade
 
-Illidia includes the built-in **TRI//SHIFT** one-button survival arcade. The canonical game rules are authored in `applications/illidia/games/triad_shift.rpr`; DAK's Qt 6 desktop provides the local native presentation and fixed-tick input host. Its three equal 18-second acts (Orbit, Overdrive, Circus) share one run and one score/lives/combo state. Launch is an explicit built-in Gaming Center route, not a manifest-provided process command. Native rules tests live under `desktop-native/tests/test_triad_arcade_rules.cpp`; Reaper source conformance lives in `tests/triad_shift_game.rpr`.
+Illidia includes the built-in **TRI//SHIFT** one-button survival arcade. The canonical game rules are authored in `applications/illidia/games/triad_shift.rpr`; DAK's Qt 6 desktop provides the local native presentation and fixed-tick input host. Every PULSE fires radially, shifts the road lane and flips circus gravity in the same tick; Orbit, Road and Circus hazards remain active together on every shared checkpoint. They contribute separate rewards to one score/combo and one three-life pool. Launch is an explicit built-in Gaming Center route, not a manifest-provided process command. Native rules tests live under `desktop-native/tests/test_triad_arcade_rules.cpp`; Reaper source conformance lives in `tests/triad_shift_game.rpr`.
 
 ## Implementation boundary
 
