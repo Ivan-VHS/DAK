@@ -637,11 +637,42 @@ static const char *create_wayland_socket(struct wl_display *display)
     return requested_name;
 }
 
+static bool enforce_native_session_boundary(void)
+{
+    const char *mode = getenv("DAK_SESSION_MODE");
+
+    if (mode == NULL || strcmp(mode, "duck-native") != 0) return true;
+
+    if (getenv("DISPLAY") != NULL || getenv("WAYLAND_DISPLAY") != NULL ||
+        getenv("WAYLAND_SOCKET") != NULL || getenv("WLR_BACKENDS") != NULL) {
+        wlr_log(WLR_ERROR,
+                "Duck-native compositor refuses inherited host display/backend variables");
+        return false;
+    }
+    if (getenv("DAK_DISPLAY_OWNER") == NULL ||
+        strcmp(getenv("DAK_DISPLAY_OWNER"), "duck") != 0 ||
+        getenv("DAK_INPUT_OWNER") == NULL ||
+        strcmp(getenv("DAK_INPUT_OWNER"), "duck") != 0 ||
+        getenv("DAK_COMPOSITOR_OWNER") == NULL ||
+        strcmp(getenv("DAK_COMPOSITOR_OWNER"), "duck") != 0) {
+        wlr_log(WLR_ERROR,
+                "Duck-native compositor requires Duck-owned display, input and compositor providers");
+        return false;
+    }
+    if (!valid_socket_basename(getenv("DAK_WAYLAND_SOCKET"))) {
+        wlr_log(WLR_ERROR,
+                "Duck-native compositor requires an explicit safe DAK_WAYLAND_SOCKET");
+        return false;
+    }
+    return true;
+}
+
 int main(void)
 {
     struct duckos_server server = {0};
 
     wlr_log_init(WLR_INFO, NULL);
+    if (!enforce_native_session_boundary()) return EXIT_FAILURE;
     resolve_user_paths(&server);
     dak_cursor_provider_defaults(&server.cursor_settings);
 
