@@ -25,24 +25,6 @@
       "onBrand": "#080A0C",
       "secondaryAccent": "#2A2B21",
       "onSecondaryAccent": "#F4F6F3"
-    },
-    "light": {
-      "page": "#FCFBF7",
-      "surface": "#FFFFFF",
-      "elevated": "#F2F2F0",
-      "text": "#0A0A0A",
-      "secondary": "#2E2E2E",
-      "muted": "#4A4A4A",
-      "border": "#D4D4D4",
-      "accent": "#8F6500",
-      "accentHover": "#705000",
-      "onAccent": "#FFFFFF",
-      "selection": "#FFF9B0",
-      "focus": "#285B87",
-      "success": "#2F6843",
-      "warning": "#8F6500",
-      "danger": "#8F252F",
-      "info": "#285B87"
     }
   },
   "shape": {
