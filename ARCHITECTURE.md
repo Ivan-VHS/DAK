@@ -35,6 +35,18 @@ Kernel code enforces privilege; services orchestrate; applications request capab
 
 The versioned language ownership, current maturity and promotion gates for all 19 platform layers are recorded in [DAK language stack v1](docs/DUCK_LANGUAGE_STACK_V1.md). The native catalogue is exposed through `include/dak/platform/language_stack.h` and validated by the `duck-language-stack-contracts` CTest target. A language assignment is not proof of a complete compiler backend, driver or hardware-qualified subsystem.
 
+## Federated source portfolio and Mora admission
+
+DAK is the host and application platform for the current Ivan-VHS portfolio. The eleven external repositories are pinned in `federation/repositories.v5.json` and are exported as ordinary source snapshots under `source-portfolio/<RepositoryName>/`. Their source history and licenses remain attributed to their upstream repositories; these files are not copied into the kernel.
+
+Mora's unified portfolio catalogue is `federation/portfolio-app-catalog.v1.json`. It groups the projects into Hardware & Device, Creative Media, Engineering & Delivery, Combat & Instruction, and Mathematical Research workbenches. DAK's source snapshot registry, external-workbench registry and curated workbench registry remain separate inputs with explicit ownership.
+
+The portfolio source-export workflow validates each pinned commit, object format, origin, nested-submodule absence, license file and file inventory. It prepares a separate reviewable PR containing the exported source trees and materialization receipt; it does not push generated source files directly to protected `main`.
+
+Source presence is not launch permission. Mora catalogues the projects as source-backed workbenches; process launch still requires a distinct native allowlist, capability checks and explicit user confirmation. Imported build tools, games, media providers and device tools are never built or executed during synchronization. Reaper owns language semantics, DAK owns OS/runtime policy, VentuSample owns all audio/DSP, SAM owns merge eligibility, and Builder-UPT owns explicit local build planning.
+
+The DIND↔Noi bridge is recorded in `federation/bridges/dind-noi-review-bridge.v1.json`. It defines review and temporal-quality planning without claiming playback, rendering or AI inference is connected. The full portfolio ownership map is `federation/portfolio-integration-map.v1.json`.
+
 ## Delivery and invariants
 
 Keep boot, ABI, service and host tests separate. The first end-to-end slice is: reproducible QEMU boot → validated handoff → implemented DABI64 entry → one process and service → Mora surface gated by real capabilities. Track maturity explicitly as `specified`, `implemented`, `tested`, `integrated` or `release-verified`.
