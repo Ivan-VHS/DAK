@@ -30,3 +30,6 @@ if(DAK_CF_BUILD_TESTS)
     endif()
     add_test(NAME dak-compute-fabric COMMAND dak_compute_fabric_tests)
 endif()
+
+install(TARGETS dak_compute_fabric ARCHIVE DESTINATION lib)
+install(FILES include/dak_compute_fabric.h DESTINATION include/duckos/compute)
