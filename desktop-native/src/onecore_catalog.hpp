@@ -30,7 +30,7 @@ struct OneCoreCatalogGroup final {
 struct OneCoreCatalogSnapshot final {
     QString applicationId;
     QString applicationName;
-    QString description;
+    QString entrypoint;
     QString error;
     int rootEntryCount = 0;
     QVector<OneCoreCatalogGroup> groups;
