@@ -177,7 +177,7 @@ QString startPageHtml()
 <style>
 :root{color-scheme:light;--paper:#f7f5ef;--surface:rgba(255,255,251,.78);--ink:#17191d;--muted:#656b73;--line:rgba(104,110,118,.22);--yellow:#ffd400;--blue:#526bff;--coral:#ff8d78}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--ink);font:15px "Segoe UI",Inter,Arial,sans-serif;background:radial-gradient(ellipse at 12% 8%,#17191d 0,transparent 42%),radial-gradient(ellipse at 90% 5%,#f9e8b4 0,transparent 35%),linear-gradient(135deg,#f4f1e9,#fbfaf6 48%,#e9edf4);overflow-x:hidden}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px "Segoe UI",Inter,Arial,sans-serif;background:radial-gradient(ellipse at 12% 8%,#fff 0,transparent 42%),radial-gradient(ellipse at 90% 5%,#f9e8b4 0,transparent 35%),linear-gradient(135deg,#f4f1e9,#fbfaf6 48%,#e9edf4);overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(20,28,38,.035) 4px,transparent 5px);mix-blend-mode:multiply}
 main{width:min(1180px,calc(100% - 52px));margin:5vh auto 54px;position:relative}
 .top{display:flex;align-items:center;justify-content:space-between;gap:18px}
@@ -420,7 +420,7 @@ public:
             "QMainWindow,QWidget{background:%1;color:#17191d;font-family:'Segoe UI';}"
             "QToolButton,QPushButton{min-height:38px;padding:0 12px;border:1px solid %2;"
             "border-radius:13px;background:rgba(255,255,251,.82);color:#25282e;font-weight:650;}"
-            "QToolButton:hover,QPushButton:hover{border-color:#d0ad00;background:#ffffff88d9;}"
+            "QToolButton:hover,QPushButton:hover{border-color:#d0ad00;background:#fff8d9;}"
             "QToolButton:pressed,QPushButton:pressed{background:#ffe56b;}"
             "QLineEdit{min-height:40px;padding:0 15px;border:1px solid %2;border-radius:14px;"
             "background:rgba(255,255,251,.92);color:#17191d;selection-background-color:%4;}"
@@ -467,6 +467,9 @@ private:
             settings.value(QStringLiteral("browser/privacy/gpc"), true).toBool());
         profile->setRequestInterceptor(interceptor);
         privacyInterceptors_.append(interceptor);
+        connect(interceptor, &QObject::destroyed, this, [this, interceptor] {
+            privacyInterceptors_.removeAll(interceptor);
+        });
     }
 
     QWebEngineProfile *profileForContainer(const QString &rawContainerId)
