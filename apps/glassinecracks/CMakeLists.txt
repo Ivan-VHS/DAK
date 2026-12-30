@@ -22,6 +22,10 @@ target_link_libraries(Glassinecracks PRIVATE
     Qt6::Multimedia
 )
 
+if(WIN32)
+    set_target_properties(Glassinecracks PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
+
 if(MSVC)
     target_compile_options(Glassinecracks PRIVATE /W4 /permissive- /sdl)
 else()
