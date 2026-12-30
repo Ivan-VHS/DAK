@@ -698,9 +698,11 @@ protected:
 
 class AppWindow final : public QMainWindow {
 public:
-    explicit AppWindow(const AppInfo& app, const QJsonObject& localeCatalogs,
-                       const QString& localeTag, QWidget* owner = nullptr)
-        : QMainWindow(owner), app_(app), localeCatalogs_(localeCatalogs), localeTag_(localeTag)
+    explicit AppWindow(const AppInfo& app, ReaperPolicyBridge* policy,
+                       const QJsonObject& localeCatalogs, const QString& localeTag,
+                       QWidget* owner = nullptr)
+        : QMainWindow(owner), app_(app), policy_(policy),
+          localeCatalogs_(localeCatalogs), localeTag_(localeTag)
     {
         setWindowFlag(Qt::Window, true);
         setAttribute(Qt::WA_DeleteOnClose, true);
@@ -731,6 +733,7 @@ public:
 
 private:
     AppInfo app_;
+    ReaperPolicyBridge* policy_ = nullptr;
     QJsonObject localeCatalogs_;
     QString localeTag_ = "ru";
     QHash<QString, QPointer<QLabel>> localizedLabels_;
@@ -853,7 +856,7 @@ private:
         if (app_.id == "dak-system") {
             buildSystemCenter(layout);
         } else if (DakAppSurfaces::supports(app_.id)) {
-            DakAppSurfaces::build(app_.id, layout, this);
+            DakAppSurfaces::build(app_.id, layout, this, policy_);
         } else if (app_.id == "poi") {
             buildNotes(layout);
         } else if (app_.id == "abriganza") {
@@ -2465,7 +2468,7 @@ private:
             return;
         }
 
-        auto* window = new AppWindow(app, &policy_, this);
+        auto* window = new AppWindow(app, &policy_, nativeLocaleCatalogs_, currentLocaleTag_, this);
         QSettings cursorSettings("Ivan-VHS", "DAK Desktop");
         DakCursorPack::applyToWidget(
             window,
