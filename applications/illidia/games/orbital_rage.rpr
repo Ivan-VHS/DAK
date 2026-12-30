@@ -9,9 +9,10 @@ export make ORBITAL_TICK_HZ := 60
 export make ORBITAL_SHOT_COOLDOWN := 8
 export make ORBITAL_WAVE_BASE := 5
 
-# State: [schema, tick, score, lives, angle_deg, cooldown, wave, targets, shield_ticks, button_was_down]
+# State: [schema, tick, score, lives, angle_deg, cooldown, wave, targets,
+#         shield_ticks, button_was_down, boss_health, meteor_phase]
 export craft orbital_new_game() {
-    yield [ORBITAL_SCHEMA, 0, 0, 3, 0, 0, 1, ORBITAL_WAVE_BASE, 0, false]
+    yield [ORBITAL_SCHEMA, 0, 0, 3, 0, 0, 1, ORBITAL_WAVE_BASE, 0, false, 0, 0]
 }
 
 # A compact 36-sector orbit table avoids host-dependent trigonometry.
@@ -27,7 +28,7 @@ export craft orbital_orbit_y(angle) {
 }
 
 export craft orbital_state_valid(state) {
-    when kind(state) != "list" or size(state) != 10 or state[0] != ORBITAL_SCHEMA { yield false }
+    when kind(state) != "list" or size(state) != 12 or state[0] != ORBITAL_SCHEMA { yield false }
     yield arcade["arcade_integer_between"](state[1], 0, 9007199254740991) and
         arcade["arcade_integer_between"](state[2], 0, 9007199254740991) and
         arcade["arcade_integer_between"](state[3], 0, 3) and
@@ -36,7 +37,9 @@ export craft orbital_state_valid(state) {
         arcade["arcade_integer_between"](state[6], 1, 100000) and
         arcade["arcade_integer_between"](state[7], 0, 100000) and
         arcade["arcade_integer_between"](state[8], 0, 120) and
-        kind(state[9]) == "boolean"
+        kind(state[9]) == "boolean" and
+        arcade["arcade_integer_between"](state[10], 0, 100000) and
+        arcade["arcade_integer_between"](state[11], 0, 119)
 }
 
 export craft orbital_tick(state, button_down) {
@@ -51,6 +54,8 @@ export craft orbital_tick(state, button_down) {
     vary wave := state[6]
     vary targets := state[7]
     vary shield := state[8]
+    vary boss_health := state[10]
+    vary meteor_phase := (state[11] + 1) % 120
 
     when cooldown > 0 { change cooldown := cooldown - 1 }
     when shield > 0 { change shield := shield - 1 }
@@ -60,24 +65,34 @@ export craft orbital_tick(state, button_down) {
         when targets > 0 {
             change targets := targets - 1
             change score := score + 10 + wave * 2
+        } otherwise {
+            when boss_health > 0 {
+                change boss_health := boss_health - 1
+                change score := score + 50
+            }
         }
         when score > 0 and score % 100 == 0 { change shield := 60 }
     }
 
-    when targets == 0 and lives > 0 {
+    # Every fifth wave introduces a large core with its own hit points.
+    when targets == 0 and boss_health == 0 and lives > 0 {
         change wave := wave + 1
-        change targets := ORBITAL_WAVE_BASE + wave * 2
+        when wave % 5 == 0 {
+            change boss_health := 8 + wave * 2
+        } otherwise {
+            change targets := ORBITAL_WAVE_BASE + wave * 2
+        }
         change score := score + wave * 25
         change shield := 30
     }
 
-    # A hostile orbital sweep arrives every two seconds.
-    when next_tick % 120 == 0 and lives > 0 {
-        when shield == 0 { change lives := lives - 1 }
-        otherwise { change shield := arcade["arcade_clamp"](shield - 1, 0, 120) }
+    # Meteors cross the orbit every two seconds. A shield absorbs the impact.
+    when meteor_phase == 0 and lives > 0 {
+        when state[8] == 0 { change lives := lives - 1 }
+        otherwise { change shield := 0 }
     }
 
-    yield [ORBITAL_SCHEMA, next_tick, score, lives, angle, cooldown, wave, targets, shield, button_down]
+    yield [ORBITAL_SCHEMA, next_tick, score, lives, angle, cooldown, wave, targets, shield, button_down, boss_health, meteor_phase]
 }
 
 export craft orbital_status(state) {
@@ -97,6 +112,14 @@ export craft orbital_scene(state) {
     make ring_c := arcade["arcade_circle"]("orbital.ring.inner", "Inner orbital ring", 655, 310, 290, "transparent", "brand", 1)
     make core_glass := arcade["arcade_circle"]("orbital.core.glass", "Reactor glass shell", 742, 397, 116, "glass", "brand", 2)
     make core := arcade["arcade_circle"]("orbital.core", "Reactor core", 774, 429, 52, "brand", "text", 2)
+    make boss := arcade["arcade_circle"]("orbital.boss", "Boss core", 728, 383, 144, "elevated", "brand", 3)
+    make meteor_a_x := 330 + (state[1] * 5 % 760)
+    make meteor_a_y := 190 + (state[1] * 3 % 390)
+    make meteor_b_x := 1120 - (state[1] * 4 % 650)
+    make meteor_b_y := 250 + (state[1] * 2 % 330)
+    make meteor_a := arcade["arcade_circle"]("orbital.meteor.a", "Incoming meteor", meteor_a_x, meteor_a_y, 30, "elevated", "brand", 2)
+    make meteor_b := arcade["arcade_circle"]("orbital.meteor.b", "Incoming meteor", meteor_b_x, meteor_b_y, 22, "elevated", "text", 1)
+    make meteor_trail := arcade["arcade_line"]("orbital.meteor.trail", "Meteor trail", meteor_a_x - 52, meteor_a_y - 34, meteor_a_x + 10, meteor_a_y + 8, "brand", 2)
     make ship_x := orbital_orbit_x(state[4]) - 17
     make ship_y := orbital_orbit_y(state[4]) - 17
     make enemy_a_x := orbital_orbit_x((state[4] + 115) % 360) - 14
@@ -114,8 +137,12 @@ export craft orbital_scene(state) {
     make title := arcade["arcade_text"]("orbital.title", "Game title", 88, 62, 420, 36, "ORBITAL RAGE", "text")
     make subtitle := arcade["arcade_text"]("orbital.subtitle", "Game subtitle", 90, 103, 440, 24, "RADIAL SURVIVAL // DEEP SPACE", "secondary")
     make score := arcade["arcade_text"]("orbital.score", "Score", 1180, 62, 280, 34, "SCORE  " ++ text(state[2]), "text")
-    make status := arcade["arcade_text"]("orbital.status", "Wave and lives", 1180, 104, 300, 24, "WAVE " ++ text(state[6]) ++ "   //   HULL " ++ text(state[3]), "brand")
+    vary boss_label := "WAVE " ++ text(state[6]) ++ "   //   HULL " ++ text(state[3])
+    when state[10] > 0 { change boss_label := "BOSS CORE " ++ text(state[10]) ++ "   //   HULL " ++ text(state[3]) }
+    make status := arcade["arcade_text"]("orbital.status", "Wave and lives", 1180, 104, 300, 24, boss_label, "brand")
     make button := arcade["arcade_button"]("orbital.fire", "FIRE — TAP TO PULSE", 610, 820, 380, 58, state[3] > 0, "brand")
 
-    yield arcade["arcade_base_scene"]("orbital.scene", "ORBITAL RAGE — 2027 arcade scene", [bg[1], field[1], glass[1], ring_a[1], ring_b[1], ring_c[1], core_glass[1], core[1], ship[1], enemy_a[1], enemy_b[1], enemy_c[1], beam_a[1], beam_b[1], title[1], subtitle[1], score[1], status[1], button[1]])
+    vary nodes := [bg[1], field[1], glass[1], ring_a[1], ring_b[1], ring_c[1], core_glass[1], core[1], meteor_a[1], meteor_b[1], meteor_trail[1], ship[1], enemy_a[1], enemy_b[1], enemy_c[1], beam_a[1], beam_b[1], title[1], subtitle[1], score[1], status[1], button[1]]
+    when state[10] > 0 { change nodes := push(nodes, boss[1]) }
+    yield arcade["arcade_base_scene"]("orbital.scene", "ORBITAL RAGE — 2027 arcade scene", nodes)
 }
