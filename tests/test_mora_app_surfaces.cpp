@@ -21,7 +21,7 @@ int main(int argc, char** argv)
         }
         QWidget host;
         QVBoxLayout layout(&host);
-        DakAppSurfaces::build(id, &layout, &host);
+        DakAppSurfaces::build(id, &layout, &host, nullptr);
         const QString objectName = QStringLiteral("dak-app-surface-") + id;
         QWidget* surface = host.findChild<QWidget*>(objectName);
         if (surface == nullptr || surface->layout() == nullptr
