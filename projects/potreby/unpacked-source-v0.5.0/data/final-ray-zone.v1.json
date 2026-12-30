@@ -1,0 +1,409 @@
+{
+  "schema": "potreby.final-ray-zone.v1",
+  "version": 1,
+  "id": "final-ray",
+  "name": "Final Ray Zone",
+  "mode": "offline-local-1v1",
+  "camera": "2d-side-view",
+  "stage_count": 13,
+  "appended_after": "base-9-arenas",
+  "arena_index_base": 9,
+  "presentation": "distinct-procedural-backdrops",
+  "hazard_policy": "visual-only; no random damage or untelegraphed gameplay effects",
+  "arenas": [
+    {
+      "id": "final-ray-suburb-zero",
+      "order": 10,
+      "zone": "final-ray",
+      "name": "POTREBY - SUBURB ZERO",
+      "name_en": "POTREBY - SUBURB ZERO",
+      "theme": "suburb",
+      "signature_event": "playground_frame",
+      "finisher": "PLAYGROUND COLLAPSE",
+      "native_index": 9,
+      "palette": {
+        "sky": [
+          45,
+          24,
+          43
+        ],
+        "ground": [
+          40,
+          38,
+          49
+        ],
+        "glow": [
+          255,
+          154,
+          112
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-market-district",
+      "order": 11,
+      "zone": "final-ray",
+      "name": "MARKET DISTRICT",
+      "name_en": "MARKET DISTRICT",
+      "theme": "market",
+      "signature_event": "market_canopy",
+      "finisher": "STALL BREAK",
+      "native_index": 10,
+      "palette": {
+        "sky": [
+          43,
+          25,
+          38
+        ],
+        "ground": [
+          51,
+          36,
+          42
+        ],
+        "glow": [
+          255,
+          183,
+          83
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-factory-halt",
+      "order": 12,
+      "zone": "final-ray",
+      "name": "FACTORY HALT",
+      "name_en": "FACTORY HALT",
+      "theme": "industrial",
+      "signature_event": "furnace_glow",
+      "finisher": "FURNACE DROP",
+      "native_index": 11,
+      "palette": {
+        "sky": [
+          34,
+          24,
+          37
+        ],
+        "ground": [
+          43,
+          35,
+          42
+        ],
+        "glow": [
+          255,
+          92,
+          62
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-railway-end",
+      "order": 13,
+      "zone": "final-ray",
+      "name": "RAILWAY END",
+      "name_en": "RAILWAY END",
+      "theme": "railway",
+      "signature_event": "train_light",
+      "finisher": "LAST DEPARTURE",
+      "native_index": 12,
+      "palette": {
+        "sky": [
+          26,
+          35,
+          57
+        ],
+        "ground": [
+          38,
+          42,
+          55
+        ],
+        "glow": [
+          137,
+          177,
+          255
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-river-freeze",
+      "order": 14,
+      "zone": "final-ray",
+      "name": "RIVER FREEZE",
+      "name_en": "RIVER FREEZE",
+      "theme": "winter",
+      "signature_event": "ice_crack",
+      "finisher": "ICE FRACTURE",
+      "native_index": 13,
+      "palette": {
+        "sky": [
+          35,
+          45,
+          77
+        ],
+        "ground": [
+          48,
+          62,
+          83
+        ],
+        "glow": [
+          166,
+          218,
+          255
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-museum-of-time",
+      "order": 15,
+      "zone": "final-ray",
+      "name": "MUSEUM OF TIME",
+      "name_en": "MUSEUM OF TIME",
+      "theme": "museum",
+      "signature_event": "time_sand",
+      "finisher": "HOURGLASS BREAK",
+      "native_index": 14,
+      "palette": {
+        "sky": [
+          47,
+          35,
+          61
+        ],
+        "ground": [
+          56,
+          48,
+          59
+        ],
+        "glow": [
+          255,
+          194,
+          99
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-tv-tower",
+      "order": 16,
+      "zone": "final-ray",
+      "name": "TV TOWER",
+      "name_en": "TV TOWER",
+      "theme": "broadcast",
+      "signature_event": "signal_pulse",
+      "finisher": "SIGNAL CRASH",
+      "native_index": 15,
+      "palette": {
+        "sky": [
+          41,
+          28,
+          72
+        ],
+        "ground": [
+          42,
+          39,
+          72
+        ],
+        "glow": [
+          223,
+          132,
+          255
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-archive-404",
+      "order": 17,
+      "zone": "final-ray",
+      "name": "ARCHIVE 404",
+      "name_en": "ARCHIVE 404",
+      "theme": "archive",
+      "signature_event": "archive_error",
+      "finisher": "INDEX FAILURE",
+      "native_index": 16,
+      "palette": {
+        "sky": [
+          19,
+          41,
+          46
+        ],
+        "ground": [
+          29,
+          47,
+          51
+        ],
+        "glow": [
+          120,
+          241,
+          203
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-sleeping-city",
+      "order": 18,
+      "zone": "final-ray",
+      "name": "SLEEPING CITY",
+      "name_en": "SLEEPING CITY",
+      "theme": "snow-city",
+      "signature_event": "snowfall",
+      "finisher": "SILENT RUN",
+      "native_index": 17,
+      "palette": {
+        "sky": [
+          26,
+          39,
+          63
+        ],
+        "ground": [
+          37,
+          48,
+          62
+        ],
+        "glow": [
+          255,
+          205,
+          132
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-mirror-zone",
+      "order": 19,
+      "zone": "final-ray",
+      "name": "MIRROR ZONE",
+      "name_en": "MIRROR ZONE",
+      "theme": "mirror",
+      "signature_event": "reflection_split",
+      "finisher": "DOUBLE IMAGE",
+      "native_index": 18,
+      "palette": {
+        "sky": [
+          45,
+          28,
+          76
+        ],
+        "ground": [
+          46,
+          38,
+          73
+        ],
+        "glow": [
+          133,
+          224,
+          255
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-memory-plant",
+      "order": 20,
+      "zone": "final-ray",
+      "name": "MEMORY PLANT",
+      "name_en": "MEMORY PLANT",
+      "theme": "memory",
+      "signature_event": "pod_glow",
+      "finisher": "CORE RELEASE",
+      "native_index": 19,
+      "palette": {
+        "sky": [
+          15,
+          48,
+          49
+        ],
+        "ground": [
+          26,
+          58,
+          59
+        ],
+        "glow": [
+          96,
+          255,
+          203
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-final-block",
+      "order": 21,
+      "zone": "final-ray",
+      "name": "THE FINAL BLOCK",
+      "name_en": "THE FINAL BLOCK",
+      "theme": "ruins",
+      "signature_event": "eclipse_rise",
+      "finisher": "BLOCK FALL",
+      "native_index": 20,
+      "palette": {
+        "sky": [
+          74,
+          29,
+          37
+        ],
+        "ground": [
+          55,
+          35,
+          41
+        ],
+        "glow": [
+          255,
+          111,
+          80
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    },
+    {
+      "id": "final-ray-last-ray",
+      "order": 22,
+      "zone": "final-ray",
+      "name": "THE LAST RAY",
+      "name_en": "THE LAST RAY",
+      "theme": "eclipse",
+      "signature_event": "last_ray",
+      "finisher": "THE LAST LIGHT",
+      "native_index": 21,
+      "palette": {
+        "sky": [
+          87,
+          28,
+          43
+        ],
+        "ground": [
+          48,
+          32,
+          43
+        ],
+        "glow": [
+          255,
+          85,
+          65
+        ]
+      },
+      "hazards": "visual-only",
+      "combat_rule": "standard-local-1v1"
+    }
+  ],
+  "concept_reference": {
+    "library_filename": "Постер пиксельного файтинга «Последний луч».png",
+    "status": "concept-only; not a runtime asset"
+  }
+}

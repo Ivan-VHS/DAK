@@ -24,7 +24,7 @@
     "ivan",
     "mora"
   ],
-  "stage_count": 9,
+  "stage_count": 22,
   "canonical_runtime": {
     "language": "Reaper",
     "source_extension": ".rpr",
@@ -49,7 +49,8 @@
     "allow_workbook_placeholders_as_game_content": false,
     "allow_audio_production_modules": false,
     "online_pvp_claimed": false,
-    "final_sprite_assets_claimed": false
+    "final_sprite_assets_claimed": false,
+    "allow_online_pvp": false
   },
   "artwork": {
     "portrait_atlas": "unpacked-source-v0.5.0/assets/fighters/fighters_atlas.png",
@@ -67,45 +68,23 @@
       "shcherbaty"
     ],
     "playable_fighters": 15,
-    "animation_atlases": {
-      "count": 15,
-      "format": "svg",
-      "frame_size_px": [
-        64,
-        64
-      ],
-      "atlas_grid": [
-        8,
-        8
-      ],
-      "frames_per_fighter": 64,
-      "previous_frames_per_fighter": 16,
-      "expansion_multiplier": 4,
-      "total_frames": 960,
-      "clips": {
-        "idle": 8,
-        "walk": 8,
-        "punch": 12,
-        "kick": 12,
-        "guard": 8,
-        "hit": 8,
-        "special": 8
-      },
-      "palette_budget_max": 24,
-      "index": "assets/assets.v1.json"
-    },
-    "animation_atlases_generation": "v2"
+    "sprite_atlas_sources": [
+      "Potreby Library: Potreby_Complete_Fighting_Library_v1.zip / Art/Processed-Fighter-Atlases/roster-01-15.png",
+      "Potreby Library: Potreby_Complete_Fighting_Library_v1.zip / Art/Processed-Fighter-Atlases/roster-16-30.png"
+    ],
+    "binary_import_status": "preserved-in-library; not-yet-bundled-in-this-branch",
+    "concept_poster_library": "Постер пиксельного файтинга «Последний луч».png"
   },
   "release": {
     "source_archive": "source-package-v0.5.0.tar.xz",
     "art_sources": 8,
-    "named_fighters": 2,
-    "arenas": 9,
+    "named_fighters": 15,
+    "arenas": 22,
     "legacy_art_sources": 1,
     "derived_portrait_crops": 14,
     "library_artwork_fighters": 14,
     "original_additions": 1,
-    "archived_combat_sources": 40
+    "final_ray_zone_stages": 13
   },
   "animation_runtime": {
     "contract": "hope-you-rise.presentation/v1",
@@ -117,29 +96,8 @@
     "streaming_policy": "bounded host cache; deterministic prefetch hints",
     "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
   },
-  "presentation_runtime": {
-    "contract": "hope-you-rise.presentation/v1",
-    "owner": "Reaper",
-    "consumer": "Potreby",
-    "native_target": "dak_potreby_hyr_presentation",
-    "authoritative_simulation": "dak_potreby_combat",
-    "tick_source": "PotrebyMatchSnapshot.frame_index",
-    "tick_rate_hz": 60,
-    "fighter_count": 2,
-    "motion_slots": [
-      "idle",
-      "walk",
-      "attack_light",
-      "attack_heavy",
-      "attack_special",
-      "guard",
-      "hit_reaction"
-    ],
-    "atlas_format": "ARGB8888-straight-alpha",
-    "allocation": "caller-owned-buffers-only",
-    "runtime_network": "none",
-    "status": "bridge-and-renderer-source-integrated",
-    "host_render_loop": "pending",
-    "svg_atlas_decode": "pending"
-  }
+  "base_stage_count": 9,
+  "arena_expansions": [
+    "data/final-ray-zone.v1.json"
+  ]
 }

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Potreby VERSION 0.7.0 LANGUAGES CXX)
+project(Potreby VERSION 0.6.1 LANGUAGES CXX)
 
 include(CTest)
 include(GNUInstallDirs)
@@ -40,14 +40,20 @@ if(BUILD_TESTING)
     add_test(NAME potreby.asset-audit COMMAND potreby --asset-audit)
 endif()
 
-install(TARGETS potreby RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES
-    assets/fighters/fighters_atlas.png
-    assets/fighters/fighter-art-index.json
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/potreby/fighters)
+install(TARGETS potreby RUNTIME DESTINATION bin)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighters_atlas.png")
+    install(FILES assets/fighters/fighters_atlas.png DESTINATION share/potreby/fighters)
+endif()
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighter-sprite-atlas-1.png")
+    install(FILES
+        assets/fighters/fighter-sprite-atlas-1.png
+        assets/fighters/fighter-sprite-atlas-2.png
+        DESTINATION share/potreby/fighters
+        OPTIONAL)
+endif()
 install(FILES
     data/fighters.v1.json
     data/arenas.v1.json
-    project.json
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/potreby)
-install(FILES README.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
+    data/final-ray-zone.v1.json
+    data/arena-campaign.v1.json
+    DESTINATION share/potreby/data)

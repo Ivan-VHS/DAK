@@ -1,6 +1,6 @@
 # Potreby — файтинг для DAK
 
-Potreby 0.7.0 — тактический 2D-файтинг для DAK с 30 бойцами, девятью аренами и новым live-round runtime. Игрок до старта заполняет восемь тактических ячеек, выбирая в каждой Attack, Maneuver или Mobile Guard. Во время боя бойцы непрерывно работают ногами, меняют дистанцию, уклоняются, давят, отступают и подстраиваются под ситуацию.
+Potreby 0.6.1 — тактический 2D-файтинг для DAK: 15 утверждённых бойцов, 15 дополнительных библиотечных концептов, 22 арены и офлайн-дуэли 1×1 с новым live-round runtime. Игрок до старта заполняет восемь тактических ячеек, выбирая в каждой Attack, Maneuver или Mobile Guard. Во время боя бойцы непрерывно работают ногами, меняют дистанцию, уклоняются, давят, отступают и подстраиваются под ситуацию.
 
 Канонический проект: projects/potreby/ в Ivan-VHS/DAK. Активный нативный исходник: projects/potreby/unpacked-source-v0.5.0/.
 
@@ -15,7 +15,7 @@ Potreby 0.7.0 — тактический 2D-файтинг для DAK с 30 бо
 
 ## Ростер 0.7.0
 
-Все 30 бойцов и девять арен сохранены. Стабильные ID — 1–30. Стабильные fighter IDs не меняются.
+15 утверждённых бойцов сохраняют стабильные fighter IDs. Ещё 15 библиотечных концептов доступны в native selector как исследовательские записи и не повышают канонический ростер до IP-проверки.
 
 | # | Боец | Архетип | Фирменный приём |
 |---:|---|---|---|
@@ -68,11 +68,27 @@ Native C++20/X11 host реализует обновлённый восьмияч
     cmake -S projects/potreby/unpacked-source-v0.5.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
     cmake --build build/potreby --parallel 2
     ctest --test-dir build/potreby --output-on-failure
-    cmake --install build/potreby --prefix build/potreby-install
-    build/potreby/bin/potreby --self-test
+    projects/potreby/unpacked-source-v0.5.0/release/bin/potreby --self-test
 
-Sanitizer configuration:
 
-    cmake -S projects/potreby/unpacked-source-v0.5.0 -B build/potreby-asan -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPOTREBY_ENABLE_SANITIZERS=ON
-    cmake --build build/potreby-asan --parallel 2
-    ctest --test-dir build/potreby-asan --output-on-failure
+## Final Ray Zone — 13 additional 1v1 arenas
+
+The native offline 1v1 build now keeps the original nine arenas and appends a separate thirteen-stage Final Ray Zone. The complete route contains 22 arenas; the new stages are selectable from Fighter Select with the existing bracket keys and are appended to the single-player Arcade route.
+
+1. Potreby — Suburb Zero
+2. Market District
+3. Factory Halt
+4. Railway End
+5. River Freeze
+6. Museum of Time
+7. TV Tower
+8. Archive 404
+9. Sleeping City
+10. Mirror Zone
+11. Memory Plant
+12. The Final Block
+13. The Last Ray
+
+Each stage has a distinct procedural backdrop, palette, landmark silhouette and stage finisher. Arenas remain presentation-only: they do not add random damage, hazards or network dependencies to the local duel. The 13-arena poster is stored as a concept reference, not as a gameplay screenshot.
+
+The imported 5×3 fighter atlases are loaded by the native host for character presentation. Each 256×288 cell is a single full-body pose source, not a frame-complete animation sheet; combat state and timing remain controlled by the existing gameplay runtime.
