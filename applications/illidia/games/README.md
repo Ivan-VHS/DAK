@@ -1,16 +1,26 @@
 # TRI//SHIFT
 
-**One game. Three equal worlds. One button.**
+**One game. Three equal mechanics. One simultaneous pulse.**
 
-TRI//SHIFT combines the full design pillars of ORBITAL RAGE, NEON OVERDRIVE and CIRKUS ZERO into one endless survival run. The player never selects a mode and never leaves the run. Every 18 seconds the world transforms to the next act; all three acts share the same score, three-hit health pool, combo and local best record.
+TRI//SHIFT is not a rotation of three separate modes. It is one fused survival arena in which **Orbit, Overdrive and Circus remain active together on every 120-tick gate** (2 seconds at 60 Hz).
 
-| Act | Preserved gameplay | The one action |
+One rising-edge PULSE performs all three original actions at once:
+
+| World | Preserved mechanic | What every pulse does |
 |---|---|---|
-| ORBIT | Auto-orbiting ship, radial volley, meteor waves and multi-hit boss cores | Pulse to destroy the incoming core before the ring closes |
-| OVERDRIVE | Endless three-lane highway, automatic speed, traffic gates and drift bonus | Pulse to move one lane clockwise |
-| CIRKUS | Circus canopy, high-wire hazards, rebounds and gravity physics | Pulse to invert gravity |
+| ORBIT | Auto-orbiting ship, radial weapon, meteor targets and three-hit boss cores | Fires the radial shot and damages the current core |
+| OVERDRIVE | Endless three-lane highway, traffic gates, drift timing and automatic forward motion | Moves the car one lane clockwise and opens a short drift window |
+| CIRKUS | Circus canopy, aerial hoops, high/low gates and gravity physics | Reverses gravity and launches the acrobat |
 
-Each act is exactly 1,080 simulation ticks (18 seconds at 60 Hz). A full circuit is 54 seconds. The core action is always a rising button edge; holding the button never repeats the action.
+All three hazards spawn together. At each shared gate the game evaluates the orbit target, road lane and circus altitude independently. Each clean system contributes to the same score and tri-combo; any missed system resets the combo and costs one shared life, with at most one life lost per checkpoint. Boss cores appear on every fifth gate and require three radial hits.
+
+The player has one shared score, one combo, three lives and one locally saved best. There are no mode-select screens, no separate level transitions and no loadouts. The highway, orbit ring and circus stage are drawn together as one panoramic arena for the full run.
+
+## Controls
+
+- **Mouse click / Space / Enter:** one PULSE = radial fire + lane shift + gravity flip.
+- **Escape:** pause or resume.
+- Holding the control does not repeat the pulse; a new press edge is required.
 
 ## Architecture
 
