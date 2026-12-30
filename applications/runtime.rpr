@@ -58,7 +58,7 @@ export craft app_catalog() {
         ["beelzebub-av", "Beelzebub AV", "security", ["files.read.selected", "security.scan.request", "security.quarantine.request"], ["read", "scan", "inspect", "quarantine-request", "restore-request"], "user-approved-file-quarantine"],
         ["jora", "Jora", "application-factory", ["packages.read", "packages.create.request", "files.write.selected"], ["read", "create", "validate", "export"], "local-package-workspace"],
         ["potreby", "Potreby", "fighting-game", ["games.library.read", "games.library.write", "files.read.selected", "game.session.local"], ["read", "inspect", "play-local", "record-replay", "export"], "user-selected-game-data"],
-        ["mora-office", "Mora Office", "office-productivity", ["files.read.selected", "files.write.selected", "documents.render", "documents.export"], ["read", "create", "update", "export"], "user-selected-office-files"]
+        ["mora-office", "Mora Office", "office-productivity", ["files.read.selected", "files.write.selected", "documents.export"], ["read", "create", "update", "export"], "user-selected-office-files"]
     ]
 }
 
