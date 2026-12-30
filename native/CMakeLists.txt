@@ -180,3 +180,7 @@ else()
     target_compile_options(duckos_firmware_runtime_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 add_test(NAME duckos-acpi-firmware-discovery COMMAND duckos_firmware_runtime_tests)
+
+
+# Native process loading primitives and host-testable initial user-stack builder.
+add_subdirectory(process)
