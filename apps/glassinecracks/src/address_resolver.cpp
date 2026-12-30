@@ -1,6 +1,8 @@
 #include "address_resolver.hpp"
 
 #include <QRegularExpression>
+
+#include <utility>
 #include <QUrlQuery>
 
 namespace glassinecracks {
