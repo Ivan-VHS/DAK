@@ -21,10 +21,11 @@ from typing import Any, Mapping, Sequence
 
 SCHEMA = "dak.repository-federation.v2"
 EXPECTED_PROJECTS = {
-    "pytyliki": ("Ivan-VHS/Pytyliki", "MIT", "Pytyliki"),
-    "reaper": ("Ivan-VHS/Reaper", "Apache-2.0", "Reaper"),
-    "oplague": ("Ivan-VHS/OPlague", "Apache-2.0", "OPlague"),
-    "ventusample": ("Ivan-VHS/VentuSample", "Apache-2.0", "VentuSample"),
+    "pytyliki": ("Ivan-VHS/Pytyliki", "MIT", "ecosystem/Pytyliki"),
+    "reaper": ("Ivan-VHS/Reaper", "Apache-2.0", "ecosystem/Reaper"),
+    "oplague": ("Ivan-VHS/OPlague", "Apache-2.0", "ecosystem/OPlague"),
+    "ventusample": ("Ivan-VHS/VentuSample", "Apache-2.0", "ecosystem/VentuSample"),
+    "kaskad": ("Ivan-VHS/Kaskad", "Apache-2.0", "ecosystem/Kaskad"),
 }
 PIN = re.compile(r"^[0-9a-f]{40}$")
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
@@ -101,12 +102,9 @@ def validate_manifest(data: Any) -> list[str]:
         return ["repository registry must be a JSON object"]
 
     required = {
-        "schema": SCHEMA,
-        "version": 2,
-        "owner": "Ivan-VHS",
-        "integration_host": "Ivan-VHS/DAK",
-        "checkout_strategy": "git-submodules",
-        "source_root": "ecosystem",
+        "schema": SCHEMA, "version": 1, "owner": "Ivan-VHS",
+        "integration_host": "DAK", "checkout_strategy": "git-submodules",
+        "projects_root": "ecosystem",
     }
     errors = [
         f"{key}: expected {value!r}, got {data.get(key)!r}"
@@ -149,7 +147,7 @@ def validate_manifest(data: Any) -> list[str]:
             if item.get("license") != expected_license:
                 errors.append(f"{project_id}: expected upstream license {expected_license}")
 
-        expected_path = f"ecosystem/{upstream_name}" if upstream_name else ""
+        expected_path = expected[2] if expected else f"ecosystem/{project_id}"
         path = item.get("path")
         if path != expected_path:
             errors.append(f"{project_id}: authoritative upstream checkout must be {expected_path}")

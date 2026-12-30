@@ -1,0 +1,64 @@
+name: Full portfolio source import
+
+on:
+  pull_request:
+    paths:
+      - ".gitmodules"
+      - "federation/repositories.v1.json"
+      - "federation/full-portfolio-import.v1.json"
+      - "tools/federate_repositories.py"
+      - "tools/sync_portfolio_sources.py"
+      - "tests/test_repository_federation.py"
+      - "tests/test_portfolio_sources.py"
+      - ".github/workflows/full-portfolio-source-import.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".gitmodules"
+      - "federation/repositories.v1.json"
+      - "federation/full-portfolio-import.v1.json"
+      - "tools/federate_repositories.py"
+      - "tools/sync_portfolio_sources.py"
+      - "tests/test_repository_federation.py"
+      - "tests/test_portfolio_sources.py"
+      - ".github/workflows/full-portfolio-source-import.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-portfolio-source-import-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-contracts:
+    name: Validate complete portfolio source registry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out Duck and pinned SHA-1 sources
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile source synchronization utilities
+        run: python -m py_compile tools/federate_repositories.py tools/sync_portfolio_sources.py
+
+      - name: Validate pinned submodule registry and Git links
+        run: python tools/federate_repositories.py validate --json
+
+      - name: Test submodule manifest and pin rejection
+        run: python -m unittest discover -s tests -p "test_repository_federation.py" -v
+
+      - name: Validate all eight portfolio sources and SHA formats
+        run: python tools/sync_portfolio_sources.py validate --json
+
+      - name: Test portfolio source coverage and safety policy
+        run: python -m unittest discover -s tests -p "test_portfolio_sources.py" -v

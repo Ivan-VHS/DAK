@@ -1,0 +1,256 @@
+{
+  "schema": "DAK.full-portfolio-source-import.v1",
+  "version": 1,
+  "owner": "Ivan-VHS",
+  "integration_host": "Ivan-VHS/DAK",
+  "as_of": "2026-12-26",
+  "policy": {
+    "preserve_independent_repositories": true,
+    "fetch_all_branches": true,
+    "fetch_all_tags": true,
+    "preserve_full_history": true,
+    "preserve_git_object_format": true,
+    "fetch_git_lfs_when_installed": true,
+    "auto_build": false,
+    "auto_execute": false,
+    "auto_merge": false,
+    "do_not_merge_unreviewed_branches": true,
+    "exclude_kungen": true
+  },
+  "sources": [
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "url": "https://github.com/Ivan-VHS/Pytyliki.git",
+      "default_branch": "main",
+      "git_object_format": "sha1",
+      "pinned_commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
+      "checkout": {
+        "strategy": "git-submodule",
+        "path": "ecosystem/Pytyliki"
+      },
+      "license": {
+        "spdx": "MIT",
+        "status": "verified"
+      },
+      "capabilities": [
+        "native C11 inspection core",
+        "CPU and memory topology inventory",
+        "bounded benchmark workloads",
+        "software GPU fallback",
+        "versioned report JSON",
+        "Embedded C workspace",
+        "Windows Workbench"
+      ],
+      "integration_boundary": "read-only user-space evidence and qualified native mechanisms; not a kernel driver",
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "url": "https://github.com/Ivan-VHS/Reaper.git",
+      "default_branch": "main",
+      "git_object_format": "sha1",
+      "pinned_commit": "94e2f1882380c4946e8a329f5e3cd2b6a87b605c",
+      "checkout": {
+        "strategy": "git-submodule",
+        "path": "ecosystem/Reaper"
+      },
+      "license": {
+        "spdx": "Apache-2.0",
+        "status": "verified"
+      },
+      "capabilities": [
+        "programming language and grammar",
+        "compiler and toolchain",
+        "reference runtime",
+        "CLI and diagnostics",
+        "Studio IDE",
+        "LSP and DAP",
+        "ImageForge local image generation",
+        "ecosystem integration contracts"
+      ],
+      "integration_boundary": "user-space language and toolchain; no implicit kernel privilege or arbitrary FFI",
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "url": "https://github.com/Ivan-VHS/OPlague.git",
+      "default_branch": "main",
+      "git_object_format": "sha1",
+      "pinned_commit": "b7b541043422561f28795ad549c52fce116c73c8",
+      "checkout": {
+        "strategy": "git-submodule",
+        "path": "ecosystem/OPlague"
+      },
+      "license": {
+        "spdx": "Apache-2.0",
+        "status": "verified"
+      },
+      "capabilities": [
+        "Windows device inventory",
+        "driver package inspection",
+        "PE and signature evidence",
+        "hash and SBOM metadata",
+        "guarded user-mode device workflows",
+        "GPU telemetry export"
+      ],
+      "integration_boundary": "read-only evidence by default; explicit operator confirmation for supported host mutations",
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "url": "https://github.com/Ivan-VHS/VentuSample.git",
+      "default_branch": "main",
+      "git_object_format": "sha1",
+      "pinned_commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
+      "checkout": {
+        "strategy": "git-submodule",
+        "path": "ecosystem/VentuSample"
+      },
+      "license": {
+        "spdx": "Apache-2.0",
+        "status": "verified"
+      },
+      "capabilities": [
+        "procedural sample generation",
+        "multitrack arrangement",
+        "routing and buses",
+        "synthesis and effects",
+        "offline DSP",
+        "WAV and MIDI workflows",
+        "PCM export",
+        "audio workstation"
+      ],
+      "integration_boundary": "sole audio/DSP owner; offline user-space integration by default",
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "url": "https://github.com/Ivan-VHS/Kaskad.git",
+      "default_branch": "main",
+      "git_object_format": "sha1",
+      "pinned_commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
+      "checkout": {
+        "strategy": "git-submodule",
+        "path": "ecosystem/Kaskad"
+      },
+      "license": {
+        "spdx": "Apache-2.0",
+        "status": "verified"
+      },
+      "capabilities": [
+        "mathematical research corpus",
+        "definitions and assumptions",
+        "claims and proof records",
+        "counterexamples",
+        "K3 positional notation",
+        "exact arithmetic",
+        "bounded computational checks",
+        "research publication site"
+      ],
+      "integration_boundary": "user-space research artifacts; computed cases are not theorem proofs",
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "url": "https://github.com/Ivan-VHS/SAM.git",
+      "default_branch": "main",
+      "git_object_format": "sha256",
+      "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+      "checkout": {
+        "strategy": "full-git-clone",
+        "path": ".cache/duck-portfolio-sources/sam"
+      },
+      "license": {
+        "spdx": "Apache-2.0",
+        "status": "verified"
+      },
+      "capabilities": [
+        "safe auto-merge policy evaluation",
+        "review and required-check eligibility",
+        "queue planning",
+        "idempotent decision receipts",
+        "GitHub merge-state reconciliation",
+        "auditable delivery operations",
+        "Reaper productivity actions and capability catalogue"
+      ],
+      "integration_boundary": "external GitHub control plane; DAK kernel and OS runtime do not execute repository automation implicitly",
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "url": "https://github.com/Ivan-VHS/Potreby.git",
+      "default_branch": "main",
+      "git_object_format": "sha256",
+      "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+      "checkout": {
+        "strategy": "full-git-clone",
+        "path": ".cache/duck-portfolio-sources/potreby"
+      },
+      "license": {
+        "spdx": "Apache-2.0",
+        "status": "verified"
+      },
+      "capabilities": [
+        "native C++ fighting game",
+        "fighter roster and character atlas",
+        "60 Hz combat simulation",
+        "versioned combat data",
+        "sprite and animation asset pipeline",
+        "replay and combat runtime",
+        "Illidia catalogue integration"
+      ],
+      "integration_boundary": "unprivileged user-space game; existing DAK combat adapter and Illidia manifest do not imply complete rendering or all authored animation",
+      "auto_build": false,
+      "auto_execute": false
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "url": "https://github.com/Ivan-VHS/DIND.git",
+      "default_branch": "main",
+      "git_object_format": "sha256",
+      "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "checkout": {
+        "strategy": "full-git-clone",
+        "path": ".cache/duck-portfolio-sources/dind"
+      },
+      "license": {
+        "spdx": null,
+        "status": "review-required-no-root-license-file-found"
+      },
+      "capabilities": [
+        "Reaper-native production work orders",
+        "director and screenplay planning",
+        "storyboard and shot coverage",
+        "character and environment bibles",
+        "keyframe and motion plans",
+        "temporal and identity QC gates",
+        "VFX and compositing plans",
+        "sound and delivery plans",
+        "ComfyUI and media host adapters"
+      ],
+      "integration_boundary": "creative orchestration/control plane; actual model inference, media processing and rendering require an approved host adapter",
+      "auto_build": false,
+      "auto_execute": false
+    }
+  ],
+  "excluded": [
+    {
+      "repository": "Ivan-VHS/Kungen",
+      "reason": "Explicitly excluded by the owner request; never clone, import, register or integrate."
+    }
+  ]
+}

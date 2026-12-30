@@ -31,11 +31,12 @@ class SourcePortfolioTests(unittest.TestCase):
             (ROOT / "federation" / "repositories.v2.json").read_text(encoding="utf-8")
         )
 
-    def test_registry_has_all_eleven_external_sources(self):
-        self.assertEqual(validate_manifest(self.registry), [])
-        ids = {item["id"] for item in self.registry["repositories"]}
-        self.assertEqual(ids, set(EXPECTED))
-        self.assertTrue({"noi", "builder-upt", "kungen"}.issubset(ids))
+    def test_checked_in_registry_is_valid_and_contains_all_five_sources(self):
+        self.assertEqual(validate_manifest(self.manifest), [])
+        self.assertEqual(
+            {item["repository"] for item in self.manifest["repositories"]},
+            {"Ivan-VHS/Pytyliki", "Ivan-VHS/Reaper", "Ivan-VHS/OPlague", "Ivan-VHS/VentuSample", "Ivan-VHS/Kaskad"},
+        )
 
     def test_three_source_layers_are_disjoint(self) -> None:
         self.assertEqual(self.manifest["source_root"], "ecosystem")
@@ -47,7 +48,7 @@ class SourcePortfolioTests(unittest.TestCase):
     def test_duplicate_upstream_path_is_rejected(self) -> None:
         altered = copy.deepcopy(self.manifest)
         altered["repositories"][1]["path"] = "ecosystem/Pytyliki"
-        self.assertTrue(validate_manifest(altered))
+        self.assertTrue(any("path" in error or "duplicate" in error for error in validate_manifest(altered)))
 
     def test_wrong_commit_pin_is_rejected(self) -> None:
         altered = copy.deepcopy(self.manifest)
