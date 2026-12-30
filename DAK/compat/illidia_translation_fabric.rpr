@@ -248,7 +248,7 @@ export craft resource_pact_valid(pact) {
     }
     when not integer_in_range(pact[1], 0, 1048576) or
          not integer_in_range(pact[2], 256, 1048576) or
-         not integer_in_range(pact[3], 1, 4096) or
+         not integer_in_range(pact[3], 0, 4096) or
          not integer_in_range(pact[4], 1, 1048576) or
          not integer_in_range(pact[5], 1, 65536) {
         yield false
@@ -271,10 +271,7 @@ export craft behavior_pact_valid(pact) {
          not unique_text_list(pact[4], MAX_CAPABILITIES, 128) {
         yield false
     }
-    when contains(pact[1], "reboot") or contains(pact[1], "mount") or
-         contains(pact[1], "kexec_load") {
-        yield true
-    }
+    # The list is a denylist declaration, not permission to invoke these calls.
     yield true
 }
 
@@ -313,7 +310,7 @@ export craft thorn_rule_valid(rule) {
     when kind(rule) != "list" or size(rule) != 4 {
         yield false
     }
-    when not one_of(rule[0], ["MAX_THREADS", "MAX_OPEN_FILES", "EXCESSIVE_SYSCALLS", "VRAM_EXHAUSTION"]) {
+    when not one_of(rule[0], ["MAX_THREADS", "MAX_OPEN_FILES", "FORBIDDEN_SYSCALL", "EXCESSIVE_SYSCALLS", "VRAM_EXHAUSTION"]) {
         yield false
     }
     when not one_of(rule[1], ["report", "throttle_cpu", "reduce_quality", "terminate_session"]) {
