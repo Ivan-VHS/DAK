@@ -95,6 +95,52 @@ static int test_integrated_controls(void)
     return 0;
 }
 
+static uint32_t expected_boss_angle(uint64_t seed, uint64_t tick)
+{
+    const uint32_t seed_part =
+        (uint32_t)((seed ^ UINT64_C(0xA11CE5EED)) >> 19U);
+    const uint32_t tick_part =
+        (uint32_t)((tick % DAK_FUSION_FULL_TURN) * UINT64_C(71));
+    return (seed_part + tick_part) % DAK_FUSION_FULL_TURN;
+}
+
+static int test_boss_phase_lock(void)
+{
+    const uint64_t seed = UINT64_C(1);
+    DakFusionState state;
+    DakFusionInput input = {1U, 0U, 1U, 0U};
+    const uint32_t boss_angle = expected_boss_angle(seed, 48U);
+
+    CHECK(dak_fusion_state_init(
+        &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+        "phase-lock state initialization");
+    state.tick_index = 47U;
+    state.orbit_angle_q16 = (int32_t)boss_angle;
+    state.phase_layer = 1U;
+    state.boss_phase = 0U;
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "phase-locked boss strike step");
+    CHECK(state.phase_layer == 0U,
+          "beat pulse must shift into the Warden's vulnerable phase");
+    CHECK(state.boss_hp == 5U,
+          "matching phase and orbital intercept must damage the Warden");
+
+    CHECK(dak_fusion_state_init(
+        &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+        "phase-mismatch state initialization");
+    state.tick_index = 47U;
+    state.orbit_angle_q16 = (int32_t)boss_angle;
+    state.phase_layer = 0U;
+    state.boss_phase = 0U;
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "phase-mismatch boss strike step");
+    CHECK(state.phase_layer == 1U,
+          "beat pulse must still shift the player phase");
+    CHECK(state.boss_hp == 6U,
+          "wrong post-pulse phase must not damage the Warden");
+    return 0;
+}
+
 static int test_rejects_invalid_input(void)
 {
     DakFusionState state;
@@ -130,6 +176,7 @@ int main(void)
     CHECK(run_determinism_case(DAK_FUSION_RIFT_WARDEN) == 0,
           "Rift Warden deterministic regression");
     CHECK(test_integrated_controls() == 0, "cross-coupled controls regression");
+    CHECK(test_boss_phase_lock() == 0, "phase-locked boss combat regression");
     CHECK(test_rejects_invalid_input() == 0, "input-boundary regression");
 
     puts("DAK fused game core passed: determinism, integrated controls and input bounds.");
