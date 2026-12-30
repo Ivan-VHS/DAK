@@ -7,6 +7,10 @@ COMPOSITOR=/usr/bin/duckos-compositor
 MORA_ROOT=/usr/share/dak/mora
 MORA_URL=http://127.0.0.1:8760
 
+# Select the animated system cursor theme for the complete Mora X11 session.
+export XCURSOR_THEME=DAK-Alive
+export XCURSOR_SIZE=32
+
 if [ -z "${DISPLAY:-}" ]; then
     echo "DAK Mora requires an Xorg display. Select the DAK session from an X11 display manager." >&2
     exit 1

@@ -44,6 +44,11 @@ fi
 
 install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs /etc/dak
 cp -a "$SOURCE/mora/." /usr/share/dak/mora/
+
+# Build editable SVG cursor assets into a real animated Xcursor theme.
+python3 "$SOURCE/tools/build_mora_cursor_theme.py" \
+    --source "$SOURCE/mora/cursors" \
+    --output /usr/share/icons/DAK-Alive
 cp -a "$SOURCE/docs/." /usr/share/dak/docs/
 
 # Preserve existing local service policy/credentials when upgrading an old image.

@@ -1,0 +1,321 @@
+{
+  "schema": "dak.cursor-theme.v1",
+  "theme": {
+    "id": "dak-alive",
+    "name": "DAK Alive",
+    "description": "Живая курсорная тема DAK: чёрный контур, белый силуэт и жёлтый импульс.",
+    "palette": {
+      "outline": "#050505",
+      "body": "#FFFDF5",
+      "accent": "#FFD400"
+    },
+    "size": 32,
+    "frames": 4
+  },
+  "cursors": [
+    {
+      "id": "arrow",
+      "name": "Стрела",
+      "description": "Основной указатель: острый белый силуэт с золотой световой жилой.",
+      "file": "default",
+      "aliases": [
+        "left_ptr",
+        "top_left_arrow",
+        "arrow"
+      ],
+      "hotspot": [
+        5,
+        4
+      ],
+      "motion": "breathe",
+      "duration_ms": 96
+    },
+    {
+      "id": "link",
+      "name": "Ссылка",
+      "description": "Рука-наведение: мягкий подъём пальца и короткий золотой импульс.",
+      "file": "pointer",
+      "aliases": [
+        "hand",
+        "hand2",
+        "link"
+      ],
+      "hotspot": [
+        15,
+        6
+      ],
+      "motion": "rise",
+      "duration_ms": 92
+    },
+    {
+      "id": "text",
+      "name": "Текст",
+      "description": "Точная текстовая каретка с живым золотым центром.",
+      "file": "xterm",
+      "aliases": [
+        "ibeam",
+        "text"
+      ],
+      "hotspot": [
+        16,
+        15
+      ],
+      "motion": "pulse",
+      "duration_ms": 90
+    },
+    {
+      "id": "wait",
+      "name": "Ожидание",
+      "description": "Песочные часы с покачиванием и переливом песка.",
+      "file": "watch",
+      "aliases": [
+        "wait"
+      ],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "rock",
+      "duration_ms": 105
+    },
+    {
+      "id": "progress",
+      "name": "Загрузка",
+      "description": "Вращающееся кольцо прогресса с контрастной золотой дугой.",
+      "file": "progress",
+      "aliases": [
+        "half-busy"
+      ],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "orbit",
+      "duration_ms": 80
+    },
+    {
+      "id": "precision",
+      "name": "Прицел",
+      "description": "Тонкая инженерная сетка и пульсирующая центральная точка.",
+      "file": "crosshair",
+      "aliases": [
+        "cross"
+      ],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "pulse",
+      "duration_ms": 100
+    },
+    {
+      "id": "move",
+      "name": "Перемещение",
+      "description": "Четырёхсторонняя навигация с центральным световым узлом.",
+      "file": "fleur",
+      "aliases": [
+        "all-scroll"
+      ],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "breathe",
+      "duration_ms": 100
+    },
+    {
+      "id": "openhand",
+      "name": "Захват",
+      "description": "Открытая ладонь — спокойное состояние перетаскивания.",
+      "file": "openhand",
+      "aliases": [
+        "grab"
+      ],
+      "hotspot": [
+        15,
+        12
+      ],
+      "motion": "sway",
+      "duration_ms": 100
+    },
+    {
+      "id": "closedhand",
+      "name": "Захвачено",
+      "description": "Сжатая ладонь с золотой линией подтверждения захвата.",
+      "file": "closedhand",
+      "aliases": [
+        "grabbing"
+      ],
+      "hotspot": [
+        15,
+        13
+      ],
+      "motion": "grip",
+      "duration_ms": 92
+    },
+    {
+      "id": "forbidden",
+      "name": "Запрещено",
+      "description": "Чёткий знак запрета с мягким сигнальным пульсом.",
+      "file": "not-allowed",
+      "aliases": [
+        "forbidden",
+        "no-drop"
+      ],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "pulse",
+      "duration_ms": 110
+    },
+    {
+      "id": "copy",
+      "name": "Копирование",
+      "description": "Двойной лист и искра — визуальный сигнал создания копии.",
+      "file": "copy",
+      "aliases": [
+        "dnd-copy"
+      ],
+      "hotspot": [
+        8,
+        8
+      ],
+      "motion": "spark",
+      "duration_ms": 100
+    },
+    {
+      "id": "help",
+      "name": "Справка",
+      "description": "Наведение со знаком вопроса для контекстной помощи.",
+      "file": "help",
+      "aliases": [
+        "question_arrow"
+      ],
+      "hotspot": [
+        5,
+        4
+      ],
+      "motion": "sway",
+      "duration_ms": 110
+    },
+    {
+      "id": "ew-resize",
+      "name": "Ширина",
+      "description": "Горизонтальное изменение ширины с живой осью.",
+      "file": "ew-resize",
+      "aliases": [
+        "sb_h_double_arrow",
+        "size_hor"
+      ],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "breathe",
+      "duration_ms": 100
+    },
+    {
+      "id": "ns-resize",
+      "name": "Высота",
+      "description": "Вертикальное изменение высоты с золотой осью.",
+      "file": "ns-resize",
+      "aliases": [
+        "sb_v_double_arrow",
+        "size_ver"
+      ],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "breathe",
+      "duration_ms": 100
+    },
+    {
+      "id": "nwse-resize",
+      "name": "Диагональ ↘",
+      "description": "Диагональное изменение размера: от верхнего левого к нижнему правому.",
+      "file": "nwse-resize",
+      "aliases": [
+        "size_fdiag"
+      ],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "sweep",
+      "duration_ms": 95
+    },
+    {
+      "id": "nesw-resize",
+      "name": "Диагональ ↙",
+      "description": "Диагональное изменение размера: от верхнего правого к нижнему левому.",
+      "file": "nesw-resize",
+      "aliases": [
+        "size_bdiag"
+      ],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "sweep",
+      "duration_ms": 95
+    },
+    {
+      "id": "col-resize",
+      "name": "Колонки",
+      "description": "Разделитель колонок с направляющими по горизонтали.",
+      "file": "col-resize",
+      "aliases": [],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "sweep",
+      "duration_ms": 100
+    },
+    {
+      "id": "row-resize",
+      "name": "Строки",
+      "description": "Разделитель строк с направляющими по вертикали.",
+      "file": "row-resize",
+      "aliases": [],
+      "hotspot": [
+        16,
+        16
+      ],
+      "motion": "sweep",
+      "duration_ms": 100
+    },
+    {
+      "id": "zoom-in",
+      "name": "Приблизить",
+      "description": "Лупа с плюсом — плавный акцент на увеличении.",
+      "file": "zoom-in",
+      "aliases": [
+        "zoomin"
+      ],
+      "hotspot": [
+        13,
+        13
+      ],
+      "motion": "zoom",
+      "duration_ms": 100
+    },
+    {
+      "id": "zoom-out",
+      "name": "Отдалить",
+      "description": "Лупа с минусом — мягкий импульс уменьшения масштаба.",
+      "file": "zoom-out",
+      "aliases": [
+        "zoomout"
+      ],
+      "hotspot": [
+        13,
+        13
+      ],
+      "motion": "zoom",
+      "duration_ms": 100
+    }
+  ]
+}
