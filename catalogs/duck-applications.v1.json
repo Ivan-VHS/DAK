@@ -1,7 +1,7 @@
 {
   "schema": "duck.application-catalog.v1",
   "version": 1,
-  "operating_system": "Duck",
+  "operating_system": "DAK OS",
   "desktop": "Mora",
   "total_applications": 50,
   "identity_policy": "Every product has one canonical ID. Existing catalog IDs are retained as aliases or projections; aliases do not create additional applications.",
@@ -95,7 +95,8 @@
         "provenance",
         "mora-boost",
         "desktop",
-        "mora-commons"
+        "mora-commons",
+        "mora-browser"
       ]
     },
     "dak_base": {
@@ -345,6 +346,11 @@
       "alias": "term-sysmon",
       "target": "dak.system-tools",
       "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "mora-browser",
+      "target": "dak.browser",
+      "source": "mora/apps.json#built_in_apps"
     }
   ],
   "system_utility_aliases": [
@@ -943,7 +949,7 @@
     },
     {
       "id": "dak.browser",
-      "name": "Web Browser",
+      "name": "Glassinecracks",
       "version": "1.0.0",
       "api_version": "duck.app.v1",
       "source_language": "Reaper policy + user-space adapters",
@@ -953,11 +959,15 @@
       "capabilities": [
         "network.access",
         "sites.permissions.request",
-        "files.download.selected"
+        "files.download.selected",
+        "browser.bookmarks.write",
+        "browser.tabs.manage"
       ],
       "operations": [
         "read",
         "navigate",
+        "bookmark",
+        "close",
         "download",
         "update"
       ],
@@ -982,12 +992,16 @@
       ],
       "surfaces": [
         "dak-base-suite",
-        "system-utility-alias"
+        "system-utility-alias",
+        "mora-native-host"
       ],
       "distribution": "base-suite",
-      "release_state": "specified",
-      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
-      "legacy_names": [],
+      "release_state": "partial-native-prototype",
+      "implementation_summary": "A standalone native Qt 6 / C++20 browser prototype exists with tabs, HTTP(S)-only top-level navigation, local bookmarks and user-selected download destinations; DAK capability-provider and OS sandbox integration are not yet qualified.",
+      "legacy_names": [
+        "Web Browser",
+        "Mora Browser"
+      ],
       "evidence": [
         "applications/runtime.rpr",
         "applications/domain_contracts.rpr",
@@ -995,9 +1009,10 @@
         "catalogs/system-applications.v1.json"
       ],
       "release_blockers": [
-        "Implement the native frontend and domain services for the declared product scope.",
-        "Connect the required Duck providers through the capability broker and durable storage.",
-        "Build, sign, install and verify a target package before distribution."
+        "Connect network, site permission and selected-download actions to the DAK capability broker and policy providers.",
+        "Qualify per-profile storage isolation, private sessions, session history and site-permission controls.",
+        "Build, sign, install and verify target packages on supported hosts before distribution.",
+        "Verify host-level network/process sandbox enforcement; browser-level scheme checks are not an OS sandbox."
       ]
     },
     {
