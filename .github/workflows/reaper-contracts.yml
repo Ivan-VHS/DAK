@@ -162,3 +162,19 @@ jobs:
           grep -qx "DAK_DEVICE_DELIVERY_POLICY_V1:PASS" device-delivery-reference.txt
           python -m reaper --engine vm "$tests" | tee device-delivery-vm.txt
           grep -qx "DAK_DEVICE_DELIVERY_POLICY_V1:PASS" device-delivery-vm.txt
+
+      - name: Check and execute Illidia Stage Omega Reaper contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          policy="$GITHUB_WORKSPACE/Dak/DAK/compat/illidia_translation_fabric.rpr"
+          pact="$GITHUB_WORKSPACE/Dak/apps/potreby/illidia-compatibility-pact.rpr"
+          test_source="$GITHUB_WORKSPACE/Dak/tests/illidia_translation_fabric.rpr"
+          python -m reaper --check "$policy"
+          python -m reaper --check "$pact"
+          python -m reaper --check "$test_source"
+          python -m reaper "$test_source" | tee illidia-fabric-reference.txt
+          grep -qx "Illidia Stage Omega Reaper contracts passed." illidia-fabric-reference.txt
+          python -m reaper --engine vm "$test_source" | tee illidia-fabric-vm.txt
+          grep -qx "Illidia Stage Omega Reaper contracts passed." illidia-fabric-vm.txt
