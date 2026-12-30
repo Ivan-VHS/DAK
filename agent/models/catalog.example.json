@@ -1,0 +1,14 @@
+{
+  "schema": "dak.offline-ai-catalog.v1",
+  "models": [
+    {
+      "id": "local-instruct-q4",
+      "path": "text/local-instruct-q4_k_m.gguf",
+      "sha256": "REPLACE_WITH_THE_LOCAL_FILE_SHA256",
+      "context_size": 8192,
+      "max_output_tokens": 2048,
+      "license": "REVIEW_AND_ENTER_THE_MODEL_LICENSE",
+      "license_accepted": false
+    }
+  ]
+}
