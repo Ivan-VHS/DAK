@@ -1,6 +1,6 @@
 {
   "schema": "vhs.task-language-plan.v1",
-  "task_id": "chatgpt-github-bridge-v1",
+  "task_id": "vhs-agent-github-bridge-v1",
   "repository": "Ivan-VHS/Reaper",
   "task_kind": "code",
   "primary_workstream": "domain-integration-engineering",
