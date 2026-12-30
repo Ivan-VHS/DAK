@@ -149,3 +149,8 @@ python agent/offline_rag.py ask --db ~/.local/share/dak/knowledge/docs.sqlite3 \
 ~~~
 
 This v1 retrieval layer is lexical/full-text BM25, not dense-vector semantic search. It deliberately makes no claim to embedding-based recall. An optional local embedding model and a separately qualified vector index can be added without changing the no-network boundary.
+
+
+## Local model inventory and hardware diagnostics
+
+`agent/offline_model_manager.py` scans only existing GGUF weights, writes a SHA-256-pinned catalog with `license_accepted=false`, verifies each reviewed local model through the host's strict admission gate, and reports CPU/RAM plus optional local `nvidia-smi` data. It does not download packages, models or drivers, load the weights, or change system firewall settings. Review every model licence and explicitly accept it before model admission.
