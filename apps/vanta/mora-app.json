@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dak.browser",
+  "name": "VANTA",
+  "category": "internet",
+  "description": "Native DAK browser with isolated identity containers, local-first search, a request-level privacy shield and a light glass interface.",
+  "execution_surface": "native-process",
+  "native_target": "dak-browser",
+  "native_process_launch": "native_allowlisted_user_confirmed",
+  "maturity": "native_qt_webengine_browser_prototype",
+  "required_capabilities": [
+    "network.access",
+    "sites.permissions.request",
+    "files.download.selected",
+    "browser.profile.storage",
+    "browser.privacy.policy"
+  ]
+}
