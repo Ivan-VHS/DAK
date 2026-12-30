@@ -1,0 +1,25 @@
+{
+  "contract": "dak-anthem.os-choices.v1",
+  "version": 1,
+  "boot_handoff": {
+    "available": false,
+    "status": "not-integrated",
+    "reason": "No model-specific DAK ANTHEM boot-control provider or release-qualified firmware port is installed on this device."
+  },
+  "entries": [
+    {
+      "id": "android",
+      "name": "ANDROID",
+      "status": "CURRENT SYSTEM",
+      "availability": "running",
+      "description": "The Android system currently running this companion app. Its bootloader and system partitions are not modified by this screen."
+    },
+    {
+      "id": "dak-anthem",
+      "name": "DAK ANTHEM",
+      "status": "SECOND OS · PORT REQUIRED",
+      "availability": "target-only",
+      "description": "The intended second operating system. A device-specific kernel, vendor HAL/BSP, signed images, recovery path and boot-menu integration are required before it can boot."
+    }
+  ]
+}

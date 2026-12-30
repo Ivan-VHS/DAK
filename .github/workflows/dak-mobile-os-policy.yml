@@ -33,6 +33,12 @@ jobs:
         run: cmake --build build/dak-mobile-policy --parallel 2
       - name: Run policy contract tests
         run: ctest --test-dir build/dak-mobile-policy --output-on-failure
+      - name: Run release downloader tests and installer syntax checks
+        env:
+          PYTHONPATH: mobile-os/installer
+        run: |
+          python3 -m unittest discover -s mobile-os/installer/tests -v
+          python3 -m py_compile mobile-os/installer/launcher.py mobile-os/installer/download_manager.py mobile-os/installer/bundle.py mobile-os/installer/platform_tools.py
       - name: Validate mobile system and task contracts
         run: |
           jq empty mobile-os/contracts/mobile-system.v1.json

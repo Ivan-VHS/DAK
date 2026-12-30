@@ -115,3 +115,13 @@ Connect recovery and update screens only to a native backend that performs valid
 
 The repository contains a DAK ANTHEM visual system, reusable design assets, a dependency-free PWA shell, UX documentation and an Android scaffold. The PWA is an exercisable interface prototype. Native package reproducibility, authenticated service integration, physical-device coverage and a bootable DAK mobile firmware are separate gates and must not be reported as completed without evidence.
 \n\n## 8. Native C11/C17 implementation linkage\n\nThe standalone native implementation is tracked in [DAK Mobile OS foundation PR #440](https://github.com/Ivan-VHS/DAK/pull/440). It adds the portable policy library plus the uploaded ANTHEM architecture's boot-info validator, fixed-capacity capability-space contracts, bounded damage tracker, read-only power policy and bounded `::` pipeline core under `mobile-os/native/`. Keep the PR and this integration master synchronized; merge only after repository CI and contract gates pass. The native slice does not assert device boot, privileged service completion or hardware driver availability.\n
+
+## 10. PC installer and on-device OS selector
+
+The host installer is owned by mobile-os/installer/. It uses Tkinter for the desktop UI and Android Platform Tools for device discovery. Its signed .dakbundle reader checks the Ed25519 signature against an independently provisioned trusted-key list, verifies every image digest and rejects unsafe archive paths, unreferenced payloads and unsupported partitions. Device writes require an exact release-qualified dual-boot profile, verified boot menu and rollback state, unlocked bootloader and A/B slot metadata. The writer stages only to the inactive slot and does not activate it or reboot automatically.
+
+The first checked-in release matrix and trusted-key list are intentionally empty. This keeps the feature closed until a specific physical device port, official public key, signed package and recovery evidence exist. The installer is not described as supporting every phone; iOS is outside this Android firmware path.
+
+The native Android **OS SELECTOR** surface reads mobile-dak/android/app/src/main/assets/os-choices.v1.json and persists a local preferred target in app-private preferences. Until a model-specific boot-control provider exists, it is a preference selector only. It cannot request a boot-slot change or claim that the second OS is installed.
+
+Build notes, bundle contract and qualification rules are maintained in mobile-os/installer/README.md and mobile-dak/android/README.md.

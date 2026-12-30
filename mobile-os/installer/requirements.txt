@@ -1,0 +1,5 @@
+# Signature verification is fail-closed when this dependency is unavailable.
+cryptography>=42.0,<48
+
+# Used by the optional Windows executable build.
+pyinstaller>=6.10,<7
