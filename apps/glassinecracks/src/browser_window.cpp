@@ -3,6 +3,7 @@
 #include "address_resolver.hpp"
 
 #include <QAction>
+#include <QCursor>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QInputDialog>
