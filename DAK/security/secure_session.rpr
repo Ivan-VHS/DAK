@@ -4,7 +4,11 @@
 import "../input/focus.rpr" as input_focus
 
 export craft session_valid(session) {
-    when kind(session) != "list" or size(session) != 5 or size(session[0]) == 0 { yield false }
+    when kind(session) != "list" or size(session) != 5 { yield false }
+    when kind(session[0]) != "text" or kind(session[1]) != "text" or
+         kind(session[2]) != "number" or kind(session[3]) != "number" or
+         kind(session[4]) != "number" or size(session[0]) == 0 { yield false }
+    when session[2] % 1 != 0 or session[3] % 1 != 0 or session[4] % 1 != 0 { yield false }
     when session[1] != "active" and session[1] != "locked" and session[1] != "ending" { yield false }
     when session[2] < 0 or session[3] < 1 or session[4] < 0 { yield false }
     yield true
@@ -19,6 +23,7 @@ export craft lock_session(session) {
 
 export craft sas_admission(session, event, kernel_origin) {
     when not session_valid(session) or session[1] != "locked" { yield "deny-session-not-locked" }
+    when kind(kernel_origin) != "boolean" { yield "deny-untrusted-sas" }
     when not input_focus["sas_event_valid"](event, kernel_origin) { yield "deny-untrusted-sas" }
     when event[1] != session[0] { yield "deny-session-mismatch" }
     when event[0] <= session[4] { yield "deny-replayed-sas" }
@@ -27,6 +32,10 @@ export craft sas_admission(session, event, kernel_origin) {
 
 export craft unlock_decision(session, event, credentials_verified, broker_authorized) {
     when not session_valid(session) or session[1] != "locked" { yield "deny-session-not-locked" }
+    when kind(event) != "list" or size(event) != 5 or
+         kind(credentials_verified) != "boolean" or kind(broker_authorized) != "boolean" {
+        yield "deny-sas-not-admitted"
+    }
     when event[1] != session[0] or event[0] != session[4] or event[2] != "secure-attention" {
         yield "deny-sas-not-admitted"
     }
