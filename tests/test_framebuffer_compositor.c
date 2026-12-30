@@ -64,6 +64,27 @@ static void test_surface_bounds_and_state(void) {
     assert(duckos_framebuffer_compositor_present(&c)==DUCKOS_FRAMEBUFFER_OK);
     assert(scanout[0U]==0x000000ffU);
 }
+static void test_overlap_range_overflow_is_rejected(void) {
+    duckos_framebuffer_compositor c;
+    duckos_framebuffer_surface s;
+    const duckos_framebuffer_target target = make_target();
+
+    init(&c);
+    s = make_surface(19U, red_pixels, 2U, 2U, 8U,
+                     (uint64_t)UINTPTR_MAX, 0, 0, 0, 255U, 1U);
+    assert(duckos_framebuffer_surface_add(&c, &s) ==
+           DUCKOS_FRAMEBUFFER_INVALID_SURFACE);
+
+    s = make_surface(20U, red_pixels, 2U, 2U, 8U,
+                     sizeof(red_pixels), 0, 0, 0, 255U, 1U);
+    assert(duckos_framebuffer_surface_add(&c, &s) ==
+           DUCKOS_FRAMEBUFFER_OK);
+
+    assert(duckos_framebuffer_surface_remove(&c, 20U) ==
+           DUCKOS_FRAMEBUFFER_OK);
+    (void)target;
+}
+
 static void test_alias_duplicate_capacity_and_remove(void) {
     duckos_framebuffer_compositor c,small;duckos_framebuffer_surface local[1],s;
     const duckos_framebuffer_target t=make_target();
@@ -80,6 +101,8 @@ static void test_alias_duplicate_capacity_and_remove(void) {
 }
 int main(void) {
     test_target_validation();test_blend_order_and_clip();
-    test_surface_bounds_and_state();test_alias_duplicate_capacity_and_remove();
+    test_surface_bounds_and_state();
+    test_overlap_range_overflow_is_rejected();
+    test_alias_duplicate_capacity_and_remove();
     puts("DuckOS framebuffer compositor tests passed");return 0;
 }
