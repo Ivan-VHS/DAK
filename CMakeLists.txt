@@ -757,8 +757,8 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
-# POSIX-hosted adapter boundary for the Reaper system ABI.
-add_subdirectory(native/system_adapters)
+# Keep the production-readiness CLI and its contract tests in the root build.
+add_subdirectory(native/production_readiness)
 
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
