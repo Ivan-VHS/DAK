@@ -74,7 +74,7 @@ assert(
 )
 assert(
     fabric["thorn_action_decision"](
-        ["FORBIDDEN_SYSCALL", "terminate_session", "critical", 1, "immediate"],
+        ["FORBIDDEN_SYSCALL", "terminate_session", "critical", 1, "immediate", "Forbidden syscall"],
         2, false
     )[0] == "report-only",
     "thorn policies cannot pretend to enforce events without a monitor"
@@ -141,7 +141,7 @@ assert(size(fabric["security_control_catalog"]()) == 6, "security controls carry
 assert(size(fabric["performance_contract"]()) == 7, "zero-copy, cache, lazy-load and telemetry budgets are registered")
 assert(
     fabric["thorn_action_decision"](
-        ["MAX_THREADS", "throttle_cpu", "warning", 32, "50%"],
+        ["MAX_THREADS", "throttle_cpu", "warning", 32, "50%", "Too many threads"],
         64, false
     )[0] == "report-only",
     "50-percent CPU quota remains a declarative action until the monitor exists"
@@ -154,4 +154,16 @@ assert(fabric["pact_override_valid"](override), "debug pact overrides have a bou
 assert(
     fabric["pact_override_decision"](override, true, true, false)[0] == "unavailable",
     "pact overrides require an integrated broker to take effect"
+)
+assert(size(fabric["thorn_enforcement_model"]()) == 5, "eBPF, SIGUSR2 and no-shim fallback mechanics are represented as planned")
+assert(size(fabric["feature_gate_policy"]()) == 3, "IGG materialization, pact enforcement and eBPF stay off by default")
+assert(
+    fabric["feature_gate_decision"]("enable_ebpf_thorns", true, false)[0] == "deny",
+    "feature flags cannot activate an absent kernel adapter"
+)
+assert(size(fabric["legacy_lifecycle_policy"]()) == 4, "legacy migration preserves the 90-day warning and one-year deprecation policy")
+assert(size(fabric["provider_loading_contract"]()) == 6, "provider loading remains isolated and unavailable until integrated")
+assert(
+    fabric["custom_pact_extension_contract"]()[5] == "not-integrated",
+    "custom pact evaluator libraries are not executed by policy evaluation"
 )
