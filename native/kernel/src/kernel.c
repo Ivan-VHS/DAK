@@ -10,6 +10,7 @@
 #include "initramfs.h"
 #include "security_api.h"
 #include "firewall_system.h"
+#include "bav_kernel_broker.h"
 #include "cycle_sentinel.h"
 #include "boot_trace.h"
 #include "device_registry.h"
@@ -74,6 +75,8 @@ __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
 static dak_cycle_sentinel cycle_sentinel;
+static dak_capability_ledger bav_capability_ledger;
+static dak_bav_kernel_broker bav_kernel_broker;
 static uint64_t cycle_sentinel_logical_tick;
 static duck_boot_trace boot_trace;
 static duck_device_registry device_registry;
@@ -504,7 +507,17 @@ _Noreturn void kmain(void)
     duckos_kernel_security_init();
     const dak_net_firewall_status bav_firewall_status = dak_net_firewall_system_init();
     if (bav_firewall_status == DAK_NET_FIREWALL_OK) {
+        const dak_capability_principal bav_authority = {1u, 1u};
+        const dak_capability_status ledger_status = dak_capability_ledger_init(
+            &bav_capability_ledger, 1u, bav_authority, NULL);
         serial_write("[BAV] kernel IPv4 firewall policy core initialised; live NIC datapath pending\n");
+        if (ledger_status == DAK_CAPABILITY_OK &&
+            dak_bav_broker_init(&bav_kernel_broker, &bav_capability_ledger,
+                bav_authority, 1u) == DAK_BAV_BROKER_OK) {
+            serial_write("[BAV] process-owned firewall capability broker ready; IPC transport pending\n");
+        } else {
+            serial_write("[BAV] process-owned firewall capability broker unavailable\n");
+        }
     } else {
         serial_write("[BAV] kernel firewall policy initialisation failed; policy unavailable\n");
     }
