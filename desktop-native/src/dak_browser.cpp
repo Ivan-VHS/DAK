@@ -22,6 +22,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QProgressBar>
+#include <QPointer>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSettings>
@@ -453,7 +454,7 @@ private:
     QStringList downloads_;
     QMenu *bookmarkMenu_ = nullptr;
     QHash<QString, QWebEngineProfile *> containerProfiles_;
-    QList<GlassinePrivacyInterceptor *> privacyInterceptors_;
+    QList<QPointer<GlassinePrivacyInterceptor>> privacyInterceptors_;
 
     void installPrivacyProtection(QWebEngineProfile *profile)
     {
@@ -466,10 +467,7 @@ private:
         interceptor->setGlobalPrivacyControlEnabled(
             settings.value(QStringLiteral("browser/privacy/gpc"), true).toBool());
         profile->setUrlRequestInterceptor(interceptor);
-        privacyInterceptors_.append(interceptor);
-        connect(interceptor, &QObject::destroyed, this, [this, interceptor] {
-            privacyInterceptors_.removeAll(interceptor);
-        });
+        privacyInterceptors_.append(QPointer<GlassinePrivacyInterceptor>(interceptor));
     }
 
     QWebEngineProfile *profileForContainer(const QString &rawContainerId)
@@ -568,9 +566,11 @@ private:
                 const QUrl url(entry.value(QStringLiteral("url")).toString());
                 if (!isWebUrl(url)) continue;
                 const QString label = entry.value(QStringLiteral("title")).toString();
+                const QString containerId = entry.value(QStringLiteral("container"),
+                    QStringLiteral("personal")).toString();
                 QAction *action = bookmarkMenu_->addAction(label.isEmpty() ? url.host() : label);
-                connect(action, &QAction::triggered, this, [this, url] {
-                    createTab(url, false, false);
+                connect(action, &QAction::triggered, this, [this, url, containerId] {
+                    createTab(url, false, false, containerId);
                 });
             }
         });
@@ -829,6 +829,7 @@ private:
         QVariantMap entry;
         entry.insert(QStringLiteral("title"), tab->view()->title().left(160));
         entry.insert(QStringLiteral("url"), url);
+        entry.insert(QStringLiteral("container"), tab->containerId());
         bookmarks.prepend(entry);
         while (bookmarks.size() > 200) bookmarks.removeLast();
         settings.setValue(QStringLiteral("browser/bookmarks"), bookmarks);
@@ -847,9 +848,13 @@ private:
             const QVariantMap item = value.toMap();
             const QString title = item.value(QStringLiteral("title")).toString();
             const QUrl url(item.value(QStringLiteral("url")).toString());
+            const QString containerId = item.value(QStringLiteral("container"),
+                QStringLiteral("personal")).toString();
             if (!isWebUrl(url)) continue;
             QAction *action = menu.addAction(title.isEmpty() ? url.host() : title);
-            connect(action, &QAction::triggered, this, [this, url] { createTab(url, false, false); });
+            connect(action, &QAction::triggered, this, [this, url, containerId] {
+                createTab(url, false, false, containerId);
+            });
         }
         menu.exec(QCursor::pos());
     }
@@ -865,11 +870,18 @@ private:
         QSettings settings;
         QVariantList history = settings.value(QStringLiteral("browser/history")).toList();
         const QString value = url.toString();
-        if (!history.isEmpty() && history.first().toMap().value(QStringLiteral("url")).toString() == value)
-            return;
+        if (!history.isEmpty()) {
+            const QVariantMap first = history.first().toMap();
+            const QString firstContainer = first.value(QStringLiteral("container"),
+                QStringLiteral("personal")).toString();
+            if (first.value(QStringLiteral("url")).toString() == value
+                && firstContainer == tab->containerId())
+                return;
+        }
         QVariantMap entry;
         entry.insert(QStringLiteral("title"), tab->view()->title().left(160));
         entry.insert(QStringLiteral("url"), value);
+        entry.insert(QStringLiteral("container"), tab->containerId());
         entry.insert(QStringLiteral("visited"), QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
         history.prepend(entry);
         while (history.size() > 500) history.removeLast();
@@ -896,8 +908,13 @@ private:
             if (!isWebUrl(QUrl(url))) continue;
             const QString label = entry.value(QStringLiteral("title")).toString().isEmpty()
                 ? url : entry.value(QStringLiteral("title")).toString();
-            auto *item = new QListWidgetItem(label + QStringLiteral("\n") + url, list);
+            const QString containerId = entry.value(QStringLiteral("container"),
+                QStringLiteral("personal")).toString();
+            const QString contextLabel = containerId == QStringLiteral("personal")
+                ? QString() : QStringLiteral("  ·  %1").arg(containerId.toUpper());
+            auto *item = new QListWidgetItem(label + contextLabel + QStringLiteral("\n") + url, list);
             item->setData(Qt::UserRole, url);
+            item->setData(Qt::UserRole + 1, containerId);
         }
         auto *hint = new QLabel(note, &dialog);
         hint->setWordWrap(true);
@@ -909,7 +926,9 @@ private:
         connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
         connect(list, &QListWidget::itemDoubleClicked, &dialog, [this, &dialog](QListWidgetItem *item) {
             const QUrl url(item->data(Qt::UserRole).toString());
-            if (isWebUrl(url)) createTab(url, false, false);
+            const QString containerId = item->data(Qt::UserRole + 1).toString();
+            if (isWebUrl(url)) createTab(url, false, false,
+                containerId.isEmpty() ? QStringLiteral("personal") : containerId);
             dialog.accept();
         });
         dialog.exec();
@@ -1021,8 +1040,8 @@ public:
         auto *counter = new QLabel(&dialog);
         const auto updateCounter = [this, counter] {
             int total = 0;
-            for (const auto *interceptor : privacyInterceptors_) {
-                if (interceptor != nullptr)
+            for (const QPointer<GlassinePrivacyInterceptor> &interceptor : privacyInterceptors_) {
+                if (interceptor)
                     total += interceptor->blockedRequestCount();
             }
             counter->setText(QStringLiteral("%1 запросов заблокировано в этом запуске").arg(total));
@@ -1045,14 +1064,14 @@ public:
         connect(tracking, &QCheckBox::toggled, &dialog, [this](bool enabled) {
             QSettings settings;
             settings.setValue(QStringLiteral("browser/privacy/tracking"), enabled);
-            for (auto *interceptor : privacyInterceptors_)
-                if (interceptor != nullptr) interceptor->setTrackingProtectionEnabled(enabled);
+            for (const QPointer<GlassinePrivacyInterceptor> &interceptor : privacyInterceptors_)
+                if (interceptor) interceptor->setTrackingProtectionEnabled(enabled);
         });
         connect(gpc, &QCheckBox::toggled, &dialog, [this](bool enabled) {
             QSettings settings;
             settings.setValue(QStringLiteral("browser/privacy/gpc"), enabled);
-            for (auto *interceptor : privacyInterceptors_)
-                if (interceptor != nullptr) interceptor->setGlobalPrivacyControlEnabled(enabled);
+            for (const QPointer<GlassinePrivacyInterceptor> &interceptor : privacyInterceptors_)
+                if (interceptor) interceptor->setGlobalPrivacyControlEnabled(enabled);
         });
         connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
         auto *refresh = new QTimer(&dialog);
