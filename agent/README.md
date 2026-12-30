@@ -61,3 +61,18 @@ Review every model licence and set `license_accepted` to `true` only after revie
 ~~~sh
 python agent/offline_model_manager.py verify --catalog agent/models/catalog.local.json --root ~/.local/share/dak/models
 ~~~
+
+
+## Local ASR, TTS and OCR
+
+`offline_media_tools.py` uses only preinstalled local engines and assets. It never downloads weights, voices, language packs or Python dependencies.
+
+~~~sh
+python agent/offline_media_tools.py asr --audio ./voice.wav --model-dir ./models/whisper-small --language uk
+python agent/offline_media_tools.py tts --text "Offline speech." --model ./models/piper/uk_UA-voice.onnx --output ./speech.wav
+python agent/offline_media_tools.py ocr --image ./scan.png --languages eng+ukr
+~~~
+
+- ASR: local faster-whisper model directory; CPU default, CUDA optional.
+- TTS: Piper binary, local ONNX voice and `.onnx.json` sidecar.
+- OCR: Tesseract binary and installed language data.
