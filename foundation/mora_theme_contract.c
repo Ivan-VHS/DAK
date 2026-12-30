@@ -7,23 +7,23 @@
 
 /* Versioned default palettes: matte graphite, ivory text and restrained gold. */
 static const dak_mora_theme_palette mora_2027_dark = {
-    .surface = UINT32_C(0x141414), .text = UINT32_C(0xFFFFFF),
-    .secondary = UINT32_C(0xD4D4D4), .muted = UINT32_C(0xB5B5B5),
-    .brand = UINT32_C(0xCCA000), .on_brand = UINT32_C(0x0A0A0A),
-    .danger = UINT32_C(0xD27A72), .on_danger = UINT32_C(0x0A0A0A),
-    .success = UINT32_C(0x7FAE87), .warning = UINT32_C(0xE0B84C),
-    .error = UINT32_C(0xC46D65), .info = UINT32_C(0x8FB3CF),
+    .surface = UINT32_C(0x191C21), .text = UINT32_C(0xF6F2E8),
+    .secondary = UINT32_C(0xD4D0C5), .muted = UINT32_C(0xAAA79F),
+    .brand = UINT32_C(0xE3B72F), .on_brand = UINT32_C(0x090A0D),
+    .danger = UINT32_C(0xD27A72), .on_danger = UINT32_C(0x090A0D),
+    .success = UINT32_C(0x8CC9A6), .warning = UINT32_C(0xE4B36B),
+    .error = UINT32_C(0xD27A72), .info = UINT32_C(0x8FB3CF),
     .focus = UINT32_C(0xFFFFFF), .minimum_target_px = 44U
 };
 
 static const dak_mora_theme_palette mora_2027_light = {
-    .surface = UINT32_C(0xFFFFFF), .text = UINT32_C(0x141414),
-    .secondary = UINT32_C(0x3B3B3A), .muted = UINT32_C(0x737373),
-    .brand = UINT32_C(0xCCA000), .on_brand = UINT32_C(0x0A0A0A),
+    .surface = UINT32_C(0xFFFFFF), .text = UINT32_C(0x171815),
+    .secondary = UINT32_C(0x4D4E49), .muted = UINT32_C(0x6E706B),
+    .brand = UINT32_C(0xB78B13), .on_brand = UINT32_C(0x171815),
     .danger = UINT32_C(0x803F49), .on_danger = UINT32_C(0xFFFFFF),
-    .success = UINT32_C(0x376247), .warning = UINT32_C(0x8A5A00),
-    .error = UINT32_C(0x96382F), .info = UINT32_C(0x355E70),
-    .focus = UINT32_C(0x0A0A0A), .minimum_target_px = 44U
+    .success = UINT32_C(0x376247), .warning = UINT32_C(0x805500),
+    .error = UINT32_C(0x803F49), .info = UINT32_C(0x355E70),
+    .focus = UINT32_C(0x161711), .minimum_target_px = 44U
 };
 
 const dak_mora_theme_palette *dak_mora_theme_2027_dark_palette(void)

@@ -3,13 +3,13 @@ import QtQuick 2.15
 Rectangle {
     id: pill
     property string text: "READY"
-    property color accent: "#FFE600"
+    property color accent: NativeMoraTheme.accent
     property bool outlined: true
 
     implicitWidth: label.implicitWidth + 20
-    implicitHeight: 25
-    radius: 7
-    color: pill.outlined ? "transparent" : "#25220D"
+    implicitHeight: 28
+    radius: NativeMoraTheme.controlRadiusPx
+    color: pill.outlined ? "transparent" : NativeMoraTheme.selection
     border.width: 1
     border.color: pill.accent
 

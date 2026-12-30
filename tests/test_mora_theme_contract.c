@@ -1,4 +1,5 @@
 #include "mora_theme_contract.h"
+#include "mora_visual_profile.h"
 
 #include <assert.h>
 #include <math.h>
@@ -49,8 +50,26 @@ int main(void)
     assert(mora_light != NULL);
     assert(dak_mora_theme_validate_palette(mora_dark) == DAK_MORA_THEME_ISSUE_NONE);
     assert(dak_mora_theme_validate_palette(mora_light) == DAK_MORA_THEME_ISSUE_NONE);
-    assert(mora_dark->brand == UINT32_C(0xCCA000));
-    assert(mora_light->brand == UINT32_C(0xCCA000));
+    assert(mora_dark->brand == UINT32_C(0xE3B72F));
+    assert(mora_light->brand == UINT32_C(0xB78B13));
+    assert(mora_dark->surface == dak_mora_visual_profile_2027_dark()->surface);
+    assert(mora_dark->text == dak_mora_visual_profile_2027_dark()->text);
+    assert(mora_dark->brand == dak_mora_visual_profile_2027_dark()->accent);
+    assert(mora_dark->on_brand == dak_mora_visual_profile_2027_dark()->on_accent);
+    assert(mora_dark->success == dak_mora_visual_profile_2027_dark()->success);
+    assert(mora_dark->warning == dak_mora_visual_profile_2027_dark()->warning);
+    assert(mora_dark->danger == dak_mora_visual_profile_2027_dark()->danger);
+    assert(mora_dark->info == dak_mora_visual_profile_2027_dark()->info);
+    assert(mora_light->surface == dak_mora_visual_profile_2027_light()->surface);
+    assert(mora_light->text == dak_mora_visual_profile_2027_light()->text);
+    assert(mora_light->brand == dak_mora_visual_profile_2027_light()->accent);
+    assert(mora_light->on_brand == dak_mora_visual_profile_2027_light()->on_accent);
+    assert(mora_light->success == dak_mora_visual_profile_2027_light()->success);
+    assert(mora_light->warning == dak_mora_visual_profile_2027_light()->warning);
+    assert(mora_light->danger == dak_mora_visual_profile_2027_light()->danger);
+    assert(mora_light->info == dak_mora_visual_profile_2027_light()->info);
+    assert(dak_mora_visual_profile_validate(dak_mora_visual_profile_2027_dark()) == 0U);
+    assert(dak_mora_visual_profile_validate(dak_mora_visual_profile_2027_light()) == 0U);
     assert(mora_dark->minimum_target_px == 44U);
     assert(mora_light->minimum_target_px == 44U);
 

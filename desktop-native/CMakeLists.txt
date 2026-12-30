@@ -41,8 +41,8 @@ add_library(dak-desktop-core STATIC
     src/application_launcher.hpp
     src/native_hardware.cpp
     src/native_hardware.hpp
-    src/device_change_policy.c
-    ../foundation/desktop_preferences.c
+    ../foundation/mora_visual_profile.c
+    ../foundation/mora_visual_profile.h
 )
 target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
 target_include_directories(dak-desktop-core PUBLIC
@@ -179,20 +179,20 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-game-catalog-tests
-        tests/test_game_catalog.cpp
-        src/game_catalog.cpp
+    add_executable(dak-mora-visual-profile-tests
+        ../native/tests/test_mora_visual_profile.c
+        ../foundation/mora_visual_profile.c
+        ../foundation/mora_visual_profile.h
     )
-    target_include_directories(dak-game-catalog-tests PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/src"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
+    target_include_directories(dak-mora-visual-profile-tests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
     )
-    target_link_libraries(dak-game-catalog-tests PRIVATE Qt6::Core)
-    target_compile_definitions(dak-game-catalog-tests PRIVATE
-        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+    set_target_properties(dak-mora-visual-profile-tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
     )
-    add_test(NAME native-game-catalog-contract COMMAND dak-game-catalog-tests)
-
+    add_test(NAME native-mora-visual-profile COMMAND dak-mora-visual-profile-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)

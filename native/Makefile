@@ -9,7 +9,7 @@ X11_MODULES := x11 xcomposite xdamage xrender xfixes xext
 X11_CFLAGS := $(shell pkg-config --cflags $(X11_MODULES) 2>/dev/null)
 X11_LIBS := $(shell pkg-config --libs $(X11_MODULES) 2>/dev/null)
 
-.PHONY: all kernel initramfs compositor shell iso test security-test readiness-build readiness-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test visual-profile-test readiness-build readiness-test clean
 all: kernel initramfs
 
 # First-party Reaper-governed cloud service host (C11 + SQLite).
@@ -73,7 +73,7 @@ session-test:
 iso:
 	bash scripts/build-iso.sh
 
-test: security-test readiness-test
+test: security-test readiness-test visual-profile-test
 	$(PYTHON) -m unittest discover -s tests -v
 
 services-test:
@@ -83,6 +83,11 @@ security-test:
 	mkdir -p $(BUILD)
 	$(CC) -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
 	$(BUILD)/security-test
+
+visual-profile-test:
+	mkdir -p $(BUILD)
+	$(CC) $(SESSION_CFLAGS) -I../foundation ../foundation/mora_visual_profile.c tests/test_mora_visual_profile.c -o $(BUILD)/mora-visual-profile-test
+	$(BUILD)/mora-visual-profile-test
 
 READINESS_BUILD := $(BUILD)/production-readiness
 
