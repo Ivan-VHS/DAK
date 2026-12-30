@@ -3,6 +3,7 @@
 
 #include <QAbstractItemView>
 #include <QApplication>
+#include <QComboBox>
 #include <QDate>
 #include <QDateEdit>
 #include <QDateTime>
@@ -26,6 +27,7 @@
 #include <QLocale>
 #include <QLabel>
 #include <QListWidget>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QProcess>
 #include <QPushButton>
@@ -35,6 +37,7 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStringList>
 #include <QStorageInfo>
 #include <QTableWidget>
 #include <QTableWidgetItem>
@@ -199,7 +202,7 @@ qint64 toMinorUnits(double amount)
 QDoubleSpinBox* amountInput(QWidget* parent)
 {
     auto* input = new QDoubleSpinBox(parent);
-    input->setRange(0.01, 100000000.0);
+    input->setRange(0.0, 100000000.0);
     input->setDecimals(2);
     input->setSingleStep(10.0);
     input->setPrefix(QStringLiteral("₴ "));
@@ -717,7 +720,7 @@ void buildKabon(QVBoxLayout* layout, QWidget* owner)
         });
         state->store.insert(QStringLiteral("entries"), entries);
         if (!persist()) return;
-        amount->setValue(0.01);
+        amount->setValue(0.0);
         note->clear();
         refresh();
         setStatus(status, QStringLiteral("Операция добавлена в локальный журнал."));
