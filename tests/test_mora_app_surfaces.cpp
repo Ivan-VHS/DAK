@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QDebug>
+#include <QStringList>
 #include <QVBoxLayout>
 #include <QWidget>
 
