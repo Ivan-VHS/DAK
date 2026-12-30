@@ -555,6 +555,12 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary_name, path)
+        if os.name != "nt":
+            directory_fd = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
     except OSError as error:
         if descriptor >= 0:
             os.close(descriptor)
@@ -565,10 +571,13 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
 
 def _capsule_root(data_root: str | Path, game_id: str) -> Path:
     root = Path(data_root).expanduser()
-    if root.exists() and root.is_symlink():
+    if root.is_symlink():
         raise GameWeaveError("Illidia data root must not be a symlink")
-    target = root / "capsules" / _safe_game_id(game_id)
-    if target.exists() and target.is_symlink():
+    capsules = root / "capsules"
+    if capsules.is_symlink():
+        raise GameWeaveError("Illidia capsule directory must not be a symlink")
+    target = capsules / _safe_game_id(game_id)
+    if target.is_symlink():
         raise GameWeaveError("per-game capsule directory must not be a symlink")
     target.mkdir(parents=True, exist_ok=True, mode=0o700)
     return target
@@ -704,8 +713,13 @@ def rollback_capsule_metadata(data_root: str | Path, game_id: str,
 
 def shader_vault_status(data_root: str | Path, game_id: str) -> dict[str, Any]:
     root = Path(data_root).expanduser()
-    target = root / "shader-cache" / _safe_game_id(game_id)
-    if target.exists() and target.is_symlink():
+    if root.is_symlink():
+        raise GameWeaveError("Illidia data root must not be a symlink")
+    cache_root = root / "shader-cache"
+    if cache_root.is_symlink():
+        raise GameWeaveError("ShaderVault cache root must not be a symlink")
+    target = cache_root / _safe_game_id(game_id)
+    if target.is_symlink():
         raise GameWeaveError("ShaderVault cache directory must not be a symlink")
     files = 0
     size_bytes = 0
@@ -740,9 +754,9 @@ def clean_shader_vault(data_root: str | Path, game_id: str) -> dict[str, Any]:
     root = Path(data_root).expanduser()
     cache_root = root / "shader-cache"
     target = cache_root / _safe_game_id(game_id)
-    if cache_root.exists() and cache_root.is_symlink():
+    if root.is_symlink() or cache_root.is_symlink():
         raise GameWeaveError("ShaderVault root must not be a symlink")
-    if target.exists() and target.is_symlink():
+    if target.is_symlink():
         raise GameWeaveError("ShaderVault game cache must not be a symlink")
     if target.exists():
         shutil.rmtree(target)
