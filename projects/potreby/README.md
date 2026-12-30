@@ -39,29 +39,11 @@ PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/round_direct
 PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/round_director_policy_tests.rpr
 ```
 
-## Reaper eight-cell combat and BO3 reference loop
+## Runtime authority and roster parity
 
-The Reaper source in `policy/match_cycle_v1.rpr` now provides a deterministic, executable match loop over two independently selected eight-cell plans. Each cell selects exactly one action: hand attack, leg attack or guard/footwork. The reference simulation runs at 60 Hz, moves both fighters continuously, performs authored hops with gravity, and confirms an attack only when the fighters' body rectangles overlap. A distant active strike cannot deal damage. Guard resolves a touching strike as a block with bounded chip damage.
+The C17 library is the sole authority for movement, hit confirmation, damage, stun, rounds and replay state. HopeYouRise supplies the fixed-step/presentation bridge; it does not decide hits or apply damage. Reaper `.rpr` files validate input, replay and procedural-director contracts; they are not a second combat engine.
 
-The same module runs a timed round, resolves KO or timer expiry by remaining HP (equal HP is a draw), tracks current and best confirmed-hit streaks, and runs a maximum-three-round BO3 match. Draws consume a round but do not award a win; the match ends early when a fighter reaches two round wins. Match-best streaks and the round summaries are retained.
-
-Replay payloads are versioned and contain both eight-cell plans, seed, timer, round summaries, match counters and a deterministic two-lane modular digest. `potreby_match_replay_verify()` re-simulates the match and rejects a modified summary or digest. This digest is an integrity/regression check, **not** a cryptographic signature or anti-cheat mechanism, and the Reaper replay payload is not the native serialized `.rpl` file format. Each round summary also exposes the remaining timer frames for the host HUD.
-
-Run the acceptance tests in both Reaper execution engines:
-
-```sh
-PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/match_cycle_v1.rpr
-PYTHONPATH=projects/reaper python -m reaper --steps 5000000 projects/potreby/policy/match_cycle_v1_tests.rpr
-PYTHONPATH=projects/reaper python -m reaper --steps 5000000 --engine vm projects/potreby/policy/match_cycle_v1_tests.rpr
-```
-
-Run the full 99-second-per-round demonstration and replay verification:
-
-```sh
-PYTHONPATH=projects/reaper python -m reaper --steps 40000000 projects/potreby/policy/match_demo.rpr
-```
-
-This `.rpr` module is the deterministic Reaper reference simulation and replay conformance layer. The native C17 host remains a separate runtime/presentation integration boundary; this change does not claim that the Qt renderer or native host input adapter has already been switched to the Reaper loop.
+The Reaper input policy accepts the same 15 stable IDs as `data/fighters.v1.json`. Replay recording and decoding resolve fighter IDs through the native canonical roster lookup, so every selectable fighter can be recorded and played back. CI checks ID parity across the JSON manifest, compiled C registry and Reaper policy.
 
 ## Replay contract
 

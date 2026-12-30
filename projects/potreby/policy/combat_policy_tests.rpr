@@ -4,11 +4,19 @@ make ivan_light := [4, 2, 11, 60, 17, 10, 3, 10, 8]
 make mora_special := [12, 4, 27, 160, 30, 18, 7, 10, 20]
 make input_one := ["potreby.combat-input.v1", 81, 1, 20, "ivan", 4]
 make input_two := ["potreby.combat-input.v1", 81, 2, 21, "ivan", 0]
+make shcherbaty_input := ["potreby.combat-input.v1", 81, 3, 22, "shcherbaty", 4]
 
-assert(combat["potreby_fighter_id_valid"]("ivan"), "Ivan is in the Potreby roster")
-assert(combat["potreby_fighter_id_valid"]("mora"), "Mora is in the Potreby roster")
+make canonical_fighter_ids := [
+    "ivan", "mora", "kurt", "vita", "r01", "blop", "shadow", "skech",
+    "vera", "leya", "marta", "nika", "boris", "max", "shcherbaty"
+]
+assert(size(canonical_fighter_ids) == 15, "the canonical roster has fifteen fighters")
+each fighter_id in canonical_fighter_ids {
+    assert(combat["potreby_fighter_id_valid"](fighter_id), "canonical fighter ID is accepted")
+}
 assert(not combat["potreby_fighter_id_valid"]("unknown"), "unknown fighter is rejected")
 assert(combat["potreby_input_valid"](input_one, 81, "ivan"), "valid input command is accepted")
+assert(combat["potreby_input_valid"](shcherbaty_input, 81, "shcherbaty"), "highest roster slot is accepted by the input policy")
 assert(combat["potreby_input_stream_valid"]([input_one, input_two], 81, "ivan", 0, 0), "ordered input stream is accepted")
 assert(not combat["potreby_input_valid"](input_one, 82, "ivan"), "cross-world input is rejected")
 assert(not combat["potreby_input_valid"](["potreby.combat-input.v1", 81, 0, 20, "ivan", 4], 81, "ivan"), "zero sequence is rejected")

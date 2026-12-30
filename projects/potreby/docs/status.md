@@ -1,54 +1,32 @@
-# Potreby status — fifteen fighters / forty shared techniques
+# Potreby status — 0.5.x
 
-- Канонический selectable roster содержит ровно 15 самостоятельных бойцов; отдельные исходные профили не создают игровых слотов.
-- Каждый из 15 наследует все 40 общих боевых систем с индивидуальными mastery weights.
-- `POTREBY_ROSTER_COUNT=15` обозначает размер ростера, `POTREBY_FIGHTER_COUNT=2` — число одновременных участников боя.
-- Обновлены 15 индивидуальных SVG-атласов до 512×512, по 64 кадра 64×64 на бойца — в четыре раза больше прежних 16; суммарно 960 кадров.
-- На каждом бойце семь клипов: idle (8), walk (8), punch (12), kick (12), guard (8), hit reaction (8), signature special (8).
-- В `assets.v1.json` зарегистрированы индивидуальные стили, палитры, pivot, frame IDs и tick-duration всех семи клипов; лаборатория предпросмотра обновлена.
-- Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
-- `data/arsenal.v1.json` фиксирует сорок источников наработок; каждый боец получает полный набор без пар, дуо и partner-полей.
-- C17 registry перечисляет все 15 ID через `potreby_fighter_count()` и `potreby_fighter_at()`.
-- Щербатый: Row Ledger, Pickpocket Guard (12 reflect, range 270), Lost Fruit guard-break, +12% damage, Reaper meter theft до 8.
-- Native combat regression tests расширены для signature, guard break, close reflect и Row Ledger.
-- Native RNG переведён на PCG32; начальный seed включается в match trace.
-- Сохранены девять арен, Иванов rhythm/last stand и Морин phase shift/guard reflection.
+## Confirmed in the current source tree
+
+- **Product:** Potreby is one offline local fighting-game project under `projects/potreby/`.
+- **Roster:** 15 selectable fighters with stable IDs; a match contains two fighter slots. The compiled C registry, JSON manifest and Reaper input policy are checked for ID parity by CI.
+- **Combat:** native C17 authority at 60 Hz, bounded sequenced input, startup/active/recovery, hit/hurt/push geometry, guard, damage, hitstop, stun, combo scaling, resource state, round timer and best-of-three result handling.
+- **CPU:** Aggressor/Duelist/Breaker adapter submits through the same input queue as a local player.
+- **Procedural rounds:** deterministic seeded AI-only 3–8 beat phrases with bounded candidates, anti-repeat history, presentation metadata and per-beat legality revalidation.
+- **Replay:** v1 input/step/round event stream with versioned little-endian encoding, CRC32 corruption detection and deterministic state-digest playback. Replay validation uses the canonical fighter registry, so each selectable roster member is supported.
+- **Presentation:** Qt 6 local host, HopeYouRise 60 Hz budget, entity projection, Q16.16 transforms, software rendering and sprite/animation APIs.
+- **Content:** 15 fighter records and nine arena records are present. The host's stage catalog is data; finished nine-stage artwork and hazards are not yet considered complete.
+- **Sound:** the host may play packaged short voice effects from combat events. Audio remains presentation-only and does not affect simulation or replay digests.
 
 ## Verification
 
-This document records intended v0.5.0 checks. Build/test results are published only after a clean package extraction, Release build, CTest and `--self-test`. Reaper acceptance tests are authored but require the Reaper reference runtime; they are not claimed as executed.
+- Native test sources exist for combat/replay, procedural rounds, CPU and HopeYouRise integration. The combat tests include a replay round-trip check across the full selectable roster.
+- Reaper contract tests cover combat input/replay validation and procedural-round constraints.
+- The Potreby CI workflow is responsible for strict C17 builds, sanitizer-backed tests, JSON/profile validation, roster parity and Reaper policy runs.
+- Do not mark a check as passed until the corresponding GitHub Actions run has completed successfully for the commit under review.
 
-## Integration boundaries
+## Remaining release gates
 
-- Reaper core contract: deterministic 60 Hz logic.
-- Native host: C++20/X11 tactical presentation and input; shared DAK animation C ABI, a C++20 host adapter and a backend-neutral sprite packet builder are present.
-- The adapter can expand a composed animation pose into renderer draw records. The packet builder resolves atlas/page metadata, texture-array layers, UVs, sampler/alpha compatibility, stable sorting and batches, plus a resident fallback for streaming misses.
-- The full atlas catalog is validated at load/refresh, not per frame. Frame buffers and scratch storage are caller-owned; no allocation or lock is performed by the packet-building hot path.
-- The packaged X11 render loop still does not consume these packets. GPU context/shaders/uploads, host streamer/eviction, native playback of the 64-frame atlases, rendered screenshot regressions and p50/p95/p99 GPU/frame-pacing qualification remain unverified. Rollback transport, production replay playback, zero-allocation simulation arenas, native DSL-to-bytecode compiler, online PvP and Duck shell atomic-update wiring also remain unqualified.
-
-## Shared animation runtime increment
-
-- DAK owns a C17 clip player inside the shared dak_game_engine library; clips and frame arrays remain immutable host-owned data with no fixed engine clip table.
-- Supported presentation data: once/loop/ping-pong playback, Q16.16 time scale and hitstop, move-phase tags, support anchors, draw offsets, root-motion deltas, independent palettes, composite image parts and silhouette flags.
-- The host receives bounded prefetch asset-ID hints; actual asynchronous package I/O, cache eviction, decode and GPU uploads remain host responsibilities.
-- Potreby has a C++20 bridge and standalone CI link-test. This proves the ABI boundary, not a completed render-loop or artwork integration.
-
-## Source maintenance
-
-- The release bundle remains the verified v0.5.0 baseline.
-- The Potreby CI job expands the checksum-verified bundle to `unpacked-source-v0.5.0/` after the package build, test and self-test gates.
-- Subsequent implementation work should modify the editable source tree and roll changes into a new versioned package only after repeatable build evidence exists.
-
-## Animation-to-render frame bridge increment
-
-- C++20 host adapter now exposes `advanceAndPrepareRenderFrame` and `prepareRenderFrame` to compose authoritative tick input, animation pose, atlas lookup and GPU-ready packet buffers.
-- A buffer-capacity shortfall returns the current pose/player state. The host may grow buffers outside the frame loop and retry packet preparation without advancing combat ticks twice.
-- Hitstop is represented by a zero visual time scale; the authoritative Reaper combat simulation and hitbox timing remain separate.
-- Premultiplied translucent sprites sort far-to-near per authored layer and keep stable source order at equal depth. Texture-set changes cannot reorder transparent sprites.
-- Tests cover the composition path, buffer retry, resolved frame asset, hitstop and equal-depth transparent texture-set conflicts.
-- The packaged X11 renderer, GPU resource backend, additional hit-reaction/KO/intro/victory clips, visual regression and GPU performance qualification remain separate gates. CI is required before this increment is marked verified.
-
-
-## Roster boundary
-
-Only the 15 canonical fighters are selectable. All forty archived source technique systems are inherited by each fighter with individual mastery. Archived source profiles do not become extra slots and are not paired. Fifteen full-body SVG atlases now exist with idle/punch/kick/guard clips; native render-loop playback and screenshot regression remain pending.
+- Production-approved full-body sprites and complete frame-by-frame animations for all 15 fighters.
+- Finished stages, transitions, lighting and reviewed arena hazards for all nine arenas.
+- Final move catalogs and human-tested matchup/balance tuning.
+- Full Training Lab, Arcade campaign, Fighter Archive and local progression/save integration.
+- Replay browser and a versioned extension for procedural-director decisions.
+- Controller hotplug/remapping, accessibility, resize/focus and presentation regression checks.
+- Duck shell registrar, standalone game-window lifecycle, package update/rollback path.
+- Long seeded soak tests, allocation instrumentation and target-hardware p95/p99 frame-time qualification.
+- Online PvP/rollback remains unimplemented and is not claimed as part of the current offline build.
