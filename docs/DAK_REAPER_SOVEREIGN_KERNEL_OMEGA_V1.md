@@ -24,7 +24,7 @@ This integration converts the specification's policy and validation semantics in
 | Userland runtime | `DAK/system/program_runtime.rpr` and process contracts | trusted process broker and executable loader |
 | Build and verification | `DAK/system/build.rpr` | compiler, linker, image builder, signing and emulator/hardware verification |
 
-The system composition root imports `sovereign_kernel.rpr` and includes its contract checks in `owned_contracts_valid()`. CMake installs the module together with the relative Reaper modules required by its imports and runs the new Reaper contract test through CTest.
+The system composition root imports `sovereign_kernel.rpr` and includes its contract checks in `owned_contracts_valid()`. The installed `DAK/system/onecore.rpr` entrypoint also exposes `sovereign_kernel_contracts_valid()`, so the same contract is reachable through the single system application. CMake installs the module together with the relative Reaper modules required by its imports and runs the new Reaper contract test through CTest.
 
 ## Corrections required by the real Reaper language
 
