@@ -67,15 +67,29 @@ if(POTREBY_HYR_PROFILE_ERROR OR POTREBY_HYR_SCHEMA_ERROR OR
    NOT POTREBY_HYR_SCHEMA_DRAFT STREQUAL "https://json-schema.org/draft/2020-12/schema")
     message(FATAL_ERROR "Potreby HopeYouRise profile/schema JSON contract is invalid")
 endif()
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-audio.v1.json" POTREBY_HYR_AUDIO_PROFILE_JSON)
-string(JSON POTREBY_HYR_AUDIO_PROFILE_SCHEMA ERROR_VARIABLE POTREBY_HYR_AUDIO_PROFILE_ERROR
-    GET "${POTREBY_HYR_AUDIO_PROFILE_JSON}" schema)
-string(JSON POTREBY_HYR_AUDIO_ABI_MAJOR ERROR_VARIABLE POTREBY_HYR_AUDIO_ABI_ERROR
-    GET "${POTREBY_HYR_AUDIO_PROFILE_JSON}" engine abi_major)
-if(POTREBY_HYR_AUDIO_PROFILE_ERROR OR POTREBY_HYR_AUDIO_ABI_ERROR OR
-   NOT POTREBY_HYR_AUDIO_PROFILE_SCHEMA STREQUAL "potreby.hope-you-rise-audio.v1" OR
-   NOT POTREBY_HYR_AUDIO_ABI_MAJOR STREQUAL "1")
-    message(FATAL_ERROR "Potreby HopeYouRise audio profile is invalid or ABI-incompatible")
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/fighter-presentation.v1.json" POTREBY_FIGHTER_PRESENTATION_JSON)
+string(JSON POTREBY_FIGHTER_PRESENTATION_SCHEMA ERROR_VARIABLE POTREBY_FIGHTER_PRESENTATION_SCHEMA_ERROR
+    GET "${POTREBY_FIGHTER_PRESENTATION_JSON}" schema)
+string(JSON POTREBY_FIGHTER_PRESENTATION_COUNT ERROR_VARIABLE POTREBY_FIGHTER_PRESENTATION_COUNT_ERROR
+    LENGTH "${POTREBY_FIGHTER_PRESENTATION_JSON}" fighters)
+if(POTREBY_FIGHTER_PRESENTATION_SCHEMA_ERROR OR POTREBY_FIGHTER_PRESENTATION_COUNT_ERROR OR
+   NOT POTREBY_FIGHTER_PRESENTATION_SCHEMA STREQUAL "potreby.fighter-presentation.v1" OR
+   NOT POTREBY_FIGHTER_PRESENTATION_COUNT EQUAL 15)
+    message(FATAL_ERROR "Potreby fighter presentation profile must declare exactly 15 fighters")
+endif()
+
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json" POTREBY_ASSET_MANIFEST_JSON)
+string(JSON POTREBY_ASSET_PRESENTATION_PROFILE ERROR_VARIABLE POTREBY_ASSET_PROFILE_ERROR
+    GET "${POTREBY_ASSET_MANIFEST_JSON}" presentation_profile)
+string(JSON POTREBY_ASSET_SPRITE_COUNT ERROR_VARIABLE POTREBY_ASSET_SPRITE_ERROR
+    LENGTH "${POTREBY_ASSET_MANIFEST_JSON}" sprites)
+string(JSON POTREBY_ASSET_PALETTE_COUNT ERROR_VARIABLE POTREBY_ASSET_PALETTE_ERROR
+    LENGTH "${POTREBY_ASSET_MANIFEST_JSON}" palettes)
+if(POTREBY_ASSET_PROFILE_ERROR OR POTREBY_ASSET_SPRITE_ERROR OR POTREBY_ASSET_PALETTE_ERROR OR
+   NOT POTREBY_ASSET_PRESENTATION_PROFILE STREQUAL "data/fighter-presentation.v1.json" OR
+   NOT POTREBY_ASSET_SPRITE_COUNT EQUAL 15 OR NOT POTREBY_ASSET_PALETTE_COUNT EQUAL 15)
+    message(FATAL_ERROR "Potreby asset manifest must bind 15 sprite and palette records to the presentation profile")
 endif()
 if(MSVC)
     target_compile_options(dak_potreby_hyr_presentation PRIVATE /W4 /sdl)
@@ -224,23 +238,11 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-potreby-hyr-engine COMMAND dak_potreby_hyr_engine_tests)
 
-    add_executable(dak_potreby_hyr_audio_tests tests/test_hyr_audio.c)
-    target_link_libraries(dak_potreby_hyr_audio_tests PRIVATE dak_potreby_hyr_engine)
-    set_target_properties(dak_potreby_hyr_audio_tests PROPERTIES
-        C_STANDARD 17
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_potreby_hyr_audio_tests PRIVATE /W4 /sdl /UNDEBUG)
-    else()
-        target_compile_options(dak_potreby_hyr_audio_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME dak-potreby-fighter-presentation
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_fighter_presentation.py)
     endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_potreby_hyr_audio_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_potreby_hyr_audio_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-    add_test(NAME dak-potreby-hyr-audio COMMAND dak_potreby_hyr_audio_tests)
 endif()
 
 set(POTREBY_PACKAGE_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/packages" CACHE PATH "Potreby package output directory")
@@ -253,6 +255,7 @@ add_custom_target(potreby-package
         -DMUSIC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/assets/music
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
         -DASSET_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json
+        -DASSET_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/assets.v1.schema.json
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
         -DROUND_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.json
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
@@ -262,7 +265,7 @@ add_custom_target(potreby-package
         -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
         -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
         -DAUDIO_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
-        -DHYR_AUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-audio.v1.json
+        -DFIGHTER_PRESENTATION_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/fighter-presentation.v1.json
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
     DEPENDS dak_potreby_combat dak_potreby_hyr_engine dak_game_audio
         data/audio.v1.json assets/audio/voice-bank.v1.json assets/audio/effect-bank.v1.json
@@ -274,8 +277,7 @@ install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
-    data/hope-you-rise-audio.v1.json
-    assets/audio/voice-bank.v1.json
+    assets/audio/voice-bank.v1.json data/fighter-presentation.v1.json schemas/assets.v1.schema.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
     DESTINATION share/potreby)
 install(FILES assets/audio/voice-bank.v1.json assets/audio/effect-bank.v1.json
