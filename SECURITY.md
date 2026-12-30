@@ -16,7 +16,8 @@ Third-party submodules and bootloader inputs retain their own upstream security 
 
 ## BAV security boundary
 
-BAV is the unified DAK security product, but its components retain separate execution and evidence domains. The endpoint scanner runs in user space; the Stage 1 kernel links and initializes an IPv4 firewall policy core and initializes an advisory native event/risk engine. This does not yet provide an operational NIC packet filter, TCP/IPv6 enforcement, kernel file-open/execute interception, process blocking, an authenticated BAV IPC broker or signed `.bav` bundle activation. Reports must identify the exact component and distinguish a finding, an advisory recommendation, an authorized request and an enforcement result. See [BAV kernel integration](docs/BAV_KERNEL_INTEGRATION_V1.md).
+BAV is DAK's single security product. The kernel now has bounded IPv4/IPv6 policy, E1000 RX/TX firewall gates, a process-bound capability broker with scheduler-exit revocation, boot-VFS open/write admission and a bounded file event journal. This is not yet production-wide protection: hardware NIC binding awaits qualified DMA/IOMMU and an RX poll worker; the DABI64 executable gate is not the active Stage 1 process-entry path; authenticated BAV IPC is pending; and .bav activation remains fail-closed until a real signature provider, publisher trust store, signed-payload/parser binding and durable anti-rollback state exist. Security reports must distinguish implemented code from hardware-qualified enforcement and identify the affected component and revision.
+
 
 ## Private disclosure
 
