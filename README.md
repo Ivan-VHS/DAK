@@ -301,3 +301,8 @@ Focused changes are easiest to verify. Keep kernel, ABI, service, desktop and ho
 ## Search visibility and project growth
 
 See the [DAK OS growth and visibility playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), [local HTML audit](growth/search_visibility_audit.py) and [Google Sheets dashboard](growth/google_sheets_dashboard.gs). The document distinguishes DAK OS product identity, repository implementation and the Mora desktop shell.
+
+
+## Market, enterprise and growth strategy
+
+See the [2027 market positioning, enterprise packaging, SaaS fit, SEO and 90-day growth plan](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md). It distinguishes current capabilities from commercial roadmap items and defines measurable adoption goals.
