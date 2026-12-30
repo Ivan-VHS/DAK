@@ -289,6 +289,16 @@ PeImageInfo inspect_pe(const std::filesystem::path& file) {
                 const auto slot_offset = rva_to_offset(
                     image, static_cast<std::uint32_t>(slot_rva), sections, size_of_headers, "import thunk"
                 );
+                const auto slot_end_rva = slot_rva + entry_width - 1U;
+                if (slot_end_rva > std::numeric_limits<std::uint32_t>::max()) {
+                    throw PeFormatError("import thunk entry crosses the PE RVA limit");
+                }
+                const auto slot_last_offset = rva_to_offset(
+                    image, static_cast<std::uint32_t>(slot_end_rva), sections, size_of_headers, "import thunk entry"
+                );
+                if (slot_last_offset != slot_offset + entry_width - 1U) {
+                    throw PeFormatError("import thunk entry is not stored contiguously in one PE section");
+                }
                 const std::uint64_t thunk = kind == PeKind::pe32_plus
                     ? image.u64(slot_offset, "PE32+ import thunk")
                     : image.u32(slot_offset, "PE32 import thunk");
