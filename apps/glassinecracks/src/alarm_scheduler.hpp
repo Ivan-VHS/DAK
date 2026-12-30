@@ -2,6 +2,7 @@
 
 #include <QDateTime>
 #include <QTime>
+#include <QString>
 #include <QtGlobal>
 
 namespace glassinecracks {
