@@ -206,6 +206,20 @@ else()
     target_compile_options(dak-game-catalog PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-onecore-catalog STATIC
+    src/onecore_catalog.cpp
+    src/onecore_catalog.hpp
+)
+target_link_libraries(dak-onecore-catalog PUBLIC Qt6::Core)
+target_include_directories(dak-onecore-catalog PUBLIC
+    "\${CMAKE_CURRENT_SOURCE_DIR}/src"
+)
+if(MSVC)
+    target_compile_options(dak-onecore-catalog PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-onecore-catalog PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/main.cpp
     src/desktop_palette.c
@@ -235,7 +249,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog dak-onecore-catalog Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -273,6 +287,15 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-onecore-catalog-tests
+        tests/test_onecore_catalog.cpp
+    )
+    target_link_libraries(dak-onecore-catalog-tests PRIVATE dak-onecore-catalog Qt6::Core)
+    target_compile_definitions(dak-onecore-catalog-tests PRIVATE
+        DAK_SOURCE_ROOT="\${CMAKE_CURRENT_SOURCE_DIR}/.."
+    )
+    add_test(NAME native-onecore-catalog-federation COMMAND dak-onecore-catalog-tests)
+
     add_executable(dak-desktop-game-catalog-tests tests/test_game_catalog.cpp)
     target_link_libraries(dak-desktop-game-catalog-tests PRIVATE dak-game-catalog Qt6::Core)
     target_compile_definitions(dak-desktop-game-catalog-tests PRIVATE
