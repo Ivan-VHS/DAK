@@ -6,7 +6,14 @@ make SAM_TELEMETRY_SCHEMA := "dak.sam.telemetry.v1"
 make SAM_TELEMETRY_MAX_VALUE := 9223372036854775807
 
 export craft sample_valid(sample) {
-    when kind(sample) != "list" or size(sample) != 10 or sample[0] != SAM_TELEMETRY_SCHEMA { yield false }
+    when kind(sample) != "list" or size(sample) != 10 { yield false }
+    when kind(sample[0]) != "text" or kind(sample[1]) != "text" or
+         kind(sample[2]) != "number" or kind(sample[3]) != "text" or
+         kind(sample[4]) != "text" or kind(sample[5]) != "number" or
+         kind(sample[6]) != "text" or kind(sample[7]) != "number" or
+         kind(sample[8]) != "number" or kind(sample[9]) != "text" { yield false }
+    when sample[2] % 1 != 0 or sample[7] % 1 != 0 or sample[8] % 1 != 0 { yield false }
+    when sample[0] != SAM_TELEMETRY_SCHEMA { yield false }
     when size(sample[1]) == 0 or sample[2] < 1 or size(sample[3]) == 0 or size(sample[4]) == 0 { yield false }
     when sample[5] < 0 or sample[5] > SAM_TELEMETRY_MAX_VALUE or
          sample[6] != "bytes" and sample[6] != "count" and sample[6] != "microseconds" and sample[6] != "percent_milli" {
