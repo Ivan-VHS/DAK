@@ -1,0 +1,122 @@
+{
+  "schema": "ivan-vhs.velocity-fabric.v1",
+  "version": 1,
+  "title": "Ivan-VHS Velocity Fabric",
+  "purpose": "Unify the portfolio's highest-value development practices into one low-ceremony, user-directed development experience inside DAK.",
+  "owner": "Ivan-VHS/DAK",
+  "style": {
+    "identity": "Ivan-VHS / VHS Signal Architect",
+    "palette": [
+      "black",
+      "graphite",
+      "white",
+      "signal-yellow"
+    ],
+    "principles": [
+      "high agency",
+      "handcrafted engineering",
+      "fast feedback",
+      "low ceremony",
+      "clear state",
+      "minimal visual noise",
+      "measured performance"
+    ]
+  },
+  "operating_model": {
+    "default_mode": "autonomous execution for reversible, low-risk work",
+    "routine_approval_count": 0,
+    "fast_lane": {
+      "opt_in_marker": "[VHS-FASTLANE]",
+      "scope": "documentation-only changes",
+      "conditions": [
+        "same-repository branch",
+        "main target",
+        "no protected path touched",
+        "all associated workflow runs completed successfully",
+        "all check runs completed successfully",
+        "no merge conflict"
+      ],
+      "merge_method": "squash"
+    },
+    "human_gate": "Only for kernel/boot/driver/security, privileged changes, language/ABI semantics, gameplay invariants, scientific claims, instructional safety and release-signing boundaries.",
+    "review_integrity": "Never manufacture GitHub reviews. Fast-lane clearance is policy-based and GitHub Auto-Merge is enabled only after CI evidence."
+  },
+  "portfolio": [
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "role": "C11 processor, memory, ISA, ABI and bounded native systems."
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "role": "General language semantics, reference runtime, compiler and developer tooling."
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "role": "Windows device/driver evidence and explicitly authorized management transactions."
+    },
+    {
+      "repository": "Ivan-VHS/VentuSample",
+      "role": "Exclusive owner of new offline audio/DSP, sample generation and audio rendering."
+    },
+    {
+      "repository": "Ivan-VHS/DAK",
+      "role": "OS kernel/boot/system integration and Mora desktop; portfolio integration target."
+    },
+    {
+      "repository": "Ivan-VHS/Kaskad",
+      "role": "Mathematical research corpus, exact computation and proof provenance."
+    },
+    {
+      "repository": "Ivan-VHS/SAM",
+      "role": "Local control plane for repository inventory, audits, delivery policies and fleet operations."
+    },
+    {
+      "repository": "Ivan-VHS/Kungen",
+      "role": "Authored martial-arts curriculum, handbook and learning methodology."
+    },
+    {
+      "repository": "Ivan-VHS/Potreby",
+      "role": "Native tactical fighting game with its eight-cell round-planning mechanic and deterministic combat loop."
+    },
+    {
+      "repository": "Ivan-VHS/DIND",
+      "role": "Reaper-native AI video/animation production planning and media delivery."
+    },
+    {
+      "repository": "Ivan-VHS/Noi",
+      "role": "Offline-first video playback and look-development workstation."
+    },
+    {
+      "repository": "Ivan-VHS/Builder-UPT",
+      "role": "Manifest-driven build orchestration, dependency planning, receipts and packaging."
+    }
+  ],
+  "build_fabric": {
+    "tool": "Builder-UPT",
+    "manifest": "builder-upt.json",
+    "principles": [
+      "one explicit project manifest per repository",
+      "dependency-aware build steps",
+      "parallel independent steps where supported",
+      "external per-project caches",
+      "bounded execution and output",
+      "SHA-256 artifact receipts",
+      "partial maturity until host verification"
+    ]
+  },
+  "dak_unification": {
+    "desktop": "Mora is the single developer and user entry surface; avoid creating a second shell.",
+    "command_deck": [
+      "open project",
+      "inspect toolchains",
+      "show build plan",
+      "run fast checks",
+      "run full verification",
+      "view receipts",
+      "open relevant PR"
+    ],
+    "integration": "Consume versioned outputs and contracts from specialist repositories; do not copy whole repositories into the DAK kernel or erase ownership boundaries.",
+    "feedback": "Display the shortest useful failure first, keep logs available, and make retry/rebuild a direct action.",
+    "performance": "Prefer incremental builds, cached toolchains, independent job parallelism, low-overhead telemetry and measured optimizations."
+  }
+}
