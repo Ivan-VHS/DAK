@@ -84,8 +84,21 @@ QString desktopStyle()
             border: 1px solid @DAK_BORDER@;
             border-radius: 15px;
         }
-        QFrame#heroPanel { background: @DAK_RAISED@; border-color: @DAK_BORDER@; }
-        QFrame#dockBar { background: @DAK_SURFACE@; border-color: @DAK_BORDER@; }
+        QFrame#heroPanel {
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 @DAK_RAISED@, stop:1 @DAK_SURFACE@);
+            border-color: @DAK_ACCENT@;
+        }
+        QFrame#infoPanel, QFrame#orbitCard {
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 @DAK_RAISED@, stop:0.12 @DAK_SURFACE@, stop:1 @DAK_SURFACE@);
+            border-top: 1px solid @DAK_SECONDARY@;
+        }
+        QFrame#dockBar {
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 @DAK_RAISED@, stop:1 @DAK_SURFACE@);
+            border-top: 1px solid @DAK_ACCENT@;
+        }
         QFrame#appCard:hover { background: @DAK_RAISED@; border-color: @DAK_ACCENT@; }
         QLabel#brandMark {
             background: @DAK_ACCENT@; color: @DAK_PAGE@; border-radius: 9px;
@@ -106,12 +119,11 @@ QString desktopStyle()
             border-radius: 10px; padding: 10px 12px; min-height: 22px;
             selection-background-color: @DAK_ACCENT@; selection-color: @DAK_PAGE@;
         }
-        QLineEdit:focus, QComboBox:focus { border: 1px solid @DAK_ACCENT@; }
         QComboBox QAbstractItemView {
             background: @DAK_SURFACE@; color: @DAK_TEXT@; selection-background-color: @DAK_SELECTION@;
             border: 1px solid @DAK_BORDER@; outline: 0; padding: 4px;
         }
-        QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE6A3; }
+        QLineEdit:focus, QComboBox:focus { border: 2px solid @DAK_ACCENT@; }
         QPushButton {
             background: @DAK_RAISED@; color: @DAK_TEXT@; border: 1px solid @DAK_BORDER@;
             border-radius: 10px; padding: 9px 13px; min-height: 34px; font-weight: 700;
@@ -119,6 +131,7 @@ QString desktopStyle()
         QPushButton:hover { background: @DAK_SELECTION@; border-color: @DAK_ACCENT@; }
         QPushButton:pressed { background: @DAK_BORDER@; }
         QPushButton:focus { border: 2px solid @DAK_ACCENT@; }
+        QPushButton:disabled { color: @DAK_MUTED@; background: @DAK_SURFACE@; border-color: @DAK_BORDER@; }
         QPushButton#primaryButton, QPushButton#startButton {
             background: @DAK_ACCENT@; color: @DAK_PAGE@; border: 1px solid @DAK_ACCENT@; font-weight: 850;
         }
@@ -583,12 +596,13 @@ void DesktopWindow::buildUi()
     auto *catalogCardTitle = new QLabel(QStringLiteral("Каталог"), catalogCard);
     catalogCardTitle->setObjectName(QStringLiteral("cardTitle"));
     catalogLayout->addWidget(catalogCardTitle);
+    const int totalApps = catalog_.applications().size();
     auto *catalogCount = new QLabel(
-        QStringLiteral("%1 записей в каталоге").arg(catalog_.applications().size()),
-        catalogCard);
+        QStringLiteral("%1 записей в каталоге").arg(totalApps), catalogCard);
     catalogCount->setObjectName(QStringLiteral("mutedText"));
     catalogCount->setWordWrap(true);
     catalogLayout->addWidget(catalogCount);
+
     const QVector<QPair<QString, QString>> groups{
         {QStringLiteral("Система"), QStringLiteral("system")},
         {QStringLiteral("Работа"), QStringLiteral("work")},
@@ -599,21 +613,32 @@ void DesktopWindow::buildUi()
         int count = 0;
         for (const ApplicationInfo &entry : catalog_.applications()) {
             const QString category = entry.category.toCaseFolded();
-            if ((group.second == QStringLiteral("system") &&
-                 (category.contains(QStringLiteral("system")) || category.contains(QStringLiteral("security")))) ||
-                (group.second == QStringLiteral("work") &&
-                 (category.contains(QStringLiteral("product")) || category.contains(QStringLiteral("develop")) ||
-                  category.contains(QStringLiteral("file")) || category.contains(QStringLiteral("note")))) ||
-                (group.second == QStringLiteral("creative") &&
-                 (category.contains(QStringLiteral("audio")) || category.contains(QStringLiteral("photo")) ||
-                  category.contains(QStringLiteral("creative")) || category.contains(QStringLiteral("media")))) ||
-                (group.second == QStringLiteral("play") &&
-                 (category.contains(QStringLiteral("game")) || category.contains(QStringLiteral("gaming"))))) {
+            if ((group.second == QStringLiteral("system")
+                 && (category.contains(QStringLiteral("system"))
+                     || category.contains(QStringLiteral("security"))))
+                || (group.second == QStringLiteral("work")
+                    && (category.contains(QStringLiteral("product"))
+                        || category.contains(QStringLiteral("develop"))
+                        || category.contains(QStringLiteral("file"))
+                        || category.contains(QStringLiteral("note"))))
+                || (group.second == QStringLiteral("creative")
+                    && (category.contains(QStringLiteral("audio"))
+                        || category.contains(QStringLiteral("photo"))
+                        || category.contains(QStringLiteral("creative"))
+                        || category.contains(QStringLiteral("media"))))
+                || (group.second == QStringLiteral("play")
+                    && (category.contains(QStringLiteral("game"))
+                        || category.contains(QStringLiteral("gaming"))))) {
                 ++count;
             }
         }
-        auto *row = new QHBoxLayout;
-        auto *name = new QLabel(group.first, catalogCard);
+
+        auto *row = new QWidget(catalogCard);
+        auto *rowLayout = new QVBoxLayout(row);
+        rowLayout->setContentsMargins(0, 4, 0, 4);
+        rowLayout->setSpacing(4);
+        auto *labels = new QHBoxLayout;
+        auto *name = new QLabel(group.first, row);
         name->setObjectName(QStringLiteral("mutedText"));
         auto *value = new QLabel(QString::number(count), row);
         value->setAlignment(Qt::AlignRight);
@@ -622,7 +647,7 @@ void DesktopWindow::buildUi()
         labels->addWidget(value);
         auto *bar = new QProgressBar(row);
         bar->setObjectName(QStringLiteral("categoryBar"));
-        bar->setRange(0, totalApps);
+        bar->setRange(0, qMax(1, totalApps));
         bar->setValue(count);
         bar->setTextVisible(false);
         rowLayout->addLayout(labels);
@@ -714,9 +739,6 @@ void DesktopWindow::buildUi()
             this, [this](int index) {
                 if (index >= 0) setWorkspace(workspaceSelector_->itemData(index).toString());
             });
-    connect(workspaceSelector_, &QComboBox::currentIndexChanged, this, [this](int index) {
-        if (index >= 0) setWorkspace(workspaceSelector_->itemData(index).toString());
-    });
 
     const QString savedWorkspace = QSettings().value(QStringLiteral("desktop/workspace"), QStringLiteral("home")).toString();
     activeWorkspace_ = savedWorkspace;
@@ -849,7 +871,6 @@ void DesktopWindow::rebuildPinnedApps()
         button->setMinimumHeight(70);
         connect(button, &QPushButton::clicked, this, [this, id = entry.id] { openApplication(id); });
         pinnedGrid_->addWidget(button, index / 2, index % 2);
-        ++index;
     }
 }
 
