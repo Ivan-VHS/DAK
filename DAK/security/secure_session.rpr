@@ -39,5 +39,6 @@ export craft unlock_session(session, event, credentials_verified, broker_authori
     when unlock_decision(session, event, credentials_verified, broker_authorized) != "unlock-eligible" {
         yield ["ERR", "unlock-denied"]
     }
+    when session[3] == 9223372036854775807 { yield ["ERR", "auth-generation-exhausted"] }
     yield ["OK", [session[0], "active", session[2], session[3] + 1, session[4]]]
 }
