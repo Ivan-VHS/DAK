@@ -93,9 +93,10 @@ class IllidiaFabricTests(unittest.TestCase):
         edge_count = fields[3]
         self.assertGreaterEqual(edge_count, 3)
 
-        # Native ELF graph has 1->2, 1->3 and 1->4. Add 4->1 to form a cycle.
-        last_edge_offset = edge_offset + (edge_count - 1) * fabric._EDGE.size
-        struct.pack_into("<II", payload, last_edge_offset, 4, 1)
+        # Native ELF graph has 1->2, 1->3 and 1->4. Rewrite 1->3
+        # as 2->1, preserving 1->2 and creating a two-node cycle.
+        cycle_edge_offset = edge_offset + fabric._EDGE.size
+        struct.pack_into("<II", payload, cycle_edge_offset, 2, 1)
         valid_body = bytes(payload[fabric._HEADER.size:])
         digest = self.deterministic_digest(valid_body)
         struct.pack_into("32s", payload, 32, digest)
