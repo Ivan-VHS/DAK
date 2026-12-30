@@ -1,5 +1,5 @@
 {
-  "schema": "duckos.app.v1",
+  "schema": "dakos.app.v1",
   "version": 1,
   "id": "potreby",
   "name": "Potreby",
@@ -31,7 +31,7 @@
     "legacy_migration": "ponble-profile-copy-if-target-absent"
   },
   "capabilities": {
-    "roster": 16,
+    "roster": 15,
     "arenas": 9,
     "modes": [
       "arcade-story",
@@ -40,7 +40,24 @@
       "fighter-gallery"
     ],
     "online_play": false,
-    "rollback_netcode": false
+    "rollback_netcode": false,
+    "selectable_fighters": [
+      "ivan",
+      "mora",
+      "kurt",
+      "vita",
+      "r01",
+      "blop",
+      "shadow",
+      "skech",
+      "vera",
+      "leya",
+      "marta",
+      "nika",
+      "boris",
+      "max",
+      "shcherbaty"
+    ]
   },
   "release": {
     "code_baseline": "0.2.0-recovered",

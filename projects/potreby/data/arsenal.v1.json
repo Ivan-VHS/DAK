@@ -1,0 +1,658 @@
+{
+  "schema": "potreby.combat-arsenal.v1",
+  "version": 1,
+  "source_profile_count": 40,
+  "technique_count": 40,
+  "selectable_fighter_count": 15,
+  "policy": {
+    "each_playable_fighter_inherits_all_techniques": true,
+    "source_profiles_are_not_selectable_slots": true,
+    "pairings_or_duos": false,
+    "technique_access": "full",
+    "mastery_is_character_specific": true
+  },
+  "sources": [
+    {
+      "id": "kaito",
+      "name": "Kaito",
+      "technique": "Two-input recovery",
+      "family": "tempo",
+      "description": "Two-input links recover faster; repeated button spam remains punishable."
+    },
+    {
+      "id": "akira",
+      "name": "Akira",
+      "technique": "Micro-dash evade",
+      "family": "mobility",
+      "description": "A successful evade converts into a short micro-dash with recovery and resource cost."
+    },
+    {
+      "id": "valkor",
+      "name": "Valkor",
+      "technique": "Super-armour charge",
+      "family": "armour",
+      "description": "One bounded armour charge absorbs a committed hit and is vulnerable to a designated counter."
+    },
+    {
+      "id": "seira",
+      "name": "Seira",
+      "technique": "Extended range",
+      "family": "range",
+      "description": "Longer kick and lane control gain range but expose whiff recovery."
+    },
+    {
+      "id": "ren",
+      "name": "Ren",
+      "technique": "Just-guard counter",
+      "family": "counter",
+      "description": "Precise guard timing opens a stronger punish; ordinary guard earns no bonus."
+    },
+    {
+      "id": "mira",
+      "name": "Mira",
+      "technique": "Priority inversion",
+      "family": "tempo",
+      "description": "A rhythm read reverses priority in selected late cells, never cancelling started moves."
+    },
+    {
+      "id": "drago",
+      "name": "Drago",
+      "technique": "Hitstop and knockback",
+      "family": "impact",
+      "description": "Kick routes tune hitstop and pushback for visible spacing control."
+    },
+    {
+      "id": "zero9",
+      "name": "Zero-9",
+      "technique": "Finisher discipline",
+      "family": "finisher",
+      "description": "Low-health finishers use a verified gate and explicit damage ceiling."
+    },
+    {
+      "id": "chronos",
+      "name": "Chronos",
+      "technique": "Half-beat initiative",
+      "family": "tempo",
+      "description": "A timing read earns a small, one-window initiative edge."
+    },
+    {
+      "id": "kaguya",
+      "name": "Kaguya",
+      "technique": "Aerial low evade",
+      "family": "evasion",
+      "description": "A short aerial transition avoids selected lows, with punishable landing recovery."
+    },
+    {
+      "id": "iron-hans",
+      "name": "Iron Hans",
+      "technique": "Steam piston charge",
+      "family": "guard",
+      "description": "Successful blocks build a visible charge for a costly, interruptible piston."
+    },
+    {
+      "id": "nyx",
+      "name": "Nyx",
+      "technique": "Concealed choice",
+      "family": "stealth",
+      "description": "Limited move previews may be hidden; the combat log remains authoritative."
+    },
+    {
+      "id": "aurelia",
+      "name": "Aurelia",
+      "technique": "Shield reflection",
+      "family": "counter",
+      "description": "A close successful guard returns fixed, capped damage."
+    },
+    {
+      "id": "vector7",
+      "name": "Vector-7",
+      "technique": "Rail interrupt",
+      "family": "zoning",
+      "description": "A long-lane strike interrupts slow actions but is weak at close range."
+    },
+    {
+      "id": "ignis",
+      "name": "Ignis",
+      "technique": "Critical-health reward",
+      "family": "power",
+      "description": "Low-health strings gain bounded damage without free unblockable loops."
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle",
+      "technique": "Pattern read",
+      "family": "read",
+      "description": "Repeated choices grant a late counter bonus; mixed inputs reset the read."
+    },
+    {
+      "id": "vera",
+      "name": "Vera",
+      "technique": "Perfect guard",
+      "family": "counter",
+      "description": "An exact guard window improves the next counter; missed timing is ordinary guard."
+    },
+    {
+      "id": "leya",
+      "name": "Leya",
+      "technique": "Sidewind mobility",
+      "family": "mobility",
+      "description": "A signature approach gains one evasive angle change and capped priority."
+    },
+    {
+      "id": "marta",
+      "name": "Marta",
+      "technique": "Resonance combo",
+      "family": "combo",
+      "description": "Long legal strings build meter and modest damage without reducing recovery."
+    },
+    {
+      "id": "nika",
+      "name": "Nika",
+      "technique": "First-low evade",
+      "family": "evasion",
+      "description": "The first eligible low attack each round can be slipped; later lows use normal defense."
+    },
+    {
+      "id": "boris",
+      "name": "Boris",
+      "technique": "White-anchor endurance",
+      "family": "endurance",
+      "description": "The first clean hit each round is mitigated; later hits use normal damage."
+    },
+    {
+      "id": "maks",
+      "name": "Maks",
+      "technique": "Spotlight fake-out",
+      "family": "fakeout",
+      "description": "One fake-out steals initiative from a readable attack; no free cancel chains."
+    },
+    {
+      "id": "kairo",
+      "name": "Kairo",
+      "technique": "Flow-break stance",
+      "family": "tempo",
+      "description": "Three-beat routes shift stance priority; special bonus is capped."
+    },
+    {
+      "id": "suri",
+      "name": "Suri",
+      "technique": "Open-palm redirection",
+      "family": "parry",
+      "description": "A close guard redirects selected low pressure and returns a small counter."
+    },
+    {
+      "id": "riff",
+      "name": "Riff",
+      "technique": "Offbeat rushdown",
+      "family": "rushdown",
+      "description": "Four-beat routes gain tempo while low guard remains exposed."
+    },
+    {
+      "id": "brakka",
+      "name": "Brakka",
+      "technique": "Ember-lock grappling",
+      "family": "grappler",
+      "description": "Critical-health grappling gets a capped damage lift and remains blockable."
+    },
+    {
+      "id": "masterro",
+      "name": "Master Ro",
+      "technique": "Still-water guard economy",
+      "family": "guard",
+      "description": "Well-timed mobile guard improves meter and trims pressure."
+    },
+    {
+      "id": "vesper",
+      "name": "Vesper",
+      "technique": "Dark-tide reposition",
+      "family": "evasion",
+      "description": "A signature strike repositions briefly; exit recovery and meter remain active."
+    },
+    {
+      "id": "riot",
+      "name": "Riot",
+      "technique": "Static feint",
+      "family": "feint",
+      "description": "A successful feint lifts the next legal strike; started moves cannot be cancelled."
+    },
+    {
+      "id": "quill",
+      "name": "Quill",
+      "technique": "Ink-vector trap",
+      "family": "trap",
+      "description": "Low attacks gain a narrow lane extension and punish predictable advances."
+    },
+    {
+      "id": "renji",
+      "name": "Renji",
+      "technique": "Five-cut strings",
+      "family": "combo",
+      "description": "Long legal strings gain bounded damage without reducing recovery."
+    },
+    {
+      "id": "titan",
+      "name": "Titan",
+      "technique": "Load-bearing guard",
+      "family": "armour",
+      "description": "Guarding trims incoming damage; slow heavies remain open to repositioning."
+    },
+    {
+      "id": "zuri",
+      "name": "Zuri",
+      "technique": "Crosswind counter",
+      "family": "mobility",
+      "description": "A confirmed evade opens a counter window after a direction change."
+    },
+    {
+      "id": "voss",
+      "name": "Voss",
+      "technique": "Cold-read punish",
+      "family": "read",
+      "description": "A committed action can be read later; varied timing defeats the read."
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "technique": "Button-break low profile",
+      "family": "low-profile",
+      "description": "Low attacks gain narrow reach and slip one low threat; high coverage counters."
+    },
+    {
+      "id": "sefu",
+      "name": "Sefu",
+      "technique": "Calm-breath meter",
+      "family": "meter",
+      "description": "Distinct mobile guards earn meter; repeated guard lines do not."
+    },
+    {
+      "id": "raze",
+      "name": "Raze",
+      "technique": "Lock-crack guard tax",
+      "family": "anti-guard",
+      "description": "A signature taxes defensive meter and guard stability but stays blockable."
+    },
+    {
+      "id": "ivan",
+      "name": "Ivan",
+      "technique": "Yellow-line comeback",
+      "family": "comeback",
+      "description": "A clean rhythm route unlocks a gated late-round comeback option."
+    },
+    {
+      "id": "mora",
+      "name": "Mora",
+      "technique": "Violet phase-shift",
+      "family": "phase",
+      "description": "A signature evades selected pressure; close guard reflects bounded chip."
+    },
+    {
+      "id": "shcherbaty",
+      "name": "Shcherbaty",
+      "technique": "Row-ledger initiative",
+      "family": "initiative",
+      "description": "Repeated adjacent actions lose one future cell; reflection and meter theft are capped."
+    }
+  ],
+  "techniques": [
+    {
+      "id": "kaito",
+      "name": "Two-input recovery",
+      "family": "tempo",
+      "source_profile": "Kaito",
+      "description": "Two-input links recover faster; repeated button spam remains punishable.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "akira",
+      "name": "Micro-dash evade",
+      "family": "mobility",
+      "source_profile": "Akira",
+      "description": "A successful evade converts into a short micro-dash with recovery and resource cost.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "valkor",
+      "name": "Super-armour charge",
+      "family": "armour",
+      "source_profile": "Valkor",
+      "description": "One bounded armour charge absorbs a committed hit and is vulnerable to a designated counter.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "seira",
+      "name": "Extended range",
+      "family": "range",
+      "source_profile": "Seira",
+      "description": "Longer kick and lane control gain range but expose whiff recovery.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "ren",
+      "name": "Just-guard counter",
+      "family": "counter",
+      "source_profile": "Ren",
+      "description": "Precise guard timing opens a stronger punish; ordinary guard earns no bonus.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "mira",
+      "name": "Priority inversion",
+      "family": "tempo",
+      "source_profile": "Mira",
+      "description": "A rhythm read reverses priority in selected late cells, never cancelling started moves.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "drago",
+      "name": "Hitstop and knockback",
+      "family": "impact",
+      "source_profile": "Drago",
+      "description": "Kick routes tune hitstop and pushback for visible spacing control.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "zero9",
+      "name": "Finisher discipline",
+      "family": "finisher",
+      "source_profile": "Zero-9",
+      "description": "Low-health finishers use a verified gate and explicit damage ceiling.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "chronos",
+      "name": "Half-beat initiative",
+      "family": "tempo",
+      "source_profile": "Chronos",
+      "description": "A timing read earns a small, one-window initiative edge.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "kaguya",
+      "name": "Aerial low evade",
+      "family": "evasion",
+      "source_profile": "Kaguya",
+      "description": "A short aerial transition avoids selected lows, with punishable landing recovery.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "iron-hans",
+      "name": "Steam piston charge",
+      "family": "guard",
+      "source_profile": "Iron Hans",
+      "description": "Successful blocks build a visible charge for a costly, interruptible piston.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "nyx",
+      "name": "Concealed choice",
+      "family": "stealth",
+      "source_profile": "Nyx",
+      "description": "Limited move previews may be hidden; the combat log remains authoritative.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "aurelia",
+      "name": "Shield reflection",
+      "family": "counter",
+      "source_profile": "Aurelia",
+      "description": "A close successful guard returns fixed, capped damage.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "vector7",
+      "name": "Rail interrupt",
+      "family": "zoning",
+      "source_profile": "Vector-7",
+      "description": "A long-lane strike interrupts slow actions but is weak at close range.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "ignis",
+      "name": "Critical-health reward",
+      "family": "power",
+      "source_profile": "Ignis",
+      "description": "Low-health strings gain bounded damage without free unblockable loops.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "oracle",
+      "name": "Pattern read",
+      "family": "read",
+      "source_profile": "Oracle",
+      "description": "Repeated choices grant a late counter bonus; mixed inputs reset the read.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "vera",
+      "name": "Perfect guard",
+      "family": "counter",
+      "source_profile": "Vera",
+      "description": "An exact guard window improves the next counter; missed timing is ordinary guard.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "leya",
+      "name": "Sidewind mobility",
+      "family": "mobility",
+      "source_profile": "Leya",
+      "description": "A signature approach gains one evasive angle change and capped priority.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "marta",
+      "name": "Resonance combo",
+      "family": "combo",
+      "source_profile": "Marta",
+      "description": "Long legal strings build meter and modest damage without reducing recovery.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "nika",
+      "name": "First-low evade",
+      "family": "evasion",
+      "source_profile": "Nika",
+      "description": "The first eligible low attack each round can be slipped; later lows use normal defense.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "boris",
+      "name": "White-anchor endurance",
+      "family": "endurance",
+      "source_profile": "Boris",
+      "description": "The first clean hit each round is mitigated; later hits use normal damage.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "maks",
+      "name": "Spotlight fake-out",
+      "family": "fakeout",
+      "source_profile": "Maks",
+      "description": "One fake-out steals initiative from a readable attack; no free cancel chains.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "kairo",
+      "name": "Flow-break stance",
+      "family": "tempo",
+      "source_profile": "Kairo",
+      "description": "Three-beat routes shift stance priority; special bonus is capped.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "suri",
+      "name": "Open-palm redirection",
+      "family": "parry",
+      "source_profile": "Suri",
+      "description": "A close guard redirects selected low pressure and returns a small counter.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "riff",
+      "name": "Offbeat rushdown",
+      "family": "rushdown",
+      "source_profile": "Riff",
+      "description": "Four-beat routes gain tempo while low guard remains exposed.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "brakka",
+      "name": "Ember-lock grappling",
+      "family": "grappler",
+      "source_profile": "Brakka",
+      "description": "Critical-health grappling gets a capped damage lift and remains blockable.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "masterro",
+      "name": "Still-water guard economy",
+      "family": "guard",
+      "source_profile": "Master Ro",
+      "description": "Well-timed mobile guard improves meter and trims pressure.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "vesper",
+      "name": "Dark-tide reposition",
+      "family": "evasion",
+      "source_profile": "Vesper",
+      "description": "A signature strike repositions briefly; exit recovery and meter remain active.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "riot",
+      "name": "Static feint",
+      "family": "feint",
+      "source_profile": "Riot",
+      "description": "A successful feint lifts the next legal strike; started moves cannot be cancelled.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "quill",
+      "name": "Ink-vector trap",
+      "family": "trap",
+      "source_profile": "Quill",
+      "description": "Low attacks gain a narrow lane extension and punish predictable advances.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "renji",
+      "name": "Five-cut strings",
+      "family": "combo",
+      "source_profile": "Renji",
+      "description": "Long legal strings gain bounded damage without reducing recovery.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "titan",
+      "name": "Load-bearing guard",
+      "family": "armour",
+      "source_profile": "Titan",
+      "description": "Guarding trims incoming damage; slow heavies remain open to repositioning.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "zuri",
+      "name": "Crosswind counter",
+      "family": "mobility",
+      "source_profile": "Zuri",
+      "description": "A confirmed evade opens a counter window after a direction change.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "voss",
+      "name": "Cold-read punish",
+      "family": "read",
+      "source_profile": "Voss",
+      "description": "A committed action can be read later; varied timing defeats the read.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "pip",
+      "name": "Button-break low profile",
+      "family": "low-profile",
+      "source_profile": "Pip",
+      "description": "Low attacks gain narrow reach and slip one low threat; high coverage counters.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "sefu",
+      "name": "Calm-breath meter",
+      "family": "meter",
+      "source_profile": "Sefu",
+      "description": "Distinct mobile guards earn meter; repeated guard lines do not.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "raze",
+      "name": "Lock-crack guard tax",
+      "family": "anti-guard",
+      "source_profile": "Raze",
+      "description": "A signature taxes defensive meter and guard stability but stays blockable.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "ivan",
+      "name": "Yellow-line comeback",
+      "family": "comeback",
+      "source_profile": "Ivan",
+      "description": "A clean rhythm route unlocks a gated late-round comeback option.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "mora",
+      "name": "Violet phase-shift",
+      "family": "phase",
+      "source_profile": "Mora",
+      "description": "A signature evades selected pressure; close guard reflects bounded chip.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    },
+    {
+      "id": "shcherbaty",
+      "name": "Row-ledger initiative",
+      "family": "initiative",
+      "source_profile": "Shcherbaty",
+      "description": "Repeated adjacent actions lose one future cell; reflection and meter theft are capped.",
+      "inheritance": "all-15",
+      "balance_rule": "Use character-specific mastery; retain hard caps, recovery and counterplay windows."
+    }
+  ]
+}

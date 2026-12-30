@@ -18,26 +18,50 @@ typedef struct RenderFixture {
     DakGameEntity fighters[POTREBY_FIGHTER_COUNT];
 } RenderFixture;
 
-static void test_roster_contains_fifteen_named_fighters(void) {
+static void test_roster_contains_exactly_fifteen_fighters(void) {
     static const char *const expected_ids[POTREBY_ROSTER_COUNT] = {
-        "ivan", "mora", "kurt", "vita", "r01", "blop", "shadow", "skech",
-        "vera", "leya", "marta", "nika", "boris", "max", "shcherbaty"
+        "ivan",
+        "mora",
+        "kurt",
+        "vita",
+        "r01",
+        "blop",
+        "shadow",
+        "skech",
+        "vera",
+        "leya",
+        "marta",
+        "nika",
+        "boris",
+        "max",
+        "shcherbaty"
     };
-    assert(potreby_fighter_roster_count() == POTREBY_ROSTER_COUNT);
+    assert(potreby_fighter_count() == POTREBY_ROSTER_COUNT);
     for (size_t index = 0U; index < POTREBY_ROSTER_COUNT; ++index) {
         const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
         assert(fighter != NULL);
         assert(strcmp(fighter->id, expected_ids[index]) == 0);
         assert(potreby_fighter_find(expected_ids[index]) == fighter);
         assert(potreby_fighter_definition_validate(fighter) == POTREBY_OK);
-        for (size_t other = index + 1U; other < POTREBY_ROSTER_COUNT; ++other) {
-            assert(strcmp(fighter->id, expected_ids[other]) != 0);
-        }
     }
     assert(potreby_fighter_at(POTREBY_ROSTER_COUNT) == NULL);
+    assert(potreby_fighter_find("kairo") == NULL);
+    assert(potreby_fighter_find("suri") == NULL);
+    assert(potreby_fighter_find("raze") == NULL);
     assert(potreby_fighter_find("unknown") == NULL);
 }
 
+static void test_every_roster_entry_can_start_a_match(void) {
+    PotrebyMatch match;
+    for (size_t index = 0U; index < POTREBY_ROSTER_COUNT; ++index) {
+        const PotrebyFighterDefinition *first = potreby_fighter_at(index);
+        const PotrebyFighterDefinition *second = potreby_fighter_at((index + 1U) % POTREBY_ROSTER_COUNT);
+        assert(first != NULL && second != NULL);
+        assert(potreby_match_init(&match, first->id, second->id, 960U, 99U) == POTREBY_OK);
+        assert(match.fighters[0].definition == first);
+        assert(match.fighters[1].definition == second);
+    }
+}
 static void test_match_uses_fixed_60_hz_and_bounded_round_timer(void) {
     PotrebyMatch match;
     PotrebyMatchSnapshot snapshot;
@@ -345,7 +369,8 @@ static void test_digest_is_deterministic_for_same_input_stream(void) {
 }
 
 int main(void) {
-    test_roster_contains_fifteen_named_fighters();
+    test_roster_contains_exactly_fifteen_fighters();
+    test_every_roster_entry_can_start_a_match();
     test_match_uses_fixed_60_hz_and_bounded_round_timer();
     test_invalid_arena_and_duplicate_fighters_are_rejected();
     test_input_sequence_and_sixteen_slot_buffer_are_bounded();

@@ -225,25 +225,7 @@ add_custom_target(potreby-package
 )
 install(TARGETS dak_potreby_combat dak_potreby_hyr_engine ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
-install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
-install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
-install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
-    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
-    assets/audio/voice-bank.v1.json
-    data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
-    DESTINATION share/potreby)
-install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
-    DESTINATION share/potreby/third_party/hope_you_rise)
-
-# SAM ABI provenance is retained with the adapter for downstream consumers.
-install(FILES integration/sam_frame_input_v1.h
-    DESTINATION include/potreby/integration)
-install(FILES vendor/sam/ecosystem_frame_input_v1.h
-    DESTINATION include/potreby/vendor/sam)
-install(FILES vendor/sam/LICENSE
-    DESTINATION share/potreby/third_party/sam)
-
-install(FILES data/fighter-sprite-index.v1.json
-    DESTINATION share/potreby/assets/fighters)
-install(FILES assets/fighters/fighter-sprite-atlas-1.png
-    DESTINATION share/potreby/assets/fighters)
+install(FILES os/app.manifest.v1.json data/fighters.v1.json
+    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json DESTINATION share/potreby)
+install(FILES assets/assets.v1.json DESTINATION share/potreby/assets)
+install(DIRECTORY assets/fighters/ DESTINATION share/potreby/assets/fighters)

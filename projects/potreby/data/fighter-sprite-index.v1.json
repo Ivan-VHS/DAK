@@ -13,7 +13,8 @@
       "sha256": "c752b78e86de7e1a87391a94dbe672679476dae1db081b65f5844655c0ec1657",
       "source_sha256": "90a95d670d6cb47e606547f9c91c4a9ee169c250a903bdb339a7127dde94f72d",
       "first_fighter_id": 1,
-      "last_fighter_id": 15
+      "last_fighter_id": 15,
+      "status": "legacy-reference-only"
     }
   ],
   "fighters": [
@@ -27,7 +28,9 @@
         "y": 0,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 2,
@@ -39,7 +42,9 @@
         "y": 0,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 3,
@@ -51,7 +56,9 @@
         "y": 0,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 4,
@@ -63,7 +70,9 @@
         "y": 0,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 5,
@@ -75,7 +84,9 @@
         "y": 0,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 6,
@@ -87,7 +98,9 @@
         "y": 288,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 7,
@@ -99,7 +112,9 @@
         "y": 288,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 8,
@@ -111,7 +126,9 @@
         "y": 288,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 9,
@@ -123,7 +140,9 @@
         "y": 288,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 10,
@@ -135,7 +154,9 @@
         "y": 288,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 11,
@@ -147,7 +168,9 @@
         "y": 576,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 12,
@@ -159,7 +182,9 @@
         "y": 576,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 13,
@@ -171,7 +196,9 @@
         "y": 576,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 14,
@@ -183,7 +210,9 @@
         "y": 576,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     },
     {
       "fighter_id": 15,
@@ -195,12 +224,32 @@
         "y": 576,
         "width": 256,
         "height": 288
-      }
+      },
+      "selectable": true,
+      "art_status": "portrait-reference-only"
     }
   ],
   "rendering": {
     "transparent_background": true,
     "alpha_mask": true,
-    "source_orientation": "faces right; mirror for P2"
-  }
+    "source_orientation": "faces right; mirror for P2",
+    "note": "Only fighter IDs 1-15 are selectable. Forty archived source profiles contribute combat techniques and do not create extra slots or pairs. Existing portrait material is reference art; final full-body animation atlases remain pending."
+  },
+  "roster_policy": {
+    "selectable_fighter_count": 15,
+    "archived_technique_source_count": 40,
+    "archive_is_not_playable": true,
+    "pairings": false
+  },
+  "archived_source_atlases": [
+    {
+      "file": "assets/fighters/fighter-sprite-atlas-2.png",
+      "sha256": "d88478e74560352cd5a64a96b1ca4d22b80d4f17cbbde7ad018e3857720d2507",
+      "source_sha256": "c0717df36668efd0128630dd4ed15066714f457b04e2cb0e46357aed9b62021e",
+      "first_fighter_id": 16,
+      "last_fighter_id": 30,
+      "selectable": false,
+      "role": "archived-source-material-not-an-extra-roster"
+    }
+  ]
 }

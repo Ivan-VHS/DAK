@@ -1,13 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Ivan-VHS/DAK/blob/main/projects/potreby/schemas/fighters.v1.schema.json",
-  "title": "Potreby Fighter Roster v1",
+  "title": "Potreby Fifteen-Fighter Unified Roster v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema",
     "version",
     "match_profile",
+    "roster_policy",
     "fighters"
   ],
   "properties": {
@@ -65,10 +66,48 @@
     },
     "fighters": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
+      "minItems": 15,
+      "maxItems": 15,
       "items": {
         "$ref": "#/$defs/fighter"
+      }
+    },
+    "roster_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playable_fighter_count",
+        "source_profile_count",
+        "technique_inheritance",
+        "separate_source_slots",
+        "pair_combinations",
+        "selectable_ids"
+      ],
+      "properties": {
+        "playable_fighter_count": {
+          "const": 15
+        },
+        "source_profile_count": {
+          "const": 40
+        },
+        "technique_inheritance": {
+          "const": "every-fighter-receives-all-40"
+        },
+        "separate_source_slots": {
+          "const": false
+        },
+        "pair_combinations": {
+          "const": false
+        },
+        "selectable_ids": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
       }
     }
   },
@@ -184,27 +223,33 @@
       "additionalProperties": false,
       "required": [
         "id",
+        "fighter_id",
         "name",
+        "alias",
+        "archetype",
         "max_health",
         "walk_speed_px_per_frame",
         "accent_argb",
         "sprite_key",
-        "hurtbox",
-        "pushbox",
+        "signature_name",
+        "signature_input",
+        "signature_priority",
+        "desperation_input",
+        "passive_summary",
+        "counterplay",
+        "specialization_tags",
+        "technique_inheritance",
         "moves"
       ],
       "properties": {
         "id": {
-          "enum": [
-            "ivan",
-            "mora"
-          ]
+          "type": "string",
+          "pattern": "^[a-z0-9]+$"
         },
         "name": {
-          "enum": [
-            "Kade",
-            "Nyra"
-          ]
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
         },
         "max_health": {
           "type": "integer",
@@ -238,6 +283,93 @@
           "maxItems": 3,
           "items": {
             "$ref": "#/$defs/move"
+          }
+        },
+        "alias": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "archetype": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "signature_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "signature_input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "signature_priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "desperation_input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "passive_summary": {
+          "type": "string",
+          "minLength": 20
+        },
+        "counterplay": {
+          "type": "string",
+          "minLength": 20
+        },
+        "specialization_tags": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "technique_inheritance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_profile_count",
+            "coverage",
+            "techniques"
+          ],
+          "properties": {
+            "source_profile_count": {
+              "const": 40
+            },
+            "coverage": {
+              "const": "all-40"
+            },
+            "techniques": {
+              "type": "array",
+              "minItems": 40,
+              "maxItems": 40,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "technique_id",
+                  "mastery"
+                ],
+                "properties": {
+                  "technique_id": {
+                    "type": "string"
+                  },
+                  "mastery": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              }
+            }
           }
         }
       }
