@@ -57,6 +57,7 @@ The eleven peer repositories are stored under source-portfolio/ as ordinary file
 Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby, DIND, Noi, Builder-UPT and Kungen.
 
 - [Mora design system](MORA_DESIGN_SYSTEM.md)
+- [Mora ↔ Duck native graphics session](docs/MORA_DUCK_NATIVE_SESSION_V1.md)
 - [Architecture](ARCHITECTURE.md)
 - [SAM bit/byte accounting](docs/DAK_SAM_BIT_BYTE_ACCOUNTING_V1.md)
 - [Project hierarchy](project-hierarchy.v1.json)
