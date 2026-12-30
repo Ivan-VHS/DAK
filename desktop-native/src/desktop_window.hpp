@@ -56,10 +56,10 @@ private:
     int gridColumns_ = 3;
 
     QComboBox *workspaceSelector_ = nullptr;
-    QComboBox *categorySelector_ = nullptr;
     QLineEdit *search_ = nullptr;
     QComboBox *category_ = nullptr;
     QGridLayout *grid_ = nullptr;
+    QGridLayout *pinnedGrid_ = nullptr;
     QWidget *gridHost_ = nullptr;
     QScrollArea *gridScroll_ = nullptr;
     QLabel *emptyState_ = nullptr;
