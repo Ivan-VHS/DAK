@@ -7,7 +7,7 @@ The compatibility workbench inspects Windows PE applications and, on a suitable 
 
 ## Implemented behavior
 
-- Bounded PE32 / PE32+ inspection: DOS and PE signatures, machine type, bitness, subsystem, section table, entry point, relocation presence, imported DLL names, and import-by-name / import-by-ordinal symbols.
+- Bounded PE32 / PE32+ inspection: DOS and PE signatures, machine type, bitness, subsystem, section table, entry point, relocation presence, imported DLL names, and import-by-name / import-by-ordinal symbols with module and thunk indices; duplicate IAT slots remain distinct.
 - Bounded PE import-table inspection now enumerates import-by-name and import-by-ordinal thunks (up to 8,192 symbols); the CLI exposes a Win32 L0 intent preview with explicit unmapped imports.
 - The current seed catalog covers 47 named exports across the shared 24-intent L0 vocabulary. It shares stable IDs 1–24 with Reaper. This is a bounded preview catalog, not the full Windows SDK export inventory. It is planning/diagnostic output only: no signed IGG executor, native thunk provider or DAK kernel sandbox is wired yet.
 - Architecture checks for x86, x86_64 and ARM64 PE headers. The Wine runner currently launches x86 and x86_64 applications only.
@@ -16,7 +16,7 @@ The compatibility workbench inspects Windows PE applications and, on a suitable 
 - Argument-safe process startup: arguments are passed directly to `execvp`; no shell is involved.
 - Live stdout/stderr forwarding and a persistent session log.
 - Utility, retro and modern profiles. These set a bounded set of Wine runtime defaults; they are not per-game compatibility fixes.
-- Parser tests for valid PE32/PE32+, named and ordinal import thunks in both bitness modes, invalid signatures and architecture/bitness mismatches.
+- Parser tests for valid PE32/PE32+, named imports in PE32 and PE32+, ordinal imports, duplicate IAT slots, invalid signatures and architecture/bitness mismatches.
 
 ## Build
 
