@@ -27,9 +27,6 @@ private:
     void resetRun();
     void saveBestScore();
     void drawWorld(QPainter &painter) const;
-    void drawOrbit(QPainter &painter) const;
-    void drawOverdrive(QPainter &painter) const;
-    void drawCircus(QPainter &painter) const;
     void drawHud(QPainter &painter) const;
     void drawOverlay(QPainter &painter) const;
 
