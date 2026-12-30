@@ -57,7 +57,7 @@ Migrate DAK OS to one authored language, Reaper, and produce the freestanding ke
 4. Register the new modules with explicit policy-contract maturity.
 5. Add a two-engine CI gate (reference and VM).
 6. Add the DAK target profile and ten compiler capability gates to Reaper.
-7. Implement the compiler's missing typed effects, ownership, IR, optimization, native codegen, ELF relocations, freestanding runtime and stage-2 rebuild.
+7. Implement and test the first DABI64 native codegen slice (constant i64 return); continue with generic LIR lowering, call/argument lowering, relocations, linker, freestanding runtime and stage-2 rebuild.
 8. Replace legacy native implementations subsystem-by-subsystem; remove them only after generated parity and QEMU/hardware tests.
 
 ## Verification
