@@ -35,6 +35,8 @@ endif()
 
 add_library(dak-desktop-core STATIC
     src/application_services.cpp
+    src/system_atlas.cpp
+    src/system_atlas.hpp
     src/application_catalog.hpp
     src/application_launcher.hpp
     src/native_hardware.cpp
@@ -177,6 +179,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-system-atlas-tests tests/test_system_atlas.cpp)
+    target_link_libraries(dak-system-atlas-tests PRIVATE dak-desktop-core Qt6::Core)
+    add_test(NAME native-system-atlas-inventory COMMAND dak-system-atlas-tests)
+
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
     target_compile_definitions(dak-desktop-catalog-tests PRIVATE
