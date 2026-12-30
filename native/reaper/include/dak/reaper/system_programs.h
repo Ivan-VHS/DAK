@@ -1,70 +1,73 @@
 #ifndef DAK_REAPER_SYSTEM_PROGRAMS_H
 #define DAK_REAPER_SYSTEM_PROGRAMS_H
 
-#include <stddef.h>
-#include <stdint.h>
 #include "dak/reaper/system.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define DAK_SYSTEM_PROGRAM_ABI_VERSION 1U
-#define DAK_SYSTEM_PROGRAM_COUNT 563U
+#define DAK_SYSTEM_PROGRAMS_ABI_VERSION 1U
+#define DAK_SYSTEM_PROGRAMS_CATALOGUE_COUNT 563U
 
-typedef enum {
-    DAK_SYSTEM_PROGRAM_ACCESS_READ_ONLY = 0,
-    DAK_SYSTEM_PROGRAM_ACCESS_MUTATING = 1,
-    DAK_SYSTEM_PROGRAM_ACCESS_PRIVILEGED = 2
-} DakSystemProgramAccess;
+typedef enum DakSystemProgramId {
+    DAK_SYSTEM_PROGRAM_INVALID = 0,
+    DAK_SYSTEM_PROGRAM_CORE = 1,
+    DAK_SYSTEM_PROGRAM_STORAGE = 2,
+    DAK_SYSTEM_PROGRAM_NET = 3
+} DakSystemProgramId;
 
-typedef enum {
-    DAK_SYSTEM_PROGRAM_MATURITY_HOST_ABI_ROUTE = 1,
-    DAK_SYSTEM_PROGRAM_MATURITY_ADAPTER_REQUIRED = 2
-} DakSystemProgramMaturity;
-
-typedef struct {
-    const char *id;
-    const char *command;
-    const char *subsystem;
-    DakSystemOperation operation;
-    DakSystemProgramAccess access;
-    uint8_t requires_confirmation;
-    DakSystemProgramMaturity maturity;
+typedef struct DakSystemProgramInfo {
+    DakSystemProgramId id;
+    const char *name;
+    const char *reaper_module;
+    uint32_t domain_mask;
+    uint32_t catalogue_records;
+    const char *const *categories;
+    size_t category_count;
 } DakSystemProgramInfo;
 
-typedef enum {
-    DAK_SYSTEM_PROGRAM_OK = 0,
-    DAK_SYSTEM_PROGRAM_INVALID_ARGUMENT,
-    DAK_SYSTEM_PROGRAM_NOT_FOUND,
-    DAK_SYSTEM_PROGRAM_PLAN_MISMATCH,
-    DAK_SYSTEM_PROGRAM_ADAPTER_REQUIRED,
-    DAK_SYSTEM_PROGRAM_CONFIRMATION_REQUIRED,
-    DAK_SYSTEM_PROGRAM_BUFFER_LIMIT,
-    DAK_SYSTEM_PROGRAM_HOST_REJECTED
-} DakSystemProgramStatus;
+/* The mask uses (1U << DakSystemDomain). */
+#define DAK_SYSTEM_DOMAIN_MASK(domain) (UINT32_C(1) << (uint32_t)(domain))
 
-typedef struct {
-    DakSystemProgramStatus status;
-    DakSystemStatus host_status;
-    char message[160];
-} DakSystemProgramError;
-
+/* Three stable owner programs for the 563-record Pytyliki Duck catalogue. */
 size_t dak_system_program_count(void);
 const DakSystemProgramInfo *dak_system_program_at(size_t index);
-const DakSystemProgramInfo *dak_system_program_find(const char *id_or_command);
-DakSystemProgramStatus dak_system_program_validate_plan(
-    const char *program_id, const char *command,
-    const DakSystemProgramInfo **program, DakSystemProgramError *error
+const DakSystemProgramInfo *dak_system_program_find(DakSystemProgramId id);
+
+/* Category mapping covers all 20 source categories and is exact-match only. */
+DakSystemProgramId dak_system_program_for_category(const char *category);
+int dak_system_program_owns_category(DakSystemProgramId program,
+                                     const char *category);
+
+/* Maps only operations actually declared by the current ReaperSystem ABI v1. */
+DakSystemProgramId dak_system_program_for_domain(DakSystemDomain domain);
+DakSystemProgramId dak_system_program_for_operation(DakSystemOperation operation);
+int dak_system_program_accepts(DakSystemProgramId program,
+                               DakSystemOperation operation);
+
+/*
+ * Executes an existing ReaperSystem operation through its trusted host adapter,
+ * but only when the selected program owns that operation's domain.
+ * Capabilities and one-MiB buffer limits are rechecked by dak_system_invoke.
+ *
+ * Missing callbacks, missing kernel services and missing hardware adapters
+ * fail explicitly. Catalogue ownership alone never grants authority.
+ */
+DakSystemStatus dak_system_program_invoke(
+    DakSystemProgramId program,
+    const DakSystemHost *host,
+    DakSystemOperation operation,
+    const void *input,
+    size_t input_size,
+    void *output,
+    size_t output_capacity,
+    size_t *output_size,
+    DakSystemError *error
 );
-DakSystemProgramStatus dak_system_program_invoke(
-    const DakSystemHost *host, const char *program_id, const char *command,
-    const void *input, size_t input_size, void *output, size_t output_capacity,
-    size_t *output_size, int confirmed, DakSystemProgramError *error
-);
-const char *dak_system_program_status_name(DakSystemProgramStatus status);
 
 #ifdef __cplusplus
 }
 #endif
+
 #endif
