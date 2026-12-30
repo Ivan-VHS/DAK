@@ -17,6 +17,9 @@
 #include <QHeaderView>
 #include <QImage>
 #include <QImageReader>
+#include <QIcon>
+#include <QListView>
+#include <QLocale>
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
@@ -47,6 +50,7 @@
 #endif
 
 #include <algorithm>
+#include <memory>
 #include <cmath>
 
 namespace DakAppSurfaces {
@@ -322,6 +326,14 @@ void buildCockos(QVBoxLayout* layout, QWidget* owner)
 
 void buildKavun(QVBoxLayout* layout, QWidget* owner)
 {
+    struct State {
+        QSet<QString> favourites;
+        QJsonObject store;
+        QString currentFolder;
+        QPixmap currentPixmap;
+    };
+    auto state = std::make_shared<State>();
+
     auto* root = makeRoot(QStringLiteral("kavun"), layout, owner);
     auto* column = rootLayout(root);
     addNotice(column, QStringLiteral("KAVUN · ЛОКАЛЬНАЯ ФОТОБИБЛИОТЕКА"),
@@ -332,6 +344,7 @@ void buildKavun(QVBoxLayout* layout, QWidget* owner)
     folderButton->setObjectName(QStringLiteral("kavun-open-folder"));
     auto* favouriteButton = actionButton(QStringLiteral("В избранное"), root);
     favouriteButton->setObjectName(QStringLiteral("kavun-favourite"));
+    favouriteButton->setEnabled(false);
     auto* rotateButton = actionButton(QStringLiteral("Повернуть просмотр"), root);
     rotateButton->setObjectName(QStringLiteral("kavun-rotate"));
     toolbar->addWidget(folderButton);
@@ -354,8 +367,6 @@ void buildKavun(QVBoxLayout* layout, QWidget* owner)
     preview->setObjectName(QStringLiteral("kavun-preview"));
     preview->setAlignment(Qt::AlignCenter);
     preview->setMinimumSize(280, 250);
-    preview->setProperty("dakRole", QStringLiteral("media-preview"));
-    preview->setWordWrap(true);
     body->addWidget(gallery, 0, 0);
     body->addWidget(preview, 0, 1);
     body->setColumnStretch(0, 2);
@@ -368,10 +379,9 @@ void buildKavun(QVBoxLayout* layout, QWidget* owner)
 
     bool storeValid = false;
     QString storeError;
-    QJsonObject store = loadStore(QStringLiteral("kavun.json"), kKavunSchema, &storeValid, &storeError);
-    QSet<QString> favourites;
-    for (const QJsonValue& value : store.value(QStringLiteral("favourites")).toArray()) {
-        if (value.isString()) favourites.insert(value.toString());
+    state->store = loadStore(QStringLiteral("kavun.json"), kKavunSchema, &storeValid, &storeError);
+    for (const QJsonValue& value : state->store.value(QStringLiteral("favourites")).toArray()) {
+        if (value.isString()) state->favourites.insert(value.toString());
     }
     if (!storeValid) {
         showStoreError(status, storeError);
@@ -381,14 +391,10 @@ void buildKavun(QVBoxLayout* layout, QWidget* owner)
         return;
     }
 
-    QString currentFolder = store.value(QStringLiteral("last_folder")).toString();
-    QPixmap currentPixmap;
-    int rotation = 0;
+    state->currentFolder = state->store.value(QStringLiteral("last_folder")).toString();
 
-    auto displaySelected = [gallery, preview, favouriteButton, &currentPixmap, &rotation](
-            QListWidgetItem* item) {
-        currentPixmap = {};
-        rotation = 0;
+    auto displaySelected = [gallery, preview, favouriteButton, state](QListWidgetItem* item) {
+        state->currentPixmap = {};
         if (!item) {
             preview->setPixmap({});
             preview->setText(QStringLiteral("Выберите фотографию."));
@@ -413,25 +419,25 @@ void buildKavun(QVBoxLayout* layout, QWidget* owner)
             favouriteButton->setEnabled(false);
             return;
         }
-        currentPixmap = QPixmap::fromImage(image);
-        preview->setPixmap(currentPixmap.scaled(preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        state->currentPixmap = QPixmap::fromImage(image);
+        preview->setPixmap(state->currentPixmap.scaled(
+            preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
         preview->setText({});
         favouriteButton->setEnabled(true);
         favouriteButton->setText(item->data(Qt::UserRole + 1).toBool()
             ? QStringLiteral("Убрать из избранного")
             : QStringLiteral("В избранное"));
     };
-    Q_UNUSED(displaySelected);
 
-    auto loadFolder = [gallery, status, &currentFolder, &favourites, &store, &displaySelected](const QString& folder) {
+    auto loadFolder = [gallery, status, state, displaySelected](const QString& folder) {
         const QFileInfo folderInfo(folder);
         if (!folderInfo.exists() || !folderInfo.isDir()) {
             setStatus(status, QStringLiteral("Папка недоступна. Выберите другую."));
             return;
         }
         gallery->clear();
-        currentFolder = folderInfo.canonicalFilePath();
-        QDir directory(currentFolder);
+        state->currentFolder = folderInfo.canonicalFilePath();
+        QDir directory(state->currentFolder);
         const QStringList filters{
             QStringLiteral("*.png"), QStringLiteral("*.jpg"), QStringLiteral("*.jpeg"),
             QStringLiteral("*.webp"), QStringLiteral("*.bmp"), QStringLiteral("*.gif"),
@@ -449,12 +455,11 @@ void buildKavun(QVBoxLayout* layout, QWidget* owner)
                 || static_cast<qint64>(size.width()) * static_cast<qint64>(size.height()) > 120000000LL) {
                 continue;
             }
-            const QSize thumbnailSize = size.scaled(QSize(240, 180), Qt::KeepAspectRatio);
-            reader.setScaledSize(thumbnailSize);
+            reader.setScaledSize(size.scaled(QSize(240, 180), Qt::KeepAspectRatio));
             const QImage image = reader.read();
             if (image.isNull()) continue;
             const QString path = info.canonicalFilePath();
-            const bool favourite = favourites.contains(path);
+            const bool favourite = state->favourites.contains(path);
             const QString title = info.fileName() + (favourite ? QStringLiteral(" ★") : QString{});
             auto* item = new QListWidgetItem(QIcon(QPixmap::fromImage(image)), title, gallery);
             item->setData(Qt::UserRole, path);
@@ -463,13 +468,13 @@ void buildKavun(QVBoxLayout* layout, QWidget* owner)
                 .arg(size.width()).arg(size.height()).arg(info.size() / 1024));
             ++count;
         }
-        store.insert(QStringLiteral("last_folder"), currentFolder);
-        QString error;
-        if (!saveStore(QStringLiteral("kavun.json"), store, &error)) {
-            setStatus(status, error);
+        state->store.insert(QStringLiteral("last_folder"), state->currentFolder);
+        QString saveError;
+        if (!saveStore(QStringLiteral("kavun.json"), state->store, &saveError)) {
+            setStatus(status, saveError);
         } else {
             setStatus(status, QStringLiteral("Папка: %1 · найдено изображений: %2 · только чтение.")
-                .arg(currentFolder).arg(count));
+                .arg(state->currentFolder).arg(count));
         }
         if (count == 0) {
             auto* empty = new QListWidgetItem(QStringLiteral("В этой папке нет поддерживаемых изображений."), gallery);
@@ -483,27 +488,27 @@ void buildKavun(QVBoxLayout* layout, QWidget* owner)
                      [displaySelected](QListWidgetItem* current, QListWidgetItem*) {
                          displaySelected(current);
                      });
-    QObject::connect(folderButton, &QPushButton::clicked, owner, [owner, &loadFolder, &currentFolder]() {
+    QObject::connect(folderButton, &QPushButton::clicked, owner, [owner, loadFolder, state]() {
         const QString selected = QFileDialog::getExistingDirectory(
             owner, QStringLiteral("Открыть фотопапку"),
-            currentFolder.isEmpty() ? QDir::homePath() : currentFolder);
+            state->currentFolder.isEmpty() ? QDir::homePath() : state->currentFolder);
         if (!selected.isEmpty()) loadFolder(selected);
     });
     QObject::connect(favouriteButton, &QPushButton::clicked, owner,
-                     [gallery, favouriteButton, &favourites, &store, status, &displaySelected]() {
+                     [gallery, favouriteButton, state, status, displaySelected]() {
         auto* item = gallery->currentItem();
         if (!item) return;
         const QString path = item->data(Qt::UserRole).toString();
         const bool nowFavourite = !item->data(Qt::UserRole + 1).toBool();
         item->setData(Qt::UserRole + 1, nowFavourite);
-        if (nowFavourite) favourites.insert(path);
-        else favourites.remove(path);
+        if (nowFavourite) state->favourites.insert(path);
+        else state->favourites.remove(path);
         item->setText(QFileInfo(path).fileName() + (nowFavourite ? QStringLiteral(" ★") : QString{}));
         QJsonArray values;
-        for (const QString& favourite : favourites) values.append(favourite);
-        store.insert(QStringLiteral("favourites"), values);
+        for (const QString& favourite : state->favourites) values.append(favourite);
+        state->store.insert(QStringLiteral("favourites"), values);
         QString error;
-        if (!saveStore(QStringLiteral("kavun.json"), store, &error)) {
+        if (!saveStore(QStringLiteral("kavun.json"), state->store, &error)) {
             setStatus(status, error);
         } else {
             setStatus(status, nowFavourite ? QStringLiteral("Добавлено в избранное локально.")
@@ -512,21 +517,22 @@ void buildKavun(QVBoxLayout* layout, QWidget* owner)
         displaySelected(item);
     });
     QObject::connect(rotateButton, &QPushButton::clicked, owner,
-                     [preview, gallery, &currentPixmap, &rotation]() {
-        if (currentPixmap.isNull()) return;
-        rotation = (rotation + 90) % 360;
-        const QPixmap rotated = currentPixmap.transformed(QTransform().rotate(90));
-        currentPixmap = rotated;
-        preview->setPixmap(rotated.scaled(preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
-        Q_UNUSED(gallery);
+                     [preview, state]() {
+        if (state->currentPixmap.isNull()) return;
+        state->currentPixmap = state->currentPixmap.transformed(QTransform().rotate(90));
+        preview->setPixmap(state->currentPixmap.scaled(
+            preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
     });
 
-    if (!currentFolder.isEmpty()) loadFolder(currentFolder);
+    if (!state->currentFolder.isEmpty()) loadFolder(state->currentFolder);
     else displaySelected(nullptr);
 }
 
 void buildKabon(QVBoxLayout* layout, QWidget* owner)
 {
+    struct State { QJsonObject store; };
+    auto state = std::make_shared<State>();
+
     auto* root = makeRoot(QStringLiteral("kabon"), layout, owner);
     auto* column = rootLayout(root);
     addNotice(column, QStringLiteral("KA-BON · ЛИЧНЫЙ ФИНАНСОВЫЙ ЖУРНАЛ"),
@@ -534,7 +540,7 @@ void buildKabon(QVBoxLayout* layout, QWidget* owner)
 
     bool valid = false;
     QString error;
-    QJsonObject store = loadStore(QStringLiteral("kabon.json"), kKabonSchema, &valid, &error);
+    state->store = loadStore(QStringLiteral("kabon.json"), kKabonSchema, &valid, &error);
 
     auto* summary = surfaceCard(column, QStringLiteral("Итоги текущего месяца"));
     auto* summaryLayout = cardLayout(summary);
@@ -554,7 +560,7 @@ void buildKabon(QVBoxLayout* layout, QWidget* owner)
     budgetRow->addWidget(textLabel(QStringLiteral("Месячный лимит расходов")));
     auto* budget = amountInput(root);
     budget->setObjectName(QStringLiteral("kabon-monthly-budget"));
-    if (valid) budget->setValue(static_cast<double>(store.value(QStringLiteral("budget_minor")).toVariant().toLongLong()) / 100.0);
+    if (valid) budget->setValue(state->store.value(QStringLiteral("budget_minor")).toDouble() / 100.0);
     budgetRow->addWidget(budget);
     budgetRow->addStretch(1);
     summaryLayout->addLayout(budgetRow);
@@ -638,23 +644,22 @@ void buildKabon(QVBoxLayout* layout, QWidget* owner)
         return;
     }
 
-    auto persist = [owner, &store, status]() -> bool {
+    auto persist = [state, status]() {
         QString saveError;
-        if (!saveStore(QStringLiteral("kabon.json"), store, &saveError)) {
+        if (!saveStore(QStringLiteral("kabon.json"), state->store, &saveError)) {
             showStoreError(status, saveError);
-            QMessageBox::warning(owner, QStringLiteral("Ka-bon"), saveError);
             return false;
         }
         return true;
     };
 
-    auto refresh = [store, table, subscriptions, incomeLabel, expenseLabel, balanceLabel, budget]() mutable {
+    auto refresh = [state, table, subscriptions, incomeLabel, expenseLabel, balanceLabel, budget]() {
         table->setRowCount(0);
         subscriptions->clear();
         qint64 income = 0;
         qint64 expense = 0;
         const QString month = QDate::currentDate().toString(QStringLiteral("yyyy-MM"));
-        const QJsonArray entries = store.value(QStringLiteral("entries")).toArray();
+        const QJsonArray entries = state->store.value(QStringLiteral("entries")).toArray();
         for (const QJsonValue& value : entries) {
             if (!value.isObject()) continue;
             const QJsonObject entry = value.toObject();
@@ -678,68 +683,64 @@ void buildKabon(QVBoxLayout* layout, QWidget* owner)
         incomeLabel->setText(QStringLiteral("Доходы: %1").arg(money(income)));
         expenseLabel->setText(QStringLiteral("Расходы: %1").arg(money(expense)));
         balanceLabel->setText(QStringLiteral("Баланс: %1").arg(money(income - expense)));
-        budget->setValue(static_cast<double>(store.value(QStringLiteral("budget_minor")).toDouble()) / 100.0);
+        budget->setValue(state->store.value(QStringLiteral("budget_minor")).toDouble() / 100.0);
 
-        const QJsonArray recurring = store.value(QStringLiteral("subscriptions")).toArray();
+        const QJsonArray recurring = state->store.value(QStringLiteral("subscriptions")).toArray();
         for (const QJsonValue& value : recurring) {
             if (!value.isObject()) continue;
             const QJsonObject subscription = value.toObject();
-            const QString text = QStringLiteral("%1 · %2 · следующее списание: %3")
+            const QString itemText = QStringLiteral("%1 · %2 · следующее списание: %3")
                 .arg(subscription.value(QStringLiteral("name")).toString(),
                      money(static_cast<qint64>(subscription.value(QStringLiteral("amount_minor")).toDouble())),
                      subscription.value(QStringLiteral("next_date")).toString());
-            auto* item = new QListWidgetItem(text, subscriptions);
+            auto* item = new QListWidgetItem(itemText, subscriptions);
             item->setData(Qt::UserRole, subscription.value(QStringLiteral("id")).toString());
         }
     };
 
     QObject::connect(addEntry, &QPushButton::clicked, owner,
-                     [&, type, amount, category, date, note, store, persist, refresh]() mutable {
+                     [owner, state, type, amount, category, date, note, status, persist, refresh]() {
         if (amount->value() <= 0.0) return;
-        QJsonArray entries = store.value(QStringLiteral("entries")).toArray();
-        QJsonObject entry{
+        QJsonArray entries = state->store.value(QStringLiteral("entries")).toArray();
+        entries.append(QJsonObject{
             {QStringLiteral("id"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
             {QStringLiteral("date"), date->date().toString(Qt::ISODate)},
             {QStringLiteral("type"), type->currentData().toString()},
             {QStringLiteral("category"), category->currentText()},
             {QStringLiteral("amount_minor"), static_cast<double>(toMinorUnits(amount->value()))},
             {QStringLiteral("note"), note->text().trimmed()}
-        };
-        entries.append(entry);
-        store.insert(QStringLiteral("entries"), entries);
-        QString saveError;
-        if (!saveStore(QStringLiteral("kabon.json"), store, &saveError)) {
-            showStoreError(nullptr, saveError);
-            QMessageBox::warning(owner, QStringLiteral("Ka-bon"), saveError);
-            return;
-        }
+        });
+        state->store.insert(QStringLiteral("entries"), entries);
+        if (!persist()) return;
         amount->setValue(0.01);
         note->clear();
         refresh();
+        setStatus(status, QStringLiteral("Операция добавлена в локальный журнал."));
     });
 
     QObject::connect(budget, &QDoubleSpinBox::editingFinished, owner,
-                     [budget, &store, refresh]() mutable {
-        store.insert(QStringLiteral("budget_minor"), static_cast<double>(toMinorUnits(budget->value())));
-        QString ignored;
-        if (saveStore(QStringLiteral("kabon.json"), store, &ignored)) refresh();
+                     [budget, state, persist, refresh]() {
+        state->store.insert(QStringLiteral("budget_minor"),
+                            static_cast<double>(toMinorUnits(budget->value())));
+        if (persist()) refresh();
     });
 
     QObject::connect(addSubscription, &QPushButton::clicked, owner,
-                     [&, subscriptionName, subscriptionAmount, subscriptionDate, refresh]() mutable {
+                     [state, subscriptionName, subscriptionAmount, subscriptionDate,
+                      status, persist, refresh]() {
         const QString name = subscriptionName->text().trimmed();
         if (name.isEmpty() || subscriptionAmount->value() <= 0.0) {
             setStatus(status, QStringLiteral("Укажите название подписки и сумму."));
             return;
         }
-        QJsonArray recurring = store.value(QStringLiteral("subscriptions")).toArray();
+        QJsonArray recurring = state->store.value(QStringLiteral("subscriptions")).toArray();
         recurring.append(QJsonObject{
             {QStringLiteral("id"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
             {QStringLiteral("name"), name},
             {QStringLiteral("amount_minor"), static_cast<double>(toMinorUnits(subscriptionAmount->value()))},
             {QStringLiteral("next_date"), subscriptionDate->date().toString(Qt::ISODate)}
         });
-        store.insert(QStringLiteral("subscriptions"), recurring);
+        state->store.insert(QStringLiteral("subscriptions"), recurring);
         if (!persist()) return;
         subscriptionName->clear();
         refresh();
@@ -747,7 +748,7 @@ void buildKabon(QVBoxLayout* layout, QWidget* owner)
     });
 
     QObject::connect(subscriptions, &QListWidget::itemDoubleClicked, owner,
-                     [subscriptions, &store, persist, refresh, status](QListWidgetItem* item) mutable {
+                     [state, persist, refresh, status](QListWidgetItem* item) {
         if (!item) return;
         const auto answer = QMessageBox::question(nullptr, QStringLiteral("Удалить подписку?"),
             QStringLiteral("Удалить запись о подписке? Это не отменяет подписку у продавца."),
@@ -755,10 +756,10 @@ void buildKabon(QVBoxLayout* layout, QWidget* owner)
         if (answer != QMessageBox::Yes) return;
         const QString id = item->data(Qt::UserRole).toString();
         QJsonArray retained;
-        for (const QJsonValue& value : store.value(QStringLiteral("subscriptions")).toArray()) {
+        for (const QJsonValue& value : state->store.value(QStringLiteral("subscriptions")).toArray()) {
             if (value.toObject().value(QStringLiteral("id")).toString() != id) retained.append(value);
         }
-        store.insert(QStringLiteral("subscriptions"), retained);
+        state->store.insert(QStringLiteral("subscriptions"), retained);
         if (persist()) {
             refresh();
             setStatus(status, QStringLiteral("Локальная запись удалена. Внешняя подписка не затронута."));
@@ -771,6 +772,8 @@ void buildKabon(QVBoxLayout* layout, QWidget* owner)
 
 void buildGloverty(QVBoxLayout* layout, QWidget* owner)
 {
+    struct State { QJsonObject store; };
+    auto state = std::make_shared<State>();
     auto* root = makeRoot(QStringLiteral("gloverty"), layout, owner);
     auto* column = rootLayout(root);
     addNotice(column, QStringLiteral("GLOVERTY · КОНСТРУКТОР СЦЕНАРИЕВ"),
@@ -778,7 +781,7 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
 
     bool valid = false;
     QString error;
-    QJsonObject store = loadStore(QStringLiteral("gloverty.json"), kGlovertySchema, &valid, &error);
+    state->store = loadStore(QStringLiteral("gloverty.json"), kGlovertySchema, &valid, &error);
 
     auto* explanation = surfaceCard(column, QStringLiteral("Поток автоматизации"));
     cardLayout(explanation)->addWidget(textLabel(
@@ -850,10 +853,9 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
         return;
     }
 
-    auto render = [&store, list]() {
+    auto render = [state, list]() {
         list->setRowCount(0);
-        const QJsonArray flows = store.value(QStringLiteral("flows")).toArray();
-        for (const QJsonValue& value : flows) {
+        for (const QJsonValue& value : state->store.value(QStringLiteral("flows")).toArray()) {
             if (!value.isObject()) continue;
             const QJsonObject flow = value.toObject();
             const int row = list->rowCount();
@@ -865,10 +867,9 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
             list->item(row, 0)->setData(Qt::UserRole, flow.value(QStringLiteral("id")).toString());
         }
     };
-
-    auto persist = [&store, status]() {
+    auto persist = [state, status]() {
         QString saveError;
-        if (!saveStore(QStringLiteral("gloverty.json"), store, &saveError)) {
+        if (!saveStore(QStringLiteral("gloverty.json"), state->store, &saveError)) {
             setStatus(status, saveError);
             return false;
         }
@@ -876,13 +877,13 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
     };
 
     QObject::connect(add, &QPushButton::clicked, owner,
-                     [&store, name, trigger, action, status, render, persist]() mutable {
+                     [state, name, trigger, action, status, render, persist]() {
         const QString title = name->text().trimmed();
         if (title.isEmpty()) {
             setStatus(status, QStringLiteral("Введите название сценария."));
             return;
         }
-        QJsonArray flows = store.value(QStringLiteral("flows")).toArray();
+        QJsonArray flows = state->store.value(QStringLiteral("flows")).toArray();
         if (flows.size() >= 100) {
             setStatus(status, QStringLiteral("Достигнут предел в 100 сценариев."));
             return;
@@ -896,7 +897,7 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
             {QStringLiteral("action_label"), action->currentText()},
             {QStringLiteral("armed"), false}
         });
-        store.insert(QStringLiteral("flows"), flows);
+        state->store.insert(QStringLiteral("flows"), flows);
         if (persist()) {
             name->clear();
             render();
@@ -904,8 +905,7 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
         }
     });
 
-    QObject::connect(validate, &QPushButton::clicked, owner,
-                     [list, status]() {
+    QObject::connect(validate, &QPushButton::clicked, owner, [list, status]() {
         const int row = list->currentRow();
         if (row < 0) {
             setStatus(status, QStringLiteral("Выберите сценарий для проверки."));
@@ -925,7 +925,7 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
     });
 
     QObject::connect(remove, &QPushButton::clicked, owner,
-                     [&store, list, status, render, persist]() mutable {
+                     [state, list, status, render, persist]() {
         const int row = list->currentRow();
         if (row < 0 || !list->item(row, 0)) {
             setStatus(status, QStringLiteral("Выберите сценарий для удаления."));
@@ -933,10 +933,10 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
         }
         const QString id = list->item(row, 0)->data(Qt::UserRole).toString();
         QJsonArray retained;
-        for (const QJsonValue& value : store.value(QStringLiteral("flows")).toArray()) {
+        for (const QJsonValue& value : state->store.value(QStringLiteral("flows")).toArray()) {
             if (value.toObject().value(QStringLiteral("id")).toString() != id) retained.append(value);
         }
-        store.insert(QStringLiteral("flows"), retained);
+        state->store.insert(QStringLiteral("flows"), retained);
         if (persist()) {
             render();
             setStatus(status, QStringLiteral("Сценарий удалён из локального списка."));
@@ -947,203 +947,10 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
     column->addStretch(1);
 }
 
-class CompassRose final : public QWidget {
-public:
-    explicit CompassRose(QWidget* parent = nullptr) : QWidget(parent)
-    {
-        setMinimumSize(190, 190);
-        setObjectName(QStringLiteral("po-compass-rose"));
-    }
-
-    QSize sizeHint() const override { return QSize(240, 240); }
-
-    void setBearing(double bearing)
-    {
-        bearing_ = std::fmod(std::fmod(bearing, 360.0) + 360.0, 360.0);
-        update();
-    }
-
-protected:
-    void paintEvent(QPaintEvent*) override
-    {
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing);
-        const qreal side = static_cast<qreal>(qMin(width(), height()));
-        const QPointF center(width() / 2.0, height() / 2.0);
-        const qreal radius = side * 0.39;
-        painter.setPen(QPen(QColor(190, 190, 190), 1.5));
-        painter.setBrush(QColor(20, 20, 20));
-        painter.drawEllipse(center, radius, radius);
-        painter.setPen(QPen(QColor(255, 220, 0, 180), 1.0));
-        for (int tick = 0; tick < 360; tick += 15) {
-            painter.save();
-            painter.translate(center);
-            painter.rotate(tick);
-            const qreal inner = (tick % 45 == 0) ? radius * 0.77 : radius * 0.86;
-            painter.drawLine(QPointF(0, -inner), QPointF(0, -radius * 0.94));
-            painter.restore();
-        }
-        painter.setPen(Qt::white);
-        painter.drawText(QRectF(center.x() - 14, center.y() - radius - 23, 28, 20),
-                         Qt::AlignCenter, QStringLiteral("N"));
-        painter.drawText(QRectF(center.x() + radius + 5, center.y() - 9, 24, 18),
-                         Qt::AlignCenter, QStringLiteral("E"));
-        painter.drawText(QRectF(center.x() - 12, center.y() + radius + 4, 24, 18),
-                         Qt::AlignCenter, QStringLiteral("S"));
-        painter.drawText(QRectF(center.x() - radius - 28, center.y() - 9, 24, 18),
-                         Qt::AlignCenter, QStringLiteral("W"));
-
-        painter.save();
-        painter.translate(center);
-        painter.rotate(bearing_);
-        QPolygonF arrow;
-        arrow << QPointF(0, -radius * 0.67)
-              << QPointF(-radius * 0.11, radius * 0.12)
-              << QPointF(0, radius * 0.03)
-              << QPointF(radius * 0.11, radius * 0.12);
-        painter.setPen(QPen(QColor(255, 220, 0), 1));
-        painter.setBrush(QColor(255, 220, 0));
-        painter.drawPolygon(arrow);
-        painter.setBrush(QColor(255, 255, 255));
-        painter.drawEllipse(QPointF(0, 0), 4, 4);
-        painter.restore();
-
-        painter.setPen(QColor(230, 230, 230));
-        painter.drawText(QRectF(center.x() - 48, center.y() + radius * 0.42, 96, 20),
-                         Qt::AlignCenter, QStringLiteral("%1°").arg(bearing_, 0, 'f', 1));
-    }
-
-private:
-    double bearing_ = 0.0;
-};
-
-QString compassDirection(double degrees)
-{
-    static const QStringList directions{
-        QStringLiteral("Север"), QStringLiteral("Северо-восток"),
-        QStringLiteral("Восток"), QStringLiteral("Юго-восток"),
-        QStringLiteral("Юг"), QStringLiteral("Юго-запад"),
-        QStringLiteral("Запад"), QStringLiteral("Северо-запад")
-    };
-    const int index = static_cast<int>(std::floor((degrees + 22.5) / 45.0)) % 8;
-    return directions.at(index);
-}
-
-double initialBearing(double lat1, double lon1, double lat2, double lon2)
-{
-    const double radians = M_PI / 180.0;
-    const double phi1 = lat1 * radians;
-    const double phi2 = lat2 * radians;
-    const double deltaLambda = (lon2 - lon1) * radians;
-    const double y = std::sin(deltaLambda) * std::cos(phi2);
-    const double x = std::cos(phi1) * std::sin(phi2)
-        - std::sin(phi1) * std::cos(phi2) * std::cos(deltaLambda);
-    double result = std::atan2(y, x) / radians;
-    result = std::fmod(result + 360.0, 360.0);
-    return result;
-}
-
-double greatCircleKm(double lat1, double lon1, double lat2, double lon2)
-{
-    constexpr double earthRadiusKm = 6371.0088;
-    const double radians = M_PI / 180.0;
-    const double phi1 = lat1 * radians;
-    const double phi2 = lat2 * radians;
-    const double deltaPhi = (lat2 - lat1) * radians;
-    const double deltaLambda = (lon2 - lon1) * radians;
-    const double a = std::sin(deltaPhi / 2.0) * std::sin(deltaPhi / 2.0)
-        + std::cos(phi1) * std::cos(phi2)
-        * std::sin(deltaLambda / 2.0) * std::sin(deltaLambda / 2.0);
-    const double bounded = qBound(0.0, a, 1.0);
-    return earthRadiusKm * 2.0 * std::atan2(std::sqrt(bounded), std::sqrt(1.0 - bounded));
-}
-
-void buildPo(QVBoxLayout* layout, QWidget* owner)
-{
-    auto* root = makeRoot(QStringLiteral("po"), layout, owner);
-    auto* column = rootLayout(root);
-    addNotice(column, QStringLiteral("PO · КОМПАС И РАСЧЁТ КУРСА"),
-              QStringLiteral("po-kicker"));
-
-    auto* compassCard = surfaceCard(column, QStringLiteral("Ручной азимут"));
-    auto* compassLayout = new QHBoxLayout;
-    auto* rose = new CompassRose(compassCard);
-    auto* controls = new QVBoxLayout;
-    auto* bearing = new QDoubleSpinBox(compassCard);
-    bearing->setObjectName(QStringLiteral("po-bearing"));
-    bearing->setRange(0.0, 359.9);
-    bearing->setDecimals(1);
-    bearing->setSuffix(QStringLiteral("°"));
-    auto* direction = textLabel(QStringLiteral("Север"));
-    direction->setObjectName(QStringLiteral("po-direction"));
-    controls->addWidget(textLabel(QStringLiteral("Направление")));
-    controls->addWidget(bearing);
-    controls->addWidget(direction);
-    controls->addStretch(1);
-    compassLayout->addWidget(rose, 1);
-    compassLayout->addLayout(controls, 1);
-    cardLayout(compassCard)->addLayout(compassLayout);
-
-    auto* routeCard = surfaceCard(column, QStringLiteral("Курс между координатами"));
-    auto* form = new QGridLayout;
-    auto makeCoordinate = [root](double minimum, double maximum, const QString& name) {
-        auto* input = new QDoubleSpinBox(root);
-        input->setRange(minimum, maximum);
-        input->setDecimals(6);
-        input->setSingleStep(0.001);
-        input->setObjectName(name);
-        return input;
-    };
-    auto* fromLat = makeCoordinate(-90.0, 90.0, QStringLiteral("po-from-lat"));
-    auto* fromLon = makeCoordinate(-180.0, 180.0, QStringLiteral("po-from-lon"));
-    auto* toLat = makeCoordinate(-90.0, 90.0, QStringLiteral("po-to-lat"));
-    auto* toLon = makeCoordinate(-180.0, 180.0, QStringLiteral("po-to-lon"));
-    auto* calculate = actionButton(QStringLiteral("Рассчитать направление"), root);
-    calculate->setObjectName(QStringLiteral("po-calculate-bearing"));
-    auto* result = textLabel(QStringLiteral("Введите координаты начала и назначения."));
-    result->setObjectName(QStringLiteral("po-route-result"));
-    form->addWidget(textLabel(QStringLiteral("От · широта")), 0, 0);
-    form->addWidget(fromLat, 0, 1);
-    form->addWidget(textLabel(QStringLiteral("От · долгота")), 0, 2);
-    form->addWidget(fromLon, 0, 3);
-    form->addWidget(textLabel(QStringLiteral("До · широта")), 1, 0);
-    form->addWidget(toLat, 1, 1);
-    form->addWidget(textLabel(QStringLiteral("До · долгота")), 1, 2);
-    form->addWidget(toLon, 1, 3);
-    form->addWidget(calculate, 2, 3);
-    form->addWidget(result, 3, 0, 1, 4);
-    cardLayout(routeCard)->addLayout(form);
-
-    auto updateCompass = [rose, direction](double value) {
-        rose->setBearing(value);
-        direction->setText(compassDirection(value));
-    };
-    QObject::connect(bearing, qOverload<double>(&QDoubleSpinBox::valueChanged), owner, updateCompass);
-    QObject::connect(calculate, &QPushButton::clicked, owner,
-                     [fromLat, fromLon, toLat, toLon, bearing, result, updateCompass]() {
-        const double distance = greatCircleKm(fromLat->value(), fromLon->value(),
-                                               toLat->value(), toLon->value());
-        if (distance < 0.001) {
-            result->setText(QStringLiteral("Начальная и конечная точки совпадают."));
-            return;
-        }
-        const double course = initialBearing(fromLat->value(), fromLon->value(),
-                                             toLat->value(), toLon->value());
-        bearing->setValue(course);
-        updateCompass(course);
-        result->setText(QStringLiteral("Начальный азимут: %1° · расстояние по дуге: %2 км.")
-            .arg(course, 0, 'f', 1).arg(distance, 0, 'f', 2));
-    });
-    updateCompass(0.0);
-    addNotice(column, QStringLiteral(
-        "Po рассчитывает азимут и расстояние по введённым координатам. "
-        "Автоматическая геолокация и магнитометр не подключены; курс на экране — ручной или вычисленный, не показание датчика."),
-        QStringLiteral("po-boundary"));
-    column->addStretch(1);
-}
-
 void buildIllidia(QVBoxLayout* layout, QWidget* owner)
 {
+    struct State { QJsonObject store; };
+    auto state = std::make_shared<State>();
     auto* root = makeRoot(QStringLiteral("illidia"), layout, owner);
     auto* column = rootLayout(root);
     addNotice(column, QStringLiteral("ILLIDIA · ЛОКАЛЬНАЯ БИБЛИОТЕКА ИГР"),
@@ -1151,7 +958,7 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
 
     bool valid = false;
     QString error;
-    QJsonObject store = loadStore(QStringLiteral("illidia.json"), kIllidiaSchema, &valid, &error);
+    state->store = loadStore(QStringLiteral("illidia.json"), kIllidiaSchema, &valid, &error);
 
     auto* actions = new QHBoxLayout;
     auto* add = actionButton(QStringLiteral("Добавить исполняемый файл"), root);
@@ -1183,9 +990,9 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
         return;
     }
 
-    auto render = [&store, table]() {
+    auto render = [state, table]() {
         table->setRowCount(0);
-        for (const QJsonValue& value : store.value(QStringLiteral("games")).toArray()) {
+        for (const QJsonValue& value : state->store.value(QStringLiteral("games")).toArray()) {
             if (!value.isObject()) continue;
             const QJsonObject game = value.toObject();
             const QString path = game.value(QStringLiteral("path")).toString();
@@ -1203,7 +1010,7 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
     };
 
     QObject::connect(add, &QPushButton::clicked, owner,
-                     [owner, &store, status, render]() mutable {
+                     [owner, state, status, render]() {
         const QString path = QFileDialog::getOpenFileName(owner,
             QStringLiteral("Добавить игру"), QDir::homePath(),
             QStringLiteral("Программы и игры (*);;Все файлы (*)"));
@@ -1214,7 +1021,7 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
             return;
         }
         const QString canonical = info.canonicalFilePath();
-        QJsonArray games = store.value(QStringLiteral("games")).toArray();
+        QJsonArray games = state->store.value(QStringLiteral("games")).toArray();
         for (const QJsonValue& value : games) {
             if (value.toObject().value(QStringLiteral("path")).toString() == canonical) {
                 setStatus(status, QStringLiteral("Эта игра уже находится в библиотеке."));
@@ -1231,9 +1038,9 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
             {QStringLiteral("path"), canonical},
             {QStringLiteral("added_at"), QDateTime::currentDateTimeUtc().toString(Qt::ISODate)}
         });
-        store.insert(QStringLiteral("games"), games);
+        state->store.insert(QStringLiteral("games"), games);
         QString saveError;
-        if (!saveStore(QStringLiteral("illidia.json"), store, &saveError)) {
+        if (!saveStore(QStringLiteral("illidia.json"), state->store, &saveError)) {
             setStatus(status, saveError);
             return;
         }
@@ -1242,17 +1049,17 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
     });
 
     QObject::connect(remove, &QPushButton::clicked, owner,
-                     [&store, table, status, render]() mutable {
+                     [state, table, status, render]() {
         const int row = table->currentRow();
         if (row < 0 || !table->item(row, 0)) return;
         const QString id = table->item(row, 0)->data(Qt::UserRole).toString();
         QJsonArray retained;
-        for (const QJsonValue& value : store.value(QStringLiteral("games")).toArray()) {
+        for (const QJsonValue& value : state->store.value(QStringLiteral("games")).toArray()) {
             if (value.toObject().value(QStringLiteral("id")).toString() != id) retained.append(value);
         }
-        store.insert(QStringLiteral("games"), retained);
+        state->store.insert(QStringLiteral("games"), retained);
         QString saveError;
-        if (!saveStore(QStringLiteral("illidia.json"), store, &saveError)) {
+        if (!saveStore(QStringLiteral("illidia.json"), state->store, &saveError)) {
             setStatus(status, saveError);
             return;
         }
@@ -1261,7 +1068,7 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
     });
 
     QObject::connect(launch, &QPushButton::clicked, owner,
-                     [owner, &store, table, status]() {
+                     [owner, state, table, status]() {
         const int row = table->currentRow();
         if (row < 0 || !table->item(row, 0)) {
             setStatus(status, QStringLiteral("Выберите игру в библиотеке."));
@@ -1269,7 +1076,7 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
         }
         const QString id = table->item(row, 0)->data(Qt::UserRole).toString();
         QString path;
-        for (const QJsonValue& value : store.value(QStringLiteral("games")).toArray()) {
+        for (const QJsonValue& value : state->store.value(QStringLiteral("games")).toArray()) {
             const QJsonObject game = value.toObject();
             if (game.value(QStringLiteral("id")).toString() == id) {
                 path = game.value(QStringLiteral("path")).toString();
@@ -1320,6 +1127,8 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
 
 void buildUnify(QVBoxLayout* layout, QWidget* owner)
 {
+    struct State { QJsonObject store; };
+    auto state = std::make_shared<State>();
     auto* root = makeRoot(QStringLiteral("unify"), layout, owner);
     auto* column = rootLayout(root);
     addNotice(column, QStringLiteral("UNIFY · УСТРОЙСТВА И РЕЕСТР ПОДКЛЮЧЕНИЙ"),
@@ -1336,7 +1145,7 @@ void buildUnify(QVBoxLayout* layout, QWidget* owner)
 
     bool valid = false;
     QString error;
-    QJsonObject store = loadStore(QStringLiteral("unify.json"), kUnifySchema, &valid, &error);
+    state->store = loadStore(QStringLiteral("unify.json"), kUnifySchema, &valid, &error);
     auto* registerCard = surfaceCard(column, QStringLiteral("Локальный реестр устройств пользователя"));
     auto* form = new QHBoxLayout;
     auto* name = new QLineEdit(root);
@@ -1376,7 +1185,7 @@ void buildUnify(QVBoxLayout* layout, QWidget* owner)
     remove->setObjectName(QStringLiteral("unify-remove-device"));
     cardLayout(registerCard)->addWidget(remove);
 
-    auto* status = textLabel(valid ? QStringLiteral("Томá читаются из ОС; пользовательские записи сохраняются локально.")
+    auto* status = textLabel(valid ? QStringLiteral("Тома читаются из ОС; пользовательские записи сохраняются локально.")
                                   : error);
     status->setObjectName(QStringLiteral("unify-status"));
     column->addWidget(status);
@@ -1413,9 +1222,9 @@ void buildUnify(QVBoxLayout* layout, QWidget* owner)
         return;
     }
 
-    auto render = [&store, registered]() {
+    auto render = [state, registered]() {
         registered->setRowCount(0);
-        for (const QJsonValue& value : store.value(QStringLiteral("devices")).toArray()) {
+        for (const QJsonValue& value : state->store.value(QStringLiteral("devices")).toArray()) {
             if (!value.isObject()) continue;
             const QJsonObject device = value.toObject();
             const int row = registered->rowCount();
@@ -1428,13 +1237,13 @@ void buildUnify(QVBoxLayout* layout, QWidget* owner)
     };
 
     QObject::connect(add, &QPushButton::clicked, owner,
-                     [&store, name, kind, note, status, render]() mutable {
+                     [state, name, kind, note, status, render]() {
         const QString deviceName = name->text().trimmed();
         if (deviceName.isEmpty()) {
             setStatus(status, QStringLiteral("Введите название устройства."));
             return;
         }
-        QJsonArray devices = store.value(QStringLiteral("devices")).toArray();
+        QJsonArray devices = state->store.value(QStringLiteral("devices")).toArray();
         if (devices.size() >= 300) {
             setStatus(status, QStringLiteral("Достигнут предел в 300 записей."));
             return;
@@ -1446,9 +1255,9 @@ void buildUnify(QVBoxLayout* layout, QWidget* owner)
             {QStringLiteral("note"), note->text().trimmed()},
             {QStringLiteral("registered_at"), QDateTime::currentDateTimeUtc().toString(Qt::ISODate)}
         });
-        store.insert(QStringLiteral("devices"), devices);
+        state->store.insert(QStringLiteral("devices"), devices);
         QString saveError;
-        if (!saveStore(QStringLiteral("unify.json"), store, &saveError)) {
+        if (!saveStore(QStringLiteral("unify.json"), state->store, &saveError)) {
             setStatus(status, saveError);
             return;
         }
@@ -1459,17 +1268,17 @@ void buildUnify(QVBoxLayout* layout, QWidget* owner)
     });
 
     QObject::connect(remove, &QPushButton::clicked, owner,
-                     [&store, registered, status, render]() mutable {
+                     [state, registered, status, render]() {
         const int row = registered->currentRow();
         if (row < 0 || !registered->item(row, 0)) return;
         const QString id = registered->item(row, 0)->data(Qt::UserRole).toString();
         QJsonArray retained;
-        for (const QJsonValue& value : store.value(QStringLiteral("devices")).toArray()) {
+        for (const QJsonValue& value : state->store.value(QStringLiteral("devices")).toArray()) {
             if (value.toObject().value(QStringLiteral("id")).toString() != id) retained.append(value);
         }
-        store.insert(QStringLiteral("devices"), retained);
+        state->store.insert(QStringLiteral("devices"), retained);
         QString saveError;
-        if (!saveStore(QStringLiteral("unify.json"), store, &saveError)) {
+        if (!saveStore(QStringLiteral("unify.json"), state->store, &saveError)) {
             setStatus(status, saveError);
             return;
         }
