@@ -4,6 +4,7 @@
 #include "reaper/token_catalog.h"
 #include "reaper/capability_suite.h"
 #include "reaper/host.h"
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,7 +29,12 @@ static void usage(FILE *f) {
       "  --tokens            Print lexical tokens\n"
       "  --ast-json          Parse one expression and print deterministic AST JSON\n"
       "  --capabilities      List the native capability registry\n"
-      "  --capability NAME   Inspect one native capability module\n",REAPER_VERSION);
+      "  --capability NAME   Inspect one native capability module\n"
+      "  --host-api-version  Show native Host API version\n"
+      "  --path-info PATH    Inspect a local filesystem path\n"
+      "  --sha256 PATH       Calculate a file SHA-256 digest\n"
+      "  --inspect-executable PATH  Inspect a PE or ELF header\n"
+      "  --find-program NAME Find a program on PATH\n",REAPER_VERSION);
 }
 int main(int argc,char **argv) {
     int dump=0,ast_json=0,catalog_dump=0,capability_dump=0;
@@ -65,17 +71,17 @@ int main(int argc,char **argv) {
             usage(stderr);return 2;
         }
         if(host_api_version){
-            printf("Reaper Host API v%u (native C17)\\n",reaper_host_api_version());
+            printf("Reaper Host API v%u (native C17)\n",reaper_host_api_version());
             return 0;
         }
         if(strcmp(host_action,"--path-info")==0){
             ReaperHostFileInfo info;
             ReaperHostStatus status=reaper_host_path_info(host_value,&info,&host_error);
             if(status!=REAPER_HOST_OK){
-                fprintf(stderr,"reaper-c: %s: %s\\n",reaper_host_status_name(status),host_error.message);
+                fprintf(stderr,"reaper-c: %s: %s\n",reaper_host_status_name(status),host_error.message);
                 return 1;
             }
-            printf("exists=%s\\nfile=%s\\ndirectory=%s\\nsymlink=%s\\nexecutable=%s\\nsize=%" PRIu64 "\\n",
+            printf("exists=%s\nfile=%s\ndirectory=%s\nsymlink=%s\nexecutable=%s\nsize=%" PRIu64 "\n",
                 info.exists?"true":"false",info.is_regular_file?"true":"false",
                 info.is_directory?"true":"false",info.is_symlink?"true":"false",
                 info.executable?"true":"false",info.size_bytes);
@@ -85,7 +91,7 @@ int main(int argc,char **argv) {
             char digest[65];
             ReaperHostStatus status=reaper_host_sha256_file(host_value,digest,&host_error);
             if(status!=REAPER_HOST_OK){
-                fprintf(stderr,"reaper-c: %s: %s\\n",reaper_host_status_name(status),host_error.message);
+                fprintf(stderr,"reaper-c: %s: %s\n",reaper_host_status_name(status),host_error.message);
                 return 1;
             }
             puts(digest);
@@ -95,10 +101,10 @@ int main(int argc,char **argv) {
             ReaperHostBinaryInfo info;
             ReaperHostStatus status=reaper_host_inspect_executable(host_value,&info,&host_error);
             if(status!=REAPER_HOST_OK){
-                fprintf(stderr,"reaper-c: %s: %s\\n",reaper_host_status_name(status),host_error.message);
+                fprintf(stderr,"reaper-c: %s: %s\n",reaper_host_status_name(status),host_error.message);
                 return 1;
             }
-            printf("format=%s\\narchitecture=%s\\nmachine=%u\\nsize=%" PRIu64 "\\nexecutable=%s\\nsha256=%s\\n",
+            printf("format=%s\narchitecture=%s\nmachine=%u\nsize=%" PRIu64 "\nexecutable=%s\nsha256=%s\n",
                 reaper_host_binary_format_name(info.format),
                 reaper_host_architecture_name(info.architecture),
                 info.machine,info.file_size_bytes,
@@ -109,7 +115,7 @@ int main(int argc,char **argv) {
             char executable[REAPER_HOST_PATH_MAX];
             ReaperHostStatus status=reaper_host_find_program(host_value,executable,sizeof executable,&host_error);
             if(status!=REAPER_HOST_OK){
-                fprintf(stderr,"reaper-c: %s: %s\\n",reaper_host_status_name(status),host_error.message);
+                fprintf(stderr,"reaper-c: %s: %s\n",reaper_host_status_name(status),host_error.message);
                 return 1;
             }
             puts(executable);
@@ -149,16 +155,16 @@ int main(int argc,char **argv) {
     }
     if(catalog_dump||catalog_lookup){
         if(path||dump||ast_json||(catalog_dump&&catalog_lookup)){usage(stderr);return 2;}
-        if(!reaper_token_catalog_validate()){fprintf(stderr,"reaper-c: token catalogue integrity failure\\n");return 1;}
+        if(!reaper_token_catalog_validate()){fprintf(stderr,"reaper-c: token catalogue integrity failure\n");return 1;}
         if(catalog_lookup){
             const ReaperCatalogEntry *entry=reaper_token_catalog_lookup(catalog_lookup);
-            if(!entry){fprintf(stderr,"reaper-c: unknown catalogue token %s\\n",catalog_lookup);return 1;}
-            printf("%03zu\\t%s\\t%s\\t%s\\n",entry->ordinal,entry->lexeme,entry->group,entry->name);
+            if(!entry){fprintf(stderr,"reaper-c: unknown catalogue token %s\n",catalog_lookup);return 1;}
+            printf("%03zu\\t%s\\t%s\\t%s\n",entry->ordinal,entry->lexeme,entry->group,entry->name);
             return 0;
         }
         for(size_t i=0;i<reaper_token_catalog_count();++i){
             const ReaperCatalogEntry *entry=reaper_token_catalog_at(i);
-            printf("%03zu\\t%s\\t%s\\t%s\\n",entry->ordinal,entry->lexeme,entry->group,entry->name);
+            printf("%03zu\\t%s\\t%s\\t%s\n",entry->ordinal,entry->lexeme,entry->group,entry->name);
         }
         return 0;
     }
