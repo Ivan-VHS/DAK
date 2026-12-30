@@ -8,6 +8,7 @@ import "DAK/services/dispatch.rpr" as dispatch_service
 import "DAK/services/supervisor.rpr" as supervisor_service
 import "DAK/system/sovereign_fabric.rpr" as sovereign_fabric
 import "DAK/kernel/sam_accounting.rpr" as sam_accounting
+import "DAK/kernel/sovereign_kernel.rpr" as sovereign_kernel
 import "applications/runtime.rpr" as application_runtime
 import "applications/workflows.rpr" as application_workflows
 import "DAK/userland/system_programs.rpr" as system_programs
@@ -71,6 +72,7 @@ export craft composition_plan_valid(plan) {
 
 export craft owned_contracts_valid() {
     when not sam_accounting["contracts_valid"]() { yield false }
+    when not sovereign_kernel["contracts_valid"]() { yield false }
     make sample_unit := ["mora", "session", "desktop", 0, 1000]
     make sample_job := ["mora-start", 2, 100, 128, "desktop.session", "pending"]
     when not init_service["unit_valid"](sample_unit) { yield false }
