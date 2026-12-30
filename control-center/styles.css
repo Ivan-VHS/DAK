@@ -234,27 +234,54 @@ main { scroll-margin-top:88px; }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } }
 
 
-
-/* Mora mobile navigation — native workspace routes, not external links. */
-.mobile-dock{display:none}
-@media(max-width:760px){
-  .main-column{min-width:0;min-height:100dvh}
-  .screen{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-  .mobile-dock{
-    position:fixed;z-index:95;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px;
-    border:1px solid rgba(255,255,255,.14);border-radius:20px;
-    background:color-mix(in srgb,var(--surface,#141414) 90%,transparent);
-    box-shadow:0 18px 52px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.07);
-    -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);
-  }
-  .mobile-dock a{
-    min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    border:1px solid transparent;border-radius:13px;background:transparent;color:var(--muted,#bbb);
-    text-decoration:none;font:9px var(--mono,monospace);letter-spacing:.04em;cursor:pointer;
-  }
-  .mobile-dock a span:first-child{font:17px/1 var(--ui,Arial,sans-serif);color:var(--yellow,#ffe600)}
-  .mobile-dock a:hover,.mobile-dock a:focus-visible{
-    color:var(--ink,#fff);background:rgba(255,230,0,.09);border-color:rgba(255,230,0,.26)
-  }
+/* IVHS Product Palette v2 — DAK / Signal Modern. Generated semantic adapter. */
+:root,[data-product-theme="dark"] {
+  color-scheme:dark;
+  --ivhs-page:#080A0C;
+  --ivhs-surface:#11161A;
+  --ivhs-elevated:#1B2226;
+  --ivhs-text:#F4F6F3;
+  --ivhs-secondary:#D8DFDA;
+  --ivhs-muted:#A2ABA4;
+  --ivhs-border:#414B4D;
+  --ivhs-accent:#FFD84D;
+  --ivhs-accent-hover:#FFE78A;
+  --ivhs-on-accent:#080A0C;
+  --ivhs-selection:#3D3518;
+  --ivhs-focus:#FFE78A;
+  --ivhs-success:#A1B98D;
+  --ivhs-warning:#E6C66B;
+  --ivhs-danger:#C86D60;
+  --ivhs-info:#9CB9CB;
+  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:14px;--ivhs-radius-panel:18px;--ivhs-radius-window:22px;
+  --ivhs-focus-width:2px;--ivhs-target-min:44px;--ivhs-motion-fast:110ms;--ivhs-motion-standard:180ms;
 }
+[data-product-theme="light"] {
+  color-scheme:light;
+  --ivhs-page:#FCFBF7;
+  --ivhs-surface:#FFFFFF;
+  --ivhs-elevated:#F2F2F0;
+  --ivhs-text:#0A0A0A;
+  --ivhs-secondary:#2E2E2E;
+  --ivhs-muted:#4A4A4A;
+  --ivhs-border:#D4D4D4;
+  --ivhs-accent:#8F6500;
+  --ivhs-accent-hover:#705000;
+  --ivhs-on-accent:#FFFFFF;
+  --ivhs-selection:#FFF9B0;
+  --ivhs-focus:#285B87;
+  --ivhs-success:#2F6843;
+  --ivhs-warning:#8F6500;
+  --ivhs-danger:#8F252F;
+  --ivhs-info:#285B87;
+  --ivhs-space-unit:4px;--ivhs-radius-control:8px;--ivhs-radius-card:14px;--ivhs-radius-panel:18px;--ivhs-radius-window:22px;
+  --ivhs-focus-width:2px;--ivhs-target-min:44px;--ivhs-motion-fast:110ms;--ivhs-motion-standard:180ms;
+}
+:focus-visible{outline:var(--ivhs-focus-width) solid var(--ivhs-focus);outline-offset:2px}
+::selection{background:var(--ivhs-selection);color:var(--ivhs-text)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Product-wide control-center bindings. */
+body,.app-shell,.shell{background:var(--ivhs-page);color:var(--ivhs-text)}
+.panel,.card,.surface,.sidebar{border-color:var(--ivhs-border)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline-color:var(--ivhs-focus)}

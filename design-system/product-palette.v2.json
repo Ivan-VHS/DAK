@@ -1,0 +1,61 @@
+{
+  "schema": "ivhs.product-palette.v2",
+  "version": "2.0.0",
+  "product": "DAK",
+  "product_id": "dak",
+  "direction": "Signal Modern",
+  "default_appearance": "dark",
+  "semantic": {
+    "dark": {
+      "page": "#080A0C",
+      "surface": "#11161A",
+      "elevated": "#1B2226",
+      "text": "#F4F6F3",
+      "secondary": "#D8DFDA",
+      "muted": "#A2ABA4",
+      "border": "#414B4D",
+      "accent": "#FFD84D",
+      "accentHover": "#FFE78A",
+      "onAccent": "#080A0C",
+      "selection": "#3D3518",
+      "focus": "#FFE78A",
+      "success": "#A1B98D",
+      "warning": "#E6C66B",
+      "danger": "#C86D60",
+      "info": "#9CB9CB"
+    },
+    "light": {
+      "page": "#FCFBF7",
+      "surface": "#FFFFFF",
+      "elevated": "#F2F2F0",
+      "text": "#0A0A0A",
+      "secondary": "#2E2E2E",
+      "muted": "#4A4A4A",
+      "border": "#D4D4D4",
+      "accent": "#8F6500",
+      "accentHover": "#705000",
+      "onAccent": "#FFFFFF",
+      "selection": "#FFF9B0",
+      "focus": "#285B87",
+      "success": "#2F6843",
+      "warning": "#8F6500",
+      "danger": "#8F252F",
+      "info": "#285B87"
+    }
+  },
+  "geometry": {
+    "space_unit_px": 4,
+    "minimum_target_px": 44,
+    "focus_ring_px": 2,
+    "radius_control_px": 8,
+    "radius_card_px": 14,
+    "radius_panel_px": 18,
+    "radius_window_px": 22
+  },
+  "rules": [
+    "Product accents are reserved for actions, selection and identity signals.",
+    "Status meaning must also be communicated by text or icon.",
+    "Do not recolor user content, measurements, waveforms or evidence.",
+    "Use dark ink on bright accents and verify contrast for all text pairs."
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": "mora.theme.v1",
-  "name": "Mora Unified · Noir, White and Signal Yellow",
-  "version": 3,
+  "name": "DAK Mora — Signal Modern",
+  "version": 7,
   "palettes": {
     "DAK": {
       "page": "#080A0C",
@@ -10,19 +10,39 @@
       "text": "#F4F6F3",
       "secondary": "#D8DFDA",
       "muted": "#A2ABA4",
+      "border": "#414B4D",
+      "accent": "#FFD84D",
+      "accentHover": "#FFE78A",
+      "onAccent": "#080A0C",
+      "selection": "#3D3518",
+      "focus": "#FFE78A",
+      "success": "#A1B98D",
+      "warning": "#E6C66B",
+      "danger": "#C86D60",
+      "info": "#9CB9CB",
       "brand": "#FFD84D",
       "brandHover": "#FFE78A",
       "onBrand": "#080A0C",
       "secondaryAccent": "#2A2B21",
-      "onSecondaryAccent": "#F4F6F3",
-      "border": "#414B4D",
-      "selection": "#3D3518",
-      "danger": "#C86D60",
-      "onDanger": "#FFFFFF",
-      "warning": "#E6C66B",
-      "success": "#A1B98D",
-      "info": "#9CB9CB",
-      "focus": "#FFE78A"
+      "onSecondaryAccent": "#F4F6F3"
+    },
+    "light": {
+      "page": "#FCFBF7",
+      "surface": "#FFFFFF",
+      "elevated": "#F2F2F0",
+      "text": "#0A0A0A",
+      "secondary": "#2E2E2E",
+      "muted": "#4A4A4A",
+      "border": "#D4D4D4",
+      "accent": "#8F6500",
+      "accentHover": "#705000",
+      "onAccent": "#FFFFFF",
+      "selection": "#FFF9B0",
+      "focus": "#285B87",
+      "success": "#2F6843",
+      "warning": "#8F6500",
+      "danger": "#8F252F",
+      "info": "#285B87"
     }
   },
   "shape": {
@@ -61,6 +81,6 @@
   "appearance": {
     "id": "signal-modern",
     "name": "Signal Modern",
-    "description": "Unified graphite workspace with signal-yellow accents, studio depth, a fine engineering grid and restrained waveform detail."
+    "description": "Unified DAK graphite workspace with a warm signal-yellow accent, studio depth and restrained engineering detail."
   }
 }
