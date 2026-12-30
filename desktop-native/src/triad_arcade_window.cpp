@@ -448,6 +448,12 @@ void TriadArcadeWindow::drawWorld(QPainter &painter) const
     painter.setBrush(ink(18, 31, 48, 245));
     painter.setPen(QPen(ink(255, 244, 188, 180), 1.0));
     painter.drawRoundedRect(QRectF(-17, -35, 34, 25), 8, 8);
+    if (state_.nitroTicks > 0U) {
+        drawGlow(painter, QPointF(0, 45), 11, ink(255, 212, 0, 130), 4);
+        painter.setPen(QPen(ink(255, 231, 130, 220), 4.0, Qt::SolidLine, Qt::RoundCap));
+        painter.drawLine(QPointF(-13, 31), QPointF(-17, 62));
+        painter.drawLine(QPointF(13, 31), QPointF(17, 62));
+    }
     painter.restore();
 
     // CIRCUS: the high wire, rings and performer stay visible over the road.
@@ -500,20 +506,39 @@ void TriadArcadeWindow::drawWorld(QPainter &painter) const
              12, ink(255, 226, 134), Qt::AlignCenter, QFont::Bold);
 
     // Three independent clear lamps, one shared checkpoint and one shared life pool.
+    const int displaySpeed = static_cast<int>(state_.speed)
+        + (state_.nitroTicks > 0U ? 4 : 0);
+    QString orbitLabel = QStringLiteral("ORBIT  /  TARGET CLEAR");
+    if (state_.orbitTargetActive) {
+        orbitLabel = state_.orbitTargetHealth > 1U
+            ? QStringLiteral("ORBIT  /  BOSS CORE ×%1").arg(state_.orbitTargetHealth)
+            : QStringLiteral("ORBIT  /  METEOR LOCK");
+    }
     const std::array<QString, 3> names{
-        QStringLiteral("ORBIT / RADIAL"), QStringLiteral("ROAD / DRIFT"),
-        QStringLiteral("CIRCUS / FLIP")};
+        orbitLabel,
+        QStringLiteral("ROAD  /  %1 KM/H  ·  NITRO %2%").arg(displaySpeed).arg(state_.nitroCharge),
+        QStringLiteral("CIRCUS  /  GRAVITY %1").arg(state_.gravity < 0 ? QStringLiteral("UP") : QStringLiteral("DOWN"))};
     const std::array<std::uint8_t, 3> masks{
         dak::games::triad::kOrbitMask, dak::games::triad::kRoadMask,
         dak::games::triad::kCircusMask};
     for (std::size_t index = 0; index < masks.size(); ++index) {
-        const qreal x = 170.0 + static_cast<qreal>(index) * 440.0;
+        const qreal x = 60.0 + static_cast<qreal>(index) * 500.0;
         const bool clean = (state_.lastCleanMask & masks[index]) != 0U;
         const bool hit = (state_.lastHitMask & masks[index]) != 0U;
         const QColor status = clean ? ink(255, 212, 0, 235)
-            : (hit ? ink(245, 112, 92, 230) : ink(210, 218, 232, 100));
-        drawPill(painter, QRectF(x, 753, 250, 34), names[index],
-                 ink(9, 11, 17, 185), status);
+            : (hit ? ink(245, 112, 92, 230) : ink(226, 231, 241, 175));
+        drawPill(painter, QRectF(x, 753, 450, 34), names[index],
+                 ink(9, 11, 17, 210), status);
+    }
+
+    if (state_.shieldTicks > 0U) {
+        const std::array<QPointF, 3> shieldCenters{
+            orbitCenter, QPointF(800, 720), performer};
+        for (const QPointF &center : shieldCenters) {
+            painter.setPen(QPen(ink(255, 230, 140, 105), 1.6, Qt::DashLine));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawEllipse(center, 54.0, 54.0);
+        }
     }
 
     if (state_.pulseFlashTicks > 0) {
@@ -583,6 +608,12 @@ void TriadArcadeWindow::drawHud(QPainter &painter) const
                  life < state_.lives ? ink(255, 227, 134) : ink(120, 124, 136),
                  Qt::AlignCenter, QFont::Bold);
     }
+    const int shieldSeconds = (static_cast<int>(state_.shieldTicks) + 59) / 60;
+    drawText(painter, QRectF(1360, 118, 165, 18),
+             shieldSeconds > 0 ? QStringLiteral("SHIELD  %1s").arg(shieldSeconds)
+                               : QStringLiteral("SHIELD  OFF"),
+             10, shieldSeconds > 0 ? ink(255, 224, 132) : ink(145, 151, 165),
+             Qt::AlignRight, QFont::Bold);
 
     drawGlassPanel(painter, QRectF(474, 794, 652, 78), 22,
                    ink(255, 212, 0, 150));
