@@ -38,7 +38,9 @@ class DakBrowserLiveContractTests(unittest.TestCase):
         self.assertIn("-DDAK_BUILD_BROWSER=ON", hook)
         self.assertIn("-DCMAKE_INSTALL_PREFIX=/usr", hook)
         self.assertIn("--target dak-browser", hook)
-        self.assertIn('cmake --install "$BROWSER_BUILD"', hook)
+        self.assertIn('cmake --install "$BROWSER_BUILD" --component Browser', hook)
+        cmake = read_text("desktop-native/CMakeLists.txt")
+        self.assertIn("install(TARGETS dak-browser RUNTIME DESTINATION bin COMPONENT Browser)", cmake)
         self.assertIn("[ ! -x /usr/bin/dak-browser ]", hook)
         self.assertIn("/usr/share/applications/dak-browser.desktop", hook)
 
