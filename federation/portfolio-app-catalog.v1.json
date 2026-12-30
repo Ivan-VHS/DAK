@@ -1,0 +1,259 @@
+{
+  "schema": "dak.mora.portfolio-catalog.v1",
+  "version": 1,
+  "host": "Ivan-VHS/DAK",
+  "source_registry": "federation/repositories.v5.json",
+  "source_root": "source-portfolio",
+  "repository_count": 11,
+  "observed_at": "2026-12-30",
+  "policy": {
+    "source_of_truth": "pinned-upstream-commit",
+    "source_loading": "local-source-snapshot-only",
+    "remote_content_loading": false,
+    "automatic_build": false,
+    "automatic_process_launch": false,
+    "auto_execute": false,
+    "native_launch": "separate-allowlisted-user-confirmed-adapter-required",
+    "kernel_integration": "not-implied-by-source-presence"
+  },
+  "workbenches": [
+    {
+      "id": "pytyliki",
+      "name": "Pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "category": "hardware",
+      "role": "Processor discovery, bounded benchmarks and read-only host diagnostics.",
+      "source_path": "source-portfolio/Pytyliki",
+      "source_revision": "b394cd8aa6785a05654b7e863e66af31475ce205",
+      "object_format": "sha1",
+      "license": "MIT",
+      "runtime_boundary": "Read-only user-space hardware evidence.",
+      "build_system": "CMake / C11",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "reaper",
+      "name": "Reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "category": "development",
+      "role": "Canonical programming language, compiler, runtime and automation authoring.",
+      "source_path": "source-portfolio/Reaper",
+      "source_revision": "5c2c7ccacacec7b38492fc9d293fef7d9116b1d1",
+      "object_format": "sha1",
+      "license": "Apache-2.0",
+      "runtime_boundary": "User-space language and developer tooling; not a freestanding kernel compiler.",
+      "build_system": "CMake / C17 plus Python reference runtime",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "oplague",
+      "name": "OPlague",
+      "repository": "Ivan-VHS/OPlague",
+      "category": "hardware",
+      "role": "Device inventory, driver-package inspection and compatibility evidence.",
+      "source_path": "source-portfolio/OPlague",
+      "source_revision": "824c64d02a8f73e645d2dadf103e92edb87a8f45",
+      "object_format": "sha1",
+      "license": "Apache-2.0",
+      "runtime_boundary": "Read-only user-space inspection by default; no implicit driver installation or hardware mutation.",
+      "build_system": "Python 3.10+ / Tkinter; Rust native workspace",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "ventusample",
+      "name": "VentuSample",
+      "repository": "Ivan-VHS/VentuSample",
+      "category": "creative-media",
+      "role": "The portfolio's sole audio production, sample-generation and DSP engine.",
+      "source_path": "source-portfolio/VentuSample",
+      "source_revision": "d279f798ded2fac81fe26c0710a5e0cb2a3bdcbe",
+      "object_format": "sha1",
+      "license": "Apache-2.0",
+      "runtime_boundary": "User-space audio/DSP, offline-by-default; not a kernel audio driver.",
+      "build_system": "CMake / C++20; optional Qt 6 and .NET 10",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "kaskad",
+      "name": "Kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "category": "research",
+      "role": "Exact arithmetic and independent mathematical research corpus.",
+      "source_path": "source-portfolio/Kaskad",
+      "source_revision": "e7f34254d5287b3caec9f2f798245be010cb1434",
+      "object_format": "sha1",
+      "license": "Apache-2.0",
+      "runtime_boundary": "User-space research tools; mathematical claims retain explicit proof status.",
+      "build_system": "Python 3.11+ / CMake / C11 / C++",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "sam",
+      "name": "SAM",
+      "repository": "Ivan-VHS/SAM",
+      "category": "engineering-delivery",
+      "role": "Repository policy, pull-request eligibility, merge queues and audit reconciliation.",
+      "source_path": "source-portfolio/SAM",
+      "source_revision": "ad633168a6cca6db5b879f40ed88d2e102f6dc8b22ae40aad4f2af8ec96dfed0",
+      "object_format": "sha256",
+      "license": "Apache-2.0",
+      "runtime_boundary": "Host-side user-space GitHub integration; never bypasses repository rules or required checks.",
+      "build_system": ".NET 10",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "potreby",
+      "name": "Potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "category": "games",
+      "role": "Native fighting game with deterministic eight-slot round planning.",
+      "source_path": "source-portfolio/Potreby",
+      "source_revision": "cae1472da7eb1cf46252aa920f46c9a7777c8917ee27315303814b2e68815997",
+      "object_format": "sha256",
+      "license": "Apache-2.0",
+      "runtime_boundary": "Unprivileged user-space game; explicit launch via Illidia; not a kernel module.",
+      "build_system": "C++20 / CMake / Win32 or X11",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "dind",
+      "name": "DIND",
+      "repository": "Ivan-VHS/DIND",
+      "category": "creative-media",
+      "role": "Video and animation production projects, timeline, motion and delivery planning.",
+      "source_path": "source-portfolio/DIND",
+      "source_revision": "31bb49bf5e7c868d9e89d7f21f958374198c0b3ba06741bc26aed5f95242ae66",
+      "object_format": "sha256",
+      "license": "Apache-2.0",
+      "runtime_boundary": "User-space production planner; provider execution requires a separately approved host adapter.",
+      "build_system": "Reaper / .rpr modules with Python support tooling",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "noi",
+      "name": "Noi",
+      "repository": "Ivan-VHS/Noi",
+      "category": "creative-media",
+      "role": "Offline media playback, frame review, optics and look-development.",
+      "source_path": "source-portfolio/Noi",
+      "source_revision": "5cf59703bc678d94895c1dc0f975798d4785ab8ab73075089ea3e8365e902e28",
+      "object_format": "sha256",
+      "license": "MIT",
+      "runtime_boundary": "User-space media workstation; external AI inference is not assumed or bundled.",
+      "build_system": "Python 3.10+ / FFmpeg; optional C++20 helpers",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "kungen",
+      "name": "Kungen",
+      "repository": "Ivan-VHS/Kungen",
+      "category": "learning",
+      "role": "Authored martial-arts curriculum, lesson progression and handbook publishing.",
+      "source_path": "source-portfolio/Kungen",
+      "source_revision": "67cc71e46d350c38ddf2e2887b72f45a219f15bdfbdd822efe25dfb5e9d369b7",
+      "object_format": "sha256",
+      "license": "Apache-2.0",
+      "runtime_boundary": "User-space educational handbook and documentation site; no OS privilege or execution authority.",
+      "build_system": "Python 3.11+ / MkDocs Material",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    },
+    {
+      "id": "builder-upt",
+      "name": "Builder-UPT",
+      "repository": "Ivan-VHS/Builder-UPT",
+      "category": "engineering-delivery",
+      "role": "Manifest-driven build planning, explicitly confirmed execution and packaging.",
+      "source_path": "source-portfolio/Builder-UPT",
+      "source_revision": "ec685f22f70135575adaefb7f93b6b576683937e6a5ab2308ff0c9aee29a6985",
+      "object_format": "sha256",
+      "license": "MIT",
+      "runtime_boundary": "User-space build tool; commands require explicit operator confirmation and run with user permissions.",
+      "build_system": "Python 3.11+; optional PyInstaller",
+      "maturity": "source_snapshot_planned",
+      "native_process_launch": false,
+      "auto_execute": false
+    }
+  ],
+  "families": [
+    {
+      "id": "hardware-device-workbench",
+      "name": "Hardware & Device Workbench",
+      "members": [
+        "pytyliki",
+        "oplague"
+      ],
+      "composition": "one operator-facing workbench; processor measurement and device/driver evidence retain separate owners"
+    },
+    {
+      "id": "creative-media-studio",
+      "name": "Creative Media Studio",
+      "members": [
+        "reaper",
+        "dind",
+        "noi",
+        "ventusample"
+      ],
+      "composition": "DIND owns project/timeline; Noi owns playback/review/look-development; VentuSample owns all audio/DSP; Reaper is the canonical automation language"
+    },
+    {
+      "id": "engineering-delivery",
+      "name": "Engineering & Delivery",
+      "members": [
+        "reaper",
+        "builder-upt",
+        "sam"
+      ],
+      "composition": "Reaper authors automation; Builder-UPT plans confirmed builds; SAM evaluates delivery/merge policy"
+    },
+    {
+      "id": "combat-instruction",
+      "name": "Combat & Instruction",
+      "members": [
+        "potreby",
+        "kungen"
+      ],
+      "composition": "Potreby retains game mechanics; Kungen retains authored curriculum and safety qualifications"
+    },
+    {
+      "id": "mathematical-research",
+      "name": "Mathematical Research",
+      "members": [
+        "kaskad"
+      ],
+      "composition": "Kaskad remains independent; other projects consume bounded evidence only"
+    }
+  ],
+  "integration_contracts": {
+    "portfolio_map": "federation/portfolio-integration-map.v1.json",
+    "dind_noi_bridge": "federation/bridges/dind-noi-review-bridge.v1.json",
+    "dind_repository_mesh": "federation/dind-repository-mesh.v1.json"
+  },
+  "invariants": [
+    "Every domain has one canonical owner.",
+    "VentuSample is the only audio/DSP owner.",
+    "DAK kernel and user-space app layers remain separate.",
+    "Source snapshots are never automatically built or executed.",
+    "Unknown or missing native capabilities fail closed.",
+    "Potreby's eight-slot Hand/Foot/Guard round-planning mechanic is unchanged."
+  ]
+}

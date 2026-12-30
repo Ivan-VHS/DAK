@@ -1,0 +1,68 @@
+{
+  "schema": "dind.noi-review-bridge.v1",
+  "version": "1.0.0",
+  "consumer": "Ivan-VHS/DIND",
+  "provider": "Ivan-VHS/Noi",
+  "ownership": {
+    "dind": [
+      "project identity and media references",
+      "editorial state and timeline",
+      "render-job lifecycle and delivery policy"
+    ],
+    "noi": [
+      "offline playback and decode path",
+      "frame and motion review",
+      "look-development and optical profiles",
+      "scale and temporal-quality planning"
+    ]
+  },
+  "source_contracts": [
+    "Noi/noi_pipeline_contract.v1.json",
+    "Noi/reaper/noi_dind_bridge.rpr",
+    "Noi/integrations/studio_fabric_contract.v1.json"
+  ],
+  "planning_inputs": {
+    "media": [
+      "resolution"
+    ],
+    "preferences": [
+      "ai_scale_requested",
+      "target_resolution",
+      "safe_scaler"
+    ],
+    "host": [
+      "ai_video_scale_v1"
+    ]
+  },
+  "planned_scale_result_fields": [
+    "mode",
+    "protocol",
+    "source_resolution",
+    "target_resolution",
+    "temporal_consistency",
+    "approval_required",
+    "scaler",
+    "ai_inference_executed"
+  ],
+  "scale_protocol": "noi.ai-scale.v1",
+  "temporal_quality_contract": {
+    "required_fields": [
+      "frame_count",
+      "fps",
+      "decode_integrity",
+      "missing_frames",
+      "temporal_flicker",
+      "scene_cut_guard"
+    ],
+    "publish_policy": "hold-on-review-or-reject",
+    "provider_execution": "external-host-only"
+  },
+  "safety_and_truth": [
+    "A generated plan is not a rendered or enhanced media artifact.",
+    "ai_inference_executed=false must remain explicit on the fallback path.",
+    "A declared host capability is not proof that a provider is installed or healthy.",
+    "Provider execution requires an explicitly configured and authorized host adapter."
+  ],
+  "maturity": "source_contract_registered",
+  "runtime_connected": false
+}

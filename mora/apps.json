@@ -621,6 +621,16 @@
     "primary_application": "dak-system",
     "top_level_applications": 1,
     "module_catalog": "mora/system-modules.v1.json",
-    "rule": "All first-party tools and repository workbenches are internal modules; process and privilege boundaries remain explicit."
+    "rule": "All first-party tools and repository workbenches are internal modules; process and privilege boundaries remain explicit.",
+    "portfolio_catalog": "federation/portfolio-app-catalog.v1.json",
+    "source_registry": "federation/repositories.v5.json"
+  },
+  "portfolio_catalog": {
+    "schema": "dak.mora.portfolio-catalog.v1",
+    "source": "federation/portfolio-app-catalog.v1.json",
+    "source_registry": "federation/repositories.v5.json",
+    "workbench_registry": "federation/mora-workbenches.v1.json",
+    "external_workbench_registry": "federation/mora-external-workbenches.v1.json",
+    "policy": "read-only-catalog; source-presence-does-not-grant-process-launch-or-execution"
   }
 }

@@ -15,14 +15,15 @@ class SourcePortfolioTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.registry = json.loads(
-            (ROOT / "federation" / "repositories.v4.json").read_text(encoding="utf-8")
+            (ROOT / "federation" / "repositories.v5.json").read_text(encoding="utf-8")
         )
 
-    def test_registry_has_all_eight_sources_and_excludes_kungen(self):
+    def test_registry_has_all_eleven_current_sources(self):
         self.assertEqual(validate_manifest(self.registry), [])
         ids = {item["id"] for item in self.registry["repositories"]}
         self.assertEqual(ids, set(EXPECTED))
-        self.assertNotIn("kungen", ids)
+        self.assertEqual(len(ids), 11)
+        self.assertTrue({"noi", "kungen", "builder-upt"}.issubset(ids))
 
     def test_sha1_and_sha256_sources_have_distinct_valid_formats(self):
         for item in self.registry["repositories"]:
@@ -68,12 +69,14 @@ class SourcePortfolioTests(unittest.TestCase):
             self.assertEqual(inventory["hidden_files"], 2)
             self.assertEqual(inventory["tracked_bytes"], len("hiddenconfigreadme"))
 
-    def test_kungen_cannot_be_added_to_the_exact_portfolio(self):
-        altered = copy.deepcopy(self.registry)
-        kungen = copy.deepcopy(altered["repositories"][0])
-        kungen["id"] = "kungen"
-        altered["repositories"].append(kungen)
-        self.assertTrue(any("exactly 8" in error for error in validate_manifest(altered)))
+    def test_new_workbenches_keep_their_independent_licenses(self):
+        by_id = {item["id"]: item for item in self.registry["repositories"]}
+        self.assertEqual(by_id["noi"]["license"], "MIT")
+        self.assertEqual(by_id["kungen"]["license"], "Apache-2.0")
+        self.assertEqual(by_id["builder-upt"]["license"], "MIT")
+        self.assertEqual(by_id["noi"]["object_format"], "sha256")
+        self.assertEqual(by_id["kungen"]["object_format"], "sha256")
+        self.assertEqual(by_id["builder-upt"]["object_format"], "sha256")
 
     def test_no_source_is_declared_a_kernel_module(self):
         for item in self.registry["repositories"]:
