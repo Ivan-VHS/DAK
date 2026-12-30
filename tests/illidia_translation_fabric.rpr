@@ -74,7 +74,7 @@ assert(
 )
 assert(
     fabric["thorn_action_decision"](
-        ["FORBIDDEN_SYSCALL", "terminate_session", "critical", 1],
+        ["FORBIDDEN_SYSCALL", "terminate_session", "critical", 1, "immediate"],
         2, false
     )[0] == "report-only",
     "thorn policies cannot pretend to enforce events without a monitor"
@@ -139,3 +139,19 @@ assert(
 assert(contains(fabric["user_control_catalog"](), "--dry-run-materialize"), "dry-run remains an explicit inspection control")
 assert(size(fabric["security_control_catalog"]()) == 6, "security controls carry explicit implementation maturity")
 assert(size(fabric["performance_contract"]()) == 7, "zero-copy, cache, lazy-load and telemetry budgets are registered")
+assert(
+    fabric["thorn_action_decision"](
+        ["MAX_THREADS", "throttle_cpu", "warning", 32, "50%"],
+        64, false
+    )[0] == "report-only",
+    "50-percent CPU quota remains a declarative action until the monitor exists"
+)
+assert(size(fabric["provider_score_model"]()) == 5, "provider scoring dimensions are explicit and not falsely marked integrated")
+assert(size(fabric["threat_catalog"]()) == 4, "the malicious-game, provider, graph and broker threats have mitigations and maturity")
+assert(size(fabric["host_support_notes"]()) == 4, "all four host-family compatibility notes remain represented")
+make override := ["max_vram_mb", "8192", 900, true]
+assert(fabric["pact_override_valid"](override), "debug pact overrides have a bounded lifetime")
+assert(
+    fabric["pact_override_decision"](override, true, true, false)[0] == "unavailable",
+    "pact overrides require an integrated broker to take effect"
+)
