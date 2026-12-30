@@ -583,12 +583,13 @@ void DesktopWindow::buildUi()
     auto *catalogCardTitle = new QLabel(QStringLiteral("Каталог"), catalogCard);
     catalogCardTitle->setObjectName(QStringLiteral("cardTitle"));
     catalogLayout->addWidget(catalogCardTitle);
+    const int totalApps = catalog_.applications().size();
     auto *catalogCount = new QLabel(
-        QStringLiteral("%1 записей в каталоге").arg(catalog_.applications().size()),
-        catalogCard);
+        QStringLiteral("%1 записей в каталоге").arg(totalApps), catalogCard);
     catalogCount->setObjectName(QStringLiteral("mutedText"));
     catalogCount->setWordWrap(true);
     catalogLayout->addWidget(catalogCount);
+
     const QVector<QPair<QString, QString>> groups{
         {QStringLiteral("Система"), QStringLiteral("system")},
         {QStringLiteral("Работа"), QStringLiteral("work")},
@@ -599,21 +600,32 @@ void DesktopWindow::buildUi()
         int count = 0;
         for (const ApplicationInfo &entry : catalog_.applications()) {
             const QString category = entry.category.toCaseFolded();
-            if ((group.second == QStringLiteral("system") &&
-                 (category.contains(QStringLiteral("system")) || category.contains(QStringLiteral("security")))) ||
-                (group.second == QStringLiteral("work") &&
-                 (category.contains(QStringLiteral("product")) || category.contains(QStringLiteral("develop")) ||
-                  category.contains(QStringLiteral("file")) || category.contains(QStringLiteral("note")))) ||
-                (group.second == QStringLiteral("creative") &&
-                 (category.contains(QStringLiteral("audio")) || category.contains(QStringLiteral("photo")) ||
-                  category.contains(QStringLiteral("creative")) || category.contains(QStringLiteral("media")))) ||
-                (group.second == QStringLiteral("play") &&
-                 (category.contains(QStringLiteral("game")) || category.contains(QStringLiteral("gaming"))))) {
+            if ((group.second == QStringLiteral("system")
+                 && (category.contains(QStringLiteral("system"))
+                     || category.contains(QStringLiteral("security"))))
+                || (group.second == QStringLiteral("work")
+                    && (category.contains(QStringLiteral("product"))
+                        || category.contains(QStringLiteral("develop"))
+                        || category.contains(QStringLiteral("file"))
+                        || category.contains(QStringLiteral("note"))))
+                || (group.second == QStringLiteral("creative")
+                    && (category.contains(QStringLiteral("audio"))
+                        || category.contains(QStringLiteral("photo"))
+                        || category.contains(QStringLiteral("creative"))
+                        || category.contains(QStringLiteral("media"))))
+                || (group.second == QStringLiteral("play")
+                    && (category.contains(QStringLiteral("game"))
+                        || category.contains(QStringLiteral("gaming"))))) {
                 ++count;
             }
         }
-        auto *row = new QHBoxLayout;
-        auto *name = new QLabel(group.first, catalogCard);
+
+        auto *row = new QWidget(catalogCard);
+        auto *rowLayout = new QVBoxLayout(row);
+        rowLayout->setContentsMargins(0, 4, 0, 4);
+        rowLayout->setSpacing(4);
+        auto *labels = new QHBoxLayout;
+        auto *name = new QLabel(group.first, row);
         name->setObjectName(QStringLiteral("mutedText"));
         auto *value = new QLabel(QString::number(count), row);
         value->setAlignment(Qt::AlignRight);
@@ -622,7 +634,7 @@ void DesktopWindow::buildUi()
         labels->addWidget(value);
         auto *bar = new QProgressBar(row);
         bar->setObjectName(QStringLiteral("categoryBar"));
-        bar->setRange(0, totalApps);
+        bar->setRange(0, qMax(1, totalApps));
         bar->setValue(count);
         bar->setTextVisible(false);
         rowLayout->addLayout(labels);
@@ -714,9 +726,6 @@ void DesktopWindow::buildUi()
             this, [this](int index) {
                 if (index >= 0) setWorkspace(workspaceSelector_->itemData(index).toString());
             });
-    connect(workspaceSelector_, &QComboBox::currentIndexChanged, this, [this](int index) {
-        if (index >= 0) setWorkspace(workspaceSelector_->itemData(index).toString());
-    });
 
     const QString savedWorkspace = QSettings().value(QStringLiteral("desktop/workspace"), QStringLiteral("home")).toString();
     activeWorkspace_ = savedWorkspace;
