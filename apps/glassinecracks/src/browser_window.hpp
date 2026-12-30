@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QMainWindow>
+#include <QString>
+#include <QUrl>
 #include <QPointer>
 
 class QLineEdit;
