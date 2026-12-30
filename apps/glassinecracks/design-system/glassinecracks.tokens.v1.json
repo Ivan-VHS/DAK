@@ -1,0 +1,66 @@
+{
+  "schema": "ivan-vhs.glassinecracks-tokens.v1",
+  "version": 1,
+  "brand": "Ivan-VHS",
+  "product": "Glassinecracks",
+  "appearance": "light",
+  "surfaces": {
+    "paper": "#F7F7F2",
+    "glass": "#FFFFFF",
+    "raised": "#FCFCF8",
+    "ink": "#141414",
+    "secondary": "#565656",
+    "muted": "#77766F",
+    "border": "#E4E2D9",
+    "signal": "#FFE600",
+    "signalInk": "#111111",
+    "focus": "#D9B900"
+  },
+  "materials": {
+    "glassOpacity": 0.92,
+    "borderWidthPx": 1,
+    "radiusPx": {
+      "toolbar": 14,
+      "control": 12,
+      "tab": 10
+    },
+    "blur": "native-surface-only; never blur page text or browser evidence"
+  },
+  "geometry": {
+    "spacingPx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "minimumWindow": {
+      "width": 860,
+      "height": 600
+    },
+    "targetCanvas": "16:9",
+    "minimumHitTargetPx": 36
+  },
+  "motionMs": {
+    "micro": [
+      80,
+      140
+    ],
+    "panel": [
+      160,
+      240
+    ],
+    "context": [
+      260,
+      380
+    ]
+  },
+  "constraints": [
+    "Use signal yellow for focus, selected state and primary action, not body copy.",
+    "Preserve page colors and site-provided media.",
+    "Browser chrome is native Qt Widgets; embedded web content is rendered by Qt WebEngine.",
+    "Reduced-motion preferences disable nonessential transitions.",
+    "Do not use transparency that compromises address or tab readability."
+  ]
+}
