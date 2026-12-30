@@ -1,0 +1,39 @@
+# Reaper-native semantic scene for DAK's official delivery center.
+# Release discovery and artifact verification are delegated to DAK host services.
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+
+export craft scene() {
+    yield [
+        "reaper.native-ui.scene.v1",
+        "web.dak.mobile-dak-downloads",
+        "DAK / ANTHEM — Центр загрузки",
+        "web", 360, 560, "dak-noir-yellow", "document",
+        [
+            ["dak.downloads.root", "", "window", "root", "Официальный центр загрузки DAK", "", "visible", 0, "dak.downloads.session"],
+            ["dak.downloads.header", "dak.downloads.root", "header", "topbar", "Ivan-VHS / DAK delivery", "", "visible", 0, ""],
+            ["dak.downloads.main", "dak.downloads.root", "workspace_grid", "content", "Центр загрузки и установки", "", "visible", 0, ""],
+            ["dak.downloads.hero", "dak.downloads.main", "article", "primary", "DAK Download Center — системный preview и DAK ANTHEM", "", "visible", 0, "dak.downloads.hero"],
+            ["dak.downloads.release_state", "dak.downloads.main", "status_bar", "primary", "Состояние проверки опубликованных релизов", "", "visible", 0, "releases.status"],
+            ["dak.downloads.cards", "dak.downloads.main", "list", "primary", "Доступные официальные пакеты и приложения", "", "visible", 0, "releases.items"],
+            ["dak.downloads.android", "dak.downloads.cards", "stat_card", "primary", "Статус подписанного Android APK", "", "visible", 0, "releases.android"],
+            ["dak.downloads.pwa", "dak.downloads.cards", "stat_card", "primary", "Установка ANTHEM Web App как PWA", "", "visible", 0, "releases.pwa"],
+            ["dak.downloads.refresh", "dak.downloads.main", "button", "toolbar", "Повторно проверить опубликованные релизы", "dak.downloads.refresh", "visible", 1, "releases.refresh"],
+            ["dak.downloads.steps", "dak.downloads.main", "list", "secondary", "Проверка совместимости, SHA-256 и резервной копии", "", "visible", 0, "install.steps"],
+            ["dak.downloads.note", "dak.downloads.main", "article", "secondary", "Предупреждение: экспериментальный образ не выполняет прошивку устройства", "", "visible", 0, "install.safety"],
+            ["dak.downloads.home", "dak.downloads.root", "link", "footer", "Открыть DAK ANTHEM", "dak.downloads.home", "visible", 2, "route.anthem"],
+            ["dak.downloads.footer", "dak.downloads.root", "status_bar", "status", "DAK delivery provenance and verification status", "", "visible", 0, "releases.provenance"]
+        ],
+        [
+            ["dak.downloads.refresh", "refresh", "network.read", false, "R", "releases.refresh"],
+            ["dak.downloads.home", "navigate", "ui.navigate", false, "Enter", "route.anthem"]
+        ]
+    ]
+}
+
+export craft provenance() {
+    yield ["reaper.web-source.v1", "Ivan-VHS/DAK", "mobile-dak/downloads.html", "ca8cc1fc70974d97fce4423003209cb7fa44720b", "DAK / ANTHEM — Центр загрузки"]
+}
+
+export craft validate() { yield ui["ui_scene_valid"](scene()) }
+export craft component_count() { yield size(scene()[8]) }
+export craft action_count() { yield size(scene()[9]) }

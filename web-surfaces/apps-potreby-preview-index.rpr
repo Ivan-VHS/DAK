@@ -1,0 +1,41 @@
+# Reaper-native semantic scene for the Potreby visual showcase.
+# Source page: apps/potreby/preview/index.html. The existing native game runtime
+# remains authoritative for combat; this scene describes the product showcase.
+import "../frameworks/native_ui_scene_v1.rpr" as ui
+
+export craft scene() {
+    yield [
+        "reaper.native-ui.scene.v1",
+        "web.dak.apps-potreby-preview-index",
+        "Potreby — Arcade Visual Showcase",
+        "web", 360, 560, "imperial-noir", "document",
+        [
+            ["pot.preview.root", "", "window", "root", "Potreby visual showcase", "", "visible", 0, "pot.preview.session"],
+            ["pot.preview.header", "pot.preview.root", "header", "topbar", "Potreby Fighting Systems showcase header", "", "visible", 0, ""],
+            ["pot.preview.brand", "pot.preview.header", "brand", "topbar", "POTREBY Fighting Systems", "", "visible", 0, "brand.potreby"],
+            ["pot.preview.main", "pot.preview.root", "workspace_grid", "content", "Arcade visual showcase content", "", "visible", 0, ""],
+            ["pot.preview.hero", "pot.preview.main", "article", "primary", "Control the Moment — arcade fighting visual showcase", "", "visible", 0, "pot.preview.hero"],
+            ["pot.preview.enter", "pot.preview.main", "link", "toolbar", "Enter the Afterlight Dojo arena", "pot.preview.enter", "visible", 1, "route.arena"],
+            ["pot.preview.fighters", "pot.preview.main", "link", "toolbar", "Meet the fighters", "pot.preview.fighters", "visible", 2, "route.fighters"],
+            ["pot.preview.stage", "pot.preview.main", "canvas", "primary", "Afterlight Dojo stage study", "", "visible", 0, "pot.preview.stage"],
+            ["pot.preview.hud.left", "pot.preview.stage", "stat_card", "primary", "AXIS-7 player integrity and stance", "", "visible", 0, "fighter.axis7"],
+            ["pot.preview.hud.right", "pot.preview.stage", "stat_card", "primary", "LOOM-3 opponent integrity and stance", "", "visible", 0, "fighter.loom3"],
+            ["pot.preview.round", "pot.preview.stage", "metric", "secondary", "Round and match readiness", "", "visible", 0, "combat.round"],
+            ["pot.preview.fighter.list", "pot.preview.main", "article_list", "secondary", "Fighter forms and visual identities", "", "visible", 0, "pot.preview.fighters"],
+            ["pot.preview.controls", "pot.preview.main", "article", "secondary", "Combat presentation controls and showcase notes", "", "visible", 0, "pot.preview.controls"],
+            ["pot.preview.footer", "pot.preview.root", "status_bar", "status", "Potreby DAK visual showcase status", "", "visible", 0, "pot.preview.status"]
+        ],
+        [
+            ["pot.preview.enter", "navigate", "ui.navigate", false, "Enter", "route.arena"],
+            ["pot.preview.fighters", "navigate", "ui.navigate", false, "F", "route.fighters"]
+        ]
+    ]
+}
+
+export craft provenance() {
+    yield ["reaper.web-source.v1", "Ivan-VHS/DAK", "apps/potreby/preview/index.html", "37c5538b26cd822fc27ec5ef70b007669a8817c5", "Potreby — Arcade Visual Showcase"]
+}
+
+export craft validate() { yield ui["ui_scene_valid"](scene()) }
+export craft component_count() { yield size(scene()[8]) }
+export craft action_count() { yield size(scene()[9]) }
