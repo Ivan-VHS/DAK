@@ -1,12 +1,7 @@
 # Duck
 
-> **Design system:** [Shared IVHS design system](design-system/README.md) · [Color](design-system/IVHS_COLOR_SYSTEM_V1.md) · [Typography](design-system/TYPOGRAPHY_SYSTEM_V1.md)
-
-
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
-> **Portfolio design standard:** [Ivan-VHS Portfolio Brand Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md) — shared presentation, typography, accessible interaction and product-specific palette ownership.
-
-> **Portfolio design:** [IVHS Modern 2027 — shared visual and interaction standard](https://github.com/Ivan-VHS/Reaper/blob/0c7c6a599862b29cdb51e11000d745babe6e38b3/docs/IVHS_PORTFOLIO_DESIGN_SYSTEM_2027.md). Product-specific identity and domain semantics remain authoritative.
+> **Unified experience:** [IVHS Unified Experience 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_UNIFIED_EXPERIENCE_2027.md)
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
@@ -32,13 +27,15 @@ Requirements: CMake 3.21 or newer and a C11 compiler.
 
 ![Duck desktop shell preview](assets/screenshots/dak-desktop.png)
 
-![Duck mobile shell preview](assets/screenshots/dak-mobile.png)
+![Duck desktop shell preview](assets/screenshots/dak-desktop.png)
 
-## Desktop application downloads
+![Duck mobile shell preview](assets/screenshots/dak-mobile.png)
 
 [**GitHub Releases — no Duck Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
 
-The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable Duck desktop environment. The Qt host desktop is a source-controlled host application, not a Duck kernel desktop session.
+[**GitHub Releases — no Duck Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
+
+The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable Duck desktop operating system. The Qt host desktop is a source-controlled host application, not a Duck kernel desktop session.
 
 
 ## System surfaces
@@ -56,7 +53,7 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 
 ## Canonical product identity
 
-The operating system's only user-facing product name is **Duck**. **Mora** is the desktop shell. The repository slug `DAK` and existing `dak_*` identifiers remain technical names, not product branding. See [Duck Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the compatibility and display-name migration contract.
+The operating system's only product name is **Duck**. See [Duck Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
 
 ## Architecture
 
@@ -169,7 +166,7 @@ These commands build and test the configured native foundation targets; they do 
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
 - [Kernel authority and boot audit](docs/DAK_KERNEL_ARCHITECTURE_V2.md#capability-and-resource-authority)
-- [MORA desktop](docs/DAK_DESKTOP.md)
+- [Mora desktop](docs/DAK_DESKTOP.md)
 - [Native desktop qualification](docs/NATIVE_DESKTOP_QUALIFICATION.md) — real windows, Per-Monitor-V2 DPI and multi-monitor checks.
 - [DAK + DAK ANTHEM system completion program](docs/DAK_AND_DAK_ANTHEM_SYSTEM_COMPLETION_V1.md)
 - [DAK ANTHEM native mobile OS](mobile-os/README.md)

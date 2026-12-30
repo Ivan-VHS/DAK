@@ -1,8 +1,9 @@
+> **Unified experience:** [IVHS Unified Experience 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_UNIFIED_EXPERIENCE_2027.md)
 # Product System
 
 ## Product identity and main application
 
-**DAK** is the operating-system project. **Mora** is its single desktop shell and session centre: home, application catalogue, search, launch surfaces, window/session presentation, notifications, settings and system status. Mora is a user-space application; it is not the kernel or proof of a complete native session.
+**Duck** is the operating-system project. **Mora** is its single desktop shell and session centre: home, application catalogue, search, launch surfaces, window/session presentation, notifications, settings and system status. Mora is a user-space application; it is not the kernel or proof of a complete native session.
 
 ## Complete system stack
 
@@ -24,7 +25,7 @@ System applications own focused workflows for files, settings, devices, network,
 
 ## Visual system
 
-Use the canonical DAK black / white / yellow design tokens. Mora owns window chrome, navigation, dialogs, menus, icons, spacing, keyboard behavior and application lifecycle presentation. Every screen defines loading, empty, failure, permission-denied, offline and recovery states. Support high contrast, keyboard focus, high-DPI scaling, localization and reduced motion.
+Use the canonical Duck black / white / yellow design tokens. Mora owns window chrome, navigation, dialogs, menus, icons, spacing, keyboard behavior and application lifecycle presentation. Every screen defines loading, empty, failure, permission-denied, offline and recovery states. Support high contrast, keyboard focus, high-DPI scaling, localization and reduced motion.
 
 ## Security and contracts
 
