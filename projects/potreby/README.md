@@ -10,7 +10,7 @@ Potreby is an offline fighting game for DAK. The current combat module has a **1
 - Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
 - Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
 - Strict fighter/asset/host manifests and Reaper input/replay policy.
-- **100-rule visual production contract v2:** expanded source registry, C17 profile/atlas/frame/VFX/exception validators and native-host startup gate. The full rules remain release-blocking until their evidence is present.
+- Versioned 100-style martial-arts profile mapped exactly once across the canonical 15 fighters, with individual stance, footwork, rhythm, range, defence, Light/Heavy/Special names, signature combos and bounded animation plans.
 - CMake install rules and a `.pak` + SHA-256 package target.
 - **Deterministic procedural round director v1:** seeded Park–Miller selection, 3–8 beat phrases on an eight-slot rhythm grid, five authored action categories, contextual integer weights, anti-repeat history, eight mood tags, syncopated/rubato timing, transition/momentum metadata and AI-only playback into the existing input queue with per-beat revalidation.
 
@@ -62,11 +62,15 @@ The procedural director exposes a stable plan digest, but the `.rpl` v1 event fo
 
 Potreby uses HopeYouRise as a native C17 game-engine stack: fixed-step clock, generation-checked entity world, Q16.16 transforms, layer-masked AABB broad phase, canonical world hash, software renderer, sprite-atlas renderer and deterministic animation clip/event player.
 
-The separate `dak_potreby_hyr_engine` library synchronizes the two authoritative fighters into a HYR world for presentation and diagnostics. Potreby remains the sole owner of combat simulation and hit confirmation; HYR AABB pairs never confirm hits or apply damage.
+The 100-style profile is loaded by the native Qt host as read-only presentation metadata. Fighter-select cards and the combat HUD show each character's style badge and named signature move; the combat resolver remains authoritative for hit confirmation, damage, timing and recovery. Validate the exact 15-fighter/100-style assignment with `python3 tests/validate_martial_arts_motion.py`. See [Martial Arts and Motion v1](docs/MARTIAL_ARTS_MOTION_V1.md), `data/martial-arts-motion.v1.json` and `schemas/martial-arts-motion.v1.schema.json`.
 
-The Qt 6 host uses Widgets only, advances the combat runtime through the HYR tick budget and displays the stage in a native window. Press **C** to switch player two between a local human and the HopeYouRise Duelist CPU. The game remains fully offline.
+The uploaded `16-Bit Grunts.wav` source was split and pitch-shaped into 15 distinct short PCM-16 mono voice effects. The Qt host plays the selected fighter's voice when an attack becomes active and when that fighter enters hitstun, blockstun or KO. Sound playback is presentation-only and never changes combat state, frame timing or replay digests. See [Roster and Audio v1](docs/ROSTER_AUDIO_V1.md), `data/fighters.v1.json`, `data/fighter-art-index.v1.json` and `assets/audio/voice-bank.v1.json`.
 
-The active native roster contains 13 retained fighters and starts its default match with Kurt and Vita. The two retired fighter definitions, dedicated SVG resources and special rendering path have been removed. Production-quality animation sheets for the retained roster are not yet bundled; concept strips are preview material only and are not treated as runtime art.
+The visual identity contract `data/fighter-visual-identity.v1.json` locks each canonical fighter's silhouette, head/hair, costume, colour accent, unique select-screen marker and explicit no-change rules. The native host validates all 15 IDs and accent values against `fighters.v1.json`, then displays the identity marker alongside the style badge. Validate with `python3 tests/validate_fighter_visual_identity.py`. This preserves the approved design direction; it does not claim production sprite sheets are already present. See `schemas/fighter-visual-identity.v1.schema.json`.
+
+The asset manifest declares all 15 logical sprite keys and the 2–4 px atlas-padding, feet-center pivot, and 16–32-color palette constraints. The roster artwork exists as concept references in the Library; production sprite atlases and animation frames are not yet bundled, so the 15 sprite entries remain `awaiting_source_art`.
+
+The DAK app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that DAK has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
 
 To build the native host, install a C++17 compiler and Qt 6 Widgets development modules (for example `qt6-base-dev` on Ubuntu 24.04), then run from the DAK repository root:
 

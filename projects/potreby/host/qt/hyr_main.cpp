@@ -11,11 +11,14 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
-#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
+#include <QSoundEffect>
+#include <QUrl>
 #include <QFont>
+#include <QHash>
 #include <QImage>
 #include <QKeyEvent>
 #include <QMessageBox>
@@ -111,7 +114,8 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
-        load_fighter_art();
+        load_voice_effects();
+        if (!load_martial_profiles()) return;
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
@@ -519,12 +523,30 @@ private:
         painter.setPen(QPen(QColor(QStringLiteral("#AEB8C4")), 1.0));
         painter.drawRect(QRectF(x, y, width, 16.0));
 
+        QFont name_font = painter.font();
+        name_font.setPointSize(11);
+        name_font.setBold(true);
+        painter.setFont(name_font);
         painter.setPen(QColor(QStringLiteral("#E6EAF0")));
         const QString label = fighter.definition != nullptr
             ? QString::fromUtf8(fighter.definition->display_name)
             : QStringLiteral("FIGHTER");
         painter.drawText(QRectF(x, y + 20.0, width, 18.0),
             right_aligned ? Qt::AlignRight : Qt::AlignLeft, label.toUpper());
+
+        const QJsonObject profile = fighter.definition != nullptr
+            ? martial_profiles_.value(QString::fromLatin1(fighter.definition->id))
+            : QJsonObject{};
+        const QString style_badge = profile.value("style_badge").toString();
+        if (!style_badge.isEmpty()) {
+            QFont style_font = painter.font();
+            style_font.setPointSize(8);
+            style_font.setBold(true);
+            painter.setFont(style_font);
+            painter.setPen(QColor(QStringLiteral("#F2C94C")));
+            painter.drawText(QRectF(x, y + 37.0, width, 14.0),
+                right_aligned ? Qt::AlignRight : Qt::AlignLeft, style_badge);
+        }
     }
 
     void paint_background(QPainter &painter, const QString &section)
@@ -582,160 +604,20 @@ private:
         small.setPointSize(9);
         small.setBold(false);
         painter.setFont(small);
-        painter.drawText(left, 278, QStringLiteral("15 FIGHTERS   /   2 PLAYER SLOTS   /   DETERMINISTIC COMBAT"));
-
-        const QStringList menu_items{
-            QStringLiteral("QUICK DUEL"),
-            QStringLiteral("LOCAL VERSUS"),
-            QStringLiteral("REPLAY THEATER"),
-            QStringLiteral("SETTINGS"),
-            QStringLiteral("EXIT GAME")
-        };
-        const int menu_top = height() / 2 - 42;
-        for (int index = 0; index < menu_items.size(); ++index) {
-            const QRect item(left, menu_top + index * 58, qMin(430, width() * 2 / 5), 48);
-            const bool active = index == menu_index_;
-            painter.fillRect(item, active ? QColor(QStringLiteral("#2A291B"))
-                                          : QColor(QStringLiteral("#171714")));
-            painter.setPen(QPen(active ? QColor(QStringLiteral("#F2E52E"))
-                                       : QColor(QStringLiteral("#35352D")),
-                                active ? 2.0 : 1.0));
-            painter.drawRect(item);
-            painter.setPen(active ? QColor(QStringLiteral("#F2E52E"))
-                                  : QColor(QStringLiteral("#E7E5DA")));
-            QFont item_font = painter.font();
-            item_font.setPointSize(12);
-            item_font.setBold(true);
-            item_font.setLetterSpacing(QFont::AbsoluteSpacing, 1.5);
-            painter.setFont(item_font);
-            painter.drawText(item.adjusted(18, 0, -14, 0),
-                Qt::AlignVCenter | Qt::AlignLeft, menu_items[index]);
-            painter.setPen(active ? QColor(QStringLiteral("#F2E52E"))
-                                  : QColor(QStringLiteral("#77766D")));
-            painter.drawText(item.adjusted(0, 0, -17, 0),
-                Qt::AlignVCenter | Qt::AlignRight, QStringLiteral("↗"));
-        }
-
-        const QRect hero(width() * 55 / 100, 102, width() * 41 / 100, height() - 170);
-        painter.fillRect(hero, QColor(QStringLiteral("#191915")));
-        painter.setPen(QPen(QColor(QStringLiteral("#565440")), 1.0));
-        painter.drawRect(hero);
-        if (render_hyr_surface()) {
-            const QRectF stage(hero.x() + 12, hero.y() + 12, hero.width() - 24, hero.height() - 24);
-            painter.drawImage(stage, stage_image_);
-        }
-        painter.fillRect(QRect(hero.x() + 14, hero.bottom() - 76, hero.width() - 28, 62),
-            QColor(8, 8, 7, 215));
-        painter.setPen(QColor(QStringLiteral("#F2E52E")));
-        QFont hero_font = painter.font();
-        hero_font.setPointSize(12);
-        hero_font.setBold(true);
-        hero_font.setLetterSpacing(QFont::AbsoluteSpacing, 1.5);
-        painter.setFont(hero_font);
-        painter.drawText(QRect(hero.x() + 28, hero.bottom() - 68, hero.width() - 56, 24),
-            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("READY FOR THE NEXT ROUND"));
-        painter.setPen(QColor(QStringLiteral("#F2F0E6")));
-        QFont hero_sub = painter.font();
-        hero_sub.setPointSize(9);
-        hero_sub.setBold(false);
-        painter.setFont(hero_sub);
-        painter.drawText(QRect(hero.x() + 28, hero.bottom() - 42, hero.width() - 56, 20),
-            Qt::AlignLeft | Qt::AlignVCenter,
-            QStringLiteral("%1  VS  %2").arg(
-                QString::fromUtf8(potreby_fighter_at(
-                    static_cast<size_t>(selected_fighters_[0]))->display_name),
-                QString::fromUtf8(potreby_fighter_at(
-                    static_cast<size_t>(selected_fighters_[1]))->display_name)));
-
-        painter.setPen(QColor(QStringLiteral("#79786E")));
-        painter.drawText(QRect(48, height() - 46, width() - 96, 22),
-            Qt::AlignLeft | Qt::AlignVCenter,
-            QStringLiteral("↑ / ↓  NAVIGATE     ENTER  CONFIRM"));
-        painter.drawText(QRect(48, height() - 46, width() - 96, 22),
-            Qt::AlignRight | Qt::AlignVCenter,
-            QStringLiteral("ARCADE FRONT END  /  0.5"));
-    }
-
-    void paint_roster_select(QPainter &painter)
-    {
-        paint_background(painter, QStringLiteral("Character select"));
-        const int active_index = selected_fighters_[selection_player_];
-        const PotrebyFighterDefinition *active =
-            potreby_fighter_at(static_cast<size_t>(active_index));
-        const QColor accent = active != nullptr
-            ? QColor::fromRgba(active->accent_argb) : QColor(QStringLiteral("#F2E52E"));
-
-        painter.setPen(QColor(QStringLiteral("#F2E52E")));
-        QFont title = painter.font();
-        title.setPointSize(29);
-        title.setBold(true);
-        title.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
-        painter.setFont(title);
-        painter.drawText(QRect(34, 48, width() - 68, 44),
-            Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("CHOOSE YOUR FIGHTER"));
-
-        QFont sub = painter.font();
-        sub.setPointSize(9);
-        sub.setBold(false);
-        painter.setFont(sub);
-        painter.setPen(QColor(QStringLiteral("#A5A397")));
-        painter.drawText(QRect(36, 96, width() - 72, 24),
-            Qt::AlignLeft | Qt::AlignVCenter,
-            QStringLiteral("%1 PICK   ·   P2: %2   ·   TAB TO SWITCH PLAYER")
-                .arg(selection_player_ == 0U ? QStringLiteral("PLAYER 1") : QStringLiteral("PLAYER 2"),
-                     cpu_opponent_ ? QStringLiteral("CPU OPPONENT") : QStringLiteral("LOCAL HUMAN")));
-
-        const int margin = 34;
-        const int gap = 9;
-        const int detail_width = qBound(235, width() / 4, 310);
-        const int grid_x = margin + detail_width + 22;
-        const int grid_width = width() - grid_x - margin;
-        const int card_width = (grid_width - gap * 4) / 5;
-        const int card_height = qBound(104, (height() - 252) / 3, 134);
-        const int grid_top = 142;
-
-        painter.fillRect(QRect(margin, grid_top, detail_width, card_height * 3 + gap * 2),
-            QColor(QStringLiteral("#171714")));
-        painter.setPen(QPen(accent, 2.0));
-        painter.drawRect(QRect(margin, grid_top, detail_width, card_height * 3 + gap * 2));
-
-        painter.fillRect(QRect(margin + 14, grid_top + 14, detail_width - 28, 7), accent);
-        QFont number = painter.font();
-        number.setPointSize(58);
-        number.setBold(true);
-        painter.setFont(number);
-        painter.setPen(accent);
-        painter.drawText(QRect(margin + 18, grid_top + 30, detail_width - 36, 74),
-            Qt::AlignLeft | Qt::AlignVCenter,
-            QStringLiteral("%1").arg(active_index + 1, 2, 10, QLatin1Char('0')));
-
-        if (active != nullptr) {
-            QFont fighter_name = painter.font();
-            fighter_name.setPointSize(25);
-            fighter_name.setBold(true);
-            fighter_name.setLetterSpacing(QFont::AbsoluteSpacing, 0.5);
-            painter.setFont(fighter_name);
-            painter.setPen(QColor(QStringLiteral("#F2F0E6")));
-            painter.drawText(QRect(margin + 18, grid_top + 126, detail_width - 36, 66),
-                Qt::AlignLeft | Qt::AlignVCenter,
-                QString::fromUtf8(active->display_name).toUpper());
-
-            QFont detail = painter.font();
-            detail.setPointSize(9);
-            detail.setBold(false);
-            painter.setFont(detail);
-            painter.setPen(QColor(QStringLiteral("#A5A397")));
-            painter.drawText(QRect(margin + 18, grid_top + 198, detail_width - 36, 28),
-                Qt::AlignLeft | Qt::AlignVCenter,
-                QStringLiteral("FIGHTER ID  /  %1").arg(QString::fromLatin1(active->id).toUpper()));
-            painter.drawText(QRect(margin + 18, grid_top + 234, detail_width - 36, 22),
-                Qt::AlignLeft | Qt::AlignVCenter,
-                QStringLiteral("HEALTH     %1").arg(active->max_health));
-            painter.drawText(QRect(margin + 18, grid_top + 258, detail_width - 36, 22),
-                Qt::AlignLeft | Qt::AlignVCenter,
-                QStringLiteral("WALK SPEED %1").arg(active->walk_speed_px_per_frame));
-        }
-
+        painter.setPen(QColor(QStringLiteral("#AEB8C4")));
+        const QString active = selection_player_ == 0U
+            ? QStringLiteral("PLAYER 1 PICK")
+            : QStringLiteral("PLAYER 2 PICK");
+        painter.drawText(QRectF(24.0, 66.0, static_cast<qreal>(width()) - 48.0, 24.0),
+            Qt::AlignCenter,
+            QStringLiteral("%1     ·     P2: %2")
+                .arg(active, cpu_opponent_ ? QStringLiteral("HOPE YOUR RISE CPU")
+                                           : QStringLiteral("LOCAL HUMAN")));
+        const qreal margin = 34.0;
+        const qreal gap = 10.0;
+        const qreal card_width = (static_cast<qreal>(width()) - 2.0 * margin - 4.0 * gap) / 5.0;
+        const qreal card_height = 118.0;
+        const qreal top = 112.0;
         for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
             const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
             if (fighter == nullptr) continue;
@@ -779,25 +661,53 @@ private:
             name_font.setBold(true);
             painter.setFont(name_font);
             painter.setPen(Qt::white);
-            painter.drawText(QRectF(x + 72.0, y + 30.0, card_width - 80.0, 28.0),
-                Qt::AlignLeft | Qt::AlignVCenter, QString::fromUtf8(fighter->display_name));
-            QFont stat_font = painter.font();
-            stat_font.setPointSize(8);
-            stat_font.setBold(false);
-            painter.setFont(stat_font);
+            painter.drawText(QRectF(x + 8.0, y + 28.0, card_width - 16.0, 28.0),
+                Qt::AlignCenter, QString::fromUtf8(fighter->display_name));
+            const QJsonObject profile =
+                martial_profiles_.value(QString::fromLatin1(fighter->id));
+            const QString style_badge =
+                profile.value("style_badge").toString(QStringLiteral("STYLE PROFILE PENDING"));
+            const QJsonObject moveset = profile.value("moveset").toObject();
+            const QString special_name = moveset.value("special").toObject()
+                .value("name").toString(QStringLiteral("Signature move pending"));
+
+            const QJsonObject visual_identity =
+                visual_identities_.value(QString::fromLatin1(fighter->id));
+            const QString identity_marker = visual_identity.value("signature")
+                .toString(QStringLiteral("CANON IDENTITY"));
+
+            QFont style_font = painter.font();
+            style_font.setPointSize(8);
+            style_font.setBold(true);
+            painter.setFont(style_font);
+            painter.setPen(QColor(QStringLiteral("#F2C94C")));
+            painter.drawText(QRectF(x + 8.0, y + 58.0, card_width - 16.0, 13.0),
+                Qt::AlignCenter, style_badge);
+
+            QFont identity_font = painter.font();
+            identity_font.setPointSize(7);
+            identity_font.setBold(true);
+            painter.setFont(identity_font);
+            painter.setPen(accent);
+            painter.drawText(QRectF(x + 8.0, y + 72.0, card_width - 16.0, 12.0),
+                Qt::AlignCenter, identity_marker);
+
+            QFont move_font = painter.font();
+            move_font.setPointSize(7);
+            move_font.setBold(false);
+            painter.setFont(move_font);
             painter.setPen(QColor(QStringLiteral("#AEB8C4")));
-            painter.drawText(QRectF(x + 72.0, y + 56.0, card_width - 80.0, 24.0),
-                Qt::AlignLeft | Qt::AlignVCenter,
-                QStringLiteral("HP %1 · SPD %2")
-                    .arg(fighter->max_health)
-                    .arg(fighter->walk_speed_px_per_frame));
-            if (p1 || p2) {
-                painter.setPen(p1 ? QColor(QStringLiteral("#F2E52E"))
-                                  : QColor(QStringLiteral("#B9A5FF")));
-                painter.drawText(QRect(x + 10, y + card_height - 24,
-                                       card_width - 20, 16),
-                    Qt::AlignLeft | Qt::AlignVCenter,
-                    p1 ? QStringLiteral("PLAYER 1") : QStringLiteral("PLAYER 2"));
+            painter.drawText(QRectF(x + 8.0, y + 87.0, card_width - 16.0, 12.0),
+                Qt::AlignCenter, special_name);
+            if (selected_fighters_[0] == static_cast<int>(index)) {
+                painter.setPen(QColor(QStringLiteral("#F2C94C")));
+                painter.drawText(QRectF(x + 8.0, y + 102.0, card_width / 2.0 - 8.0, 13.0),
+                    Qt::AlignLeft, QStringLiteral("P1"));
+            }
+            if (selected_fighters_[1] == static_cast<int>(index)) {
+                painter.setPen(QColor(QStringLiteral("#9C8BFF")));
+                painter.drawText(QRectF(x + card_width / 2.0, y + 102.0, card_width / 2.0 - 8.0, 13.0),
+                    Qt::AlignRight, QStringLiteral("P2"));
             }
         }
 
@@ -1302,6 +1212,197 @@ private:
         reset_match();
     }
 
+    void load_voice_effects()
+    {
+        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
+            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
+            if (fighter == nullptr) continue;
+            QSoundEffect &effect = voice_effects_[index];
+            effect.setSource(QUrl(QStringLiteral("qrc:/potreby/audio/%1.wav")
+                .arg(QString::fromLatin1(fighter->id))));
+            effect.setVolume(0.55);
+        }
+    }
+
+    bool load_martial_profiles()
+    {
+        QFile file(QStringLiteral(":/potreby/data/martial-arts-motion.v1.json"));
+        if (!file.open(QIODevice::ReadOnly)) {
+            error_ = QStringLiteral("Cannot open Potreby martial movement profile");
+            return false;
+        }
+
+        QJsonParseError parse_error{};
+        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parse_error);
+        if (parse_error.error != QJsonParseError::NoError || !document.isObject()) {
+            error_ = QStringLiteral("Invalid Potreby martial movement JSON");
+            return false;
+        }
+
+        const QJsonObject root = document.object();
+        const QJsonArray fighters = root.value("fighters").toArray();
+        const QJsonArray styles = root.value("styles").toArray();
+        if (root.value("schema").toString() !=
+                QStringLiteral("potreby.martial-arts-motion.v1") ||
+            root.value("version").toInt(-1) != 1 ||
+            fighters.size() != static_cast<int>(potreby_fighter_roster_count()) ||
+            styles.size() != 100) {
+            error_ = QStringLiteral("Potreby martial movement profile contract mismatch");
+            return false;
+        }
+
+        QHash<QString, QJsonObject> loaded_profiles;
+        for (const QJsonValue &value : fighters) {
+            if (!value.isObject()) {
+                error_ = QStringLiteral("Potreby martial fighter profile is not an object");
+                return false;
+            }
+            const QJsonObject profile = value.toObject();
+            const QString fighter_id = profile.value("fighter_id").toString();
+            const int style_count = profile.value("style_count").toInt(-1);
+            if (fighter_id.isEmpty() || loaded_profiles.contains(fighter_id) ||
+                (style_count != 6 && style_count != 7) ||
+                profile.value("style_ids").toArray().size() != style_count ||
+                profile.value("moveset").toObject().isEmpty()) {
+                error_ = QStringLiteral("Potreby martial fighter profile is malformed");
+                return false;
+            }
+            loaded_profiles.insert(fighter_id, profile);
+        }
+
+        QSet<int> style_ids;
+        for (const QJsonValue &value : styles) {
+            if (!value.isObject()) {
+                error_ = QStringLiteral("Potreby martial style entry is not an object");
+                return false;
+            }
+            const int style_id = value.toObject().value("id").toInt(-1);
+            if (style_id < 1 || style_id > 100 || style_ids.contains(style_id)) {
+                error_ = QStringLiteral("Potreby martial style IDs are invalid or duplicated");
+                return false;
+            }
+            style_ids.insert(style_id);
+        }
+        if (style_ids.size() != 100) {
+            error_ = QStringLiteral("Potreby martial style catalogue is incomplete");
+            return false;
+        }
+
+        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
+            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
+            if (fighter == nullptr ||
+                !loaded_profiles.contains(QString::fromLatin1(fighter->id))) {
+                error_ = QStringLiteral("Potreby martial profile does not match the canonical roster");
+                return false;
+            }
+        }
+
+        QFile identity_file(QStringLiteral(":/potreby/data/fighter-visual-identity.v1.json"));
+        if (!identity_file.open(QIODevice::ReadOnly)) {
+            error_ = QStringLiteral("Cannot open Potreby fighter visual identity profile");
+            return false;
+        }
+        QJsonParseError identity_parse_error{};
+        const QJsonDocument identity_document =
+            QJsonDocument::fromJson(identity_file.readAll(), &identity_parse_error);
+        if (identity_parse_error.error != QJsonParseError::NoError ||
+            !identity_document.isObject()) {
+            error_ = QStringLiteral("Invalid Potreby fighter visual identity JSON");
+            return false;
+        }
+
+        const QJsonObject identity_root = identity_document.object();
+        const QJsonArray identity_fighters = identity_root.value("fighters").toArray();
+        if (identity_root.value("schema").toString() !=
+                QStringLiteral("potreby.fighter-visual-identity.v1") ||
+            identity_root.value("version").toInt(-1) != 1 ||
+            identity_root.value("policy").toObject().value("canonical_roster_only").toBool(false) !=
+                true ||
+            identity_fighters.size() != static_cast<int>(potreby_fighter_roster_count())) {
+            error_ = QStringLiteral("Potreby fighter visual identity contract mismatch");
+            return false;
+        }
+
+        QHash<QString, QJsonObject> loaded_visual_identities;
+        QSet<QString> visual_signatures;
+        for (const QJsonValue &value : identity_fighters) {
+            if (!value.isObject()) {
+                error_ = QStringLiteral("Potreby fighter visual identity is not an object");
+                return false;
+            }
+            const QJsonObject identity = value.toObject();
+            const QString fighter_id = identity.value("id").toString();
+            const QString signature = identity.value("signature").toString();
+            if (fighter_id.isEmpty() || loaded_visual_identities.contains(fighter_id) ||
+                signature.isEmpty() || visual_signatures.contains(signature) ||
+                identity.value("fighter_id").toInt(-1) < 1 ||
+                identity.value("fighter_id").toInt(-1) >
+                    static_cast<int>(potreby_fighter_roster_count()) ||
+                identity.value("silhouette").toString().isEmpty() ||
+                identity.value("head").toString().isEmpty() ||
+                identity.value("costume").toString().isEmpty() ||
+                identity.value("lock").toArray().size() < 2 ||
+                identity.value("avoid").toArray().size() < 2) {
+                error_ = QStringLiteral("Potreby fighter visual identity is malformed or duplicated");
+                return false;
+            }
+            visual_signatures.insert(signature);
+            loaded_visual_identities.insert(fighter_id, identity);
+        }
+
+        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
+            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
+            if (fighter == nullptr) {
+                error_ = QStringLiteral("Potreby canonical fighter registry is invalid");
+                return false;
+            }
+            const QString fighter_id = QString::fromLatin1(fighter->id);
+            if (!loaded_profiles.contains(fighter_id) ||
+                !loaded_visual_identities.contains(fighter_id)) {
+                error_ = QStringLiteral("Potreby fighter profiles do not match the canonical roster");
+                return false;
+            }
+            const QJsonObject identity = loaded_visual_identities.value(fighter_id);
+            const QString expected_accent = QString::number(
+                static_cast<qulonglong>(fighter->accent_argb), 16)
+                .rightJustified(8, QLatin1Char('0')).toUpper();
+            if (identity.value("fighter_id").toInt(-1) != static_cast<int>(index + 1U) ||
+                identity.value("accent_argb").toString() != expected_accent) {
+                error_ = QStringLiteral("Potreby fighter visual identity changed its canonical ID or palette");
+                return false;
+            }
+        }
+
+        martial_profiles_ = loaded_profiles;
+        visual_identities_ = loaded_visual_identities;
+        return true;
+    }
+
+    void play_voice_transition(
+        uint8_t fighter_index,
+        PotrebyFighterState previous,
+        PotrebyFighterState current)
+    {
+        if (fighter_index >= POTREBY_FIGHTER_COUNT || previous == current) return;
+        if (current == POTREBY_STATE_ACTIVE ||
+            current == POTREBY_STATE_HITSTUN ||
+            current == POTREBY_STATE_BLOCKSTUN ||
+            current == POTREBY_STATE_KO) {
+            const char *fighter_id = match_.fighters[fighter_index].definition != nullptr
+                ? match_.fighters[fighter_index].definition->id : nullptr;
+            if (fighter_id == nullptr) return;
+            for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
+                const PotrebyFighterDefinition *definition = potreby_fighter_at(index);
+                if (definition != nullptr && std::strcmp(definition->id, fighter_id) == 0) {
+                    QSoundEffect &effect = voice_effects_[index];
+                    effect.stop();
+                    effect.play();
+                    return;
+                }
+            }
+        }
+    }
+
     void advance_simulation()
     {
         const qint64 now = clock_.nsecsElapsed();
@@ -1515,8 +1616,9 @@ private:
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
-    QImage fighter_atlas_;
-    QHash<QString, QRect> portrait_rects_;
+    std::array<QSoundEffect, POTREBY_ROSTER_COUNT> voice_effects_{};
+    QHash<QString, QJsonObject> martial_profiles_;
+    QHash<QString, QJsonObject> visual_identities_;
     std::array<int, POTREBY_FIGHTER_COUNT> selected_fighters_{{0, 1}};
     std::array<bool, POTREBY_FIGHTER_COUNT> selection_locked_{{false, false}};
     FrontendScreen screen_ = FrontendScreen::MainMenu;
