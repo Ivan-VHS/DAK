@@ -232,20 +232,201 @@
     {
       "key": "potreby.shcherbaty.body",
       "fighter_id": "shcherbaty",
-      "status": "source_atlas_committed",
-      "source": "assets/fighters/shcherbaty.svg",
-      "format": "svg",
-      "frame_width_px": 64,
-      "frame_height_px": 64,
-      "columns": 8,
-      "rows": 8,
-      "frame_count": 64,
-      "pivot": {
-        "x": 32,
-        "y": 57
-      },
-      "renderer_status": "not_consumed_by_qt_host"
+      "status": "awaiting_source_art"
     }
   ],
-  "palettes": []
+  "voice_bank": "audio/voice-bank.v1.json",
+  "voice_profiles": [
+    {
+      "fighter_id": "ivan",
+      "key": "potreby.audio.ivan",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "mora",
+      "key": "potreby.audio.mora",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "kurt",
+      "key": "potreby.audio.kurt",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "vita",
+      "key": "potreby.audio.vita",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "r01",
+      "key": "potreby.audio.r01",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "blop",
+      "key": "potreby.audio.blop",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "shadow",
+      "key": "potreby.audio.shadow",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "skech",
+      "key": "potreby.audio.skech",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "vera",
+      "key": "potreby.audio.vera",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "leya",
+      "key": "potreby.audio.leya",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "marta",
+      "key": "potreby.audio.marta",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "nika",
+      "key": "potreby.audio.nika",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "boris",
+      "key": "potreby.audio.boris",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "max",
+      "key": "potreby.audio.max",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    },
+    {
+      "fighter_id": "shcherbaty",
+      "key": "potreby.audio.shcherbaty",
+      "status": "awaiting_source_audio",
+      "events": [
+        "attack_active",
+        "hitstun",
+        "blockstun",
+        "ko"
+      ],
+      "runtime_enabled": false
+    }
+  ],
+  "palettes": [],
+  "audio_policy": {
+    "runtime_enabled": false,
+    "reason": "No verified per-fighter WAV bank is present in the active source tree.",
+    "required_before_enablement": [
+      "source file",
+      "authorship and licence record",
+      "cue-to-fighter mapping",
+      "format and loudness validation"
+    ]
+  }
 }

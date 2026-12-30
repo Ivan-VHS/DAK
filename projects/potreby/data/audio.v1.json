@@ -1,0 +1,100 @@
+{
+  "schema": "potreby.audio-profile.v1",
+  "version": 1,
+  "offline": true,
+  "deterministic_simulation_impact": false,
+  "source_file": null,
+  "voice_bank": "../assets/audio/voice-bank.v1.json",
+  "output_format": {
+    "container": "WAV",
+    "encoding": "PCM_16",
+    "sample_rate_hz": 12000,
+    "channels": 1
+  },
+  "trigger_policy": {
+    "attack": "on_enter_active",
+    "damage": "on_enter_hitstun",
+    "block": "on_enter_blockstun",
+    "ko": "on_enter_ko"
+  },
+  "fighters": [
+    {
+      "fighter_id": "ivan",
+      "voice_key": "potreby.audio.ivan",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "mora",
+      "voice_key": "potreby.audio.mora",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "kurt",
+      "voice_key": "potreby.audio.kurt",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "vita",
+      "voice_key": "potreby.audio.vita",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "r01",
+      "voice_key": "potreby.audio.r01",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "blop",
+      "voice_key": "potreby.audio.blop",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "shadow",
+      "voice_key": "potreby.audio.shadow",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "skech",
+      "voice_key": "potreby.audio.skech",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "vera",
+      "voice_key": "potreby.audio.vera",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "leya",
+      "voice_key": "potreby.audio.leya",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "marta",
+      "voice_key": "potreby.audio.marta",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "nika",
+      "voice_key": "potreby.audio.nika",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "boris",
+      "voice_key": "potreby.audio.boris",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "max",
+      "voice_key": "potreby.audio.max",
+      "status": "awaiting_source_audio"
+    },
+    {
+      "fighter_id": "shcherbaty",
+      "voice_key": "potreby.audio.shcherbaty",
+      "status": "awaiting_source_audio"
+    }
+  ],
+  "runtime_enabled": false,
+  "status": "awaiting_source_audio_and_rights_review",
+  "provenance_required": true
+}

@@ -1,49 +1,55 @@
-# Potreby — статус интеграции 0.7.0
+# Potreby — фактическая готовность 0.5.x
 
-## Собранные игровые режимы
+## Единая игровая линия
 
-- **Браузерный матч:** 15 выбираемых бойцов, 15 индивидуальных SVG-анимационных атласов, 64 кадра на бойца и семь клипов: idle, walk, punch, kick, guard, hit reaction и signature special.
-- **Боевой каталог:** 40 техник; все 15 бойцов наследуют полный набор с индивидуальными значениями mastery. Архив техник встроен в игровой интерфейс.
-- **Браузерные арены:** девять разных арен, режим игрок против CPU, локальный матч на двух игроков, раунды, hit/block resolution, hitboxes/hurtboxes, meter, специальные атаки, пауза, перезапуск и touch controls.
-- **Нативная сборка:** C++20/X11 host, 15 выбираемых бойцов и 15 дополнительных архивных концептов, 22 арены, Arcade/Story, Local Versus, Training и Fighter Gallery. Тактический матч состоит из восьми ячеек Attack / Maneuver / Mobile Guard.
-- **DAK/Mora:** карточка Potreby открывает реальный браузерный игровой экран внутри окна Mora; прежняя информационная заглушка заменена игровой страницей.
-- **Пакетирование:** CMake устанавливает нативный бинарник и портретные/анимационные данные; офлайн-ресурсы браузерного режима перечислены в service worker.
+Potreby использует один авторитетный цикл: ввод Qt host → проверка и подача команд в C17 combat core → fixed-step simulation на 60 Hz → синхронизация HYR world → software presentation. Reaper-файлы остаются спецификациями и проверяемыми контрактами, а не второй исполняемой боевой реализацией.
 
-## Единые продуктовые правила
+## Подключено в текущей ветке
 
-- Основной выбираемый ростер: 15 ID из `data/fighters.v1.json`.
-- Дополнительные 15 персонажей сохранены как архивный резерв и не выбираются в обычном матче.
-- В браузерном режиме доступны девять арен; нативная Story-кампания включает 22 арены.
-- Размер матча — два бойца; каталог из 40 техник общий для 15 основных персонажей.
-- Аудиомодули не включены. Сетевой PvP и rollback netcode не заявлены.
+- Канонический roster: 15 бойцов; 9 арен определены в игровых данных.
+- Боевой resolver: движение, startup/active/recovery, hit/hurt boxes, hit, block, chip damage, stun, hitstop, таймер и серия first-to-two rounds.
+- HYR runtime: accumulator, generation-checked entities, AABB broadphase, deterministic world hash и software renderer.
+- CPU Duelist и локальные два игрока через keyboard host.
+- Экран выбора ростера с индексированными 64×64 портретами для 14 бойцов и текстовым fallback для Shcherbaty.
+- Qt host обрабатывает полный набор действий игрока 1 и игрока 2; Space — дополнительная клавиша лёгкого удара.
+- Завершение раунда ведёт к следующему раунду через API ядра; после двух побед доступен rematch.
+- Replay codec/playback, round director и их C тесты находятся в том же пакете, но пользовательский UI для них ещё не подключён.
+- Пакет содержит manifest отключённого voice bank; отсутствующий звук не подменяется фиктивными файлами.
 
-## Граница игровых движков
+## Проверяемые команды
 
-Сейчас продукт объединяет два запускаемых игровых интерфейса, но ещё не одну общую authoritative simulation:
+Core + package:
 
-1. Browser host исполняет собственный JavaScript combat loop 60 Hz и использует SVG-анимации.
-2. Native C++20/X11 host исполняет тактический восьмиячеечный матч с расширенной 22-аренной кампанией.
-3. C17/Reaper combat core и DAK animation bridge существуют как отдельные инженерные слои. Их versioned adapter ещё не подключён к обоим игровым циклам, поэтому frame data, replay state и combat authority нельзя считать синхронизированными между хостами.
+~~~sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=OFF
+cmake --build build/potreby --parallel --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
+ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core'
+~~~
 
-Нативный X11 renderer пока не проигрывает 64-кадровые SVG-атласы. Для полноразмерной графики он использует текущий нативный fallback; browser host уже отображает индивидуальные анимационные листы.
+Native Qt host:
 
-## Проверки
+~~~sh
+cmake -S . -B build/potreby-native -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby-native --parallel --target potreby_native
+ctest --test-dir build/potreby-native --output-on-failure -R 'potreby-native-smoke'
+~~~
 
-В репозитории добавлены контракты для:
-- JSON-схем ростера, атласов и каталога техник;
-- 15×40 inheritance и двух игровых слотов;
-- структуры 64-кадровых SVG-клипов;
-- browser match loop, collision boxes, CPU, round flow и touch controls;
-- нативного CLI, self-test, asset audit и CMake package.
+Наличие тестовой цели не означает, что конкретный commit уже прошёл её. Статус исполнения следует брать из Actions для этого commit.
 
-**Статус запуска тестов:** результаты будут считаться подтверждёнными только после выполнения CI для этого интеграционного commit. Само наличие workflow или тестового файла не означает PASS.
+## Открытые производственные этапы
 
-## Оставшиеся релизные ворота
+1. Боевые sprite sheets и полные animation clips для всех 15 бойцов; текущий portrait atlas не является анимацией.
+2. Реальные визуальные сцены девяти арен и выбор арены в host.
+3. Arcade/Story/Training/Fighter Archive/Replay UI; replay и round director пока только библиотечные API.
+4. Проверенные оригинальные WAV/OST, voice cue mapping и включение audio runtime после подтверждения происхождения и прав.
+5. Сохранения, прогрессия и полноценные опции матча.
+6. Нативный GPU backend и визуальная/performance qualification.
+7. Network PvP, rollback, ranked и tournament flow — только после deterministic cross-platform, packet-loss, jitter и resync тестов.
 
-- Один общий authoritative combat core для browser/native hosts.
-- Подключение SVG-анимаций к нативному renderer и визуальные screenshot-regression tests.
-- Проверка чистой нативной сборки/установки на целевой Linux/X11 платформе.
-- Балансировка 40 техник, CPU и 22-аренной Story-кампании на реальных игровых сессиях.
-- Проверка сохранений и воспроизводимых replay между сборками.
+## Работа с архивом библиотеки
 
-Сетевой PvP, Windows/macOS host и финальная нативная анимационная графика не считаются готовыми.
+Консолидированный архив /Potreby/Consolidated Production Library/Potreby_Complete_Fighting_Library_v1.zip содержит 53 индексированных оригинальных файла; полный индекс с размерами и SHA-256 каждого файла находится в assets/production-library-manifest.v1.json; архивный SHA-256: 29212037be7451e9787eb6397373bb3951bdb7baeb2734f585e5b623567121b2. Два 15-клеточных атласа и девять WAV/девять MP3 сохранены в архиве как источник. Новые 15 концептов 16–30 не добавляются в играбельный roster автоматически. MP3 остаются reference-only до аудита прав; WAV требуют cue mapping и подтверждения происхождения.
+
+## Release rule
+
+Release-ready означает чистую сборку, CTest, potreby_native --self-test, проверку целостности пакета и отдельный визуальный QA. Данный документ перечисляет подключённые модули и известные границы; CI результаты публикуются только по фактическим run IDs.

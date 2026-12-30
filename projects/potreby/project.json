@@ -64,12 +64,20 @@
       "build_target": "potreby"
     }
   },
-  "combat_contract": {
-    "tick_rate_hz": 60,
-    "match_size": 2,
-    "arsenal_techniques": 40,
-    "authority": "host-local; shared authoritative cross-host simulation is not yet connected",
-    "network_authority": "local-only"
+  "host_prototype": {
+    "language": "C++17",
+    "backend": "Qt 6 Widgets + HopeYouRise HYR ARGB8888 software renderer",
+    "mode": "offline 1v1 combat with optional local CPU opponent",
+    "entrypoint": "host/qt/hyr_main.cpp",
+    "build_target": "potreby_native",
+    "dependencies": [
+      "Qt6 Widgets",
+      "dak_potreby_combat",
+      "dak_potreby_hyr_engine"
+    ],
+    "cpu_toggle": "C",
+    "smoke_test": "potreby-native-smoke",
+    "package_includes_native_host_when_enabled": true
   },
   "integration_boundary": {
     "reaper_c17_core": "separate deterministic combat implementation; not yet wired as the authoritative simulation for either playable host",
@@ -99,11 +107,56 @@
     "reserve_entries_selectable": false
   },
   "release": {
-    "status": "integration-candidate",
-    "native_arena_count": 22,
-    "browser_arena_count": 9,
-    "primary_roster_count": 15,
-    "reserve_archive_count": 15,
-    "technique_count": 40
+    "source_archive": "source-package-v0.5.0.tar.xz",
+    "art_sources": 8,
+    "named_fighters": 15,
+    "arenas": 9,
+    "legacy_art_sources": 1,
+    "derived_portrait_crops": 14,
+    "library_artwork_fighters": 14,
+    "original_additions": 1
+  },
+  "animation_runtime": {
+    "contract": "hope-you-rise.presentation/v1",
+    "owner": "HopeYouRise HYR presentation runtime; Potreby owns fighter content",
+    "api_header": "include/potreby/hyr_engine.h",
+    "native_library": "dak_potreby_hyr_engine",
+    "authoritative_tick_source": "HYR 60 Hz accumulator budget; successful Potreby steps drive animation cursors",
+    "asset_catalog_owner": "Potreby host",
+    "sampling": "nearest-neighbour ARGB8888",
+    "streaming_policy": "host-owned decoded atlas memory; caller-owned bounded clip/event buffers",
+    "integration_status": "HYR C17 fixed-step runtime, software fallback renderer and CPU Duelist are wired into the native Qt host; the 14-portrait atlas is now embedded for roster selection only; full-body animation clips and native GPU backend remain separate production gates."
+  },
+  "engine_stack": {
+    "contract": "hope-you-rise.engine/v1",
+    "runtime_owner": "HopeYouRise HYR",
+    "native_language": "C17",
+    "runtime_library": "dak_potreby_hyr_engine",
+    "combat_policy": "HopeYouRise deterministic combat policy",
+    "decision_adapter": "dak_potreby_combat",
+    "fixed_step_rate_hz": 60,
+    "simulation_authority": "Potreby",
+    "runtime_capabilities": [
+      "generation-checked-entity-world",
+      "Q16.16-fixed-step-accumulator",
+      "layer-masked-AABB-broadphase",
+      "canonical-world-state-hash",
+      "ARGB8888-software-fallback-renderer",
+      "nearest-neighbour-sprite-atlas-renderer",
+      "deterministic-tick-animation-clips-and-events",
+      "Aggressor-Duelist-Breaker-CPU-policy"
+    ],
+    "offline_only": true,
+    "network_required": false,
+    "host_integration": {
+      "host_owns": "input-devices-window-surface-presentation-and-asset-decoding",
+      "Potreby_owns": "fighter-state-combat-hit-confirmation-damage-stun-rounds-and-replays",
+      "HYR_owns": "fixed-step-budget-entity-projection-broadphase-hash-and-presentation"
+    },
+    "release_boundaries": {
+      "GPU_backend": "not-included",
+      "authored_sprite_atlases": "portrait_atlas_packaged; full_body_animation_atlases_not_yet_authored",
+      "native_Qt_host": "source-integrated-with-offscreen-smoke-test"
+    }
   }
 }

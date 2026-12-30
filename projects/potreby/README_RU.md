@@ -1,101 +1,68 @@
-# Potreby — файтинг в DAK
+# Potreby — единый нативный файтинг Duck
 
-**Сборка:** нативный офлайн-файтинг 1×1 на C17 + HopeYouRise + Qt 6.  
-**Канон:** 15 выбираемых бойцов; два боевых слота на матч; девять записей арен.
+Potreby — самостоятельный 2D-файтинг в составе Duck. В этом репозитории исходники, игровые данные, HUD, правила ввода, тесты и упаковка собраны вокруг одного авторитетного игрового цикла: 60 Hz combat simulation → HYR world sync → software presentation.
 
-Potreby — самостоятельная игра категории Games. DAK предоставляет среду приложения, а combat state, бойцы, матчи, арены, реплеи и игровые ресурсы принадлежат самой игре.
+## Рабочая основа
 
-## Что работает в текущем игровом срезе
+- **15 бойцов** из единого канонического ростера: Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leya, Marta, Nika, Boris, Max и Shcherbaty.
+- **9 описанных арен** в data/arenas.v1.json. Каталог и правила существуют в данных; выбор и отдельная отрисовка всех девяти арен в текущем Qt-хосте ещё не подключены.
+- **60 Hz deterministic combat** на C17: движение, состояния startup/active/recovery, hit/hurt boxes, урон, guard, stun, hitstop, таймер, раунды и best-of-three.
+- **HopeYouRise (HYR)**: фиксированный такт, entity world, AABB broadphase, state hash и software renderer.
+- **CPU Duelist** и локальный режим для двух игроков.
+- **Выбор бойцов** с 14 портретами из индексированного атласа; для Shcherbaty используется текстовый fallback, поскольку его отдельный портрет в текущем атласе отсутствует.
+- Библиотеки **replay codec/playback**, **round director** и отдельные **Reaper contracts** сохранены в одном проекте. Тесты ядра существуют; replay и round director пока не выведены в интерактивные экраны Qt-хоста.
 
-- Детерминированная C17 симуляция с тиком 60 Гц, вводом, боевыми состояниями, hit/hurt/push geometry, уроном, stun, hitstop и завершением раунда.
-- Выбор из 15 канонических бойцов: Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leya, Marta, Nika, Boris, Max, Shcherbaty.
-- Матч 1×1: игрок против HopeYouRise CPU Duelist или локальный второй игрок на той же клавиатуре.
-- Replay API с упорядоченными событиями, state digest и CRC32.
-- HopeYouRise: fixed-step clock, проекция двух бойцов в world, broad-phase diagnostics и software renderer. HYR не подтверждает hits и не наносит damage.
-- Reaper action/move/replay/animation-event policies; они валидируют контракты и не заменяют C17 combat authority.
-- GDD compatibility profile на C17 включён в общий build/test/package graph отдельной библиотекой.
-- Voice-bank events в host. Отдельный audio-production suite в игру не добавляется.
-
-Девять записей арен находятся в data/arenas.v1.json, но законченного stage select и интерактивных hazards в текущем Qt host пока нет.
+Это реальная нативная вертикальная сборка для офлайн-дуэли, а не обещание готовых режимов, которых ещё нет в приложении.
 
 ## Сборка и запуск
 
-Требуются CMake 3.21+, C17/C++17 compiler, Qt 6.4 Widgets и Multimedia.
-
-Из корня DAK:
+Для ядра и упаковщика:
 
 ~~~sh
-cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
-cmake --build build/potreby --parallel --target potreby_native potreby_gdd_combat_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
-ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core|potreby-native-smoke'
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=OFF
+cmake --build build/potreby --parallel --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package
+ctest --test-dir build/potreby --output-on-failure -R 'dak-potreby|dak-game-engine-core'
 ~~~
 
-Single-config executable: build/potreby/projects/potreby/potreby. Пакет: build/potreby/projects/potreby/packages/Potreby-v1.pak. При POTREBY_BUILD_NATIVE=ON пакет включает bin/potreby, библиотеки и metadata. Qt runtime shared libraries должны быть доступны в системе; автоматического Qt deployment пока нет.
+Для запускаемого Qt-приложения установи Qt 6 Widgets development package (на Ubuntu — qt6-base-dev qt6-qpa-plugins) и собери:
 
-При POTREBY_BUILD_NATIVE=OFF получается библиотечный пакет, не standalone runnable game.
+~~~sh
+cmake -S . -B build/potreby-native -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby-native --parallel --target potreby_native potreby-package
+ctest --test-dir build/potreby-native --output-on-failure -R 'potreby-native-smoke|dak-potreby'
+~~~
+
+Qt host не требует Qt Multimedia: отсутствующая аудиобиблиотека не маскируется пустыми WAV-заглушками. В пакете есть явный отключённый voice-bank manifest, который включается после добавления проверенных исходников и прав. При POTREBY_BUILD_NATIVE=ON цель potreby-package включает сам исполняемый файл в bin/ и сохраняет каталоги project/assets/data внутри metadata/ архива Potreby-v1.pak.
 
 ## Управление
 
-**Выбор:** A/D или ←/→ — листать бойцов; Tab — переключить слот P1/P2; Enter — подтвердить; C — CPU для P2; Esc — сбросить выбор.
+**Экран выбора:** A/D или ←/→ — выбрать бойца; Tab — переключить активного игрока; Enter — подтвердить выбор; C — CPU / Local 2P; Esc — сбросить выбор.
 
-**P1:** A/D — движение, F — лёгкая атака, G — тяжёлая, H — способность, S — защита.  
-**P2:** ←/→ — движение, J/K/L — атаки/способность, ↓ — защита.  
-C — переключить CPU/local P2; P — пауза; R — перезапуск матча.
+**Бой, игрок 1:** A/D — движение; F — лёгкий удар; G — тяжёлый; H — специальный; S — блок; Space — дополнительная клавиша лёгкого удара.
 
-## Единые источники
+**Бой, игрок 2:** ←/→ — движение; J/K/L — лёгкий/тяжёлый/специальный удар; ↓ — блок.
 
-- data/fighters.v1.json — канонический ростер и combat data.
-- data/arsenal.v1.json — 40 документированных техник и 40 source profiles, доступных каждому из 15 бойцов по каталожной политике; это design/content contract, не означает, что все 40 механик реализованы в live C17 runtime.
+**Матч:** C — переключить CPU и локального соперника; P — пауза; R — перезапуск; Enter — следующий раунд или rematch после завершения серии.
+
+## Единый источник истины
+
+- project.json — состав и границы продукта.
+- data/fighters.v1.json — 15 игровых определений бойцов и их приёмов.
 - data/arenas.v1.json — девять записей арен.
-- data/fighter-presentation.v1.json — отдельные visual profiles 15 бойцов, palettes, attack language, signature moves и art budget: 104 кадра на бойца / 1 560 суммарно.
-- assets/assets.v1.json и schemas/assets.v1.schema.json — 15 SVG-атласов уже включены в проект: по 64 кадра на каждого бойца. Их исходный статус — source_atlas_committed; Qt-host пока не использует их в live renderer. Палитры остаются concept_profile_only.
-- reaper/gameplay_*_pack.rpr — action, animation-event и replay policies.
-- gdd-core/ — тестируемый C17 GDD compatibility profile, не live match authority.
-- docs/gdd-source-map.md, docs/COMBAT_ARSENAL_V1_RU.md и docs/UNIFIED_GAME_BUILD_RU.md — карта источников, каталог техник, архитектура и release gates.
+- src/combat.c, include/potreby/combat.h — авторитетные правила матча.
+- src/hyr_ai.c — решения CPU.
+- src/hyr_engine.c и vendor/hope_you_rise/ — такт, world sync и рендер.
+- src/replay.c — детерминированная запись и воспроизведение ввода.
+- src/round_director.c — безопасный выбор действий раунда.
+- reaper/ и policy/ — Reaper-спецификации и контракты; они не объявляются отдельным исполняемым боевым движком Qt-приложения.
+- assets/fighters/ — портретный атлас и индекс, встроенные в Qt resource.
 
-## Что ещё не готово
+## Что ещё не следует объявлять готовым
 
-Нет production sprite atlases и их выбора в live renderer, полноценного stage select/hazards, полного набора jump/throw/parry/cancel/combo routes, online PvP/rollback, GPU backend qualification, shell registrar/atomic updater, controller QA и target-hardware p99 measurements. Наличие 960 исходных SVG-кадров не означает, что они уже отображаются в живом бою.
+Полноценные покадровые спрайт-листы и боевые анимации всех бойцов, отдельные визуально завершённые сцены девяти арен, выбор режимов Arcade/Story/Training, интеграция replay и round director в UI, сохранения/прогрессия, завершённая звуковая дорожка, GPU backend, rollback/network PvP и сертифицированные межплатформенные билды — отдельные этапы. Их спецификации и исходные материалы сохраняются, но не выдаются за уже работающие пользовательские функции.
 
-Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx остаётся в Library; его provenance указан в assets/artwork/visual-modkit-release.v1.json. Это art-production workbook, не runtime atlas. Бинарные workbook-файлы не считаются загруженными в Git, пока их реальные байты не добавлены в репозиторий.
+## Происхождение арт- и аудиоматериалов
 
-## Интеграция DAK
+Портретный атлас подключён только как меню/HUD-графика. Более крупные листы персонажей и исторические арт-паки индексируются отдельно и остаются reference/review, пока каждый персонаж, кадр и лицензия не прошли проверку. Девять WAV и девять MP3 из консолидированной библиотеки не объявляются игровыми ресурсами только потому, что находятся в архиве; voice bank по умолчанию выключен.
 
-## Поддержка платформ
-
-В этом recovered baseline поддерживается Linux/X11. Windows и macOS не объявляются поддержанными: описанный ранее Windows build kit ещё не прошёл фактическую сборку и runtime-проверку.
-
-
-## Ключевой арт и визуальный модкит
-
-Для Potreby подготовлен отдельный статичный key art и рабочий визуальный модкит. Модкит содержит 90 листов: восемь художественных профилей (Boxer, Nerd, Sailor, Cadet, Robot, Afro, Glitch, BatGirl), а также правила пиксельной сетки, палитр, контуров, освещения, анимационных состояний, VFX, HUD и visual QA.
-
-Файлы выдачи: `Arcade_Fighter_Final_Key_Art.png` (1672×941), `Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx` (90 листов) и `Arcade_Fighter_Final_Art_Package.zip`. Их SHA-256 и состав записаны в `assets/artwork/visual-modkit-release.v1.json`; полноразмерные файлы передаются отдельно, в этот исходный коммит бинарники не добавлены.
-
-**Граница готовности:** key art — статичная композиция, а не игровой скриншот или sprite atlas. Оно не заменяет покадровые анимации, pivot, hitbox/hurtbox, frame data и игровые данные бойцов.
-
-Восстановленная версия 0.2.0 сохраняет исторический ростер из 16 бойцов и рассматривается как отдельный миграционный baseline. В актуальный native host для DAK использует сохранённый ростер из 13 бойцов. Две выведенные из игры идентичности, их SVG-ресурсы и специальный путь отрисовки удалены из активного пакета.
-
-
-
-## HopeYouRise как технологии Potreby
-
-Potreby использует HopeYouRise как игровой C17 engine stack, а не только как CPU-политику. Подключены fixed-step clock, generation-checked entity world, Q16.16 transforms, AABB broad-phase, canonical state hash, ARGB8888 software renderer, sprite-atlas renderer и детерминированные animation clips/events.
-
-Отдельная библиотека `dak_potreby_hyr_engine` синхронизирует двух бойцов Potreby в HYR world для рендеринга и диагностики. Потrебy остаётся единственным владельцем боевой симуляции и подтверждения попаданий; HYR AABB-пары не наносят урон и не заменяют hitbox-проверку.
-
-Native host `potreby_native` на Qt 6 использует HYR fixed-step accumulator и выполняет каждый рассчитанный тик через авторитетную боевую симуляцию Potreby. Активный ростер состоит из 13 сохранённых бойцов; стартовый матч использует Kurt и Vita. Специальные SVG-ресурсы и отдельный векторный путь отрисовки двух снятых с игры бойцов удалены.
-
-Подтверждение попаданий по-прежнему принадлежит Potreby; HYR collision proxies используются только для пространственной синхронизации. Клавиша **C** переключает второго бойца между локальным игроком и CPU HopeYouRise Duelist. Режим полностью офлайн. Проверка native host подтверждает запуск и игровой цикл. Производственные спрайт-листы для оставшихся 13 бойцов ещё не включены; концептные полосы кадров не являются готовыми игровыми ресурсами.
-
-Покадровые production sprite atlases, законченные arena art, полная HUD skinning, GPU backend и финальная golden-frame квалификация остаются отдельными задачами; наличие Qt vector rendering не выдаётся за готовый GPU или frame-atlas backend.
-
-Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
-
-Для native host установите C++17 compiler и Qt 6 Widgets development modules (Ubuntu 24.04: `qt6-base-dev`), затем из корня DAK:
-
-```sh
-cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
-cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
-ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
-```
+Полный архив исходных материалов: /Potreby/Consolidated Production Library/Potreby_Complete_Fighting_Library_v1.zip. SHA-256: 29212037be7451e9787eb6397373bb3951bdb7baeb2734f585e5b623567121b2. Полный индекс 53 файлов с их размерами и SHA-256 добавлен в projects/potreby/assets/production-library-manifest.v1.json. Сам архив сохранён в библиотеке пользователя; в Git добавлены индекс и только отобранные ресурсы активной сборки.
