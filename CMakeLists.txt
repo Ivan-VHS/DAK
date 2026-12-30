@@ -489,8 +489,12 @@ install(FILES
     kernel/duck_core.rpr
     kernel/duck_storage.rpr
     kernel/duck_net.rpr
-    kernel/runtime_capability.rpr
+    kernel/platform_policy.rpr
     DESTINATION share/duck/reaper/system
+)
+install(FILES
+    platform/duck/platform_manifest.v1.json
+    DESTINATION share/duck/platform
 )
 install(FILES
     catalogs/duck-three-system-programs.v1.json
@@ -869,8 +873,15 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
-# Build and test the bounded SMP scheduler and its x86-64 context backend.
-add_subdirectory(kernel/processor)
+# Bounded CPU identification and callback-driven PCI discovery contracts.
+add_subdirectory(native/platform_hardware)
+add_subdirectory(native/kernel_runtime)
+add_subdirectory(native/io_runtime)
+add_subdirectory(native/vfs)
+add_subdirectory(native/service_yard)
+add_subdirectory(native/component_runtime)
+add_subdirectory(native/ai_runtime)
+add_subdirectory(native/mora_native)
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)

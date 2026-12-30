@@ -45,7 +45,7 @@ test-python:
 	$(PYTHON) tools/validate_app_catalog.py
 	$(PYTHON) tools/validate_system_apps.py
 	$(PYTHON) tools/validate_engineering_evolution.py
-	$(PYTHON) apps/duckcut/build.py
+	$(PYTHON) tools/validate_duck_platform.py
 
 test-browser:
 	$(NPM) test
