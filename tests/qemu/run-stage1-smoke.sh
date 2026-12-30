@@ -20,6 +20,7 @@ assert_ring3_evidence() {
     local marker
     local -a required_markers=(
         "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
+        "DAK_USER_STACK_READY argc=1 envc=2"
         "DAK_DABI64_RING3_OK"
         "DAK_PROCESS_SUPERVISOR pid=1 state=exited generation=1"
         "DAK_USER_PROCESS_EXIT status=0"
@@ -49,6 +50,7 @@ assert_ring3_evidence() {
     local marker
     local -a required_markers=(
         "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
+        "DAK_USER_STACK_READY argc=1 envc=2"
         "DAK_DABI64_RING3_OK"
         "DAK_PROCESS_SUPERVISOR pid=1 state=exited generation=1"
         "DAK_USER_PROCESS_EXIT status=0"
