@@ -27,4 +27,34 @@ assert(not pulse["profile_action_allowed"](false, true, "aether_pulse_owned_work
 assert(not pulse["profile_action_allowed"](true, true, "other_process", "lower_owned_worker_priority"), "other process is out of scope")
 assert(not pulse["profile_action_allowed"](true, true, "aether_pulse_owned_worker", "system_power_plan"), "global OS policy is not allowed")
 
+# Freshness is explicit and based only on caller-supplied monotonic time.
+make window_first := [1, 5000, 600, 400, 300, 500]
+make window_second := [2, 10000, 850, 850, 850, 850]
+assert(pulse["sample_fresh"](window_first, 10000, 5000), "sample at age limit is fresh")
+assert(not pulse["sample_fresh"](window_first, 10001, 5000), "sample beyond age limit is stale")
+assert(not pulse["sample_fresh"](window_second, 9999, 5000), "future sample is rejected")
+assert(not pulse["sample_fresh"](window_first, 10000, 300001), "age bound cannot exceed retention")
+
+# The in-memory window is bounded, monotonic and respects the configured cadence.
+assert(pulse["window_valid"]([window_first, window_second], 10000, 5000), "ordered fresh window is accepted")
+assert(not pulse["window_valid"]([window_first, [1, 10000, 850, 850, 850, 850]], 10000, 5000), "duplicate sequence is rejected")
+assert(not pulse["window_valid"]([window_first, [2, 4000, 850, 850, 850, 850]], 10000, 1000), "timestamp regression is rejected")
+assert(not pulse["window_valid"]([window_first, [2, 9000, 850, 850, 850, 850]], 10000, 5000), "sample cadence cannot exceed configured rate")
+assert(not pulse["window_valid"]([window_first, window_second], 9999, 5000), "future window tail is rejected")
+assert(not pulse["window_valid"]([window_first, window_second], 305001, 5000), "window older than retention is rejected")
+assert(not pulse["window_valid"]([window_first], 10000, 999), "sub-second sampling is rejected")
+assert(not pulse["window_valid"]([window_first], 10000, 60001), "sampling interval above one minute is rejected")
+
+# The summary is deterministic and keeps the latest recommendation advisory.
+assert(
+    pulse["window_summary"]([window_first, window_second], 10000, 5000) ==
+        ["ok", 650, 850, "power_save_recommended", 2],
+    "window summary returns mean, peak, latest recommendation and count"
+)
+assert(
+    pulse["window_summary"]([window_first], 305001, 5000) ==
+        ["invalid", 0, 0, "indeterminate", 0],
+    "invalid window has an explicit indeterminate summary"
+)
+
 emit("AETHER_PULSE_CONTRACTS_V1:PASS")

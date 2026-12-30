@@ -51,6 +51,75 @@ export craft recommend_profile(cpu, memory, thermal, io, user_requested_responsi
     yield "balanced_recommended"
 }
 
+# A sample is fresh only when its device-local monotonic timestamp is not
+# in the future and its age is within the caller's explicit bound.
+export craft sample_fresh(sample, now_ms, max_age_ms) {
+    when not sample_valid(sample) { yield false }
+    when kind(now_ms) != "number" or kind(max_age_ms) != "number" {
+        yield false
+    }
+    when now_ms < 0 or max_age_ms < 0 or max_age_ms > 300000 {
+        yield false
+    }
+    when sample[1] > now_ms { yield false }
+    yield now_ms - sample[1] <= max_age_ms
+}
+
+# Validate an ordered, bounded observation window. The provider supplies
+# monotonic time; this policy module never reads a clock or polls hardware.
+export craft window_valid(samples, now_ms, sample_interval_ms) {
+    when kind(samples) != "list" or size(samples) == 0 or size(samples) > 300 {
+        yield false
+    }
+    when kind(now_ms) != "number" or now_ms < 0 {
+        yield false
+    }
+    when kind(sample_interval_ms) != "number" or
+         sample_interval_ms < 1000 or sample_interval_ms > 60000 {
+        yield false
+    }
+    vary previous_sequence := 0
+    vary previous_timestamp := -1
+    each sample in samples {
+        when not sample_fresh(sample, now_ms, 300000) { yield false }
+        when sample[0] <= previous_sequence { yield false }
+        when previous_timestamp >= 0 {
+            when sample[1] <= previous_timestamp { yield false }
+            when sample[1] - previous_timestamp < sample_interval_ms {
+                yield false
+            }
+        }
+        change previous_sequence := sample[0]
+        change previous_timestamp := sample[1]
+    }
+    yield true
+}
+
+# Read-only summary: [status, mean_pressure, peak_pressure,
+#                     latest_recommendation, sample_count].
+# Recommendations remain advisory and do not apply an OS setting.
+export craft window_summary(samples, now_ms, sample_interval_ms) {
+    when not window_valid(samples, now_ms, sample_interval_ms) {
+        yield ["invalid", 0, 0, "indeterminate", 0]
+    }
+    vary total_pressure := 0
+    vary peak_pressure := 0
+    vary latest_recommendation := "indeterminate"
+    each sample in samples {
+        make pressure := resource_pressure_index(
+            sample[2], sample[3], sample[4], sample[5])
+        when pressure < 0 {
+            yield ["invalid", 0, 0, "indeterminate", 0]
+        }
+        change total_pressure := total_pressure + pressure
+        when pressure > peak_pressure { change peak_pressure := pressure }
+        change latest_recommendation := recommend_profile(
+            sample[2], sample[3], sample[4], sample[5], false)
+    }
+    yield ["ok", total_pressure / size(samples), peak_pressure,
+           latest_recommendation, size(samples)]
+}
+
 # Sharing requires bilateral opt-in, authenticated pairing, live RMSP and
 # the dedicated capability. A policy decision never creates a connection.
 export craft sync_admission(local_opt_in, remote_opt_in, peer_authenticated,
