@@ -1,5 +1,5 @@
 # TRI//SHIFT Reaper acceptance tests.
-import "../games/triad-shift/triad_shift.rpr" as triad
+import "../applications/illidia/games/triad_shift.rpr" as triad
 
 make initial := triad["triad_new_game"]()
 assert(triad["triad_state_valid"](initial), "initial game state must validate")
