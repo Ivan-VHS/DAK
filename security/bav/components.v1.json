@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "schema": "ivanvhs.bav.component-registry.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "product": "BAV — Ivan-VHS Unified Security Suite",
   "canonical_repository": "Ivan-VHS/DAK",
   "report_contracts": {
@@ -177,35 +177,29 @@
       ]
     },
     {
-      "id": "bav.native.firewall",
+      "id": "bav.signature_intelligence_pipeline",
       "repository": "Ivan-VHS/DAK",
       "paths": [
-        "kernel/net/firewall.c",
-        "kernel/net/firewall_control.c",
-        "kernel/net/firewall_system.c",
-        "kernel/net/udp_sockets.c",
-        "kernel/net/netstack.c",
-        "kernel/boot/entry.c",
-        "kernel/net/firewall_control.h",
-        "kernel/net/firewall_system.h"
+        "apps/beelzebub-av/tools/signature-intelligence/ingest_malwarebazaar.py",
+        "apps/beelzebub-av/tools/signature-intelligence/pack_signatures.py",
+        "apps/beelzebub-av/tools/signature-intelligence/README.md"
       ],
-      "scope": "bounded IPv4 firewall policy with capability-ledger-authorized kernel rule mutation and UDP socket ingress/egress hooks",
-      "runtime": "C11 freestanding kernel",
-      "status": "partial_kernel_policy_hooks",
+      "scope": "Provider-reported SHA-256 IOC metadata import, provenance capture, disk-backed deduplication and compressed hash-prefix shard compilation.",
+      "runtime": "Python 3 standard library",
+      "status": "tooling_only",
       "evidence": [
-        "fixed-capacity caller-owned policy table with explicit IPv4 address, protocol, destination-port and ingress/egress matching",
-        "Ethernet/IPv4 frame parser and firewall evaluator",
-        "UDP socket send and datagram-delivery paths reject denied or invalid policy decisions when attached",
-        "firewall rule add/remove operations reserve and commit DAK_CAP_CONTROL against a DAK_RESOURCE_NETWORK capability",
-        "Stage 1 boot graph compiles the network firewall core and initializes its reserved internal service capability",
-        "kernel-internal rule mutation service validates DAK_CAP_CONTROL scoped to DAK_RESOURCE_NETWORK before reserve/commit",
-        "bounded child capabilities can be delegated to a kernel-authenticated process principal for future IPC handle mapping"
+        "MalwareBazaar get_recent metadata adapter; Auth-Key required; no malware sample download",
+        "strict SHA-256 and severity validation",
+        "disk-backed SQLite staging index and deterministic gzip shards",
+        "manifest with source and shard SHA-256 checksums and explicit unsigned trust state"
       ],
       "limitations": [
-        "no operational NIC driver or complete hardware RX/TX datapath",
-        "TCP socket enforcement and IPv6 are not implemented",
-        "native policy core tests do not prove packet interception on physical or virtual network hardware",
-        "the authenticated BAV IPC broker and process-owned capability-handle table bridge are not implemented"
+        "No provider indicators or signature archive are downloaded or bundled by this change.",
+        "The pipeline does not generate synthetic hashes.",
+        "Compressed shard packs are not loaded directly by the current Swing scanner.",
+        "The current in-memory SignatureCatalog remains limited to 250000 indicators and 32 MiB feed input.",
+        "A file-backed or memory-mapped scanner index and signed-pack activation integration are required for terabyte-scale endpoint lookup.",
+        "No object-storage bucket or large-data mirror is provisioned by this change."
       ]
     }
   ],
@@ -226,6 +220,6 @@
     "cross_repository_report_aggregator": "not fully implemented; connected repository audit and specialist reports remain distinct evidence types",
     "signed_bundle_activation": "not implemented",
     "kernel_enforcement": "not implemented",
-    "native_network_firewall": "partial_ipv4_policy_udp_hooks_capability_control_no_operational_nic"
+    "large_signature_feed_pipeline": "tooling_only_import_and_shard_builders; no bulk dataset deployed; current scanner still uses the 250000-indicator / 32 MiB in-memory catalogue."
   }
 }
