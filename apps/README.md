@@ -32,3 +32,18 @@ Every deck uses the same three-region contract: left Capability Index, center Co
 - Archived payloads are not executed during indexing; Digital Necropolis must wait for trusted storage, digest, signature, journal and IPC adapters before claiming durable archive operations.
 - Beelzebub AV remains a user-space scanner; findings are evidence, not a malware-prevention guarantee.
 - Mobile artwork and view models are design artifacts until a native mobile implementation is built and tested.
+
+
+## Glassinecracks — native browser
+
+[Glassinecracks](glassinecracks/README.md) is the light-theme browser application, with a Qt 6 Widgets chrome and Qt WebEngine page renderer. Its standalone CMake project keeps browser dependencies out of the DAK kernel build. Mora launches the compiled application only from fixed, repository-owned build paths; manifest text is never executed.
+
+Build and test:
+
+```sh
+cmake -S apps/glassinecracks -B build/glassinecracks -DCMAKE_BUILD_TYPE=Release
+cmake --build build/glassinecracks --parallel
+ctest --test-dir build/glassinecracks --output-on-failure
+```
+
+The first slice covers tabs, navigation, local bookmarks, HTTP(S)-only top-level navigation and download-path confirmation. OS-level network sandboxing, site permission management, private profiles, extension isolation and credential storage remain future work.
