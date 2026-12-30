@@ -116,3 +116,36 @@ python -m py_compile agent/offline_ai_host.py
 The tests cover catalog digest/licence checks, path traversal, request boundaries and a loopback HTTP exchange with a deterministic fake model. They do not establish real-model quality, GPU correctness, speech/image/video generation, throughput or host-wide firewall isolation. Those require local tests with the exact model, runtime, driver and hardware.
 
 Existing domain-specific offline foundations remain separate: DIND already has a strict local inference runner; VentuSample has local ONNX/audio analysis and a trainable settings assistant; Reaper has an offline reference Transformer and typed neural semantics. They are not silently replaced with a text-only server.
+
+## Local retrieval and document Q&A
+
+`agent/offline_rag.py` adds an offline source-grounded knowledge tool:
+
+- Indexes Markdown, plain text, source code, Reaper files, JSON and YAML from an operator-selected local directory.
+- Uses only Python's standard library and SQLite FTS5; no embedding service, vector database, browser or remote index is contacted.
+- Splits files into bounded overlapping line chunks and stores the relative source path, line range and SHA-256 document record.
+- Supports deterministic local full-text retrieval and BM25 ranking.
+- Sends only retrieved local passages to the numeric loopback DAK host for answer generation.
+- Requires source citations in the model response and prints the exact retrieved source spans separately.
+- Rejects hostnames, HTTPS, remote addresses, redirects, proxy routing and API keys.
+
+Build a local index:
+
+~~~sh
+python agent/offline_rag.py index --root ./docs --db ~/.local/share/dak/knowledge/docs.sqlite3
+~~~
+
+Search without invoking a model:
+
+~~~sh
+python agent/offline_rag.py search --db ~/.local/share/dak/knowledge/docs.sqlite3 --query "offline model weights"
+~~~
+
+Ask a question using the running local model:
+
+~~~sh
+python agent/offline_rag.py ask --db ~/.local/share/dak/knowledge/docs.sqlite3 \
+  --model local-instruct-q4 --question "Which runtime limits are defined?"
+~~~
+
+This v1 retrieval layer is lexical/full-text BM25, not dense-vector semantic search. It deliberately makes no claim to embedding-based recall. An optional local embedding model and a separately qualified vector index can be added without changing the no-network boundary.
