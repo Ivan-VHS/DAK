@@ -253,14 +253,14 @@ endif()
 
 option(DAK_BUILD_BROWSER "Build Glassinecracks when Qt WebEngine is available" ON)
 if(DAK_BUILD_BROWSER)
-    find_package(Qt6 6.4 QUIET COMPONENTS WebEngineWidgets)
+    find_package(Qt6 6.4 QUIET COMPONENTS WebEngineCore WebEngineWidgets)
     if(TARGET Qt6::WebEngineWidgets)
         add_executable(dak-browser
             src/dak_browser.cpp
             src/glassine_privacy_interceptor.cpp
             src/glassine_privacy_interceptor.hpp
         )
-        target_link_libraries(dak-browser PRIVATE Qt6::Widgets Qt6::WebEngineWidgets)
+        target_link_libraries(dak-browser PRIVATE Qt6::Widgets Qt6::WebEngineWidgets Qt6::WebEngineCore)
         if(WIN32)
             set_target_properties(dak-browser PROPERTIES WIN32_EXECUTABLE TRUE)
         endif()
