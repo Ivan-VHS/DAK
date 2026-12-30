@@ -14,11 +14,11 @@ Each act is exactly 1,080 simulation ticks (18 seconds at 60 Hz). A full circuit
 
 ## Architecture
 
-- `triad_arcade_rules.cpp` — deterministic native host implementation of the Reaper-authored rules.
+- `../../../desktop-native/src/triad_arcade_rules.cpp` — deterministic native host implementation of the Reaper-authored rules.
 - `triad_shift.rpr` — source-level canonical rule contract, state validator and Graphics Minimums scene contract.
-- `triad_arcade_window.cpp` — Qt 6 native presentation, input and fixed-tick host.
-- `../../catalogs/games.v1.json` — built-in Illidia catalogue entry.
-- `../../desktop-native/src/native_apps.cpp` — explicit, built-in-only launch route from DAK Gaming Center.
+- `../../../desktop-native/src/triad_arcade_window.cpp` — Qt 6 native presentation, input and fixed-tick host.
+- `../../../catalogs/games.v1.json` — built-in Illidia catalogue entry.
+- `../../../desktop-native/src/native_apps.cpp` — explicit, built-in-only launch route from DAK Gaming Center.
 
 No browser surface, HTML/CSS/JavaScript runtime, network service or third-party executable is introduced. Best score stays in the local DAK desktop settings. The game does not collect telemetry or change host performance settings.
 
