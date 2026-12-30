@@ -1018,7 +1018,7 @@ BrowserTab::BrowserTab(BrowserWindow *owner, QWebEngineProfile *persistentProfil
             owner_->searchTube(this, tubeSearch_->text());
         });
         connect(official, &QPushButton::clicked, this, [this] {
-            view_->load(QUrl(QStringLiteral("https://www.youtube.com/")));
+            navigate(QUrl(QStringLiteral("https://www.youtube.com/")));
         });
     }
 
