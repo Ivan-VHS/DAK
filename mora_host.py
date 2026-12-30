@@ -25,7 +25,7 @@ DEFAULT_PORT = 43860
 
 APP_SPECS: tuple[dict[str, Any], ...] = (
     {
-        "id": "glassinecracks",
+        "id": "dak.browser",
         "repo": "DAK",
         "fallback": {
             "name": "Glassinecracks",
@@ -192,7 +192,7 @@ def app_manifest(repo: Path | None, spec: dict[str, Any]) -> dict[str, Any]:
 
 def launch_target(app_id: str, repo: Path) -> list[str] | None:
     """Resolve only known project entry points; manifest text is never executable."""
-    if app_id == "glassinecracks":
+    if app_id in {"dak.browser", "mora-browser", "glassinecracks"}:
         candidates = (
             repo / "build" / "glassinecracks" / "Glassinecracks.exe",
             repo / "build" / "glassinecracks" / "Glassinecracks",
