@@ -22,6 +22,7 @@ This map is the canonical navigation graph for DAK. It describes the documentati
 - [Mora system policy](../mora/system-policy.json) — maturity and implementation boundaries.
 - [Mora application registry](../mora/apps.json) — first-party panels and shell-level system tools.
 - [Mora desktop entry point](../mora/index.html) — current unified browser shell.
+- [Mora System Atlas](DAK_SYSTEM_ATLAS_V1.md) — read-only projection of the canonical component registry and dependency graph.
 
 ### 2. Product applications
 

@@ -1246,53 +1246,66 @@ input[type="range"] { accent-color: #FFE600; }
 @media(max-width:560px){.system-tools-filters{grid-template-columns:1fr}.system-tools-summary strong{font-size:16px}}
 
 
-/* DAK System: one installed application; tools and repositories are internal modules. */
-#extension-app-grid,
-.extension-section-heading,
-#system-app-grid,
-.system-section-heading,
-.widgets { display:none !important; }
-#app-grid { grid-template-columns:minmax(240px,340px); justify-content:start; }
-.dak-system-tile { min-height:190px; }
-.app-window[data-window="dak-system"] {
-  width:min(1120px,calc(100vw - 32px));
-  height:min(780px,calc(100vh - 96px));
-  max-height:calc(100vh - 96px);
-}
-.app-window[data-window="dak-system"] .window-body { overflow:auto; }
-.dak-system-home { display:grid; gap:18px; }
-.dak-system-hero {
-  padding:20px; border:1px solid var(--mora-edge); border-radius:18px;
-  background:linear-gradient(145deg,rgba(255,230,0,.10),rgba(20,22,24,.96));
-}
-.dak-system-hero h2 { margin:4px 0 8px; font-size:clamp(22px,3vw,34px); }
-.dak-system-hero p { color:var(--mora-muted); line-height:1.55; }
-.dak-system-toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
-.dak-system-toolbar input {
-  flex:1 1 260px; min-width:0; padding:12px 14px; border:1px solid var(--mora-edge);
-  border-radius:12px; color:inherit; background:#111315;
-}
-.dak-system-section { margin-top:18px; }
-.dak-system-section h3 { margin:0 0 10px; color:var(--mora-gold); font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
-.dak-system-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
-.dak-system-module {
-  display:flex; flex-direction:column; align-items:stretch; gap:9px; min-width:0; padding:15px;
-  text-align:left; border:1px solid var(--mora-edge); border-radius:15px; background:#121416; color:#fff; cursor:pointer;
-}
-.dak-system-module:hover,.dak-system-module:focus-visible { border-color:var(--mora-gold); outline:none; }
-.dak-system-module strong { font-size:14px; }
-.dak-system-module small { color:var(--mora-muted); line-height:1.45; }
-.dak-system-state { color:var(--mora-gold); font-size:9px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-.dak-system-back {
-  display:inline-flex; align-items:center; gap:8px; margin:0 0 16px; padding:9px 12px;
-  border:1px solid var(--mora-edge); border-radius:10px; background:#141719; color:#fff; cursor:pointer;
-}
-.dak-system-detail { padding:18px; border:1px solid var(--mora-edge); border-radius:16px; background:#121416; }
-.dak-system-detail p { color:var(--mora-muted); line-height:1.6; }
-.dak-system-detail a { color:var(--mora-gold); }
-@media(max-width:700px) {
-  #app-grid { grid-template-columns:minmax(0,1fr); }
-  .app-window[data-window="dak-system"] {
-    width:calc(100vw - 16px); height:calc(100vh - 72px); max-height:calc(100vh - 72px);
+/* Mora System Atlas — a single navigable surface over Component Fabric. */
+@layer components {
+  .app-window[data-window="sestem"] { width: min(1120px, calc(100vw - 32px)); }
+  .atlas-shell { display: grid; gap: 14px; }
+  .atlas-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+  .atlas-summary-card { min-width: 0; padding: 13px 14px; border: 1px solid rgba(255,230,0,.19); border-radius: 13px; background: rgba(255,255,255,.035); }
+  .atlas-summary-card strong { display: block; color: #fff; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .atlas-summary-card span { display: block; margin-top: 5px; color: rgba(255,255,255,.53); font-size: 10px; }
+  .atlas-toolbar { display: grid; grid-template-columns: minmax(180px,1.5fr) minmax(145px,1fr) minmax(130px,.9fr) auto; gap: 8px; align-items: center; }
+  .atlas-toolbar label { display: block; min-width: 0; }
+  .atlas-toolbar label span { display: block; margin: 0 0 5px 2px; color: rgba(255,255,255,.52); font-size: 9px; }
+  .atlas-toolbar input, .atlas-toolbar select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; background: #111; color: #fff; font: inherit; font-size: 11px; }
+  .atlas-toolbar button { min-height: 38px; align-self: end; padding: 8px 12px; border: 1px solid rgba(255,230,0,.25); border-radius: 10px; background: rgba(255,230,0,.08); color: #ffe600; font-size: 10px; cursor: pointer; }
+  .atlas-notice { padding: 9px 11px; border-left: 2px solid #ffe600; border-radius: 0 8px 8px 0; background: rgba(255,230,0,.055); color: rgba(255,255,255,.72); font-size: 10px; line-height: 1.5; }
+  .atlas-notice-error { border-left-color: #d8a44a; }
+  .atlas-workspace { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(270px,.8fr); gap: 12px; align-items: start; }
+  .atlas-graph { display: grid; gap: 9px; min-width: 0; }
+  .atlas-layer { min-width: 0; padding: 12px; border: 1px solid rgba(255,255,255,.105); border-radius: 13px; background: rgba(0,0,0,.42); }
+  .atlas-layer-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+  .atlas-layer-heading h3 { margin: 0; color: rgba(255,255,255,.82); font-size: 11px; font-weight: 650; }
+  .atlas-layer-heading span { color: rgba(255,230,0,.72); font-size: 9px; font-variant-numeric: tabular-nums; }
+  .atlas-layer-nodes { display: grid; gap: 6px; }
+  .atlas-node { display: grid; gap: 3px; width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid rgba(255,255,255,.10); border-radius: 9px; background: rgba(255,255,255,.035); color: #fff; text-align: left; cursor: pointer; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+  .atlas-node:hover { border-color: rgba(255,230,0,.42); transform: translateX(2px); }
+  .atlas-node[aria-pressed="true"] { border-color: rgba(255,230,0,.72); background: rgba(255,230,0,.095); box-shadow: inset 2px 0 #ffe600; }
+  .atlas-node-title { font-size: 11px; font-weight: 650; }
+  .atlas-node-meta, .atlas-node-links { color: rgba(255,255,255,.49); font-size: 9px; overflow-wrap: anywhere; }
+  .atlas-inspector { position: sticky; top: 0; min-width: 0; padding: 15px; border: 1px solid rgba(255,230,0,.2); border-radius: 13px; background: rgba(8,8,8,.82); }
+  .atlas-kicker { margin: 0 0 7px; color: #ffe600; font-size: 9px; letter-spacing: .09em; text-transform: uppercase; }
+  .atlas-inspector-title { margin: 0 0 9px; font-size: 19px; line-height: 1.15; letter-spacing: -.035em; }
+  .atlas-status { display: inline-flex; padding: 4px 7px; border: 1px solid rgba(255,255,255,.17); border-radius: 6px; color: rgba(255,255,255,.78); font-size: 9px; }
+  .atlas-status-implemented { border-color: rgba(255,230,0,.4); color: #ffe600; }
+  .atlas-status-source-pinned { color: rgba(255,255,255,.58); }
+  .atlas-description { margin: 10px 0; color: rgba(255,255,255,.71); font-size: 11px; line-height: 1.55; }
+  .atlas-meta-line { margin: 0 0 12px; color: rgba(255,255,255,.42); font-size: 9px; }
+  .atlas-detail-group { margin-top: 13px; padding-top: 11px; border-top: 1px solid rgba(255,255,255,.09); }
+  .atlas-detail-group h4 { margin: 0 0 7px; color: rgba(255,255,255,.56); font-size: 9px; font-weight: 650; }
+  .atlas-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .atlas-chip { max-width: 100%; padding: 5px 7px; border: 1px solid rgba(255,255,255,.13); border-radius: 7px; background: rgba(255,255,255,.045); color: rgba(255,255,255,.8); font-size: 9px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+  .atlas-chip:hover:not(:disabled) { border-color: rgba(255,230,0,.46); color: #ffe600; }
+  .atlas-chip:disabled { cursor: default; opacity: .8; }
+  .atlas-path-list { display: grid; gap: 4px; margin: 0; padding-left: 15px; color: rgba(255,255,255,.57); font-size: 9px; overflow-wrap: anywhere; }
+  .atlas-boundary-note { margin: 13px 0 0; padding: 9px; border-radius: 8px; background: rgba(255,255,255,.045); color: rgba(255,255,255,.52); font-size: 9px; line-height: 1.5; }
+  .atlas-plan-wrap { padding: 13px; border: 1px solid rgba(255,255,255,.11); border-radius: 13px; background: rgba(0,0,0,.36); }
+  .atlas-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .atlas-plan-head h3 { margin: 0; font-size: 12px; }
+  .atlas-plan-head button { padding: 8px 10px; border: 1px solid rgba(255,230,0,.3); border-radius: 9px; background: rgba(255,230,0,.1); color: #ffe600; font-size: 9px; cursor: pointer; }
+  .atlas-plan-empty, .atlas-empty { color: rgba(255,255,255,.48); font-size: 10px; line-height: 1.5; }
+  .atlas-plan-caption { margin: 10px 0; color: rgba(255,230,0,.9); font-size: 10px; }
+  .atlas-plan-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .atlas-plan-list li { display: flex; align-items: center; gap: 9px; padding: 8px; border: 1px solid rgba(255,255,255,.09); border-radius: 8px; background: rgba(255,255,255,.03); }
+  .atlas-plan-index { color: #ffe600; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .atlas-plan-list strong { display: block; font-size: 9px; }
+  .atlas-plan-list small { display: block; margin-top: 3px; color: rgba(255,255,255,.43); font-size: 8px; }
+  @media (max-width: 900px) { .atlas-workspace { grid-template-columns: minmax(0,1fr); } .atlas-inspector { position: static; } }
+  @media (max-width: 680px) {
+    .atlas-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .atlas-toolbar { grid-template-columns: 1fr 1fr; }
+    .atlas-toolbar label:first-child { grid-column: 1 / -1; }
+    .atlas-toolbar button { width: 100%; }
+    .atlas-plan-head { align-items: flex-start; flex-direction: column; }
   }
 }

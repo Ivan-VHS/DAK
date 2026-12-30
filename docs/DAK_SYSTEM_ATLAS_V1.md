@@ -1,70 +1,87 @@
-# DAK System Atlas v1
+# Mora System Atlas v1
 
-**Purpose:** one read-only integration view for the DAK source portfolio, interface contracts, and Mora workbench registries.
+## Purpose
 
-System Atlas is a companion surface for Mora System Control Center. It does not replace the existing native Qt Control Center and does not claim to be a live kernel or device monitor.
+System Atlas is the single visual map of the DAK component landscape inside Mora. It projects the existing DAK Component Fabric registry into one navigable surface instead of maintaining a second component catalogue.
 
-## What it composes
+It answers five practical questions:
 
-The page reads four existing registries from the DAK repository:
+1. Which system components are registered?
+2. Which architectural layer owns each component?
+3. Which prerequisites and consumers connect it to the rest of the system?
+4. What maturity does the authoritative catalogue claim?
+5. What dependency order is required for a selected component?
 
-| Source | Responsibility |
-|---|---|
-| `federation/repositories.v4.json` | Canonical source portfolio, immutable pins, ownership, build systems, and runtime boundaries |
-| `federation/integration-graph.v1.json` | Declared producer/consumer interfaces, transports, maturity and evidence artifacts |
-| `federation/mora-workbenches.v1.json` | Local Mora workbench entries |
-| `federation/mora-external-workbenches.v1.json` | External workbench references |
+## Source of truth and data flow
 
-No new copy of these registries is created. The view joins them at read time.
+The canonical source remains \`catalogs/dak-component-fabric.v1.json\` and its schema. System Atlas fetches that file read-only, validates the schema version, layer and component identities, dependency references, maturity values and fixed safety switches, then derives a display model in memory.
 
-## What the screen exposes
+The view contains seven ordered layers:
 
-1. **Execution spine:** boot/platform → kernel → DABI64/contracts → user services → Mora → applications/workbenches.
-2. **Source portfolio:** projects, paths, pins, domains, build systems and runtime boundaries.
-3. **Interface ledger:** producer → consumer, contract identifier, transport, evidence references and declared maturity.
-4. **Consistency audit:** source-pin divergence, projects without an interface edge, and differences between workbench catalogues.
+- contracts;
+- foundation;
+- policy;
+- services;
+- surfaces;
+- integration;
+- tooling.
 
-Pin drift and registry coverage differences are reported, not silently repaired. A project without an interface edge is not automatically defective; it is simply not represented by that graph.
+A component appears once, in its declared layer. Its inspector lists prerequisites, dependents, provided capabilities, contracts and source paths. Dependency planning computes the transitive prerequisite closure and emits a deterministic topological order.
 
-## Maturity and safety
+No new source ownership is introduced. Component Fabric remains the catalogue and dependency planner; Mora remains the presentation shell.
 
-- `implemented_interop` means the integration graph declares implemented interoperability; it is not a runtime health probe.
-- `policy_adapter_only` and `specified_only` remain visibly distinct from implemented interop.
-- `external_reference_only` is a reference, not proof of an installed or launchable application.
-- A workbench registry entry is not proof that its binary is built, installed or executable.
-- The page performs no builds, launches, driver installs, device mutations, telemetry polling or capability grants.
-- The page is a registry snapshot. It does not sample kernel health, CPU load, memory pressure or hardware state.
+## Interaction model
 
-Host tools, research environments, media workbenches and game applications remain user-space projects. The visual integration does not flatten privilege or ABI boundaries.
+- Search across names, IDs, descriptions, source paths, contracts and provided capabilities.
+- Filter by architectural layer and catalogue maturity.
+- Select a component to open its inspector.
+- Follow dependency and dependent chips to navigate the graph.
+- Build a prerequisite plan for the selected component.
+- Reset filters and selection to the desktop composition entry point.
 
-## Run locally
+The view is read-only. It does not edit registry entries, create dependency edges or write to source files.
 
-From the DAK repository root:
+## Maturity and evidence vocabulary
 
-```sh
-python -m http.server 8080 --directory .
-```
+The UI displays the registry value verbatim: \`implemented\`, \`partial\`, \`specified\` or \`source-pinned\`.
 
-Open:
+These are catalogue maturity labels, not live process states. In particular, \`implemented\` describes the state of the Component Fabric subsystem as a whole; it does not mean every component in the registry is implemented, started, loaded by the kernel or qualified on hardware.
 
-```text
-http://localhost:8080/control-center/system-atlas.html
-```
+System Atlas does not poll CPU, memory, processes, services, drivers, kernel state or hardware sensors. Missing runtime telemetry is not turned into a green indicator. A future live adapter must use versioned, provenance-aware evidence and show unknown separately from healthy.
 
-The browser fetches the JSON registries over HTTP. Opening the HTML directly with `file://` is not supported because browser fetch policies may block local JSON requests.
+## Safety and execution boundary
 
-The existing Control Center browser preview links to System Atlas. The native Qt Control Center remains available through Mora Native Desktop → **SYSTEM CONTROL**.
+The registry policy is fail-closed: runtime loading, automatic builds and automatic execution must all remain false. Atlas validation rejects a registry that relaxes those switches, contains duplicate IDs, has unknown dependencies or contains a dependency cycle.
 
-## Verify
+The dependency plan is informational only. The panel never builds, imports, loads, launches, installs, grants capabilities or performs privileged operations. External workbenches remain independently owned user-space projects and keep their existing native confirmation path.
 
-With Node.js 22:
+## Implementation
 
-```sh
-node --test tests/system-atlas.test.mjs
-```
+- Browser preview: \`mora/system-atlas.js\`
+- Mora window and registration: \`mora/app.js\`, \`mora/index.html\`, \`mora/apps.json\`
+- Shared visual rules: \`mora/styles.css\`
+- Offline shell cache: \`mora/service-worker.js\`
+- Automated contract tests: \`tests/system_atlas.test.mjs\`
 
-The test verifies registry composition, pin-drift detection, an unlinked project, workbench matching, maturity mapping and rejection of unknown schema versions.
+Run the tests from the repository root:
 
-## Deliberate next boundary
+~~~sh
+npm test
+~~~
 
-This first slice gives the ecosystem one inspectable product surface backed by its current registries. It does not yet add an RPC service, native Qt graph renderer, live CI connector or runtime service-health provider. Those additions should consume the same versioned contracts rather than introduce a competing registry.
+Validate the underlying component catalogue and local source paths:
+
+~~~sh
+python -m dak.component_fabric validate --check-paths
+~~~
+
+## Acceptance criteria
+
+- The Atlas reads the canonical Component Fabric registry; it does not maintain a duplicate catalogue.
+- Every registered component is represented exactly once under its declared layer.
+- Dependency links are navigable in both directions.
+- Search and layer/maturity filters update the visible graph.
+- A selected component produces a stable prerequisite order with dependencies before consumers.
+- Unknown dependencies, cycles, duplicate IDs and relaxed execution policy fail closed.
+- The panel makes no claim that a catalogue entry is a running kernel service or hardware-qualified feature.
+- The Mora service worker caches the Atlas module and releases the previous scoped shell cache.

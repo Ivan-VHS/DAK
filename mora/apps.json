@@ -97,11 +97,11 @@
     },
     {
       "id": "sestem",
-      "name": "Sestem",
+      "name": "System Atlas",
       "category": "system",
       "panel": "mora/app.js#sestem",
-      "maturity": "partial_local_workspace",
-      "execution_surface": "mora-panel"
+      "maturity": "read_only_component_catalog_and_dependency_graph",
+      "data_policy": "local_read_only_component_registry"
     },
     {
       "id": "setupup",
