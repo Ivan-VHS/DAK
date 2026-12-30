@@ -1097,7 +1097,6 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-xhci-ring COMMAND dak_xhci_ring_tests)
 
-    add_executable(dak_dakboot_elf64_tests
     add_executable(dak_sovereign_native_api_tests tests/test_sovereign_native_api.c)
     target_link_libraries(dak_sovereign_native_api_tests PRIVATE dak_frame_allocator dak_reaper_system_abi)
     set_target_properties(dak_sovereign_native_api_tests PROPERTIES
@@ -1111,6 +1110,7 @@ if(BUILD_TESTING)
     add_test(NAME dak-sovereign-native-api-bootstrap
         COMMAND dak_sovereign_native_api_tests)
 
+    add_executable(dak_dakboot_elf64_tests
         tests/test_elf64.c
         dakboot/core/elf64.c)
     target_include_directories(dak_dakboot_elf64_tests PRIVATE
