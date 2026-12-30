@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="DAK System Atlas — единая карта компонентов, контрактов и интеграционных границ.">
+  <title>System Atlas · DAK</title>
+  <link rel="stylesheet" href="./system-atlas.css">
+</head>
+<body>
+  <div class="atlas-shell">
+    <header class="atlas-topbar">
+      <a class="atlas-brand" href="./index.html" aria-label="Вернуться в Control Center">
+        <span class="brand-mark">D</span>
+        <span><strong>DAK <i>/</i> SYSTEM ATLAS</strong><small>ONE SYSTEM · VISIBLE BOUNDARIES</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="snapshot-label"><span class="status-dot"></span> REGISTRY SNAPSHOT · НЕ LIVE-МЕТРИКИ</span>
+        <button id="refresh" class="quiet-button" type="button">↻ ОБНОВИТЬ СНИМОК</button>
+        <a class="quiet-button" href="./index.html">← CONTROL CENTER</a>
+      </div>
+    </header>
+
+    <main class="atlas-main">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">INTEGRATION CONTROL PLANE <span>V1.0</span></p>
+          <h1>Одна система.<br><em>Все связи.</em></h1>
+          <p class="hero-description">Единая карта системных слоёв, портфеля проектов и контрактов между ними. Показывает, что закреплено, что связано и где версии ещё расходятся.</p>
+          <div class="hero-meta"><span>READ-ONLY</span><span>NO AUTO-BUILD</span><span>NO AUTO-EXECUTE</span><span>VERSIONED CONTRACTS</span></div>
+        </div>
+        <div class="hero-aside">
+          <div class="aside-label">SYSTEM IDENTITY</div>
+          <div class="identity-name">DAK<span> / </span>MORA</div>
+          <p>Одна системная линия от platform handoff до пользовательских workbenches — без смешивания host-инструментов с kernel runtime.</p>
+          <div class="identity-foot"><span>COORDINATOR</span><strong>Ivan-VHS/DAK</strong></div>
+        </div>
+      </section>
+
+      <section class="metric-grid" aria-label="Сводка реестров">
+        <article class="metric"><span>SOURCE PROJECTS</span><strong id="metric-projects">—</strong><small>закреплены в portfolio v4</small></article>
+        <article class="metric"><span>INTERFACE CONTRACTS</span><strong id="metric-interfaces">—</strong><small>записаны в integration graph</small></article>
+        <article class="metric metric-warning"><span>PIN DIVERGENCES</span><strong id="metric-drift">—</strong><small>версии двух реестров расходятся</small></article>
+        <article class="metric"><span>MORA WORKBENCHES</span><strong id="metric-workbenches">—</strong><small>локальные записи запуска</small></article>
+      </section>
+
+      <section class="atlas-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">01 / EXECUTION SPINE</p><h2>Архитектурная линия</h2></div>
+          <p>Компоненты сгруппированы по реальной ответственности, а не по языку или папке.</p>
+        </div>
+        <div class="spine" id="system-spine"></div>
+        <div class="spine-note"><span class="note-mark">!</span><p>Host-приложение, browser preview или наличие исходников не считаются доказательством kernel-launched session. Каждый слой сохраняет собственную границу исполнения.</p></div>
+      </section>
+
+      <section class="atlas-section">
+        <div class="section-heading portfolio-heading">
+          <div><p class="eyebrow">02 / SOURCE PORTFOLIO</p><h2>Компоненты экосистемы</h2></div>
+          <label class="search-wrap"><span>⌕</span><input id="project-search" type="search" placeholder="Поиск проекта, домена или пути…" autocomplete="off"></label>
+        </div>
+        <div class="portfolio-summary" id="portfolio-summary"></div>
+        <div class="portfolio-grid" id="portfolio-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="atlas-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">03 / INTERFACE LEDGER</p><h2>Кто с кем связан</h2></div>
+          <p>Ребро означает запись интерфейса и её заявленную зрелость — не автоматическое разрешение запускать чужой код.</p>
+        </div>
+        <div class="interface-list" id="interface-list"></div>
+      </section>
+
+      <section class="atlas-section audit-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">04 / CONSISTENCY AUDIT</p><h2>Сборка целостности</h2></div>
+          <p>Различия между source, interface и Mora registry показаны явно. Неразрешённое не повышается до статуса «готово».</p>
+        </div>
+        <div class="audit-grid" id="audit-grid"></div>
+      </section>
+    </main>
+
+    <footer class="atlas-footer">
+      <span>DAK SYSTEM ATLAS <i>·</i> READ-ONLY INTEGRATION VIEW</span>
+      <span id="data-source-state">ЗАГРУЗКА РЕЕСТРОВ…</span>
+      <a href="https://github.com/Ivan-VHS/DAK" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+    </footer>
+  </div>
+  <script type="module" src="./system-atlas.js"></script>
+</body>
+</html>

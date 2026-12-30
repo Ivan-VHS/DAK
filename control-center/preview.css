@@ -58,3 +58,24 @@
 @media(prefers-reduced-motion:reduce){.cc-item,.cc-nav-button{transition:none!important}}
 .cc-nav-button{display:block;width:100%;padding:10px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#a8a8a0;text-align:left;font:600 10px "Inter","Segoe UI",sans-serif;cursor:pointer}
 .cc-nav-button:hover,.cc-nav-button.active{border-color:rgba(255,230,0,.25);background:rgba(255,230,0,.07);color:#ffe600}
+
+
+/* System Atlas entry: same navigation rail, separate read-only integration view. */
+.atlas-nav-link{
+  display:flex;align-items:center;gap:10px;min-height:45px;
+  margin:10px 10px 0;padding:9px 11px;
+  border:1px solid rgba(255,230,0,.24);border-radius:9px;
+  color:#ffe600;text-decoration:none;background:rgba(255,230,0,.045);
+  transition:border-color .16s ease,background .16s ease,transform .16s ease;
+}
+.atlas-nav-link:hover{border-color:rgba(255,230,0,.62);background:rgba(255,230,0,.09);transform:translateY(-1px)}
+.atlas-nav-link:focus-visible{outline:2px solid #ffe600;outline-offset:3px}
+.atlas-nav-symbol{font-size:17px;line-height:1}
+.atlas-nav-copy{display:block;min-width:0}
+.atlas-nav-copy b,.atlas-nav-copy small{display:block}
+.atlas-nav-copy b{font:700 10px "Inter","Segoe UI",sans-serif;letter-spacing:.01em}
+.atlas-nav-copy small{margin-top:3px;color:#92928a;font:9px "Inter","Segoe UI",sans-serif}
+.atlas-nav-arrow{margin-left:auto;color:#a9a9a1;font:11px ui-monospace,Consolas,monospace}
+@media(max-width:760px){.atlas-nav-link{margin-inline:8px}}
+.cc-sidebar-collapsed .atlas-nav-link{justify-content:center;padding-inline:4px}
+.cc-sidebar-collapsed .atlas-nav-copy,.cc-sidebar-collapsed .atlas-nav-arrow{display:none}

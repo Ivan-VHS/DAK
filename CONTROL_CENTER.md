@@ -30,6 +30,24 @@ python -m http.server 8080 --directory control-center
 
 Открой `http://localhost:8080`.
 
+## System Atlas — единая карта интеграции
+
+`control-center/system-atlas.html` — read-only companion view для четырёх существующих реестров: source portfolio v4, integration graph v1, локальных Mora workbenches и external workbench references. Он показывает архитектурную линию, восемь исходных проектов, интерфейсные контракты, зрелость связей и расхождения закреплённых commit. Не запускает проекты и не выдаёт registry-запись за доказательство рабочего runtime.
+
+Запуск из корня репозитория:
+
+```sh
+python -m http.server 8080 --directory .
+```
+
+Открой `http://localhost:8080/control-center/system-atlas.html`. Проверка контракта:
+
+```sh
+node --test tests/system-atlas.test.mjs
+```
+
+Схемы и ограничения описаны в `docs/DAK_SYSTEM_ATLAS_V1.md`. System Atlas — снимок реестров, а не live telemetry или отдельный kernel service. Нативное Qt-окно Control Center остаётся основным desktop entry point.
+
 ## Главное приложение
 
 **Mora Native Desktop** — `desktop-native/src/main.cpp`
