@@ -7,6 +7,10 @@ namespace dak::games::triad {
 namespace {
 constexpr std::int32_t kDangerFloorY = 560;
 constexpr std::int32_t kDangerCeilingY = 270;
+constexpr std::uint8_t kMaximumSpeed = 24;
+constexpr std::uint8_t kNitroCapacity = 100;
+constexpr std::uint8_t kNitroDurationTicks = 90;
+constexpr std::uint16_t kShieldDurationTicks = 180;
 
 std::int64_t safeAdd(std::int64_t left, std::int64_t right) noexcept
 {
@@ -20,6 +24,18 @@ void awardSystem(State &state, std::int64_t base) noexcept
         std::min<int>(kMaximumCombo, static_cast<int>(state.combo) + 1));
     state.score = safeAdd(
         state.score, base + static_cast<std::int64_t>(state.combo) * 10);
+}
+
+void chargeNitro(State &state, std::uint8_t amount) noexcept
+{
+    const unsigned charged = static_cast<unsigned>(state.nitroCharge)
+        + static_cast<unsigned>(amount);
+    state.nitroCharge = static_cast<std::uint8_t>(
+        std::min<unsigned>(kNitroCapacity, charged));
+    if (state.nitroCharge == kNitroCapacity && state.nitroTicks == 0U) {
+        state.nitroCharge = 0;
+        state.nitroTicks = kNitroDurationTicks;
+    }
 }
 
 } // namespace
@@ -60,8 +76,12 @@ bool stateValid(const State &state) noexcept
         && (state.lastHitMask & static_cast<std::uint8_t>(~kAllCleanMask)) == 0
         && (!state.orbitTargetActive || state.orbitTargetHealth > 0)
         && (state.orbitTargetActive || state.orbitTargetHealth == 0)
-        && state.score >= 0
-        && state.score <= kMaximumScore;
+        && state.speed >= 1U && state.speed <= kMaximumSpeed
+        && state.nitroCharge <= kNitroCapacity
+        && state.nitroTicks <= kNitroDurationTicks
+        && state.shieldTicks <= kShieldDurationTicks
+        && state.score >= 0 && state.score <= kMaximumScore
+        && state.distance >= 0 && state.distance <= kMaximumScore;
 }
 
 State advance(State state, bool buttonDown) noexcept
@@ -75,12 +95,22 @@ State advance(State state, bool buttonDown) noexcept
     state.buttonWasDown = buttonDown;
     ++state.tick;
     state.gateTick = static_cast<std::uint16_t>(state.tick % kGateTicks);
-    state.score = safeAdd(state.score, 1);
 
-    if (state.pulseFlashTicks > 0) --state.pulseFlashTicks;
-    if (state.driftTicks > 0) --state.driftTicks;
+    if (state.pulseFlashTicks > 0U) --state.pulseFlashTicks;
+    if (state.driftTicks > 0U) --state.driftTicks;
+    if (state.nitroTicks > 0U) --state.nitroTicks;
+    if (state.shieldTicks > 0U) --state.shieldTicks;
 
-    // One PULSE executes all three original actions on the same simulation tick.
+    // Automatic race acceleration continues even while the player is airborne.
+    if (state.tick % 300U == 0U && state.speed < kMaximumSpeed) {
+        ++state.speed;
+    }
+    const unsigned actualSpeed = static_cast<unsigned>(state.speed)
+        + (state.nitroTicks > 0U ? 4U : 0U);
+    state.distance = safeAdd(state.distance, static_cast<std::int64_t>(actualSpeed));
+    state.score = safeAdd(state.score, static_cast<std::int64_t>(actualSpeed));
+
+    // One rising edge performs radial fire, lane shift and gravity inversion together.
     if (pressed) {
         state.pulseFlashTicks = 8;
         state.lane = static_cast<std::uint8_t>((state.lane + 1U) % 3U);
@@ -88,16 +118,16 @@ State advance(State state, bool buttonDown) noexcept
         state.gravity = static_cast<std::int8_t>(-state.gravity);
         state.verticalVelocity = static_cast<std::int32_t>(state.gravity) * 18;
 
-        if (state.orbitTargetActive && state.orbitTargetHealth > 0) {
+        if (state.orbitTargetActive && state.orbitTargetHealth > 0U) {
             --state.orbitTargetHealth;
-            if (state.orbitTargetHealth == 0) {
+            if (state.orbitTargetHealth == 0U) {
                 state.orbitTargetActive = false;
                 state.orbitCleared = true;
             }
         }
     }
 
-    // Circus motion is always live, not a separate mode.
+    // Circus inertia and rebounds remain live on every tick.
     state.verticalVelocity = std::clamp(
         state.verticalVelocity + static_cast<std::int32_t>(state.gravity), -12, 12);
     state.acrobatY += state.verticalVelocity;
@@ -110,7 +140,7 @@ State advance(State state, bool buttonDown) noexcept
         state.verticalVelocity = std::abs(state.verticalVelocity) * 3 / 4;
     }
 
-    // A new shared gate spawns all three threats together.
+    // All three hazards spawn in the same gate. Every fifth gate carries a boss core.
     if (state.gateTick == 1U) {
         const std::uint64_t gateIndex = (state.tick - 1U) / kGateTicks;
         state.orbitTargetActive = true;
@@ -120,7 +150,7 @@ State advance(State state, bool buttonDown) noexcept
         state.lastHitMask = 0;
     }
 
-    // The ring closes: resolve the orbit, road and circus challenges together.
+    // Score the three equal systems independently at one shared checkpoint.
     if (state.gateTick == 0U) {
         const std::uint64_t gateIndex = (state.tick - 1U) / kGateTicks;
         std::uint8_t cleanMask = 0;
@@ -135,7 +165,9 @@ State advance(State state, bool buttonDown) noexcept
 
         if (state.lane != hazardLane(gateIndex)) {
             cleanMask = static_cast<std::uint8_t>(cleanMask | kRoadMask);
-            awardSystem(state, state.driftTicks > 0 ? 150 : 110);
+            awardSystem(state, 110);
+            const std::uint8_t charge = state.driftTicks > 0U ? 45U : 30U;
+            chargeNitro(state, charge);
         } else {
             hitMask = static_cast<std::uint8_t>(hitMask | kRoadMask);
         }
@@ -152,9 +184,17 @@ State advance(State state, bool buttonDown) noexcept
 
         state.lastCleanMask = cleanMask;
         state.lastHitMask = hitMask;
+
         if (hitMask != 0U) {
-            if (state.lives > 0U) --state.lives;
             state.combo = 0;
+            // One shield absorbs one shared checkpoint, no matter how many layers were hit.
+            if (state.shieldTicks > 0U) {
+                state.shieldTicks = 0;
+            } else if (state.lives > 0U) {
+                --state.lives;
+            }
+        } else if (cleanMask == kAllCleanMask) {
+            state.shieldTicks = kShieldDurationTicks;
         }
 
         state.orbitTargetActive = false;
