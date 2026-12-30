@@ -5,7 +5,6 @@ start runtimes, install components, change host policy, or claim gameplay proof.
 """
 from __future__ import annotations
 
-import ctypes.util
 import hashlib
 import json
 import math
@@ -115,6 +114,35 @@ def _linux_gpu_inventory(root: Path = Path("/sys/class/drm")) -> list[dict[str, 
     return devices
 
 
+def _vulkan_loader_present() -> bool:
+    """Probe known loader directories without invoking ldconfig, gcc or other tools."""
+    candidates: list[Path] = []
+    for value in os.environ.get("LD_LIBRARY_PATH", "").split(os.pathsep):
+        if value:
+            candidates.append(Path(value).expanduser())
+    roots = (Path("/lib"), Path("/lib64"), Path("/usr/lib"), Path("/usr/lib64"), Path("/usr/local/lib"))
+    for root in roots:
+        candidates.append(root)
+        if root.is_dir():
+            try:
+                candidates.extend(item for item in root.iterdir() if item.is_dir())
+            except OSError:
+                continue
+    seen: set[str] = set()
+    for folder in candidates[:1024]:
+        key = str(folder)
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            for entry in folder.glob("libvulkan.so*"):
+                if entry.is_file():
+                    return True
+        except OSError:
+            continue
+    return False
+
+
 def host_capabilities(*, platform_name: str | None = None,
                       architecture: str | None = None,
                       proc_root: str | Path = "/proc",
@@ -141,7 +169,7 @@ def host_capabilities(*, platform_name: str | None = None,
             )[:32]
         except OSError:
             render_nodes = []
-        vulkan_loader = ctypes.util.find_library("vulkan") is not None
+        vulkan_loader = _vulkan_loader_present()
 
     return {
         "schema": "dak.illidia-host-capabilities.v1",
