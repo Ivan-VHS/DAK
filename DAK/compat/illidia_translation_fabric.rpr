@@ -308,7 +308,7 @@ export craft telemetry_pact_valid(pact) {
 # Thorn rule tuple:
 # [event, action, severity, threshold]
 export craft thorn_rule_valid(rule) {
-    when kind(rule) != "list" or size(rule) != 4 {
+    when kind(rule) != "list" or size(rule) != 5 {
         yield false
     }
     when not one_of(rule[0], ["MAX_THREADS", "MAX_OPEN_FILES", "FORBIDDEN_SYSCALL", "EXCESSIVE_SYSCALLS", "VRAM_EXHAUSTION"]) {
@@ -320,7 +320,8 @@ export craft thorn_rule_valid(rule) {
     when not one_of(rule[2], ["info", "warning", "adaptive", "critical"]) {
         yield false
     }
-    when not integer_in_range(rule[3], 1, 4294967295) {
+    when not integer_in_range(rule[3], 1, 4294967295) or
+         not text_in_range(rule[4], 1, 64) {
         yield false
     }
     yield true
@@ -372,10 +373,10 @@ export craft host_pact_valid(host) {
 
 export craft host_pact_catalog() {
     yield [
-        ["linux-x86_64", "legacy", ["linux-x86_64", "win-pe-x86_64", "win-pe-x86"], ["proton", "wine"], ["box64", "qemu-user"], "5.15", "v2", "bubblewrap-or-landlock"],
-        ["linux-aarch64", "planned", ["linux-aarch64", "win-pe-x86_64", "win-pe-x86"], ["box64", "fex-emu"], ["qemu-user"], "5.15", "v2", "platform-sandbox-required"],
+        ["linux-x86_64", "legacy", ["linux-x86_64", "win-pe-x86_64", "win-pe-x86"], ["proton-ge OR wine-staging OR bottles-runtime"], ["box64", "qemu-user"], "5.15", "v2", "bubblewrap-or-landlock"],
+        ["linux-aarch64", "planned", ["linux-aarch64", "win-pe-x86_64", "win-pe-x86"], ["box64 AND fex-emu"], ["qemu-user"], "5.15", "v2", "platform-sandbox-required"],
         ["windows-x86_64", "legacy", ["win-pe-x86_64", "win-pe-x86"], ["native-win32"], [], "10.0", "job-object", "appcontainer"],
-        ["darwin-arm64", "planned", ["mach-o-arm64", "win-pe-x86_64"], ["crossover-or-whisky"], ["moltenvk"], "13.0", "seatbelt", "seatbelt"]
+        ["darwin-arm64", "planned", ["mach-o-arm64", "win-pe-x86_64"], ["crossover OR whiskey"], ["moltenvk"], "13.0", "seatbelt", "seatbelt"]
     ]
 }
 
@@ -555,10 +556,10 @@ export craft thorn_action_decision(rule, observed_value, monitor_integrated) {
         yield ["within-threshold"]
     }
     when rule[2] == "critical" and rule[1] == "terminate_session" {
-        yield ["request-session-termination"]
+        yield ["request-session-termination", rule[4]]
     }
     when rule[1] == "throttle_cpu" or rule[1] == "reduce_quality" {
-        yield ["request-adaptive-action", rule[1]]
+        yield ["request-adaptive-action", rule[1], rule[4]]
     }
     yield ["report-violation", rule[2]]
 }
@@ -895,4 +896,59 @@ export craft performance_contract() {
         ["session-materialization", 200, "milliseconds-target"],
         ["telemetry-overhead", TELEMETRY_CPU_BUDGET_PERCENT, "percent-maximum"]
     ]
+}
+
+
+export craft provider_score_model() {
+    yield [
+        ["target-match", "highest-priority"],
+        ["feature-coverage", "required-capabilities-must-all-match"],
+        ["historical-success-rate", "local-opt-in-history"],
+        ["latency-estimate", "host-measured"],
+        ["scoring-implementation", "not-integrated"]
+    ]
+}
+
+export craft host_support_notes() {
+    yield [
+        ["linux-x86_64", "Proton GE, Wine Staging or Bottles runtime; Box64 and QEMU user-mode optional"],
+        ["linux-aarch64", "x86 PE translation requires the declared Box64 plus FEX hybrid; planned"],
+        ["windows-x86_64", "native Win32 PE only; Linux ELF is not supported on this host"],
+        ["darwin-arm64", "CrossOver or Whisky provider; MoltenVK optional; planned"]
+    ]
+}
+
+export craft threat_catalog() {
+    yield [
+        ["malicious-game", "filesystem-network-device sandbox and resource limits", "not-integrated"],
+        ["compromised-provider", "signed provider plus isolated user namespace", "not-integrated"],
+        ["corrupt-igg", "BLAKE3 integrity, bounded parser, DAG validation and Ed25519 signing", "partial-signing-not-integrated"],
+        ["broker-privilege-escalation", "unprivileged frontend, narrow privileged backend, audited IPC", "not-integrated"]
+    ]
+}
+
+export craft pact_override_valid(override) {
+    when kind(override) != "list" or size(override) != 4 {
+        yield false
+    }
+    when not text_in_range(override[0], 1, 96) or
+         not text_in_range(override[1], 1, 256) or
+         not integer_in_range(override[2], 1, 3600) or
+         override[3] != true {
+        yield false
+    }
+    yield true
+}
+
+export craft pact_override_decision(override, user_approved, debug_session, broker_integrated) {
+    when not pact_override_valid(override) {
+        yield ["deny", "invalid-or-unbounded-pact-override"]
+    }
+    when user_approved != true or debug_session != true {
+        yield ["deny", "temporary-debug-session-and-explicit-approval-required"]
+    }
+    when broker_integrated != true {
+        yield ["unavailable", "broker-enforced-pact-overrides-not-integrated"]
+    }
+    yield ["temporary-override-request-only", override[0], override[2]]
 }
