@@ -179,7 +179,7 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("audio-routing"), QStringLiteral("audio-routing")},
         {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")},
         {QStringLiteral("vm-center"), QStringLiteral("virtual-machine-center")},
-        {QStringLiteral("frameforge-studio"), QStringLiteral("frameforge-studio")}
+        {QStringLiteral("system-tools"), QStringLiteral("system-center")}
     };
     return actions.value(id);
 }

@@ -1,40 +1,56 @@
-# DAK System — Unified Application
+# DAK System Center v1
 
-**Status:** Versioned module catalogue and unified Mora entry point  
-**Application ID:** `dak-system`
+## Product boundary
 
-## Product shape
+DAK System Center is one native Mora application registered as system-tools.
+The ten domains below are sections of this one application. They are not ten
+separate packages, processes, launchers, or install records.
 
-DAK exposes one top-level desktop application: **DAK System**. Mora remains the desktop/session shell. The tools and project workbenches appear as internal modules in the DAK System navigator; they are not separate desktop applications or separate icons.
+The application is compiled into the existing dak-desktop host executable.
+It is not a DAK ring-3 executable: the production user-process ABI and native
+application runtime remain separate kernel milestones.
 
-The browser session reads `mora/system-modules.v1.json`. Internal modules render inside one DAK System window. Existing project processes remain separate unprivileged processes where a verified launcher exists.
+## Unified modules
 
-## Repository mapping
-
-| Project | Module responsibility | DAK integration status |
+| Original direction | Integrated surface | Verified boundary |
 |---|---|---|
-| DAK | Boot, kernel, device, storage, Mora and installer | Canonical OS source |
-| Reaper | Language, compiler/toolchain and developer tools | Source at `projects/reaper`; user-space |
-| Pytyliki | C11 diagnostics, bounded measurements and compute | Source at `projects/pytyliki`; user-space |
-| OPlague | Read-only device and driver evidence | Source at `projects/oplague`; no driver installation |
-| Builder-UPT | Build planning and packaging | External repository reference; no DAK source tree currently staged |
-| DIND | Film and animation work orders | Federation manifest declares a source path, but current DAK tree does not contain it |
-| Potreby | Native game | Source at `projects/potreby`; unprivileged user-space |
-| Kungen | Handbook and learning library | External reference; excluded from source federation |
-| Kaskad | Mathematical research and K3 | Integration reference; native Workbench not confirmed |
-| SAM | Delivery governance | Integration reference; no production GitHub actuator in DAK |
-| VentuSample | Audio/DSP and sample production | Source at `projects/ventusample`; sole audio/DSP owner |
+| Reaper Flow Studio | Reaper workbench entry in the Flow tab | Starts only from the trusted workbench catalogue and only when the package is present. |
+| Pytyliki Hardware Sentinel | DAK native hardware monitor panel | Host sensors are platform-dependent; unsupported readings remain unavailable. |
+| Noi Sovereign Viewer | Native audio endpoint panel; optional VentuSample workbench | The Noi player is not in the current DAK package root. No video/HDR/zero-copy support is claimed. |
+| OPlague Device Mapper | DAK native device and driver panel | Inventory is bounded; changes require explicit confirmation and remain host/platform-dependent. |
+| SAM Merge Engine | Merge status and integration boundary | No autonomous merge is exposed until a SAM runtime, policy and authorization contract are federated. |
+| Kaskad Resource Orchestrator | Read-only resource snapshot | Does not modify scheduler, affinity, frequency or voltage. |
+| Builder-UPT Deployer | Existing DAK transactional package store (native/pkg/duckpkg.py) | Local .tar* packages, manifest verification and SHA-256; no encrypted update container or BLAKE3 claim. |
+| DIND Isolation Core | Existing DAK Bubblewrap runner (native/security/dak-sandbox.py) | Linux only; read-only workspace, resource limits, no network, and no unsandboxed fallback. |
+| Potreby System Analytics | Read-only host facts | Reports facts supplied by the host APIs; does not invent kernel telemetry. |
+| Kungen Shell & Launcher | Mora-native system surface | Mora remains the single desktop shell; Kungen visual direction does not create a competing launcher. |
 
-No changes are made to Noi. Audio/DSP remains owned only by VentuSample and is not moved into the DAK kernel.
+## Security invariants
 
-## Execution policy
+- The desktop catalogue is the only workbench launch authority.
+- External workbenches start as separate user-mode processes, after user confirmation,
+  without a shell interpreter or privilege elevation.
+- Package installation is limited to the current user's application-data directory.
+- Package archives are validated by the existing DAK package manager. The UI does
+  not execute package hooks.
+- Driver operations are delegated to the existing native adapter and require its
+  own operator-confirmation path.
+- Sandbox execution is offered only when the Linux Bubblewrap backend is present.
+- Missing or unverified providers are reported as unavailable, never simulated as ready.
 
-- A module catalogue entry does not imply an installed executable.
-- Modules do not build or execute automatically at startup.
-- Native workbench launches are user-initiated and remain under the existing package-contained launcher policy.
-- No shell interpreter, privilege escalation, driver installation or implicit kernel authority is added.
-- Host tests, browser previews and architecture manifests are not evidence of Ring 3 execution or a successful installed desktop session.
+## Build and archive
 
-## Verification gates
+native-desktop.yml configures the Windows x64 Qt 6 host build, runs
+the native desktop contract tests, deploys the Qt runtime and adds the unified System Center to the existing portable DAK desktop archive:
+DAK-Native-Desktop-Windows-x64.zip.
 
-The native catalogue and BIOS/UEFI installed-session checks must prove the one-app entry point independently. Kernel DABI64 dispatch, Ring 3 execution, ELF loading, compositor/session startup and every native provider retain their own evidence gates.
+The archive contains the Mora runtime catalogue and the host executable with its
+Qt runtime. Its BUILD-CLASS.txt explicitly identifies it as a Windows host build,
+not a native DAK kernel/user-process executable.
+
+## Current release status
+
+The source integration is implemented in this branch. A production archive is
+considered verified only after the workflow's CMake build, CTest suite and package
+staging job complete successfully. A repository commit or successful manifest
+validation alone is not release evidence.

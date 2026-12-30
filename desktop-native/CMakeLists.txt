@@ -214,8 +214,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
-    src/game_catalog.cpp
-    src/game_catalog.hpp
+    src/system_center.cpp
+    src/system_center.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
     src/system_pulse.cpp

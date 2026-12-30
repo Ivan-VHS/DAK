@@ -4,7 +4,10 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSet>
 #include <QTemporaryDir>
 #include <iostream>
 
@@ -42,9 +45,9 @@ int main(int argc, char *argv[])
                               QStringLiteral("orriganize"), QStringLiteral("red-sparrow"),
                               QStringLiteral("mora-ai"), QStringLiteral("reaper-workbench"),
                               QStringLiteral("pytyliki-workbench"), QStringLiteral("oplague-workbench"),
-                              QStringLiteral("ventusample-workbench"), QStringLiteral("files"),
-                              QStringLiteral("notes"), QStringLiteral("calculator"),
-                              QStringLiteral("mora-browser")}) {
+                              QStringLiteral("ventusample-workbench"), QStringLiteral("system-tools"),
+                              QStringLiteral("files"),
+                              QStringLiteral("notes"), QStringLiteral("calculator")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
             return 3;
@@ -137,6 +140,54 @@ int main(int argc, char *argv[])
             std::cerr << "Missing read-only executable inspector port: " << id.toStdString() << '\n';
             return 9;
         }
+    }
+
+
+    const ApplicationInfo *systemCenter = catalog.find(QStringLiteral("system-tools"));
+    if (systemCenter == nullptr || !systemCenter->launchable ||
+        systemCenter->nativeAction != QStringLiteral("system-center")) {
+        std::cerr << "DAK System Center is not registered as one native Mora application.\n";
+        return 12;
+    }
+
+    const QString manifestPath = QDir(root).filePath(
+        QStringLiteral("system/system-center/manifest.v1.json"));
+    QFile manifestFile(manifestPath);
+    if (!manifestFile.open(QIODevice::ReadOnly) || manifestFile.size() > 64 * 1024) {
+        std::cerr << "DAK System Center manifest is missing or exceeds its size limit.\\n";
+        return 13;
+    }
+    QJsonParseError manifestError;
+    const QJsonDocument manifestDocument = QJsonDocument::fromJson(
+        manifestFile.readAll(), &manifestError);
+    if (manifestError.error != QJsonParseError::NoError || !manifestDocument.isObject()) {
+        std::cerr << "DAK System Center manifest is not valid JSON.\\n";
+        return 14;
+    }
+    const QJsonObject manifestObject = manifestDocument.object();
+    const QJsonArray moduleEntries = manifestObject.value(QStringLiteral("modules")).toArray();
+    if (manifestObject.value(QStringLiteral("schema")).toString()
+            != QStringLiteral("dak.system-center.v1")
+        || manifestObject.value(QStringLiteral("application")).toObject()
+               .value(QStringLiteral("id")).toString() != QStringLiteral("system-tools")
+        || moduleEntries.size() != 10) {
+        std::cerr << "DAK System Center must describe exactly ten domains under one app ID.\\n";
+        return 15;
+    }
+    QSet<QString> moduleIds;
+    for (const QJsonValue &value : moduleEntries) {
+        const QJsonObject module = value.toObject();
+        const QString moduleId = module.value(QStringLiteral("id")).toString();
+        if (moduleId.isEmpty()
+            || moduleIds.contains(moduleId)
+            || module.value(QStringLiteral("label")).toString().isEmpty()
+            || module.value(QStringLiteral("section")).toString().isEmpty()
+            || module.value(QStringLiteral("backend")).toString().isEmpty()
+            || module.value(QStringLiteral("status")).toString().isEmpty()) {
+            std::cerr << "DAK System Center manifest contains an incomplete or duplicate module.\\n";
+            return 16;
+        }
+        moduleIds.insert(moduleId);
     }
 
     QTemporaryDir packageRoot;

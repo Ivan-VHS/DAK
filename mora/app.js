@@ -62,8 +62,7 @@ const appDefinitions = {
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
   workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
-  "system-tools": { name: "Duck System Tools", subtitle: "3 системные программы · зрелость", color: DAK_ACCENT, glyph: "⌘" },
-  "rcc-center": { name: "Центр автодостройки", subtitle: "Анализ поведения и недостающих функций", color: DAK_ACCENT, glyph: "✧" },
+  "system-tools": { name: "DAK System Center", subtitle: "10 направлений · единый системный центр", color: DAK_ACCENT, glyph: "⌘" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
   desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
@@ -1018,38 +1017,20 @@ function federatedProjectPanel(projectId) {
     '<p class="window-copy">Внешнее выполнение отключено. Запускать host-программы следует вручную после проверки целевой платформы и разрешений.</p>';
 }
 
-function dindMotionStudioPanelMarkup() {
-  return '<div class="federated-project-panel"><p class="window-kicker">DIND · LOCAL ANIMATION WORKBENCH</p>' +
-    '<h2 class="window-heading">DIND Motion Studio</h2>' +
-    '<p class="window-copy">Покадровая студия: timeline, transform keyframes, Blender scene render, 16-bit PNG sequence, FFmpeg encode и FFprobe verification.</p>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span>8K UHD 7680×4320 — профиль вывода, а не гарантия скорости или качества любой сцены. Анатомическая проверка оценивает предоставленные rig/landmark данные; итоговые кадры требуют визуального контроля.</span></div>' +
-    '<div class="setting-block"><strong>Подготовка</strong><span>В клоне Ivan-VHS/DIND выполните <code>python tools/restore_motion_studio.py</code>. Нужны Python 3.10+, Blender 4.x, FFmpeg и FFprobe.</span></div>' +
-    '<div class="setting-block"><strong>Права</strong><span>Только выбранный проект, явный локальный render и импорт выбранного audio file. Доступ к ядру, установке драйверов, произвольному shell и сетевой инференции запрещён.</span></div>' +
-    '<div class="approval-actions"><button class="action-button" type="button" data-action="launch-dind-motion-studio">Открыть в Native Mora</button>' +
-    '<a class="subtle-button" href="https://github.com/Ivan-VHS/DIND" target="_blank" rel="noopener">DIND repository</a></div>' +
-    '<p class="window-copy" data-motion-studio-launch-status role="status" aria-live="polite">Запуск доступен в Native Mora после восстановления исходников и установки локальных инструментов.</p></div>';
-}
-
-const RCC_BROWSER_USAGE_KEY = "DAK.mora.rcc.usage.v1";
-const RCC_BROWSER_ENABLED_KEY = "DAK.mora.rcc.enabled.v1";
-const RCC_BROWSER_ALLOWED_EVENTS = new Set(["window.open", "surface.partial", "action.failed"]);
-
-function recordRccBrowserUsage(surfaceId, eventId) {
-  if (typeof surfaceId !== "string" || !/^[a-z0-9._-]{1,96}$/i.test(surfaceId)) return;
-  if (!RCC_BROWSER_ALLOWED_EVENTS.has(eventId) || surfaceId === "rcc-center") return;
-  try {
-    if (localStorage.getItem(RCC_BROWSER_ENABLED_KEY) !== "true") return;
-    const parsed = JSON.parse(localStorage.getItem(RCC_BROWSER_USAGE_KEY) || "[]");
-    const events = Array.isArray(parsed) ? parsed.filter((item) =>
-      item && Number.isFinite(item.time) && typeof item.surface === "string" &&
-      typeof item.event === "string" && RCC_BROWSER_ALLOWED_EVENTS.has(item.event)
-    ) : [];
-    const now = Date.now();
-    const retained = events.filter((item) => item.time >= now - 30 * 24 * 60 * 60 * 1000);
-    retained.push({ time: now, surface: surfaceId, event: eventId });
-    localStorage.setItem(RCC_BROWSER_USAGE_KEY, JSON.stringify(retained.slice(-256)));
-  } catch {
-    // Storage can be unavailable in private browsing; Mora continues without telemetry.
+async function initializeSystemToolsPanel(appWindow){
+ const summary=appWindow.querySelector("[data-system-tools-summary]"),notice=appWindow.querySelector("[data-system-tools-notice]");
+ const search=appWindow.querySelector("[data-system-tools-search]"),domain=appWindow.querySelector("[data-system-tools-domain]");
+ const count=appWindow.querySelector("[data-system-tools-count]"),list=appWindow.querySelector("[data-system-tools-list]");
+ const providersNode=appWindow.querySelector("[data-system-tools-providers]");
+ if(!summary||!notice||!search||!domain||!list)return;
+ try{
+  const [cr,er]=await Promise.all([fetch("../catalogs/duck-system-programs-3.v1.json",{cache:"no-store"}),fetch("../catalogs/duck-system-tools-native-evidence.v1.json",{cache:"no-store"})]);
+  if(!cr.ok||!er.ok)throw new Error("Каталог или native evidence недоступен.");
+  const catalog=await cr.json(),evidence=await er.json(),programs=Array.isArray(catalog.programs)?catalog.programs:[];
+  const stats=summarizeDuckSystemTools(catalog,evidence);summary.replaceChildren();
+  for(const [value,caption] of [[stats.total,"kernel records"],[stats.liveToolCount,"live DABI64"],[stats.providerEvidenceCount,"provider evidence"]]){
+   const cell=document.createElement("div"),strong=document.createElement("strong"),span=document.createElement("span");
+   strong.textContent=String(value);span.textContent=caption;cell.append(strong,span);summary.append(cell);
   }
 }
 
@@ -1231,16 +1212,20 @@ function panelMarkup(appId) {
     case "sestem":
       return "<p class=\"window-kicker\">MORA SYSTEM ATLAS · COMPONENT FABRIC V1</p>\n<h2 class=\"window-heading\">Система как единая карта</h2>\n<p class=\"window-copy\">Один реестр, семь архитектурных слоёв, видимые зависимости и честная зрелость каждого узла. Выберите компонент — увидите, что он использует и что от него зависит.</p>\n<section class=\"atlas-shell\" data-system-atlas>\n  <div class=\"atlas-summary\" data-atlas-summary aria-live=\"polite\">\n    <div class=\"atlas-summary-card\"><strong>—</strong><span>компонентов</span></div>\n    <div class=\"atlas-summary-card\"><strong>—</strong><span>слоёв системы</span></div>\n    <div class=\"atlas-summary-card\"><strong>—</strong><span>связей-зависимостей</span></div>\n    <div class=\"atlas-summary-card\"><strong>—</strong><span>внешних workbench</span></div>\n  </div>\n  <div class=\"atlas-toolbar\">\n    <label><span>Поиск компонентов</span><input type=\"search\" data-atlas-search maxlength=\"120\" placeholder=\"Имя, ID, контракт, capability…\"></label>\n    <label><span>Архитектурный слой</span><select data-atlas-layer><option value=\"all\">Все слои</option></select></label>\n    <label><span>Зрелость каталога</span><select data-atlas-status>\n      <option value=\"all\">Любой статус</option>\n      <option value=\"implemented\">implemented</option>\n      <option value=\"partial\">partial</option>\n      <option value=\"specified\">specified</option>\n      <option value=\"source-pinned\">source-pinned</option>\n    </select></label>\n    <button type=\"button\" data-atlas-reset>Сбросить</button>\n  </div>\n  <div class=\"atlas-notice\" data-atlas-notice role=\"status\">Проверка канонического реестра Component Fabric…</div>\n  <div class=\"atlas-workspace\">\n    <div class=\"atlas-graph\" data-atlas-graph aria-label=\"Архитектурные слои и компоненты\"></div>\n    <aside class=\"atlas-inspector\" data-atlas-inspector aria-label=\"Инспектор компонента\">\n      <p class=\"atlas-empty\">Загрузка инспектора…</p>\n    </aside>\n  </div>\n  <section class=\"atlas-plan-wrap\" aria-label=\"План зависимостей\">\n    <div class=\"atlas-plan-head\"><h3>Маршрут интеграции</h3><button type=\"button\" data-atlas-build-plan>Построить порядок зависимостей</button></div>\n    <div data-atlas-plan aria-live=\"polite\"><p class=\"atlas-plan-empty\">План ещё не построен.</p></div>\n  </section>\n  <p class=\"window-copy\">Реестр и план — только описание архитектуры. Live-телеметрия ядра и процессов не подключена; сборка, загрузка и запуск отсюда невозможны.</p>\n</section>";
     case "system-tools":
-      return '<p class="window-kicker">DUCK KERNEL · SYSTEM TOOL CATALOG</p>' +
-        '<h2 class="window-heading">3 системные программы Duck</h2>' +
-        '<p class="window-copy">Единый каталог Reaper с доказательствами нативной зрелости. Просмотр доступен; выполнение команд из браузерной оболочки отключено.</p>' +
-        '<div class="system-tools-summary" data-system-tools-summary><div><strong>3</strong><span>в каталоге</span></div><div><strong>0</strong><span>live DABI64</span></div><div><strong>—</strong><span>native evidence</span></div></div>' +
-        '<div class="system-tools-notice" data-system-tools-notice>Загрузка каталога и evidence…</div>' +
+      return '<p class="window-kicker">DAK SYSTEM CENTER · ЕДИНАЯ СИСТЕМНАЯ ПРОГРАММА</p>' +
+        '<h2 class="window-heading">Единый системный центр DAK</h2>' +
+        '<p class="window-copy">Десять направлений сведены в одно приложение Mora: Reaper Flow Studio, Pytyliki Hardware Sentinel, Noi Viewer, OPlague Device Mapper, SAM Merge Engine, Kaskad Resource Orchestrator, Builder-UPT Deployer, DIND Isolation Core, Potreby System Analytics и Kungen Shell.</p>' +
+        '<div class="system-notice"><span class="notice-dot"></span><span>Этот браузерный экран — обзорный и read-only. Полноценные host-панели устройств, аппаратного мониторинга, локальных пакетов и изоляции доступны через native Mora System Center и только при наличии поддерживаемого backend.</span></div>' +
+        '<div class="setting-block"><strong>Единая точка входа</strong><span>Один каталог, один app ID и один нативный desktop surface. Отдельные дублирующие приложения не создаются.</span></div>' +
+        '<div class="system-tools-summary" data-system-tools-summary><div><strong>10</strong><span>направлений</span></div><div><strong>1</strong><span>системное приложение</span></div><div><strong>—</strong><span>kernel runtime</span></div></div>' +
+        '<h3 class="window-subheading">Kernel-level tool evidence</h3>' +
+        '<p class="window-copy">Отдельный реестр ниже показывает три ограниченные kernel-tool записи и их evidence. Они не считаются live DABI64 tools, пока dispatcher не зарегистрирован.</p>' +
+        '<div class="system-tools-notice" data-system-tools-notice>Загрузка kernel tool evidence…</div>' +
         '<div class="system-tools-filters"><input type="search" data-system-tools-search maxlength="120" placeholder="Поиск по ID, имени, capability…"><select data-system-tools-domain aria-label="Фильтр домена"><option value="all">Все домены</option></select></div>' +
         '<div class="system-tools-count" data-system-tools-count>Ожидание реестра…</div>' +
         '<div class="system-tools-list" data-system-tools-list aria-live="polite"></div>' +
         '<div class="system-tools-provider-list" data-system-tools-providers></div>' +
-        '<p class="window-copy">CTest target настроен — это описание конфигурации теста, а не заявление о его успешном прохождении. Исполнение включается только после регистрации kernel-owned DABI64 handler.</p>';
+        '<p class="window-copy">Отсутствующие providers остаются unavailable. Браузерная оболочка не выполняет привилегированные команды.</p>';
     case "security":
       return '<p class="window-kicker">SENTINEL · МОДЕЛЬ ДОВЕРИЯ</p><h2 class="window-heading">Доступы и изоляция</h2>' +
         '<div class="security-summary"><strong>По умолчанию — запрет</strong><span>Каждое право должно быть запрошено отдельно.</span></div>' +

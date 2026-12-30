@@ -415,74 +415,34 @@
       "naming_review": "not_assessed"
     },
     {
-      "id": "gamecharager",
-      "name": "GameCharager",
-      "domain": "game_library",
-      "maturity_status": "specified",
+      "id": "system-tools",
+      "name": "DAK System Center",
+      "domain": "system_management",
+      "maturity_status": "native_host_application_integrated_in_mora",
       "capabilities": [
-        "local_game_catalogue",
-        "selected_executable_inspection",
-        "manual_launch_request"
+        "single_entrypoint_for_ten_system_domains",
+        "reaper_workbench_launch_through_allowlisted_launcher",
+        "read_only_host_hardware_monitor",
+        "read_only_device_inventory",
+        "user_confirmed_device_operations",
+        "local_sha256_verified_package_management",
+        "read_only_host_resource_summary",
+        "linux_bubblewrap_read_only_workspace_execution",
+        "host_analytics_summary",
+        "mora_shell_integration"
       ],
       "boundaries": [
-        "Library metadata and selected executable inspection only.",
-        "Game launch requires a separate trusted process broker and explicit user approval.",
-        "No automatic executable launch or unverified cloud save is permitted."
+        "The ten domains are sections of one native Mora application, not ten independent executables.",
+        "Host-native Qt desktop functionality is not a DAK ring-3 native executable.",
+        "Noi media playback is not bundled unless its package is separately federated and verified.",
+        "SAM automatic merge is disabled until a SAM runtime and merge authorization contract are present.",
+        "Kaskad reports host resources only; no kernel scheduler control is claimed.",
+        "Builder-UPT functionality is backed only by the existing DAK transactional package store; it does not claim encrypted update containers or BLAKE3.",
+        "DIND isolation is available only through Linux Bubblewrap and refuses an unsandboxed fallback.",
+        "Hardware and driver operations remain platform-dependent and user-confirmed.",
+        "No privileged action, driver installation, firmware change, or kernel update is performed automatically."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/app.js"
-      ]
-    },
-    {
-      "id": "jora",
-      "name": "Jora",
-      "domain": "application_factory",
-      "maturity_status": "partial",
-      "capabilities": [
-        "component_formula_parser",
-        "bounded_integration_graph",
-        "language_toolchain_selection",
-        "reaper_source_package_generation",
-        "package_sha256_validation",
-        "local_experimental_catalog"
-      ],
-      "boundaries": [
-        "Mora browser interface previews formulas and stores drafts in the current browser profile.",
-        "Native Jora CLI performs source-first package creation and bounded static checks.",
-        "No public store backend, native application installer, kernel service or boot-image integration is provided."
-      ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "docs/JORA_INTEGRATION.md",
-        "projects/reaper/reaper/jora.py"
-      ]
-    },
-    {
-      "id": "beelzebub-av",
-      "name": "Beelzebub AV",
-      "domain": "security",
-      "maturity_status": "partial",
-      "capabilities": [
-        "local_file_scan",
-        "bounded_archive_inspection",
-        "signed_feed_verification",
-        "user_approved_file_quarantine",
-        "encrypted_evidence_store"
-      ],
-      "boundaries": [
-        "User-space scanner only; a no-match result is not a universal clean verdict.",
-        "No kernel minifilter, system-wide file interception or process-execution blocking is implemented.",
-        "Quarantine requires fresh evidence, explicit user approval and a separate capability-authorized provider."
-      ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "apps/beelzebub-av/README.md",
-        "apps/beelzebub-av/test.sh"
-      ]
+      "integration": "Mora native action: system-center"
     }
   ],
   "workflows": [
