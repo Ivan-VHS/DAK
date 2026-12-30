@@ -1,0 +1,45 @@
+name: DAK OS Readiness Audit
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-os-readiness-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Validate OS readiness ledger
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run readiness audit and write reports
+        run: |
+          set -euo pipefail
+          python tools/os_readiness.py \
+            --json-out build/os-readiness/report.json \
+            --markdown-out build/os-readiness/report.md
+
+      - name: Run readiness regression tests
+        run: python -m unittest discover -s tests -p "test_os_readiness.py" -v
+
+      - name: Publish audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: dak-os-readiness-report
+          path: build/os-readiness/
+          if-no-files-found: error

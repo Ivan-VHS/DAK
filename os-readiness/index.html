@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Evidence-backed DAK operating system readiness dashboard.">
+  <title>DAK OS · Readiness</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="DAK OS Readiness home">
+      <span class="brand-mark">D</span>
+      <span>DAK <small>OS READINESS</small></span>
+    </a>
+    <a class="source-link" href="https://github.com/Ivan-VHS/DAK">REPOSITORY <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">SYSTEM CONTROL / ENGINEERING BASELINE</p>
+        <h1>Know what exists.<br><span>Prove what works.</span></h1>
+        <p class="intro">A live view of the critical OS domains, open acceptance work, evidence and final release gates.</p>
+      </div>
+      <div class="release-panel">
+        <span class="panel-label">RELEASE QUALIFICATION</span>
+        <strong id="release-state">LOADING</strong>
+        <p id="generated-at">Reading the canonical registers…</p>
+      </div>
+    </section>
+    <section class="metrics" aria-label="Readiness summary">
+      <article class="metric"><span>CRITICAL DOMAINS</span><strong id="metric-domains">—</strong><small>kernel to recovery</small></article>
+      <article class="metric"><span>ACCEPTANCE VERIFIED</span><strong id="metric-acceptance">—</strong><small id="metric-acceptance-detail">evidence-backed criteria</small></article>
+      <article class="metric"><span>RELEASE GATES</span><strong id="metric-release">—</strong><small id="metric-release-detail">final qualification checks</small></article>
+      <article class="metric"><span>COMPONENT CATALOGUE</span><strong id="metric-components">—</strong><small>scope register, not implementation</small></article>
+    </section>
+    <section class="toolbar" aria-label="Domain filters">
+      <div><p class="eyebrow">READINESS REGISTER</p><h2>Critical system domains</h2></div>
+      <div class="filters">
+        <label class="search-label">Search <input id="search" type="search" placeholder="Subsystem, dependency, gate…"></label>
+        <label class="filter-label">Qualification
+          <select id="filter">
+            <option value="all">All stages</option>
+            <option value="planned">Planned</option>
+            <option value="specified">Specified</option>
+            <option value="host_tested">Host tested</option>
+            <option value="native_partial">Native partial</option>
+            <option value="native_implemented">Native implemented</option>
+            <option value="qemu_verified">QEMU verified</option>
+            <option value="hardware_qualified">Hardware qualified</option>
+          </select>
+        </label>
+      </div>
+    </section>
+    <section id="domains" class="domain-grid" aria-live="polite"><p class="loading">Loading system register…</p></section>
+    <section class="release-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">SHIP / NO-SHIP</p><h2>Final release gates</h2></div>
+        <p>Every gate needs committed evidence and a passing verification record.</p>
+      </div>
+      <div id="release-gates" class="gate-list"></div>
+    </section>
+    <footer>
+      <p>DAK OS Readiness Control System v1</p>
+      <p><a href="../docs/OS_READINESS_CONTROL_SYSTEM_V1.md">Methodology &amp; update guide</a> · <a href="https://github.com/Ivan-VHS/DAK/tree/main/.architecture">Canonical registers</a></p>
+    </footer>
+  </main>
+</body>
+</html>
