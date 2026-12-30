@@ -119,7 +119,7 @@ export craft event_admission(event, profile, bundle, current_version, last_seque
          not profile[8] or not profile[10] {
         yield "deny-unauthenticated-or-fail-open-event-path"
     }
-    when not bundle_valid(bundle, current_version) or
+    when not bundle_valid(bundle, current_version, current_epoch) or
          event[8] != bundle[0] { yield "deny-untrusted-threat-database-version" }
     when not event[6] or not event[7] { yield "deny-untrusted-event-producer" }
     when not integer_valid(last_sequence, 0, 9007199254740991) or
