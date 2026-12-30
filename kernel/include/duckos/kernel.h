@@ -112,6 +112,8 @@ int64_t duckos_syscall_invoke(void *context, uint64_t number,
                               uint64_t arg0, uint64_t arg1, uint64_t arg2,
                               uint64_t arg3, uint64_t arg4, uint64_t arg5);
 
+typedef void (*DuckOsProcessExitHook)(uint64_t process_id, uint64_t generation);
+void duckos_process_set_exit_hook(DuckOsProcessExitHook hook);
 void duckos_process_init(void);
 DuckOsProcess *duckos_process_create(const char *name,
                                      DuckOsProcessEntry entry, void *argument);
