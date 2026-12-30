@@ -34,16 +34,19 @@ Every deck uses the same three-region contract: left Capability Index, center Co
 - Mobile artwork and view models are design artifacts until a native mobile implementation is built and tested.
 
 
-## Glassinecracks — native browser
+## Glassinecracks — native alarm clock
 
-[Glassinecracks](glassinecracks/README.md) is the light-theme browser application, with a Qt 6 Widgets chrome and Qt WebEngine page renderer. Its standalone CMake project keeps browser dependencies out of the DAK kernel build. Mora launches the compiled application only from fixed, repository-owned build paths; manifest text is never executed.
+[Glassinecracks](glassinecracks/README.md) is the native alarm-clock implementation of the existing `dak.clock` application. It uses Qt 6 Widgets and Qt Multimedia, with local alarm persistence, one-shot schedules, weekday recurrence, snooze/dismiss controls and optional system-tray residency. It does not create a second clock application.
 
 Build and test:
 
-```sh
+~~~sh
 cmake -S apps/glassinecracks -B build/glassinecracks -DCMAKE_BUILD_TYPE=Release
 cmake --build build/glassinecracks --parallel
 ctest --test-dir build/glassinecracks --output-on-failure
-```
+~~~
 
-The first slice covers tabs, navigation, local bookmarks, HTTP(S)-only top-level navigation and download-path confirmation. OS-level network sandboxing, site permission management, private profiles, extension isolation and credential storage remain future work.
+The separate `dak.browser` contract remains the Web Browser application. Glassinecracks does not contain a browser engine or request network permissions.
+
+System wake and powered-off wake are not implemented. The process must remain running, and the DAK `dak.clock.v1` / `dak.notifications.v1` providers still need native integration before release.
+
