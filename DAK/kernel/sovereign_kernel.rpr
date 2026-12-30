@@ -84,6 +84,12 @@ export craft multiboot_tag_valid(tag) {
     when tag[1] > 1048576 {
         yield false
     }
+    when tag[0] == 6 and tag[1] < 16 {
+        yield false
+    }
+    when tag[0] == 8 and tag[1] < 32 {
+        yield false
+    }
     yield true
 }
 
@@ -91,7 +97,8 @@ export craft multiboot_tag_sequence_valid(tags, total_size) {
     when kind(tags) != "list" or size(tags) == 0 or size(tags) > 256 {
         yield false
     }
-    when total_size < 16 or total_size > 16777216 or total_size % 8 != 0 {
+    when kind(total_size) != "number" or total_size < 16 or
+         total_size > 16777216 or total_size % 8 != 0 {
         yield false
     }
     vary consumed := 8
@@ -118,6 +125,10 @@ export craft multiboot_tag_sequence_valid(tags, total_size) {
 # Reaper expresses checked range/arena decisions. The page allocator itself
 # remains the implementation anchored by the native frame allocator.
 export craft physical_region_admission(base, bytes, limit, alignment) {
+    when kind(base) != "number" or kind(bytes) != "number" or
+         kind(limit) != "number" or kind(alignment) != "number" {
+        yield ["deny", "invalid-region-types"]
+    }
     when not memory["region_fits"](base, bytes, limit, alignment) {
         yield ["deny", "invalid-or-out-of-bounds-region"]
     }
@@ -125,10 +136,18 @@ export craft physical_region_admission(base, bytes, limit, alignment) {
 }
 
 export craft arena_reservation(cursor, bytes, limit, alignment) {
+    when kind(cursor) != "number" or kind(bytes) != "number" or
+         kind(limit) != "number" or kind(alignment) != "number" {
+        yield [-1, false]
+    }
     yield memory["arena_reserve"](cursor, bytes, limit, alignment)
 }
 
 export craft page_mapping_admission(virtual_base, physical_base, bytes, permissions) {
+    when kind(virtual_base) != "number" or kind(physical_base) != "number" or
+         kind(bytes) != "number" or kind(permissions) != "text" {
+        yield ["deny", "invalid-mapping-types"]
+    }
     when not virtual_memory["mapping_valid"](
         virtual_base, physical_base, bytes, permissions
     ) {
@@ -199,7 +218,10 @@ export craft content_reference_valid(reference) {
     when kind(reference) != "list" or size(reference) != 4 {
         yield false
     }
-    when kind(reference[0]) != "text" or reference[0] == "" {
+    when kind(reference[0]) != "text" or reference[0] == "" or
+         kind(reference[1]) != "number" or
+         kind(reference[2]) != "number" or
+         kind(reference[3]) != "number" {
         yield false
     }
     when reference[1] < 0 or reference[2] <= 0 or reference[2] > 4096 {
@@ -214,6 +236,11 @@ export craft content_reference_valid(reference) {
 export craft nvme_controller_valid(controller) {
     when kind(controller) != "list" or size(controller) != 7 {
         yield false
+    }
+    each field in controller {
+        when kind(field) != "number" {
+            yield false
+        }
     }
     when controller[0] != 1 or controller[1] != 8 or controller[2] != 2 {
         yield false
