@@ -83,6 +83,7 @@ export craft intent_catalog() {
         "PROCESS_EXEC",
         "POSIX_ABI",
         "WIN32_API",
+        "WIN_COMPAT_PROBE",
         "GPU_RENDER",
         "GPU_COMPUTE",
         "HID_INPUT",
@@ -652,5 +653,246 @@ export craft stage_plan() {
         ["gamma", "authenticated DCB, sandbox adapter, Mora session channel", "blocked-on-native-service"],
         ["delta", "Ed25519 provider signing, fuzzing, cross-host conformance", "planned"],
         ["omega", "verified runtime monitoring and adaptive dispatch", "planned"]
+    ]
+}
+
+
+# Full Stage Omega architecture contract, separated from the host mechanisms.
+# These descriptors retain the proposal's nouns and boundaries without claiming
+# that planned components already exist in the running OS.
+export craft artifact_kinds() {
+    yield ["NativeELF", "WinPE", "SysrootSlice", "ShimLayer", "RPRContract", "Resource"]
+}
+
+export craft translation_strata() {
+    yield [
+        ["L0", "Intent", "platform-neutral capability requested by the program"],
+        ["L1", "Symbol", "provider API symbol implementing the intent"],
+        ["L2", "Thunk", "host-specific implementation selected by a resolver"]
+    ]
+}
+
+export craft intent_symbol_examples() {
+    yield [
+        ["GPU_RENDER", "ID3D11Device::CreateComputeShader", "vkd3d-proton::vkCreateShaderModule"],
+        ["GPU_RENDER", "IDXGISwapChain::Present", "DXVK presentation path"],
+        ["AUDIO_OUTPUT", "IAudioClient::Initialize", "PipeWire or PulseAudio adapter"],
+        ["HID_INPUT", "XInputGetState", "native HID input adapter"],
+        ["TCP_SOCKET", "WSAStartup", "host socket compatibility provider"]
+    ]
+}
+
+export craft static_intent_heuristics() {
+    yield [
+        ["d3d11.dll", "GPU_RENDER", "planned-import-table-analysis"],
+        ["dxgi.dll", "GPU_RENDER", "planned-import-table-analysis"],
+        ["d3d12.dll", "GPU_RENDER", "planned-import-table-analysis"],
+        ["xinput1_3.dll", "HID_INPUT", "planned-import-table-analysis"],
+        ["winmm.dll", "AUDIO_OUTPUT", "planned-import-table-analysis"],
+        ["ws2_32.dll", "TCP_SOCKET", "planned-import-table-analysis"],
+        ["HKLM\\SOFTWARE\\Wine", "WIN_COMPAT_PROBE", "planned-string-pattern-analysis"]
+    ]
+}
+
+export craft artifact_descriptor_valid(artifact) {
+    when kind(artifact) != "list" or size(artifact) != 6 {
+        yield false
+    }
+    when not text_in_range(artifact[0], 1, 128) or
+         not one_of(artifact[1], artifact_kinds()) {
+        yield false
+    }
+    when not one_of(artifact[2], ["ELF32", "ELF64", "PE32", "PE32+", "sysroot", "shim", "rpr", "resource"]) {
+        yield false
+    }
+    when not one_of(artifact[3], ["x86", "x86_64", "aarch64", "riscv64", "portable", "not-applicable"]) {
+        yield false
+    }
+    when not one_of(artifact[4], ["DABI64-v1", "Win32", "Win64", "Portable", "NotApplicable"]) {
+        yield false
+    }
+    when not one_of(artifact[5], ["inspected", "external-required", "plan-only", "embedded", "unavailable"]) {
+        yield false
+    }
+    yield true
+}
+
+export craft intent_symbol_thunk_decision(intent, symbol, provider_id, dispatcher_integrated) {
+    when not contains(intent_catalog(), intent) {
+        yield ["deny", "unknown-platform-neutral-intent"]
+    }
+    when not text_in_range(symbol, 1, 256) or
+         not text_in_range(provider_id, 1, 128) {
+        yield ["deny", "invalid-symbol-or-provider-reference"]
+    }
+    when dispatcher_integrated != true {
+        yield ["unavailable", "L1-L2-thunk-dispatch-not-integrated"]
+    }
+    yield ["dispatch-request-only", intent, symbol, provider_id]
+}
+
+# MATERIALIZE_SESSION and SESSION_MATERIALIZED are data contracts for a future
+# authenticated broker. They do not open sockets, create cgroups or start PIDs.
+export craft session_request_valid(request) {
+    when kind(request) != "list" or size(request) != 7 {
+        yield false
+    }
+    when request[0] != "dak.illidia-session-request.v1" or
+         not text_in_range(request[1], 1, 4096) or
+         kind(request[2]) != "list" or size(request[2]) > 32 {
+        yield false
+    }
+    each override in request[2] {
+        when kind(override) != "list" or size(override) != 2 or
+             not text_in_range(override[0], 1, 96) or
+             not text_in_range(override[1], 1, 256) {
+            yield false
+        }
+    }
+    when not text_in_range(request[3], 1, 128) or
+         not text_in_range(request[4], 1, 128) or
+         not text_in_range(request[5], 1, 128) or
+         kind(request[6]) != "boolean" {
+        yield false
+    }
+    yield true
+}
+
+export craft session_response_valid(response) {
+    when kind(response) != "list" or size(response) != 6 {
+        yield false
+    }
+    when response[0] != "dak.illidia-session-response.v1" or
+         not text_in_range(response[1], 1, 64) or
+         not integer_in_range(response[2], 1, 4294967295) or
+         not text_in_range(response[3], 1, 4096) or
+         not text_in_range(response[4], 1, 4096) {
+        yield false
+    }
+    when not one_of(response[5], ["PACT_VERIFIED", "REJECTED", "MATERIALIZED"]) {
+        yield false
+    }
+    yield true
+}
+
+export craft sandbox_profile() {
+    yield [
+        "dak.illidia-sandbox-profile.v1",
+        "overlayfs-read-only-lower-writable-upper",
+        "home-explicit-bind-mounts-only",
+        "network-egress-disabled-unless-pact-allows",
+        ["gpu", "audio", "hid"],
+        ["block-device", "serial-device"],
+        ["org.freedesktop.portal.*", "com.dak.session.*"]
+    ]
+}
+
+export craft sandbox_profile_valid(profile) {
+    when kind(profile) != "list" or size(profile) != 7 or
+         profile[0] != "dak.illidia-sandbox-profile.v1" {
+        yield false
+    }
+    when not text_in_range(profile[1], 1, 128) or
+         not text_in_range(profile[2], 1, 128) or
+         not text_in_range(profile[3], 1, 128) {
+        yield false
+    }
+    when not unique_text_list(profile[4], 16, 64) or
+         not unique_text_list(profile[5], 16, 64) or
+         not unique_text_list(profile[6], 32, 128) {
+        yield false
+    }
+    yield true
+}
+
+export craft sandbox_enforcement_decision(profile, user_approved, namespace_service_integrated, process_capability_granted) {
+    when not sandbox_profile_valid(profile) {
+        yield ["deny", "invalid-sandbox-profile"]
+    }
+    when user_approved != true or process_capability_granted != true {
+        yield ["deny", "explicit-approval-or-process-capability-required"]
+    }
+    when namespace_service_integrated != true {
+        yield ["deny", "native-sandbox-service-not-integrated"]
+    }
+    yield ["sandbox-request-authorized", "native-service-must-enforce-all-boundaries"]
+}
+
+export craft security_control_catalog() {
+    yield [
+        ["igg-ed25519-signing", "not-integrated"],
+        ["provider-user-namespace-isolation", "not-integrated"],
+        ["nested-probe-sandbox", "not-integrated"],
+        ["dcb-unprivileged-frontend-privileged-backend", "not-integrated"],
+        ["append-only-audit-log-30-days", "not-integrated"],
+        ["igg-parser-and-thunk-resolver-fuzzing", "planned"]
+    ]
+}
+
+export craft user_control_catalog() {
+    yield [
+        "--dry-run-materialize",
+        "--export-sandbox-config",
+        "--pact-override",
+        "--verbose-thunk"
+    ]
+}
+
+export craft user_control_decision(control, user_approved, native_service_integrated) {
+    when not contains(user_control_catalog(), control) {
+        yield ["deny", "unknown-user-control"]
+    }
+    when user_approved != true {
+        yield ["approval-required", control]
+    }
+    when native_service_integrated != true {
+        yield ["unavailable", "required-native-service-not-integrated", control]
+    }
+    yield ["request-only", control]
+}
+
+export craft provider_abi_operations() {
+    yield [
+        "query_capabilities(intents,out)",
+        "prepare_environment(node,work_dir)",
+        "resolve_thunk(symbol,out_func_ptr)",
+        "cleanup()"
+    ]
+}
+
+export craft adaptive_thunk_decision(dispatcher_integrated, gpu_providers_available, thermal_state, previous_provider_failed) {
+    when kind(gpu_providers_available) != "boolean" or
+         kind(previous_provider_failed) != "boolean" or
+         not one_of(thermal_state, ["normal", "warm", "throttled", "critical"]) {
+        yield ["deny", "invalid-adaptive-dispatch-input"]
+    }
+    when dispatcher_integrated != true {
+        yield ["unavailable", "adaptive-thunk-resolver-not-integrated"]
+    }
+    yield ["dispatch-request-only", gpu_providers_available, thermal_state, previous_provider_failed]
+}
+
+export craft mora_dbus_contract() {
+    yield [
+        "com.dak.illidia.SessionManager.ListSessions()",
+        "com.dak.illidia.Session.GetPerformanceMetrics(session_id)",
+        "com.dak.illidia.Session.ApplyThornOverride(session_id,thorn_name,value)",
+        "SessionStateChanged(session_id,new_state)"
+    ]
+}
+
+export craft audit_log_policy() {
+    yield ["append-only", "journald-plus-local-ledger", 30, "days", "redact-user-secrets"]
+}
+
+export craft performance_contract() {
+    yield [
+        ["igg-inspection", "read-only-mmap", "implemented"],
+        ["thunk-table", "pre-resolved-array-index", "not-integrated"],
+        ["sysroot", "squashfs-overlay-mount", "not-integrated"],
+        ["shader-cache", "content-addressed-deduplicated-store", "not-integrated"],
+        ["resource-loading", "lazy-fuse-or-virtiofs-proxy", "not-integrated"],
+        ["session-materialization", 200, "milliseconds-target"],
+        ["telemetry-overhead", TELEMETRY_CPU_BUDGET_PERCENT, "percent-maximum"]
     ]
 }
