@@ -1,0 +1,659 @@
+# Illidia Stage Omega — Sovereign Compatibility Fabric.
+# Reaper owns deterministic admission and compatibility policy.
+# Host services own file access, hashing, graph encoding, provider discovery and effects.
+# This module never executes imported source, installs runtimes, mutates namespaces,
+# changes cgroups, injects eBPF or grants process authority to Mora.
+#
+# The RPR contract represents all Stage Omega domains:
+# architecture, IGG, static intent extraction, providers, resource and behavior pacts,
+# host matrix, security, telemetry, migration, Mora integration and delivery gates.
+#
+# IGG1 binary layout is implemented by dak.illidia_fabric:
+# header(64) | nodes(24 each) | edges(8 each) | UTF-8 string table | embedded RPR pact.
+# BLAKE3 covers the complete body. Native validation additionally checks offsets,
+# bounded lengths, node references, unique edges and DAG acyclicity.
+
+import "DAK/compat/game_launch_policy.rpr" as launch
+import "DAK/security/capabilities.rpr" as capabilities
+
+export make ILLIDIA_FABRIC_SCHEMA := "dak.illidia-translation-fabric.v1"
+export make IGG_SCHEMA := "dak.illidia-igg.v1"
+export make PACT_SCHEMA := "dak.illidia-behavioral-pact.v1"
+export make PROVIDER_ABI := "dak.illidia-provider.v1"
+export make MAX_IGG_NODES := 4096
+export make MAX_IGG_EDGES := 16384
+export make MAX_IGG_BYTES := 8388608
+export make MAX_STRING_TABLE_BYTES := 1048576
+export make MAX_PACT_BYTES := 1048576
+export make MAX_GRAPH_DEPTH := 256
+export make MAX_PROVIDER_COUNT := 64
+export make MAX_PACT_RULES := 128
+export make MAX_CAPABILITIES := 64
+export make TELEMETRY_CPU_BUDGET_PERCENT := 1
+export make IGG_HEADER_BYTES := 64
+export make IGG_NODE_BYTES := 24
+export make IGG_EDGE_BYTES := 8
+
+export craft one_of(value, choices) {
+    yield contains(choices, value)
+}
+
+export craft integer_in_range(value, minimum, maximum) {
+    when kind(value) != "number" or value % 1 != 0 {
+        yield false
+    }
+    yield value >= minimum and value <= maximum
+}
+
+export craft text_in_range(value, minimum, maximum) {
+    when kind(value) != "text" or size(value) < minimum or size(value) > maximum {
+        yield false
+    }
+    when contains(value, "\\0") {
+        yield false
+    }
+    yield true
+}
+
+export craft unique_text_list(values, maximum_count, maximum_text) {
+    when kind(values) != "list" or size(values) > maximum_count {
+        yield false
+    }
+    vary index := 0
+    each value in values {
+        when not text_in_range(value, 1, maximum_text) {
+            yield false
+        }
+        vary next_index := index + 1
+        loop while next_index < size(values) {
+            when values[next_index] == value {
+                yield false
+            }
+            change next_index := next_index + 1
+        }
+        change index := index + 1
+    }
+    yield true
+}
+
+# L0 intent vocabulary is platform-neutral. L1 symbols and L2 thunks are
+# selected by providers; an intent declaration is not proof of implementation.
+export craft intent_catalog() {
+    yield [
+        "PROCESS_EXEC",
+        "POSIX_ABI",
+        "WIN32_API",
+        "GPU_RENDER",
+        "GPU_COMPUTE",
+        "HID_INPUT",
+        "AUDIO_OUTPUT",
+        "TCP_SOCKET",
+        "FILESYSTEM_ACCESS",
+        "WINDOW_SURFACE",
+        "SAVE_STORAGE"
+    ]
+}
+
+export craft intent_list_valid(intents) {
+    when not unique_text_list(intents, 32, 64) {
+        yield false
+    }
+    each intent in intents {
+        when not contains(intent_catalog(), intent) {
+            yield false
+        }
+    }
+    yield true
+}
+
+# IGG tuple models:
+# header = [schema, version, content_hash, node_count, edge_count,
+#           signature_state, pact_present, static_verifier_state]
+# node   = [id, kind, name, metadata, flags, intents]
+# edge   = [source_id, dependency_id]
+export craft igg_header_valid(header) {
+    when kind(header) != "list" or size(header) != 8 {
+        yield false
+    }
+    when header[0] != IGG_SCHEMA or header[1] != 1 {
+        yield false
+    }
+    when not text_in_range(header[2], 64, 64) {
+        yield false
+    }
+    when not integer_in_range(header[3], 1, MAX_IGG_NODES) or
+         not integer_in_range(header[4], 0, MAX_IGG_EDGES) {
+        yield false
+    }
+    when not one_of(header[5], ["unsigned", "signed-ed25519", "invalid"]) {
+        yield false
+    }
+    when kind(header[6]) != "boolean" {
+        yield false
+    }
+    when not one_of(header[7], ["not-run", "passed", "failed"]) {
+        yield false
+    }
+    yield true
+}
+
+export craft igg_node_valid(node) {
+    when kind(node) != "list" or size(node) != 6 {
+        yield false
+    }
+    when not integer_in_range(node[0], 1, 4294967295) {
+        yield false
+    }
+    when not one_of(node[1], ["binary", "sysroot", "shim", "resource", "pact-gate", "sandbox"]) {
+        yield false
+    }
+    when not text_in_range(node[2], 1, 255) or
+         not text_in_range(node[3], 0, 4096) {
+        yield false
+    }
+    when not integer_in_range(node[4], 0, 4294967295) {
+        yield false
+    }
+    when not intent_list_valid(node[5]) {
+        yield false
+    }
+    yield true
+}
+
+export craft igg_node_id_exists(nodes, node_id) {
+    each node in nodes {
+        when node[0] == node_id {
+            yield true
+        }
+    }
+    yield false
+}
+
+export craft igg_nodes_valid(nodes) {
+    when kind(nodes) != "list" or size(nodes) == 0 or size(nodes) > MAX_IGG_NODES {
+        yield false
+    }
+    vary index := 0
+    each node in nodes {
+        when not igg_node_valid(node) {
+            yield false
+        }
+        vary next_index := index + 1
+        loop while next_index < size(nodes) {
+            when nodes[next_index][0] == node[0] {
+                yield false
+            }
+            change next_index := next_index + 1
+        }
+        change index := index + 1
+    }
+    yield true
+}
+
+export craft igg_edges_valid(nodes, edges) {
+    when not igg_nodes_valid(nodes) or
+         kind(edges) != "list" or size(edges) > MAX_IGG_EDGES {
+        yield false
+    }
+    vary index := 0
+    each edge in edges {
+        when kind(edge) != "list" or size(edge) != 2 {
+            yield false
+        }
+        when not integer_in_range(edge[0], 1, 4294967295) or
+             not integer_in_range(edge[1], 1, 4294967295) {
+            yield false
+        }
+        when edge[0] == edge[1] or
+             not igg_node_id_exists(nodes, edge[0]) or
+             not igg_node_id_exists(nodes, edge[1]) {
+            yield false
+        }
+        vary next_index := index + 1
+        loop while next_index < size(edges) {
+            when edges[next_index][0] == edge[0] and edges[next_index][1] == edge[1] {
+                yield false
+            }
+            change next_index := next_index + 1
+        }
+        change index := index + 1
+    }
+    yield true
+}
+
+export craft igg_graph_valid(header, nodes, edges) {
+    when not igg_header_valid(header) or not igg_nodes_valid(nodes) {
+        yield false
+    }
+    when header[3] != size(nodes) or header[4] != size(edges) {
+        yield false
+    }
+    when not igg_edges_valid(nodes, edges) {
+        yield false
+    }
+    # Topological sorting is performed by the bounded native IGG verifier.
+    # A policy-only RPR pass must not claim that it has proved acyclicity.
+    when header[7] != "passed" {
+        yield false
+    }
+    yield true
+}
+
+# Resource pact tuple:
+# [schema, min_vram_mb, min_ram_mb, min_cpu_cores, max_open_files,
+#  max_threads, disk_io_priority, required_gpu_features]
+export craft resource_pact_valid(pact) {
+    when kind(pact) != "list" or size(pact) != 8 or pact[0] != PACT_SCHEMA {
+        yield false
+    }
+    when not integer_in_range(pact[1], 0, 1048576) or
+         not integer_in_range(pact[2], 256, 1048576) or
+         not integer_in_range(pact[3], 1, 4096) or
+         not integer_in_range(pact[4], 1, 1048576) or
+         not integer_in_range(pact[5], 1, 65536) {
+        yield false
+    }
+    when not one_of(pact[6], ["idle", "low", "normal", "high"]) {
+        yield false
+    }
+    yield unique_text_list(pact[7], 64, 96)
+}
+
+# Behavior pact tuple:
+# [schema, forbidden_syscalls, max_threads, network_egress_allowed, ipc_allowed]
+export craft behavior_pact_valid(pact) {
+    when kind(pact) != "list" or size(pact) != 5 or pact[0] != PACT_SCHEMA {
+        yield false
+    }
+    when not unique_text_list(pact[1], 128, 96) or
+         not integer_in_range(pact[2], 1, 65536) or
+         kind(pact[3]) != "boolean" or
+         not unique_text_list(pact[4], MAX_CAPABILITIES, 128) {
+        yield false
+    }
+    when contains(pact[1], "reboot") or contains(pact[1], "mount") or
+         contains(pact[1], "kexec_load") {
+        yield true
+    }
+    yield true
+}
+
+# Compatibility pact tuple:
+# [schema, engine_constraint, renderer_backends, audio_backends, save_formats]
+export craft compatibility_pact_valid(pact) {
+    when kind(pact) != "list" or size(pact) != 5 or pact[0] != PACT_SCHEMA {
+        yield false
+    }
+    when not text_in_range(pact[1], 1, 128) or
+         not unique_text_list(pact[2], 32, 96) or
+         not unique_text_list(pact[3], 32, 96) or
+         not unique_text_list(pact[4], 32, 96) {
+        yield false
+    }
+    yield true
+}
+
+# Telemetry pact tuple:
+# [schema, network_export_allowed, permitted_fields, retention_days]
+export craft telemetry_pact_valid(pact) {
+    when kind(pact) != "list" or size(pact) != 4 or pact[0] != PACT_SCHEMA {
+        yield false
+    }
+    when kind(pact[1]) != "boolean" or
+         not unique_text_list(pact[2], 64, 96) or
+         not integer_in_range(pact[3], 0, 365) {
+        yield false
+    }
+    yield true
+}
+
+# Thorn rule tuple:
+# [event, action, severity, threshold]
+export craft thorn_rule_valid(rule) {
+    when kind(rule) != "list" or size(rule) != 4 {
+        yield false
+    }
+    when not one_of(rule[0], ["MAX_THREADS", "MAX_OPEN_FILES", "EXCESSIVE_SYSCALLS", "VRAM_EXHAUSTION"]) {
+        yield false
+    }
+    when not one_of(rule[1], ["report", "throttle_cpu", "reduce_quality", "terminate_session"]) {
+        yield false
+    }
+    when not one_of(rule[2], ["info", "warning", "adaptive", "critical"]) {
+        yield false
+    }
+    when not integer_in_range(rule[3], 1, 4294967295) {
+        yield false
+    }
+    yield true
+}
+
+export craft thorn_pact_valid(rules) {
+    when kind(rules) != "list" or size(rules) > MAX_PACT_RULES {
+        yield false
+    }
+    each rule in rules {
+        when not thorn_rule_valid(rule) {
+            yield false
+        }
+    }
+    yield true
+}
+
+export craft behavioral_pact_valid(resource, behavior, compatibility, telemetry, thorn_rules) {
+    yield resource_pact_valid(resource) and
+          behavior_pact_valid(behavior) and
+          compatibility_pact_valid(compatibility) and
+          telemetry_pact_valid(telemetry) and
+          thorn_pact_valid(thorn_rules)
+}
+
+# Host pact tuple:
+# [host_id, maturity, supported_targets, required_providers,
+#  optional_providers, minimum_kernel, cgroup_version, sandbox_technology]
+export craft host_pact_valid(host) {
+    when kind(host) != "list" or size(host) != 8 {
+        yield false
+    }
+    when not text_in_range(host[0], 1, 64) or
+         not one_of(host[1], ["legacy", "inspect-only", "planned", "integrated"]) {
+        yield false
+    }
+    when not unique_text_list(host[2], 32, 64) or
+         not unique_text_list(host[3], 32, 96) or
+         not unique_text_list(host[4], 32, 96) {
+        yield false
+    }
+    when not text_in_range(host[5], 1, 32) or
+         not text_in_range(host[6], 1, 16) or
+         not text_in_range(host[7], 1, 128) {
+        yield false
+    }
+    yield true
+}
+
+export craft host_pact_catalog() {
+    yield [
+        ["linux-x86_64", "legacy", ["linux-x86_64", "win-pe-x86_64", "win-pe-x86"], ["proton", "wine"], ["box64", "qemu-user"], "5.15", "v2", "bubblewrap-or-landlock"],
+        ["linux-aarch64", "planned", ["linux-aarch64", "win-pe-x86_64", "win-pe-x86"], ["box64", "fex-emu"], ["qemu-user"], "5.15", "v2", "platform-sandbox-required"],
+        ["windows-x86_64", "legacy", ["win-pe-x86_64", "win-pe-x86"], ["native-win32"], [], "10.0", "job-object", "appcontainer"],
+        ["darwin-arm64", "planned", ["mach-o-arm64", "win-pe-x86_64"], ["crossover-or-whisky"], ["moltenvk"], "13.0", "seatbelt", "seatbelt"]
+    ]
+}
+
+export craft host_catalog_valid(hosts) {
+    when kind(hosts) != "list" or size(hosts) > 16 {
+        yield false
+    }
+    each host in hosts {
+        when not host_pact_valid(host) {
+            yield false
+        }
+    }
+    yield true
+}
+
+# Provider tuple:
+# [id, version, abi, maturity, target_formats, source_arches, host_arches,
+#  capabilities, available, sandboxed, signature_verified]
+export craft provider_record_valid(provider) {
+    when kind(provider) != "list" or size(provider) != 11 {
+        yield false
+    }
+    when not text_in_range(provider[0], 1, 128) or
+         not text_in_range(provider[1], 1, 64) or
+         provider[2] != PROVIDER_ABI {
+        yield false
+    }
+    when not one_of(provider[3], ["planned", "inspect-only", "unavailable", "integrated"]) {
+        yield false
+    }
+    when not unique_text_list(provider[4], 32, 64) or
+         not unique_text_list(provider[5], 32, 64) or
+         not unique_text_list(provider[6], 32, 64) or
+         not unique_text_list(provider[7], MAX_CAPABILITIES, 96) {
+        yield false
+    }
+    when kind(provider[8]) != "boolean" or
+         kind(provider[9]) != "boolean" or
+         kind(provider[10]) != "boolean" {
+        yield false
+    }
+    yield true
+}
+
+export craft provider_table_valid(providers) {
+    when kind(providers) != "list" or size(providers) > MAX_PROVIDER_COUNT {
+        yield false
+    }
+    vary index := 0
+    each provider in providers {
+        when not provider_record_valid(provider) {
+            yield false
+        }
+        vary next_index := index + 1
+        loop while next_index < size(providers) {
+            when providers[next_index][0] == provider[0] {
+                yield false
+            }
+            change next_index := next_index + 1
+        }
+        change index := index + 1
+    }
+    yield true
+}
+
+export craft provider_eligible(provider, target_format, source_arch, host_arch, required_capabilities) {
+    when not provider_record_valid(provider) or provider[3] != "integrated" {
+        yield false
+    }
+    when provider[8] != true or provider[9] != true or provider[10] != true {
+        yield false
+    }
+    when not contains(provider[4], target_format) or
+         not contains(provider[5], source_arch) or
+         not contains(provider[6], host_arch) {
+        yield false
+    }
+    when not unique_text_list(required_capabilities, MAX_CAPABILITIES, 96) {
+        yield false
+    }
+    yield capabilities["child_is_subset"](required_capabilities, provider[7])
+}
+
+# Selection is deterministic: exact target, ABI, capability and sandbox match
+# precede a user force-override. A forced provider never bypasses validation.
+export craft provider_decision(providers, target_format, source_arch, host_arch, required_capabilities, forced_provider) {
+    when not provider_table_valid(providers) {
+        yield ["deny", "invalid-provider-table"]
+    }
+    when not unique_text_list(required_capabilities, MAX_CAPABILITIES, 96) {
+        yield ["deny", "invalid-required-capabilities"]
+    }
+    each provider in providers {
+        when provider[0] == forced_provider {
+            when provider_eligible(provider, target_format, source_arch, host_arch, required_capabilities) {
+                yield ["selected", provider[0], "forced-and-eligible"]
+            }
+            yield ["deny", "forced-provider-failed-capability-or-maturity-check", provider[0]]
+        }
+    }
+    each provider in providers {
+        when provider_eligible(provider, target_format, source_arch, host_arch, required_capabilities) {
+            yield ["selected", provider[0], "first-compatible-provider"]
+        }
+    }
+    yield ["deny", "no-integrated-provider"]
+}
+
+# Resource, behavior, compatibility, telemetry and thorn pacts are independent
+# policies. No evaluator may silently widen a declared capability.
+export craft pact_admission(resource, behavior, compatibility, telemetry, thorn_rules, graph_signed, explicit_approval, verifier_passed) {
+    when not behavioral_pact_valid(resource, behavior, compatibility, telemetry, thorn_rules) {
+        yield ["deny", "invalid-or-unbounded-pact"]
+    }
+    when verifier_passed != true {
+        yield ["deny", "static-verifier-not-passed"]
+    }
+    when graph_signed != true and explicit_approval != true {
+        yield ["approval-required", "unsigned-graph-needs-explicit-review"]
+    }
+    yield ["policy-valid", "effects-not-authorized"]
+}
+
+# Session materialization is a broker operation, not process-spawn syntax.
+# A valid graph alone cannot create a session.
+export craft materialization_decision(pact_result, provider_result, user_approved, sandbox_ready, broker_integrated) {
+    when pact_result[0] != "policy-valid" {
+        yield ["deny", "pact-not-admitted"]
+    }
+    when provider_result[0] != "selected" {
+        yield ["deny", "provider-not-selected"]
+    }
+    when user_approved != true {
+        yield ["approval-required", "explicit-session-approval-required"]
+    }
+    when sandbox_ready != true {
+        yield ["deny", "mandatory-sandbox-unavailable"]
+    }
+    when broker_integrated != true {
+        yield ["deny", "compatibility-broker-not-integrated"]
+    }
+    yield ["materialization-request-authorized", "broker-must-still-validate"]
+}
+
+export craft probe_decision(static_state, sandbox_ready, probe_adapter_integrated, timeout_ms) {
+    when static_state != "passed" {
+        yield ["deny", "static-stage-failed"]
+    }
+    when sandbox_ready != true or probe_adapter_integrated != true {
+        yield ["unavailable", "instrumented-probe-adapter-not-integrated"]
+    }
+    when not integer_in_range(timeout_ms, 1, 30000) {
+        yield ["deny", "probe-timeout-out-of-range"]
+    }
+    yield ["probe-request-authorized", timeout_ms]
+}
+
+export craft runtime_monitor_decision(monitor_integrated, eBPF_verified, cpu_budget_percent) {
+    when cpu_budget_percent != TELEMETRY_CPU_BUDGET_PERCENT {
+        yield ["deny", "telemetry-budget-must-not-exceed-one-percent"]
+    }
+    when monitor_integrated != true or eBPF_verified != true {
+        yield ["unavailable", "kernel-monitoring-not-integrated"]
+    }
+    yield ["monitoring-policy-valid"]
+}
+
+export craft thorn_action_decision(rule, observed_value, monitor_integrated) {
+    when not thorn_rule_valid(rule) or
+         not integer_in_range(observed_value, 0, 4294967295) {
+        yield ["deny", "invalid-thorn-event"]
+    }
+    when monitor_integrated != true {
+        yield ["report-only", "runtime-monitor-not-integrated"]
+    }
+    when observed_value <= rule[3] {
+        yield ["within-threshold"]
+    }
+    when rule[2] == "critical" and rule[1] == "terminate_session" {
+        yield ["request-session-termination"]
+    }
+    when rule[1] == "throttle_cpu" or rule[1] == "reduce_quality" {
+        yield ["request-adaptive-action", rule[1]]
+    }
+    yield ["report-violation", rule[2]]
+}
+
+# A provider extension is eligible only through a versioned C ABI, capability
+# allowlist, signature verification and a separate sandbox. Loading remains
+# a native host-service responsibility.
+export craft provider_extension_decision(provider, signature_verified, sandbox_ready, granted_capabilities) {
+    when not provider_record_valid(provider) {
+        yield ["deny", "invalid-provider-descriptor"]
+    }
+    when provider[2] != PROVIDER_ABI {
+        yield ["deny", "provider-abi-mismatch"]
+    }
+    when signature_verified != true or provider[10] != true {
+        yield ["deny", "provider-signature-required"]
+    }
+    when sandbox_ready != true or provider[9] != true {
+        yield ["deny", "provider-sandbox-required"]
+    }
+    when not capabilities["child_is_subset"](provider[7], granted_capabilities) {
+        yield ["deny", "provider-capability-escalation"]
+    }
+    yield ["provider-metadata-admitted", "native-loader-still-required"]
+}
+
+# Mora observes session state; it never spawns or signals a process directly.
+export craft mora_session_decision(authenticated, broker_integrated, session_id_valid, action) {
+    when authenticated != true {
+        yield ["deny", "authenticated-session-channel-required"]
+    }
+    when broker_integrated != true {
+        yield ["unavailable", "session-manager-not-integrated"]
+    }
+    when session_id_valid != true {
+        yield ["deny", "invalid-session-id"]
+    }
+    when not one_of(action, ["list", "metrics", "thorn-override"]) {
+        yield ["deny", "unsupported-session-action"]
+    }
+    yield ["broker-request-only", action]
+}
+
+export craft performance_policy_valid(graph_bytes, node_count, edge_count, telemetry_cpu_percent, materialization_target_ms) {
+    when not integer_in_range(graph_bytes, 64, MAX_IGG_BYTES) or
+         not integer_in_range(node_count, 1, MAX_IGG_NODES) or
+         not integer_in_range(edge_count, 0, MAX_IGG_EDGES) {
+        yield false
+    }
+    when telemetry_cpu_percent != TELEMETRY_CPU_BUDGET_PERCENT or
+         not integer_in_range(materialization_target_ms, 1, 5000) {
+        yield false
+    }
+    yield true
+}
+
+export craft legacy_migration_decision(schema, entry_hash_valid, explicit_migration) {
+    when schema == "dak.illidia-library.v1" {
+        when entry_hash_valid != true {
+            yield ["deny", "legacy-entry-hash-invalid"]
+        }
+        when explicit_migration != true {
+            yield ["legacy-review-required", "no-automatic-execution-or-migration"]
+        }
+        yield ["migration-plan-required", "preserve-original-entry"]
+    }
+    yield ["unsupported-library-schema"]
+}
+
+# Status is part of the contract, not an optimistic feature flag.
+export craft stage_status(feature) {
+    when feature == "igg-compile" or feature == "igg-static-verify" or feature == "dag-cycle-check" {
+        yield "implemented-host-side"
+    }
+    when feature == "reaper-policy" or feature == "resource-pact-schema" or
+         feature == "host-pact-schema" or feature == "provider-admission-policy" {
+        yield "policy-contract"
+    }
+    when feature == "ed25519-signing" or feature == "dcb" or
+         feature == "namespace-sandbox" or feature == "ebpf-thorns" or
+         feature == "runtime-probe" or feature == "adaptive-thunk-dispatch" or
+         feature == "mora-session-dbus" or feature == "provider-loader" {
+        yield "not-integrated"
+    }
+    yield "not-declared"
+}
+
+export craft stage_plan() {
+    yield [
+        ["alpha", "IGG1 compile, bounded parser, DAG verification, native-header extraction", "active"],
+        ["beta", "provider negotiation and RPR pact runtime adapter", "planned"],
+        ["gamma", "authenticated DCB, sandbox adapter, Mora session channel", "blocked-on-native-service"],
+        ["delta", "Ed25519 provider signing, fuzzing, cross-host conformance", "planned"],
+        ["omega", "verified runtime monitoring and adaptive dispatch", "planned"]
+    ]
+}
