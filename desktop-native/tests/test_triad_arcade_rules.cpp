@@ -18,7 +18,7 @@ using dak::games::triad::kRoadMask;
 namespace {
 bool check(bool condition, const char *message)
 {
-    if (!condition) std::cerr << "FAIL: " << message << '\n';
+    if (!condition) std::cerr << "FAIL: " << message << '\\n';
     return condition;
 }
 }
@@ -34,7 +34,7 @@ int main()
     ok &= check(!bossGate(0) && bossGate(4) && bossGate(9),
                 "multi-hit orbital boss appears on every fifth gate");
 
-    // A single rising edge performs all three former game actions at once.
+    // One rising edge executes radial fire, lane shift and gravity inversion together.
     State pulse = advance(initial, true);
     ok &= check(pulse.lane == 2, "one pulse moves the racer one lane");
     ok &= check(pulse.gravity == -1 && pulse.verticalVelocity < 0,
@@ -44,18 +44,21 @@ int main()
     ok &= check(held.lane == pulse.lane && held.gravity == pulse.gravity,
                 "holding the button does not repeat lane or gravity actions");
 
-    // First gate: target, road hazard and circus gate are all present in parallel.
+    // All three hazards spawn in parallel and can all be cleared in the same gate.
     State run = newGame();
-    run = advance(run, false); // Tick 1 spawns the orbit target and all world hazards.
+    run = advance(run, false); // Tick 1: orbit target, road obstacle and circus gate.
     ok &= check(run.orbitTargetActive && run.orbitTargetHealth == 1,
                 "regular orbit target spawns alongside road and circus hazards");
-    const auto firstGateLane = hazardLane(0);
-    ok &= check(firstGateLane == 1 && ceilingGate(0),
+    ok &= check(hazardLane(0) == 1 && ceilingGate(0),
                 "first gate exposes a shared road lane and high circus gate");
 
-    // Enter next lane and keep the performer below the first ceiling gate.
-    run = advance(run, true);
-    for (int tick = 0; tick < 118; ++tick) run = advance(run, false);
+    run = advance(run, true);   // Tick 2: fire, shift and flip up.
+    run = advance(run, false);  // Release.
+    for (int tick = 0; tick < 26; ++tick) run = advance(run, false); // Reach tick 29.
+    run = advance(run, true);   // Tick 30: flip gravity back and shift to the safe lane.
+    run = advance(run, false);
+    for (int tick = 0; tick < 89; ++tick) run = advance(run, false);
+
     ok &= check(run.tick == 120, "first gate closes at exactly 120 fixed ticks");
     ok &= check((run.lastCleanMask & kOrbitMask) != 0U,
                 "orbital pulse clear is scored independently");
@@ -66,7 +69,7 @@ int main()
     ok &= check(run.lastCleanMask == kAllCleanMask && run.lastHitMask == 0,
                 "all three systems can be cleared in one shared gate");
     ok &= check(run.lives == 3 && run.score > 100,
-                "clean combined play retains shared health and awards a shared score");
+                "clean combined play retains shared health and awards shared score");
     ok &= check(stateValid(run), "gate resolution preserves state invariants");
 
     State boss = newGame();
@@ -105,6 +108,6 @@ int main()
 
     if (!ok) return EXIT_FAILURE;
     std::cout << "TRI//SHIFT integrated rules passed: radial fire + lane shift + gravity flip, "
-                 "three parallel hazards, shared score and health.\n";
+                 "three parallel hazards, shared score and health.\\n";
     return EXIT_SUCCESS;
 }
