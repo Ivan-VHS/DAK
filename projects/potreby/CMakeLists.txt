@@ -91,8 +91,7 @@ endif()
 
 if(POTREBY_BUILD_NATIVE)
     find_package(Qt6 6.4 COMPONENTS Widgets Multimedia REQUIRED)
-    add_executable(potreby_native host/qt/hyr_main.cpp
-        host/qt/potreby_audio_output.cpp host/qt/potreby_audio_output.hpp)
+    add_executable(potreby_native host/qt/hyr_main.cpp)
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
         dak_potreby_combat
@@ -110,17 +109,16 @@ if(POTREBY_BUILD_NATIVE)
         message(STATUS "Qt Multimedia not found: Potreby music playback is disabled; the game remains playable.")
     endif()
     target_compile_features(potreby_native PRIVATE cxx_std_17)
+    target_compile_definitions(potreby_native PRIVATE
+        POTREBY_AUDIO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voices")
     if(MSVC)
         target_compile_options(potreby_native PRIVATE /W4 /permissive-)
     else()
         target_compile_options(potreby_native PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     install(TARGETS potreby_native RUNTIME DESTINATION bin)
-    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/music/"
-        DESTINATION share/potreby/assets/music
-        FILES_MATCHING PATTERN "*.mp3" PATTERN "*.wav")
-    install(FILES assets/music/music-library.v1.json
-        DESTINATION share/potreby/assets/music)
+    install(DIRECTORY assets/audio/voices/
+        DESTINATION share/potreby/audio/voices OPTIONAL)
     if(BUILD_TESTING)
         add_test(NAME potreby-native-smoke COMMAND potreby_native --self-test)
         set_tests_properties(potreby-native-smoke PROPERTIES

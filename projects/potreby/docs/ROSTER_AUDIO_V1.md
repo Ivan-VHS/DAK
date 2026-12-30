@@ -1,26 +1,59 @@
-# Potreby roster audio v1
+# Potreby roster and Chiptune audio v2
 
-## Voice bank
+## Canonical fighter-to-voice mapping
 
-The canonical audio bank contains one clip for every selectable fighter, in the roster order defined by `data/audio.v1.json`. Fighter clip asset IDs are stable in the range `1001–1015`.
+Neutral one-shots are assigned to the 15 existing fighter IDs in canonical roster order. The voice pack does not create or rename fighters.
 
-Source: `16-Bit Grunts.wav`, 48 kHz stereo PCM16, SHA-256:
-`18b414149c7f2efb5371004e00cacc1bc64818135380d1bcb64c5ab9f83138c4`.
+| Slot | Fighter ID | Fighter | Voice preset | Clips |
+|---:|---|---|---|---:|
+| C01 | `ivan` | Ivan | IRON | 12 |
+| C02 | `mora` | Mora | RAZOR | 12 |
+| C03 | `kurt` | Kurt | BEAST | 12 |
+| C04 | `vita` | Vita | PIXEL | 12 |
+| C05 | `r01` | R-01 | RUSH | 12 |
+| C06 | `blop` | Blop | BOLT | 12 |
+| C07 | `shadow` | Shadow | BRAWL | 12 |
+| C08 | `skech` | Skech | ECHO | 11 |
+| C09 | `vera` | Vera | SPARK | 10 |
+| C10 | `leya` | Leya | VOLT | 9 |
+| C11 | `marta` | Marta | NOVA | 9 |
+| C12 | `nika` | Nika | FROST | 9 |
+| C13 | `boris` | Boris | KATANA | 9 |
+| C14 | `max` | Max | GLITCH | 9 |
+| C15 | `shcherbaty` | Shcherbaty (Щербатый) | PRISM | 9 |
+| | | **Total** | | **159** |
 
-Preparation: split the source into 15 roster-ordered time windows, select the strongest 200 ms RMS segment in each interval, apply a character-specific pitch offset from −1.96 to +1.96 semitones, convert to 48 kHz mono PCM16 and apply 8 ms fades at both edges. The resulting voice clips are embedded in `assets/audio/voice-bank.v1.json`.
+C01–C08 use lower-register sound-design profiles; C09–C15 use higher-register profiles. These labels describe the processing/pitch palette, not the character's identity.
 
-## Effects bank
+## Runtime behavior
 
-Three short impact variants are bundled in `assets/audio/effect-bank.v1.json`:
+- Game-ready files: WAV, PCM-16 little-endian, 44.1 kHz, mono, center-compatible.
+- Directory layout: `assets/audio/voices/<fighter_id>/*.wav`.
+- The Qt host preloads one `QSoundEffect` per clip and selects a random clip for each voice event, avoiding the immediately previous clip for that fighter.
+- Existing triggers remain unchanged: attack on entry to Active; reactions on entry to Hitstun or Blockstun; KO on entry to KO.
+- Missing voice directories are non-fatal; the game continues silently.
+- Playback is presentation-only and does not affect combat state, fixed-step timing, simulation PRNG state or replay digests.
+- Potreby remains fully offline; no network audio service or device privilege is introduced.
 
-| Asset | Variant | Source |
-|---:|---|---|
-| 2001 | Classic arcade impact | `hit_heavy_classic_arcade.wav` |
-| 2002 | Neo-digital impact | `hit_heavy_neo_digital.wav` |
-| 2003 | Heavyweight cinematic impact | `hit_heavy_heavyweight_cinematic.wav` |
+## Import
 
-## Playback rules
+From the DAK repository root:
 
-The Qt host observes fighter state transitions only after `potreby_match_step()` has completed. Attack, block, damage and KO cues are submitted to the DAK mixer as audiovisual side effects. No audio operation is performed inside the combat resolver, replay writer or state digest. Device or asset failure never changes the outcome of an offline match.
+```sh
+python projects/potreby/tools/import_chiptune_voice_pack.py \
+  --pack /path/to/Potreby_GameReady_16bit_Voices_v2.zip
+```
 
-The game uses a 48 kHz mono clip bank, rendered to stereo PCM16 by the shared DAK mixer. Qt 6 Multimedia is optional at configure time; when it is not installed, the game remains playable without audio.
+The importer accepts either the game-ready ZIP or the full post-production ZIP. It verifies the ZIP CRC and every WAV header, requires the expected per-fighter clip count and checks mono PCM-16 at 44.1 kHz. It then writes the files to stable fighter-ID directories and generates `data/audio.v2.import-report.json`.
+
+CMake builds the Qt host against Qt Multimedia and installs imported files under `share/potreby/audio/voices`. If no voice bank is present, the host logs a warning and starts without voice playback.
+
+## Simulation and ownership
+
+`POTREBY_ROSTER_COUNT` remains 15; `POTREBY_FIGHTER_COUNT` remains 2 because one offline match contains two fighters. Reaper owns legal action admission, Potreby C17 owns combat state and resolution, HopeYouRise owns the shared fixed-step/presentation substrate, and the Qt host owns playback.
+
+Voice playback stays outside `potreby_match_step()`; the random choice affects sound variation only, never match state or deterministic replay.
+
+## Separate art pipeline
+
+The sound-bank mapping does not promote concept artwork into production sprites. Sprite atlas import, animation clips and visual regression remain separate release gates.
