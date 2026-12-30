@@ -34,7 +34,7 @@ The Startup page is intentionally narrow:
 1. It is enabled only when the host is Linux, /sys/firmware/efi exists, and efibootmgr is available.
 2. The parser accepts only Boot#### identifiers with exactly four hexadecimal digits. It bounds output to 1 MiB and 4,096 lines, limits labels, and ignores malformed or duplicate entries.
 3. Before a request, the UI reads the firmware inventory again and verifies that the same identifier and label still exist.
-4. The user confirms the exact entry. The request uses an argument vector, not a shell command, and asks pkexec to run the absolute efibootmgr executable.
+4. The user confirms the exact entry. The request uses an argument vector, not a shell command. Both pkexec and efibootmgr must resolve to root-owned, non-group/world-writable binaries inside /usr/bin, /usr/sbin, /bin or /sbin; a user-controlled PATH executable is never launched as root.
 5. Only BootNext is touched. BootOrder is not reordered, other boot entries are not deleted and no partition or firmware loader file is written.
 
 If pkexec, the firmware interface or a current boot inventory is missing, the action stays disabled or fails closed. BIOS, Windows and non-UEFI hosts remain inspection-only. A default-OS selector, BootOrder editor and EFI entry creation are not part of this version.
@@ -88,7 +88,7 @@ The model is part of dak-desktop-core; the dialog is compiled into dak-desktop.
     cmake --build build/desktop --parallel 2
     ctest --test-dir build/desktop --output-on-failure
 
-The focused native-deployment-center-model test covers UEFI parsing, malformed/duplicate boot IDs, BootNext argument validation, stale-entry rejection, package-catalog bounds, duplicate IDs and path traversal.
+The focused native-deployment-center-model test covers UEFI parsing, malformed/duplicate boot IDs, BootNext argument validation, stale-entry rejection, package-catalog bounds, duplicate IDs and path traversal. The existing dakpkg backend tests run with `python -m unittest discover -s native/tests -p 'test_duckpkg.py'`.
 
 The tests use synthetic firmware output and metadata. They do not write to EFI variables, run pkexec, repartition disks, install packages, boot a VM or qualify physical hardware. Those tests must remain separate and use disposable targets.
 
