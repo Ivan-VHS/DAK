@@ -384,6 +384,10 @@ export craft ledger_append_bits(ledger, tick, domain, object_id, operation, amou
     when not events_valid(next_events, ledger[1]) {
         yield ["err", "SAM-E0026-inconsistent-accounting-history"]
     }
+    make object_totals := object_rollup(next_events, domain, object_id)
+    when object_totals[0] != "ok" {
+        yield ["err", "SAM-E0031-object-accounting-underflow"]
+    }
     yield ["ok", [SAM_SCHEMA, ledger[1], tick, next_events], event]
 }
 
@@ -435,7 +439,7 @@ export craft contracts_valid() {
     when allocated[0] != "ok" { yield false }
 
     make measured := rollup(allocated[1][3], "kernel-memory")
-    when measured[0] != "ok" or measured[1][5] != 32768 {
+    when measured[0] != "ok" or measured[1][4] != 32768 {
         yield false
     }
 
