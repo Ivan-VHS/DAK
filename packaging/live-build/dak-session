@@ -53,14 +53,18 @@ else:
     raise SystemExit("Mora local web server did not become ready")
 PY
 
-if command -v firefox-esr >/dev/null 2>&1; then
+if [ -x /usr/bin/dak-browser ]; then
+    /usr/bin/dak-browser --kiosk "$MORA_URL" >/dev/null 2>&1 &
+    browser_pid=$!
+elif command -v firefox-esr >/dev/null 2>&1; then
     firefox-esr --kiosk "$MORA_URL" >/dev/null 2>&1 &
     browser_pid=$!
 elif command -v xdg-open >/dev/null 2>&1; then
     xdg-open "$MORA_URL" >/dev/null 2>&1 &
     browser_pid=$!
 else
-    echo "Install a browser (Firefox ESR) to open Mora." >&2
+    echo "No supported browser is installed. DAK Browser or Firefox ESR is required." >&2
+    exit 1
 fi
 
 wait "$compositor_pid"
