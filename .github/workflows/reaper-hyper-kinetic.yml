@@ -1,0 +1,60 @@
+name: Hyper-Kinetic Reaper-only contracts
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "DAK/**"
+      - "tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr"
+      - ".github/workflows/reaper-hyper-kinetic.yml"
+      - "projects/reaper"
+  pull_request:
+    paths:
+      - "DAK/**"
+      - "tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr"
+      - ".github/workflows/reaper-hyper-kinetic.yml"
+      - "projects/reaper"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-hyper-kinetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out DAK and its pinned Reaper reference runtime
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up the temporary Reaper bootstrap host
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the Hyper-Kinetic Reaper source and regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          sources=(
+            "DAK/graphics/surface.rpr"
+            "DAK/graphics/frame_pipeline.rpr"
+            "DAK/kernel/graphics_ipc.rpr"
+            "DAK/input/focus.rpr"
+            "DAK/security/secure_session.rpr"
+            "DAK/ui/workspace_isolation.rpr"
+            "DAK/services/application_catalog.rpr"
+            "DAK/services/sam_telemetry.rpr"
+            "DAK/services/mora_supervisor.rpr"
+            "tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr"
+          )
+          for source in "${sources[@]}"; do
+            python -m reaper --check "$source"
+          done
+          python -m reaper tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr | tee hyper-kinetic-reference.txt
+          grep -qx "DAK_HYPER_KINETIC_REAPER_ONLY_V1:PASS" hyper-kinetic-reference.txt
+          python -m reaper --engine vm tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr | tee hyper-kinetic-vm.txt
+          grep -qx "DAK_HYPER_KINETIC_REAPER_ONLY_V1:PASS" hyper-kinetic-vm.txt
