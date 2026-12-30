@@ -1,0 +1,79 @@
+{
+  "schema": "ivan-vhs.product-profile.v1",
+  "version": 1,
+  "identity": {
+    "brand": "Ivan-VHS",
+    "product_id": "dak-os",
+    "product_name": "DAK OS / Mora",
+    "domain": "operating-system-and-desktop"
+  },
+  "purpose": "Unified operating-system project and native desktop shell. Mora owns the host session, launcher, workspaces and native application presentation.",
+  "runtime_stack": [
+    "C11 kernel and host-testable contracts",
+    "Qt 6 / C++20 native desktop",
+    "Python local launcher and developer tools",
+    "Reaper application contracts"
+  ],
+  "visual_contract": {
+    "structure_dark": "#080808",
+    "editorial_light": "#F7F7F2",
+    "signal_yellow": "#FFE600",
+    "product_accent": "#FFE600",
+    "material": [
+      "layered surfaces",
+      "glass edge highlights",
+      "controlled translucency",
+      "tactile controls where physically meaningful"
+    ],
+    "layout": [
+      "4px/8px spacing rhythm",
+      "clear information hierarchy",
+      "high-density work areas",
+      "visible focus and keyboard navigation"
+    ],
+    "accessibility": {
+      "body_text_contrast_minimum": "4.5:1",
+      "focus_visible": true,
+      "color_never_only_signal": true,
+      "reduced_motion": true
+    },
+    "motion_ms": {
+      "micro": [
+        80,
+        140
+      ],
+      "panel": [
+        160,
+        240
+      ],
+      "context": [
+        260,
+        380
+      ]
+    }
+  },
+  "product_focus": [
+    "Mora single application catalogue",
+    "Native Glassinecracks browser application",
+    "Explicit host/kernel trust boundaries",
+    "Application lifecycle and consent contracts",
+    "System status and reversible workspace operations"
+  ],
+  "non_negotiable_boundaries": [
+    "Mora stays the canonical desktop shell",
+    "Kernel, services, applications and host tools retain separate trust domains",
+    "Existing app IDs and ABI names remain stable",
+    "Glassinecracks has a light frosted-paper surface while Mora retains its canonical DAK shell palette"
+  ],
+  "maturity_and_truthfulness": [
+    "Do not claim a kernel-owned desktop before compositor, input and capability providers are qualified",
+    "Do not execute command strings from manifests",
+    "Do not turn specified catalogue entries into claimed native packages"
+  ],
+  "implementation": {
+    "architecture": "Integrate existing subsystems and contracts before adding components. Preserve module boundaries and use adapters only where toolkits differ.",
+    "application_ui": "Native framework owned by the repository. HTML/CSS/JavaScript are not application-runtime UI; browser page content may be rendered by the selected browser engine.",
+    "tests": "Add regression tests at the owning module boundary; distinguish unit, integration, host and hardware evidence.",
+    "portability": "Keep optional platform and vendor accelerators optional; disclose unavailable providers."
+  }
+}
