@@ -690,15 +690,44 @@ def launch_game(
     record = next((item for item in library["games"] if item["id"] == game_id), None)
     if record is None:
         raise IllidiaError(f"game ID is not in the Illidia library: {game_id}")
-    plan, environment, selected_backend, compat_data = _launch_plan(
-        record, backend_override=backend, bottle_override=bottle,
-        extra_arguments=extra_arguments, library_path=library_path,
-    )
-    current_hash = sha256_file(record["executable"])
+
+    # The reviewed plan is also the exact argv/environment contract we execute.
+    # Do not independently rebuild a second DuckBridge plan after approval.
     gameweave = plan_game(
         game_id, backend=backend, bottle=bottle,
         extra_arguments=extra_arguments, library_path=library_path,
     )
+    if gameweave.get("status") != "ready-to-review":
+        details = list(gameweave.get("launch", {}).get("warnings", []))
+        required = gameweave.get("launch", {}).get("required_configuration", [])
+        if required:
+            details.append("required configuration: " + ", ".join(required))
+        raise IllidiaError(
+            "GameWeave could not prepare an executable launch: "
+            + ("; ".join(details) or str(gameweave.get("status", "blocked")))
+        )
+
+    launch_contract = gameweave.get("launch", {})
+    command = launch_contract.get("argv")
+    environment_delta = launch_contract.get("environment")
+    if not isinstance(command, list) or not command or not all(
+        isinstance(value, str) and "\\x00" not in value for value in command
+    ):
+        raise IllidiaError("GameWeave returned an invalid process argument vector")
+    if not isinstance(environment_delta, dict) or not all(
+        isinstance(key, str) and isinstance(value, str)
+        and key and "=" not in key and "\\x00" not in key and "\\x00" not in value
+        for key, value in environment_delta.items()
+    ):
+        raise IllidiaError("GameWeave returned an invalid process environment")
+    selected_backend = gameweave.get("backend")
+    if not isinstance(selected_backend, str) or not selected_backend:
+        raise IllidiaError("GameWeave did not select an executable backend")
+
+    current_hash = sha256_file(record["executable"])
+    planned_hash = gameweave.get("binary", {}).get("sha256")
+    if planned_hash != current_hash:
+        raise IllidiaError("executable changed while GameWeave was building the launch plan")
     plan_digest = gameweave["plan_digest"]
     approved = (
         record.get("approved_sha256") == current_hash
@@ -706,21 +735,32 @@ def launch_game(
     )
     if not approved and not confirm_unverified:
         raise IllidiaError(
-            "first launch or changed executable/runtime plan requires explicit approval; "
+            "first launch or changed executable/runtime plan requires explicit digest approval; "
             "review dak illidia plan and pass --confirm-unverified"
         )
     if sha256_file(record["executable"]) != current_hash:
         raise IllidiaError("executable changed during launch review; inspect it again before retrying")
 
+    compat_data: str | None = None
+    if selected_backend in {"wine", "proton"}:
+        compat_data = str(_compatibility_directory(game_id, library_path))
+        expected_key = "WINEPREFIX" if selected_backend == "wine" else "STEAM_COMPAT_DATA_PATH"
+        if environment_delta.get(expected_key) != compat_data:
+            raise IllidiaError("approved GameWeave plan does not target Illidia's isolated per-game compatibility directory")
+
+    environment = dict(os.environ)
+    environment.update(environment_delta)
     kwargs: dict[str, Any] = {
-        "cwd": str(Path(record["executable"]).parent), "env": environment, "shell": False,
+        "cwd": str(Path(record["executable"]).parent),
+        "env": environment,
+        "shell": False,
     }
     if os.name == "nt":
         kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     else:
         kwargs["start_new_session"] = True
     try:
-        process = popen(plan, **kwargs)
+        process = popen(list(command), **kwargs)
     except OSError as error:
         raise IllidiaError(f"could not start game process: {error}") from error
 
@@ -732,13 +772,24 @@ def launch_game(
     record["last_exit_code"] = exit_code
     save_library(library, library_path)
     return {
-        "schema": LAUNCH_SCHEMA, "status": "finished" if wait else "started",
-        "game_id": game_id, "game_name": record["name"], "target": record["executable"],
-        "backend": selected_backend, "pid": int(process.pid), "started_at": record["last_launched_at"],
-        "compatibility_data": compat_data, "waited_for_exit": wait, "exit_code": exit_code,
-        "plan_digest": plan_digest, "approval_scope": "executable-and-runtime-plan",
-        "execution_started": True, "shell_used": False,
-        "warnings": ["Process start does not guarantee graphics, audio, input, network, DRM or anti-cheat compatibility."],
+        "schema": LAUNCH_SCHEMA,
+        "status": "finished" if wait else "started",
+        "game_id": game_id,
+        "game_name": record["name"],
+        "target": record["executable"],
+        "backend": selected_backend,
+        "pid": int(process.pid),
+        "started_at": record["last_launched_at"],
+        "compatibility_data": compat_data,
+        "waited_for_exit": wait,
+        "exit_code": exit_code,
+        "plan_digest": plan_digest,
+        "approval_scope": "executable-and-runtime-plan",
+        "execution_started": True,
+        "shell_used": False,
+        "warnings": list(launch_contract.get("warnings", [])) + [
+            "Process start does not guarantee graphics, audio, input, network, DRM or anti-cheat compatibility."
+        ],
     }
 
 
