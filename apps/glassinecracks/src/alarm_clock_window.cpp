@@ -713,9 +713,26 @@ void AlarmClockWindow::show_alarm_alert(const AlarmEntry& alarm) {
     auto* dialog = new QDialog(this);
     alert_dialog_ = dialog;
     dialog->setWindowTitle(QStringLiteral("Alarm"));
-    dialog->setWindowFlags(dialog->windowFlags() | Qt::WindowStaysOnTopHint);
+    dialog->setWindowFlags(
+        dialog->windowFlags() | Qt::WindowStaysOnTopHint
+    );
+    dialog->setWindowFlag(Qt::WindowCloseButtonHint, false);
     dialog->setAttribute(Qt::WA_DeleteOnClose, true);
     dialog->setMinimumWidth(380);
+
+    connect(dialog, &QDialog::finished, this, [this](int) {
+        if (!active_alarm_id_.isEmpty()) {
+            QTimer::singleShot(80, this, [this] {
+                if (active_alarm_id_.isEmpty() || alert_dialog_ != nullptr) {
+                    return;
+                }
+                const AlarmEntry* alarm = find_alarm(active_alarm_id_);
+                if (alarm != nullptr) {
+                    show_alarm_alert(*alarm);
+                }
+            });
+        }
+    });
 
     auto* layout = new QVBoxLayout(dialog);
     auto* heading = new QLabel(QStringLiteral("TIME TO WAKE UP"), dialog);
