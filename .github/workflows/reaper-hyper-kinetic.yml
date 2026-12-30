@@ -58,3 +58,9 @@ jobs:
           grep -qx "DAK_HYPER_KINETIC_REAPER_ONLY_V1:PASS" hyper-kinetic-reference.txt
           python -m reaper --engine vm tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr | tee hyper-kinetic-vm.txt
           grep -qx "DAK_HYPER_KINETIC_REAPER_ONLY_V1:PASS" hyper-kinetic-vm.txt
+          python -m reaper --check projects/reaper/selfhost/dabi64_backend_v1.rpr
+          python -m reaper --check projects/reaper/selfhost/dabi64_backend_v1_tests.rpr
+          python -m reaper projects/reaper/selfhost/dabi64_backend_v1_tests.rpr | tee dabi64-dak-reference.txt
+          grep -qx "REAPER_DABI64_NATIVE_BACKEND_V1:PASS" dabi64-dak-reference.txt
+          python -m reaper --engine vm projects/reaper/selfhost/dabi64_backend_v1_tests.rpr | tee dabi64-dak-vm.txt
+          grep -qx "REAPER_DABI64_NATIVE_BACKEND_V1:PASS" dabi64-dak-vm.txt
