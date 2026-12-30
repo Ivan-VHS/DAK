@@ -62,5 +62,8 @@
     "Browser chrome is native Qt Widgets; embedded web content is rendered by Qt WebEngine.",
     "Reduced-motion preferences disable nonessential transitions.",
     "Do not use transparency that compromises address or tab readability."
-  ]
+  ],
+  "product_id": "dak.browser",
+  "canonical_catalog": "catalogs/duck-applications.v1.json",
+  "canonical_display_name": "Glassinecracks"
 }
