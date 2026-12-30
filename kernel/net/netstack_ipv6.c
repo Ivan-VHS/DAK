@@ -284,6 +284,7 @@ dak_net_status dak_net_parse_ethernet(
 {
     const uint8_t *bytes = (const uint8_t *)frame;
     size_t type_offset = 12u;
+    size_t payload_offset = DAK_NET_ETHERNET_HEADER_BYTES;
     uint16_t ether_type;
     if (frame == NULL || packet == NULL || frame_bytes < 14u) {
         if (error != NULL) {
@@ -297,13 +298,14 @@ dak_net_status dak_net_parse_ethernet(
     if (ether_type == DAK_ETHERTYPE_VLAN || ether_type == DAK_ETHERTYPE_QINQ) {
         if (frame_bytes < 18u) return DAK_NET_TOO_SHORT;
         ether_type = read_be16_v6(bytes + 16u);
+        payload_offset = 18u;
     }
     if (ether_type == DAK_ETHERTYPE_IPV4)
         return dak_net_parse_ethernet_ipv4(frame, frame_bytes, packet, error);
     if (ether_type == DAK_ETHERTYPE_IPV6)
         return dak_net_parse_ethernet_ipv6(frame, frame_bytes, packet, error);
     if (ether_type == 0x0806u) {
-        const size_t arp_offset = type_offset == 12u ? 14u : 18u;
+        const size_t arp_offset = payload_offset;
         if (!fits_v6(frame_bytes, arp_offset, 28u)) {
             copy_error_v6(error, DAK_NET_TOO_SHORT, arp_offset,
                           "ARP packet is truncated");
@@ -321,7 +323,7 @@ dak_net_status dak_net_parse_ethernet(
         packet->frame = bytes;
         packet->frame_bytes = frame_bytes;
         packet->ether_type = 0x0806u;
-        packet->vlan_present = type_offset != 12u ? 1u : 0u;
+        packet->vlan_present = payload_offset != DAK_NET_ETHERNET_HEADER_BYTES ? 1u : 0u;
         packet->vlan_id = packet->vlan_present != 0u
             ? (uint16_t)(read_be16_v6(bytes + 14u) & 0x0fffu) : 0u;
         packet->protocol = (uint8_t)DAK_NET_TRANSPORT_ARP;
