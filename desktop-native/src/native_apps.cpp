@@ -79,9 +79,37 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
 {
     if (action == QStringLiteral("system-center")) {
         showSystemCenter(repositoryRoot, parent);
+    } else if (action == QStringLiteral("browser")) {
+#ifdef Q_OS_WIN
+        const QString browserPath = QDir(repositoryRoot).filePath(QStringLiteral("release/bin/dak-browser.exe"));
+#else
+        const QString browserPath = QDir(repositoryRoot).filePath(QStringLiteral("release/bin/dak-browser"));
+#endif
+        const QString canonicalRoot = QFileInfo(repositoryRoot).canonicalFilePath();
+        const QFileInfo browserInfo(browserPath);
+        const QString canonicalBrowser = browserInfo.canonicalFilePath();
+        const QString relative = canonicalRoot.isEmpty() || canonicalBrowser.isEmpty()
+            ? QString() : QDir::fromNativeSeparators(QDir(canonicalRoot).relativeFilePath(canonicalBrowser));
+        const bool insidePackage = !relative.isEmpty()
+            && relative != QStringLiteral("..")
+            && !relative.startsWith(QStringLiteral("../"))
+            && !QDir::isAbsolutePath(relative);
+#ifdef Q_OS_WIN
+        const bool executableReady = browserInfo.isFile();
+#else
+        const bool executableReady = browserInfo.isFile() && browserInfo.isExecutable();
+#endif
+        if (!insidePackage || !executableReady || browserInfo.isSymLink()) {
+            QMessageBox::information(parent, appName,
+                QStringLiteral("Glassinecracks is not installed yet. Build and install the optional Qt WebEngine target first."));
+            return;
+        }
+        if (!QProcess::startDetached(canonicalBrowser, QStringList{}, canonicalRoot)) {
+            QMessageBox::warning(parent, appName,
+                QStringLiteral("The Glassinecracks process could not be started."));
+        }
     } else if (action == QStringLiteral("virtualization-lab")) {
-        showVirtualizationLab(parent);
-    } else if (action == QStringLiteral("gaming-center")) {
+        showVirtualizationLab(parent);    } else if (action == QStringLiteral("gaming-center")) {
         showGamingCenter(repositoryRoot, appId, parent);
     } else if (action == QStringLiteral("virtual-machine-center")) {
         showVirtualMachineCenter(parent);
