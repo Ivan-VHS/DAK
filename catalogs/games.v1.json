@@ -3,6 +3,18 @@
   "version": 1,
   "games": [
     {
+      "id": "triad-shift",
+      "name": "TRI//SHIFT",
+      "genre": "Нативная one-button survival arcade · 3 равных мира",
+      "collection": "Illidia · DAK Originals",
+      "status": "in_review",
+      "status_label": "Встроенный Qt 6 host · Reaper rules v1 · CI pending",
+      "summary": "Одна непрерывная игра из трёх равных 18-секундных актов: ORBIT (автоорбитальный корабль, радиальный залп, метеоры и трёхударные boss cores), OVERDRIVE (трёхполосная бесконечная трасса, traffic gates и drift), CIRKUS (цирковая арена, отскоки и переворот гравитации). Один rising-edge PULSE, общий score/combo и три общие ошибки; цикл 54 секунды повторяется бесконечно. Нативный Qt 6 host включён в DAK desktop; правила описаны в Reaper .rpr. Network/telemetry off.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/tree/main/applications/illidia/games",
+      "tracking_url": null,
+      "launchable": false
+    },
+    {
       "id": "potreby",
       "name": "Potreby",
       "genre": "2D-файтинг · live tactical combat",
