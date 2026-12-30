@@ -157,6 +157,20 @@ else()
     target_compile_options(dak-desktop-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-calculator-engine STATIC
+    src/calculator_engine.cpp
+    src/calculator_engine.hpp
+)
+target_include_directories(dak-calculator-engine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(UNIX AND NOT APPLE)
+    target_link_libraries(dak-calculator-engine PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak-calculator-engine PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-calculator-engine PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_library(dak-file-workbench STATIC
     src/file_workbench.cpp
     src/file_workbench.hpp
@@ -186,8 +200,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
-    src/game_catalog.cpp
-    src/game_catalog.hpp
+    src/engineering_calculator_dialog.cpp
+    src/engineering_calculator_dialog.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
     src/system_pulse.cpp
@@ -207,7 +221,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-control-center Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-calculator-engine Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -275,14 +289,9 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-control-center-tests tests/test_control_center.cpp)
-    target_link_libraries(dak-control-center-tests PRIVATE dak-control-center Qt6::Widgets)
-    add_test(NAME native-control-center-maturity-filter
-        COMMAND dak-control-center-tests "${CMAKE_CURRENT_SOURCE_DIR}/..")
-    set_tests_properties(native-control-center-maturity-filter PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 15
-    )
+    add_executable(dak-calculator-engine-tests tests/test_calculator_engine.cpp)
+    target_link_libraries(dak-calculator-engine-tests PRIVATE dak-calculator-engine)
+    add_test(NAME native-engineering-calculator COMMAND dak-calculator-engine-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
