@@ -20,7 +20,8 @@
     "network_access_performed",
     "gameplay_verified",
     "compat_dna",
-    "compatibility_ledger"
+    "compatibility_ledger",
+    "host_capability_fingerprint"
   ],
   "properties": {
     "schema": {
@@ -194,6 +195,10 @@
     },
     "compatibility_ledger": {
       "type": "object"
+    },
+    "host_capability_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "additionalProperties": false
