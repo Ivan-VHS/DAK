@@ -193,7 +193,7 @@ python -m http.server 4173 --bind 127.0.0.1
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
 
-## HopeYouRise game-audio runtime
+## Mobile DAK browser preview
 
 ```sh
 python -m http.server 8000
