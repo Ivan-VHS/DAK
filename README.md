@@ -14,6 +14,7 @@ DAK brings the low-level system foundation and the user-facing desktop into one 
 - C11 foundation libraries for memory allocation, interrupt descriptors and system interfaces.
 - Native ABI, package, service and driver-integration work.
 - Mora: the shared desktop shell and application entry point.
+- SAM: the Reaper-authored kernel accounting contract for exact bits and bytes across memory, mappings, storage, network and device buffers.
 - Application and platform projects maintained inside the OS repository.
 
 ## Current development status
@@ -36,6 +37,7 @@ These commands build and test the configured native foundation targets; they do 
 
 - [Mora design system](MORA_DESIGN_SYSTEM.md)
 - [Architecture](ARCHITECTURE.md)
+- [SAM bit/byte accounting](docs/DAK_SAM_BIT_BYTE_ACCOUNTING_V1.md)
 - [Project hierarchy](project-hierarchy.v1.json)
 - [Getting started](GETTING_STARTED.md)
 
