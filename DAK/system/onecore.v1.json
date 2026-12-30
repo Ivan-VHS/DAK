@@ -3,7 +3,7 @@
   "version": 1,
   "application": {
     "id": "dak.onecore",
-    "name": "DAK OneCore",
+    "name": "Duck OneCore",
     "kind": "system_application",
     "entrypoint": "DAK/system/onecore.rpr",
     "runtime_owner": "kernel/subsystems/system.c",
@@ -13,16 +13,36 @@
       "kernel/subsystems/registry.h"
     ],
     "process_model": "one system application; subsystem orchestration is in-process",
-    "subsystem_count": 55
+    "subsystem_count": 55,
+    "catalogue_federation_manifest": "system/onecore/catalogs.v1.json",
+    "catalogue_root_entry_count": 1
   },
   "canonical_subsystem_map": {
     "manifest": ".architecture/kernel-subsystems.v1.json",
     "registry_ids": "DAK_KSUB_* enum values 1..55",
-    "runtime_states": ["declared", "starting", "ready", "degraded", "failed"],
+    "runtime_states": [
+      "declared",
+      "starting",
+      "ready",
+      "degraded",
+      "failed"
+    ],
     "core_architecture": [
-      {"id": "platform-core", "first": 1, "last": 15},
-      {"id": "execution-trust-core", "first": 16, "last": 30},
-      {"id": "device-io-fabric", "first": 31, "last": 55}
+      {
+        "id": "platform-core",
+        "first": 1,
+        "last": 15
+      },
+      {
+        "id": "execution-trust-core",
+        "first": 16,
+        "last": 30
+      },
+      {
+        "id": "device-io-fabric",
+        "first": 31,
+        "last": 55
+      }
     ]
   },
   "multiplicative_composition": {
@@ -50,5 +70,11 @@
     "runtime_readiness": "read from kernel/subsystems/registry.c",
     "hardware_qualification": "not_proven until supported-target evidence exists",
     "rule": "source presence never implies runtime readiness"
+  },
+  "catalogue_federation": {
+    "schema": "dak.onecore.catalog-federation.v1",
+    "manifest": "system/onecore/catalogs.v1.json",
+    "root_entry_count": 1,
+    "count_policy": "independent-owner-preserving-and-non-additive"
   }
 }
