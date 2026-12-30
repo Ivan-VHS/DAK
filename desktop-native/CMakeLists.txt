@@ -203,6 +203,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_services.cpp
     src/blackline_shell_nexus.cpp
     src/blackline_shell_helpers.hpp
+    src/system_atlas_widget.cpp
+    src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
 target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-control-center Qt6::Widgets Qt6::Concurrent)

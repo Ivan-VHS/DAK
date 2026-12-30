@@ -27,10 +27,10 @@ build/dak-native-desktop/dak-desktop --smoke-test --root .
 `control-center/index.html` оставлен как независимая browser-страница и визуальная справка. Он больше не является обязательной desktop-средой:
 
 ```sh
-python -m http.server 8080 --directory control-center
+python -m http.server 8080
 ```
 
-Открой `http://localhost:8080`.
+Открой `http://localhost:8080/control-center/`.
 
 ## System Atlas — единая карта интеграции
 
@@ -131,17 +131,22 @@ python -m unittest discover -s tests -p "test_system_atlas.py" -v
 
 Наличие пути в каталоге не означает полной реализации. Готовность подтверждается согласованными кодом, тестами, документацией, совместимостью и CI evidence. Host-приложения, прототипы и документационные контракты маркируются отдельно.
 
-## Mora Nexus — единая карта проектов и модулей
+## System Atlas — карта зависимостей
 
-В нативной оболочке Blackline/Mora добавлена страница **NEXUS / СВЯЗИ**. Она строит карту из ecosystem/nexus.v1.json: показывает владельца каждого проекта, назначение, межпроектные контракты и характер интеграции, а из карточки проекта открывает его GitHub-репозиторий.
+### Native Mora desktop
 
-Состояния связей намеренно различаются: integrated_adapter, optional, read_only, documented, host_adapter. Они обозначают границу интеграции, а не доступность процесса в данный момент. Страница не подменяет фактическую диагностику выдуманным online-статусом.
+The same roadmap contract is also rendered in the native Qt Blackline shell. Open **ЦЕНТР УПРАВЛЕНИЯ → SYSTEM ATLAS**. The native widget is part of the desktop smoke-test contract: the shell is not considered ready when its roadmap cannot be loaded or its dependency graph is invalid. The browser preview and native widget read the same roadmap file; neither maintains a second graph.
 
-Проверка реестра и регрессионные тесты:
 
-~~~sh
-python tools/validate_nexus.py
-python -m unittest discover -s tests -p test_nexus_manifest.py -v
-~~~
+В browser preview Control Center появился раздел **Карта системы**. Он читает единственный источник архитектурной структуры — `.architecture/full-system-roadmap.v1.json` — и строит направленный граф из фактических связей `depends_on`.
 
-Архитектура и правила добавления новых связей описаны в docs/MORA_NEXUS_FEDERATION_V1.md.
+При выборе узла инспектор показывает текущую границу реализации, следующий технический gate, upstream-зависимости, downstream-потребителей, source evidence, verification и критерии продвижения. Исходники и проверки открываются по прямым ссылкам GitHub.
+
+Карта сохраняет исходные уровни зрелости `native_partially_verified`, `policy_only`, `host_only` и `planned`. Она не вычисляет фиктивный процент готовности и не выдаёт архитектурный снимок за live-телеметрию, работающую kernel session или hardware evidence.
+
+Проверка Control Center также проверяет граф: неизвестные зависимости, повторяющиеся идентификаторы, небезопасные пути и циклы приводят к ошибке. Unit-тесты запускаются в том же CI workflow:
+
+```sh
+python control-center/validate.py
+python -m unittest discover -s control-center -p 'test_*.py' -v
+```

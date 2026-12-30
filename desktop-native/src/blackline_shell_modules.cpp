@@ -1,9 +1,7 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
-#include "system_pulse.hpp"
-#include "moontreach_pulse_bridge.hpp"
-#include "control_center_dialog.hpp"
+#include "system_atlas_widget.hpp"
 #include "blackline_desktop_profiles.h"
 #include "workspace_capsule.hpp"
 
@@ -34,7 +32,7 @@
 #include <QPushButton>
 #include <QStringList>
 #include <QSettings>
-#include <QScrollArea>
+#include <QTabWidget>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -587,142 +585,14 @@ void BlacklineShellWindow::refreshWorkspacesPage()
         workspaceGrid_->addWidget(card, index / 2, index % 2);
         ++index;
     }
-    if (workspaceSummary_ != nullptr) {
-        workspaceSummary_->setText(QStringLiteral("%1 ПРОСТРАНСТВ · %2 ПОЛЬЗОВАТЕЛЬСКИХ · Ctrl+Alt+← / →")
-            .arg(workspaceStore_.workspaces().size()).arg(customCount));
-    }
-}
+    auto *controlTabs = new QTabWidget(page);
+    controlTabs->setDocumentMode(true);
+    controlTabs->addTab(gridHost, QStringLiteral("QUICK CONTROL"));
 
-void BlacklineShellWindow::activateWorkspace(const QString &workspaceId)
-{
-    QString error;
-    if (!workspaceStore_.activate(workspaceId, &error)) {
-        QMessageBox::warning(this, QStringLiteral("MORA SPACES"), error);
-        return;
-    }
-    const MoraWorkspaceProfile active = workspaceStore_.activeWorkspace();
-    activeWorkspace_ = active.name;
-    applyProfile(active.appearanceProfileId);
-    QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
-    settings.setValue(QStringLiteral("workspace/active"), active.id);
-    settings.sync();
-    if (workspaceStatus_ != nullptr)
-        workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
-    if (status_ != nullptr) status_->setText(QStringLiteral("LOCAL SPACE · %1").arg(activeWorkspace_));
-    refreshWorkspacesPage();
-    postNotification(QStringLiteral("Активировано пространство Mora: %1").arg(activeWorkspace_));
-}
-
-void BlacklineShellWindow::createWorkspace()
-{
-    QDialog dialog(this);
-    dialog.setWindowTitle(QStringLiteral("CREATE MORA SPACE"));
-    dialog.setMinimumWidth(460);
-    auto *name = new QLineEdit(&dialog);
-    name->setMaxLength(MoraWorkspaceStore::MaxNameLength);
-    name->setPlaceholderText(QStringLiteral("Например, RESEARCH"));
-    auto *description = new QLineEdit(&dialog);
-    description->setMaxLength(MoraWorkspaceStore::MaxDescriptionLength);
-    description->setPlaceholderText(QStringLiteral("Кратко опишите назначение"));
-    auto *appearance = new QComboBox(&dialog);
-    for (int i = 0; profileSelector_ != nullptr && i < profileSelector_->count(); ++i)
-        appearance->addItem(profileSelector_->itemText(i), profileSelector_->itemData(i));
-    const int selected = appearance->findData(activeProfileId_);
-    if (selected >= 0) appearance->setCurrentIndex(selected);
-    auto *form = new QFormLayout;
-    form->addRow(QStringLiteral("Название"), name);
-    form->addRow(QStringLiteral("Описание"), description);
-    form->addRow(QStringLiteral("Оформление"), appearance);
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-    buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("СОЗДАТЬ"));
-    buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("ОТМЕНА"));
-    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    auto *body = new QVBoxLayout(&dialog);
-    body->addLayout(form);
-    body->addWidget(buttons);
-    if (dialog.exec() != QDialog::Accepted) return;
-    QString id, error;
-    if (!workspaceStore_.create(name->text(), description->text(), appearance->currentData().toString(), &id, &error)) {
-        QMessageBox::warning(this, QStringLiteral("MORA SPACES"), error);
-        return;
-    }
-    activateWorkspace(id);
-}
-
-void BlacklineShellWindow::editWorkspace(const QString &workspaceId)
-{
-    MoraWorkspaceProfile selected;
-    bool found = false;
-    for (const auto &space : workspaceStore_.workspaces()) {
-        if (space.id == workspaceId && !space.builtIn) { selected = space; found = true; break; }
-    }
-    if (!found) return;
-    QDialog dialog(this);
-    dialog.setWindowTitle(QStringLiteral("EDIT MORA SPACE"));
-    dialog.setMinimumWidth(460);
-    auto *name = new QLineEdit(selected.name, &dialog);
-    name->setMaxLength(MoraWorkspaceStore::MaxNameLength);
-    auto *description = new QLineEdit(selected.description, &dialog);
-    description->setMaxLength(MoraWorkspaceStore::MaxDescriptionLength);
-    auto *appearance = new QComboBox(&dialog);
-    for (int i = 0; profileSelector_ != nullptr && i < profileSelector_->count(); ++i)
-        appearance->addItem(profileSelector_->itemText(i), profileSelector_->itemData(i));
-    const int selectedIndex = appearance->findData(selected.appearanceProfileId);
-    if (selectedIndex >= 0) appearance->setCurrentIndex(selectedIndex);
-    auto *form = new QFormLayout;
-    form->addRow(QStringLiteral("Название"), name);
-    form->addRow(QStringLiteral("Описание"), description);
-    form->addRow(QStringLiteral("Оформление"), appearance);
-    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
-    buttons->button(QDialogButtonBox::Save)->setText(QStringLiteral("СОХРАНИТЬ"));
-    buttons->button(QDialogButtonBox::Cancel)->setText(QStringLiteral("ОТМЕНА"));
-    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    auto *body = new QVBoxLayout(&dialog);
-    body->addLayout(form);
-    body->addWidget(buttons);
-    if (dialog.exec() != QDialog::Accepted) return;
-    QString error;
-    if (!workspaceStore_.updateCustom(workspaceId, name->text(), description->text(),
-                                       appearance->currentData().toString(), &error)) {
-        QMessageBox::warning(this, QStringLiteral("MORA SPACES"), error);
-        return;
-    }
-    if (workspaceStore_.activeWorkspace().id == workspaceId) activateWorkspace(workspaceId);
-    else refreshWorkspacesPage();
-}
-
-void BlacklineShellWindow::removeWorkspace(const QString &workspaceId)
-{
-    const auto answer = QMessageBox::question(this, QStringLiteral("REMOVE MORA SPACE"),
-        QStringLiteral("Удалить пользовательское пространство? Встроенные пространства защищены."),
-        QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
-    if (answer != QMessageBox::Yes) return;
-    QString error;
-    if (!workspaceStore_.remove(workspaceId, &error)) {
-        QMessageBox::warning(this, QStringLiteral("MORA SPACES"), error);
-        return;
-    }
-    const MoraWorkspaceProfile active = workspaceStore_.activeWorkspace();
-    activeWorkspace_ = active.name;
-    applyProfile(active.appearanceProfileId);
-    if (workspaceStatus_ != nullptr)
-        workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
-    if (status_ != nullptr) status_->setText(QStringLiteral("LOCAL SPACE · %1").arg(activeWorkspace_));
-    refreshWorkspacesPage();
-    postNotification(QStringLiteral("Пространство удалено. Активно: %1").arg(activeWorkspace_));
-}
-
-void BlacklineShellWindow::cycleWorkspace(int direction)
-{
-    const auto spaces = workspaceStore_.workspaces();
-    if (spaces.size() < 2) return;
-    int current = 0;
-    const QString active = workspaceStore_.activeWorkspace().id;
-    for (int i = 0; i < spaces.size(); ++i) if (spaces.at(i).id == active) { current = i; break; }
-    const int step = direction < 0 ? spaces.size() - 1 : 1;
-    activateWorkspace(spaces.at((current + step) % spaces.size()).id);
+    systemAtlas_ = new SystemAtlasWidget(catalog_.rootPath(), controlTabs);
+    controlTabs->addTab(systemAtlas_, QStringLiteral("SYSTEM ATLAS"));
+    layout->addWidget(controlTabs, 1);
+    return page;
 }
 
 QWidget *BlacklineShellWindow::buildNotificationsPage()

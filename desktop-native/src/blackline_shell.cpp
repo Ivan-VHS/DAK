@@ -1,5 +1,5 @@
 #include "blackline_shell.hpp"
-#include "desktop_palette.h"
+#include "system_atlas_widget.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "system_pulse.hpp"
 
@@ -301,9 +301,8 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && pulseButton_ != nullptr
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr
-        && pages_->widget(4) != nullptr
-        && pages_->widget(4)->objectName() == QStringLiteral("systemIntelligencePage")
-        && findChild<QPushButton *>(QStringLiteral("systemIntelligenceShortcut")) != nullptr;
+        && systemAtlas_ != nullptr
+        && systemAtlas_->isValid();
 }
 
 void BlacklineShellWindow::resizeEvent(QResizeEvent *event)

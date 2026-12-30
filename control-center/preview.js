@@ -1,3 +1,5 @@
+import { mountSystemGraph } from "./system-graph.js";
+
 const root = document.getElementById("screen");
 if (!root) throw new Error("Mora Control Center needs #screen");
 
@@ -55,7 +57,7 @@ function updateExternalLinks(catalog) {
   const product = $("#brand-product");
   if (product) product.textContent = catalog.product.toUpperCase();
   const footer = $("#footer-product");
-  if (footer) footer.textContent = "ARCHITECTURE SNAPSHOT · НЕ LIVE-МЕТРИКИ";
+  if (footer) footer.textContent = "CATALOGUE + ROADMAP SNAPSHOT · НЕ LIVE-МЕТРИКИ";
   const sidebarStatus = $("#sidebar-status");
   if (sidebarStatus) sidebarStatus.textContent = "LOCAL PREVIEW · ATLAS SNAPSHOT VERIFIED";
   const breadcrumbs = $("#breadcrumbs");
@@ -69,7 +71,7 @@ function buildNavigation(catalog, state, renderResults) {
   if (!nav) return;
   nav.replaceChildren();
 
-  const entries = [{ id: "all", title: "Обзор" }, ...catalog.groups.map((group) => ({
+  const entries = [{ id: "system-map", title: "Карта системы" }, { id: "all", title: "Обзор" }, ...catalog.groups.map((group) => ({
     id: group.id,
     title: group.title
   }))];
@@ -78,15 +80,19 @@ function buildNavigation(catalog, state, renderResults) {
     const button = make("button", "cc-nav-button", entry.title);
     button.type = "button";
     button.dataset.group = entry.id;
-    button.classList.toggle("active", state.group === entry.id);
-    button.setAttribute("aria-current", state.group === entry.id ? "page" : "false");
+    button.classList.toggle("active", state.activeNav === entry.id);
+    button.setAttribute("aria-current", state.activeNav === entry.id ? "page" : "false");
     button.addEventListener("click", () => {
-      nav.querySelector("[data-atlas]")?.classList.remove("active");
-      state.group = entry.id;
+      state.activeNav = entry.id;
+      if (entry.id !== "system-map") state.group = entry.id;
       for (const item of nav.querySelectorAll("[data-group]")) {
-        const active = item.dataset.group === state.group;
+        const active = item.dataset.group === state.activeNav;
         item.classList.toggle("active", active);
         item.setAttribute("aria-current", active ? "page" : "false");
+      }
+      if (entry.id === "system-map") {
+        document.getElementById("cc-system-atlas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
       }
       renderResults();
     });
@@ -176,145 +182,8 @@ function renderGroups(container, catalog, state) {
     groups.reduce((sum, group) => sum + group.items.length, 0) + " COMPONENTS";
 }
 
-
-function buildAtlasCard(title, eyebrow, description, details) {
-  const card = make("article", "sa-card");
-  card.append(
-    make("div", "sa-card-eyebrow", eyebrow),
-    make("h3", "sa-card-title", title),
-    make("p", "sa-card-description", description)
-  );
-  if (details && details.length) {
-    const list = make("ul", "sa-card-details");
-    for (const entry of details) list.append(make("li", "", entry));
-    card.append(list);
-  }
-  return card;
-}
-
-function atlasDetails(values) {
-  return Array.isArray(values) ? values.filter((value) => typeof value === "string") : [];
-}
-
-function buildAtlasSection(atlas) {
-  const section = make("section", "sa-atlas");
-  section.id = "system-atlas";
-  const heading = make("div", "sa-heading");
-  heading.append(
-    make("div", "cc-eyebrow", "SYSTEM ATLAS / GENERATED ARCHITECTURE SNAPSHOT"),
-    make("h2", "", "Единая карта системы"),
-    make("p", "sa-intro",
-      "Архитектурные слои, зрелость подсистем, владение проектами и контракты интеграции — в одном представлении.")
-  );
-  heading.append(make("div", "sa-snapshot-note",
-    "SOURCE-DERIVED SNAPSHOT · НЕ LIVE CI · НЕ ГРАФ ФАКТИЧЕСКИХ RUNTIME-СВЯЗЕЙ"));
-  section.append(heading);
-
-  const stats = make("div", "sa-stats");
-  const metrics = [
-    ["LAYERS", atlas.counts.layers],
-    ["OS SYSTEMS", atlas.counts.systems],
-    ["PROJECT OWNERS", atlas.counts.repositories],
-    ["INTEGRATION CONTRACTS", atlas.counts.integration_contracts]
-  ];
-  for (const [label, value] of metrics) {
-    const item = make("article", "sa-stat");
-    item.append(make("strong", "", String(value)), make("span", "", label));
-    stats.append(item);
-  }
-  section.append(stats);
-
-  const addGroup = (title, eyebrow, renderCard, entries) => {
-    const group = make("section", "sa-group");
-    const groupHead = make("div", "sa-group-head");
-    groupHead.append(
-      make("div", "cc-eyebrow", eyebrow),
-      make("h3", "", title),
-      make("span", "sa-group-count", String(entries.length).padStart(2, "0"))
-    );
-    const grid = make("div", "sa-grid");
-    for (const entry of entries) grid.append(renderCard(entry));
-    group.append(groupHead, grid);
-    section.append(group);
-  };
-
-  addGroup("Архитектурные слои", "01 / PLATFORM TOPOLOGY", (layer) => buildAtlasCard(
-    layer.name,
-    "LAYER · " + layer.status,
-    layer.responsibility,
-    [
-      ...atlasDetails(layer.current_paths).map((path) => "PATH · " + path),
-      ...atlasDetails(layer.allowed_dependencies).map((dep) => "ALLOWED · " + dep),
-      ...atlasDetails(layer.forbidden_dependencies).map((dep) => "FORBIDDEN · " + dep)
-    ]
-  ), atlas.layers);
-
-  const maturityLabels = {
-    implemented: "IMPLEMENTED · EVIDENCE",
-    partial: "PARTIAL",
-    specification_only: "SPECIFICATION ONLY"
-  };
-  addGroup("Системы операционной системы", "02 / CAPABILITY MATURITY", (system) => buildAtlasCard(
-    system.name,
-    system.id + " · " + (maturityLabels[system.maturity] || system.maturity.toUpperCase()),
-    system.responsibility,
-    [
-      ...atlasDetails(system.evidence_paths).map((path) => "EVIDENCE · " + path),
-      "ACCEPTANCE · " + system.acceptance_gate
-    ]
-  ), atlas.systems);
-
-  addGroup("Владение проектами", "03 / ONE OWNER PER CAPABILITY", (project) => buildAtlasCard(
-    project.repository,
-    "DOMAIN OWNER",
-    project.domain,
-    [
-      ...atlasDetails(project.owns).map((capability) => "OWNS · " + capability),
-      ...atlasDetails(project.does_not_own).map((capability) => "NOT OWNER · " + capability)
-    ]
-  ), atlas.portfolio);
-
-  addGroup("Контракты интеграции", "04 / PEER CONNECTIONS", (contract) => buildAtlasCard(
-    contract.peer,
-    "VERSIONED PEER CONTRACT",
-    contract.purpose,
-    ["BOUNDARY · " + contract.boundary]
-  ), atlas.integration_contracts);
-
-  const interpretation = make("div", "sa-interpretation");
-  interpretation.append(
-    make("strong", "", "ИСТОЧНИК ПРАВДЫ"),
-    make("p", "", "Зрелость берётся из канонического реестра. Карта не повышает статус реализации, не измеряет сборки и не утверждает, что соседние проекты уже связаны на уровне бинарников или runtime.")
-  );
-  section.append(interpretation);
-  return section;
-}
-
-function validateAtlas(atlas, repository) {
-  if (!atlas || atlas.schema !== "dak.system-atlas.v1" ||
-      atlas.repository !== repository || !atlas.counts ||
-      !Array.isArray(atlas.layers) || !Array.isArray(atlas.systems) ||
-      !Array.isArray(atlas.portfolio) || !Array.isArray(atlas.integration_contracts)) {
-    throw new Error("system-atlas.v1.json не соответствует dak.system-atlas.v1");
-  }
-  const expected = {
-    layers: atlas.layers.length,
-    systems: atlas.systems.length,
-    repositories: atlas.portfolio.length,
-    integration_contracts: atlas.integration_contracts.length
-  };
-  for (const [key, value] of Object.entries(expected)) {
-    if (atlas.counts[key] !== value) throw new Error("Некорректный счётчик Atlas: " + key);
-  }
-  if (atlas.generation?.runtime_graph_verified !== false ||
-      atlas.generation?.live_ci_status_included !== false) {
-    throw new Error("Atlas не должен выдавать архитектурный снимок за live/runtime-данные");
-  }
-  return atlas;
-}
-
-function buildPage(catalog, atlas) {
-  const state = { group: "all", query: "" };
+function buildPage(catalog) {
+  const state = { group: "all", query: "", activeNav: "system-map" };
   updateExternalLinks(catalog);
 
   const page = make("div", "cc-preview-ready");
@@ -351,6 +220,8 @@ function buildPage(catalog, atlas) {
   );
   feature.append(featureCopy, link(sourceUrl(catalog.repo, catalog.mainApplication.path), "ОТКРЫТЬ ИСХОДНИК ↗", "cc-feature-link"));
 
+  const systemAtlas = make("section", "cc-system-atlas");
+  systemAtlas.id = "cc-system-atlas";
   const catalogue = make("section", "cc-catalogue");
   const catalogueHead = make("div", "cc-catalogue-head");
   const title = make("div", "");
@@ -374,10 +245,11 @@ function buildPage(catalog, atlas) {
   const results = make("div", "cc-results");
   results.id = "cc-results";
   catalogue.append(catalogueHead, toolbar, results);
-  page.append(hero, summary, stats, feature, buildAtlasSection(atlas), catalogue);
+  page.append(hero, summary, stats, feature, systemAtlas, catalogue);
   root.replaceChildren(page);
 
   buildNavigation(catalog, state, () => renderGroups(results, catalog, state));
+  void mountSystemGraph(systemAtlas, catalog.repo);
   renderGroups(results, catalog, state);
 
   search.addEventListener("input", () => {

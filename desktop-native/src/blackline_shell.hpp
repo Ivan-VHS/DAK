@@ -22,7 +22,7 @@ class QPlainTextEdit;
 class QStackedWidget;
 class QButtonGroup;
 class QFrame;
-class QGridLayout;
+class SystemAtlasWidget;
 class QWidget;
 class QShortcut;
 
@@ -103,6 +103,7 @@ private:
     QLabel *workspaceStoreNotice_ = nullptr;
     QPlainTextEdit *terminalOutput_ = nullptr;
     QLineEdit *terminalInput_ = nullptr;
+    SystemAtlasWidget *systemAtlas_ = nullptr;
     QLabel *clock_ = nullptr;
     QLabel *pageTitle_ = nullptr;
     MoraPulseButton *pulseButton_ = nullptr;
