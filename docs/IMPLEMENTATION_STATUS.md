@@ -1,5 +1,20 @@
 # DAK implementation status
 
+## VM Memory v1 — 2026-12-28
+
+- [x] Add a bounded C11 virtual-region registry with private/shared/guard regions and W^X admission.
+- [x] Add demand-fault page allocation, zero-fill and explicit OOM/provider error handling.
+- [x] Add physical-frame reference accounting, private COW clone, copy-on-write write faults and last-owner promotion.
+- [x] Add x86-64 adapter for the owned frame allocator, HHDM and page-table map/protect/unmap/replace operations; fail closed without NX.
+- [x] Register the module in CMake and the freestanding Stage 1 object link.
+- [x] Add host CTest for demand allocation, COW, shared mappings, OOM, rejection and cleanup.
+- [ ] Confirm strict CMake/CTest and sanitizer runs on the exact feature branch.
+- [ ] Route vector 14 to the per-process VM space and add BIOS/UEFI QEMU demand/COW/OOM fault-injection evidence.
+- [ ] Add SMP TLB shootdown, per-CPU ownership and interrupt-safe scheduler integration.
+
+**Maturity:** source, host contract tests and a BSP page-table adapter are submitted in PR review. The active PID 1 loader still eagerly maps its ELF image; the page-fault resolver is not yet called by the live exception path. This is not yet a claim of booted demand paging or complete process fork.
+
+
 ## DAK Service Recovery Guard v1 — 2026-12-22
 
 - [x] Added deterministic Reaper policy for capped exponential backoff, bounded retries, fixed-duration failure windows and explicit quarantine.
