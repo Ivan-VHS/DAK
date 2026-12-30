@@ -12,6 +12,7 @@
 #include "firewall_system.h"
 #include "bav_kernel_broker.h"
 #include "bav_file_guard.h"
+#include "bav_file_events.h"
 #include "cycle_sentinel.h"
 #include "boot_trace.h"
 #include "device_registry.h"
@@ -80,6 +81,7 @@ static dak_capability_ledger bav_capability_ledger;
 static dak_bav_kernel_broker bav_kernel_broker;
 static dak_bav_bundle_state bav_bundle_state;
 static dak_bav_file_guard bav_file_guard;
+static dak_bav_file_event_ring bav_file_event_ring;
 static uint64_t cycle_sentinel_logical_tick;
 static duck_boot_trace boot_trace;
 static duck_device_registry device_registry;
@@ -694,6 +696,9 @@ _Noreturn void kmain(void)
     dak_bav_bundle_state_init(&bav_bundle_state);
     if (dak_bav_file_guard_init(&bav_file_guard, &bav_bundle_state,
             DAK_BAV_FILE_GUARD_PROTECT, 65536u, 0u) == DAK_BAV_BUNDLE_OK) {
+        dak_bav_file_event_ring_init(&bav_file_event_ring);
+        dak_bav_file_guard_set_event_sink(&bav_file_guard,
+            dak_bav_file_event_record, &bav_file_event_ring);
         duckos_vfs_set_bav_file_guard(&bav_file_guard);
         serial_write("[BAV] kernel VFS open/write admission hooks attached; signed bundle unavailable\n");
     } else {
