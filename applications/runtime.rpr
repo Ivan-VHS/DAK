@@ -12,7 +12,7 @@ export craft app_catalog() {
         ["dak.notes", "Notes", "notes", ["notes.read", "notes.write"], ["read", "create", "update", "delete", "export"], "local-notes"],
         ["dak.tasks", "Tasks and Reminders", "tasks", ["tasks.read", "tasks.write", "notifications.schedule"], ["read", "create", "update", "delete"], "local-tasks"],
         ["dak.calculator", "Calculator", "calculator", ["calculator.use"], ["calculate"], "local-compute"],
-        ["dak.browser", "Glassinecracks", "browser", ["network.access", "sites.permissions.request", "files.download.selected", "browser.bookmarks.write", "browser.tabs.manage"], ["read", "navigate", "bookmark", "close", "download", "update"], "network-opt-in"],
+        ["dak.browser", "Glassinecracks", "browser", ["network.access", "sites.permissions.request", "files.download.selected"], ["read", "navigate", "bookmark", "close", "download", "update"], "network-opt-in"],
         ["dak.mail", "Mail", "mail", ["network.access", "mail.accounts.manage", "files.attach.selected", "notifications.publish", "secrets.use.mail"], ["read", "create", "update", "delete", "send"], "mail-account"],
         ["dak.contacts", "Contacts", "contacts", ["contacts.read", "contacts.write"], ["read", "create", "update", "delete", "export"], "local-contacts"],
         ["dak.gallery", "Gallery", "gallery", ["files.read.user", "files.write.selected", "media.decode"], ["read", "create", "update", "delete", "export"], "selected-media"],
