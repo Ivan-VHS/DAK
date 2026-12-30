@@ -137,6 +137,7 @@ export craft resolve_app_id(app_id) {
     when app_id == "sys-settings" { yield "dak.settings" }
     when app_id == "pkg-center" { yield "dak.software-center" }
     when app_id == "web-browser" { yield "dak.browser" }
+    when app_id == "mora-browser" { yield "dak.browser" }
     when app_id == "mail-client" { yield "dak.mail" }
     when app_id == "contacts-dir" { yield "dak.contacts" }
     when app_id == "file-manager" { yield "dak.files" }
