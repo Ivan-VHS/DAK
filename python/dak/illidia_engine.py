@@ -661,7 +661,7 @@ def snapshot_capsule(data_root: str | Path, game_id: str) -> dict[str, Any]:
     snapshot_id = canonical_digest(payload)[:32]
     payload["snapshot_id"] = snapshot_id
     snapshots = root / "snapshots"
-    if snapshots.exists() and snapshots.is_symlink():
+    if snapshots.is_symlink():
         raise GameWeaveError("capsule snapshot directory must not be a symlink")
     snapshots.mkdir(parents=True, exist_ok=True, mode=0o700)
     _atomic_json(snapshots / f"{snapshot_id}.json", payload)
