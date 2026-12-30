@@ -17,7 +17,7 @@ export craft mount_valid(mount) {
     when size(mount) != 5 or mount[0] <= 0 or mount[2] == "" {
         yield false
     }
-    when mount[1] != "fat32" and mount[1] != "ntfs" and mount[1] != "ext4" {
+    when mount[1] != "fat32" and mount[1] != "ntfs" and mount[1] != "ext4" and mount[1] != "dakfs" {
         yield false
     }
     # NTFS writes remain disabled until a native, journal-safe driver is qualified.

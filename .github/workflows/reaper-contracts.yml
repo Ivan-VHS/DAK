@@ -162,3 +162,41 @@ jobs:
           grep -qx "DAK_DEVICE_DELIVERY_POLICY_V1:PASS" device-delivery-reference.txt
           python -m reaper --engine vm "$tests" | tee device-delivery-vm.txt
           grep -qx "DAK_DEVICE_DELIVERY_POLICY_V1:PASS" device-delivery-vm.txt
+
+      - name: Check and execute DAK Sovereign Kernel Reaper v1
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          sources=(
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/boot.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/boot_info.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/arch/x86_64.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/physical.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/vm.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/process.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/scheduler.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/ipc.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/syscall.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/dabi64.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/userland.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/drivers/abi.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/drivers/dma.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/drivers/mmio.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/drivers/nvme.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/storage/journal.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/storage/vfs.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/storage/dakfs.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/system/build.rpr"
+            "$GITHUB_WORKSPACE/Dak/DAK/kernel/sovereign_kernel_v1.rpr"
+            "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/dak_sovereign_kernel_v1.rpr"
+          )
+          for source in "${sources[@]}"; do
+            python -m reaper --check "$source"
+          done
+          test="$GITHUB_WORKSPACE/Dak/tests/reaper/sovereign_kernel_v1_tests.rpr"
+          python -m reaper --check "$test"
+          python -m reaper "$test" | tee dak-sovereign-kernel-reference.txt
+          grep -qx "DAK_SOVEREIGN_KERNEL_REAPER_V1:PASS" dak-sovereign-kernel-reference.txt
+          python -m reaper --engine vm "$test" | tee dak-sovereign-kernel-vm.txt
+          grep -qx "DAK_SOVEREIGN_KERNEL_REAPER_V1:PASS" dak-sovereign-kernel-vm.txt

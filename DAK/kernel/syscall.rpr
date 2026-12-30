@@ -58,3 +58,38 @@ export craft result_valid(result, max_output_bytes) {
 export craft abi_version_supported(version) {
     yield version == 1
 }
+
+
+# A syscall table must be complete by construction and have unique numbers.
+# Handler execution remains behind the native DABI64 dispatcher.
+export craft table_valid(table) {
+    when kind(table) != "list" or size(table) == 0 or size(table) > 512 {
+        yield false
+    }
+    vary index := 0
+    loop while index < size(table) {
+        make descriptor := table[index]
+        when not descriptor_valid(descriptor) {
+            yield false
+        }
+        vary previous := 0
+        loop while previous < index {
+            when table[previous][0] == descriptor[0] {
+                yield false
+            }
+            change previous := previous + 1
+        }
+        change index := index + 1
+    }
+    yield true
+}
+
+export craft handler_admission(descriptor, handler_present, handler_id) {
+    when not descriptor_valid(descriptor) or not descriptor[6] {
+        yield "deny-disabled-or-invalid-descriptor"
+    }
+    when not handler_present or handler_id == "" {
+        yield "deny-missing-handler"
+    }
+    yield "bind-through-native-syscall-table"
+}
