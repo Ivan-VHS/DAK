@@ -52,8 +52,6 @@ constexpr auto kPage = "#F6F4EE";
 constexpr auto kSurface = "#FFFEFA";
 constexpr auto kElevated = "#F0EEE8";
 constexpr auto kBorder = "#D8D6D0";
-constexpr auto kInk = "#17191D";
-constexpr auto kMuted = "#666B74";
 
 
 bool isTrackingParameter(const QString &rawName)
@@ -1083,9 +1081,13 @@ public:
 
         QSettings settings;
         settings.remove(QStringLiteral("browser/history"));
-        while (tabs_ != nullptr && tabs_->count() > 0)
-            closeTab(tabs_->count() - 1);
-        if (tabs_ == nullptr || tabs_->count() == 0)
+        while (tabs_ != nullptr && tabs_->count() > 0) {
+            const int lastIndex = tabs_->count() - 1;
+            QWidget *tabWidget = tabs_->widget(lastIndex);
+            tabs_->removeTab(lastIndex);
+            tabWidget->deleteLater();
+        }
+        if (tabs_ != nullptr)
             createTab(QUrl(), false, false);
         statusBar()->showMessage(
             QStringLiteral("Fire complete · история, cookies, HTTP-кэш и вкладки очищены; закладки сохранены."),
