@@ -191,6 +191,11 @@ duck_vfs_status duck_vfs_open(
     if ((flags & DUCK_VFS_OPEN_WRITE) != 0u &&
         (caller_capabilities & node->write_capabilities) != node->write_capabilities)
         return DUCK_VFS_PERMISSION_DENIED;
+    if (vfs->security_hooks.admit != NULL &&
+        vfs->security_hooks.admit(vfs->security_hooks.context,
+            DUCK_VFS_SECURITY_OPEN, owner_id, node->path,
+            vfs->storage + node->storage_offset, node->length) == 0)
+        return DUCK_VFS_PERMISSION_DENIED;
     {
         uint32_t slot_index;
         for (slot_index = 0u; slot_index < vfs->handle_count; ++slot_index) {
@@ -211,6 +216,9 @@ duck_vfs_status duck_vfs_open(
     handle->flags = flags;
     handle->active = 1u;
     *handle_id = handle->handle_id;
+    if (vfs->security_hooks.observe != NULL)
+        vfs->security_hooks.observe(vfs->security_hooks.context,
+            DUCK_VFS_SECURITY_OPEN, owner_id, node->inode, node->path, node->length);
     return DUCK_VFS_OK;
 }
 
@@ -257,11 +265,18 @@ duck_vfs_status duck_vfs_write(
     if (node->active == 0u || node->type != DUCK_VFS_REGULAR) return DUCK_VFS_BAD_HANDLE;
     if (handle->position > node->capacity || length > node->capacity - handle->position)
         return DUCK_VFS_NO_SPACE;
+    if (vfs->security_hooks.admit != NULL &&
+        vfs->security_hooks.admit(vfs->security_hooks.context,
+            DUCK_VFS_SECURITY_WRITE, owner_id, node->path, buffer, length) == 0)
+        return DUCK_VFS_PERMISSION_DENIED;
     for (index = 0u; index < length; ++index)
         vfs->storage[node->storage_offset + handle->position + index] = ((const uint8_t *)buffer)[index];
     handle->position += (uint32_t)length;
     if (handle->position > node->length) node->length = handle->position;
     *bytes_written = length;
+    if (vfs->security_hooks.observe != NULL)
+        vfs->security_hooks.observe(vfs->security_hooks.context,
+            DUCK_VFS_SECURITY_WRITE, owner_id, node->inode, node->path, node->length);
     return DUCK_VFS_OK;
 }
 
@@ -303,6 +318,12 @@ duck_vfs_status duck_vfs_unlink(duck_vfs *vfs, const char *path)
         if (handle->active != 0u && handle->node_index == index)
             return DUCK_VFS_BUSY;
     }
+    if (node->type == DUCK_VFS_REGULAR &&
+        vfs->security_hooks.admit != NULL &&
+        vfs->security_hooks.admit(vfs->security_hooks.context,
+            DUCK_VFS_SECURITY_UNLINK, 0u, node->path,
+            vfs->storage + node->storage_offset, node->length) == 0)
+        return DUCK_VFS_PERMISSION_DENIED;
     if (node->type == DUCK_VFS_DIRECTORY) {
         length = text_length(path, DUCK_VFS_PATH_MAX);
         for (child = 0u; child < vfs->node_count; ++child) {
@@ -319,6 +340,9 @@ duck_vfs_status duck_vfs_unlink(duck_vfs *vfs, const char *path)
         }
     }
     node->active = 0u;
+    if (vfs->security_hooks.observe != NULL)
+        vfs->security_hooks.observe(vfs->security_hooks.context,
+            DUCK_VFS_SECURITY_UNLINK, 0u, node->inode, node->path, node->length);
     return DUCK_VFS_OK;
 }
 
@@ -399,4 +423,38 @@ duck_vfs_status duck_vfs_readdir(
         return DUCK_VFS_OK;
     }
     return DUCK_VFS_NOT_FOUND;
+}
+
+duck_vfs_status duck_vfs_set_security_hooks(
+    duck_vfs *vfs, const duck_vfs_security_hooks *hooks)
+{
+    if (vfs == NULL) return DUCK_VFS_INVALID_ARGUMENT;
+    if (hooks == NULL) {
+        vfs->security_hooks.context = NULL;
+        vfs->security_hooks.admit = NULL;
+        vfs->security_hooks.observe = NULL;
+        return DUCK_VFS_OK;
+    }
+    vfs->security_hooks = *hooks;
+    return DUCK_VFS_OK;
+}
+
+duck_vfs_status duck_vfs_admit_execute(
+    duck_vfs *vfs, const char *path, uint64_t owner_id)
+{
+    duck_vfs_node *node;
+    if (vfs == NULL || owner_id == 0u || !path_valid(path))
+        return DUCK_VFS_INVALID_ARGUMENT;
+    node = find_node(vfs, path, NULL);
+    if (node == NULL) return DUCK_VFS_NOT_FOUND;
+    if (node->type != DUCK_VFS_REGULAR) return DUCK_VFS_IS_DIRECTORY;
+    if (vfs->security_hooks.admit != NULL &&
+        vfs->security_hooks.admit(vfs->security_hooks.context,
+            DUCK_VFS_SECURITY_EXECUTE, owner_id, node->path,
+            vfs->storage + node->storage_offset, node->length) == 0)
+        return DUCK_VFS_PERMISSION_DENIED;
+    if (vfs->security_hooks.observe != NULL)
+        vfs->security_hooks.observe(vfs->security_hooks.context,
+            DUCK_VFS_SECURITY_EXECUTE, owner_id, node->inode, node->path, node->length);
+    return DUCK_VFS_OK;
 }
