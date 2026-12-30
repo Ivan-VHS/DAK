@@ -38,6 +38,8 @@ on:
       - "README.md"
       - "CMakeLists.txt"
       - ".github/workflows/release-iso.yml"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -97,8 +99,8 @@ jobs:
 
       - name: Create and verify the release ISO checksum
         run: |
-          sha256sum build/Dak-Release-x86_64.iso > build/Dak-Release-x86_64.iso.sha256
-          sha256sum --check build/Dak-Release-x86_64.iso.sha256
+          sha256sum build/DAK-Release-x86_64.iso > build/DAK-Release-x86_64.iso.sha256
+          sha256sum --check build/DAK-Release-x86_64.iso.sha256
 
       - name: Locate OVMF firmware
         run: |
@@ -135,7 +137,7 @@ jobs:
             --ref "$GITHUB_REF" \
             --architecture x86_64 \
             --boot-modes bios,uefi \
-            --artifact build/Dak-Release-x86_64.iso \
+            --artifact build/DAK-Release-x86_64.iso \
             --qemu-version "$(qemu-system-x86_64 --version | head -n 1)" \
             --ovmf-code "$OVMF_CODE_PATH" \
             --ovmf-vars "$OVMF_VARS_PATH" \
@@ -184,8 +186,8 @@ jobs:
           name: DAK ${{ github.ref_name }} — x86_64 BIOS/UEFI
           generate_release_notes: true
           files: |
-            build/Dak-Release-x86_64.iso
-            build/Dak-Release-x86_64.iso.sha256
+            build/DAK-Release-x86_64.iso
+            build/DAK-Release-x86_64.iso.sha256
             build/release/qemu/build-manifest.json
             build/release/qemu/SHA256SUMS.txt
           fail_on_unmatched_files: true

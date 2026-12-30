@@ -1,0 +1,78 @@
+name: DAK Download Center contracts
+
+on:
+  pull_request:
+    paths:
+      - "policy/specs/system/download_center.rpr"
+      - "policy/tests/download_center_tests.rpr"
+      - "include/dak/download_center.h"
+      - "native/download_center/**"
+      - "tools/dak_setup.py"
+      - "tools/build_download_portal.mjs"
+      - "tests/test_dak_setup.py"
+      - "portal/downloads/**"
+      - "mobile-dak/**"
+      - "mobile/anthem.tokens.css"
+      - "design-system/ivhs-concept-2027.css"
+      - "vercel.json"
+      - ".github/workflows/download-center.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "policy/specs/system/download_center.rpr"
+      - "policy/tests/download_center_tests.rpr"
+      - "include/dak/download_center.h"
+      - "native/download_center/**"
+      - "tools/dak_setup.py"
+      - "tools/build_download_portal.mjs"
+      - "tests/test_dak_setup.py"
+      - "portal/downloads/**"
+      - "mobile-dak/**"
+      - "mobile/anthem.tokens.css"
+      - "design-system/ivhs-concept-2027.css"
+      - "vercel.json"
+      - ".github/workflows/download-center.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-download-center-\${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build and test the C11 policy gate
+        run: |
+          cmake -S native/download_center -B build/download-center -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/download-center --parallel 2
+          ctest --test-dir build/download-center --output-on-failure
+      - name: Test the Python release downloader
+        run: python -m unittest discover -s tests -p "test_dak_setup.py" -v
+      - name: Check JavaScript syntax and assemble portal PWA
+        run: |
+          node --check portal/downloads/app.js
+          node --check tools/build_download_portal.mjs
+          node tools/build_download_portal.mjs
+          test -f portal/anthem/index.html
+          test -f portal/anthem/sw.js
+          test -f portal/anthem/manifest.webmanifest
+      - name: Check Reaper policy and execute conformance vectors
+        env:
+          PYTHONPATH: projects/reaper
+        run: |
+          python -m reaper --check policy/specs/system/download_center.rpr
+          python -m reaper policy/tests/download_center_tests.rpr

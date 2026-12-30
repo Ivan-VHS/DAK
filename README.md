@@ -9,39 +9,7 @@
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
-## Project overview
-
-DAK brings the low-level system foundation and the user-facing desktop into one OS project. The repository contains C11 boot and kernel foundations, memory and subsystem contracts, native services and drivers, application integration, and the Mora desktop shell.
-
-![DUCK — visual concept board](docs/uiux/concept-board.svg)
-
-> **Visual concept:** [Open board](docs/uiux/concept-board.svg) · [Refresh specification](docs/uiux/CONCEPT_REFRESH_2026.md) — concept reference, not a live build screenshot.
-
-- Boot metadata, kernel invariants and subsystem registration.
-- C11 foundation libraries for memory allocation, interrupt descriptors and system interfaces.
-- Native ABI, package, service and driver-integration work.
-- Mora: the shared desktop shell and application entry point.
-- Application and platform projects maintained inside the OS repository.
-
-**One DAK operating-system product with desktop and phone platform profiles, a shared native system core and the Mora experience.**
-
-**Duck is an experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
-
-Duck develops a bootable kernel foundation, native platform contracts and the MORA desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
-
-Requirements: CMake 3.21 or newer and a C11 compiler.
-
-![Duck desktop shell preview](assets/screenshots/dak-desktop.png)
-
-![Duck desktop shell preview](assets/screenshots/dak-desktop.png)
-
-![Duck mobile shell preview](assets/screenshots/dak-mobile.png)
-
-[**GitHub Releases — no Duck Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
-
-[**GitHub Releases — no Duck Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
-
-The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable Duck desktop operating system. The Qt host desktop is a source-controlled host application, not a Duck kernel desktop session.
+**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md) · [Download Center](portal/downloads/).
 
 
 ## DAK Boot & Deploy
