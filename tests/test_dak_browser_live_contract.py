@@ -42,6 +42,12 @@ class DakBrowserLiveContractTests(unittest.TestCase):
         self.assertIn("[ ! -x /usr/bin/dak-browser ]", hook)
         self.assertIn("/usr/share/applications/dak-browser.desktop", hook)
 
+    def test_live_session_uses_the_installed_native_compositor(self) -> None:
+        session = read_text("packaging/live-build/dak-session")
+        hook = read_text("packaging/live-build/0500-install-dak.hook.chroot")
+        self.assertIn("COMPOSITOR=/usr/bin/duckos-mora-x11", session)
+        self.assertIn("duckos-mora-x11", hook)
+
     def test_live_session_prefers_dak_browser(self) -> None:
         session = read_text("packaging/live-build/dak-session")
         self.assertIn("if [ -x /usr/bin/dak-browser ]; then", session)
