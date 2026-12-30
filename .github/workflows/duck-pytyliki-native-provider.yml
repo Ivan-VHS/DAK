@@ -1,0 +1,99 @@
+name: Duck Pytyliki Native System Provider
+
+on:
+  pull_request:
+    paths:
+      - 'integrations/pytyliki/duck-pytyliki-system-tools-provider.v1.json'
+      - 'schemas/duck-pytyliki-system-tools-provider.v1.schema.json'
+      - 'system/programs/reaper/pytyliki_host_provider_v1.rpr'
+      - 'tests/reaper/pytyliki_host_provider_v1_tests.rpr'
+      - 'ecosystem/Pytyliki'
+      - '.github/workflows/duck-pytyliki-native-provider.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/pytyliki/duck-pytyliki-system-tools-provider.v1.json'
+      - 'schemas/duck-pytyliki-system-tools-provider.v1.schema.json'
+      - 'system/programs/reaper/pytyliki_host_provider_v1.rpr'
+      - 'tests/reaper/pytyliki_host_provider_v1_tests.rpr'
+      - 'ecosystem/Pytyliki'
+      - '.github/workflows/duck-pytyliki-native-provider.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  admission-and-native-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Duck and pinned Pytyliki source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python for Reaper policy contracts
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check Reaper provider policy and execute both engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          policy="$GITHUB_WORKSPACE/system/programs/reaper/pytyliki_host_provider_v1.rpr"
+          tests="$GITHUB_WORKSPACE/tests/reaper/pytyliki_host_provider_v1_tests.rpr"
+          python -m reaper --check "$policy"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee provider-reference.txt
+          grep -qx 'DAK_PYTYLIKI_HOST_PROVIDER_V1:PASS' provider-reference.txt
+          python -m reaper --engine vm "$tests" | tee provider-vm.txt
+          grep -qx 'DAK_PYTYLIKI_HOST_PROVIDER_V1:PASS' provider-vm.txt
+
+      - name: Configure Pytyliki bootstrap module
+        run: cmake -S ecosystem/Pytyliki -B build/duck-pytyliki-provider -DBUILD_TESTING=ON
+
+      - name: Build the native provider, CLI and contract tests
+        run: >-
+          cmake --build build/duck-pytyliki-provider --parallel 2
+          --target pytyliki_duck_system_tools_bootstrap
+          pytyliki-duck-system-tools-bootstrap
+          test_pytyliki_duck_system_tools_bootstrap
+
+      - name: Run Pytyliki bootstrap CTest contracts
+        run: >-
+          ctest --test-dir build/duck-pytyliki-provider
+          -R pytyliki_duck_system_tools_bootstrap --output-on-failure
+
+      - name: Smoke-test all 14 read-only host probes and JSONL results
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="$(find build/duck-pytyliki-provider -type f -name 'pytyliki-duck-system-tools-bootstrap' -perm -111 -print -quit)"
+          test -n "$binary"
+          "$binary" --catalog | tee provider-catalog.txt
+          grep -qx 'upstream_catalog_count=563 native_bootstrap_handlers=14' provider-catalog.txt
+          : > provider-smoke.jsonl
+          for id in \
+            DKSYS-0025 DKSYS-0041 DKSYS-0057 DKSYS-0063 \
+            DKSYS-0085 DKSYS-0109 DKSYS-0141 DKSYS-0199 \
+            DKSYS-0203 DKSYS-0209 DKSYS-0265 DKSYS-0361 \
+            DKSYS-0531 DKSYS-0533; do
+            "$binary" --run "$id" >> provider-smoke.jsonl
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = [json.loads(line) for line in Path('provider-smoke.jsonl').read_text().splitlines()]
+          expected = {
+              'DKSYS-0025', 'DKSYS-0041', 'DKSYS-0057', 'DKSYS-0063',
+              'DKSYS-0085', 'DKSYS-0109', 'DKSYS-0141', 'DKSYS-0199',
+              'DKSYS-0203', 'DKSYS-0209', 'DKSYS-0265', 'DKSYS-0361',
+              'DKSYS-0531', 'DKSYS-0533',
+          }
+          found = {row['program_id'] for row in rows if 'program_id' in row}
+          assert expected <= found, f'missing handler results: {sorted(expected - found)}'
+          assert len(rows) >= len(expected), 'every probe must emit at least one JSONL record'
+          print(f'validated {len(rows)} JSONL records for {len(expected)} read-only handlers')
+          PY

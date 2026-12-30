@@ -1,0 +1,203 @@
+{
+  "$schema": "../../schemas/duck-pytyliki-system-tools-provider.v1.schema.json",
+  "schema": "duck.pytyliki-system-tools-provider.v1",
+  "provider_id": "pytyliki.duck.system-tools.bootstrap.v1",
+  "os": "Duck",
+  "language_owner": "Pytyliki",
+  "policy_owner": "Reaper",
+  "source_catalog": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "catalogs/duck-system-programs-563.v1.json",
+    "schema": "duck.system-programs.563.v1",
+    "count": 563
+  },
+  "native_source": {
+    "repository": "Ivan-VHS/Pytyliki",
+    "submodule_path": "ecosystem/Pytyliki",
+    "module_path": "modules/duck_system_tools_bootstrap",
+    "implementation": "C11 bootstrap compatibility layer",
+    "compiled_from_pytyliki": false,
+    "maturity": "bootstrap-host-probe"
+  },
+  "target_profile": {
+    "id": "linux-host-readonly-v1",
+    "platforms": [
+      "linux"
+    ],
+    "effects": [
+      "read"
+    ],
+    "max_arguments": 0,
+    "max_output_bytes": 65536
+  },
+  "attachment": {
+    "reaper_admission_policy": "system/programs/reaper/pytyliki_host_provider_v1.rpr",
+    "native_execution_adapter": "not-attached",
+    "duck_runtime_attached": false,
+    "host_adapter_required": true,
+    "independent_capability_revalidation_required": true
+  },
+  "coverage": {
+    "catalogue_entries": 563,
+    "native_bootstrap_handlers": 14,
+    "catalogue_entries_without_native_handler": 549,
+    "write_handlers": 0,
+    "privileged_handlers": 0
+  },
+  "bindings": [
+    {
+      "id": "DKSYS-0025",
+      "name": "process-registry-inspect",
+      "domain": "process",
+      "capability": "system.process.read",
+      "effect": "read",
+      "native_operation": "procfs-visible-process-count",
+      "provider": "native.process",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0041",
+      "name": "process-descriptor-table-inspect",
+      "domain": "process",
+      "capability": "system.process.read",
+      "effect": "read",
+      "native_operation": "current-process-descriptor-count",
+      "provider": "native.process",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0057",
+      "name": "scheduler-run-queue-inspect",
+      "domain": "scheduler",
+      "capability": "system.scheduler.read",
+      "effect": "read",
+      "native_operation": "procfs-load-and-runnable-count",
+      "provider": "native.scheduler",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0063",
+      "name": "scheduler-cpu-topology-inspect",
+      "domain": "scheduler",
+      "capability": "system.scheduler.read",
+      "effect": "read",
+      "native_operation": "sysfs-online-cpu-list",
+      "provider": "native.scheduler",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0085",
+      "name": "memory-virtual-map-inspect",
+      "domain": "memory",
+      "capability": "system.memory.read",
+      "effect": "read",
+      "native_operation": "current-process-virtual-map-summary",
+      "provider": "native.memory",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0109",
+      "name": "filesystem-mount-table-inspect",
+      "domain": "filesystem",
+      "capability": "system.filesystem.read",
+      "effect": "read",
+      "native_operation": "procfs-mount-count",
+      "provider": "native.filesystem",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0141",
+      "name": "storage-block-devices-inspect",
+      "domain": "storage",
+      "capability": "system.storage.read",
+      "effect": "read",
+      "native_operation": "sysfs-block-device-inventory",
+      "provider": "native.storage",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0199",
+      "name": "network-interface-inspect",
+      "domain": "network",
+      "capability": "system.network.read",
+      "effect": "read",
+      "native_operation": "sysfs-network-interface-inventory",
+      "provider": "native.network",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0203",
+      "name": "network-route-inspect",
+      "domain": "network",
+      "capability": "system.network.read",
+      "effect": "read",
+      "native_operation": "procfs-route-count",
+      "provider": "native.network",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0209",
+      "name": "network-socket-table-inspect",
+      "domain": "network",
+      "capability": "system.network.read",
+      "effect": "read",
+      "native_operation": "procfs-socket-state-counts",
+      "provider": "native.network",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0265",
+      "name": "identity-user-account-inspect",
+      "domain": "identity",
+      "capability": "system.identity.read",
+      "effect": "read",
+      "native_operation": "current-process-identity",
+      "provider": "native.identity",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0361",
+      "name": "diagnostics-system-snapshot-inspect",
+      "domain": "diagnostics",
+      "capability": "system.diagnostics.read",
+      "effect": "read",
+      "native_operation": "bounded-host-system-snapshot",
+      "provider": "native.diagnostics",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0531",
+      "name": "locale-clock-source-inspect",
+      "domain": "locale",
+      "capability": "system.locale.read",
+      "effect": "read",
+      "native_operation": "monotonic-clock-resolution",
+      "provider": "native.locale",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    },
+    {
+      "id": "DKSYS-0533",
+      "name": "locale-monotonic-clock-inspect",
+      "domain": "locale",
+      "capability": "system.locale.read",
+      "effect": "read",
+      "native_operation": "monotonic-clock-sample",
+      "provider": "native.locale",
+      "maturity": "bootstrap-host-probe",
+      "target_profile": "linux-host-readonly-v1"
+    }
+  ]
+}
