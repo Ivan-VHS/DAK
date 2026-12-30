@@ -64,6 +64,15 @@ int main(int argc, char *argv[])
         return fail("CSV parser accepted a quote in an unquoted field.");
     }
 
+    QByteArray excessiveCsv;
+    excessiveCsv.fill(',', 10000);
+    if (MoraOffice::decodeCsv(excessiveCsv, &decodedAgain, &error)) {
+        return fail("CSV parser accepted more than 10,000 cells.");
+    }
+    if (MoraOffice::decodeCsv(QByteArray::fromHex("fffe"), &decodedAgain, &error)) {
+        return fail("CSV parser accepted invalid UTF-8 input.");
+    }
+
     const QStringList slides{QStringLiteral("Title\nFirst section"),
                              QStringLiteral("Second slide\nNotes")};
     QStringList restoredSlides;
