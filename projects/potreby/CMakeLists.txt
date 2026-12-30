@@ -54,8 +54,9 @@ target_include_directories(dak_potreby_hyr_presentation PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     "${POTREBY_HYR_V1_ROOT}/include"
 )
-if(UNIX)
-    target_link_libraries(dak_potreby_hyr_engine PUBLIC m)
+# Expose the canonical Reaper/HYR audio runtime and DAK callback bridge to game hosts.
+if(TARGET dak_hyr_audio_host)
+    target_link_libraries(dak_potreby_hyr_engine PUBLIC dak_hyr_audio_host)
 endif()
 set_target_properties(dak_potreby_hyr_engine PROPERTIES
     C_STANDARD 17
