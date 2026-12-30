@@ -41,7 +41,7 @@ assert(
     "forced provider selection never suppresses the score-delta warning"
 )
 assert(
-    fabric["provider_extension_decision"](provider, true, true, ["invalid\\0grant"])[0] == "deny",
+    fabric["provider_extension_decision"](provider, true, true, [""])[0] == "deny",
     "malformed host capability grants are rejected before subset evaluation"
 )
     "only integrated, available, sandboxed and signed providers are selected"
