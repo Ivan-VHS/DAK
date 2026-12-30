@@ -136,6 +136,7 @@ compile_kernel_c kernel/process/dabi64_frame.c process-dabi64-frame.o
 compile_kernel_c kernel/process/user_process.c user-process.o
 compile_kernel_c foundation/product_identity.c product-identity.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
+compile_kernel_c kernel/graphics/mora_native_layout.c mora-native-layout.o
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c foundation/system_layer.c system-layer.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
@@ -218,6 +219,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/user-process.o" \
     "$WORK_DIR/objects/product-identity.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
+    "$WORK_DIR/objects/mora-native-layout.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/system-layer.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
