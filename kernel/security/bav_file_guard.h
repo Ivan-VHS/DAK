@@ -52,6 +52,8 @@ dak_bav_bundle_status dak_bav_file_guard_init(
     uint64_t current_epoch
 );
 
+void dak_bav_file_guard_set_epoch(dak_bav_file_guard *guard, uint64_t current_epoch);
+
 void dak_bav_file_guard_set_event_sink(
     dak_bav_file_guard *guard,
     dak_bav_file_guard_event_fn event,
