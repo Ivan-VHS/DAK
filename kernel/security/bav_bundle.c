@@ -179,7 +179,7 @@ int dak_bav_bundle_is_active(
 {
     return state != NULL && state->active != 0u &&
         state->rule_count > 0u && state->rule_count <= DAK_BAV_BUNDLE_MAX_RULES &&
-        current_epoch >= 0u && current_epoch < state->active_expiry;
+        current_epoch < state->active_expiry;
 }
 
 dak_bav_rule_verdict dak_bav_bundle_match(
