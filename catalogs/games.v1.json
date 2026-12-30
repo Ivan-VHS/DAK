@@ -5,11 +5,11 @@
     {
       "id": "triad-shift",
       "name": "TRI//SHIFT",
-      "genre": "Нативная one-button survival arcade · 3 равных мира",
+      "genre": "Нативная one-button survival arcade · одновременный три-механический action",
       "collection": "Illidia · DAK Originals",
       "status": "in_review",
-      "status_label": "Встроенный Qt 6 host · Reaper rules v1 · CI pending",
-      "summary": "Одна непрерывная игра из трёх равных 18-секундных актов: ORBIT (автоорбитальный корабль, радиальный залп, метеоры и трёхударные boss cores), OVERDRIVE (трёхполосная бесконечная трасса, traffic gates и drift), CIRKUS (цирковая арена, отскоки и переворот гравитации). Один rising-edge PULSE, общий score/combo и три общие ошибки; цикл 54 секунды повторяется бесконечно. Нативный Qt 6 host включён в DAK desktop; правила описаны в Reaper .rpr. Network/telemetry off.",
+      "status_label": "Встроенный Qt 6 host · Reaper rules v2 · verification pending",
+      "summary": "Одна непрерывная аркада, а не смена режимов: каждый PULSE одновременно выпускает радиальный выстрел, перестраивает машину на соседнюю полосу и переворачивает гравитацию акробата. На каждом 2-секундном checkpoint одновременно активны орбитальная цель (босс на каждом пятом checkpoint), дорожная угроза и цирковые high/low ворота. У каждой системы отдельная награда; общий score/combo, 3 жизни и один локальный рекорд. Все три мира отображаются одновременно на единой нативной арене. Правила — Reaper .rpr, host — Qt 6; сетевые функции и телеметрия выключены.",
       "source_url": "https://github.com/Ivan-VHS/DAK/tree/main/applications/illidia/games",
       "tracking_url": null,
       "launchable": false
@@ -87,4 +87,4 @@
       "launchable": false
     }
   ]
-}
+}\n
