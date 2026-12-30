@@ -55,6 +55,10 @@ assert(dakfs["mount_decision"](superblock, [[1, "tx-1", "sha256:tx", "committed"
 assert(userland["path_valid"]("/home/user/file"), "absolute bounded paths are accepted")
 assert(not userland["path_valid"]("relative/path"), "relative paths are rejected at the ABI boundary")
 assert(userland["userland_runtime_profile"]([1, 64, true, 4096, 1048576, false]), "userland ABI profile forbids implicit host access")
+make write_descriptor := [1, "write", 2, 2, "fs.write", 4096, true]
+assert(userland["open_decision"]("/home/user/file", 0, "running", ["fs.open"], write_descriptor) == "open-through-native-vfs-policy-only", "opening requires the filesystem capability")
+assert(userland["io_decision"]("write", write_descriptor, [1, 512], 512, "running", ["fs.write"]) == "dispatch-through-dabi64-policy-only", "writes pass through DABI64 admission")
+assert(userland["io_decision"]("write", write_descriptor, [1, 512], 512, "running", []) == "deny-filesystem-capability", "writes without a capability are rejected")
 
 make profile := ["x86_64", "none", "sysv", true, false, false, false, false, true]
 assert(kernel_build["target_profile_valid"](profile), "the declared freestanding x86_64 profile is valid")
