@@ -14,6 +14,18 @@ export craft orbital_new_game() {
     yield [ORBITAL_SCHEMA, 0, 0, 3, 0, 0, 1, ORBITAL_WAVE_BASE, 0, false]
 }
 
+# A compact 36-sector orbit table avoids host-dependent trigonometry.
+# Coordinates are logical-pixel offsets around the 800×455 reactor centre.
+export craft orbital_orbit_x(angle) {
+    make orbit_x := [270,266,253,234,207,173,135,93,47,0,-47,-93,-135,-173,-207,-234,-253,-266,-270,-266,-253,-234,-207,-173,-135,-93,-47,0,47,93,135,173,207,234,253,266]
+    yield 800 + orbit_x[(angle % 360) // 10]
+}
+
+export craft orbital_orbit_y(angle) {
+    make orbit_y := [0,47,93,135,173,207,234,253,266,270,266,253,234,207,173,135,93,47,0,-47,-93,-135,-173,-207,-234,-253,-266,-270,-266,-253,-234,-207,-173,-135,-93,-47]
+    yield 455 + orbit_y[(angle % 360) // 10]
+}
+
 export craft orbital_state_valid(state) {
     when kind(state) != "list" or size(state) != 10 or state[0] != ORBITAL_SCHEMA { yield false }
     yield arcade["arcade_integer_between"](state[1], 0, 9007199254740991) and
@@ -85,11 +97,19 @@ export craft orbital_scene(state) {
     make ring_c := arcade["arcade_circle"]("orbital.ring.inner", "Inner orbital ring", 655, 310, 290, "transparent", "brand", 1)
     make core_glass := arcade["arcade_circle"]("orbital.core.glass", "Reactor glass shell", 742, 397, 116, "glass", "brand", 2)
     make core := arcade["arcade_circle"]("orbital.core", "Reactor core", 774, 429, 52, "brand", "text", 2)
-    make ship := arcade["arcade_circle"]("orbital.ship", "Player orbit craft", 783, 175, 34, "brand", "text", 2)
-    make enemy_a := arcade["arcade_circle"]("orbital.enemy.a", "Hostile drone", 1050, 365, 28, "elevated", "brand", 2)
-    make enemy_b := arcade["arcade_circle"]("orbital.enemy.b", "Hostile drone", 625, 615, 24, "elevated", "text", 1)
-    make enemy_c := arcade["arcade_circle"]("orbital.enemy.c", "Hostile drone", 555, 345, 20, "elevated", "brand", 1)
-    make beam_a := arcade["arcade_line"]("orbital.beam.a", "Radial targeting ray", 800, 455, 800, 170, "brand", 2)
+    make ship_x := orbital_orbit_x(state[4]) - 17
+    make ship_y := orbital_orbit_y(state[4]) - 17
+    make enemy_a_x := orbital_orbit_x((state[4] + 115) % 360) - 14
+    make enemy_a_y := orbital_orbit_y((state[4] + 115) % 360) - 14
+    make enemy_b_x := orbital_orbit_x((state[4] + 225) % 360) - 12
+    make enemy_b_y := orbital_orbit_y((state[4] + 225) % 360) - 12
+    make enemy_c_x := orbital_orbit_x((state[4] + 295) % 360) - 10
+    make enemy_c_y := orbital_orbit_y((state[4] + 295) % 360) - 10
+    make ship := arcade["arcade_circle"]("orbital.ship", "Player orbit craft", ship_x, ship_y, 34, "brand", "text", 2)
+    make enemy_a := arcade["arcade_circle"]("orbital.enemy.a", "Hostile drone", enemy_a_x, enemy_a_y, 28, "elevated", "brand", 2)
+    make enemy_b := arcade["arcade_circle"]("orbital.enemy.b", "Hostile drone", enemy_b_x, enemy_b_y, 24, "elevated", "text", 1)
+    make enemy_c := arcade["arcade_circle"]("orbital.enemy.c", "Hostile drone", enemy_c_x, enemy_c_y, 20, "elevated", "brand", 1)
+    make beam_a := arcade["arcade_line"]("orbital.beam.a", "Radial targeting ray", 800, 455, ship_x + 17, ship_y + 17, "brand", 2)
     make beam_b := arcade["arcade_line"]("orbital.beam.b", "Cross-field ray", 515, 455, 1085, 455, "muted", 1)
     make title := arcade["arcade_text"]("orbital.title", "Game title", 88, 62, 420, 36, "ORBITAL RAGE", "text")
     make subtitle := arcade["arcade_text"]("orbital.subtitle", "Game subtitle", 90, 103, 440, 24, "RADIAL SURVIVAL // DEEP SPACE", "secondary")
