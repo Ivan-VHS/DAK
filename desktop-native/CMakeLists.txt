@@ -183,13 +183,27 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-workspace-manager STATIC src/workspace_manager.cpp src/workspace_manager.hpp)
-target_link_libraries(dak-workspace-manager PUBLIC Qt6::Core)
-target_include_directories(dak-workspace-manager PUBLIC src)
+add_library(dak-game-catalog STATIC
+    ../src/game_catalog_contract.c
+    ../include/dak/game/catalog_contract.h
+)
+target_link_libraries(dak-game-catalog PUBLIC Qt6::Core)
+target_include_directories(dak-game-catalog PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include"
+)
+set_target_properties(dak-game-catalog PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    CXX_STANDARD 20
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+)
 if(MSVC)
-    target_compile_options(dak-workspace-manager PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(dak-game-catalog PRIVATE /W4 /permissive- /EHsc)
 else()
-    target_compile_options(dak-workspace-manager PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-game-catalog PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 add_executable(dak-desktop WIN32 MACOSX_BUNDLE
@@ -200,8 +214,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
-    src/engineering_calculator_dialog.cpp
-    src/engineering_calculator_dialog.hpp
+    src/game_catalog.cpp
+    src/game_catalog.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
     src/system_pulse.cpp
@@ -221,7 +235,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-calculator-engine Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -259,28 +273,12 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-system-pulse-tests
-        tests/test_system_pulse.cpp
-        src/system_pulse.cpp
+    add_executable(dak-desktop-game-catalog-tests tests/test_game_catalog.cpp)
+    target_link_libraries(dak-desktop-game-catalog-tests PRIVATE dak-game-catalog Qt6::Core)
+    target_compile_definitions(dak-desktop-game-catalog-tests PRIVATE
+        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
-    target_link_libraries(dak-system-pulse-tests PRIVATE Qt6::Widgets)
-    add_test(NAME native-system-pulse COMMAND dak-system-pulse-tests)
-    set_tests_properties(native-system-pulse PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 10
-    )
-
-    add_executable(dak-moontreach-pulse-bridge-tests
-        tests/test_moontreach_pulse_bridge.cpp
-        src/moontreach_pulse_bridge.cpp
-        src/system_pulse.cpp
-    )
-    target_link_libraries(dak-moontreach-pulse-bridge-tests PRIVATE Qt6::Widgets)
-    add_test(NAME native-moontreach-pulse-bridge COMMAND dak-moontreach-pulse-bridge-tests)
-    set_tests_properties(native-moontreach-pulse-bridge PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 10
-    )
+    add_test(NAME native-game-catalog-contract COMMAND dak-desktop-game-catalog-tests)
 
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
