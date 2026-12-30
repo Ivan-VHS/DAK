@@ -978,6 +978,7 @@ void DeploymentCenterDialog::runPackageManager(
             updatePackageControls();
         });
     process->start();
+    updatePackageControls();
 }
 
 void DeploymentCenterDialog::updatePackageControls()
