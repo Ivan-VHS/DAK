@@ -1,8 +1,13 @@
 #include "alarm_clock_window.hpp"
 
+#include <QAction>
+#include <QAbstractItemView>
+#include <QByteArray>
 #include <QCheckBox>
+#include <QDataStream>
 #include <QCloseEvent>
 #include <QDateTime>
+#include <QFrame>
 #include <QDateTimeEdit>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -14,6 +19,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QLocale>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
@@ -25,14 +31,18 @@
 #include <QStyle>
 #include <QSystemTrayIcon>
 #include <QTableWidget>
+#include <QTableWidgetItem>
 #include <QTimeEdit>
+#include <QTimeZone>
 #include <QTimer>
 #include <QToolBar>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QUuid>
 
+#include <algorithm>
 #include <array>
+#include <utility>
 #include <cmath>
 #include <numbers>
 
