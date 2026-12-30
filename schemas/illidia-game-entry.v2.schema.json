@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak.dev/schemas/illidia-game-entry.v2.schema.json",
+  "title": "Illidia v2 game entry manifest",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "execution_preferences",
+    "runtime",
+    "graphics_profile",
+    "capsule",
+    "performance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.illidia-game-entry.v2"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "category": {
+      "type": "string",
+      "default": "Games"
+    },
+    "owner": {
+      "type": "string",
+      "default": "DAK"
+    },
+    "source": {
+      "type": "object"
+    },
+    "dak_integration": {
+      "type": "object"
+    },
+    "execution_preferences": {
+      "type": "object",
+      "required": [
+        "cpu_translation",
+        "windows_abi",
+        "graphics",
+        "isolation"
+      ],
+      "properties": {
+        "cpu_translation": {
+          "enum": [
+            "auto",
+            "native",
+            "box64",
+            "fex",
+            "qemu-user"
+          ]
+        },
+        "windows_abi": {
+          "enum": [
+            "auto",
+            "native",
+            "wine",
+            "proton",
+            "bottles",
+            "crossover"
+          ]
+        },
+        "graphics": {
+          "enum": [
+            "auto",
+            "native-vulkan",
+            "dxvk",
+            "vkd3d-proton"
+          ]
+        },
+        "isolation": {
+          "enum": [
+            "auto",
+            "native-user",
+            "runtime-capsule",
+            "pressure-vessel"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "preferred",
+        "runtime_id",
+        "sysroot_id",
+        "version_locked"
+      ],
+      "properties": {
+        "preferred": {
+          "type": "string"
+        },
+        "runtime_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sysroot_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version_locked": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "graphics_profile": {
+      "type": "object",
+      "required": [
+        "direct3d9_11",
+        "direct3d12",
+        "vulkan",
+        "shader_cache"
+      ],
+      "properties": {
+        "direct3d9_11": {
+          "type": "string"
+        },
+        "direct3d12": {
+          "type": "string"
+        },
+        "vulkan": {
+          "type": "string"
+        },
+        "shader_cache": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "capsule": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "snapshot_before_changes"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "snapshot_before_changes": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "performance": {
+      "type": "object",
+      "required": [
+        "profile",
+        "framepulse"
+      ],
+      "properties": {
+        "profile": {
+          "enum": [
+            "balanced",
+            "low-latency",
+            "frame-stable",
+            "background",
+            "compilation"
+          ]
+        },
+        "framepulse": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "compatibility": {
+      "type": "object"
+    },
+    "registration_policy": {
+      "enum": [
+        "explicit-user-action"
+      ]
+    },
+    "auto_build": {
+      "const": false
+    },
+    "auto_launch": {
+      "const": false
+    }
+  },
+  "additionalProperties": false
+}
