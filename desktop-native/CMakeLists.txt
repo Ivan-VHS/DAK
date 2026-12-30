@@ -278,6 +278,14 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    if(TARGET dak-browser)
+        add_test(NAME native-glassinecracks-startup COMMAND dak-browser --smoke-test)
+        set_tests_properties(native-glassinecracks-startup PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QTWEBENGINE_DISABLE_SANDBOX=1"
+            TIMEOUT 20
+        )
+    endif()
+
     add_executable(dak-desktop-game-catalog-tests tests/test_game_catalog.cpp)
     target_link_libraries(dak-desktop-game-catalog-tests PRIVATE dak-game-catalog Qt6::Core)
     target_compile_definitions(dak-desktop-game-catalog-tests PRIVATE
