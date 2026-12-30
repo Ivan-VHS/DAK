@@ -87,33 +87,49 @@ assert(user_unmap[0] == "ok", "partial unmap updates mapped bytes")
 make kernel_totals := sam["rollup"](user_unmap[1][3], "kernel-memory")
 assert(kernel_totals[0] == "ok", "kernel memory rollup is valid")
 assert(kernel_totals[1][3] == 32768, "kernel allocation total is exact")
-assert(kernel_totals[1][5] == 32768, "kernel resident total is exact")
+assert(kernel_totals[1][4] == 32768, "kernel resident total is exact")
 
 make user_totals := sam["rollup"](user_unmap[1][3], "user-memory")
 assert(user_totals[0] == "ok", "user memory rollup is valid")
-assert(user_totals[1][3] == 13 and user_totals[1][4] == 5,
+assert(user_totals[1][2] == 13 and user_totals[1][3] == 5,
        "user allocation and release totals are distinct")
-assert(user_totals[1][5] == 8 and user_totals[1][6] == 13,
+assert(user_totals[1][4] == 8 and user_totals[1][5] == 13,
        "resident and peak values are accurate")
-assert(user_totals[1][7] == 13 and user_totals[1][8] == 5 and user_totals[1][9] == 8,
+assert(user_totals[1][6] == 13 and user_totals[1][7] == 5 and user_totals[1][8] == 8,
        "mapped and unmapped values are accurate")
-assert(user_totals[1][14] == 13, "copy volume is tracked independently")
+assert(user_totals[1][13] == 13, "copy volume is tracked independently")
 
 make storage_totals := sam["rollup"](user_unmap[1][3], "storage")
-assert(storage_totals[1][10] == 8192, "storage read total is exact")
-assert(storage_totals[1][11] == 4096, "storage write total is exact")
+assert(storage_totals[1][9] == 8192, "storage read total is exact")
+assert(storage_totals[1][10] == 4096, "storage write total is exact")
 assert(storage_totals[1][14] == 0, "storage copy counter starts at zero")
-assert(storage_totals[1][15] == 7 and storage_totals[1][16] == 9,
+assert(storage_totals[1][14] == 7 and storage_totals[1][15] == 9,
        "compression and decompression remain separate")
 
 make network_totals := sam["rollup"](user_unmap[1][3], "network")
-assert(network_totals[1][12] == 12000 and network_totals[1][13] == 8000,
+assert(network_totals[1][11] == 12000 and network_totals[1][12] == 8000,
        "network rx and tx bit totals are exact")
 
 make overall := sam["rollup"](user_unmap[1][3], "all")
-assert(overall[0] == "ok" and overall[1][2] == 11, "all eleven events are accounted")
-assert(overall[1][3] == 32781 and overall[1][5] == 32776,
+assert(overall[0] == "ok" and overall[1][1] == 12, "all eleven events are accounted")
+assert(overall[1][2] == 32781 and overall[1][4] == 32776,
        "global resident totals reconcile across domains")
+
+make owner_totals := sam["object_rollup"](user_unmap[1][3], "user-memory", "process-7")
+assert(owner_totals[0] == "ok", "object-scoped accounting report is available")
+assert(owner_totals[1][2][4] == 8, "object-scoped resident total is exact")
+
+make separate_objects := sam["ledger_create"](8)
+make object_a := sam["ledger_append_bits"](
+    separate_objects[1], 1, "user-memory", "process-A", "resident-add", 8, "vmm"
+)
+make object_b := sam["ledger_append_bits"](
+    object_a[1], 2, "user-memory", "process-B", "resident-add", 8, "vmm"
+)
+make cross_free := sam["ledger_append_bits"](
+    object_b[1], 3, "user-memory", "process-A", "resident-remove", 12, "vmm"
+)
+assert(cross_free[0] == "err", "one object cannot free another object's resident bits")
 
 make rejected_release := sam["ledger_append_bits"](
     user_unmap[1], 12, "user-memory", "process-7", "resident-remove", 9, "allocator"
