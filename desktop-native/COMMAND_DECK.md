@@ -14,9 +14,13 @@
 
 ## Global command palette
 
-The native Blackline shell opens **Mora Command Palette** with `Ctrl+K`. One search covers the shell's navigation sections, application catalogue and validated desktop appearance profiles. Keyboard navigation uses ↑/↓ and Enter; Escape closes the palette.
-
-Application entries are dispatched only through the existing `ApplicationCatalog`, `NativeApps` and `ApplicationLauncher` paths. The palette does not execute typed shell commands, manifest command strings or arbitrary paths. An application without a native action or qualified launcher remains visibly unavailable through the existing launch flow.
+- Open with **Ctrl+K** or the **COMMAND** dock item. The palette is a native Qt Widgets dialog, not a WebView.
+- Search matches every token against command ID, title, description, category and keywords; prefix matches rank first.
+- **Enter** executes the selected result, **Up/Down** moves into the result list, and **Esc** closes the dialog.
+- The registry includes all ten shell destinations, local shell and read-only diagnostic actions, validated appearance profiles, and only applications whose native action or launcher is actually available.
+- Audio-only utilities and routing controls are intentionally omitted; the dedicated VentuSample workbench remains the sole audio-production exception.
+- Manifest command strings are never executed. Application entries use the existing native allowlist and bounded launcher; unavailable applications stay out of the executable result set.
+- The shell contract requires at least **50 registered commands**. A native Qt regression test covers 50-entry indexing, multi-token and keyword search, the empty state and Enter activation.
 
 ## Capability Index
 
