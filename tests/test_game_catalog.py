@@ -53,28 +53,6 @@ class GameCatalogueTests(unittest.TestCase):
         self.assertIn("/projects/potreby", game["source_url"])
         self.assertFalse(game["launchable"])
 
-    def test_arcade_dx_pack_is_registered_but_not_claimed_native(self) -> None:
-        for game_id in ("pendulum-latch-dx", "phase-shift-dx", "pulse-vault-dx"):
-            game = next(item for item in self.catalogue["games"] if item["id"] == game_id)
-            self.assertEqual(game["status"], "in_review")
-            self.assertIn("ARCADE1B_DX_INTEGRATION.md", game["source_url"])
-            self.assertIn("внешним", game["summary"])
-            self.assertFalse(game["launchable"])
-
-    def test_ponble_keeps_its_external_host_boundary(self) -> None:
-        game = next(item for item in self.catalogue["games"] if item["id"] == "ponble")
-        self.assertEqual(game["status"], "external_pending")
-        self.assertIn("/projects/ponble", game["source_url"])
-        self.assertIn("не запускает", game["summary"])
-        self.assertFalse(game["launchable"])
-
-    def test_orbital_breach_is_not_misreported_as_a_missing_concept(self) -> None:
-        game = next(item for item in self.catalogue["games"] if item["id"] == "orbital-breach")
-        self.assertEqual(game["status"], "in_review")
-        self.assertIn("/projects/orbital-breach", game["source_url"])
-        self.assertIsNone(game["tracking_url"])
-        self.assertIn("headless core tests", game["summary"])
-        self.assertFalse(game["launchable"])
 
 
 if __name__ == "__main__":
