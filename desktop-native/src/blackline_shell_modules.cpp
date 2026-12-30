@@ -7,6 +7,7 @@
 #include <QListWidgetItem>
 #include <QProcess>
 #include "blackline_desktop_profiles.h"
+#include "workspace_capsule.hpp"
 
 #include <QAbstractButton>
 #include <QAbstractItemView>
@@ -16,7 +17,9 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDateTime>
-#include <QDialog>
+#include <QFileDialog>
+#include <QFileInfo>
+#include <QVariant>
 #include <QDir>
 #include <QFormLayout>
 #include <QFrame>
@@ -29,6 +32,7 @@
 #include <QListWidgetItem>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QStringList>
 #include <QSettings>
 #include <QScreen>
 #include <QSysInfo>
@@ -118,6 +122,138 @@ QWidget *BlacklineShellWindow::buildSettingsPage()
         status_->setText(QStringLiteral("SETTINGS SAVED · LOCAL PROFILE"));
     });
     optionsLayout->addWidget(save);
+
+    auto *capsule = makePanel(QStringLiteral("MORA WORKSPACE CAPSULE"), options);
+    auto *capsuleLayout = qobject_cast<QVBoxLayout *>(capsule->layout());
+    auto *capsuleDescription = new QLabel(
+        QStringLiteral("Переносимый профиль сохраняет только рабочее пространство, дизайн, тему, масштаб и параметры доступности. Пользовательские файлы, учётные данные и пути хоста не включаются."),
+        capsule);
+    capsuleDescription->setWordWrap(true);
+    capsuleDescription->setObjectName(QStringLiteral("mutedText"));
+    capsuleLayout->addWidget(capsuleDescription);
+    auto *capsuleActions = new QHBoxLayout;
+    auto *exportCapsule = makeAction(QStringLiteral("ЭКСПОРТИРОВАТЬ ПРОФИЛЬ"), capsule, true);
+    auto *importCapsule = makeAction(QStringLiteral("ИМПОРТИРОВАТЬ ПРОФИЛЬ"), capsule);
+    capsuleActions->addWidget(exportCapsule);
+    capsuleActions->addWidget(importCapsule);
+    capsuleLayout->addLayout(capsuleActions);
+
+    connect(exportCapsule, &QPushButton::clicked, this, [this] {
+        QSettings stored(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+        mora_workspace_capsule::WorkspaceSettings capsuleSettings;
+        capsuleSettings.workspace = activeWorkspace_;
+        capsuleSettings.profile = activeProfileId_;
+        capsuleSettings.wallpaper = stored.value(QStringLiteral("appearance/wallpaper"), QStringLiteral("profile")).toString();
+        capsuleSettings.scale = stored.value(QStringLiteral("appearance/scale"), QStringLiteral("100%")).toString();
+        capsuleSettings.highContrast = stored.value(QStringLiteral("appearance/high-contrast"), false).toBool();
+        capsuleSettings.reducedMotion = stored.value(QStringLiteral("appearance/reduced-motion"), true).toBool();
+
+        const QString destination = QFileDialog::getSaveFileName(
+            this,
+            QStringLiteral("Экспорт профиля Mora"),
+            QDir::home().filePath(QStringLiteral("DAK-Mora-Workspace.mora-profile.json")),
+            QStringLiteral("Mora Workspace Capsule (*.mora-profile.json);;JSON files (*.json)"));
+        if (destination.isEmpty()) return;
+
+        QString error;
+        if (!mora_workspace_capsule::saveFile(destination, capsuleSettings, &error)) {
+            QMessageBox::warning(this, QStringLiteral("Mora Workspace Capsule"), error);
+            return;
+        }
+        postNotification(QStringLiteral("Профиль Mora экспортирован: %1").arg(QFileInfo(destination).fileName()));
+        if (status_ != nullptr) status_->setText(QStringLiteral("WORKSPACE CAPSULE EXPORTED"));
+    });
+
+    connect(importCapsule, &QPushButton::clicked, this, [this] {
+        const QString source = QFileDialog::getOpenFileName(
+            this,
+            QStringLiteral("Импорт профиля Mora"),
+            QDir::homePath(),
+            QStringLiteral("Mora Workspace Capsule (*.mora-profile.json);;JSON files (*.json)"));
+        if (source.isEmpty()) return;
+
+        mora_workspace_capsule::WorkspaceSettings capsuleSettings;
+        QString error;
+        if (!mora_workspace_capsule::loadFile(source, &capsuleSettings, &error)) {
+            QMessageBox::warning(this, QStringLiteral("Mora Workspace Capsule"), error);
+            return;
+        }
+
+        const QByteArray profileId = capsuleSettings.profile.toUtf8();
+        const dak_blackline_profile *profile = dak_blackline_profile_find(profileId.constData());
+        if (profile == nullptr || dak_blackline_profile_validate(profile) != DAK_BLACKLINE_PROFILE_ISSUE_NONE) {
+            QMessageBox::warning(this, QStringLiteral("Mora Workspace Capsule"),
+                QStringLiteral("Этот дизайн-профиль отсутствует или не прошёл проверку в текущей версии Mora."));
+            return;
+        }
+
+        const QString summary = QStringLiteral(
+            "Будут заменены только локальные параметры оболочки:\n\n"
+            "Рабочее пространство: %1\n"
+            "Дизайн-профиль: %2\n"
+            "Обои: %3\n"
+            "Масштаб: %4\n"
+            "Повышенный контраст: %5\n"
+            "Сокращение движения: %6\n\n"
+            "Приложения, файлы, учётные данные, системные службы и параметры ядра не затрагиваются.")
+            .arg(capsuleSettings.workspace,
+                 QString::fromUtf8(profile->name),
+                 capsuleSettings.wallpaper,
+                 capsuleSettings.scale,
+                 capsuleSettings.highContrast ? QStringLiteral("да") : QStringLiteral("нет"),
+                 capsuleSettings.reducedMotion ? QStringLiteral("да") : QStringLiteral("нет"));
+        if (QMessageBox::question(this, QStringLiteral("Подтвердить импорт профиля"), summary,
+                QMessageBox::Apply | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Apply) {
+            return;
+        }
+
+        const QStringList keys = {
+            QStringLiteral("workspace/active"),
+            QStringLiteral("appearance/profile"),
+            QStringLiteral("appearance/wallpaper"),
+            QStringLiteral("appearance/scale"),
+            QStringLiteral("appearance/high-contrast"),
+            QStringLiteral("appearance/reduced-motion")
+        };
+        QSettings output(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+        output.sync();
+        QVariantMap previousValues;
+        QStringList previouslyPresent;
+        for (const QString &key : keys) {
+            if (output.contains(key)) {
+                previouslyPresent.append(key);
+                previousValues.insert(key, output.value(key));
+            }
+        }
+
+        output.setValue(QStringLiteral("workspace/active"), capsuleSettings.workspace);
+        output.setValue(QStringLiteral("appearance/profile"), capsuleSettings.profile);
+        output.setValue(QStringLiteral("appearance/wallpaper"), capsuleSettings.wallpaper);
+        output.setValue(QStringLiteral("appearance/scale"), capsuleSettings.scale);
+        output.setValue(QStringLiteral("appearance/high-contrast"), capsuleSettings.highContrast);
+        output.setValue(QStringLiteral("appearance/reduced-motion"), capsuleSettings.reducedMotion);
+        output.sync();
+        if (output.status() != QSettings::NoError) {
+            for (const QString &key : keys) {
+                if (previouslyPresent.contains(key)) output.setValue(key, previousValues.value(key));
+                else output.remove(key);
+            }
+            output.sync();
+            QMessageBox::warning(this, QStringLiteral("Mora Workspace Capsule"),
+                QStringLiteral("Не удалось сохранить настройки. Предыдущие значения восстановлены насколько позволило хранилище."));
+            return;
+        }
+
+        activeWorkspace_ = capsuleSettings.workspace;
+        applyProfile(capsuleSettings.profile, false);
+        if (workspaceStatus_ != nullptr) {
+            workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
+        }
+        postNotification(QStringLiteral("Профиль Mora импортирован: %1.").arg(QFileInfo(source).fileName()));
+        if (status_ != nullptr) status_->setText(QStringLiteral("WORKSPACE CAPSULE RESTORED"));
+    });
+
+    optionsLayout->addWidget(capsule);
     split->addWidget(options, 2);
     layout->addLayout(split, 1);
     return page;

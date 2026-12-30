@@ -55,10 +55,8 @@ add_library(dak-desktop-core STATIC
     src/command_palette_model.cpp
     src/command_palette_model.hpp
     src/application_services.cpp
-    src/rcc_desktop_service.cpp
-    src/rcc_desktop_service.hpp
-    src/linux_hardware_inventory.cpp
-    src/linux_hardware_inventory.hpp
+    src/workspace_capsule.cpp
+    src/workspace_capsule.hpp
     src/application_catalog.hpp
     src/application_launcher.hpp
     src/native_hardware.cpp
@@ -240,12 +238,9 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-system-readiness-tests
-        tests/test_system_readiness.cpp
-        src/system_readiness.cpp
-    )
-    target_include_directories(dak-system-readiness-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    add_test(NAME native-system-readiness-contract COMMAND dak-system-readiness-tests)
+    add_executable(dak-workspace-capsule-tests tests/test_workspace_capsule.cpp)
+    target_link_libraries(dak-workspace-capsule-tests PRIVATE dak-desktop-core Qt6::Core)
+    add_test(NAME native-workspace-capsule COMMAND dak-workspace-capsule-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)

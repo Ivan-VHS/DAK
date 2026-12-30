@@ -51,6 +51,12 @@
           "path": "desktop-native/src/native_hardware_panels.cpp",
           "detail": "Native Qt 6 host panels for GPU/NPU, drivers, gamepad and local AI. The HTML surface is a visual preview.",
           "status": "host"
+        },
+        {
+          "name": "Mora Workspace Capsule",
+          "path": "desktop-native/src/workspace_capsule.cpp",
+          "detail": "Portable native Mora workspace and appearance profile with strict validation, atomic export and confirmed local import.",
+          "status": "host"
         }
       ]
     },
