@@ -35,7 +35,8 @@ Kernel code enforces privilege; services orchestrate; applications request capab
 
 ## BAV security boundary
 
-BAV (Beelzebub AntiVirus) is the single DAK-owned security product coordinating endpoint scanning, the native kernel event/risk core, the IPv4 firewall policy, Reaper/Beelzebul repository assurance, AppGuard/CareGuard and specialist review/telemetry. The freestanding Stage 1 kernel links and initializes the firewall policy core during boot; the event/risk core also initializes but remains advisory without live sensor producers. A live NIC datapath, TCP/IPv6 enforcement, file-open/execute hooks, authenticated BAV IPC and signed `.bav` bundle activation are not yet qualified. Product unification does not collapse kernel/user-space privilege, provenance or verdict boundaries. See [BAV Kernel Integration v1](docs/BAV_KERNEL_INTEGRATION_V1.md) and [the unified BAV architecture](docs/BAV_UNIFIED_ARCHITECTURE_V1.md).
+BAV is DAK's single security product. The freestanding kernel contains bounded IPv4/IPv6 stateless policy and E1000 RX/TX firewall gates, a PID/generation-bound capability broker with scheduler-exit revocation, boot-VFS open/write admission hooks and a bounded file-event journal. These are not yet production-wide protection: physical NIC binding awaits qualified DMA/IOMMU and an RX poll worker; the DABI64 ELF gate is a separate compiled source target, not the active Stage 1 process-entry path; authenticated BAV/Mora IPC is pending; and .bav activation remains fail-closed until a real signature provider, publisher trust store, signed-payload/parser binding and durable anti-rollback state are provisioned. Endpoint, repository, context and telemetry evidence remain separate. See [BAV Kernel Integration v1](docs/BAV_KERNEL_INTEGRATION_V1.md).
+
 
 ## Language implementation map
 
