@@ -5,6 +5,7 @@ import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from ".
 import { createAetherWin03Markup, initializeAetherWin03Panel } from "./aether-win03.js";
 import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
 import { MORA_V3_APP_DEFINITIONS, moraV3PanelMarkup, initializeMoraV3Panel, disposeMoraV3Panel } from "./mora-v3-system-apps.js";
+import { duckSystemPanelMarkup, initializeDuckSystemPanel, disposeDuckSystemPanel } from "./duck-system-apps.js";
 
 import {
   RECOVERY_KEY,
@@ -62,6 +63,12 @@ const appDefinitions = {
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DUCK_ACCENT, icon: "runtime" },
   workspace: { name: "Control", subtitle: "Быстрые параметры среды", color: DUCK_ACCENT, icon: "workspace" },
   settings: { name: "Настройки", subtitle: "13 системных доменов", color: DUCK_ACCENT, icon: "settings" },
+  "general-settings": { name: "Общие настройки", subtitle: "Состояние и параметры Duck", color: DUCK_ACCENT, icon: "settings" },
+  accounts: { name: "Пользовательские логины", subtitle: "Профили Mora и доступ", color: DUCK_ACCENT, icon: "security" },
+  "rescue-scan": { name: "Duck Rescue Scan", subtitle: "Проверка и исправление", color: "#43DD78", icon: "sestem" },
+  emergency: { name: "Duck Emergency", subtitle: "Аварийное восстановление", color: "#EE4B54", icon: "updates" },
+  "live-wallpapers": { name: "Динамические обои", subtitle: "Оригинальная коллекция Duck", color: DUCK_ACCENT, icon: "desktop" },
+  personalization: { name: "Персонализация", subtitle: "Темы, масштаб и эффекты", color: DUCK_ACCENT, icon: "settings" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, icon: "provenance" },
   continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DUCK_ACCENT, icon: "continuity" },
   "mora-boost": { name: "Duck Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, icon: "mora-boost" },
@@ -1464,6 +1471,8 @@ function federatedProjectPanel(projectId) {
 }
 
 function panelMarkup(appId) {
+  const duckSystemMarkup = duckSystemPanelMarkup(appId);
+  if (duckSystemMarkup) return duckSystemMarkup;
   const moraV3Markup = moraV3PanelMarkup(appId);
   if (moraV3Markup) return moraV3Markup;
   switch (appId) {
@@ -1809,6 +1818,7 @@ function openApp(appId) {
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
   initializeMoraV3Panel(appWindow, appId);
+  initializeDuckSystemPanel(appWindow, appId);
   if (BASE_APP_DEFINITIONS[appId]) initializeBaseAppPanel(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (definition.embedded) initializeEmbeddedPagePanel(appWindow);
@@ -2064,6 +2074,7 @@ function closeWindow(appWindow) {
   appWindow.setAttribute("aria-hidden", "true");
   restoreWindowFocus(appWindow);
   if (prefersReducedMotion()) {
+    disposeDuckSystemPanel(appWindow);
     disposeMoraV3Panel(appWindow);
     appWindow.remove();
     restoreTopRemainingWindow();
@@ -2074,6 +2085,7 @@ function closeWindow(appWindow) {
     if (event.target !== appWindow || event.animationName !== "duck-window-out") return;
     appWindow.removeEventListener("animationend", finishClose);
     appWindow.removeEventListener("animationcancel", cancelClose);
+    disposeDuckSystemPanel(appWindow);
     disposeMoraV3Panel(appWindow);
     appWindow.remove();
     restoreTopRemainingWindow();
