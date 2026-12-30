@@ -467,8 +467,9 @@ export craft provider_decision(providers, target_format, source_arch, host_arch,
     when not provider_table_valid(providers) {
         yield ["deny", "invalid-provider-table"]
     }
-    when not unique_text_list(required_capabilities, MAX_CAPABILITIES, 96) {
-        yield ["deny", "invalid-required-capabilities"]
+    when not unique_text_list(required_capabilities, MAX_CAPABILITIES, 96) or
+         not text_in_range(forced_provider, 0, 128) {
+        yield ["deny", "invalid-required-capabilities-or-force-override"]
     }
     each provider in providers {
         when provider[0] == forced_provider {
@@ -476,6 +477,17 @@ export craft provider_decision(providers, target_format, source_arch, host_arch,
                 yield ["selected", provider[0], "forced-and-eligible"]
             }
             yield ["deny", "forced-provider-failed-capability-or-maturity-check", provider[0]]
+        }
+    }
+    when forced_provider != "" {
+        vary forced_found := false
+        each provider in providers {
+            when provider[0] == forced_provider {
+                change forced_found := true
+            }
+        }
+        when not forced_found {
+            yield ["deny", "forced-provider-not-found", forced_provider]
         }
     }
     each provider in providers {
@@ -632,17 +644,28 @@ export craft legacy_migration_decision(schema, entry_hash_valid, explicit_migrat
 
 # Status is part of the contract, not an optimistic feature flag.
 export craft stage_status(feature) {
-    when feature == "igg-compile" or feature == "igg-static-verify" or feature == "dag-cycle-check" {
+    when feature == "igg-compile" or feature == "igg-structural-verify" or
+         feature == "dag-cycle-check" or feature == "mmap-inspection" {
         yield "implemented-host-side"
     }
+    when feature == "igg-static-verify" {
+        yield "partial-header-and-graph-structure-only"
+    }
     when feature == "reaper-policy" or feature == "resource-pact-schema" or
-         feature == "host-pact-schema" or feature == "provider-admission-policy" {
+         feature == "host-pact-schema" or feature == "provider-admission-policy" or
+         feature == "session-message-schema" or feature == "sandbox-profile" {
         yield "policy-contract"
     }
+    when feature == "pe-import-analysis" or feature == "resource-intent-extraction" or
+         feature == "probe-pipeline" or feature == "provider-score-engine" or
+         feature == "provider-fuzzing" {
+        yield "planned"
+    }
     when feature == "ed25519-signing" or feature == "dcb" or
-         feature == "namespace-sandbox" or feature == "ebpf-thorns" or
-         feature == "runtime-probe" or feature == "adaptive-thunk-dispatch" or
-         feature == "mora-session-dbus" or feature == "provider-loader" {
+         feature == "reaper-pact-evaluation" or feature == "namespace-sandbox" or
+         feature == "ebpf-thorns" or feature == "runtime-probe" or
+         feature == "adaptive-thunk-dispatch" or feature == "mora-session-dbus" or
+         feature == "provider-loader" or feature == "provider-isolation" {
         yield "not-integrated"
     }
     yield "not-declared"
@@ -836,6 +859,7 @@ export craft user_control_catalog() {
         "--dry-run-materialize",
         "--export-sandbox-config",
         "--pact-override",
+        "--provider-force",
         "--verbose-thunk"
     ]
 }
@@ -1015,4 +1039,19 @@ export craft provider_loading_contract() {
         "provider-isolation-required",
         "not-integrated"
     ]
+}
+
+
+export craft provider_force_decision(provider_id, score_delta, user_approved, candidate_valid) {
+    when not text_in_range(provider_id, 1, 128) or
+         not integer_in_range(score_delta, 0, 100) {
+        yield ["deny", "invalid-forced-provider-or-score-delta"]
+    }
+    when candidate_valid != true {
+        yield ["deny", "forced-provider-not-compatible", provider_id]
+    }
+    when user_approved != true {
+        yield ["approval-required", provider_id, score_delta]
+    }
+    yield ["forced-provider-request-with-score-warning", provider_id, score_delta]
 }
