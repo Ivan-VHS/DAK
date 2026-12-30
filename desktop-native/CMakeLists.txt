@@ -257,6 +257,17 @@ if(DAK_BUILD_BROWSER)
     if(TARGET Qt6::WebEngineWidgets)
         add_executable(dak-browser src/dak_browser.cpp)
         target_link_libraries(dak-browser PRIVATE Qt6::Widgets Qt6::WebEngineWidgets)
+
+        # Mora's application catalogue checks this exact in-tree build path.
+        set(DAK_BROWSER_OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../release/bin")
+        set_target_properties(dak-browser PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${DAK_BROWSER_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY_DEBUG "${DAK_BROWSER_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY_RELEASE "${DAK_BROWSER_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${DAK_BROWSER_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${DAK_BROWSER_OUTPUT_DIR}"
+        )
+        install(TARGETS dak-browser RUNTIME DESTINATION usr/bin)
         if(WIN32)
             set_target_properties(dak-browser PROPERTIES WIN32_EXECUTABLE TRUE)
         endif()
