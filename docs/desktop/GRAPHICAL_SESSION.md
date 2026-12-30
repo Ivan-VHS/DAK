@@ -44,3 +44,20 @@ Inspect service state and logs as the logged-in desktop user:
 This is a host-backed X11 graphical session for the current Debian live-build image. It is not evidence that the bring-up kernel can start a userspace desktop by itself. The Limine kernel still lacks the process loader, VFS, scheduler, DRM/KMS, input stack and GPU driver needed for an entirely native kernel-owned graphical boot.
 
 The wlroots Wayland compositor and EGL/GLES shell remain an independent bring-up path. They are not silently substituted for the working X11 session because the current kernel does not own the DRM/KMS and seat backend required for a native session. The X11 path uses the host's Xorg, Mesa/X11 libraries and display-manager session facilities.
+
+
+## System cursor themes
+
+The live-build hook generates and installs all 16 DAK Xcursor themes into
+`/usr/share/icons` from the versioned cursor pack. The native X11 Mora
+window manager reads the shared per-user configuration at
+`~/.config/dak/cursor.conf`, applies the theme to the root/window-manager
+surfaces and reloads it on SIGHUP. The browser and compositor user services
+read `~/.config/dak/cursor.env`, and the Settings Center updates the systemd
+user-manager environment for subsequently launched processes.
+
+The wlroots Wayland preview also creates a pointer seat and publishes
+`cursor-shape-v1`; standard roles resolve through the same cursor provider.
+Explicit client cursor surfaces remain respected. The current live session
+still runs through host X11, so this integration does not imply kernel-owned
+HID transport or DRM/KMS support.

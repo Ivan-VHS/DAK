@@ -43,6 +43,9 @@ test("folder and mouse controls are present in the 13-domain settings catalog", 
   assert.equal(byId.get("storage.showHiddenFiles").default, false);
   assert.equal(byId.get("input.pointerSpeed").default, 10);
   assert.equal(byId.get("input.pointerSize").default, 24);
+  assert.equal(byId.get("input.pointerTheme").default, "Nexus");
+  assert.equal(byId.get("input.pointerTheme").options.length, 16);
+  assert.deepEqual(byId.get("input.pointerTheme").options.slice(0, 4), ["Nexus", "Noir", "VHS", "Dipset"]);
   assert.ok(searchSettings("скрытые файлы").some((item) => item.id === "storage.showHiddenFiles"));
   assert.ok(searchSettings("ускорение мыши").some((item) => item.id === "input.pointerAcceleration"));
 });

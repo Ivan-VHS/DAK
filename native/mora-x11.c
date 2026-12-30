@@ -10,6 +10,8 @@
 #include <X11/Xatom.h>
 #include <X11/keysym.h>
 #include <X11/Xutil.h>
+#include <X11/Xcursor/Xcursor.h>
+#include <X11/cursorfont.h>
 #include <X11/extensions/Xcomposite.h>
 #include <X11/extensions/Xdamage.h>
 #include <X11/extensions/Xfixes.h>
@@ -17,11 +19,15 @@
 #include <X11/extensions/shape.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <errno.h>
+#include <limits.h>
+#include <poll.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include "../foundation/mora_window_constraints.h"
+#include "dak/desktop/cursor_provider.h"
 
 #define TITLE_HEIGHT 30
 #define BORDER_WIDTH 1
@@ -65,6 +71,201 @@ static bool x11_bad_access = false;
 static unsigned long decoration = 0x33261d;
 static unsigned long decoration_edge = 0xd58b3d;
 static unsigned long title_text = 0xfff3e2;
+
+static dak_cursor_settings cursor_settings;
+static Cursor system_cursors[DAK_CURSOR_ROLE_COUNT];
+static char cursor_config_file[PATH_MAX];
+static char cursor_pid_file[PATH_MAX];
+static volatile sig_atomic_t reload_cursor_requested = 0;
+
+
+static void request_cursor_reload(int signal_number) {
+    (void)signal_number;
+    reload_cursor_requested = 1;
+}
+
+static void resolve_cursor_paths(void) {
+    const char *configured = getenv("DAK_CURSOR_CONFIG");
+    const char *config_home = getenv("XDG_CONFIG_HOME");
+    const char *home = getenv("HOME");
+    const char *runtime_dir = getenv("XDG_RUNTIME_DIR");
+
+    if (configured != NULL && configured[0] != '\0') {
+        (void)snprintf(cursor_config_file, sizeof(cursor_config_file), "%s", configured);
+    } else if (config_home != NULL && config_home[0] != '\0') {
+        (void)snprintf(cursor_config_file, sizeof(cursor_config_file),
+                       "%s/dak/cursor.conf", config_home);
+    } else if (home != NULL && home[0] != '\0') {
+        (void)snprintf(cursor_config_file, sizeof(cursor_config_file),
+                       "%s/.config/dak/cursor.conf", home);
+    } else {
+        (void)snprintf(cursor_config_file, sizeof(cursor_config_file),
+                       "/etc/dak/cursor.conf");
+    }
+
+    if (runtime_dir != NULL && runtime_dir[0] != '\0') {
+        (void)snprintf(cursor_pid_file, sizeof(cursor_pid_file),
+                       "%s/dak-mora-x11.pid", runtime_dir);
+    } else {
+        (void)snprintf(cursor_pid_file, sizeof(cursor_pid_file),
+                       "/tmp/dak-mora-x11-%lu.pid", (unsigned long)getuid());
+    }
+}
+
+static unsigned int fallback_cursor_shape(dak_cursor_role role) {
+    switch (role) {
+    case DAK_CURSOR_ARROW: return XC_left_ptr;
+    case DAK_CURSOR_TEXT: return XC_xterm;
+    case DAK_CURSOR_BUSY: return XC_watch;
+    case DAK_CURSOR_LINK: return XC_hand2;
+    case DAK_CURSOR_RESIZE_DIAGONAL: return XC_bottom_right_corner;
+    case DAK_CURSOR_PRECISION: return XC_crosshair;
+    case DAK_CURSOR_FORBIDDEN: return XC_X_cursor;
+    case DAK_CURSOR_MOVE: return XC_fleur;
+    case DAK_CURSOR_GRAB: return XC_hand1;
+    case DAK_CURSOR_GRABBING: return XC_hand2;
+    case DAK_CURSOR_HELP: return XC_question_arrow;
+    case DAK_CURSOR_RESIZE_HORIZONTAL: return XC_sb_h_double_arrow;
+    case DAK_CURSOR_RESIZE_VERTICAL: return XC_sb_v_double_arrow;
+    case DAK_CURSOR_PROGRESS: return XC_watch;
+    case DAK_CURSOR_ROLE_COUNT: break;
+    }
+    return XC_left_ptr;
+}
+
+static Cursor load_xcursor_role(dak_cursor_role role,
+                                const dak_cursor_settings *settings) {
+    const char *theme_root = getenv("DAK_CURSOR_THEME_ROOT");
+    const char *directory = dak_cursor_provider_theme_directory(settings->theme_id);
+    const char *cursor_name = dak_cursor_provider_xcursor_name(role);
+    char filename[PATH_MAX];
+    XcursorImage *image;
+    Cursor cursor;
+
+    if (theme_root == NULL || theme_root[0] == '\0') theme_root = "/usr/share/icons";
+    if (directory == NULL || cursor_name == NULL) return None;
+
+    const int written = snprintf(filename, sizeof(filename),
+        "%s/%s/cursors/%s", theme_root, directory, cursor_name);
+    if (written <= 0 || (size_t)written >= sizeof(filename)) return None;
+
+    image = XcursorFilenameLoadImage(filename, (int)settings->size_px);
+    if (image == NULL) return None;
+    cursor = XcursorImageLoadCursor(display, image);
+    XcursorImageDestroy(image);
+    return cursor;
+}
+
+static void apply_cursor_to_window(Window window, dak_cursor_role role) {
+    if (window == None || (unsigned int)role >= (unsigned int)DAK_CURSOR_ROLE_COUNT)
+        return;
+    if (system_cursors[(size_t)role] != None)
+        XDefineCursor(display, window, system_cursors[(size_t)role]);
+}
+
+static void update_cursor_environment(void) {
+    const char *directory = dak_cursor_provider_theme_directory(cursor_settings.theme_id);
+    const char *home = getenv("HOME");
+    char size_text[16];
+    char search_path[PATH_MAX * 2];
+
+    if (directory == NULL) return;
+    (void)snprintf(size_text, sizeof(size_text), "%u",
+                   (unsigned int)cursor_settings.size_px);
+    (void)setenv("XCURSOR_THEME", directory, 1);
+    (void)setenv("XCURSOR_SIZE", size_text, 1);
+
+    if (home != NULL && home[0] != '\0') {
+        (void)snprintf(search_path, sizeof(search_path),
+                       "%s/.icons:/usr/share/icons:/usr/share/pixmaps", home);
+    } else {
+        (void)snprintf(search_path, sizeof(search_path),
+                       "/usr/share/icons:/usr/share/pixmaps");
+    }
+    (void)setenv("XCURSOR_PATH", search_path, 1);
+}
+
+static void apply_cursor_theme(void) {
+    dak_cursor_settings selected;
+    Cursor next[DAK_CURSOR_ROLE_COUNT];
+    dak_cursor_provider_status status;
+
+    dak_cursor_provider_defaults(&selected);
+    status = dak_cursor_provider_read(cursor_config_file, &selected);
+    if (status == DAK_CURSOR_PROVIDER_IO_ERROR &&
+        strcmp(cursor_config_file, "/etc/dak/cursor.conf") != 0) {
+        status = dak_cursor_provider_read("/etc/dak/cursor.conf", &selected);
+    }
+    if (status != DAK_CURSOR_PROVIDER_OK && status != DAK_CURSOR_PROVIDER_IO_ERROR) {
+        fprintf(stderr, "DAK cursor provider: ignoring invalid config (%s)\n",
+                dak_cursor_provider_status_name(status));
+        if (cursor_settings.size_px >= DAK_CURSOR_SIZE_MIN &&
+            cursor_settings.size_px <= DAK_CURSOR_SIZE_MAX) {
+            selected = cursor_settings;
+        } else {
+            dak_cursor_provider_defaults(&selected);
+        }
+    }
+
+    for (unsigned int role = 0U; role < (unsigned int)DAK_CURSOR_ROLE_COUNT; ++role) {
+        next[role] = load_xcursor_role((dak_cursor_role)role, &selected);
+        if (next[role] == None) {
+            next[role] = XCreateFontCursor(display,
+                fallback_cursor_shape((dak_cursor_role)role));
+        }
+    }
+
+    if (next[DAK_CURSOR_ARROW] == None) {
+        fprintf(stderr, "DAK cursor provider: arrow cursor is unavailable\n");
+        for (unsigned int role = 0U; role < (unsigned int)DAK_CURSOR_ROLE_COUNT; ++role) {
+            if (next[role] != None) XFreeCursor(display, next[role]);
+        }
+        return;
+    }
+    for (unsigned int role = 0U; role < (unsigned int)DAK_CURSOR_ROLE_COUNT; ++role) {
+        if (next[role] == None) next[role] = next[DAK_CURSOR_ARROW];
+    }
+
+    cursor_settings = selected;
+    update_cursor_environment();
+
+    XDefineCursor(display, root, next[DAK_CURSOR_ARROW]);
+    for (Client *client = clients; client != NULL; client = client->next) {
+        XDefineCursor(display, client->frame, next[DAK_CURSOR_ARROW]);
+        XDefineCursor(display, client->window, next[DAK_CURSOR_ARROW]);
+    }
+
+    for (unsigned int role = 0U; role < (unsigned int)DAK_CURSOR_ROLE_COUNT; ++role) {
+        if (system_cursors[role] != None &&
+            system_cursors[role] != system_cursors[DAK_CURSOR_ARROW]) {
+            XFreeCursor(display, system_cursors[role]);
+        }
+        system_cursors[role] = next[role];
+    }
+    XFlush(display);
+}
+
+static void write_cursor_pid_file(void) {
+    FILE *file = fopen(cursor_pid_file, "w");
+    int written;
+    int close_status;
+    if (file == NULL) {
+        fprintf(stderr, "DAK cursor provider: cannot create compositor pid file %s\n",
+                cursor_pid_file);
+        return;
+    }
+    written = fprintf(file, "%ld\n", (long)getpid());
+    close_status = fclose(file);
+    if (written < 0 || close_status != 0) {
+        (void)unlink(cursor_pid_file);
+        return;
+    }
+    (void)chmod(cursor_pid_file, 0600);
+}
+
+static void remove_cursor_pid_file(void) {
+    if (cursor_pid_file[0] != '\0') (void)unlink(cursor_pid_file);
+}
 
 static void stop_running(int signal_number) {
     (void)signal_number;
@@ -214,8 +415,10 @@ static void unmanage(Window window, bool destroyed) {
                 XReparentWindow(display, client->window, root, client->x, client->y);
             }
             if (client->frame) {
+                XUndefineCursor(display, client->frame);
                 XDestroyWindow(display, client->frame);
             }
+            if (!destroyed && client->window) XUndefineCursor(display, client->window);
             if (focused == client) {
                 focused = NULL;
                 XDeleteProperty(display, root, net_active_window);
@@ -272,8 +475,10 @@ static void manage(Window window) {
 
     XSelectInput(display, client->frame,
                  ExposureMask | ButtonPressMask | ButtonReleaseMask |
-                 PointerMotionMask | StructureNotifyMask);
+                 EnterWindowMask | PointerMotionMask | StructureNotifyMask);
     XSelectInput(display, window, StructureNotifyMask | PropertyChangeMask);
+    apply_cursor_to_window(client->frame, DAK_CURSOR_ARROW);
+    apply_cursor_to_window(client->window, DAK_CURSOR_ARROW);
     XAddToSaveSet(display, window);
     XSetWindowBorderWidth(display, window, 0);
     XReparentWindow(display, window, client->frame, 0, TITLE_HEIGHT);
@@ -555,8 +760,10 @@ static void cleanup(void) {
             set_wm_state(client->window, NormalState);
         }
         if (client->frame) {
+            XUndefineCursor(display, client->frame);
             XDestroyWindow(display, client->frame);
         }
+        if (client->window) XUndefineCursor(display, client->window);
         free(client);
         client = next;
     }
@@ -571,6 +778,19 @@ static void cleanup(void) {
         XSetSelectionOwner(display, wm_selection, None, CurrentTime);
     }
     XCompositeUnredirectSubwindows(display, root, CompositeRedirectManual);
+    XUndefineCursor(display, root);
+    for (unsigned int role = 0U; role < (unsigned int)DAK_CURSOR_ROLE_COUNT; ++role) {
+        if (system_cursors[role] != None &&
+            system_cursors[role] != system_cursors[DAK_CURSOR_ARROW]) {
+            XFreeCursor(display, system_cursors[role]);
+        }
+        system_cursors[role] = None;
+    }
+    if (system_cursors[DAK_CURSOR_ARROW] != None) {
+        XFreeCursor(display, system_cursors[DAK_CURSOR_ARROW]);
+        system_cursors[DAK_CURSOR_ARROW] = None;
+    }
+    remove_cursor_pid_file();
     XSync(display, False);
 }
 
@@ -611,68 +831,96 @@ int main(int argc, char **argv) {
     if (self_test) {
         cleanup();
         XCloseDisplay(display);
-        puts("DuckOS X11 compositor: window-manager selection, redirection and overlay startup passed.");
+        puts("DAK X11 cursor/compositor self-test passed.");
         return 0;
     }
 
+    resolve_cursor_paths();
+    dak_cursor_provider_defaults(&cursor_settings);
+    apply_cursor_theme();
+    write_cursor_pid_file();
+
     signal(SIGINT, stop_running);
     signal(SIGTERM, stop_running);
+    signal(SIGHUP, request_cursor_reload);
     repaint();
 
     while (running) {
-        XEvent event;
-        XNextEvent(display, &event);
-        if (event.type == MapRequest) {
-            manage(event.xmaprequest.window);
-            repaint();
-        } else if (event.type == ConfigureRequest) {
-            configure_client(&event.xconfigurerequest);
-            repaint();
-        } else if (event.type == DestroyNotify) {
-            unmanage(event.xdestroywindow.window, true);
-            repaint();
-        } else if (event.type == UnmapNotify) {
-            Client *client = find_client(event.xunmap.window);
-            if (client && event.xunmap.window == client->window &&
-                event.xunmap.event == client->frame) {
-                set_wm_state(client->window, IconicState);
+        if (reload_cursor_requested != 0) {
+            reload_cursor_requested = 0;
+            apply_cursor_theme();
+        }
+        if (XPending(display) == 0) {
+            struct pollfd descriptor = { ConnectionNumber(display), POLLIN, 0 };
+            const int ready = poll(&descriptor, 1, 250);
+            if (ready < 0 && errno != EINTR) {
+                fprintf(stderr, "DAK X11 compositor: input poll failed: %s\n",
+                        strerror(errno));
+                break;
             }
-            repaint();
-        } else if (event.type == Expose) {
-            Client *client = find_client(event.xexpose.window);
-            if (client && event.xexpose.count == 0) {
-                draw_frame(client);
-            }
-        } else if (event.type == ButtonPress) {
-            handle_button_press(&event.xbutton);
-            repaint();
-        } else if (event.type == ButtonRelease) {
-            Client *client = find_client(event.xbutton.window);
-            if (client) {
-                client->dragging = false;
-            }
-            XUngrabPointer(display, CurrentTime);
-            repaint();
-        } else if (event.type == MotionNotify) {
-            handle_motion(&event.xmotion);
-            repaint();
-        } else if (event.type == KeyPress) {
-            handle_key(&event.xkey);
-        } else if (event.type == PropertyNotify) {
-            Client *client = find_client(event.xproperty.window);
-            if (client && event.xproperty.atom == XA_WM_NAME) {
-                draw_frame(client);
+        }
+        while (running && XPending(display) > 0) {
+            XEvent event;
+            XNextEvent(display, &event);
+            if (event.type == MapRequest) {
+                manage(event.xmaprequest.window);
                 repaint();
+            } else if (event.type == ConfigureRequest) {
+                configure_client(&event.xconfigurerequest);
+                repaint();
+            } else if (event.type == DestroyNotify) {
+                unmanage(event.xdestroywindow.window, true);
+                repaint();
+            } else if (event.type == UnmapNotify) {
+                Client *client = find_client(event.xunmap.window);
+                if (client && client->window == event.xunmap.window &&
+                    event.xunmap.event == client->frame) {
+                    set_wm_state(client->window, IconicState);
+                }
+                repaint();
+            } else if (event.type == Expose) {
+                Client *client = find_client(event.xexpose.window);
+                if (client && event.xexpose.count == 0) {
+                    draw_frame(client);
+                }
+            } else if (event.type == EnterNotify) {
+                Client *client = find_client(event.xcrossing.window);
+                if (client != NULL && event.xcrossing.window == client->frame) {
+                    const dak_cursor_role role = event.xcrossing.y < TITLE_HEIGHT
+                        ? (event.xcrossing.x >= (int)client->width - 28
+                            ? DAK_CURSOR_LINK : DAK_CURSOR_MOVE)
+                        : DAK_CURSOR_ARROW;
+                    apply_cursor_to_window(client->frame, role);
+                }
+            } else if (event.type == ButtonPress) {
+                handle_button_press(&event.xbutton);
+                repaint();
+            } else if (event.type == ButtonRelease) {
+                Client *client = find_client(event.xbutton.window);
+                if (client) client->dragging = false;
+                XUngrabPointer(display, CurrentTime);
+                repaint();
+            } else if (event.type == MotionNotify) {
+                handle_motion(&event.xmotion);
+                repaint();
+            } else if (event.type == KeyPress) {
+                handle_key(&event.xkey);
+            } else if (event.type == PropertyNotify) {
+                Client *client = find_client(event.xproperty.window);
+                if (client && event.xproperty.atom == XA_WM_NAME) {
+                    draw_frame(client);
+                    repaint();
+                }
+            } else if (event.type == damage_event + XDamageNotify) {
+                XDamageNotifyEvent *damage = (XDamageNotifyEvent *)&event;
+                Client *client = find_client(damage->drawable);
+                if (client && client->damage) {
+                    XDamageSubtract(display, client->damage, None, None);
+                }
+                repaint();
+            } else if (event.type == MappingNotify) {
+                XRefreshKeyboardMapping(&event.xmapping);
             }
-        } else if (event.type == damage_event + XDamageNotify) {
-            XDamageNotifyEvent *damage = (XDamageNotifyEvent *)&event;
-            Client *client = find_client(damage->drawable);
-            if (client && client->damage) {
-                XDamageSubtract(display, client->damage, None, None);
-            }
-            repaint();
-        } else if (event.type == MappingNotify) {
-            XRefreshKeyboardMapping(&event.xmapping);
         }
     }
 

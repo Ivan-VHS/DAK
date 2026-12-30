@@ -47,3 +47,22 @@ The contract is freestanding and does not bring Qt, Wayland or GPU libraries int
 ## Platform boundary
 
 The live X11 path is a working host-backed desktop session, not a kernel-native desktop. The current kernel still lacks process loading, VFS, scheduling, DRM/KMS, input routing and GPU drivers. The wlroots/EGL path is an independent preview requiring a host with a suitable libseat/DRM or nested backend; it is not enabled as the default login session and does not imply that the DuckOS kernel provides GPU acceleration.
+
+
+## DAK Nexus system cursor integration
+
+The shared cursor contract lives in `include/dak/desktop/cursor_provider.h` and
+is implemented by the C11 desktop core. The live X11 Mora session loads the
+selected Xcursor files, assigns the default cursor to the root/window surfaces,
+and re-reads `~/.config/dak/cursor.conf` on SIGHUP. The browser service and
+compositor service import `~/.config/dak/cursor.env`, while the Settings Center
+updates the user manager environment for newly started applications.
+
+The separate wlroots preview exposes the pointer seat and cursor-shape-v1
+protocol. Standard named shapes are mapped through the same DAK cursor provider
+and Xcursor theme IDs. Client-supplied custom cursor surfaces remain client
+owned by design.
+
+The live X11 path is the currently packaged session. The wlroots compositor
+continues to be a separate host-backed preview; neither path implies that the
+bring-up kernel's USB HID transport or GPU/DRM driver is complete.

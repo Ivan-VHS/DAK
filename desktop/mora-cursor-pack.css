@@ -1,0 +1,55 @@
+/* DAK cursor roles for the browser Mora surface.
+ * Deliberately use CSS cursor keywords rather than fixed SVG URLs: X11/Xcursor
+ * and Wayland cursor-shape-v1 must render the active system-wide DAK theme.
+ */
+html,
+body,
+#shell,
+.app-shell {
+  cursor: default;
+}
+
+a,
+button,
+[role="button"],
+[role="link"],
+summary,
+select,
+[tabindex]:not([tabindex="-1"]) {
+  cursor: pointer;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+textarea,
+[contenteditable="true"] {
+  cursor: text;
+}
+
+[aria-busy="true"],
+.is-loading,
+[data-cursor="busy"] {
+  cursor: progress;
+}
+
+:disabled,
+[aria-disabled="true"],
+[data-cursor="forbidden"] {
+  cursor: not-allowed;
+}
+
+[data-cursor="move"] { cursor: move; }
+[data-cursor="grab"] { cursor: grab; }
+[data-cursor="grabbing"] { cursor: grabbing; }
+[data-cursor="crosshair"] { cursor: crosshair; }
+[data-cursor="resize-horizontal"] { cursor: ew-resize; }
+[data-cursor="resize-vertical"] { cursor: ns-resize; }
+[data-cursor="resize-diagonal"] { cursor: nwse-resize; }
+[data-cursor="help"] { cursor: help; }
+
+@media (prefers-reduced-motion: reduce) {
+  [aria-busy="true"],
+  .is-loading,
+  [data-cursor="busy"] {
+    cursor: progress;
+  }
+}

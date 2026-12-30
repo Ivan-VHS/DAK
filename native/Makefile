@@ -5,7 +5,7 @@ PYTHON ?= python3
 CC = clang
 LD = ld.lld
 SESSION_CFLAGS := -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-X11_MODULES := x11 xcomposite xdamage xrender xfixes xext
+X11_MODULES := x11 xcomposite xdamage xrender xfixes xext xcursor
 X11_CFLAGS := $(shell pkg-config --cflags $(X11_MODULES) 2>/dev/null)
 X11_LIBS := $(shell pkg-config --libs $(X11_MODULES) 2>/dev/null)
 
@@ -52,10 +52,10 @@ shell:
 # The live desktop currently uses the tested X11 backend. The wlroots path
 # remains a separate bring-up target until DuckOS supplies DRM/KMS and seat I/O.
 x11-compositor:
-	@test -n "$(X11_LIBS)" || { echo "x11-compositor: install pkg-config and X11 Composite/Damage/Render/Fixes development packages" >&2; exit 1; }
+	@test -n "$(X11_LIBS)" || { echo "x11-compositor: install X11 Composite/Damage/Render/Fixes and Xcursor development packages" >&2; exit 1; }
 	mkdir -p $(BUILD)
-	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow $(X11_CFLAGS) \
-		native/mora-x11.c foundation/mora_window_constraints.c -o $(BUILD)/duckos-mora-x11 $(X11_LIBS)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -I../include $(X11_CFLAGS) \
+		mora-x11.c desktop/cursor_provider.c -o $(BUILD)/duckos-mora-x11 $(X11_LIBS)
 
 session:
 	mkdir -p $(BUILD)

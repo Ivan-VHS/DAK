@@ -52,9 +52,12 @@
 #include <QTextBrowser>
 #include <QWidget>
 #include <QPushButton>
+#include <QMenu>
+#include <QAction>
+#include <QSystemTrayIcon>
+#include "reaper_policy.h"
 #include "settings_center.h"
-#include "rcc_center.h"
-#include "rcc_usage_journal.h"
+#include "cursor_theme.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1630,7 +1633,10 @@ private:
         settings->setToolTip(settings->accessibleName());
         settings->setFixedSize(48, 48);
         layout->addWidget(settings);
-        QObject::connect(settings, &QPushButton::clicked, this, [this]() { openAppWindow("workspace"); });
+        QObject::connect(settings, &QPushButton::clicked, this, [this]() {
+            SettingsCenterDialog dialog(this);
+            dialog.exec();
+        });
 
         powerButton_ = new QPushButton("⏻");
         auto* power = powerButton_;
@@ -2040,6 +2046,14 @@ int main(int argc, char* argv[])
     QApplication application(argc, argv);
     QApplication::setApplicationName("DAK Desktop");
     QApplication::setOrganizationName("Ivan-VHS");
+
+    QSettings cursorPreferences("Ivan-VHS", "DAK Mora");
+    const QString cursorProfile = cursorPreferences.value(
+        QStringLiteral("SettingsCenter/activeProfile"), QStringLiteral("work")).toString();
+    const QString cursorPrefix = QStringLiteral("SettingsCenter/profiles/") + cursorProfile + QLatin1Char('/');
+    dak::mora::applyCursorTheme(
+        cursorPreferences.value(cursorPrefix + QStringLiteral("input.pointerTheme"), QStringLiteral("Nexus")).toString(),
+        cursorPreferences.value(cursorPrefix + QStringLiteral("input.pointerSize"), 24).toInt());
 
     const int duckFontsLoaded = loadDuckFoundryFonts();
     if (duckFontsLoaded > 0) {
