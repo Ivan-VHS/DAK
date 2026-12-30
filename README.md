@@ -172,7 +172,8 @@ These commands build and test the configured native foundation targets; they do 
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
 - [Kernel authority and boot audit](docs/DAK_KERNEL_ARCHITECTURE_V2.md#capability-and-resource-authority)
-- [Mora desktop](docs/DAK_DESKTOP.md)
+- [MORA desktop](docs/DAK_DESKTOP.md)
+- [Mora complete visual surface standard](docs/MORA_VISUAL_SURFACE_COMPLETENESS_V1.md) — catalogue, windows, settings, file workbench and system-app panels.
 - [Native desktop qualification](docs/NATIVE_DESKTOP_QUALIFICATION.md) — real windows, Per-Monitor-V2 DPI and multi-monitor checks.
 - [DAK + DAK ANTHEM system completion program](docs/DAK_AND_DAK_ANTHEM_SYSTEM_COMPLETION_V1.md)
 - [DAK ANTHEM native mobile OS](mobile-os/README.md)

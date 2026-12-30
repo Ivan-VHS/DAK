@@ -1,0 +1,416 @@
+/* Mora Application Surfaces v1
+ * Completes the shared visual layer for catalogue, windows, settings,
+ * file workbench, quick settings and built-in system-app panels.
+ * Presentation only: existing actions and host capability boundaries stay intact.
+ */
+#shell {
+  --surface-page:#050505; --surface-panel:#101010; --surface-raised:#181818;
+  --surface-raised-hi:#222222; --surface-text:#FFFFFF; --surface-secondary:#E5E5E5;
+  --surface-muted:#A6A6A6; --surface-dim:#777777; --surface-edge:#353535;
+  --surface-edge-strong:#5A5A5A; --surface-signal:#FFE600;
+  --surface-signal-soft:rgba(255,230,0,.12); --surface-on-signal:#050505;
+  --surface-shadow:0 28px 72px rgba(0,0,0,.44);
+  --surface-radius-window:22px; --surface-radius-card:16px; --surface-radius-control:10px;
+  color:var(--surface-text); color-scheme:dark;
+  font-family:"Segoe UI Variable","Segoe UI","Noto Sans",sans-serif;
+}
+#shell[data-theme="light"] {
+  --surface-page:#F4F4F1; --surface-panel:#FFFFFF; --surface-raised:#ECECE8;
+  --surface-raised-hi:#E3E3DE; --surface-text:#080808; --surface-secondary:#262626;
+  --surface-muted:#585858; --surface-dim:#737373; --surface-edge:#D0D0CB;
+  --surface-edge-strong:#A8A8A0; --surface-signal:#D6B900;
+  --surface-signal-soft:rgba(214,185,0,.14); --surface-on-signal:#080808;
+  --surface-shadow:0 22px 54px rgba(0,0,0,.12); color-scheme:light;
+}
+#shell [hidden] { display:none !important; }
+#shell.app-shell {
+  color:var(--surface-text); background:var(--surface-page);
+  border:1px solid var(--surface-edge); border-radius:22px;
+  box-shadow:var(--surface-shadow),inset 0 1px rgba(255,255,255,.045);
+}
+#shell .topbar {
+  color:var(--surface-text); background:linear-gradient(180deg,var(--surface-raised),var(--surface-panel));
+  border-bottom:1px solid var(--surface-edge); box-shadow:inset 0 1px rgba(255,255,255,.045);
+}
+#shell .brand,#shell .brand-channel,#shell .top-context,#shell .top-context strong,
+#shell .icon-button,#shell .user-chip,#shell .user-label strong { color:var(--surface-text); }
+#shell .brand-mark {
+  color:var(--surface-signal); background:var(--surface-panel);
+  border:1px solid var(--surface-signal); box-shadow:none;
+}
+#shell .brand-mark svg [stroke] { stroke:var(--surface-signal); }
+#shell .brand-channel,#shell kbd {
+  color:var(--surface-muted); background:var(--surface-raised); border:1px solid var(--surface-edge);
+}
+#shell .context-dot,#shell .notification-dot { background:var(--surface-signal); box-shadow:none; }
+#shell .icon-button,#shell .user-chip,#shell .quiet-button,#shell .more-button {
+  color:var(--surface-text); background:var(--surface-raised); border:1px solid var(--surface-edge);
+  border-radius:10px;
+}
+#shell .icon-button:hover,#shell .user-chip:hover,#shell .quiet-button:hover,#shell .more-button:hover {
+  color:var(--surface-signal); background:var(--surface-raised-hi); border-color:var(--surface-signal);
+}
+#shell .sidebar { background:var(--surface-panel); border-right:1px solid var(--surface-edge); box-shadow:none; }
+#shell .sidebar-heading,#shell .sidebar-footer small,#shell .project-item small,
+#shell .nav-key,#shell .external-mark { color:var(--surface-muted); }
+#shell .nav-item,#shell .project-item {
+  color:var(--surface-secondary); border:1px solid transparent; border-radius:10px;
+  transition:background 150ms ease,border-color 150ms ease,color 150ms ease;
+}
+#shell .nav-item:hover,#shell .project-item:hover {
+  color:var(--surface-text); border-color:var(--surface-edge); background:var(--surface-raised); transform:none;
+}
+#shell .nav-item.active,#shell .project-item.active {
+  color:var(--surface-signal); border-color:rgba(255,230,0,.32);
+  background:var(--surface-signal-soft); box-shadow:inset 3px 0 var(--surface-signal);
+}
+#shell .nav-item.active .nav-icon,#shell .project-item.active .project-glyph,
+#shell .nav-icon,#shell .nav-count,#shell .section-kicker,#shell .eyebrow {
+  color:var(--surface-signal);
+}
+#shell .project-glyph {
+  color:var(--surface-signal); background:var(--surface-raised);
+  border:1px solid var(--surface-edge); box-shadow:none;
+}
+#shell .workspace { color:var(--surface-text); background:var(--surface-page); }
+#shell .welcome-copy h1,#shell .welcome-copy h1 span,#shell .section-heading h2,
+#shell .panel-heading h3,#shell .mora-catalog-copy h2 { color:var(--surface-text); text-shadow:none; }
+#shell .welcome-copy h1 span,#shell .eyebrow,#shell .section-kicker,#shell .mora-kicker,
+#shell .mora-app-card-foot b { color:var(--surface-signal); }
+#shell .welcome-copy p,#shell .panel-heading small,#shell .panel-footnote,
+#shell .metric-bottom small,#shell .file-meta small,#shell .file-size,
+#shell .notification-row small,#shell .network-values small,#shell .mora-catalog-copy p,
+#shell .mora-results-count,#shell .mora-catalog-foot { color:var(--surface-muted); }
+#shell .hero-orb { background:radial-gradient(circle,#1C1C1C 0 28%,#0B0B0B 29% 61%,transparent 62%); box-shadow:none; }
+#shell .orb-ring,#shell .ring-back,#shell .ring-front { border-color:rgba(255,230,0,.45); box-shadow:none; }
+#shell .orb-core { background:#111; border:1px solid var(--surface-signal); box-shadow:inset 0 0 0 8px #181818; }
+#shell .orb-glint,#shell .label-pulse { background:var(--surface-signal); box-shadow:none; }
+#shell .orb-caption,#shell .orb-label { color:var(--surface-text); }
+#shell .metric-card,#shell .surface,#shell .quick-control,#shell .files-panel,
+#shell .network-panel,#shell .notifications-panel,#shell .mora-catalog-panel {
+  color:var(--surface-text);
+  background:linear-gradient(180deg,var(--surface-raised),var(--surface-panel));
+  border:1px solid var(--surface-edge); border-radius:var(--surface-radius-card);
+  box-shadow:inset 0 1px rgba(255,255,255,.035); backdrop-filter:none;
+}
+#shell .metric-card:hover,#shell .surface:hover { border-color:var(--surface-edge-strong); transform:none; }
+#shell .metric-icon,#shell .panel-icon,#shell .quick-symbol,#shell .file-icon {
+  color:var(--surface-signal); background:#242424; border:1px solid #3A3A3A; border-radius:10px;
+}
+#shell .metric-icon.green,#shell .metric-icon.violet,#shell .metric-icon.blue,
+#shell .metric-icon.amber,#shell .folder-blue,#shell .folder-purple,#shell .folder-cyan {
+  color:var(--surface-signal); background:#242424;
+}
+#shell .metric-number,#shell .network-values strong { color:var(--surface-text); }
+#shell .mini-track,#shell .mini-track i,#shell .violet-track i,
+#shell .green-track i,#shell .amber-track i { background:#343434; }
+#shell .mini-track i,#shell .violet-track i,#shell .green-track i,#shell .amber-track i {
+  background:var(--surface-signal);
+}
+#shell .file-row,#shell .notification-row { color:var(--surface-text); border-color:var(--surface-edge); }
+#shell .file-row:hover,#shell .notification-row:hover {
+  background:var(--surface-raised); border-color:var(--surface-edge-strong);
+}
+#shell .file-meta strong,#shell .notification-row strong { color:var(--surface-text); }
+#shell .file-type,#shell .notice-icon {
+  color:var(--surface-signal); background:var(--surface-raised-hi); border:1px solid var(--surface-edge);
+}
+#shell .notice-icon.success,#shell .notice-icon.blue,#shell .notice-icon.amber {
+  color:var(--surface-signal); background:var(--surface-raised); border-color:var(--surface-edge);
+}
+#shell .quick-control { color:var(--surface-text); border:1px solid var(--surface-edge); }
+#shell .quick-control.selected { border-color:var(--surface-signal); background:var(--surface-signal-soft); }
+#shell .quick-control.selected .quick-symbol {
+  color:var(--surface-on-signal); background:var(--surface-signal);
+}
+#shell .primary-button,#shell .dialog-ok,#shell .mora-filter-group button.is-active,
+#shell .mora-workspaces button.is-active {
+  color:var(--surface-on-signal); background:var(--surface-signal); border-color:var(--surface-signal); box-shadow:none;
+}
+#shell .primary-button:hover,#shell .dialog-ok:hover { color:#050505; background:#FFF176; border-color:#FFF176; }
+#shell .text-button,#shell .quiet-button,#shell .more-button,
+#shell .mora-shell-tools > button,#shell .mora-filter-group button,#shell .mora-workspaces button {
+  color:var(--surface-secondary); background:var(--surface-raised); border:1px solid var(--surface-edge);
+}
+#shell .mora-catalog-panel { padding:clamp(20px,2.4vw,34px); margin-block:26px; }
+#shell .mora-catalog-head {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:24px;
+}
+#shell .mora-catalog-copy h2 { margin:8px 0; font-size:clamp(24px,2.5vw,36px); letter-spacing:-.045em; }
+#shell .mora-catalog-copy p { max-width:760px; line-height:1.65; }
+#shell .mora-catalog-counts { display:flex; flex-wrap:wrap; gap:8px; }
+#shell .mora-catalog-counts span {
+  min-width:104px; padding:10px 12px; color:var(--surface-muted);
+  background:var(--surface-raised); border:1px solid var(--surface-edge); border-radius:10px;
+}
+#shell .mora-catalog-counts b {
+  display:block; color:var(--surface-signal); font:700 20px "Cascadia Mono",Consolas,monospace;
+}
+#shell .mora-shell-tools,#shell .mora-catalog-bar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:9px;
+}
+#shell .mora-shell-tools { margin-block:22px 14px; }
+#shell .mora-shell-tools > button,#shell .mora-workspaces button,#shell .mora-filter-group button {
+  min-height:40px; padding:8px 12px; border-radius:var(--surface-radius-control); font-size:12px; font-weight:650;
+}
+#shell .mora-shell-tools > button > span { color:var(--surface-signal); }
+#shell .mora-shell-tools > button:hover,#shell .mora-filter-group button:hover,
+#shell .mora-workspaces button:hover { color:var(--surface-signal); border-color:var(--surface-signal); background:var(--surface-raised-hi); }
+#shell .mora-workspaces { display:flex; gap:6px; margin-left:auto; }
+#shell .mora-tray-panel {
+  display:grid; gap:14px; padding:18px; margin:12px 0 20px; color:var(--surface-text);
+  background:var(--surface-raised); border:1px solid var(--surface-edge-strong); border-radius:14px;
+}
+#shell .mora-tray-panel[hidden] { display:none !important; }
+#shell .mora-tray-panel > div:first-child { display:grid; gap:5px; }
+#shell .mora-tray-panel strong { font-size:14px; }
+#shell .mora-tray-panel small { color:var(--surface-muted); line-height:1.5; }
+#shell .mora-tray-toggles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+#shell .mora-tray-toggles button {
+  min-height:48px; display:flex; align-items:center; gap:9px; padding:10px 12px;
+  color:var(--surface-secondary); background:var(--surface-panel);
+  border:1px solid var(--surface-edge); border-radius:11px;
+}
+#shell .mora-tray-toggles button[aria-pressed="true"] {
+  color:var(--surface-text); border-color:var(--surface-signal); background:var(--surface-signal-soft);
+}
+#shell .mora-tray-toggles button span,#shell .mora-tray-toggles button b { color:var(--surface-signal); }
+#shell .mora-catalog-bar { justify-content:space-between; margin-block:18px; }
+#shell .mora-filter-group { display:flex; flex-wrap:wrap; gap:7px; }
+#shell .mora-catalog-search,#shell .fm-search {
+  min-height:44px; display:flex; flex:1 1 280px; align-items:center; gap:10px; padding:0 12px;
+  color:var(--surface-signal); background:var(--surface-panel);
+  border:1px solid var(--surface-edge); border-radius:11px;
+}
+#shell .mora-catalog-search input,#shell .fm-search input {
+  min-width:0; width:100%; color:var(--surface-text); background:transparent; border:0; outline:0;
+}
+#shell .mora-catalog-search input::placeholder,#shell .fm-search input::placeholder { color:var(--surface-dim); }
+#shell .mora-results-count { font:10px "Cascadia Mono",Consolas,monospace; }
+#shell .mora-app-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+#shell .mora-app-grid[data-snap-mode="compact"] { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#shell .mora-app-grid[data-snap-mode="two"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#shell .mora-app-card {
+  min-width:0; min-height:170px; display:flex; flex-direction:column; gap:12px; padding:16px;
+  color:var(--surface-text); text-align:left;
+  background:linear-gradient(180deg,var(--surface-raised),var(--surface-panel));
+  border:1px solid var(--surface-edge); border-radius:14px;
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+  transition:border-color 150ms ease,background 150ms ease,transform 150ms ease;
+}
+#shell .mora-app-card:hover,#shell .mora-app-card:focus-visible {
+  color:var(--surface-text); background:var(--surface-raised-hi);
+  border-color:var(--surface-signal); transform:translateY(-2px);
+}
+#shell .mora-app-icon {
+  width:38px; height:38px; display:grid; place-items:center;
+  color:var(--surface-on-signal); background:var(--surface-signal);
+  border:1px solid var(--surface-signal); border-radius:11px; font-weight:800;
+}
+#shell .mora-app-type,#shell .mora-app-card-foot span:last-child {
+  color:var(--surface-muted); font:9px "Cascadia Mono",Consolas,monospace;
+  letter-spacing:.08em; text-transform:uppercase;
+}
+#shell .mora-app-card h3 { margin:0; color:var(--surface-text); font-size:16px; letter-spacing:-.02em; }
+#shell .mora-app-card p { margin:0; color:var(--surface-muted); font-size:12px; line-height:1.55; }
+#shell .mora-empty-state {
+  grid-column:1 / -1; padding:28px; color:var(--surface-muted); text-align:center;
+  background:var(--surface-raised); border:1px dashed var(--surface-edge-strong); border-radius:14px;
+}
+#shell .mora-catalog-foot {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding-top:16px; margin-top:18px;
+  border-top:1px solid var(--surface-edge); font-size:10px;
+}
+#shell .mora-catalog-foot i { background:var(--surface-signal); }
+#shell .mora-detail-dialog,#shell .command-dialog {
+  width:min(900px,calc(100vw - 28px)); max-width:900px; max-height:min(84vh,900px);
+  padding:0; overflow:auto; color:var(--surface-text); background:var(--surface-panel);
+  border:1px solid var(--surface-edge-strong); border-radius:var(--surface-radius-window);
+  box-shadow:var(--surface-shadow);
+}
+#shell .mora-detail-dialog::backdrop,#shell .command-dialog::backdrop,#shell .app-dialog::backdrop {
+  background:rgba(0,0,0,.76); backdrop-filter:blur(12px);
+}
+#shell .mora-dialog-frame { overflow:hidden; background:var(--surface-panel); border-radius:inherit; }
+#shell .mora-dialog-head {
+  position:sticky; top:0; z-index:1; display:grid; grid-template-columns:42px minmax(0,1fr) 44px;
+  gap:12px; align-items:center; padding:16px 18px;
+  background:var(--surface-raised); border-bottom:1px solid var(--surface-edge);
+}
+#shell .mora-dialog-mark {
+  display:grid; width:40px; height:40px; place-items:center; color:var(--surface-on-signal);
+  background:var(--surface-signal); border-radius:11px; font-weight:800;
+}
+#shell .mora-dialog-heading > span { color:var(--surface-signal); font:9px "Cascadia Mono",Consolas,monospace; letter-spacing:.14em; }
+#shell .mora-dialog-heading h2 { margin:3px 0 0; color:var(--surface-text); font-size:20px; }
+#shell .mora-dialog-close {
+  width:42px; height:42px; color:var(--surface-text); background:var(--surface-panel);
+  border:1px solid var(--surface-edge); border-radius:10px; font-size:24px;
+}
+#shell .mora-dialog-close:hover { color:var(--surface-on-signal); background:var(--surface-signal); border-color:var(--surface-signal); }
+#shell .mora-detail-body { display:grid; gap:14px; padding:22px; color:var(--surface-text); }
+#shell .mora-detail-description,#shell .mora-detail-notice { color:var(--surface-muted); line-height:1.65; }
+#shell .mora-detail-meta span,#shell .mora-route-label { color:var(--surface-signal); }
+#shell .mora-route-list button {
+  min-height:44px; padding:10px 12px; color:var(--surface-text); text-align:left;
+  background:var(--surface-raised); border:1px solid var(--surface-edge); border-radius:10px;
+}
+#shell .mora-route-list button:hover,#shell .mora-route-list button.is-active {
+  color:var(--surface-signal); border-color:var(--surface-signal); background:var(--surface-signal-soft);
+}
+#shell .mora-window-strip { border-top:1px solid var(--surface-edge); background:var(--surface-panel); }
+#shell .app-dialog,#shell .file-workbench,#shell .command-dialog {
+  color:var(--surface-text); background:var(--surface-panel); border:1px solid var(--surface-edge-strong);
+  border-radius:var(--surface-radius-window); box-shadow:var(--surface-shadow);
+}
+#shell .dialog-top,#shell .command-head,#shell .fm-menu-bar,#shell .fm-toolbar {
+  color:var(--surface-text); background:var(--surface-raised); border-bottom:1px solid var(--surface-edge);
+}
+#shell .dialog-body,#shell .dialog-body p,#shell .command-label { color:var(--surface-text); }
+#shell .dialog-note {
+  color:var(--surface-muted); background:var(--surface-raised);
+  border:1px solid var(--surface-edge); border-radius:12px;
+}
+#shell .command-head input { color:var(--surface-text); background:transparent; }
+#shell .command-results button {
+  color:var(--surface-text); background:var(--surface-panel); border-bottom:1px solid var(--surface-edge);
+}
+#shell .command-results button:hover,#shell .command-results button:focus-visible {
+  color:var(--surface-signal); background:var(--surface-raised);
+}
+#shell .file-workbench { overflow:hidden; border-radius:0 0 20px 20px; }
+#shell .fm-menu-bar { display:flex; flex-wrap:wrap; gap:4px; padding:8px 12px; }
+#shell .fm-menu summary,#shell .fm-menu-panel button { color:var(--surface-secondary); background:transparent; }
+#shell .fm-menu[open] summary,#shell .fm-menu summary:hover,#shell .fm-menu-panel button:hover { color:var(--surface-signal); }
+#shell .fm-menu-panel {
+  color:var(--surface-text); background:var(--surface-raised);
+  border:1px solid var(--surface-edge-strong); border-radius:10px; box-shadow:var(--surface-shadow);
+}
+#shell .fm-toolbar,#shell .fm-content { display:grid; gap:12px; }
+#shell .fm-content { grid-template-columns:minmax(0,1fr) minmax(220px,280px); min-height:300px; padding:14px; }
+#shell .fm-browser,#shell .fm-inspector {
+  min-width:0; color:var(--surface-text); background:var(--surface-raised);
+  border:1px solid var(--surface-edge); border-radius:12px;
+}
+#shell .fm-list-head { color:var(--surface-muted); background:var(--surface-panel); border-bottom:1px solid var(--surface-edge); }
+#shell .fm-file-list { color:var(--surface-text); }
+#shell .fm-empty { color:var(--surface-muted); }
+#shell .fm-inspector { padding:16px; }
+#shell .fm-inspector-icon { color:var(--surface-signal); }
+#shell .fm-footer {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding:12px 16px;
+  color:var(--surface-muted); background:var(--surface-panel); border-top:1px solid var(--surface-edge);
+}
+#shell input,#shell select,#shell textarea {
+  color:var(--surface-text); background:var(--surface-panel); border:1px solid var(--surface-edge);
+  border-radius:9px;
+}
+#shell input::placeholder,#shell textarea::placeholder { color:var(--surface-dim); }
+#shell input:focus-visible,#shell select:focus-visible,#shell textarea:focus-visible,
+#shell button:focus-visible,#shell a:focus-visible,#shell [tabindex]:focus-visible {
+  outline:2px solid var(--surface-signal); outline-offset:3px; box-shadow:none;
+}
+#shell .dock {
+  background:rgba(12,12,12,.96); border:1px solid var(--surface-edge-strong);
+  box-shadow:0 12px 36px rgba(0,0,0,.38); backdrop-filter:blur(16px);
+}
+#shell .dock-app,#shell .dock-home {
+  color:var(--surface-text); background:var(--surface-raised); border:1px solid var(--surface-edge);
+}
+#shell .dock-app:hover,#shell .dock-app.selected,#shell .dock-home {
+  color:var(--surface-on-signal); background:var(--surface-signal); border-color:var(--surface-signal);
+}
+#shell .toast,#shell .mora-toast {
+  color:var(--surface-text); background:var(--surface-raised); border:1px solid var(--surface-edge-strong);
+  border-left:3px solid var(--surface-signal); box-shadow:var(--surface-shadow);
+}
+#shell .network-chart [stroke] { stroke:var(--surface-signal) !important; }
+#shell .network-chart [fill] { fill:var(--surface-signal) !important; }
+
+/* Built-in system-app overlays and settings. */
+.mora-system-overlay { background:rgba(0,0,0,.82); backdrop-filter:blur(14px); }
+.mora-system-window {
+  color:#FFFFFF; background:linear-gradient(180deg,#151515,#080808);
+  border:1px solid #5A5A5A; border-radius:22px;
+  box-shadow:0 34px 100px rgba(0,0,0,.72),inset 0 1px rgba(255,255,255,.05);
+}
+.mora-system-head { background:#101010; border-bottom:1px solid #353535; }
+.mora-system-brand,.mora-system-app-heading h1,.mora-system-app-copy h3,
+.mora-workspace-card h3,.mora-system-section h3,.mora-setting-row strong { color:#FFFFFF; }
+.mora-system-mark,.mora-system-app-icon {
+  color:#050505; background:#FFE600; border:1px solid #FFE600; box-shadow:none;
+}
+.mora-system-kicker,.mora-system-brand i,.mora-system-terminal-command { color:#FFE600; }
+.mora-system-app-heading p,.mora-system-foot,.mora-system-toolbar p,.mora-system-app-copy p,
+.mora-system-metric span,.mora-system-metric small,.mora-setting-row small { color:#A6A6A6; }
+.mora-system-close,.mora-system-icon-button,.mora-system-button.secondary {
+  color:#FFFFFF; background:#202020; border:1px solid #414141;
+}
+.mora-system-close:hover,.mora-system-icon-button:hover,.mora-system-button.secondary:hover {
+  color:#FFE600; border-color:#FFE600;
+}
+.mora-system-status,.mora-system-chip {
+  color:#FFE600; background:rgba(255,230,0,.08); border-color:rgba(255,230,0,.34);
+}
+.mora-system-app-card,.mora-cloud-card,.mora-workspace-card,.mora-system-metric {
+  color:#FFFFFF; background:#151515; border:1px solid #353535;
+  border-radius:14px; box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.mora-system-app-card:hover,.mora-cloud-card:hover,.mora-workspace-card:hover {
+  border-color:#FFE600; background:#202020;
+}
+.mora-system-button:not(.secondary) { color:#050505; background:#FFE600; border:1px solid #FFE600; }
+.mora-system-button:not(.secondary):hover { background:#FFF176; border-color:#FFF176; }
+.mora-system-notice {
+  color:#FFFFFF; background:#191919; border:1px solid #383838; border-radius:12px;
+}
+.mora-system-notice.warning { border-left:3px solid #FFE600; }
+.mora-terminal { color:#FFFFFF; background:#050505; border:1px solid #3B3B3B; border-radius:12px; }
+.mora-terminal-bar { background:#151515; border-bottom:1px solid #353535; }
+.mora-terminal-bar span,.mora-terminal-command { color:#FFE600; }
+.mora-terminal-output { color:#E5E5E5; }
+.mora-terminal-form input,.mora-system-inline-form input {
+  color:#FFFFFF; background:#090909; border:1px solid #414141;
+}
+.mora-workspace-card.active { border-color:#FFE600; background:rgba(255,230,0,.08); }
+.mora-workspace-orbit { border-color:rgba(255,230,0,.5); }
+.mora-system-metric strong,.mora-system-inline-status { color:#FFE600; }
+.mora-file-pickers input,.mora-file-pickers label { color:#FFFFFF; }
+.mora-file-table-wrap { overflow:auto; border:1px solid #353535; border-radius:12px; }
+.mora-file-table { color:#FFFFFF; background:#101010; }
+.mora-file-table th { color:#FFE600; background:#1A1A1A; }
+.mora-file-table td { border-color:#353535; }
+.mora-image-card { background:#101010; border:1px solid #353535; border-radius:12px; overflow:hidden; }
+.mora-image-card figcaption { color:#A6A6A6; }
+.mora-settings-list { background:#101010; border:1px solid #353535; border-radius:14px; overflow:hidden; }
+.mora-setting-row { padding:14px 16px; border-bottom:1px solid #353535; }
+.mora-setting-row:last-child { border-bottom:0; }
+.mora-setting-row input[type="checkbox"],.mora-setting-row input[type="range"] { accent-color:#FFE600; }
+.mora-system-window :focus-visible { outline:2px solid #FFE600; outline-offset:3px; }
+@media (max-width:1100px) {
+  #shell .mora-app-grid,#shell .mora-app-grid[data-snap-mode="compact"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #shell .mora-tray-toggles { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:760px) {
+  #shell.app-shell { width:100%; min-height:100vh; border-radius:0; border-inline:0; }
+  #shell .mora-catalog-head { grid-template-columns:1fr; }
+  #shell .mora-catalog-bar { align-items:stretch; }
+  #shell .mora-app-grid,#shell .mora-app-grid[data-snap-mode="compact"],
+  #shell .mora-app-grid[data-snap-mode="two"] { grid-template-columns:1fr; }
+  #shell .fm-content { grid-template-columns:1fr; }
+  #shell .mora-workspaces { margin-left:0; }
+  .mora-system-window { width:100%; min-height:0; border-radius:16px; }
+  .mora-system-head { grid-template-columns:1fr 42px; gap:10px; padding:14px; }
+  .mora-system-brand { grid-column:1 / -1; }
+  .mora-system-app-heading { min-width:0; }
+  .mora-system-content { padding:16px; }
+  .mora-system-app-grid { grid-template-columns:1fr; }
+  .mora-system-foot { flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #shell *,#shell *::before,#shell *::after,
+  .mora-system-window *,.mora-system-window *::before,.mora-system-window *::after {
+    animation-duration:.01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important; scroll-behavior:auto !important;
+  }
+}
