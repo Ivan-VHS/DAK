@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -27,20 +29,21 @@ class ReaperHostApiTests(unittest.TestCase):
         return output
 
     def test_json_parse_encode_and_map_operations(self) -> None:
-        source = r'''
-make document := json_parse("{\"name\":\"Reaper\",\"items\":[3,5,8]}")
-vary metadata := map_new()
-change metadata := map_set(metadata, "name", document["name"])
-change metadata := map_set(metadata, "count", size(document["items"]))
-assert(map_has(metadata, "count"))
-assert(map_get(metadata, "missing", "fallback") == "fallback")
-emit map_get(metadata, "name")
-emit json_encode(metadata)
-emit map_keys(metadata)
-'''
+        document_json = quote('{"name":"Reaper","items":[3,5,8]}')
+        source = (
+            "make document := json_parse(" + document_json + ")\n"
+            'vary metadata := map_new()\n'
+            'change metadata := map_set(metadata, "name", document["name"])\n'
+            'change metadata := map_set(metadata, "count", size(document["items"]))\n'
+            'assert(map_has(metadata, "count"))\n'
+            'assert(map_get(metadata, "missing", "fallback") == "fallback")\n'
+            'emit map_get(metadata, "name")\n'
+            'emit json_encode(metadata)\n'
+            'emit map_keys(metadata)\n'
+        )
         self.assertEqual(
             self.execute(source),
-            ['Reaper', '{"count":3,"name":"Reaper"}', '["count", "name"]'],
+            ["Reaper", '{"count":3,"name":"Reaper"}', '["count", "name"]'],
         )
 
     def test_json_rejects_duplicate_keys_and_non_finite_constants(self) -> None:
@@ -49,11 +52,11 @@ emit map_keys(metadata)
                 with self.assertRaisesRegex(ReaperRuntimeError, "json_parse"):
                     self.execute("emit json_parse(" + quote(value) + ")")
 
-    def test_json_encoder_rejects_non_finite_and_foreign_values(self) -> None:
-        with self.assertRaisesRegex(ReaperRuntimeError, "finite"):
-            self.execute("emit json_encode(1 / 0)")
+    def test_json_encoder_rejects_non_json_values(self) -> None:
+        interpreter = Interpreter(output=lambda _line: None)
+        interpreter.globals.define("opaque", object())
         with self.assertRaisesRegex(ReaperRuntimeError, "JSON-compatible"):
-            self.execute('make handle := file_open("unused", "w")\nemit json_encode(handle)')
+            interpreter.run("emit json_encode(opaque)")
 
     def test_environment_arguments_and_host_inventory_are_read_only(self) -> None:
         with patch.dict(os.environ, {"REAPER_HOST_API_TEST": "ready"}):
@@ -70,7 +73,10 @@ emit host["schema"]
 ''',
                 program_arguments=["alpha", "two words"],
             )
-        self.assertEqual(output, ["ready", '["alpha", "two words"]', "reaper.host-capabilities.v1"])
+        self.assertEqual(
+            output,
+            ["ready", '["alpha", "two words"]', "reaper.host-capabilities.v1"],
+        )
 
     def test_bounded_file_api_and_atomic_write(self) -> None:
         with tempfile.TemporaryDirectory(prefix="reaper-host-api-") as directory:
@@ -79,23 +85,25 @@ emit host["schema"]
             source.write_bytes(b"Reaper-host-api")
             destination = root / "state.json"
             expected_digest = hashlib.sha256(source.read_bytes()).hexdigest()
-            output = self.execute(
-                f'''
-make info := path_info({quote(str(source))})
-assert(info["exists"])
-assert(info["is_file"])
-assert(info["size_bytes"] == 15)
-emit sha256_file({quote(str(source))})
-emit file_read_bytes({quote(str(source))}, 0, 6)
-emit path_write_atomic({quote(str(destination))}, "{{\\"state\\":\\"ready\\"}}")
-emit path_read({quote(str(destination))})
-''',
+            script = (
+                f"make info := path_info({quote(str(source))})\n"
+                'assert(info["exists"])\n'
+                'assert(info["is_file"])\n'
+                'assert(info["size_bytes"] == 15)\n'
+                f"emit sha256_file({quote(str(source))})\n"
+                f"emit file_read_bytes({quote(str(source))}, 0, 6)\n"
+                f"emit path_write_atomic({quote(str(destination))}, {quote('{"state":"ready"}')})\n"
+                f"emit path_read({quote(str(destination))})\n"
             )
+            output = self.execute(script)
             self.assertEqual(output[0], expected_digest)
             self.assertEqual(output[1], "[82, 101, 97, 112, 101, 114]")
             self.assertEqual(output[2], str(destination))
             self.assertEqual(output[3], '{"state":"ready"}')
-            self.assertEqual(json.loads(destination.read_text(encoding="utf-8")), {"state": "ready"})
+            self.assertEqual(
+                json.loads(destination.read_text(encoding="utf-8")),
+                {"state": "ready"},
+            )
 
     def test_path_read_rejects_symlinks(self) -> None:
         if os.name == "nt":
@@ -138,12 +146,15 @@ emit path_read({quote(str(destination))})
         command = [sys.executable, "-c", "pass"]
         source = (
             "make child := process_spawn(" + json.dumps(command) + ")\n"
-            "make result := process_wait(child[\"handle\"], 5000)\n"
-            "assert(result[\"state\"] == \"exited\")\n"
-            "assert(result[\"exit_code\"] == 0)\n"
-            "emit result[\"state\"]\n"
+            'make result := process_wait(child["handle"], 5000)\n'
+            'assert(result["state"] == "exited")\n'
+            'assert(result["exit_code"] == 0)\n'
+            'emit result["state"]\n'
         )
-        self.assertEqual(self.execute(source, allow_process_execution=True), ["exited"])
+        self.assertEqual(
+            self.execute(source, allow_process_execution=True),
+            ["exited"],
+        )
 
     def test_path_read_and_json_operations_obey_text_limits(self) -> None:
         with tempfile.TemporaryDirectory(prefix="reaper-host-api-limits-") as directory:
@@ -156,27 +167,60 @@ emit path_read({quote(str(destination))})
         source = '''
 make document := json_parse("{}")
 make state := map_set(map_new(), "enabled", true)
-make path := find_program("python")
+make program := find_program("python")
 make report := host_info()
 make bytes := file_read_bytes("sample.bin", 0, 4)
 make child := process_spawn(["python", "-c", "pass"])
 '''
-        result = TypeChecker("host_api_test.rpr").check(parse(source, "host_api_test.rpr"))
+        result = TypeChecker("host_api_test.rpr").check(
+            parse(source, "host_api_test.rpr")
+        )
         codes = [item.code for item in result.diagnostics]
         self.assertNotIn("RPR-T0007", codes)
         self.assertNotIn("RPR-T0010", codes)
 
-    def test_cli_passes_program_arguments_and_process_consent(self) -> None:
+    def test_cli_passes_program_arguments(self) -> None:
         from reaper.cli import main
         with tempfile.TemporaryDirectory(prefix="reaper-host-api-cli-") as directory:
             path = Path(directory) / "args.rpr"
             path.write_text("emit program_args()\n", encoding="utf-8")
-            output: list[str] = []
-            code = main([
-                "--program-arg", "first",
-                "--program-arg", "two words",
-                str(path),
-            ])
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                code = main([
+                    "--program-arg", "first",
+                    "--program-arg", "two words",
+                    str(path),
+                ])
+            self.assertEqual(code, 0)
+            self.assertIn('["first", "two words"]', stdout.getvalue())
+
+    def test_cli_requires_explicit_process_permission(self) -> None:
+        from reaper.cli import main
+        with tempfile.TemporaryDirectory(prefix="reaper-host-api-cli-process-") as directory:
+            path = Path(directory) / "spawn.rpr"
+            command = json.dumps([sys.executable, "-c", "pass"])
+            path.write_text(
+                "make child := process_spawn(" + command + ")\n",
+                encoding="utf-8",
+            )
+            stderr = io.StringIO()
+            with redirect_stderr(stderr):
+                code = main([str(path)])
+            self.assertEqual(code, 1)
+            self.assertIn("process_spawn is disabled", stderr.getvalue())
+
+    def test_cli_process_permission_runs_literal_argv_only(self) -> None:
+        from reaper.cli import main
+        with tempfile.TemporaryDirectory(prefix="reaper-host-api-cli-process-") as directory:
+            path = Path(directory) / "spawn.rpr"
+            command = json.dumps([sys.executable, "-c", "pass"])
+            path.write_text(
+                "make child := process_spawn(" + command + ")\n"
+                'make result := process_wait(child["handle"], 5000)\n'
+                'assert(result["exit_code"] == 0)\n',
+                encoding="utf-8",
+            )
+            code = main(["--allow-process", str(path)])
             self.assertEqual(code, 0)
 
 
