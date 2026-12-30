@@ -45,3 +45,19 @@ python agent/offline_rag.py ask --model <local-model-id> --question "What does t
 ~~~
 
 Answers include the exact retrieved file and line spans. A local model is required for `ask`; `index` and `search` work without loading a model.
+
+
+## Offline model manager and hardware inventory
+
+`offline_model_manager.py` scans already-present GGUF files, calculates SHA-256 digests, prepares a review-only catalogue and reports local CPU/RAM/NVIDIA availability. It never downloads weights or packages, accepts a licence automatically or loads a model.
+
+~~~sh
+python agent/offline_model_manager.py hardware
+python agent/offline_model_manager.py scan --root ~/.local/share/dak/models --output agent/models/catalog.local.json
+~~~
+
+Review every model licence and set `license_accepted` to `true` only after review. Then verify the catalogue before inference:
+
+~~~sh
+python agent/offline_model_manager.py verify --catalog agent/models/catalog.local.json --root ~/.local/share/dak/models
+~~~
