@@ -3,6 +3,7 @@
 #include <QAbstractItemView>
 #include <QByteArray>
 #include <QDesktopServices>
+#include <QCloseEvent>
 #include <QDialog>
 #include <QDir>
 #include <QFile>
@@ -222,9 +223,32 @@ struct OfficeWorkspaceState {
     bool dirty[3] = {false, false, false};
 };
 
-QDialog *makeOfficeWindow(QWidget *parent)
+class OfficeDialog final : public QDialog {
+public:
+    explicit OfficeDialog(QWidget *parent) : QDialog(parent) {}
+
+    void setCloseGuard(std::function<bool()> guard)
+    {
+        closeGuard_ = std::move(guard);
+    }
+
+protected:
+    void closeEvent(QCloseEvent *event) override
+    {
+        if (closeGuard_ && !closeGuard_()) {
+            event->ignore();
+            return;
+        }
+        QDialog::closeEvent(event);
+    }
+
+private:
+    std::function<bool()> closeGuard_;
+};
+
+OfficeDialog *makeOfficeWindow(QWidget *parent)
 {
-    auto *dialog = new QDialog(parent);
+    auto *dialog = new OfficeDialog(parent);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle(QStringLiteral("Mora Office"));
     dialog->resize(1180, 790);
@@ -522,9 +546,13 @@ void open(const QString &repositoryRoot, QWidget *parent)
     auto *saveButton = new QPushButton(QStringLiteral("Save"), dialog);
     saveButton->setObjectName(QStringLiteral("officePrimary"));
     auto *saveAsButton = new QPushButton(QStringLiteral("Save as…"), dialog);
+    auto *addRowButton = new QPushButton(QStringLiteral("Add row"), dialog);
+    auto *addColumnButton = new QPushButton(QStringLiteral("Add column"), dialog);
     toolbar->addWidget(newButton);
     toolbar->addWidget(openButton);
     toolbar->addStretch(1);
+    toolbar->addWidget(addRowButton);
+    toolbar->addWidget(addColumnButton);
     toolbar->addWidget(saveAsButton);
     toolbar->addWidget(saveButton);
     layout->addLayout(toolbar);
@@ -607,6 +635,13 @@ void open(const QString &repositoryRoot, QWidget *parent)
         if (choice == QMessageBox::Save) return (*saveWorkspace)(index, false);
         return false;
     };
+
+    dialog->setCloseGuard([confirmDiscard]() {
+        for (int index = 0; index < 3; ++index) {
+            if (!confirmDiscard(index)) return false;
+        }
+        return true;
+    });
 
     const auto setDirty = [dialog, tabs, state]() {
         const int index = std::min(tabs->currentIndex(), 2);
@@ -702,6 +737,26 @@ void open(const QString &repositoryRoot, QWidget *parent)
         status->setText(QStringLiteral("Opened locally · %1").arg(QFileInfo(path).fileName()));
     };
 
+    QObject::connect(addRowButton, &QPushButton::clicked, dialog,
+                     [sheets, state, status]() {
+        if (sheets->rowCount() >= 100) {
+            status->setText(QStringLiteral("Maximum of 100 rows reached"));
+            return;
+        }
+        sheets->insertRow(sheets->rowCount());
+        state->dirty[1] = true;
+        status->setText(QStringLiteral("Workbook changed · local CSV draft"));
+    });
+    QObject::connect(addColumnButton, &QPushButton::clicked, dialog,
+                     [sheets, state, status]() {
+        if (sheets->columnCount() >= 100) {
+            status->setText(QStringLiteral("Maximum of 100 columns reached"));
+            return;
+        }
+        sheets->insertColumn(sheets->columnCount());
+        state->dirty[1] = true;
+        status->setText(QStringLiteral("Workbook changed · local CSV draft"));
+    });
     QObject::connect(openPdf, &QPushButton::clicked, dialog, [openWorkspace]() { openWorkspace(3); });
     QObject::connect(newButton, &QPushButton::clicked, dialog,
                      [dialog, tabs, writer, sheets, slides, status, state, confirmDiscard]() {
@@ -718,7 +773,7 @@ void open(const QString &repositoryRoot, QWidget *parent)
     QObject::connect(openButton, &QPushButton::clicked, dialog,
                      [tabs, confirmDiscard, openWorkspace]() {
         const int index = tabs->currentIndex();
-        if (index < 0 || index > 2 && index != 3) return;
+        if (index < 0 || (index > 2 && index != 3)) return;
         if (index <= 2 && !confirmDiscard(index)) return;
         openWorkspace(index);
     });
