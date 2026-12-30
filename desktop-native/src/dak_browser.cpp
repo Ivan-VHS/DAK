@@ -14,6 +14,7 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QHash>
+#include <QList>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -43,7 +44,6 @@
 
 #include <functional>
 #include <utility>
-#include <atomic>
 
 namespace {
 
@@ -182,29 +182,29 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;ba
 main{width:min(1180px,calc(100% - 52px));margin:5vh auto 54px;position:relative}
 .top{display:flex;align-items:center;justify-content:space-between;gap:18px}
 .brand{display:flex;align-items:center;gap:13px;font-weight:900;letter-spacing:-.045em;font-size:20px}
-.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#ffe45a,#ffd400);box-shadow:0 9px 25px #d6b40044;border:1px solid #17191d8;color:#17191d;font-size:23px}
+.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(140deg,#ffe45a,#ffd400);box-shadow:0 9px 25px #d6b40044;border:1px solid #ffffff88;color:#17191d;font-size:23px}
 .edition{font:11px ui-monospace,monospace;letter-spacing:.14em;color:#797d83}
 .hero{display:grid;grid-template-columns:1.03fr .97fr;gap:20px;align-items:stretch;margin-top:36px}
-.copy,.art,.search,.feature{border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);box-shadow:0 18px 60px rgba(77,80,89,.10),inset 0 1px 0 #17191d;border-radius:26px}
+.copy,.art,.search,.feature{border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);box-shadow:0 18px 60px rgba(77,80,89,.10),inset 0 1px 0 #fff;border-radius:26px}
 .copy{padding:clamp(26px,4vw,48px);display:flex;flex-direction:column;justify-content:center}
 .kicker{font:800 10px ui-monospace,monospace;letter-spacing:.22em;color:#8b7200}
 h1{font-size:clamp(48px,7vw,84px);line-height:.94;letter-spacing:-.075em;margin:18px 0 17px}
 h1 span{background:linear-gradient(90deg,#ffd400,#ffe77a);padding:0 .08em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .lead{max-width:440px;color:var(--muted);font-size:16px;line-height:1.65;margin:0}
-.search{display:flex;gap:10px;padding:9px;margin-top:26px;border-color:#d7c45e;background:#17191ddf5;box-shadow:0 14px 40px #b9a34c22}
+.search{display:flex;gap:10px;padding:9px;margin-top:26px;border-color:#d7c45e;background:#fffdf5;box-shadow:0 14px 40px #b9a34c22}
 .search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;padding:12px 13px}
 button{border:0;border-radius:14px;min-height:46px;padding:0 19px;background:var(--yellow);color:#17191d;font-weight:800;cursor:pointer;box-shadow:0 7px 18px #d7b50033;transition:transform .16s,filter .16s}
 button:hover{transform:translateY(-1px);filter:saturate(1.14)}
-.art{min-height:350px;position:relative;overflow:hidden;background:linear-gradient(145deg,#17191d9e8,#f5e7c7 42%,#d9e2f0);isolation:isolate}
+.art{min-height:350px;position:relative;overflow:hidden;background:linear-gradient(145deg,#fff9e8,#f5e7c7 42%,#d9e2f0);isolation:isolate}
 .sun{position:absolute;width:220px;height:220px;border-radius:50%;background:repeating-linear-gradient(0deg,#ffd400 0 13px,#f5be2d 14px 17px);top:35px;right:14%;box-shadow:0 0 75px #ffdb5a88}
 .skyline{position:absolute;left:0;right:0;bottom:0;height:54%;background:linear-gradient(180deg,#78879c,#3f4b60);clip-path:polygon(0 42%,9% 42%,9% 21%,16% 21%,16% 54%,24% 54%,24% 12%,31% 12%,31% 35%,41% 35%,41% 4%,49% 4%,49% 49%,59% 49%,59% 25%,69% 25%,69% 0,77% 0,77% 41%,88% 41%,88% 18%,100% 18%,100% 100%,0 100%)}
-.art:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#17191d4 4px,transparent 5px);opacity:.48;mix-blend-mode:screen}
+.art:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff4 4px,transparent 5px);opacity:.48;mix-blend-mode:screen}
 .stamp{position:absolute;z-index:3;left:24px;top:22px;font:700 10px ui-monospace,monospace;letter-spacing:.12em;color:#384354}
-.timestamp{position:absolute;z-index:3;right:22px;bottom:18px;color:#17191d;font:700 12px ui-monospace,monospace;text-shadow:0 2px 9px #1b253d}
-.art-tag{position:absolute;z-index:3;left:24px;bottom:22px;padding:8px 12px;border:1px solid #17191dfffaa;border-radius:99px;background:#17191d8;backdrop-filter:blur(12px);font-size:11px;font-weight:800;letter-spacing:.1em}
+.timestamp{position:absolute;z-index:3;right:22px;bottom:18px;color:#fff;font:700 12px ui-monospace,monospace;text-shadow:0 2px 9px #1b253d}
+.art-tag{position:absolute;z-index:3;left:24px;bottom:22px;padding:8px 12px;border:1px solid #ffffffaa;border-radius:99px;background:#ffffff88;backdrop-filter:blur(12px);font-size:11px;font-weight:800;letter-spacing:.1em}
 .section{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .feature{padding:20px;min-height:128px}
-.glyph{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#17191d4c7;color:#8a7000;font-weight:900}
+.glyph{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#fff4c7;color:#8a7000;font-weight:900}
 .feature h2{font-size:15px;margin:13px 0 5px}
 .feature p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
 .footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px;color:#858991;font:10px ui-monospace,monospace;letter-spacing:.1em}
@@ -239,7 +239,7 @@ QString tubeHomeHtml()
 *{box-sizing:border-box}body{margin:0;padding:34px;background:radial-gradient(ellipse at 55% 0,#17191d4ca 0,transparent 45%),linear-gradient(135deg,#f7f5ef,#edf0f6);color:#17191d;font:15px "Segoe UI",sans-serif}
 main{max-width:980px;margin:auto}.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--gold);font-weight:800}
 h1{font-size:clamp(40px,7vw,66px);letter-spacing:-.06em;margin:12px 0}.lead{color:var(--muted);margin:0 0 28px}
-form{display:flex;gap:10px;padding:9px;border:1px solid #d5c35e;border-radius:16px;background:#17191ddf5;box-shadow:0 12px 36px #b9a34c22}
+form{display:flex;gap:10px;padding:9px;border:1px solid #d5c35e;border-radius:16px;background:#fffdf5;box-shadow:0 12px 36px #b9a34c22}
 input{flex:1;min-width:0;padding:12px;border:0;outline:0;background:transparent;color:#17191d;font:inherit}
 button{min-height:46px;border:0;border-radius:11px;padding:0 20px;background:var(--gold);color:#080808;font-weight:800;cursor:pointer}
 .section{margin-top:38px}.section h2{font-size:17px;margin-bottom:14px}
@@ -420,7 +420,7 @@ public:
             "QMainWindow,QWidget{background:%1;color:#17191d;font-family:'Segoe UI';}"
             "QToolButton,QPushButton{min-height:38px;padding:0 12px;border:1px solid %2;"
             "border-radius:13px;background:rgba(255,255,251,.82);color:#25282e;font-weight:650;}"
-            "QToolButton:hover,QPushButton:hover{border-color:#d0ad00;background:#17191d8d9;}"
+            "QToolButton:hover,QPushButton:hover{border-color:#d0ad00;background:#ffffff88d9;}"
             "QToolButton:pressed,QPushButton:pressed{background:#ffe56b;}"
             "QLineEdit{min-height:40px;padding:0 15px;border:1px solid %2;border-radius:14px;"
             "background:rgba(255,255,251,.92);color:#17191d;selection-background-color:%4;}"
@@ -1138,7 +1138,7 @@ BrowserTab::BrowserTab(BrowserWindow *owner, QWebEngineProfile *persistentProfil
         tubeBar->setStyleSheet(QStringLiteral("QFrame{background:#f5f2e9;border-bottom:1px solid %1;}").arg(kBorder));
         auto *tubeLayout = new QHBoxLayout(tubeBar);
         tubeLayout->setContentsMargins(14, 10, 14, 10);
-        auto *brand = new QLabel(QStringLiteral("<b style='color:#9a7900'>▶ TUBE</b><span style='color:#888'>  /  MORA</span>"), tubeBar);
+        auto *brand = new QLabel(QStringLiteral("<b style='color:#9a7900'>▶ TUBE</b><span style='color:#888'>  /  GLASSINECRACKS</span>"), tubeBar);
         brand->setTextFormat(Qt::RichText);
         tubeSearch_ = new QLineEdit(tubeBar);
         tubeSearch_->setPlaceholderText(QStringLiteral("Искать видео и каналы…"));
