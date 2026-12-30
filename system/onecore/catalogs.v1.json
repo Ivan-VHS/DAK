@@ -1,0 +1,281 @@
+{
+  "schema": "dak.onecore.catalog-federation.v1",
+  "version": 1,
+  "application": {
+    "id": "dak.onecore",
+    "name": "DAK OneCore",
+    "entrypoint": "DAK/system/onecore.rpr",
+    "navigation": "one-root-entry-with-nested-catalogues",
+    "root_entry_count": 1,
+    "note": "One visible system entry. The catalogue records beneath it retain their original owners, stable identifiers and maturity."
+  },
+  "counting_policy": {
+    "root_entries": 1,
+    "catalogue_counts_are_not_additive": true,
+    "rule": "Each declared_count describes its own source inventory or target. Counts are not summed because inventories may overlap, describe plans, or have different owners.",
+    "completion_rule": "A source path or policy record is not proof of an executable feature. Runtime and hardware maturity require independent implementation and target evidence.",
+    "ownership_rule": "Federated registries remain authoritative in their owning repositories; this manifest only provides a unified discovery surface."
+  },
+  "groups": [
+    {
+      "id": "desktop-experience",
+      "label": "Mora desktop",
+      "description": "One desktop experience with its innovation concepts and staged delivery plan.",
+      "catalogues": [
+        {
+          "id": "mora-innovations-10",
+          "label": "Mora Innovation Hub",
+          "declared_count": 10,
+          "unit": "innovation concepts",
+          "owner": "DAK / Mora",
+          "maturity": "native-host-implementation-with-documented-boundaries",
+          "canonical_source": "desktop-native/src/innovation_hub.cpp",
+          "related_sources": [
+            "docs/MORA_10_INNOVATIONS_V1.md"
+          ],
+          "notes": "Ten reference concepts are integrated into the native Qt desktop Innovation Hub; each retains its own documented implementation boundary."
+        },
+        {
+          "id": "mora-desktop-milestones-10",
+          "label": "Mora desktop M1–M10",
+          "declared_count": 10,
+          "unit": "delivery milestones",
+          "owner": "DAK / Mora",
+          "maturity": "implementation-roadmap",
+          "canonical_source": "docs/DAK_MORA_DESKTOP_M1_M10.md",
+          "related_sources": [],
+          "notes": "Milestones describe delivery stages, not ten independently shipped applications."
+        }
+      ]
+    },
+    {
+      "id": "kernel-and-desktop-core",
+      "label": "Kernel and desktop foundations",
+      "description": "Kernel ownership mapping and user-facing OS surface inventory remain distinct layers under OneCore.",
+      "catalogues": [
+        {
+          "id": "kernel-core-55",
+          "label": "Core55 subsystem registry",
+          "declared_count": 55,
+          "unit": "kernel subsystem slots",
+          "owner": "DAK kernel",
+          "maturity": "canonical-ownership-registry; runtime-readiness-is-independent",
+          "canonical_source": "DAK/system/core55_registry.rpr",
+          "related_sources": [
+            "docs/DAK_SYSTEM_CORE_55_V1.md",
+            "kernel/subsystems/system.c",
+            "kernel/subsystems/registry.c"
+          ],
+          "notes": "Stable IDs and dependency ownership are preserved. The count does not mean every subsystem is READY or hardware-qualified."
+        },
+        {
+          "id": "system-surface-130",
+          "label": "Operating-system surface inventory",
+          "declared_count": 130,
+          "unit": "OS user/system surfaces",
+          "owner": "DAK",
+          "maturity": "catalogue-and-partial-native-state-primitives",
+          "canonical_source": "docs/DAK_SYSTEM_SURFACE_130_V1.md",
+          "related_sources": [
+            "policy/tests/kernel_system_surface_130.rpr",
+            "kernel/core/desktop_core.c"
+          ],
+          "notes": "The catalogue includes shell, window, file, setting, security, runtime and device surfaces. UI presence and policy declarations do not prove provider completion."
+        }
+      ]
+    },
+    {
+      "id": "gaming",
+      "label": "Gaming experience",
+      "description": "Gaming policy rules and the broader gaming-experience acceptance catalogue.",
+      "catalogues": [
+        {
+          "id": "gaming-policy-66",
+          "label": "Gaming performance policy",
+          "declared_count": 66,
+          "unit": "performance and reliability rules",
+          "owner": "DAK",
+          "maturity": "Reaper-policy-with-plan-only-effects",
+          "canonical_source": "DAK/gaming/session.rpr",
+          "related_sources": [
+            "docs/GAMING_POLICY_66.md"
+          ],
+          "notes": "The policy validates providers and plans reversible transitions; it does not silently change clocks, affinity, firmware, voltage or kernel scheduling."
+        },
+        {
+          "id": "gaming-experience-133",
+          "label": "Gaming Experience",
+          "declared_count": 133,
+          "unit": "experience requirements",
+          "owner": "DAK / Mora",
+          "maturity": "policy-contracts-and-partial-host-ui",
+          "canonical_source": "policy/specs/gaming/experience_v1.rpr",
+          "related_sources": [
+            "docs/DAK_GAMING_EXPERIENCE_133.md",
+            "policy/tests/gaming_experience_v1.rpr"
+          ],
+          "notes": "The 133-item inventory is a staged product/acceptance catalogue, not 133 completed privileged runtime features."
+        }
+      ]
+    },
+    {
+      "id": "assurance-and-readiness",
+      "label": "Architecture and readiness",
+      "description": "Assessment ledgers remain available as one nested family without being misrepresented as delivered features.",
+      "catalogues": [
+        {
+          "id": "architecture-consolidation-100",
+          "label": "Architectural Consolidation",
+          "declared_count": 100,
+          "unit": "architecture criteria",
+          "owner": "DAK",
+          "maturity": "assessment-ledger; verified-score-0-of-100",
+          "canonical_source": "docs/ARCHITECTURAL_CONSOLIDATION_100_V1.md",
+          "related_sources": [],
+          "notes": "Coverage records a disposition for each criterion; it does not indicate that every criterion has passed."
+        },
+        {
+          "id": "production-readiness-222",
+          "label": "Production-readiness evidence ledger",
+          "declared_count": 222,
+          "unit": "readiness checklist items",
+          "owner": "DAK",
+          "maturity": "native-read-only-evidence-validator",
+          "canonical_source": "native/production_readiness/data/catalog.tsv",
+          "related_sources": [
+            "docs/PRODUCTION_READINESS_222.md",
+            "native/production_readiness/src/readiness.c"
+          ],
+          "notes": "OS and application profiles have separate evidence. A complete catalogue is not a verified release."
+        }
+      ]
+    },
+    {
+      "id": "system-programs",
+      "label": "System programs and tooling",
+      "description": "Distinct program catalogues and external tool inventories, each identified by owner and execution maturity.",
+      "catalogues": [
+        {
+          "id": "dak-system-programs-563",
+          "label": "DAK Reaper system-program policy",
+          "declared_count": 563,
+          "unit": "policy entry points",
+          "owner": "DAK",
+          "maturity": "policy-only; native-provider-dependent",
+          "canonical_source": "policy/specs/system/system_program_catalog_563.rpr",
+          "related_sources": [
+            "docs/DAK_SYSTEM_PROGRAMS_563.md",
+            "policy/tests/system_program_catalog_563_tests.rpr",
+            "DAK/system/system_programs_563.rpr",
+            "DAK/system/programs_563.rpr",
+            "DAK/userland/system_programs.rpr",
+            "system-programs/system-program-catalog.rpr"
+          ],
+          "notes": "The related paths are compatibility and consumer surfaces for the same DAK policy family, not additional 563-entry inventories."
+        },
+        {
+          "id": "pytyliki-native-system-tools-563",
+          "label": "Pytyliki native system tools",
+          "declared_count": 563,
+          "unit": "external native-tool descriptors",
+          "owner": "Ivan-VHS / Pytyliki",
+          "maturity": "federated-catalogue; eight-bootstrap-mechanisms-described-as-tested",
+          "canonical_source": "catalogs/pytyliki-native-tools-563.v1.json",
+          "related_sources": [
+            "docs/PYTYLIKI_NATIVE_SYSTEM_TOOLS_563.md"
+          ],
+          "notes": "This is a separate Pytyliki-owned set, not a duplicate of the DAK Reaper policy entries. The catalogue is not 563 installed executables."
+        },
+        {
+          "id": "portfolio-program-map-1000",
+          "label": "Portfolio program adoption map",
+          "declared_count": 1000,
+          "unit": "federated program concepts",
+          "owner": "Ivan-VHS portfolio (Pytyliki, Reaper, OPlague, VentuSample)",
+          "maturity": "adoption-map-only",
+          "canonical_source": "docs/PROGRAM_CATALOG_1000.md",
+          "related_sources": [],
+          "notes": "DAK adopts OS-relevant patterns only; it does not claim ownership of or duplicate the source repositories' implementations."
+        },
+        {
+          "id": "dak-system-programs-4563",
+          "label": "Expanded Reaper system-program catalogue",
+          "declared_count": 4563,
+          "unit": "Reaper entry points",
+          "owner": "DAK",
+          "maturity": "catalogue-and-policy-admission; provider-execution-is-separate",
+          "canonical_source": "system/programs/reaper/system_programs_4563.rpr",
+          "related_sources": [
+            "catalogs/duck-system-programs-4563.v1.json",
+            "docs/SYSTEM_PROGRAMS_4563.md"
+          ],
+          "notes": "Preserves this expanded registry as its own source family; successful admission does not execute a provider."
+        },
+        {
+          "id": "duck-program-delivery-target-56783",
+          "label": "System-program delivery target",
+          "declared_count": 56783,
+          "unit": "target programs",
+          "owner": "Duck / Pytyliki integration",
+          "maturity": "target-only; zero-linked-and-zero-installed-at-source-snapshot",
+          "canonical_source": "catalogs/duck-system-programs-56783.v1.json",
+          "related_sources": [
+            "docs/DUCK_SYSTEM_PROGRAMS_56783_V1.md"
+          ],
+          "notes": "This is an aspirational delivery target, not a list of implemented programs; the source explicitly reports zero linked and zero installed programs."
+        }
+      ]
+    },
+    {
+      "id": "os-component-inventory",
+      "label": "OS component inventory",
+      "description": "The broad cross-platform component checklist stays as a source inventory routed to the correct owning layer.",
+      "catalogues": [
+        {
+          "id": "os-component-inventory-1853",
+          "label": "OS component catalog",
+          "declared_count": 1853,
+          "unit": "source component entries",
+          "owner": "DAK (source inventory); providers retain their layer ownership",
+          "maturity": "catalogued; native-provider-maturity-is-separate",
+          "canonical_source": "policy/specs/system/os_component_catalog_v1.rpr",
+          "related_sources": [
+            "docs/DAK_OS_COMPONENT_INVENTORY_V1.md",
+            "docs/DAK_OS_COMPONENT_CATALOG_V1.md"
+          ],
+          "notes": "Inventory entries are not a kernel checklist. Application, userland, desktop, service and kernel providers keep distinct execution boundaries."
+        }
+      ]
+    },
+    {
+      "id": "shared-and-external-standards",
+      "label": "Shared and external standards",
+      "description": "External canonical standards are referenced rather than copied into the DAK source of truth.",
+      "catalogues": [
+        {
+          "id": "reaper-function-categories-666",
+          "label": "Reaper function architecture",
+          "declared_count": 666,
+          "unit": "language function contracts",
+          "owner": "Ivan-VHS / Reaper",
+          "maturity": "external-canonical-registry",
+          "canonical_source": "docs/REAPER_666_CATEGORIES.md",
+          "related_sources": [],
+          "reference_url": "https://github.com/Ivan-VHS/Reaper/blob/main/language/functions_666.json",
+          "notes": "Reaper remains the sole owner of function IDs, signatures, contracts and implementation state. DAK only records integration mappings."
+        },
+        {
+          "id": "ui-ux-codex-666",
+          "label": "UI/UX Codex",
+          "declared_count": 666,
+          "unit": "UX and interface rules",
+          "owner": "Ivan-VHS portfolio standard",
+          "maturity": "normative-standard; per-surface-verification-required",
+          "canonical_source": "docs/UI_UX_CODEX_40026.md",
+          "related_sources": [],
+          "notes": "The catalogue contains rules 001–666; 40026 is the editorial version label, not the number of rules."
+        }
+      ]
+    }
+  ]
+}
