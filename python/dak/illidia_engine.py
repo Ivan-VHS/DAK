@@ -525,7 +525,7 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
         )
         if os.name != "nt":
             os.fchmod(descriptor, 0o600)
-        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\\n") as stream:
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
             descriptor = -1
             stream.write(encoded)
             stream.flush()
