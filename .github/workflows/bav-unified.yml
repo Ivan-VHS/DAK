@@ -12,9 +12,11 @@ on:
       - "docs/BAV_UNIFIED_RELEASE.md"
       - ".github/workflows/bav-unified.yml"
       - "native/kernel/**"
-      - "kernel/net/**"
-      - "kernel/security/**"
+      - "kernel/**"
       - "tests/test_kernel_net_firewall.c"
+      - "tests/test_bav_*.c"
+      - "foundation/crypto_fabric.*"
+      - "schemas/bav-security-bundle.v1.schema.json"
       - "tests/test_bav_kernel_broker.c"
       - "tests/test_bav_vfs_hooks.c"
       - "tests/test_bav_bundle_guard.c"
@@ -44,9 +46,11 @@ on:
       - "docs/BAV_UNIFIED_RELEASE.md"
       - ".github/workflows/bav-unified.yml"
       - "native/kernel/**"
-      - "kernel/net/**"
-      - "kernel/security/**"
+      - "kernel/**"
       - "tests/test_kernel_net_firewall.c"
+      - "tests/test_bav_*.c"
+      - "foundation/crypto_fabric.*"
+      - "schemas/bav-security-bundle.v1.schema.json"
       - "tests/test_bav_kernel_broker.c"
       - "tests/test_bav_vfs_hooks.c"
       - "tests/test_bav_bundle_guard.c"
@@ -172,7 +176,7 @@ jobs:
         run: cmake --build build/bav-native --target dak_kernel_net_firewall_tests dak_bav_kernel_enforcement_tests dak_bav_vfs_hook_tests dak_bav_bundle_guard_tests dak_user_process_loader --parallel 2
 
       - name: Run firewall, IPv6, process broker and file guard regressions
-        run: ctest --test-dir build/bav-native --output-on-failure -R '^dak-(kernel-net-firewall|bav-kernel-enforcement|bav-vfs-hooks|bav-bundle-guard)
+        run: ctest --test-dir build/bav-native --output-on-failure -R "^dak-(kernel-net-firewall|bav-kernel-enforcement|bav-vfs-hooks|bav-bundle-guard)$"
 
       - name: Publish linked Stage 1 kernel evidence
         uses: actions/upload-artifact@v7
