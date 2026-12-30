@@ -1,5 +1,5 @@
 {
-  "schema": "vhs.chatgpt-github-profile.v1",
+  "schema": "vhs.agent-github-profile.v1",
   "repository": "Ivan-VHS/Kaskad",
   "domain": "mathematical_research_evidence_and_exact_computation_support",
   "language": "Reaper",
