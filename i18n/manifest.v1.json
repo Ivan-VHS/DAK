@@ -85,8 +85,16 @@
   "dynamicLanguagePacks": {
     "enabled": true,
     "allowUnlistedValidTags": true,
-    "installation": "explicit, local-first, versioned; never fetch or translate text automatically",
-    "missingTranslation": "fallback without hiding the source message id"
+    "installation": "Explicit local JSON import through Mora Control. Each pack is schema-validated, capped at 240 KiB, checked against known Common/Mora message IDs, stored in the user's local document store, and never fetched from a network service.",
+    "review": "The importer requires the user to affirm that the translations were human-reviewed; this is a user attestation, not a cryptographic proof of review.",
+    "supportedSurfaces": [
+      "common",
+      "mora"
+    ],
+    "installationLimit": 350,
+    "missingTranslation": "Exact locale, parent subtags, English source; message IDs remain stable",
+    "fullOsTranslation": false,
+    "noCloudTranslation": true
   },
   "rules": {
     "stableMessageIds": true,
@@ -97,5 +105,52 @@
     "noCloudTranslation": true,
     "directionFromLocaleMetadata": true
   },
-  "runtimeAdapter": "Mora uses browser Intl APIs and the local catalog pack. The native Reaper system service owns locale selection for future native surfaces; boot/kernel diagnostics remain stable, locale-neutral identifiers."
+  "runtimeAdapter": "Browser Mora uses the shared JavaScript locale runtime plus bundled and explicitly imported local catalogs. Native Qt Mora uses the DAK-owned C11 dak_i18n_locale service, native-mora.v1.json and QSettings locale persistence. Kernel and early-boot diagnostics remain stable, locale-neutral identifiers; native applications and other system surfaces still require their own translated catalogs.",
+  "languageRegistry": {
+    "file": "languages.v1.json",
+    "count": 350,
+    "standard": "BCP-47",
+    "translationLocales": [
+      "en",
+      "ru",
+      "uk",
+      "zh-Hans",
+      "ar"
+    ],
+    "policy": "Registration enables locale selection and fallback; it does not imply a reviewed or complete translation."
+  },
+  "nativeCatalog": {
+    "file": "native-mora.v1.json",
+    "schema": "duck.native-mora-catalog/v1",
+    "surfaces": [
+      "native-mora.chrome",
+      "native-mora.home",
+      "native-mora.application-catalogue",
+      "native-mora.workspace",
+      "native-app-window.notes",
+      "native-app-window.files",
+      "native-app-window.audio",
+      "native-app-window.workbenches",
+      "native-app-window.catalogue",
+      "native-app-window.categories"
+    ],
+    "locales": [
+      "en",
+      "ru",
+      "uk",
+      "zh-Hans",
+      "ar"
+    ],
+    "status": "partial",
+    "completeTranslation": false,
+    "policy": "The 118-key native catalog is fully keyed for its declared five core locales and covers the listed Mora surfaces. Its overall status remains partial because many native apps, settings, installation/recovery flows, device/service UI, diagnostics and other shipped surfaces are not yet catalog-backed.",
+    "messageCount": 118,
+    "coreLocales": [
+      "en",
+      "ru",
+      "uk",
+      "zh-Hans",
+      "ar"
+    ]
+  }
 }
