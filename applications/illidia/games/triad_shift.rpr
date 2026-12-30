@@ -119,7 +119,10 @@ export craft triad_advance(state, button_down) {
         }
 
         when phase_tick > 0 and phase_tick % TRIAD_HAZARD_TICKS == 0 {
-            when orbit_active { change lives := lives - 1; change combo := 0 }
+            when orbit_active {
+                change lives := lives - 1
+                change combo := 0
+            }
             change orbit_active := false
             change orbit_health := 0
         }
@@ -160,7 +163,7 @@ export craft triad_advance(state, button_down) {
             } otherwise {
                 when y <= TRIAD_CEILING_Y {
                     change y := TRIAD_CEILING_Y
-                    change vy := abs(vy) * 3 // 4
+                    change vy := triad_abs(vy) * 3 // 4
                 }
             }
 
