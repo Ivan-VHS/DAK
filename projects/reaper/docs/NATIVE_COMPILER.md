@@ -66,7 +66,7 @@ python -m reaper program.rpr
 python -m reaper --engine vm program.rpr
 \`\`\`
 
-The backend does not infer that an unsupported construct is safe, and it does not silently route an unsupported expression through Python at runtime. Native programs use only the generated scalar runtime and standard C library output. There is no file, network, process, or hardware API in this subset. Reaper Host API v1 (JSON, Maps, filesystem, host inventory and process handles) is available only through the reference interpreter/VM at this milestone. The C17 backend must reject programs that call these builtins; adding native host calls requires a versioned typed IR and matching C ABI implementation rather than an implicit Python fallback.
+The backend does not infer that an unsupported construct is safe, and it does not silently route an unsupported expression through Python at runtime. Native programs use only the generated scalar runtime and standard C library output. There is no file, network, process, or hardware API in this subset.
 
 ## Safety and reproducibility
 
