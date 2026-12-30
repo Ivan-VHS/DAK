@@ -99,7 +99,7 @@ applications:
     services: []
 
   - id: dak.browser
-    name: Web Browser
+    name: Glassinecracks
     entry: app://dak.browser/main
     category: internet
     permissions: [network.access, sites.permissions.request, files.download.selected]
