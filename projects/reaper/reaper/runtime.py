@@ -30,6 +30,9 @@ from .resources import ResourceError, ResourceHandle, ResourceManager
 from .token_catalog import token_catalog, token_info, token_is_reserved
 
 
+HOST_API_VERSION = 1
+
+
 @dataclass(slots=True)
 class Binding:
     value: Any
