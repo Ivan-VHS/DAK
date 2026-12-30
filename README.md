@@ -1,9 +1,11 @@
-# Duck — experimental x86_64 operating-system foundation
+# Duck
 
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 > **Unified experience:** [IVHS Unified Experience 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_UNIFIED_EXPERIENCE_2027.md)
 
 > **Design convergence:** [IVHS Visual Convergence 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PORTFOLIO_DESIGN_CONVERGENCE_2027.md) · [Product naming](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PRODUCT_NAMING_STANDARD.md)
+
+> **Shared experience system:** [IVHS Modern Editorial 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_MODERN_EDITORIAL_2027.md).
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
@@ -21,7 +23,7 @@ DAK brings the low-level system foundation and the user-facing desktop into one 
 
 **DAK is the desktop operating-system project; DAK ANTHEM is its separate smartphone operating-system product.**
 
-DAK develops the native x86_64 desktop kernel and Mora session. DAK ANTHEM is the mobile OS product, with an AOSP/GKI/Treble first-port baseline. Its PWA and Android companion are development surfaces, not evidence of a bootable mobile system image.
+**Duck is an experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
 
 Duck develops a bootable kernel foundation, native platform contracts and the Mora desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
 
@@ -37,7 +39,7 @@ Requirements: CMake 3.21 or newer and a C11 compiler.
 
 [**GitHub Releases — no Duck Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
 
-The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable Duck operating system. The Qt host desktop is a source-controlled host application, not a Duck kernel desktop session.
+The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable Duck desktop operating system. The Qt host desktop is a source-controlled host application, not a Duck kernel desktop session.
 
 
 ## System surfaces
@@ -46,7 +48,7 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 |---|---|---|
 | x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
-| Mora host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the Duck kernel compositor |
+| Mora host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | DAK ANTHEM mobile OS | Native policy/core under mobile-os/; AOSP/GKI/Treble device-port baseline | No reference phone, bootable image, HAL integration or physical-device qualification yet |
 | DAK ANTHEM companion | Touch-first PWA and Android companion under mobile-dak/ | PWA/APK surfaces are not a mobile OS image or privileged system session |
@@ -55,7 +57,7 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 
 ## Canonical product identity
 
-The operating system's only product name is **Duck**. The GitHub repository slug remains `DAK`. See [Duck Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
+The operating system's only product name is **Duck**. See [Duck Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
 
 ## Architecture
 
@@ -177,7 +179,7 @@ These commands build and test the configured native foundation targets; they do 
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
-This repository's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
+Duck's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
 
 ## Shared visual system
 
