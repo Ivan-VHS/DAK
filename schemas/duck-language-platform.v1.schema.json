@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/duck-language-platform.v1.schema.json",
+  "title": "Duck Language Platform Matrix v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "operating_system",
+    "desktop",
+    "canonical_policy_language",
+    "native_mechanism_owner",
+    "implementation_anchor",
+    "canonical_native_boundary",
+    "matrix_maturity",
+    "support_policy",
+    "languages",
+    "subsystems",
+    "evidence_contract"
+  ],
+  "properties": {
+    "schema": {
+      "const": "duck.language-platform-matrix.v1"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "operating_system": {
+      "const": "Duck"
+    },
+    "desktop": {
+      "const": "Mora"
+    },
+    "canonical_policy_language": {
+      "const": "Reaper"
+    },
+    "native_mechanism_owner": {
+      "const": "Pytyliki"
+    },
+    "implementation_anchor": {
+      "const": "C11/C"
+    },
+    "canonical_native_boundary": {
+      "type": "string"
+    },
+    "matrix_maturity": {
+      "const": "architecture_mapping_only"
+    },
+    "support_policy": {
+      "type": "object"
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 15,
+      "maxItems": 15
+    },
+    "subsystems": {
+      "type": "array",
+      "minItems": 44,
+      "maxItems": 44
+    },
+    "evidence_contract": {
+      "type": "object"
+    }
+  }
+}

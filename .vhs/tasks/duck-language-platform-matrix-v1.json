@@ -1,0 +1,25 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "duck-language-platform-matrix-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "C",
+  "selected_languages": [
+    "C11",
+    "Python",
+    "JSON",
+    "Markdown"
+  ],
+  "rationale": "Add a tested C11 admission policy and a truthful OS/desktop language map without changing Reaper/Pytyliki ownership or implying unverified compiler or hardware support.",
+  "acceptance": [
+    "Record all 44 requested subsystem mappings and 15 language entries.",
+    "Keep all rows architecture_mapping_only until evidence exists.",
+    "Default imported source to inspect-only; deny unknown languages and zones.",
+    "Require a qualified supervisor, capability and resource limits for foreign user processes.",
+    "Require versioned adapter conformance for user-space in-process integration.",
+    "Require reviewed trusted native builds for boot, kernel and driver code.",
+    "Register focused C11 tests in root CMake/CTest.",
+    "Run the matrix validator and Python tests."
+  ]
+}

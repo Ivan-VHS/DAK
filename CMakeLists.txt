@@ -873,8 +873,8 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
-# Kernel-side GPU resource lifecycle and host conformance tests.
-add_subdirectory(kernel/gpu)
+# Host-side polyglot intake and evidence-gated language admission.
+add_subdirectory(native/polyglot)
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
