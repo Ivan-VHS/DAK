@@ -4,6 +4,7 @@
 #include <QAbstractItemView>
 #include <QByteArray>
 #include <QCheckBox>
+#include <QCoreApplication>
 #include <QDataStream>
 #include <QCloseEvent>
 #include <QDateTime>
@@ -896,6 +897,11 @@ void AlarmClockWindow::show_window() {
     showNormal();
     raise();
     activateWindow();
+    if (alert_dialog_ != nullptr) {
+        alert_dialog_->show();
+        alert_dialog_->raise();
+        alert_dialog_->activateWindow();
+    }
 }
 
 int AlarmClockWindow::selected_alarm_index() const {
@@ -939,6 +945,10 @@ void AlarmClockWindow::closeEvent(QCloseEvent* event) {
 
     stop_alarm_sound();
     save_alarms();
+    if (!exiting_) {
+        exiting_ = true;
+        QCoreApplication::quit();
+    }
     event->accept();
 }
 
