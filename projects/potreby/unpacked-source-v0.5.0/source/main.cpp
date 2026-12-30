@@ -1,4 +1,4 @@
-// Potreby 0.6.0 — live tactical fighting runtime with eight 3-choice action cells.
+// Potreby 0.7.0 — live tactical fighting runtime with eight 3-choice action cells.
 // C++20 / X11 host with a shared pixel portrait atlas; Reaper remains the deterministic 60 Hz action target.
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -19,11 +19,12 @@
 #include <vector>
 #include <unordered_map>
 #include <stdexcept>
+#include <system_error>
 #include <sys/types.h>
 #include <unistd.h>
 
 #ifndef POTREBY_VERSION
-#define POTREBY_VERSION "0.6.0"
+#define POTREBY_VERSION "0.7.0"
 #endif
 
 namespace potreby {
@@ -140,33 +141,34 @@ class Game{
   line(x+ww-24,y+7,x+ww-10,y+7,{177,145,255},2);
  }
  void label(int x,int y,const std::string&s){text(x,y,s,{255,230,0});}
- void meterBar(int x,int y,int width,int amount,Color accent,bool reverse=false){
-  const int segments=10,gap=3;
-  const int segmentWidth=std::max(1,(width-gap*(segments-1))/segments);
-  const int filled=std::clamp(amount,0,100);
-  rect(x,y,width,9,{10,13,19});
-  for(int i=0;i<segments;++i){
-   const int slot=reverse?segments-1-i:i;
-   const int sx=x+slot*(segmentWidth+gap);
-   const bool active=i*100<filled*segments;
-   rect(sx,y,segmentWidth,9,active?accent:Color{39,46,58});
-   if(active)rect(sx,y,segmentWidth,2,{238,241,247});
+ std::filesystem::path findFighterAsset(const char* filename) const{
+  if(filename==nullptr||*filename=='\0')return {};
+  std::vector<std::filesystem::path> roots;
+  if(const char* configured=std::getenv("POTREBY_ASSET_DIR");configured&&*configured)
+   roots.emplace_back(configured);
+  std::error_code error;
+  const auto executable=std::filesystem::read_symlink("/proc/self/exe",error);
+  if(!error){
+   const auto directory=executable.parent_path();
+   roots.push_back(directory/"../share/potreby/fighters");
+   roots.push_back(directory/"../../assets/fighters");
   }
-  rect(x,y,width,9,{69,78,94},false);
- }
- void hudPanel(int x,int y,int width,int height,Color accent){
-  rect(x+5,y+6,width,height,{3,5,9});
-  rect(x,y,width,height,{13,18,27});
-  rect(x,y,width,height,{54,65,83},false);
-  rect(x+2,y+2,width-4,2,accent);
+#ifdef POTREBY_ASSET_DIR
+  roots.emplace_back(POTREBY_ASSET_DIR);
+#endif
+  roots.emplace_back("assets/fighters");
+  for(const auto& root:roots){
+   error.clear();
+   const auto candidate=root/filename;
+   if(std::filesystem::is_regular_file(candidate,error)&&!error)return candidate;
+  }
+  return {};
  }
  void loadPortraitAtlas(){
   std::filesystem::path path;
   if(const char* explicitPath=std::getenv("POTREBY_FIGHTER_ATLAS");explicitPath&&*explicitPath)path=explicitPath;
-#ifdef POTREBY_ASSET_DIR
-  if(path.empty())path=std::filesystem::path(POTREBY_ASSET_DIR)/"fighters_atlas.png";
-#endif
-  if(path.empty())path="assets/fighters/fighters_atlas.png";
+  if(path.empty())path=findFighterAsset("fighters_atlas.png");
+  if(path.empty())return;
   png_image image{};image.version=PNG_IMAGE_VERSION;
   if(!png_image_begin_read_from_file(&image,path.string().c_str()))return;
   image.format=PNG_FORMAT_RGB;
@@ -210,12 +212,8 @@ class Game{
    return mask;
   };
   for(std::size_t index=0;index<names.size();++index){
-   std::filesystem::path path;
-#ifdef POTREBY_ASSET_DIR
-   path=std::filesystem::path(POTREBY_ASSET_DIR)/names[index];
-#else
-   path=std::filesystem::path("assets/fighters")/names[index];
-#endif
+   const std::filesystem::path path=findFighterAsset(names[index]);
+   if(path.empty())continue;
    png_image image{};image.version=PNG_IMAGE_VERSION;
    if(!png_image_begin_read_from_file(&image,path.string().c_str()))continue;
    image.format=PNG_FORMAT_RGBA;
@@ -698,44 +696,24 @@ class Game{
   rect(0,H-4,W,4,{23,31,44});
  }
  void drawLogo(int y){
-  rect(92,y-31,6,55,{255,230,0});
-  text(116,y,"POTREBY",{245,246,248},32);
-  text(119,y+26,"DAK ORIGINAL FIGHTING GAME  /  ARCADE DIVISION",{177,145,255},12);
- }
- void drawHero(){
-  rect(682,104,532,500,{4,6,10});
-  rect(690,112,516,484,{19,25,37},false);
-  drawScene(700,124,500,438,arena);
-  circle(952,330,175,{177,145,255},false);
-  circle(952,330,142,{255,230,0},false);
-  line(952,150,952,545,{255,230,0},1);
-  drawFighterArt(846,492,0,true,1.85f,1,anim);
-  drawFighterArt(1068,492,1,false,1.85f,2,anim);
-  rect(714,536,470,42,{8,12,19});
-  text(735,562,"IVAN  /  YELLOW LINE",{255,230,0});
-  text(1008,562,"MORA  /  VIOLET SHIFT",{177,145,255});
-  text(720,146,"FEATURE MATCH  /  01",{245,246,248});
+  center(y,"P O T R E B Y",{245,246,248});
+  text(115,y+28,"30 FIGHTERS     —     DAK FIGHTING PROJECT",{255,230,0});
  }
  void drawTitle(){
-  drawPaper();
-  drawLogo(128);
-  text(112,214,"30 FIGHTERS. NINE ARENAS.",{245,246,248},24);
-  text(114,250,"ONE LAST PANEL.",{255,230,0},20);
-  text(114,298,"READ THE RHYTHM. OWN THE DISTANCE.",{203,211,224},14);
-  text(114,326,"ATTACK  /  MANEUVER  /  MOBILE GUARD",{177,145,255},13);
-  panel(96,372,520,250);
-  text(124,411,"SELECT YOUR MODE",{245,246,248},16);
-  const char* options[]={"01  ARCADE / STORY RUN","02  LOCAL VERSUS","03  TRAINING DOJO","04  FIGHTER GALLERY"};
-  for(int i=0;i<4;++i){
-   const int y=448+i*39;
-   if(i==0)rect(118,y-20,476,29,{37,34,24});
-   rect(118,y-20,3,29,i==0?Color{255,230,0}:Color{57,67,84});
-   text(139,y,options[i],i==0?Color{255,230,0}:Color{235,239,246},14);
-  }
-  text(124,605,"ENTER  START     /     ESC  QUIT",{177,145,255},12);
+  drawPaper();drawLogo(95);
+  text(115,240,"THIRTY FIGHTERS. NINE ARENAS.",{245,246,248});
+  text(115,278,"CHOOSE YOUR FIGHTER. WRITE THE LAST PANEL.",{255,230,0});
+  text(115,333,"ATTACK. MANEUVER. MOBILE GUARD.",{176,182,191});
+  text(115,362,"EIGHT CELLS. THREE CHOICES. A LIVE FIGHT.",{176,182,191});
+  panel(115,415,480,205);
+  text(142,455,"[1]  ARCADE / STORY RUN",{245,246,248});
+  text(142,493,"[2]  LOCAL VERSUS",{245,246,248});
+  text(142,531,"[3]  TRAINING DOJO",{245,246,248});
+  text(142,569,"[4]  FIGHTER GALLERY",{245,246,248});
+  text(142,600,"ENTER: START     ESC: QUIT",{255,230,0});
   drawHero();
-  text(720,620,"PROFILE  "+std::to_string(wins)+" WINS  /  "+std::to_string(losses)+" LOSSES",{245,246,248});
-  text(96,672,titleMessage.empty()?"POTREBY  //  PREMIUM ARCADE COMBAT":titleMessage,{144,155,174});
+  text(850,590,"WINS  "+std::to_string(wins)+"     LOSSES  "+std::to_string(losses),{245,246,248});
+  text(115,666,"ROSTER: 30 PLAYABLE FIGHTERS / 14 PORTRAITS / PROCEDURAL FULL-BODY FALLBACK",{176,182,191});
  }
  void drawSelect(){
   drawPaper();
@@ -1004,57 +982,41 @@ class Game{
   if(pose1==1&&cellPhase>0.3f){line(p1X+62,424,p1X+118,416,FIGHTERS[p1].accent,4);line(p1X+74,436,p1X+134,430,{245,246,248},1);}
   if(pose2==1&&cellPhase>0.3f){line(p2X-62,424,p2X-118,416,FIGHTERS[p2].accent,4);line(p2X-74,436,p2X-134,430,{245,246,248},1);}
   if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
-  const float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;
-  for(auto &p:particles){
-   p.x+=p.vx*particleScale;p.y+=p.vy*particleScale;p.vy+=.18f*particleScale;p.life-=.025f*particleScale;
-   const int radius=std::max(1,static_cast<int>(2.0f+3.0f*p.life));
-   circle((int)p.x,(int)p.y,radius,p.kind==0?Color{255,234,180}:Color{235,83,47});
-  }
-  particles.erase(std::remove_if(particles.begin(),particles.end(),[](auto&p){return p.life<=0;}),particles.end());
-
-  const Color leftAccent=FIGHTERS[p1].accent;
-  const Color rightAccent=FIGHTERS[p2].accent;
-  hudPanel(20,16,556,96,leftAccent);
-  hudPanel(704,16,556,96,rightAccent);
-  drawPortrait(34,31,p1);
-  drawPortrait(1210,31,p2);
-  text(110,45,FIGHTERS[p1].name,{245,246,248},17);
-  text(110,64,std::string(FIGHTERS[p1].alias).substr(0,22),leftAccent,11);
-  text(110,82,"HEALTH",{153,166,185},10);
-  bar(174,73,372,hp1,maxHp(p1),false,leftAccent);
-  text(110,101,"METER",{153,166,185},10);
-  meterBar(174,92,208,p1Meter,leftAccent);
-  text(790,45,FIGHTERS[p2].name,{245,246,248},17);
-  text(790,64,std::string(FIGHTERS[p2].alias).substr(0,22),rightAccent,11);
-  text(790,82,"HEALTH",{153,166,185},10);
-  bar(790,73,372,hp2,maxHp(p2),true,rightAccent);
-  text(790,101,"METER",{153,166,185},10);
-  meterBar(854,92,208,p2Meter,rightAccent,true);
-  hudPanel(588,20,104,88,{255,230,0});
-  text(608,43,"ROUND",{180,191,207},10);
-  text(626,67,std::to_string(round),{255,230,0},18);
-  text(603,91,"CELL  "+std::to_string(cell+1)+"/8",{245,246,248},10);
-  if(cell>=6){rect(540,121,200,26,{75,37,33});rect(540,121,200,2,{255,105,83});text(559,140,"FINAL CELLS",{255,220,207});}
-  if(Clock::now()<slowMoUntil){hudPanel(422,147,436,35,{177,145,255});text(474,170,"JUST GUARD  /  0.15x SLOW MOTION",{245,238,255});}
-  text(42,594,log.empty()?"LIVE COMBAT  /  READ THE NEXT BEAT":log.back(),{238,242,249});
-  panel(24,615,1232,78);
-  text(46,635,"ROUND SEQUENCE",{150,163,183},10);
-  for(int i=0;i<8;++i){
-   const int x=52+i*146;
-   const bool current=i==cell,complete=i<cell;
-   const Color tint=current?Color{255,230,0}:complete?Color{77,105,83}:Color{39,48,63};
-   rect(x,644,128,34,tint);
-   rect(x,644,128,34,current?Color{255,230,0}:Color{68,79,98},false);
-   const std::string leftCode=moves1[static_cast<std::size_t>(i)].code;
-   const std::string rightCode=moves2[static_cast<std::size_t>(i)].code;
-   const Color ink=current?Color{255,230,0}:complete?Color{158,222,171}:Color{182,193,210};
-   text(x+10,666,std::to_string(i+1)+"  "+leftCode+" / "+rightCode,ink,11);
-  }
-  if(paused){
-   rect(0,0,W,H,{4,7,12},false);
-   panel(400,268,480,160);
-   text(565,326,"PAUSED",{255,230,0},22);
-   text(475,366,"ENTER OR ESC  /  RESUME",{235,240,248},13);
+  float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;for(auto &p:particles){p.x+=p.vx*particleScale;p.y+=p.vy*particleScale;p.vy+=.18f*particleScale;p.life-=.025f*particleScale;circle((int)p.x,(int)p.y,2,p.kind==0?Color{255,234,180}:Color{235,83,47});}particles.erase(std::remove_if(particles.begin(),particles.end(),[](auto&p){return p.life<=0;}),particles.end());
+  rect(30,22,550,62,{20,22,28});rect(700,22,550,62,{20,22,28});drawPortrait(40,27,p1);drawPortrait(705,27,p2);text(116,48,FIGHTERS[p1].name,{255,255,246});text(780,48,FIGHTERS[p2].name,{255,255,246});bar(116,58,436,hp1,maxHp(p1),false);bar(780,58,436,hp2,maxHp(p2),true);
+  text(585,55,"CELL",{245,246,248});text(615,80,std::to_string(cell+1)+" / 8",{255,230,0});
+  text(48,105,"METER "+std::to_string(p1Meter)+" / "+std::to_string(p2Meter),{255,230,0});
+  text(920,105,"ATTACK / FOOTWORK / MOBILE GUARD",{245,246,248});if(cell>=6){rect(540,95,200,26,{184,47,39});text(560,114,"FINAL CELLS",{255,245,230});}if(Clock::now()<slowMoUntil){rect(440,130,400,36,{32,28,38});text(505,153,"JUST GUARD / 0.15x SLOW MOTION",{255,238,190});}panel(30,625,1220,62);for(int i=0;i<8;i++){int x=52+i*146;Color c=i==cell?Color{197,49,39}:i<cell?Color{172,195,149}:Color{224,213,192};rect(x,638,128,34,c);rect(x,638,128,34,{33,31,29},false);std::string leftCode=moves1[i].code;std::string rightCode=moves2[i].code;text(x+12,660,std::to_string(i+1)+"  "+leftCode+" / "+rightCode,i==cell?Color{255,255,245}:Color{34,33,31});}
+  text(48,610,log.empty()?"RESOLVING...":log.back(),{255,255,255});if(paused){rect(400,270,480,145,{243,233,212});rect(400,270,480,145,{27,27,28},false);center(325,"PAUSED",{28,28,28});center(365,"ENTER OR ESC TO RESUME",{90,80,68});}}
+ void bar(int x,int y,int ww,int hp,int max,bool reverse){rect(x,y,ww,14,{60,54,49});int n=ww*std::max(0,hp)/max;if(reverse)rect(x+ww-n,y,n,14,{223,72,52});else rect(x,y,n,14,{223,72,52});}
+ void drawResult(){drawPaper();center(100,"THE LAST PANEL",{33,32,32});center(150,p1Won?"PLAYER ONE WINS":"PLAYER TWO WINS",{181,47,39});center(205,FIGHTERS[p1Won?p1:p2].name,{30,30,30});panel(270,250,740,270);text(320,300,"FINAL SCORE",{32,32,32});text(320,355,FIGHTERS[p1].name+std::string("  ")+std::to_string(hp1),{35,35,35});text(320,400,FIGHTERS[p2].name+std::string("  ")+std::to_string(hp2),{35,35,35});text(320,465,"ARENA FINISHER: "+std::string(ARENAS[arena].finisher),{173,47,39});text(320,493,"WINS "+std::to_string(wins)+"    LOSSES "+std::to_string(losses),{75,68,59});text(320,520,mode==Mode::Arcade?"STORY STAGE "+std::to_string(storyStage+1)+" / 9":"LOCAL MATCH",{75,68,59});center(600,"[ENTER] CONTINUE / REMATCH     [ESC] MAIN MENU",{30,30,30});}
+ void drawTraining(){
+  drawPaper();label(52,54,"TRAINING DOJO / MOVE LAB");
+  panel(50,100,1180,520);
+  text(90,153,"ALL 30 FIGHTERS SHARE A THREE-CHOICE TACTICAL CORE.",{245,246,248});
+  text(90,202,"P  ->  JAB / TWO-HIT RHYTHM",{255,230,0});
+  text(90,245,"K  ->  LOW KICK / SWEEP & STRIKE",{177,145,255});
+  text(90,288,"G  ->  GUARD / JUST-GUARD COUNTER",{245,246,248});
+  text(90,354,"ROUTES",{255,230,0});
+  text(90,392,"PKK    AERIAL DIVE          3 INPUTS / 230 BASE DAMAGE",{190,196,205});
+  text(90,428,"PKPK   POLYSYLLABIC BARRAGE 4 INPUTS / 340 BASE DAMAGE",{190,196,205});
+  text(90,460,"MORA: phase-shift evasions and close-range guard reflect.",{177,145,255});
+  text(90,490,"IVAN: stronger two-input links and a low-health last stand.",{255,230,0});
+  text(90,520,"SHCHERBATY: ROW LEDGER steals a repeated action cell; close guard reflects 12.",{218,142,61});
+  text(90,550,"LOST FRUIT (KPGPK): +12% damage and guard break.",{218,142,61});
+  text(90,580,"ENTER: TEST MATCH    ESC: BACK",{245,246,248});
+ }
+ void drawGallery(){
+  drawPaper();label(24,38,"CHARACTER ARCHIVE / 30 FIGHTERS");
+  text(24,65,"UNIQUE SIGNATURES, PASSIVES AND COUNTERPLAY",{190,196,205});
+  for(int i=0;i<static_cast<int>(FIGHTERS.size());++i){
+   const int col=i%6,row=i/6,x=24+col*205,y=94+row*98;
+   const Fighter&f=FIGHTERS[static_cast<std::size_t>(i)];
+   panel(x,y,197,92);drawPortrait(x+6,y+9,i);
+   text(x+76,y+18,f.name,{245,246,248});
+   text(x+76,y+37,std::string(f.alias).substr(0,17),f.accent);
+   text(x+76,y+56,std::string(f.archetype).substr(0,17),{190,196,205});
+   text(x+8,y+78,std::string(f.signatureName).substr(0,20),{245,246,248});
   }
  }
  void bar(int x,int y,int ww,int hp,int max,bool reverse,Color accent){
@@ -1300,14 +1262,26 @@ class Game{
    Game titanTest(true);titanTest.p1=0;titanTest.p2=24;titanTest.hp1=FIGHTERS[0].hp;titanTest.hp2=FIGHTERS[24].hp;titanTest.p1X=400;titanTest.p2X=500;titanTest.moves1.assign(8,Move{"P","JAB",100,5,1,1});titanTest.moves2.assign(8,Move{"—","WAIT",0,0,8,0});titanTest.resolveCell();if(titanTest.hp2>=FIGHTERS[24].hp)return 50;
    return 0;
   }
+  int assetAudit() const{
+   const auto path=findFighterAsset("fighters_atlas.png");
+   if(path.empty()){
+    std::cerr<<"POTREBY ASSET AUDIT FAIL: fighters_atlas.png not found\\n";
+    return 1;
+   }
+   std::error_code error;
+   auto resolved=std::filesystem::weakly_canonical(path,error);
+   if(error)resolved=path;
+   std::cout<<"POTREBY ASSET AUDIT PASS\\nportrait_atlas="<<resolved.string()<<"\\n";
+   return 0;
+  }
   explicit Game(bool self=false){loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby 0.7.0 — 30 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();loadFighterAtlases();XMapWindow(d,w);XFlush(d);}}
   ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);for(std::size_t i=0;i<2;++i){if(fighterAtlases[i])XDestroyImage(fighterAtlases[i]);if(fighterAtlasesFlipped[i])XDestroyImage(fighterAtlasesFlipped[i]);if(fighterMasks[i])XFreePixmap(d,fighterMasks[i]);if(fighterMasksFlipped[i])XFreePixmap(d,fighterMasksFlipped[i]);}if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }
-int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
+int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--asset-audit"){Game dummy(true);return dummy.assetAudit();}if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --asset-audit verify installed fighter art lookup\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
   Game dummy(true);auto check=dummy.selfTest();auto count=FIGHTERS.size();int totalHp=0;for(auto&f:FIGHTERS)totalHp+=f.hp;if(check){std::cerr<<"POTREBY SELF-TEST FAIL (case "<<check<<")\n";return 1;}
   std::cout<<"POTREBY SELF-TEST PASS\n"<<"fighters="<<count<<" arenas="<<ARENAS.size()<<" hp_checksum="<<totalHp<<"\n";
-  std::cout<<"mechanics: 30 fighter signatures and passives, eight 3-choice cells, adaptive CPU, live footwork, range checks, evasion counters, mobile guard, meter and sprite-backed action poses\n";return 0;
+  std::cout<<"mechanics: 30 fighter signatures and passives, eight 3-choice cells, adaptive CPU, live footwork, range checks, evasion counters, mobile guard, meter and portrait and procedural action poses\n";return 0;
  }
  try{Game game;return game.run();}catch(const std::exception&e){std::cerr<<"POTREBY: "<<e.what()<<"\n";return 2;}}

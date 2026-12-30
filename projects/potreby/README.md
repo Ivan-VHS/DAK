@@ -67,7 +67,7 @@ The recorder uses caller-provided fixed-capacity storage. The host calls `potreb
 
 The procedural director exposes a stable plan digest, but the `.rpl` v1 event format has not yet been extended with director-decision events. Hosts must not describe those events as recorded until that format extension is implemented.
 
-## Roster, audio and assets
+## Assets and DAK integration
 
 The canonical roster is Kade, Nyra, Blaise, Vexa, Axiom, Bront, Nox, Cipher, Sable, Lynx, Rhea, Kestrel, Grom, Jett and Rask. `POTREBY_ROSTER_COUNT` is 15; `POTREBY_FIGHTER_COUNT` remains 2 because a match still contains two fighters. The native host opens on a keyboard-driven 15-fighter select screen.
 
@@ -75,14 +75,14 @@ The uploaded `16-Bit Grunts.wav` source was split and pitch-shaped into 15 disti
 
 The asset manifest declares all 15 logical sprite keys and the 2–4 px atlas-padding, feet-center pivot, and 16–32-color palette constraints. The roster artwork exists as concept references in the Library; production sprite atlases and animation frames are not yet bundled, so the 15 sprite entries remain `awaiting_source_art`.
 
-The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
+The DAK app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a DAK shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
 
 ## Remaining release gates
 
 - Approved 15-fighter sprite art, animation frame data, atlas packing, LUT palettes and visual regression.
 - Host animation/camera consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
 - Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
-- Actual Duck shell registrar and playable window host consuming the manifest.
+- Actual DAK shell registrar and playable window host consuming the manifest.
 - Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
 - Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
 - Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.

@@ -1,0 +1,66 @@
+name: Potreby C17 combat core
+
+on:
+  push:
+    branches: [main, "feat/**", "release/**"]
+    paths:
+      - "CMakeLists.txt"
+      - "projects/potreby/**"
+      - "src/game_engine.c"
+      - "include/dak/game/engine.h"
+      - "tests/test_game_engine.c"
+      - ".github/workflows/potreby-native.yml"
+  pull_request:
+    paths:
+      - "CMakeLists.txt"
+      - "projects/potreby/**"
+      - "src/game_engine.c"
+      - "include/dak/game/engine.h"
+      - "tests/test_game_engine.c"
+      - ".github/workflows/potreby-native.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  combat-core:
+    name: C17 combat core and source-policy guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Reject Python files in Potreby
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find projects/potreby -type f \( -name '*.py' -o -name '*.pyc' \) -print -quit | grep -q .; then
+            echo "::error::Potreby must not add Python source or bytecode."
+            exit 1
+          fi
+
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build build-essential
+
+      - name: Configure DAK C17 host runtime
+        run: >
+          cmake -S . -B build/potreby-core -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTING=ON
+          -DDAK_BUILD_NATIVE_MORA=OFF
+
+      - name: Build actual Potreby combat targets
+        run: >
+          cmake --build build/potreby-core
+          --target dak_potreby_combat_tests dak_potreby_round_director_tests
+          potreby-package --parallel 2
+
+      - name: Run combat and round-director regressions
+        run: >
+          ctest --test-dir build/potreby-core --output-on-failure
+          -R '^(dak-potreby-combat|dak-potreby-round-director)$'

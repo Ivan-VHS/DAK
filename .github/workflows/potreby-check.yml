@@ -1,0 +1,78 @@
+name: Potreby build and production contracts
+
+on:
+  pull_request:
+    paths:
+      - "projects/potreby/**"
+      - "tests/test_potreby_host_release_contract.py"
+      - "federation/mora-workbenches.v1.json"
+      - "catalogs/native-launchers.v1.json"
+      - "desktop-native/src/application_catalog.cpp"
+      - "desktop-native/tests/test_application_catalog.cpp"
+      - ".github/workflows/potreby-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "projects/potreby/**"
+      - "tests/test_potreby_host_release_contract.py"
+      - ".github/workflows/potreby-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  content-and-schema:
+    name: Roster, version, asset and app-manifest contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.23.0
+      - name: Validate all Potreby content contracts
+        run: python -m unittest discover -s tests -p 'test_potreby*.py' -v
+
+  native-combat-and-package:
+    name: C17 combat, replay, director and package (ASan + UBSan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build build-essential
+      - name: Configure DAK C17 runtime with sanitizers
+        run: >
+          cmake -S . -B build/potreby-core -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON
+          -DDAK_ENABLE_SANITIZERS=ON
+          -DDAK_BUILD_NATIVE_MORA=OFF
+      - name: Build combat, replay, round director and package
+        run: >
+          cmake --build build/potreby-core
+          --target dak_game_engine_tests dak_potreby_combat_tests
+          dak_potreby_round_director_tests potreby-package
+          --parallel 2
+      - name: Run deterministic gameplay and game-engine tests
+        run: >
+          ctest --test-dir build/potreby-core --output-on-failure
+          -R '^(dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director)$'
+      - name: Verify package checksum
+        run: |
+          test -s build/potreby-core/packages/Potreby-v1.pak
+          test -s build/potreby-core/packages/Potreby-v1.pak.sha256
+          cd build/potreby-core/packages
+          sha256sum --check Potreby-v1.pak.sha256

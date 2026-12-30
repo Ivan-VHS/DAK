@@ -3,7 +3,7 @@
   "version": "0.5.0",
   "id": "potreby",
   "name": "Potreby",
-  "product": "Duck",
+  "product": "DAK",
   "category": "Games",
   "kind": "2d-fighting-game",
   "project_root": "projects/potreby",
@@ -20,20 +20,7 @@
   },
   "roster": [
     "ivan",
-    "mora",
-    "kurt",
-    "vita",
-    "r01",
-    "blop",
-    "shadow",
-    "skech",
-    "vera",
-    "leya",
-    "marta",
-    "nika",
-    "boris",
-    "max",
-    "shcherbaty"
+    "mora"
   ],
   "stage_count": 9,
   "canonical_runtime": {
@@ -43,18 +30,17 @@
     "network_authority": "deterministic-local-simulation"
   },
   "host_prototype": {
-    "language": "C++17",
-    "backend": "Qt 6 Widgets + HopeYouRise HYR ARGB8888 software renderer",
-    "mode": "offline 1v1 combat with optional local CPU opponent",
-    "entrypoint": "host/qt/hyr_main.cpp",
-    "build_target": "potreby_native",
+    "language": "C++20",
+    "backend": "X11",
+    "mode": "separate 30-fighter eight-cell C++20/X11 local fighting host; not yet authoritative Reaper runtime",
+    "entrypoint": "unpacked-source-v0.5.0/source/main.cpp",
+    "build_target": "potreby",
     "dependencies": [
-      "Qt6 Widgets",
-      "dak_potreby_combat",
-      "dak_potreby_hyr_engine"
+      "X11",
+      "libpng"
     ],
-    "cpu_toggle": "C",
-    "smoke_test": "potreby-native-smoke"
+    "version": "0.7.0",
+    "integration_status": "standalone playable host; Reaper authority adapter pending"
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
@@ -64,8 +50,8 @@
     "final_sprite_assets_claimed": false
   },
   "artwork": {
-    "portrait_atlas": "assets/fighters/fighters_atlas.png",
-    "portrait_index": "assets/fighters/fighter-art-index.json",
+    "portrait_atlas": "unpacked-source-v0.5.0/assets/fighters/fighters_atlas.png",
+    "portrait_index": "unpacked-source-v0.5.0/assets/fighters/fighter-art-index.json",
     "portrait_count": 14,
     "tile_size": [
       64,
@@ -78,17 +64,18 @@
     "procedural_fighter_portraits": [
       "shcherbaty"
     ],
-    "playable_fighters": 15
+    "playable_fighters": 2
   },
   "release": {
     "source_archive": "source-package-v0.5.0.tar.xz",
     "art_sources": 8,
-    "named_fighters": 15,
+    "named_fighters": 2,
     "arenas": 9,
     "legacy_art_sources": 1,
     "derived_portrait_crops": 14,
     "library_artwork_fighters": 14,
-    "original_additions": 1
+    "original_additions": 1,
+    "playable_fighters": 2
   },
   "animation_runtime": {
     "contract": "hope-you-rise.presentation/v1",
@@ -97,40 +84,19 @@
     "native_library": "dak_potreby_hyr_engine",
     "authoritative_tick_source": "HYR 60 Hz accumulator budget; successful Potreby steps drive animation cursors",
     "asset_catalog_owner": "Potreby host",
-    "sampling": "nearest-neighbour ARGB8888",
-    "streaming_policy": "host-owned decoded atlas memory; caller-owned bounded clip/event buffers",
-    "integration_status": "HYR C17 fixed-step runtime, software fallback renderer and local CPU Duelist are wired into the native Qt host; atlas renderer and clip player APIs are present, while authored atlases and native GPU backend remain separate production gates"
+    "streaming_policy": "bounded host cache; deterministic prefetch hints",
+    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
   },
-  "engine_stack": {
-    "contract": "hope-you-rise.engine/v1",
-    "runtime_owner": "HopeYouRise HYR",
-    "native_language": "C17",
-    "runtime_library": "dak_potreby_hyr_engine",
-    "combat_policy": "HopeYouRise deterministic combat policy",
-    "decision_adapter": "dak_potreby_combat",
-    "fixed_step_rate_hz": 60,
-    "simulation_authority": "Potreby",
-    "runtime_capabilities": [
-      "generation-checked-entity-world",
-      "Q16.16-fixed-step-accumulator",
-      "layer-masked-AABB-broadphase",
-      "canonical-world-state-hash",
-      "ARGB8888-software-fallback-renderer",
-      "nearest-neighbour-sprite-atlas-renderer",
-      "deterministic-tick-animation-clips-and-events",
-      "Aggressor-Duelist-Breaker-CPU-policy"
-    ],
-    "offline_only": true,
-    "network_required": false,
-    "host_integration": {
-      "host_owns": "input-devices-window-surface-presentation-and-asset-decoding",
-      "Potreby_owns": "fighter-state-combat-hit-confirmation-damage-stun-rounds-and-replays",
-      "HYR_owns": "fixed-step-budget-entity-projection-broadphase-hash-and-presentation"
-    },
-    "release_boundaries": {
-      "GPU_backend": "not-included",
-      "authored_sprite_atlases": "not-yet-packaged",
-      "native_Qt_host": "source-integrated-with-offscreen-smoke-test"
-    }
+  "native_host": {
+    "version": "0.7.0",
+    "source": "unpacked-source-v0.5.0/",
+    "runtime": "C++20/X11",
+    "playable_fighters": 30,
+    "arenas": 9,
+    "shipped_portraits": 14,
+    "shipped_full_body_sprites": 0,
+    "full_body_art_status": "missing_from_repository",
+    "rendering_fallback": "procedural",
+    "production_status": "blocked_pending_release_gates"
   }
 }
