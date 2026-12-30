@@ -841,6 +841,7 @@ target_link_libraries(dak_boot_contract INTERFACE dak_gpu_service)
 # network driver inventory is discovery-only; this target does not imply a NIC.
 add_library(dak_kernel_net STATIC
     kernel/net/netstack.c
+    kernel/net/netstack_ipv6.c
     kernel/net/udp_sockets.c
     kernel/net/firewall.c
     kernel/net/firewall_control.c
