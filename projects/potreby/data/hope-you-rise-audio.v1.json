@@ -1,0 +1,43 @@
+{
+  "schema": "potreby.hope-you-rise-audio.v1",
+  "version": 1,
+  "engine": {
+    "name": "HopeYouRise",
+    "abi_major": 1,
+    "abi_minor": 0,
+    "render_format": "interleaved-f32-stereo",
+    "default_sample_rate_hz": 48000,
+    "max_sample_rate_hz": 192000,
+    "max_block_frames": 512,
+    "max_voices": 32,
+    "command_queue": {
+      "type": "single-producer-single-consumer",
+      "capacity": 128,
+      "overflow": "return-queue-full-no-wait"
+    },
+    "buses": ["music", "sfx", "voice", "ui"],
+    "voice_dsp": ["linear-resample", "gain", "pan", "low-pass", "soft-saturation", "bit-quantize"],
+    "profiles": [
+      {"id":"native","sample_rate":"host","bit_depth":24,"channels":2},
+      {"id":"next_gen","sample_rate":"host","bit_depth":"float32","channels":2},
+      {"id":"arcade_8_bit","sample_rate":11025,"bit_depth":8,"channels":1},
+      {"id":"console_16_bit","sample_rate":32000,"bit_depth":16,"channels":2},
+      {"id":"handheld_12_bit","sample_rate":22050,"bit_depth":12,"channels":1}
+    ]
+  },
+  "host": {
+    "owner": "DAK",
+    "execution_boundary": "unprivileged-user-space",
+    "callback_entry": "hyr_audio_render",
+    "device_format_conversion": "host-owned",
+    "kernel_dsp": false,
+    "device_provider_status": "qualification-pending"
+  },
+  "content": {
+    "music_manifest": "assets/music/music-library.v1.json",
+    "voice_manifest": "data/audio.v1.json",
+    "music_binary_import_status": "metadata-present-audio-binaries-pending",
+    "decoder_owner": "host-or-VentuSample",
+    "music_autoplay_default": false
+  }
+}
