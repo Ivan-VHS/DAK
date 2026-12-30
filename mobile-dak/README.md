@@ -14,6 +14,14 @@ Open `http://<your-host>:8000/mobile-dak/`; HTTPS or localhost is required for s
 
 The generated catalogue contains 33 first-party Mora application entries, nine peer-repository workbenches, internal DAK projects (including Potreby and Entropy Relay) and DAK platform surfaces. It is a discovery and informational surface: browser JavaScript cannot call Android JNI libraries or launch host processes.
 
+## Installer portal
+
+Open `install.html` inside `mobile-dak/` to use the black / white / yellow DAK ANTHEM installation page. Android browsers use the native PWA prompt when available; iPhone and iPad show the Safari **Share → Add to Home Screen** path; other browsers receive their own menu instructions.
+
+The installer adds the web shell as a PWA. It does not flash firmware, install an iOS system app, grant root access or replace the phone OS. HTTPS (or localhost for development) is required.
+
+Run the focused installer contract checks with `npm run test:installer`.
+
 ## Native Android companion
 
 The Android target is under `android/` and uses Jetpack Compose plus a shared native C11/C++20 Continuum library. Current peer integration boundaries:

@@ -1,0 +1,319 @@
+:root {
+  color-scheme: dark;
+  --dak-black: #080808;
+  --dak-surface: #151515;
+  --dak-raised: #242424;
+  --dak-white: #F4F2EA;
+  --dak-muted: #B8B7B1;
+  --dak-line: #55534B;
+  --dak-yellow: #FFD400;
+  --dak-yellow-deep: #D8B400;
+  --dak-ink: #080808;
+  --dak-display: "Arial Narrow", "Roboto Condensed", Impact, system-ui, sans-serif;
+  --dak-ui: Inter, "Segoe UI", Arial, sans-serif;
+  --dak-mono: "SFMono-Regular", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--dak-black); }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--dak-white);
+  background: var(--dak-black);
+  font-family: var(--dak-ui);
+}
+button, a { font: inherit; touch-action: manipulation; }
+a { color: inherit; }
+button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--dak-yellow);
+  outline-offset: 4px;
+}
+[hidden] { display: none !important; }
+.installer-frame {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 560px);
+  min-height: 100vh;
+  margin: 0 auto;
+  overflow: hidden;
+  padding: 0 22px calc(20px + env(safe-area-inset-bottom));
+  background: var(--dak-black);
+}
+.installer-frame::before {
+  position: absolute;
+  z-index: -1;
+  top: 330px;
+  left: -28%;
+  width: 156%;
+  height: 78px;
+  content: "";
+  background: var(--dak-yellow);
+  transform: rotate(-13deg);
+}
+.installer-frame::after {
+  position: absolute;
+  z-index: -1;
+  top: 420px;
+  left: -24%;
+  width: 150%;
+  height: 22px;
+  content: "";
+  background: var(--dak-white);
+  transform: rotate(-13deg);
+}
+.status-rail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(52px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--dak-line);
+  color: var(--dak-white);
+  font: 700 10px var(--dak-mono);
+  letter-spacing: .08em;
+}
+.status-copy { color: var(--dak-muted); }
+.status-mark { color: var(--dak-yellow); font-size: 12px; }
+.installer-main { padding-top: 28px; }
+.brand-block { position: relative; }
+.brand-kicker, .section-label, .instruction-index {
+  color: var(--dak-muted);
+  font: 700 10px var(--dak-mono);
+  letter-spacing: .2em;
+}
+.wordmark { margin-top: 8px; line-height: .88; }
+.wordmark-main {
+  display: block;
+  width: fit-content;
+  color: var(--dak-white);
+  font: 900 clamp(58px, 16vw, 88px)/.9 var(--dak-display);
+  letter-spacing: -.09em;
+}
+.brand-star { color: var(--dak-yellow); margin-left: 5px; }
+.wordmark-sub {
+  display: block;
+  margin: 7px 0 0 8px;
+  color: var(--dak-yellow);
+  font: 900 24px/1 var(--dak-display);
+  letter-spacing: .36em;
+}
+.brand-description {
+  margin: 22px 0 0;
+  color: var(--dak-white);
+  font: 700 12px/1.65 var(--dak-mono);
+  letter-spacing: .12em;
+}
+.install-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 25px 0 20px;
+  text-align: center;
+}
+.duck-emblem {
+  width: 116px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  color: var(--dak-white);
+}
+.duck-emblem svg { display: block; width: 100%; height: auto; }
+.install-zone h1 {
+  margin: 7px 0 16px;
+  color: var(--dak-white);
+  font: 900 17px/1.05 var(--dak-display);
+  letter-spacing: .08em;
+}
+.install-button {
+  width: min(64vw, 252px);
+  min-width: 214px;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+  border: 7px solid var(--dak-white);
+  border-radius: 50%;
+  color: var(--dak-ink);
+  background: var(--dak-yellow);
+  box-shadow: 0 0 0 5px var(--dak-black), 0 0 0 7px var(--dak-yellow);
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+.install-button:hover { background: #FFE45C; }
+.install-button:active { transform: translateY(2px) scale(.985); }
+.download-symbol {
+  font: 900 54px/1 var(--dak-display);
+}
+.button-label {
+  font: 900 clamp(14px, 4vw, 18px)/1.1 var(--dak-display);
+  letter-spacing: .03em;
+}
+.install-status {
+  min-height: 15px;
+  margin: 24px 0 5px;
+  color: var(--dak-white);
+  font: 700 10px var(--dak-mono);
+  letter-spacing: .12em;
+}
+.platform-hint {
+  margin: 0;
+  color: var(--dak-muted);
+  font: 9px var(--dak-mono);
+  letter-spacing: .12em;
+}
+.feature-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 0 18px;
+  border-top: 1px solid var(--dak-white);
+  border-bottom: 1px solid var(--dak-white);
+  background: var(--dak-black);
+}
+.feature {
+  min-width: 0;
+  min-height: 94px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.feature + .feature { border-left: 1px solid var(--dak-line); }
+.feature-icon {
+  color: var(--dak-yellow);
+  font: 900 16px var(--dak-mono);
+}
+.feature strong {
+  font: 800 9px var(--dak-display);
+  letter-spacing: .04em;
+}
+.feature small {
+  color: var(--dak-muted);
+  font-size: 9px;
+  line-height: 1.35;
+}
+.instructions {
+  margin: 15px 0;
+  padding: 17px;
+  border: 1px solid var(--dak-yellow);
+  background: var(--dak-surface);
+}
+.instructions-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.instructions h2 {
+  margin: 12px 0;
+  font: 800 17px var(--dak-display);
+}
+.instructions ol {
+  margin: 0;
+  padding-left: 22px;
+}
+.instructions li {
+  padding: 5px 0 5px 4px;
+  color: var(--dak-white);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.instructions li::marker { color: var(--dak-yellow); font-weight: 900; }
+.instruction-note {
+  margin: 12px 0 0;
+  color: var(--dak-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.package-card {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid var(--dak-white);
+  background: var(--dak-surface);
+}
+.package-mark {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  color: var(--dak-black);
+  background: var(--dak-yellow);
+}
+.package-mark svg { width: 48px; height: 34px; }
+.package-title {
+  color: var(--dak-white);
+  font: 900 14px var(--dak-display);
+  letter-spacing: .05em;
+}
+.package-title span { color: var(--dak-yellow); }
+.package-copy p {
+  margin: 5px 0;
+  color: var(--dak-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.package-copy small {
+  color: var(--dak-yellow);
+  font: 700 8px var(--dak-mono);
+  letter-spacing: .1em;
+}
+.open-link {
+  width: 28px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--dak-yellow);
+  font-size: 22px;
+  text-decoration: none;
+}
+.safety-note {
+  max-width: 460px;
+  margin: 15px 2px 0;
+  color: var(--dak-muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+.footer-rail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 9px 15px;
+  margin-top: 21px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dak-line);
+  color: var(--dak-muted);
+  font: 8px var(--dak-mono);
+  letter-spacing: .08em;
+}
+.footer-rail a {
+  color: var(--dak-yellow);
+  text-decoration: none;
+}
+@media (min-width: 520px) {
+  .installer-frame { padding-right: 30px; padding-left: 30px; }
+  .installer-main { padding-top: 36px; }
+  .install-zone { padding-top: 36px; }
+  .installer-frame::before { top: 400px; }
+  .installer-frame::after { top: 490px; }
+}
+@media (max-width: 360px) {
+  .installer-frame { padding-right: 15px; padding-left: 15px; }
+  .feature { min-height: 100px; padding-right: 3px; padding-left: 3px; }
+  .feature strong { font-size: 8px; }
+  .feature small { font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media (prefers-contrast: more) {
+  .package-card, .instructions, .feature-strip { border-color: var(--dak-white); }
+}
