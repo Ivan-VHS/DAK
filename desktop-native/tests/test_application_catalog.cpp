@@ -170,24 +170,70 @@ int main(int argc, char *argv[])
             != QStringLiteral("dak.system-center.v1")
         || manifestObject.value(QStringLiteral("application")).toObject()
                .value(QStringLiteral("id")).toString() != QStringLiteral("system-tools")
-        || moduleEntries.size() != 10) {
-        std::cerr << "DAK System Center must describe exactly ten domains under one app ID.\\n";
+        || moduleEntries.size() != 1) {
+        std::cerr << "Duck OneCore must be the only top-level System Center entry.\n";
         return 15;
     }
-    QSet<QString> moduleIds;
-    for (const QJsonValue &value : moduleEntries) {
-        const QJsonObject module = value.toObject();
-        const QString moduleId = module.value(QStringLiteral("id")).toString();
-        if (moduleId.isEmpty()
-            || moduleIds.contains(moduleId)
-            || module.value(QStringLiteral("label")).toString().isEmpty()
-            || module.value(QStringLiteral("section")).toString().isEmpty()
-            || module.value(QStringLiteral("backend")).toString().isEmpty()
-            || module.value(QStringLiteral("status")).toString().isEmpty()) {
-            std::cerr << "DAK System Center manifest contains an incomplete or duplicate module.\\n";
-            return 16;
+
+    const QJsonObject rootModule = moduleEntries.first().toObject();
+    const QJsonArray domains = rootModule.value(QStringLiteral("domains")).toArray();
+    if (rootModule.value(QStringLiteral("id")).toString() != QStringLiteral("onecore")
+        || rootModule.value(QStringLiteral("root_entry_count")).toInt(-1) != 1
+        || rootModule.value(QStringLiteral("catalog_manifest")).toString()
+            != QStringLiteral("system/onecore/catalogs.v1.json")
+        || domains.size() != 10) {
+        std::cerr << "The OneCore root or its nested native domains are incomplete.\n";
+        return 16;
+    }
+
+    QSet<QString> domainIds;
+    for (const QJsonValue &value : domains) {
+        const QJsonObject domain = value.toObject();
+        const QString id = domain.value(QStringLiteral("id")).toString();
+        if (id.isEmpty()
+            || domainIds.contains(id)
+            || domain.value(QStringLiteral("label")).toString().isEmpty()
+            || domain.value(QStringLiteral("section")).toString().isEmpty()
+            || domain.value(QStringLiteral("backend")).toString().isEmpty()
+            || domain.value(QStringLiteral("status")).toString().isEmpty()) {
+            std::cerr << "OneCore contains an incomplete or duplicate nested domain.\n";
+            return 17;
         }
-        moduleIds.insert(moduleId);
+        domainIds.insert(id);
+    }
+
+    const QString federationPath = QDir(root).filePath(
+        QStringLiteral("system/onecore/catalogs.v1.json"));
+    QFile federationFile(federationPath);
+    if (!federationFile.open(QIODevice::ReadOnly) || federationFile.size() > 256 * 1024) {
+        std::cerr << "OneCore catalogue federation manifest is missing or exceeds its size limit.\n";
+        return 18;
+    }
+    QJsonParseError federationError;
+    const QJsonDocument federationDocument = QJsonDocument::fromJson(
+        federationFile.readAll(), &federationError);
+    if (federationError.error != QJsonParseError::NoError || !federationDocument.isObject()) {
+        std::cerr << "OneCore catalogue federation manifest is not valid JSON.\n";
+        return 19;
+    }
+    const QJsonObject federationObject = federationDocument.object();
+    const QJsonObject federationApplication = federationObject.value(
+        QStringLiteral("application")).toObject();
+    const QJsonArray federationGroups = federationObject.value(
+        QStringLiteral("groups")).toArray();
+    int catalogueCount = 0;
+    for (const QJsonValue &groupValue : federationGroups) {
+        catalogueCount += groupValue.toObject()
+            .value(QStringLiteral("catalogues")).toArray().size();
+    }
+    if (federationObject.value(QStringLiteral("schema")).toString()
+            != QStringLiteral("dak.onecore.catalog-federation.v1")
+        || federationApplication.value(QStringLiteral("id")).toString()
+            != QStringLiteral("dak.onecore")
+        || federationApplication.value(QStringLiteral("root_entry_count")).toInt(-1) != 1
+        || federationGroups.size() != 7 || catalogueCount != 16) {
+        std::cerr << "OneCore catalogue federation must contain one root, seven groups and sixteen catalogues.\n";
+        return 20;
     }
 
     QTemporaryDir packageRoot;
