@@ -21,7 +21,7 @@ NOTHING = "Nothing"
 NUMERIC = {"Int", "Float"}
 
 SUPPORTED_EFFECTS = frozenset({
-    "bridge", "clock", "console", "ffi", "filesystem", "hardware",
+    "bridge", "clock", "console", "environment", "ffi", "filesystem", "hardware",
     "memory", "network", "process", "random", "security", "ui",
 })
 
@@ -51,6 +51,21 @@ BUILTIN_EFFECTS: dict[str, str] = {
     "maza_detach": "bridge",
     "consent_check": "security",
     "consent_revoke": "security",
+    "program_args": "process",
+    "env_get": "environment",
+    "host_info": "hardware",
+    "path_info": "filesystem",
+    "path_list": "filesystem",
+    "path_read": "filesystem",
+    "file_read_bytes": "filesystem",
+    "path_write_atomic": "filesystem",
+    "path_mkdir": "filesystem",
+    "path_remove_tree": "filesystem",
+    "sha256_file": "filesystem",
+    "process_spawn": "process",
+    "process_poll": "process",
+    "process_wait": "process",
+    "utc_now": "clock",
 }
 
 
@@ -75,6 +90,16 @@ BUILTIN_ARITY: dict[str, tuple[int, int | None]] = {
     "heap_stats": (0, 0), "heap_collect": (0, 0), "region_begin": (0, 0),
     "region_end": (1, 1), "ffi_open": (1, 1), "ffi_bind": (3, 4),
     "ffi_close": (1, 1), "pytyliki_open": (1, 1),
+    "program_args": (0, 0), "json_parse": (1, 1), "json_encode": (1, 1),
+    "map_new": (0, 0), "map_set": (3, 3), "map_get": (2, 3),
+    "map_has": (2, 2), "map_keys": (1, 1), "env_get": (1, 2),
+    "host_info": (0, 0), "path_info": (1, 1), "path_list": (1, 1),
+    "path_read": (1, 2), "file_read_bytes": (1, 3),
+    "path_write_atomic": (2, 2), "path_mkdir": (1, 1),
+    "path_remove_tree": (2, 2), "sha256_file": (1, 1),
+    "sha256_text": (1, 1), "find_program": (1, 1),
+    "process_spawn": (1, 3), "process_poll": (1, 1),
+    "process_wait": (1, 2), "utc_now": (0, 0),
 }
 
 BUILTIN_RETURN: dict[str, str] = {
@@ -98,6 +123,15 @@ BUILTIN_RETURN: dict[str, str] = {
     "resource_stats": "Map", "heap_stats": "Map", "heap_collect": "Int",
     "region_begin": "Region", "region_end": "Nothing", "ffi_open": "Library",
     "ffi_bind": "Function", "ffi_close": "Nothing", "pytyliki_open": "Bridge",
+    "program_args": "List[Text]", "json_parse": ANY, "json_encode": "Text",
+    "map_new": "Map", "map_set": "Map", "map_get": ANY, "map_has": "Bool",
+    "map_keys": "List[Text]", "env_get": "Optional[Text]", "host_info": "Map",
+    "path_info": "Map", "path_list": "List[Text]", "path_read": "Text",
+    "file_read_bytes": "List[Int]", "path_write_atomic": "Text",
+    "path_mkdir": "Text", "path_remove_tree": "Bool",
+    "sha256_file": "Text", "sha256_text": "Text",
+    "find_program": "Optional[Text]", "process_spawn": "Map",
+    "process_poll": "Map", "process_wait": "Map", "utc_now": "Text",
 }
 
 
@@ -437,6 +471,11 @@ class TypeChecker:
                 sequence_type.startswith("List[") or sequence_type in {"Text", "Map"}
             ):
                 self._report(node, "RPR-T0008", f"{name}() expects a collection or Text, got {sequence_type}")
+        if name in {"map_set", "map_get", "map_has", "map_keys"} and types:
+            if types[0] not in {"Map", ANY}:
+                self._report(node, "RPR-T0010", f"{name}() expects Map as its first argument, got {types[0]}")
+        if name in {"json_encode"} and types and types[0] not in {"Map", "List[Any]", "List[Int]", "List[Text]", "Text", "Int", "Float", "Bool", "Nothing", ANY}:
+            self._report(node, "RPR-T0011", f"json_encode() cannot encode a value of type {types[0]}")
         if name in {"quotient", "remainder", "is_divisible", "divmod_euclidean", "euclidean_divmod"}:
             for value_type in types[:2]:
                 if value_type not in {"Int", ANY}:
