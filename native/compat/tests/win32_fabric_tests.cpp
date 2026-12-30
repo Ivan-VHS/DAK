@@ -39,6 +39,8 @@ void test_plan_keeps_unmapped_and_ordinal_imports_visible() {
     expect(!plan.materializable, "preview must not claim runtime materialization");
     expect(plan.declarations[0].intent == Win32L0Intent::file_open,
            "known export was assigned the wrong L0 intent");
+    expect(plan.declarations[0].module_index == 0 && plan.declarations[0].thunk_index == 0,
+           "PE import slot identity was not copied into the plan");
     expect(plan.declarations[2].by_ordinal && plan.declarations[2].ordinal == 17,
            "ordinal import information was lost");
 }
