@@ -1,6 +1,4 @@
-# DAK: Native Operating System Project
-
-> **Product experience:** [IVHS Modern Product System 2027](docs/IVHS_MODERN_PRODUCT_SYSTEM_2027.md)
+# Duck
 
 > Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
 > **Portfolio design standard:** [Ivan-VHS Portfolio Brand Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md) — shared presentation, typography, accessible interaction and product-specific palette ownership.
@@ -11,7 +9,7 @@
 
 DAK brings the low-level system foundation and the user-facing desktop into one OS project. The repository contains C11 boot and kernel foundations, memory and subsystem contracts, native services and drivers, application integration, and the Mora desktop shell.
 
-## Main areas
+![Duck — Boot Deck](docs/uiux/hero.svg)
 
 - Boot metadata, kernel invariants and subsystem registration.
 - C11 foundation libraries for memory allocation, interrupt descriptors and system interfaces.
@@ -23,19 +21,19 @@ DAK brings the low-level system foundation and the user-facing desktop into one 
 
 DAK develops the native x86_64 desktop kernel and Mora session. DAK ANTHEM is the mobile OS product, with an AOSP/GKI/Treble first-port baseline. Its PWA and Android companion are development surfaces, not evidence of a bootable mobile system image.
 
-## Build the native foundation
+Duck develops a bootable kernel foundation, native platform contracts and the Mora desktop experience as distinct engineering layers. Browser and mobile PWA interfaces are host-side surfaces; they are not evidence that the kernel already provides a complete desktop session or mobile operating system.
 
 Requirements: CMake 3.21 or newer and a C11 compiler.
 
-![DAK desktop shell preview](assets/screenshots/dak-desktop.png)
+![Duck desktop shell preview](assets/screenshots/dak-desktop.png)
 
-![DAK mobile shell preview](assets/screenshots/dak-mobile.png)
+![Duck mobile shell preview](assets/screenshots/dak-mobile.png)
 
 ## Desktop application downloads
 
-[**DAK Native Desktop — Windows x64 releases**](https://github.com/Ivan-VHS/DAK/releases)
+[**GitHub Releases — no Duck Native Desktop package currently published**](https://github.com/Ivan-VHS/DAK/releases)
 
-The release package contains the native Qt host desktop, its configured launcher tree and bundled Qt runtime dependencies. It runs under the host operating system; it is not a DAK kernel desktop session. Version tags (v*) build and attach DAK-Native-Desktop-Windows-x64.zip.
+The currently published release entry is `preview-2026-12-04` and has no attached assets (checked 2026-12-22). A separate legacy ISO archive remains listed under an older tag, but it is not a Windows native desktop package and does not represent a complete installable Duck desktop environment. The Qt host desktop is a source-controlled host application, not a Duck kernel desktop session.
 
 
 ## System surfaces
@@ -44,7 +42,7 @@ The release package contains the native Qt host desktop, its configured launcher
 |---|---|---|
 | x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
 | Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
-| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
+| Mora host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the Duck kernel compositor |
 | Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
 | DAK ANTHEM mobile OS | Native policy/core under mobile-os/; AOSP/GKI/Treble device-port baseline | No reference phone, bootable image, HAL integration or physical-device qualification yet |
 | DAK ANTHEM companion | Touch-first PWA and Android companion under mobile-dak/ | PWA/APK surfaces are not a mobile OS image or privileged system session |
@@ -53,24 +51,22 @@ The release package contains the native Qt host desktop, its configured launcher
 
 ## Canonical product identity
 
-The desktop operating system's product name is **DAK**; the mobile operating system's product name is **DAK ANTHEM**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) and the [DAK + DAK ANTHEM system completion program](docs/DAK_AND_DAK_ANTHEM_SYSTEM_COMPLETION_V1.md) for product boundaries, implementation status and release gates.
+The operating system's only user-facing product name is **Duck**. **Mora** is the desktop shell. The repository slug `DAK` and existing `dak_*` identifiers remain technical names, not product branding. See [Duck Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the compatibility and display-name migration contract.
 
 ## Architecture
 
-```text
-                         DAK
-                          |
-              +-----------+-----------+
-              |                       |
-              v                       v
-       x86_64 desktop OS        DAK ANTHEM mobile OS
-              |                       |
-        kernel + DABI64          AOSP / Linux GKI
-              |                       |
-         Mora session            ANTHEM shell
-              |                       |
-              +---- shared contracts-+
-```
+~~~text
+                        Duck
+                         |
+          +--------------+---------------+
+          |              |               |
+          v              v               v
+     x86_64 boot     native contracts   host surfaces
+          |              |            /      |      \\
+          v              v           v       v       v
+      early kernel   tested C APIs  Mora   browser   mobile PWA
+                                      desktop shell
+~~~
 
 The two products share selected contracts and ecosystem applications, but use separate kernels, device interfaces and release evidence. The DAK native desktop must be launched by its kernel; the DAK ANTHEM mobile image must boot on a qualified phone. Host Qt, browser PWA and Android companion surfaces are development surfaces, not proof of either native OS session.
 
@@ -144,7 +140,7 @@ These commands build and test the configured native foundation targets; they do 
 | Path | Responsibility |
 |---|---|
 | projects/duckid/ | Separate DuckID identity authority, app registry, OIDC federation, OS-backed credential vault and Git helper |
-| native/services/ | DAK user-space services, including the separate DuckID integration bridge |
+| native/services/ | Duck user-space services, including the separate DuckID integration bridge |
 | kernel/ | Early kernel source and boot path |
 | foundation/ | Boot metadata and low-level contracts |
 | native/ | Native kernel, initramfs, platform services and utilities |
@@ -177,7 +173,7 @@ These commands build and test the configured native foundation targets; they do 
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
-DAK's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
+Duck's licensing status and third-party notices are described in [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md). Do not assume that every bundled component has the same redistribution terms.
 
 ## Shared visual system
 
