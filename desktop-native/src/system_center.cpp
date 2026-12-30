@@ -251,14 +251,19 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
         const QString localPath = current->data(0, Qt::UserRole + 1).toString();
         const QString referenceUrl = current->data(0, Qt::UserRole + 2).toString();
         const bool declaredPresent = current->data(0, Qt::UserRole + 3).toBool();
+        const QUrl reference(referenceUrl);
+        const QString host = reference.host().toLower();
+        const bool remoteAvailable = reference.isValid()
+            && reference.scheme() == QStringLiteral("https")
+            && (host == QStringLiteral("github.com")
+                || host.endsWith(QStringLiteral(".github.com")));
         const bool localAvailable = declaredPresent && !localPath.isEmpty()
             && QFileInfo(localPath).isFile() && pathIsInside(rootPath, localPath);
-        const bool remoteAvailable = !referenceUrl.isEmpty() && QUrl(referenceUrl).isValid();
-        openSourceButton->setEnabled(localAvailable || remoteAvailable);
-        sourceStatus->setText(localAvailable
-            ? QStringLiteral("Локальный источник проверен и находится внутри репозитория.")
-            : (remoteAvailable
-                ? QStringLiteral("Канонический источник находится во внешнем репозитории.")
+        openSourceButton->setEnabled(remoteAvailable || localAvailable);
+        sourceStatus->setText(remoteAvailable
+            ? QStringLiteral("Канонический источник находится во внешнем репозитории.")
+            : (localAvailable
+                ? QStringLiteral("Локальный источник проверен и находится внутри репозитория.")
                 : QStringLiteral("Источник отсутствует; открыть его нельзя.")));
     };
     QObject::connect(catalogTree, &QTreeWidget::currentItemChanged,
@@ -270,16 +275,17 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
             const QString localPath = current->data(0, Qt::UserRole + 1).toString();
             const QString referenceUrl = current->data(0, Qt::UserRole + 2).toString();
             const bool declaredPresent = current->data(0, Qt::UserRole + 3).toBool();
+            const QUrl url(referenceUrl);
+            const QString host = url.host().toLower();
+            if (url.isValid() && url.scheme() == QStringLiteral("https")
+                && (host == QStringLiteral("github.com")
+                    || host.endsWith(QStringLiteral(".github.com")))) {
+                QDesktopServices::openUrl(url);
+                return;
+            }
             if (declaredPresent && !localPath.isEmpty()
                 && QFileInfo(localPath).isFile() && pathIsInside(rootPath, localPath)) {
                 QDesktopServices::openUrl(QUrl::fromLocalFile(localPath));
-                return;
-            }
-            const QUrl url(referenceUrl);
-            if (url.isValid() && url.scheme() == QStringLiteral("https")
-                && (url.host() == QStringLiteral("github.com")
-                    || url.host().endsWith(QStringLiteral(".github.com")))) {
-                QDesktopServices::openUrl(url);
             }
         });
 
