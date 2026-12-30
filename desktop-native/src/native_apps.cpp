@@ -1,5 +1,6 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
+#include "office_suite.hpp"
 #include "game_catalog.hpp"
 #include "desktop_preferences.h"
 #include "mora_v3_panels.hpp"
@@ -93,6 +94,8 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showSystemOverview(parent);
     } else if (action == QStringLiteral("settings")) {
         showSettings(parent);
+    } else if (action == QStringLiteral("office-suite")) {
+        MoraOffice::open(repositoryRoot, parent);
     } else if (action == QStringLiteral("duck-system-panel")) {
         showDuckSystemPanel(appId, appName, repositoryRoot, parent);
     } else if (action == QStringLiteral("file-manager")) {
