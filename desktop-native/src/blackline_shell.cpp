@@ -600,11 +600,11 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     }
 
     QString stylesheet = QStringLiteral(
-        "QMainWindow { background:#050607; }"
-        "QWidget#blacklineRoot { background:qradialgradient(cx:0.50 cy:0.16 radius:1.15, fx:0.50 fy:0.16, stop:0 #1A1E21, stop:0.42 #0B0E10, stop:1 #050607); color:%2; }"
+        "QMainWindow { background:%1; }"
+        "QWidget#blacklineRoot { background:%3; background:qradialgradient(cx:0.50 cy:0.16 radius:1.15, fx:0.50 fy:0.16, stop:0 #1A1E21, stop:0.42 #0B0E10, stop:1 #050607); color:%2; }"
         "QWidget { color:%2; font-size:%12px; }"
-        "QFrame#blacklineSidebar, QFrame#blacklineTopbar, QFrame#blacklineDock { background:qlineargradient(x1:0 y1:0 x2:1 y2:1, stop:0 rgba(255,255,255,25), stop:0.26 rgba(255,255,255,12), stop:1 rgba(17,20,23,224)); border:1px solid rgba(255,255,255,42); border-top:1px solid rgba(255,230,0,58); border-radius:17px; }"
-        "QFrame#blacklinePanel { background:qlineargradient(x1:0 y1:0 x2:1 y2:1, stop:0 rgba(255,255,255,22), stop:0.24 rgba(255,255,255,10), stop:1 rgba(18,21,24,220)); border:1px solid rgba(255,255,255,35); border-top:1px solid rgba(255,255,255,64); border-radius:18px; }"
+        "QFrame#blacklineSidebar, QFrame#blacklineTopbar, QFrame#blacklineDock { background:%3; background:qlineargradient(x1:0 y1:0 x2:1 y2:1, stop:0 rgba(255,255,255,25), stop:0.26 rgba(255,255,255,12), stop:1 rgba(17,20,23,224)); border:1px solid %4; border-top:1px solid rgba(255,230,0,58); border-radius:17px; }"
+        "QFrame#blacklinePanel { background:%3; background:qlineargradient(x1:0 y1:0 x2:1 y2:1, stop:0 rgba(255,255,255,22), stop:0.24 rgba(255,255,255,10), stop:1 rgba(18,21,24,220)); border:1px solid %4; border-top:1px solid rgba(255,255,255,64); border-radius:18px; }"
         "QFrame#blacklinePanel:hover { border-color:rgba(255,230,0,92); }"
         "QLabel#brandMark { color:%5; font-size:25px; font-weight:900; letter-spacing:1px; }"
         "QLabel#pageHeading { color:%2; font-size:29px; font-weight:900; letter-spacing:1px; }"
