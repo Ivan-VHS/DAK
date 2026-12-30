@@ -299,8 +299,13 @@ def compile_graph(
         if len(pact_bytes) > MAX_PACT_BYTES:
             raise IllidiaFabricError("RPR pact exceeds 1 MiB")
         pact_bytes.decode("utf-8")
+        pact_after = pact_file.stat()
     except (OSError, UnicodeError) as error:
         raise IllidiaFabricError(f"RPR pact must be readable UTF-8 text: {error}") from error
+    if (pact_after.st_size, pact_after.st_mtime_ns) != (pact_stat.st_size, pact_stat.st_mtime_ns):
+        raise IllidiaFabricError("RPR pact changed while its content was being read")
+    if b"\\x00" in pact_bytes:
+        raise IllidiaFabricError("RPR pact must not contain NUL bytes")
     if not pact_bytes.strip():
         raise IllidiaFabricError("RPR pact must not be empty")
 
@@ -347,6 +352,18 @@ def compile_graph(
     graph = header + body
 
     destination = Path(output).expanduser()
+    if destination.is_symlink():
+        raise IllidiaFabricError("IGG output must not be a symbolic link")
+    protected_paths = (source, pact_file)
+    try:
+        if destination.resolve(strict=False) in protected_paths:
+            raise IllidiaFabricError("IGG output must not overwrite the executable or RPR pact")
+        if destination.exists() and any(
+            os.path.samefile(destination, protected) for protected in protected_paths
+        ):
+            raise IllidiaFabricError("IGG output must not overwrite the executable or RPR pact")
+    except OSError as error:
+        raise IllidiaFabricError(f"cannot validate IGG output path: {error}") from error
     _atomic_write(destination, graph)
     verified = inspect_graph(destination)
     return {
@@ -407,6 +424,23 @@ def _verify_acyclic(node_ids: set[int], edges: list[tuple[int, int]]) -> None:
         raise IllidiaFabricError("IGG dependency graph contains a cycle")
 
 
+def _verify_reachable(root_id: int, node_ids: set[int],
+                      edges: list[tuple[int, int]]) -> None:
+    adjacency: dict[int, list[int]] = {node_id: [] for node_id in node_ids}
+    for source_id, dependency_id in edges:
+        adjacency[source_id].append(dependency_id)
+    visited: set[int] = set()
+    pending = [root_id]
+    while pending:
+        node_id = pending.pop()
+        if node_id in visited:
+            continue
+        visited.add(node_id)
+        pending.extend(adjacency[node_id])
+    if visited != node_ids:
+        raise IllidiaFabricError("IGG contains nodes unreachable from its binary root")
+
+
 def inspect_graph(value: str | Path) -> dict[str, Any]:
     """Verify an IGG1 file without executing it or evaluating its pact."""
     graph_path, metadata = _regular_file(
@@ -449,6 +483,16 @@ def inspect_graph(value: str | Path) -> dict[str, Any]:
                 node_records: list[dict[str, Any]] = []
                 node_ids: set[int] = set()
                 strings = bytes(mapped[strings_offset:pact_offset])
+                string_starts: set[int] = set()
+                string_cursor = 0
+                while string_cursor < len(strings):
+                    string_end = strings.find(b"\\x00", string_cursor)
+                    if string_end < 0 or string_end == string_cursor:
+                        raise IllidiaFabricError("IGG string table contains an empty or unterminated entry")
+                    string_starts.add(string_cursor)
+                    string_cursor = string_end + 1
+                if string_cursor != len(strings):
+                    raise IllidiaFabricError("IGG string table boundaries are inconsistent")
                 for index in range(node_count):
                     start = node_offset + index * _NODE.size
                     (node_id, kind_id, flags, reserved, name_offset,
@@ -461,6 +505,8 @@ def inspect_graph(value: str | Path) -> dict[str, Any]:
                         raise IllidiaFabricError("IGG contains an unknown node kind")
                     if reserved != 0 or flags & ~_ALLOWED_NODE_FLAGS:
                         raise IllidiaFabricError("IGG node contains unsupported flags")
+                    if name_offset not in string_starts or metadata_offset not in string_starts:
+                        raise IllidiaFabricError("IGG node string offsets must reference entry boundaries")
                     name = _read_string(strings, name_offset, label="node name")
                     metadata_text = _read_string(strings, metadata_offset, label="node metadata")
                     try:
@@ -495,11 +541,32 @@ def inspect_graph(value: str | Path) -> dict[str, Any]:
                     raise IllidiaFabricError("IGG must contain exactly one binary root")
                 if kinds.count("sandbox") != 1 or kinds.count("pact-gate") != 1:
                     raise IllidiaFabricError("IGG must contain one mandatory sandbox and pact gate")
+                binary_node = next(node for node in node_records if node["kind"] == "binary")
+                sandbox_node = next(node for node in node_records if node["kind"] == "sandbox")
+                pact_node = next(node for node in node_records if node["kind"] == "pact-gate")
+                if not sandbox_node["flags"] & _NODE_FLAG_REQUIRED or not pact_node["flags"] & _NODE_FLAG_REQUIRED:
+                    raise IllidiaFabricError("IGG sandbox and pact gates must be marked required")
+                root_id = binary_node["id"]
+                if (root_id, sandbox_node["id"]) not in seen_edges or (root_id, pact_node["id"]) not in seen_edges:
+                    raise IllidiaFabricError("IGG binary root must depend on both mandatory gates")
+                _verify_reachable(root_id, node_ids, edge_records)
                 pact_bytes = bytes(mapped[pact_offset:])
                 try:
                     pact_bytes.decode("utf-8")
                 except UnicodeError as error:
                     raise IllidiaFabricError("embedded RPR pact is not valid UTF-8") from error
+                pact_metadata = pact_node["metadata"]
+                expected_pact_sha256 = pact_metadata.get("sha256")
+                actual_pact_sha256 = hashlib.sha256(pact_bytes).hexdigest()
+                if not isinstance(expected_pact_sha256, str) or not hmac.compare_digest(
+                    expected_pact_sha256, actual_pact_sha256
+                ):
+                    raise IllidiaFabricError("embedded RPR pact SHA-256 does not match its pact-gate metadata")
+                binary_metadata = binary_node["metadata"]
+                executable_sha256 = binary_metadata.get("sha256")
+                if (not isinstance(executable_sha256, str) or len(executable_sha256) != 64
+                        or any(character not in "0123456789abcdef" for character in executable_sha256)):
+                    raise IllidiaFabricError("IGG binary root has an invalid executable SHA-256")
     except OSError as error:
         raise IllidiaFabricError(f"cannot map IGG graph: {error}") from error
 
