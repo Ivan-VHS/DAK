@@ -1,26 +1,19 @@
 # Mora System Pulse
 
-System Pulse is the read-only system-integrity overview in the native Blackline shell.
-Open it from **СОСТОЯНИЕ ОС / PULSE** in the sidebar or from the home-page system summary.
+Mora System Pulse is the read-only resource overview embedded in the native Blackline System page.
 
-## What it reports
+## Scope
 
-- The active Qt 6 host session and host operating-system identity.
-- The already validated native application catalog and its native-action / process-launcher counts.
-- Root-volume availability and primary-display details from Qt host providers.
-- Presence of selected boot, kernel, DABI64, compositor and service source artifacts under the selected DAK root.
-- Explicit provider gaps for network, wireless and power controls.
+- CPU utilisation is calculated from two host counter samples. Windows uses GetSystemTimes; Linux reads the aggregate CPU line in /proc/stat.
+- Physical memory uses GlobalMemoryStatusEx on Windows and MemTotal / MemAvailable from /proc/meminfo on Linux.
+- Root-volume usage comes from Qt QStorageInfo.
+- CPU and memory trends retain at most 48 samples each. The UI refreshes on a bounded 1.2-second timer.
+- The panel does not scan processes, execute shell commands, modify services, change devices or send telemetry over the network.
 
-## Evidence vocabulary
+## Trust boundary
 
-- **ACTIVE / CONNECTED** means the named host-side surface or provider is currently available to this Qt process.
-- **LOADED** means the native app catalog passed the existing startup validation.
-- **SOURCE FOUND** means a tracked source file or directory exists. It does not mean the code has built, booted, or passed hardware qualification.
-- **NOT IN PACKAGE** means that the optional source artifact is absent from the selected root; it is not automatically treated as a runtime failure.
-- **NOT CONNECTED / HOST-DEPENDENT** records an unavailable or host-only provider instead of displaying invented telemetry.
-
-The page deliberately does not produce a readiness percentage. Kernel boot, compositor attachment, driver activation, network telemetry and package-service health require their own runtime providers and test evidence.
+The panel reports the current host session, not a kernel-launched DAK session. Kernel, network and GPU values are not fabricated: they remain marked as unavailable until their respective providers are connected. GPU details continue to live in the dedicated native hardware monitor.
 
 ## Verification
 
-The existing native-desktop-smoke test constructs the Blackline shell and checks the System Pulse page as part of the shell contract. The snapshot is read-only and does not modify host devices, services, mounts, packages or firmware.
+The native-host-telemetry-contract CTest target checks CPU counter deltas, zero-interval handling, counter regression, invalid idle deltas and bounded utilisation results. A live metric is shown only when a platform provider returns a valid sample.

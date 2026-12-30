@@ -52,8 +52,10 @@ add_library(dak-desktop-core STATIC
     src/application_launcher.hpp
     src/native_hardware.cpp
     src/native_hardware.hpp
-    ../foundation/mora_visual_profile.c
-    ../foundation/mora_visual_profile.h
+    src/host_telemetry.cpp
+    src/host_telemetry.hpp
+    src/device_change_policy.c
+    ../foundation/desktop_preferences.c
 )
 target_link_libraries(dak-desktop-core PUBLIC
     Qt6::Core
@@ -173,6 +175,8 @@ add_executable(dak-desktop WIN32
     src/blackline_shell_pages.cpp
     src/blackline_shell_modules.cpp
     src/blackline_shell_services.cpp
+    src/system_observatory.cpp
+    src/system_observatory.hpp
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
@@ -227,9 +231,9 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-command-palette-tests tests/test_command_palette_model.cpp)
-    target_link_libraries(dak-command-palette-tests PRIVATE dak-desktop-core Qt6::Core)
-    add_test(NAME native-command-palette-search COMMAND dak-command-palette-tests)
+    add_executable(dak-host-telemetry-tests tests/test_host_telemetry.cpp)
+    target_link_libraries(dak-host-telemetry-tests PRIVATE dak-desktop-core)
+    add_test(NAME native-host-telemetry-contract COMMAND dak-host-telemetry-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
