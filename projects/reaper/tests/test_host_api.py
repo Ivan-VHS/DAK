@@ -128,7 +128,8 @@ emit host["schema"]
             outside.mkdir()
             (outside / "keep.bin").write_bytes(b"keep")
             output = self.execute(
-                f"emit path_remove_tree({quote(str(target))}, {quote(str(managed))})"
+                f"emit path_remove_tree({quote(str(target))}, {quote(str(managed))})",
+                allow_destructive_filesystem=True,
             )
             self.assertEqual(output, ["true"])
             self.assertFalse(target.exists())
@@ -137,6 +138,18 @@ emit host["schema"]
                 self.execute(
                     f"emit path_remove_tree({quote(str(outside))}, {quote(str(managed))})"
                 )
+
+    def test_recursive_delete_requires_explicit_destructive_capability(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="reaper-host-api-delete-gate-") as directory:
+            root = Path(directory)
+            target = root / "cache"
+            target.mkdir()
+            (target / "cache.bin").write_bytes(b"cache")
+            with self.assertRaisesRegex(ReaperRuntimeError, "path_remove_tree is disabled"):
+                self.execute(
+                    f"emit path_remove_tree({quote(str(target))}, {quote(str(root))})"
+                )
+            self.assertTrue(target.is_dir())
 
     def test_process_api_requires_explicit_capability(self) -> None:
         with self.assertRaisesRegex(ReaperRuntimeError, "process_spawn is disabled"):
