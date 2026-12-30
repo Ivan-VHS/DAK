@@ -8,8 +8,8 @@ assert(not game["potreby_gameplay_pack_profile_valid"](60, 2, true, true))
 assert(game["potreby_gameplay_pack_action_admissible"]("attack_light", 4))
 assert(not game["potreby_gameplay_pack_action_admissible"]("slide", 1))
 assert(not game["potreby_gameplay_pack_action_admissible"]("connect_server", 0))
-make axis := ["AXIS-7", "idle", 8, 60, true, [[0, "pose", "idle"], [4, "footstep", "left"]]]
-make loom := ["LOOM-3", "guard", 12, 60, false, [[0, "pose", "guard"], [5, "effect", "fold"]]]
+make axis := ["ivan", "idle", 8, 60, true, [[0, "pose", "idle"], [4, "footstep", "left"]]]
+make loom := ["mora", "guard", 12, 60, false, [[0, "pose", "guard"], [5, "effect", "fold"]]]
 assert(animation["potreby_gameplay_animation_clip_valid"](axis))
 assert(animation["potreby_gameplay_animation_clip_valid"](loom))
 assert(not animation["potreby_gameplay_animation_clip_valid"](["X", "idle", 8, 60, true, []]))

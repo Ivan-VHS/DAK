@@ -1,32 +1,31 @@
-# Potreby status — 0.5.x
+# Potreby integration status
 
-## Confirmed in the current source tree
+**Roster:** 15 selectable fighters. **Match:** two active fighter slots. **Stage metadata:** nine arena records. **Network:** offline-only.
 
-- **Product:** Potreby is one offline local fighting-game project under `projects/potreby/`.
-- **Roster:** 15 selectable fighters with stable IDs; a match contains two fighter slots. The compiled C registry, JSON manifest and Reaper input policy are checked for ID parity by CI.
-- **Combat:** native C17 authority at 60 Hz, bounded sequenced input, startup/active/recovery, hit/hurt/push geometry, guard, damage, hitstop, stun, combo scaling, resource state, round timer and best-of-three result handling.
-- **CPU:** Aggressor/Duelist/Breaker adapter submits through the same input queue as a local player.
-- **Procedural rounds:** deterministic seeded AI-only 3–8 beat phrases with bounded candidates, anti-repeat history, presentation metadata and per-beat legality revalidation.
-- **Replay:** v1 input/step/round event stream with versioned little-endian encoding, CRC32 corruption detection and deterministic state-digest playback. Replay validation uses the canonical fighter registry, so each selectable roster member is supported.
-- **Presentation:** Qt 6 local host, HopeYouRise 60 Hz budget, entity projection, Q16.16 transforms, software rendering and sprite/animation APIs.
-- **Content:** 15 fighter records and nine arena records are present. The host's stage catalog is data; finished nine-stage artwork and hazards are not yet considered complete.
-- **Sound:** the host may play packaged short voice effects from combat events. Audio remains presentation-only and does not affect simulation or replay digests.
+## Included in the unified build
 
-## Verification
+- C17 deterministic combat runtime at 60 Hz: input, collision geometry, attack/guard resolution, damage/stun, round progression and state digest.
+- Local CPU Duelist and local two-player keyboard mode.
+- 15-fighter selection; one match still has two active fighters.
+- HopeYouRise world projection, fixed-step interface, world hash, broad-phase diagnostics and ARGB8888 software renderer.
+- Replay record/playback API with ordered events, step digest and CRC32.
+- Procedural round director and Reaper policies for actions, moves, animation markers and local replay sequencing.
+- Machine-readable art bible for 15 canonical fighter IDs and 64 vector source frames per fighter (960 total).
+- GDD compatibility C17 library now participates in parent CMake, tests and package graph.
+- With POTREBY_BUILD_NATIVE=ON the package contains bin/potreby.
 
-- Native test sources exist for combat/replay, procedural rounds, CPU and HopeYouRise integration. The combat tests include a replay round-trip check across the full selectable roster.
-- Reaper contract tests cover combat input/replay validation and procedural-round constraints.
-- The Potreby CI workflow is responsible for strict C17 builds, sanitizer-backed tests, JSON/profile validation, roster parity and Reaper policy runs.
-- Do not mark a check as passed until the corresponding GitHub Actions run has completed successfully for the commit under review.
+## Asset readiness
 
-## Remaining release gates
+- 15 SVG source atlases: source_atlas_committed; all remain not_consumed_by_qt_host.
+- 15 palette profiles: concept_profile_only.
+- 960 vector frames are committed in SVG source atlases; live renderer import and screenshot QA remain open.
+- Voice-bank event playback is present; no full soundtrack/audio-production suite.
+- Nine arena records do not equal nine fully rendered interactive stages.
 
-- Production-approved full-body sprites and complete frame-by-frame animations for all 15 fighters.
-- Finished stages, transitions, lighting and reviewed arena hazards for all nine arenas.
-- Final move catalogs and human-tested matchup/balance tuning.
-- Full Training Lab, Arcade campaign, Fighter Archive and local progression/save integration.
-- Replay browser and a versioned extension for procedural-director decisions.
-- Controller hotplug/remapping, accessibility, resize/focus and presentation regression checks.
-- Duck shell registrar, standalone game-window lifecycle, package update/rollback path.
-- Long seeded soak tests, allocation instrumentation and target-hardware p95/p99 frame-time qualification.
-- Online PvP/rollback remains unimplemented and is not claimed as part of the current offline build.
+## Verification contract
+
+CI is configured to build the Qt host and run its offscreen --self-test, compile the combat/HYR/GDD libraries, run Python presentation validation and execute the Reaper gameplay tests. Do not mark the branch verified until its GitHub Actions run is green.
+
+## Open release gates
+
+SVG-to-runtime atlas import, live animation selection and screenshot QA; stage selection and hazards; expanded jump/throw/parry/cancel/combo move coverage and balance review; replay file UX; controller hotplug; cross-platform Qt deployment; audio endpoint qualification; Duck shell registration and atomic updates; target-hardware sanitizer/soak/frametime qualification. Online rollback/netcode is outside the current offline scope.

@@ -1,6 +1,6 @@
 # Potreby — deterministic combat module
 
-Potreby is a DAK-owned fighting-game module. Its playable roster contains **exactly 15 independent fighters**. Every fighter inherits the same forty-source combat toolkit with personal mastery ratings, frame data, signature and counterplay. The forty archived source profiles are not selectable slots; there are no pair or duo characters. Canonical source location: `projects/potreby/`.
+Potreby is a DAK-owned offline fighting game with a **15-fighter selectable roster** and exactly two active match slots. Canonical source location: `projects/potreby/`. See [UNIFIED_GAME_BUILD_RU.md](docs/UNIFIED_GAME_BUILD_RU.md) for the integration map and release gates.
 
 ## Implemented in this increment
 
@@ -9,10 +9,8 @@ Potreby is a DAK-owned fighting-game module. Its playable roster contains **exac
 - Seeded PCG32 random stream included in the deterministic state digest.
 - Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
 - Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
-- Strict fifteen-fighter roster, shared forty-technique arsenal and asset/host manifests.
-- Every one of the fifteen fighters inherits all forty techniques with character-specific mastery.
-- Native roster enumeration (`potreby_fighter_count()` / `potreby_fighter_at()`). The active match still has two simultaneous player slots.
-- CMake install rules and a `.pak` + SHA-256 package target.
+- Strict fighter/asset/host manifests and Reaper input/replay policy.
+- CMake install rules and a `.pak` + SHA-256 package target. With `POTREBY_BUILD_NATIVE=ON`, the package contains the Qt executable at `bin/potreby` and the separately tested GDD compatibility library.
 - **Deterministic procedural round director v1:** seeded Park–Miller selection, 3–8 beat phrases on an eight-slot rhythm grid, five authored action categories, contextual integer weights, anti-repeat history, eight mood tags, syncopated/rubato timing, transition/momentum metadata and AI-only playback into the existing input queue with per-beat revalidation.
 
 The director never overrides human input and never decides collision, hit confirmation, hitboxes, damage or recovery. See [Procedural Rounds v1](docs/PROCEDURAL_ROUNDS_V1.md) and the [versioned profile](data/procedural-rounds.v1.json).
@@ -57,16 +55,14 @@ The asset manifest now contains 15 unique transparent pixel-art SVG atlases with
 
 The six-recording Chiptune Voice Pack v2 contains 159 one-shots across all 15 roster slots. The Qt host loads each fighter's WAV directory and randomly alternates clips without repeating the immediately previous take. Voice playback remains presentation-only: it never changes combat state, frame timing, PRNG state, or replay digests. Import the pack with `python projects/potreby/tools/import_chiptune_voice_pack.py --pack /path/to/Potreby_GameReady_16bit_Voices_v2.zip`. The importer validates PCM format and maps C01–C15 to canonical fighter IDs. See [Roster and Audio v2](docs/ROSTER_AUDIO_V1.md) and `data/fighters.v1.json`.
 
-## HopeYouRise presentation bridge v1
-
-The v1 fighter art bible now locks a visual direction for every canonical roster ID in `data/fighter-presentation.v1.json`: distinct primary/VFX colors, per-fighter attack language, signature move, body-build notes, anatomy constraints and a shared 104-frame animation budget. The supplied 15-character concept image is mapped row-major as visual aliases only; gameplay IDs, displayed names, voice keys and combat parameters are unchanged. See `docs/FIGHTER_ART_PRODUCTION_V1_RU.md`. The profile is presentation-only and is copied into the Potreby package metadata; it does not claim that the 1,560 raster frames have been authored or integrated.
+The asset manifest now points to 15 committed SVG source atlases: one per canonical fighter, each 512×512 with an 8×8 grid of 64×64 frames. They are packaged as source art; the live Qt host still does not consume them, and the manifest marks `renderer_status` as `not_consumed_by_qt_host`.
 
 The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
 
 ## Remaining release gates
 
-- Native renderer consumption of the new 15 SVG atlases, frame-by-frame screenshot regression, and additional hit-reaction / KO / intro / victory clips.
-- Host animation/camera/audio consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
+- SVG-to-runtime atlas import, clip selection in the Qt render loop, palette/LUT qualification and screenshot regression.
+- Host animation/camera consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
 - Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
 - Actual DAK shell registrar and playable window host consuming the manifest.
 - Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
@@ -84,38 +80,19 @@ This is a playable presentation prototype, not the native DAK runtime and not ye
 
 ## Technique runtime and fighter-specific frame data
 
-The browser host validates the complete forty-technique catalogue and each fighter's exact 40/40 inheritance. The in-game archive displays each technique family and the fighter's individual mastery. A bounded event layer connects the inherited systems to attack startup, defense, blocks, confirmed hits, whiffs and passive windows; per-technique cooldowns prevent repeated free procs.
+The sprite-atlas renderer and clip/event API are present in HopeYouRise. Fifteen SVG source atlases are now packaged, but Qt-host SVG loading and sprite selection are not yet connected. No native GPU backend is claimed.
 
 The browser match reads startup/active/recovery frames, damage, hitstun, blockstun, hitstop, chip percentage, pushback and hitbox source geometry from the selected fighter's own `moves` array in `data/fighters.v1.json`. This unifies authored move data between the prototype and project catalogues. The JavaScript tick remains separate from the C17 deterministic core, so actual simulation parity still requires a shared WebAssembly/native adapter and snapshot comparison tests.
 
 ### Fighter selection and combat feedback
 
-The setup screen includes a portrait-backed gallery for the exact fifteen fighters, independent P1 and P2/CPU slots and a live arena preview. Match HUD portraits use the source atlas; locally synthesized WebAudio cues can be muted.
-
-The browser host now resolves contact using a two-dimensional intersection between the selected move's authored hitbox and the opponent's hurtbox. Both players' guard intent is prepared before either fighter advances; KO and trade decisions happen after both fighter steps so committed attacks can trade on the same frame. Restart clears the round's hitstop, shake, flash and transient effects.
-
-### Browser regression
-
-CI includes a dedicated Playwright/Chromium smoke test. It serves the repository locally, verifies the fifteen-card selector and forty-technique archive, starts a local-versus match, checks pause and sound controls, and captures `build-artifacts/potreby-browser-match.png` as the `potreby-browser-match` workflow artifact. A configured test is not reported as passed until the corresponding workflow run returns a successful conclusion.
-
-### Neon-dojo arena implementation
-
-The Neon Dock concept is now a live arena renderer with a torii silhouette, central DAK sign, warm lanterns, sakura branches, frame-driven deterministic petals and reflective floor strips. It is selectable in the playable host rather than remaining a standalone concept image.
+```sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+```
 
 
-### Individual command inputs and offline browser host
+## Visual contract
 
-The playable arena reads each fighter's own `signature_input` and `desperation_input` from the canonical roster. Command tokens are `P` (punch), `K` (kick) and `G` (guard), matched inside the roster's 12-frame input window. A signature consumes 60 meter; a desperation consumes the full 100 meter and is only accepted at 25% health or lower. The two command strings are unique per fighter profile and appear below each fighter's name in the match HUD.
-
-A root-scoped service worker caches only the Potreby launcher, Fighter Lab, manifest/icon, canonical fighter/arena/arsenal/asset data and the fifteen SVG atlases. It does not cache or intercept unrelated DAK resources. A local HTTP(S) host is required for the first load and service-worker installation; after the cache is warm, the game can be relaunched offline on the same origin.
-
-Potreby now consumes more than the HopeYouRise CPU policy: the native C17 HYR world runtime, fixed-step accumulator, generation-checked entities, Q16.16 transforms, AABB broad-phase, canonical world hash, ARGB software fallback renderer, nearest-neighbour sprite-atlas renderer and deterministic animation clip player.
-
-The separate `dak_potreby_hyr_engine` target projects the two authoritative Potreby fighters into a HYR world for clock budgeting, diagnostics and rendering. Potreby remains the combat authority; HYR collision pairs are broad-phase evidence only and never confirm hits or apply damage.
-
-See [HopeYouRise engine integration](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md). Build and test both HYR targets with `dak_potreby_hyr_ai_tests` and `dak_potreby_hyr_engine_tests`.
-
-
-## Gameplay RPR Pack v1
-
-New Reaper policies for HopeYouRise action admission, AXIS-7/LOOM-3 semantic animation clips and local replay validation are documented in docs/GAMEPLAY_RPR_PACK_V1.md. Potreby remains the sole combat/world authority and remains offline-only.
+The 15-fighter art bible is machine-readable in `data/fighter-presentation.v1.json`. All 15 source atlases are committed (64 frames each, 960 total), but their live-renderer status remains `not_consumed_by_qt_host`; palette references remain `concept_profile_only`. Reaper policy packs do not implement a second combat world.

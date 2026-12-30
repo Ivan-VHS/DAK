@@ -2,7 +2,7 @@
 # Clip: [fighter_id, clip_id, frames, fps, looping, events].
 # Event: [frame, kind, semantic_key]. Presentation metadata only.
 export make POTREBY_GAMEPLAY_ANIMATION_SCHEMA := "potreby.semantic-animation/v1"
-export make POTREBY_GAMEPLAY_ANIMATION_FIGHTERS := ["AXIS-7", "LOOM-3"]
+export make POTREBY_GAMEPLAY_ANIMATION_FIGHTERS := ["ivan","mora","kurt","vita","r01","blop","shadow","skech","vera","leya","marta","nika","boris","max","shcherbaty"]
 export craft potreby_gameplay_animation_clip_valid(clip) {
     when kind(clip) != "list" or size(clip) != 6 or
          not contains(POTREBY_GAMEPLAY_ANIMATION_FIGHTERS, clip[0]) or
