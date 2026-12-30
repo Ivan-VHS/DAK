@@ -1,0 +1,1173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "duck.subsystem-matrix.v1",
+  "version": 1,
+  "product": "Duck",
+  "repository": "Ivan-VHS/DAK",
+  "purpose": "Canonical language ownership, dependency and support-evidence matrix for Duck system layers and graphics/desktop subsystems.",
+  "maturity_levels": [
+    "specified",
+    "implemented",
+    "tested",
+    "integrated",
+    "release_verified"
+  ],
+  "evidence_levels": [
+    "none",
+    "source",
+    "host_tests",
+    "qemu",
+    "hardware",
+    "release"
+  ],
+  "subsystems": [
+    {
+      "id": "bootloader",
+      "name": "Bootloader",
+      "domain": "kernel",
+      "primary_languages": [
+        "Assembly"
+      ],
+      "additional_languages": [
+        "C"
+      ],
+      "flags": [
+        "privileged"
+      ],
+      "depends_on": [],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "BIOS/UEFI boot must reach a validated x86_64 handoff on every claimed firmware profile.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "cpu_context_switch",
+      "name": "CPU modes and context switching",
+      "domain": "kernel",
+      "primary_languages": [
+        "Assembly"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "flags": [
+        "privileged"
+      ],
+      "depends_on": [
+        "bootloader"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Interrupt entry, privilege transitions and context switching must pass register-preservation and QEMU tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "hal",
+      "name": "Hardware Abstraction Layer",
+      "domain": "kernel",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "flags": [
+        "privileged",
+        "hardware_bound"
+      ],
+      "depends_on": [
+        "bootloader"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Resource discovery, ownership and device lifecycle must be verified on the target platform.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "monolithic_kernel",
+      "name": "Monolithic kernel",
+      "domain": "kernel",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "flags": [
+        "privileged"
+      ],
+      "depends_on": [
+        "cpu_context_switch",
+        "hal"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "One canonical kernel image must link each privileged mechanism once and pass boot, memory and isolation tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "microkernel_components",
+      "name": "Microkernel-style isolated components",
+      "domain": "kernel",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "flags": [
+        "privileged"
+      ],
+      "depends_on": [
+        "monolithic_kernel"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "IPC/service isolation stays inside the canonical Duck architecture; this does not authorize a second kernel.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "scheduler",
+      "name": "Scheduler",
+      "domain": "kernel",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "flags": [
+        "privileged"
+      ],
+      "depends_on": [
+        "cpu_context_switch",
+        "monolithic_kernel"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Preemptive scheduling, timer interrupts, SMP, priorities, fairness and starvation bounds must pass stress tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "memory_manager",
+      "name": "Memory manager",
+      "domain": "kernel",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C11",
+        "Assembly"
+      ],
+      "flags": [
+        "privileged"
+      ],
+      "depends_on": [
+        "hal",
+        "monolithic_kernel"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Physical/virtual memory, page tables, address spaces, heap, DMA and guard pages must pass boundary tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "system_calls",
+      "name": "System calls and DABI64 entry",
+      "domain": "kernel",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "Assembly"
+      ],
+      "flags": [
+        "privileged"
+      ],
+      "depends_on": [
+        "cpu_context_switch",
+        "monolithic_kernel",
+        "scheduler"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Ring-3 entry, ABI versioning, pointer validation and capability enforcement must run in a booted kernel.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "usb_pcie_nvme",
+      "name": "USB, PCIe and NVMe",
+      "domain": "devices",
+      "primary_languages": [
+        "C11",
+        "Rust"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "flags": [
+        "privileged",
+        "hardware_bound"
+      ],
+      "depends_on": [
+        "hal",
+        "memory_manager",
+        "system_calls"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Each advertised controller profile needs enumeration, DMA, IRQ, reset, power and recovery tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "gpu_drivers",
+      "name": "GPU drivers",
+      "domain": "devices",
+      "primary_languages": [
+        "C",
+        "Rust"
+      ],
+      "additional_languages": [
+        "Assembly"
+      ],
+      "flags": [
+        "privileged",
+        "hardware_bound"
+      ],
+      "depends_on": [
+        "hal",
+        "memory_manager",
+        "usb_pcie_nvme"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "A named GPU profile must pass modeset, memory safety, rendering, reset and recovery tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "filesystems",
+      "name": "Filesystems",
+      "domain": "services",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "flags": [
+        "privileged"
+      ],
+      "depends_on": [
+        "memory_manager",
+        "system_calls",
+        "usb_pcie_nvme"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Mount, namespace, permissions, crash recovery and data-integrity tests must pass per filesystem.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "network_stack",
+      "name": "Network stack",
+      "domain": "services",
+      "primary_languages": [
+        "Reaper",
+        "Rust"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "flags": [
+        "privileged"
+      ],
+      "depends_on": [
+        "hal",
+        "memory_manager",
+        "system_calls"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Loopback and real NIC tests must cover Ethernet, IP, transport, MTU, filtering and recovery.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "processes_services",
+      "name": "Processes and services",
+      "domain": "services",
+      "primary_languages": [
+        "Reaper",
+        "Rust"
+      ],
+      "additional_languages": [
+        "C++"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "scheduler",
+        "memory_manager",
+        "system_calls",
+        "microkernel_components"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Process lifecycle, service supervision, IPC, resource limits and crash recovery must run under the real ABI.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "compositor_window_manager",
+      "name": "Compositor and Window Manager platform layer",
+      "domain": "desktop",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "gpu_drivers",
+        "processes_services",
+        "system_calls"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "The native session must pass display, input, focus, lifecycle and recovery tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "mora_desktop",
+      "name": "Mora Desktop",
+      "domain": "desktop",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "compositor_window_manager",
+        "processes_services"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Mora must operate as the canonical native session, not as a browser or host preview.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "system_utilities",
+      "name": "System utilities",
+      "domain": "tooling",
+      "primary_languages": [
+        "Pytyliki"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "flags": [
+        "user_space",
+        "host_tooling"
+      ],
+      "depends_on": [
+        "processes_services",
+        "mora_desktop"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Each packaged utility needs API, permission, native-session and target-platform tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "build_test",
+      "name": "Build and test system",
+      "domain": "tooling",
+      "primary_languages": [
+        "Pytyliki"
+      ],
+      "additional_languages": [
+        "Python"
+      ],
+      "flags": [
+        "host_tooling"
+      ],
+      "depends_on": [],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Clean reproducible builds, deterministic artifacts, cross-target compilation and CI suites must pass.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "game_runtime",
+      "name": "Game runtime",
+      "domain": "runtime",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "processes_services",
+        "filesystems",
+        "gpu_drivers",
+        "network_stack"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "A declared game profile must pass input, graphics, audio, storage, sandbox and performance tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "ai_infrastructure",
+      "name": "AI infrastructure",
+      "domain": "runtime",
+      "primary_languages": [
+        "C++",
+        "Rust"
+      ],
+      "additional_languages": [
+        "Python"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "processes_services",
+        "filesystems",
+        "network_stack",
+        "gpu_drivers"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Inference uses bounded user-space adapters, explicit capabilities, quotas and verified fallback paths.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "gpu_abstraction_layer",
+      "name": "GPU abstraction layer",
+      "domain": "graphics",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "C++",
+        "Reaper"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "hal",
+        "gpu_drivers"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Backend selection, resource lifetime, synchronization and device-loss behavior must pass conformance tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "display_manager",
+      "name": "Display Manager",
+      "domain": "graphics",
+      "primary_languages": [
+        "Rust"
+      ],
+      "additional_languages": [
+        "C11"
+      ],
+      "flags": [
+        "user_space",
+        "hardware_bound"
+      ],
+      "depends_on": [
+        "gpu_abstraction_layer",
+        "input_manager"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Display discovery, mode changes, hotplug and recovery must pass tests on named display hardware.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "graphics_renderer",
+      "name": "Graphics Renderer",
+      "domain": "graphics",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust",
+        "Zig"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "gpu_abstraction_layer",
+        "font_engine"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Renderer backends must pass deterministic image, lifetime, synchronization and device-loss tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "rendering_2d",
+      "name": "2D Rendering Engine",
+      "domain": "graphics",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "graphics_renderer",
+        "font_engine"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Clipping, transforms, blending, text, image formats and software fallback must pass reference tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "rendering_3d",
+      "name": "3D Rendering Engine",
+      "domain": "graphics",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust",
+        "Odin"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "graphics_renderer",
+        "gpu_abstraction_layer"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Shader, geometry, depth, synchronization and fallback behavior must pass reference-scene tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "compositor",
+      "name": "Compositor",
+      "domain": "graphics",
+      "primary_languages": [
+        "Rust"
+      ],
+      "additional_languages": [
+        "C++",
+        "C11"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "display_manager",
+        "graphics_renderer",
+        "rendering_2d"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Surface lifetime, frame scheduling, damage tracking, multi-output and recovery must pass native tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "window_manager",
+      "name": "Window Manager",
+      "domain": "graphics",
+      "primary_languages": [
+        "Rust"
+      ],
+      "additional_languages": [
+        "Reaper",
+        "C++"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "compositor",
+        "input_manager",
+        "compositor_window_manager"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Window placement, focus, stacking, grabs and hotplug must pass real-session tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "desktop_shell_mora",
+      "name": "Desktop Shell Mora",
+      "domain": "graphics",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C++",
+        "TypeScript"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "mora_desktop",
+        "window_manager",
+        "theme_engine",
+        "desktop_widgets"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "The shell uses versioned service contracts and exposes only capabilities proven available in-session.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "desktop_widgets",
+      "name": "Desktop Widgets",
+      "domain": "graphics",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Reaper",
+        "QML"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "graphics_renderer",
+        "font_engine",
+        "animation_engine"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Widgets share design tokens, input/focus semantics, accessibility and lifecycle states.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "animation_engine",
+      "name": "Animation Engine",
+      "domain": "graphics",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust",
+        "Dart"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "graphics_renderer"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Timing, cancellation, reduced-motion and frame-budget behavior must pass deterministic tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "theme_engine",
+      "name": "Theme Engine",
+      "domain": "graphics",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "TypeScript"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "font_engine",
+        "graphics_renderer"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Theme tokens, contrast, asset loading and hot switching must pass schema and visual tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "font_engine",
+      "name": "Font Engine",
+      "domain": "graphics",
+      "primary_languages": [
+        "C"
+      ],
+      "additional_languages": [
+        "C++"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Font parsing, shaping, fallback, rasterization and malformed-input handling must pass fuzz/corpus tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "input_manager",
+      "name": "Input Manager",
+      "domain": "graphics",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "hal"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Keyboard, pointer, gamepad and seat input must pass focus, hotplug and event-order tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "touchscreen_manager",
+      "name": "Touchscreen Manager",
+      "domain": "graphics",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "flags": [
+        "user_space",
+        "hardware_bound"
+      ],
+      "depends_on": [
+        "input_manager",
+        "hal"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Touch discovery, calibration, multi-touch, orientation and palm rejection must be tested on named panels.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "accessibility_engine",
+      "name": "Accessibility Engine",
+      "domain": "graphics",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "font_engine",
+        "input_manager",
+        "display_manager"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Semantic trees, keyboard navigation, screen-reader APIs and contrast must pass conformance tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "notification_center",
+      "name": "Notification Center",
+      "domain": "graphics",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C++"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "desktop_shell_mora",
+        "app_sdk"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Permissions, focus modes, persistence and action routing must pass session tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "settings_center",
+      "name": "Settings Center",
+      "domain": "graphics",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C#",
+        "C++"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "desktop_shell_mora",
+        "app_sdk"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Schemas, transactional writes, rollback and capability-gated controls must pass migration tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "file_manager",
+      "name": "File Manager",
+      "domain": "graphics",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "filesystems",
+        "app_sdk"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "File operations use Duck VFS and enforce identity, permissions, atomic writes and recovery.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "system_monitor",
+      "name": "System Monitor",
+      "domain": "graphics",
+      "primary_languages": [
+        "C11"
+      ],
+      "additional_languages": [
+        "Rust"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "system_calls",
+        "processes_services"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Metrics come from validated kernel/service interfaces and are tested for overhead and permissions.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "application_launcher",
+      "name": "Application Launcher",
+      "domain": "graphics",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C++"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "desktop_shell_mora",
+        "app_sdk"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Discovery and execution use verified manifests, explicit user action and sandboxed launch.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "app_sdk",
+      "name": "App SDK",
+      "domain": "graphics",
+      "primary_languages": [
+        "Reaper"
+      ],
+      "additional_languages": [
+        "C",
+        "C++"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "system_calls",
+        "processes_services"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Headers, DABI64 bindings, service clients and examples pass ABI conformance suites.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "gui_scripting",
+      "name": "GUI Scripting",
+      "domain": "graphics",
+      "primary_languages": [
+        "Lua"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "app_sdk"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Scripts run in a bounded user-space sandbox with explicit API and capability grants.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "ui_automation",
+      "name": "UI Automation",
+      "domain": "graphics",
+      "primary_languages": [
+        "Python"
+      ],
+      "additional_languages": [
+        "Reaper"
+      ],
+      "flags": [
+        "user_space",
+        "host_tooling"
+      ],
+      "depends_on": [
+        "app_sdk",
+        "gui_scripting"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Automation uses semantic selectors, explicit consent and non-privileged test interfaces.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "visual_effects",
+      "name": "Visual Effects",
+      "domain": "graphics",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "GLSL",
+        "Odin"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "graphics_renderer",
+        "animation_engine"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "Effects pass shader validation, GPU reset, frame-budget, accessibility and software-fallback tests.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    },
+    {
+      "id": "desktop_3d",
+      "name": "3D Desktop",
+      "domain": "graphics",
+      "primary_languages": [
+        "C++"
+      ],
+      "additional_languages": [
+        "Rust",
+        "Odin"
+      ],
+      "flags": [
+        "user_space"
+      ],
+      "depends_on": [
+        "rendering_3d",
+        "compositor",
+        "window_manager"
+      ],
+      "maturity": "specified",
+      "evidence": "none",
+      "acceptance_gate": "3D scenes stay optional and recover to the 2D Mora shell on renderer failure.",
+      "implementation_scope": "This row specifies ownership and acceptance gates. It is not, by itself, a claim that the subsystem is implemented or supported on every device."
+    }
+  ],
+  "verified_primitives": [
+    {
+      "id": "boot-info-validation",
+      "name": "Versioned boot handoff validator",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "foundation/boot_info.c",
+        "foundation/boot_info.h"
+      ],
+      "test_paths": [
+        "tests/test_boot_info.c"
+      ],
+      "scope_limit": "Host-tested handoff record and memory-map validator; not proof of BIOS/UEFI hardware coverage."
+    },
+    {
+      "id": "frame-allocator",
+      "name": "Physical frame allocator contract",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "foundation/frame_allocator.c",
+        "foundation/frame_allocator.h"
+      ],
+      "test_paths": [
+        "tests/test_frame_allocator.c"
+      ],
+      "scope_limit": "Host-tested allocation contract; not a complete VM, page-table or DMA subsystem."
+    },
+    {
+      "id": "capability-ledger",
+      "name": "Bounded capability ledger",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "kernel/core/capability_ledger.c",
+        "kernel/core/capability_ledger.h"
+      ],
+      "test_paths": [
+        "tests/test_capability_ledger.c"
+      ],
+      "scope_limit": "Host-tested authority primitive; syscall and IPC enforcement is not yet wired into the booted kernel."
+    },
+    {
+      "id": "device-registry",
+      "name": "Kernel device registry",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "native/kernel/src/device_registry.c",
+        "native/kernel/src/device_registry.h"
+      ],
+      "test_paths": [
+        "native/kernel/tests/test_device_registry.c"
+      ],
+      "scope_limit": "Host-tested registry; not proof of complete USB, PCIe, NVMe or GPU drivers."
+    },
+    {
+      "id": "boot-trace",
+      "name": "Bounded early-boot trace",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "native/kernel/src/boot_trace.c",
+        "native/kernel/src/boot_trace.h"
+      ],
+      "test_paths": [
+        "native/kernel/tests/test_boot_trace.c"
+      ],
+      "scope_limit": "Host-tested diagnostic primitive; not a scheduler or boot-to-desktop qualification."
+    },
+    {
+      "id": "fault-guard",
+      "name": "Fault classification and containment policy",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "foundation/fault_guard.c",
+        "foundation/fault_guard.h"
+      ],
+      "test_paths": [
+        "tests/test_fault_guard.c"
+      ],
+      "scope_limit": "Host-tested policy core; hardware exception routing remains separate integration work."
+    },
+    {
+      "id": "service-recovery-policy",
+      "name": "Bounded service recovery policy",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "foundation/service_recovery.c",
+        "foundation/service_recovery.h"
+      ],
+      "test_paths": [
+        "tests/test_service_recovery.c"
+      ],
+      "scope_limit": "Host-tested restart/backoff policy; not proof of a full service supervisor."
+    },
+    {
+      "id": "event-journal",
+      "name": "Bounded event journal",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "foundation/event_journal.c",
+        "foundation/event_journal.h"
+      ],
+      "test_paths": [
+        "tests/test_event_journal.c"
+      ],
+      "scope_limit": "Host-tested journal contract; persistence and full service integration are not implied."
+    },
+    {
+      "id": "dabi64-runtime",
+      "name": "Reaper DABI64 host runtime",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "native/reaper/src/dabi64.c"
+      ],
+      "test_paths": [
+        "native/reaper/tests/test_dabi64.c"
+      ],
+      "scope_limit": "Host-tested ABI adapter; not proof that the booted kernel exposes every syscall to ring-3."
+    },
+    {
+      "id": "dabi64-process-contract",
+      "name": "DABI64 process contract",
+      "state": "tested",
+      "evidence": "host_tests",
+      "source_paths": [
+        "native/reaper/src/dabi64_process.c"
+      ],
+      "test_paths": [
+        "native/reaper/tests/test_dabi64_process.c"
+      ],
+      "scope_limit": "Host-tested process ABI contract; not proof of an integrated ring-3 scheduler or loader."
+    }
+  ],
+  "advertisement_policy": {
+    "minimum_general_maturity": "integrated",
+    "minimum_general_evidence": "qemu",
+    "minimum_privileged_maturity": "integrated",
+    "minimum_privileged_evidence": "qemu",
+    "minimum_hardware_maturity": "integrated",
+    "minimum_hardware_evidence": "hardware",
+    "release_claim_requires": "release",
+    "dependency_rule": "A subsystem is advertisable only when every transitive dependency independently satisfies the same safety floor.",
+    "host_tests_are_not_hardware_evidence": true
+  }
+}
