@@ -65,13 +65,18 @@
       "execution_surface": "mora-panel"
     },
     {
-      "id": "mora-browser",
+      "id": "dak.clock",
       "name": "Glassinecracks",
-      "category": "internet",
-      "description": "Native light-editorial Qt browser with HTTP(S) tabs, local bookmarks, HTTPS-first address resolution and user-selected downloads.",
+      "category": "system",
+      "description": "Нативные будильники: разовые сигналы, повтор по дням недели, локальное сохранение, snooze и звук.",
       "execution_surface": "native-process",
       "native_process_launch": "native_allowlisted_user_confirmed",
-      "maturity": "native_qt_webengine_prototype"
+      "maturity": "native_qt_alarm_clock_prototype",
+      "required_capabilities": [
+        "clock.read",
+        "alarms.manage",
+        "notifications.schedule"
+      ]
     },
     {
       "id": "illidia",
