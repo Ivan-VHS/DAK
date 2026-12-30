@@ -97,3 +97,45 @@ assert(
 )
 
 print("Illidia Stage Omega Reaper contracts passed.")
+make sandbox := fabric["sandbox_profile"]()
+assert(fabric["sandbox_profile_valid"](sandbox), "filesystem, network, device and IPC sandbox policy is structurally valid")
+assert(
+    fabric["sandbox_enforcement_decision"](sandbox, true, false, true)[1] == "native-sandbox-service-not-integrated",
+    "policy cannot claim namespace enforcement without a native service"
+)
+
+make request := [
+    "dak.illidia-session-request.v1",
+    "/home/test/game.igg",
+    [["max_vram_mb", "8192"]],
+    "mora-panel-0",
+    "pipewire-default",
+    "gamepad-xbox-series",
+    true
+]
+make response := [
+    "dak.illidia-session-response.v1",
+    "sess_a1b2c3d4",
+    48291,
+    "/sys/fs/cgroup/dak_sessions/sess_a1b2c3d4",
+    "/run/dak/sessions/sess_a1b2c3d4.sock",
+    "PACT_VERIFIED"
+]
+assert(fabric["session_request_valid"](request), "future broker request tuple is bounded")
+assert(fabric["session_response_valid"](response), "future broker response tuple is versioned and bounded")
+assert(size(fabric["mora_dbus_contract"]()) == 4, "Mora receives only the declared broker session methods and signal")
+assert(size(fabric["provider_abi_operations"]()) == 4, "provider C ABI exposes only the four declared callbacks")
+assert(
+    fabric["intent_symbol_thunk_decision"](
+        "GPU_RENDER", "ID3D11Device::CreateComputeShader",
+        "vkd3d-proton", false
+    )[0] == "unavailable",
+    "L1-to-L2 symbol dispatch remains disabled without its resolver"
+)
+assert(
+    fabric["adaptive_thunk_decision"](false, true, "throttled", true)[0] == "unavailable",
+    "adaptive thunk fallback is not active before resolver integration"
+)
+assert(contains(fabric["user_control_catalog"](), "--dry-run-materialize"), "dry-run remains an explicit inspection control")
+assert(size(fabric["security_control_catalog"]()) == 6, "security controls carry explicit implementation maturity")
+assert(size(fabric["performance_contract"]()) == 7, "zero-copy, cache, lazy-load and telemetry budgets are registered")
