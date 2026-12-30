@@ -626,6 +626,13 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
     set(REAPER_BUILD_TESTS OFF CACHE BOOL "Do not duplicate the Reaper test suite inside DAK" FORCE)
     add_subdirectory(ecosystem/Reaper reaper-toolchain-build EXCLUDE_FROM_ALL)
 
+    # Compose the existing Reaper platform handle/capability runtime with
+    # DAK's existing operation/capability-checked system host ABI.
+    target_sources(dak_reaper_system_abi PRIVATE
+        native/reaper/src/platform_adapter.c
+    )
+    target_link_libraries(dak_reaper_system_abi PUBLIC reaper_platform_runtime)
+
     add_library(dak_reaper_dabi64_codegen STATIC
         native/reaper/src/dabi64_program.c
         native/reaper/src/codegen_dak_dabi64.c
@@ -1443,6 +1450,30 @@ if(BUILD_TESTING)
     add_test(NAME dak-kernel-process-elf64 COMMAND dak_kernel_process_elf64_tests)
 
     # Test the imported DAK-owned Reaper ABI and system-service implementation.
+    if(TARGET reaper_platform_runtime)
+        add_executable(dak_reaper_platform_adapter_tests
+            native/reaper/tests/test_platform_adapter.c
+        )
+        target_link_libraries(dak_reaper_platform_adapter_tests PRIVATE
+            dak_reaper_system_abi
+        )
+        set_target_properties(dak_reaper_platform_adapter_tests PROPERTIES
+            C_STANDARD 17
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(dak_reaper_platform_adapter_tests PRIVATE /W4 /UNDEBUG /sdl)
+        else()
+            target_compile_options(dak_reaper_platform_adapter_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+            )
+        endif()
+        add_test(NAME dak-reaper-platform-system-bridge-v1
+            COMMAND dak_reaper_platform_adapter_tests
+        )
+    endif()
+
     add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
     target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
     add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
