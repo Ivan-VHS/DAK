@@ -32,6 +32,7 @@ protected:
 
 private:
     void buildUi();
+    void openCommandPalette();
     QWidget *buildHomePage();
     QWidget *buildApplicationsPage();
     QWidget *buildFilesPage();

@@ -157,6 +157,12 @@ void BlacklineShellWindow::buildUi()
     pageTitle_ = new QLabel(QStringLiteral("COMMAND"), topbar);
     pageTitle_->setObjectName(QStringLiteral("topbarTitle"));
     topbarLayout->addWidget(pageTitle_);
+    auto *quickOpen = makeAction(QStringLiteral("SEARCH  ·  CTRL K"), topbar);
+    quickOpen->setMinimumHeight(36);
+    quickOpen->setMinimumWidth(164);
+    quickOpen->setAccessibleName(QStringLiteral("Open Mora command palette"));
+    connect(quickOpen, &QPushButton::clicked, this, [this] { openCommandPalette(); });
+    topbarLayout->addWidget(quickOpen);
     topbarLayout->addStretch(1);
     profileSelector_ = new QComboBox(topbar);
     profileSelector_->setObjectName(QStringLiteral("profileSelector"));
@@ -223,13 +229,7 @@ void BlacklineShellWindow::buildUi()
         isFullScreen() ? showMaximized() : showFullScreen();
     });
     auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    connect(palette, &QShortcut::activated, this, [this] {
-        navigateTo(1);
-        if (applicationSearch_ != nullptr) {
-            applicationSearch_->setFocus(Qt::ShortcutFocusReason);
-            applicationSearch_->selectAll();
-        }
-    });
+    connect(palette, &QShortcut::activated, this, [this] { openCommandPalette(); });
     for (int index = 0; index < 9; ++index) {
         auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
         connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
@@ -256,6 +256,172 @@ void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
     if (nextColumns != applicationColumns_) {
         applicationColumns_ = nextColumns;
         rebuildApplicationCards();
+    }
+}
+
+
+void BlacklineShellWindow::openCommandPalette()
+{
+    struct Command {
+        QString kind;
+        QString id;
+        QString title;
+        QString detail;
+        QString searchText;
+    };
+
+    QVector<Command> commands;
+    const QList<QPair<QString, QStringList>> pages = {
+        {QStringLiteral("Командный центр"), {QStringLiteral("home start desktop overview")}},
+        {QStringLiteral("Приложения"), {QStringLiteral("apps launcher installed catalog")}},
+        {QStringLiteral("Файлы"), {QStringLiteral("files folders storage explorer")}},
+        {QStringLiteral("Терминал"), {QStringLiteral("terminal console commands read only")}},
+        {QStringLiteral("Система"), {QStringLiteral("system status telemetry hardware observatory")}},
+        {QStringLiteral("Настройки"), {QStringLiteral("settings appearance theme accessibility")}},
+        {QStringLiteral("Магазин"), {QStringLiteral("store packages catalog install")}},
+        {QStringLiteral("Рабочие столы"), {QStringLiteral("workspaces sessions context")}},
+        {QStringLiteral("Уведомления"), {QStringLiteral("notifications activity history")}},
+        {QStringLiteral("Центр управления"), {QStringLiteral("control center components repository")}}
+    };
+
+    for (int index = 0; index < pages.size(); ++index) {
+        const auto &page = pages.at(index);
+        commands.push_back({
+            QStringLiteral("page"),
+            QString::number(index),
+            page.first,
+            QStringLiteral("РАЗДЕЛ ОБОЛОЧКИ"),
+            (page.first + QLatin1Char(' ') + page.second.join(QLatin1Char(' '))).toCaseFolded()
+        });
+    }
+
+    for (const ApplicationInfo &app : catalog_.applications()) {
+        if (app.nativeAction.isEmpty() && !app.launchable) {
+            continue;
+        }
+        commands.push_back({
+            QStringLiteral("app"),
+            app.id,
+            app.name,
+            QStringLiteral("%1  ·  %2").arg(app.category, appDisplayState(app)),
+            QStringList{app.name, app.id, app.category, app.description}.join(QLatin1Char(' ')).toCaseFolded()
+        });
+    }
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("Mora · Command Palette"));
+    dialog.setModal(true);
+    dialog.resize(780, 610);
+    dialog.setMinimumSize(640, 440);
+    dialog.setStyleSheet(QStringLiteral(
+        "QDialog { background:#050505; color:#F5F5F5; }"
+        "QLabel#paletteTitle { color:#FFE600; font-size:12px; font-weight:900; letter-spacing:2px; }"
+        "QLabel#paletteHint { color:#A6A9AF; font-size:11px; }"
+        "QLineEdit#paletteSearch { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A;"
+        " border-radius:12px; padding:14px 16px; font-size:16px; selection-background-color:#FFE600;"
+        " selection-color:#050505; }"
+        "QLineEdit#paletteSearch:focus { border:2px solid #FFE600; }"
+        "QListWidget#paletteResults { background:#111315; color:#F5F5F5; border:1px solid #34373D;"
+        " border-radius:12px; padding:6px; outline:0; }"
+        "QListWidget#paletteResults::item { padding:13px 12px; border-bottom:1px solid #25282D; }"
+        "QListWidget#paletteResults::item:selected { background:#2E2E2E; color:#FFE600;"
+        " border-left:3px solid #FFE600; }"
+    ));
+
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(18, 18, 18, 16);
+    layout->setSpacing(10);
+
+    auto *title = new QLabel(QStringLiteral("MORA  /  COMMAND PALETTE"), &dialog);
+    title->setObjectName(QStringLiteral("paletteTitle"));
+    auto *subtitle = new QLabel(
+        QStringLiteral("Быстрый доступ к разделам и доступным нативным приложениям."), &dialog);
+    subtitle->setObjectName(QStringLiteral("paletteHint"));
+    auto *search = new QLineEdit(&dialog);
+    search->setObjectName(QStringLiteral("paletteSearch"));
+    search->setPlaceholderText(QStringLiteral("Найти приложение, раздел или действие…"));
+    search->setClearButtonEnabled(true);
+    auto *results = new QListWidget(&dialog);
+    results->setObjectName(QStringLiteral("paletteResults"));
+    results->setSpacing(2);
+    results->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto *footer = new QLabel(
+        QStringLiteral("↑ ↓  НАВИГАЦИЯ     ENTER  ОТКРЫТЬ     ESC  ЗАКРЫТЬ     ·     ТОЛЬКО ДОСТУПНЫЕ ДЕЙСТВИЯ"),
+        &dialog);
+    footer->setObjectName(QStringLiteral("paletteHint"));
+
+    layout->addWidget(title);
+    layout->addWidget(subtitle);
+    layout->addWidget(search);
+    layout->addWidget(results, 1);
+    layout->addWidget(footer);
+
+    const auto rebuildResults = [&commands, results](const QString &queryText) {
+        results->clear();
+        const QString query = queryText.trimmed().toCaseFolded();
+        int visible = 0;
+        for (const Command &command : commands) {
+            if (!query.isEmpty() && !command.searchText.contains(query)) {
+                continue;
+            }
+            auto *item = new QListWidgetItem(
+                QStringLiteral("%1    ·    %2").arg(command.title, command.detail), results);
+            item->setData(Qt::UserRole, command.kind);
+            item->setData(Qt::UserRole + 1, command.id);
+            item->setToolTip(command.searchText);
+            item->setSizeHint(QSize(0, 48));
+            ++visible;
+        }
+        if (visible == 0) {
+            auto *empty = new QListWidgetItem(
+                QStringLiteral("Ничего не найдено · измени запрос или проверь написание."), results);
+            empty->setFlags(Qt::NoItemFlags);
+        } else {
+            results->setCurrentRow(0);
+        }
+    };
+
+    connect(search, &QLineEdit::textChanged, &dialog, rebuildResults);
+    connect(search, &QLineEdit::returnPressed, &dialog, [&dialog, results] {
+        const QListWidgetItem *current = results->currentItem();
+        if (current != nullptr && current->flags().testFlag(Qt::ItemIsEnabled)) {
+            dialog.accept();
+        }
+    });
+    connect(results, &QListWidget::itemActivated, &dialog, [&dialog](QListWidgetItem *) {
+        dialog.accept();
+    });
+
+    auto *moveDown = new QShortcut(QKeySequence(Qt::Key_Down), search);
+    connect(moveDown, &QShortcut::activated, &dialog, [search, results] {
+        if (!search->hasFocus() || results->count() == 0) {
+            return;
+        }
+        results->setCurrentRow(0);
+        results->setFocus(Qt::ShortcutFocusReason);
+    });
+    search->setFocus(Qt::ShortcutFocusReason);
+    rebuildResults(QString());
+
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+
+    const QListWidgetItem *selected = results->currentItem();
+    if (selected == nullptr || !selected->flags().testFlag(Qt::ItemIsEnabled)) {
+        return;
+    }
+
+    const QString kind = selected->data(Qt::UserRole).toString();
+    const QString id = selected->data(Qt::UserRole + 1).toString();
+    if (kind == QStringLiteral("page")) {
+        bool ok = false;
+        const int page = id.toInt(&ok);
+        if (ok) {
+            navigateTo(page);
+        }
+    } else if (kind == QStringLiteral("app")) {
+        openApplication(id);
     }
 }
 

@@ -12,6 +12,17 @@
 | **Center — Context Workbench** | Inspect a selected device/provider or prepare a bounded action | Device identity, provider availability, selected endpoint, sample format, request scope, consent and action preview |
 | **Right — Live State, Schema & Execution Log** | Show actual host evidence and authorization result | Source/provider, timestamp, stale/unknown state, capability decision, operator confirmation, native result/error and audit summary |
 
+## Global command palette
+
+Mora's native shell exposes one global command palette from the top bar and `Ctrl+K`.
+
+- Search covers the ten shell destinations and applications that have a native action or a currently launchable host target.
+- Results show the app category and its actual availability state; unported catalogue entries are omitted rather than presented as executable.
+- `Enter` opens the selected result, `Down` moves from search to the result list, and `Esc` closes the palette.
+- The palette routes only to existing Mora pages or the existing application launcher. It does not invoke arbitrary shell commands, install packages, or grant host/system privileges.
+
+The application catalogue and the shell's existing launch and capability boundaries remain authoritative.
+
 ## Capability Index
 
 - **Compute/device telemetry:** query the existing GPU/NPU counters and per-adapter local/shared memory usage where providers report them. Unsupported counters remain unavailable; demo values in the browser preview are not telemetry.
