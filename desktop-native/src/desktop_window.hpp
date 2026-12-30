@@ -14,6 +14,7 @@ class QLabel;
 class QLineEdit;
 class QResizeEvent;
 class QScrollArea;
+class QSpacerItem;
 class QWidget;
 
 class DesktopWindow final : public QMainWindow {
@@ -57,10 +58,16 @@ private:
     QComboBox *workspaceSelector_ = nullptr;
     QComboBox *categorySelector_ = nullptr;
     QLineEdit *search_ = nullptr;
-    QGridLayout *pinnedGrid_ = nullptr;
-    QGridLayout *appGrid_ = nullptr;
-    QWidget *appGridHost_ = nullptr;
-    QScrollArea *appScroll_ = nullptr;
+    QComboBox *workspaceSelector_ = nullptr;
+    QComboBox *category_ = nullptr;
+    QGridLayout *grid_ = nullptr;
+    QWidget *gridHost_ = nullptr;
+    QScrollArea *gridScroll_ = nullptr;
+    QLabel *emptyState_ = nullptr;
+    QLabel *clock_ = nullptr;
+    QLabel *date_ = nullptr;
+    QLabel *status_ = nullptr;
+    QLabel *continuumStatus_ = nullptr;
     QLabel *workspaceHeading_ = nullptr;
     QLabel *workspaceDescription_ = nullptr;
     QLabel *appCount_ = nullptr;

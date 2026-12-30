@@ -2,11 +2,11 @@ name: DAK native desktop
 
 on:
   pull_request:
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.py", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
+    paths: [ ".github/workflows/native-desktop.yml", ".github/workflows/native-mora.yml", "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.py", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
   push:
     branches: [main]
     tags: ["v*"]
-    paths: [ "desktop-native/**", "virtualization/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/VIRTUALIZATION_LAB_V1.md", ".github/workflows/native-desktop.yml" ]
+    paths: [ ".github/workflows/native-desktop.yml", ".github/workflows/native-mora.yml", "desktop-native/**", "virtualization/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/VIRTUALIZATION_LAB_V1.md", ".github/workflows/native-desktop.yml" ]
   workflow_dispatch:
 
 permissions:

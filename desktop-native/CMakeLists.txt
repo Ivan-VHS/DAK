@@ -210,20 +210,26 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-mora-visual-profile-tests
-        ../native/tests/test_mora_visual_profile.c
-        ../foundation/mora_visual_profile.c
-        ../foundation/mora_visual_profile.h
+    add_executable(dak-mora-shell-tests
+        tests/test_mora_shell.cpp
+        src/desktop_window.cpp
+        src/desktop_window.hpp
+        src/native_apps.cpp
+        src/native_apps.hpp
+        src/native_hardware_panels.cpp
+        src/native_hardware_panels.hpp
     )
-    target_include_directories(dak-mora-visual-profile-tests PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
-    )
-    set_target_properties(dak-mora-visual-profile-tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    add_test(NAME native-mora-visual-profile COMMAND dak-mora-visual-profile-tests)
+    target_link_libraries(dak-mora-shell-tests PRIVATE
+        dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+    target_include_directories(dak-mora-shell-tests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_compile_definitions(dak-mora-shell-tests PRIVATE
+        DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+        DAK_DESKTOP_VERSION="${PROJECT_VERSION}")
+    add_test(NAME native-mora-shell-composition COMMAND dak-mora-shell-tests)
+    set_tests_properties(native-mora-shell-composition PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 20)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
