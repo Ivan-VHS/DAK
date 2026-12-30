@@ -51,7 +51,8 @@ static void test_files(const char *directory) {
     assert(read_count == 6u && memcmp(readback, "native", 6u) == 0);
     assert(reaper_host_read_bytes(path, 0u, sizeof readback, (unsigned char *)readback,
                                   4u, &read_count, &error) == REAPER_HOST_INVALID_ARGUMENT);
-    assert(reaper_host_sha256_file(path, digest, &error) == REAPER_HOST_INVALID_ARGUMENT);
+    assert(reaper_host_sha256_file(path, digest, &error) == REAPER_HOST_OK);
+    assert(strlen(digest) == 64u);
 }
 
 static void test_inspection(const char *directory) {
