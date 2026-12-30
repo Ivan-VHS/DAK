@@ -29,20 +29,22 @@ jobs:
       - name: Install native Qt toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-qpa-plugins
+          sudo apt-get install -y build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-qpa-plugins qt6-webengine-dev
       - name: Configure, build and test
         run: |
           cmake -S desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build/desktop --parallel 2
           QT_QPA_PLATFORM=offscreen ctest --test-dir build/desktop --output-on-failure
+          test -x release/bin/dak-browser
           QT_QPA_PLATFORM=offscreen build/desktop/dak-desktop --validate-catalog --root "$PWD"
       - name: Publish Linux native desktop
         uses: actions/upload-artifact@v7
         with:
           name: DAK-Native-Desktop-Linux-x64
           path: |
-            build/desktop/duckos-desktop
+            build/desktop/dak-desktop
             build/desktop/dak-vmctl
+            release/bin/dak-browser
           if-no-files-found: error
           retention-days: 90
 
@@ -106,6 +108,7 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2022_64
+          modules: qtwebengine
       - name: Test OPlague read-only workbench
         shell: pwsh
         run: |
@@ -134,6 +137,7 @@ jobs:
         run: |
           cmake -S desktop-native -B build/desktop -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DBUILD_TESTING=ON
           cmake --build build/desktop --config Release --parallel 2
+          if (-not (Test-Path "release\bin\dak-browser.exe")) { throw "Qt WebEngine was not installed or DAK Browser did not build." }
           build/desktop/Release/dak-desktop.exe --validate-catalog --root "$PWD"
       - name: Assemble portable DAK native desktop tree
         shell: pwsh
@@ -143,6 +147,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $bin, "$package\projects\reaper", "$package\projects\pytyliki", "$package\projects\oplague", "$package\projects\ventusample", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts", "$package\native\pkg", "$package\native\security", "$package\system\system-center", "$package\docs" | Out-Null
           Copy-Item "build\desktop\Release\dak-desktop.exe" "$bin\dak-desktop.exe"
           Copy-Item "build\desktop\Release\dak-vmctl.exe" "$bin\dak-vmctl.exe"
+          Copy-Item "release\bin\dak-browser.exe" "$bin\dak-browser.exe"
           Copy-Item "build\reaper\Release\reaper-c.exe" "$bin\reaper-c.exe"
           Copy-Item "build\pytyliki\Release\pytyliki.exe" "$bin\pytyliki.exe"
           Copy-Item "build\pytyliki\Release\pytyliki-gui.exe" "$bin\pytyliki-gui.exe"
@@ -165,10 +170,12 @@ jobs:
           Copy-Item "docs\DAK_SYSTEM_CENTER_V1.md" "$package\docs\DAK_SYSTEM_CENTER_V1.md"
           $windeployqt = Join-Path $env:QT_ROOT_DIR "bin\windeployqt.exe"
           if (-not (Test-Path -LiteralPath $windeployqt -PathType Leaf)) { throw "windeployqt.exe was not found under QT_ROOT_DIR: $env:QT_ROOT_DIR" }
-          & $windeployqt --release --no-translations "$bin\duckos-desktop.exe"
+          & $windeployqt --release --no-translations "$bin\dak-desktop.exe"
+          & $windeployqt --release --no-translations "$bin\dak-browser.exe"
           & $windeployqt --release --no-translations "$bin\VentuSample.exe"
           $requiredFiles = @(
-            "$bin\duckos-desktop.exe",
+            "$bin\dak-desktop.exe",
+            "$bin\dak-browser.exe",
             "$bin\reaper-c.exe",
             "$bin\pytyliki-gui.exe",
             "$bin\VentuSample.exe",
