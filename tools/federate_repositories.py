@@ -19,10 +19,10 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping, Sequence
 
-SCHEMA = "dak.source-portfolio.v4"
+SCHEMA = "dak.source-portfolio.v5"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
-REGISTRY_RELATIVE = Path("federation/repositories.v4.json")
-MATERIALIZATION_RELATIVE = Path("federation/source-materialization.v4.json")
+REGISTRY_RELATIVE = Path("federation/repositories.v5.json")
+MATERIALIZATION_RELATIVE = Path("federation/source-materialization.v5.json")
 SOURCE_ROOT = Path("source-portfolio")
 SHA1 = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -36,6 +36,9 @@ EXPECTED = {
     "sam": ("Ivan-VHS/SAM", "Apache-2.0", "sha256", "SAM", "LICENSE"),
     "potreby": ("Ivan-VHS/Potreby", "Apache-2.0", "sha256", "Potreby", "LICENSE"),
     "dind": ("Ivan-VHS/DIND", "Apache-2.0", "sha256", "DIND", "LICENSE.rpr"),
+    "noi": ("Ivan-VHS/Noi", "MIT", "sha256", "Noi", "LICENSE"),
+    "kungen": ("Ivan-VHS/Kungen", "Apache-2.0", "sha256", "Kungen", "LICENSE"),
+    "builder-upt": ("Ivan-VHS/Builder-UPT", "MIT", "sha256", "Builder-UPT", "LICENSE"),
 }
 
 
@@ -84,7 +87,7 @@ def validate_manifest(data: Any) -> list[str]:
         return ["registry root must be a JSON object"]
     fixed = {
         "schema": SCHEMA,
-        "version": 4,
+        "version": 5,
         "owner": "Ivan-VHS",
         "integration_host": "Ivan-VHS/DAK",
         "source_root": "source-portfolio",
@@ -292,7 +295,7 @@ def _export_one(root: Path, item: Mapping[str, Any], temporary_root: Path) -> di
 def sync_sources(root: Path, registry: Mapping[str, Any]) -> dict[str, Any]:
     root = root.resolve()
     marker = root / MATERIALIZATION_RELATIVE
-    marker_exists = marker.is_file()
+    marker_exists = marker.is_file() or (root / "federation" / "source-materialization.v4.json").is_file()
 
     # Refuse to replace any manually edited materialized copy.
     for item in registry["repositories"]:
@@ -317,8 +320,8 @@ def sync_sources(root: Path, registry: Mapping[str, Any]) -> dict[str, Any]:
             materialized.append(exported)
 
     record = {
-        "schema": "dak.source-materialization.v4",
-        "version": 4,
+        "schema": "dak.source-materialization.v5",
+        "version": 5,
         "source_root": "source-portfolio",
         "repositories": materialized,
         "verification": {
@@ -385,7 +388,7 @@ def status_report(root: Path, registry: Mapping[str, Any]) -> dict[str, Any]:
         })
 
     return {
-        "schema": "dak.source-portfolio-status.v4",
+        "schema": "dak.source-portfolio-status.v5",
         "repositories": rows,
         "ready": sum(row["state"] == "ready" for row in rows),
         "total": len(rows),
@@ -419,7 +422,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         registry = load_registry(root)
         if args.action == "validate":
             result: dict[str, Any] = {
-                "schema": "dak.source-portfolio-validation.v4",
+                "schema": "dak.source-portfolio-validation.v5",
                 "validated": True,
                 "repositories": len(registry["repositories"]),
                 "action": "validate",
@@ -445,7 +448,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (PortfolioError, OSError, ValueError, subprocess.SubprocessError) as error:
         if args.json:
             print(json.dumps({
-                "schema": "dak.source-portfolio-error.v4",
+                "schema": "dak.source-portfolio-error.v5",
                 "validated": False,
                 "error": str(error),
             }, ensure_ascii=False, indent=2), file=sys.stderr)
