@@ -1,7 +1,7 @@
 #include "blackline_shell.hpp"
 #include "desktop_palette.h"
 #include "blackline_shell_helpers.hpp"
-#include "command_palette_dialog.hpp"
+#include "system_pulse.hpp"
 
 #include "native_apps.hpp"
 #include "blackline_desktop_profiles.h"
@@ -152,9 +152,9 @@ void BlacklineShellWindow::buildUi()
 
     const QStringList names = {
         QStringLiteral("КОМАНДНЫЙ ЦЕНТР"), QStringLiteral("ПРИЛОЖЕНИЯ"), QStringLiteral("ФАЙЛЫ"),
-        QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМА"), QStringLiteral("НАСТРОЙКИ"),
+        QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМНЫЙ ИНТЕЛЛЕКТ"), QStringLiteral("НАСТРОЙКИ"),
         QStringLiteral("МАГАЗИН"), QStringLiteral("РАБОЧИЕ СТОЛЫ"), QStringLiteral("УВЕДОМЛЕНИЯ"),
-        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ"), QStringLiteral("NEXUS / СВЯЗИ")
+        QStringLiteral("MORA NEXUS")
     };
     navigation_ = new QButtonGroup(this);
     navigation_->setExclusive(true);
@@ -211,14 +211,9 @@ void BlacklineShellWindow::buildUi()
         profileSelector_->addItem(QString::fromUtf8(profile->name), QString::fromUtf8(profile->id));
     }
     topbarLayout->addWidget(profileSelector_);
-    quickPanelButton_ = makeAction(QStringLiteral("QUICK PANEL"), topbar);
-    quickPanelButton_->setProperty("quickPanelRole", true);
-    quickPanelButton_->setMinimumHeight(40);
-    quickPanelButton_->setMaximumWidth(132);
-    quickPanelButton_->setAccessibleName(QStringLiteral("Mora Quick Panel"));
-    quickPanelButton_->setToolTip(QStringLiteral("Открыть быструю системную панель · Ctrl+Shift+Space"));
-    topbarLayout->addWidget(quickPanelButton_);
-    connect(quickPanelButton_, &QPushButton::clicked, this, [this] { showQuickPanel(); });
+    auto *pulseIndicator = createSystemPulseIndicator(topbar);
+    connect(pulseIndicator, &QPushButton::clicked, this, [this] { navigateTo(9); });
+    topbarLayout->addWidget(pulseIndicator);
     clock_ = new QLabel(topbar);
     clock_->setObjectName(QStringLiteral("clockLabel"));
     clock_->setMinimumWidth(250);
@@ -249,8 +244,7 @@ void BlacklineShellWindow::buildUi()
     dockLayout->setSpacing(8);
     const QList<QPair<QString, int>> dockEntries = {
         {QStringLiteral("HOME"), 0}, {QStringLiteral("APPS"), 1}, {QStringLiteral("FILES"), 2},
-        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4}, {QStringLiteral("CONTROL"), 9},
-        {QStringLiteral("NEXUS"), 10}
+        {QStringLiteral("SHELL"), 3}, {QStringLiteral("INTEL"), 4}, {QStringLiteral("NEXUS"), 9}
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
@@ -618,8 +612,9 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && pulseButton_ != nullptr
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr
-        && workspaceGrid_ != nullptr
-        && workspaceStore_.workspaces().size() >= 4;
+        && pages_->widget(4) != nullptr
+        && pages_->widget(4)->objectName() == QStringLiteral("systemIntelligencePage")
+        && findChild<QPushButton *>(QStringLiteral("systemIntelligenceShortcut")) != nullptr;
 }
 
 void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
@@ -808,9 +803,9 @@ void BlacklineShellWindow::navigateTo(int index)
     }
     static const QStringList titles = {
         QStringLiteral("COMMAND"), QStringLiteral("APPLICATIONS"), QStringLiteral("FILES"),
-        QStringLiteral("TERMINAL"), QStringLiteral("SYSTEM"), QStringLiteral("SETTINGS"),
+        QStringLiteral("TERMINAL"), QStringLiteral("INTELLIGENCE"), QStringLiteral("SETTINGS"),
         QStringLiteral("STORE"), QStringLiteral("WORKSPACES"), QStringLiteral("NOTIFICATIONS"),
-        QStringLiteral("CONTROL"), QStringLiteral("NEXUS")
+        QStringLiteral("NEXUS")
     };
     if (pageTitle_ != nullptr) pageTitle_->setText(titles.at(index));
     if (workspaceStatus_ != nullptr) workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));

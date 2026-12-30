@@ -2,9 +2,9 @@
   "schema": "ivhs.control-center.v1",
   "repo": "Ivan-VHS/DAK",
   "product": "DAK",
-  "center": "Mora System Control Center",
-  "tagline": "Единая точка входа в системный фундамент, native services и desktop shell.",
-  "description": "Центр показывает границы между boot path, kernel, DABI64, сервисами, desktop shell и host-side поверхностями. Host desktop и browser shell не выдаются за завершённую native OS session.",
+  "center": "Mora Nexus · System Control Center",
+  "tagline": "Единая карта модулей DAK, upstream-проектов, зависимостей и подтверждённых системных сигналов.",
+  "description": "Mora Nexus связывает каталог системных компонентов с восемью upstream-проектами и живыми host-side сигналами. Наличие исходного репозитория или записи в каталоге не означает готовность runtime-интеграции.",
   "mainApplication": {
     "name": "Mora Native Desktop",
     "path": "desktop-native/src/main.cpp",
@@ -309,6 +309,100 @@
           "path": ".github/workflows",
           "detail": "Сборка, аудит и conformance.",
           "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "federation",
+      "title": "Федерация исходных проектов",
+      "items": [
+        {
+          "name": "Pytyliki",
+          "path": "source-portfolio/Pytyliki",
+          "detail": "C11 processor and host inventory, bounded benchmarks, profiling evidence, static analysis and systems utilities. Upstream pin: main@68b3787b0a2afc3823b38df853d7d137f20a0f6d (sha1). Локальная материализация в текущей ветке DAK не подтверждена; сборка и запуск автоматически отключены.",
+          "status": "partial",
+          "remote_owner": "Ivan-VHS",
+          "remote_repo": "Pytyliki",
+          "default_branch": "main",
+          "pinned_commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
+          "object_format": "sha1"
+        },
+        {
+          "name": "Reaper",
+          "path": "source-portfolio/Reaper",
+          "detail": "Reaper language, compiler/runtime, CLI, Studio, LSP/DAP, parser, diagnostics and native toolchain. Upstream pin: main@45753838bd714db4bb648aea64665bce7d77a9b0 (sha1). Локальная материализация в текущей ветке DAK не подтверждена; сборка и запуск автоматически отключены.",
+          "status": "partial",
+          "remote_owner": "Ivan-VHS",
+          "remote_repo": "Reaper",
+          "default_branch": "main",
+          "pinned_commit": "45753838bd714db4bb648aea64665bce7d77a9b0",
+          "object_format": "sha1"
+        },
+        {
+          "name": "OPlague",
+          "path": "source-portfolio/OPlague",
+          "detail": "Read-only device, driver-package and GPU evidence; SBOM and signature inspection. Upstream pin: main@b7b541043422561f28795ad549c52fce116c73c8 (sha1). Локальная материализация в текущей ветке DAK не подтверждена; сборка и запуск автоматически отключены.",
+          "status": "partial",
+          "remote_owner": "Ivan-VHS",
+          "remote_repo": "OPlague",
+          "default_branch": "main",
+          "pinned_commit": "b7b541043422561f28795ad549c52fce116c73c8",
+          "object_format": "sha1"
+        },
+        {
+          "name": "VentuSample",
+          "path": "source-portfolio/VentuSample",
+          "detail": "C++20 sample generation, offline DSP, WAV/MIDI processing, synthesis, effects and analysis. Upstream pin: main@3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de (sha1). Локальная материализация в текущей ветке DAK не подтверждена; сборка и запуск автоматически отключены.",
+          "status": "partial",
+          "remote_owner": "Ivan-VHS",
+          "remote_repo": "VentuSample",
+          "default_branch": "main",
+          "pinned_commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
+          "object_format": "sha1"
+        },
+        {
+          "name": "Kaskad",
+          "path": "source-portfolio/Kaskad",
+          "detail": "Mathematical research corpus, proof records, counterexamples, exact computation and K3 positional system. Upstream pin: main@23a28b9b9a739188b4399d3dcbd16d16964d710b (sha1). Локальная материализация в текущей ветке DAK не подтверждена; сборка и запуск автоматически отключены.",
+          "status": "partial",
+          "remote_owner": "Ivan-VHS",
+          "remote_repo": "Kaskad",
+          "default_branch": "main",
+          "pinned_commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
+          "object_format": "sha1"
+        },
+        {
+          "name": "SAM",
+          "path": "source-portfolio/SAM",
+          "detail": "Safe GitHub auto-merge control plane, PR eligibility, queue planning, reconciliation and audit. Upstream pin: main@a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1 (sha256). Локальная материализация в текущей ветке DAK не подтверждена; сборка и запуск автоматически отключены.",
+          "status": "partial",
+          "remote_owner": "Ivan-VHS",
+          "remote_repo": "SAM",
+          "default_branch": "main",
+          "pinned_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+          "object_format": "sha256"
+        },
+        {
+          "name": "Potreby",
+          "path": "source-portfolio/Potreby",
+          "detail": "Native fighting game, full tracked source snapshots, assets, art, content libraries, manifests and release material. Upstream pin: main@bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8 (sha256). Локальная материализация в текущей ветке DAK не подтверждена; сборка и запуск автоматически отключены.",
+          "status": "partial",
+          "remote_owner": "Ivan-VHS",
+          "remote_repo": "Potreby",
+          "default_branch": "main",
+          "pinned_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+          "object_format": "sha256"
+        },
+        {
+          "name": "DIND",
+          "path": "source-portfolio/DIND",
+          "detail": "Reaper-native AI animation and film production work orders, continuity, shot, animation, compositing, audio and delivery plans. Upstream pin: main@f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f (sha256). Локальная материализация в текущей ветке DAK не подтверждена; сборка и запуск автоматически отключены.",
+          "status": "partial",
+          "remote_owner": "Ivan-VHS",
+          "remote_repo": "DIND",
+          "default_branch": "main",
+          "pinned_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+          "object_format": "sha256"
         }
       ]
     }

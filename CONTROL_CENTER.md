@@ -1,6 +1,8 @@
 # System Control Center
 
-**Основное приложение-навигатор:** Mora Native Desktop → кнопка **SYSTEM CONTROL**.
+The native desktop **CONTROL** page now opens the same catalog as the **Mora System Map**. Its overview counts layers and catalogued components, while status filters separate primary, host-side, partial, documentation and tooling entries. These counts describe catalogue maturity only; they are not a live kernel-readiness score.
+
+**Основное приложение-навигатор:** Mora Native Desktop → **CONTROL** → **OPEN MORA SYSTEM MAP**.
 
 Control Center встроен в нативную Mora / Blackline-оболочку. Его экран отображает DAK System Constellation: шесть системных слоёв, пять архитектурных переходов и восемь закреплённых рабочих репозиториев. Карта и портфель читаются из версионированных JSON-контрактов; нативный экран не использует WebView или локальный HTTP-сервер. `control-center/catalog.json` остаётся источником данных для независимого browser preview и проверки каталога.
 
@@ -10,14 +12,14 @@ Control Center встроен в нативную Mora / Blackline-оболоч�
 
 ```sh
 cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/dak-desktop-native --target dak-desktop --parallel
-ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-desktop-smoke|native-desktop-catalog"
+cmake --build build/dak-desktop-native --target dak-desktop dak-control-center-tests --parallel
+ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-control-center-maturity-filter|native-desktop-smoke"
 ```
 
-Запусти `build/dak-desktop-native/dak-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем открой **ЦЕНТР УПРАВЛЕНИЯ**. Offscreen smoke запускается командой:
+Запусти `build/dak-desktop-native/duckos-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем открой страницу **CONTROL** и выбери **OPEN MORA SYSTEM MAP**. Offscreen smoke запускается командой:
 
 ```sh
-build/dak-desktop-native/dak-desktop --smoke-test --root .
+build/dak-native-desktop/dak-desktop --smoke-test --root .
 ```
 
 ## Необязательный HTML preview

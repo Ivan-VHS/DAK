@@ -17,11 +17,29 @@ add_subdirectory(
     "${CMAKE_CURRENT_BINARY_DIR}/dak-continuum"
 )
 
-# Native C11 RCC task manager is shared with Mora; standalone builds own the journal fallback.
-add_subdirectory(
-    "${CMAKE_CURRENT_SOURCE_DIR}/../native/runtime_capability"
-    "${CMAKE_CURRENT_BINARY_DIR}/dak-rcc-native"
+add_library(dak-desktop-repository-path-policy STATIC
+    ../foundation/repository_path_policy.c
 )
+target_include_directories(dak-desktop-repository-path-policy PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+)
+if(MSVC)
+    target_compile_options(dak-desktop-repository-path-policy PRIVATE /W4)
+else()
+    target_compile_options(dak-desktop-repository-path-policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+add_library(dak-control-center STATIC
+    src/control_center_dialog.cpp
+    src/control_center_dialog.hpp
+)
+target_link_libraries(dak-control-center PUBLIC Qt6::Widgets dak-desktop-repository-path-policy)
+target_include_directories(dak-control-center PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-control-center PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-control-center PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
 
 add_library(reaper-dabi64-host-abi STATIC
     ../native/reaper/src/system.c
@@ -172,8 +190,10 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/game_catalog.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
-    src/system_constellation_panel.cpp
-    src/system_constellation_panel.hpp
+    src/system_pulse.cpp
+    src/system_pulse.hpp
+    src/moontreach_pulse_bridge.cpp
+    src/moontreach_pulse_bridge.hpp
     src/blackline_shell.cpp
     src/blackline_shell.hpp
     src/command_palette_dialog.cpp
@@ -185,7 +205,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-workspace-manager Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-control-center Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -223,9 +243,28 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-live-activity-model-tests tests/test_live_activity_model.cpp)
-    target_link_libraries(dak-live-activity-model-tests PRIVATE dak-live-activity-model)
-    add_test(NAME native-live-activity-model COMMAND dak-live-activity-model-tests)
+    add_executable(dak-system-pulse-tests
+        tests/test_system_pulse.cpp
+        src/system_pulse.cpp
+    )
+    target_link_libraries(dak-system-pulse-tests PRIVATE Qt6::Widgets)
+    add_test(NAME native-system-pulse COMMAND dak-system-pulse-tests)
+    set_tests_properties(native-system-pulse PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 10
+    )
+
+    add_executable(dak-moontreach-pulse-bridge-tests
+        tests/test_moontreach_pulse_bridge.cpp
+        src/moontreach_pulse_bridge.cpp
+        src/system_pulse.cpp
+    )
+    target_link_libraries(dak-moontreach-pulse-bridge-tests PRIVATE Qt6::Widgets)
+    add_test(NAME native-moontreach-pulse-bridge COMMAND dak-moontreach-pulse-bridge-tests)
+    set_tests_properties(native-moontreach-pulse-bridge PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 10
+    )
 
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
@@ -234,9 +273,14 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-workspace-manager-tests tests/test_workspace_manager.cpp)
-    target_link_libraries(dak-workspace-manager-tests PRIVATE dak-workspace-manager Qt6::Core)
-    add_test(NAME native-mora-workspace-manager COMMAND dak-workspace-manager-tests)
+    add_executable(dak-control-center-tests tests/test_control_center.cpp)
+    target_link_libraries(dak-control-center-tests PRIVATE dak-control-center Qt6::Widgets)
+    add_test(NAME native-control-center-maturity-filter
+        COMMAND dak-control-center-tests "${CMAKE_CURRENT_SOURCE_DIR}/..")
+    set_tests_properties(native-control-center-maturity-filter PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 15
+    )
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)

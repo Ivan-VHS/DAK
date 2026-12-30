@@ -52,7 +52,16 @@ The activation endpoint MUST NOT reboot the machine. It may return activation_pe
 
 This change implements the Mora presentation, the same-origin read-only collector, contract validation and capability-gated action client. It does not implement the privileged native DAK Host provider, kernel telemetry sources, predictive models, A/B slot writer or rollback driver. Until that host provider is installed and advertises the relevant capabilities, the dashboard remains visibly disconnected and all update actions stay disabled.
 
+## Native Mora System Intelligence surface — 2026-12-27
 
-## System Fabric
+The native Qt Mora shell exposes the overview at **System Intelligence** (navigation index 4 and the home-screen shortcut). The surface is intentionally a truthful first vertical slice:
 
-The sixth **Экосистема** view joins `desktop/federation-catalog.v1.json` to the authoritative `federation/repositories.v4.json` source registry. The new view is documented in [DAK System Fabric v1](DAK_SYSTEM_FABRIC_V1.md). It presents the eight imported workbenches without implying that their source presence proves a native service or active runtime connection. All modules remain explicit-user-action only; automatic execution is disabled.
+- It refreshes the host-session timestamp, host OS, host kernel version, architecture, logical CPU thread count, root-storage summary and host-side continuum-store availability.
+- Every metric is labelled as host/session evidence. A host-side store is not presented as kernel telemetry.
+- The system map distinguishes the running host desktop from the DAK boot, kernel/DABI64 and Service Yard components whose runtime providers are not connected.
+- Failure forecasting is withheld until a native health/event stream supplies timestamped signals. The UI does not infer probabilities, confidence or severity from static labels.
+- Update and recovery controls remain unavailable until a signed candidate, policy validation, inactive-slot staging and rollback provider are implemented and exposed through the native capability boundary.
+- The improvement queue identifies these missing evidence dependencies. The existing System Control Center remains the repository/component navigator; it is not replaced by this operational overview.
+
+This host-side surface is not a live DAK kernel monitor, native telemetry provider, predictive engine, updater or rollback implementation. Its refresh interval describes only how often the host snapshot is sampled by Mora. Kernel and service states remain unknown until supplied by a qualified native provider.
+

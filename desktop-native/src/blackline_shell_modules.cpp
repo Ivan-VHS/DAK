@@ -1,7 +1,9 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
-#include "system_constellation_panel.hpp"
+#include "system_pulse.hpp"
+#include "moontreach_pulse_bridge.hpp"
+#include "control_center_dialog.hpp"
 #include "blackline_desktop_profiles.h"
 #include "workspace_capsule.hpp"
 
@@ -812,15 +814,39 @@ QWidget *BlacklineShellWindow::buildControlPage()
 
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(8, 8, 8, 8);
+    layout->addWidget(makeEyebrow(QStringLiteral("10 // MORA NEXUS · SYSTEM HUB"), page));
+    layout->addWidget(makeHeading(QStringLiteral("MORA NEXUS / SYSTEM HUB"), page));
+    auto *systemMap = makePanel(QStringLiteral("SYSTEM MAP · ЕДИНАЯ КАРТА КОМПОНЕНТОВ"), page);
+    auto *systemMapLayout = qobject_cast<QVBoxLayout *>(systemMap->layout());
+    auto *systemMapDescription = new QLabel(
+        QStringLiteral("Обзор системных слоёв, приложений, host-интеграций и незавершённых компонентов. "
+                       "Каждый статус опирается на каталог; неизвестные runtime-возможности не объявляются готовыми."),
+        systemMap);
+    systemMapDescription->setWordWrap(true);
+    auto *openSystemMap = makeAction(QStringLiteral("OPEN MORA SYSTEM MAP"), systemMap, true);
+    connect(openSystemMap, &QPushButton::clicked, this, [this] {
+        auto *dialog = new ControlCenterDialog(catalog_.rootPath(), this);
+        if (!dialog->isValid()) {
+            const QString error = dialog->errorString();
+            dialog->deleteLater();
+            QMessageBox::warning(this, QStringLiteral("Mora Nexus"), error);
+            return;
+        }
+        dialog->show();
+        dialog->raise();
+        dialog->activateWindow();
+    });
+    systemMapLayout->addWidget(systemMapDescription);
+    systemMapLayout->addWidget(openSystemMap);
+    layout->addWidget(systemMap);
 
-    auto *content = new QWidget(page);
-    auto *contentLayout = new QVBoxLayout(content);
-    contentLayout->setContentsMargins(0, 0, 0, 0);
-    contentLayout->setSpacing(14);
-    contentLayout->addWidget(makeEyebrow(QStringLiteral("10 // SYSTEM CONTROL & COMPOSITION"), content));
-    contentLayout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / SYSTEM CONSTELLATION"), content));
+    auto *pulseOverview = new QHBoxLayout;
+    pulseOverview->setSpacing(12);
+    pulseOverview->addWidget(createSystemPulsePanel(page), 1);
+    pulseOverview->addWidget(createMoonTreachPulsePanel(page), 1);
+    layout->addLayout(pulseOverview);
 
-    auto *gridHost = new QWidget(content);
+    auto *gridHost = new QWidget(page);
     auto *grid = new QGridLayout(gridHost);
     grid->setContentsMargins(0, 0, 0, 0);
     grid->setSpacing(14);
