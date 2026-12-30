@@ -267,7 +267,7 @@ if(DAK_BUILD_BROWSER)
             RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${DAK_BROWSER_OUTPUT_DIR}"
             RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${DAK_BROWSER_OUTPUT_DIR}"
         )
-        install(TARGETS dak-browser RUNTIME DESTINATION bin)
+        install(TARGETS dak-browser RUNTIME DESTINATION bin COMPONENT Browser)
         if(WIN32)
             set_target_properties(dak-browser PROPERTIES WIN32_EXECUTABLE TRUE)
         endif()
