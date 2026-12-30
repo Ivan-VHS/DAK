@@ -1,0 +1,175 @@
+{
+  "schema": "ventusample.module-boundaries.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/VentuSample",
+  "status": "module-map-aligned-with-current-source-paths; native-ci-pending",
+  "modules": [
+    {
+      "id": "pytyliki-compat-dsp",
+      "target": "ventusample_pytyliki_dsp",
+      "sources": [
+        "src/compat/pytyliki-dsp/"
+      ],
+      "role": "C11 DSP compatibility library.",
+      "depends_on": []
+    },
+    {
+      "id": "stochastic-router",
+      "target": "ventusample_stochastic_router",
+      "sources": [
+        "src/stochastic_router.cpp",
+        "src/stochastic_router.hpp"
+      ],
+      "tests": [
+        "tests/test_stochastic_router.cpp"
+      ],
+      "role": "Seeded offline route planning and audio-buffer processing.",
+      "depends_on": [
+        "generator-value-types"
+      ]
+    },
+    {
+      "id": "generator-value-types",
+      "path": "src/generator.hpp",
+      "role": "Shared public data types consumed by independently built modules.",
+      "depends_on": []
+    },
+    {
+      "id": "audio-evidence",
+      "target": "ventusample_audio_evidence",
+      "sources": [
+        "src/audio_evidence.cpp",
+        "src/audio_evidence.hpp"
+      ],
+      "tests": [
+        "tests/test_audio_evidence.cpp"
+      ],
+      "role": "Versioned offline signal-measurement evidence validation and deterministic canonical serialization.",
+      "depends_on": []
+    },
+    {
+      "id": "core",
+      "target": "ventusample_core",
+      "sources": [
+        "src/generator.cpp",
+        "src/creative_session.cpp",
+        "src/creative_session.hpp",
+        "src/genre_contract.cpp",
+        "src/project_quality.cpp",
+        "src/genre_contract.hpp",
+        "src/creative_identity_catalog.hpp",
+        "src/generator.hpp",
+        "src/plugin_manager.cpp",
+        "src/plugin_manager.hpp",
+        "src/builtin_plugins.cpp",
+        "src/native_dsp/wav_processor.c",
+        "src/native_dsp/ventu_audio.h",
+        "src/native_dsp/block_engine.c",
+        "src/native_dsp/ventu_block_engine.h",
+        "src/quantum_audio.cpp",
+        "src/gaming_audio_profile.cpp",
+        "src/quantum_audio.hpp",
+        "src/audio_diagnostics.cpp",
+        "src/audio_diagnostics.hpp",
+        "src/mastering.cpp",
+        "src/mastering.hpp",
+        "src/runtime_transaction.cpp",
+        "src/runtime_transaction.hpp",
+        "src/octa8.hpp",
+        "src/verse_product_catalog.cpp",
+        "src/verse_product_catalog.hpp"
+      ],
+      "role": "Aggregate offline generator and processing target; implementation sources have one owning target and shared leaf services are consumed through explicit CMake links.",
+      "depends_on": [
+        "pytyliki-compat-dsp",
+        "stochastic-router",
+        "atomic-quantum",
+        "careguard",
+        "audio-evidence"
+      ]
+    },
+    {
+      "id": "qt-presentation",
+      "target": "VentuSample",
+      "sources": [
+        "src/main.cpp",
+        "src/mainwindow.cpp",
+        "src/quantum_audio_lab.cpp"
+      ],
+      "role": "Optional Qt 6 desktop client.",
+      "depends_on": [
+        "core"
+      ]
+    },
+    {
+      "id": "occasion-planner",
+      "target": "ventusample_occasion_planner",
+      "sources": [
+        "src/occasion_planner.cpp",
+        "src/occasion_planner.hpp"
+      ],
+      "tests": [
+        "tests/test_occasion_planner.cpp"
+      ],
+      "role": "Pure bounded gift/arrangement planning and conservation verification.",
+      "depends_on": []
+    },
+    {
+      "id": "atomic-quantum",
+      "target": "ventusample_atomic_quantum",
+      "sources": [
+        "src/atomic_quantum.cpp",
+        "src/atomic_quantum.hpp"
+      ],
+      "tests": [
+        "tests/test_atomic_quantum.cpp"
+      ],
+      "role": "Bounded state-vector operations and deterministic quantum/noise transforms.",
+      "depends_on": []
+    },
+    {
+      "id": "careguard",
+      "target": "ventusample_careguard",
+      "sources": [
+        "src/careguard.cpp",
+        "src/careguard.hpp"
+      ],
+      "tests": [
+        "tests/test_careguard.cpp"
+      ],
+      "role": "Pure content/safety policy classification and bounded guard decisions.",
+      "depends_on": []
+    },
+    {
+      "id": "audio-telemetry",
+      "target": "ventusample_audio_telemetry",
+      "sources": [
+        "src/audio_telemetry.cpp",
+        "src/audio_telemetry.hpp"
+      ],
+      "tests": [
+        "tests/test_audio_telemetry.cpp"
+      ],
+      "role": "Atomic audio quality, callback and render lifecycle telemetry.",
+      "depends_on": []
+    }
+  ],
+  "dependency_rules": [
+    "No Qt dependency enters DSP or generator libraries.",
+    "Audio processing remains deterministic and offline.",
+    "Reaper exchange remains a versioned pack/manifest boundary.",
+    "Genre contract remains in ventusample_core until parameter validation and enum formatting are extracted from generator.cpp; do not create a circular core/genre dependency.",
+    "Each native leaf implementation has one CMake owner; ventusample_core consumes atomic-quantum and careguard through target links and never recompiles their implementation sources.",
+    "Core source ownership is exclusive: atomic quantum and careguard are compiled only by their dedicated libraries and consumed by ventusample_core through PUBLIC target dependencies.",
+    "Offline stochastic routing and signal-evidence validation are independent static libraries; ventusample_core consumes them through target links and does not own their implementation sources.",
+    "The former budget-planner target and dialog are absent from the current source tree and CMake graph; do not report them as extracted until implementation paths and focused tests exist."
+  ],
+  "remaining_hotspots": [
+    "genre contract depends on generator-owned validate() and toString(Style); extract a parameter-contract leaf before further isolation",
+    "generator.cpp",
+    "mainwindow.cpp",
+    "quantum_audio.cpp",
+    "plugin_manager.cpp",
+    "mastering and audio-evidence pipeline"
+  ]
+}

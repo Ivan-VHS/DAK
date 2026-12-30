@@ -1,0 +1,2518 @@
+{
+  "schema": "ivan-vhs.reaper-only-source-inventory.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/OPlague",
+  "captured_from": "main",
+  "snapshot_tree_sha": "d72c62ac8c50294c3329c700d90c9777aa95d8f9",
+  "captured_on": "2026-12-11",
+  "inventory_scope": "Tracked repository-owned source files using recognized general-purpose and repository DSL extensions. Generated and third-party ownership is not inferred. Embedded scripts inside declarative workflow/config files require separate review.",
+  "target_language": "Reaper",
+  "target_extension": ".rpr",
+  "summary": {
+    "tracked_source_files": 276,
+    "existing_reaper_files": 11,
+    "legacy_files": 265,
+    "by_language": {
+      "Python": 218,
+      "Shell": 3,
+      "PowerShell": 1,
+      "JavaScript": 4,
+      "C": 4,
+      "C header": 2,
+      "Rust": 20,
+      "Slint UI DSL": 2,
+      "Reaper": 11,
+      "HTML/UI markup": 1,
+      "OPL DSL": 2,
+      "Swift": 4,
+      "Assembly": 3,
+      "OPLAG DSL": 1
+    }
+  },
+  "files": [
+    {
+      "path": ".clife/engine.py",
+      "blob_sha": "108146907bcd9c49b0fd3f06dc9b20f7935d8e6d",
+      "bytes": 17295,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".clife/test_engine.py",
+      "blob_sha": "6bc30afc777bcc94d21a7a366bb7686480303771",
+      "bytes": 4087,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/auto-merge-omega.sh",
+      "blob_sha": "3bbe8371b9c375ecd7bbe86caab138909089c4c7",
+      "bytes": 17135,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/capture_desktop_screenshot.ps1",
+      "blob_sha": "6bd5b84ad0eff63f5e8e8fb28adfe530c4460115",
+      "bytes": 3948,
+      "extension": ".ps1",
+      "language": "PowerShell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/check_readme_links.py",
+      "blob_sha": "01d610579475a8050038d885fed8c14c5b7ab061",
+      "bytes": 2487,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/check_readme_parity.py",
+      "blob_sha": "aedad0378746ffaa9af1377cda99c82a119c4cd2",
+      "bytes": 6589,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".github/scripts/pno-independent-review.mjs",
+      "blob_sha": "c97c7c9ccc6f819e3f22c9590c63350338e43ed8",
+      "bytes": 12062,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/guard.py",
+      "blob_sha": "49530429fa5c6982ca7597418a53199a9c00b4e5",
+      "bytes": 8985,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/runtime/appguard.c",
+      "blob_sha": "b38fa34023e53793bcf9af69127e26bc9651e80c",
+      "bytes": 4604,
+      "extension": ".c",
+      "language": "C",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/runtime/appguard.h",
+      "blob_sha": "86c3093f2a0ee3483c37b685473a88469fb166a9",
+      "bytes": 1871,
+      "extension": ".h",
+      "language": "C header",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": ".veelsevul/runtime/test_appguard.c",
+      "blob_sha": "0104c3fcc68e2475999186ce10ae8d3a27734e0c",
+      "bytes": 1984,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "apps/desktop/build.rs",
+      "blob_sha": "4b724cd143d4d8e9c7b166e57d51685c8ee7db0f",
+      "bytes": 94,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "apps/desktop/src/main.rs",
+      "blob_sha": "d4977333b14aa003828c2ebd1fbec0bba34a8423",
+      "bytes": 2250,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "apps/desktop/ui/app.slint",
+      "blob_sha": "9fceb1c7ef99270b19f2a6800c723b58403eabd1",
+      "bytes": 19284,
+      "extension": ".slint",
+      "language": "Slint UI DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "automation/reaper/create_fixtures.py",
+      "blob_sha": "fa3cd3fb9a6dceee514ba427be2ac7d259900300",
+      "bytes": 2424,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "automation/reaper/device_audit.rpr",
+      "blob_sha": "1488a44c24516972deaed5f1dcfec265c45ecea6",
+      "bytes": 2044,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "budget_planner.py",
+      "blob_sha": "1a032aec8eb051e5c96a827214e37ecad626ae65",
+      "bytes": 11456,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "build.rs",
+      "blob_sha": "08dd5a3fd5737c70908f7d2c45d135fb7b609ba2",
+      "bytes": 129,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/oplague-core/src/lib.rs",
+      "blob_sha": "1ab3e1f8a7e5e74b5cea520cda15ed981dc60f81",
+      "bytes": 8647,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/oplague-core/src/preservation.rs",
+      "blob_sha": "63b5acb5fbeed1f29c10040162d723577ab2f53c",
+      "bytes": 7758,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/oplague-core/src/sensors.rs",
+      "blob_sha": "c590b2df8c90d7a43160a254b770f25a10f20531",
+      "bytes": 12004,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/oplague-hardware/src/lib.rs",
+      "blob_sha": "95dad708f9747516ea8acd9b5e64c8a2f6524683",
+      "bytes": 1330,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/oplague-hardware/src/linux.rs",
+      "blob_sha": "a3527eeaeb06694fca8fb06de8016ee691d0ebc1",
+      "bytes": 5052,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/pytyliki-diagnostics-abi/build.rs",
+      "blob_sha": "484e577b90a647ce59624eda670c269ac2c70d00",
+      "bytes": 349,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/pytyliki-diagnostics-abi/src/diagnostics.rs",
+      "blob_sha": "ea071d7b9c1377266a084fa759581e80914c1eb1",
+      "bytes": 3456,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/pytyliki-diagnostics-abi/src/distance.rs",
+      "blob_sha": "88f8ad76a8666aedb2cd7e12964179bb68fbc5b9",
+      "bytes": 7446,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/pytyliki-diagnostics-abi/src/iron_syntax.rs",
+      "blob_sha": "76f9bd52c156fc01ee4ec1dc992f62e8c1aaa6f3",
+      "bytes": 7968,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "crates/pytyliki-diagnostics-abi/src/lib.rs",
+      "blob_sha": "1a1fa8b33406a31de11bc86d913185fd63102d1a",
+      "bytes": 7178,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "design-system/validate_palette.py",
+      "blob_sha": "f342f6a2bfff498e398879179d75bd2e58fa305a",
+      "bytes": 6454,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "docs/resource-allocation-500-uah.html",
+      "blob_sha": "13ff6bbc563929c96ee69c94dd18d1b1459d4e14",
+      "bytes": 11556,
+      "extension": ".html",
+      "language": "HTML/UI markup",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/config-audit.opl",
+      "blob_sha": "1ac3a4f42cdb02416e623a10ac77a0f6e903285a",
+      "bytes": 391,
+      "extension": ".opl",
+      "language": "OPL DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/driver-audit.opl",
+      "blob_sha": "2dcfd234609dbc1c3439832462fa2f25503ffacf",
+      "bytes": 641,
+      "extension": ".opl",
+      "language": "OPL DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/Package.swift",
+      "blob_sha": "99f2cdd97f71dc17589e0b8b638e5eeebb5cf29a",
+      "bytes": 997,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/arm/cortex_m4_barrier.S",
+      "blob_sha": "5583cc0a2696d28e557e4af6ae3b495421514fb6",
+      "bytes": 256,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_gas.S",
+      "blob_sha": "c7518dcffbbbddf65956fc5fe754261eb73377c0",
+      "bytes": 200,
+      "extension": ".s",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/assembly/x86_64/add_nasm.asm",
+      "blob_sha": "8765fa2e3be33a7f3ddbedf24cbb4702ec280288",
+      "bytes": 104,
+      "extension": ".asm",
+      "language": "Assembly",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/include/ivhs_native.h",
+      "blob_sha": "bf5daab5f629b3385b2fd5ad31adbbb2d8408774",
+      "bytes": 420,
+      "extension": ".h",
+      "language": "C header",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/embedded-c/ivhs_native.c",
+      "blob_sha": "8020cb989bbc59b477f1c7aa894ec96c1860415e",
+      "bytes": 367,
+      "extension": ".c",
+      "language": "C",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeDemo/main.swift",
+      "blob_sha": "38fecfa38fa122c4bcc457e67133cbcbe53a6661",
+      "bytes": 179,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Sources/IVHSNativeSwift/NativeBridge.swift",
+      "blob_sha": "7f6d21fbddc5b938dbf683b21b3b59854683747c",
+      "bytes": 274,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/swift/Tests/IVHSNativeSwiftTests/NativeBridgeTests.swift",
+      "blob_sha": "363a9c03a1e43eb1a6f14415f1e22310afe4942c",
+      "bytes": 296,
+      "extension": ".swift",
+      "language": "Swift",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/native-languages/tests/native_language_tests.c",
+      "blob_sha": "1789cb29324b0b2ed703d8314eabb7afdc4817c7",
+      "bytes": 1071,
+      "extension": ".c",
+      "language": "C",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/platform.oplag",
+      "blob_sha": "44964bb59059986f93a87fc7550639bae9b532b1",
+      "bytes": 644,
+      "extension": ".oplag",
+      "language": "OPLAG DSL",
+      "role": "example",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "examples/reaper_device_evidence_policy.rpr",
+      "blob_sha": "2e7abd3c0e0aaf2d1938e3215958685d9ff9e61d",
+      "bytes": 4702,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "example",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/device_policy.rpr",
+      "blob_sha": "ad9615d77f78a4a7d80b26e150a8cfd672d18612",
+      "bytes": 3717,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/neural_driver_policy.rpr",
+      "blob_sha": "a6e750230e68e5b1ac030795b154abd76e9e5c45",
+      "bytes": 4382,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/plugin_trust.rpr",
+      "blob_sha": "f10e6731edaf7fccc37e8bff24f232838c5fe83f",
+      "bytes": 4598,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/saas_common.rpr",
+      "blob_sha": "40b3f6749fd0ddc91a62661f5be0878933860946",
+      "bytes": 24372,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/udrv_inspection_policy.rpr",
+      "blob_sha": "738321c179f7acf92f11215dbbcf4a33cfacaaf4",
+      "bytes": 4333,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/wild_infrastructure_evidence.rpr",
+      "blob_sha": "fd61743aec43819ac078277bab3773985e6bafaa",
+      "bytes": 3011,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/wild_infrastructure_evidence_tests.rpr",
+      "blob_sha": "b9111ea0745714ca5accb3b7e6796f0a7eab1dea",
+      "bytes": 2046,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/workbench_shell.rpr",
+      "blob_sha": "db87a56aac251860dfc49ccad08b53f018a12975",
+      "bytes": 7659,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "integrations/reaper/workbench_shell_tests.rpr",
+      "blob_sha": "1351911e058b0fd40fadbe83e02f2947b24a3f25",
+      "bytes": 3988,
+      "extension": ".rpr",
+      "language": "Reaper",
+      "role": "application",
+      "migration_status": "existing-reaper-source"
+    },
+    {
+      "path": "oplag/__init__.py",
+      "blob_sha": "a61edc908a270623029a9252b1b7cff721fc8ee1",
+      "bytes": 306,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplag/__main__.py",
+      "blob_sha": "a4ca24c5799ab087a13ef97210c8a99238b1bbec",
+      "bytes": 103,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplag/compiler.py",
+      "blob_sha": "05c12745cde209ef44ed0bae71bb31db7a39a214",
+      "bytes": 25516,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplage_app.py",
+      "blob_sha": "cbf5594be621154ceedb9c135c77ed5f16173cc2",
+      "bytes": 39027,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/__init__.py",
+      "blob_sha": "e9ed84d8345c5d5c57169e823574121e8f2c3bf9",
+      "bytes": 569,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/__main__.py",
+      "blob_sha": "b3acc1e0cd23bc95360aad3242d9a6a5a341c9dc",
+      "bytes": 297,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/careguard.py",
+      "blob_sha": "9e2db3b7385ea8b19f77a779c266555bf9dbeba8",
+      "bytes": 8426,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/clife.py",
+      "blob_sha": "e62193637d75bce161d4015c57fbed88e8982afe",
+      "bytes": 10497,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/creative_identity_lexicon.py",
+      "blob_sha": "8d1190431e433feea4116ec82c164e884e03ca66",
+      "bytes": 5410,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/device_inventory.py",
+      "blob_sha": "dd57e10f319fc839c649e9afd3b0feff640a6045",
+      "bytes": 2687,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/gift_planner.py",
+      "blob_sha": "1d8f486b006eec4a2d0ee5f7dbdfe468e7967072",
+      "bytes": 9868,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/impact.py",
+      "blob_sha": "2bc0fe33bf161d7d0a5c8fce66afce1b43ca33bb",
+      "bytes": 8114,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/inspection.py",
+      "blob_sha": "c909769f2b2db09ad216d87053658c6345d3fdb9",
+      "bytes": 9199,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/__init__.py",
+      "blob_sha": "c5f1997ef6b19072483038f416737ee3a8fa8a92",
+      "bytes": 551,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/__main__.py",
+      "blob_sha": "f2b65df242ddb3ebb39c54ac1e2813b41c32b9d6",
+      "bytes": 121,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/cli.py",
+      "blob_sha": "57bc781938d9ade23e234999eee7a4114c0c8fca",
+      "bytes": 2224,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/compiler.py",
+      "blob_sha": "a8a00832588ca6efc2d7ef78cc16cc840fcbb24b",
+      "bytes": 10122,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/diagnostics.py",
+      "blob_sha": "f62e0f0f315303629fcd643ff127a0728de756bd",
+      "bytes": 779,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/ir.py",
+      "blob_sha": "8da5859adb7f5114ebca7d4e5907b2be447b1985",
+      "bytes": 1453,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/lexer.py",
+      "blob_sha": "1e652a6bce67a106bd63a82f2f4ea325bf0f25e6",
+      "bytes": 7045,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/parser.py",
+      "blob_sha": "2849c2a283fa08079b99665814e00510454b6742",
+      "bytes": 14493,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/runtime.py",
+      "blob_sha": "fde6552ad83f2df2c4b65da92c4d2efe65c38a91",
+      "bytes": 27074,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/lang/syntax.py",
+      "blob_sha": "3c38d652fb5e1e70e09b7d4b8c9605ce87668e82",
+      "bytes": 1959,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/local_first.py",
+      "blob_sha": "5ce41445bf3bd4566a352577acc1e44e4a47119b",
+      "bytes": 23863,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/octa8.py",
+      "blob_sha": "be6b6a159256f6e935925fc4c11af9cf6006d2af",
+      "bytes": 6630,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/package_inspector.py",
+      "blob_sha": "f96379bdcae15b4730bd1f05fcd13ef536fe46df",
+      "bytes": 7483,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/plugins.py",
+      "blob_sha": "2ece607b4e4e61018082e9088fa73ae95da8cf0b",
+      "bytes": 30779,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/transactions.py",
+      "blob_sha": "5d5cbb5f6db2502b8ceb1b035109cc1f1a466a47",
+      "bytes": 9875,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague/verse_products.py",
+      "blob_sha": "7ee96524824ae9466f91408e36867ce522b37551",
+      "bytes": 5213,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "oplague_app.py",
+      "blob_sha": "812c67e18f535f2503662329cf4566f58599a646",
+      "bytes": 921,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/check_mental_wellbeing_guardrails.py",
+      "blob_sha": "1f13308024bc0d37900e6f0f90a277faedc5a64c",
+      "bytes": 7429,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/cross_repository_audit.py",
+      "blob_sha": "bc7e0f29d1cafddd9bd24976221e91caaa2297c4",
+      "bytes": 7829,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/dakstory.py",
+      "blob_sha": "63c89c37efb635baefd8315b94afe6a70a799965",
+      "bytes": 23883,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/dependency_audit.py",
+      "blob_sha": "fd08340a5b2cd79c6e5865a42351d6fa3272e1c8",
+      "bytes": 7338,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/elbrus/verify-e2k-host.sh",
+      "blob_sha": "2102137d332926e251d4cc7cbaacbbc374af5151",
+      "bytes": 780,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/fuzz_smoke.py",
+      "blob_sha": "57154a8cde7c8029b9eda680301c4605a4d22181",
+      "bytes": 2262,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/security_audit.py",
+      "blob_sha": "9ad8252437445ceeebd86a11af7c091c2e8c616c",
+      "bytes": 6969,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/security_score.py",
+      "blob_sha": "710b6ec56dc6521da84674fe7ef12d71b4c6500e",
+      "bytes": 5263,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/test_privacy_regressions.py",
+      "blob_sha": "dfcf1c1ee36fca3002ccf25bd2037df766191e93",
+      "bytes": 3664,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_automation_roadmap.py",
+      "blob_sha": "02d94f47c58726de2944836cc7d12b74ad45f732",
+      "bytes": 10975,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_beelzebul_appguard.py",
+      "blob_sha": "06e461d945e6937e24cf471aca0b08f4fbe2cdb7",
+      "bytes": 10866,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_resilience_policy.py",
+      "blob_sha": "3a146abed24f654018595f79676ec6310d269ddc",
+      "bytes": 8410,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/validate_safe_rerun.py",
+      "blob_sha": "bd92cb2a7b1710cfd8326180b05151b70163836a",
+      "bytes": 5474,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "scripts/verify_repository_structure.sh",
+      "blob_sha": "a0d3a904790a87b3dace141707ec11337e4aeb19",
+      "bytes": 2455,
+      "extension": ".sh",
+      "language": "Shell",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "security/beelzebul/federation.py",
+      "blob_sha": "c135c5a11bc87717790174f5e755f4fc7d15d37e",
+      "bytes": 2088,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "security/beelzebul/scanner.py",
+      "blob_sha": "20805a34b831599c1e4f988bfa8fc27b6b8d4adb",
+      "bytes": 27426,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "security/beelzebul/test_scanner.py",
+      "blob_sha": "957a0408c797ef045861fb72309cc7a6d7a600a7",
+      "bytes": 3160,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/inventory/linux.rs",
+      "blob_sha": "760ceaab5f02e021a34f46607541a09177c74965",
+      "bytes": 6769,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/inventory/mod.rs",
+      "blob_sha": "ec87395da3f99545bb3d15ececc92413659d6d05",
+      "bytes": 1014,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/inventory/windows.rs",
+      "blob_sha": "32387749c69c899fe31054cf31acdb996f635461",
+      "bytes": 4021,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/lib.rs",
+      "blob_sha": "93adff24694f9a05e3d141e5761383a7cc44a6af",
+      "bytes": 5203,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/main.rs",
+      "blob_sha": "9901feef65a0a7577cdefcf409675ff414c55a18",
+      "bytes": 12145,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/snapshot.rs",
+      "blob_sha": "407a387bea9cb3b40d1f54fa5c55023ec2d83a35",
+      "bytes": 3504,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "src/udrv.rs",
+      "blob_sha": "6edc896ecc7c1c951276c3c60d0262b8fe22513b",
+      "bytes": 17967,
+      "extension": ".rs",
+      "language": "Rust",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_DAK_gaming_executor.py",
+      "blob_sha": "07117fb86dd76e9251f7d480eae84703f14b058c",
+      "bytes": 3639,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_architecture_profiles.py",
+      "blob_sha": "ce24f6420d0781953bf548dccff2ebdb6362a30c",
+      "bytes": 3130,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_atomic_quantum.py",
+      "blob_sha": "0e073f6f1a9ea876120765aa78c0265d3154713f",
+      "bytes": 2693,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_authenticode.py",
+      "blob_sha": "01bcd8a35a62bab321999cf1258f3d529fef38a3",
+      "bytes": 3866,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_authenticode_inspector.py",
+      "blob_sha": "1f7e8ace3e48b28edfa842d5c10d54ee20437f8f",
+      "bytes": 4581,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_automation_roadmap.py",
+      "blob_sha": "9784e09cb322b5c2f4d7817659dd7f0128abe88a",
+      "bytes": 2862,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_beelzebul.py",
+      "blob_sha": "92d70923092f66af6347d192da87af23e8933b9d",
+      "bytes": 6257,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_beelzebul_appguard.py",
+      "blob_sha": "d2b69753a9da38c8439e1bf6ad26021b974ca950",
+      "bytes": 2065,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_budget_planner.py",
+      "blob_sha": "fed33b289cb509b1fc5741061154d4ab35f14c54",
+      "bytes": 1779,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_careguard.py",
+      "blob_sha": "72012c2447152f547a3a4d9c8abac82b67ad3b64",
+      "bytes": 3422,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clife.py",
+      "blob_sha": "9af69fb08a2fbce7410ceb846927267911ec10ff",
+      "bytes": 1734,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clife_resynthesis.py",
+      "blob_sha": "78e98bafa56f7bf4dc0d84bd214ed703057b8ac9",
+      "bytes": 5182,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_clinical_systems.py",
+      "blob_sha": "2b453c7b80186c3997ac2c949b1be63e1d086fe7",
+      "bytes": 1402,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_code_wellbeing.py",
+      "blob_sha": "396ded3ee274def72bfcfaecceeb696a3fc20b92",
+      "bytes": 3432,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_compute_ops.py",
+      "blob_sha": "034ad0c8f5bacdd52386d938c3d9f674bbc8f4de",
+      "bytes": 2388,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_creative_identity_lexicon.py",
+      "blob_sha": "af0888bca89651b0f0f473130d98822f37ba7e63",
+      "bytes": 2070,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_delivery_contracts.py",
+      "blob_sha": "3859cbc0a061acb1e1984cb4a3b233fe0b38bf8a",
+      "bytes": 4230,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_device_graph.py",
+      "blob_sha": "a6bbf34ea30c2c44a136cff0ae465bb5ce0516a8",
+      "bytes": 3775,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_device_registry.py",
+      "blob_sha": "e5bf85327510ffcfe0cc14fbf8d9b89cd7492d5c",
+      "bytes": 3851,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_driver_evidence.py",
+      "blob_sha": "4855b96968a94a5faa6f2fc9e1c0b3000da4473d",
+      "bytes": 6900,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_dry_run.py",
+      "blob_sha": "56f1c00ef4c0f8353aed54939d11c8169f0cbe9d",
+      "bytes": 6229,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_early_math_pack.py",
+      "blob_sha": "cb36602d1ddc84b635e800e24f5463c039e3146f",
+      "bytes": 3924,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ecosystem_cloud_contract.py",
+      "blob_sha": "90f1d9839f3cf396a6b942c89354118556dbaad4",
+      "bytes": 2193,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_engineering_evolution.py",
+      "blob_sha": "1ae16671b183db84cf6ba072604978f35341c60c",
+      "bytes": 4882,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ergonomics.py",
+      "blob_sha": "7e4e6d5f49e5544303d4c66e8373d9cc98848ea8",
+      "bytes": 710,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_evidence_case.py",
+      "blob_sha": "80f65e4b3b4848891d2cd82b44b1ef91ad830ad7",
+      "bytes": 3763,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_federation.py",
+      "blob_sha": "bc9b64a45520c6de4d8655db91a40616f26fc0f2",
+      "bytes": 6686,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_game_optimizer.py",
+      "blob_sha": "be0a932181df128a41d746b1c7aab4cb588a7a99",
+      "bytes": 15375,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_gaming_policy_adapter.py",
+      "blob_sha": "26030f0d7044f5f1c53312a840b6fbcfab37161c",
+      "bytes": 4690,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_gift_planner.py",
+      "blob_sha": "9daf81e0bd4189885cf8d8a640ecc498bacb89f0",
+      "bytes": 2960,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_hardware_game_stack.py",
+      "blob_sha": "044129efa22b6d76be94f273d684e3024211a86c",
+      "bytes": 6933,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_hardware_id_lint.py",
+      "blob_sha": "6bd3f77f4ed62fa43b7e228a8f192bfbb191e1f5",
+      "bytes": 2796,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_hardware_id_linter.py",
+      "blob_sha": "7a5e759021381694fb5272841c5b695c581635af",
+      "bytes": 3881,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_i18n.py",
+      "blob_sha": "75c576b6027efafae4ad383728f2bd3bc20813b6",
+      "bytes": 2484,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_impact_profiles.py",
+      "blob_sha": "8ade4e80b7fa883b802c4480039e670370f1f873",
+      "bytes": 3499,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_improvement_conflict.py",
+      "blob_sha": "4114c0e27d54de2941b915388b658ee63d2e1cad",
+      "bytes": 3261,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_inf_catalog.py",
+      "blob_sha": "7d6ea08e0d36856d23b79b06c32905928613704d",
+      "bytes": 2589,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_inspection_batch.py",
+      "blob_sha": "0f3d7ce912f7f89ec7b42b579a113b3c366f597f",
+      "bytes": 3516,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_inspector.py",
+      "blob_sha": "2d90b2dcf84290de7c1dd44d466771c6c8ca78f8",
+      "bytes": 4821,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_iron_core_evidence.py",
+      "blob_sha": "c707d2022d6ce3597c62c2bd70ff17863fce7ed5",
+      "bytes": 2850,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_language_federation_profile.py",
+      "blob_sha": "9f20dc585fd27cc0ed951220f6d8a991411ceefc",
+      "bytes": 1889,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_local_first.py",
+      "blob_sha": "c29acccf651ff7f3f43e83fe8fac89e8ffc79997",
+      "bytes": 8747,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_markdown_inventory.py",
+      "blob_sha": "dab733361b06342385267e21d20d4a3e38224553",
+      "bytes": 3136,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_metric_analysis.py",
+      "blob_sha": "64311249adce6714eb6da45870fe178f4a31f48a",
+      "bytes": 3447,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_multisyntax_source_audit.py",
+      "blob_sha": "84eb337a84644b6e45efbf1df69ef9bbc93c991e",
+      "bytes": 4856,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_octa8.py",
+      "blob_sha": "9b18d6780bd91eb851280ca9ba0c425c65f5c488",
+      "bytes": 1113,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_octa_pyramid.py",
+      "blob_sha": "f49d76cea3f98d09c9b59ead4da318ed70ab2993",
+      "bytes": 1300,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_opl_language.py",
+      "blob_sha": "9e68bf239beeffc5f15e8758cdbcb9a4b4575437",
+      "bytes": 25937,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_opl_pe_symbols.py",
+      "blob_sha": "91cb86d79b58dcd9223e9babd51d17f2885df333",
+      "bytes": 3304,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_oplag_language.py",
+      "blob_sha": "53c53b3dde9ade730dc65009ca9b0973b3d077f8",
+      "bytes": 6585,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_oplague_cli.py",
+      "blob_sha": "e7e1397ddb76222874cf75f9b97535ace1dca1a9",
+      "bytes": 5380,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pe_driver_probe.py",
+      "blob_sha": "79696c209d9469e1939d348560659cd51164cb8f",
+      "bytes": 2213,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pe_inspector.py",
+      "blob_sha": "243e9ef62655ff6930c1044a9cd3a196e1e4fd81",
+      "bytes": 2471,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_plugin_federation_contract.py",
+      "blob_sha": "3db11c3fb81ca6e04e5e21f122b8ac152d9ddfe4",
+      "bytes": 362,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "blob_sha": "bcc3016f247e53164cbd327da3c90e3145a5230b",
+      "bytes": 4757,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pnp_inventory.py",
+      "blob_sha": "a492e42a6ef67719cd12d7dc513f6bbe3ca44e54",
+      "bytes": 1165,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_project_quality.py",
+      "blob_sha": "bae1792763858ddd600f67456b124af2a574428c",
+      "bytes": 5437,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pulse_driver_policy.py",
+      "blob_sha": "bb4da9306dced195210735a9c86d2f8d94f92a77",
+      "bytes": 3666,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pytyliki_ffi.py",
+      "blob_sha": "bd02aeacf635455e0fe2d96dd8769ba77d9ea002",
+      "bytes": 4709,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_pytyre_evidence.py",
+      "blob_sha": "db8c2e4262034d72481133fa0891ad62ffd661df",
+      "bytes": 4372,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_qcs.py",
+      "blob_sha": "3c322d398c6de75a49436413fce6cf254419d9ed",
+      "bytes": 4691,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_quality_commercial.py",
+      "blob_sha": "ae26b53ed8d6c76f86f350245fde43a156599fe2",
+      "bytes": 3421,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_quality_remediation.py",
+      "blob_sha": "f0c856098799d6a315259199b35b7acc68029ec9",
+      "bytes": 3272,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_readme_parity.py",
+      "blob_sha": "b2aa131524439bc62090103f90d58e5519a3b5b9",
+      "bytes": 3838,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_reaper_ffi.py",
+      "blob_sha": "3f890849caefe0e75fff2c7256239a616c813220",
+      "bytes": 3486,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_reaper_report.py",
+      "blob_sha": "cdc7a451cd6d4d2f8953c466d99412c3a91ddc80",
+      "bytes": 2716,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_red_sparrow_guard.py",
+      "blob_sha": "debbc4200c6f85d429ad7a7a7737410f02f291c7",
+      "bytes": 4209,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_report_composer.py",
+      "blob_sha": "c6128fd348a61f7c4776078864c39d8d939a34a9",
+      "bytes": 4039,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_report_envelope.py",
+      "blob_sha": "8053449772640754ea2e3a620f44d6097a6cf262",
+      "bytes": 3390,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_report_export.py",
+      "blob_sha": "c2c70b77b40b98b33fd9f44d42c2a84807561f7a",
+      "bytes": 2524,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_resilience_policy.py",
+      "blob_sha": "caf9c63371900ff4797792e0b5de7bb9db0badae",
+      "bytes": 2790,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_rollback_evidence.py",
+      "blob_sha": "bd76c5e6d9774023bc8e317a8713ec17a3215ab6",
+      "bytes": 5893,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_safe_rerun.py",
+      "blob_sha": "6d83119bc67463878ba12e764f3b20bb592e013c",
+      "bytes": 4283,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_sbom_inventory.py",
+      "blob_sha": "63677890bf93fdead9a264dc33507a3435eedf4c",
+      "bytes": 1951,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_self_product.py",
+      "blob_sha": "7cd7796143d3b271cd77e633a371c6daf2c0be84",
+      "bytes": 3969,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_snapshot_delta.py",
+      "blob_sha": "a2b384b53e5f873b26f5ca7b13c33a505cecc429",
+      "bytes": 3135,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_snapshot_history.py",
+      "blob_sha": "b9a2a2bb424ade8cfda7f6df427fba37f6ac2a65",
+      "bytes": 2961,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_supabase_adapter_contract.py",
+      "blob_sha": "d8cd6ff2f453335872af7a098cec5fcb143bd26a",
+      "bytes": 2037,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_systems_languages.py",
+      "blob_sha": "d4fc3dda13c4112603d2b3872aef093407272000",
+      "bytes": 2036,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_transactions.py",
+      "blob_sha": "cfe27ee05131c05f1aa677d2dda6e5518125e5c4",
+      "bytes": 2814,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_udrv_inspector.py",
+      "blob_sha": "46815aa3e588aaaf0596a6daafe5828984bf1a96",
+      "bytes": 6215,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ui_motion.py",
+      "blob_sha": "e3715e350f7fc5bcaf1a58aa34802e3376bbc38e",
+      "bytes": 4411,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_ui_theme.py",
+      "blob_sha": "7cb07f0c6f0bd42b41f30e70e32ca2263948a8c1",
+      "bytes": 6509,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_usb_tree_dump.py",
+      "blob_sha": "f8525a0bf7efbf84fd869cadad1f9da5503b5e02",
+      "bytes": 2722,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_veelsevul_guard.py",
+      "blob_sha": "68812027bfd9b4628a1941d828572e8a8b07ddbf",
+      "bytes": 2447,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_verse_products.py",
+      "blob_sha": "0908fac15f53687564e57d452497ef34c937c505",
+      "bytes": 2151,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tests/test_xp_game_compatibility.py",
+      "blob_sha": "3ecce3ba92f004e74b061f08b5e2f212b1a83389",
+      "bytes": 2457,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/DAK_gaming_executor.py",
+      "blob_sha": "59c5c4e58d2b6aaecdbc394e8713841fe07d9b71",
+      "bytes": 4413,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/__init__.py",
+      "blob_sha": "fed0f759379b8d12d19a741e27eb44a3642f6775",
+      "bytes": 180,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/architecture_profiles.py",
+      "blob_sha": "fc3044883a5ff49a66a01ddea088032fc53b1f7e",
+      "bytes": 8784,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/atomic_quantum.py",
+      "blob_sha": "bc313922d1b27b320666b5e973ee8ff8d51bb11c",
+      "bytes": 6739,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/authenticode.py",
+      "blob_sha": "5d97a80eca9f06b2bc05274d88289bde9673092f",
+      "bytes": 6932,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/authenticode_inspector.py",
+      "blob_sha": "59068c8fb6290463503d553988b838a40b8cf7ec",
+      "bytes": 9135,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/beelzebul.py",
+      "blob_sha": "e503dd43320aeaca38b885cdfbf92e56379161fe",
+      "bytes": 29813,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/check_i18n.mjs",
+      "blob_sha": "f96d41462eba45db5bce17c3a1e6fc14538679a5",
+      "bytes": 3275,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/check_prose_quality.py",
+      "blob_sha": "aae5408f0ed930ae6895a80c7ffd941958de068f",
+      "bytes": 4818,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clife.py",
+      "blob_sha": "b6d082421e7b7725c2c441e85f15b4b4891dacca",
+      "bytes": 15139,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clife/clife.py",
+      "blob_sha": "8ae30f50dc3ce246505f3a033b9d37288269c7de",
+      "bytes": 22632,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clife/test_clife.py",
+      "blob_sha": "f3876e9b12fe5b2468171b91d87dc4dcd5e02c8c",
+      "bytes": 5395,
+      "extension": ".py",
+      "language": "Python",
+      "role": "test",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/clinical_systems.py",
+      "blob_sha": "a0baa424248300a47735ee2ebf6df8d89ab09d93",
+      "bytes": 9356,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/code_wellbeing.py",
+      "blob_sha": "3e3fbea4098f92be3e57e289fa4ade41509ff086",
+      "bytes": 9956,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/compute_ops.py",
+      "blob_sha": "e3d7e535ddf98aae49b46cdb7ff9f308031f1225",
+      "bytes": 7584,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/device_graph.py",
+      "blob_sha": "60bbb1ed966098f5a6eda4573bd467594da3fb0b",
+      "bytes": 13077,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/device_registry.py",
+      "blob_sha": "367d560081b5480555a2cc5b4c719854a6293b05",
+      "bytes": 11764,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/driver_compatibility.py",
+      "blob_sha": "2058d4ed4c59de9cadad3b9a74436b8cf35a581e",
+      "bytes": 3919,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/driver_evidence.py",
+      "blob_sha": "f0e20e723afdcd306deaae74b3430c45751d8d94",
+      "bytes": 11012,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/dry_run.py",
+      "blob_sha": "eeb49491ac8a414db03b12a7d07028414129b6f0",
+      "bytes": 10015,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/evidence_case.py",
+      "blob_sha": "dce1a5342aa7bb001a4a370a92c0ec0ce635605d",
+      "bytes": 12695,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/federation.py",
+      "blob_sha": "d68f41468c93ad1b1110ad639c9e19e8e65bbe7c",
+      "bytes": 22844,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/game_optimizer.py",
+      "blob_sha": "38ca1e6c430f3d0affa0ef27e14327ac5e1272e8",
+      "bytes": 36087,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/game_optimizer_ui.py",
+      "blob_sha": "4189ebcfdca9da9f9b82715b115230ec3c0fd6e7",
+      "bytes": 7999,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/gaming_policy_adapter.py",
+      "blob_sha": "3904e22ce1561e38691d8c1996bf9623b6a8425a",
+      "bytes": 8808,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/gpu_telemetry_export.py",
+      "blob_sha": "ab46ede1f7768d0e717f5ef7fbb67dbdf1a01822",
+      "bytes": 991,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/hardware_game_stack.py",
+      "blob_sha": "3696f2a6c06abb1e677d657f9b09d6b28be0ab91",
+      "bytes": 35428,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/hardware_id_lint.py",
+      "blob_sha": "6288e6acc2d8ac02e13a188fba93521bbbfbe264",
+      "bytes": 9174,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/hardware_id_linter.py",
+      "blob_sha": "847796fd19e5b56e62dbf7827e4d030bbbf09de6",
+      "bytes": 8399,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/i18n.py",
+      "blob_sha": "01ee2775ceec5cc5b24a89b4deeced14b7abc87e",
+      "bytes": 8322,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/improvement_conflict.py",
+      "blob_sha": "8267b5a11f1fb516e15b10ea3d3ad308e11ccc69",
+      "bytes": 8290,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/inf_catalog.py",
+      "blob_sha": "7386b8054a275074a27f16b1ee6b9c64a11e9db2",
+      "bytes": 5468,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/inspection_batch.py",
+      "blob_sha": "0c031d6ca1fc29327f22d85832efd087b090dd27",
+      "bytes": 3682,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/iron_core_evidence.py",
+      "blob_sha": "63d3339d2a38ab2fd0045316fd9cf31e24b9b13a",
+      "bytes": 7639,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/metric_analysis.py",
+      "blob_sha": "8b6ec058cd242a78340008c2f808d73362613426",
+      "bytes": 10414,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/multisyntax_source_audit.py",
+      "blob_sha": "a328c31e2b36e47615822da1efe14f2c8535de42",
+      "bytes": 9745,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/oplague_cli.py",
+      "blob_sha": "751d92687a17ca6e97b7b0c7282759d36a4dd4bb",
+      "bytes": 7076,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/pe_driver_probe.py",
+      "blob_sha": "8134b4bacfd4f957a031a5e545eab877c95cabc5",
+      "bytes": 5533,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/pe_inspector.py",
+      "blob_sha": "1e0c432a877471b6617f440acd9d237521658bbc",
+      "bytes": 8120,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/pe_symbols.py",
+      "blob_sha": "457cd0e71b58e21c48eee3d6ce1a63f89b0c8ecd",
+      "bytes": 12490,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/pnp_inventory.py",
+      "blob_sha": "8b7e65bb53f0af0fba26cffd762e84f6b6e77abd",
+      "bytes": 5920,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/project_quality.py",
+      "blob_sha": "8c5ac52af7c3550d675c244ae484303800bd9ae4",
+      "bytes": 16469,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/pulse_driver_policy.py",
+      "blob_sha": "8e041c56cd72721e92a32465f82015885c5713de",
+      "bytes": 6631,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/pytyliki_ffi.py",
+      "blob_sha": "6d296d4d65f0e6def022062ae1217e418fe73422",
+      "bytes": 9400,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/pytyre_evidence.py",
+      "blob_sha": "c1a5e2ed32d91de79e49a0658e9b319fba5ebaa5",
+      "bytes": 8112,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/qcs.py",
+      "blob_sha": "d4b0ee7568291b32cec6b88cd8ce69a99af0a4f0",
+      "bytes": 12825,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/quality_commercial.py",
+      "blob_sha": "b48db997e427ea5a9663d24a9e2eeb8ebf1bf8ff",
+      "bytes": 11269,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/quality_remediation.py",
+      "blob_sha": "52beaa79247a5de78681a01b3660b062c97c68aa",
+      "bytes": 8303,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/reaper_ffi.py",
+      "blob_sha": "5a0943d5d5703baddabf6819be89094a4de9c6a4",
+      "bytes": 4269,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/reaper_report.py",
+      "blob_sha": "d517ee79cf631e05330dc86eaa6e0224482332ca",
+      "bytes": 6244,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/red_sparrow_guard.py",
+      "blob_sha": "44f20df196ec0541c2fc1ea095c4f2e75d5ddec5",
+      "bytes": 11474,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/report_composer.py",
+      "blob_sha": "13f0a2915d84d402842b6e7512266504a8d94e3c",
+      "bytes": 6300,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/report_envelope.py",
+      "blob_sha": "1598deef22fcc572ae2c5127ee87ccb3bb2eb704",
+      "bytes": 6278,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/report_export.py",
+      "blob_sha": "f9205577d072c913fbb6aa0ee18fff7408b6ee59",
+      "bytes": 5727,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/rollback_evidence.py",
+      "blob_sha": "02ed1b37b939bdca1bd91da6f82054f74e6b5bac",
+      "bytes": 7288,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/sbom_inventory.py",
+      "blob_sha": "64063c40d3381dc08de8ef49cbcd31838e557062",
+      "bytes": 7609,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/self_product.py",
+      "blob_sha": "c265d4b85b7ab4fc67c5c098d1e13adfd0a0b53f",
+      "bytes": 6618,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/snapshot_delta.py",
+      "blob_sha": "75c4f22d9951a4e4667469976ad9ed5a424dbca6",
+      "bytes": 3352,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/snapshot_history.py",
+      "blob_sha": "081a74666903db125b8524ca1eca1177a73bba44",
+      "bytes": 8009,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/systems_languages.py",
+      "blob_sha": "0933e9dd0d7a9f826afd5ff6e78797f798c3f4c6",
+      "bytes": 6500,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/udrv_inspector.py",
+      "blob_sha": "6176f03ae7f4465217216060f43e85be24507ed1",
+      "bytes": 13914,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/ui_theme.py",
+      "blob_sha": "9b87d339a21298ed89c1f22529e2b5fb7f565655",
+      "bytes": 2128,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/usb_tree_dump.py",
+      "blob_sha": "eede8f039a0f368b5c6576986e7f680a3ea90566",
+      "bytes": 6386,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_backend_engineering.py",
+      "blob_sha": "52cb811aaadef9682bb4046551a8ec56f5fc969a",
+      "bytes": 9824,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_clife_resynthesis.py",
+      "blob_sha": "12919f3c87de8b77b5809ed51ca77ee46e8a44c6",
+      "bytes": 11538,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_delivery_contracts.py",
+      "blob_sha": "c0a76e3735bd74ea2cf3a07b771998e429a5e7b3",
+      "bytes": 12782,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_early_math_pack.py",
+      "blob_sha": "6c254298de8fff0dc3b5e4316307e3c386e583b9",
+      "bytes": 12690,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_engineering_evolution.py",
+      "blob_sha": "bd783fe437bb18c3998396c7a7e28dc9883faf85",
+      "bytes": 17037,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_gui_neuro_profile.mjs",
+      "blob_sha": "482f4057286fc7a1fb25efc32d3d8f3efd118d0c",
+      "bytes": 4878,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_markdown_inventory.py",
+      "blob_sha": "7dc4f1ce7028a3caeaa0bbe3dc0916632ac53cb8",
+      "bytes": 7392,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_octa_pyramid.py",
+      "blob_sha": "4d69c8966fa8bca76b28203736acd08ed8b7712c",
+      "bytes": 6716,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_plugin_federation.py",
+      "blob_sha": "1c76d199a4d0567e7d83f3f1cab44c17b76d98ec",
+      "bytes": 3269,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_project_contract.py",
+      "blob_sha": "4bba3582f1559d66159750a3717296646bc835f5",
+      "bytes": 14530,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_project_ladder.mjs",
+      "blob_sha": "e06d211693b9f912ecdeeacf61e0808b3cb637b9",
+      "bytes": 7791,
+      "extension": ".mjs",
+      "language": "JavaScript",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_quality_repeatability_native.py",
+      "blob_sha": "204bc53a932aebddbb73e3130bd26032c2b09281",
+      "bytes": 6481,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_system_capability_profile.py",
+      "blob_sha": "3690089ea35dcf1c7d0457eaa5a0f6665fb6e793",
+      "bytes": 9431,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/validate_visual_canon.py",
+      "blob_sha": "9d3b1b9922f0986dba54761df8d978d36a5775cb",
+      "bytes": 2987,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "tools/xp_game_compatibility.py",
+      "blob_sha": "6401f67614ea2acb76a3b75c16915216d6213a95",
+      "bytes": 10326,
+      "extension": ".py",
+      "language": "Python",
+      "role": "tooling",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "ui/app.slint",
+      "blob_sha": "4627875d550ab337838e6ef1372c0426f461732f",
+      "bytes": 22439,
+      "extension": ".slint",
+      "language": "Slint UI DSL",
+      "role": "domain-language-source",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "ui_motion.py",
+      "blob_sha": "c8953b450c84fa1cd122135b1172c9285d13e6df",
+      "bytes": 13411,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "ui_theme.py",
+      "blob_sha": "4ea741a2b3fb99af621b250c98cf6e1caa610080",
+      "bytes": 18212,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    },
+    {
+      "path": "veelsevul_guard.py",
+      "blob_sha": "7d74e662937e6d92814a9863667f87f4c3f3a7e6",
+      "bytes": 4973,
+      "extension": ".py",
+      "language": "Python",
+      "role": "application",
+      "migration_status": "legacy-unmigrated"
+    }
+  ]
+}

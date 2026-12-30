@@ -1,0 +1,22 @@
+diff --git a/02-Current-Source/v0.4.0/CMakeLists.txt b/02-Current-Source/v0.4.0/CMakeLists.txt
+index 999751fcb74c9cdf50a6f248f636ba47fbd2d551..0000000000000000000000000000000000000000 100644
+--- a/02-Current-Source/v0.4.0/CMakeLists.txt
++++ b/02-Current-Source/v0.4.0/CMakeLists.txt
+@@ -39,5 +39,17 @@
+     add_test(NAME potreby.procedural-combat
+         COMMAND potreby.procedural-combat-tests)
++
++    add_executable(potreby.host-clock-tests
++        tests/host_clock_tests.cpp
++        source/procedural_combat.cpp)
++    target_include_directories(potreby.host-clock-tests PRIVATE
++        ${CMAKE_CURRENT_SOURCE_DIR}/source)
++    target_compile_features(potreby.host-clock-tests PRIVATE cxx_std_20)
++    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
++        target_compile_options(potreby.host-clock-tests PRIVATE
++            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wno-sign-conversion)
++    endif()
++    add_test(NAME potreby.host-clock COMMAND potreby.host-clock-tests)
+ endif()
+ 
+ install(TARGETS potreby RUNTIME DESTINATION bin)

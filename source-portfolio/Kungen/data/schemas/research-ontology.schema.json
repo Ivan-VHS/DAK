@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kungen.example/schema/research-ontology.schema.json",
+  "title": "Kungen research ontology registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "entities"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "description", "status"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*:[a-z0-9][a-z0-9_-]*$"},
+          "title": {"type": "string", "minLength": 3},
+          "description": {"type": "string", "minLength": 10},
+          "status": {"enum": ["candidate", "active", "deprecated"]}
+        }
+      }
+    }
+  }
+}

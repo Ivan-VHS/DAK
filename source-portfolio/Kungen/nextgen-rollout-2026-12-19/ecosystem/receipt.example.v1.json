@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "artifactId": "urn:ivanvhs:kungen:fixture-001",
+  "contractId": "org.ivanvhs.curriculum-unit/1.0",
+  "artifactType": "curriculum.unit.v1",
+  "createdAt": "2026-12-19T00:00:00Z",
+  "traceId": "d05db292-2349-48ca-885a-48949e9d0b4e",
+  "producer": {
+    "id": "kungen",
+    "version": "0.1.0-fixture"
+  },
+  "consumer": null,
+  "payload": {
+    "unitId": "KUNGEN-FIXTURE-001",
+    "area": "kihon",
+    "level": "foundation",
+    "objective": "controlled stance transition",
+    "practiceMode": "solo",
+    "supervision": "recommended",
+    "safetyNotes": [
+      "stop if pain occurs",
+      "use clear floor space"
+    ],
+    "sourceClass": "authored-training-note"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "digest": "f6689ce13d71acf87c69d7e8fca52c0ef5d725fa85656e014fb0b40be2149e9b"
+  },
+  "provenance": {
+    "sourceRef": "synthetic-fixture",
+    "toolVersion": "nextgen-contract-validator/1.0.0",
+    "limitations": [
+      "fixture data only; not a production execution result"
+    ]
+  }
+}

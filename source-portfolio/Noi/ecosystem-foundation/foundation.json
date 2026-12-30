@@ -1,0 +1,179 @@
+{
+  "schema": "ecosystem-foundation.profile.v1",
+  "version": 1,
+  "repository": {
+    "name": "Noi",
+    "full_name": "Ivan-VHS/Noi",
+    "kind": "Media playback client and player workbench",
+    "subtitle": "Open · Inspect · Decode · Buffer · Render · Control"
+  },
+  "ownership": {
+    "primary_owner": "Noi",
+    "rule": "Noi owns playback UX and client transport; codec DSP and native OS media services stay with their canonical owners."
+  },
+  "media": {
+    "role": "media_playback_client_and_integration",
+    "ownership": [
+      "Own playback UX, playlist/session state, subtitles and media metadata presentation",
+      "Integrate decoder/backend registry and playback transport contracts",
+      "Expose backend availability, seek, buffering and failure diagnostics"
+    ],
+    "consumes": [
+      "Duck native media services and device sinks",
+      "VentuSample-created audio",
+      "DIND-produced masters and timeline manifests",
+      "Explicitly installed codec backends"
+    ],
+    "built_in_foundation_capabilities": [
+      "media-header-probe",
+      "integer-pcm-wav-decode",
+      "pcm16-wav-encode",
+      "bounded-linear-resampling",
+      "packet-timestamp-model",
+      "playback-transport-state-core"
+    ],
+    "host_required": [
+      "MP3/AAC/Opus/FLAC decode until a real backend is installed",
+      "H.264/HEVC/AV1/VP9 decode and container demuxing",
+      "Subtitle renderer until implemented in the client",
+      "Actual device output without a platform sink"
+    ],
+    "honesty_rule": "This package provides PCM WAV and playback transport foundations, not an all-codec player. Additional decoders, demuxers and sinks must be installed, declared and conformance-tested."
+  },
+  "cross_platform": {
+    "foundation_targets": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "product_targets": {
+      "Windows": "desktop playback client and host backends",
+      "Linux": "desktop playback client and host backends",
+      "macOS": "portable core; device/UI backend requires verification",
+      "Duck": "native media-service client via DABI64"
+    }
+  },
+  "subsystems": [
+    {
+      "id": "library",
+      "title": "Media library and metadata",
+      "domain": "catalog"
+    },
+    {
+      "id": "probe",
+      "title": "Media probe and capability display",
+      "domain": "media"
+    },
+    {
+      "id": "decoder",
+      "title": "Decoder/backend adapters",
+      "domain": "media"
+    },
+    {
+      "id": "transport",
+      "title": "Playback transport and buffering",
+      "domain": "playback"
+    },
+    {
+      "id": "subtitles",
+      "title": "Subtitle and timeline presentation",
+      "domain": "presentation"
+    },
+    {
+      "id": "output",
+      "title": "Platform output adapters",
+      "domain": "platform"
+    },
+    {
+      "id": "workbench",
+      "title": "Player workbench and diagnostics",
+      "domain": "ui"
+    }
+  ],
+  "main_functions": [
+    {
+      "id": "inspect_media",
+      "action": "Inspect media file and metadata",
+      "status": "declared-contract"
+    },
+    {
+      "id": "select_backend",
+      "action": "Select an available decoder backend",
+      "status": "declared-contract"
+    },
+    {
+      "id": "open_session",
+      "action": "Open a playback session",
+      "status": "declared-contract"
+    },
+    {
+      "id": "control_transport",
+      "action": "Control play, pause, seek and stop",
+      "status": "declared-contract"
+    },
+    {
+      "id": "manage_queue",
+      "action": "Manage bounded playlists and queues",
+      "status": "declared-contract"
+    },
+    {
+      "id": "sync_subtitles",
+      "action": "Synchronize subtitle tracks",
+      "status": "declared-contract"
+    },
+    {
+      "id": "report_backend",
+      "action": "Report backend and output diagnostics",
+      "status": "declared-contract"
+    }
+  ],
+  "integrations": [
+    "VentuSample owns audio/DSP production; Noi consumes its interfaces and media.",
+    "Duck owns native OS media services and device output; Noi is the client.",
+    "DIND supplies production masters and timeline manifests.",
+    "Reaper owns compiler/runtime ABI contracts; Noi does not duplicate DSP."
+  ],
+  "verification": {
+    "build_or_check": [
+      "python -m py_compile ecosystem-foundation/ecosystem_foundation.py",
+      "python -m unittest discover -s ecosystem-foundation/tests -v",
+      "python ecosystem-foundation/ecosystem_foundation.py --root . analyze"
+    ],
+    "foundation_tests": "python -m unittest discover -s ecosystem-foundation/tests -v"
+  },
+  "observability": {
+    "enabled": false,
+    "mode": "local",
+    "file": ".ecosystem-foundation/events.jsonl",
+    "collect_source_contents": false,
+    "network_export": false
+  },
+  "analysis": {
+    "exclude_dirs": [
+      "vendor",
+      "generated",
+      "artifacts",
+      "coverage",
+      "CMakeFiles"
+    ],
+    "max_files": 30000,
+    "max_file_bytes": 8388608
+  },
+  "improvement_policy": {
+    "default": "preview-only",
+    "apply_requires_explicit_flag": true,
+    "backup_directory": ".ecosystem-foundation/backups",
+    "safe_extensions": [
+      ".json",
+      ".md",
+      ".txt",
+      ".toml",
+      ".yaml",
+      ".yml",
+      ".ini",
+      ".cfg"
+    ],
+    "source_code_rewrite": "disabled-without-native-parser-and-formatter",
+    "automatic_merge": "forbidden"
+  }
+}

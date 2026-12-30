@@ -1,0 +1,15 @@
+include README.md FEATURE_MATRIX.md LICENSE THIRD_PARTY_NOTICES.md
+recursive-include src/noi/assets *.json *.md *.cube *.glsl *.noi-mod *.png
+recursive-include reaper *.rpr
+recursive-include docs *.md
+recursive-include packaging *
+recursive-include .github/workflows *.yml
+recursive-include assets *
+recursive-include resources *
+recursive-include tests *.py
+recursive-include scripts *.py
+recursive-include src/noi/assets/reaper *.rpr
+recursive-include src/noi/assets LICENSE
+
+recursive-include integrations *.json
+recursive-include native *.hpp *.cpp CMakeLists.txt *.md

@@ -1,16 +1,37 @@
 # Duck repository federation
 
-Duck federates specialist repositories through three deliberately separate source layers. Each upstream repository keeps its own Git history, release cadence, build system, contributors and license notices.
+All eleven non-DAK upstream repositories are materialized as ordinary files directly inside the DAK Git tree, under a dedicated root directory:
 
-## The three layers
+~~~text
+source-portfolio/
+  Pytyliki/
+  Reaper/
+  OPlague/
+  VentuSample/
+  Kaskad/
+  SAM/
+  Potreby/
+  DIND/
+  Kungen/
+  Noi/
+  Builder-UPT/
+~~~
 
 | Layer | Path | Authority | Mutation rule |
 |---|---|---|---|
-| Upstream source | \`ecosystem/<Repository>\` | Exact pinned Git submodules for Pytyliki, Reaper, OPlague and VentuSample | Advance only by reviewed commit-pin update; never use \`--remote\` |
-| Federation contracts | \`federation/\` | Duck-owned manifests, schemas, source references, relationship graph and integration evidence | Normal Duck commits; no duplicate upstream source checkouts |
-| Duck-owned overlays | \`projects/<id>\` | Local adapters, compatibility patches, integration code, app code and tests | Preserve local changes; upstream sync must never overwrite these trees |
+| Pytyliki | source-portfolio/Pytyliki | SHA-1 | MIT |
+| Reaper | source-portfolio/Reaper | SHA-1 | Apache-2.0 |
+| OPlague | source-portfolio/OPlague | SHA-1 | Apache-2.0 |
+| VentuSample | source-portfolio/VentuSample | SHA-1 | Apache-2.0 |
+| Kaskad | source-portfolio/Kaskad | SHA-1 | Apache-2.0 |
+| SAM | source-portfolio/SAM | SHA-256 | Apache-2.0 |
+| Potreby | source-portfolio/Potreby | SHA-256 | Apache-2.0 |
+| DIND | source-portfolio/DIND | SHA-256 | Apache-2.0 (LICENSE.rpr) |
+| Kungen | source-portfolio/Kungen | SHA-256 | Apache-2.0 |
+| Noi | source-portfolio/Noi | SHA-256 | MIT |
+| Builder-UPT | source-portfolio/Builder-UPT | SHA-256 | MIT |
 
-The canonical machine-readable authority is \`federation/repositories.v2.json\`, validated by \`schemas/repository-federation.v2.schema.json\` and \`tools/federate_repositories.py\`. The old \`repositories.v1.json\` is retained as a historical migration record only; it is not loaded by current tooling.
+Kungen, Noi and Builder-UPT are included. DAK itself is the integration host and is not re-imported into itself.
 
 ## Upstream repositories
 
@@ -21,7 +42,7 @@ The canonical machine-readable authority is \`federation/repositories.v2.json\`,
 | \`ecosystem/OPlague\` | \`projects/oplague\` | [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device and driver evidence workstation | Apache-2.0 |
 | \`ecosystem/VentuSample\` | \`projects/ventusample\` | [VentuSample](https://github.com/Ivan-VHS/VentuSample) | C++20 procedural audio and offline DSP | Apache-2.0 |
 
-Kaskad is an independent mathematics-first repository, not a Duck source submodule. \`projects/kaskad\` remains a Duck-owned local integration tree; its upstream history stays in [Kaskad](https://github.com/Ivan-VHS/Kaskad).
+Five upstream projects use SHA-1 and six use SHA-256. Direct file export works with both object formats and avoids pretending that SHA-256 commit IDs are valid SHA-1 gitlinks.
 
 ## Checkout and validation
 
@@ -59,18 +80,15 @@ The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.ym
 
 Each launch is an explicit user action with a confirmation prompt. This is a development/host integration only; it does not replace the missing Duck process model, syscall ABI, capability enforcement, service supervisor, native filesystem or compositor. A successful host launch is not evidence that a project runs inside the Duck kernel session.
 
-## Ownership and safety boundaries
+- **Reaper** remains a user-space language/compiler and developer toolchain, not privileged kernel code.
+- **Pytyliki** and **OPlague** provide bounded, read-only host/device evidence; no driver installation or hardware mutation is implied.
+- **VentuSample** remains offline-first user-space audio/DSP.
+- **Kaskad** remains a mathematical research and exact-computation workbench.
+- **SAM** remains a host-side GitHub automation tool under GitHub's permission and branch-protection rules.
+- **Potreby** remains an unprivileged game application launched through the approved app path.
+- **DIND** produces production work orders; actual rendering still requires a separately installed and approved host adapter plus artifact/QC evidence.
+- **Kungen** supplies a structured karate learning and handbook library; educational content is not an accreditation service.
+- **Noi** supplies offline-first video playback and picture workspaces; it does not replace VentuSample as the sole audio/DSP production owner.
+- **Builder-UPT** plans and executes local builds only after explicit approval and toolchain checks.
 
-- **Pytyliki** owns processor mechanisms and bounded benchmark/profile evidence. Duck calls narrow versioned interfaces or consumes JSON reports; no implicit clocks, voltage, affinity, fan-curve or firmware writes.
-- **Reaper** owns language semantics and user-space tooling. Its native-workbench status does not make imported interpreters or programs kernel code.
-- **OPlague** owns read-only device, package and driver evidence. Device matches are candidates, not permission to install a driver.
-- **VentuSample** owns audio generation and offline DSP. Its optional Reaper integration is not a boot dependency. Real-time audio and device access require a separate reviewed service contract.
-- **Kaskad** owns mathematical definitions, proofs, claims and epistemic status. Reaper may coordinate typed exchange metadata; it does not become the owner of mathematical truth.
-
-Every upstream \`LICENSE\` and its notices remain in the original checkout. Validate licensing and per-asset provenance before redistribution. The Potreby upstream license remains \`NOASSERTION\` until its own provenance record establishes otherwise.
-
-## Cross-repository interfaces
-
-\`federation/integration-graph.v1.json\` remains the source of truth for cross-repository artifacts, schema versions, exact pins, licenses, transports and maturity. A specified or metadata-only edge is not proof of runtime interoperability.
-
-Preferred integration order is versioned JSON first, narrow C ABI second, and IPC only after Duck has a process model, capabilities, resource quotas, cancellation and audit. Never flatten submodules into the kernel tree or copy upstream implementation code into Duck-owned overlays without a reviewed provenance and compatibility decision.
+The source import makes every tracked upstream file available inside the single DAK repository. Mora exposes these projects as one set of in-app workspaces; source materialization does not claim that every backend is already runnable. It does not by itself prove that a program has been compiled, launched, ported to the native Duck ABI, integrated into Mora, or made part of the kernel.

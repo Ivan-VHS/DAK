@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">OPlague Prism Field — Hardware Evidence Workbench</title>
+<desc id="desc">A desktop workbench preview using the OPlague Imperial Blue palette and KUNGEN v3 axis, point-route, measured-line, facet and seven-field editorial grammar adapted for hardware evidence.</desc>
+<defs>
+  <pattern id="microdots" width="18" height="18" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.25" fill="#247BA0" opacity=".22"/>
+  </pattern>
+</defs>
+<rect width="1600" height="1000" fill="#E2E2E2"/>
+<!-- Header -->
+<rect width="1600" height="66" fill="#0A2463"/>
+<circle cx="42" cy="33" r="20" fill="none" stroke="#FB3640" stroke-width="3"/>
+<path d="M42 15 V51 M24 33 H60 M30 45 L54 21" fill="none" stroke="#E2E2E2" stroke-width="2.4" stroke-linecap="square"/>
+<text x="76" y="42" fill="#E2E2E2" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" font-weight="800">OPlague</text>
+<text x="264" y="40" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="700" letter-spacing="2">HARDWARE EVIDENCE WORKBENCH</text>
+<text x="1292" y="39" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="12" font-weight="700">LOCAL</text>
+<path d="M1350 22 V44" stroke="#247BA0" stroke-width="1.5"/>
+<text x="1370" y="39" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="12" font-weight="800">READ-ONLY</text>
+<circle cx="1536" cy="33" r="5" fill="#FB3640"/>
+<rect y="66" width="1600" height="2" fill="#247BA0"/>
+<!-- Menu strip -->
+<rect x="0" y="68" width="1600" height="48" fill="#0A2463"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11" font-weight="700" fill="#E2E2E2">
+ <rect x="18" y="75" width="92" height="34" rx="5" fill="#605F5E" stroke="#247BA0"/><text x="64" y="97" text-anchor="middle">Обзор</text>
+ <text x="136" y="97">Файл</text><text x="208" y="97">Топология</text><text x="326" y="97">Выполнение</text><text x="438" y="97">Диагностика</text><text x="555" y="97">Пакеты</text><text x="640" y="97">Профили</text><text x="725" y="97">Настройки</text>
+</g>
+<text x="1518" y="97" text-anchor="end" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="700">EVIDENCE BEFORE ACTION</text>
+<rect y="116" width="1600" height="1" fill="#247BA0"/>
+<!-- Sidebar -->
+<rect x="0" y="117" width="226" height="883" fill="#0A2463"/>
+<text x="24" y="151" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="800">WORKSPACE / 01</text>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="13" fill="#E2E2E2">
+ <rect x="12" y="168" width="202" height="42" rx="6" fill="#605F5E" stroke="#247BA0"/><rect x="12" y="178" width="4" height="21" rx="2" fill="#247BA0"/><text x="29" y="195" font-weight="700">01  Обзор и пульс</text>
+ <text x="29" y="246">02  Топология шин</text>
+ <text x="29" y="291">03  Унификатор UDB</text>
+ <text x="29" y="336">04  Пакеты драйверов</text>
+ <text x="29" y="381">05  Лаборатория задержек</text>
+ <text x="29" y="426">06  Time DAK</text>
+ <text x="29" y="471">07  Диагностика</text>
+ <text x="29" y="516">08  Профили</text>
+ <text x="29" y="561">09  Журнал</text>
+</g>
+<path d="M22 892 H204" stroke="#247BA0" stroke-width="1"/>
+<text x="24" y="921" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">INSPECTION MODE</text>
+<text x="24" y="946" fill="#E2E2E2" font-family="DejaVu Sans,Arial,sans-serif" font-size="11">No driver or device mutations</text>
+<text x="24" y="976" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="9">OPlague / Local-first</text>
+<!-- Main header -->
+<text x="258" y="151" fill="#247BA0" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="800" letter-spacing="1">FOCUS / HARDWARE INSPECTION</text>
+<text x="258" y="190" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="32" font-weight="800">Обзор оборудования</text>
+<text x="258" y="214" fill="#605F5E" font-family="DejaVu Sans,Arial,sans-serif" font-size="12">Инвентаризация · происхождение · проверяемые свидетельства</text>
+<rect x="1324" y="158" width="236" height="46" rx="6" fill="#0A2463" stroke="#247BA0"/>
+<text x="1442" y="186" text-anchor="middle" fill="#E2E2E2" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="800">Сканировать оборудование</text>
+<!-- Metric cards -->
+<g>
+ <rect x="258" y="238" width="310" height="108" rx="7" fill="#E2E2E2" stroke="#605F5E"/>
+ <rect x="274" y="253" width="5" height="18" rx="2" fill="#247BA0"/>
+ <text x="288" y="267" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">DEVICE INVENTORY</text>
+ <text x="274" y="303" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="800">Инвентаризация…</text>
+ <text x="274" y="328" fill="#605F5E" font-family="DejaVu Sans,Arial,sans-serif" font-size="10">Windows PnP · PCI · USB</text>
+
+ <rect x="580" y="238" width="310" height="108" rx="7" fill="#E2E2E2" stroke="#605F5E"/>
+ <rect x="596" y="253" width="5" height="18" rx="2" fill="#0A2463"/>
+ <text x="610" y="267" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">PACKAGE INSPECTION</text>
+ <text x="596" y="303" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="800">OFFLINE INPUT</text>
+ <text x="596" y="328" fill="#605F5E" font-family="DejaVu Sans,Arial,sans-serif" font-size="10">INF · ZIP · UDRV</text>
+
+ <rect x="902" y="238" width="310" height="108" rx="7" fill="#E2E2E2" stroke="#605F5E"/>
+ <rect x="918" y="253" width="5" height="18" rx="2" fill="#0A2463"/>
+ <text x="932" y="267" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">SIGNATURE EVIDENCE</text>
+ <text x="918" y="303" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="800">SOURCE-ATTRIBUTED</text>
+ <text x="918" y="328" fill="#605F5E" font-family="DejaVu Sans,Arial,sans-serif" font-size="10">Authenticode metadata</text>
+
+ <rect x="1224" y="238" width="336" height="108" rx="7" fill="#E2E2E2" stroke="#605F5E"/>
+ <rect x="1240" y="253" width="5" height="18" rx="2" fill="#FB3640"/>
+ <text x="1254" y="267" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">EVIDENCE CASE</text>
+ <text x="1240" y="303" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="800">LOCAL JSON</text>
+ <text x="1240" y="328" fill="#605F5E" font-family="DejaVu Sans,Arial,sans-serif" font-size="10">Ordered records · hash chain</text>
+</g>
+<!-- Evidence route panel -->
+<rect x="258" y="364" width="1302" height="246" rx="8" fill="#E2E2E2" stroke="#605F5E"/>
+<text x="282" y="393" fill="#0A2463" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="800">04 / EVIDENCE ROUTE</text>
+<text x="1536" y="393" text-anchor="end" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="700">STATIC WORKFLOW MAP · NOT LIVE PROGRESS</text>
+<path d="M304 489 H1430" fill="none" stroke="#247BA0" stroke-width="2" stroke-dasharray="3 12"/>
+<path d="M304 489 H1292" fill="none" stroke="#0A2463" stroke-width="2"/>
+<g>
+ <rect x="282" y="421" width="158" height="104" rx="6" fill="#0A2463" stroke="#247BA0"/><text x="296" y="443" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">01</text><text x="296" y="472" fill="#E2E2E2" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="800">Область</text><text x="296" y="496" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="9">SCOPE</text>
+ <rect x="465" y="421" width="158" height="104" rx="6" fill="#E2E2E2" stroke="#605F5E"/><text x="479" y="443" fill="#247BA0" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">02</text><text x="479" y="472" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="800">Источник</text><text x="479" y="496" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9">ORIGIN</text>
+ <rect x="648" y="421" width="158" height="104" rx="6" fill="#E2E2E2" stroke="#605F5E"/><text x="662" y="443" fill="#247BA0" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">03</text><text x="662" y="472" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="800">Инспекция</text><text x="662" y="496" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9">PARSE</text>
+ <rect x="831" y="421" width="158" height="104" rx="6" fill="#E2E2E2" stroke="#605F5E"/><text x="845" y="443" fill="#247BA0" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">04</text><text x="845" y="472" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="800">Нормализация</text><text x="845" y="496" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9">NORMALIZE</text>
+ <rect x="1014" y="421" width="158" height="104" rx="6" fill="#E2E2E2" stroke="#605F5E"/><text x="1028" y="443" fill="#247BA0" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">05</text><text x="1028" y="472" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="800">Сопоставление</text><text x="1028" y="496" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9">COMPARE</text>
+ <rect x="1197" y="421" width="158" height="104" rx="6" fill="#E2E2E2" stroke="#605F5E"/><text x="1211" y="443" fill="#247BA0" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">06</text><text x="1211" y="472" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="800">Проверка</text><text x="1211" y="496" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9">VERIFY</text>
+ <rect x="1380" y="421" width="158" height="104" rx="6" fill="#E2E2E2" stroke="#605F5E"/><text x="1394" y="443" fill="#247BA0" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">07</text><text x="1394" y="472" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="800">Отчёт</text><text x="1394" y="496" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9">REPORT</text>
+</g>
+<!-- Geometry: axis, negative space and facets, reserved away from the main text -->
+<path d="M294 566 H350 M294 566 V544" stroke="#247BA0" stroke-width="2"/>
+<g fill="#605F5E" opacity=".28"><circle cx="375" cy="566" r="2"/><circle cx="389" cy="566" r="2"/><circle cx="403" cy="566" r="2"/><circle cx="375" cy="580" r="2"/><circle cx="389" cy="580" r="2"/><circle cx="403" cy="580" r="2"/></g>
+<polygon points="1440,566 1480,542 1470,590" fill="#0A2463" opacity=".12"/>
+<polygon points="1484,544 1528,554 1499,597" fill="#247BA0" opacity=".16"/>
+<polygon points="1470,590 1499,597 1452,604" fill="#FB3640" opacity=".13"/>
+<text x="420" y="576" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9">POINT ROUTE / MEASURED AXIS / THREE FACETS</text>
+<!-- Lower panels -->
+<rect x="258" y="628" width="812" height="230" rx="8" fill="#E2E2E2" stroke="#605F5E"/>
+<text x="282" y="660" fill="#247BA0" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="800">05 / CURRENT INSPECTION</text>
+<text x="282" y="696" fill="#0A2463" font-family="DejaVu Sans,Arial,sans-serif" font-size="21" font-weight="800">Локальная инвентаризация</text>
+<text x="282" y="727" fill="#605F5E" font-family="DejaVu Sans,Arial,sans-serif" font-size="13">Подготовка локального адаптера…</text>
+<rect x="282" y="766" width="236" height="46" rx="6" fill="#0A2463" stroke="#247BA0"/>
+<text x="400" y="795" fill="#E2E2E2" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="800">Сканировать оборудование</text>
+<circle cx="550" cy="789" r="5" fill="#FB3640"/>
+<text x="565" y="794" fill="#605F5E" font-family="DejaVu Sans,Arial,sans-serif" font-size="11">Неполные данные остаются UNKNOWN, а не превращаются в OK.</text>
+<text x="282" y="835" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9">DEVICE · PCI · USB · LOCAL INVENTORY</text>
+<rect x="1086" y="628" width="474" height="230" rx="8" fill="#0A2463" stroke="#247BA0"/>
+<text x="1112" y="660" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="800">06 / SAFETY CHECK</text>
+<text x="1112" y="704" fill="#E2E2E2" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" font-weight="800">READ-ONLY</text>
+<text x="1112" y="735" fill="#E2E2E2" font-family="DejaVu Sans,Arial,sans-serif" font-size="12">Drivers are not installed, removed,</text>
+<text x="1112" y="756" fill="#E2E2E2" font-family="DejaVu Sans,Arial,sans-serif" font-size="12">loaded or modified.</text>
+<path d="M1112 790 H1534" stroke="#247BA0" stroke-width="1"/>
+<text x="1112" y="820" fill="#E2E2E2" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="800">EVIDENCE BEFORE ACTION</text>
+<!-- Continuation / footer -->
+<text x="258" y="888" fill="#0A2463" font-family="DejaVu Sans Mono,monospace" font-size="10" font-weight="800">07 / CONTINUATION</text>
+<text x="440" y="888" fill="#605F5E" font-family="DejaVu Sans,Arial,sans-serif" font-size="11">SHA-256 identifies bytes; it does not prove publisher authenticity.</text>
+<path d="M258 916 H1560" stroke="#247BA0" stroke-width="1"/>
+<text x="258" y="945" fill="#605F5E" font-family="DejaVu Sans Mono,monospace" font-size="9">OPlague · HARDWARE EVIDENCE WORKBENCH · LOCAL-FIRST</text>
+<text x="1560" y="945" text-anchor="end" fill="#0A2463" font-family="DejaVu Sans Mono,monospace" font-size="9" font-weight="800">SCOPE / ORIGIN / EVIDENCE</text>
+</svg>

@@ -31,9 +31,12 @@ class SourcePortfolioTests(unittest.TestCase):
             (ROOT / "federation" / "repositories.v2.json").read_text(encoding="utf-8")
         )
 
-    def test_checked_in_v2_registry_is_valid_and_contains_four_upstream_sources(self) -> None:
-        self.assertEqual(validate_manifest(self.manifest), [])
-        self.assertEqual({item["repository"] for item in self.manifest["repositories"]}, EXPECTED)
+    def test_registry_has_all_eleven_non_DAK_sources(self):
+        self.assertEqual(validate_manifest(self.registry), [])
+        ids = {item["id"] for item in self.registry["repositories"]}
+        self.assertEqual(ids, set(EXPECTED))
+        self.assertEqual(len(ids), 11)
+        self.assertTrue({"kungen", "noi", "builder-upt"}.issubset(ids))
 
     def test_three_source_layers_are_disjoint(self) -> None:
         self.assertEqual(self.manifest["source_root"], "ecosystem")
@@ -67,11 +70,10 @@ class SourcePortfolioTests(unittest.TestCase):
         altered["repositories"][0]["depends_on"] = ["missing-project"]
         self.assertTrue(any("unknown dependency" in error for error in validate_manifest(altered)))
 
-    def test_dependency_cycle_is_rejected(self) -> None:
-        altered = copy.deepcopy(self.manifest)
-        altered["repositories"][0]["depends_on"] = ["reaper"]
-        altered["repositories"][1]["depends_on"] = ["pytyliki"]
-        self.assertTrue(any("dependency cycle" in error for error in validate_manifest(altered)))
+    def test_duplicate_repository_ids_are_rejected(self):
+        altered = copy.deepcopy(self.registry)
+        altered["repositories"][1]["id"] = altered["repositories"][0]["id"]
+        self.assertTrue(any("duplicate repository id" in error for error in validate_manifest(altered)))
 
     def test_gitmodules_is_one_to_one_with_ecosystem_registry(self) -> None:
         config = parse_gitmodules((ROOT / ".gitmodules").read_text(encoding="utf-8"))

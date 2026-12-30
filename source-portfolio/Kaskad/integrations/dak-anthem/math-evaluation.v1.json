@@ -1,0 +1,31 @@
+{
+  "contract": "dak-anthem.mobile.v1",
+  "adapter": "kaskad.expression",
+  "version": 1,
+  "capability": "kaskad.expression.evaluate",
+  "mode": "deterministic",
+  "input": {
+    "required": [
+      "expression_id",
+      "canonical_input",
+      "theory_version"
+    ]
+  },
+  "output": {
+    "required": [
+      "expression_id",
+      "theory_version",
+      "result",
+      "assumptions",
+      "claim_status",
+      "evidence_ref"
+    ]
+  },
+  "safety": [
+    "no claim upgrades without proof metadata",
+    "preserve K3 positional zeros and canonical syntax",
+    "bounded expression length and numeric domain",
+    "no network or dynamic code execution"
+  ],
+  "status": "contract-only; connect to canonical K3 parser/evaluator after API audit"
+}

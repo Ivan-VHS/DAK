@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
+<title id="t">VENTUSAMPLE — Crategraph Audio Workshop</title><desc id="d">A tactile sample-generation instrument with a vinyl platter, velocity pads and a live waveform display.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#070708"/><stop offset=".55" stop-color="#241012"/><stop offset="1" stop-color="#3A2A2C"/></linearGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#676264"/><stop offset=".25" stop-color="#292427"/><stop offset=".8" stop-color="#111012"/><stop offset="1" stop-color="#4A4144"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#FF9B8E"/><stop offset=".45" stop-color="#E95D5B"/><stop offset="1" stop-color="#7B171B"/></linearGradient>
+ <radialGradient id="vinyl"><stop stop-color="#5B4A4E"/><stop offset=".14" stop-color="#121012"/><stop offset=".55" stop-color="#2D2528"/><stop offset=".82" stop-color="#111012"/><stop offset="1" stop-color="#44383C"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="1200" height="320" fill="url(#bg)"/><path d="M0 0H1200V5H0Z" fill="#E95D5B"/>
+<text x="56" y="52" fill="#E95D5B" font-family="monospace" font-size="12" letter-spacing="3">CRATEGRAPH / OFFLINE AUDIO WORKSHOP</text>
+<text x="51" y="135" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="72" font-weight="900" letter-spacing="-4">VentuSample</text>
+<text x="57" y="176" fill="#FF8E85" font-family="monospace" font-size="14" letter-spacing="2">DETERMINISTIC SAMPLE GENERATION</text>
+<text x="57" y="213" fill="#E9E2E1" font-family="Arial,sans-serif" font-size="15">Shape groove, timbre and dynamics. Render locally. Export clean.</text>
+<path d="M56 243H680" stroke="#59484A" stroke-width="2"/><path d="M56 243H324" stroke="#E95D5B" stroke-width="4"/>
+<g transform="translate(730 22)">
+ <ellipse cx="211" cy="250" rx="210" ry="24" fill="#E95D5B" opacity=".2" filter="url(#glow)"/>
+ <path d="M10 79L228 20L443 91L217 158Z" fill="#5A5053" stroke="#9B8D90" stroke-width="2"/>
+ <path d="M10 79L217 158V277L10 196Z" fill="#171417" stroke="#59484A" stroke-width="2"/>
+ <path d="M217 158L443 91V210L217 277Z" fill="url(#metal)" stroke="#8C767B" stroke-width="2"/>
+ <ellipse cx="111" cy="109" rx="83" ry="42" fill="url(#vinyl)" stroke="#E95D5B" stroke-width="2" transform="rotate(-16 111 109)"/>
+ <ellipse cx="111" cy="109" rx="65" ry="33" fill="none" stroke="#9A777B" stroke-width="1.2" transform="rotate(-16 111 109)"/>
+ <ellipse cx="111" cy="109" rx="43" ry="22" fill="none" stroke="#9A777B" stroke-width="1" transform="rotate(-16 111 109)"/>
+ <circle cx="111" cy="109" r="9" fill="#E95D5B" stroke="#FFD2CC" stroke-width="2"/>
+ <path d="M184 79L224 52L265 75L225 101Z" fill="#151214" stroke="#E95D5B" stroke-width="2"/><path d="M224 101L265 75V121L224 147Z" fill="#231D20" stroke="#8C767B"/>
+ <g transform="translate(275 80)">
+  <rect width="126" height="92" rx="6" fill="#090809" stroke="#9B8D90" stroke-width="2"/>
+  <path d="M8 46L14 46L20 22L27 68L35 35L42 56L50 12L57 75L65 31L73 52L82 26L89 63L98 38L106 47L118 47" fill="none" stroke="#E95D5B" stroke-width="3"/>
+  <path d="M8 12H118M8 80H118" stroke="#59484A" stroke-width="1"/>
+  <text x="10" y="10" fill="#F4D7D4" font-family="monospace" font-size="6">WAVEFORM / SEEDED</text>
+ </g>
+ <g transform="translate(244 190)">
+  <g fill="#41191D" stroke="#E95D5B" stroke-width="2"><rect x="0" y="0" width="34" height="28" rx="3"/><rect x="41" y="0" width="34" height="28" rx="3"/><rect x="82" y="0" width="34" height="28" rx="3"/><rect x="123" y="0" width="34" height="28" rx="3"/><rect x="164" y="0" width="34" height="28" rx="3"/></g>
+  <g fill="#FFE4E1" opacity=".7"><path d="M8 8h18v2H8zM49 8h18v2H49zM90 8h18v2H90zM131 8h18v2H131zM172 8h18v2H172z"/></g>
+ </g>
+ <g transform="translate(287 49)" fill="#171417" stroke="#E95D5B" stroke-width="2"><circle cx="0" cy="0" r="13"/><circle cx="40" cy="-7" r="13"/><circle cx="80" cy="-14" r="13"/></g>
+ <text x="20" y="303" fill="#D4BFC1" font-family="monospace" font-size="9" letter-spacing="2">BPM / SWING / DENSITY / GRIT / SATURATION</text>
+</g></svg>

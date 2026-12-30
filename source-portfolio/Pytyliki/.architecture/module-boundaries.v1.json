@@ -1,0 +1,370 @@
+{
+  "schema": "pytyliki.module-boundaries.v2",
+  "version": 2,
+  "repository": "Ivan-VHS/Pytyliki",
+  "status": "native-module-graph-and-single-owner-targets-staged-ci-pending",
+  "aggregate_target": "pytyliki_core",
+  "modules": [
+    {
+      "id": "memory",
+      "target": "pytyliki_memory",
+      "kind": "STATIC",
+      "path": "modules/memory",
+      "sources": [
+        "modules/memory/src/memory.c",
+        "modules/memory/include/pytyliki/memory.h"
+      ],
+      "tests": [
+        "tests/test_memory.c"
+      ],
+      "role": "Standalone bounded memory views, checked slices, arenas, rewind checkpoints and fixed-block pools; no processor discovery or UI dependencies.",
+      "depends_on": []
+    },
+    {
+      "id": "division",
+      "target": "pytyliki_division",
+      "kind": "STATIC",
+      "sources": [
+        "src/division.c"
+      ],
+      "tests": [
+        "tests/test_division.c"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "locale-tag",
+      "target": "pytyliki_locale_tag",
+      "kind": "STATIC",
+      "sources": [
+        "src/locale_tag.c"
+      ],
+      "tests": [
+        "tests/test_locale_tag.c"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "qcs",
+      "target": "pytyliki_qcs",
+      "kind": "STATIC",
+      "sources": [
+        "src/qcs.c"
+      ],
+      "tests": [
+        "tests/test_qcs.c"
+      ],
+      "role": "Bounded QCS lexer/parser and validated AST construction.",
+      "depends_on": []
+    },
+    {
+      "id": "atomic-quantum",
+      "target": "pytyliki_atomic_quantum",
+      "kind": "STATIC",
+      "sources": [
+        "src/atomic_quantum.c"
+      ],
+      "tests": [
+        "tests/test_atomic_quantum.c"
+      ],
+      "role": "Bounded state-vector operations with explicit dimensions and deterministic noise seeds.",
+      "system_dependencies": [
+        "m on UNIX"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "trace",
+      "target": "pytyliki_trace",
+      "kind": "STATIC",
+      "sources": [
+        "src/trace.c"
+      ],
+      "tests": [
+        "tests/test_trace.c"
+      ],
+      "role": "Context-bound measurement records, cadence analysis and record comparison.",
+      "system_dependencies": [
+        "m on UNIX"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "budget",
+      "target": "pytyliki_budget",
+      "kind": "STATIC",
+      "sources": [
+        "src/budget.c"
+      ],
+      "tests": [
+        "tests/test_budget.c"
+      ],
+      "role": "Deterministic budget planning and bounded scenario allocation.",
+      "depends_on": []
+    },
+    {
+      "id": "self-product",
+      "target": "pytyliki_self_product",
+      "kind": "STATIC",
+      "sources": [
+        "src/self_product.c"
+      ],
+      "tests": [
+        "tests/test_self_product.c"
+      ],
+      "role": "Bounded deterministic matrix self-product and overflow reporting.",
+      "depends_on": []
+    },
+    {
+      "id": "architecture-atlas",
+      "target": "pytyliki_architecture_atlas",
+      "kind": "STATIC",
+      "sources": [
+        "src/architecture_atlas.c"
+      ],
+      "tests": [
+        "tests/test_architecture_atlas.c"
+      ],
+      "role": "Read-only architecture profile catalogue and lookup.",
+      "depends_on": []
+    },
+    {
+      "id": "foundation-group",
+      "target": "pytyliki_foundation_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/embedded_kernel.c",
+        "src/low_level_contract.c",
+        "src/native_frameworks.c",
+        "src/core.c",
+        "src/concat.c",
+        "src/embedded.c"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "processor-group",
+      "target": "pytyliki_processor_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/processor.c",
+        "src/processor_catalog.c",
+        "src/cpu_suite.c",
+        "src/hw_rules.c"
+      ],
+      "depends_on": [
+        "foundation-group"
+      ]
+    },
+    {
+      "id": "compute-group",
+      "target": "pytyliki_compute_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/compute_ops.c",
+        "src/metric_geometry.c",
+        "src/metric_registry.c",
+        "src/systems_accel.c",
+        "src/three_medium.c"
+      ],
+      "depends_on": [
+        "foundation-group"
+      ]
+    },
+    {
+      "id": "measurement-group",
+      "target": "pytyliki_measurement_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/benchmark_stats.c",
+        "src/benchmark_regression.c"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "flow-runtime-group",
+      "target": "pytyliki_flow_runtime_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/flow_contract.c",
+        "src/pfl_dependency.c",
+        "src/pipeline.c",
+        "src/policy.c",
+        "src/runtime_transaction.c",
+        "src/snapshot_store.c",
+        "src/system_array.c",
+        "src/workframe.c"
+      ],
+      "depends_on": [
+        "foundation-group"
+      ]
+    },
+    {
+      "id": "evolution-group",
+      "target": "pytyliki_evolution_objects",
+      "kind": "OBJECT",
+      "sources": [
+        "src/improvement.c",
+        "src/evolution.c",
+        "src/apsia.c",
+        "src/syntax_pie.c",
+        "src/berry_core.c",
+        "src/mtte.c",
+        "src/ironclad_systems.c",
+        "src/forge66.c"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "offline-audio-dsp",
+      "target": "pytyliki_audio_dsp",
+      "kind": "STATIC",
+      "sources": [
+        "src/audio_dsp.c",
+        "src/audio_dsp.h",
+        "src/audio_genre.c",
+        "src/audio_genre.h"
+      ],
+      "depends_on": [],
+      "tests": [
+        "tests/test_audio_dsp.c",
+        "tests/test_audio_genre.c",
+        "tests/test_genreflow_audio_boundary.c"
+      ]
+    },
+    {
+      "id": "ffi",
+      "target": "pytyliki_ffi",
+      "kind": "SHARED",
+      "sources": [
+        "src/interop.c",
+        "src/diagnostics_abi.c"
+      ],
+      "depends_on": [
+        "core"
+      ]
+    },
+    {
+      "id": "presentation",
+      "target": "pytyliki",
+      "kind": "EXECUTABLE",
+      "sources": [
+        "src/cli.c",
+        "src/division_cli.c"
+      ],
+      "depends_on": [
+        "core",
+        "json-output"
+      ]
+    },
+    {
+      "id": "core",
+      "target": "pytyliki_core",
+      "kind": "STATIC",
+      "sources": [
+        "src/silicon_runtime.c",
+        "src/silicon_runtime_integrity.c"
+      ],
+      "role": "Compatibility aggregate over single-owner subsystem leaf libraries and compile-only object groups; no presentation implementation is embedded.",
+      "depends_on": [
+        "division",
+        "locale-tag",
+        "qcs",
+        "atomic-quantum",
+        "trace",
+        "budget",
+        "self-product",
+        "architecture-atlas",
+        "foundation-group",
+        "processor-group",
+        "compute-group",
+        "measurement-group",
+        "flow-runtime-group",
+        "evolution-group",
+        "memory"
+      ]
+    },
+    {
+      "id": "k3",
+      "target": "pytyliki_k3",
+      "kind": "STATIC",
+      "sources": [
+        "src/k3.c",
+        "src/k3.h"
+      ],
+      "tests": [
+        "tests/test_k3.c"
+      ],
+      "role": "Standalone K3 system language and runtime contract.",
+      "depends_on": []
+    },
+    {
+      "id": "vhs-language-host",
+      "target": "pytyliki_vhs_language_host",
+      "kind": "STATIC",
+      "sources": [
+        "src/vhs_language_host.c",
+        "src/vhs_language_host.h"
+      ],
+      "tests": [
+        "tests/test_vhs_language_host.c"
+      ],
+      "role": "Host boundary for the VHS language runtime, isolated from workstation presentation.",
+      "depends_on": []
+    },
+    {
+      "id": "vhs-ir-verifier",
+      "target": "pytyliki_vhs_ir",
+      "kind": "STATIC",
+      "sources": [
+        "src/vhs_ir_verify.c",
+        "src/vhs_ir_verify.h"
+      ],
+      "tests": [
+        "tests/test_vhs_ir_verify.c"
+      ],
+      "role": "Independent validation of the versioned VHS intermediate representation.",
+      "depends_on": []
+    },
+    {
+      "id": "json-output",
+      "target": "pytyliki_json_output",
+      "kind": "STATIC",
+      "sources": [
+        "src/json_output.c",
+        "src/json_output.h"
+      ],
+      "role": "Bounded machine-readable CLI output serialization.",
+      "depends_on": []
+    }
+  ],
+  "core_dependencies": [
+    "pytyliki_division",
+    "pytyliki_locale_tag",
+    "pytyliki_qcs",
+    "pytyliki_atomic_quantum",
+    "pytyliki_trace",
+    "pytyliki_budget",
+    "pytyliki_self_product",
+    "pytyliki_architecture_atlas",
+    "pytyliki_memory"
+  ],
+  "dependency_rules": [
+    "Static leaf modules do not depend on pytyliki_core.",
+    "Object groups are compile ownership boundaries; their public API and symbol graph must be documented before conversion into independent static archives.",
+    "pytyliki_core remains the compatibility aggregate and composes the object groups plus leaf libraries.",
+    "Processor and GUI/CLI clients consume public contracts; native modules do not import presentation code.",
+    "TRACE and atomic quantum declare their own UNIX math dependency.",
+    "Audio DSP remains independent of processor core and FFI.",
+    "Every CMake target referenced by a consumer or focused test must have one explicit owner declaration; no target may be declared twice.",
+    "VHS language host, VHS IR verifier, JSON output and offline audio DSP are independent static leaves; they do not import presentation or the pytyliki_core aggregate.",
+    "Object-group source ownership excludes implementations already owned by independently linkable leaf libraries."
+  ],
+  "remaining_hotspots": [
+    "processor object group and target-specific platform probes",
+    "compute object group and metric/accelerator dependencies",
+    "flow/runtime object group and storage transactions",
+    "evolution object group and registry dependencies",
+    "native framework adapter and PFL/workframe contract"
+  ]
+}

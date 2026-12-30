@@ -1,0 +1,21 @@
+schema_version = 1
+
+[terms.processor_profile]
+name = "Processor profile"
+definition = "A read-only record of host processor identity, topology, memory and reported instruction-set capabilities."
+
+[terms.measurement_suite]
+name = "Measurement suite"
+definition = "A bounded workload whose configuration, run conditions and results are recorded for repeatable inspection."
+
+[terms.isa_capability]
+name = "ISA capability"
+definition = "An instruction-set capability reported by the host or platform; it is not by itself a guarantee of application performance."
+
+[terms.run_evidence]
+name = "Run evidence"
+definition = "The recorded machine facts, workload parameters and result data associated with a measurement."
+
+[terms.workbench]
+name = "Workbench"
+definition = "The desktop user interface for supported processor inspection and measurement workflows."

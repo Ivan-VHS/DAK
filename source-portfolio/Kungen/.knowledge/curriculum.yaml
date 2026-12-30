@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "tracks": {
+    "newcomer": {
+      "title": "Newcomer — understand the school and training structure",
+      "steps": [
+        "overview",
+        "onboarding",
+        "architecture",
+        "karate_method",
+        "knowledge_map"
+      ]
+    },
+    "instructor": {
+      "title": "Instructor — navigate doctrine, methods and safety documents",
+      "steps": [
+        "overview",
+        "architecture",
+        "karate_method",
+        "documentation_standard",
+        "knowledge_map",
+        "completeness_profile"
+      ]
+    },
+    "maintainer": {
+      "title": "Maintainer — curate the handbook and its evidence",
+      "steps": [
+        "architecture",
+        "karate_method",
+        "documentation_standard",
+        "completeness_profile",
+        "changelog"
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+name: Nijenhuis exact research checks
+
+on:
+  push:
+    branches:
+      - main
+      - "research/**"
+    paths:
+      - "research/nijenhuis/**"
+      - ".github/workflows/nijenhuis-research.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "research/nijenhuis/**"
+      - ".github/workflows/nijenhuis-research.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exact-symbolic-checks:
+    name: Exact symbolic checks (Python 3.13)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install pinned research dependency
+        run: python -m pip install -r research/nijenhuis/requirements.txt
+      - name: Compile research module and tests
+        run: python -m compileall -q research/nijenhuis
+      - name: Run exact symbolic tests
+        env:
+          PYTHONPATH: research/nijenhuis
+        run: python -m unittest discover -s research/nijenhuis/tests -v
+      - name: Validate research claim register
+        run: |
+          python -c "import json; p='research/nijenhuis/CLAIM_REGISTRY.json'; d=json.load(open(p, encoding='utf-8')); ids=[c['id'] for c in d['claims']]; assert len(ids)==len(set(ids)); assert all(c.get('status') and c.get('kind') and c.get('statement') for c in d['claims']); print(f'{len(ids)} unique claims: OK')"

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN channel banner master</title>
+  <desc id="desc">A wide Kungen channel banner. All essential wordmark and text are within the centered safe area; horizonless shapes remain decorative.</desc>
+  <rect width="2560" height="1440" fill="#111116"/>
+  <path d="M0 0 H2560 V430 C2040 530 1400 390 0 535 Z" fill="#281A3C"/>
+  <path d="M0 880 C600 760 1060 880 1510 820 S2120 780 2560 860 V1440 H0 Z" fill="#3A2454"/>
+  <path d="M0 930 C650 820 1110 936 1580 868 S2160 820 2560 900" fill="none" stroke="#A6A5AE" stroke-width="4"/>
+  <g fill="#F6F5F2"><circle cx="250" cy="210" r="5"/><circle cx="300" cy="250" r="4"/><circle cx="355" cy="218" r="3"/><circle cx="2150" cy="240" r="5"/><circle cx="2200" cy="280" r="3"/><circle cx="2250" cy="232" r="4"/></g>
+  <g transform="translate(1710 610)">
+    <path d="M0 440 L280 40 L455 440 Z" fill="#8D74B8"/><path d="M280 40 L650 165 L455 440 Z" fill="#6C8DB7"/><path d="M650 165 L890 400 L455 440 Z" fill="#79AEB2"/>
+  </g>
+  <text x="540" y="650" font-family="Inter Tight, Arial, sans-serif" font-size="156" font-weight="800" letter-spacing="4" fill="#F6F5F2">KUNGEN</text>
+  <text x="548" y="730" font-family="JetBrains Mono, IBM Plex Mono, monospace" font-size="31" letter-spacing="5" fill="#A6A5AE">KARATE-DŌ / OKINAWAN NEW-SCHOOL SHOTOKAN</text>
+  <path d="M548 786 H1510" stroke="#A6A5AE" stroke-width="3"/><circle cx="548" cy="786" r="9" fill="#8D74B8"/>
+  <text x="548" y="855" font-family="Inter Tight, Arial, sans-serif" font-size="34" fill="#F6F5F2">KUNGEN CORE METHOD</text>
+  <text x="548" y="904" font-family="Inter Tight, Arial, sans-serif" font-size="24" fill="#A6A5AE">ФОРМА · ДИСТАНЦИЯ · ТОЧНОСТЬ · КОНТРОЛЬ</text>
+</svg>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1000" viewBox="0 0 1080 1000" role="img" aria-labelledby="title desc">
+<title id="title">Kungen — martial artist figure atlas</title>
+<desc id="desc">Six full-body vector poses of one adult karate practitioner. Transparent background; no labels or panels.</desc>
+<defs>
+ <linearGradient id="gi" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#eeeaf2"/><stop offset="1" stop-color="#c9c2d1"/></linearGradient>
+ <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#bfb8ca"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#c7c1ce"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#efc7a8"/><stop offset=".62" stop-color="#c88d6a"/><stop offset="1" stop-color="#915a48"/></linearGradient>
+ <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6f4f8"/><stop offset=".56" stop-color="#d9d4df"/><stop offset="1" stop-color="#aaa4b2"/></linearGradient>
+ <linearGradient id="belt" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#24172f"/><stop offset=".55" stop-color="#64447e"/><stop offset="1" stop-color="#281a3c"/></linearGradient>
+ <radialGradient id="shadow"><stop stop-color="#281a3c" stop-opacity=".20"/><stop offset="1" stop-color="#281a3c" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="3"/></filter>
+ <style>
+  .edge{stroke:#37313f;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+  .fold{fill:none;stroke:#aaa3b2;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
+  .trim{fill:none;stroke:#5b3d78;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  .skinLine{fill:none;stroke:#985f4b;stroke-width:2.2;stroke-linecap:round}
+ </style>
+ <symbol id="head" viewBox="0 0 360 125">
+  <path d="M153 85L153 112Q180 129 207 112L207 85Z" fill="url(#skin)" class="edge"/>
+  <path d="M146 47Q149 12 180 12Q213 14 215 48L209 82Q202 108 180 111Q157 106 149 82Z" fill="url(#skin)" class="edge"/>
+  <path d="M145 49Q138 25 160 9Q182 -5 208 12Q229 28 216 58L210 39Q197 44 183 35Q171 53 149 60Z" fill="#211a25"/>
+  <path d="M151 35Q159 18 174 14M195 15Q211 18 218 39" fill="none" stroke="#4a3948" stroke-width="6" stroke-linecap="round"/>
+  <path d="M160 60Q169 56 176 60M187 60Q196 56 203 60" fill="none" stroke="#382a31" stroke-width="3"/>
+  <path d="M163 69Q169 72 175 69M189 69Q195 72 201 69" fill="none" stroke="#28212b" stroke-width="2.5"/>
+  <path d="M181 66L177 79L183 81M169 92Q181 97 194 90" class="skinLine"/>
+  <path d="M146 67Q141 68 145 79M213 67Q219 68 215 79" class="skinLine"/>
+ </symbol>
+ <symbol id="torso" viewBox="0 0 360 205">
+  <path d="M145 12Q159 0 180 0Q201 0 215 12L238 110Q230 145 214 174L146 174Q130 145 122 110Z" fill="url(#gi)" class="edge"/>
+  <path d="M147 12L180 63L213 12L226 35L201 92L180 114L159 92L134 35Z" fill="#fbfafc" class="edge"/>
+  <path d="M147 12L180 63L159 92L138 38Z" fill="#e0dbe6"/>
+  <path d="M213 12L180 63L201 92L222 38Z" fill="#d3cddb"/>
+  <path d="M148 12L180 63L212 12M159 92L180 114L201 92" class="trim"/>
+  <path d="M139 146Q180 160 221 146L224 164Q181 180 136 164Z" fill="url(#belt)" class="edge"/>
+  <path d="M180 158Q198 157 212 165L203 183L177 174Z" fill="#493260" class="edge"/>
+  <path d="M187 166L197 202L207 204L201 168Z" fill="#493260" class="edge"/>
+  <path d="M171 165L156 202L147 204L160 167Z" fill="#352247" class="edge"/>
+  <path d="M151 28L164 49L155 77M208 28L196 49L205 77M145 119L162 137L151 152M215 119L198 137L209 152" class="fold"/>
+ </symbol>
+</defs>
+
+<!-- ready guard -->
+<g transform="translate(0 0)">
+ <ellipse cx="180" cy="474" rx="108" ry="16" fill="url(#shadow)" filter="url(#blur)"/>
+ <g class="edge" fill="url(#cloth)">
+  <path d="M151 265Q134 287 120 329L96 430Q92 447 107 453L132 454Q145 449 149 432L177 351L189 294Z"/>
+  <path d="M188 278Q209 297 233 329L260 430Q264 447 249 453L224 454Q211 449 207 432L178 351L168 294Z"/>
+ </g>
+ <g fill="url(#skin)" class="edge"><path d="M105 443Q84 441 69 451Q60 459 69 466L112 468L133 459L127 449Z"/><path d="M244 443Q266 441 281 451Q290 459 281 466L238 468L217 459L223 449Z"/></g>
+ <g fill="url(#shade)" class="edge">
+  <path d="M139 127Q119 126 101 145L82 170Q77 180 88 190L111 205Q122 208 130 193L156 163Z"/>
+  <path d="M220 127Q241 126 259 145L278 170Q283 180 272 190L249 205Q238 208 230 193L204 163Z"/>
+ </g>
+ <g fill="url(#skin)" class="edge"><path d="M111 185Q120 179 129 185L151 161Q160 156 167 164Q171 173 162 181L143 205Q130 216 117 207Z"/><path d="M249 185Q240 179 231 185L209 161Q200 156 193 164Q189 173 198 181L217 205Q230 216 243 207Z"/></g>
+ <use xlink:href="#torso" x="0" y="105" width="360" height="205"/>
+ <use xlink:href="#head" x="0" y="0" width="360" height="125"/>
+ <path class="fold" d="M133 310L121 355L105 425M218 310L240 358L253 426M160 300L150 337M195 301L207 337"/>
+</g>
+
+<!-- lead straight punch -->
+<g transform="translate(360 0)">
+ <ellipse cx="180" cy="474" rx="116" ry="16" fill="url(#shadow)" filter="url(#blur)"/>
+ <g class="edge" fill="url(#cloth)">
+  <path d="M151 265Q132 289 121 331L82 404Q74 420 88 433L114 444Q130 445 140 429L178 353L190 294Z"/>
+  <path d="M188 278Q211 296 237 325L269 421Q276 441 259 450L229 452Q213 447 209 430L177 350L168 294Z"/>
+ </g>
+ <g fill="url(#skin)" class="edge"><path d="M92 420Q73 418 61 430Q54 440 67 447L111 455L131 441L119 429Z"/><path d="M254 425Q274 422 291 435Q301 444 288 452L249 457L229 446L236 434Z"/></g>
+ <g fill="url(#shade)" class="edge">
+  <path d="M139 130Q118 126 100 143L73 149Q61 149 60 160Q61 173 77 174L119 176Q135 175 150 155Z"/>
+  <path d="M220 127Q241 126 259 145L278 170Q283 181 271 191L249 204Q238 208 230 193L204 162Z"/>
+ </g>
+ <g fill="url(#skin)" class="edge">
+  <path d="M78 146Q66 136 55 140L35 143Q25 148 31 159L51 171L75 169Q85 165 78 146Z"/>
+  <path d="M249 185Q240 179 231 185L209 161Q200 156 193 164Q189 173 198 181L217 205Q230 216 243 207Z"/>
+ </g>
+ <use xlink:href="#torso" x="0" y="105" width="360" height="205"/>
+ <use xlink:href="#head" x="0" y="0" width="360" height="125"/>
+ <path class="fold" d="M132 310L113 368L88 409M220 310L244 358L260 416"/>
+</g>
+
+<!-- reverse punch -->
+<g transform="translate(720 0)">
+ <ellipse cx="180" cy="474" rx="116" ry="16" fill="url(#shadow)" filter="url(#blur)"/>
+ <g class="edge" fill="url(#cloth)">
+  <path d="M151 265Q131 292 113 329L82 414Q77 436 94 447L121 451Q138 446 142 429L174 353L190 294Z"/>
+  <path d="M188 278Q210 295 232 320L280 402Q290 420 276 434L248 447Q232 450 220 432L179 354L168 294Z"/>
+ </g>
+ <g fill="url(#skin)" class="edge"><path d="M96 430Q78 430 67 443Q59 455 73 461L111 460L130 448L120 436Z"/><path d="M270 420Q286 417 301 426Q311 435 300 445L268 459L246 448L250 434Z"/></g>
+ <g fill="url(#shade)" class="edge">
+  <path d="M139 130Q119 126 101 145L82 170Q77 180 88 190L111 205Q122 208 130 193L156 163Z"/>
+  <path d="M220 127Q241 126 259 144L287 151Q299 153 299 164Q298 177 282 178L241 176Q226 174 210 154Z"/>
+ </g>
+ <g fill="url(#skin)" class="edge">
+  <path d="M111 185Q120 179 129 185L151 161Q160 156 167 164Q171 173 162 181L143 205Q130 216 117 207Z"/>
+  <path d="M282 149Q298 137 310 143L331 150Q341 156 333 166L312 176L286 170Q277 164 282 149Z"/>
+ </g>
+ <use xlink:href="#torso" x="0" y="105" width="360" height="205"/>
+ <use xlink:href="#head" x="0" y="0" width="360" height="125"/>
+ <path class="fold" d="M132 310L100 373L91 414M220 310L250 360L276 407"/>
+</g>
+
+<!-- side line / wide stance -->
+<g transform="translate(0 500)">
+ <ellipse cx="180" cy="474" rx="125" ry="16" fill="url(#shadow)" filter="url(#blur)"/>
+ <g class="edge" fill="url(#cloth)">
+  <path d="M151 265Q121 283 103 316L66 369Q54 385 70 400L99 412Q116 413 127 396L173 350L191 294Z"/>
+  <path d="M188 278Q217 290 241 316L285 364Q300 379 285 397L258 414Q239 417 228 398L179 351L168 294Z"/>
+ </g>
+ <g fill="url(#skin)" class="edge"><path d="M77 393Q57 391 44 405Q38 417 51 423L92 420L109 405Z"/><path d="M277 391Q296 390 309 405Q316 418 301 424L264 420L250 405Z"/></g>
+ <g fill="url(#shade)" class="edge">
+  <path d="M139 127Q119 126 101 145L82 170Q77 180 88 190L111 205Q122 208 130 193L156 163Z"/>
+  <path d="M220 127Q241 126 259 145L279 170Q284 180 273 190L250 205Q238 208 230 193L204 163Z"/>
+ </g>
+ <g fill="url(#skin)" class="edge"><path d="M111 185Q120 179 129 185L151 161Q160 156 167 164Q171 173 162 181L143 205Q130 216 117 207Z"/><path d="M249 185Q240 179 231 185L209 161Q200 156 193 164Q189 173 198 181L217 205Q230 216 243 207Z"/></g>
+ <use xlink:href="#torso" x="0" y="105" width="360" height="205"/>
+ <use xlink:href="#head" x="0" y="0" width="360" height="125"/>
+ <path class="fold" d="M118 303L87 365L73 387M224 307L270 365L286 386"/>
+</g>
+
+<!-- front-kick chamber -->
+<g transform="translate(360 500)">
+ <ellipse cx="180" cy="474" rx="105" ry="16" fill="url(#shadow)" filter="url(#blur)"/>
+ <g class="edge" fill="url(#cloth)">
+  <path d="M151 265Q136 291 128 331L120 430Q118 448 133 453L160 453Q174 449 175 432L181 354L190 294Z"/>
+  <path d="M188 278Q218 294 244 314L281 316Q296 318 299 333Q298 348 281 351L238 348Q217 340 198 327L178 307Z"/>
+  <path d="M281 346L260 384Q250 402 266 411L291 414Q306 405 301 388L306 352Z" fill="#cbc5d1"/>
+ </g>
+ <g fill="url(#skin)" class="edge"><path d="M132 441Q113 440 106 452Q102 463 118 468L154 466L169 455L160 444Z"/><path d="M290 396Q305 393 317 400Q327 407 319 418L293 426L272 413Z"/></g>
+ <g fill="url(#shade)" class="edge"><path d="M139 127Q119 126 101 145L82 170Q77 180 88 190L111 205Q122 208 130 193L156 163Z"/><path d="M220 127Q241 126 259 145L278 170Q283 180 272 190L249 205Q238 208 230 193L204 163Z"/></g>
+ <g fill="url(#skin)" class="edge"><path d="M111 185Q120 179 129 185L151 161Q160 156 167 164Q171 173 162 181L143 205Q130 216 117 207Z"/><path d="M249 185Q240 179 231 185L209 161Q200 156 193 164Q189 173 198 181L217 205Q230 216 243 207Z"/></g>
+ <use xlink:href="#torso" x="0" y="105" width="360" height="205"/>
+ <use xlink:href="#head" x="0" y="0" width="360" height="125"/>
+ <path class="fold" d="M141 310L136 370L132 427M222 310L254 334L282 333M278 355L267 385"/>
+</g>
+
+<!-- front kick extension -->
+<g transform="translate(720 500)">
+ <ellipse cx="180" cy="474" rx="126" ry="16" fill="url(#shadow)" filter="url(#blur)"/>
+ <g class="edge" fill="url(#cloth)">
+  <path d="M151 265Q136 291 128 331L120 430Q118 448 133 453L160 453Q174 449 175 432L181 354L190 294Z"/>
+  <path d="M188 278Q214 296 246 318L296 318Q309 318 312 333Q311 348 295 350L244 350Q219 344 198 326L178 307Z"/>
+ </g>
+ <g fill="url(#skin)" class="edge"><path d="M132 441Q113 440 106 452Q102 463 118 468L154 466L169 455L160 444Z"/><path d="M294 320Q310 314 325 321Q337 328 329 340L308 351L292 343Z"/></g>
+ <g fill="url(#shade)" class="edge"><path d="M139 127Q119 126 101 145L82 170Q77 180 88 190L111 205Q122 208 130 193L156 163Z"/><path d="M220 127Q241 126 259 145L278 170Q283 180 272 190L249 205Q238 208 230 193L204 163Z"/></g>
+ <g fill="url(#skin)" class="edge"><path d="M111 185Q120 179 129 185L151 161Q160 156 167 164Q171 173 162 181L143 205Q130 216 117 207Z"/><path d="M249 185Q240 179 231 185L209 161Q200 156 193 164Q189 173 198 181L217 205Q230 216 243 207Z"/></g>
+ <use xlink:href="#torso" x="0" y="105" width="360" height="205"/>
+ <use xlink:href="#head" x="0" y="0" width="360" height="125"/>
+ <path class="fold" d="M141 310L136 370L132 427M222 310L251 331L295 332"/>
+</g>
+</svg>

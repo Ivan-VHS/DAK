@@ -1,0 +1,87 @@
+name: Reaper language / OPlague federation
+
+on:
+  pull_request:
+    paths:
+      - "automation/reaper/**"
+      - "integrations/reaper/**"
+      - "reaper_ecosystem/**"
+      - "tools/federation.py"
+      - "tools/reaper_report.py"
+      - "oplague/impact.py"
+      - ".github/workflows/reaper-language.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "automation/reaper/**"
+      - "integrations/reaper/**"
+      - "tools/federation.py"
+      - "tools/reaper_report.py"
+      - "oplague/impact.py"
+      - ".github/workflows/reaper-language.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-oplage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 6e86d3466737a317019d53a0c029caa82161a208
+          path: _deps/Reaper
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Generate synthetic read-only snapshot fixtures
+        run: python automation/reaper/create_fixtures.py
+      - name: Parse Reaper source
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper --check automation/reaper/device_audit.rpr
+      - name: Run with reference tree-walk interpreter
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper automation/reaper/device_audit.rpr
+      - name: Check tenant-scoped evidence policy
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          python -m reaper --check automation/reaper/tenant_evidence_policy.rpr
+          python -m reaper --check automation/reaper/tenant_evidence_policy_tests.rpr
+      - name: Execute tenant-scoped evidence regression suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper automation/reaper/tenant_evidence_policy_tests.rpr | tee tenant-evidence.txt
+          grep -qx "OPLAGUE_SAAS_TENANT_EVIDENCE_V1:PASS" tenant-evidence.txt
+      - name: Validate the Reaper report in OPlague
+        run: python -m tools.reaper_report build/reaper-oplage-report.json --json
+      - name: Run the same program through Reaper bytecode VM
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: python -m reaper --engine vm automation/reaper/device_audit.rpr
+      - name: Re-validate VM report
+        run: python -m tools.reaper_report build/reaper-oplage-report.json --json
+
+      - name: Execute read-only Reaper ecosystem device evidence contract
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check reaper_ecosystem/domain_contract_v1.rpr
+          python -m reaper reaper_ecosystem/domain_contract_smoke_v1.rpr | tee build/reaper-ecosystem.txt
+          grep -qx "OPLAGUE_REAPER_ECOSYSTEM_CONTRACT_V1:PASS" build/reaper-ecosystem.txt
+
+      - name: Validate SaaS Common v1 read-only application adapters
+        env:
+          PYTHONPATH: ${{ github.workspace }}/_deps/Reaper
+        run: |
+          python -m reaper --check integrations/reaper/workbench_shell_tests.rpr
+          python -m reaper integrations/reaper/workbench_shell_tests.rpr | tee build/saas-common-oplague.txt
+          grep -qx "OPLAGUE_SAAS_COMMON_V1:PASS" build/saas-common-oplague.txt

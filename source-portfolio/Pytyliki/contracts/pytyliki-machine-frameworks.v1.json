@@ -1,0 +1,1259 @@
+{
+  "schema": "pytyliki.machine-framework-registry.v1",
+  "contract_version": "1.0.0",
+  "project": "pytyliki",
+  "status": "planned",
+  "registry_policy": {
+    "growth_model": "unbounded_extensible",
+    "global_framework_count_limit": false,
+    "identity_model": "stable_namespaced_string_id",
+    "display_names_may_contain_spaces_or_punctuation": true,
+    "third_party_manifests": "declarative_data_only",
+    "dynamic_native_loading": false,
+    "execution_model": "declarative_plan_only",
+    "runtime_budget_required": true,
+    "finite_resource_limits": [
+      "source_bytes",
+      "manifest_bytes",
+      "ast_nodes",
+      "composition_depth",
+      "template_expansion",
+      "memory_bytes",
+      "processing_time"
+    ],
+    "overflow_behavior": "deterministic_error",
+    "manifest_validation": "strict_typed_schema",
+    "unqualified_name_collision": "error",
+    "dependency_cycles": "reject_by_default"
+  },
+  "canonical_invocation": {
+    "form": "apply <selector>@<major> { <typed-parameters> }",
+    "simple_selectors_may_be_unquoted": true,
+    "selectors_with_spaces_digits_or_punctuation_must_be_quoted": true,
+    "examples": [
+      "apply ASSYY@1 { target = \"x86_64\"; }",
+      "apply \"Clone Eposh\"@1 { source = \"artifact.ir\"; }",
+      "apply \"::;\"@1 { namespace = \"pytyliki.machine\"; }",
+      "apply \"(uben)\"@1 { region = \"scratch\"; capacity = 4096; }"
+    ],
+    "natural_language_aliases_are_frontend_proposals": true,
+    "current_frontend_supports_these_forms": false
+  },
+  "composition": {
+    "operators": {
+      "then": "Connect only when output and input types are compatible.",
+      "parallel": "Require independent inputs/effects and an explicit merge rule.",
+      "compose": "Build a typed composite graph; reject unbounded cycles.",
+      "derive": "Create an immutable child definition with lineage.",
+      "normalize": "Apply only semantics-preserving canonicalization."
+    },
+    "implicit_privilege_grants": false
+  },
+  "safety": {
+    "source_execution": false,
+    "generated_instruction_execution": false,
+    "native_plugin_loading": false,
+    "process_spawning": false,
+    "network_access": false,
+    "tool_installation": false,
+    "cpu_register_writes": false,
+    "mmio_dma_firmware_device_writes": false,
+    "clock_voltage_affinity_scheduler_power_changes": false,
+    "hardware_backend_requires_separate_trusted_target_adapter": true
+  },
+  "frameworks": [
+    {
+      "id": "pytyliki.machine.core.assyy",
+      "selector": "ASSYY",
+      "display_name": "ASSYY",
+      "version": "1.0.0",
+      "invocation_phrase": "Применив фреймворк ASSYY",
+      "stage": "target_selection",
+      "inputs": [
+        "target.profile"
+      ],
+      "output": "architecture.selection",
+      "responsibility": "Select and validate an explicit architecture/target profile.",
+      "effects": [
+        "declarative_analysis_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "target_id",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "min_length": 1,
+              "max_length": 128
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.emb",
+      "selector": "EMB",
+      "display_name": "EMB",
+      "version": "1.0.0",
+      "invocation_phrase": "Воспользовавшись фреймворк EMB",
+      "stage": "target_contract",
+      "inputs": [
+        "architecture.selection",
+        "memory.constraints"
+      ],
+      "output": "embedded.contract",
+      "responsibility": "Describe embedded word/address widths, byte order, memory regions and budgets.",
+      "effects": [
+        "declarative_analysis_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "word_width_bits",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "enum": [
+              8,
+              16,
+              32,
+              64
+            ]
+          },
+          {
+            "name": "address_width_bits",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "enum": [
+              16,
+              32,
+              64,
+              128
+            ]
+          },
+          {
+            "name": "endianness",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "enum": [
+              "little",
+              "big"
+            ]
+          },
+          {
+            "name": "memory_budget_bytes",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "minimum": 1
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.assyy"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.utila",
+      "selector": "UTILA",
+      "display_name": "UTILA",
+      "version": "1.0.0",
+      "invocation_phrase": "Задействовав фреймворк UTILA",
+      "stage": "capability_resolution",
+      "inputs": [
+        "target.capabilities",
+        "typed.operation"
+      ],
+      "output": "intrinsic.plan",
+      "responsibility": "Resolve typed utility and intrinsic capabilities from a declared target catalogue.",
+      "effects": [
+        "declarative_analysis_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "operation_ids",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "string",
+              "min_items": 1
+            }
+          },
+          {
+            "name": "required_features",
+            "type": "array",
+            "required": false,
+            "default": [],
+            "constraints": {
+              "items": "string"
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.assyy"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.cons",
+      "selector": "CONS",
+      "display_name": "CONS",
+      "version": "1.0.0",
+      "invocation_phrase": "Осуществив применение фреймворк CONS",
+      "stage": "validation",
+      "inputs": [
+        "typed.graph",
+        "constraints"
+      ],
+      "output": "validation.report",
+      "responsibility": "Check types, ranges, alignment, overflow, ownership and invariants.",
+      "effects": [
+        "static_validation_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "invariants",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "typed.constraint",
+              "min_items": 1
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.pons",
+      "selector": "PONS",
+      "display_name": "PONS",
+      "version": "1.0.0",
+      "invocation_phrase": "Прибегнув к фреймворк PONS",
+      "stage": "planning",
+      "inputs": [
+        "validation.report",
+        "framework.dependencies"
+      ],
+      "output": "phase.dag",
+      "responsibility": "Build a deterministic phase and dependency DAG.",
+      "effects": [
+        "declarative_planning_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "max_nodes",
+            "type": "integer",
+            "required": false,
+            "default": 4096,
+            "constraints": {
+              "minimum": 1
+            }
+          },
+          {
+            "name": "ordering",
+            "type": "string",
+            "required": false,
+            "default": "declaration",
+            "enum": [
+              "declaration",
+              "stable_id"
+            ]
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.cons"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.zhoiu",
+      "selector": "ZHOIU",
+      "display_name": "ZHOIU",
+      "version": "1.0.0",
+      "invocation_phrase": "Использовавши фреймворк ZHOIU",
+      "stage": "abstract_lowering",
+      "inputs": [
+        "phase.dag",
+        "target.isa"
+      ],
+      "output": "abstract.opcode.graph",
+      "responsibility": "Lower typed operations to an abstract target-independent machine-operation graph.",
+      "effects": [
+        "abstract_lowering_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "opcode_profile",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "min_length": 1,
+              "max_length": 128
+            }
+          },
+          {
+            "name": "preserve_source_spans",
+            "type": "boolean",
+            "required": false,
+            "default": true
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.pons",
+        "pytyliki.machine.core.utila"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.ulele",
+      "selector": "ULELE",
+      "display_name": "ULELE",
+      "version": "1.0.0",
+      "invocation_phrase": "Эксплуатировав фреймворк ULELE",
+      "stage": "parallel_plan",
+      "inputs": [
+        "data.shape",
+        "target.vector_features"
+      ],
+      "output": "parallelization.plan",
+      "responsibility": "Propose bounded scalar, vector and batch parallelization based on explicit shapes and ISA evidence.",
+      "effects": [
+        "declarative_planning_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "mode",
+            "type": "string",
+            "required": false,
+            "default": "auto",
+            "enum": [
+              "auto",
+              "scalar",
+              "vector",
+              "batch"
+            ]
+          },
+          {
+            "name": "max_lanes",
+            "type": "integer",
+            "required": false,
+            "default": 1,
+            "constraints": {
+              "minimum": 1,
+              "maximum": "target.vector_lanes"
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.assyy",
+        "pytyliki.machine.core.emb"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.coneki",
+      "selector": "CONEKI",
+      "display_name": "CONEKI",
+      "version": "1.0.0",
+      "invocation_phrase": "Употребив фреймворк CONEKI",
+      "stage": "operand_assignment",
+      "inputs": [
+        "abstract.opcode.graph",
+        "register.classes"
+      ],
+      "output": "operand.assignment",
+      "responsibility": "Assign abstract operands to declared register classes and track clobbers and constraints.",
+      "effects": [
+        "abstract_allocation_plan_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "register_class_profile",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "reserved_registers",
+            "type": "array",
+            "required": false,
+            "default": [],
+            "constraints": {
+              "items": "register_id"
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.zhoiu",
+        "pytyliki.machine.core.assyy"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.cocombur",
+      "selector": "COCOMBUR",
+      "display_name": "COCOMBUR",
+      "version": "1.0.0",
+      "invocation_phrase": "Применив на практике фреймворк COCOMBUR",
+      "stage": "composition",
+      "inputs": [
+        "framework.graphs"
+      ],
+      "output": "composite.graph",
+      "responsibility": "Compose compatible framework graphs into a typed composite graph.",
+      "effects": [
+        "declarative_composition_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "composition_mode",
+            "type": "string",
+            "required": false,
+            "default": "graph",
+            "enum": [
+              "serial",
+              "parallel",
+              "graph"
+            ]
+          },
+          {
+            "name": "conflict_policy",
+            "type": "string",
+            "required": false,
+            "default": "reject",
+            "enum": [
+              "reject"
+            ]
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.cocone",
+      "selector": "COCONE",
+      "display_name": "COCONE",
+      "version": "1.0.0",
+      "invocation_phrase": "Внедрив фреймворк COCONE",
+      "stage": "canonicalization",
+      "inputs": [
+        "composite.graph"
+      ],
+      "output": "canonical.graph",
+      "responsibility": "Canonicalize equivalent nodes and normalize ordering; remove only proven-safe duplicates.",
+      "effects": [
+        "static_normalization_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "canonical_order",
+            "type": "string",
+            "required": false,
+            "default": "stable_id",
+            "enum": [
+              "stable_id",
+              "source_order"
+            ]
+          },
+          {
+            "name": "deduplicate_equivalent_nodes",
+            "type": "boolean",
+            "required": false,
+            "default": false
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.cocombur"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.cococici",
+      "selector": "COCOCICI",
+      "display_name": "COCOCICI",
+      "version": "1.0.0",
+      "invocation_phrase": "Интегрировав фреймворк COCOCICI",
+      "stage": "interop_mapping",
+      "inputs": [
+        "canonical.graph",
+        "abi.schema"
+      ],
+      "output": "interop.map",
+      "responsibility": "Map typed graph boundaries to a declared ABI or schema without loading a library.",
+      "effects": [
+        "declarative_mapping_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "abi_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "abi_major",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "minimum": 1
+            }
+          },
+          {
+            "name": "allow_optional_fields",
+            "type": "boolean",
+            "required": false,
+            "default": false
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.cocone"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.clone-eposh",
+      "selector": "Clone Eposh",
+      "display_name": "Clone Eposh",
+      "version": "1.0.0",
+      "invocation_phrase": "Активировав фреймворк Clone Eposh",
+      "stage": "snapshot_replay",
+      "inputs": [
+        "ir.graph",
+        "artifact.metadata"
+      ],
+      "output": "snapshot.manifest",
+      "responsibility": "Capture immutable IR and metadata snapshots and produce deterministic replay descriptions.",
+      "effects": [
+        "immutable_data_snapshot_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "source_artifact_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "include_source_map",
+            "type": "boolean",
+            "required": false,
+            "default": true
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.clone-epoh",
+      "selector": "Clone Epoh",
+      "display_name": "Clone Epoh",
+      "version": "1.0.0",
+      "invocation_phrase": "Приведя в действие фреймворк Clone Epoh",
+      "stage": "specialization",
+      "inputs": [
+        "framework.template",
+        "typed.parameters"
+      ],
+      "output": "derived.framework",
+      "responsibility": "Derive an immutable specialized framework from a template and typed parameters while preserving lineage.",
+      "effects": [
+        "declarative_derivation_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "template_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "specialization_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "arguments",
+            "type": "object",
+            "required": true,
+            "default": null
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.identity-1",
+      "selector": "1",
+      "display_name": "1",
+      "version": "1.0.0",
+      "invocation_phrase": "Обратившись к фреймворк 1",
+      "stage": "identity",
+      "inputs": [
+        "T"
+      ],
+      "output": "T",
+      "responsibility": "Identity transform that preserves input type and value without mutation.",
+      "effects": [
+        "none"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.symbol-router-3a3a3b",
+      "selector": "::;",
+      "display_name": "::;",
+      "version": "1.0.0",
+      "invocation_phrase": "Привлекая фреймворк ::;",
+      "stage": "symbol_routing",
+      "inputs": [
+        "namespace",
+        "symbol.path"
+      ],
+      "output": "symbol.route",
+      "responsibility": "Parse and resolve namespace, scope and symbol-route boundaries.",
+      "effects": [
+        "syntax_routing_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "namespace",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "symbol_path",
+            "type": "string",
+            "required": true,
+            "default": null
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.paren-uben",
+      "selector": "(uben)",
+      "display_name": "(uben)",
+      "version": "1.0.0",
+      "invocation_phrase": "Подключив фреймворк (uben)",
+      "stage": "memory_contract",
+      "inputs": [
+        "region.declarations",
+        "object.graph"
+      ],
+      "output": "memory.region.contract",
+      "responsibility": "Model bounded memory regions, ownership, lifetime and permitted access classes.",
+      "effects": [
+        "declarative_memory_contract_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "region_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "capacity_bytes",
+            "type": "integer",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "minimum": 1
+            }
+          },
+          {
+            "name": "access",
+            "type": "string",
+            "required": false,
+            "default": "read_only",
+            "enum": [
+              "read_only",
+              "read_write"
+            ]
+          },
+          {
+            "name": "lifetime",
+            "type": "string",
+            "required": true,
+            "default": null
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.emb"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.kalesa",
+      "selector": "Kalesa",
+      "display_name": "Kalesa",
+      "version": "1.0.0",
+      "invocation_phrase": "Использовав в работе фреймворк Kalesa",
+      "stage": "lifecycle_validation",
+      "inputs": [
+        "lifecycle.states",
+        "admission.policy"
+      ],
+      "output": "lifecycle.plan",
+      "responsibility": "Validate lifecycle transitions and admission gates for boot, idle, active, degraded and halted states.",
+      "effects": [
+        "static_state_validation_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "initial_state",
+            "type": "string",
+            "required": true,
+            "default": null,
+            "enum": [
+              "boot",
+              "idle",
+              "active",
+              "degraded",
+              "halted"
+            ]
+          },
+          {
+            "name": "allowed_transitions",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "lifecycle.transition",
+              "min_items": 1
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.emb"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.kateeehan",
+      "selector": "Kateeehan",
+      "display_name": "Kateeehan",
+      "version": "1.0.0",
+      "invocation_phrase": "Взяв за основу фреймворк Kateeehan",
+      "stage": "template_expansion",
+      "inputs": [
+        "typed.template",
+        "typed.parameters"
+      ],
+      "output": "template.expansion",
+      "responsibility": "Expand typed parameterized templates under explicit recursion and expansion budgets.",
+      "effects": [
+        "bounded_declarative_expansion_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "template_id",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "arguments",
+            "type": "object",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "max_expansion_nodes",
+            "type": "integer",
+            "required": false,
+            "default": 1024,
+            "constraints": {
+              "minimum": 1
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.ka",
+      "selector": "Ka",
+      "display_name": "Ka",
+      "version": "1.0.0",
+      "invocation_phrase": "Опираясь на фреймворк Ka",
+      "stage": "primitive_operations",
+      "inputs": [
+        "typed.scalar.operations",
+        "target.operation_catalogue"
+      ],
+      "output": "primitive.op.graph",
+      "responsibility": "Represent atomic typed machine primitives and target operation requirements.",
+      "effects": [
+        "abstract_primitive_description_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "primitive_ids",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "primitive.id",
+              "min_items": 1
+            }
+          },
+          {
+            "name": "target_profile_id",
+            "type": "string",
+            "required": false,
+            "default": null
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.assyy"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    },
+    {
+      "id": "pytyliki.machine.core.pa",
+      "selector": "Pa",
+      "display_name": "Pa",
+      "version": "1.0.0",
+      "invocation_phrase": "Воспользовавшись средствами фреймворк Pa",
+      "stage": "data_layout",
+      "inputs": [
+        "array.shape",
+        "element.type",
+        "layout.constraints"
+      ],
+      "output": "data.layout.plan",
+      "responsibility": "Derive array and record layout plans with explicit stride, alignment, padding and element type.",
+      "effects": [
+        "declarative_layout_only"
+      ],
+      "status": "planned",
+      "parameter_schema": {
+        "schema": "pytyliki.framework-parameters.v1",
+        "fields": [
+          {
+            "name": "element_type",
+            "type": "string",
+            "required": true,
+            "default": null
+          },
+          {
+            "name": "shape",
+            "type": "array",
+            "required": true,
+            "default": null,
+            "constraints": {
+              "items": "positive_integer",
+              "min_items": 1
+            }
+          },
+          {
+            "name": "alignment_bytes",
+            "type": "integer",
+            "required": false,
+            "default": 1,
+            "constraints": {
+              "minimum": 1,
+              "power_of_two": true
+            }
+          }
+        ],
+        "allow_unknown_fields": false
+      },
+      "dependencies": [
+        "pytyliki.machine.core.emb"
+      ],
+      "deterministic": true,
+      "resource_limits": [
+        "session.memory_bytes",
+        "session.processing_time",
+        "session.source_bytes",
+        "session.ast_nodes"
+      ],
+      "diagnostics": [
+        "unknown_parameter",
+        "invalid_parameter",
+        "missing_input",
+        "incompatible_type",
+        "missing_dependency",
+        "resource_limit"
+      ]
+    }
+  ]
+}

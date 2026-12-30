@@ -1,0 +1,133 @@
+{
+  "schema": "project-atlas.v1",
+  "version": 1,
+  "repository": {
+    "name": "Kungen",
+    "full_name": "Ivan-VHS/Kungen",
+    "kind": "Karate learning and handbook system",
+    "subtitle": "Method · Curriculum · Practice · Reflection"
+  },
+  "summary": "Kungen joins a documented learning method, curriculum, technique references and an offline handbook. Its map separates the authored school methodology from sourced terminology and safety guidance.",
+  "flow": [
+    {
+      "label": "Orient",
+      "detail": "Set intention, learning context, distance and safety conditions."
+    },
+    {
+      "label": "Kihon",
+      "detail": "Build technical clarity through individual fundamental movements."
+    },
+    {
+      "label": "Kata",
+      "detail": "Connect principles into repeatable forms."
+    },
+    {
+      "label": "Bunkai",
+      "detail": "Study meaning and possible applications without claiming one exclusive interpretation."
+    },
+    {
+      "label": "Kumite",
+      "detail": "Test distance, rhythm and control in agreed partner practice."
+    },
+    {
+      "label": "Reflect",
+      "detail": "Return to readiness, review movement quality and define the next learning step."
+    }
+  ],
+  "modules": [
+    {
+      "id": "method",
+      "title": "Core methodology",
+      "layer": "Method",
+      "description": "The author's central principles: necessity, precision, reversibility and completion.",
+      "path": "docs/method/core-methodology.md"
+    },
+    {
+      "id": "curriculum",
+      "title": "Learning map",
+      "layer": "Curriculum",
+      "description": "A structured study path with connected subject areas.",
+      "path": "docs/curriculum/learning-map.md"
+    },
+    {
+      "id": "techniques",
+      "title": "Technique and movement references",
+      "layer": "Knowledge library",
+      "description": "Kihon, kata, bunkai, kumite and movement-study material.",
+      "path": "README.md"
+    },
+    {
+      "id": "safety",
+      "title": "Safeguarding and practice safety",
+      "layer": "Safety",
+      "description": "Distinguish solo study, supervised partner work and higher-risk training.",
+      "path": "docs/safety/safeguarding.md"
+    },
+    {
+      "id": "handbook",
+      "title": "Offline handbook",
+      "layer": "Publishing",
+      "description": "Build a portable handbook from the source library.",
+      "path": "README.md"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Project overview",
+      "path": "README.md",
+      "kind": "overview",
+      "note": "Purpose, curriculum areas, handbook build and scope disclaimer."
+    },
+    {
+      "label": "Core methodology",
+      "path": "docs/method/core-methodology.md",
+      "kind": "method",
+      "note": "The author's central method and learning principles."
+    },
+    {
+      "label": "Learning map",
+      "path": "docs/curriculum/learning-map.md",
+      "kind": "curriculum",
+      "note": "Curriculum and study sequence."
+    },
+    {
+      "label": "Training safety",
+      "path": "docs/safety/safeguarding.md",
+      "kind": "safety",
+      "note": "Practice safety and safeguarding guidance."
+    }
+  ],
+  "verification": [
+    {
+      "label": "Install handbook requirements",
+      "command": "python -m pip install -r requirements.txt",
+      "scope": "Installs the documented offline-handbook dependencies."
+    },
+    {
+      "label": "Build offline handbook",
+      "command": "python tools/build_offline.py",
+      "scope": "Builds the offline output under dist/offline."
+    }
+  ],
+  "boundaries": [
+    {
+      "title": "Authored method is labelled honestly",
+      "detail": "Original formulas and school models are not presented as ancient Japanese sayings or as a separately authenticated historical lineage."
+    },
+    {
+      "title": "Not a certification authority",
+      "detail": "Kungen is a personal learning and reference system, not an official federation or certification authority."
+    },
+    {
+      "title": "Partner practice needs appropriate oversight",
+      "detail": "Partner-dependent and higher-risk practice requires suitable instruction and supervision."
+    }
+  ],
+  "ecosystem": [
+    {
+      "name": "DAK",
+      "full_name": "Ivan-VHS/DAK",
+      "role": "Kungen remains separately maintained and is excluded from the DAK source portfolio."
+    }
+  ]
+}

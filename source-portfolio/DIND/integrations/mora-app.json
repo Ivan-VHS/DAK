@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "dind",
+  "name": "DIND",
+  "summary": "Video and animation studio",
+  "description": "Local-first timeline editor and production workspace for Duck/Mora.",
+  "category": "video",
+  "accent": "#FFD600",
+  "capabilities": [
+    "Video timeline",
+    "Frame-based animation",
+    "Media ingest",
+    "Project interchange",
+    "Preview export"
+  ],
+  "entrypoint": {
+    "kind": "python",
+    "path": "tools/launch.py",
+    "platforms": [
+      "windows",
+      "linux",
+      "macos"
+    ],
+    "requires": [
+      "Python 3.10+"
+    ]
+  },
+  "integration": {
+    "theme_environment": "MORA_THEME_MODE",
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "window_mode": "shell",
+    "local_only": true
+  }
+}

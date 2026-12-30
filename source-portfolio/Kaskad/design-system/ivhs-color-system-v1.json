@@ -1,0 +1,224 @@
+{
+  "schema_version": "1.1.0",
+  "system": "UTKA UI 2027 — Noir / Chalk / Signal Yellow",
+  "palette": [
+    {
+      "number": 1,
+      "name": "Obsidian Black",
+      "hex": "#050505",
+      "group": "anchor-dark",
+      "role": "deepest-ink"
+    },
+    {
+      "number": 2,
+      "name": "Carbon Surface",
+      "hex": "#141414",
+      "group": "anchor-dark",
+      "role": "base-dark-surface"
+    },
+    {
+      "number": 3,
+      "name": "Matte Graphite",
+      "hex": "#1F1F1F",
+      "group": "anchor-dark",
+      "role": "raised-surface"
+    },
+    {
+      "number": 4,
+      "name": "Graphite Active",
+      "hex": "#2E2E2E",
+      "group": "anchor-dark",
+      "role": "active-surface"
+    },
+    {
+      "number": 5,
+      "name": "Graphite Border",
+      "hex": "#3A3A3A",
+      "group": "anchor-dark",
+      "role": "strong-border"
+    },
+    {
+      "number": 6,
+      "name": "Soft Chalk Metadata",
+      "hex": "#B8B8B8",
+      "group": "light",
+      "role": "muted-on-dark"
+    },
+    {
+      "number": 7,
+      "name": "Signal Yellow",
+      "hex": "#FFD600",
+      "group": "yellow",
+      "role": "primary-accent"
+    },
+    {
+      "number": 8,
+      "name": "Soft Signal",
+      "hex": "#FFE66E",
+      "group": "yellow",
+      "role": "hover-focus"
+    },
+    {
+      "number": 9,
+      "name": "Muted Amber",
+      "hex": "#E3C36A",
+      "group": "yellow",
+      "role": "warning-accent"
+    },
+    {
+      "number": 10,
+      "name": "Warm Ochre",
+      "hex": "#D6B85D",
+      "group": "yellow",
+      "role": "secondary-accent"
+    },
+    {
+      "number": 11,
+      "name": "Deep Ochre",
+      "hex": "#92732A",
+      "group": "yellow",
+      "role": "deep-accent"
+    },
+    {
+      "number": 12,
+      "name": "Soft Selection",
+      "hex": "#F4E28A",
+      "group": "yellow",
+      "role": "selection-surface"
+    },
+    {
+      "number": 13,
+      "name": "Pure Chalk",
+      "hex": "#FFFFFF",
+      "group": "light",
+      "role": "light-surface-and-text-on-dark"
+    },
+    {
+      "number": 14,
+      "name": "Warm Paper",
+      "hex": "#F6F5F2",
+      "group": "light",
+      "role": "light-page"
+    },
+    {
+      "number": 15,
+      "name": "Alabaster Card",
+      "hex": "#EEEDE9",
+      "group": "light",
+      "role": "light-card"
+    },
+    {
+      "number": 16,
+      "name": "Warm Divider",
+      "hex": "#E4E4E4",
+      "group": "light",
+      "role": "light-divider"
+    },
+    {
+      "number": 17,
+      "name": "Paper Border",
+      "hex": "#D0CFCA",
+      "group": "light",
+      "role": "light-border"
+    },
+    {
+      "number": 18,
+      "name": "Obsidian Ink",
+      "hex": "#050505",
+      "group": "technical",
+      "role": "deepest-ink"
+    },
+    {
+      "number": 19,
+      "name": "Antique Ochre",
+      "hex": "#9A7424",
+      "group": "technical",
+      "role": "secondary-chart-accent"
+    },
+    {
+      "number": 20,
+      "name": "Paper White",
+      "hex": "#FFFFFF",
+      "group": "technical",
+      "role": "soft-light-surface"
+    },
+    {
+      "number": 21,
+      "name": "Graphite Haze",
+      "hex": "#3A3A3A",
+      "group": "technical",
+      "role": "dark-divider"
+    },
+    {
+      "number": 22,
+      "name": "Warm Alabaster",
+      "hex": "#F6F5F2",
+      "group": "technical",
+      "role": "soft-light-page"
+    }
+  ],
+  "semantic": {
+    "dark": {
+      "page": "#050505",
+      "surface": "#141414",
+      "surfaceRaised": "#1F1F1F",
+      "surfaceActive": "#2E2E2E",
+      "text": "#FFFFFF",
+      "textSecondary": "#E4E4E4",
+      "textMuted": "#B8B8B8",
+      "border": "#3A3A3A",
+      "accent": "#FFD600",
+      "accentHover": "#FFE66E",
+      "accentSignal": "#FFD600",
+      "warning": "#E3C36A",
+      "warningText": "#080808",
+      "selection": "#514400",
+      "selectionBorder": "#FFD600",
+      "input": "#141414",
+      "focus": "#FFD600"
+    },
+    "light": {
+      "page": "#F6F5F2",
+      "surface": "#FFFFFF",
+      "surfaceRaised": "#EEEDE9",
+      "surfaceActive": "#F4E28A",
+      "text": "#080808",
+      "textSecondary": "#303030",
+      "textMuted": "#555555",
+      "border": "#D0CFCA",
+      "accent": "#D6A900",
+      "accentHover": "#F0C900",
+      "accentSignal": "#D6A900",
+      "warning": "#D6B85D",
+      "warningText": "#080808",
+      "selection": "#F4E28A",
+      "selectionBorder": "#92732A",
+      "input": "#FFFFFF",
+      "focus": "#080808"
+    }
+  },
+  "usage": {
+    "composition": {
+      "darkSurfaces": "55-65%",
+      "neutralRaisedSurfaces": "27-37%",
+      "signalYellowAccents": "3-8%"
+    },
+    "chartSequence": [
+      "#FFD600",
+      "#E3C36A",
+      "#9A7424",
+      "#8D8D8D",
+      "#3A3A3A",
+      "#E4E4E4"
+    ],
+    "rules": [
+      "Use #FFD600 for primary actions, focus and selected state; avoid it in long body copy.",
+      "Use #080808 text on yellow action surfaces.",
+      "Use #F6F5F2 and #EEEDE9 for warm light surfaces; use #050505 and #141414 for dark shell structure.",
+      "Keep metadata readable; prefer #B8B8B8 on dark and #555555 on light surfaces.",
+      "Status meaning must also be conveyed by text, icon, shape or pattern, never color alone.",
+      "Do not recolor measured audio waveforms, scientific plots or user-provided media as brand chrome.",
+      "Keep status palettes semantic and muted; decorative neon hues are not part of the shell system."
+    ]
+  }
+}

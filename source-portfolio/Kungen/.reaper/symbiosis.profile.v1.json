@@ -1,0 +1,70 @@
+{
+  "schema": "ivan-vhs.repo-lang-symbiosis.profile.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "kungen",
+    "full_name": "Ivan-VHS/Kungen",
+    "project_name": "KUNGEN"
+  },
+  "role": "Okinawan New-School Shotokan methodology, school and digital textbook",
+  "language_surfaces": [
+    {
+      "name": "KUNGEN method records",
+      "kind": "domain-language",
+      "maturity": "implemented",
+      "role": "Structured curriculum, technique and lesson terminology"
+    },
+    {
+      "name": "Markdown / JSON",
+      "kind": "documentation-format",
+      "maturity": "implemented",
+      "role": "Doctrine, learning modules and structured references"
+    }
+  ],
+  "domain": {
+    "id": "kungen-karate-methodology",
+    "summary": "Authorial curriculum with an explicit separation of historical sources and school-specific synthesis."
+  },
+  "language_to_repository": {
+    "status": "implemented",
+    "contracts": [
+      {
+        "id": "kungen.core-method.v1",
+        "summary": "Preserve the declared roles and hierarchy of Kihon, Kata, Kumite and Feathers in methodology records.",
+        "binding": "methodology-records",
+        "maturity": "implemented",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "repository_to_language": {
+    "status": "specified_only",
+    "target_surfaces": [
+      "Reaper KnowledgeIR"
+    ],
+    "exports": [
+      {
+        "id": "repo.kungen.method-record",
+        "summary": "Expose curriculum and lesson references as evidence-backed knowledge records; no executable combat runtime is introduced.",
+        "binding": "knowledge-record",
+        "maturity": "specified_only",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "task_evolution": {
+    "mode": "proposal-first",
+    "live_grammar_mutation": false,
+    "apply_stage": "reviewed-build-time",
+    "required_evidence": [
+      "base_revision",
+      "patch_sha256",
+      "conformance_test_ids",
+      "review_evidence_id"
+    ]
+  }
+}

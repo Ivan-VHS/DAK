@@ -1,0 +1,890 @@
+{
+  "schema_version": "1.0.0",
+  "system_id": "KFW",
+  "system_name": "Kaskad Frame–Work Mathematics",
+  "specification_version": "0.1.0",
+  "status": "proposed_formal_research_model",
+  "independent_from_k3": true,
+  "foundation": {
+    "logic": "classical_first_order_logic",
+    "set_theory": "explicit_set_universe",
+    "frame_model": "finite_typed_directed_multigraph_with_finite_typed_ports",
+    "work_model": "labelled_transition_system",
+    "workframe_model": "typed_graph_morphism_binding_work_to_frame",
+    "composition": "typed_disjoint_union_and_interface_gluing_when_constraints_are_compatible",
+    "hierarchy": "explicit_rank_or_well_foundedness_condition",
+    "resource_policy": "finite_budget_for_each_executable_work; abstract infinite transition systems require an explicit mathematical declaration"
+  },
+  "source_vocabulary": {
+    "origin": "user-supplied 20 rows of three terms each",
+    "rows": [
+      [
+        "фрейм",
+        "фреймпакет",
+        "фреймворк-среда"
+      ],
+      [
+        "ворк",
+        "фреймконтур",
+        "воркфрейм-ядро"
+      ],
+      [
+        "фреймворк",
+        "фреймструктура",
+        "воркфрейм-сетка"
+      ],
+      [
+        "воркфрейм",
+        "ворклайн",
+        "воркфрейм-поток"
+      ],
+      [
+        "мегафрейм",
+        "воркпоток",
+        "воркфрейм-цепь"
+      ],
+      [
+        "мультифрейм",
+        "воркцепь",
+        "воркфрейм-слой"
+      ],
+      [
+        "метафрейм",
+        "ворксетка",
+        "воркфрейм-модуль"
+      ],
+      [
+        "гиперфрейм",
+        "воркядро",
+        "воркфрейм-система"
+      ],
+      [
+        "суперфрейм",
+        "воркслой",
+        "воркфрейм-среда"
+      ],
+      [
+        "ультрафрейм",
+        "воркузел",
+        "фреймворкинг"
+      ],
+      [
+        "фреймлайн",
+        "воркблок",
+        "воркфрейминг"
+      ],
+      [
+        "фреймпоток",
+        "воркпакет",
+        "метафреймворк"
+      ],
+      [
+        "фреймцепь",
+        "воркконтур",
+        "гиперфреймворк"
+      ],
+      [
+        "фреймсетка",
+        "воркструктура",
+        "мультифреймворк"
+      ],
+      [
+        "фреймядро",
+        "фреймворк-ядро",
+        "суперфреймворк"
+      ],
+      [
+        "фреймслой",
+        "фреймворк-сетка",
+        "трансфрейм"
+      ],
+      [
+        "фреймузел",
+        "фреймворк-поток",
+        "интерфрейм"
+      ],
+      [
+        "фреймблок",
+        "фреймворк-цепь",
+        "кроссфрейм"
+      ],
+      [
+        "фреймпакет",
+        "фреймворк-слой",
+        "фреймолинк"
+      ],
+      [
+        "фреймоматрица",
+        "фреймворк-модуль",
+        "воркосистема"
+      ]
+    ],
+    "token_occurrences": 60,
+    "unique_term_count": 59,
+    "duplicate_counts": [
+      {
+        "surface": "фреймпакет",
+        "occurrences": 2
+      }
+    ]
+  },
+  "terms": [
+    {
+      "id": "kfw-term-frame",
+      "surface": "фрейм",
+      "english": "frame",
+      "category": "frame",
+      "definition_ref": "§2.2",
+      "definition": "Типизированный конечный граф с портами, границей и локальными ограничениями."
+    },
+    {
+      "id": "kfw-term-frame-packet",
+      "surface": "фреймпакет",
+      "english": "frame packet",
+      "category": "frame",
+      "definition_ref": "§10",
+      "definition": "Конечное индексированное семейство фреймов с отношением сборки."
+    },
+    {
+      "id": "kfw-term-framework-environment",
+      "surface": "фреймворк-среда",
+      "english": "framework environment",
+      "category": "framework",
+      "definition_ref": "§2.7",
+      "definition": "Сигнатура, правила, семантика, ограничения и ресурсный бюджет."
+    },
+    {
+      "id": "kfw-term-work",
+      "surface": "ворк",
+      "english": "work",
+      "category": "work",
+      "definition_ref": "§2.5",
+      "definition": "Помеченная система переходов между состояниями."
+    },
+    {
+      "id": "kfw-term-frame-contour",
+      "surface": "фреймконтур",
+      "english": "frame contour",
+      "category": "frame",
+      "definition_ref": "§2.3",
+      "definition": "Разрез выбранного подмножества узлов и связанные внешние порты."
+    },
+    {
+      "id": "kfw-term-workframe-core",
+      "surface": "воркфрейм-ядро",
+      "english": "workframe core",
+      "category": "workframe",
+      "definition_ref": "§2.6",
+      "definition": "Согласованная пара структурного и процессного ядер с сохранением инвариантов."
+    },
+    {
+      "id": "kfw-term-framework",
+      "surface": "фреймворк",
+      "english": "framework",
+      "category": "framework",
+      "definition_ref": "§2.7",
+      "definition": "Среда, категория допустимых фреймов, воркфреймы и правила композиции."
+    },
+    {
+      "id": "kfw-term-frame-structure",
+      "surface": "фреймструктура",
+      "english": "frame structure",
+      "category": "frame",
+      "definition_ref": "§2.3",
+      "definition": "Внутренний типизированный ориентированный мультиграф фрейма."
+    },
+    {
+      "id": "kfw-term-workframe-grid",
+      "surface": "воркфрейм-сетка",
+      "english": "workframe grid",
+      "category": "workframe",
+      "definition_ref": "§8.2",
+      "definition": "Многомерная индексированная сетка воркфреймов."
+    },
+    {
+      "id": "kfw-term-workframe",
+      "surface": "воркфрейм",
+      "english": "workframe",
+      "category": "workframe",
+      "definition_ref": "§2.6",
+      "definition": "Тройка фрейм, ворк и типосохраняющее отображение между ними с контрактами."
+    },
+    {
+      "id": "kfw-term-work-line",
+      "surface": "ворклайн",
+      "english": "work line",
+      "category": "work",
+      "definition_ref": "§6",
+      "definition": "Конечная линейная трасса переходов ворка."
+    },
+    {
+      "id": "kfw-term-workframe-stream",
+      "surface": "воркфрейм-поток",
+      "english": "workframe stream",
+      "category": "workframe",
+      "definition_ref": "§6",
+      "definition": "Траектория состояний и переходов связанного воркфрейма."
+    },
+    {
+      "id": "kfw-term-megaframe",
+      "surface": "мегафрейм",
+      "english": "megaframe",
+      "category": "hierarchy",
+      "definition_ref": "§7",
+      "definition": "Фрейм, достигающий объявленного порога размера по указанной мере."
+    },
+    {
+      "id": "kfw-term-work-stream",
+      "surface": "воркпоток",
+      "english": "work stream",
+      "category": "work",
+      "definition_ref": "§6; §8.1",
+      "definition": "Конечная или бесконечная индексированная трасса ворка."
+    },
+    {
+      "id": "kfw-term-workframe-chain",
+      "surface": "воркфрейм-цепь",
+      "english": "workframe chain",
+      "category": "workframe",
+      "definition_ref": "§6",
+      "definition": "Цепь воркфреймов с согласованными соседними интерфейсами."
+    },
+    {
+      "id": "kfw-term-multiframe",
+      "surface": "мультифрейм",
+      "english": "multiframe",
+      "category": "hierarchy",
+      "definition_ref": "§7",
+      "definition": "Индексированное семейство не менее чем из двух фреймов."
+    },
+    {
+      "id": "kfw-term-work-chain",
+      "surface": "воркцепь",
+      "english": "work chain",
+      "category": "work",
+      "definition_ref": "§6; §8.1",
+      "definition": "Частично упорядоченное семейство связанных ворков или блоков."
+    },
+    {
+      "id": "kfw-term-workframe-layer",
+      "surface": "воркфрейм-слой",
+      "english": "workframe layer",
+      "category": "workframe",
+      "definition_ref": "§8.2",
+      "definition": "Класс воркфреймов, имеющих одинаковый объявленный ранг."
+    },
+    {
+      "id": "kfw-term-metaframe",
+      "surface": "метафрейм",
+      "english": "metaframe",
+      "category": "hierarchy",
+      "definition_ref": "§7",
+      "definition": "Фрейм, узлы или компоненты которого представляют целые фреймы."
+    },
+    {
+      "id": "kfw-term-work-grid",
+      "surface": "ворксетка",
+      "english": "work grid",
+      "category": "work",
+      "definition_ref": "§6; §8.1",
+      "definition": "Индексированная сетка ворков с явно заданной смежностью."
+    },
+    {
+      "id": "kfw-term-workframe-module",
+      "surface": "воркфрейм-модуль",
+      "english": "workframe module",
+      "category": "workframe",
+      "definition_ref": "§8.2",
+      "definition": "Инкапсулированная повторно используемая подсистема воркфреймов с контрактом."
+    },
+    {
+      "id": "kfw-term-hyperframe",
+      "surface": "гиперфрейм",
+      "english": "hyperframe",
+      "category": "hierarchy",
+      "definition_ref": "§7",
+      "definition": "Гиперграфовая структура над фреймами с отношениями произвольной конечной арности."
+    },
+    {
+      "id": "kfw-term-work-core",
+      "surface": "воркядро",
+      "english": "work core",
+      "category": "work",
+      "definition_ref": "§2.5; §8.1",
+      "definition": "Выделенная подсистема переходов, сохраняющая объявленные инварианты."
+    },
+    {
+      "id": "kfw-term-workframe-system",
+      "surface": "воркфрейм-система",
+      "english": "workframe system",
+      "category": "workframe",
+      "definition_ref": "§8.2",
+      "definition": "Интегрированная сеть воркфреймов с правилами координации и общим бюджетом."
+    },
+    {
+      "id": "kfw-term-superframe",
+      "surface": "суперфрейм",
+      "english": "superframe",
+      "category": "hierarchy",
+      "definition_ref": "§7",
+      "definition": "Интеграция совместимой семьи фреймов по интерфейсам, при необходимости как колимит."
+    },
+    {
+      "id": "kfw-term-work-layer",
+      "surface": "воркслой",
+      "english": "work layer",
+      "category": "work",
+      "definition_ref": "§6; §8.1",
+      "definition": "Множество действий одного ранга/уровня."
+    },
+    {
+      "id": "kfw-term-workframe-environment",
+      "surface": "воркфрейм-среда",
+      "english": "workframe environment",
+      "category": "workframe",
+      "definition_ref": "§2.6",
+      "definition": "Ограничение фреймворк-среды на класс воркфреймов."
+    },
+    {
+      "id": "kfw-term-ultraframe",
+      "surface": "ультрафрейм",
+      "english": "ultraframe",
+      "category": "hierarchy",
+      "definition_ref": "§7",
+      "definition": "Максимальный или предельный объект только в объявленной иерархии."
+    },
+    {
+      "id": "kfw-term-work-node",
+      "surface": "воркузел",
+      "english": "work node",
+      "category": "work",
+      "definition_ref": "§2.5",
+      "definition": "Типизированное состояние или событие ворка с явным указанием сорта."
+    },
+    {
+      "id": "kfw-term-frameworking",
+      "surface": "фреймворкинг",
+      "english": "frameworking",
+      "category": "process",
+      "definition_ref": "§9",
+      "definition": "Процедура построения, сборки и проверки фреймворка."
+    },
+    {
+      "id": "kfw-term-frame-line",
+      "surface": "фреймлайн",
+      "english": "frame line",
+      "category": "frame",
+      "definition_ref": "§6",
+      "definition": "Конечный линейный путь фреймовых состояний."
+    },
+    {
+      "id": "kfw-term-work-block",
+      "surface": "воркблок",
+      "english": "work block",
+      "category": "work",
+      "definition_ref": "§8.1",
+      "definition": "Ограниченный фрагмент переходов либо интервал трассы ворка с границей."
+    },
+    {
+      "id": "kfw-term-workframing",
+      "surface": "воркфрейминг",
+      "english": "workframing",
+      "category": "process",
+      "definition_ref": "§9",
+      "definition": "Процедура построения и проверки привязки ворка к фрейму."
+    },
+    {
+      "id": "kfw-term-frame-stream",
+      "surface": "фреймпоток",
+      "english": "frame stream",
+      "category": "frame",
+      "definition_ref": "§6",
+      "definition": "Индексированная последовательность фреймов с согласованными границами."
+    },
+    {
+      "id": "kfw-term-work-packet",
+      "surface": "воркпакет",
+      "english": "work packet",
+      "category": "work",
+      "definition_ref": "§8.1",
+      "definition": "Конечное семейство ворков с зависимостями и контрактами обмена."
+    },
+    {
+      "id": "kfw-term-metaframework",
+      "surface": "метафреймворк",
+      "english": "metaframework",
+      "category": "framework",
+      "definition_ref": "§7",
+      "definition": "Фреймворк, объектами которого выступают другие фреймворки."
+    },
+    {
+      "id": "kfw-term-frame-chain",
+      "surface": "фреймцепь",
+      "english": "frame chain",
+      "category": "frame",
+      "definition_ref": "§6",
+      "definition": "Цепь фреймов с морфизмами или включениями между соседними объектами."
+    },
+    {
+      "id": "kfw-term-work-contour",
+      "surface": "воркконтур",
+      "english": "work contour",
+      "category": "work",
+      "definition_ref": "§8.1",
+      "definition": "Разрез зависимостей между внутренними и внешними действиями процесса."
+    },
+    {
+      "id": "kfw-term-hyperframework",
+      "surface": "гиперфреймворк",
+      "english": "hyperframework",
+      "category": "framework",
+      "definition_ref": "§7",
+      "definition": "Фреймворк, связи которого организованы типизированным гиперграфом."
+    },
+    {
+      "id": "kfw-term-frame-grid",
+      "surface": "фреймсетка",
+      "english": "frame grid",
+      "category": "frame",
+      "definition_ref": "§6",
+      "definition": "Многомерная индексированная сетка фреймов с отношением смежности."
+    },
+    {
+      "id": "kfw-term-work-structure",
+      "surface": "воркструктура",
+      "english": "work structure",
+      "category": "work",
+      "definition_ref": "§2.5; §8.1",
+      "definition": "Типизированная система состояний, переходов, предусловий и зависимостей."
+    },
+    {
+      "id": "kfw-term-multiframework",
+      "surface": "мультифреймворк",
+      "english": "multiframework",
+      "category": "framework",
+      "definition_ref": "§7",
+      "definition": "Семейство фреймворков с явно заданными интерфейсами или мостами."
+    },
+    {
+      "id": "kfw-term-frame-core",
+      "surface": "фреймядро",
+      "english": "frame core",
+      "category": "frame",
+      "definition_ref": "§2.3",
+      "definition": "Выделенный подфрейм, сохраняющий конкретные инварианты и интерфейс."
+    },
+    {
+      "id": "kfw-term-framework-core",
+      "surface": "фреймворк-ядро",
+      "english": "framework core",
+      "category": "framework",
+      "definition_ref": "§2.7",
+      "definition": "Обязательная сигнатура, правила, семантика и ограничения фреймворка."
+    },
+    {
+      "id": "kfw-term-superframework",
+      "surface": "суперфреймворк",
+      "english": "superframework",
+      "category": "framework",
+      "definition_ref": "§7",
+      "definition": "Интеграция совместимых фреймворков в общую среду или колимит."
+    },
+    {
+      "id": "kfw-term-frame-layer",
+      "surface": "фреймслой",
+      "english": "frame layer",
+      "category": "frame",
+      "definition_ref": "§6",
+      "definition": "Класс узлов или компонентов фрейма одного ранга."
+    },
+    {
+      "id": "kfw-term-framework-grid",
+      "surface": "фреймворк-сетка",
+      "english": "framework grid",
+      "category": "framework",
+      "definition_ref": "§6",
+      "definition": "Индексированная сетка фреймворков или их объявленных модулей."
+    },
+    {
+      "id": "kfw-term-transframe",
+      "surface": "трансфрейм",
+      "english": "transframe",
+      "category": "relation",
+      "definition_ref": "§7",
+      "definition": "Типосохраняющее преобразование фрейма или явно типизированное отношение преобразования."
+    },
+    {
+      "id": "kfw-term-frame-node",
+      "surface": "фреймузел",
+      "english": "frame node",
+      "category": "frame",
+      "definition_ref": "§2.2",
+      "definition": "Типизированный узел фреймовой структуры."
+    },
+    {
+      "id": "kfw-term-framework-flow",
+      "surface": "фреймворк-поток",
+      "english": "framework flow",
+      "category": "framework",
+      "definition_ref": "§10",
+      "definition": "Индексированная трасса изменений или состояний фреймворка."
+    },
+    {
+      "id": "kfw-term-interframe",
+      "surface": "интерфрейм",
+      "english": "interframe",
+      "category": "relation",
+      "definition_ref": "§7",
+      "definition": "Отношение совместимости фреймов в одной объявленной среде."
+    },
+    {
+      "id": "kfw-term-frame-block",
+      "surface": "фреймблок",
+      "english": "frame block",
+      "category": "frame",
+      "definition_ref": "§6",
+      "definition": "Связный подфрейм с явной входной и выходной границей."
+    },
+    {
+      "id": "kfw-term-framework-chain",
+      "surface": "фреймворк-цепь",
+      "english": "framework chain",
+      "category": "framework",
+      "definition_ref": "§10",
+      "definition": "Цепь фреймворков, связанных морфизмами или адаптерами среды."
+    },
+    {
+      "id": "kfw-term-crossframe",
+      "surface": "кроссфрейм",
+      "english": "crossframe",
+      "category": "relation",
+      "definition_ref": "§7",
+      "definition": "Межсредовый мост с явным адаптером типов и проверкой сохраняемых свойств."
+    },
+    {
+      "id": "kfw-term-framework-layer",
+      "surface": "фреймворк-слой",
+      "english": "framework layer",
+      "category": "framework",
+      "definition_ref": "§10",
+      "definition": "Уровень иерархии фреймворков и подфреймворков."
+    },
+    {
+      "id": "kfw-term-frameolink",
+      "surface": "фреймолинк",
+      "english": "frameolink",
+      "category": "relation",
+      "definition_ref": "§2.4",
+      "definition": "Типосохраняющий морфизм или типизированная связь двух фреймов."
+    },
+    {
+      "id": "kfw-term-frame-matrix",
+      "surface": "фреймоматрица",
+      "english": "frame matrix",
+      "category": "frame",
+      "definition_ref": "§6",
+      "definition": "Прямоугольное индексированное семейство фреймов без унаследованных арифметических операций."
+    },
+    {
+      "id": "kfw-term-framework-module",
+      "surface": "фреймворк-модуль",
+      "english": "framework module",
+      "category": "framework",
+      "definition_ref": "§2.7",
+      "definition": "Закрытый подфреймворк с контрактом, входами, выходами и правилом подстановки."
+    },
+    {
+      "id": "kfw-term-work-system",
+      "surface": "воркосистема",
+      "english": "work system",
+      "category": "work",
+      "definition_ref": "§8.1",
+      "definition": "Интегрированная система ворков с координацией и ресурсными ограничениями."
+    }
+  ],
+  "axioms": [
+    {
+      "id": "KFW-A1",
+      "name": "Explicit signature",
+      "statement": "Every framework fixes its type and relation signature; sorts are never mixed implicitly."
+    },
+    {
+      "id": "KFW-A2",
+      "name": "Finite base frame",
+      "statement": "Base frames and their interfaces are finite; infinite variants are separate extensions."
+    },
+    {
+      "id": "KFW-A3",
+      "name": "Typed boundary",
+      "statement": "Every input and output port has a declared type and may be connected only by a compatible typed map."
+    },
+    {
+      "id": "KFW-A4",
+      "name": "Explicit dynamics",
+      "statement": "Every Work object declares states, action types, and a transition relation; determinism and termination are not assumed."
+    },
+    {
+      "id": "KFW-A5",
+      "name": "Correct binding",
+      "statement": "A WorkFrame requires a type-preserving binding map and explicit preconditions and postconditions."
+    },
+    {
+      "id": "KFW-A6",
+      "name": "Compositional closure",
+      "statement": "An admissible composition returns an object in the declared category; an incompatible composition is undefined."
+    },
+    {
+      "id": "KFW-A7",
+      "name": "Constraint locality",
+      "statement": "Component constraints persist under composition and combined compatibility is checked separately."
+    },
+    {
+      "id": "KFW-A8",
+      "name": "Declared hierarchy",
+      "statement": "Nested levels declare a rank or a well-foundedness condition whenever an argument depends on the absence of infinite descending nesting."
+    },
+    {
+      "id": "KFW-A9",
+      "name": "No universal frame",
+      "statement": "Mega-, super-, and ultraframes are relative to an explicit universe; no absolute universal frame is postulated."
+    },
+    {
+      "id": "KFW-A10",
+      "name": "Finite resource contract",
+      "statement": "Each executable Work declares a resource budget; an abstract mathematical process carries no execution guarantee."
+    }
+  ],
+  "operators": [
+    {
+      "id": "KFW-OP-PAR",
+      "name": "parallel_union",
+      "signature": "Frame × Frame ⇀ Frame",
+      "definition": "Typed disjoint union F ⊔ G; undefined if identifiers or global constraints conflict."
+    },
+    {
+      "id": "KFW-OP-GLUE",
+      "name": "interface_gluing",
+      "signature": "Frame × Frame × PortMap ⇀ Frame",
+      "definition": "Quotient of F ⊔ G by compatible output-to-input port identifications."
+    },
+    {
+      "id": "KFW-OP-WORK-COMPOSE",
+      "name": "work_composition",
+      "signature": "Work × Work ⇀ Work",
+      "definition": "Glue compatible terminal and initial states."
+    },
+    {
+      "id": "KFW-OP-BIND",
+      "name": "bind",
+      "signature": "Frame × Work × TypedGraphMap ⇀ WorkFrame",
+      "definition": "Bind a transition system to a frame through a type-preserving incidence map."
+    },
+    {
+      "id": "KFW-OP-NEST",
+      "name": "nest",
+      "signature": "Frame ⇀ MetaFrame",
+      "definition": "Represent a frame as a typed higher-level component while preserving its outer boundary."
+    },
+    {
+      "id": "KFW-OP-FLATTEN",
+      "name": "flatten",
+      "signature": "NestedFrame ⇀ Frame",
+      "definition": "Expand nested components according to an explicit provenance- and boundary-preserving policy."
+    },
+    {
+      "id": "KFW-OP-TRANSFORM",
+      "name": "transframe",
+      "signature": "Frame × Frame ⇀ Morphism",
+      "definition": "Typed structure-preserving transformation with declared invariants and preconditions."
+    }
+  ],
+  "laws": [
+    {
+      "id": "KFW-LAW-CAT",
+      "name": "Category laws",
+      "statement": "Typed frame morphisms have identities and associative composition."
+    },
+    {
+      "id": "KFW-LAW-PAR",
+      "name": "Symmetric monoidal parallel union",
+      "statement": "Parallel disjoint union is associative and symmetric up to canonical isomorphism, with the empty frame as unit."
+    },
+    {
+      "id": "KFW-LAW-GLUE",
+      "name": "Conditional associativity of gluing",
+      "statement": "Interface gluing is associative up to canonical isomorphism when the required pushouts exist and joint constraints remain satisfiable."
+    },
+    {
+      "id": "KFW-LAW-TRACE",
+      "name": "Trace concatenation",
+      "statement": "Compatible trace concatenation is associative on its partial domain and has the empty trace as local identity."
+    },
+    {
+      "id": "KFW-LAW-NEST",
+      "name": "Nest-flatten retraction",
+      "statement": "Flatten(Nest(F)) is isomorphic to F when nesting preserves all internal data and the declared external boundary."
+    },
+    {
+      "id": "KFW-LAW-LAYER",
+      "name": "Strict rank acyclicity",
+      "statement": "A finite dependency graph whose every edge strictly increases an integer rank is acyclic."
+    },
+    {
+      "id": "KFW-LAW-BIND",
+      "name": "Trace soundness",
+      "statement": "A typed incidence-preserving Work-to-Frame map sends every finite Work trace to a valid Frame path."
+    }
+  ],
+  "theorems": [
+    {
+      "id": "KFW-THM-001",
+      "name": "Category of typed frames",
+      "proof_status": "proof_sketch_in_specification",
+      "depends_on": [
+        "KFW-A1",
+        "KFW-A3",
+        "KFW-LAW-CAT"
+      ]
+    },
+    {
+      "id": "KFW-THM-002",
+      "name": "Associativity of compatible gluing",
+      "proof_status": "conditional_proof_sketch_in_specification",
+      "depends_on": [
+        "KFW-A3",
+        "KFW-A6",
+        "KFW-A7",
+        "KFW-LAW-GLUE"
+      ]
+    },
+    {
+      "id": "KFW-THM-003",
+      "name": "Associativity of trace concatenation",
+      "proof_status": "proof_sketch_in_specification",
+      "depends_on": [
+        "KFW-A4",
+        "KFW-LAW-TRACE"
+      ]
+    },
+    {
+      "id": "KFW-THM-004",
+      "name": "Strictly ranked dependencies are acyclic",
+      "proof_status": "proof_in_specification",
+      "depends_on": [
+        "KFW-A8",
+        "KFW-LAW-LAYER"
+      ]
+    },
+    {
+      "id": "KFW-THM-005",
+      "name": "WorkFrame trace soundness",
+      "proof_status": "proof_sketch_in_specification",
+      "depends_on": [
+        "KFW-A5",
+        "KFW-LAW-BIND"
+      ]
+    },
+    {
+      "id": "KFW-LEM-006",
+      "name": "Every path crossing a subset boundary traverses its cut",
+      "proof_status": "proof_in_specification",
+      "depends_on": [
+        "KFW-A2"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "kfw-term-frame",
+      "to": "kfw-term-frame-structure",
+      "kind": "has_underlying_structure"
+    },
+    {
+      "from": "kfw-term-frame",
+      "to": "kfw-term-frame-contour",
+      "kind": "has_boundary"
+    },
+    {
+      "from": "kfw-term-frame",
+      "to": "kfw-term-frame-core",
+      "kind": "may_designate_core"
+    },
+    {
+      "from": "kfw-term-workframe",
+      "to": "kfw-term-frame",
+      "kind": "binds"
+    },
+    {
+      "from": "kfw-term-workframe",
+      "to": "kfw-term-work",
+      "kind": "binds"
+    },
+    {
+      "from": "kfw-term-workframe",
+      "to": "kfw-term-frameolink",
+      "kind": "uses_typed_morphism"
+    },
+    {
+      "from": "kfw-term-framework",
+      "to": "kfw-term-framework-environment",
+      "kind": "runs_in"
+    },
+    {
+      "from": "kfw-term-framework",
+      "to": "kfw-term-framework-core",
+      "kind": "has_declared_core"
+    },
+    {
+      "from": "kfw-term-framework",
+      "to": "kfw-term-frame-packet",
+      "kind": "organizes"
+    },
+    {
+      "from": "kfw-term-framework-module",
+      "to": "kfw-term-framework",
+      "kind": "is_subframework_of"
+    },
+    {
+      "from": "kfw-term-workframe-system",
+      "to": "kfw-term-workframe",
+      "kind": "contains"
+    },
+    {
+      "from": "kfw-term-work-system",
+      "to": "kfw-term-work",
+      "kind": "integrates"
+    },
+    {
+      "from": "kfw-term-transframe",
+      "to": "kfw-term-frame",
+      "kind": "transforms"
+    },
+    {
+      "from": "kfw-term-interframe",
+      "to": "kfw-term-frame",
+      "kind": "relates"
+    },
+    {
+      "from": "kfw-term-crossframe",
+      "to": "kfw-term-framework-environment",
+      "kind": "crosses_environment"
+    }
+  ],
+  "open_obligations": [
+    "General existence criteria for pushouts under nontrivial local constraints.",
+    "Classification of simulations and bisimulations for WorkFrame morphisms.",
+    "Existence and uniqueness criteria for minimal FrameCore and WorkFrameCore.",
+    "Categorical semantics for layers, grids, streams, modules, and their functorial compatibility.",
+    "Complexity bounds for composition, flattening, and constraint checking.",
+    "Conditions under which flattening preserves observable semantics.",
+    "Independent review of the axiom profile and the stated proof sketches."
+  ],
+  "boundaries": {
+    "k3_axioms_changed": false,
+    "k3_radix_changed": false,
+    "k3_syntax_changed": false,
+    "shared_repository_does_not_imply_shared_axioms": true,
+    "no_absolute_universal_frame": true,
+    "software_implementation_status": "not_claimed"
+  }
+}

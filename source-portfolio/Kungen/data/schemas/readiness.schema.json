@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kungen.example/schema/readiness.schema.json",
+  "title": "Kungen governance readiness register",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "overall_status",
+    "recognition_route",
+    "external_status",
+    "documents"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "overall_status": {
+      "enum": ["foundation", "draft", "review", "ratified"]
+    },
+    "recognition_route": {
+      "enum": ["undecided", "existing_sport_path", "separate_sport_path"]
+    },
+    "external_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ukraine_register",
+        "national_federation_status",
+        "international_federation_status",
+        "ioc_recognition",
+        "wada_signatory"
+      ],
+      "properties": {
+        "ukraine_register": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "checked_on", "evidence_url"],
+          "properties": {
+            "status": {
+              "enum": ["not_checked", "listed", "not_listed_in_snapshot", "application_pending", "recognised"]
+            },
+            "checked_on": {
+              "type": "string",
+              "format": "date"
+            },
+            "evidence_url": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "national_federation_status": {
+          "enum": ["not_confirmed_in_repository", "not_applicable", "application_pending", "recognised"]
+        },
+        "international_federation_status": {
+          "enum": ["not_confirmed_in_repository", "not_applicable", "in_development", "established"]
+        },
+        "ioc_recognition": {
+          "enum": ["not_claimed", "application_pending", "provisional", "full"]
+        },
+        "wada_signatory": {
+          "enum": ["not_claimed", "application_pending", "signatory"]
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^KNGN-[A-Z]+-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^docs/.+\\.md$"
+          },
+          "status": {
+            "enum": ["draft", "review", "ratified", "deprecated", "archived"]
+          }
+        }
+      }
+    }
+  }
+}

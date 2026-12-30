@@ -1,0 +1,126 @@
+{
+  "schema": "kaskad.scientific-numerics-vectors/v1",
+  "contract": "kaskad.scientific-numerics/v1",
+  "numeric_policy": {
+    "integer": "exact within the active Reaper backend's supported integer range",
+    "floating": "finite IEEE-compatible values; compare with explicit tolerance",
+    "default_absolute_tolerance": 1e-12,
+    "default_relative_tolerance": 1e-12
+  },
+  "cases": [
+    {
+      "id": "vector-dot-001",
+      "operation": "vector_dot",
+      "inputs": {"left": [1, 2, 3], "right": [4, 5, 6], "count": 3},
+      "expected": 32,
+      "tolerance": 0
+    },
+    {
+      "id": "vector-mean-001",
+      "operation": "vector_mean",
+      "inputs": {"values": [1, 2, 3], "count": 3},
+      "expected": 2,
+      "tolerance": 0
+    },
+    {
+      "id": "population-variance-001",
+      "operation": "population_variance",
+      "inputs": {"values": [1, 2, 3], "count": 3},
+      "expected": 0.6666666666666666,
+      "tolerance": 1e-12
+    },
+    {
+      "id": "least-squares-001",
+      "operation": "least_squares_error",
+      "inputs": {"predicted": [1, 2, 3], "observed": [2, 2, 4], "count": 3},
+      "expected": 2,
+      "tolerance": 0
+    },
+    {
+      "id": "matrix-product-element-001",
+      "operation": "matrix_product_element",
+      "inputs": {
+        "left": [[1, 2], [3, 4]],
+        "right": [[5, 6], [7, 8]],
+        "row": 1,
+        "column": 0,
+        "inner_count": 2
+      },
+      "expected": 43,
+      "tolerance": 0
+    },
+    {
+      "id": "matrix-trace-001",
+      "operation": "matrix_trace",
+      "inputs": {"matrix": [[4, 1], [2, 6]], "dimension": 2},
+      "expected": 10,
+      "tolerance": 0
+    },
+    {
+      "id": "matrix-determinant-2x2-001",
+      "operation": "determinant_2x2",
+      "inputs": {"matrix": [[4, 7], [2, 6]]},
+      "expected": 10,
+      "tolerance": 0
+    },
+    {
+      "id": "linear-interpolation-001",
+      "operation": "interpolate_linear",
+      "inputs": {"x0": 0, "y0": 1, "x1": 4, "y1": 9, "x": 2},
+      "expected": 5,
+      "tolerance": 0
+    },
+    {
+      "id": "trapezoid-uniform-001",
+      "operation": "trapezoid_uniform",
+      "inputs": {"samples": [0, 1, 4, 9], "count": 4, "step": 1},
+      "expected": 9.5,
+      "tolerance": 0
+    },
+    {
+      "id": "polynomial-horner-001",
+      "operation": "polynomial_horner",
+      "inputs": {"coefficients": [1, 2, 3], "degree": 2, "x": 2},
+      "expected": 17,
+      "tolerance": 0
+    },
+    {
+      "id": "k3-group-access-001",
+      "operation": "k3_group_at",
+      "inputs": {"nonnegative_value": 1005006, "position": 1},
+      "expected": 5,
+      "tolerance": 0
+    }
+  ],
+  "boundary_cases": [
+    {
+      "id": "vector-mean-empty-001",
+      "operation": "vector_mean",
+      "inputs": {"values": [], "count": 0},
+      "expected_kind": "nothing",
+      "reason": "Mean is undefined for an empty vector in this API."
+    },
+    {
+      "id": "population-variance-empty-001",
+      "operation": "population_variance",
+      "inputs": {"values": [], "count": 0},
+      "expected_kind": "nothing",
+      "reason": "Population variance is undefined for an empty vector in this API."
+    },
+    {
+      "id": "linear-interpolation-zero-width-001",
+      "operation": "interpolate_linear",
+      "inputs": {"x0": 2, "y0": 5, "x1": 2, "y1": 9, "x": 2},
+      "expected_kind": "nothing",
+      "reason": "A zero-width interpolation interval has no unique slope."
+    },
+    {
+      "id": "trapezoid-single-sample-001",
+      "operation": "trapezoid_uniform",
+      "inputs": {"samples": [7], "count": 1, "step": 1},
+      "expected_kind": "nothing",
+      "reason": "The trapezoid rule requires at least two sample points."
+    }
+  ],
+  "evidence_boundary": "These are independent reference expectations, not a proof of an unbounded mathematical claim. The Reaper source has not yet been executed by Kaskad CI."
+}

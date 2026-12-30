@@ -1,0 +1,1809 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "ivan-vhs-ecosystem-theory-claims-v1",
+  "title": "Экосистемный реестр теорий, теорем и доказательных обязательств Ivan-VHS",
+  "snapshot_date": "2026-12-02",
+  "source_inventory": "docs/ECOSYSTEM_REPOSITORY_SOURCE_INVENTORY.v1.json",
+  "separation_policy": {
+    "core_k3_unchanged": true,
+    "applied_models_are_not_automatically_independent_foundations": true,
+    "inherited_claims_are_referenced_not_duplicated": true,
+    "implementation_contracts_are_not_promoted_to_theorems": true,
+    "test_evidence_is_not_universal_proof": true
+  },
+  "status_vocabulary": [
+    "proof_written_pending_independent_review",
+    "contract_derived",
+    "implementation_checked_not_universal_proof",
+    "specification_only",
+    "inherited_from_core",
+    "open"
+  ],
+  "evidence_vocabulary": [
+    "written_mathematical_proof",
+    "contract_text",
+    "implementation_tests_required",
+    "verifier_contract",
+    "source_schema",
+    "kernel_contract",
+    "native_tests_required",
+    "implementation_contract",
+    "positive_and_negative_tests",
+    "export_schema",
+    "provider_contract",
+    "failure_injection_tests",
+    "reproducibility_contract",
+    "genre_profile_schema",
+    "render_policy_tests",
+    "versioned_contracts",
+    "conformance_tests_required",
+    "research_policy",
+    "existing_core_registry",
+    "graph_contract",
+    "acyclicity_validation_required"
+  ],
+  "source_repositories": [
+    "Ivan-VHS/Pytyliki",
+    "Ivan-VHS/Reaper",
+    "Ivan-VHS/OPlague",
+    "Ivan-VHS/VentuSample",
+    "Ivan-VHS/DAK",
+    "Ivan-VHS/Kaskad"
+  ],
+  "theories": [
+    {
+      "id": "ECO-THEORY-001",
+      "title": "Математическое знание и граф доказательных свидетельств",
+      "kind": "метаматематическая модель",
+      "scope": "Типизированные объекты исследования, утверждения, предпосылки, зависимости, доказательства, вычислительные свидетельства, контрпримеры и provenance.",
+      "sources": [
+        "Ivan-VHS/Kaskad"
+      ],
+      "documents": [
+        "docs/K3_CLAIM_REGISTRY.json",
+        "docs/K3_CLAIM_DEPENDENCY_GRAPH.v1.json",
+        "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md"
+      ],
+      "objects": [
+        "теория",
+        "определение",
+        "аксиома",
+        "лемма",
+        "теорема",
+        "гипотеза",
+        "контрпример",
+        "свидетельство",
+        "источник"
+      ],
+      "relations": [
+        "depends_on",
+        "proved_by",
+        "tested_by",
+        "derived_from",
+        "contradicts"
+      ],
+      "boundaries": [
+        "Граф зависимостей не доказывает истинность утверждений.",
+        "CI подтверждает только реально исполненные проверки конкретного commit.",
+        "Независимая проверка не предполагается без отдельного свидетельства."
+      ]
+    },
+    {
+      "id": "ECO-THEORY-002",
+      "title": "Точные конечные вычисления и целочисленное распределение",
+      "kind": "прикладная математическая модель",
+      "scope": "Евклидово деление, балансирование, взвешенное распределение, конечные векторы, нормы, метрики, ограниченные вычислительные ресурсы и транзакции.",
+      "sources": [
+        "Ivan-VHS/Pytyliki",
+        "Ivan-VHS/Kaskad"
+      ],
+      "documents": [
+        "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+        "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md",
+        "docs/PYTYLIKI_NATIVE_TOOLCHAIN_V1.md"
+      ],
+      "objects": [
+        "целое число",
+        "конечный вектор",
+        "вес",
+        "квота",
+        "бюджет",
+        "запас",
+        "typed view",
+        "поколение транзакции"
+      ],
+      "relations": [
+        "разбиение",
+        "сохранение суммы",
+        "ограничение",
+        "проекция",
+        "ортогональность",
+        "согласование поколения"
+      ],
+      "boundaries": [
+        "Основание K3 остаётся B=1000.",
+        "Ограничение бюджета не означает глобальную оптимальность.",
+        "Математическая модель не сертифицирует C11 реализацию."
+      ]
+    },
+    {
+      "id": "ECO-THEORY-003",
+      "title": "Типизированные программные представления и проверяемые компиляторные преобразования",
+      "kind": "прикладная формальная модель",
+      "scope": "Типы, source spans, basic-block IR, CFG, инструкции, терминаторы, преобразования представлений и proof obligations lowering/исполнения.",
+      "sources": [
+        "Ivan-VHS/Reaper",
+        "Ivan-VHS/Kaskad"
+      ],
+      "documents": [
+        "docs/REAPER_MATHEMATICAL_FOUNDATIONS.md",
+        "docs/REAPER_IR_V1.md",
+        "docs/REAPER_SEMANTIC_CORE_V1.md",
+        "docs/COMPILER_PIPELINE_V1.md",
+        "docs/SYSTEM_RUNTIME_ABI_V1.md"
+      ],
+      "objects": [
+        "модуль",
+        "basic block",
+        "инструкция",
+        "opcode",
+        "тип результата",
+        "source span",
+        "CFG",
+        "IR"
+      ],
+      "relations": [
+        "control-flow successor",
+        "lowering",
+        "semantic preservation",
+        "source mapping"
+      ],
+      "boundaries": [
+        "reaper.ir.v1 отличен от legacy stack-bytecode IR и native C17 lowering.",
+        "Текущий verifier не доказывает type/effect safety, SSA dominance, data-flow correctness или корректность lowering.",
+        "Span v1 использует codepoint offsets."
+      ]
+    },
+    {
+      "id": "ECO-THEORY-004",
+      "title": "Ограниченные переходные системы и ресурсы Duck OS",
+      "kind": "прикладная формальная модель",
+      "scope": "Состояния ядра, конечные переходы, bounded queues, память, интервалы, capabilities, журналы, boot phases и монотонное время.",
+      "sources": [
+        "Ivan-VHS/DAK",
+        "Ivan-VHS/Kaskad"
+      ],
+      "documents": [
+        "docs/DAK_SYSTEM_MATHEMATICS.md",
+        "docs/KERNEL_SCIENCE_INVARIANTS_V1.md",
+        "docs/RELEASE_EVIDENCE_CONTRACT_V1.md"
+      ],
+      "objects": [
+        "состояние",
+        "переход",
+        "очередь",
+        "resource ledger",
+        "полномочие",
+        "адресный интервал",
+        "запись журнала",
+        "фаза загрузки"
+      ],
+      "relations": [
+        "переход состояния",
+        "сохранение ресурса",
+        "FIFO",
+        "включение полномочий",
+        "последовательность"
+      ],
+      "boundaries": [
+        "Контракт не доказывает наличие сенсора, контроллера или драйвера.",
+        "Host tests и эмулятор подтверждают лишь определённый scope.",
+        "Календарное и монотонное время — разные типы."
+      ]
+    },
+    {
+      "id": "ECO-THEORY-005",
+      "title": "Идентификация устройств и происхождение аппаратных свидетельств",
+      "kind": "прикладная формальная модель",
+      "scope": "Устройства, драйверные пакеты, Hardware ID, candidate graph, архитектурная совместимость, digest и read-only телеметрия.",
+      "sources": [
+        "Ivan-VHS/OPlague",
+        "Ivan-VHS/Kaskad"
+      ],
+      "documents": [
+        "docs/OPLAGUE_MATHEMATICAL_FOUNDATIONS.md",
+        "docs/DEVICE_COMPATIBILITY_GRAPH.md",
+        "docs/DRIVER_TARGET_ARCHITECTURE.md",
+        "docs/GPU_TELEMETRY_BRIDGE_V1.md"
+      ],
+      "objects": [
+        "device",
+        "driver package",
+        "hardware identifier",
+        "candidate edge",
+        "architecture token",
+        "telemetry sample",
+        "digest"
+      ],
+      "relations": [
+        "exact ID match",
+        "candidate relation",
+        "manifest correspondence",
+        "trust/provenance"
+      ],
+      "boundaries": [
+        "Ребро кандидатов не доказывает совместимость, доверие или безопасность драйвера.",
+        "SHA-256 не является подписью или аттестацией издателя.",
+        "Отсутствующие сенсоры остаются unknown/null."
+      ]
+    },
+    {
+      "id": "ECO-THEORY-006",
+      "title": "Дискретные аудиосигналы и композиция DSP-преобразований",
+      "kind": "прикладная математическая модель",
+      "scope": "Дискретные сигналы, PCM, линейные преобразования, корреляция, RMS, DSP-композиция, спектральный анализ, MIDI и музыкальные feature envelopes.",
+      "sources": [
+        "Ivan-VHS/VentuSample",
+        "Ivan-VHS/Kaskad"
+      ],
+      "documents": [
+        "docs/VYUNENKO_AUDIO_MATHEMATICS.md",
+        "docs/QUANTUM_AUDIO_ENGINE.md",
+        "docs/GENRE_CONTRACTS.md",
+        "docs/MULTI_SYNTAX_DSP_CHAIN.md"
+      ],
+      "objects": [
+        "дискретный сигнал",
+        "PCM vector",
+        "DSP operator",
+        "chain step",
+        "seed",
+        "genre feature vector",
+        "MIDI event"
+      ],
+      "relations": [
+        "composition",
+        "dry/wet mix",
+        "RMS scaling",
+        "spectral transform",
+        "transactional commit",
+        "genre-envelope membership"
+      ],
+      "boundaries": [
+        "Quantum/particle/teleportation в творческом каталоге — метафоры без отдельной физической модели.",
+        "Offline seeded rendering не означает realtime и кроссплатформенную битовую идентичность.",
+        "Жанровые диапазоны — авторские профили, не универсальные законы жанра."
+      ]
+    },
+    {
+      "id": "ECO-THEORY-007",
+      "title": "Типизированные межрепозиторные контракты",
+      "kind": "формальная интеграционная модель",
+      "scope": "Версионированные схемы, producer/consumer, адаптеры, provenance, единицы, порядок, совместимость и семантическое сохранение данных.",
+      "sources": [
+        "Ivan-VHS/Pytyliki",
+        "Ivan-VHS/Reaper",
+        "Ivan-VHS/OPlague",
+        "Ivan-VHS/VentuSample",
+        "Ivan-VHS/DAK",
+        "Ivan-VHS/Kaskad"
+      ],
+      "documents": [
+        "docs/ECOSYSTEM_CAPABILITY_EXPORTS.md",
+        "docs/DIAGNOSTICS_C_ABI_V1.md",
+        "docs/GPU_TELEMETRY_BRIDGE_V1.md",
+        "docs/MULTI_SYNTAX_DSP_CHAIN.md",
+        "docs/RELEASE_EVIDENCE_CONTRACT_V1.md"
+      ],
+      "objects": [
+        "contract",
+        "schema version",
+        "producer",
+        "consumer",
+        "adapter",
+        "payload",
+        "source revision"
+      ],
+      "relations": [
+        "implements",
+        "consumes",
+        "validates",
+        "maps",
+        "preserves"
+      ],
+      "boundaries": [
+        "Схема не доказывает наличие adapter/runtime.",
+        "Совпадение полей не доказывает семантическую эквивалентность при разных единицах/null/ownership.",
+        "Bridge не переносит полномочия автоматически."
+      ]
+    },
+    {
+      "id": "ECO-THEORY-008",
+      "title": "Зрелость доказательств и воспроизводимость инженерных утверждений",
+      "kind": "эпистемическая и экспериментальная модель",
+      "scope": "Раздельные оси математического доказательства, вычислительной проверки, реализации, независимой оценки и происхождения свидетельств.",
+      "sources": [
+        "Ivan-VHS/Kaskad",
+        "Ivan-VHS/DAK",
+        "Ivan-VHS/Pytyliki",
+        "Ivan-VHS/Reaper",
+        "Ivan-VHS/OPlague",
+        "Ivan-VHS/VentuSample"
+      ],
+      "documents": [
+        "docs/SCIENTIFIC_REVIEW_GATE.md",
+        "docs/SCIENTIFIC_MATHEMATICAL_DOCUMENTATION_STANDARD.md",
+        "docs/RELEASE_EVIDENCE_CONTRACT_V1.md",
+        "docs/QUALITY_REPEATABILITY_NATIVE.md"
+      ],
+      "objects": [
+        "claim",
+        "evidence class",
+        "commit",
+        "toolchain",
+        "target profile",
+        "test result",
+        "review record"
+      ],
+      "relations": [
+        "supports",
+        "reproduces",
+        "independently_reviews",
+        "is_scoped_to"
+      ],
+      "boundaries": [
+        "Математический статус, вычислительный статус, реализация и независимая оценка не сводятся в один рейтинг.",
+        "Зелёный CI не доказывает универсальную теорему или аппаратное поведение."
+      ]
+    },
+    {
+      "id": "ECO-THEORY-009",
+      "title": "Гибридная логарифмически-квадратичная модель потока с исключаемым множеством",
+      "kind": "самостоятельная прикладная математическая модель",
+      "scope": "Альтернативные аддитивный и дробный логарифмические отклики, квадратичное ограничение состояния, дискриминантная классификация исключаемых значений и условия допустимости непрерывных и дискретных переходов.",
+      "sources": [
+        "Ivan-VHS/Kaskad"
+      ],
+      "documents": [
+        "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+        "docs/KASKAD_LOGARITHMIC_CASCADE_PHI_MODEL.md"
+      ],
+      "objects": [
+        "безразмерное отношение энергии",
+        "аддитивный потоковый отклик",
+        "дробный потоковый отклик",
+        "квадратичная функция состояния",
+        "дискриминант",
+        "запрещённое множество",
+        "допустимая компонента",
+        "непрерывная траектория",
+        "дискретный переход"
+      ],
+      "relations": [
+        "альтернативная параметризация",
+        "исключение множества состояний",
+        "дискриминантная классификация",
+        "сохранение связной компоненты",
+        "проверка допустимости перехода",
+        "чувствительность корней к порогу"
+      ],
+      "boundaries": [
+        "Аддитивный и дробный потоковые варианты являются разными отображениями с разными областями определения и размерностными требованиями.",
+        "Условие Q≠0 исключает только точное равенство и само по себе не создаёт отталкивание, демпфирование или динамическую устойчивость.",
+        "При фиксированных параметрах непрерывная допустимая траектория не меняет связную компоненту вещественной прямой, не достигая исключаемого множества.",
+        "Квантовые, релятивистские, термодинамические и иные физические интерпретации не выводятся из исходных формул.",
+        "Модель является самостоятельным прикладным слоем и не изменяет аксиоматику K3."
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "ECO-PYT-THM-001",
+      "theory_id": "ECO-THEORY-002",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "При T∈Z и p>0 равномерное целочисленное разбиение, заданное T=pq+r, 0≤r<p, с выдачей r частей q+1 и остальных q, сохраняет сумму T; любые две части отличаются не более чем на 1.",
+      "assumptions": [
+        "Знак T обрабатывается согласованно с евклидовым делением.",
+        "Выбор r индексов фиксирован."
+      ],
+      "proof_sketch": "Сумма r(q+1)+(p−r)q=pq+r=T. Части принимают только значения q или q+1, поэтому разброс не превышает единицы.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+          "anchor": "§13.2"
+        },
+        {
+          "repository": "Ivan-VHS/Pytyliki",
+          "path": "docs/DISCRETE_GIFT_ALLOCATION.md",
+          "anchor": "равномерное разбиение"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Проверить соответствие знакового варианта фактической реализации."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-PYT-THM-002",
+      "theory_id": "ECO-THEORY-002",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Для T≥0, w_i≥0 и W=Σw_i>0 метод наибольших остатков распределяет ровно T целых единиц.",
+      "assumptions": [
+        "q_i=⌊Tw_i/W⌋.",
+        "Дробные остатки ранжируются детерминированно."
+      ],
+      "proof_sketch": "Сумма нижних квот не превосходит T. Сумма дробных частей равна целому L=T−Σq_i при 0≤L<m. Прибавление единицы первым L различным индексам закрывает остаток.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+          "anchor": "§13.3"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Tie-break задаёт детерминированность; перестановочная инвариантность при ничьих не следует без дополнительного канонического ключа."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-PYT-THM-003",
+      "theory_id": "ECO-THEORY-002",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Если U унитарен в конечномерном комплексном внутреннем пространстве и ||ψ||₂=1, то ||Uψ||₂=1.",
+      "assumptions": [
+        "U†U=I."
+      ],
+      "proof_sketch": "||Uψ||₂²=⟨Uψ,Uψ⟩=⟨ψ,U†Uψ⟩=⟨ψ,ψ⟩=1.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+          "anchor": "§13.5"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не сертифицирует точность численной реализации."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-PYT-THM-004",
+      "theory_id": "ECO-THEORY-002",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Жадный набор с положительными ценами, неотрицательным целым бюджетом и конечными запасами не превышает бюджет и не выбирает больше единиц, чем имеется в запасе.",
+      "assumptions": [
+        "Каждое добавление разрешается лишь при доступном запасе и цене, не превосходящей остаток."
+      ],
+      "proof_sketch": "Индукция по принятым добавлениям: остаток бюджета остаётся неотрицательным, а запас — неотрицательным.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+          "anchor": "§13.4"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не утверждает глобальную оптимальность набора."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-PYT-INV-005",
+      "theory_id": "ECO-THEORY-002",
+      "kind": "contract_invariant",
+      "status": "contract_derived",
+      "statement": "Для валидного непустого typed view модель чтения требует (n−1)s+e≤E и исключения переполнения промежуточных вычислений.",
+      "assumptions": [
+        "n>0; s — stride; e — размер элемента; E — исключительная граница области."
+      ],
+      "proof_sketch": "Это обязательство конкретной модели view, а не универсальная теорема о произвольной памяти.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+          "anchor": "§13.6"
+        },
+        {
+          "repository": "Ivan-VHS/Pytyliki",
+          "path": "docs/PYTYLIKI_LOW_LEVEL_100_RULES.md",
+          "anchor": "Memory and resources"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Фактическая безопасность требует проверки pointer provenance, alignment и целочисленного переполнения."
+      ],
+      "evidence_types": [
+        "contract_text"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-PYT-INV-006",
+      "theory_id": "ECO-THEORY-002",
+      "kind": "contract_invariant",
+      "status": "contract_derived",
+      "statement": "Оптимистическая фиксация допускается только при совпадении ожидаемого поколения с текущим; успешная фиксация увеличивает поколение на единицу.",
+      "assumptions": [
+        "Сравнение и commit атомарны; переполнение поколения обработано."
+      ],
+      "proof_sketch": "Устаревший snapshot после более новой фиксации не удовлетворяет условию поколения.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/PYTYLIKI_TO_K3_MATHEMATICAL_FOUNDATION.md",
+          "anchor": "§13.7"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Документированное правило не доказывает атомарность всех кодовых путей."
+      ],
+      "evidence_types": [
+        "contract_text",
+        "implementation_tests_required"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-RPR-INV-001",
+      "theory_id": "ECO-THEORY-003",
+      "kind": "contract_invariant",
+      "status": "implementation_checked_not_universal_proof",
+      "statement": "В reaper.ir.v1 entry_block_id и каждый CFG successor должны ссылаться на существующий basic block.",
+      "assumptions": [
+        "Вход соответствует схеме reaper.ir.v1; scope ограничен текущим verifier."
+      ],
+      "proof_sketch": "Verifier проверяет существование entry block и разрешимость CFG ссылок.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Reaper",
+          "path": "docs/REAPER_IR_V1.md",
+          "anchor": "§§2–3"
+        },
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/REAPER_MATHEMATICAL_FOUNDATIONS.md",
+          "anchor": "§5"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не доказывает корректность lowering, достижимость всех блоков или типовую безопасность."
+      ],
+      "evidence_types": [
+        "verifier_contract",
+        "source_schema"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-RPR-INV-002",
+      "theory_id": "ECO-THEORY-003",
+      "kind": "contract_invariant",
+      "status": "implementation_checked_not_universal_proof",
+      "statement": "Каждый непустой basic block в проверяемом IR содержит ровно один terminator, расположенный последней инструкцией.",
+      "assumptions": [
+        "Вход проходит текущий reaper.ir.v1 verifier."
+      ],
+      "proof_sketch": "Свойство непосредственно проверяется структурным валидатором последовательности инструкций.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Reaper",
+          "path": "docs/REAPER_IR_V1.md",
+          "anchor": "§3"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не является доказательством data-flow, dominance или семантики исполнения."
+      ],
+      "evidence_types": [
+        "verifier_contract"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-RPR-INV-003",
+      "theory_id": "ECO-THEORY-003",
+      "kind": "contract_invariant",
+      "status": "implementation_checked_not_universal_proof",
+      "statement": "Для каждой инструкции IR source span [start,end) должен находиться в диапазоне внешне переданной длины исходника.",
+      "assumptions": [
+        "0≤start≤end≤source_length; v1 координаты — codepoint offsets."
+      ],
+      "proof_sketch": "Verifier отвергает некорректные и выходящие за источник диапазоны.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Reaper",
+          "path": "docs/REAPER_IR_V1.md",
+          "anchor": "§§2–4"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "v1 не хранит source_id/source_length внутри модуля и не использует UTF-8 byte offsets."
+      ],
+      "evidence_types": [
+        "verifier_contract"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-THM-001",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Если |Q₀|≤C при C>0 и каждый принятый send добавляет элемент только при |Q|<C, то после конечного числа допустимых переходов |Qₙ|≤C.",
+      "assumptions": [
+        "receive уменьшает размер; отклонённый send не меняет очередь."
+      ],
+      "proof_sketch": "Индукция: send увеличивает длину максимум до C; receive уменьшает её; отказ оставляет состояние прежним.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/DAK_SYSTEM_MATHEMATICS.md",
+          "anchor": "§17.3, Теорема 17.1"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Для конкурентной реализации нужен анализ atomicity/linearizability."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-LEM-002",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "При append в конец и receive из начала последовательность сохраняет FIFO порядок успешно принятых элементов.",
+      "assumptions": [
+        "append не переставляет старые элементы; receive удаляет только первый."
+      ],
+      "proof_sketch": "Каждый append сохраняет относительный порядок; receive удаляет начальный элемент. Индукция завершает доказательство.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/DAK_SYSTEM_MATHEMATICS.md",
+          "anchor": "§17.3, Лемма 17.2"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не сертифицирует конкретную многопоточную реализацию очереди."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-THM-003",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Если при каждом порождении C_child⊆C_parent, то полномочия вдоль любой конечной цепочки потомков не расширяются.",
+      "assumptions": [
+        "Правило включения действует на каждом ребре происхождения."
+      ],
+      "proof_sketch": "C_n⊆C_(n−1)⊆…⊆C_0 по транзитивности включения.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/DAK_SYSTEM_MATHEMATICS.md",
+          "anchor": "§17.3, Теорема 17.3"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не доказывает полноту проверки capability broker в реализации."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-LEM-004",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Если 0≤b≤ℓ и 0<n≤ℓ−b, то [b,b+n)⊆[b,ℓ).",
+      "assumptions": [
+        "Сложение и вычитание определены без машинного переполнения."
+      ],
+      "proof_sketch": "Из n≤ℓ−b следует b+n≤ℓ; исключительная верхняя граница не входит в полуоткрытый интервал.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/DAK_SYSTEM_MATHEMATICS.md",
+          "anchor": "§17.3, Лемма 17.4"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "В машинной арифметике нужны проверки переполнения и типов."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-THM-005",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Если журнал начинает sequence с 1 и каждая новая запись принимается только с ожидаемым номером, увеличиваемым на единицу после commit, то валидный журнал длины n имеет последовательность 1,…,n.",
+      "assumptions": [
+        "Записи принимаются последовательно; пропуски и повторные номера отклоняются."
+      ],
+      "proof_sketch": "Индукция по числу committed записей: первая имеет номер 1; каждый шаг принимает ожидаемый номер и увеличивает ожидание на единицу.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/DAK_SYSTEM_MATHEMATICS.md",
+          "anchor": "§17.3, Теорема 17.5"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Crash durability требует отдельной модели flush и восстановления storage backend."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-LEM-006",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Если нормальное отношение переходов загрузки содержит только рёбра B_i→B_(i+1), то нормальный переход не перескакивает из B_i в B_j при j>i+1 за один шаг.",
+      "assumptions": [
+        "Автомат фаз и множество допустимых переходов определены явно."
+      ],
+      "proof_sketch": "Следует непосредственно из определения отношения переходов.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/DAK_SYSTEM_MATHEMATICS.md",
+          "anchor": "§17.3, Лемма 17.6"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не охватывает аварийные и recovery-переходы."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-INV-007",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "contract_invariant",
+      "status": "contract_derived",
+      "statement": "В полном учёте управляемых страниц сумма свободных, занятых и зарезервированных страниц равна числу учтённых страниц.",
+      "assumptions": [
+        "Категории попарно не пересекаются и покрывают полный управляемый набор."
+      ],
+      "proof_sketch": "Закон сохранения для ledger разбиения страниц, закреплённый как kernel contract.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/DAK",
+          "path": "docs/KERNEL_SCIENCE_INVARIANTS_V1.md",
+          "anchor": "М2"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Требует тестирования всех allocator transitions и target evidence для физической памяти."
+      ],
+      "evidence_types": [
+        "kernel_contract",
+        "native_tests_required"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-OPL-THM-001",
+      "theory_id": "ECO-THEORY-005",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Если нормализатор N отображает допустимые идентификаторы в канонические строки и тождественен на этих строках, то N(N(x))=N(x).",
+      "assumptions": [
+        "N(x) принадлежит каноническому подмножеству области определения N."
+      ],
+      "proof_sketch": "N(x) каноничен, а N действует на нём как тождество; значит N(N(x))=N(x).",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/OPLAGUE_MATHEMATICAL_FOUNDATIONS.md",
+          "anchor": "§33.1"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Требуется совпадение реализации с точным правилом Unicode/case normalization."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-OPL-THM-002",
+      "theory_id": "ECO-THEORY-005",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Полный простой ориентированный граф на n вершинах без петель содержит n(n−1) направленных рёбер.",
+      "assumptions": [
+        "Для каждой упорядоченной пары различных вершин имеется ровно одно ребро."
+      ],
+      "proof_sketch": "Из каждой вершины выходит n−1 рёбер; сумма исходящих степеней равна n(n−1).",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/OPLAGUE_MATHEMATICAL_FOUNDATIONS.md",
+          "anchor": "§33.2"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Фактический граф кандидатов может быть неполным."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-OPL-THM-003",
+      "theory_id": "ECO-THEORY-005",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "При w_i>0 функция d_w(x,y)=√(Σw_i(x_i−y_i)²) является метрикой на R^n; при нулевых весах в общем случае получается псевдометрика.",
+      "assumptions": [
+        "Размерность конечна; веса положительны для метрики."
+      ],
+      "proof_sketch": "T(x)=(√w_i x_i)_i — инъективное линейное отображение при всех w_i>0, и d_w есть перенос евклидовой метрики через T.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/OPLAGUE_MATHEMATICAL_FOUNDATIONS.md",
+          "anchor": "§33.3"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Метрика признаков сама по себе не доказывает качество ранжирования или безопасность драйвера."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-OPL-THM-004",
+      "theory_id": "ECO-THEORY-005",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "На конечном непустом множестве операций, упорядоченном полным строгим лексикографическим порядком, существует единственный максимум.",
+      "assumptions": [
+        "ID уникальны, а один ID не обозначает разные операции."
+      ],
+      "proof_sketch": "Конечное линейно упорядоченное множество имеет максимум; полнота строгого порядка гарантирует единственность.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/OPLAGUE_MATHEMATICAL_FOUNDATIONS.md",
+          "anchor": "§33.4"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не доказывает convergence распределённого журнала без предпосылок доставки и merge."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-OPL-THM-005",
+      "theory_id": "ECO-THEORY-005",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Если манифест и payload-контейнер имеют одинаковые домены путей и для каждого пути совпадают размер и digest, то они структурно соответствуют друг другу в пределах правил UDRV данной версии.",
+      "assumptions": [
+        "Одинаковая canonical path semantics; digest рассчитан на одном и том же наборе байтов и алгоритме."
+      ],
+      "proof_sketch": "Равенство доменов исключает пропущенные и лишние пути; попарное равенство размера и digest связывает каждый элемент payload с записью манифеста.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/OPLAGUE_MATHEMATICAL_FOUNDATIONS.md",
+          "anchor": "§33.5"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не доказывает подпись, происхождение, совместимость или безопасность драйвера."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-OPL-INV-006",
+      "theory_id": "ECO-THEORY-005",
+      "kind": "contract_invariant",
+      "status": "implementation_checked_not_universal_proof",
+      "statement": "Ребро графа кандидатов OPlague создаётся только при точном совпадении нормализованного Hardware ID устройства и ID из INF Models.",
+      "assumptions": [
+        "Сравниваются полные нормализованные строки; prefix/similarity match запрещён."
+      ],
+      "proof_sketch": "Это правило построителя графа, подтверждаемое позитивными и негативными тестами exact-match.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/OPlague",
+          "path": "docs/DEVICE_COMPATIBILITY_GRAPH.md",
+          "anchor": "Evidence model"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Ребро обозначает только кандидата, а не compatible/signed/trusted/safe driver."
+      ],
+      "evidence_types": [
+        "implementation_contract",
+        "positive_and_negative_tests"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-OPL-INV-007",
+      "theory_id": "ECO-THEORY-005",
+      "kind": "contract_invariant",
+      "status": "contract_derived",
+      "statement": "Отсутствующий или неподдерживаемый сенсор не должен заменяться оценочным числом; экспорт сохраняет его как unknown/null.",
+      "assumptions": [
+        "Схема экспортного payload допускает null/unavailable."
+      ],
+      "proof_sketch": "Правило сохранения неизвестности: отсутствие измерения не задаёт никакого определённого числового значения.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/OPlague",
+          "path": "docs/GPU_TELEMETRY_BRIDGE_V1.md",
+          "anchor": "Export"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "SHA-256 digest не аутентифицирует издателя и не является подписью."
+      ],
+      "evidence_types": [
+        "export_schema",
+        "provider_contract"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-VNT-LEM-001",
+      "theory_id": "ECO-THEORY-006",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Для допустимого сигнала x и определённого T(x), dry-mix M_0(x,T(x))=(1−0)x+0T(x)=x.",
+      "assumptions": [
+        "Оба аргумента принадлежат одному линейному пространству сигналов."
+      ],
+      "proof_sketch": "Подстановка нулевого коэффициента wet-компоненты даёт x.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/VYUNENKO_AUDIO_MATHEMATICS.md",
+          "anchor": "§15.1"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не доказывает отсутствие побочных эффектов у DSP implementation."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-VNT-LEM-002",
+      "theory_id": "ECO-THEORY-006",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Для ненулевых конечномерных векторов L и R нормированная корреляция удовлетворяет −1≤ρ_LR≤1.",
+      "assumptions": [
+        "Нормы L и R ненулевые; корреляция — нормированное скалярное произведение."
+      ],
+      "proof_sketch": "Из |⟨L,R⟩|≤||L||₂||R||₂ по Коши—Буняковскому после деления на положительные нормы.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/VYUNENKO_AUDIO_MATHEMATICS.md",
+          "anchor": "§15.2"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Нулевая норма требует отдельного соглашения; числа с плавающей точкой имеют округление."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-VNT-LEM-003",
+      "theory_id": "ECO-THEORY-006",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Для конечного сигнала x и g∈R выполняется RMS(gx)=|g|·RMS(x).",
+      "assumptions": [
+        "RMS определяется как квадратный корень среднего квадрата отсчётов."
+      ],
+      "proof_sketch": "Вынесение g² из суммы квадратов и √(g²)=|g| дают требуемое равенство.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/VYUNENKO_AUDIO_MATHEMATICS.md",
+          "anchor": "§15.3"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не задаёт клиппинг, PCM saturation или quantization noise."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-VNT-CON-004",
+      "theory_id": "ECO-THEORY-006",
+      "kind": "contract_property",
+      "status": "implementation_checked_not_universal_proof",
+      "statement": "DSP chain должна оставлять исходный аудиобуфер неизменным при отказе любого шага до успешного commit.",
+      "assumptions": [
+        "Рендер идёт во временный буфер; исходный заменяется только после успеха всех шагов."
+      ],
+      "proof_sketch": "Это контрактная транзакционная гарантия реализации, а не теорема о произвольной композиции DSP.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/VentuSample",
+          "path": "docs/MULTI_SYNTAX_DSP_CHAIN.md",
+          "anchor": "Typed C++ interface"
+        },
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/VYUNENKO_AUDIO_MATHEMATICS.md",
+          "anchor": "§15.4"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Нужны failure-injection tests для каждого шага и ошибок входного буфера."
+      ],
+      "evidence_types": [
+        "implementation_contract",
+        "failure_injection_tests"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-VNT-CON-005",
+      "theory_id": "ECO-THEORY-006",
+      "kind": "contract_property",
+      "status": "contract_derived",
+      "statement": "Повторный seeded render воспроизводим в фиксированной среде при полном совпадении parameter snapshot, seed, variation index, версий алгоритмов и порядка PRNG-вызовов.",
+      "assumptions": [
+        "Все источники nondeterminism фиксированы или записаны."
+      ],
+      "proof_sketch": "В одинаковой детерминированной среде одинаковое состояние и порядок операций воспроизводят один вычислительный путь.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/VYUNENKO_AUDIO_MATHEMATICS.md",
+          "anchor": "§15.5"
+        },
+        {
+          "repository": "Ivan-VHS/VentuSample",
+          "path": "docs/GENRE_CONTRACTS.md",
+          "anchor": "Export contract"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Не утверждается битовая идентичность между произвольными платформами, компиляторами и версиями DSP."
+      ],
+      "evidence_types": [
+        "reproducibility_contract"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-VNT-CON-006",
+      "theory_id": "ECO-THEORY-006",
+      "kind": "contract_property",
+      "status": "implementation_checked_not_universal_proof",
+      "statement": "В strict genre mode нарушение диапазонов tempo, swing, density или derived energy отклоняет render до записи аудиофайлов.",
+      "assumptions": [
+        "Выбран strict mode; используемый версионированный профиль валиден."
+      ],
+      "proof_sketch": "Это admission rule прикладного профиля, тестируемое поведение render pipeline.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/VentuSample",
+          "path": "docs/GENRE_CONTRACTS.md",
+          "anchor": "Compliance modes"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Жанровые envelopes — авторские диапазоны, не универсальный закон музыкальной категории."
+      ],
+      "evidence_types": [
+        "genre_profile_schema",
+        "render_policy_tests"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-X-INV-001",
+      "theory_id": "ECO-THEORY-007",
+      "kind": "design_principle",
+      "status": "specification_only",
+      "statement": "Межрепозиторный обмен обязан сохранять schema version, provenance, единицы, порядок, null/unknown и границы владения; несовместимые версии не трактуются молча как эквивалентные.",
+      "assumptions": [
+        "Bridge задаёт producer, consumer, schema version и правила преобразования."
+      ],
+      "proof_sketch": "Нормативное требование интеграционного проектирования; приемка требует conformance tests.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/ECOSYSTEM_CAPABILITY_EXPORTS.md",
+          "anchor": "Bridge envelope"
+        },
+        {
+          "repository": "Ivan-VHS/DAK",
+          "path": "docs/RELEASE_EVIDENCE_CONTRACT_V1.md",
+          "anchor": "§1"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Схема не доказывает наличие adapter или семантическую корректность конкретного обмена."
+      ],
+      "evidence_types": [
+        "versioned_contracts",
+        "conformance_tests_required"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-X-PRINCIPLE-002",
+      "theory_id": "ECO-THEORY-008",
+      "kind": "epistemic_principle",
+      "status": "specification_only",
+      "statement": "Сила утверждения не может превышать силу и область фактического свидетельства: конечный тест не доказывает универсальную теорему, host test не доказывает физическое поведение устройства, digest не удостоверяет автора.",
+      "assumptions": [
+        "Для claim и evidence явно записаны тип, область и происхождение."
+      ],
+      "proof_sketch": "Методологическое правило допустимого вывода; не математическая теорема о природе доказательства.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "AGENTS.md",
+          "anchor": "Verification and attribution"
+        },
+        {
+          "repository": "Ivan-VHS/DAK",
+          "path": "docs/RELEASE_EVIDENCE_CONTRACT_V1.md",
+          "anchor": "§§1–3"
+        },
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/SCIENTIFIC_REVIEW_GATE.md",
+          "anchor": "How to read statuses"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [],
+      "evidence_types": [
+        "research_policy"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-K3-REF-001",
+      "theory_id": "ECO-THEORY-001",
+      "kind": "inherited_theorem_reference",
+      "status": "inherited_from_core",
+      "statement": "Единственность конечного канонического позиционного K3-представления при B=1000 остаётся теоремой ядра и не дублируется в экосистемном реестре.",
+      "assumptions": [
+        "B=1000; коэффициенты 0,…,999; каноническое конечное разложение."
+      ],
+      "proof_sketch": "Ссылка на существующий claim K3-THM-001; новый независимый claim не создаётся.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/K3_CLAIM_REGISTRY.json",
+          "anchor": "K3-THM-001"
+        },
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/VYUNENKO_THEORY.md",
+          "anchor": "§6"
+        }
+      ],
+      "dependencies": [
+        "K3-THM-001"
+      ],
+      "limitations": [
+        "Экосистемный слой не меняет основание или каноническую семантику K3."
+      ],
+      "evidence_types": [
+        "existing_core_registry"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAG-INV-001",
+      "theory_id": "ECO-THEORY-001",
+      "kind": "graph_invariant",
+      "status": "contract_derived",
+      "statement": "Конечный граф зависимостей доказательств должен быть ацикличным, чтобы для его вершин существовал топологический порядок доказательного построения.",
+      "assumptions": [
+        "Рёбра выделены именно как proof dependencies, а не как архитектурные связи."
+      ],
+      "proof_sketch": "Для конечного ориентированного графа существование топологического порядка эквивалентно ацикличности. Архитектурный граф может иметь иные правила.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/K3_CLAIM_DEPENDENCY_GRAPH.v1.json",
+          "anchor": "graph semantics"
+        },
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/REAPER_MATHEMATICAL_FOUNDATIONS.md",
+          "anchor": "§2.3"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Нельзя смешивать proof DAG с полным графом архитектуры или федерации."
+      ],
+      "evidence_types": [
+        "graph_contract",
+        "acyclicity_validation_required"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-PYT-THM-005",
+      "theory_id": "ECO-THEORY-002",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Для фиксированных a∈Z и b∈Z\\{0} существует не более одной пара евклидова частного и остатка (q,r), удовлетворяющая a=bq+r и 0≤r<|b|.",
+      "assumptions": [
+        "Сравниваются пары в целых числах; b≠0."
+      ],
+      "proof_sketch": "Пусть a=bq₁+r₁=bq₂+r₂. Тогда b(q₁−q₂)=r₂−r₁. Поскольку |r₂−r₁|<|b|, кратное b может быть равно только нулю; следовательно q₁=q₂ и r₁=r₂.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Pytyliki",
+          "path": "docs/DIVISION_ENGINE.md",
+          "anchor": "Arithmetic contract"
+        },
+        {
+          "repository": "Ivan-VHS/Reaper",
+          "path": "docs/DIVISION_ENGINE.md",
+          "anchor": "Numeric operations"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Физическая реализация signed machine division требует отдельно соблюдать диапазон и переполнение INT64_MIN / -1."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-THM-008",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Для x≥0 и положительного целого q функция align_q(x)=x, если q|x, иначе x+q−(x mod q), удовлетворяет align_q(x)≥x и align_q(x) mod q=0; среди чисел y≥x, кратных q, она минимальна.",
+      "assumptions": [
+        "q>0; математическая арифметика без переполнения; x≥0."
+      ],
+      "proof_sketch": "Пусть r=x mod q, 0≤r<q. Если r=0, значение равно x. Иначе прибавляется q−r∈(0,q), поэтому результат кратен q и не меньше x. Любое следующее кратное q не меньше результата, поскольку результат является первым кратным после x.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/DAK",
+          "path": "docs/KERNEL_SCIENCE_INVARIANTS_V1.md",
+          "anchor": "alignment and address bounds"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Для машинной реализации дополнительно требуется проверка переполнения x+q−r."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-THM-009",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Конечный ориентированный граф G ацикличен тогда и только тогда, когда его вершины допускают топологический линейный порядок, в котором каждое ребро направлено от более ранней вершины к более поздней.",
+      "assumptions": [
+        "Граф конечен; рассматривается именно направленный граф зависимостей."
+      ],
+      "proof_sketch": "Если топологический порядок существует, цикл потребовал бы строгого возрастания порядка по кругу, что невозможно. Обратно, в конечном DAG существует вершина с нулевой входящей степенью; иначе, идя по входящим рёбрам, в конечном числе шагов повторили бы вершину и получили цикл. Удаляя такую вершину и применяя индукцию, строим топологический порядок.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/DAK",
+          "path": "docs/KERNEL_SCIENCE_INVARIANTS_V1.md",
+          "anchor": "wait-for graph"
+        },
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/REAPER_MATHEMATICAL_FOUNDATIONS.md",
+          "anchor": "module dependency graph"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Отсутствие циклов в wait-for graph является достаточным только для модели, корректно представленной этим графом; starvation и fairness остаются отдельными вопросами."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-DAK-LEM-010",
+      "theory_id": "ECO-THEORY-004",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Для b≤c≤e соседние полуоткрытые интервалы [b,c) и [c,e) не пересекаются, а их объединение равно [b,e).",
+      "assumptions": [
+        "Используется стандартная семантика полуоткрытого интервала: левая граница включена, правая исключена."
+      ],
+      "proof_sketch": "Любой x∈[b,c) удовлетворяет x<c, а любой y∈[c,e) удовлетворяет y≥c, поэтому общий элемент невозможен. Каждый z∈[b,e) либо z<c, либо z≥c; следовательно он принадлежит ровно одному из интервалов.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/DAK",
+          "path": "docs/KERNEL_SCIENCE_INVARIANTS_V1.md",
+          "anchor": "address and range checks"
+        },
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/DAK_SYSTEM_MATHEMATICS.md",
+          "anchor": "§3.1"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Реальная адресная арифметика требует проверки представимости границ и отсутствия переполнения."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-VNT-LEM-007",
+      "theory_id": "ECO-THEORY-006",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Преобразование стереосигнала L,R в mid/side координаты M=(L+R)/2, S=(L−R)/2 обратимо, причём L=M+S и R=M−S.",
+      "assumptions": [
+        "L,R принадлежат одному линейному пространству; деление на 2 определено."
+      ],
+      "proof_sketch": "Подстановка даёт M+S=(L+R+L−R)/2=L и M−S=(L+R−L+R)/2=R.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/VentuSample",
+          "path": "docs/MATHEMATICAL_FORMALIZATION_ATLAS.md",
+          "anchor": "Mid/side representation"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Точная обратимость в математической модели не гарантирует отсутствие округления в конечном PCM представлении."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-VNT-LEM-008",
+      "theory_id": "ECO-THEORY-006",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "При квантовании PCM16 q=round(32768x) без clipping, если round означает округление к ближайшему целому, то |x−q/32768|≤1/65536.",
+      "assumptions": [
+        "q остаётся в представимом диапазоне [-32768,32767]; вход не вызывает clipping; tie-breaking rounding mode объявлен."
+      ],
+      "proof_sketch": "Округление к ближайшему целому даёт |32768x−q|≤1/2. Деление на 32768 даёт требуемую границу.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/VentuSample",
+          "path": "docs/MATHEMATICAL_FORMALIZATION_ATLAS.md",
+          "anchor": "PCM16 quantization"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Граница не действует при clipping; точное tie behavior зависит от объявленного режима округления."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-VNT-THM-009",
+      "theory_id": "ECO-THEORY-006",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Для конечной последовательности x[0],…,x[N−1] и ненормированной DFT X[k]=Σ_n x[n]e^(−i2πkn/N) выполняется Σ_n|x[n]|²=(1/N)Σ_k|X[k]|².",
+      "assumptions": [
+        "N≥1; DFT рассматривается в комплексном поле; используется полный набор k=0,…,N−1."
+      ],
+      "proof_sketch": "Раскрытие Σ_k|X[k]|² даёт двойную сумму Σ_nΣ_m x[n]conj(x[m])Σ_k e^(−i2πk(n−m)/N). Внутренняя сумма равна N при n=m и 0 иначе по ортогональности корней единицы. Получаем NΣ_n|x[n]|²; деление на N завершает доказательство.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/VentuSample",
+          "path": "docs/MATHEMATICAL_FORMALIZATION_ATLAS.md",
+          "anchor": "DFT"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Реальная FFT реализация требует отдельного контроля нормировочного соглашения, floating-point error и windowing."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-HLQ-DEF-001",
+      "theory_id": "ECO-THEORY-009",
+      "kind": "model_definition",
+      "status": "specification_only",
+      "statement": "Гибридная модель задаётся двумя альтернативными потоковыми отображениями и квадратичным исключаемым множеством Q_{n,o}(x)=x²+F(n)x−P(o)+ln 3; допустимость определяется условием Q≠0.",
+      "assumptions": [
+        "E>0 и E0>0; логарифм применяется к безразмерному отношению E/E0.",
+        "Параметры, типы x, n, o, F, P и K заданы согласно сигнатуре документа.",
+        "Размерностные условия и область D_B≠0 проверяются отдельно для дробного потока."
+      ],
+      "proof_sketch": "Это определение семейства прикладных моделей, а не теорема о физическом процессе.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+          "anchor": "§§2–4"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Физический смысл и эмпирическая применимость параметров не установлены.",
+        "Потоковые варианты A и B не являются взаимозаменяемыми."
+      ],
+      "evidence_types": [
+        "research_policy"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-HLQ-THM-001",
+      "theory_id": "ECO-THEORY-009",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Для фиксированных n,o вещественные решения Q_{n,o}(x)=0 классифицируются дискриминантом Δ=F(n)²+4(P(o)−ln 3): при Δ<0 корней нет, при Δ=0 имеется один двойной корень, при Δ>0 имеются два различных вещественных корня.",
+      "assumptions": [
+        "x∈R.",
+        "n,o фиксированы, а F(n),P(o) конечны и вещественны."
+      ],
+      "proof_sketch": "Уравнение является квадратным по x с ведущим коэффициентом 1. Применение формулы корней даёт x±=(-F(n)±√Δ)/2 и стандартную классификацию по знаку дискриминанта.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+          "anchor": "§5"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Классификация относится к вещественным x; комплексные корни в этой модели не являются запрещёнными вещественными состояниями."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-HLQ-THM-002",
+      "theory_id": "ECO-THEORY-009",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "При фиксированных n,o число связных компонент множества {x∈R:Q_{n,o}(x)≠0} равно 3 при Δ>0, 2 при Δ=0 и 1 при Δ<0.",
+      "assumptions": [
+        "Рассматривается стандартная топология вещественной прямой.",
+        "Запрещённое множество состоит только из вещественных корней Q."
+      ],
+      "proof_sketch": "При двух различных корнях удаление двух точек из R даёт три открытых интервала; при одном двойном корне удаляется одна точка и остаются две компоненты; при отсутствии вещественных корней вся R связна.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+          "anchor": "§5"
+        }
+      ],
+      "dependencies": [
+        "ECO-HLQ-THM-001"
+      ],
+      "limitations": [
+        "Число компонент может измениться при изменении параметров n,o; утверждение фиксирует их значения."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-HLQ-THM-003",
+      "theory_id": "ECO-THEORY-009",
+      "kind": "theorem",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Если n,o фиксированы, I связен, x:I→R непрерывна и Q_{n,o}(x(t))≠0 для всех t∈I, то образ x(I) целиком содержится в одной связной компоненте R\\{x:Q_{n,o}(x)=0}.",
+      "assumptions": [
+        "I — связный интервал.",
+        "Q_{n,o} непрерывна по x.",
+        "Траектория x непрерывна и остаётся в допустимом множестве."
+      ],
+      "proof_sketch": "Непрерывный образ связного множества связен. Он лежит в R без конечного множества запрещённых корней, поэтому целиком содержится в одной из связных компонент этого дополнения. Эквивалентное доказательство следует из теоремы о промежуточном значении.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+          "anchor": "§6.1"
+        }
+      ],
+      "dependencies": [
+        "ECO-HLQ-THM-001",
+        "ECO-HLQ-THM-002"
+      ],
+      "limitations": [
+        "Не описывает скачки состояния или изменение параметров n,o."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-HLQ-LEM-004",
+      "theory_id": "ECO-THEORY-009",
+      "kind": "lemma",
+      "status": "proof_written_pending_independent_review",
+      "statement": "При Δ>0 и фиксированном F(n) корни x± зависят от q=P(o) по формуле ∂x±/∂q=±1/√Δ; если P дифференцируема, dx±/do=±P'(o)/√Δ.",
+      "assumptions": [
+        "Δ>0.",
+        "F(n) фиксирована при дифференцировании.",
+        "P дифференцируема по o для второй формулы."
+      ],
+      "proof_sketch": "Дифференцирование x±=(-F(n)±√(F(n)²+4q))/2 по q даёт ±(1/2)(4)/(2√Δ)=±1/√Δ; правило цепочки даёт производную по o.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+          "anchor": "§7"
+        }
+      ],
+      "dependencies": [
+        "ECO-HLQ-THM-001"
+      ],
+      "limitations": [
+        "Формула не применима при Δ=0; расходимость чувствительности корней не равнозначна динамической неустойчивости."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-HLQ-CTR-005",
+      "theory_id": "ECO-THEORY-009",
+      "kind": "counterexample",
+      "status": "proof_written_pending_independent_review",
+      "statement": "Аддитивный потоковый вариант A и дробный потоковый вариант B не являются тождественными отображениями: при G=2, K=1, ln(E/E0)=1, H=2, Rr=1, Δx=0 значения равны соответственно −1/2 и 1.",
+      "assumptions": [
+        "Используется один и тот же набор вещественных числовых параметров.",
+        "Дробный знаменатель H−Rr+Δx не равен нулю."
+      ],
+      "proof_sketch": "Подстановка в A даёт (2/(2·2))−1=−1/2. Подстановка в B даёт ((1/2)·2)/(2−1)=1. Различие значений является контрпримером тождественности.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+          "anchor": "§3.3"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Контрпример исключает тождественность формул; он не исключает возможность специально заданного отображения между отдельными режимами."
+      ],
+      "evidence_types": [
+        "written_mathematical_proof"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-HLQ-OPEN-006",
+      "theory_id": "ECO-THEORY-009",
+      "kind": "proof_obligation",
+      "status": "open",
+      "statement": "Для выбранного динамического закона требуется определить условия прямой инвариантности усиленной допустимой области |Q_{n,o}(x)|≥ε, включая все допустимые дискретные переключения параметров.",
+      "assumptions": [
+        "ε>0.",
+        "Заданы векторное поле, область существования решения и правила дискретных переключений."
+      ],
+      "proof_sketch": "Одного неравенства Q≠0 недостаточно; требуется проверить направленность векторного поля на границе области и отдельно проверить переходы.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+          "anchor": "§6.3"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Универсальный закон динамики в спецификации не выбран."
+      ],
+      "evidence_types": [
+        "research_policy"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-HLQ-OPEN-007",
+      "theory_id": "ECO-THEORY-009",
+      "kind": "empirical_obligation",
+      "status": "open",
+      "statement": "Необходимо задать предметный смысл параметров, размерности, протокол измерения, погрешности и независимые данные для оценки эмпирической применимости потокового отклика.",
+      "assumptions": [
+        "Физическая интерпретация рассматривается только после операционального определения измеряемых величин."
+      ],
+      "proof_sketch": "Исходные выражения задают алгебраическую структуру, но не определяют измерительную процедуру или наблюдаемый физический процесс.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+          "anchor": "§12"
+        }
+      ],
+      "dependencies": [],
+      "limitations": [
+        "Ни одна физическая интерпретация не объявляется подтверждённой."
+      ],
+      "evidence_types": [
+        "research_policy"
+      ],
+      "independent_review": "not_recorded"
+    },
+    {
+      "id": "ECO-HLQ-OPEN-008",
+      "theory_id": "ECO-THEORY-009",
+      "kind": "open_hypothesis",
+      "status": "open",
+      "statement": "Открыта задача установить, существует ли содержательная и проверяемая связь потокового отклика с параметром порога P(o), повышающая предсказательную ценность совместной модели относительно раздельных базовых моделей.",
+      "assumptions": [
+        "Параметры и данные определены независимо от подгонки проверяемой гипотезы.",
+        "Сравнение выполняется с заранее выбранными базовыми моделями."
+      ],
+      "proof_sketch": "Связь отсутствует в исходной алгебре и должна быть введена отдельным законом или отображением, а затем проверена аналитически и/или эмпирически.",
+      "source_refs": [
+        {
+          "repository": "Ivan-VHS/Kaskad",
+          "path": "docs/KASKAD_HYBRID_LOGARITHMIC_QUADRATIC_MODEL.md",
+          "anchor": "§12"
+        }
+      ],
+      "dependencies": [
+        "ECO-HLQ-DEF-001"
+      ],
+      "limitations": [
+        "Гипотеза не задаёт готовый закон связи."
+      ],
+      "evidence_types": [
+        "research_policy"
+      ],
+      "independent_review": "not_recorded"
+    }
+  ],
+  "totals": {
+    "theory_count": 9,
+    "claim_count": 49,
+    "by_status": {
+      "proof_written_pending_independent_review": 30,
+      "contract_derived": 6,
+      "implementation_checked_not_universal_proof": 6,
+      "specification_only": 3,
+      "inherited_from_core": 1,
+      "open": 3
+    },
+    "by_kind": {
+      "theorem": 19,
+      "contract_invariant": 8,
+      "lemma": 10,
+      "contract_property": 3,
+      "design_principle": 1,
+      "epistemic_principle": 1,
+      "inherited_theorem_reference": 1,
+      "graph_invariant": 1,
+      "counterexample": 1,
+      "model_definition": 1,
+      "proof_obligation": 1,
+      "empirical_obligation": 1,
+      "open_hypothesis": 1
+    }
+  },
+  "limitations": [
+    "Inventory covers tracked file paths and blob identities for six repository snapshots; it is not a line-by-line semantic proof of every file.",
+    "Path-to-topic routing is heuristic; every file still requires domain-specific inspection before extracting claims.",
+    "This registry consolidates existing documented mathematical results and does not assert new mathematical priority.",
+    "No independent reviewer is recorded by this change.",
+    "No implementation is changed in peer repositories.",
+    "ECO-THEORY-009 formalizes a new applied model but does not establish physical interpretation or empirical validity.",
+    "The HLQ claims added in this revision have no independent reviewer recorded.",
+    "No executable implementation or runtime was changed for the hybrid model."
+  ]
+}

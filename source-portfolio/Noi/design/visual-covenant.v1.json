@@ -1,0 +1,35 @@
+{
+  "schema": "noi.visual-covenant.v1",
+  "release": "1.5.2",
+  "source": "user-supplied Visual Covenant, Input Pact, Temporal Flow, Data Manifestation and Perceptual Boundaries",
+  "invariants": {
+    "content_dominance": true,
+    "render_layers": ["Layer_Base", "Layer_Overlay", "Layer_Control"],
+    "minimum_spacing_px": 8,
+    "minimum_target_px": 44,
+    "optical_play_offset_px": [1, 2],
+    "control_grouping": ["transport", "seek", "environment", "library_settings"],
+    "state_priority": ["error", "buffering", "paused", "playing"],
+    "osd_backing": true,
+    "osd_contrast": "WCAG-AA-minimum-for-body-copy",
+    "osd_seek_lifetime_ms": [1500, 2000],
+    "hover_transition_ms": [100, 150],
+    "panel_transition_ms": [150, 250],
+    "auto_hide_idle_ms": 2400,
+    "autohide_resets_on": ["pointer_motion", "control_hover", "keyboard_action", "seek", "volume_change"],
+    "seek_snap": ["review_markers", "source_frames"],
+    "volume_curve": "logarithmic-db",
+    "hotkeys": ["Space", "K", "F", "M", "Left", "Right"],
+    "focus_order": ["Play", "Seek", "Volume", "Settings"],
+    "error_motion": "none",
+    "reduced_motion": "respected",
+    "high_contrast": "supported",
+    "telemetry_default": false,
+    "audio_scope": "playback-only"
+  },
+  "known_platform_limits": [
+    "Tk native widgets do not provide arbitrary per-widget alpha compositing; chrome visibility transitions use deterministic show/hide and material hover animation.",
+    "HDR UI tone mapping depends on the operating-system compositor and display backend; stream HDR metadata is never inferred from UI colors.",
+    "APCA and OLED/real-display burn-in verification require a calibrated display validation pass."
+  ]
+}

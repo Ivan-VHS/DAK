@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "contract": "ivhs.native-application.2026.v1",
+  "repository": "Ivan-VHS/OPlague",
+  "product": {
+    "name": "OPlague",
+    "role": "Read-only hardware inventory and driver-package analysis workbench",
+    "kind": "native-desktop-tool",
+    "primary_surface": "Rust/Slint desktop workspace and bounded offline inspection pipeline",
+    "implementation_stack": [
+      "Rust domain and package-inspection crates",
+      "Slint desktop UI",
+      "Windows PnP adapter for live inventory",
+      "Local JSON evidence records"
+    ]
+  },
+  "architecture": {
+    "domain_core": "Pure domain rules, validated state transitions and versioned contracts; no UI or network dependency.",
+    "platform_abstraction": "Narrow per-OS adapters; no platform conditionals scattered through domain logic.",
+    "persistence": "Local source of truth where durable user data exists; schema versioning, atomic commits and recovery.",
+    "privileged_host": "Separate least-privilege service only when genuinely required; inspection products remain read-only.",
+    "presentation": "Native host UI and shell adapters remain separate from domain state and worker/I/O execution.",
+    "concurrency": [
+      "UI thread handles input, layout and frame submission only.",
+      "Disk, network, parsing and indexing run on bounded workers or async I/O.",
+      "Publish immutable state snapshots; never block the UI on worker locks.",
+      "No periodic polling when event subscriptions or OS wait primitives exist."
+    ]
+  },
+  "maturity": {
+    "native_ui": {
+      "status": "PARTIAL",
+      "note": "A Rust/Slint desktop workspace and a separately packaged Workbench exist; their capability parity is explicitly bounded.",
+      "evidence": [
+        "README.md",
+        "Cargo.toml",
+        "apps/desktop/Cargo.toml",
+        "src/inventory/windows.rs",
+        "src/inventory/linux.rs"
+      ]
+    },
+    "local_first": {
+      "status": "PARTIAL",
+      "note": "Offline package and saved-report flows plus local JSON evidence exist; no remote replica is established.",
+      "evidence": [
+        "README.md",
+        "Cargo.toml",
+        "apps/desktop/Cargo.toml",
+        "src/inventory/windows.rs",
+        "src/inventory/linux.rs"
+      ]
+    },
+    "command_palette": {
+      "status": "MISSING",
+      "note": "A unified intent palette is not evidenced.",
+      "evidence": [
+        "README.md",
+        "Cargo.toml",
+        "apps/desktop/Cargo.toml",
+        "src/inventory/windows.rs",
+        "src/inventory/linux.rs"
+      ]
+    },
+    "shell_integration": {
+      "status": "MISSING",
+      "note": "Context-menu verbs, tray and global overlay are not evidenced.",
+      "evidence": [
+        "README.md",
+        "Cargo.toml",
+        "apps/desktop/Cargo.toml",
+        "src/inventory/windows.rs",
+        "src/inventory/linux.rs"
+      ]
+    },
+    "gpu_materials": {
+      "status": "NOT_APPLICABLE",
+      "note": "Inspection tables and evidence should prioritize legibility and low-resource rendering.",
+      "evidence": [
+        "README.md",
+        "Cargo.toml",
+        "apps/desktop/Cargo.toml",
+        "src/inventory/windows.rs",
+        "src/inventory/linux.rs"
+      ]
+    },
+    "accessibility": {
+      "status": "NOT_VERIFIED",
+      "note": "Slint availability is not evidence of complete platform accessibility coverage.",
+      "evidence": [
+        "README.md",
+        "Cargo.toml",
+        "apps/desktop/Cargo.toml",
+        "src/inventory/windows.rs",
+        "src/inventory/linux.rs"
+      ]
+    }
+  },
+  "graphics": {
+    "tokens": "design-system/native-application-2026.tokens.json",
+    "illustration": "assets/native-2026/oplague-mark.svg",
+    "glass_policy": "Glass only for non-content chrome, with opaque fallback; disable in high-contrast or reduced-transparency modes.",
+    "content_policy": "Logs, forms, tables and user data remain on high-contrast opaque surfaces."
+  },
+  "shell": {
+    "principles": [
+      "Each integration has an independent opt-in switch.",
+      "Quick overlays restore previous foreground focus.",
+      "Context actions are registered only for supported types.",
+      "Notifications are actionable and respect focus/full-screen modes.",
+      "Deep links validate object identity and confirm destructive actions."
+    ],
+    "applicable_scope": "Implement only adapters justified by the product and current platform."
+  },
+  "performance_targets": {
+    "cold_start_first_usable_ms": 250,
+    "idle_average_cpu_percent_max": 0.1,
+    "search_p95_ms": 50,
+    "frame_pacing": "Match active display refresh up to 240 Hz where supported.",
+    "memory_idle_mb": null,
+    "measurement_status": "TARGET_ONLY_NOT_MEASURED",
+    "qualification": "Targets become release gates only after a reproducible reference-hardware fixture is checked in."
+  },
+  "security": {
+    "secret_storage": "OS credential stores only.",
+    "transport": "TLS 1.3 and strict certificate validation when network transport exists.",
+    "artifact_integrity": "Verify signed manifests and SHA-256 or BLAKE3 digests.",
+    "ipc": "Authenticate peer identity, validate bounded schemas and enforce path confinement.",
+    "privacy": "No hidden telemetry; explicit opt-in for data leaving the device."
+  },
+  "accessibility": {
+    "contrast_body_min": 4.5,
+    "contrast_enhanced_target": 7,
+    "minimum_pointer_target_css_px": 44,
+    "text_scale_max_percent": 200,
+    "keyboard_complete": true,
+    "focus_visible": true,
+    "reduced_motion": "Honor OS setting and remove spatial motion.",
+    "semantic_tree": "Expose role, name, value, state and actions through native accessibility APIs."
+  },
+  "verification": {
+    "required": [
+      "Positive, negative, malformed-input and boundary tests.",
+      "Deterministic replay and persistence recovery tests where state is persisted.",
+      "Visual snapshots in light, dark, high-contrast and reduced-motion modes for GUI products.",
+      "Measure startup, idle CPU, search and frame pacing before promoting targets to gates.",
+      "Exercise offline, interrupted I/O, full-disk and permission-denied paths where applicable."
+    ],
+    "evidence_paths": [
+      "README.md",
+      "Cargo.toml",
+      "apps/desktop/Cargo.toml",
+      "src/inventory/windows.rs",
+      "src/inventory/linux.rs"
+    ],
+    "non_goals": [
+      "No driver install, removal, enable/disable or load operations",
+      "No package payload execution or inspected DLL loading",
+      "No malware verdict or universal hardware compatibility guarantee"
+    ]
+  }
+}

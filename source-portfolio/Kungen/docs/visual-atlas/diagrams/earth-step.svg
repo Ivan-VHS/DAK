@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120" role="img" aria-labelledby="title desc">
+<title id="title">Земная поступь</title><desc id="desc">Шесть авторских образных фактур для наблюдения за шагом и переносом веса</desc>
+<defs>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="1"/></pattern>
+  <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#FFE66D"/><stop offset="1" stop-color="#E9B800"/></linearGradient>
+  <linearGradient id="shade" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#202020"/><stop offset="1" stop-color="#090909"/></linearGradient>
+</defs>
+<rect width="1800" height="1120" fill="#090909"/><rect width="1800" height="1120" fill="url(#grid)"/>
+<path d="M0 0H1800V12H0Z" fill="url(#gold)"/><path d="M0 1108H1800V1120H0Z" fill="url(#gold)"/>
+<g font-family="Inter,Arial,sans-serif" fill="#F4F1E8">
+  <text x="72" y="76" font-size="20" letter-spacing="5" font-weight="700" fill="#F1C400">KUNGEN / VISUAL ATLAS</text>
+  <text x="72" y="142" font-size="52" font-weight="900" letter-spacing="-1">Земная поступь</text>
+  <text x="74" y="184" font-size="22" fill="#BDBAB1">Шесть авторских образных фактур для наблюдения за шагом и переносом веса</text>
+  
+<rect x="80" y="280" width="510" height="210" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="80" y="280" width="8" height="210" rx="4" fill="#F1C400"/>
+<text x="108" y="322" font-size="23" font-weight="800" fill="#F1C400">01 / ШЕРШАВОЕ</text>
+<text x="108" y="364" font-size="20" fill="#E8E5DC">Сермяжное шарканье</text><text x="108" y="398" font-size="20" fill="#E8E5DC">Образ фактуры контакта стопы с землёй</text>
+<rect x="645" y="280" width="510" height="210" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="645" y="280" width="8" height="210" rx="4" fill="#F1C400"/>
+<text x="673" y="322" font-size="23" font-weight="800" fill="#F1C400">02 / КОНДОВОЕ</text>
+<text x="673" y="364" font-size="20" fill="#E8E5DC">Трактирное топтание</text><text x="673" y="398" font-size="20" fill="#E8E5DC">Образ тяжёлого, но осознанного шага</text>
+<rect x="1210" y="280" width="510" height="210" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="1210" y="280" width="8" height="210" rx="4" fill="#F1C400"/>
+<text x="1238" y="322" font-size="23" font-weight="800" fill="#F1C400">03 / УГЛОВАТОЕ</text>
+<text x="1238" y="364" font-size="20" fill="#E8E5DC">Подворотное приволакивание</text><text x="1238" y="398" font-size="20" fill="#E8E5DC">Образ изменения направления и линии</text>
+<rect x="80" y="560" width="510" height="210" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="80" y="560" width="8" height="210" rx="4" fill="#F1C400"/>
+<text x="108" y="602" font-size="23" font-weight="800" fill="#F1C400">04 / КОРЯВОЕ</text>
+<text x="108" y="644" font-size="20" fill="#E8E5DC">Подвальное шелестение</text><text x="108" y="678" font-size="20" fill="#E8E5DC">Образ тихого, малого перемещения</text>
+<rect x="645" y="560" width="510" height="210" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="645" y="560" width="8" height="210" rx="4" fill="#F1C400"/>
+<text x="673" y="602" font-size="23" font-weight="800" fill="#F1C400">05 / КРЯЖИСТОЕ</text>
+<text x="673" y="644" font-size="20" fill="#E8E5DC">Будничное переползание</text><text x="673" y="678" font-size="20" fill="#E8E5DC">Образ устойчивого переноса веса</text>
+<rect x="1210" y="560" width="510" height="210" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="1210" y="560" width="8" height="210" rx="4" fill="#F1C400"/>
+<text x="1238" y="602" font-size="23" font-weight="800" fill="#F1C400">06 / НЕОТЁСАННОЕ</text>
+<text x="1238" y="644" font-size="20" fill="#E8E5DC">Посконное переступание</text><text x="1238" y="678" font-size="20" fill="#E8E5DC">Образ простого, неукрашенного шага</text>
+<g stroke="#F1C400" stroke-width="4" fill="none" opacity=".85"><path d="M160 875q70 -55 140 0t140 0M720 875q70 -55 140 0t140 0M1280 875q70 -55 140 0t140 0"/></g>
+<text x="900" y="960" font-size="22" text-anchor="middle" fill="#F1C400" font-weight="800">ОБРАЗЫ ДЛЯ ВНИМАНИЯ, А НЕ НОРМАТИВНЫЕ ТЕХНИКИ</text>
+<text x="900" y="1010" font-size="18" text-anchor="middle" fill="#BDBAB1">Использовать только если движение остаётся безболезненным, устойчивым и естественным.</text>
+</g></svg>

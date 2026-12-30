@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN Point Field</title>
+  <desc id="desc">A repeatable 8-pixel point grid with a measured density shift, in Kungen Violet and Haze Grey.</desc>
+  <defs>
+    <pattern id="points" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#3A2454"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A2454" stop-opacity=".08"/>
+      <stop offset=".45" stop-color="#3A2454" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#3A2454" stop-opacity=".10"/>
+    </linearGradient>
+    <mask id="field">
+      <rect width="320" height="180" fill="url(#fade)"/>
+    </mask>
+  </defs>
+  <rect width="320" height="180" fill="#F6F5F2"/>
+  <rect width="320" height="180" fill="url(#points)" mask="url(#field)"/>
+  <path d="M0 137 C70 120 90 92 150 95 S245 133 320 101" fill="none" stroke="#A6A5AE" stroke-width="1"/>
+</svg>

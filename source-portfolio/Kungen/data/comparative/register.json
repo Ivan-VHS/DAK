@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "system": "Kungen",
+  "anchors_file": "data/comparative/anchors.json",
+  "slices": [
+    {
+      "id": "KNG-SLC-BIO-001",
+      "status": "proposed",
+      "proposal_path": "slices/proposals/KNG-SLC-BIO-001.yml",
+      "analysis_path": null,
+      "anchors": ["biomechanics"],
+      "question": "Как в конкретно описанных моделях Shotokan gyaku-zuki, боксерского cross и прямого удара Wing Chun организованы опора и последовательность передачи усилия при сопоставимых условиях учебного анализа?",
+      "reviewers": []
+    }
+  ],
+  "invariants": []
+}

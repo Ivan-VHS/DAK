@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN visual identity board v2.0</title>
+  <desc id="desc">A visual overview of the Kungen Violet, Haze Grey, Kungen White and Raven Black palette, Point Field texture, Prismatic Facets and Kungen Quiet Horizon visual language.</desc>
+  <rect width="1600" height="1000" fill="#F6F5F2"/>
+  <text x="72" y="78" font-family="Inter, Arial, sans-serif" font-size="18" letter-spacing="5" fill="#66656F">KUNGEN / IDENTITY SYSTEM 02</text>
+  <text x="72" y="158" font-family="Inter Tight, Arial, sans-serif" font-size="76" font-weight="800" letter-spacing="1" fill="#111116">KUNGEN QUIET PRISM</text>
+  <text x="76" y="205" font-family="Inter, Arial, sans-serif" font-size="22" letter-spacing="2" fill="#3A2454">OKINAWAN NEO-MODERN / POINT / PRISM</text>
+  <g transform="translate(78 290) scale(1.1)">
+    <g fill="none" stroke="#3A2454" stroke-linecap="square" stroke-linejoin="miter">
+      <path d="M14 16 H82 V176 H14" stroke-width="4"/>
+      <path d="M14 16 V176" stroke-width="12"/>
+      <path d="M66 57 A21 21 0 1 0 66 87" stroke-width="4"/>
+      <path d="M29 124 L66 87" stroke-width="4"/>
+    </g>
+  </g>
+  <text x="78" y="534" font-family="Inter Tight, Arial, sans-serif" font-size="42" font-weight="800" fill="#111116">KUNGEN</text>
+  <text x="78" y="574" font-family="IBM Plex Mono, monospace" font-size="15" fill="#66656F">PRIMARY MARK / GEOMETRY RETAINED</text>
+  <g transform="translate(480 278)">
+    <text x="0" y="0" font-family="Inter, Arial, sans-serif" font-size="18" letter-spacing="3" fill="#66656F">CORE PALETTE</text>
+    <rect x="0" y="30" width="440" height="112" fill="#3A2454"/>
+    <rect x="440" y="30" width="170" height="112" fill="#A6A5AE"/>
+    <rect x="610" y="30" width="170" height="112" fill="#F6F5F2" stroke="#D8D7DE"/>
+    <rect x="780" y="30" width="160" height="112" fill="#111116"/>
+    <text x="0" y="169" font-family="IBM Plex Mono, monospace" font-size="15" fill="#111116">VIOLET / #3A2454</text>
+    <text x="440" y="169" font-family="IBM Plex Mono, monospace" font-size="15" fill="#111116">GREY</text>
+    <text x="610" y="169" font-family="IBM Plex Mono, monospace" font-size="15" fill="#111116">WHITE</text>
+    <text x="780" y="169" font-family="IBM Plex Mono, monospace" font-size="15" fill="#111116">RAVEN</text>
+  </g>
+  <g transform="translate(480 530)">
+    <text x="0" y="0" font-family="Inter, Arial, sans-serif" font-size="18" letter-spacing="3" fill="#66656F">POINT / PRISM</text>
+    <rect x="0" y="26" width="430" height="220" fill="#F6F5F2" stroke="#D8D7DE"/>
+    <g fill="#3A2454">
+      <circle cx="26" cy="64" r="3"/><circle cx="54" cy="64" r="3"/><circle cx="82" cy="64" r="3"/><circle cx="110" cy="64" r="3"/><circle cx="138" cy="64" r="3"/>
+      <circle cx="26" cy="92" r="3"/><circle cx="54" cy="92" r="3"/><circle cx="82" cy="92" r="3"/><circle cx="110" cy="92" r="3"/><circle cx="138" cy="92" r="3"/>
+      <circle cx="26" cy="120" r="3"/><circle cx="54" cy="120" r="3"/><circle cx="82" cy="120" r="3"/><circle cx="110" cy="120" r="3"/><circle cx="138" cy="120" r="3"/>
+      <circle cx="26" cy="148" r="3"/><circle cx="54" cy="148" r="3"/><circle cx="82" cy="148" r="3"/><circle cx="110" cy="148" r="3"/>
+    </g>
+    <path d="M210 205 L270 70 L300 205 Z" fill="#8D74B8"/>
+    <path d="M270 70 L344 105 L300 205 Z" fill="#6C8DB7"/>
+    <path d="M344 105 L405 205 L300 205 Z" fill="#79AEB2"/>
+    <text x="0" y="278" font-family="IBM Plex Mono, monospace" font-size="14" fill="#66656F">DOT FIELD / FACET CUT / NO RAINBOW GRADIENT</text>
+  </g>
+  <g transform="translate(980 290)">
+    <text x="0" y="0" font-family="Inter, Arial, sans-serif" font-size="18" letter-spacing="3" fill="#66656F">KUNGEN QUIET FIELD</text>
+    <rect x="0" y="30" width="540" height="430" fill="#3A2454"/>
+    <path d="M0 30 H540 V154 C390 170 190 160 0 184 Z" fill="#281A3C"/>
+    <path d="M0 212 C170 185 310 236 540 198 V460 H0 Z" fill="#F6F5F2"/>
+    <path d="M0 254 C180 229 320 268 540 236" fill="none" stroke="#A6A5AE" stroke-width="2"/>
+    <path d="M180 209 L282 98 L338 210 Z" fill="#8D74B8"/>
+    <path d="M282 98 L388 134 L338 210 Z" fill="#6C8DB7"/>
+    <path d="M388 134 L460 202 L338 210 Z" fill="#79AEB2"/>
+    <g fill="#F6F5F2"><circle cx="42" cy="74" r="2"/><circle cx="64" cy="94" r="2"/><circle cx="86" cy="76" r="1.5"/><circle cx="470" cy="86" r="2"/><circle cx="494" cy="103" r="1.5"/></g>
+    <text x="0" y="492" font-family="IBM Plex Mono, monospace" font-size="14" fill="#66656F">OPEN FIELD / POINT / PRISM</text>
+  </g>
+  <path d="M72 890 H1528" stroke="#D8D7DE" stroke-width="2"/>
+  <text x="72" y="935" font-family="Inter, Arial, sans-serif" font-size="18" fill="#3A2454">THE QUIET FORM</text>
+  <text x="1528" y="935" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="16" fill="#66656F">V2.0 / VISUAL LANGUAGE</text>
+</svg>

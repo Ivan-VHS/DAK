@@ -1,0 +1,35 @@
+{
+  "schema": "ivan-vhs.repository-migration-profile.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/VentuSample",
+  "role": "offline-audio-and-dsp",
+  "responsibilities": [
+    "Own deterministic offline generation, bounded DSP, sample editing and portable pack manifests.",
+    "Preserve seeds, parameters, render metrics and provenance.",
+    "Expose offline render contracts until a separate audio service is reviewed."
+  ],
+  "incoming": [
+    {
+      "from": "Ivan-VHS/Kaskad",
+      "contract": "ivan-vhs.mathematical-reference.v1",
+      "maturity": "documentation-reference-only"
+    }
+  ],
+  "outgoing": [
+    {
+      "to": "Ivan-VHS/Reaper",
+      "contract": "ventusample.pack.v1",
+      "maturity": "specified-only"
+    },
+    {
+      "to": "Ivan-VHS/DAK",
+      "contract": "mora.ventusample-workbench.v1",
+      "maturity": "planned"
+    }
+  ],
+  "constraints": [
+    "Offline processing by default.",
+    "No realtime DAW, live capture or device-host claim.",
+    "A schema and producer do not establish a shipped Reaper consumer."
+  ]
+}

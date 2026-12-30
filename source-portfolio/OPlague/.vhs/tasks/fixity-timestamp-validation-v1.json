@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "fixity-timestamp-validation-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "rust",
+  "selected_languages": ["rust"],
+  "rationale": "This is maintenance of an existing OPlague read-only evidence validator. It adds no driver/device action and changes no cross-repository native mechanism or general product policy."
+}

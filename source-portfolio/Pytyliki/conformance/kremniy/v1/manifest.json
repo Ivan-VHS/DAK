@@ -1,0 +1,81 @@
+{
+  "schema": "pytyliki.kremniy-conformance/v1",
+  "profile": "pytyliki.kremniy/v1",
+  "suite_version": "1.0.0",
+  "native_layout_runner": "tests/test_layout_contract.c",
+  "target_abi_runner": "tests/x86_64_abi_probe.c",
+  "frontend_status": "implemented_subset",
+  "fixtures": [
+    {
+      "id": "natural-struct",
+      "file": "valid/natural-struct.ptl",
+      "status": "frontend_validated"
+    },
+    {
+      "id": "packed-struct",
+      "file": "valid/packed-struct.ptl",
+      "status": "frontend_validated"
+    },
+    {
+      "id": "union-layout",
+      "file": "valid/union-layout.ptl",
+      "status": "frontend_validated"
+    },
+    {
+      "id": "overlapping-offset",
+      "file": "invalid/overlapping-offset.ptl",
+      "status": "frontend_rejected",
+      "error": "PYT-LAYOUT-0006"
+    },
+    {
+      "id": "misaligned-offset",
+      "file": "invalid/misaligned-offset.ptl",
+      "status": "frontend_rejected",
+      "error": "PYT-LAYOUT-0005"
+    },
+    {
+      "id": "hardware-regions-irq-barrier",
+      "file": "valid/hardware-contracts.ptl",
+      "status": "frontend_validated"
+    },
+    {
+      "id": "overlapping-address-regions",
+      "file": "invalid/overlapping-regions.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0011"
+    },
+    {
+      "id": "duplicate-irq-vector",
+      "file": "invalid/duplicate-irq-vector.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0012"
+    },
+    {
+      "id": "unknown-memory-order",
+      "file": "invalid/unknown-memory-order.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0013"
+    },
+    {
+      "id": "port-range-overflow",
+      "file": "invalid/port-range-overflow.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0011"
+    },
+    {
+      "id": "physical-mmio-alias",
+      "file": "invalid/physical-mmio-alias.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0011"
+    },
+    {
+      "id": "reserved-processor-exception-vector",
+      "file": "invalid/reserved-irq-vector.ptl",
+      "status": "frontend_rejected",
+      "error": "KREMNIY-0012"
+    }
+  ],
+  "elf64_writer_runner": "tests/test_kremniy_elf64.c",
+  "elf64_output": "deterministic-x86_64-et_rel",
+  "object_emitter_status": "bootstrap_probe"
+}

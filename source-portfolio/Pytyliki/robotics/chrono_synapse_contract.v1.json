@@ -1,0 +1,90 @@
+{
+  "schema": "pytyliki.chrono-synapse-native.v1",
+  "version": 1,
+  "status": "bounded-pure-core-with-c17-implementation",
+  "owner": "Pytyliki",
+  "source_language": "Reaper",
+  "native_implementation": "src/chrono_synapse.c",
+  "native_header": "src/chrono_synapse.h",
+  "native_language_standard": "C17",
+  "module": "robotics/chrono_synapse_core.rpr",
+  "access": {
+    "physical_sensors": false,
+    "keyboard_content": false,
+    "pointer_coordinates": false,
+    "system_hooks": false,
+    "network": false,
+    "storage": false,
+    "audio_device": false,
+    "allocates_during_pure_transform": false
+  },
+  "numeric_model": {
+    "time": "microseconds at API boundaries; monotonic source required",
+    "weight": "unsigned Q15, 0..32768",
+    "cadence": "millihertz, 0..240000",
+    "swing_offset": "microseconds, 0..12500",
+    "entropy": "unsigned Q15, 0..32768",
+    "hash": "32-bit FNV-1a grouping token; deterministic and non-cryptographic, never an identity or security primitive"
+  },
+  "limits": {
+    "period_min_us": 1000,
+    "period_max_us": 2000000,
+    "swing_max_us": 12500,
+    "phase_lock_tolerance_us": 1800,
+    "ema_alpha_q15": 4588,
+    "packet_fields": 4,
+    "node_fields": 4
+  },
+  "packet": [
+    "timestamp_us",
+    "cadence_millihz",
+    "entropy_q15",
+    "device_mask"
+  ],
+  "device_masks": {
+    "desktop": 1,
+    "mobile": 2
+  },
+  "canonical_vector": {
+    "previous_timestamp_us": 2000000,
+    "previous_entropy_q15": 8192,
+    "packet": [2500000, 93000, 8192, 1],
+    "expected_node": {
+      "node_id": 29449272,
+      "weight_q15": 28632,
+      "swing_offset_us": 5964,
+      "cluster_hash": 891290364
+    },
+    "parity": ["robotics/chrono_synapse_core_tests.rpr", "tests/test_chrono_synapse.c"]
+  },
+  "operations": [
+    {
+      "id": "chrono.validate_packet.v1",
+      "effect": "pure",
+      "rejects": ["malformed_shape", "out_of_range", "unknown_device_mask"]
+    },
+    {
+      "id": "chrono.quantize_period.v1",
+      "effect": "pure",
+      "rejects": ["non_monotonic_timestamp", "period_below_minimum", "period_above_maximum"]
+    },
+    {
+      "id": "chrono.derive_node.v1",
+      "effect": "pure",
+      "output": ["node_id", "weight_q15", "swing_offset_us", "cluster_hash"]
+    },
+    {
+      "id": "chrono.fuse_nodes.v1",
+      "effect": "pure",
+      "weight_mix": [0.65, 0.35],
+      "phase_lock_tolerance_us": 1800,
+      "weight_gain_when_locked": 1.25,
+      "weight_clamp_q15": [0, 32768]
+    }
+  ],
+  "input_policy": {
+    "permitted": ["monotonic_interaction_intervals", "motion_magnitude", "angular_velocity_magnitude", "scroll_intervals"],
+    "forbidden": ["key_codes", "typed_text", "clipboard", "raw_pointer_coordinates", "screen_content", "contact_lists", "location"]
+  },
+  "retirement_gate": "The native C17 implementation must pass the canonical Reaper vector and target-specific allocator/latency evidence before it can become the release path."
+}

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1188" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN QUIET PRISM series cover</title>
+  <desc id="desc">An editorial cover template with the Kungen primary mark, horizonless field, sparse dots and a limited prismatic cut.</desc>
+  <rect width="840" height="1188" fill="#F6F5F2"/>
+  <rect x="0" y="0" width="840" height="1188" fill="none" stroke="#D8D7DE" stroke-width="2"/>
+  <g transform="translate(78 78) scale(.64)">
+    <g fill="none" stroke="#3A2454" stroke-linecap="square" stroke-linejoin="miter">
+      <path d="M14 16 H82 V176 H14" stroke-width="4"/>
+      <path d="M14 16 V176" stroke-width="12"/>
+      <path d="M66 57 A21 21 0 1 0 66 87" stroke-width="4"/>
+      <path d="M29 124 L66 87" stroke-width="4"/>
+    </g>
+  </g>
+  <text x="700" y="112" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="18" letter-spacing="4" fill="#66656F">KUNGEN / EDITION 02</text>
+  <text x="78" y="370" font-family="Inter Tight, Arial, sans-serif" font-size="94" font-weight="800" letter-spacing="2" fill="#111116">KUNGEN</text>
+  <text x="82" y="420" font-family="Inter, Arial, sans-serif" font-size="22" letter-spacing="4" fill="#3A2454">KUNGEN QUIET PRISM</text>
+  <path d="M78 474 H762" stroke="#A6A5AE" stroke-width="2"/>
+  <g transform="translate(78 520)">
+    <rect width="684" height="390" fill="#3A2454"/>
+    <path d="M0 0 H684 V133 C530 163 370 136 0 168 Z" fill="#281A3C"/>
+    <path d="M0 206 C170 176 330 224 492 198 S610 190 684 202 V390 H0 Z" fill="#F6F5F2"/>
+    <path d="M0 242 C180 218 310 253 460 235 S590 219 684 236" fill="none" stroke="#A6A5AE" stroke-width="2"/>
+    <path d="M234 205 L330 100 L390 211 Z" fill="#8D74B8"/>
+    <path d="M330 100 L460 144 L390 211 Z" fill="#6C8DB7"/>
+    <path d="M460 144 L535 199 L390 211 Z" fill="#79AEB2"/>
+    <g fill="#F6F5F2">
+      <circle cx="50" cy="63" r="2"/><circle cx="70" cy="47" r="1.5"/><circle cx="90" cy="70" r="2"/>
+      <circle cx="584" cy="55" r="2"/><circle cx="606" cy="73" r="1.5"/><circle cx="630" cy="59" r="2"/>
+    </g>
+  </g>
+  <text x="78" y="1000" font-family="Inter, Arial, sans-serif" font-size="18" letter-spacing="2" fill="#66656F">OKINAWAN NEW-SCHOOL SHOTOKAN</text>
+  <text x="78" y="1040" font-family="Inter, Arial, sans-serif" font-size="18" letter-spacing="2" fill="#66656F">KARATE-DŌ / VISUAL &amp; METHOD SERIES</text>
+  <text x="762" y="1110" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="15" fill="#66656F">V2.0 / QUIET PRISM</text>
+</svg>

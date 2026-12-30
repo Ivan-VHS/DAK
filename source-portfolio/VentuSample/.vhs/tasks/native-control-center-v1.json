@@ -1,0 +1,19 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-control-center-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp20",
+  "selected_languages": [
+    "cpp20",
+    "c11"
+  ],
+  "rationale": "VentuSample owns its audio-product desktop experience, implemented in the existing Qt 6/C++20 workstation. The new catalogue navigator is a Qt Widgets dialog, while a bounded C11 repository-path policy is a supporting native mechanism. Reaper remains the policy and cross-project orchestration language; this migration does not alter DSP or offline-render contracts.",
+  "boundaries": {
+    "browser_ui": "retained as optional preview; not embedded in the workstation",
+    "catalogue": "read-only view of existing control-center/catalog.json",
+    "local_files": "C11 lexical validation plus canonical-root containment; non-text files open their containing folder",
+    "product_scope": "no live audio-device, driver, VST/AU hosting or background behavior introduced"
+  }
+}

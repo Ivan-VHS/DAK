@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v10-system-atlas";
+const CACHE = "mora-shell-v10-unified-workspaces";
 const ASSETS = [
   "./",
   "./index.html",

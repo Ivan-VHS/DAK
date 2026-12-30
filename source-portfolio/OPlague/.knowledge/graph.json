@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/OPlague",
+  "source_of_truth": "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+  "nodes": [
+    {
+      "id": "overview",
+      "title": "Project overview",
+      "path": "README.md"
+    },
+    {
+      "id": "onboarding",
+      "title": "First build and supported workflows",
+      "path": "GETTING_STARTED.md"
+    },
+    {
+      "id": "architecture",
+      "title": "System architecture",
+      "path": "ARCHITECTURE.md"
+    },
+    {
+      "id": "inspection_boundary",
+      "title": "Device catalog and read-only inspection boundary",
+      "path": "docs/DEVICE_CATALOG_AND_DRY_RUN.md"
+    },
+    {
+      "id": "documentation_standard",
+      "title": "Documentation and semantics standard",
+      "path": "docs/UNIFIED_DOCUMENTATION_STANDARD.md"
+    },
+    {
+      "id": "knowledge_map",
+      "title": "Living knowledge map",
+      "path": "docs/KNOWLEDGE_MAP.md"
+    },
+    {
+      "id": "completeness_profile",
+      "title": "Engineering completeness and acceptance",
+      "path": "docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md"
+    },
+    {
+      "id": "changelog",
+      "title": "Change history",
+      "path": "CHANGELOG.md"
+    }
+  ],
+  "edges": [
+    {
+      "from": "overview",
+      "to": "onboarding",
+      "relation": "start-here"
+    },
+    {
+      "from": "onboarding",
+      "to": "architecture",
+      "relation": "next"
+    },
+    {
+      "from": "architecture",
+      "to": "inspection_boundary",
+      "relation": "deep-dive"
+    },
+    {
+      "from": "inspection_boundary",
+      "to": "documentation_standard",
+      "relation": "methodology"
+    },
+    {
+      "from": "documentation_standard",
+      "to": "knowledge_map",
+      "relation": "navigation"
+    },
+    {
+      "from": "knowledge_map",
+      "to": "completeness_profile",
+      "relation": "engineering-practice"
+    },
+    {
+      "from": "completeness_profile",
+      "to": "changelog",
+      "relation": "track-delivery"
+    }
+  ]
+}

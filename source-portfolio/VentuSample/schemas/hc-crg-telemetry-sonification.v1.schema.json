@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/VentuSample/blob/main/schemas/hc-crg-telemetry-sonification.v1.schema.json",
+  "title": "HC-CRG Offline Telemetry Sonification Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "input",
+    "mappings",
+    "render",
+    "safety",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.hc-crg.telemetry-sonification.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_schema",
+        "data_classification",
+        "source_ref"
+      ],
+      "properties": {
+        "payload_schema": {
+          "const": "ivan-vhs.hc-crg.facility-telemetry.v1"
+        },
+        "data_classification": {
+          "const": "non_personal_facility_telemetry"
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      }
+    },
+    "mappings": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "input_min",
+          "input_max",
+          "output_min_hz",
+          "output_max_hz",
+          "amplitude"
+        ],
+        "properties": {
+          "metric": {
+            "enum": [
+              "temperature",
+              "pressure",
+              "level",
+              "flow",
+              "power",
+              "door_state",
+              "vibration",
+              "humidity"
+            ]
+          },
+          "input_min": {
+            "type": "number"
+          },
+          "input_max": {
+            "type": "number"
+          },
+          "output_min_hz": {
+            "type": "number",
+            "minimum": 40,
+            "maximum": 4000
+          },
+          "output_max_hz": {
+            "type": "number",
+            "minimum": 40,
+            "maximum": 4000
+          },
+          "amplitude": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.25
+          }
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "format",
+        "sample_rate_hz",
+        "max_duration_seconds",
+        "seed"
+      ],
+      "properties": {
+        "mode": {
+          "const": "offline"
+        },
+        "format": {
+          "const": "wav_pcm16"
+        },
+        "sample_rate_hz": {
+          "enum": [
+            44100,
+            48000,
+            96000
+          ]
+        },
+        "max_duration_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 180
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clinical_use",
+        "diagnostic_use",
+        "safety_alarm",
+        "real_time_output",
+        "automatic_action",
+        "human_review_required"
+      ],
+      "properties": {
+        "clinical_use": {
+          "const": false
+        },
+        "diagnostic_use": {
+          "const": false
+        },
+        "safety_alarm": {
+          "const": false
+        },
+        "real_time_output": {
+          "const": false
+        },
+        "automatic_action": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 300
+      }
+    }
+  }
+}

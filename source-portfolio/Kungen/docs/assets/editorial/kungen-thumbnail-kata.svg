@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN KATA thumbnail master</title>
+  <desc id="desc">Editable Kungen video thumbnail master for kata and technical form topics, using the official v2 palette and a documentary image window.</desc>
+  <rect width="1920" height="1080" fill="#111116"/>
+  <rect x="64" y="64" width="910" height="952" fill="#281A3C"/>
+  <path d="M96 120 H420 M96 160 H300 M96 920 H540" stroke="#66656F" stroke-width="2" opacity=".6"/>
+  <path d="M140 240 L330 120 M180 290 L460 110 M110 350 L530 82" fill="none" stroke="#A6A5AE" stroke-width="2" opacity=".35"/>
+  <circle cx="176" cy="850" r="4" fill="#F6F5F2"/><circle cx="216" cy="850" r="4" fill="#F6F5F2"/><circle cx="256" cy="850" r="4" fill="#F6F5F2"/><circle cx="296" cy="850" r="4" fill="#F6F5F2"/><circle cx="336" cy="850" r="4" fill="#F6F5F2"/>
+  <text x="104" y="982" font-family="JetBrains Mono, IBM Plex Mono, monospace" font-size="20" letter-spacing="2" fill="#A6A5AE">DOCUMENTARY DETAIL / REPLACE IMAGE</text>
+  <text x="1060" y="190" font-family="JetBrains Mono, IBM Plex Mono, monospace" font-size="28" letter-spacing="6" fill="#A6A5AE">KATA / FORM</text>
+  <text x="1052" y="420" font-family="Inter Tight, Arial, sans-serif" font-size="108" font-weight="800" fill="#F6F5F2">НАЗВАНИЕ</text>
+  <text x="1052" y="540" font-family="Inter Tight, Arial, sans-serif" font-size="108" font-weight="800" fill="#F6F5F2">ПРИНЦИПА</text>
+  <path d="M1056 606 H1736" stroke="#A6A5AE" stroke-width="2"/><circle cx="1058" cy="606" r="7" fill="#8D74B8"/>
+  <text x="1056" y="680" font-family="Inter Tight, Arial, sans-serif" font-size="32" fill="#A6A5AE">Короткая тема выпуска — 1–3 слова</text>
+  <text x="1056" y="930" font-family="JetBrains Mono, IBM Plex Mono, monospace" font-size="24" letter-spacing="3" fill="#A6A5AE">OKINAWAN NEW-SCHOOL SHOTOKAN</text>
+  <g transform="translate(1790 854) scale(.42)">
+    <g fill="none" stroke="#F6F5F2" stroke-linecap="square" stroke-linejoin="miter">
+      <path d="M14 16 H82 V176 H14" stroke-width="4"/><path d="M14 16 V176" stroke-width="12"/><path d="M66 57 A21 21 0 1 0 66 87" stroke-width="4"/><path d="M29 124 L66 87" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

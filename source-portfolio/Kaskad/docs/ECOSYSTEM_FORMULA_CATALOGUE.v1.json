@@ -1,0 +1,892 @@
+{
+  "schema_version": "1.0.0",
+  "catalogue_id": "ivan-vhs-ecosystem-formula-catalogue-v1",
+  "title": "Каталог математических формул и моделей пяти прикладных репозиториев Ivan-VHS",
+  "snapshot_date": "2026-12-02",
+  "canonical_central_owner": "Ivan-VHS/Kaskad",
+  "repositories": [
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": {
+        "branch": "main",
+        "commit": "0ee72aa955717aefea1ff501a522febbeff98b53",
+        "tree": "ad7715180ee1b73c7dc0b0d2177c19e70c04a58b",
+        "tracked_blob_count": 658
+      },
+      "formalization_atlas": "Pytyliki/docs/MATHEMATICAL_FORMALIZATION_ATLAS.md",
+      "coverage_file": "Pytyliki/docs/MATHEMATICAL_FORMALIZATION_COVERAGE.v1.json",
+      "pull_request": 385,
+      "pull_request_url": "https://github.com/Ivan-VHS/Pytyliki/pull/385",
+      "branch": "research/full-math-formalization-2026-12",
+      "branch_commit": "1f94f3488dc3736e5a797697e6a76ef5a4cf0f1d",
+      "tracked_files": 658,
+      "formula_count": 12,
+      "merge_status": "crosswalk_committed_to_formalization_branch_pending_review"
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": {
+        "branch": "main",
+        "commit": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+        "tree": "be1fe988d6a7b9798d8ff2790c97bbaa92740663",
+        "tracked_blob_count": 694
+      },
+      "formalization_atlas": "Reaper/docs/MATHEMATICAL_FORMALIZATION_ATLAS.md",
+      "coverage_file": "Reaper/docs/MATHEMATICAL_FORMALIZATION_COVERAGE.v1.json",
+      "pull_request": 501,
+      "pull_request_url": "https://github.com/Ivan-VHS/Reaper/pull/501",
+      "branch": "research/full-math-formalization-2026-12",
+      "branch_commit": "257bf301c7e0dfc1d3f590fa8910627cfe2e2115",
+      "tracked_files": 694,
+      "formula_count": 12,
+      "merge_status": "crosswalk_committed_to_formalization_branch_pending_review"
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": {
+        "branch": "main",
+        "commit": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+        "tree": "e4cefbdfc3b83428726f9758f7218d2eefeecfa8",
+        "tracked_blob_count": 372
+      },
+      "formalization_atlas": "OPlague/docs/MATHEMATICAL_FORMALIZATION_ATLAS.md",
+      "coverage_file": "OPlague/docs/MATHEMATICAL_FORMALIZATION_COVERAGE.v1.json",
+      "pull_request": 274,
+      "pull_request_url": "https://github.com/Ivan-VHS/OPlague/pull/274",
+      "branch": "research/full-math-formalization-2026-12",
+      "branch_commit": "d0092c83f9a06876a3b85b2d5a4853e7b2be79e8",
+      "tracked_files": 372,
+      "formula_count": 12,
+      "merge_status": "crosswalk_committed_to_formalization_branch_pending_review"
+    },
+    {
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": {
+        "branch": "main",
+        "commit": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+        "tree": "69b0178801bd9187fdece5b13e4e2527662b637b",
+        "tracked_blob_count": 376
+      },
+      "formalization_atlas": "VentuSample/docs/MATHEMATICAL_FORMALIZATION_ATLAS.md",
+      "coverage_file": "VentuSample/docs/MATHEMATICAL_FORMALIZATION_COVERAGE.v1.json",
+      "pull_request": 237,
+      "pull_request_url": "https://github.com/Ivan-VHS/VentuSample/pull/237",
+      "branch": "research/full-math-formalization-2026-12",
+      "branch_commit": "802a2819421927e3e68ac0aa944159908cc458bb",
+      "tracked_files": 376,
+      "formula_count": 15,
+      "merge_status": "crosswalk_committed_to_formalization_branch_pending_review"
+    },
+    {
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": {
+        "branch": "main",
+        "commit": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+        "tree": "bcb967d352e0f0ce605c6aba5f16f24f33ccecbd",
+        "tracked_blob_count": 425
+      },
+      "formalization_atlas": "DAK/docs/MATHEMATICAL_FORMALIZATION_ATLAS.md",
+      "coverage_file": "DAK/docs/MATHEMATICAL_FORMALIZATION_COVERAGE.v1.json",
+      "pull_request": 284,
+      "pull_request_url": "https://github.com/Ivan-VHS/DAK/pull/284",
+      "branch": "research/full-math-formalization-2026-12",
+      "branch_commit": "c330506cb3a88f1fff9d406914acd0b75e7144b5",
+      "tracked_files": 425,
+      "formula_count": 18,
+      "merge_status": "crosswalk_committed_to_formalization_branch_pending_review"
+    }
+  ],
+  "total_tracked_files": 2525,
+  "formula_count": 69,
+  "epistemic_policy": "A formula entry is a formalization record, not automatically a theorem. Each item must be classified as definition, model, theorem, contract invariant, numerical approximation or proof obligation. Independent review and implementation conformance are separate statuses.",
+  "formulas": [
+    {
+      "id": "PYT-F-001",
+      "name": "Euclidean division",
+      "formula": "a=bq+r, b≠0, 0≤r<|b|",
+      "conditions": [
+        "signed integer domain",
+        "zero divisor rejected",
+        "INT64_MIN / -1 rejected as overflow"
+      ],
+      "result": "Unique quotient and non-negative remainder.",
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-002",
+      "name": "Balanced contiguous partition",
+      "formula": "q=⌊n/k⌋, r=n mod k; |G_i|=q+1 for i<r, otherwise q",
+      "conditions": [
+        "n≥0",
+        "k>0"
+      ],
+      "invariants": [
+        "G_i contiguous",
+        "G_i∩G_j=∅",
+        "⋃G_i=X",
+        "Σ|G_i|=n",
+        "max|G_i|−min|G_i|≤1"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-003",
+      "name": "Largest-remainder apportionment",
+      "formula": "a_i=Tw_i/W; b_i=⌊a_i⌋; L=T−Σb_i; x_i=b_i+1_{i∈Top_L(frac(a))}",
+      "conditions": [
+        "T≥0",
+        "w_i≥0",
+        "W=Σw_i>0",
+        "stable tie order"
+      ],
+      "invariants": [
+        "Σx_i=T",
+        "x_i∈{⌊a_i⌋,⌈a_i⌉}"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-004",
+      "name": "Integer percentage",
+      "formula": "percent(n,d)=⌊100n/d⌋",
+      "conditions": [
+        "d>0",
+        "overflow-safe intermediate arithmetic"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-005",
+      "name": "Combinations",
+      "formula": "C(n,k)=n!/[k!(n−k)!]",
+      "conditions": [
+        "0≤k≤n",
+        "result fits declared u64 range"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-006",
+      "name": "Vector metric",
+      "formula": "dot(x,y)=Σx_i y_i; norm₂(x)=√dot(x,x); dist₂(x,y)=norm₂(x−y)",
+      "conditions": [
+        "same finite dimension",
+        "finite numeric inputs"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-007",
+      "name": "Orthogonality",
+      "formula": "x⊥y ⇔ dot(x,y)=0; approximate: |dot(x,y)|≤ε||x||||y||",
+      "conditions": [
+        "approximate mode declares ε and precision"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-008",
+      "name": "Vector statistics",
+      "formula": "mean=N⁻¹Σx_i; variance=N⁻¹Σ(x_i−mean)²; RMS=√(N⁻¹Σx_i²)",
+      "conditions": [
+        "N>0",
+        "variance convention explicit"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-009",
+      "name": "Memory view bounds",
+      "formula": "b≤E ∧ n>0 ∧ s≥0 ∧ e>0 ∧ (n−1)s+e≤E−b",
+      "conditions": [
+        "checked integer arithmetic",
+        "raw pointer allocation separately guaranteed"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-010",
+      "name": "Offline audio analysis",
+      "formula": "peak=max|x_n|; RMS=√mean(x_n²); crest=peak/RMS when RMS>0; DC=mean(x_n)",
+      "conditions": [
+        "sample rate 8kHz–192kHz",
+        "mono/stereo interleaved float",
+        "finite samples",
+        "frame bound enforced"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-011",
+      "name": "Read-only hardware evidence",
+      "formula": "Evidence=(observation,source,time,unit,uncertainty,platform_profile); Observe≠Control",
+      "conditions": [
+        "discovery/read-only mode"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "PYT-F-012",
+      "name": "Transactional generation guard",
+      "formula": "commit(snapshot,g) succeeds iff g=current_generation; success sets generation←g+1",
+      "conditions": [
+        "comparison and commit atomic",
+        "generation overflow handled"
+      ],
+      "repository": "Ivan-VHS/Pytyliki",
+      "source_revision": "0ee72aa955717aefea1ff501a522febbeff98b53",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-001",
+      "name": "Typed effect judgment",
+      "formula": "Γ⊢e:τ ! ε",
+      "meaning": "Under typing environment Γ, expression e has type τ and effect set ε.",
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-002",
+      "name": "Small-step operational semantics",
+      "formula": "⟨e,σ⟩→⟨e',σ'⟩; evaluation is a finite sequence of permitted steps",
+      "conditions": [
+        "evaluation order specified",
+        "failure transitions explicit",
+        "effects bounded by ε"
+      ],
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-003",
+      "name": "Euclidean integer division",
+      "formula": "a=bq+r, b≠0, 0≤r<|b|",
+      "conditions": [
+        "checked machine range",
+        "zero divisor and signed overflow rejected"
+      ],
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-004",
+      "name": "Balanced collection partition",
+      "formula": "q=⌊n/k⌋, r=n mod k; |G_i|∈{q,q+1}; Σ|G_i|=n",
+      "conditions": [
+        "n≥0",
+        "k>0",
+        "stable contiguous order"
+      ],
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-005",
+      "name": "IR module well-formedness",
+      "formula": "Module=(tag,name,entry,blocks); entry∈Blocks; IDs unique; ∀b∈Blocks, TermCount(b)=1 ∧ last(b)=Terminator",
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-006",
+      "name": "CFG target integrity",
+      "formula": "∀(b,t)∈Edges(CFG): t∈BlockIDs(Module)",
+      "conditions": [
+        "CFG successor extraction follows terminator operand schema"
+      ],
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-007",
+      "name": "Source span validity",
+      "formula": "0≤start≤end≤source_length",
+      "conditions": [
+        "v1 coordinates are codepoint offsets; not canonical UTF-8 byte offsets"
+      ],
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-008",
+      "name": "Compiler semantic preservation obligation",
+      "formula": "∀x∈D_supported: Obs(Exec_source(x))=Obs(Exec_target(Compile(x)))",
+      "conditions": [
+        "same observable outputs, errors, order and side effects",
+        "explicitly restricted source subset",
+        "not yet asserted for every backend"
+      ],
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-009",
+      "name": "Region lifetime safety",
+      "formula": "Access(p,r)⇒OwnedOrBorrowed(p,r)∧Live(r); Free(r)⇒¬Live(r)",
+      "conditions": [
+        "region graph, borrow exclusivity and aliasing semantics must be defined"
+      ],
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-010",
+      "name": "Module graph validity",
+      "formula": "G=(V,E); each resolved dependency edge (u,v) has u,v∈V; DAG condition where acyclic module loading is required",
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-011",
+      "name": "ABI frame compatibility",
+      "formula": "Compatible(F,ABI)⇔version,operation,size,alignment,endianness,ownership,capability and status fields satisfy ABI profile",
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "RPR-F-012",
+      "name": "Stable diagnostics",
+      "formula": "Diagnostic=(code,severity,source_id,primary_span,message_id); stable identity is independent of localized wording",
+      "repository": "Ivan-VHS/Reaper",
+      "source_revision": "3a6aee013ba83a03c484f2f79bd88f879079f8f0",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-001",
+      "name": "Typed evidence universe",
+      "formula": "D=device instances; P=packages; H=hardware identifiers; S=sensors; E=evidence records",
+      "meaning": "Many-sorted domains prevent treating names, hashes, measurements and authorization as the same type.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-002",
+      "name": "Identifier normalizer idempotence",
+      "formula": "N(N(x))=N(x)",
+      "conditions": [
+        "N maps supported raw IDs into a canonical subset",
+        "N is identity on canonical IDs"
+      ],
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-003",
+      "name": "Exact candidate graph",
+      "formula": "G=(D∪P,E); (d,p)∈E ⇔ N(IDs(d))∩N(Models(p))≠∅",
+      "conditions": [
+        "full normalized identifier equality",
+        "prefix/name similarity does not create an edge"
+      ],
+      "result": "An edge denotes declared-ID candidate only.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-004",
+      "name": "Architecture applicability",
+      "formula": "ArchMatch(host,targets)=true iff normalized host token is explicitly in supported decorated target set",
+      "conditions": [
+        "unknown architecture remains unknown",
+        "generic undecorated sections are checked separately"
+      ],
+      "result": "Explicit match is only one compatibility signal.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-005",
+      "name": "Manifest/container structural correspondence",
+      "formula": "dom(M)=dom(C) ∧ ∀p∈dom(M): size_M(p)=size_C(p) ∧ digest_M(p)=digest_C(p)",
+      "result": "Proves structural byte correspondence in the declared format scope, not trust or driver safety.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-006",
+      "name": "Digest construction",
+      "formula": "h=SHA256(CanonicalJSON(payload_without_digest))",
+      "conditions": [
+        "canonical JSON serialization is pinned"
+      ],
+      "result": "Detects payload change when recomputed; does not authenticate publisher.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-007",
+      "name": "Weighted profile metric",
+      "formula": "d_w(x,y)=√(Σ_i w_i(x_i−y_i)²)",
+      "conditions": [
+        "w_i>0 for metric; w_i≥0 for pseudometric"
+      ],
+      "result": "Positive weights induce a metric; zero weights can collapse distinct vectors.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-008",
+      "name": "LWW deterministic maximum",
+      "formula": "winner(S)=max_{≺} S",
+      "conditions": [
+        "S finite and nonempty",
+        "≺ is a total strict lexicographic order",
+        "operation IDs unique"
+      ],
+      "result": "Unique maximum; convergence of a distributed protocol requires additional delivery/merge assumptions.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-009",
+      "name": "Partial telemetry values",
+      "formula": "sensor_value∈R∪{⊥}; unavailable(s)=⊥",
+      "conditions": [
+        "unit and provider attached to each sample"
+      ],
+      "result": "Unknown is not zero and not an estimated sensor reading.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-010",
+      "name": "Read-only non-interference contract",
+      "formula": "Inspect(x,system_state)=(evidence,system_state)",
+      "conditions": [
+        "no install/load/extract/execute/registry writes/device controls"
+      ],
+      "result": "Inspection must preserve observed system state.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-011",
+      "name": "Bounded artifact processing",
+      "formula": "bytes≤B_max ∧ entries≤N_max ∧ depth≤D_max ∧ time≤T_max",
+      "conditions": [
+        "limits derive from versioned inspection policy"
+      ],
+      "result": "Parser rejects resource-exhausting artifacts before side effects.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "OPL-F-012",
+      "name": "Epistemic separation of verdicts",
+      "formula": "Evidence axes=(integrity, authenticity, architecture_match, device_match, OS_compatibility, safety, authorization)",
+      "result": "No axis implies another without an explicit validated rule.",
+      "repository": "Ivan-VHS/OPlague",
+      "source_revision": "22be7b49f0fb51e388e4a1983528d7fee8b11735",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-001",
+      "name": "Discrete audio signal",
+      "formula": "x[n,c], 0≤n<N, 0≤c<C; t_n=n/F_s",
+      "conditions": [
+        "F_s>0",
+        "C and N bounded",
+        "channel layout explicit"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-002",
+      "name": "PCM16 quantization",
+      "formula": "q=clamp(round(x·32768),−32768,32767); x̂=q/32768",
+      "conditions": [
+        "rounding mode pinned",
+        "clipping count reported",
+        "float-to-integer conversion checked"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-003",
+      "name": "Peak, RMS and crest factor",
+      "formula": "Peak=max_n|x[n]|; RMS=√(N⁻¹Σx[n]²); Crest=Peak/RMS for RMS>0",
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-004",
+      "name": "DC and stereo mid/side",
+      "formula": "DC_c=N⁻¹Σ_n x[n,c]; M=(L+R)/2; S=(L−R)/2",
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-005",
+      "name": "Stereo correlation",
+      "formula": "ρ_LR=Σ(L−μ_L)(R−μ_R)/√(Σ(L−μ_L)²Σ(R−μ_R)²)",
+      "conditions": [
+        "both variance denominators positive",
+        "silence/mono has explicit validity state"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-006",
+      "name": "Dry/wet mix",
+      "formula": "y=(1−m)x+mT(x), 0≤m≤1",
+      "result": "m=0 yields identity; m=1 yields fully processed signal.",
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-007",
+      "name": "One-pole smoothing",
+      "formula": "y[n]=αx[n]+(1−α)y[n−1], 0≤α≤1",
+      "conditions": [
+        "initial state y[−1] declared",
+        "coefficient/units fixed per algorithm profile"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-008",
+      "name": "FIR filter",
+      "formula": "y[n]=Σ_{k=0}^{M−1}h[k]x[n−k]",
+      "conditions": [
+        "tap order and boundary extension explicit"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-009",
+      "name": "Biquad recurrence",
+      "formula": "y[n]=b₀x[n]+b₁x[n−1]+b₂x[n−2]−a₁y[n−1]−a₂y[n−2]",
+      "conditions": [
+        "coefficient normalization a₀=1 or division explicit",
+        "stability region and state initialization checked"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-010",
+      "name": "Discrete Fourier transform",
+      "formula": "X[k]=Σ_{n=0}^{N−1}x[n]e^{−i2πkn/N}",
+      "conditions": [
+        "normalization convention and window function explicit"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-011",
+      "name": "Resampling index map",
+      "formula": "t_m=m/F_out; x_out[m]=Σ_n x[n]h(t_m−n/F_in)",
+      "conditions": [
+        "filter support, cutoff, phase and edge policy explicit"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-012",
+      "name": "Genre envelope",
+      "formula": "z=(tempo,swing,density,energy,aggression,brightness,sampleAffinity); strict mode requires z∈E_profile",
+      "conditions": [
+        "profile version pinned",
+        "feature extraction formula pinned",
+        "profile is authoring guidance, not genre ontology"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-013",
+      "name": "MIDI event sequence",
+      "formula": "E=(e₁,…,e_m), e_i=(tick_i,status_i,data_i); tick_i≥0",
+      "conditions": [
+        "stable event ordering",
+        "ticks-per-quarter and quantization grid declared"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-014",
+      "name": "Transactional DSP chain",
+      "formula": "T=T_n∘…∘T_1; buffer_out=buffer_in unless ∀i, T_i succeeds",
+      "conditions": [
+        "private intermediate buffer",
+        "failure leaves caller-visible audio unchanged"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "VNT-F-015",
+      "name": "Seeded deterministic render",
+      "formula": "Render=F(seed,parameters,algorithm_version,PRNG_call_order,input_assets)",
+      "conditions": [
+        "full snapshot pinned",
+        "platform/compiler determinism scope explicitly declared"
+      ],
+      "repository": "Ivan-VHS/VentuSample",
+      "source_revision": "cacdd953ffb8169b797d9a67f4ec6bf0afae7abd",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-001",
+      "name": "Kernel transition system",
+      "formula": "M=(S,A,δ,s₀,I); δ⊆S×A×S; SafeRun(π) iff every reachable state satisfies I",
+      "conditions": [
+        "state fields and actions typed",
+        "fault/recovery transitions explicit"
+      ],
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-002",
+      "name": "Physical page accounting",
+      "formula": "FreePages+UsedPages+ReservedPages=ManagedPages",
+      "conditions": [
+        "sets disjoint",
+        "all managed pages represented exactly once",
+        "transition updates atomic"
+      ],
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-003",
+      "name": "Half-open address ranges",
+      "formula": "R=[b,e), size(R)=e−b; [b,c)∩[c,e)=∅",
+      "conditions": [
+        "b≤c≤e",
+        "overflow-safe range arithmetic"
+      ],
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-004",
+      "name": "Alignment",
+      "formula": "align_q(x)=x if x mod q=0 else x+q−(x mod q)",
+      "conditions": [
+        "x≥0",
+        "q>0",
+        "result does not overflow"
+      ],
+      "invariants": [
+        "align_q(x)≥x",
+        "align_q(x) mod q=0"
+      ],
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-005",
+      "name": "Bounded queue",
+      "formula": "|Q₀|≤C; send accepted only if |Q|<C; receive decreases |Q| by 1",
+      "result": "|Q_n|≤C for every finite permitted transition trace.",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-006",
+      "name": "FIFO preservation",
+      "formula": "append(Q,x)=Q⋅[x]; receive(Q) removes head(Q)",
+      "result": "Relative order of successfully enqueued items is preserved.",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-007",
+      "name": "Wait-for graph",
+      "formula": "G_wait=(T,E); deadlock-free sufficient condition: G_wait acyclic",
+      "conditions": [
+        "edges describe current wait dependencies",
+        "dynamic graph is rechecked at relevant admission points"
+      ],
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-008",
+      "name": "Capability monotonicity",
+      "formula": "C_child⊆C_parent; hence C_n⊆…⊆C_0",
+      "result": "A descendant cannot gain capabilities through a spawn edge when every edge enforces subset.",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-009",
+      "name": "Deadline admission",
+      "formula": "admit(task) only if declared budget/deadline feasibility predicate holds for current schedule",
+      "conditions": [
+        "execution-time bounds and clock source measured for target",
+        "not a real-time guarantee without WCET and schedulability analysis"
+      ],
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-010",
+      "name": "Monotonic time",
+      "formula": "∀t₂≥t₁: mono(t₂)≥mono(t₁); UTC_wall is a separate presentation clock",
+      "result": "Wall-clock sync must not reverse timeout/deadline intervals.",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-011",
+      "name": "Journal sequencing",
+      "formula": "seq₁=1; seq_{i+1}=seq_i+1",
+      "result": "A valid journal of length n has exactly sequence 1,…,n.",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-012",
+      "name": "Boot phase automaton",
+      "formula": "B=(Q,Σ,δ,q₀,F); normal edge only B_i→B_{i+1}",
+      "result": "Normal single-step transitions do not skip phases; recovery/fault edges are separately specified.",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-013",
+      "name": "MMIO authorization",
+      "formula": "MMIOAccess(p,r,op) allowed iff capability(p,r,op) ∧ range_valid(r) ∧ alignment_valid(r) ∧ device_owner_valid",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-014",
+      "name": "DMA buffer contract",
+      "formula": "DMA buffer satisfies addressability ∧ alignment ∧ length_bounds ∧ direction ∧ ownership ∧ cache_coherency(profile)",
+      "conditions": [
+        "IOMMU/device constraints are target-specific"
+      ],
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-015",
+      "name": "IPC bounded payload",
+      "formula": "accept(msg) iff schema_valid(msg) ∧ bytes(msg)≤B_max ∧ capability(sender,service)",
+      "result": "Invalid or oversized payloads are rejected without partial commit.",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-016",
+      "name": "LWW register merge",
+      "formula": "merge(x,y)=max_≺(x,y)",
+      "conditions": [
+        "≺ is a deterministic total order over timestamp, actor and unique operation ID",
+        "duplicate IDs cannot carry conflicting payloads"
+      ],
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-017",
+      "name": "Thermal balance model",
+      "formula": "C_th·dT/dt=P_in−P_out",
+      "conditions": [
+        "C_th and power terms measured/derived for platform profile",
+        "model uncertainty and sample interval explicit"
+      ],
+      "result": "Model is predictive/approximate unless validated against the specific device.",
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    },
+    {
+      "id": "DAK-F-018",
+      "name": "UI state transition",
+      "formula": "S_{t+1}=δ(S_t,event_t); layout(S,viewport) satisfies min/max bounds and accessibility invariants",
+      "conditions": [
+        "reduced-motion and input modality states are explicit"
+      ],
+      "repository": "Ivan-VHS/DAK",
+      "source_revision": "ff5daa99c9a49c46cbd4bcfabe6824fba999cb3e",
+      "formalization_status": "requires_source_conformance_and_independent_review"
+    }
+  ]
+}

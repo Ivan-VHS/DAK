@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "appguard-bounded-input-v1",
+  "repository": "Ivan-VHS/OPlague",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "c",
+  "selected_languages": ["c"],
+  "rationale": "The existing OPlague C11 AppGuard owns bounded, read-only inspection guardrails. This focused change makes identifier and path byte ceilings bound the validation scan itself and verifies both sides of each boundary."
+}

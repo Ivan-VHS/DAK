@@ -1,0 +1,45 @@
+{
+  "schema": "ivan-vhs.repository-migration-profile.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/OPlague",
+  "role": "read-only-device-evidence",
+  "responsibilities": [
+    "Own bounded INF, ZIP, UDRV and device-package inspection.",
+    "Produce source-attributed, read-only device snapshots and reports.",
+    "Separate exact hardware-ID candidates from compatibility approval and safety verdicts."
+  ],
+  "incoming": [
+    {
+      "from": "Ivan-VHS/Pytyliki",
+      "contract": "pytyliki.c-abi.v1",
+      "maturity": "implemented-interoperability"
+    },
+    {
+      "from": "Ivan-VHS/Kaskad",
+      "contract": "ivan-vhs.mathematical-reference.v1",
+      "maturity": "documentation-reference-only"
+    }
+  ],
+  "outgoing": [
+    {
+      "to": "Ivan-VHS/Reaper",
+      "contract": "oplage.device-snapshot.v1",
+      "maturity": "implemented-interoperability"
+    },
+    {
+      "to": "Ivan-VHS/DAK",
+      "contract": "oplage.dak-device-evidence.v1",
+      "maturity": "planned"
+    },
+    {
+      "to": "Ivan-VHS/DAK",
+      "contract": "mora.oplage-evidence.v1",
+      "maturity": "planned"
+    }
+  ],
+  "constraints": [
+    "Never install, load, remove, execute or modify drivers or device configuration.",
+    "All imported package parsing remains bounded and offline.",
+    "Hashes identify bytes; they are not publisher identity or a safety verdict."
+  ]
+}

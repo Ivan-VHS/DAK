@@ -1,0 +1,25 @@
+# OPLAG v1 records OPlague's current frontend source surfaces; it does not execute them.
+oplag 1
+project oplague.frontend version "1.0.0" target "host-ui-v1"
+
+surface control_center_markup source "control-center/index.html" language html renderer browser_dom owner reaper status legacy
+surface control_center_logic source "control-center/app.js" language javascript renderer browser_dom owner reaper status legacy
+surface control_center_style source "control-center/styles.css" language css renderer browser_dom owner reaper status legacy
+surface desktop_view source "apps/desktop/ui/app.slint" language slint renderer slint_native owner reaper status legacy
+surface desktop_host source "apps/desktop/src/main.rs" language rust renderer slint_native owner pytyliki status legacy
+surface desktop_build_manifest source "apps/desktop/Cargo.toml" language toml renderer slint_native owner pytyliki status legacy
+surface python_workbench source "oplage_app.py" language python renderer tk_native owner reaper status legacy
+surface python_theme source "ui_theme.py" language python renderer tk_native owner pytyliki status legacy
+surface python_motion source "ui_motion.py" language python renderer tk_native owner pytyliki status legacy
+surface python_theme_compat source "tools/ui_theme.py" language python renderer native_host owner pytyliki status legacy
+surface budget_planner source "budget_planner.py" language python renderer tk_native owner reaper status legacy
+surface desktop_view_root_mirror source "ui/app.slint" language slint renderer slint_native owner reaper status legacy
+surface desktop_build_host source "apps/desktop/build.rs" language rust renderer native_host owner pytyliki status legacy
+surface design_colors source "design-system/ivhs-color-system-v1.css" language css renderer browser_dom owner reaper status legacy
+surface design_typography source "design-system/typography-v1.css" language css renderer browser_dom owner reaper status legacy
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy static_inspection_only true
+policy max_file_bytes 536870912

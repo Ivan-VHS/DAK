@@ -1,0 +1,116 @@
+name: Render short anime (self-hosted GPU)
+
+on:
+  workflow_dispatch:
+    inputs:
+      approve_generation:
+        description: "Submit local GPU inference jobs and create MP4 + MP3"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: ComfyUI render and FFmpeg delivery
+    runs-on: [self-hosted, linux, x64, gpu]
+    timeout-minutes: 720
+    env:
+      DIND_HOST_CONFIG: /etc/dind/host.local.json
+      DIND_PROJECT_ROOT: /var/lib/dind/projects/short-anime
+    steps:
+      - name: Checkout selected DIND revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check local render host
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -r "$DIND_HOST_CONFIG" || {
+            echo "Missing $DIND_HOST_CONFIG. Configure the self-hosted GPU runner first."
+            exit 1
+          }
+          test -d "$DIND_PROJECT_ROOT"
+          test -s "$DIND_PROJECT_ROOT/workflows/anime_t2v_api.json"
+          test -s "$DIND_PROJECT_ROOT/audio/short_anime_premix.wav"
+          command -v python
+          command -v ffmpeg
+          command -v ffprobe
+          ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libmp3lame
+          python --version
+          python -m reaper --check examples/short_anime.rpr
+          python -m reaper --check examples/audio_export.rpr
+
+      - name: Reassemble trusted host adapter and run its tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/assemble_source_bundle.py --extract
+          python -m unittest tests.test_dind_host_adapter -v
+
+      - name: Compile production dispatch (dry-run only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/dind_host_adapter.py \
+            --config "$DIND_HOST_CONFIG" \
+            --source examples/short_anime.rpr \
+            --dry-run
+
+      - name: Run local ComfyUI generation and assemble MP4
+        if: ${{ inputs.approve_generation }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/dind_host_adapter.py \
+            --config "$DIND_HOST_CONFIG" \
+            --source examples/short_anime.rpr \
+            --approve
+
+      - name: Export MP3 sidecar from the VentuSample master WAV
+        if: ${{ inputs.approve_generation }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$DIND_PROJECT_ROOT/deliveries"
+          ffmpeg -hide_banner -y \
+            -i "$DIND_PROJECT_ROOT/audio/short_anime_premix.wav" \
+            -map 0:a:0 -vn \
+            -c:a libmp3lame -b:a 320k \
+            -ar 48000 -ac 2 \
+            -id3v2_version 3 -write_xing 1 \
+            -metadata title="Last Light Courier - Original Score" \
+            -metadata album="DIND Original Soundtrack" \
+            "$DIND_PROJECT_ROOT/deliveries/short_anime.mp3"
+
+      - name: Decode, probe and checksum both masters
+        if: ${{ inputs.approve_generation }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          MP4="$DIND_PROJECT_ROOT/deliveries/short_anime.mp4"
+          MP3="$DIND_PROJECT_ROOT/deliveries/short_anime.mp3"
+          test -s "$MP4"
+          test -s "$MP3"
+          ffmpeg -v error -i "$MP4" -f null -
+          ffmpeg -v error -i "$MP3" -f null -
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of json "$MP4" > artifacts/mp4_probe.json
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels,bit_rate -of json "$MP3" > artifacts/mp3_probe.json
+          cp "$MP4" artifacts/short_anime.mp4
+          cp "$MP3" artifacts/short_anime.mp3
+          sha256sum artifacts/short_anime.mp4 artifacts/short_anime.mp3 > artifacts/SHA256SUMS.txt
+
+      - name: Upload MP4 and MP3 masters
+        if: ${{ inputs.approve_generation }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dind-short-anime-masters
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

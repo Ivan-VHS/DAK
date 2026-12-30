@@ -73,7 +73,14 @@ const appDefinitions = {
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  "dind-motion-studio-workbench": { name: "DIND Motion Studio", subtitle: "Покадровая анимация и рендер", color: DAK_ACCENT, glyph: "M" }
+  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная арифметика", color: DAK_ACCENT, glyph: "K" },
+  "kaskad-research-workbench": { name: "Kaskad Research", subtitle: "Математические исследования", color: DAK_ACCENT, glyph: "∑" },
+  "sam-workbench": { name: "SAM", subtitle: "Контроль CI и слияний", color: DAK_ACCENT, glyph: "S" },
+  "potreby-workbench": { name: "Potreby", subtitle: "Боевая игра", color: DAK_ACCENT, glyph: "P" },
+  "dind-workbench": { name: "DIND", subtitle: "Анимация и кино", color: DAK_ACCENT, glyph: "D" },
+  "kungen-workbench": { name: "Kungen", subtitle: "Учебная библиотека", color: DAK_ACCENT, glyph: "教" },
+  "noi-workbench": { name: "Noi", subtitle: "Видео и изображение", color: DAK_ACCENT, glyph: "N" },
+  "builder-upt-workbench": { name: "Builder-UPT", subtitle: "Сборка и доставка", color: DAK_ACCENT, glyph: "B" }
 };
 
 const SUITE_APP_ALIASES = Object.freeze({
@@ -119,8 +126,8 @@ import { normalizeLocaleTag, resolveLocaleMessages, resolveLocaleDirection } fro
 
 const LOCALE_KEY = "DAK.mora.locale.v1";
 const LOCALE_TEXT = {
-  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"35 ПРИЛОЖЕНИЙ И ИНСТРУМЕНТОВ", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
-  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"34 个应用与工具", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
+  "ru-RU": { desktop:"Рабочий стол", system:"Система", systemStatus:"Состояние системы", dateContext:"РАБОЧЕЕ ПРОСТРАНСТВО", welcome:"Спокойный вечер начинается с порядка.", yourSpace:"ВАШЕ ПРОСТРАНСТВО", applications:"Приложения", appsCount:"ЕДИНАЯ СРЕДА DAK", dock:"Панель приложений", audio:"Звук и запись", photos:"Фотографии", finance:"Финансы", routines:"Сценарии", compass:"Компас", games:"Игры", devices:"Устройства", expensesToday:"РАСХОДЫ СЕГОДНЯ", devicesLabel:"УСТРОЙСТВА", connected:"подключено", offline:"ОФЛАЙН" },
+  "zh-CN": { desktop:"桌面", system:"系统", systemStatus:"系统状态", dateContext:"工作空间", welcome:"让宁静的夜晚从井然有序开始。", yourSpace:"您的空间", applications:"应用程序", appsCount:"DAK 统一工作空间", dock:"应用程序坞", audio:"音频与录音", photos:"照片", finance:"财务", routines:"场景", compass:"指南针", games:"游戏", devices:"设备", expensesToday:"今日支出", devicesLabel:"设备", connected:"已连接", offline:"离线" }
 };
 function readLocale() {
   try { const value = localStorage.getItem(LOCALE_KEY); return value === "zh-CN" || value === "ru-RU" ? value : "ru-RU"; }
@@ -958,33 +965,33 @@ function federatedProjectPanel(projectId) {
       name: "Reaper", kind: "НАТИВНЫЙ C17 TOOLCHAIN",
       summary: "Язык Reaper, компиляторная инфраструктура, CLI и FFI для пользовательских инструментов.",
       boundary: "User-space only. Это не freestanding kernel compiler и не исполняемая часть ядра DAK.",
-      source: "../projects/reaper/README.md", license: "../projects/reaper/LICENSE",
-      build: "cmake -S projects/reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
+      source: "../source-portfolio/Reaper/README.md", license: "../source-portfolio/Reaper/LICENSE",
+      build: "cmake -S source-portfolio/Reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
       test: "ctest --test-dir build/reaper --output-on-failure", command: "release/bin/reaper-c"
     },
     pytyliki: {
       name: "Pytyliki", kind: "НАТИВНЫЙ C11 COMPUTE",
       summary: "Инструменты измерений, профилирования, системных отчётов и локальной диагностики.",
       boundary: "Пользовательский уровень. Инвентаризация хоста ограничена read-only операциями.",
-      source: "../projects/pytyliki/README.md", license: "../projects/pytyliki/LICENSE",
-      build: "cmake -S projects/pytyliki -B build/pytyliki -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+      source: "../source-portfolio/Pytyliki/README.md", license: "../source-portfolio/Pytyliki/LICENSE",
+      build: "cmake -S source-portfolio/Pytyliki -B build/pytyliki -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
       test: "ctest --test-dir build/pytyliki --output-on-failure", command: "release/bin/pytyliki"
     },
     oplague: {
       name: "OPlague", kind: "READ-ONLY DEVICE WORKBENCH",
       summary: "Инспекция устройств, PE/INF и driver package evidence, хешей и совместимости.",
       boundary: "Python/Tk user-space. Не устанавливает, не включает и не выгружает драйверы.",
-      source: "../projects/oplague/README.md", license: "../projects/oplague/LICENSE",
-      build: "python3 -m compileall -q projects/oplague/oplague_app.py projects/oplague/oplague",
+      source: "../source-portfolio/OPlague/README.md", license: "../source-portfolio/OPlague/LICENSE",
+      build: "python3 -m compileall -q source-portfolio/OPlague/oplague_app.py source-portfolio/OPlague/oplague",
       test: "cd projects/oplague && python3 -m unittest discover -s tests -v",
-      command: "python3 projects/oplague/oplague_app.py"
+      command: "python3 source-portfolio/OPlague/oplague_app.py"
     },
     ventusample: {
       name: "VentuSample", kind: "C++20 · C11 DSP · QT 6",
       summary: "Генерация и обработка сэмплов, WAV/MIDI, офлайн-DSP и локальные пресеты.",
       boundary: "Пользовательский аудиосервис, offline-by-default. Не заменяет kernel audio/driver stack.",
-      source: "../projects/ventusample/README.md", license: "../projects/ventusample/LICENSE",
-      build: "cmake -S projects/ventusample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/projects/reaper",
+      source: "../source-portfolio/VentuSample/README.md", license: "../source-portfolio/VentuSample/LICENSE",
+      build: "cmake -S source-portfolio/VentuSample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/source-portfolio/Reaper",
       test: "ctest --test-dir build/ventusample --output-on-failure", command: "release/bin/VentuSample"
     },
     duckcut: {
@@ -1295,11 +1302,89 @@ function panelMarkup(appId) {
       return federatedProjectPanel("oplague");
     case "ventusample-workbench":
       return federatedProjectPanel("ventusample");
-    case "dind-motion-studio-workbench":
-      return dindMotionStudioPanelMarkup();
+    case "kaskad-k3-workbench":
+      return portfolioProjectPanel("kaskad-k3");
+    case "kaskad-research-workbench":
+      return portfolioProjectPanel("kaskad-research");
+    case "sam-workbench":
+      return portfolioProjectPanel("sam");
+    case "potreby-workbench":
+      return portfolioProjectPanel("potreby");
+    case "dind-workbench":
+      return portfolioProjectPanel("dind");
+    case "kungen-workbench":
+      return portfolioProjectPanel("kungen");
+    case "noi-workbench":
+      return portfolioProjectPanel("noi");
+    case "builder-upt-workbench":
+      return portfolioProjectPanel("builder-upt");
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }
+}
+
+function portfolioProjectPanel(projectId) {
+  const projects = {
+    "kaskad-k3": {
+      directory: "Pytyliki", name: "Kaskad K3", kind: "ТОЧНАЯ АРИФМЕТИКА",
+      summary: "Ограниченный вычислительный модуль K3: позиционная система radix-1000, точные целочисленные операции и проверяемые результаты.",
+      boundary: "User-space calculator. Диапазон и точность ограничены контрактом; вычисление конечного случая не заменяет математическое доказательство.",
+      readme: "docs/KASKAD_K3_BOUNDED_NATIVE_V1.md", license: "LICENSE"
+    },
+    "kaskad-research": {
+      directory: "Kaskad", name: "Kaskad Research", kind: "МАТЕМАТИЧЕСКАЯ ЛАБОРАТОРИЯ",
+      summary: "Единая исследовательская библиотека K3: определения, утверждения, доказательства, контрпримеры и воспроизводимые вычисления.",
+      boundary: "Научные источники остаются авторитетными и read-only. Гипотезы, конечные вычисления и доказанные результаты не смешиваются.",
+      readme: "README.md", license: "LICENSE"
+    },
+    sam: {
+      directory: "SAM", name: "SAM", kind: "SAFE AUTO-MERGE CONTROL PLANE",
+      summary: "Проверка готовности pull request, планирование очередей, объяснимые решения и сверка реального состояния GitHub.",
+      boundary: "Средство разработки и сопровождения репозиториев. Не является службой ядра Duck; доступ GitHub предоставляется только отдельному разрешённому host-адаптеру.",
+      readme: "README.md", license: "LICENSE"
+    },
+    potreby: {
+      directory: "Potreby", name: "Potreby", kind: "NATIVE FIGHTING GAME",
+      summary: "Игровой модуль с боевой симуляцией, персонажами, визуальными атласами, данными раундов и проверкой ресурсов.",
+      boundary: "Обычное непривилегированное приложение. Запуск выполняется через Illidia после явного подтверждения; автозапуск из оболочки запрещён.",
+      readme: "README.md", license: "LICENSE"
+    },
+    dind: {
+      directory: "DIND", name: "DIND", kind: "AI FILM & ANIMATION STUDIO",
+      summary: "Производственный контур для сценария, раскадровки, моделей персонажей, ключевых кадров, анимации, композитинга и мастер-проверок.",
+      boundary: "Планирование work-order не означает выполненный рендер. Модели, inference и рендер-провайдеры требуют отдельного подтверждённого host-адаптера.",
+      readme: "README.md", license: "LICENSE.rpr"
+    },
+    kungen: {
+      directory: "Kungen", name: "Kungen", kind: "KARATE KNOWLEDGE LIBRARY",
+      summary: "Структурированная учебная библиотека: curriculum, kihon, kata, bunkai, kumite, техника, заметки и офлайн-справочник.",
+      boundary: "Образовательный материал, а не орган сертификации или замена квалифицированному инструктору.",
+      readme: "README.md", license: "LICENSE"
+    },
+    noi: {
+      directory: "Noi", name: "Noi", kind: "OFFLINE VIDEO WORKBENCH",
+      summary: "Локальное воспроизведение видео, очередь, покадровая навигация, цветокоррекция, LUT, профили оптики и инструменты изображения.",
+      boundary: "Пользовательский медиаплеер. Производственный звук и DSP остаются исключительно в VentuSample.",
+      readme: "README.md", license: "LICENSE"
+    },
+    "builder-upt": {
+      directory: "Builder-UPT", name: "Builder-UPT", kind: "BUILD & DELIVERY FOUNDRY",
+      summary: "Поиск проектов и toolchain, детерминированный граф сборки, проверка зависимостей, receipts, верификация артефактов и упаковка.",
+      boundary: "Команды сборки выполняются только локальным host-адаптером после явного подтверждения. Открытие панели не запускает компиляторы и скрипты.",
+      readme: "README.md", license: "LICENSE"
+    }
+  };
+  const project = projects[projectId];
+  if (!project) return '<h2 class="window-heading">Workbench not found</h2>';
+  const base = "../source-portfolio/" + project.directory + "/";
+  return '<p class="window-kicker">' + project.kind + '</p>' +
+    '<h2 class="window-heading">' + project.name + '</h2>' +
+    '<p class="window-copy">' + project.summary + '</p>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>' + project.boundary + '</span></div>' +
+    '<div class="setting-block"><strong>Встроено в единое приложение DAK</strong><span>Исходный проект, документация, тесты и лицензия хранятся в отдельном пространстве внутри одного репозитория DAK. Все разделы открываются из Mora; отдельная оболочка не запускается.</span></div>' +
+    '<div class="approval-actions"><a class="action-button" href="' + base + project.readme + '" target="_blank" rel="noopener">Открыть документацию</a>' +
+    '<a class="subtle-button" href="' + base + project.license + '" target="_blank" rel="noopener">Лицензия</a></div>' +
+    '<p class="window-copy">Статус: исходный код закреплён на точном upstream-коммите. Эта панель не заявляет о готовности нативного backend и не выполняет импортированный код.</p>';
 }
 
 function redSparrowPanelMarkup() {

@@ -1,0 +1,270 @@
+{
+  "schema": "ivhs.control-center.v1",
+  "repo": "Ivan-VHS/VentuSample",
+  "product": "VentuSample",
+  "center": "CrateGraph Studio Control Center",
+  "tagline": "Главный центр детерминированного аудиопроизводства, сэмплинга и DSP.",
+  "description": "Единая навигация по desktop-приложению, генератору, sampler/DSP-движку, plugin manager, маршрутизации и производственным интеграциям.",
+  "mainApplication": {
+    "name": "VentuSample Studio",
+    "path": "src/main.cpp",
+    "role": "Главная Qt desktop-точка входа и производственная оболочка.",
+    "status": "host"
+  },
+  "groups": [
+    {
+      "id": "apps",
+      "title": "Системные приложения",
+      "items": [
+        {
+          "name": "Ventu Crate Kit",
+          "path": "mini-apps/index.html",
+          "detail": "Отдельное приложение-контейнер с 6 мини-приложениями VentuSample.",
+          "status": "host"
+        },
+        {
+          "name": "Main Window",
+          "path": "src/mainwindow.cpp",
+          "detail": "Основное окно рабочей станции.",
+          "status": "primary"
+        },
+        {
+          "name": "CineForge",
+          "path": "src/cineforge_window.cpp",
+          "detail": "Генерация и формирование sample packs.",
+          "status": "partial"
+        },
+        {
+          "name": "Audio Suite",
+          "path": "src/audio_suite.cpp",
+          "detail": "Набор аудио-инструментов.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "product-core",
+      "title": "Основные подсистемы главного приложения",
+      "items": [
+        {
+          "name": "Studio Workspace",
+          "path": "src/main.cpp",
+          "detail": "Единое рабочее место с проектами и вкладками аудио-инструментов. Следующий шаг: Сквозная сохранность проектов, undo/history, asset lifecycle и восстановление сессии.",
+          "status": "host"
+        },
+        {
+          "name": "Project and Session Manager",
+          "path": "src",
+          "detail": "Проектный граф, исходники, пресеты, история и рабочие состояния. Следующий шаг: Версионированная project schema и atomic save/recovery.",
+          "status": "partial"
+        },
+        {
+          "name": "Crate Browser",
+          "path": "modules",
+          "detail": "Локальная библиотека sample packs и аудио-ассетов. Следующий шаг: Теги, поиск, fingerprint, preview, import и безопасное управление файлами.",
+          "status": "partial"
+        },
+        {
+          "name": "Chop Desk and Sample Mapping",
+          "path": "src",
+          "detail": "Слайсинг, transient markers и mapping на sampler. Следующий шаг: Non-destructive edits, waveform data, slice metadata и round-trip tests.",
+          "status": "partial"
+        },
+        {
+          "name": "Deterministic Generator",
+          "path": "src/generator.cpp",
+          "detail": "Воспроизводимая генерация на основе seed и параметров. Следующий шаг: Стабильный seed contract, parameter bounds, golden tests и pack manifests.",
+          "status": "primary"
+        },
+        {
+          "name": "Pocket Editor and Groove",
+          "path": "src",
+          "detail": "Patterns, timing, swing и groove editing. Следующий шаг: Редактируемая сетка, snap/quantize, undo и export/import.",
+          "status": "partial"
+        },
+        {
+          "name": "Tone Lab and Sampler",
+          "path": "src/audio_suite.cpp",
+          "detail": "Playback voices, envelopes, filters, modulation и sample maps. Следующий шаг: Сохранение instrument state и bounded voice management.",
+          "status": "partial"
+        },
+        {
+          "name": "Native DSP Engine",
+          "path": "src/native_dsp/block_engine.c",
+          "detail": "Блочная DSP-обработка и измерительные primitives. Следующий шаг: Numerical tests, denormal/NaN handling, bounded block sizes и real-time safety review.",
+          "status": "primary"
+        },
+        {
+          "name": "Plugin Manager",
+          "path": "src/plugin_manager.cpp",
+          "detail": "Discovery, validation, lifecycle и управление эффектами. Следующий шаг: Plugin ABI/version checks, crash isolation и host-specific validation.",
+          "status": "partial"
+        },
+        {
+          "name": "Stochastic Routing",
+          "path": "src/stochastic_routing.cpp",
+          "detail": "Воспроизводимая маршрутизация сигналов и эффектов. Следующий шаг: Seeded routing graph, cycle validation, deterministic replay.",
+          "status": "partial"
+        },
+        {
+          "name": "Meter Room and Analysis",
+          "path": "src/project_quality.cpp",
+          "detail": "Peak/RMS/loudness и spectral/project diagnostics. Следующий шаг: Согласовать единицы, true-peak assumptions, windowing и golden fixtures.",
+          "status": "partial"
+        },
+        {
+          "name": "Playback Deck",
+          "path": "PRODUCT_SYSTEM.md",
+          "detail": "Локальное audition через выбранный system output. Следующий шаг: Проверить device switch, decoder error, transport state и separation от offline renderer.",
+          "status": "partial"
+        },
+        {
+          "name": "Print Queue and Render Receipts",
+          "path": "src/generator.cpp",
+          "detail": "Offline deterministic rendering и export. Следующий шаг: Receipt должен фиксировать graph, seed, параметры, версию и output hash; render не зависит от preview playback.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "title": "Вспомогательные приложения",
+      "items": [
+        {
+          "name": "REAPER Track Health",
+          "path": "integrations/cockos-reaper/Kora_Track_Health.lua",
+          "detail": "Помощник диагностики дорожек.",
+          "status": "tool"
+        },
+        {
+          "name": "REAPER Marker Report",
+          "path": "integrations/cockos-reaper/Kora_Marker_Region_Report.lua",
+          "detail": "Отчёт маркеров и регионов.",
+          "status": "tool"
+        },
+        {
+          "name": "Project Quality",
+          "path": "src/project_quality.cpp",
+          "detail": "Проверки состояния проекта и сессии.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Системы и подсистемы",
+      "items": [
+        {
+          "name": "Deterministic Generator",
+          "path": "src/generator.cpp",
+          "detail": "Генерация на основе seed и ограниченных параметров.",
+          "status": "primary"
+        },
+        {
+          "name": "Native DSP Engine",
+          "path": "src/native_dsp/block_engine.c",
+          "detail": "Нативная обработка аудиоблоков.",
+          "status": "primary"
+        },
+        {
+          "name": "Plugin Manager",
+          "path": "src/plugin_manager.cpp",
+          "detail": "Управление производственными плагинами.",
+          "status": "partial"
+        },
+        {
+          "name": "Stochastic Routing",
+          "path": "src/stochastic_routing.cpp",
+          "detail": "Воспроизводимая маршрутизация эффектов.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "frameworks",
+      "title": "Фреймворки и контракты",
+      "items": [
+        {
+          "name": "CMake Build",
+          "path": "CMakeLists.txt",
+          "detail": "Корневая сборочная конфигурация.",
+          "status": "primary"
+        },
+        {
+          "name": "Module Layer",
+          "path": "modules",
+          "detail": "Модульная структура проекта.",
+          "status": "partial"
+        },
+        {
+          "name": "REAPER Audio Contract",
+          "path": "integrations/reaper/audio_contract.rpr",
+          "detail": "Контракт интеграции с Reaper.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Графика и дизайн",
+      "items": [
+        {
+          "name": "IVHS Color System",
+          "path": "design-system/ivhs-color-system-v1.css",
+          "detail": "Общие цветовые токены.",
+          "status": "primary"
+        },
+        {
+          "name": "Ivan-VHS Brand",
+          "path": "assets/ivan-vhs-brand.svg",
+          "detail": "Общий брендовый знак.",
+          "status": "docs"
+        },
+        {
+          "name": "UI / UX Layer",
+          "path": "src/ui_ux.cpp",
+          "detail": "Реализация интерфейсного слоя.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "layers",
+      "title": "Остальные программные слои",
+      "items": [
+        {
+          "name": "Integrations",
+          "path": "integrations",
+          "detail": "REAPER и ecosystem adapters.",
+          "status": "partial"
+        },
+        {
+          "name": "Native DSP",
+          "path": "src/native_dsp",
+          "detail": "Аудио processing слой.",
+          "status": "partial"
+        },
+        {
+          "name": "Documentation",
+          "path": "docs",
+          "detail": "Архитектура и production boundaries.",
+          "status": "docs"
+        },
+        {
+          "name": "CI Workflows",
+          "path": ".github/workflows",
+          "detail": "Repeatability, quality и сборка.",
+          "status": "tool"
+        }
+      ]
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/Ivan-VHS/VentuSample",
+    "readme": "https://github.com/Ivan-VHS/VentuSample/blob/main/README.md",
+    "architecture": "https://github.com/Ivan-VHS/VentuSample/blob/main/ARCHITECTURE.md",
+    "actions": "https://github.com/Ivan-VHS/VentuSample/actions",
+    "releases": "https://github.com/Ivan-VHS/VentuSample/releases",
+    "security": "https://github.com/Ivan-VHS/VentuSample/security"
+  }
+}

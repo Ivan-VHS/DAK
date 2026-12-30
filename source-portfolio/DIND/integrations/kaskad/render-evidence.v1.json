@@ -1,0 +1,29 @@
+{
+  "schema": "dind.kaskad-render-evidence.v1",
+  "version": "1.0.0",
+  "upstream_schema": "kaskad.computational-evidence-envelope.v1",
+  "upstream_schema_url": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/computational-evidence-envelope.v1.schema.json",
+  "record_for": [
+    "timeline timebase conversion tests",
+    "deterministic frame sampling tests",
+    "render benchmark inputs and outputs",
+    "pixel/hash regression runs"
+  ],
+  "required_provenance": [
+    "model.id",
+    "model.version",
+    "model.source_revision",
+    "precision",
+    "provenance"
+  ],
+  "interpretation": {
+    "finite_computation": "reproducible evidence for the tested input set",
+    "proof_status": "never inferred from a passing finite test",
+    "visual_quality": "requires separate perceptual and production review"
+  },
+  "dind_timebase": {
+    "representation": "integer frame index plus rational FPS numerator/denominator",
+    "avoid_float_frame_accumulation": true
+  },
+  "maturity": "evidence_mapping_defined"
+}

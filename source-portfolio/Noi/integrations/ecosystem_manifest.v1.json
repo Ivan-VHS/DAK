@@ -1,0 +1,85 @@
+{
+  "schema": "noi.ecosystem-manifest.v1",
+  "product": "Noi",
+  "version": "1.5.2",
+  "repositories": [
+    {
+      "name": "Noi",
+      "role": "Playback host",
+      "adapter": "noi.ffmpeg_player.FFmpegPlayer",
+      "state": "native"
+    },
+    {
+      "name": "Pytyliki",
+      "role": "Studio Control: read-only host diagnostics, local policy and adapter health",
+      "adapter": "noi.studio_fabric.build_studio_control_function + noi.hardware",
+      "state": "local-fallback-until-external-protocol-connected"
+    },
+    {
+      "name": "Reaper",
+      "role": "CineCore Engine and normative four-function pipeline authority",
+      "adapter": "reaper/noi_pipeline.rpr + four domain .rpr modules + noi.rpr_contract",
+      "state": "source-of-truth"
+    },
+    {
+      "name": "OPlague",
+      "role": "Visual Lab: codec/filter evidence, color, scopes and graphics capability negotiation",
+      "adapter": "noi.studio_fabric.build_visual_lab_function + FFmpeg/libavfilter evidence",
+      "state": "local-fallback-until-external-protocol-connected"
+    },
+    {
+      "name": "VentuSample",
+      "role": "External audio-production owner; not bundled in Noi",
+      "adapter": "External project boundary only; no in-process audio effects",
+      "state": "external-owner-only"
+    },
+    {
+      "name": "DAK",
+      "role": "Desktop host and cross-platform distribution boundary",
+      "adapter": "noi.settings + packaging",
+      "state": "native-platform"
+    },
+    {
+      "name": "Kaskad",
+      "role": "Deterministic numerical and color-transform verification",
+      "adapter": "noi.precision",
+      "state": "native-decimal-qc"
+    },
+    {
+      "name": "DIND",
+      "role": "AI video/VFX planning, optics and temporal quality contracts",
+      "adapter": "reaper/noi_dind_bridge.rpr",
+      "state": "host-contract-ready"
+    },
+    {
+      "name": "SAM",
+      "role": "Fail-closed release quality and provenance",
+      "adapter": "noi.release_gate",
+      "state": "native-policy-gate"
+    }
+  ],
+  "boundary": "Noi composes explicit adapters. It does not copy or execute unrelated repository source trees, does not mutate sibling repositories, and does not claim external AI inference without an installed compatible host.",
+  "studio_functions": [
+    {
+      "name": "CineCore Engine",
+      "owner": "Reaper",
+      "module": "reaper/noi_cinecore_engine.rpr"
+    },
+    {
+      "name": "Visual Lab",
+      "owner": "OPlague",
+      "module": "reaper/noi_visual_lab.rpr"
+    },
+    {
+      "name": "Motion & Frame Review",
+      "owner": "Reaper",
+      "module": "reaper/noi_motion_review.rpr"
+    },
+    {
+      "name": "Studio Control",
+      "owner": "Pytyliki",
+      "module": "reaper/noi_studio_control.rpr"
+    }
+  ],
+  "feature_catalog": "feature_catalog.v1.json"
+}

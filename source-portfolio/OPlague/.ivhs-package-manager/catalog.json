@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "name": "OPlague",
+    "url": "https://github.com/Ivan-VHS/OPlague"
+  },
+  "packages": [
+    {
+      "id": "oplague-desktop",
+      "name": "OPlague Workbench (Slint)",
+      "type": "application",
+      "description": "Builds the native Rust/Slint desktop Workbench.",
+      "build": {
+        "system": "cargo",
+        "manifest_path": "apps/desktop/Cargo.toml",
+        "binary_name": "oplague-desktop"
+      }
+    },
+    {
+      "id": "oplague-control-center",
+      "name": "OPlague Control Center Preview",
+      "type": "application",
+      "description": "Static browser-based control-center package; installed as files and not opened automatically.",
+      "sources": [
+        "control-center"
+      ],
+      "entrypoint": "control-center/index.html"
+    },
+    {
+      "id": "device-explorer",
+      "name": "Device Explorer",
+      "type": "component",
+      "description": "Workbench view for device inventory and identity.",
+      "installable": false,
+      "reason": "This is a view inside OPlague Workbench, not a standalone application."
+    },
+    {
+      "id": "package-inspector",
+      "name": "Driver Package Inspector",
+      "type": "component",
+      "description": "Package parsing and inspection view.",
+      "installable": false,
+      "reason": "This is a Workbench view, not a standalone application."
+    },
+    {
+      "id": "match-desk",
+      "name": "Compatibility Match Desk",
+      "type": "component",
+      "description": "Hardware/package matching surface.",
+      "installable": false,
+      "reason": "This is an embedded Workbench workflow."
+    },
+    {
+      "id": "change-planner",
+      "name": "Change Planner",
+      "type": "component",
+      "description": "Approval and recovery planning surface.",
+      "installable": false,
+      "reason": "This is an embedded Workbench workflow."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+name: OPLAG language
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+    paths:
+      - "oplag/**"
+      - "tests/test_oplag_*.py"
+      - "examples/*.oplag"
+      - "schemas/oplag.manifest.*.schema.json"
+      - "docs/OPLAG_*.md"
+      - ".github/workflows/oplag-language.yml"
+  pull_request:
+    paths:
+      - "oplag/**"
+      - "tests/test_oplag_*.py"
+      - "examples/*.oplag"
+      - "schemas/oplag.manifest.*.schema.json"
+      - "docs/OPLAG_*.md"
+      - ".github/workflows/oplag-language.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compile OPLAG compiler and tests
+        run: python -m compileall -q oplag tests
+      - name: Run OPLAG language tests
+        run: python -m unittest discover -s tests -p 'test_oplag_*.py' -v
+      - name: Validate v1 and v2 examples
+        run: |
+          python -m oplag check examples/platform.oplag
+          python -m oplag check examples/cloud-platform.oplag
+      - name: Build cloud manifest
+        run: python -m oplag build examples/cloud-platform.oplag --output "$RUNNER_TEMP/cloud-platform.manifest.json"
+      - name: Validate manifest schema JSON
+        run: python -m json.tool schemas/oplag.manifest.v2.schema.json > /dev/null

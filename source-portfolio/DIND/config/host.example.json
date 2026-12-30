@@ -1,0 +1,45 @@
+{
+  "schema": "dind.host_config.v1",
+  "project_root": "../projects/short-anime",
+  "reaper_command": ["python", "-m", "reaper"],
+  "provider_model_revision": "wan22_t2v_14b_fp8_workflow_asset_set_operator_pinned_v1",
+  "comfyui": {
+    "base_url": "http://127.0.0.1:8188",
+    "poll_interval_seconds": 2,
+    "request_timeout_seconds": 30,
+    "job_timeout_seconds": 10800,
+    "allow_remote_http": false
+  },
+  "ffmpeg": {
+    "binary": "ffmpeg",
+    "ffprobe": "ffprobe",
+    "preset": "medium",
+    "crf": 18,
+    "color_filter": "eq=contrast=1.04:saturation=1.10:brightness=-0.01"
+  },
+  "output": {"width": 1280, "height": 720, "fps": 24},
+  "assets": {},
+  "subsystems": {
+    "ventusample_premix_wav": "audio/short_anime_premix.wav",
+    "pytyliki_report": null,
+    "oplage_snapshot": null,
+    "potreby_motion_manifest": null
+  },
+  "operation_workflows": {
+    "video.generate_from_prompt": {
+      "file": "workflows/anime_t2v_api.json",
+      "model_revision": "wan22_t2v_14b_fp8_workflow_asset_set_operator_pinned_v1",
+      "output_nodes": ["80"],
+      "bindings": {
+        "positive_prompt": {"node": "89", "input": "text", "source": "inputs.prompt"},
+        "negative_prompt": {"node": "72", "input": "text", "source": "inputs.negative_prompt"},
+        "high_noise_seed": {"node": "81", "input": "noise_seed", "source": "inputs.seed"},
+        "low_noise_seed": {"node": "78", "input": "noise_seed", "source": "inputs.seed"},
+        "width": {"node": "74", "input": "width", "source": "context.width"},
+        "height": {"node": "74", "input": "height", "source": "context.height"},
+        "frames": {"node": "74", "input": "length", "source": "context.frame_count"},
+        "fps": {"node": "88", "input": "fps", "source": "context.fps"}
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "title": "Potreby DAK Library History",
+  "description": "The complete historic production library and source-package snapshot, preserved as originals.",
+  "files": 7,
+  "total_bytes": 142996442,
+  "items": [
+    {
+      "path": "07-Historical-Archives/ARCHIVE-INDEX.md",
+      "size_bytes": 1750,
+      "sha256": "1365fde9ed04435c8378dd607e6db83f5f4fb75dff15f3871cec1227d9cd305c"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby_Complete_Fighting_Library_v1.zip",
+      "size_bytes": 142911318,
+      "sha256": "29212037be7451e9787eb6397373bb3951bdb7baeb2734f585e5b623567121b2"
+    },
+    {
+      "path": "07-Historical-Archives/SHA256SUMS.json",
+      "size_bytes": 4901,
+      "sha256": "065e5f6b4b8f4ae470c011b3395c470364b58c55c880d4793acb7aa0195dd39b"
+    },
+    {
+      "path": "07-Historical-Archives/source-package-v0.4.0.tar.xz",
+      "size_bytes": 77816,
+      "sha256": "9bed070a7a7ef2d973184999b7697f4ad15cb2935c308ef6bfb6a90707fefdf9"
+    },
+    {
+      "path": "09-Research-and-Provenance/checksums/DAK-Potreby-0.4.0-overlay-SHA256SUMS.txt",
+      "size_bytes": 221,
+      "sha256": "6a610fbefb4bec4259ffe449fca581ffae41efd60a6ef6553ae1c21fc34f337e"
+    },
+    {
+      "path": "09-Research-and-Provenance/checksums/Potreby-0.4.0-SHA256SUMS.txt",
+      "size_bytes": 324,
+      "sha256": "fd0fa200be50baf8d0b92d0e14cf87963cd01dd08da2729b86786d220bad4bb5"
+    },
+    {
+      "path": "09-Research-and-Provenance/checksums/Potreby-0.6.0-source-package.sha256",
+      "size_bytes": 112,
+      "sha256": "ca10985d9d162bf1f2423667f7acda1b6c9d0730f117e3d61ded53ec3bed67bd"
+    }
+  ]
+}

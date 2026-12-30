@@ -1,0 +1,57 @@
+{
+  "id": "kungen.library",
+  "contract": "dak-anthem.mobile.v1",
+  "version": 1,
+  "capability": "kungen.library.read",
+  "adapter_kind": "offline-learning-content-adapter",
+  "source_of_truth": "KUNGEN canonical Markdown handbook, technique records, safety pages and source credits",
+  "execution": "Read cached learning content and keep optional practice notes locally; no network or privileged OS service is required",
+  "input": {
+    "type": "kungen.content-reference.v1",
+    "max_bytes": 65536
+  },
+  "output": {
+    "type": "kungen.mobile-reading-state.v1",
+    "must_include": [
+      "document_path",
+      "content_revision",
+      "reading_position"
+    ]
+  },
+  "readiness": "contract-defined",
+  "product": {
+    "name": "Kungen",
+    "repository": "Ivan-VHS/Kungen",
+    "role": "Offline-friendly handbook and personal practice journal"
+  },
+  "platforms": {
+    "dak_anthem": {
+      "status": "catalogue-only",
+      "delivery": "DAK ANTHEM shell catalogue; native host required for connected services"
+    },
+    "android": {
+      "status": "responsive-web-profile",
+      "delivery": "Browser/PWA surface; no Android system privileges"
+    },
+    "ios": {
+      "status": "responsive-web-profile",
+      "delivery": "Safari-compatible web surface where supported; no iOS entitlements"
+    },
+    "linux_mobile": {
+      "status": "responsive-web-profile",
+      "delivery": "Responsive browser surface; native integration is separate"
+    }
+  },
+  "permissions": [],
+  "limits": {
+    "max_payload_bytes": 65536,
+    "offline_reading": true,
+    "background_tracking": false
+  },
+  "deny": [
+    "presenting unverified techniques as certified instruction",
+    "solo practice of partner-dependent or high-risk techniques",
+    "invented historical or qualification claims",
+    "sharing personal training notes without explicit action"
+  ]
+}

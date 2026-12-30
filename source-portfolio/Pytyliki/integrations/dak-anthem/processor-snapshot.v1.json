@@ -1,0 +1,30 @@
+{
+  "contract": "dak-anthem.mobile.v1",
+  "adapter": "pytyliki.processor",
+  "version": 1,
+  "capability": "pytyliki.processor.snapshot",
+  "access": "read-only",
+  "result": {
+    "schema": "processor-snapshot-v1",
+    "required": [
+      "provider",
+      "captured_at",
+      "units",
+      "evidence_state",
+      "cpu_identity"
+    ],
+    "optional": [
+      "topology",
+      "memory",
+      "isa_reported",
+      "measurement_records"
+    ]
+  },
+  "safety": [
+    "no polling in UI thread",
+    "no writes or overclock controls",
+    "reported ISA is not proof instruction execution",
+    "unknown is distinct from zero"
+  ],
+  "status": "contract-only; bind to public Pytyliki core API"
+}

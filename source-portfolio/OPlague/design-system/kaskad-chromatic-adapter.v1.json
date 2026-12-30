@@ -1,0 +1,63 @@
+{
+  "schema": "kaskad.chromatic-adapter.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "theory": {
+    "id": "KCH-1",
+    "repository": "Ivan-VHS/Kaskad",
+    "document": "docs/KASKAD_CHROMATIC_HARMONY_THEORY_V1.md",
+    "formula_catalogue": "docs/KASKAD_CHROMATIC_FORMULA_CATALOGUE_V1.json"
+  },
+  "palette_authority": {
+    "shared_contract": "design-system/IVHS_COLOR_SYSTEM_V1.md",
+    "shared_tokens": "design-system/ivhs-color-system-v1.json",
+    "local_owner": "OPlague domain palette and shared shell token adapter",
+    "automatic_token_replacement": false
+  },
+  "application_scope": "hardware inventory, drivers/packages, signatures, security reports and local inspection workbench",
+  "semantic_roles": {
+    "page": "Imperial Noir workbench canvas",
+    "surface": "opaque inventory/report surfaces",
+    "text": "evidence text roles",
+    "brand": "gold action/focus token",
+    "focus": "visible focus ring",
+    "status": "verified/success, warning, critical/error and information roles"
+  },
+  "non_recolorable_data": [
+    "verified/invalid/unknown/unsigned driver and signature semantics",
+    "critical red, success green and information blue where protocol requires",
+    "device identity, hashes, event history and package evidence",
+    "read-only and simulation-only action boundaries"
+  ],
+  "geometry": {
+    "hue": "S1 shortest-arc metric",
+    "perceptual": "OKLab/OKLCH",
+    "neutral_chroma_threshold": 0.0001,
+    "contrast": "WCAG relative luminance"
+  },
+  "forge_shells": {
+    "source": "user-provided forge_shells.rpr sketch; syntax reconstruction is not presumed compilable",
+    "variants": [
+      "CRYO_ATLAS",
+      "VOID_CATHEDRAL",
+      "OBSIDIAN_MONOLITH"
+    ],
+    "adaptation": "CRYO_ATLAS for inventory; VOID_CATHEDRAL only for sourced topology/metrics; OBSIDIAN_MONOLITH for one selected device summary. Domain safety colors are excluded from hue optimization.",
+    "glass_budget": "Inventory, hashes, signatures and reports stay opaque. At most one translucent non-critical context layer."
+  },
+  "validation": {
+    "normal_text_contrast": 4.5,
+    "large_text_contrast": 3,
+    "status_not_color_only": true,
+    "opaque_fallback": true,
+    "repository_checks": "Status-to-label/icon parity, read-only semantics, contrast in evidence rows and no fabricated success state."
+  },
+  "invariants": [
+    "IVHS Triad 22 remains stable; this adapter is additive and does not mutate its 22 values.",
+    "Repository-native theme provider remains the palette owner; KCH proposes and measures but never silently replaces tokens.",
+    "Near-neutral colors with OKLab chroma C <= 0.0001 have undefined hue and are excluded from hue-wheel scoring.",
+    "Check actual WCAG relative-luminance contrast pairs: 4.5:1 normal text, 3:1 large text.",
+    "Statuses and safety meaning are never color-only; data, telemetry, waveforms, diagnostics and evidence colors are hard constraints.",
+    "Weighted harmony scores are context-specific decision aids, not universal theorems of beauty."
+  ]
+}

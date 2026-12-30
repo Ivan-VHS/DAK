@@ -1,0 +1,101 @@
+{
+  "schema": "ivhs.repository-systems.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/VentuSample",
+  "baseline_branch": "main",
+  "system_count": 6,
+  "portfolio_policy": {
+    "minimum_systems_per_repository": 6,
+    "maximum_systems_per_repository": 66,
+    "initial_wave": 6,
+    "systems_are_bounded_capabilities_not_separate_products": true
+  },
+  "maturity_legend": {
+    "implemented": "Source and focused test evidence are present in the checked paths; this does not imply production completeness.",
+    "partial": "Some source, contracts or test surfaces exist; the full system contract or cross-surface parity remains incomplete.",
+    "specification_only": "The concept is documented but executable implementation evidence is not mapped."
+  },
+  "systems": [
+    {
+      "id": "VS-01",
+      "name": "Crate",
+      "responsibility": "Canonical project session: source identities, seeds, graph, style profiles and render settings.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "ARCHITECTURE.md",
+        "src/",
+        "tests/",
+        "README.md"
+      ],
+      "acceptance_gate": "A render is reproducible from a versioned project graph and all source fingerprints."
+    },
+    {
+      "id": "VS-02",
+      "name": "Chop Desk",
+      "responsibility": "Non-destructive source slicing, transient markers, pitch and playback mapping.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "src/",
+        "tests/",
+        "README.md"
+      ],
+      "acceptance_gate": "Slice boundaries and playback mappings are bounded, deterministic and never overwrite source media."
+    },
+    {
+      "id": "VS-03",
+      "name": "Pocket Engine",
+      "responsibility": "Musical time, groove, swing and seeded rhythmic variation.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "src/",
+        "tests/",
+        "README.md"
+      ],
+      "acceptance_gate": "A seed plus immutable groove parameters yields stable event positions within declared timing tolerance."
+    },
+    {
+      "id": "VS-04",
+      "name": "Tone Lab",
+      "responsibility": "Synthesis, sampler voices, filters, saturation and modulation.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "src/",
+        "modules/",
+        "tests/"
+      ],
+      "acceptance_gate": "Every DSP node declares bounded parameters, channel layout and realtime-safety level."
+    },
+    {
+      "id": "VS-05",
+      "name": "Route Graph",
+      "responsibility": "Effect/bus routing with cycle detection, channel compatibility and latency accounting.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "src/",
+        "tests/",
+        "CMakeLists.txt"
+      ],
+      "acceptance_gate": "Invalid cycles and incompatible channel/latency combinations are rejected before render."
+    },
+    {
+      "id": "VS-06",
+      "name": "Print, Meter & Receipt",
+      "responsibility": "Deterministic offline rendering plus loudness/peak/phase diagnostics and provenance receipt.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "src/audio_diagnostics.cpp",
+        "src/audio_evidence.cpp",
+        "src/audio_loudness.cpp",
+        "src/audio_suite.cpp",
+        "README.md"
+      ],
+      "acceptance_gate": "Render output is linked to seed, graph, plugin versions, render settings and output hash."
+    }
+  ],
+  "invariants": [
+    "Keep one canonical owner for each domain capability.",
+    "No state-changing or privileged action is implied by a plan or preview.",
+    "Unknown or stale evidence fails closed at security-sensitive boundaries.",
+    "Every system must acquire executable contract tests before its maturity is raised."
+  ]
+}

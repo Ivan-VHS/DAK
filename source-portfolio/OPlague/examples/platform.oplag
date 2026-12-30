@@ -1,0 +1,17 @@
+# OPLAG v1 is declarative and keyboard-first.
+oplag 1
+project workstation.platform version "1.0.0" target "x86_64-pc-windows-msvc"
+
+config device.inventory path "config/device.json" format json schema "schemas/device.schema.json"
+driver display.adapter path "drivers/display.inf" architecture x64 hardware_id "PCI\\VEN_1234&DEV_5678"
+library helper.native path "bin/helper.dll" architecture x64 abi win64 version 1
+
+require device.inventory
+require display.adapter
+require helper.native
+
+policy allow_driver_install false
+policy allow_dll_load false
+policy allow_network false
+policy static_inspection_only true
+policy max_file_bytes 536870912

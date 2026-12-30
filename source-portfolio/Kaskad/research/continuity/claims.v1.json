@@ -1,0 +1,198 @@
+{
+  "schema": "kaskad.lco-claims.v1",
+  "version": "1.1.0",
+  "canonical_source": {
+    "path": "docs/LIFE_CONTINUITY_OBSERVATORY_V1.md",
+    "section": "8. Проверяемые гипотезы"
+  },
+  "policy": {
+    "source_of_truth": "canonical_source",
+    "hypothesis_status": "HYPOTHESIS",
+    "no_auto_promotion": true,
+    "independent_review_required": true,
+    "preserve_null_and_negative_results": true,
+    "computational_evidence_scope": "declared_finite_or_modelled_domain_only"
+  },
+  "claims": [
+    {
+      "id": "LCO-H1",
+      "anchor": "H1",
+      "kind": "physical_chemical",
+      "statement": "Синхронная водная аналитика совместно с температурной историей может повысить точность прогноза фазового перехода.",
+      "status": "hypothesis",
+      "scope": "Контрольные водные образцы с зарегистрированными условиями отбора, хранения и анализа.",
+      "required_evidence": [
+        "sample_chain_of_custody",
+        "calibrated_physical_chemical_assays",
+        "temperature_pressure_history",
+        "predeclared_prediction_error",
+        "independent_replication"
+      ],
+      "falsifiers": [
+        "Нет улучшения предсказания относительно заранее заданного базового метода.",
+        "Результат не воспроизводится на контрольных образцах."
+      ],
+      "limitations": [
+        "Лёд сохраняет стандартное значение: твёрдая фаза H2O.",
+        "Аналитика не вводит отдельную онтологическую субстанцию."
+      ]
+    },
+    {
+      "id": "LCO-H2",
+      "anchor": "H2",
+      "kind": "materials_engineering",
+      "statement": "Отдельные марки PP/PU могут быть пригодны для вспомогательных элементов криогенной конструкции при выполнении заданных критериев.",
+      "status": "hypothesis",
+      "scope": "Идентифицированные марки полимеров, добавки, геометрия и определённый температурно-химический профиль.",
+      "required_evidence": [
+        "grade_and_lot_identity",
+        "thermal_cycle_results",
+        "mechanical_and_impact_results",
+        "permeability_and_outgassing",
+        "chemical_compatibility",
+        "ageing_and_failure_analysis"
+      ],
+      "falsifiers": [
+        "Нарушение заранее заданных пределов трещинообразования, деформации, утечки или деградации."
+      ],
+      "limitations": [
+        "Не утверждается нестарение.",
+        "PP/PU не предполагаются материалом первичной стенки криососуда без отдельной квалификации."
+      ]
+    },
+    {
+      "id": "LCO-H3",
+      "anchor": "H3",
+      "kind": "material_science",
+      "statement": "Определённый биогенный материал может иметь воспроизводимые характеристики фазового перехода и полезные тепловые свойства.",
+      "status": "hypothesis",
+      "scope": "Конкретный состав, идентифицированные компоненты и воспроизводимый цикл нагревания/охлаждения.",
+      "required_evidence": [
+        "chemical_identification",
+        "calorimetry",
+        "phase_diagram",
+        "cycle_reproducibility",
+        "stability",
+        "toxicity_and_contamination_assessment"
+      ],
+      "falsifiers": [
+        "Фазовое поведение не повторяется или материал не превосходит заданный контроль по выбранной метрике."
+      ],
+      "limitations": [
+        "Материал состоит из известных химических элементов; формулировка вне периодической системы не допускается без чрезвычайно сильного доказательства."
+      ]
+    },
+    {
+      "id": "LCO-H4",
+      "anchor": "H4",
+      "kind": "climate_risk",
+      "statement": "Интегрированные климатические, водные и инфраструктурные сигналы могут улучшить планирование защиты и эвакуации.",
+      "status": "hypothesis",
+      "scope": "Определённая территория, период прогнозирования, сравнение с базовой процедурой и оценка качества данных.",
+      "required_evidence": [
+        "historical_baseline",
+        "forecast_calibration",
+        "lead_time",
+        "false_alarm_rate",
+        "missed_event_rate",
+        "human_review_and_response_log"
+      ],
+      "falsifiers": [
+        "Нет измеримого улучшения или растёт вред от ложных тревог/пропусков."
+      ],
+      "limitations": [
+        "Не предполагается, что каждое перемещение вызвано климатом.",
+        "Климатический риск не является основанием для принудительной биоконсервации."
+      ]
+    },
+    {
+      "id": "LCO-H5",
+      "anchor": "H5",
+      "kind": "biological_preservation",
+      "statement": "Определённый протокол сохранения может сохранять отдельные структурные и/или функциональные показатели на заранее заявленном биологическом уровне.",
+      "status": "hypothesis",
+      "scope": "Отдельные исследования клеток, тканей, органов, нейронной ткани и целых организмов; результаты между уровнями не переносятся автоматически.",
+      "required_evidence": [
+        "pre_registered_protocol",
+        "structural_endpoints",
+        "functional_endpoints",
+        "controls",
+        "sample_size_rationale",
+        "uncertainty_and_variation",
+        "independent_replication"
+      ],
+      "falsifiers": [
+        "Основной заранее определённый endpoint не достигает критерия приемки."
+      ],
+      "limitations": [
+        "Структурная сохранность не равна функциональному восстановлению.",
+        "Тканевая активность не доказывает восстановление личности или целого организма."
+      ]
+    },
+    {
+      "id": "LCO-H6",
+      "anchor": "H6",
+      "kind": "digital_identity_model",
+      "statement": "Персональная цифровая модель может воспроизводить ограниченный набор индивидуальных ответов на заранее отложенных задачах.",
+      "status": "hypothesis",
+      "scope": "Добровольно предоставленный и документированный набор данных одного субъекта, определённый класс задач и временной срез.",
+      "required_evidence": [
+        "documented_data_lineage",
+        "consent_governance_reference",
+        "held_out_subject_specific_tests",
+        "generic_baseline",
+        "shuffle_control",
+        "copy_divergence_and_error_report"
+      ],
+      "falsifiers": [
+        "Модель не превосходит объявленные базовые модели или не воспроизводится независимыми сессиями."
+      ],
+      "limitations": [
+        "Поведенческое сходство не доказывает сознание, идентичность или непрерывность субъективного опыта."
+      ]
+    },
+    {
+      "id": "LCO-H7",
+      "anchor": "H7",
+      "kind": "archive_engineering",
+      "statement": "Распределённый архив может удовлетворить заданным требованиям целостности и восстановления при определённой модели отказов.",
+      "status": "hypothesis",
+      "scope": "Определённые носители, число независимых failure domains, ключевая политика, срок хранения и restore-процедура.",
+      "required_evidence": [
+        "declared_failure_model",
+        "periodic_fixity_checks",
+        "independent_restore_drills",
+        "media_migration_logs",
+        "rpo_rto_measurements"
+      ],
+      "falsifiers": [
+        "В испытании превышен допустимый RPO/RTO или обнаружена невосстановимая потеря/порча."
+      ],
+      "limitations": [
+        "Ограниченный период испытаний не доказывает вечную доступность."
+      ]
+    },
+    {
+      "id": "LCO-H8",
+      "anchor": "H8",
+      "kind": "ecological_geotechnical",
+      "statement": "Конкретные природные особенности участка могут дать измеримое преимущество по микроклимату или мониторингу при приемлемых экологических и геотехнических рисках.",
+      "status": "hypothesis",
+      "scope": "Идентифицированный участок, виды, сезон, контрольная площадка и эксплуатационные ограничения.",
+      "required_evidence": [
+        "geotechnical_survey",
+        "biodiversity_and_species_review",
+        "microclimate_baseline",
+        "fire_and_water_risk",
+        "acoustic_sensor_validation",
+        "maintenance_and_hazard_log"
+      ],
+      "falsifiers": [
+        "Преимущество отсутствует либо риски превышают заранее установленные пределы."
+      ],
+      "limitations": [
+        "Летучие мыши и другие дикие животные не являются сервисными роботами; используется неинвазивный мониторинг и биоинспирированные сенсоры."
+      ]
+    }
+  ]
+}

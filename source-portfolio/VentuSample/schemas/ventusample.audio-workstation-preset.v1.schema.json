@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/VentuSample/blob/main/schemas/ventusample.audio-workstation-preset.v1.schema.json",
+  "title": "Ventu unified audio workstation preset v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "name",
+    "chain",
+    "stages"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ventusample.audio-workstation-preset.v1"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "chain": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "engine",
+          "module_id",
+          "parameters"
+        ],
+        "properties": {
+          "engine": {
+            "enum": [
+              "quantum",
+              "suite",
+              "humanizer"
+            ]
+          },
+          "module_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "parameters": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stochastic_router",
+        "living_enhancer",
+        "mastering"
+      ],
+      "properties": {
+        "stochastic_router": {
+          "type": "boolean"
+        },
+        "living_enhancer": {
+          "type": "boolean"
+        },
+        "mastering": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

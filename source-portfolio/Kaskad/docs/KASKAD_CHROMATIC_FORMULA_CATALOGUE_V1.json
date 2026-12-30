@@ -1,0 +1,513 @@
+{
+  "schema_version": "1.0.0",
+  "identifier": "KCH-1",
+  "color_profile": {
+    "encoded_rgb": "sRGB IEC 61966-2-1",
+    "white_point": "D65",
+    "perceptual_space": "OKLab/OKLCH"
+  },
+  "epistemic_note": "The 53 entries are definitions of applied models, not 53 proven universal laws of aesthetics. Invariants are limited to those proved in the theory document.",
+  "geometry_pillars": [
+    {
+      "id": "G1",
+      "name": "Hue circle S1",
+      "object": "angular manifold",
+      "coordinates": [
+        "h in [0,360)"
+      ],
+      "metric": "shortest circular arc"
+    },
+    {
+      "id": "G2",
+      "name": "Perceptual chroma plane",
+      "object": "OKLab (a,b) plane",
+      "coordinates": [
+        "a",
+        "b"
+      ],
+      "polar": [
+        "C",
+        "h"
+      ],
+      "neutral_rule": "hue undefined when chroma <= epsilon_C"
+    },
+    {
+      "id": "G3",
+      "name": "Lightness stratification",
+      "object": "OKLab lightness axis with contrast constraints",
+      "coordinates": [
+        "L"
+      ],
+      "external_check": "WCAG relative luminance and contrast ratio"
+    },
+    {
+      "id": "G4",
+      "name": "Palette simplicial complex",
+      "object": "finite role-labelled complex over OKLab points",
+      "parts": [
+        "vertices: colors and roles",
+        "edges: DeltaE/hue/contrast relations",
+        "faces: composition groups"
+      ]
+    }
+  ],
+  "default_scheme_offsets_deg": {
+    "analogous": [
+      -30,
+      0,
+      30
+    ],
+    "complementary": [
+      0,
+      180
+    ],
+    "triadic": [
+      0,
+      120,
+      240
+    ],
+    "square": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "tetradic": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "split_complementary": [
+      0,
+      150,
+      210
+    ]
+  },
+  "models": [
+    {
+      "id": "KCH-001",
+      "name": "sRGB decoding",
+      "group": "encoding",
+      "formula": "u/12.92 (u<=0.04045); ((u+0.055)/1.055)^2.4 otherwise",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-002",
+      "name": "sRGB encoding",
+      "group": "encoding",
+      "formula": "12.92u (u<=0.0031308); 1.055u^(1/2.4)-0.055 otherwise",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-003",
+      "name": "Relative luminance",
+      "group": "perceptual",
+      "formula": "Y=0.2126R_l+0.7152G_l+0.0722B_l",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-004",
+      "name": "OKLab lightness",
+      "group": "perceptual",
+      "formula": "L=0.2104542553l'+0.7936177850m'-0.0040720468s'",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-005",
+      "name": "OKLab a axis",
+      "group": "perceptual",
+      "formula": "a=1.9779984951l'-2.4285922050m'+0.4505937099s'",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-006",
+      "name": "OKLab b axis",
+      "group": "perceptual",
+      "formula": "b=0.0259040371l'+0.7827717662m'-0.8086757660s'",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-007",
+      "name": "Chroma",
+      "group": "perceptual",
+      "formula": "C=sqrt(a^2+b^2)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-008",
+      "name": "Hue angle",
+      "group": "perceptual",
+      "formula": "h=wrap_2pi(atan2(b,a)); undefined for C<=epsilon_C",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-009",
+      "name": "OKLab distance",
+      "group": "perceptual",
+      "formula": "DeltaE_OK(x,y)=sqrt((Lx-Ly)^2+(ax-ay)^2+(bx-by)^2)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-010",
+      "name": "Polar inverse",
+      "group": "perceptual",
+      "formula": "a=C cos(h); b=C sin(h)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-011",
+      "name": "Hue normalization",
+      "group": "circle",
+      "formula": "wrap(h)=((h mod 360)+360) mod 360",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-012",
+      "name": "Circular hue distance",
+      "group": "circle",
+      "formula": "d= min(abs(h1-h2),360-abs(h1-h2))",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-013",
+      "name": "Circular mean",
+      "group": "circle",
+      "formula": "atan2(sum(w sin h),sum(w cos h)) wrapped to [0,360)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-014",
+      "name": "Hue concentration",
+      "group": "circle",
+      "formula": "R=sqrt((sum(w cos h))^2+(sum(w sin h))^2)/sum(w)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-015",
+      "name": "Hue entropy",
+      "group": "circle",
+      "formula": "H=-sum(p_k log p_k) for a declared sector partition",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-016",
+      "name": "Chord distance",
+      "group": "circle",
+      "formula": "d_chord=2 sin(d_circle/2), angle in radians",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-017",
+      "name": "Arc distance",
+      "group": "circle",
+      "formula": "d_arc=d_circle*pi/180",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-018",
+      "name": "Scheme target offsets",
+      "group": "scheme",
+      "formula": "T_s={0,theta_2,...,theta_n} for a named scheme profile",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-019",
+      "name": "Harmony assignment residual",
+      "group": "scheme",
+      "formula": "E_theta=min_pi (1/n) sum_i d_circle(h_i,t_pi(i))",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-020",
+      "name": "Angular symmetry residual",
+      "group": "scheme",
+      "formula": "E_sym=(1/q) sum_j abs(d_circle(h_j,h_0)-delta_j)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-021",
+      "name": "Analogous fit",
+      "group": "scheme",
+      "formula": "E_A=E_theta(H,T_analogous)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-022",
+      "name": "Complementary fit",
+      "group": "scheme",
+      "formula": "E_C=E_theta(H,T_complementary)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-023",
+      "name": "Triadic fit",
+      "group": "scheme",
+      "formula": "E_T=E_theta(H,T_triadic)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-024",
+      "name": "Tetradic fit",
+      "group": "scheme",
+      "formula": "E_Q=E_theta(H,T_square)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-025",
+      "name": "Polygon area",
+      "group": "palette_geometry",
+      "formula": "A=0.5*abs(sum_i(a_i*b_(i+1)-a_(i+1)*b_i))",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-026",
+      "name": "Palette perimeter",
+      "group": "palette_geometry",
+      "formula": "P=sum_i DeltaE_OK(x_i,x_(i+1))",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-027",
+      "name": "Palette centroid",
+      "group": "palette_geometry",
+      "formula": "mu=sum_i(w_i*x_i)/sum_i(w_i)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-028",
+      "name": "Palette variance",
+      "group": "palette_geometry",
+      "formula": "V=sum_i(w_i*norm(x_i-mu)^2)/sum_i(w_i)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-029",
+      "name": "Palette covariance",
+      "group": "palette_geometry",
+      "formula": "Sigma=sum_i(w_i*(x_i-mu)*(x_i-mu)^T)/sum_i(w_i)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-030",
+      "name": "Minimum palette separation",
+      "group": "palette_geometry",
+      "formula": "d_min=min_(i!=j) DeltaE_OK(x_i,x_j)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-031",
+      "name": "Relative luminance model",
+      "group": "contrast",
+      "formula": "Y=0.2126R_l+0.7152G_l+0.0722B_l",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-032",
+      "name": "WCAG contrast ratio",
+      "group": "contrast",
+      "formula": "CR=(Y_max+0.05)/(Y_min+0.05)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-033",
+      "name": "Michelson contrast",
+      "group": "contrast",
+      "formula": "C_M=(Y_max-Y_min)/(Y_max+Y_min)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-034",
+      "name": "Weber contrast",
+      "group": "contrast",
+      "formula": "C_W=(Y_object-Y_background)/Y_background, when background nonzero",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-035",
+      "name": "Contrast deficit",
+      "group": "contrast",
+      "formula": "E_CR=max(0,tau-CR)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-036",
+      "name": "Lightness hierarchy penalty",
+      "group": "contrast",
+      "formula": "E_L=sum_(i,j) w_ij*max(0,l_ij-(L_i-L_j))^2",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-037",
+      "name": "Semantic collision penalty",
+      "group": "semantic",
+      "formula": "E_S=sum_(i<j) 1[roles differ and color conflict is not allowed]",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-038",
+      "name": "WCAG AA margin",
+      "group": "contrast",
+      "formula": "M_AA=CR-4.5; large text threshold is checked separately at 3:1",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-039",
+      "name": "Gamut membership",
+      "group": "gamut",
+      "formula": "G(x)=1 iff all inverse linear-sRGB channels are in [0,1]",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-040",
+      "name": "Gamut overflow penalty",
+      "group": "gamut",
+      "formula": "E_G=sum_k(max(0,-c_k)^2+max(0,c_k-1)^2)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-041",
+      "name": "Chroma compression",
+      "group": "gamut",
+      "formula": "C'=max{c<=C : G(L,c,h)=1}",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-042",
+      "name": "Mean pairwise distance",
+      "group": "palette_geometry",
+      "formula": "d_bar=2/(n(n-1))*sum_(i<j) DeltaE_OK(x_i,x_j)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-043",
+      "name": "Role-weighted centroid",
+      "group": "palette_geometry",
+      "formula": "mu_R=sum_i(w_role(i)*x_i)/sum_i(w_role(i))",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-044",
+      "name": "Weighted objective",
+      "group": "optimization",
+      "formula": "J(P)=sum_k w_k*normalized_error_k(P), w_k>=0 and sum_k w_k=1",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-045",
+      "name": "Pareto dominance",
+      "group": "optimization",
+      "formula": "P1 dominates P2 iff no objective is worse and at least one is strictly better",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-046",
+      "name": "Gradient path length",
+      "group": "gradient",
+      "formula": "L_g=sum_i DeltaE_OK(x_i,x_(i+1))",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-047",
+      "name": "Gradient curvature penalty",
+      "group": "gradient",
+      "formula": "K_g=sum_i norm(x_(i+1)-2*x_i+x_(i-1))^2",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-048",
+      "name": "OKLab interpolation",
+      "group": "gradient",
+      "formula": "x(t)=(1-t)*x0+t*x1, t in [0,1]",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-049",
+      "name": "Circular hue interpolation",
+      "group": "gradient",
+      "formula": "h(t)=wrap(h0+t*signedArc(h0,h1))",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-050",
+      "name": "Scale consistency",
+      "group": "optimization",
+      "formula": "E_scale=sum_j DeltaE_OK(actual_step_j,target_step_j)^2",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-051",
+      "name": "Perturbation sensitivity",
+      "group": "robustness",
+      "formula": "S_epsilon=sup_(norm(delta)<=epsilon) norm(f(x+delta)-f(x))/max(norm(delta),epsilon0)",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-052",
+      "name": "Robustness margin",
+      "group": "robustness",
+      "formula": "M_R=sup{epsilon: all constraints remain true for norm(delta)<=epsilon}",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    },
+    {
+      "id": "KCH-053",
+      "name": "Robust objective",
+      "group": "robustness",
+      "formula": "J_R=E[J(P+delta)]+lambda*Var(J(P+delta)); perturbation law must be declared",
+      "status": "definition",
+      "universal_aesthetic_claim": false
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+VENTU_INSTRUMENT_V1
+id=glass-celesta-reference
+name=Glass Celesta
+family=bell
+partials=24
+inharmonicity=0.014
+spectral_tilt=0.66
+attack_ms=0.55
+decay_ms=3450
+sustain=0.025
+release_ms=1750
+transient=0.62
+noise=0.021
+body=0.76
+breath=0.001
+vibrato_cents=2
+vibrato_hz=4.8
+drift_cents=1.1
+detune_cents=2.2
+stereo_spread=0.72

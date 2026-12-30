@@ -1,0 +1,86 @@
+{
+  "schema": "potreby.integrated-overlay-manifest.v1",
+  "schema_version": 1,
+  "target": "Ivan-VHS/Potreby",
+  "branch_intended": "feat/release-quality-ecosystem-calibration",
+  "baseline_version": "0.4.0",
+  "status": "prepared-local-overlay-not-committed",
+  "file_count": 11,
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 2279,
+      "sha256": "d81317c6839ffedfe22c6344ea86a4d5083d723840aadd47dfd6d19264ec59a8"
+    },
+    {
+      "path": ".github/workflows/reaper-contracts.yml",
+      "bytes": 2204,
+      "sha256": "3d5160e2cf82ca34f329a6c50e077377ab5ee0793c845c409535094c4d3fa9eb"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "bytes": 5974,
+      "sha256": "5bdaf1f7b89c2a9747d1676eafc052e5ee583b180116f189c915e39b15820ed5"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "bytes": 1560,
+      "sha256": "39250a2befe3d99bc628df8e343216f608e4f6091cdbbe5a5aaece763830f911"
+    },
+    {
+      "path": "contracts/quality-calibration.v1.json",
+      "bytes": 2445,
+      "sha256": "53f38b807082f76028b7c05d4864e6e83478304c73bb0d13272ab9083f3a8dd9"
+    },
+    {
+      "path": "docs/ECOSYSTEM_CALIBRATION_V1.md",
+      "bytes": 4727,
+      "sha256": "5bdc2d64896f885958634744322530c80477608cf764f92adf481ef916761554"
+    },
+    {
+      "path": "docs/RELEASE_ENGINEERING_V1.md",
+      "bytes": 2773,
+      "sha256": "91b5e9b240d7e96a61d4aff0086dcdf0b37a86aed7d18e28c1e7e2a428388851"
+    },
+    {
+      "path": "docs/REPOSITORY_PROFILE.md",
+      "bytes": 5089,
+      "sha256": "7aa5cbb2b83c57a0f167664be2e85fdf75e13b6bff1dfdce903a0c8530186855"
+    },
+    {
+      "path": "ecosystem/README.md",
+      "bytes": 2592,
+      "sha256": "649ccd1c6c9b3381176abc9669b91278ed0c985b48f4bffc5f19d7a8aa9cfa71"
+    },
+    {
+      "path": "tests/test_release_quality.py",
+      "bytes": 5738,
+      "sha256": "395116194a112f715e3bcbde7ec1bb3546f6c75bbe8e795f4e7ea7b90825989c"
+    },
+    {
+      "path": "tools/release_quality.py",
+      "bytes": 13685,
+      "sha256": "f1588fb4386b6148d9654bebf81071d40b60a7a5062e2e92b452392c52b8399e"
+    }
+  ],
+  "verified": [
+    "9 release-quality unit tests",
+    "Python syntax compilation",
+    "JSON parsing",
+    "YAML parsing",
+    "embedded bash syntax",
+    "isolated CMake Release build",
+    "CTest integration",
+    "CPack TGZ root layout",
+    "package extraction and CLI checks",
+    "release manifest and SHA256SUMS verification"
+  ],
+  "not_verified": [
+    "actual Potreby game build and CTest",
+    "actual Potreby data validation",
+    "actual Xvfb game-window smoke test",
+    "GitHub Actions execution",
+    "GitHub commit and PR",
+    "GitHub Release publication"
+  ]
+}

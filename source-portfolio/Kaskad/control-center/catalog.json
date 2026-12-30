@@ -1,0 +1,282 @@
+{
+  "schema": "ivhs.control-center.v1",
+  "repo": "Ivan-VHS/Kaskad",
+  "product": "Kaskad",
+  "center": "K3 Proof Atlas Control Center",
+  "tagline": "Главный исследовательский центр определений, утверждений, доказательств и вычислений.",
+  "description": "Единая навигация по математическим основаниям K3, claim ledger, proof obligations, конечным вычислениям, контрпримерным картам, публикациям и Workbench.",
+  "mainApplication": {
+    "name": "Kaskad Workbench",
+    "path": "desktop/kaskad_desktop.py",
+    "role": "Desktop-поверхность точных конечных операций K3 и позиционной инспекции.",
+    "status": "host"
+  },
+  "groups": [
+    {
+      "id": "apps",
+      "title": "Системные приложения",
+      "items": [
+        {
+          "name": "Kaskad Research Desk",
+          "path": "mini-apps/index.html",
+          "detail": "Локальная оболочка с 7 мини-приложениями этого репозитория.",
+          "status": "host"
+        },
+        {
+          "name": "Research Workbench",
+          "path": "native/research_workbench/src",
+          "detail": "Нативная исследовательская поверхность; entrypoint находится внутри исходного слоя.",
+          "status": "partial"
+        },
+        {
+          "name": "Research Search",
+          "path": "native/research_search/src/main.c",
+          "detail": "Поиск исследовательских данных.",
+          "status": "partial"
+        },
+        {
+          "name": "K3 Desktop",
+          "path": "desktop/kaskad_desktop.py",
+          "detail": "Пользовательский Workbench.",
+          "status": "primary"
+        }
+      ]
+    },
+    {
+      "id": "product-core",
+      "title": "Основные подсистемы главного приложения",
+      "items": [
+        {
+          "name": "Research Workbench",
+          "path": "desktop/kaskad_desktop.py",
+          "detail": "Главная рабочая среда: проекты, вычисления, claims и публикации. Следующий шаг: Сохранение research workspace и end-to-end workflow от вопроса до receipt.",
+          "status": "host"
+        },
+        {
+          "name": "K3 Exact Core",
+          "path": "src/kaskad_k3/core.py",
+          "detail": "Канонические значения K3 и точная арифметика. Следующий шаг: Удерживать exact arithmetic, range checks и round-trip conformance.",
+          "status": "primary"
+        },
+        {
+          "name": "K3 Calculator",
+          "path": "desktop/kaskad_desktop.py",
+          "detail": "Калькулятор и инспектор позиционных представлений. Следующий шаг: Отображать точность, диапазоны, основание и формальные ограничения каждого результата.",
+          "status": "primary"
+        },
+        {
+          "name": "Foundation Book and Notation",
+          "path": "book",
+          "detail": "Навигация по определениям, нотации и фундаментальным утверждениям. Следующий шаг: Связать каждый термин с versioned definition, source and claim references.",
+          "status": "docs"
+        },
+        {
+          "name": "Claim Ledger",
+          "path": "src/kaskad_k3/research_ledger.py",
+          "detail": "Реестр утверждений, зависимостей и состояний доказательности. Следующий шаг: Обеспечить статусы proved/refuted/conjecture/conditional/open и immutable history.",
+          "status": "partial"
+        },
+        {
+          "name": "Proof Desk and Frontier",
+          "path": "src/kaskad_k3/proof_frontier.py",
+          "detail": "Обязательства доказательства и frontier открытых задач. Следующий шаг: Связать proof obligations с dependency graph и проверяемыми доказательствами.",
+          "status": "partial"
+        },
+        {
+          "name": "Finite Experiment Lab",
+          "path": "native/research_search/src",
+          "detail": "Ограниченные вычислительные эксперименты. Следующий шаг: Зафиксировать bounds, arithmetic model, algorithm, seed и cancellation.",
+          "status": "partial"
+        },
+        {
+          "name": "Counterexample Atlas",
+          "path": "src/kaskad_k3",
+          "detail": "Каталог контрпримеров и опровержений. Следующий шаг: Хранить минимальные воспроизводимые входы и проверку против текущих определений.",
+          "status": "partial"
+        },
+        {
+          "name": "Research Search",
+          "path": "native/research_search/src/main.c",
+          "detail": "Поиск по корпусу и исследовательским материалам. Следующий шаг: Индексировать versioned metadata, ранжировать с указанием источников и обновлений.",
+          "status": "partial"
+        },
+        {
+          "name": "Computation and Proof Receipts",
+          "path": "src/kaskad_k3",
+          "detail": "Машиночитаемые записи вычислений и проверок. Следующий шаг: Записывать алгоритм, пределы, команду, hash вывода и verifier version.",
+          "status": "partial"
+        },
+        {
+          "name": "Publication Press",
+          "path": "site",
+          "detail": "Подготовка публикационных материалов из проверенных записей. Следующий шаг: Генерировать публикацию с трассировкой к claim/source/receipt.",
+          "status": "partial"
+        },
+        {
+          "name": "Reaper Binding and Function Access",
+          "path": ".architecture/reaper-backend-binding.v1.json",
+          "detail": "Ограниченная связка Reaper и native function access. Следующий шаг: Определить versioned ABI, permissions, cancellation и integration conformance.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "title": "Вспомогательные приложения",
+      "items": [
+        {
+          "name": "Foundation Validator",
+          "path": "scripts/validate-foundation.mjs",
+          "detail": "Проверка математических оснований.",
+          "status": "tool"
+        },
+        {
+          "name": "Framework Mathematics",
+          "path": "scripts/validate-framework-mathematics.mjs",
+          "detail": "Проверка математических контрактов.",
+          "status": "tool"
+        },
+        {
+          "name": "K3 Claim Graph",
+          "path": "scripts/validate_k3_claim_graph.py",
+          "detail": "Проверка графа утверждений.",
+          "status": "tool"
+        },
+        {
+          "name": "Book Edition Validator",
+          "path": "scripts/validate-book-edition.mjs",
+          "detail": "Проверка редакции книги.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Системы и подсистемы",
+      "items": [
+        {
+          "name": "K3 Core",
+          "path": "src/kaskad_k3/core.py",
+          "detail": "Точные операции positional K3.",
+          "status": "primary"
+        },
+        {
+          "name": "Proof Frontier",
+          "path": "src/kaskad_k3/proof_frontier.py",
+          "detail": "Учёт открытых proof obligations.",
+          "status": "partial"
+        },
+        {
+          "name": "Research Ledger",
+          "path": "src/kaskad_k3/research_ledger.py",
+          "detail": "Прослеживаемость исследовательских записей.",
+          "status": "partial"
+        },
+        {
+          "name": "Function Access",
+          "path": "native/function_access/src/main.c",
+          "detail": "Нативная граница доступа к функциям.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "frameworks",
+      "title": "Фреймворки и математические контракты",
+      "items": [
+        {
+          "name": "Formal Layer",
+          "path": "formal",
+          "detail": "Формальные математические структуры.",
+          "status": "partial"
+        },
+        {
+          "name": "Research Package",
+          "path": "pyproject.toml",
+          "detail": "Python-пакет эталонной реализации.",
+          "status": "primary"
+        },
+        {
+          "name": "Reaper Binding",
+          "path": ".architecture/reaper-backend-binding.v1.json",
+          "detail": "Ограниченный контракт интеграции.",
+          "status": "docs"
+        },
+        {
+          "name": "Schemas",
+          "path": "schemas",
+          "detail": "Схемы исследовательских данных.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Графика и дизайн",
+      "items": [
+        {
+          "name": "IVHS Color System",
+          "path": "design-system/ivhs-color-system-v1.css",
+          "detail": "Общие цветовые токены.",
+          "status": "primary"
+        },
+        {
+          "name": "Kaskad Jade Brand",
+          "path": "assets/kaskad-jade-brand.svg",
+          "detail": "Векторная идентичность проекта.",
+          "status": "docs"
+        },
+        {
+          "name": "Identity Tokens",
+          "path": "assets/identity/tokens.css",
+          "detail": "Цветовые и интерфейсные токены.",
+          "status": "docs"
+        },
+        {
+          "name": "Research Website",
+          "path": "site",
+          "detail": "Публикационная и навигационная поверхность.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "layers",
+      "title": "Остальные исследовательские слои",
+      "items": [
+        {
+          "name": "Book Sources",
+          "path": "book",
+          "detail": "Канонический книжный материал.",
+          "status": "docs"
+        },
+        {
+          "name": "Research Records",
+          "path": "research",
+          "detail": "Первичные научные записи.",
+          "status": "partial"
+        },
+        {
+          "name": "Documentation",
+          "path": "docs",
+          "detail": "Методология и исследовательская документация.",
+          "status": "docs"
+        },
+        {
+          "name": "CI Workflows",
+          "path": ".github/workflows",
+          "detail": "Научная верификация и качество.",
+          "status": "tool"
+        }
+      ]
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/Ivan-VHS/Kaskad",
+    "readme": "https://github.com/Ivan-VHS/Kaskad/blob/main/README.md",
+    "architecture": "https://github.com/Ivan-VHS/Kaskad/blob/main/ARCHITECTURE.md",
+    "actions": "https://github.com/Ivan-VHS/Kaskad/actions",
+    "releases": "https://github.com/Ivan-VHS/Kaskad/releases",
+    "security": "https://github.com/Ivan-VHS/Kaskad/security"
+  }
+}

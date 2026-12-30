@@ -1,0 +1,87 @@
+/* KUNGEN BioRoot material adapter.
+   Keeps the established PRISM FIELD palette and meaning of pedagogical statuses.
+*/
+:root {
+  --kungen-card-radius: 22px 12px 20px 12px;
+  --kungen-sheet-shadow: 0 14px 34px rgba(17, 17, 22, .09),
+    inset 0 1px rgba(255, 255, 255, .56);
+  --kungen-fold-line: color-mix(in srgb, var(--kungen-prism-sea-glass) 38%, transparent);
+}
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid.cards > ol > li {
+  border: 1px solid var(--kungen-mist);
+  border-top-color: var(--kungen-fold-line);
+  border-radius: var(--kungen-card-radius);
+  background: var(--md-default-bg-color);
+  box-shadow: var(--kungen-sheet-shadow);
+  overflow: hidden;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.md-typeset .grid.cards > ul > li:hover,
+.md-typeset .grid.cards > ol > li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px rgba(17, 17, 22, .12),
+    inset 0 1px rgba(255, 255, 255, .6);
+}
+.md-typeset .admonition,
+.md-typeset details {
+  border-radius: 18px 9px 16px 9px;
+  box-shadow: 0 8px 22px rgba(17, 17, 22, .055);
+  overflow: hidden;
+}
+.md-typeset .admonition > .admonition-title,
+.md-typeset details > summary {
+  padding-top: .72rem;
+  padding-bottom: .72rem;
+}
+.md-typeset details > summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.md-typeset details[open] > summary {
+  border-bottom: 1px solid color-mix(in srgb, var(--kungen-mist) 70%, transparent);
+}
+.md-typeset figure {
+  margin: 1.6rem 0;
+  padding: .55rem;
+  border: 1px solid var(--kungen-mist);
+  border-radius: 20px 10px 18px 10px;
+  background: var(--md-default-bg-color);
+  box-shadow: var(--kungen-sheet-shadow);
+}
+.md-typeset figure img {
+  display: block;
+  border-radius: 14px 7px 12px 7px;
+}
+.md-typeset figcaption {
+  padding: .55rem .7rem .3rem;
+  color: var(--md-default-fg-color--light);
+  font-size: .82rem;
+}
+.md-typeset .tabbed-set {
+  border: 1px solid var(--kungen-mist);
+  border-radius: 18px 9px 16px 9px;
+  padding: .45rem .7rem .7rem;
+  box-shadow: inset 0 1px rgba(255,255,255,.45);
+}
+.md-typeset table:not([class]) {
+  border-radius: 12px;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .grid.cards > ul > li,
+  .md-typeset .grid.cards > ol > li { transition: none; }
+  .md-typeset .grid.cards > ul > li:hover,
+  .md-typeset .grid.cards > ol > li:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .md-typeset .grid.cards > ul > li,
+  .md-typeset .grid.cards > ol > li,
+  .md-typeset .admonition,
+  .md-typeset details,
+  .md-typeset figure,
+  .md-typeset .tabbed-set {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}

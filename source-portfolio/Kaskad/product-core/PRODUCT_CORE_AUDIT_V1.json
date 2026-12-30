@@ -1,0 +1,182 @@
+{
+  "schema": "ivhs.product-core-audit.v1",
+  "version": 1,
+  "audited_at": "2026-12-22",
+  "repository": "Ivan-VHS/Kaskad",
+  "branch": "feat/product-core-audit-v1",
+  "main_application": {
+    "name": "Kaskad Workbench",
+    "entrypoint": "desktop/kaskad_desktop.py",
+    "role": "Среда точных вычислений и исследования позиционной системы K3 с происхождением доказательств."
+  },
+  "selection_policy": "Выбраны 10–22 доменных подсистемы, которые формируют самостоятельную ценность главного приложения; каталоги, темы и CI-инструменты не считаются отдельными пользовательскими продуктами.",
+  "evidence_sources": [
+    "README.md",
+    "PRODUCT_SYSTEM.md",
+    "CONTROL_CENTER.md",
+    "control-center/catalog.json"
+  ],
+  "status_legend": {
+    "primary": "В каталоге отмечено как primary; это не равнозначно release-verified.",
+    "host": "Host-side приложение/поверхность существует; native OS/runtime готовность этим не доказывается.",
+    "partial": "Реализация обозначена как частичная.",
+    "tool": "Вспомогательный инструмент или команда.",
+    "docs": "Документ, контракт, каталог или спецификация; самостоятельный runtime не подтверждён."
+  },
+  "application_level_acceptance": [
+    "Единый versioned API и схема данных; UI не дублирует доменную логику.",
+    "Полный пользовательский workflow: создать, открыть, изменить, сохранить, экспортировать/восстановить собственные данные.",
+    "Состояния loading/empty/error/permission-denied/offline/recovery и стабильные коды ошибок.",
+    "Позитивные, негативные, граничные и миграционные тесты; воспроизводимый CI gate.",
+    "Документация, упаковка, backward-compatibility и доказательство запуска на заявленных платформах."
+  ],
+  "audit_notes": [
+    "Finite enumeration является конечной вычислительной проверкой, а не доказательством общего утверждения."
+  ],
+  "selected_module_count": 12,
+  "modules": [
+    {
+      "priority": 1,
+      "id": "workbench",
+      "name": "Research Workbench",
+      "observed_status": "host",
+      "source_paths": [
+        "desktop/kaskad_desktop.py",
+        "native/research_workbench/src"
+      ],
+      "product_role": "Главная рабочая среда: проекты, вычисления, claims и публикации.",
+      "next_productization_step": "Сохранение research workspace и end-to-end workflow от вопроса до receipt."
+    },
+    {
+      "priority": 2,
+      "id": "core",
+      "name": "K3 Exact Core",
+      "observed_status": "primary",
+      "source_paths": [
+        "src/kaskad_k3/core.py"
+      ],
+      "product_role": "Канонические значения K3 и точная арифметика.",
+      "next_productization_step": "Удерживать exact arithmetic, range checks и round-trip conformance."
+    },
+    {
+      "priority": 3,
+      "id": "calculator",
+      "name": "K3 Calculator",
+      "observed_status": "primary",
+      "source_paths": [
+        "desktop/kaskad_desktop.py",
+        "src/kaskad_k3/core.py"
+      ],
+      "product_role": "Калькулятор и инспектор позиционных представлений.",
+      "next_productization_step": "Отображать точность, диапазоны, основание и формальные ограничения каждого результата."
+    },
+    {
+      "priority": 4,
+      "id": "foundation",
+      "name": "Foundation Book and Notation",
+      "observed_status": "docs",
+      "source_paths": [
+        "book",
+        "docs"
+      ],
+      "product_role": "Навигация по определениям, нотации и фундаментальным утверждениям.",
+      "next_productization_step": "Связать каждый термин с versioned definition, source and claim references."
+    },
+    {
+      "priority": 5,
+      "id": "claims",
+      "name": "Claim Ledger",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/kaskad_k3/research_ledger.py",
+        "scripts/validate_k3_claim_graph.py"
+      ],
+      "product_role": "Реестр утверждений, зависимостей и состояний доказательности.",
+      "next_productization_step": "Обеспечить статусы proved/refuted/conjecture/conditional/open и immutable history."
+    },
+    {
+      "priority": 6,
+      "id": "proof",
+      "name": "Proof Desk and Frontier",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/kaskad_k3/proof_frontier.py"
+      ],
+      "product_role": "Обязательства доказательства и frontier открытых задач.",
+      "next_productization_step": "Связать proof obligations с dependency graph и проверяемыми доказательствами."
+    },
+    {
+      "priority": 7,
+      "id": "finite",
+      "name": "Finite Experiment Lab",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/research_search/src",
+        "src/kaskad_k3"
+      ],
+      "product_role": "Ограниченные вычислительные эксперименты.",
+      "next_productization_step": "Зафиксировать bounds, arithmetic model, algorithm, seed и cancellation."
+    },
+    {
+      "priority": 8,
+      "id": "counterexamples",
+      "name": "Counterexample Atlas",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/kaskad_k3",
+        "research"
+      ],
+      "product_role": "Каталог контрпримеров и опровержений.",
+      "next_productization_step": "Хранить минимальные воспроизводимые входы и проверку против текущих определений."
+    },
+    {
+      "priority": 9,
+      "id": "search",
+      "name": "Research Search",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/research_search/src/main.c",
+        "src"
+      ],
+      "product_role": "Поиск по корпусу и исследовательским материалам.",
+      "next_productization_step": "Индексировать versioned metadata, ранжировать с указанием источников и обновлений."
+    },
+    {
+      "priority": 10,
+      "id": "receipts",
+      "name": "Computation and Proof Receipts",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/kaskad_k3",
+        "schemas"
+      ],
+      "product_role": "Машиночитаемые записи вычислений и проверок.",
+      "next_productization_step": "Записывать алгоритм, пределы, команду, hash вывода и verifier version."
+    },
+    {
+      "priority": 11,
+      "id": "publication",
+      "name": "Publication Press",
+      "observed_status": "partial",
+      "source_paths": [
+        "site",
+        "book",
+        "docs"
+      ],
+      "product_role": "Подготовка публикационных материалов из проверенных записей.",
+      "next_productization_step": "Генерировать публикацию с трассировкой к claim/source/receipt."
+    },
+    {
+      "priority": 12,
+      "id": "reaper",
+      "name": "Reaper Binding and Function Access",
+      "observed_status": "docs",
+      "source_paths": [
+        ".architecture/reaper-backend-binding.v1.json",
+        "native/function_access"
+      ],
+      "product_role": "Ограниченная связка Reaper и native function access.",
+      "next_productization_step": "Определить versioned ABI, permissions, cancellation и integration conformance."
+    }
+  ]
+}

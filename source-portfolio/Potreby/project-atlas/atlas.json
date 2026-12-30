@@ -1,0 +1,148 @@
+{
+  "schema": "project-atlas.v1",
+  "version": 1,
+  "repository": {
+    "name": "Potreby",
+    "full_name": "Ivan-VHS/Potreby",
+    "kind": "Native fighting-game prototype",
+    "subtitle": "Roster · Combat · Motion · Atlas · Validation"
+  },
+  "summary": "Potreby joins stable fighter identity, deterministic combat simulation, runtime-generated motion and asset validation into one native game product. Its atlas makes the difference between runtime pose tracks and authored raster art explicit.",
+  "flow": [
+    {
+      "label": "Select",
+      "detail": "Resolve a stable fighter ID and roster slot."
+    },
+    {
+      "label": "Simulate",
+      "detail": "Advance the authoritative combat model at the documented 60 Hz tick."
+    },
+    {
+      "label": "Sample motion",
+      "detail": "Choose a deterministic clip/frame from fighter, action and facing state."
+    },
+    {
+      "label": "Render",
+      "detail": "Draw the sampled pose through the native renderer."
+    },
+    {
+      "label": "Catalog",
+      "detail": "Expose portraits, reference poses, roster metadata and motion contracts."
+    },
+    {
+      "label": "Validate",
+      "detail": "Check data, manifest bindings and build/test invariants."
+    }
+  ],
+  "modules": [
+    {
+      "id": "combat",
+      "title": "Combat simulation",
+      "layer": "Game core",
+      "description": "Authoritative 60 Hz combat-state and attack timing contract.",
+      "path": "README.md"
+    },
+    {
+      "id": "roster",
+      "title": "Stable fighter roster",
+      "layer": "Identity data",
+      "description": "29 named fighters with fixed slot order and a reserved slot.",
+      "path": "02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md"
+    },
+    {
+      "id": "motion",
+      "title": "Native motion runtime",
+      "layer": "Animation",
+      "description": "Deterministic runtime-generated skeletal/vector frame tracks.",
+      "path": "02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md"
+    },
+    {
+      "id": "atlas",
+      "title": "Character and motion atlas",
+      "layer": "Assets",
+      "description": "Separate raster references, motion profiles and clip contracts.",
+      "path": "02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md"
+    },
+    {
+      "id": "validation",
+      "title": "Data and release validation",
+      "layer": "Quality",
+      "description": "Versioned data, sprite manifests and release-quality checks.",
+      "path": "README.md"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Product overview",
+      "path": "README.md",
+      "kind": "overview",
+      "note": "Active product location, build steps and feature boundaries."
+    },
+    {
+      "label": "Motion and sprite integration",
+      "path": "02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md",
+      "kind": "contract",
+      "note": "Roster binding, runtime motion model and authored-raster acceptance gate."
+    },
+    {
+      "label": "Fighter roster manifest",
+      "path": "02-Current-Source/v0.4.0/assets/fighters/fighter_roster_30.json",
+      "kind": "data",
+      "note": "Stable fighter identity and slot data."
+    },
+    {
+      "label": "Data validator",
+      "path": "tools/validate_data.py",
+      "kind": "tool",
+      "note": "Repository data validation entry point."
+    }
+  ],
+  "verification": [
+    {
+      "label": "Configure",
+      "command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+      "scope": "Creates the Release test build."
+    },
+    {
+      "label": "Build",
+      "command": "cmake --build build --config Release --parallel",
+      "scope": "Builds the native game."
+    },
+    {
+      "label": "Run tests",
+      "command": "ctest --test-dir build --build-config Release --output-on-failure --no-tests=error",
+      "scope": "Runs the registered native test suite and requires at least one test."
+    },
+    {
+      "label": "Validate data",
+      "command": "python tools/validate_data.py",
+      "scope": "Checks versioned game data."
+    }
+  ],
+  "boundaries": [
+    {
+      "title": "Stable roster, explicit reserve",
+      "detail": "The documented roster has 29 named fighters; the 30th slot is reserved and is not an extra fighter."
+    },
+    {
+      "title": "Runtime clips are not raster sheets",
+      "detail": "The 33 per-fighter tracks are runtime-generated skeletal/vector pose tracks, not 33 authored PNG animation sets."
+    },
+    {
+      "title": "One active product path",
+      "detail": "The README identifies 02-Current-Source/v0.4.0 as the active product; historical prototypes remain separate."
+    }
+  ],
+  "ecosystem": [
+    {
+      "name": "DIND",
+      "full_name": "Ivan-VHS/DIND",
+      "role": "May import Potreby data as bounded evidence or conditioning metadata in the documented production path."
+    },
+    {
+      "name": "DAK",
+      "full_name": "Ivan-VHS/DAK",
+      "role": "Includes Potreby as a separately owned source-portfolio tree."
+    }
+  ]
+}

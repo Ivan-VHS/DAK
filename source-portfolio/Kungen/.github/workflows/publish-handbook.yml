@@ -1,0 +1,173 @@
+name: Build and publish Kungen handbook
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements.txt"
+      - "tools/**"
+      - ".github/workflows/publish-handbook.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements.txt"
+      - "tools/**"
+      - ".github/workflows/publish-handbook.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kungen-handbook-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install documentation tools
+        run: pip install -r requirements.txt
+
+      - name: Build online handbook
+        run: mkdocs build --strict
+
+      - name: Build offline handbook
+        run: python tools/build_offline.py
+
+      - name: Prepare portable handbook bundle directory
+        run: mkdir -p dist/kungen-handbook/site
+
+      - name: Copy online and offline handbook payloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp -a site/. dist/kungen-handbook/site/
+          cp dist/kungen-offline.zip dist/kungen-handbook/
+          cp README.md LICENSE dist/kungen-handbook/
+
+      - name: Generate CycloneDX dependency inventory
+        uses: anchore/sbom-action@f8bdd1d8ac5e901a77a92f111440fdb1b593736b # v0.20.6
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: dist/kungen-handbook/SBOM.cdx.json
+          upload-artifact: false
+
+      - name: Create portable archive, release manifest and checksums
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          BUILD_VERSION: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import zipfile
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          root = Path("dist/kungen-handbook")
+          archive_path = Path("dist") / f"Kungen-Handbook-{os.environ['BUILD_VERSION'][:12]}.zip"
+          payload = sorted(path for path in root.rglob("*") if path.is_file())
+          artifacts = [
+              {
+                  "path": path.relative_to(root).as_posix(),
+                  "size_bytes": path.stat().st_size,
+                  "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+              }
+              for path in payload
+          ]
+          manifest = {
+              "schema": "ivan-vhs.kungen-handbook-release.v1",
+              "schema_version": 1,
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "version": os.environ["BUILD_VERSION"][:12],
+              "source_ref": os.environ["SOURCE_REF"],
+              "source_commit": os.environ["SOURCE_COMMIT"],
+              "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+              "distribution_kind": "offline-handbook-bundle",
+              "entrypoint": "site/index.html",
+              "artifacts": artifacts,
+          }
+          (root / "RELEASE-MANIFEST.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(p for p in root.rglob("*") if p.is_file()):
+                  archive.write(path, path.relative_to(root).as_posix())
+          files = [archive_path, root / "RELEASE-MANIFEST.json", root / "SBOM.cdx.json"]
+          with Path("dist/SHA256SUMS.txt").open("w", encoding="ascii", newline="\n") as stream:
+              for path in files:
+                  stream.write(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.as_posix()}\n")
+          PY
+          sha256sum --check --ignore-missing dist/SHA256SUMS.txt
+
+      - name: Upload complete portable handbook bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kungen-handbook-bundle
+          path: |
+            dist/Kungen-Handbook-*.zip
+            dist/kungen-handbook/RELEASE-MANIFEST.json
+            dist/kungen-handbook/SBOM.cdx.json
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - name: Upload offline handbook archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kungen-offline-handbook
+          path: dist/kungen-offline.zip
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload static handbook site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kungen-handbook-site
+          path: site/
+          if-no-files-found: error
+          retention-days: 90
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

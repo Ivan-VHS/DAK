@@ -1,0 +1,44 @@
+{
+  "schema": "potreby.quality-calibration.v1",
+  "schema_version": 1,
+  "peer_count": 8,
+  "priority_scale": "1-5; priority is not maturity",
+  "quality_dimensions_percent": {
+    "functional_depth": 25,
+    "contract_integrity": 20,
+    "tests_and_conformance": 20,
+    "reliability_and_safety": 15,
+    "operations_and_observability": 10,
+    "documentation_and_examples": 10
+  },
+  "maturity_states": ["specified", "implemented", "tested", "integrated", "release_verified"],
+  "evidence_policy": [
+    "A directory, manifest, roadmap, prototype or documentation page does not prove a working capability.",
+    "Module maturity advances only with implementation, automated checks and reproducible evidence.",
+    "Unknown, unsupported, unavailable and not-yet-integrated remain distinct states.",
+    "Missing, skipped, stale or malformed release evidence blocks publication.",
+    "Predicted test impact may add tests but never suppress mandatory checks.",
+    "No aggregate quality percentage is reported without measured evidence for every dimension."
+  ],
+  "release_gates": [
+    "SHA-256 Git checkout matches event commit.",
+    "Root CMake, active runtime CMake and project.json versions agree.",
+    "Tagged releases use exactly v<source-version>.",
+    "Linux x86_64 Release build completes and CTest runs with --no-tests=error.",
+    "Authoritative fighter, arena, roster and source-of-truth data validate.",
+    "CLI help, version and self-test pass; X11 window passes Xvfb smoke test.",
+    "TGZ contains executable, README and license; packaged executable passes tests.",
+    "Archive paths are safe; links and special entries are rejected.",
+    "Release manifest, binary, package and SHA256SUMS agree.",
+    "Publisher rechecks checksums before GitHub Release attachment."
+  ],
+  "product_boundaries": {
+    "runtime": "Default build remains native C++20/X11 game in 02-Current-Source/v0.4.0.",
+    "reaper": "Reaper .rpr is a separately checked reference/prototype path, not the shipped C++ runtime.",
+    "dak": "DAK owns OS, kernel, ABI and privileged policy; Potreby remains user-space.",
+    "art": "Candidate and archival artwork is not bundled without rights and runtime admission.",
+    "audio": "Potreby contains no audio-production subsystem; VentuSample owns audio/DSP.",
+    "network": "Online PvP and rollback are not claimed.",
+    "polyglot": "Native C ABI interop is not a universal compiler or sandbox."
+  }
+}

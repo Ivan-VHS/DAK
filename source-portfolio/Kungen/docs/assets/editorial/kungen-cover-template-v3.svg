@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1188" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN editorial cover template</title>
+  <desc id="desc">Minimal editorial cover with the original KUNGEN geometric mark, a structured point field and a small diagonal prism composition.</desc>
+  <rect width="840" height="1188" fill="#F6F5F2"/>
+  <rect x="28" y="28" width="784" height="1132" fill="none" stroke="#D8D7DE" stroke-width="2"/>
+  <g transform="translate(78 78) scale(.64)" fill="none" stroke="#3A2454" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M14 16 H82 V176 H14" stroke-width="4"/>
+    <path d="M14 16 V176" stroke-width="12"/>
+    <path d="M66 57 A21 21 0 1 0 66 87" stroke-width="4"/>
+    <path d="M29 124 L66 87" stroke-width="4"/>
+  </g>
+  <text x="762" y="112" text-anchor="end" font-family="Arial, sans-serif" font-size="18" letter-spacing="4" fill="#66656F">KUNGEN / EDITION 03</text>
+  <text x="78" y="370" font-family="Arial Black, Arial, sans-serif" font-size="86" font-weight="800" letter-spacing="2" fill="#111116">KUNGEN</text>
+  <text x="82" y="420" font-family="Arial, sans-serif" font-size="22" letter-spacing="4" fill="#3A2454">THE QUIET FORM</text>
+  <path d="M78 474 H762" stroke="#A6A5AE" stroke-width="2"/>
+  <g transform="translate(78 520)">
+    <rect width="684" height="390" fill="#3A2454"/>
+    <rect x="28" y="28" width="628" height="334" fill="none" stroke="#A6A5AE" stroke-width="1.5"/>
+    <path d="M92 320 V92 H590" fill="none" stroke="#F6F5F2" stroke-width="3"/>
+    <path d="M92 320 L240 172" fill="none" stroke="#A6A5AE" stroke-width="3"/>
+    <path d="M300 285 L394 120 L480 285 Z" fill="#8D74B8"/>
+    <path d="M394 120 L545 180 L480 285 Z" fill="#6C8DB7"/>
+    <path d="M0 0 H684" stroke="#F6F5F2" stroke-width="1"/>
+    <g fill="#F6F5F2">
+      <circle cx="48" cy="64" r="2"/><circle cx="70" cy="48" r="1.5"/><circle cx="92" cy="70" r="2"/>
+      <circle cx="584" cy="55" r="2"/><circle cx="606" cy="73" r="1.5"/><circle cx="630" cy="59" r="2"/>
+    </g>
+  </g>
+  <text x="78" y="1000" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#66656F">KARATE / METHOD / EDUCATION</text>
+  <text x="78" y="1040" font-family="Arial, sans-serif" font-size="18" letter-spacing="2" fill="#66656F">ORIGINAL KUNGEN EDITORIAL SYSTEM</text>
+  <text x="762" y="1110" text-anchor="end" font-family="monospace" font-size="15" fill="#66656F">V3.0 / QUIET PRISM</text>
+</svg>

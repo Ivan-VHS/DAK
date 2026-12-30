@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "fly-swarm-simulation-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": [
+    "c",
+    "pytyliki"
+  ],
+  "rationale": "Pytyliki owns bounded native mechanisms; C11 is the implementation anchor for this simulator API, with no physical-device effects."
+}

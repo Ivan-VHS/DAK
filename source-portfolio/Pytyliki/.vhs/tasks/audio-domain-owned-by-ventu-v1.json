@@ -1,0 +1,15 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "audio-domain-owned-by-ventu-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "cmake",
+    "json",
+    "markdown"
+  ],
+  "rationale": "Remove the retired audio analysis companion from Pytyliki source, installed ABI, CMake targets, tests, examples and documentation. Keep the workstation focused on native processor/system inspection and route audio ownership to VentuSample."
+}

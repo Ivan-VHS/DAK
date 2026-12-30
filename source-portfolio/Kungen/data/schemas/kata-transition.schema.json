@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KUNGEN Kata Transition Record",
+  "type": "object",
+  "required": [
+    "kata_id",
+    "source",
+    "step"
+  ],
+  "properties": {
+    "kata_id": {
+      "type": "string",
+      "pattern": "^KNG-KATA-[a-z0-9-]+-[A-Z0-9-]+$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "organisation",
+        "manual_or_video",
+        "checked_on",
+        "instructor_reviewers"
+      ],
+      "properties": {
+        "organisation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manual_or_video": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checked_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "instructor_reviewers": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "id",
+        "lead_foot",
+        "travel_vector",
+        "movement_class",
+        "stance_from",
+        "stance_to",
+        "technique",
+        "finish_check"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^M[0-9]{3,4}$"
+        },
+        "source_count": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "heading_before_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 359.99
+        },
+        "lead_foot": {
+          "enum": [
+            "L",
+            "R",
+            "B",
+            "—"
+          ]
+        },
+        "travel_vector": {
+          "enum": [
+            "N",
+            "NE",
+            "E",
+            "SE",
+            "S",
+            "SW",
+            "W",
+            "NW",
+            "none"
+          ]
+        },
+        "movement_class": {
+          "enum": [
+            "ST",
+            "SL",
+            "PV",
+            "CR",
+            "TR",
+            "JU",
+            "LV",
+            "RT"
+          ]
+        },
+        "turn_angle_deg": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "turn_direction": {
+          "enum": [
+            "CW",
+            "CCW",
+            "none"
+          ]
+        },
+        "stance_from": {
+          "type": "string"
+        },
+        "stance_to": {
+          "type": "string"
+        },
+        "weight_end": {
+          "enum": [
+            "front",
+            "rear",
+            "even",
+            "left",
+            "right",
+            "not_applicable"
+          ]
+        },
+        "technique": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "enum": [
+            "jodan",
+            "chudan",
+            "gedan",
+            "not_applicable"
+          ]
+        },
+        "timing": {
+          "enum": [
+            "slow",
+            "normal",
+            "fast"
+          ]
+        },
+        "kiai": {
+          "type": "boolean"
+        },
+        "breath_note": {
+          "type": "string"
+        },
+        "finish_check": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instructor_note": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

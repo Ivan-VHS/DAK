@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-language-support-v1",
+  "repository": "Ivan-VHS/Kaskad",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "reaper",
+  "selected_languages": ["c", "assembly", "swift", "reaper"],
+  "rationale": "Kaskad stays mathematics-first; Reaper owns research workflows while C and Assembly validate bounded coefficient records and Swift reads those records."
+}

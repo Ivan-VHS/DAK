@@ -1,0 +1,20 @@
+{
+  "schema": "ecosystem.adapter.v1",
+  "repository": "Ivan-VHS/Kungen",
+  "account": "Ivan-VHS",
+  "controlPlane": "Ivan-VHS/SAM",
+  "adapter": "kungen-release-integrity",
+  "role": "SVG/vector assets, brand-token consistency and handbook navigation preflight",
+  "inputs": [
+    "SVG/vector assets",
+    "brand token registry",
+    "handbook navigation"
+  ],
+  "outputs": [
+    "release integrity report",
+    "asset validation result"
+  ],
+  "nativeStandard": [],
+  "runtimeStatus": "shared-contract-consumer-pending",
+  "contractsVersion": "1.0.0"
+}

@@ -1,0 +1,82 @@
+name: Kaskad Scientific Studio
+
+on:
+  push:
+    paths:
+      - "platform/reaper/**"
+      - "native/studio/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/scientific-studio.yml"
+  pull_request:
+    paths:
+      - "platform/reaper/**"
+      - "native/studio/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/scientific-studio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-runtime:
+    name: Reaper modules and numerical smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Kaskad
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Check out pinned Reaper toolchain
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 5bc613ade5c9d561745d9ced99a6746120b54d11
+          path: vendor/Reaper
+      - name: Install Reaper reference toolchain
+        run: python -m pip install -e vendor/Reaper
+      - name: Parse all Studio Reaper modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source in \
+            platform/reaper/typed_array_engine.rpr \
+            platform/reaper/matrix_engine.rpr \
+            platform/reaper/numerical_runtime.rpr \
+            platform/reaper/plot_engine.rpr \
+            platform/reaper/sparse_csr_engine.rpr \
+            platform/reaper/statistics_engine.rpr \
+            platform/reaper/adaptive_ode_engine.rpr \
+            platform/reaper/optimization_engine.rpr \
+            platform/reaper/scientific_numerics.rpr \
+            platform/reaper/scientific_studio_smoke.rpr; do
+            python -m reaper --check --syntax-only "$source"
+          done
+      - name: Execute array, dense/sparse matrix, statistics, adaptive ODE, optimization, numerical and plot smoke
+        run: python -m reaper --steps 1000000 --items 100000 platform/reaper/scientific_studio_smoke.rpr
+
+  native-plot-and-desktop:
+    name: Native Plot Engine and Desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out Kaskad
+        uses: actions/checkout@v7
+      - name: Configure CMake
+        run: cmake -S . -B build/studio -DCMAKE_BUILD_TYPE=Release
+      - name: Build native targets
+        run: cmake --build build/studio --config Release --parallel
+      - name: Run portable plot engine tests
+        run: ctest --test-dir build/studio -C Release --output-on-failure
+      - name: Publish Windows Studio executable
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaskad-studio-windows-x64
+          path: build/studio/native/studio/Release/kaskad_studio.exe
+          if-no-files-found: error

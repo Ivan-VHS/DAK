@@ -1,0 +1,258 @@
+{
+  "schema": "ivhs.control-center.v1",
+  "repo": "Ivan-VHS/Pytyliki",
+  "product": "Pytyliki",
+  "center": "Silicon Trace Control Center",
+  "tagline": "Лаборатория аппаратных профилей и воспроизводимых измерений.",
+  "description": "Навигация по Workbench, C11-ядру измерений, процессорным профилям и доказательным отчётам. Аппаратный доступ остаётся диагностическим и read-only.",
+  "mainApplication": {
+    "name": "Pytyliki Workbench",
+    "path": "desktop/pytyliki_desktop.py",
+    "role": "Главное desktop-приложение над проверенным native CLI.",
+    "status": "host"
+  },
+  "groups": [
+    {
+      "id": "apps",
+      "title": "Системные приложения",
+      "items": [
+        {
+          "name": "Pytyliki PocketLab",
+          "path": "mini-apps/index.html",
+          "detail": "Отдельное приложение-контейнер с пятью локальными мини-приложениями Pytyliki.",
+          "status": "host"
+        },
+        {
+          "name": "Native CLI",
+          "path": "src/cli.c",
+          "detail": "Командный интерфейс аппаратного профиля и измерений.",
+          "status": "primary"
+        },
+        {
+          "name": "Benchmark CLI",
+          "path": "src/benchstats_cli.c",
+          "detail": "Интерфейс статистики результатов.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "product-core",
+      "title": "Основные подсистемы главного приложения",
+      "items": [
+        {
+          "name": "Workbench Workspace",
+          "path": "desktop/pytyliki_desktop.py",
+          "detail": "Единая сессия оператора, профили, runbooks и результаты. Следующий шаг: Сквозной workflow: создать runbook, выполнить ограниченный план, сравнить и сохранить receipt.",
+          "status": "host"
+        },
+        {
+          "name": "Architecture Atlas",
+          "path": "src/architecture_atlas.c",
+          "detail": "Факты о CPU, топологии и доступных ISA. Следующий шаг: Показывать provenance каждого поля, неизвестные значения и ограничения провайдера.",
+          "status": "primary"
+        },
+        {
+          "name": "Host and CPU Profile",
+          "path": "src",
+          "detail": "Версионированное описание хоста и окружения. Следующий шаг: Стабилизировать hardware-profile.v1 и нормализацию разных ОС/архитектур.",
+          "status": "partial"
+        },
+        {
+          "name": "Measurement Engine",
+          "path": "src",
+          "detail": "Часы, warm-up, repetitions, affinity и статистика. Следующий шаг: Добавить cancellation, clock validation и проверку воспроизводимости.",
+          "status": "partial"
+        },
+        {
+          "name": "CPU Benchmark Suite",
+          "path": "src/cpu_suite.c",
+          "detail": "Ограниченные CPU/numeric workloads. Следующий шаг: Набор workloads должен иметь bounded inputs, checksums, validity и per-host receipts.",
+          "status": "primary"
+        },
+        {
+          "name": "Memory and Cache Probes",
+          "path": "src",
+          "detail": "Безопасные process-owned memory/cache observations. Следующий шаг: Отделить измеряемую нагрузку от предположений о реальном DRAM/cache bandwidth.",
+          "status": "partial"
+        },
+        {
+          "name": "AETHER Power and Affinity Lease",
+          "path": "src",
+          "detail": "Read-only power telemetry и обратимая affinity lease текущего потока. Следующий шаг: Проверять восстановление affinity, stale topology и отказ провайдера; не добавлять глобальный tuning.",
+          "status": "partial"
+        },
+        {
+          "name": "Embedded C Workbench",
+          "path": "desktop",
+          "detail": "Проекты, target import, external toolchain и build reports. Следующий шаг: Завершить project lifecycle, compiler discovery, diagnostics и reproducible build profiles.",
+          "status": "partial"
+        },
+        {
+          "name": "Linker Map and Memory Budget",
+          "path": "tools",
+          "detail": "Разбор linker maps и FLASH/RAM section budgets. Следующий шаг: Схема регионов, overflow diagnostics и fixtures для GNU linker variants.",
+          "status": "partial"
+        },
+        {
+          "name": "Evidence Receipt Store",
+          "path": "src/evidence_record.c",
+          "detail": "Inputs, environment, workload, versions, hashes и validity. Следующий шаг: Хранить immutable run receipts и валидировать schema/hash при импорте.",
+          "status": "partial"
+        },
+        {
+          "name": "Compatible Run Compare",
+          "path": "scripts/compare_benchmarks.py",
+          "detail": "Сопоставление только совместимых runs и workloads. Следующий шаг: Добавить compatibility verdict, нормализацию единиц и экспорт отчётов.",
+          "status": "tool"
+        },
+        {
+          "name": "Hardware Qualification",
+          "path": "src",
+          "detail": "Bounded CPU и process-memory smoke qualification. Следующий шаг: Сохранять parameters/checksums и явно ограничивать выводы о physical hardware.",
+          "status": "partial"
+        },
+        {
+          "name": "Native CLI and Report Export",
+          "path": "src/cli.c",
+          "detail": "Автоматизация профилей, измерений и JSON receipts. Следующий шаг: Один command contract для desktop, CI и shell; стабильные exit codes.",
+          "status": "primary"
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "title": "Вспомогательные приложения",
+      "items": [
+        {
+          "name": "Benchmark Compare",
+          "path": "scripts/compare_benchmarks.py",
+          "detail": "Сравнение совместимых отчётов.",
+          "status": "tool"
+        },
+        {
+          "name": "Security Audit",
+          "path": "scripts/security_audit.py",
+          "detail": "Проверка поверхности безопасности.",
+          "status": "tool"
+        },
+        {
+          "name": "Fuzz Smoke",
+          "path": "scripts/fuzz_smoke.py",
+          "detail": "Быстрый запуск fuzz-проверок.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Системы и подсистемы",
+      "items": [
+        {
+          "name": "Architecture Atlas",
+          "path": "src/architecture_atlas.c",
+          "detail": "Инвентаризация процессора и архитектурных фактов.",
+          "status": "primary"
+        },
+        {
+          "name": "CPU Measurement Suite",
+          "path": "src/cpu_suite.c",
+          "detail": "Ограниченные измерительные нагрузки.",
+          "status": "primary"
+        },
+        {
+          "name": "Evidence Record",
+          "path": "src/evidence_record.c",
+          "detail": "Фиксация условий и результатов запуска.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "frameworks",
+      "title": "Фреймворки и контракты",
+      "items": [
+        {
+          "name": "CMake Build",
+          "path": "CMakeLists.txt",
+          "detail": "Корневая сборочная конфигурация.",
+          "status": "primary"
+        },
+        {
+          "name": "System Capabilities",
+          "path": ".architecture/system-capabilities.v1.json",
+          "detail": "Машиночитаемый контракт возможностей.",
+          "status": "docs"
+        },
+        {
+          "name": "Conformance Suite",
+          "path": "conformance",
+          "detail": "Проверки реализованных контрактов.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Графика и дизайн",
+      "items": [
+        {
+          "name": "IVHS Color System",
+          "path": "design-system/ivhs-color-system-v1.css",
+          "detail": "Общие цветовые токены Ivan-VHS.",
+          "status": "primary"
+        },
+        {
+          "name": "Brand Hero",
+          "path": "assets/brand/hero.svg",
+          "detail": "Векторная графика продукта.",
+          "status": "docs"
+        },
+        {
+          "name": "Ivan-VHS Mark",
+          "path": "assets/ivan-vhs-brand.svg",
+          "detail": "Общий брендовый знак.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "layers",
+      "title": "Остальные программные слои",
+      "items": [
+        {
+          "name": "Architecture Contracts",
+          "path": ".architecture",
+          "detail": "Границы модулей и системные правила.",
+          "status": "docs"
+        },
+        {
+          "name": "Adapters",
+          "path": "adapters",
+          "detail": "Адаптерный слой внешних сред.",
+          "status": "partial"
+        },
+        {
+          "name": "Tests",
+          "path": "tests",
+          "detail": "Автоматические проверки.",
+          "status": "partial"
+        },
+        {
+          "name": "GitHub Actions",
+          "path": ".github/workflows",
+          "detail": "Сборка, безопасность и публикация.",
+          "status": "tool"
+        }
+      ]
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/Ivan-VHS/Pytyliki",
+    "readme": "https://github.com/Ivan-VHS/Pytyliki/blob/main/README.md",
+    "architecture": "https://github.com/Ivan-VHS/Pytyliki/blob/main/ARCHITECTURE.md",
+    "actions": "https://github.com/Ivan-VHS/Pytyliki/actions",
+    "releases": "https://github.com/Ivan-VHS/Pytyliki/releases",
+    "security": "https://github.com/Ivan-VHS/Pytyliki/security"
+  }
+}

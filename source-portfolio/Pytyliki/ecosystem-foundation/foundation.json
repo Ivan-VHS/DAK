@@ -1,0 +1,162 @@
+{
+  "schema": "ecosystem-foundation.profile.v1",
+  "version": 1,
+  "repository": {
+    "name": "Pytyliki",
+    "full_name": "Ivan-VHS/Pytyliki",
+    "kind": "Native C11 host-inspection and embedded workstation",
+    "subtitle": "Probe · Measure · Normalize · Verify"
+  },
+  "ownership": {
+    "primary_owner": "Pytyliki",
+    "rule": "One canonical owner per subsystem; consumers use versioned adapters."
+  },
+  "media": {
+    "role": "media_diagnostics_and_measurement",
+    "ownership": [
+      "Read media metadata and hashes within configured bounds",
+      "Benchmark explicitly registered codec adapters",
+      "Export normalized media capability evidence"
+    ],
+    "built_in_foundation_capabilities": [
+      "media-header-probe",
+      "integer-pcm-wav-decode",
+      "pcm16-wav-encode",
+      "bounded-linear-resampling",
+      "packet-timestamp-model",
+      "playback-transport-state-core"
+    ],
+    "host_required": [
+      "Live device capture",
+      "MP3/AAC/Opus/FLAC decode",
+      "H.264/HEVC/AV1/VP9 decode",
+      "GPU codec acceleration"
+    ],
+    "honesty_rule": "PCM WAV is the only built-in codec path; other codecs and physical media I/O require installed, conformance-tested adapters."
+  },
+  "cross_platform": {
+    "foundation_targets": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "product_targets": {
+      "Windows": "native workbench",
+      "Linux": "portable host inspection",
+      "macOS": "portable core; host probes require verification"
+    }
+  },
+  "subsystems": [
+    {
+      "id": "host",
+      "title": "Host discovery",
+      "domain": "platform"
+    },
+    {
+      "id": "compute",
+      "title": "Bounded compute",
+      "domain": "analysis"
+    },
+    {
+      "id": "trace",
+      "title": "TRACE reports",
+      "domain": "telemetry"
+    },
+    {
+      "id": "embedded",
+      "title": "Embedded workspace",
+      "domain": "toolchain"
+    },
+    {
+      "id": "media_probe",
+      "title": "Media capability probe",
+      "domain": "media"
+    },
+    {
+      "id": "release",
+      "title": "Workbench and release",
+      "domain": "delivery"
+    }
+  ],
+  "main_functions": [
+    {
+      "id": "discover",
+      "action": "Discover host and toolchain facts",
+      "status": "declared-contract"
+    },
+    {
+      "id": "measure",
+      "action": "Run deterministic benchmarks",
+      "status": "declared-contract"
+    },
+    {
+      "id": "inspect_media",
+      "action": "Inspect media files",
+      "status": "declared-contract"
+    },
+    {
+      "id": "verify_adapter",
+      "action": "Verify codec adapters",
+      "status": "declared-contract"
+    },
+    {
+      "id": "normalize",
+      "action": "Normalize evidence",
+      "status": "declared-contract"
+    },
+    {
+      "id": "publish",
+      "action": "Publish diagnostics",
+      "status": "declared-contract"
+    }
+  ],
+  "integrations": [
+    "Reaper may consume validated host-profile.v1; probing remains here.",
+    "Duck may consume bounded machine evidence; OS/device policy remains Duck-owned.",
+    "VentuSample owns audio production and DSP."
+  ],
+  "verification": {
+    "build_or_check": [
+      "cmake -S . -B build -DBUILD_TESTING=ON",
+      "cmake --build build --config Release --parallel",
+      "ctest --test-dir build -C Release --output-on-failure"
+    ],
+    "foundation_tests": "python -m unittest discover -s ecosystem-foundation/tests -v"
+  },
+  "observability": {
+    "enabled": false,
+    "mode": "local",
+    "file": ".ecosystem-foundation/events.jsonl",
+    "collect_source_contents": false,
+    "network_export": false
+  },
+  "analysis": {
+    "exclude_dirs": [
+      "source-portfolio",
+      "vendor",
+      "generated",
+      "artifacts",
+      "coverage",
+      "CMakeFiles"
+    ],
+    "max_files": 30000,
+    "max_file_bytes": 8388608
+  },
+  "improvement_policy": {
+    "default": "preview-only",
+    "apply_requires_explicit_flag": true,
+    "backup_directory": ".ecosystem-foundation/backups",
+    "safe_extensions": [
+      ".json",
+      ".md",
+      ".txt",
+      ".toml",
+      ".yaml",
+      ".yml",
+      ".ini",
+      ".cfg"
+    ],
+    "source_code_rewrite": "disabled-without-native-parser-and-formatter",
+    "automatic_merge": "forbidden"
+  }
+}

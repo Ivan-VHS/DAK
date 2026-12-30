@@ -1,0 +1,94 @@
+{
+  "schema": "ivhs.language-portfolio.v1",
+  "repository": "Ivan-VHS/Kaskad",
+  "component_catalog": "user-supplied-300-language-components-v1",
+  "component_count": 300,
+  "project_scope": "Mathematical research repository. Python is the exact finite K3 reference implementation, C provides native research tools, and Reaper materials are explicitly separated from mathematical proof evidence.",
+  "surfaces": [
+    {
+      "id": "python-k3-reference",
+      "language": "Python",
+      "role": "K3 canonical syntax, exact finite arithmetic, parsing and serialization",
+      "maturity": "implemented",
+      "feature_families": [
+        "core-syntax",
+        "types-contracts",
+        "runtime-memory",
+        "compiler-analysis",
+        "standard-library",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "canonical K3 parser/formatter",
+        "exact finite integer arithmetic",
+        "proof frontier and research-ledger records"
+      ],
+      "source_evidence": [
+        "src/kaskad_k3/syntax.py",
+        "src/kaskad_k3/core.py",
+        "src/kaskad_k3/proof_frontier.py"
+      ],
+      "test_evidence": [
+        "tests/test_core.py",
+        "tests/test_vectors.py",
+        "tests/test_k3_claim_graph.py"
+      ],
+      "limits": [
+        "Finite computation is not a proof of a conjecture; continuous integrals and floating-point approximations are outside the exact finite API."
+      ]
+    },
+    {
+      "id": "c-native-research-tools",
+      "language": "C11",
+      "role": "Native research search and function-access utilities",
+      "maturity": "implemented",
+      "feature_families": [
+        "runtime-memory",
+        "standard-library",
+        "tooling-ecosystem"
+      ],
+      "capabilities": [
+        "native research-search API",
+        "function registry and bounded catalogue access",
+        "C-level unit tests"
+      ],
+      "source_evidence": [
+        "native/research_search/src/research_search.c",
+        "native/function_access/src/registry.c",
+        "native/function_access/src/project_actions.c"
+      ],
+      "test_evidence": [
+        "native/research_search/tests/test_search.c",
+        "native/function_access/tests/test_registry.c"
+      ],
+      "limits": [
+        "Native utility builds do not establish the truth of mathematical claims."
+      ]
+    },
+    {
+      "id": "reaper-research-fixtures",
+      "language": "Reaper (.rpr)",
+      "role": "Research-workspace and cross-language contract fixtures",
+      "maturity": "specification",
+      "feature_families": [
+        "core-syntax",
+        "types-contracts",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "research experience shell fixture",
+        "creative identity lexicon fixture",
+        "cross-project semantic integration references"
+      ],
+      "source_evidence": [
+        "tests/research_experience_shell.rpr",
+        "tests/creative_identity_lexicon.rpr",
+        "docs/REAPER_FLOW_FORMAL_SEMANTICS.md"
+      ],
+      "test_evidence": [],
+      "limits": [
+        "Reaper fixtures are not K3 mathematical proof certificates or a replacement for independently reviewed derivations."
+      ]
+    }
+  ]
+}

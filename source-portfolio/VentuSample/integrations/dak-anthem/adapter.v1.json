@@ -1,0 +1,60 @@
+{
+  "id": "ventusample.render",
+  "contract": "dak-anthem.mobile.v1",
+  "version": 1,
+  "capability": "ventusample.asset.render",
+  "adapter_kind": "offline-render-host-adapter",
+  "source_of_truth": "VentuSample C11 DSP primitives, C++20 offline renderer and versioned pack/preset manifests",
+  "execution": "Mobile UI may prepare a bounded render request; rendering and file export require the native offline engine through an explicitly granted host capability",
+  "input": {
+    "type": "ventusample.render-job.v1",
+    "max_bytes": 65536
+  },
+  "output": {
+    "type": "ventusample.pack-manifest.v2",
+    "must_include": [
+      "seed",
+      "profile",
+      "render_settings",
+      "asset_hashes"
+    ]
+  },
+  "readiness": "contract-defined",
+  "product": {
+    "name": "VentuSample",
+    "repository": "Ivan-VHS/VentuSample",
+    "role": "Mobile preparation and review of deterministic offline audio-generation jobs"
+  },
+  "platforms": {
+    "dak_anthem": {
+      "status": "catalogue-only",
+      "delivery": "DAK ANTHEM shell catalogue; native host required for connected services"
+    },
+    "android": {
+      "status": "responsive-web-profile",
+      "delivery": "Browser/PWA surface; no Android system privileges"
+    },
+    "ios": {
+      "status": "responsive-web-profile",
+      "delivery": "Safari-compatible web surface where supported; no iOS entitlements"
+    },
+    "linux_mobile": {
+      "status": "responsive-web-profile",
+      "delivery": "Responsive browser surface; native integration is separate"
+    }
+  },
+  "permissions": [],
+  "limits": {
+    "max_payload_bytes": 65536,
+    "render_mode": "offline",
+    "realtime_audio": false,
+    "background_render": false
+  },
+  "deny": [
+    "real-time audio or live input claims",
+    "background or hidden rendering",
+    "unbounded sample import",
+    "third-party sample rights assumptions",
+    "audio modules in repositories other than VentuSample"
+  ]
+}

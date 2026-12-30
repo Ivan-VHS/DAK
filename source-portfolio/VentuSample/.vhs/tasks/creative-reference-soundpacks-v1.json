@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "creative-reference-soundpacks-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp20",
+  "selected_languages": [
+    "cpp20",
+    "c"
+  ],
+  "rationale": "The feature is VentuSample-owned offline audio generation and pack orchestration in the existing C++20 domain core. A bounded, independently tested C11 audio-analysis primitive is used only for native signal measurements; no Python implementation is added."
+}

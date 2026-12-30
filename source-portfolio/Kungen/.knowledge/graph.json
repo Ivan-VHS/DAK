@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/Kungen",
+  "source_of_truth": "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+  "nodes": [
+    {
+      "id": "overview",
+      "title": "School overview",
+      "path": "README.md"
+    },
+    {
+      "id": "onboarding",
+      "title": "Build and validate the digital handbook",
+      "path": "GETTING_STARTED.md"
+    },
+    {
+      "id": "architecture",
+      "title": "School and repository architecture",
+      "path": "ARCHITECTURE.md"
+    },
+    {
+      "id": "karate_method",
+      "title": "Kungen doctrine and technical-method foundation",
+      "path": "docs/method/okinawan-new-school-shotokan.md"
+    },
+    {
+      "id": "documentation_standard",
+      "title": "Kungen documentation standard",
+      "path": "docs/UNIFIED_DOCUMENTATION_STANDARD.md"
+    },
+    {
+      "id": "knowledge_map",
+      "title": "Living knowledge map",
+      "path": "docs/KNOWLEDGE_MAP.md"
+    },
+    {
+      "id": "completeness_profile",
+      "title": "Engineering completeness and acceptance",
+      "path": "docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md"
+    },
+    {
+      "id": "changelog",
+      "title": "Change history",
+      "path": "CHANGELOG.md"
+    }
+  ],
+  "edges": [
+    {
+      "from": "overview",
+      "to": "onboarding",
+      "relation": "start-here"
+    },
+    {
+      "from": "onboarding",
+      "to": "architecture",
+      "relation": "next"
+    },
+    {
+      "from": "architecture",
+      "to": "karate_method",
+      "relation": "doctrine"
+    },
+    {
+      "from": "karate_method",
+      "to": "documentation_standard",
+      "relation": "editorial-rules"
+    },
+    {
+      "from": "documentation_standard",
+      "to": "knowledge_map",
+      "relation": "navigation"
+    },
+    {
+      "from": "knowledge_map",
+      "to": "completeness_profile",
+      "relation": "engineering-practice"
+    },
+    {
+      "from": "completeness_profile",
+      "to": "changelog",
+      "relation": "track-delivery"
+    }
+  ]
+}

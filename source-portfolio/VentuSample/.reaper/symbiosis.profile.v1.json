@@ -1,0 +1,77 @@
+{
+  "schema": "ivan-vhs.repo-lang-symbiosis.profile.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "ventusample",
+    "full_name": "Ivan-VHS/VentuSample",
+    "project_name": "VentuSample"
+  },
+  "role": "Deterministic offline audio generation and production workstation",
+  "language_surfaces": [
+    {
+      "name": "C++20",
+      "kind": "native-language",
+      "maturity": "implemented",
+      "role": "Core generation and offline orchestration"
+    },
+    {
+      "name": "C11",
+      "kind": "native-language",
+      "maturity": "implemented",
+      "role": "DSP primitives and native components"
+    },
+    {
+      "name": "Reaper C17 ABI",
+      "kind": "optional-interop",
+      "maturity": "partial",
+      "role": "Optional deterministic control calculations"
+    }
+  ],
+  "domain": {
+    "id": "offline-audio-generation",
+    "summary": "Seeded offline rendering, sample processing, pack metadata and native DSP engines."
+  },
+  "language_to_repository": {
+    "status": "implemented",
+    "contracts": [
+      {
+        "id": "ventusample.offline-render.v1",
+        "summary": "Create deterministic offline loops, chops, beats and asset metadata from bounded profiles.",
+        "binding": "native-offline-engine",
+        "maturity": "implemented",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "repository_to_language": {
+    "status": "partial",
+    "target_surfaces": [
+      "Reaper C17 expression ABI",
+      "bounded JSON pack input"
+    ],
+    "exports": [
+      {
+        "id": "repo.ventusample.pack",
+        "summary": "Expose deterministic pack and control metadata; keep the Reaper bridge out of real-time audio/DSP callbacks.",
+        "binding": "bounded-json",
+        "maturity": "partial",
+        "evidence": [
+          "README.md"
+        ]
+      }
+    ]
+  },
+  "task_evolution": {
+    "mode": "proposal-first",
+    "live_grammar_mutation": false,
+    "apply_stage": "reviewed-build-time",
+    "required_evidence": [
+      "base_revision",
+      "patch_sha256",
+      "conformance_test_ids",
+      "review_evidence_id"
+    ]
+  }
+}

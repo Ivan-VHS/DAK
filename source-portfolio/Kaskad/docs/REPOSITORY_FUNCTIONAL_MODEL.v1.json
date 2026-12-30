@@ -1,0 +1,771 @@
+{
+  "schema_version": "1.0.0",
+  "model_id": "KASKAD-RFM",
+  "model_name": "Kaskad Repository Functional Mathematics",
+  "specification_version": "0.1.0",
+  "status": "proposed_formal_research_model",
+  "independent_from_k3": true,
+  "independent_from_kfw": true,
+  "source_vocabulary": {
+    "origin": "User-supplied twenty paired formulations",
+    "pair_count": 20,
+    "phrase_occurrences": 40,
+    "rows": [
+      {
+        "id": "RFM-S01",
+        "functional_term": "Функциональные возможности репозиториев",
+        "theoretical_term": "Теоретическая база репозиториев",
+        "requested_form": "в математической форме"
+      },
+      {
+        "id": "RFM-S02",
+        "functional_term": "Функциональные характеристики репозиториев",
+        "theoretical_term": "Теоретический фундамент репозиториев",
+        "requested_form": "в виде математических выражений и моделей"
+      },
+      {
+        "id": "RFM-S03",
+        "functional_term": "Функциональная архитектура репозиториев",
+        "theoretical_term": "Научная концепция репозиториев",
+        "requested_form": "в форме формализованных уравнений"
+      },
+      {
+        "id": "RFM-S04",
+        "functional_term": "Функциональная система репозиториев",
+        "theoretical_term": "Научная теория репозиторных систем",
+        "requested_form": "в виде аналитических зависимостей"
+      },
+      {
+        "id": "RFM-S05",
+        "functional_term": "Полный набор функций репозиториев",
+        "theoretical_term": "Теоретическая модель репозиториев",
+        "requested_form": "в форме математических конструкций"
+      },
+      {
+        "id": "RFM-S06",
+        "functional_term": "Совокупность возможностей репозиториев",
+        "theoretical_term": "Аксиоматика репозиториев",
+        "requested_form": "посредством формул и теоретических моделей"
+      },
+      {
+        "id": "RFM-S07",
+        "functional_term": "Функциональная структура репозиториев",
+        "theoretical_term": "Методология репозиториев",
+        "requested_form": "в виде функциональных уравнений"
+      },
+      {
+        "id": "RFM-S08",
+        "functional_term": "Системные механизмы репозиториев",
+        "theoretical_term": "Теоретические основы репозиторной архитектуры",
+        "requested_form": "в форме аксиоматических систем"
+      },
+      {
+        "id": "RFM-S09",
+        "functional_term": "Программные возможности репозиториев",
+        "theoretical_term": "Формальная теория репозиторных систем",
+        "requested_form": "в виде алгебраических выражений"
+      },
+      {
+        "id": "RFM-S10",
+        "functional_term": "Операционные возможности репозиториев",
+        "theoretical_term": "Концептуальная система репозиториев",
+        "requested_form": "в форме вычислительных моделей"
+      },
+      {
+        "id": "RFM-S11",
+        "functional_term": "Функциональные компоненты репозиториев",
+        "theoretical_term": "Математическая теория репозиториев",
+        "requested_form": "в виде формальных спецификаций"
+      },
+      {
+        "id": "RFM-S12",
+        "functional_term": "Функциональные подсистемы репозиториев",
+        "theoretical_term": "Системная теория репозиторных структур",
+        "requested_form": "в форме математических отображений"
+      },
+      {
+        "id": "RFM-S13",
+        "functional_term": "Средства и механизмы репозиториев",
+        "theoretical_term": "Теоретико-методологическая база репозиториев",
+        "requested_form": "в виде структурных и динамических моделей"
+      },
+      {
+        "id": "RFM-S14",
+        "functional_term": "Архитектурные возможности репозиториев",
+        "theoretical_term": "Фундаментальные принципы репозиториев",
+        "requested_form": "в форме параметрических зависимостей"
+      },
+      {
+        "id": "RFM-S15",
+        "functional_term": "Функциональная организация репозиториев",
+        "theoretical_term": "Научно-теоретическая модель репозиториев",
+        "requested_form": "в виде алгоритмических моделей"
+      },
+      {
+        "id": "RFM-S16",
+        "functional_term": "Полнота функциональности репозиториев",
+        "theoretical_term": "Теоретическая парадигма репозиториев",
+        "requested_form": "в форме математических закономерностей"
+      },
+      {
+        "id": "RFM-S17",
+        "functional_term": "Функциональный потенциал репозиториев",
+        "theoretical_term": "Система закономерностей репозиториев",
+        "requested_form": "в виде аналитико-вычислительных конструкций"
+      },
+      {
+        "id": "RFM-S18",
+        "functional_term": "Комплекс возможностей репозиториев",
+        "theoretical_term": "Концептуальный аппарат репозиторных систем",
+        "requested_form": "в форме систем уравнений и неравенств"
+      },
+      {
+        "id": "RFM-S19",
+        "functional_term": "Механизмы реализации репозиториев",
+        "theoretical_term": "Формализованная теория репозиториев",
+        "requested_form": "в виде формализованных структур"
+      },
+      {
+        "id": "RFM-S20",
+        "functional_term": "Системный инструментарий репозиториев",
+        "theoretical_term": "Комплекс теоретических положений о репозиториях",
+        "requested_form": "в форме доказательных математических моделей"
+      }
+    ]
+  },
+  "foundation": {
+    "logic": "classical_first_order_logic",
+    "set_theory": "explicit_set_universe",
+    "repository_snapshot": "finite_versioned_typed_artifact_system",
+    "capability_semantics": "typed_partial_functions_with_contracts",
+    "dependency_semantics": "typed_directed_relations",
+    "evidence_semantics": "orthogonal_typed_evidence_classes",
+    "scope": "mathematical model of repository structure and evidence, not a product specification"
+  },
+  "base_model": {
+    "tuple": "R_v=(A_v,tau_v,nu_v,Delta_v,C_v,D_v,I_v,B_v,E_v,P_v)",
+    "components": [
+      {
+        "symbol": "A_v",
+        "meaning": "artifacts in revision v"
+      },
+      {
+        "symbol": "tau_v",
+        "meaning": "artifact typing"
+      },
+      {
+        "symbol": "nu_v",
+        "meaning": "artifact versions and revision identity"
+      },
+      {
+        "symbol": "Delta_v",
+        "meaning": "admissible change relation"
+      },
+      {
+        "symbol": "C_v",
+        "meaning": "typed capability family"
+      },
+      {
+        "symbol": "D_v",
+        "meaning": "typed dependency graph"
+      },
+      {
+        "symbol": "I_v",
+        "meaning": "repository invariants"
+      },
+      {
+        "symbol": "B_v",
+        "meaning": "resource, security and permission budgets"
+      },
+      {
+        "symbol": "E_v",
+        "meaning": "typed evidence"
+      },
+      {
+        "symbol": "P_v",
+        "meaning": "provenance, authorship and sources"
+      }
+    ],
+    "artifact_types": [
+      "documentation",
+      "source_code",
+      "test",
+      "schema",
+      "registry",
+      "workflow",
+      "script",
+      "dataset",
+      "evidence",
+      "license",
+      "metadata",
+      "asset"
+    ],
+    "dependency_types": [
+      "requires",
+      "implements",
+      "documents",
+      "tests",
+      "validates",
+      "derived_from",
+      "supersedes",
+      "builds_before",
+      "publishes",
+      "references"
+    ],
+    "capability_record": "c_i=(id_i,X_i,Y_i,f_i,Pre_i,Post_i,Dep_i,Auth_i,Budget_i,Evidence_i,status_i)",
+    "capability_signature": "f_i:X_i ⇀ Y_i"
+  },
+  "axioms": [
+    {
+      "id": "RFM-A1",
+      "name": "Typed artifacts",
+      "statement": "Each artifact has a type and exact repository revision."
+    },
+    {
+      "id": "RFM-A2",
+      "name": "Typed contracts",
+      "statement": "Each capability declares a partial signature, domain, codomain, preconditions and postconditions."
+    },
+    {
+      "id": "RFM-A3",
+      "name": "Authority",
+      "statement": "Mutating or externally effective capabilities declare authority and side effects."
+    },
+    {
+      "id": "RFM-A4",
+      "name": "Typed dependencies",
+      "statement": "Every edge has a relation kind; acyclicity applies only to strict precedence."
+    },
+    {
+      "id": "RFM-A5",
+      "name": "Provenance",
+      "statement": "Accepted implementation/evidence claims point to a source artifact and exact revision."
+    },
+    {
+      "id": "RFM-A6",
+      "name": "Orthogonal statuses",
+      "statement": "Mathematical, computational, implementation, operational and recognition statuses are separate."
+    },
+    {
+      "id": "RFM-A7",
+      "name": "Evidence scope",
+      "statement": "Tests support only executed cases, predicates and revisions."
+    },
+    {
+      "id": "RFM-A8",
+      "name": "Resource feasibility",
+      "statement": "Executable capabilities have explicit resource and permission constraints."
+    },
+    {
+      "id": "RFM-A9",
+      "name": "Unknown is not complete",
+      "statement": "MISSING, UNASSESSED and N/A do not silently become DONE."
+    },
+    {
+      "id": "RFM-A10",
+      "name": "Potential is not realization",
+      "statement": "A planned or documented capability is not implemented merely because it is described."
+    },
+    {
+      "id": "RFM-A11",
+      "name": "Composition compatibility",
+      "statement": "Composition requires compatible signatures/contracts or an explicit adapter."
+    },
+    {
+      "id": "RFM-A12",
+      "name": "Theory separation",
+      "statement": "KASKAD-RFM does not modify K3 or KFW axioms, syntax, arithmetic or proof status."
+    }
+  ],
+  "capability_statuses": [
+    "DONE",
+    "PARTIAL",
+    "STUB",
+    "MISSING",
+    "DEPRECATED"
+  ],
+  "assessment_states": [
+    "ASSESSED",
+    "UNASSESSED"
+  ],
+  "evidence_kinds": [
+    "mathematical_proof",
+    "formal_proof_assistant",
+    "finite_test",
+    "continuous_test",
+    "computational_experiment",
+    "independent_review",
+    "runtime_observation",
+    "documentation_record",
+    "external_publication"
+  ],
+  "completeness": {
+    "dimensions": [
+      "inventory",
+      "specification",
+      "implementation",
+      "tests",
+      "documentation",
+      "security_and_authority",
+      "operations",
+      "provenance"
+    ],
+    "cell_states": [
+      "DONE",
+      "PARTIAL",
+      "STUB",
+      "MISSING",
+      "DEPRECATED",
+      "UNASSESSED",
+      "N_A"
+    ],
+    "ratio": "K_j(R_v)=|{x in Required_j:status(x)=DONE}|/|Required_j|, for nonempty Required_j",
+    "report": "K(R_v)=(K_inventory,K_specification,K_implementation,K_tests,K_documentation,K_security,K_operations,K_provenance)",
+    "rules": [
+      "MISSING and UNASSESSED remain visible and are not DONE.",
+      "N_A needs recorded justification.",
+      "DEPRECATED is excluded only after formal retirement and supersession.",
+      "Empty denominator is NOT_APPLICABLE with explanation.",
+      "No scalar aggregate by default; weighted scores require published weights and sensitivity analysis."
+    ]
+  },
+  "modules": [
+    {
+      "id": "RFM-01",
+      "source_pair_id": "RFM-S01",
+      "functional_term": "Функциональные возможности репозиториев",
+      "theoretical_term": "Теоретическая база репозиториев",
+      "requested_form": "в математической форме",
+      "equation": "C(R)={c_i | c_i:X_i ⇀ Y_i}",
+      "formal_model": "Множество типизированных частичных функций с контрактами",
+      "invariants": "У каждого элемента ID, домен, кодомен, предусловия, постусловия и статус.",
+      "acceptance_criteria": "У каждого элемента ID, домен, кодомен, предусловия, постусловия и статус.",
+      "evidence_paths": [
+        "docs/REPOSITORY_ARCHITECTURE.md",
+        "scripts/README.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-02",
+      "source_pair_id": "RFM-S02",
+      "functional_term": "Функциональные характеристики репозиториев",
+      "theoretical_term": "Теоретический фундамент репозиториев",
+      "requested_form": "в виде математических выражений и моделей",
+      "equation": "χ(R_v)=(|A_v|,|D_v|,|C_v|,|T_v|,|W_v|,|E_v|,B_v)",
+      "formal_model": "Измеряемый вектор характеристик конкретной ревизии",
+      "invariants": "Единицы, метод, область и commit фиксируются; unknown не равен нулю.",
+      "acceptance_criteria": "Единицы, метод, область и commit фиксируются; unknown не равен нулю.",
+      "evidence_paths": [
+        "quality-computation.json",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-03",
+      "source_pair_id": "RFM-S03",
+      "functional_term": "Функциональная архитектура репозиториев",
+      "theoretical_term": "Научная концепция репозиториев",
+      "requested_form": "в форме формализованных уравнений",
+      "equation": "A_v=(V_v,E_v,s,t,τ_V,τ_E,∂,λ)",
+      "formal_model": "Типизированный ориентированный мультиграф артефактов и границ",
+      "invariants": "Типы рёбер явны; ссылки разрешаются; канонические источники не дублируются.",
+      "acceptance_criteria": "Типы рёбер явны; ссылки разрешаются; канонические источники не дублируются.",
+      "evidence_paths": [
+        "docs/REPOSITORY_ARCHITECTURE.md",
+        "docs/REPOSITORY_STRUCTURE_PROFILE.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-04",
+      "source_pair_id": "RFM-S04",
+      "functional_term": "Функциональная система репозиториев",
+      "theoretical_term": "Научная теория репозиторных систем",
+      "requested_form": "в виде аналитических зависимостей",
+      "equation": "S_(t+1)=T_R(S_t,u_t), T_R:S_R×U_R ⇀ S_R",
+      "formal_model": "Частичная система переходов между версиями репозитория",
+      "invariants": "Переход привязан к commit; проверяются предусловия и инварианты.",
+      "acceptance_criteria": "Переход привязан к commit; проверяются предусловия и инварианты.",
+      "evidence_paths": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/foundation-validation.yml"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-05",
+      "source_pair_id": "RFM-S05",
+      "functional_term": "Полный набор функций репозиториев",
+      "theoretical_term": "Теоретическая модель репозиториев",
+      "requested_form": "в форме математических конструкций",
+      "equation": "F(R)=⋃_(k∈K)F_k(R)",
+      "formal_model": "Объединение классифицированных семейств возможностей",
+      "invariants": "Классы выводятся из инвентаря; пропуски остаются видимыми.",
+      "acceptance_criteria": "Классы выводятся из инвентаря; пропуски остаются видимыми.",
+      "evidence_paths": [
+        "scripts/README.md",
+        "docs/INDEX.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-06",
+      "source_pair_id": "RFM-S06",
+      "functional_term": "Совокупность возможностей репозиториев",
+      "theoretical_term": "Аксиоматика репозиториев",
+      "requested_form": "посредством формул и теоретических моделей",
+      "equation": "Ax_RFM ⊢ Typed(R)∧Traceable(R)∧Bounded(R)∧EvidenceSeparated(R)",
+      "formal_model": "Нормативная аксиоматическая модель репозитория",
+      "invariants": "Аксиомы ограничены Kaskad RFM; K3 и KFW не модифицируются.",
+      "acceptance_criteria": "Аксиомы ограничены Kaskad RFM; K3 и KFW не модифицируются.",
+      "evidence_paths": [
+        "AGENTS.md",
+        "project-contract.json",
+        "quality-mathematics.json"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-07",
+      "source_pair_id": "RFM-S07",
+      "functional_term": "Функциональная структура репозиториев",
+      "theoretical_term": "Методология репозиториев",
+      "requested_form": "в виде функциональных уравнений",
+      "equation": "G_F(R)=(C(R),E_comp); c_j∘c_i iff cod(c_i)≃dom(c_j) ∧ Post_i⇒Pre_j",
+      "formal_model": "Граф композиции совместимых контрактов",
+      "invariants": "Совместимость типов и условий доказана/проверяема; адаптер имеет контракт.",
+      "acceptance_criteria": "Совместимость типов и условий доказана/проверяема; адаптер имеет контракт.",
+      "evidence_paths": [
+        "docs/REPOSITORY_ARCHITECTURE.md",
+        "schemas/"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-08",
+      "source_pair_id": "RFM-S08",
+      "functional_term": "Системные механизмы репозиториев",
+      "theoretical_term": "Теоретические основы репозиторной архитектуры",
+      "requested_form": "в форме аксиоматических систем",
+      "equation": "x_(t+1)=Φ_R(x_t,u_t); I(x_t)∧Pre(u_t)⇒I(x_(t+1))",
+      "formal_model": "Переход состояния с инвариантом",
+      "invariants": "Сохранение инварианта отделено от доказательства завершения/сходимости.",
+      "acceptance_criteria": "Сохранение инварианта отделено от доказательства завершения/сходимости.",
+      "evidence_paths": [
+        "scripts/validate-foundation.mjs",
+        "scripts/validate-framework-mathematics.mjs"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-09",
+      "source_pair_id": "RFM-S09",
+      "functional_term": "Программные возможности репозиториев",
+      "theoretical_term": "Формальная теория репозиторных систем",
+      "requested_form": "в виде алгебраических выражений",
+      "equation": "P(R)={p_j:X_j ⇀ Y_j | Contract(p_j)}",
+      "formal_model": "Семейство исполняемых функций с контрактами",
+      "invariants": "API-декларация и заглушка не считаются работающей реализацией.",
+      "acceptance_criteria": "API-декларация и заглушка не считаются работающей реализацией.",
+      "evidence_paths": [
+        "src/kaskad_k3/",
+        "scripts/",
+        "tests/README.md",
+        "AGENTS.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-10",
+      "source_pair_id": "RFM-S10",
+      "functional_term": "Операционные возможности репозиториев",
+      "theoretical_term": "Концептуальная система репозиториев",
+      "requested_form": "в форме вычислительных моделей",
+      "equation": "Ready(c_i,R_v)⇔Impl_i∧Contract_i∧Deps_i∧Tests_i∧Auth_i∧Budget_i",
+      "formal_model": "Конъюнктивный предикат операционной готовности",
+      "invariants": "Каждый критерий имеет отдельное свидетельство; документация недостаточна.",
+      "acceptance_criteria": "Каждый критерий имеет отдельное свидетельство; документация недостаточна.",
+      "evidence_paths": [
+        ".github/workflows/ci.yml",
+        "docs/DEVELOPMENT_STATUS.md",
+        "tests/README.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-11",
+      "source_pair_id": "RFM-S11",
+      "functional_term": "Функциональные компоненты репозиториев",
+      "theoretical_term": "Математическая теория репозиториев",
+      "requested_form": "в виде формальных спецификаций",
+      "equation": "A_v=⋃_(k=1)^m A_k; A_i∩A_j=I_ij",
+      "formal_model": "Покрытие артефактов компонентами с явными интерфейсами",
+      "invariants": "У каждого артефакта канонический владелец; пересечения объявлены.",
+      "acceptance_criteria": "У каждого артефакта канонический владелец; пересечения объявлены.",
+      "evidence_paths": [
+        "docs/REPOSITORY_ARCHITECTURE.md",
+        "docs/REPOSITORY_STRUCTURE_PROFILE.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-12",
+      "source_pair_id": "RFM-S12",
+      "functional_term": "Функциональные подсистемы репозиториев",
+      "theoretical_term": "Системная теория репозиторных структур",
+      "requested_form": "в форме математических отображений",
+      "equation": "S_i=(A_i,D_i,∂A_i); Sub(R)={S_1,…,S_q}",
+      "formal_model": "Подсистема как артефакты, зависимости и граница",
+      "invariants": "Внутренние/внешние связи различаются; не все связи обязаны быть ацикличны.",
+      "acceptance_criteria": "Внутренние/внешние связи различаются; не все связи обязаны быть ацикличны.",
+      "evidence_paths": [
+        "docs/01-foundations/README.md",
+        "docs/08-computational-evidence/README.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-13",
+      "source_pair_id": "RFM-S13",
+      "functional_term": "Средства и механизмы репозиториев",
+      "theoretical_term": "Теоретико-методологическая база репозиториев",
+      "requested_form": "в виде структурных и динамических моделей",
+      "equation": "bind_T:Tools(R)×Cap(R)→Artifacts(R)×Evidence(R)",
+      "formal_model": "Отображение инструмента в результаты и provenance",
+      "invariants": "Наличие инструмента не означает его запуск; версии, входы и выходы фиксируются.",
+      "acceptance_criteria": "Наличие инструмента не означает его запуск; версии, входы и выходы фиксируются.",
+      "evidence_paths": [
+        "scripts/README.md",
+        "tests/README.md",
+        ".github/workflows/"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-14",
+      "source_pair_id": "RFM-S14",
+      "functional_term": "Архитектурные возможности репозиториев",
+      "theoretical_term": "Фундаментальные принципы репозиториев",
+      "requested_form": "в форме параметрических зависимостей",
+      "equation": "Θ_R=(n_A,n_D,n_C,n_T,n_W,b_s,b_t,b_m); Feas_R={θ|g_i(θ)≤0,h_j(θ)=0}",
+      "formal_model": "Параметрическая область допустимости архитектуры",
+      "invariants": "Параметры измеряются на commit; неподтверждённая производительность не заявляется.",
+      "acceptance_criteria": "Параметры измеряются на commit; неподтверждённая производительность не заявляется.",
+      "evidence_paths": [
+        "quality-computation.json",
+        "engineering-evolution.v1.json",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "UNASSESSED",
+      "realization_note": "Параметрическая модель задана; воспроизводимые измерения ёмкости/производительности на точной ревизии не представлены."
+    },
+    {
+      "id": "RFM-15",
+      "source_pair_id": "RFM-S15",
+      "functional_term": "Функциональная организация репозиториев",
+      "theoretical_term": "Научно-теоретическая модель репозиториев",
+      "requested_form": "в виде алгоритмических моделей",
+      "equation": "W_R=(N_R,E_R,≺); T_critical=Σ_(v∈critical path)t(v)",
+      "formal_model": "DAG строгого предшествования workflow",
+      "invariants": "Ацикличность только для precedence; время только по измерениям.",
+      "acceptance_criteria": "Ацикличность только для precedence; время только по измерениям.",
+      "evidence_paths": [
+        ".github/workflows/",
+        "scripts/README.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-16",
+      "source_pair_id": "RFM-S16",
+      "functional_term": "Полнота функциональности репозиториев",
+      "theoretical_term": "Теоретическая парадигма репозиториев",
+      "requested_form": "в форме математических закономерностей",
+      "equation": "K_j(R_v)=|Done_j|/|Required_j|; K(R_v)=(K_1,…,K_8)",
+      "formal_model": "Вектор полноты восьми независимых измерений",
+      "invariants": "MISSING/UNASSESSED не DONE; N/A обоснован; нет default scalar score.",
+      "acceptance_criteria": "MISSING/UNASSESSED не DONE; N/A обоснован; нет default scalar score.",
+      "evidence_paths": [
+        "project-contract.json",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-17",
+      "source_pair_id": "RFM-S17",
+      "functional_term": "Функциональный потенциал репозиториев",
+      "theoretical_term": "Система закономерностей репозиториев",
+      "requested_form": "в виде аналитико-вычислительных конструкций",
+      "equation": "Pot(R_v)=Ext(R_v)\\Realized(R_v)",
+      "formal_model": "Множество кандидатов, ещё не реализованных",
+      "invariants": "Roadmap/идея/спецификация не дают статус реализации.",
+      "acceptance_criteria": "Roadmap/идея/спецификация не дают статус реализации.",
+      "evidence_paths": [
+        "engineering-evolution.v1.json",
+        "docs/CONSTRUCTIVE_RESEARCH_ROADMAP.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-18",
+      "source_pair_id": "RFM-S18",
+      "functional_term": "Комплекс возможностей репозиториев",
+      "theoretical_term": "Концептуальный аппарат репозиторных систем",
+      "requested_form": "в форме систем уравнений и неравенств",
+      "equation": "Q_R={g_i(x)≤0}_{i=1}^p ∪ {h_j(x)=0}_{j=1}^q",
+      "formal_model": "Система ограничений типов, ресурсов, полномочий и зависимостей",
+      "invariants": "Размерности корректны; жёсткие prerequisites отделены от ссылок.",
+      "acceptance_criteria": "Размерности корректны; жёсткие prerequisites отделены от ссылок.",
+      "evidence_paths": [
+        "project-contract.json",
+        "quality-mathematics.json",
+        "quality-computation.json"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-19",
+      "source_pair_id": "RFM-S19",
+      "functional_term": "Механизмы реализации репозиториев",
+      "theoretical_term": "Формализованная теория репозиториев",
+      "requested_form": "в виде формализованных структур",
+      "equation": "I_k⊑S_k iff Traces(I_k)⊆Traces(S_k) on declared domain",
+      "formal_model": "Уточнение спецификации реализацией в заданной области",
+      "invariants": "Тесты не доказывают универсальное включение трасс.",
+      "acceptance_criteria": "Тесты не доказывают универсальное включение трасс.",
+      "evidence_paths": [
+        "src/kaskad_k3/",
+        "tests/",
+        "scripts/",
+        "AGENTS.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    },
+    {
+      "id": "RFM-20",
+      "source_pair_id": "RFM-S20",
+      "functional_term": "Системный инструментарий репозиториев",
+      "theoretical_term": "Комплекс теоретических положений о репозиториях",
+      "requested_form": "в форме доказательных математических моделей",
+      "equation": "E_R=E_proof⊔E_test⊔E_experiment⊔E_review⊔E_runtime",
+      "formal_model": "Раздельные типы доказательств и свидетельств",
+      "invariants": "Свидетельства не повышают друг друга автоматически.",
+      "acceptance_criteria": "Свидетельства не повышают друг друга автоматически.",
+      "evidence_paths": [
+        "docs/FORMAL_EPISTEMIC_AND_PROOF_FRAMEWORK.md",
+        "docs/SCIENTIFIC_REVIEW_GATE.md",
+        "docs/DEVELOPMENT_STATUS.md"
+      ],
+      "realization_status": "PARTIAL",
+      "assessment_state": "ASSESSED",
+      "realization_note": "Связанные документы, скрипты, код, тесты или workflow существуют, но сквозная реализация всех критериев не подтверждена."
+    }
+  ],
+  "propositions": [
+    {
+      "id": "RFM-P1",
+      "name": "Completeness bounds",
+      "statement": "For nonempty Required_j, 0<=K_j(R_v)<=1.",
+      "proof_status": "proved_from_definition",
+      "proof": "DONE subset is contained in Required_j."
+    },
+    {
+      "id": "RFM-P2",
+      "name": "Prerequisite closure",
+      "statement": "Ready(c_i)=1 and c_i requires c_j imply Ready(c_j)=1.",
+      "proof_status": "proved_from_readiness_definition",
+      "proof": "Readiness is a conjunction containing every mandatory dependency."
+    },
+    {
+      "id": "RFM-P3",
+      "name": "Potential-realized disjointness",
+      "statement": "Pot(R_v) intersect Realized(R_v) is empty.",
+      "proof_status": "proved_from_set_difference_definition",
+      "proof": "Pot is Ext minus Realized."
+    },
+    {
+      "id": "RFM-P4",
+      "name": "Finite precedence ordering",
+      "statement": "A finite acyclic strict-precedence graph admits a topological order.",
+      "proof_status": "classical_graph_theory_result_imported",
+      "proof": "Imported classical finite-DAG result, not a new Kaskad theorem."
+    }
+  ],
+  "readiness": {
+    "predicate": "Ready(c_i,R_v)=Impl_i AND Contract_i AND Dependencies_i AND RequiredTests_i AND Authority_i AND Budget_i",
+    "implementation_requires": "actual implementation artifact",
+    "contract_requires": "signature and pre/postconditions",
+    "tests_require": "executed tests linked to revision",
+    "dependency_requires": "all mandatory prerequisites ready",
+    "scope_note": "Non-executable mathematical/documentary capabilities use their own acceptance predicate."
+  },
+  "boundaries": {
+    "k3_axioms_changed": false,
+    "k3_radix_changed": false,
+    "k3_syntax_changed": false,
+    "kfw_axioms_changed": false,
+    "shared_repository_does_not_imply_shared_axioms": true,
+    "model_is_not_a_product_scope_expansion": true,
+    "documentation_does_not_imply_implementation": true,
+    "test_success_does_not_imply_mathematical_proof": true,
+    "no_global_completeness_score_without_published_weights": true
+  },
+  "open_obligations": [
+    "Complete repository-wide capability inventory and stable IDs.",
+    "Measure capacity, storage and workflow parameters on an exact commit.",
+    "Build artifact-to-capability-to-contract-to-test-to-evidence traceability.",
+    "Review each PARTIAL against acceptance criteria and revision-scoped evidence.",
+    "Independently review definitions, axioms, assumptions and proposition dependencies.",
+    "Translate EN/UK/ZH after terminology review; translations are not complete in v0.1.0.",
+    "Future executable helpers must follow AGENTS.md and parity requirements; do not add new Python/MJS validators or tests."
+  ],
+  "references": [
+    "AGENTS.md",
+    "docs/REPOSITORY_ARCHITECTURE.md",
+    "docs/REPOSITORY_STRUCTURE_PROFILE.md",
+    "project-contract.json",
+    "quality-mathematics.json",
+    "quality-computation.json",
+    "docs/DEVELOPMENT_STATUS.md"
+  ]
+}

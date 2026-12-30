@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN geometric mark v2.0</title>
+  <desc id="desc">A vertical balance axis joined to a short horizontal link and a 45-degree vector.</desc>
+  
+  <path d="M20 10 V90 M20 50 H55 L85 20" fill="none" stroke="#252622" stroke-width="10" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>

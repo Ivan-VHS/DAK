@@ -1,0 +1,174 @@
+{
+  "schema": "ivhs.design-map.v1",
+  "version": "1.0.0",
+  "project": "VentuSample",
+  "scope": "portable audio core, optional Qt workstation, offline render/export flow, creative documentation and brand collateral",
+  "primaryJourney": {
+    "name": "Create a reproducible sample pack",
+    "steps": [
+      "Start a creative session",
+      "Choose a profile and explicit seed",
+      "Import or generate source material",
+      "Slice, arrange and shape the signal",
+      "Render offline with bounded DSP",
+      "Export WAV assets and a versioned pack manifest"
+    ]
+  },
+  "informationArchitecture": [
+    "Sessions",
+    "Source crate",
+    "Slice and arrange",
+    "Generator",
+    "Signal path",
+    "Render",
+    "Pack export",
+    "Documentation"
+  ],
+  "surfaceMap": [
+    {
+      "id": "session",
+      "name": "Creative session",
+      "purpose": "Keep creative intent, seed and project status visible",
+      "modules": [
+        "session identity",
+        "seed and profile",
+        "dirty/saved state",
+        "render history"
+      ]
+    },
+    {
+      "id": "crate",
+      "name": "Source crate",
+      "purpose": "Make imported material and its provenance reviewable",
+      "modules": [
+        "local source browser",
+        "rights/licence metadata",
+        "format and channel details",
+        "source hash"
+      ]
+    },
+    {
+      "id": "edit",
+      "name": "Slice and arrange",
+      "purpose": "Shape selected material with clear timing and reversible edits",
+      "modules": [
+        "waveform canvas",
+        "slice markers",
+        "loop/region view",
+        "semitone and timing controls"
+      ]
+    },
+    {
+      "id": "generate",
+      "name": "Procedural generator",
+      "purpose": "Create repeatable material from explicit inputs",
+      "modules": [
+        "style/profile selector",
+        "seed field",
+        "parameter groups",
+        "variation controls"
+      ]
+    },
+    {
+      "id": "signal",
+      "name": "Offline signal path",
+      "purpose": "Show the order and bounds of DSP operations",
+      "modules": [
+        "DSP graph",
+        "module parameters",
+        "wet/feedback bounds",
+        "RMS and peak protection"
+      ]
+    },
+    {
+      "id": "render",
+      "name": "Render and pack export",
+      "purpose": "Produce portable assets with a versioned manifest",
+      "modules": [
+        "render summary",
+        "PCM16 WAV output",
+        "manifest preview",
+        "export and validation result"
+      ]
+    }
+  ],
+  "componentFamilies": [
+    "studio-shell",
+    "session-header",
+    "waveform-canvas",
+    "slice-marker",
+    "source-card",
+    "seed-control",
+    "profile-selector",
+    "dsp-node",
+    "signal-edge",
+    "render-meter",
+    "pack-manifest-preview",
+    "provenance-chip"
+  ],
+  "stateVocabulary": [
+    "empty-session",
+    "source-ready",
+    "seed-locked",
+    "parameters-dirty",
+    "preview-rendering",
+    "render-complete",
+    "peak-warning",
+    "limit-reached",
+    "export-ready",
+    "manifest-invalid",
+    "saved",
+    "unsaved"
+  ],
+  "layout": {
+    "desktop": "session header + wide waveform/editor canvas + contextual parameter and source panels + render/manifest footer",
+    "tablet": "waveform takes priority; source and parameters switch as side panels",
+    "compact": "single active editing surface with stacked parameter groups; keep seed and render state pinned"
+  },
+  "interaction": {
+    "principles": [
+      "seed and profile are first-class session data",
+      "edits are inspectable and reversible where the core supports it",
+      "preview and committed render are visually distinct",
+      "signal path order and limits remain explicit",
+      "export previews manifest contents"
+    ],
+    "keyboard": "all slice, parameter and transport-like controls are keyboard reachable",
+    "feedback": "selection uses outlines/handles; render state uses text and progress; avoid colour-only play/stop meanings"
+  },
+  "dataVisualization": {
+    "rules": [
+      "waveform uses a neutral baseline and clear region handles",
+      "slice boundaries are distinct from playback cursor",
+      "DSP graph arrows show actual processing order",
+      "show peak/RMS units and limit outcomes",
+      "identify offline rendering in every render context"
+    ]
+  },
+  "accessibility": {
+    "minimumTargetPx": 44,
+    "normalContrast": 4.5,
+    "focusVisible": true,
+    "reducedMotion": true,
+    "screenReaderLabels": true
+  },
+  "implementationBoundary": {
+    "nativeAdapter": "portable C11/C++20 core with optional Qt 6 Widgets surface; CSS export is token reference only",
+    "cssExport": "assets/identity/tokens.css",
+    "nonGoals": [
+      "no live DAW engine",
+      "no implicit audio capture",
+      "no automatic genre-to-render mapping beyond explicit contracts",
+      "no licence clearance promise"
+    ]
+  },
+  "rollout": {
+    "foundation": "creator-facing identity, brand tokens, waveform mark, surface map and CI checks ship in this change",
+    "adoption": "map Qt widgets and documentation panels to shared semantic roles",
+    "acceptance": [
+      "seed/profile visible in session and render context",
+      "offline state explicit",
+      "source provenance survives pack export"
+    ]
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "product": "VentuSample",
+  "primary_domain": "audio source processing, DSP, musical time and deterministic offline rendering",
+  "architecture_mode": "domain_workbench",
+  "core": {
+    "name": "CrateGraph / Print Engine",
+    "responsibility": "Represent production projects as versioned audio graphs and render reproducible assets from explicit inputs and seeds.",
+    "owner": "local_repository"
+  },
+  "layers": [
+    {
+      "id": "foundation",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "src/",
+        "math/"
+      ],
+      "responsibility": "Numeric, sample, channel, frame and timing primitives.",
+      "next_action": "Document precision and overflow rules."
+    },
+    {
+      "id": "contracts",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "schemas/",
+        "vocabulary/"
+      ],
+      "responsibility": "Project, graph, preset, plugin and render-receipt contracts.",
+      "next_action": "Stabilize migrations, seed policy and source fingerprints."
+    },
+    {
+      "id": "systems",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "src/",
+        "modules/"
+      ],
+      "responsibility": "Chop, pocket, synthesis, routing, metering and print engines.",
+      "next_action": "Consolidate duplicate graph paths without dropping working features."
+    },
+    {
+      "id": "frameworks",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "modules/",
+        "automation/"
+      ],
+      "responsibility": "Audio graph, generator and offline-render lifecycle.",
+      "next_action": "Verify each abstraction is used by canonical render paths."
+    },
+    {
+      "id": "subroutines",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "automation/",
+        "integrations/"
+      ],
+      "responsibility": "Non-destructive transforms, analysis and pack assembly.",
+      "next_action": "Separate deterministic transforms from UI orchestration."
+    },
+    {
+      "id": "applications",
+      "fit": "adapted",
+      "status": "planned",
+      "path_anchors": [],
+      "responsibility": "User-facing generation/editing surface over the audio API.",
+      "next_action": "Map the actual entry point before creating a new shell."
+    },
+    {
+      "id": "tools",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "tools/",
+        "scripts/"
+      ],
+      "responsibility": "Asset inspection, rendering and domain validation tools.",
+      "next_action": "Use the canonical graph and session receipt."
+    },
+    {
+      "id": "design",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "design-system/",
+        "assets/"
+      ],
+      "responsibility": "Audio workflow tokens, meters, waveforms and accessibility.",
+      "next_action": "Distinguish preview and final-render states."
+    },
+    {
+      "id": "coordination",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "automation/",
+        "integrations/"
+      ],
+      "responsibility": "Render queue and project coordination.",
+      "next_action": "Avoid a global mutable audio singleton."
+    },
+    {
+      "id": "flagship",
+      "fit": "adapted",
+      "status": "planned",
+      "path_anchors": [],
+      "responsibility": "Production workbench assembled from canonical audio services.",
+      "next_action": "Define the smallest source-to-print vertical slice."
+    },
+    {
+      "id": "delivery",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "CMakeLists.txt",
+        "tests/",
+        "schemas/"
+      ],
+      "responsibility": "Build, DSP fixtures, deterministic render verification and packaging.",
+      "next_action": "Add golden vectors and tolerance-aware CI checks."
+    }
+  ],
+  "integrations": [
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "direction": "incoming",
+      "artifact": "Optional automation/expression contracts; audio semantics remain local",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "direction": "incoming",
+      "artifact": "Generic CPU/SIMD and memory primitives only via explicit ABI and parity gates",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "direction": "outgoing",
+      "artifact": "Optional host capability profile for render planning",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kaskad",
+      "direction": "incoming",
+      "artifact": "Exact numeric reference vectors and independent checks",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/DAK",
+      "direction": "incoming",
+      "artifact": "Future platform ABI/service declarations only",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/SAM",
+      "direction": "incoming",
+      "artifact": "Deterministic build and release evidence patterns",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Ynifed",
+      "direction": "outgoing",
+      "artifact": "Optional session and render decision receipts",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "direction": "incoming",
+      "artifact": "Read-only device inventory may supply platform evidence for future device-aware render profiles; no device mutation or DSP is transferred.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "read_only"
+    },
+    {
+      "peer": "Ivan-VHS/MEMENTO",
+      "direction": "incoming",
+      "artifact": "Optional task/reminder references for render queues and pack delivery; render state remains canonical in VentuSample.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kungen",
+      "direction": "outgoing",
+      "artifact": "Audio assets may be provided as authored lesson resources when explicitly requested; no curriculum dependency is introduced.",
+      "transfer_mode": "reference_artifact",
+      "maturity": "reference_only",
+      "effect": "artifact_only"
+    }
+  ],
+  "guardrails": [
+    "VentuSample owns audio and DSP algorithms across the portfolio.",
+    "Offline deterministic rendering is the reference lane.",
+    "Real-time callbacks must remain bounded, allocation-free and non-blocking where present.",
+    "Offline contracts do not imply live device, driver, VST or AU support."
+  ],
+  "schema": "ivan-vhs.repository-architecture.v1",
+  "version": "1.0.0",
+  "portfolio": "Ivan-VHS",
+  "repository": "Ivan-VHS/VentuSample",
+  "naming": {
+    "standard": "Ivan-VHS Naming Standard v1",
+    "wordmark": "Ivan-VHS",
+    "reserved_prefix": "VHS",
+    "preserve_domain_vocabulary": true
+  }
+}

@@ -1,0 +1,30 @@
+name: Publish Kungen research delivery
+
+on:
+  workflow_run:
+    workflows:
+      - "Kungen Handbook Release"
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  packages: write
+  id-token: write
+  attestations: write
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.head_branch == 'main' || startsWith(github.event.workflow_run.head_branch, 'v'))
+    uses: Ivan-VHS/DAK/.github/workflows/reusable-delivery.yml@main
+    with:
+      project: kungen
+      artifact_name: kungen-offline-handbook
+      source_run_id: ${{ github.event.workflow_run.id }}
+      source_sha: ${{ github.event.workflow_run.head_sha }}
+      source_ref: ${{ github.event.workflow_run.head_branch == 'main' && 'refs/heads/main' || format('refs/tags/{0}', github.event.workflow_run.head_branch) }}
+      version: ${{ github.event.workflow_run.head_branch == 'main' && format('research-{0}', github.event.workflow_run.head_sha) || github.event.workflow_run.head_branch }}
+      channel: research

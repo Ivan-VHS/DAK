@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/Kungen",
+  "purpose": "KUNGEN Karate-dō: an authorial neo-modern Okinawan Shotokan school with a digital handbook, method, education, practice and safety materials.",
+  "profile_document": "docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md",
+  "verifier": "tools/verify_repository_completeness.py",
+  "validation_workflow": ".github/workflows/repository-completeness.yml",
+  "entry_points": [
+    "README.md",
+    "ARCHITECTURE.md",
+    "GETTING_STARTED.md",
+    "CHANGELOG.md",
+    "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+    ".knowledge/graph.json",
+    ".knowledge/curriculum.yaml",
+    ".knowledge/glossary.toml",
+    "docs/KNOWLEDGE_MAP.md",
+    "tools/repository_knowledge.py"
+  ],
+  "required_directories": [
+    ".knowledge",
+    "docs",
+    "tools",
+    "data",
+    "templates"
+  ],
+  "workflow_contracts": {
+    "verification": [
+      ".github/workflows/validate-docs.yml",
+      ".github/workflows/repository-completeness.yml"
+    ],
+    "documentation": [],
+    "publication": [
+      ".github/workflows/publish-handbook.yml"
+    ],
+    "governance": [
+      ".github/workflows/merge-conveyor.yml"
+    ]
+  }
+}

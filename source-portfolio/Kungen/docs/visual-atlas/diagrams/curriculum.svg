@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120" role="img" aria-labelledby="title desc">
+<title id="title">Учебная ось KUNGEN</title><desc id="desc">Традиционная основа карате и контур повторного изучения · не ранговая лестница</desc>
+<defs>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="1"/></pattern>
+  <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#FFE66D"/><stop offset="1" stop-color="#E9B800"/></linearGradient>
+  <linearGradient id="shade" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#202020"/><stop offset="1" stop-color="#090909"/></linearGradient>
+</defs>
+<rect width="1800" height="1120" fill="#090909"/><rect width="1800" height="1120" fill="url(#grid)"/>
+<path d="M0 0H1800V12H0Z" fill="url(#gold)"/><path d="M0 1108H1800V1120H0Z" fill="url(#gold)"/>
+<g font-family="Inter,Arial,sans-serif" fill="#F4F1E8">
+  <text x="72" y="76" font-size="20" letter-spacing="5" font-weight="700" fill="#F1C400">KUNGEN / VISUAL ATLAS</text>
+  <text x="72" y="142" font-size="52" font-weight="900" letter-spacing="-1">Учебная ось KUNGEN</text>
+  <text x="74" y="184" font-size="22" fill="#BDBAB1">Традиционная основа карате и контур повторного изучения · не ранговая лестница</text>
+  
+<rect x="80" y="280" width="350" height="230" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="80" y="280" width="8" height="230" rx="4" fill="#F1C400"/>
+<text x="108" y="322" font-size="23" font-weight="800" fill="#F1C400">01 / KIHON</text>
+<text x="108" y="364" font-size="20" fill="#E8E5DC">Отдельная техника</text><text x="108" y="398" font-size="20" fill="#E8E5DC">Стойка · положение · переход</text><text x="108" y="432" font-size="20" fill="#E8E5DC">Механика и контроль</text>
+<rect x="515" y="280" width="350" height="230" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="515" y="280" width="8" height="230" rx="4" fill="#F1C400"/>
+<text x="543" y="322" font-size="23" font-weight="800" fill="#F1C400">02 / KATA</text>
+<text x="543" y="364" font-size="20" fill="#E8E5DC">Формализованная форма</text><text x="543" y="398" font-size="20" fill="#E8E5DC">Последовательность · ритм</text><text x="543" y="432" font-size="20" fill="#E8E5DC">Направление и память движения</text>
+<rect x="950" y="280" width="350" height="230" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="950" y="280" width="8" height="230" rx="4" fill="#F1C400"/>
+<text x="978" y="322" font-size="23" font-weight="800" fill="#F1C400">03 / BUNKAI</text>
+<text x="978" y="364" font-size="20" fill="#E8E5DC">Анализ содержания ката</text><text x="978" y="398" font-size="20" fill="#E8E5DC">Возможные принципы и варианты</text><text x="978" y="432" font-size="20" fill="#E8E5DC">Факт отделён от интерпретации</text>
+<rect x="1385" y="280" width="350" height="230" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="1385" y="280" width="8" height="230" rx="4" fill="#F1C400"/>
+<text x="1413" y="322" font-size="23" font-weight="800" fill="#F1C400">04 / KUMITE</text>
+<text x="1413" y="364" font-size="20" fill="#E8E5DC">Партнёрская практика</text><text x="1413" y="398" font-size="20" fill="#E8E5DC">Дистанция · время · контроль</text><text x="1413" y="432" font-size="20" fill="#E8E5DC">Согласие и постепенность</text>
+<path d="M430 395H500M865 395H935M1300 395H1370" stroke="#F1C400" stroke-width="8" fill="none"/><path d="M486 378L506 395L486 412M921 378L941 395L921 412M1356 378L1376 395L1356 412" stroke="#F1C400" stroke-width="8" fill="none"/>
+<rect x="520" y="630" width="760" height="180" rx="20" fill="#171717" stroke="#F1C400" stroke-width="3"/>
+<text x="900" y="690" font-size="28" text-anchor="middle" fill="#F1C400" font-weight="800">REVIEW / KEIKO</text>
+<text x="900" y="742" font-size="22" text-anchor="middle">Наблюдение → исправление → осмысленное повторение</text>
+<text x="900" y="780" font-size="18" text-anchor="middle" fill="#BDBAB1">Дневник фиксирует реальную практику, а не воображаемый результат.</text>
+<path d="M1560 520V700H1300" stroke="#F1C400" stroke-width="5" fill="none"/><path d="M1320 682L1298 700L1320 718" stroke="#F1C400" stroke-width="5" fill="none"/>
+<text x="900" y="950" font-size="22" text-anchor="middle" fill="#F1C400">ЦИКЛ ОБУЧЕНИЯ · ОДНА ОСНОВА · РАЗНЫЕ УЧЕБНЫЕ ЗАДАЧИ</text>
+<text x="900" y="1000" font-size="18" text-anchor="middle" fill="#BDBAB1">Авторские формы KUNGEN дополняют основу, но не подменяют традиционные ката и kihon.</text>
+</g></svg>

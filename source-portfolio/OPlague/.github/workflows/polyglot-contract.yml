@@ -1,0 +1,38 @@
+name: VHS Polyglot Contract
+on:
+  push:
+    branches: [main]
+    paths: ["polyglot/**", ".github/workflows/polyglot-contract.yml"]
+  pull_request:
+    paths: ["polyglot/**", ".github/workflows/polyglot-contract.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    name: C / C++ / C# on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: cmake -S polyglot -B build/polyglot -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/polyglot --config Release --parallel
+      - run: ctest --test-dir build/polyglot -C Release --output-on-failure
+      - name: C# ABI smoke (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          VHS_POLYGLOT_NATIVE_DIR: ${{ github.workspace }}\build\polyglot\managed-native
+        run: dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release
+      - name: C# ABI smoke (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          VHS_POLYGLOT_NATIVE_DIR: ${{ github.workspace }}/build/polyglot/managed-native
+        run: dotnet run --project polyglot/csharp/VhsPolyglot.Smoke.csproj -c Release

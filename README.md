@@ -15,25 +15,26 @@
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
-- On-demand user-space capability completion: resolve, verify and activate missing or partial actions during a live session, with explicit authority checks and rollback.
+DAK brings together boot and kernel development, native system interfaces, user-space services, and the Mora desktop experience. Browser and mobile surfaces support the wider platform work.
+
+## One application
+
+DAK is delivered as one operating-system product with one Mora desktop/application entry point. Every imported repository appears as a workspace inside that environment; modules keep explicit runtime, permission and license boundaries.
+
+## Highlights
+
+- On-demand user-space capability completion with explicit authority checks and rollback.
 - Boot, kernel, memory, and system-service foundations.
 - Native interfaces and versioned platform contracts.
 - Mora desktop shell and application surfaces.
-- Mora Pulse: bounded C11 resource-health and service-heartbeat aggregation for the System Monitor.
-- Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
+- Eleven complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
 
 
-## DAK Boot & Deploy
+The eleven source repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
 
-Profile-aware distribution tooling for **DAK** and **DAK Anthem**. Version 1 provides host detection, hardware-profile planning, signed-release download verification and SHA-256 checks. Raw media writing, operating-system installation and firmware flashing remain disabled until a target has a qualified adapter and tested recovery path. The release path remains gated until the publisher Ed25519 key is provisioned and a matching signed artifact is published; the current catalog does not make a device installable by itself.
+Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby, DIND, Kungen, Noi and Builder-UPT.
 
-```sh
-pip install -e ".[deploy-security]"
-dak-deploy host
-dak-deploy profiles
-dak-deploy plan --product dak --target pc-uefi-x86_64 --json
-dak-deploy selftest
-```
+DAK is the integration host and is not re-imported into itself. Exact source commits, object formats, licenses and file inventories are recorded in federation/repositories.v4.json.
 
 See [DAK Boot & Deploy v1](docs/DAK_BOOT_DEPLOY_V1.md) for target boundaries and the signed release-manifest contract.
 

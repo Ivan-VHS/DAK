@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/Pytyliki/main/schemas/pytyliki.digital-necropolis-domain.v1.schema.json",
+  "title": "Pytyliki Digital Necropolis Provider Profile v1",
+  "description": "Domain metadata for payload.domain_metadata in the Reaper Digital Necropolis archive envelope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "provider", "snapshot", "evidence", "safety"],
+  "properties": {
+    "schema": { "const": "pytyliki.digital-necropolis-domain.v1" },
+    "provider": { "const": "pytyliki.snapshot_store" },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["snapshot_schema_version", "generation", "payload_bytes", "crc32", "recovery_candidate"],
+      "properties": {
+        "snapshot_schema_version": { "type": "integer", "minimum": 1 },
+        "generation": { "type": "integer", "minimum": 1 },
+        "payload_bytes": { "type": "integer", "minimum": 0, "maximum": 16777216 },
+        "crc32": { "type": "string", "pattern": "^[a-f0-9]{8}$" },
+        "recovery_candidate": { "type": "boolean" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "source_revision", "observation_state"],
+      "properties": {
+        "kind": { "enum": ["observed", "assumption", "finite_result", "approximate"] },
+        "source_revision": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
+        "observation_state": { "enum": ["known", "unknown", "approximate"] },
+        "trace_sequence": { "type": ["integer", "null"], "minimum": 1 },
+        "metric_ids": { "type": "array", "maxItems": 128, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 63 } }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hardware_access", "default_mode", "sha256_required"],
+      "properties": {
+        "hardware_access": { "const": "read_only" },
+        "default_mode": { "const": "local_only" },
+        "sha256_required": { "const": true },
+        "signature_provider": { "type": ["string", "null"], "maxLength": 128 }
+      }
+    }
+  }
+}

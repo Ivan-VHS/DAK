@@ -1,0 +1,858 @@
+{
+  "schema": "ivan-vhs.verse-product-registry/v1",
+  "version": 1,
+  "repository": "Ivan-VHS/OPlague",
+  "registry_status": "catalogue-with-native-reader",
+  "total_products": 44,
+  "repeated_chorus": {
+    "source_line_ids": [
+      "L21",
+      "L22",
+      "L23",
+      "L24"
+    ],
+    "policy": "second evolution and verification pass; no duplicate product identities"
+  },
+  "excluded_repositories": [
+    "Kaskad"
+  ],
+  "native_language_policy": "Use the existing Python 3.10+ application stack and current package-inspection modules. Do not add a new runtime, Electron/WebView2, driver-installation path or arbitrary payload execution.",
+  "products": [
+    {
+      "product_id": "OPlague-L01",
+      "source_line_id": "L01",
+      "slug": "package-relationship-workbench",
+      "name": "Package Relationship Workbench",
+      "product_kind": "application",
+      "source_concept": "resource composition and routing",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to resource composition and routing.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L02",
+      "source_line_id": "L02",
+      "slug": "package-forensics",
+      "name": "Package Forensics",
+      "product_kind": "application",
+      "source_concept": "causal analysis and hidden failure evidence",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to causal analysis and hidden failure evidence.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L03",
+      "source_line_id": "L03",
+      "slug": "driver-academy",
+      "name": "Driver Academy",
+      "product_kind": "application",
+      "source_concept": "progressive technical learning",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to progressive technical learning.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L04",
+      "source_line_id": "L04",
+      "slug": "incident-disclosure-workbench",
+      "name": "Incident Disclosure Workbench",
+      "product_kind": "application",
+      "source_concept": "failure disclosure and recovery",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to failure disclosure and recovery.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L05",
+      "source_line_id": "L05",
+      "slug": "incremental-package-scanner",
+      "name": "Incremental Package Scanner",
+      "product_kind": "tool",
+      "source_concept": "incremental information discovery",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to incremental information discovery.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L06",
+      "source_line_id": "L06",
+      "slug": "dependency-cycle-guard",
+      "name": "Dependency Cycle Guard",
+      "product_kind": "framework",
+      "source_concept": "cycle and runaway-loop control",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to cycle and runaway-loop control.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L07",
+      "source_line_id": "L07",
+      "slug": "safe-intake-and-vendor-neutral-registry",
+      "name": "Safe Intake & Vendor-Neutral Registry",
+      "product_kind": "tool",
+      "source_concept": "fair treatment of heterogeneous inputs",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to fair treatment of heterogeneous inputs.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L08",
+      "source_line_id": "L08",
+      "slug": "package-collision-analyzer",
+      "name": "Package Collision Analyzer",
+      "product_kind": "tool",
+      "source_concept": "collision and safe-update handling",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to collision and safe-update handling.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L09",
+      "source_line_id": "L09",
+      "slug": "cyber-threat-inspector",
+      "name": "Cyber Threat Inspector",
+      "product_kind": "tool",
+      "source_concept": "cybernetic communication and defense",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to cybernetic communication and defense.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L10",
+      "source_line_id": "L10",
+      "slug": "device-incident-triage",
+      "name": "Device Incident Triage",
+      "product_kind": "application",
+      "source_concept": "incident triage and accountability",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to incident triage and accountability.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L11",
+      "source_line_id": "L11",
+      "slug": "publisher-trust-registry",
+      "name": "Publisher Trust Registry",
+      "product_kind": "tool",
+      "source_concept": "trust and reputation verification",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to trust and reputation verification.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L12",
+      "source_line_id": "L12",
+      "slug": "compatibility-knowledge-atlas",
+      "name": "Compatibility Knowledge Atlas",
+      "product_kind": "application",
+      "source_concept": "future knowledge and reference atlas",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to future knowledge and reference atlas.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L13",
+      "source_line_id": "L13",
+      "slug": "offline-resilient-inspector",
+      "name": "Offline Resilient Inspector",
+      "product_kind": "tool",
+      "source_concept": "graceful degradation and resilience",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to graceful degradation and resilience.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L14",
+      "source_line_id": "L14",
+      "slug": "device-evidence-timeline",
+      "name": "Device Evidence Timeline",
+      "product_kind": "tool",
+      "source_concept": "event streams and echoes",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to event streams and echoes.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L15",
+      "source_line_id": "L15",
+      "slug": "safe-driver-training-lab",
+      "name": "Safe Driver Training Lab",
+      "product_kind": "application",
+      "source_concept": "hands-on training and practice",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to hands-on training and practice.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L16",
+      "source_line_id": "L16",
+      "slug": "device-thermal-evidence",
+      "name": "Device Thermal Evidence",
+      "product_kind": "application",
+      "source_concept": "thermal and resource headroom",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to thermal and resource headroom.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L17",
+      "source_line_id": "L17",
+      "slug": "driver-change-planner",
+      "name": "Driver Change Planner",
+      "product_kind": "tool",
+      "source_concept": "snapshots, repayments and migration",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to snapshots, repayments and migration.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L18",
+      "source_line_id": "L18",
+      "slug": "dll-dependency-debt-graph",
+      "name": "DLL Dependency Debt Graph",
+      "product_kind": "application",
+      "source_concept": "dependency debt and resource obligations",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to dependency debt and resource obligations.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L19",
+      "source_line_id": "L19",
+      "slug": "publisher-fraud-evidence-scanner",
+      "name": "Publisher Fraud Evidence Scanner",
+      "product_kind": "tool",
+      "source_concept": "supply-chain provenance and false engagement",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to supply-chain provenance and false engagement.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L20",
+      "source_line_id": "L20",
+      "slug": "compatibility-claim-verifier",
+      "name": "Compatibility Claim Verifier",
+      "product_kind": "tool",
+      "source_concept": "truthful capability and claim reporting",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to truthful capability and claim reporting.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L21",
+      "source_line_id": "L21",
+      "slug": "candidate-review-workbench",
+      "name": "Candidate Review Workbench",
+      "product_kind": "application",
+      "source_concept": "policy and decision selection",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to policy and decision selection.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L22",
+      "source_line_id": "L22",
+      "slug": "device-class-federation",
+      "name": "Device Class Federation",
+      "product_kind": "framework",
+      "source_concept": "federation and collective interoperability",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to federation and collective interoperability.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L23",
+      "source_line_id": "L23",
+      "slug": "device-resource-conflict-analyzer",
+      "name": "Device Resource Conflict Analyzer",
+      "product_kind": "tool",
+      "source_concept": "load tension, latency and backpressure",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to load tension, latency and backpressure.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L24",
+      "source_line_id": "L24",
+      "slug": "evidence-chain-governance",
+      "name": "Evidence Chain Governance",
+      "product_kind": "application",
+      "source_concept": "authority and governance",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to authority and governance.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L25",
+      "source_line_id": "L25",
+      "slug": "vendor-reality-inspector",
+      "name": "Vendor Reality Inspector",
+      "product_kind": "tool",
+      "source_concept": "reality checks against popularity",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to reality checks against popularity.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L26",
+      "source_line_id": "L26",
+      "slug": "driver-threat-seam-scanner",
+      "name": "Driver Threat Seam Scanner",
+      "product_kind": "tool",
+      "source_concept": "threat surfaces and hidden seams",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to threat surfaces and hidden seams.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L27",
+      "source_line_id": "L27",
+      "slug": "malicious-archive-resilience-harness",
+      "name": "Malicious Archive Resilience Harness",
+      "product_kind": "application",
+      "source_concept": "adversarial and overload containment",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to adversarial and overload containment.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L28",
+      "source_line_id": "L28",
+      "slug": "device-topology-visualizer",
+      "name": "Device Topology Visualizer",
+      "product_kind": "tool",
+      "source_concept": "visual representation of complex states",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to visual representation of complex states.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L29",
+      "source_line_id": "L29",
+      "slug": "device-requirement-matrix",
+      "name": "Device Requirement Matrix",
+      "product_kind": "application",
+      "source_concept": "capability limits and weighted constraints",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to capability limits and weighted constraints.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L30",
+      "source_line_id": "L30",
+      "slug": "privileged-driver-footprint-analyzer",
+      "name": "Privileged Driver Footprint Analyzer",
+      "product_kind": "tool",
+      "source_concept": "resource abuse and hot-spot analysis",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to resource abuse and hot-spot analysis.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L31",
+      "source_line_id": "L31",
+      "slug": "fast-static-parsing-engine",
+      "name": "Fast Static Parsing Engine",
+      "product_kind": "framework",
+      "source_concept": "safe acceleration and optimization",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to safe acceleration and optimization.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L32",
+      "source_line_id": "L32",
+      "slug": "device-lifecycle-pipeline",
+      "name": "Device Lifecycle Pipeline",
+      "product_kind": "framework",
+      "source_concept": "controlled input-output pipelines",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to controlled input-output pipelines.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L33",
+      "source_line_id": "L33",
+      "slug": "inspector-self-integrity-suite",
+      "name": "Inspector Self-Integrity Suite",
+      "product_kind": "tool",
+      "source_concept": "self-check and regression integrity",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to self-check and regression integrity.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L34",
+      "source_line_id": "L34",
+      "slug": "dormant-component-snapshot-diff",
+      "name": "Dormant Component Snapshot Diff",
+      "product_kind": "tool",
+      "source_concept": "trace mirrors and state history",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to trace mirrors and state history.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L35",
+      "source_line_id": "L35",
+      "slug": "hidden-driver-evidence-analyzer",
+      "name": "Hidden Driver Evidence Analyzer",
+      "product_kind": "tool",
+      "source_concept": "isolation and persistence-threat analysis",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to isolation and persistence-threat analysis.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L36",
+      "source_line_id": "L36",
+      "slug": "quiet-offline-inspection-mode",
+      "name": "Quiet Offline Inspection Mode",
+      "product_kind": "application",
+      "source_concept": "silence, minimalism and low-overhead execution",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to silence, minimalism and low-overhead execution.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L37",
+      "source_line_id": "L37",
+      "slug": "false-positive-explanation-engine",
+      "name": "False Positive Explanation Engine",
+      "product_kind": "framework",
+      "source_concept": "failure revelation and explanation",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to failure revelation and explanation.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L38",
+      "source_line_id": "L38",
+      "slug": "hardware-signal-provenance-bridge",
+      "name": "Hardware Signal Provenance Bridge",
+      "product_kind": "framework",
+      "source_concept": "fault lines and vibration",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to fault lines and vibration.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L39",
+      "source_line_id": "L39",
+      "slug": "heuristic-evidence-classifier",
+      "name": "Heuristic Evidence Classifier",
+      "product_kind": "tool",
+      "source_concept": "uncertainty and fictional-versus-evidenced claims",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to uncertainty and fictional-versus-evidenced claims.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L40",
+      "source_line_id": "L40",
+      "slug": "device-archetype-template-studio",
+      "name": "Device Archetype Template Studio",
+      "product_kind": "application",
+      "source_concept": "identity and archetype templates",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to identity and archetype templates.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L41",
+      "source_line_id": "L41",
+      "slug": "vendor-alias-and-metadata-normalizer",
+      "name": "Vendor Alias & Metadata Normalizer",
+      "product_kind": "tool",
+      "source_concept": "layered signatures and cultural soundscapes",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to layered signatures and cultural soundscapes.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L42",
+      "source_line_id": "L42",
+      "slug": "device-lifecycle-chronology",
+      "name": "Device Lifecycle Chronology",
+      "product_kind": "application",
+      "source_concept": "temporal cycles and seasonal sequences",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to temporal cycles and seasonal sequences.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L43",
+      "source_line_id": "L43",
+      "slug": "hardware-topology-graph-explorer",
+      "name": "Hardware Topology Graph Explorer",
+      "product_kind": "application",
+      "source_concept": "resource topology and rhythmic structures",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to resource topology and rhythmic structures.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    },
+    {
+      "product_id": "OPlague-L44",
+      "source_line_id": "L44",
+      "slug": "hardware-ecosystem-evolution-planner",
+      "name": "Hardware Ecosystem Evolution Planner",
+      "product_kind": "tool",
+      "source_concept": "adaptive orchestration and evolving systems",
+      "functional_scope": "A standalone OPlague product for bounded, offline-first inspection of devices, driver packages, DLLs, metadata, dependencies or evidence related to adaptive orchestration and evolving systems.",
+      "native_stack": "Python 3.10+ using the existing OPlague package, inspectors, report and test conventions.",
+      "implementation_status": "specified-not-implemented",
+      "safety_boundary": "Read-only inspection. Never install, load, execute, remove or modify drivers, DLL payloads, devices or host configuration.",
+      "evidence_required": [
+        "source path and file identity",
+        "parser and resource-limit result",
+        "observed metadata or dependency edges",
+        "unknown values preserved as unknown",
+        "separate heuristic findings from verified facts"
+      ]
+    }
+  ]
+}

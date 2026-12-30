@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/Kungen",
+  "purpose": "Path-specific agent harness with explicit language ownership and eval evidence requirements",
+  "languages": [
+    {
+      "name": "Python",
+      "extensions": [
+        "py"
+      ],
+      "owner": "Governance and offline handbook tools",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "JavaScript",
+      "extensions": [
+        "js"
+      ],
+      "owner": "Control Center interactions",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "Shell",
+      "extensions": [
+        "sh"
+      ],
+      "owner": "Documentation build and packaging",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "HTML",
+      "extensions": [
+        "html"
+      ],
+      "owner": "Handbook and Control Center markup",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    },
+    {
+      "name": "CSS",
+      "extensions": [
+        "css"
+      ],
+      "owner": "Editorial and responsive system",
+      "required_evidence": [
+        "positive",
+        "negative",
+        "boundary",
+        "deterministic_replay"
+      ]
+    }
+  ]
+}

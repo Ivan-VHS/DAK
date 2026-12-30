@@ -1,0 +1,138 @@
+{
+  "schema": "project-atlas.v1",
+  "version": 1,
+  "repository": {
+    "name": "OPlague",
+    "full_name": "Ivan-VHS/OPlague",
+    "kind": "Windows device and driver workbench",
+    "subtitle": "Inspect · validate · plan · authorize · verify"
+  },
+  "summary": "OPlague joins device inventory, bounded driver-package inspection and evidence-led transaction planning while keeping read-only inspection separate from explicit, elevated host changes.",
+  "flow": [
+    {
+      "label": "Inventory",
+      "detail": "Collect device identity, current state and driver binding."
+    },
+    {
+      "label": "Inspect",
+      "detail": "Parse bounded INF, ZIP and UDRV metadata without launching payloads."
+    },
+    {
+      "label": "Validate and match",
+      "detail": "Check paths, sizes, architecture, hashes, signatures and device-ID evidence."
+    },
+    {
+      "label": "Plan",
+      "detail": "Prepare an expiring transaction with baseline and affected-object preview."
+    },
+    {
+      "label": "Authorize",
+      "detail": "Require typed confirmation, elevation and a native request allowlist."
+    },
+    {
+      "label": "Apply and verify",
+      "detail": "Use supported Windows actions, re-query state and retain recovery evidence."
+    }
+  ],
+  "modules": [
+    {
+      "id": "inventory",
+      "title": "Device inventory",
+      "layer": "Evidence input",
+      "description": "Windows Plug and Play identity and current binding.",
+      "path": "docs/ARCHITECTURE.md"
+    },
+    {
+      "id": "inspection",
+      "title": "Package inspector",
+      "layer": "Read-only analysis",
+      "description": "Workspace-confined INF/ZIP metadata inspection with explicit resource limits.",
+      "path": "docs/ARCHITECTURE.md"
+    },
+    {
+      "id": "matching",
+      "title": "Validation and matching",
+      "layer": "Evidence model",
+      "description": "Hash, signature, architecture and hardware-ID candidate evidence.",
+      "path": "docs/ARCHITECTURE.md"
+    },
+    {
+      "id": "transactions",
+      "title": "Transaction planner",
+      "layer": "Management boundary",
+      "description": "Expiring plans, baseline, confirmation, apply, post-check and constrained recovery.",
+      "path": "docs/ARCHITECTURE.md"
+    },
+    {
+      "id": "opl",
+      "title": "OPL language path",
+      "layer": "Language tools",
+      "description": "OPL source, lexer/parser, typed IR and closed interpreter.",
+      "path": "docs/ARCHITECTURE.md"
+    },
+    {
+      "id": "workbench",
+      "title": "Windows Workbench",
+      "layer": "Presentation",
+      "description": "Desktop panels over the separated inspection and management services.",
+      "path": "README.md"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Product overview",
+      "path": "README.md",
+      "kind": "overview",
+      "note": "Purpose, supported behavior and safety posture."
+    },
+    {
+      "label": "Architecture map",
+      "path": "docs/ARCHITECTURE.md",
+      "kind": "architecture",
+      "note": "Inspection and management paths, stage ownership and package limits."
+    },
+    {
+      "label": "Security policy",
+      "path": "SECURITY.md",
+      "kind": "policy",
+      "note": "Security reporting and project-specific security boundaries."
+    }
+  ],
+  "verification": [
+    {
+      "label": "Project check",
+      "command": "make check",
+      "scope": "Runs the repository's documented check target."
+    }
+  ],
+  "boundaries": [
+    {
+      "title": "Read-only by default",
+      "detail": "Inventory and package inspection do not mutate devices or execute imported driver payloads."
+    },
+    {
+      "title": "Explicit management authority",
+      "detail": "Supported device changes require an elevated Windows session, selected target, typed confirmation and post-change verification."
+    },
+    {
+      "title": "No compatibility guarantee from a match",
+      "detail": "A hardware-ID or metadata match is candidate evidence, not a compatibility certification."
+    },
+    {
+      "title": "Platform split",
+      "detail": "Saved-data inspection is cross-platform; live Plug and Play management is Windows-only."
+    }
+  ],
+  "ecosystem": [
+    {
+      "name": "DAK",
+      "full_name": "Ivan-VHS/DAK",
+      "role": "Related OS platform; OPlague retains the supported host device/driver lifecycle boundary."
+    },
+    {
+      "name": "Reaper",
+      "full_name": "Ivan-VHS/Reaper",
+      "role": "Separate language/toolchain owner; OPlague maintains its own OPL language surface."
+    }
+  ]
+}

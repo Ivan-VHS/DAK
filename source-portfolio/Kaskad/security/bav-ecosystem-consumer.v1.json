@@ -1,0 +1,44 @@
+{
+  "schema": "bav.ecosystem.consumer.v1",
+  "ecosystem": "Ivan-VHS",
+  "product": "BAV",
+  "owners": {
+    "endpoint_security": "Ivan-VHS/DAK",
+    "ecosystem_contract": "Ivan-VHS/Reaper",
+    "repository_policy": "Ivan-VHS/Reaper"
+  },
+  "contracts": {
+    "endpoint_bundle": "DAK.bav.security-bundle.v1",
+    "repository_report": "bav.security.report.v1",
+    "repository_policy": "beelzebul.security.v1",
+    "context_policy": "bav.red-sparrow-defender.v1"
+  },
+  "repository": "Ivan-VHS/Kaskad",
+  "role": "domain_integrity_adapter",
+  "components": [
+    {
+      "id": "research.artifact-integrity",
+      "surface": "Checksums and provenance for reference implementations, datasets and research artifacts",
+      "state": "specified",
+      "mode": "read_only",
+      "evidence": "No always-on host agent."
+    },
+    {
+      "id": "repository.guard-consumer",
+      "surface": "Read-only repository report consumption",
+      "state": "specified",
+      "mode": "read_only",
+      "evidence": "No duplicated canonical detection policy."
+    }
+  ],
+  "non_goals": [
+    "No always-on host agent or system telemetry.",
+    "No remote artifact upload by default."
+  ],
+  "forbidden_side_effects": [
+    "scanned_content_execution",
+    "sample_upload",
+    "covert_monitoring",
+    "silent_delete"
+  ]
+}

@@ -1,0 +1,33 @@
+name: Ivan-VHS Brand Integrity
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portfolio-brand:
+    name: Verify parent identity lockup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+      - name: Audit all first-party files for non-canonical branding
+        run: python3 .github/scripts/check_ivan_vhs_brand.py
+      - name: Verify Ivan-VHS lockup and README wiring
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq 'Ivan-VHS' README.md
+          grep -Fq 'Ivan-VHS Portfolio Brand Standard v1' README.md
+          if grep -Fq 'assets/ivan-vhs-brand.svg' README.md; then
+            echo "::error::README still references retired graphic branding."
+            exit 1
+          fi
+          test ! -e "assets/ivan-vhs-brand.svg"
+          grep -Fq '## Ivan-VHS portfolio identity (mandatory)' AGENTS.md

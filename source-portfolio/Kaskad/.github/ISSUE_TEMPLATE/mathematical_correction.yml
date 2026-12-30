@@ -1,0 +1,55 @@
+name: Mathematical correction or counterexample
+description: Propose a precise correction to a definition, statement, proof or mathematical boundary.
+title: "[Math]: "
+labels: ["mathematics", "needs-review"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Canonical document and section
+      description: Exact path, heading and stable claim ID, if one exists.
+    validations:
+      required: true
+  - type: textarea
+    id: current_statement
+    attributes:
+      label: Current statement
+      description: Quote or precisely identify the statement; do not paraphrase away assumptions.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Proposed correction
+      description: Include domains, quantifiers, assumptions and notation.
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Nature of contribution
+      options:
+        - Definition or notation correction
+        - Proof gap or invalid inference
+        - Counterexample
+        - New conjecture
+        - Classical crosswalk or citation correction
+        - Computational observation only
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting evidence
+      description: Proof outline, source citation, counterexample or reproducible finite computation. Keep these evidence types distinct.
+    validations:
+      required: true
+  - type: checkboxes
+    id: status
+    attributes:
+      label: Status safeguards
+      options:
+        - label: I am not asking CI or a finite test to promote a claim to theorem status.
+          required: true
+        - label: I have distinguished author review from independent proof review.
+          required: true

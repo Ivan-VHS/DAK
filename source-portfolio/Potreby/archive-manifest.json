@@ -1,0 +1,545 @@
+{
+  "archive": "Potreby-DAK-Full-Materials-2026-12-24",
+  "created": "2026-12-24",
+  "purpose": "Consolidated source, design, integration, chat extracts, visuals and historical archives for Potreby fighting game targeting DAK OS",
+  "files": 106,
+  "total_bytes": 316165380,
+  "validation": {
+    "native_cpp20_build": "pass",
+    "native_ctest": "3/3 passed",
+    "dak_c17_adapter": "not verified; missing external dak/game/engine.h",
+    "reaper_tests": "not run; reference runtime unavailable"
+  },
+  "items": [
+    {
+      "path": ".gitignore",
+      "size_bytes": 170,
+      "sha256": "a959b04a2ba108cfe02ccce8ee0c5085ddf156aeddb49cbddb3fe26c7d082716"
+    },
+    {
+      "path": "01-Product-Canon/CONFLICTS_AND_OPEN_DECISIONS.md",
+      "size_bytes": 7086,
+      "sha256": "a7cb7ef2626bd317f5334ae8ff41c70601255a6c169764f0af246e2cf70faf17"
+    },
+    {
+      "path": "01-Product-Canon/Implementation-Status-2026-12-18.md",
+      "size_bytes": 4011,
+      "sha256": "4e05115ba034c2038b8da8eea1773ee5510c90dc1c3bb865d55aa0c1194fc57f"
+    },
+    {
+      "path": "01-Product-Canon/LICENSE_STATUS.md",
+      "size_bytes": 878,
+      "sha256": "ce8f221ba49ade5cd8bc3a9866b93ef7e130c3641f745eabb9dbddc8dc6307a8"
+    },
+    {
+      "path": "01-Product-Canon/POTREBY_CANON_v1.md",
+      "size_bytes": 40487,
+      "sha256": "0c94e61c80583e6195572c19fefffed6b46f09349fa1df44336d0f65ecc744c3"
+    },
+    {
+      "path": "01-Product-Canon/controls.md",
+      "size_bytes": 1327,
+      "sha256": "888ac2b7772e859a011803b7ebd6735ddfd85fa4ab23575201df67f8945e4433"
+    },
+    {
+      "path": "01-Product-Canon/roadmap.md",
+      "size_bytes": 2722,
+      "sha256": "e31703c2f1b210e2331c485ae43fbf9e62e8e4d0a777b7f735a0d645c54e28d8"
+    },
+    {
+      "path": "01-Product-Canon/visual-standard.md",
+      "size_bytes": 6815,
+      "sha256": "e96f855e5585608544fa5f0bd3956d6d98ab1ab0aeeace6019f972cb87b68416"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/BOOTSTRAP.md",
+      "size_bytes": 859,
+      "sha256": "e8e9a67a2e76e5bd6060d264919c912c475652dd5c554ffc1c9c04c09c7880c2"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/CMakeLists.txt",
+      "size_bytes": 1304,
+      "sha256": "0a1e6e075f7f18661da994207c0157e3dddc63350ccd3b5478f55c01700047b4"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/README.md",
+      "size_bytes": 3465,
+      "sha256": "ae12fb234d250d7e5c72dbeb29d21bb10c31a6b38e05342ab24b45037ca4f2a3"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/assets/README.md",
+      "size_bytes": 1600,
+      "sha256": "55a08ce72152627d7c30c2e9e5250d68f76c4017064152090fbfd41b2f2f0632"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/assets/fighters/fighter-art-index.json",
+      "size_bytes": 8236,
+      "sha256": "c27292f75fb0882746a21d578c813a6e60c4df45d45342a7ed0be3678506d592"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/assets/fighters/fighters_atlas.png",
+      "size_bytes": 37965,
+      "sha256": "65806b104ccb494f38f4b33c34d68d508bd6ee4cbaf88e00f7ec6df4eb998197"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/data/arenas.v1.json",
+      "size_bytes": 1486,
+      "sha256": "4528649cfe31cb06988e8fe2b57abe461e977604c130cea9223a69d32f9d1175"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/data/fighters.v1.json",
+      "size_bytes": 15339,
+      "sha256": "8668e80eb6845fb15c79caa74a8c4cafeb59eb865bcf2cd9a2194c92204f685e"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/controls.md",
+      "size_bytes": 1327,
+      "sha256": "888ac2b7772e859a011803b7ebd6735ddfd85fa4ab23575201df67f8945e4433"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/gdd-source-map.md",
+      "size_bytes": 3974,
+      "sha256": "6607315cd9b341c580d4a0a2d1284a4da0e6ae3a7fec6a5ffd15f29c05721f54"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/host_adapter_contract.md",
+      "size_bytes": 1541,
+      "sha256": "85d7e0ff38ce498f99f700837d477b2de8978f6a1f2bd7c305c6a3830526d20c"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/integration.md",
+      "size_bytes": 1627,
+      "sha256": "051fa8036e343a2dfe4549a886bcd9a09eb278ef4565a90adf23b13b92c1ecca"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/recovery-provenance.md",
+      "size_bytes": 2158,
+      "sha256": "7aca20c6a8bf9638294618734baea56623d8a2cd6ebed406ae69aa8c125d9f53"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/roadmap.md",
+      "size_bytes": 3213,
+      "sha256": "b75b3a810b81d0d2545d2687b35d8d148e0eb7a253922cc1877735e923995e33"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/source-map.md",
+      "size_bytes": 583,
+      "sha256": "22438747042e27ed68e2d38386b3a38d710f305ffedfe8d37a306f3a0b404603"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/status.md",
+      "size_bytes": 5162,
+      "sha256": "10e2a6458775a44ae60d4b05a8d7ea579260020bbcba87a86af9570547d4e618"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/visual-standard.md",
+      "size_bytes": 7823,
+      "sha256": "744301be17722708c3bff80a6d85139726ec46a9c1c608a15540144560c6513d"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/docs/workbook_traceability.md",
+      "size_bytes": 2596,
+      "sha256": "edcb36ab65ace1ecdd7616338948ab124d23e103df34de951ce6924dc580bea2"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/project.json",
+      "size_bytes": 2197,
+      "sha256": "2a57fd564d3074fd523f9d7942a8953521bb84eb4f363c5fc6fb8ce1cc7ef0d4"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/reaper/docs/host_adapter_contract.md",
+      "size_bytes": 1541,
+      "sha256": "85d7e0ff38ce498f99f700837d477b2de8978f6a1f2bd7c305c6a3830526d20c"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/reaper/docs/workbook_traceability.md",
+      "size_bytes": 2596,
+      "sha256": "edcb36ab65ace1ecdd7616338948ab124d23e103df34de951ce6924dc580bea2"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/reaper/source/play_demo.rpr",
+      "size_bytes": 854,
+      "sha256": "f04ba0a7dead26e7766bf253611a460ae7edc5d8ade4888b4655a3dd23ae0578"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/reaper/source/potreby.rpr",
+      "size_bytes": 1532,
+      "sha256": "6a9e11274bcfe851687553be61cc9040eed08b8751a721de7accb5179d3d428e"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/reaper/source/potreby_ai.rpr",
+      "size_bytes": 1295,
+      "sha256": "fa2a6827c78c1f29a9314a51d78c2808c033d95bab4e5f9edd35be1264795fd2"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/reaper/source/potreby_arcade.rpr",
+      "size_bytes": 1383,
+      "sha256": "7b5987f5349c983efcf333793ed15175aee83bd71c26f8ff98ffba5b039748fb"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/reaper/source/potreby_data.rpr",
+      "size_bytes": 5034,
+      "sha256": "3c6535a7108907c0ba75365d177b663b209d36b4955adea8166f1766d28449d1"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/reaper/source/potreby_engine.rpr",
+      "size_bytes": 12629,
+      "sha256": "3876f964204d36a5740b2808d30b0da4437a8ba0bc80f47edfd8f9a0847e1543"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/reaper/tests/test_potreby.rpr",
+      "size_bytes": 4820,
+      "sha256": "f331145a2a1c4a11e04b7d12ef5589d2bca0dea5fd6df8486f874686ef4612c3"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/release/bin/potreby",
+      "size_bytes": 160696,
+      "sha256": "5a03d4028d4663efe97f1e1228bbdffce4023e8fc5d441015509c64790a5c379"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/source/main.cpp",
+      "size_bytes": 50652,
+      "sha256": "c8274dc0b43a2e818e5d1d66fb9941186fd5efba1a0cefb7cd596679ef95757a"
+    },
+    {
+      "path": "02-Current-Source/v0.4.0/tests/README.md",
+      "size_bytes": 407,
+      "sha256": "dd815700d3c5c1fef9beea6e412263a446102d3549bbe2348024e35364c17ac9"
+    },
+    {
+      "path": "03-DAK-Integration/POTREBY_DAK_INTEGRATION_V1.md",
+      "size_bytes": 6235,
+      "sha256": "bda32981f7c2e238b2a19958bfe5337f61d3272ad9e7fa7b924d85842287ddaf"
+    },
+    {
+      "path": "03-DAK-Integration/dak/game/potreby_combat.h",
+      "size_bytes": 4230,
+      "sha256": "df48f1f879f33ab8c246a3654353633faef4d89a0cf9224283b70353e0c2a785"
+    },
+    {
+      "path": "03-DAK-Integration/dak.potreby-application.v1.schema.json",
+      "size_bytes": 4001,
+      "sha256": "df808fa5db0516c350e7af9aaec8e8add6986a0193d89ffe48d93e1db0a57980"
+    },
+    {
+      "path": "03-DAK-Integration/dak.potreby-combat.v1.schema.json",
+      "size_bytes": 1897,
+      "sha256": "d20036a52efa1ee1fed8413f23ae11e892f60584be6f91676a81e6df546b875e"
+    },
+    {
+      "path": "03-DAK-Integration/manifest.v1.json",
+      "size_bytes": 1124,
+      "sha256": "ef7fd6c1e2cef8e7d4dec8a9999cf2ce74cf9bf37fead1ca698820b65cc24d63"
+    },
+    {
+      "path": "03-DAK-Integration/potreby-dak-stage.rpr",
+      "size_bytes": 3359,
+      "sha256": "3c86b7f8acbc53c85a59a26d0c0036b5e49fe0aabed0a91b33526c64b5239f45"
+    },
+    {
+      "path": "03-DAK-Integration/potreby-reaper-combat-runtime-v1.json",
+      "size_bytes": 864,
+      "sha256": "2011a01512c78c6fae0a7bd224df24cf6e0cd00d503c82c8a51e797b2d83ea60"
+    },
+    {
+      "path": "03-DAK-Integration/potreby-reaper-combat-runtime-v1.md",
+      "size_bytes": 4460,
+      "sha256": "0f12773cd2413c0f2645c25d6623bc7ca78888d5223454368de5fee0474fe6b6"
+    },
+    {
+      "path": "03-DAK-Integration/potreby_combat.c",
+      "size_bytes": 17519,
+      "sha256": "8da96aee35dd21d5456783ed40c05a5528f10a613006b8f83e05e90f92af5187"
+    },
+    {
+      "path": "03-DAK-Integration/potreby_combat.h",
+      "size_bytes": 4230,
+      "sha256": "df48f1f879f33ab8c246a3654353633faef4d89a0cf9224283b70353e0c2a785"
+    },
+    {
+      "path": "03-DAK-Integration/potreby_game_policy_v1.rpr",
+      "size_bytes": 2012,
+      "sha256": "52961a761035d828196aa313fcef895791eafec6e81d8ccf57908a56315b9eaa"
+    },
+    {
+      "path": "03-DAK-Integration/test_potreby_combat.c",
+      "size_bytes": 9730,
+      "sha256": "8c881ed5be6ad8c12f70186f28b0da8fec20a4f64a30e50696393a80d3ad7bdb"
+    },
+    {
+      "path": "04-GDD-and-Roadmaps/Fighting_Game_Master_GDD_45x272.xlsx",
+      "size_bytes": 1609256,
+      "sha256": "2a72ca09a2e4c8aa431124d38cdfe2955cee2ff5f54c94f55da7b785f718e556"
+    },
+    {
+      "path": "04-GDD-and-Roadmaps/Fighting_Game_Potreby_Enhanced.xlsx",
+      "size_bytes": 1374070,
+      "sha256": "cd07e34b52fcd4cdacb607219df6677f48a7791ff663b94ee5fab9061729bd1a"
+    },
+    {
+      "path": "04-GDD-and-Roadmaps/Reaper_Game_Engine_Roadmap_0_to_100.xlsx",
+      "size_bytes": 45703,
+      "sha256": "f3a53c7527386c49b8f7a5f572a331dcdfd9cd7a44b67049f6e0446b1dd832df"
+    },
+    {
+      "path": "04-GDD-and-Roadmaps/gdd-source-map.md",
+      "size_bytes": 3841,
+      "sha256": "c3c3d6dddad1d5cc22472921a8a55e664242b6f77b63d6f7bc31a624be66961a"
+    },
+    {
+      "path": "04-GDD-and-Roadmaps/workbook_traceability.md",
+      "size_bytes": 2107,
+      "sha256": "77a28b23076f7be483f2b9c98b987947dcb314ce43415ec424673449d62e08f8"
+    },
+    {
+      "path": "05-Chat-Extracts/CHAT-SOURCE-INDEX.md",
+      "size_bytes": 676,
+      "sha256": "eb614b4037460c494b3204f80a7f4371e48a6e6d5c8c56a6a172428b16223cac"
+    },
+    {
+      "path": "05-Chat-Extracts/Chat-Extract-Potreby-2026-12-19.md",
+      "size_bytes": 29982,
+      "sha256": "999f39412201cd191cb80df4ab06ec1ab39ea90bb35d10bc2bda268be0383530"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/POTREBY: Девятнадцать ноль ноль(1).png",
+      "size_bytes": 4087559,
+      "sha256": "b51e702539fbfcb6cc3bac0f9f1d4fbac0878f150ae8f05c2f58970b431e1d10"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/Potreby_19-00_preview.jpg",
+      "size_bytes": 762891,
+      "sha256": "6e993958420d192afdc8e1cf00b8d3323062659fe5ce93a0b50a68c486627215"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/Атлас бойцов POTREBY: 15 героев.png",
+      "size_bytes": 3340760,
+      "sha256": "c3cb655ee8eafe62fb4ee2ff0f4e220c3e86155943b7ea1613e974ee33efce22"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/Пиксельный атлас POTREBY: 15 бойцов.png",
+      "size_bytes": 3195673,
+      "sha256": "bf86e96eba32e5a395ff83d08b8e3ddfb3618b9d7228800fbf15463ac6d25f80"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/Пиксельный атлас POTREBY: бойцы и эффекты.png",
+      "size_bytes": 2992367,
+      "sha256": "989603a111700b403998e21b8f83aec1443ebe5fc5bd168aa2289a1e5a31208f"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/Пиксельный атлас бойцов POTREBY v1.0.png",
+      "size_bytes": 3064968,
+      "sha256": "ad8a757fd1e891ba27ea2d5ddabddf7984712bc0327d5e006f6a4241f1c2c6df"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/Пиксельный атлас бойцов POTREBY для DAK OS(1).png",
+      "size_bytes": 2880246,
+      "sha256": "c780acfdb5fda029b1b0c2f1d1586e90a3beacbbd1d73558fc225ce2a9803f09"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/Постер POTREBY: полный набор бойцов и атласов.png",
+      "size_bytes": 3220674,
+      "sha256": "01c6257d95e9727404eecb6b3c931a3c2b3c13a0739b6bf9247c2b46958430f7"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/Постер-атлас бойцов POTREBY для DAK.png",
+      "size_bytes": 3462554,
+      "sha256": "3606299051447e77757e691807822c72865b0d651824b8b0adcd53e2f1f80591"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-22-23/Потреби: Атлас бойцов для DAK.png",
+      "size_bytes": 3222070,
+      "sha256": "f71fca6970a046100dabad5e097c2846d1a8110a15a4e7798ef50419f9bfa6b4"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-24/Potreby: 100 боевых искусств для DAK.png",
+      "size_bytes": 3143279,
+      "sha256": "a567a90e85094b32006248e0914c283b1140e82d17d7121e563533d7ad0afc26"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-24/potreby-first-six-motion-atlas.png",
+      "size_bytes": 286036,
+      "sha256": "6a2ad187018ecd58aae819033e8ed3c1c0dd4a77104a94726d02cfa653913abe"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-24/Кинематографичный интерфейс боевой игры Potreby.png",
+      "size_bytes": 2735858,
+      "sha256": "9c199a887780a305e3ccc24f5468ba97fb401d193deddbe5ca410aa6089dc8b4"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-24/Пиксельные бойцы: шесть героев в движении.png",
+      "size_bytes": 1937275,
+      "sha256": "706b54d6800b2f24a0e5033df841a3dae04aad0c34c2faa6bcf8d2cdf26ccaff"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-24/Постер Potreby: бойцы и боевые искусства.png",
+      "size_bytes": 2612803,
+      "sha256": "8fa654deb8334a9445f0ba15cea59c55b416cb521a16c5392b3da19b18d6d325"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-24/Потреби: 15 бойцов и 100 стилей боя.png",
+      "size_bytes": 3559318,
+      "sha256": "e4f313cd624b2e278a6c511153cbe5b77dab7eaf4c42681555b8147190da5372"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-24/Потреби: бойцы мира в DAK OS.png",
+      "size_bytes": 2889837,
+      "sha256": "afbbb2b76c594a15f08ea05ee4070187362df86264cdf37c4429b06e41e1faff"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-24/Потрёпанный постер Potreby: 100 боевых искусств в DAK.png",
+      "size_bytes": 2928272,
+      "sha256": "e687c68052080a6e73cd4c6c4a4d817de6a6f8f986ef9c72de940f477be2469d"
+    },
+    {
+      "path": "06-Visual-Concepts/2026-12-24/Реестр бойцов Potreby: 100 боевых искусств.png",
+      "size_bytes": 2981215,
+      "sha256": "ab3ef788d6bfe58bd43902bca58dd310ab72aaef919f00c5d4907a627f789d80"
+    },
+    {
+      "path": "07-Historical-Archives/ARCHIVE-INDEX.md",
+      "size_bytes": 1750,
+      "sha256": "1365fde9ed04435c8378dd607e6db83f5f4fb75dff15f3871cec1227d9cd305c"
+    },
+    {
+      "path": "07-Historical-Archives/POTREBY_8K_Impact_Pack.zip",
+      "size_bytes": 52377243,
+      "sha256": "83537d9e0af69dceaa57d9d94b2a360984be201cfb1c76cfc07826f9340f7033"
+    },
+    {
+      "path": "07-Historical-Archives/POTREBY_Battle_Demos.zip",
+      "size_bytes": 5027602,
+      "sha256": "5bf1761c96857e4edeb71473dcf84b8b58fbeefa2bef85aab76be99926ea00a5"
+    },
+    {
+      "path": "07-Historical-Archives/POTREBY_CANON_v1.md",
+      "size_bytes": 40487,
+      "sha256": "0c94e61c80583e6195572c19fefffed6b46f09349fa1df44336d0f65ecc744c3"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby-0.2.2-Six-Fighter-Art-Pack.zip",
+      "size_bytes": 4184014,
+      "sha256": "66266e7547a80d0576134dd15b5d215a3d10ebd2d0fbed2423b3181195dc3545"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby-Duck-App-0.2.0-recovered.zip",
+      "size_bytes": 28206,
+      "sha256": "918994882abcb0ec2b4986c8901922e5764a89bcd6f94efb069956638c4335de"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby-Duck-App-0.2.1-roster-update.zip",
+      "size_bytes": 51330,
+      "sha256": "046551567b2e5fcc7e012012f4e117855eb317ad55621723348e70d85306a163"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby-Duck-App-0.2.2-Pixel-Art-Fighters.zip",
+      "size_bytes": 4349285,
+      "sha256": "26be7d45ceac62c9a53cb083126a86654876c191f97714941063da1675ce695d"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby-repository-starter-2026-12-24.zip",
+      "size_bytes": 18944,
+      "sha256": "e8e62c301b5f361846c089345f924154869ad44093cb60b4b19ac32806b53461"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby_19-00_24_pages.zip",
+      "size_bytes": 14033206,
+      "sha256": "f924b73218d3d96d875de69a78b2c79973c9f9f346c07cb769ba41e2b086887a"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby_Character_Art_Collection_v0.4.0.zip",
+      "size_bytes": 28889467,
+      "sha256": "ce78c69d99557a7d4803862ff17ada7e374cb28f306a6583481eb53f70916853"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby_Combo_Arena_Source.zip",
+      "size_bytes": 10208,
+      "sha256": "792d7a514dd0189505eba29f68917e9f3288bf6d43c36c2e71914e1bdcb10da3"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby_Complete_Fighting_Library_v1.zip",
+      "size_bytes": 142911318,
+      "sha256": "29212037be7451e9787eb6397373bb3951bdb7baeb2734f585e5b623567121b2"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby_Reaper_Fighting.zip",
+      "size_bytes": 15010,
+      "sha256": "8e1090c3b942947639463ac4a876658ba67dc634c86473cca32e38fb4954efd0"
+    },
+    {
+      "path": "07-Historical-Archives/Potreby_character_sprite_concept_pack.zip",
+      "size_bytes": 6744012,
+      "sha256": "7561d670aa5937560d4a78eae599942824835f533be9a23ffdec1721132340db"
+    },
+    {
+      "path": "07-Historical-Archives/README_Potreby_Combo_Arena.md",
+      "size_bytes": 2373,
+      "sha256": "4d19447fa47b2c7ae71e2bead9fbcb3895718bdcf0d475a2db6e2ef38a0c207c"
+    },
+    {
+      "path": "07-Historical-Archives/SHA256SUMS.json",
+      "size_bytes": 4901,
+      "sha256": "065e5f6b4b8f4ae470c011b3395c470364b58c55c880d4793acb7aa0195dd39b"
+    },
+    {
+      "path": "07-Historical-Archives/fighter-art-index.json",
+      "size_bytes": 8236,
+      "sha256": "c27292f75fb0882746a21d578c813a6e60c4df45d45342a7ed0be3678506d592"
+    },
+    {
+      "path": "07-Historical-Archives/potreby-csharp-presentation-v1.zip",
+      "size_bytes": 18075,
+      "sha256": "244701b06e277d1b88830fe40bf3a42847ec0c39bc2da69e25f683d2b87d48ab"
+    },
+    {
+      "path": "07-Historical-Archives/potreby-library-candidates.zip",
+      "size_bytes": 265597,
+      "sha256": "0eb374a3e3094a76fb70d84eee21d01f72b83c2c741135a0b89c6999fccf9240"
+    },
+    {
+      "path": "07-Historical-Archives/potreby_0.2.1_roster_update.cpp",
+      "size_bytes": 59709,
+      "sha256": "259bd622c34562dc657e1fa94db1676918451d80e9d368704ad593fa4a3ae40d"
+    },
+    {
+      "path": "07-Historical-Archives/source-package-v0.4.0.tar.xz",
+      "size_bytes": 77816,
+      "sha256": "9bed070a7a7ef2d973184999b7697f4ad15cb2935c308ef6bfb6a90707fefdf9"
+    },
+    {
+      "path": "08-Build-Artifacts/potreby-linux-x86_64-unverified",
+      "size_bytes": 192936,
+      "sha256": "f3732e344d07e523d93c37d57336bc7402a4ca9ad9751e0b7e6c0ac660c4d44b"
+    },
+    {
+      "path": "09-Research-and-Provenance/BUILD-REPORT.md",
+      "size_bytes": 1301,
+      "sha256": "696a6a30283fa55d5e2c0b9f8315841187f4d9c17192d3ccb15721749f196251"
+    },
+    {
+      "path": "09-Research-and-Provenance/checksums/DAK-Potreby-0.4.0-overlay-SHA256SUMS.txt",
+      "size_bytes": 221,
+      "sha256": "6a610fbefb4bec4259ffe449fca581ffae41efd60a6ef6553ae1c21fc34f337e"
+    },
+    {
+      "path": "09-Research-and-Provenance/checksums/Potreby-0.4.0-SHA256SUMS.txt",
+      "size_bytes": 324,
+      "sha256": "fd0fa200be50baf8d0b92d0e14cf87963cd01dd08da2729b86786d220bad4bb5"
+    },
+    {
+      "path": "09-Research-and-Provenance/checksums/Potreby-0.6.0-source-package.sha256",
+      "size_bytes": 112,
+      "sha256": "ca10985d9d162bf1f2423667f7acda1b6c9d0730f117e3d61ded53ec3bed67bd"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 6678,
+      "sha256": "d90cbf0f4f2326cdf261882090607dcc0f4e170f2dbfbb0774d6f4a25aeef054"
+    },
+    {
+      "path": "README_RU.md",
+      "size_bytes": 6678,
+      "sha256": "d90cbf0f4f2326cdf261882090607dcc0f4e170f2dbfbb0774d6f4a25aeef054"
+    }
+  ]
+}

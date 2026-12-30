@@ -1,0 +1,56 @@
+{
+  "schema": "vhs.chatgpt-github-profile.v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "domain": "offline_audio_generation_dsp_sample_and_music_workflows",
+  "language": "Reaper",
+  "modules": [
+    "repo_sentinel",
+    "pr_reviewer",
+    "issue_triage",
+    "ci_failure_diagnoser",
+    "offline_audio_review",
+    "dsp_regression_radar",
+    "sample_pack_consistency",
+    "audio_format_compatibility",
+    "loudness_policy_auditor",
+    "deterministic_render_guard",
+    "documentation_steward",
+    "release_readiness",
+    "architecture_drift",
+    "portfolio_digest",
+    "interactive_repository_assistant"
+  ],
+  "triggers": [
+    "pull_request",
+    "issues",
+    "issue_comment",
+    "workflow_run",
+    "workflow_dispatch",
+    "schedule"
+  ],
+  "allowed_actions": [
+    "read.repository",
+    "read.pull_requests",
+    "read.issues",
+    "read.workflow_runs",
+    "read.pull_request_files",
+    "write.issue_comment",
+    "write.step_summary"
+  ],
+  "denied_actions": [
+    "write.repository_content",
+    "push.branch",
+    "merge.pull_request",
+    "enable.auto_merge",
+    "bypass.branch_protection",
+    "change.repository_settings",
+    "change.actions_secrets",
+    "deploy.release",
+    "delete.branch",
+    "audio_device.control",
+    "realtime_callback_network",
+    "write.audio_output_device",
+    "write.remote_memory"
+  ],
+  "domain_guidance": "VentuSample owns offline audio generation, sample packs, deterministic rendering, DSP and music-domain workflows. Preserve the established C++20 DSP and native project toolchain; do not add new Python product logic. Review sample-rate, channel-count, bit-depth, PCM bounds, deterministic seeds, DSP numerical behavior, loudness, resampling, clipping, metadata and export compatibility. Any ChatGPT analysis must remain outside real-time audio callbacks and offline render workers. Do not open or control audio devices, add network work to real-time paths, change output devices, or invent listening/benchmark evidence. Keep this integration metadata and source review only; it must not alter existing audio modules."
+}

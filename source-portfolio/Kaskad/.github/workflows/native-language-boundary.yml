@@ -1,0 +1,33 @@
+name: Native language boundary
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  reject-new-legacy-sources:
+    name: Reject new non-native implementation sources
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out complete history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Reject added or modified legacy source and runtime manifests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only --diff-filter=AM "$BASE_SHA" "$HEAD_SHA")"
+          rejected="$(printf '%s\n' "$changed" | grep -Ei '(^|/)([^/]+\.(py|pyi|pyw|js|jsx|mjs|cjs|ts|tsx|mts|cts)|pyproject\.toml|Pipfile|Pipfile\.lock|poetry\.lock|uv\.lock|package\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock|requirements[^/]*\.txt)$' || true)"
+          if [[ -n "$rejected" ]]; then
+            printf '::error::Kaskad native implementation languages are Reaper and Pytyliki only.\n'
+            printf '%s\n' "$rejected"
+            exit 1
+          fi
+          printf 'Native language boundary passed: no added or modified prohibited source/runtime manifest.\n'

@@ -1,0 +1,122 @@
+{
+  "schema": "project-atlas.v1",
+  "version": 1,
+  "repository": {
+    "name": "Kaskad",
+    "full_name": "Ivan-VHS/Kaskad",
+    "kind": "Mathematical research corpus",
+    "subtitle": "Definitions · assumptions · claims · proofs · evidence · K3"
+  },
+  "summary": "Kaskad makes mathematical research traceable: every result should be readable alongside its assumptions, definitions, dependencies, proof status, counterexamples and reproducible computational evidence.",
+  "flow": [
+    {
+      "label": "Question",
+      "detail": "State the research question and the exact scope of the claim."
+    },
+    {
+      "label": "Definitions",
+      "detail": "Record notation, definitions, assumptions and dependencies."
+    },
+    {
+      "label": "Claim",
+      "detail": "Assign a stable identity and distinguish theorem, proposition, conjecture or observation."
+    },
+    {
+      "label": "Proof and counterexample",
+      "detail": "Attach reasoning, proof material and counterexamples without conflating them."
+    },
+    {
+      "label": "Computation",
+      "detail": "Use exact arithmetic or finite computation as supporting evidence where applicable."
+    },
+    {
+      "label": "Publication",
+      "detail": "Expose the research corpus and K3 positional-system material through the reader-facing site."
+    }
+  ],
+  "modules": [
+    {
+      "id": "records",
+      "title": "Research records",
+      "layer": "Knowledge model",
+      "description": "Stable identifiers for definitions, assumptions, claims and dependencies.",
+      "path": "README.md"
+    },
+    {
+      "id": "proofs",
+      "title": "Proof and counterexample trail",
+      "layer": "Mathematical integrity",
+      "description": "Keep proven results, conjectures and counterexamples in distinct states.",
+      "path": "README.md"
+    },
+    {
+      "id": "computation",
+      "title": "Computational evidence",
+      "layer": "Reproducibility",
+      "description": "Use exact-arithmetic and finite-computation support where applicable.",
+      "path": "README.md"
+    },
+    {
+      "id": "k3",
+      "title": "K3 positional system",
+      "layer": "Notation and tools",
+      "description": "Develop the K3 notation and supporting package as a distinct research branch.",
+      "path": "README.md"
+    },
+    {
+      "id": "publication",
+      "title": "Research book and site",
+      "layer": "Reader experience",
+      "description": "Browse research material and publications as a coherent corpus.",
+      "path": "README.md"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Project overview",
+      "path": "README.md",
+      "kind": "overview",
+      "note": "Research purpose, corpus structure and proof-integrity rules."
+    },
+    {
+      "label": "Research corpus",
+      "path": "book/README.md",
+      "kind": "corpus",
+      "note": "Canonical reader-facing research material."
+    },
+    {
+      "label": "Documentation",
+      "path": "docs/README.md",
+      "kind": "guide",
+      "note": "Research methods, project conventions and supporting material."
+    }
+  ],
+  "verification": [
+    {
+      "label": "Preview site",
+      "command": "python -m http.server 8080 --directory site",
+      "scope": "Local preview command documented by the repository; this is not a proof check or a test result."
+    }
+  ],
+  "boundaries": [
+    {
+      "title": "Computation is not a proof",
+      "detail": "A finite computation can check a case or support an observation; it does not replace a mathematical proof."
+    },
+    {
+      "title": "Status labels matter",
+      "detail": "Conjectures, estimates, observations and proven results must remain distinguishable."
+    },
+    {
+      "title": "Research context is first-class",
+      "detail": "Claims need visible assumptions, dependencies and counterexamples rather than isolated headline statements."
+    }
+  ],
+  "ecosystem": [
+    {
+      "name": "DAK",
+      "full_name": "Ivan-VHS/DAK",
+      "role": "Kaskad is included in the DAK source portfolio as a separately owned research project."
+    }
+  ]
+}

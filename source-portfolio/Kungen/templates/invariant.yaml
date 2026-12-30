@@ -1,0 +1,24 @@
+id: invariant-[topic]
+title: ""
+statement: ""
+evidence:
+  - slice_id: slice-[topic]-001
+    source_ids:
+      - src-[topic]-01
+limitations:
+  - ""
+practical_application: ""
+ontology_reference: "principle:[canonical-id]"
+verification_status: partially_verified
+independence_rationale: >-
+  Объясните, почему срезы и источники дают независимые, а не повторяющие друг друга
+  основания. Для fully_verified требуется не менее двух различимых срезов.
+reviewers:
+  - reviewer_id: reviewer-[id-a]
+    expertise: ""
+    decision: accepted
+    reviewed_on: YYYY-MM-DD
+  - reviewer_id: reviewer-[id-b]
+    expertise: ""
+    decision: accepted
+    reviewed_on: YYYY-MM-DD

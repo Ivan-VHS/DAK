@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/.architecture/monolith-binding.v1.schema.json",
+  "schema": "ivhs.monolith-binding.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kungen",
+  "standard": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/IVHS_MONOLITHIC_PLATFORM_STANDARD_V1.md",
+    "version": "1.0.0"
+  },
+  "architecture_style": "modular-monolith",
+  "portfolio_role": "Canonical martial-arts education and methodology product with curriculum, technique references, training materials and practice-safety guidance.",
+  "canonical_capabilities": [
+    "curriculum-and-methodology",
+    "technique-library",
+    "learning-material",
+    "practice-safety-guidance",
+    "training-progress-content"
+  ],
+  "forbidden_duplicate_capabilities": [
+    "OS-kernel",
+    "general-compiler",
+    "hardware-measurement",
+    "audio-engine",
+    "repository-merge-policy"
+  ],
+  "module_model": {
+    "composition_root": "Kungen learning/workbench composition root over one canonical methodology and content model.",
+    "layers": [
+      "methodology-and-curriculum",
+      "technique-and-reference-catalogue",
+      "learning-paths-and-practice-guidance",
+      "content-and-brand-adapters",
+      "tests-and-editorial-review"
+    ],
+    "dependency_rule": "acyclic; dependencies point inward; adapters and hosts depend on domain contracts"
+  },
+  "runtime_boundaries": [
+    "Historical facts, traditional terminology and original school methodology remain clearly distinguished.",
+    "Safety guidance must preserve instructor-supervision and environment boundaries.",
+    "Product-local brand identity, content taxonomy and editorial voice remain owned by Kungen."
+  ],
+  "integration_contracts": [
+    {
+      "peer": "Ivan-VHS/DAK",
+      "purpose": "Expose Kungen as a project application through a versioned manifest when a native client exists.",
+      "boundary": "DAK owns desktop/session policy; Kungen owns all curriculum and methodology content."
+    },
+    {
+      "peer": "Ivan-VHS/MEMENTO",
+      "purpose": "Link optional study tasks and reminders to Kungen learning content.",
+      "boundary": "MEMENTO owns task and reminder records; Kungen owns educational content and progression semantics."
+    }
+  ],
+  "migration_gates": [
+    "inventory-files-targets-modules-and-consumers",
+    "assign-one-canonical-owner-per-capability",
+    "publish-versioned-contracts-for-cross-repository-exchange",
+    "validate-acyclic-module-dependency-graph",
+    "run-focused-tests-and-old-new-parity-checks",
+    "verify-clean-build-and-runtime-security-boundaries",
+    "retire-duplicates-only-after-consumer-migration-evidence"
+  ],
+  "status": "governance-binding-added; implementation-inventory-required"
+}

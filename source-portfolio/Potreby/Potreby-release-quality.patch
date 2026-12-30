@@ -1,0 +1,1042 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index ecee3cd..bb8c654 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -2,19 +2,24 @@ name: CI
+ 
+ on:
+   push:
+-    branches: [main, "feat/**", "fix/**", "audit/**"]
++    branches: [main, "feat/**", "fix/**", "audit/**", "codex/**", "quality/**"]
+   pull_request:
+   workflow_dispatch:
+ 
+ permissions:
+   contents: read
+ 
++concurrency:
++  group: potreby-ci-${{ github.workflow }}-${{ github.ref }}
++  cancel-in-progress: true
++
+ jobs:
+   build-test:
+-    name: Linux Debug and Release acceptance
++    name: Linux Debug, Release, game-data and package acceptance
+     runs-on: ubuntu-24.04
++    timeout-minutes: 40
+     steps:
+-      - name: Check out the SHA-256 Git repository
++      - name: Check out the exact SHA-256 Git revision
+         shell: bash
+         env:
+           REPOSITORY: ${{ github.repository }}
+@@ -27,10 +32,11 @@ jobs:
+           git fetch --no-tags origin "${EVENT_REF}"
+           git checkout --detach "${EVENT_SHA}"
+           test "$(git rev-parse --show-object-format)" = "sha256"
++          test "$(git rev-parse HEAD)" = "${EVENT_SHA}"
+ 
+-      - uses: actions/setup-python@v5
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+         with:
+-          python-version: "3.x"
++          python-version: "3.12"
+ 
+       - name: Install native host dependencies
+         run: |
+@@ -41,7 +47,7 @@ jobs:
+         run: cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPOTREBY_BUILD_REFERENCE_CORE=ON -DPOTREBY_BUILD_TOOLS=ON
+ 
+       - name: Build Debug
+-        run: cmake --build build-debug --config Debug --parallel
++        run: cmake --build build-debug --config Debug --parallel 2
+ 
+       - name: Test Debug
+         run: ctest --test-dir build-debug --build-config Debug --output-on-failure
+@@ -50,7 +56,7 @@ jobs:
+         run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DPOTREBY_BUILD_REFERENCE_CORE=ON -DPOTREBY_BUILD_TOOLS=ON
+ 
+       - name: Build Release
+-        run: cmake --build build-release --config Release --parallel
++        run: cmake --build build-release --config Release --parallel 2
+ 
+       - name: Test Release
+         run: ctest --test-dir build-release --build-config Release --output-on-failure
+@@ -71,22 +77,55 @@ jobs:
+       - name: Audit tracked repository content and visible Git history
+         run: python tools/repository_audit.py --check --json-out build-release/repository-audit.json
+ 
+-      - name: Package smoke-tested native game
+-        run: cpack --config build-release/CPackConfig.cmake -G ZIP
++      - name: Run release-preflight failure-path tests
++        run: python -m unittest discover -s tools -p "test_release_preflight.py" -v
++
++      - name: Build, inspect and attest the installable TGZ
++        shell: bash
++        env:
++          SOURCE_REF: ${{ github.ref }}
++          SOURCE_SHA: ${{ github.sha }}
++          REPOSITORY: ${{ github.repository }}
++        run: |
++          set -euo pipefail
++          cmake --build build-release --target package --parallel 2
++          mkdir -p dist
++          install -m 0755 build-release/bin/potreby dist/potreby-linux-x86_64
++          mapfile -t packages < <(find build-release -maxdepth 1 -type f -name 'Potreby-*-Linux-x86_64.tar.gz' -print)
++          if [[ "${#packages[@]}" -ne 1 ]]; then
++            printf 'Expected exactly one Linux x86_64 TGZ, found %s\n' "${#packages[@]}" >&2
++            printf '%s\n' "${packages[@]}" >&2
++            exit 1
++          fi
++          cp "${packages[0]}" dist/
++          python tools/release_preflight.py \
++            --dist-dir dist \
++            --source-ref "${SOURCE_REF}" \
++            --source-sha "${SOURCE_SHA}" \
++            --repository "${REPOSITORY}"
++
++      - name: Upload verified release candidate
++        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
++        with:
++          name: Potreby-ci-release-candidate-${{ github.sha }}
++          path: dist/*
++          if-no-files-found: error
++          retention-days: 30
+ 
+       - name: Upload repository audit report
+-        uses: actions/upload-artifact@v4
++        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         with:
+-          name: potreby-repository-audit
++          name: Potreby-repository-audit-${{ github.sha }}
+           path: build-release/repository-audit.json
+           if-no-files-found: error
+           retention-days: 30
+ 
+   sanitizer:
+-    name: Linux AddressSanitizer and UndefinedBehaviorSanitizer
++    name: Clang Debug with AddressSanitizer and UndefinedBehaviorSanitizer
+     runs-on: ubuntu-24.04
++    timeout-minutes: 40
+     steps:
+-      - name: Check out the SHA-256 Git repository
++      - name: Check out the exact SHA-256 Git revision
+         shell: bash
+         env:
+           REPOSITORY: ${{ github.repository }}
+@@ -99,20 +138,42 @@ jobs:
+           git fetch --no-tags origin "${EVENT_REF}"
+           git checkout --detach "${EVENT_SHA}"
+           test "$(git rev-parse --show-object-format)" = "sha256"
++          test "$(git rev-parse HEAD)" = "${EVENT_SHA}"
+ 
+-      - name: Install native host dependencies
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
++        with:
++          python-version: "3.12"
++
++      - name: Install Clang and native host dependencies
+         run: |
+           sudo apt-get update
+-          sudo apt-get install -y build-essential cmake libx11-dev libpng-dev
++          sudo apt-get install -y clang cmake libx11-dev libpng-dev
+ 
+       - name: Configure instrumented Debug build
+-        run: cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DPOTREBY_BUILD_REFERENCE_CORE=ON -DPOTREBY_BUILD_TOOLS=ON -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
++        run: |
++          cmake -S . -B build-sanitize \
++            -DCMAKE_BUILD_TYPE=Debug \
++            -DCMAKE_CXX_COMPILER=clang++ \
++            -DBUILD_TESTING=ON \
++            -DPOTREBY_BUILD_REFERENCE_CORE=ON \
++            -DPOTREBY_BUILD_TOOLS=ON \
++            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
++            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+ 
+       - name: Build instrumented targets
+-        run: cmake --build build-asan --parallel
++        run: cmake --build build-sanitize --parallel 2
+ 
+-      - name: Run instrumented tests
++      - name: Run sanitizer-backed tests and data contracts
+         env:
+           ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1
+           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+-        run: ctest --test-dir build-asan --output-on-failure
++        run: |
++          ctest --test-dir build-sanitize --output-on-failure
++          python tools/validate_data.py
++          python tools/validate_assets.py \
++            --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \
++            --audio-manifest Manifests/audio-source-library.v1.json \
++            --layer-manifest Manifests/presentation-layers.v1.json \
++            --moveset Manifests/default-moveset.v1.json \
++            --asset-root .
++          python -m unittest discover -s tools -p "test_release_preflight.py" -v
+diff --git a/.github/workflows/reaper-contracts.yml b/.github/workflows/reaper-contracts.yml
+index 51cf7bb..fb35786 100644
+--- a/.github/workflows/reaper-contracts.yml
++++ b/.github/workflows/reaper-contracts.yml
+@@ -16,34 +16,54 @@ permissions:
+   contents: read
+ 
+ jobs:
+-  reaper-reference:
++  reaper-reference-and-vm:
++    name: Validate Potreby .rpr contracts on reference and VM engines
+     runs-on: ubuntu-24.04
++    timeout-minutes: 20
+     steps:
+-      - name: Check out Potreby
+-        uses: actions/checkout@v7
++      - name: Check out Potreby source
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
+ 
+       - name: Check out the pinned Reaper reference runtime
+-        uses: actions/checkout@v7
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+           repository: Ivan-VHS/Reaper
+           ref: 31f988b953bc26476ff14046a2ee24aee13dd3ea
+           path: Reaper
++          persist-credentials: false
+ 
+-      - name: Set up Python
+-        uses: actions/setup-python@v6
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+         with:
+           python-version: "3.12"
++          cache: pip
++          cache-dependency-path: Reaper/pyproject.toml
+ 
+-      - name: Install Reaper reference runtime
+-        run: python -m pip install -e ./Reaper
++      - name: Install pinned Reaper reference runtime
++        run: python -m pip install --disable-pip-version-check -e ./Reaper
+ 
+       - name: Check Potreby Reaper modules and tests
++        shell: bash
+         run: |
+-          python -m reaper --check 02-Current-Source/v0.4.0/reaper/source/potreby_match_bo3.rpr
+-          python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
+-          python -m reaper --check 02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr
++          set -euo pipefail
++          for source in \
++            02-Current-Source/v0.4.0/reaper/source/potreby_match_bo3.rpr \
++            02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr \
++            02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr; do
++            python -m reaper --check "${source}"
++          done
+ 
+-      - name: Run Potreby Reaper acceptance tests
++      - name: Run reference-engine acceptance tests
++        shell: bash
+         run: |
++          set -euo pipefail
+           python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
+           python -m reaper 02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr
++
++      - name: Run VM-engine acceptance tests
++        shell: bash
++        run: |
++          set -euo pipefail
++          python -m reaper --engine vm 02-Current-Source/v0.4.0/reaper/tests/test_potreby_round_8slots_v2.rpr
++          python -m reaper --engine vm 02-Current-Source/v0.4.0/reaper/tests/test_match_bo3.rpr
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index 9523abf..9e65ae2 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -8,54 +8,118 @@ on:
+ permissions:
+   contents: read
+ 
++concurrency:
++  group: potreby-release-${{ github.ref }}
++  cancel-in-progress: false
++
+ jobs:
+   release-package:
++    name: Build, test and attest Linux x86_64 release assets
+     runs-on: ubuntu-24.04
++    timeout-minutes: 40
+     permissions:
+       contents: read
+     steps:
+-      - name: Check out tagged source
+-        uses: actions/checkout@v7
++      - name: Check out the exact release source
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+           ref: ${{ github.ref_name }}
++          fetch-depth: 0
++          persist-credentials: false
++
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
++        with:
++          python-version: "3.12"
+ 
+       - name: Install native dependencies
+         run: |
+           sudo apt-get update
+           sudo apt-get install -y build-essential cmake libx11-dev libpng-dev xvfb
+ 
+-      - name: Configure
+-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
++      - name: Validate source data, assets and release tooling
++        run: |
++          python tools/validate_data.py
++          python tools/validate_assets.py \
++            --sprite-manifest Manifests/sprite-atlas-manifest.v1.json \
++            --audio-manifest Manifests/audio-source-library.v1.json \
++            --layer-manifest Manifests/presentation-layers.v1.json \
++            --moveset Manifests/default-moveset.v1.json \
++            --asset-root .
++          python -m py_compile tools/release_preflight.py tools/test_release_preflight.py
++          python -m unittest discover -s tools -p "test_release_preflight.py" -v
++
++      - name: Configure normalized Release build environment
++        shell: bash
++        run: |
++          set -euo pipefail
++          export TZ=UTC
++          export LC_ALL=C.UTF-8
++          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct "${GITHUB_SHA}")"
++          cmake -S . -B build \
++            -DCMAKE_BUILD_TYPE=Release \
++            -DBUILD_TESTING=ON \
++            -DPOTREBY_BUILD_REFERENCE_CORE=ON \
++            -DPOTREBY_BUILD_TOOLS=ON \
++            -DCMAKE_CXX_FLAGS="-ffile-prefix-map=${GITHUB_WORKSPACE}=."
+ 
+-      - name: Build
+-        run: cmake --build build --parallel
++      - name: Build active game and deterministic reference tools
++        run: cmake --build build --config Release --parallel 2
+ 
+-      - name: Test
+-        run: ctest --test-dir build --output-on-failure
++      - name: Run native, replay and package acceptance tests
++        run: ctest --test-dir build -C Release --output-on-failure
+ 
+-      - name: Smoke-test the X11 game window
++      - name: Smoke-test the interactive X11 window
++        shell: bash
+         run: |
++          set -euo pipefail
+           set +e
+-          timeout 3s xvfb-run -a build/bin/potreby > /tmp/potreby-window.log 2>&1
++          timeout --signal=TERM --kill-after=2s 3s xvfb-run -a build/bin/potreby > /tmp/potreby-window.log 2>&1
+           result=$?
+-          if [ "$result" -ne 124 ]; then
++          set -e
++          if [[ "${result}" -ne 124 ]]; then
+             cat /tmp/potreby-window.log
++            printf 'Expected the game window to remain open until timeout; exit code was %s\n' "${result}" >&2
+             exit 1
+           fi
+-          echo "Potreby opened and kept its X11 window alive for three seconds."
++          if grep -Eiq 'segmentation fault|fatal error|X Error' /tmp/potreby-window.log; then
++            cat /tmp/potreby-window.log
++            exit 1
++          fi
++          echo "Potreby created and kept its X11 window alive for the smoke-test interval."
+ 
+-      - name: Package
+-        run: cmake --build build --target package
++      - name: Build the installable CPack TGZ
++        run: cmake --build build --target package --parallel 2
+ 
+-      - name: Stage outputs and checksums
++      - name: Stage, verify and describe release assets
++        shell: bash
++        env:
++          SOURCE_REF: ${{ github.ref }}
++          SOURCE_SHA: ${{ github.sha }}
++          REPOSITORY: ${{ github.repository }}
+         run: |
++          set -euo pipefail
++          test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"
+           mkdir -p dist
+           install -m 0755 build/bin/potreby dist/potreby-linux-x86_64
+-          cp build/Potreby-0.4.0-Linux-x86_64.tar.gz dist/
+-          (cd dist && sha256sum potreby-linux-x86_64 Potreby-0.4.0-Linux-x86_64.tar.gz > SHA256SUMS)
++          mapfile -t packages < <(find build -maxdepth 1 -type f -name 'Potreby-*-Linux-x86_64.tar.gz' -print)
++          if [[ "${#packages[@]}" -ne 1 ]]; then
++            printf 'Expected exactly one Linux x86_64 TGZ, found %s\n' "${#packages[@]}" >&2
++            printf '%s\n' "${packages[@]}" >&2
++            exit 1
++          fi
++          cp "${packages[0]}" dist/
++          python tools/release_preflight.py \
++            --dist-dir dist \
++            --source-ref "${SOURCE_REF}" \
++            --source-sha "${SOURCE_SHA}" \
++            --repository "${REPOSITORY}"
++          echo '--- SHA256SUMS ---'
++          cat dist/SHA256SUMS
++          echo '--- Release manifest ---'
++          cat dist/POTREBY-RELEASE-MANIFEST.json
+ 
+-      - name: Upload release candidate
+-        uses: actions/upload-artifact@v4
++      - name: Upload verified release candidate
++        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         with:
+           name: Potreby-release-linux-x86_64-${{ github.ref_name }}
+           path: dist/*
+@@ -71,13 +135,13 @@ jobs:
+       contents: write
+     steps:
+       - name: Download verified release assets
+-        uses: actions/download-artifact@v8
++        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+         with:
+           name: Potreby-release-linux-x86_64-${{ github.ref_name }}
+           path: release-assets
+ 
+-      - name: Publish release and attach binaries
+-        uses: softprops/action-gh-release@v2
++      - name: Publish release and attach verified assets
++        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+         with:
+           tag_name: ${{ github.ref_name }}
+           name: Potreby ${{ github.ref_name }}
+diff --git a/APPLY.md b/APPLY.md
+new file mode 100644
+index 0000000..f40d9aa
+--- /dev/null
++++ b/APPLY.md
+@@ -0,0 +1,25 @@
++# Potreby release-quality patch
++
++This change set is based on the public `main` snapshot observed at commit:
++
++`bd158cff0e75101ae4c004e0f7a8fa1f6275970fbb429445d95f65b945641752`
++
++Apply from the Potreby repository root:
++
++```sh
++git apply --check Potreby-release-quality.patch
++git apply Potreby-release-quality.patch
++```
++
++The patch adds the release-preflight tool and tests, connects that test suite to CTest, expands CI to package and verify the actual TGZ, adds a Clang ASan/UBSan build, verifies release source identity before publishing, validates Reaper contracts on both the reference and VM engines, and adds release/cross-repository calibration documentation.
++
++The release preflight is intentionally read-only: it does not extract or execute the archive. The only supported payload is the native x86_64 executable, README and Apache-2.0 license. Archival artwork and audio-production modules remain outside the product package.
++
++## Local verification performed
++
++- `python3 -m py_compile tools/release_preflight.py tools/test_release_preflight.py` — passed.
++- `python3 -m unittest -v` in `tools/` — 11 tests passed.
++- YAML parse of all three workflow files — passed.
++- Root CMake configured in an isolated syntax-check project and its `potreby.release-preflight` CTest passed.
++
++The full game build, X11 smoke test, and Reaper reference/VM jobs still require the complete Potreby checkout and a GitHub Actions runner. They have not been represented as locally passing.
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 660108a..039f692 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -84,6 +84,18 @@ if(POTREBY_BUILD_REFERENCE_CORE)
+     endif()
+ endif()
+ 
++# The release preflight uses only the Python standard library. Keep it in CTest
++# so local, CI and release builds exercise the same archive contract.
++if(BUILD_TESTING)
++    find_package(Python3 COMPONENTS Interpreter QUIET)
++    if(Python3_Interpreter_FOUND)
++        add_test(
++            NAME potreby.release-preflight
++            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/test_release_preflight.py"
++        )
++    endif()
++endif()
++
+ # CPack installs only the active native game; reference tools stay development-only.
+ set(CPACK_PACKAGE_NAME "Potreby")
+ set(CPACK_PACKAGE_VENDOR "Ivan-VHS")
+diff --git a/README.md b/README.md
+index 6c92a04..6dd1c20 100644
+--- a/README.md
++++ b/README.md
+@@ -87,7 +87,7 @@ The title screen lists the four modes. In fighter select, Player 1 uses the arro
+ 
+ ## Release package and installation
+ 
+-The tagged release workflow compiles and tests the Linux x86_64 executable, creates a TGZ installation package, generates SHA-256 checksums, and attaches the executable, package and checksum file to the GitHub Release after the checks pass. The TGZ contains the executable, this README and the Apache-2.0 license.
++The tagged release workflow compiles and tests the Linux x86_64 executable, validates the finished TGZ payload, and attaches the executable, package, SHA-256 checksums and a source-bound `POTREBY-RELEASE-MANIFEST.json` to the GitHub Release only after all checks pass. The manifest records the exact source revision, target platform and artifact digests; the installer continues to verify the TGZ against `SHA256SUMS`. The TGZ contains the executable, this README and the Apache-2.0 license.
+ 
+ The portable package excludes the historical portrait atlas until its redistribution rights have been verified per asset. A source checkout can load the local atlas; the binary package uses a built-in monogram fallback and does not require archived artwork.
+ 
+diff --git a/docs/CROSS_REPO_CALIBRATION.md b/docs/CROSS_REPO_CALIBRATION.md
+new file mode 100644
+index 0000000..3dcdfac
+--- /dev/null
++++ b/docs/CROSS_REPO_CALIBRATION.md
+@@ -0,0 +1,42 @@
++# Potreby cross-repository calibration
++
++**Target:** `Ivan-VHS/Potreby`
++**Baseline:** Potreby 0.4.0, C++20/X11 host, Reaper `.rpr` canonical simulation contracts
++**Purpose:** reuse verified engineering capabilities across the installed project portfolio without importing foreign runtime ownership or making unverified integration claims.
++
++## Calibration rule
++
++Potreby remains one product with one active default CMake target. Foreign repositories contribute versioned contracts, tests, packaging patterns and reviewed reference material; they do not become implicit runtime dependencies. Every borrowed implementation must pass an ABI, license, source-revision and ownership review before it can be linked. A source file or adapter existing in a repository is not evidence that its runtime integration passed.
++
++## Repository and module matrix
++
++| Repository | Audited module surfaces | Potreby application | Boundary / evidence |
++|---|---|---|---|
++| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | `memory`, `division`, `locale-tag`, `qcs`, `atomic-quantum`, `trace`, `budget`, `self-product`, `architecture-atlas`, foundation/processor/compute/measurement/flow/evolution groups, `ffi`, `presentation`, `core`, `k3`, `vhs-language-host`, `vhs-ir-verifier`, `json-output`; 512 backend operation records are explicitly candidates, not shipped APIs | Reuse the engineering patterns of bounded memory views, overflow-aware arithmetic, validated data parsing, seeded deterministic helpers and read-only architecture metadata for future combat-data/replay tooling. Keep all new code scoped to Potreby's own C++/Reaper boundaries. | The module graph reports a staged module map with CI pending; the 512-item backend catalogue explicitly says entries are candidates, not implemented capabilities. Pytyliki's `offline-audio-dsp` module is out of scope and is not imported into Potreby. |
++| [Reaper](https://github.com/Ivan-VHS/Reaper) | `reaper_typed_ir`, `reaper_typed_ir_backend`, `reaper_division`, `reaper_locale_tag`, `reaper_capability_suite`, `reaper_hardware`, `reaper_system_features`, `reaper_evolution`, `reaper_lineage`, `reaper_architecture`, `reaper_snapshot_audit`; object groups for frontend, IR, language services and architecture services | Keep `.rpr` as the canonical combat-contract language; validate syntax and run Potreby acceptance programs on both the reference engine and VM. Keep fixed-step simulation and replay/checksum semantics deterministic. | Potreby does not link Reaper native internals into its C++ host. The pinned reference runtime in `reaper-contracts.yml` is the execution boundary. The upstream native boundary explicitly forbids leaf-to-aggregate and parser-to-VM-internal dependencies. |
++| [DAK](https://github.com/Ivan-VHS/DAK) | `boot`, `native-kernel`, `system-policy`, `desktop-applications`, `compatibility`, `contract-evidence`; Potreby-specific visual profile schema, C17 visual contract, Reaper policy and preview tests | Treat the host adapter as a versioned external integration. Keep Potreby visual policy, profile schemas and C ABI contracts testable independently. Reuse the upstream combination of schema checks, Reaper reference/VM checks and sanitizer-backed C tests as the host-integration acceptance model. | Do not include kernel internals in the game build. The `03-DAK-Integration/` headers and schemas remain adapters until matching host headers, ABI compatibility, positive/negative tests and real host runtime evidence are available. |
++| [Kaskad](https://github.com/Ivan-VHS/Kaskad) | `foundation-book`, `claim-ledger`, `proof-desk`, `finite-lab`, `counterexample-atlas`, `review-frontier`; build/test policy requires clean builds, focused tests, contract conformance and failure-path tests | Apply exact source identity, traceable release claims, explicit failure-path tests and reproducible candidate metadata. Use finite test vectors/counterexamples when calibrating combat rules and balance hypotheses. | Kaskad's own module inventory marks several areas partial and distinguishes computation from proof. Potreby must not turn a simulated balance result into a mathematical proof or copy unrelated K3 runtime code. |
++| [SAM](https://github.com/Ivan-VHS/SAM) | `intake`, `merge-gate`, `change-graph`, `queue-planner`, `github-actuator`, `decision-receipt-conformance` | Bind every CI/release decision to the exact PR or release SHA; treat missing, stale or ambiguous check evidence as a blocker; keep package evidence immutable and auditable. | No SAM control-plane code is linked into the game. Merge/queue automation is an external repository operation, not a Potreby runtime feature. |
++| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | `pytyliki-compat-dsp`, `stochastic-router`, `generator-value-types`, `audio-evidence`, `core`, `qt-presentation`, `occasion-planner`, `atomic-quantum`, `careguard`, `audio-telemetry` | Portfolio inventory only; retain the separation between offline evidence, presentation and runtime modules as a design reference. | Potreby's canonical `project.json` explicitly disables audio-production modules and runtime audio. No DSP, audio routing, stems, audio telemetry or sound-generation module is imported into the Potreby product. |
++| [OPlague](https://github.com/Ivan-VHS/OPlague) | `package-inspection`, `device-inventory`, `desktop-composition`, `launcher-compatibility`, `local-first-store`, `plugin-management`, `reports-and-analysis`, `architecture-profiles`, `device-graph` | Adopt the read-only package-inspection principle: bound the archive contract, inspect metadata and hashes, reject traversal/links/special files, never execute or extract a candidate during preflight. | Potreby's `release_preflight.py` inspects TGZ entries through `tarfile` streams and checks the executable bytes without extracting the archive. It does not import OPlague or enumerate host devices. |
++| [Kungen](https://github.com/Ivan-VHS/Kungen) | `kihon-technique-atlas`, `kata-library`, `bunkai-study`, `renkei-grammar`, `ido-ukemi-partner-safety`, `practice-shinsa-governance` | Use structured technique records, prerequisites, combinations and counterplay as a reference for original move documentation, Training Lab progression and explicit safety language. | Kungen's inventory labels these knowledge areas partial. No text, technique corpus, artwork or runtime code is copied as final Potreby canon; each game mechanic still needs original authorship and tests. |
++
++## Resulting Potreby engineering gates
++
++1. **One build authority.** Root `CMakeLists.txt` remains authoritative for the active target and CPack. CI passes the real `BUILD_TESTING` option; no extra hidden build target is inferred from archive folders.
++2. **Two compiler-quality paths.** GCC Release produces the shipping candidate. Clang Debug with AddressSanitizer and UndefinedBehaviorSanitizer exercises the same CTest suite as an independent fault-finding path.
++3. **One release version.** The root CMake version determines the TGZ name. A `vX.Y.Z` tag that differs from that version is rejected before upload.
++4. **Exact source provenance.** The release manifest records repository, ref and full commit SHA. CI verifies that the checked-out Git SHA equals the event SHA.
++5. **Package allowlist.** The only supported Linux x86_64 TGZ payload is `bin/potreby`, `share/doc/potreby/README.md` and `share/doc/potreby/LICENSE`. Archival art remains excluded until per-asset rights are verified.
++6. **Integrity parity.** The executable staged beside the archive must be an x86_64 ELF and byte-identical to `bin/potreby` inside the archive. Both staged release assets must have matching SHA-256 entries.
++7. **No claim by implication.** Passing native CTest does not certify DAK host integration, Reaper VM acceptance, final artwork, online PvP or unsupported platforms. Those claims require their own explicit gates and evidence.
++8. **Fail closed.** Missing payload files, extra payloads, duplicate paths, unsafe paths, non-regular archive entries, version drift, malformed source IDs or checksum mismatches stop publication.
++
++## Ownership and next integration steps
++
++- Keep `02-Current-Source/v0.4.0/` as the source snapshot represented by the active game build.
++- Keep combat semantics in Reaper source and validate it through the pinned runtime contract workflow; do not move semantic rules into X11 presentation code.
++- Keep DAK integration under `03-DAK-Integration/` until the matching host ABI and visual-contract acceptance suite can run against the exact target revision.
++- Keep root replay research separate from the tactical host until persistent format/version compatibility is implemented and exercised end-to-end.
++- Keep unlicensed or uncertain artwork outside release packages even when present in Git history.
++- Keep this matrix evidence-oriented: update the source module IDs and integration status when an upstream boundary changes; do not copy an upstream module list into a false claim of completed integration.
+diff --git a/docs/RELEASE_CHECKLIST.md b/docs/RELEASE_CHECKLIST.md
+index d9355f4..6431659 100644
+--- a/docs/RELEASE_CHECKLIST.md
++++ b/docs/RELEASE_CHECKLIST.md
+@@ -1,21 +1,35 @@
+ # Potreby Linux/X11 release and installation checklist
+ 
+-- [ ] Version and release notes are approved.
+-- [ ] Code and dependency license notices are included in the package.
+-- [ ] Every bundled media asset has verified redistribution rights; until then the portrait atlas and archival media stay out of the package.
+-- [ ] Clean Linux x86_64 configure/build succeeds from the repository root.
+-- [ ] Native CTest checks pass, including fighter catalog, routes and combat mechanics.
+-- [ ] `potreby --help`, `--version` and `--self-test` pass without an X11 display.
+-- [ ] Interactive game window starts in an X11 session.
+-- [ ] CPack TGZ contains the executable, README and Apache License 2.0.
+-- [ ] GitHub Actions uploads the executable, installable TGZ and SHA256SUMS only after tests pass.
+-- [ ] The release notes state the Linux/X11 platform boundary and do not claim DAK desktop certification, Windows/macOS, online PvP, rollback or final sprite animation without separate verification.
+-- [ ] DAK desktop integration is tested in the matching DAK source/runtime before a DAK-specific release is claimed.
++## Source and build identity
++
++- [ ] The `vX.Y.Z` release tag matches the root CMake project version exactly.
++- [ ] The release manifest records the repository, exact source ref and full source commit SHA.
++- [ ] A clean Linux x86_64 GCC Debug build succeeds and runs the complete CTest suite.
++- [ ] A clean Linux x86_64 GCC Release build succeeds and runs the complete CTest suite.
++- [ ] Clang Debug builds and runs CTest under AddressSanitizer and UndefinedBehaviorSanitizer.
++- [ ] CTest covers the active native game, deterministic reference combat/runtime/replay, tournament smoke and release-preflight tests.
++- [ ] `python tools/validate_data.py` and `python tools/validate_assets.py` pass.
++- [ ] The repository audit and its regression tests pass.
++- [ ] Reaper acceptance tests pass on the pinned reference engine and VM engine when Reaper source changes.
++
++## Package and publication
++
++- [ ] Every bundled media asset has verified redistribution rights; the portrait atlas and archival media stay out of the package until then.
++- [ ] The X11 game window starts and remains alive for the Xvfb smoke-test interval.
++- [ ] CPack TGZ contains only `bin/potreby`, `share/doc/potreby/README.md` and `share/doc/potreby/LICENSE` under the expected versioned package root.
++- [ ] The staged executable is a 64-bit x86_64 ELF and is byte-identical to `bin/potreby` inside the TGZ.
++- [ ] Release preflight rejects path traversal, duplicate paths, links, special files, oversized inputs and unapproved payloads without extracting or executing the archive.
++- [ ] `SHA256SUMS` contains exactly the staged executable and TGZ, and both digests verify.
++- [ ] `POTREBY-RELEASE-MANIFEST.json` records source identity, platform, artifact sizes and SHA-256 values.
++- [ ] GitHub Actions uploads the executable, installable TGZ, checksums and manifest only after all gates pass.
++- [ ] Release actions are pinned to reviewed immutable commit references.
++- [ ] Release notes retain the Linux/X11 platform boundary and make no unsupported claims about DAK host certification, Windows/macOS, online PvP, rollback or final sprite animation.
++- [ ] DAK host integration is tested against matching headers/runtime and an explicit ABI before any host-specific certification claim.
+ 
+ ## Installation acceptance
+ 
+-- [ ] A tagged GitHub Release contains `Potreby-<version>-Linux-x86_64.tar.gz` and a matching `SHA256SUMS` entry.
++- [ ] A tagged GitHub Release contains `Potreby-<version>-Linux-x86_64.tar.gz`, `SHA256SUMS` and `POTREBY-RELEASE-MANIFEST.json`.
+ - [ ] On a clean Linux x86_64 host, `python3 tools/install_potreby.py --release <tag>` downloads and verifies the published package without compiling source.
+-- [ ] The installed application is placed under `~/.local/opt/potreby/<tag>/` and the launcher is available as `~/.local/bin/potreby`.
+-- [ ] `~/.local/bin/potreby --version` and `~/.local/bin/potreby --self-test` pass after installation.
+-- [ ] Missing or invalid release assets and checksum mismatches stop installation without leaving a partial destination.
++- [ ] Installed files land under `~/.local/opt/potreby/<tag>/`; the launcher is available as `~/.local/bin/potreby`.
++- [ ] The installed executable passes `--version` and `--self-test`.
++- [ ] Missing release assets, checksum mismatches and unsafe archive entries fail closed without leaving a partial installation.
+diff --git a/tools/release_preflight.py b/tools/release_preflight.py
+new file mode 100644
+index 0000000..93f457d
+--- /dev/null
++++ b/tools/release_preflight.py
+@@ -0,0 +1,271 @@
++#!/usr/bin/env python3
++"""Validate and describe a Potreby Linux x86_64 release without extracting it."""
++
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import re
++import sys
++import tarfile
++from pathlib import Path, PurePosixPath
++from typing import Any
++
++
++class ReleaseCheckError(RuntimeError):
++    """Raised when a release candidate violates the published package contract."""
++
++
++MAX_ARCHIVE_BYTES = 512 * 1024 * 1024
++MAX_ARCHIVE_MEMBERS = 32
++MAX_BINARY_BYTES = 256 * 1024 * 1024
++MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
++
++REQUIRED_ARCHIVE_FILES = {
++    ("bin", "potreby"),
++    ("share", "doc", "potreby", "README.md"),
++    ("share", "doc", "potreby", "LICENSE"),
++}
++ALLOWED_ARCHIVE_DIRS = {
++    path[:depth]
++    for file_path in REQUIRED_ARCHIVE_FILES
++    for depth in range(1, len(file_path))
++    for path in (file_path,)
++}
++
++
++def require(condition: bool, message: str) -> None:
++    if not condition:
++        raise ReleaseCheckError(message)
++
++
++def read_project_version(repository_root: Path) -> str:
++    cmake = repository_root / "CMakeLists.txt"
++    require(cmake.is_file(), "root CMakeLists.txt is missing")
++    content = cmake.read_text(encoding="utf-8")
++    match = re.search(
++        r"(?m)^\s*project\(\s*Potreby\s+VERSION\s+(\d+\.\d+\.\d+)\b",
++        content,
++    )
++    require(match is not None, "root CMake project version is missing or malformed")
++    return match.group(1)
++
++
++def inspect_elf64_x86_64(payload: bytes, label: str) -> None:
++    require(len(payload) >= 20, f"{label}: ELF header is truncated")
++    require(payload[:4] == b"\x7fELF", f"{label}: executable is not an ELF file")
++    require(payload[4] == 2, f"{label}: expected a 64-bit ELF executable")
++    require(payload[5] in (1, 2), f"{label}: unsupported ELF byte order")
++    byte_order = "little" if payload[5] == 1 else "big"
++    file_type = int.from_bytes(payload[16:18], byte_order)
++    machine = int.from_bytes(payload[18:20], byte_order)
++    require(file_type in (2, 3), f"{label}: expected an executable or PIE ELF object")
++    require(machine == 62, f"{label}: expected x86_64 ELF machine type (62), got {machine}")
++
++
++def safe_archive_parts(name: str) -> tuple[str, ...]:
++    require("\\" not in name, f"archive path uses a platform separator: {name!r}")
++    require("\x00" not in name, "archive path contains a NUL byte")
++    require(not any(ord(char) < 32 for char in name), f"archive path contains a control character: {name!r}")
++    trimmed = name[:-1] if name.endswith("/") else name
++    require(bool(trimmed), "archive contains an empty path")
++    require(not trimmed.startswith("/"), f"archive contains an absolute path: {name!r}")
++    raw_parts = trimmed.split("/")
++    require(
++        all(part not in ("", ".", "..") for part in raw_parts),
++        f"archive contains an unsafe path: {name!r}",
++    )
++    parts = PurePosixPath(trimmed).parts
++    require(bool(parts), f"archive contains an invalid path: {name!r}")
++    return tuple(parts)
++
++
++def inspect_package_archive(archive_path: Path, version: str, binary_payload: bytes) -> None:
++    require(archive_path.stat().st_size <= MAX_ARCHIVE_BYTES, "TGZ exceeds the 512 MiB compressed-size limit")
++    require(len(binary_payload) <= MAX_BINARY_BYTES, "staged executable exceeds the 256 MiB size limit")
++    expected_root = f"Potreby-{version}-Linux-x86_64"
++    found: dict[tuple[str, ...], bytes] = {}
++
++    try:
++        archive = tarfile.open(archive_path, mode="r:gz")
++    except (OSError, tarfile.TarError) as error:
++        raise ReleaseCheckError(f"cannot read TGZ package: {error}") from error
++
++    seen_entries: set[tuple[str, ...]] = set()
++    member_count = 0
++    with archive:
++        for member in archive:
++            member_count += 1
++            require(member_count <= MAX_ARCHIVE_MEMBERS, f"release archive contains too many entries: more than {MAX_ARCHIVE_MEMBERS}")
++            parts = safe_archive_parts(member.name)
++            require(parts not in seen_entries, f"duplicate archive path: {member.name!r}")
++            seen_entries.add(parts)
++            require(parts[0] == expected_root, f"unexpected package root: {member.name!r}")
++            relative = parts[1:]
++
++            if member.isdir():
++                if not relative:
++                    continue
++                require(
++                    relative in ALLOWED_ARCHIVE_DIRS,
++                    f"unexpected directory in release archive: {member.name!r}",
++                )
++                continue
++
++            require(member.isfile(), f"non-regular archive entry is forbidden: {member.name!r}")
++            require(relative in REQUIRED_ARCHIVE_FILES, f"unexpected release payload: {member.name!r}")
++            require(relative not in found, f"duplicate archive entry: {member.name!r}")
++            size_limit = MAX_BINARY_BYTES if relative == ("bin", "potreby") else MAX_DOCUMENT_BYTES
++            require(member.size <= size_limit, f"archive member exceeds its size limit: {member.name!r}")
++            if relative == ("bin", "potreby"):
++                require(member.mode & 0o111, "packaged bin/potreby is not executable")
++
++            stream = archive.extractfile(member)
++            require(stream is not None, f"cannot read archive member: {member.name!r}")
++            with stream:
++                payload = stream.read()
++            require(member.size == len(payload), f"archive member size mismatch: {member.name!r}")
++            require(bool(payload), f"empty release payload: {member.name!r}")
++            found[relative] = payload
++
++    missing = REQUIRED_ARCHIVE_FILES - set(found)
++    require(not missing, f"release archive is missing required files: {sorted(missing)}")
++    require(found[("bin", "potreby")] == binary_payload, "TGZ executable differs from the staged executable")
++    inspect_elf64_x86_64(found[("bin", "potreby")], "TGZ bin/potreby")
++
++
++def sha256_file(path: Path) -> str:
++    digest = hashlib.sha256()
++    with path.open("rb") as stream:
++        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
++def atomic_write(path: Path, content: str) -> None:
++    temporary = path.with_name(path.name + ".tmp")
++    temporary.write_text(content, encoding="utf-8", newline="\n")
++    temporary.replace(path)
++
++
++def prepare_release(
++    repository_root: Path,
++    dist_dir: Path,
++    source_ref: str,
++    source_sha: str,
++    repository: str,
++) -> dict[str, Any]:
++    version = read_project_version(repository_root)
++    require(bool(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", source_sha)), "source SHA must be a full Git object ID")
++    require(bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)), "repository must be owner/name")
++    require(bool(source_ref.strip()), "source ref must not be empty")
++    require(not any(char.isspace() for char in source_ref), "source ref must not contain whitespace")
++
++    if source_ref.startswith("refs/tags/"):
++        tag = source_ref.rsplit("/", 1)[-1]
++        require(tag == f"v{version}", f"release tag {tag!r} does not match CMake version v{version}")
++
++    require(dist_dir.is_dir(), f"distribution directory is missing: {dist_dir}")
++    binary_path = dist_dir / "potreby-linux-x86_64"
++    archive_path = dist_dir / f"Potreby-{version}-Linux-x86_64.tar.gz"
++    for path in (binary_path, archive_path):
++        require(path.is_file() and not path.is_symlink(), f"required release asset is missing or unsafe: {path.name}")
++        require(path.stat().st_size > 0, f"release asset is empty: {path.name}")
++
++    binary_payload = binary_path.read_bytes()
++    inspect_elf64_x86_64(binary_payload, binary_path.name)
++    inspect_package_archive(archive_path, version, binary_payload)
++
++    expected_initial = {binary_path.name, archive_path.name}
++    actual_initial = {path.name for path in dist_dir.iterdir()}
++    require(actual_initial == expected_initial, f"dist must contain only staged executable and TGZ before metadata generation; found {sorted(actual_initial)}")
++
++    artifact_paths = sorted((binary_path, archive_path), key=lambda path: path.name)
++    artifacts = [
++        {
++            "name": path.name,
++            "kind": "executable" if path == binary_path else "archive",
++            "size_bytes": path.stat().st_size,
++            "sha256": sha256_file(path),
++        }
++        for path in artifact_paths
++    ]
++
++    checksum_content = "".join(f"{item['sha256']}  {item['name']}\n" for item in artifacts)
++    atomic_write(dist_dir / "SHA256SUMS", checksum_content)
++
++    manifest: dict[str, Any] = {
++        "schema": "potreby.release-manifest.v1",
++        "schema_version": 1,
++        "product": "Potreby",
++        "version": version,
++        "source": {
++            "repository": repository,
++            "ref": source_ref,
++            "commit": source_sha,
++        },
++        "platform": {
++            "id": "linux-x86_64",
++            "os": "linux",
++            "architecture": "x86_64",
++        },
++        "package_policy": {
++            "archive_format": "tar.gz",
++            "payload_allowlist": [
++                "bin/potreby",
++                "share/doc/potreby/README.md",
++                "share/doc/potreby/LICENSE",
++            ],
++            "unverified_archival_assets_included": False,
++        },
++        "artifacts": artifacts,
++    }
++    atomic_write(
++        dist_dir / "POTREBY-RELEASE-MANIFEST.json",
++        json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
++    )
++
++    # Re-read the generated checksum file instead of trusting the in-memory values.
++    checksum_lines = (dist_dir / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
++    require(len(checksum_lines) == 2, "SHA256SUMS must contain exactly two artifact entries")
++    for line, item in zip(checksum_lines, artifacts, strict=True):
++        require(line == f"{item['sha256']}  {item['name']}", f"SHA256SUMS entry is not canonical for {item['name']}")
++        require(sha256_file(dist_dir / item["name"]) == item["sha256"], f"checksum verification failed for {item['name']}")
++
++    written_manifest = json.loads((dist_dir / "POTREBY-RELEASE-MANIFEST.json").read_text(encoding="utf-8"))
++    require(written_manifest == manifest, "release manifest read-back differs from generated metadata")
++    return manifest
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--dist-dir", type=Path, required=True, help="directory containing the staged Linux x86_64 release assets")
++    parser.add_argument("--source-ref", required=True, help="exact Git ref that produced the candidate")
++    parser.add_argument("--source-sha", required=True, help="full source commit SHA")
++    parser.add_argument("--repository", default="Ivan-VHS/Potreby", help="GitHub repository in owner/name form")
++    parser.add_argument("--repository-root", type=Path, default=Path(__file__).resolve().parents[1])
++    args = parser.parse_args()
++
++    try:
++        manifest = prepare_release(
++            repository_root=args.repository_root.resolve(),
++            dist_dir=args.dist_dir.resolve(),
++            source_ref=args.source_ref,
++            source_sha=args.source_sha,
++            repository=args.repository,
++        )
++    except (OSError, UnicodeError, json.JSONDecodeError, ReleaseCheckError) as error:
++        print(f"POTREBY_RELEASE_PREFLIGHT:FAIL: {error}", file=sys.stderr)
++        return 1
++
++    print(
++        "POTREBY_RELEASE_PREFLIGHT:PASS "
++        f"version={manifest['version']} platform={manifest['platform']['id']} "
++        f"artifacts={len(manifest['artifacts'])} source={manifest['source']['commit']}"
++    )
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/tools/test_release_preflight.py b/tools/test_release_preflight.py
+new file mode 100644
+index 0000000..f5e43e7
+--- /dev/null
++++ b/tools/test_release_preflight.py
+@@ -0,0 +1,184 @@
++#!/usr/bin/env python3
++"""Focused regression tests for Potreby release package validation."""
++
++from __future__ import annotations
++
++import io
++import struct
++import tarfile
++import tempfile
++import unittest
++from pathlib import Path
++
++from release_preflight import (
++    ReleaseCheckError,
++    inspect_elf64_x86_64,
++    inspect_package_archive,
++    prepare_release,
++    safe_archive_parts,
++)
++
++
++def fake_elf64_x86_64() -> bytes:
++    header = bytearray(64)
++    header[:4] = b"\x7fELF"
++    header[4] = 2  # ELFCLASS64
++    header[5] = 1  # little-endian
++    header[6] = 1  # ELF version
++    struct.pack_into("<H", header, 16, 2)  # ET_EXEC
++    struct.pack_into("<H", header, 18, 62)  # EM_X86_64
++    return bytes(header)
++
++
++def add_file(archive: tarfile.TarFile, name: str, payload: bytes, mode: int = 0o644) -> None:
++    info = tarfile.TarInfo(name)
++    info.size = len(payload)
++    info.mode = mode
++    archive.addfile(info, io.BytesIO(payload))
++
++
++def add_dir(archive: tarfile.TarFile, name: str) -> None:
++    info = tarfile.TarInfo(name.rstrip("/") + "/")
++    info.type = tarfile.DIRTYPE
++    info.mode = 0o755
++    archive.addfile(info)
++
++
++class ReleasePreflightTests(unittest.TestCase):
++    def test_accepts_x86_64_elf_header(self) -> None:
++        inspect_elf64_x86_64(fake_elf64_x86_64(), "fixture")
++
++    def test_rejects_non_x86_64_elf(self) -> None:
++        payload = bytearray(fake_elf64_x86_64())
++        struct.pack_into("<H", payload, 18, 183)  # AArch64
++        with self.assertRaises(ReleaseCheckError):
++            inspect_elf64_x86_64(bytes(payload), "fixture")
++
++    def test_rejects_path_traversal(self) -> None:
++        with self.assertRaises(ReleaseCheckError):
++            safe_archive_parts("Potreby-0.4.0/../escape")
++
++    def test_rejects_absolute_archive_path(self) -> None:
++        with self.assertRaises(ReleaseCheckError):
++            safe_archive_parts("/tmp/potreby")
++
++    def test_rejects_control_character_in_archive_path(self) -> None:
++        with self.assertRaises(ReleaseCheckError):
++            safe_archive_parts("Potreby-0.4.0/bin/evil\x00name")
++
++    def test_accepts_exact_portable_package_payload(self) -> None:
++        binary = fake_elf64_x86_64()
++        with tempfile.TemporaryDirectory() as temporary:
++            archive_path = Path(temporary) / "package.tar.gz"
++            prefix = "Potreby-0.4.0-Linux-x86_64"
++            with tarfile.open(archive_path, "w:gz") as archive:
++                add_dir(archive, prefix)
++                add_dir(archive, f"{prefix}/bin")
++                add_dir(archive, f"{prefix}/share")
++                add_dir(archive, f"{prefix}/share/doc")
++                add_dir(archive, f"{prefix}/share/doc/potreby")
++                add_file(archive, f"{prefix}/bin/potreby", binary, 0o755)
++                add_file(archive, f"{prefix}/share/doc/potreby/README.md", b"Potreby release\n")
++                add_file(archive, f"{prefix}/share/doc/potreby/LICENSE", b"Apache License 2.0\n")
++            inspect_package_archive(archive_path, "0.4.0", binary)
++
++    def test_rejects_unapproved_asset_payload(self) -> None:
++        binary = fake_elf64_x86_64()
++        with tempfile.TemporaryDirectory() as temporary:
++            archive_path = Path(temporary) / "package.tar.gz"
++            prefix = "Potreby-0.4.0-Linux-x86_64"
++            with tarfile.open(archive_path, "w:gz") as archive:
++                add_file(archive, f"{prefix}/bin/potreby", binary, 0o755)
++                add_file(archive, f"{prefix}/share/doc/potreby/README.md", b"README\n")
++                add_file(archive, f"{prefix}/share/doc/potreby/LICENSE", b"LICENSE\n")
++                add_file(archive, f"{prefix}/assets/portrait.png", b"not licensed")
++            with self.assertRaises(ReleaseCheckError):
++                inspect_package_archive(archive_path, "0.4.0", binary)
++
++    def test_rejects_archive_binary_mismatch(self) -> None:
++        binary = fake_elf64_x86_64()
++        different_binary = fake_elf64_x86_64() + b"different"
++        with tempfile.TemporaryDirectory() as temporary:
++            archive_path = Path(temporary) / "package.tar.gz"
++            prefix = "Potreby-0.4.0-Linux-x86_64"
++            with tarfile.open(archive_path, "w:gz") as archive:
++                add_file(archive, f"{prefix}/bin/potreby", different_binary, 0o755)
++                add_file(archive, f"{prefix}/share/doc/potreby/README.md", b"README\n")
++                add_file(archive, f"{prefix}/share/doc/potreby/LICENSE", b"LICENSE\n")
++            with self.assertRaises(ReleaseCheckError):
++                inspect_package_archive(archive_path, "0.4.0", binary)
++
++    def test_rejects_symbolic_link_archive_entry(self) -> None:
++        binary = fake_elf64_x86_64()
++        with tempfile.TemporaryDirectory() as temporary:
++            archive_path = Path(temporary) / "package.tar.gz"
++            prefix = "Potreby-0.4.0-Linux-x86_64"
++            with tarfile.open(archive_path, "w:gz") as archive:
++                link = tarfile.TarInfo(f"{prefix}/bin/potreby")
++                link.type = tarfile.SYMTYPE
++                link.linkname = "../../tmp/potreby"
++                archive.addfile(link)
++                add_file(archive, f"{prefix}/share/doc/potreby/README.md", b"README\n")
++                add_file(archive, f"{prefix}/share/doc/potreby/LICENSE", b"LICENSE\n")
++            with self.assertRaisesRegex(ReleaseCheckError, "non-regular"):
++                inspect_package_archive(archive_path, "0.4.0", binary)
++
++    def test_release_manifest_binds_exact_source_and_artifacts(self) -> None:
++        binary = fake_elf64_x86_64()
++        with tempfile.TemporaryDirectory() as temporary:
++            root = Path(temporary)
++            dist = root / "dist"
++            dist.mkdir()
++            (root / "CMakeLists.txt").write_text(
++                "cmake_minimum_required(VERSION 3.20)\nproject(Potreby VERSION 0.4.0 LANGUAGES CXX)\n",
++                encoding="utf-8",
++            )
++            (dist / "potreby-linux-x86_64").write_bytes(binary)
++            archive_path = dist / "Potreby-0.4.0-Linux-x86_64.tar.gz"
++            prefix = "Potreby-0.4.0-Linux-x86_64"
++            with tarfile.open(archive_path, "w:gz") as archive:
++                add_dir(archive, prefix)
++                add_dir(archive, f"{prefix}/bin")
++                add_dir(archive, f"{prefix}/share")
++                add_dir(archive, f"{prefix}/share/doc")
++                add_dir(archive, f"{prefix}/share/doc/potreby")
++                add_file(archive, f"{prefix}/bin/potreby", binary, 0o755)
++                add_file(archive, f"{prefix}/share/doc/potreby/README.md", b"Potreby\n")
++                add_file(archive, f"{prefix}/share/doc/potreby/LICENSE", b"Apache-2.0\n")
++
++            manifest = prepare_release(
++                repository_root=root,
++                dist_dir=dist,
++                source_ref="refs/tags/v0.4.0",
++                source_sha="a" * 64,
++                repository="Ivan-VHS/Potreby",
++            )
++            self.assertEqual(manifest["source"]["commit"], "a" * 64)
++            self.assertEqual(manifest["source"]["ref"], "refs/tags/v0.4.0")
++            self.assertEqual(len(manifest["artifacts"]), 2)
++            self.assertTrue((dist / "SHA256SUMS").is_file())
++            self.assertTrue((dist / "POTREBY-RELEASE-MANIFEST.json").is_file())
++
++    def test_release_manifest_rejects_tag_version_drift(self) -> None:
++        binary = fake_elf64_x86_64()
++        with tempfile.TemporaryDirectory() as temporary:
++            root = Path(temporary)
++            dist = root / "dist"
++            dist.mkdir()
++            (root / "CMakeLists.txt").write_text(
++                "project(Potreby VERSION 0.4.0 LANGUAGES CXX)\n", encoding="utf-8"
++            )
++            (dist / "potreby-linux-x86_64").write_bytes(binary)
++            (dist / "Potreby-0.4.0-Linux-x86_64.tar.gz").write_bytes(b"placeholder")
++            with self.assertRaisesRegex(ReleaseCheckError, "does not match"):
++                prepare_release(
++                    repository_root=root,
++                    dist_dir=dist,
++                    source_ref="refs/tags/v0.4.1",
++                    source_sha="b" * 64,
++                    repository="Ivan-VHS/Potreby",
++                )
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)

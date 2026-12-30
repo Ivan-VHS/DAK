@@ -1,0 +1,213 @@
+{
+  "schema": "dind.repository-mesh.v1",
+  "version": "1.0.0",
+  "policy": "consume-versioned-public-contracts; do-not-import-peer-private-source",
+  "integration_count": 9,
+  "integrations": [
+    {
+      "repository": "DAK",
+      "url": "https://github.com/Ivan-VHS/DAK",
+      "role": "Duck platform host and Mora shell",
+      "mode": "Mora app manifest plus future capability/IPC adapter",
+      "contract": "integrations/mora-app.json",
+      "upstream_contracts": [
+        "DAK/mora-app.json",
+        "DAK/contracts/dak-platform-fabric.v1.json"
+      ],
+      "uses": [
+        "Mora discovery",
+        "shared theme tokens",
+        "local launch boundary",
+        "video capability negotiation when implemented by Duck"
+      ],
+      "excludes": [
+        "kernel source copy",
+        "driver implementation copy",
+        "unverified GPU or video decode claims"
+      ],
+      "maturity": "manifest_prepared",
+      "runtime_connected": false
+    },
+    {
+      "repository": "Reaper",
+      "url": "https://github.com/Ivan-VHS/Reaper",
+      "role": "DIND pipeline scripting and typed render-graph authoring",
+      "mode": "optional .rpr script adapter over canonical Reaper compiler/runtime",
+      "contract": "integrations/reaper/dind_pipeline.rpr",
+      "upstream_contracts": [
+        "Reaper/LANGUAGE.md",
+        "Reaper/language/language-canon.v1.json"
+      ],
+      "uses": [
+        "pure frame/time calculations",
+        "render job declarations",
+        "automation recipes after verified host bindings"
+      ],
+      "excludes": [
+        "second compiler",
+        "unverified language syntax",
+        "implicit filesystem/device/network effects"
+      ],
+      "maturity": "script_example_only",
+      "runtime_connected": false
+    },
+    {
+      "repository": "Pytyliki",
+      "url": "https://github.com/Ivan-VHS/Pytyliki",
+      "role": "optional host characterization and bounded performance evidence",
+      "mode": "read-only pytyliki.report.v1 importer",
+      "contract": "integrations/pytyliki/host-profile.v1.json",
+      "upstream_contracts": [
+        "Pytyliki/schemas/pytyliki.report.v1.schema.json",
+        "Pytyliki/docs/ARCHITECTURE.md"
+      ],
+      "uses": [
+        "CPU/ISA and memory profile evidence",
+        "repeatable bounded benchmark records",
+        "render backend selection hints only after local qualification"
+      ],
+      "excludes": [
+        "automatic overclocking",
+        "automatic affinity changes",
+        "treating a benchmark as a guarantee"
+      ],
+      "maturity": "contract_defined",
+      "runtime_connected": false
+    },
+    {
+      "repository": "VentuSample",
+      "url": "https://github.com/Ivan-VHS/VentuSample",
+      "role": "single owner of audio/DSP, offline sound generation and mixing",
+      "mode": "WAV/stem and manifest exchange; no duplicated audio engine inside DIND",
+      "contract": "integrations/ventusample/audio-exchange.v1.json",
+      "upstream_contracts": [
+        "VentuSample/docs/ARCHITECTURE.md",
+        "VentuSample/docs/CINEFORGE.md",
+        "VentuSample/docs/REPORT_ENVELOPE.md"
+      ],
+      "uses": [
+        "import rendered WAV stems",
+        "attach audio assets to timeline",
+        "receive deterministic generation/export provenance"
+      ],
+      "excludes": [
+        "second DSP implementation",
+        "audio processing in other peer repositories",
+        "claiming prompt-to-audio generation where source documents describe metadata-only prompts"
+      ],
+      "maturity": "exchange_contract_defined",
+      "runtime_connected": false
+    },
+    {
+      "repository": "OPlague",
+      "url": "https://github.com/Ivan-VHS/OPlague",
+      "role": "read-only host device and driver evidence",
+      "mode": "oplage.device-snapshot.v1 importer",
+      "contract": "integrations/oplag/device-evidence.v1.json",
+      "upstream_contracts": [
+        "OPlague/ARCHITECTURE.md",
+        "OPlague/schemas/oplage.device-snapshot.v1.schema.json"
+      ],
+      "uses": [
+        "inspect reported capture/display/audio device inventory",
+        "show status and provenance before capture setup"
+      ],
+      "excludes": [
+        "driver installation from DIND",
+        "privileged hardware mutation",
+        "presenting signature or metadata as compatibility certification"
+      ],
+      "maturity": "contract_defined",
+      "runtime_connected": false
+    },
+    {
+      "repository": "Kaskad",
+      "url": "https://github.com/Ivan-VHS/Kaskad",
+      "role": "reproducible computational evidence and mathematical traceability",
+      "mode": "computational evidence envelope for deterministic tests",
+      "contract": "integrations/kaskad/render-evidence.v1.json",
+      "upstream_contracts": [
+        "Kaskad/schemas/computational-evidence-envelope.v1.schema.json",
+        "Kaskad/README.md"
+      ],
+      "uses": [
+        "record exact input parameters and precision",
+        "attach render-test inputs/results and source revision",
+        "keep measured observations distinct from proofs"
+      ],
+      "excludes": [
+        "unvalidated theory as a rendering guarantee",
+        "claiming a finite test proves visual quality"
+      ],
+      "maturity": "evidence_contract_defined",
+      "runtime_connected": false
+    },
+    {
+      "repository": "Potreby",
+      "url": "https://github.com/Ivan-VHS/Potreby",
+      "role": "deterministic motion-clip, pose and sprite validation source",
+      "mode": "motion manifest adapter; imported clips remain source-attributed",
+      "contract": "integrations/potreby/motion-library.v1.json",
+      "upstream_contracts": [
+        "Potreby/02-Current-Source/v0.4.0/docs/SPRITE_ANIMATION.md"
+      ],
+      "uses": [
+        "frame-indexed motion clips",
+        "stable pose/clip IDs",
+        "deterministic sequence and anatomy/bounds validation patterns"
+      ],
+      "excludes": [
+        "claiming all clips are artist-authored raster sprite sheets",
+        "copying fighter art without asset-level provenance",
+        "mixing game combat rules into the editor core"
+      ],
+      "maturity": "mapping_defined",
+      "runtime_connected": false
+    },
+    {
+      "repository": "SAM",
+      "url": "https://github.com/Ivan-VHS/SAM",
+      "role": "policy-first CI/release merge gate",
+      "mode": "external merge eligibility and receipt control plane",
+      "contract": "integrations/sam/release-gate.v1.json",
+      "upstream_contracts": [
+        "SAM/ARCHITECTURE.md",
+        "SAM/contracts/merge_gate.v1.json"
+      ],
+      "uses": [
+        "fail-closed required-check gate",
+        "reason-coded release evidence",
+        "idempotent host reconciliation when connected"
+      ],
+      "excludes": [
+        "merging around failed checks",
+        "bypassing branch protection",
+        "treating auto-merge request as completed merge"
+      ],
+      "maturity": "policy_mapping_defined",
+      "runtime_connected": false
+    },
+    {
+      "repository": "Kungen",
+      "url": "https://github.com/Ivan-VHS/Kungen",
+      "role": "structured learning, lesson progression and handbook publishing pattern",
+      "mode": "DIND Studio Academy content schema",
+      "contract": "integrations/kungen/studio-academy.v1.json",
+      "upstream_contracts": [
+        "Kungen/docs/curriculum/learning-map.md",
+        "Kungen/templates/canonical-document.md"
+      ],
+      "uses": [
+        "shot-design lessons",
+        "skill progression and observable acceptance criteria",
+        "offline handbook export"
+      ],
+      "excludes": [
+        "importing karate-specific doctrine into DIND",
+        "claiming external accreditation"
+      ],
+      "maturity": "content_model_defined",
+      "runtime_connected": false
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "schema": "ivhs.brand-system.v1",
+  "version": "1.0.0",
+  "project": "Kaskad",
+  "repository": "Ivan-VHS/Kaskad",
+  "identity": {
+    "publicName": "Kaskad",
+    "descriptor": "Versioned mathematical research corpus and K3 atlas",
+    "tagline": "Математика с явными предпосылками, прослеживаемыми утверждениями и честными границами доказательств.",
+    "essence": "A navigable mathematical atlas where every claim retains its assumptions, dependencies, evidence and limits.",
+    "personality": [
+      "rigorous",
+      "editorial",
+      "patient",
+      "traceable",
+      "intellectually candid"
+    ],
+    "audiences": [
+      "mathematicians and independent researchers",
+      "formal-methods specialists",
+      "computational researchers",
+      "scientific editors and reviewers"
+    ],
+    "symbolConcept": "A three-level cascade of nested jade terraces with a gold transition point: a visual metaphor for positional structure, dependencies and a navigable atlas, not a truth or proof seal.",
+    "lockup": {
+      "primary": "jade cascade mark + Kaskad wordmark + mathematical research corpus descriptor",
+      "minimumSymbolPx": 24,
+      "minimumLockupWidthPx": 190,
+      "clearSpace": "one terrace height"
+    }
+  },
+  "palette": {
+    "dark": {
+      "canvas": "#10131A",
+      "surface": "#1B222A",
+      "elevated": "#252B34",
+      "text": "#F2EFE6",
+      "secondary": "#D7D5CF",
+      "muted": "#A9ADB4",
+      "border": "#45505A",
+      "brand": "#247A60",
+      "onBrand": "#FFFFFF",
+      "brandSubtle": "#193D33",
+      "accent": "#D8AD58",
+      "success": "#8BC8A6",
+      "warning": "#E1B45F",
+      "danger": "#B83A45",
+      "info": "#769194",
+      "focus": "#E8C879"
+    },
+    "light": {
+      "canvas": "#F4F0E6",
+      "surface": "#FFFCF6",
+      "elevated": "#FFFFFF",
+      "text": "#242A2B",
+      "secondary": "#4D5652",
+      "muted": "#68736D",
+      "border": "#D8D1BF",
+      "brand": "#17654E",
+      "onBrand": "#FFFFFF",
+      "brandSubtle": "#E2EFE7",
+      "accent": "#805B18",
+      "success": "#2B6C4C",
+      "warning": "#85540C",
+      "danger": "#A42F40",
+      "info": "#426C70",
+      "focus": "#805B18"
+    }
+  },
+  "typography": {
+    "ui": [
+      "Inter",
+      "Arial",
+      "sans-serif"
+    ],
+    "display": [
+      "Georgia",
+      "Times New Roman",
+      "serif"
+    ],
+    "code": [
+      "ui-monospace",
+      "Cascadia Code",
+      "Consolas",
+      "monospace"
+    ],
+    "scalePx": {
+      "caption": 12,
+      "small": 14,
+      "body": 17,
+      "lead": 19,
+      "h3": 21,
+      "h2": 28,
+      "h1": 38,
+      "display": 48
+    }
+  },
+  "geometry": {
+    "spacingBasePx": 4,
+    "spacingScalePx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64
+    ],
+    "radiusPx": {
+      "control": 6,
+      "card": 10,
+      "panel": 14
+    },
+    "minimumTargetPx": 44,
+    "focusRingPx": 2
+  },
+  "accessibility": {
+    "normalTextContrast": 4.5,
+    "largeTextContrast": 3,
+    "focusContrast": 3,
+    "colorAloneNeverEncodesStatus": true,
+    "keyboardRequired": true,
+    "dpiAndTextScaling": true,
+    "reducedMotion": "disable-nonessential"
+  },
+  "motion": {
+    "feedbackMs": [
+      80,
+      140
+    ],
+    "panelMs": [
+      160,
+      220
+    ],
+    "contextMs": [
+      240,
+      320
+    ],
+    "animateLayoutDimensions": false,
+    "perpetualMotion": false
+  },
+  "voice": {
+    "traits": [
+      "rigorous",
+      "editorial",
+      "patient",
+      "traceable",
+      "candid"
+    ],
+    "principles": [
+      "state definitions and assumptions before conclusions",
+      "label the evidence type and status in words",
+      "show dependencies and counterexamples",
+      "distinguish proof, computation, test and observation"
+    ],
+    "avoid": [
+      "claims of recognition or novelty without external evidence",
+      "treating a test as proof",
+      "using colour or ornament as a truth marker"
+    ]
+  },
+  "imagery": {
+    "style": "jade atlas plates, layered mathematical structures, dependency graphs, annotated formulas and editorial diagrams",
+    "avoid": [
+      "decorative proof seals",
+      "unlabelled formula wallpapers",
+      "visual metaphors that imply a theorem is proven"
+    ]
+  },
+  "claimGuardrails": [
+    "A theorem claim is only as strong as its stated assumptions and proof.",
+    "A finite computation or passing test is not a mathematical proof.",
+    "Independent review status is separate from author-supplied proof text.",
+    "Novelty and scientific recognition require their own documented evidence."
+  ]
+}

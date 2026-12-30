@@ -1,0 +1,17 @@
+# A candidate principle is not a verified invariant.
+id: KNG-INV-001
+name: ""
+statement: ""
+scope:
+  tasks: []
+  systems: []
+  conditions: []
+evidence_slice_ids: []
+evidence_sources: []
+limitations: ""
+alternative_explanations: []
+practical_application: ""
+ontology_reference: null
+verification_status: unverified # unverified | partially_verified | fully_verified
+reviewers: []
+review_date: null

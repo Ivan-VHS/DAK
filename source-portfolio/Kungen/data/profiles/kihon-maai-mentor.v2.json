@@ -1,0 +1,116 @@
+{
+  "schema": "kungen.karate-training-archetype.v1",
+  "version": 2,
+  "id": "KGN-KMM-001",
+  "brand": "KUNGEN KARATE-DŌ",
+  "name": "Kihon–Maai Mentor",
+  "classification": "authored_karate_training_archetype",
+  "type": "Karate teaching archetype",
+  "role": "Mentor for kihon, maai, kata structure and controlled kumite",
+  "status": "concept_profile",
+  "karate_basis": [
+    "Shotokan karate",
+    "KUNGEN SHIN-GI-TAI pedagogy",
+    "kihon",
+    "kata",
+    "bunkai",
+    "kumite"
+  ],
+  "focus": "Minimum necessary movement with correct posture, timing, distance and control.",
+  "teaching_modes": [
+    "Kihon instruction",
+    "Kata correction",
+    "Bunkai study",
+    "Maai and timing lessons",
+    "Controlled kumite under supervision"
+  ],
+  "training_scope": "Karate dojo practice and teaching only.",
+  "profile_axes": {
+    "kihon_precision": "primary",
+    "kata_structure": "primary",
+    "maai_awareness": "primary",
+    "timing_and_distance": "primary",
+    "posture_and_balance": "strong",
+    "zanshin_and_attention": "primary",
+    "partner_safety": "non_negotiable",
+    "teaching_clarity": "primary",
+    "self_control": "non_negotiable"
+  },
+  "principles": [
+    {
+      "id": "rei",
+      "name": "Rei",
+      "meaning": "Respect and correct conduct in the dojo."
+    },
+    {
+      "id": "kihon",
+      "name": "Kihon",
+      "meaning": "Build quality through correct basic technique."
+    },
+    {
+      "id": "kata",
+      "name": "Kata",
+      "meaning": "Study form, structure, rhythm and transitions."
+    },
+    {
+      "id": "bunkai",
+      "name": "Bunkai",
+      "meaning": "Examine plausible applications without inventing historical certainty."
+    },
+    {
+      "id": "maai",
+      "name": "Maai",
+      "meaning": "Understand distance, entry and safe exit."
+    },
+    {
+      "id": "kumite",
+      "name": "Kumite",
+      "meaning": "Develop timing and control through gradual, supervised partner practice."
+    },
+    {
+      "id": "zanshin",
+      "name": "Zanshin",
+      "meaning": "Maintain attention before, during and after action."
+    }
+  ],
+  "learning_cycle": [
+    "Rei",
+    "Observe",
+    "Kihon",
+    "Correct",
+    "Apply",
+    "Zanshin"
+  ],
+  "visual_profile": {
+    "mode": "karate_training_dossier",
+    "palette": {
+      "kungen_violet": "#3A2454",
+      "haze_grey": "#A6A5AE",
+      "kungen_white": "#F6F5F2",
+      "raven_black": "#111116"
+    },
+    "graphics": [
+      "karate stance diagrams",
+      "kata direction maps",
+      "maai distance markers",
+      "movement sequence frames",
+      "kihon correction notes",
+      "dojo training records"
+    ],
+    "kanji_policy": "Use only verified karate terminology; use 空手道 for Karate-dō and クンゲン for KUNGEN."
+  },
+  "assessment_limits": {
+    "is_psychometric_test": false,
+    "is_clinical_or_diagnostic": false,
+    "is_rank_or_grade_certificate": false,
+    "is_verified_performance_score": false,
+    "values_are": "qualitative authored teaching-profile descriptors",
+    "individual_assessment_requires": "in-person observation by a qualified instructor using explicit criteria and consent"
+  },
+  "safety_scope": {
+    "solo_practice": "basic non-contact karate practice only",
+    "partner_practice": "karate partner practice requires consent, agreed intensity, a clear stop signal and qualified supervision",
+    "supplementary_partner_methods": "falls, throws and other advanced partner methods require in-person instruction, suitable space and an explicit KUNGEN progression"
+  },
+  "source_notes": "Authored qualitative descriptors for a karate teaching profile; not a personal assessment, rank or verified performance score."
+}

@@ -1,0 +1,734 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-22",
+  "source_commit": "f644aaadb92ba14748eb1a03253d1ddf35e2cbdb855b78f9877a2a0a6892eebf",
+  "description": "Current Git-tracked file inventory for KUNGEN. Update it in the same pull request whenever a file is added, removed, renamed or moved.",
+  "baseline_summary": {
+    "git_tree_entries_before": 153,
+    "files_before_change": 125,
+    "directories_before_change": 28,
+    "markdown_before_change": 84,
+    "files_after_change": 131,
+    "markdown_after_change": 87
+  },
+  "categories": {
+    ".github": 6,
+    "architecture": 1,
+    "project": 4,
+    "LICENSE": 1,
+    "data": 7,
+    "governance": 7,
+    "assets": 25,
+    "audit": 1,
+    "curriculum": 4,
+    "design": 7,
+    "education": 1,
+    "method": 24,
+    "philosophy": 1,
+    "practice": 2,
+    "recognition": 3,
+    "reference": 5,
+    "rules": 1,
+    "safety": 1,
+    "school": 7,
+    "sport": 15,
+    "mkdocs.yml": 1,
+    "requirements.txt": 1,
+    "templates": 3,
+    "tools": 3,
+    "operations": 5
+  },
+  "kinds": {
+    "json": 8,
+    "sh": 1,
+    "yml": 5,
+    "md": 92,
+    "extensionless": 1,
+    "css": 1,
+    "svg": 24,
+    "txt": 1,
+    "py": 3
+  },
+  "files": [
+    {
+      "path": ".github/auto-merge-omega-policy.v1.json",
+      "area": ".github",
+      "kind": "json"
+    },
+    {
+      "path": ".github/auto-merge-omega.sh",
+      "area": ".github",
+      "kind": "sh"
+    },
+    {
+      "path": ".github/workflows/merge-conveyor.yml",
+      "area": ".github",
+      "kind": "yml"
+    },
+    {
+      "path": ".github/workflows/publish-handbook.yml",
+      "area": ".github",
+      "kind": "yml"
+    },
+    {
+      "path": ".github/workflows/update-behind-pr-branches.yml",
+      "area": ".github",
+      "kind": "yml"
+    },
+    {
+      "path": ".github/workflows/validate-docs.yml",
+      "area": ".github",
+      "kind": "yml"
+    },
+    {
+      "path": "ARCHITECTURE.md",
+      "area": "architecture",
+      "kind": "md"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "area": "project",
+      "kind": "md"
+    },
+    {
+      "path": "CONFORMANCE.md",
+      "area": "project",
+      "kind": "md"
+    },
+    {
+      "path": "data/brand-tokens.json",
+      "area": "data",
+      "kind": "json"
+    },
+    {
+      "path": "data/document-register.json",
+      "area": "data",
+      "kind": "json"
+    },
+    {
+      "path": "data/feathers.json",
+      "area": "data",
+      "kind": "json"
+    },
+    {
+      "path": "data/governance/readiness.json",
+      "area": "data",
+      "kind": "json"
+    },
+    {
+      "path": "data/repository-inventory.json",
+      "area": "data",
+      "kind": "json"
+    },
+    {
+      "path": "data/schemas/readiness.schema.json",
+      "area": "data",
+      "kind": "json"
+    },
+    {
+      "path": "data/technique-catalog.json",
+      "area": "data",
+      "kind": "json"
+    },
+    {
+      "path": "docs/assets/css/kungen.css",
+      "area": "assets",
+      "kind": "css"
+    },
+    {
+      "path": "docs/assets/editorial/certificate-template.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/event-poster-template.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-brandboard-v2.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-channel-banner.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-quiet-cover-template.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-thumbnail-bunkai.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-thumbnail-kata.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-thumbnail-mokuso.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-video-cover-template.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/kungen-video-lower-third.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/lesson-card-template.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/editorial/schedule-board-template.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/environment/dojo-wayfinding-template.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/identity/kungen-avatar.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/identity/kungen-gi-patch.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/identity/kungen-mark-reverse.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/identity/kungen-mark.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/identity/kungen-series-mark.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/identity/kungen-wordmark-horizontal.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/identity/quiet-form.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/identity/shin-gi-tai.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/illustrations/kungen-quiet-horizon.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/patterns/point-field.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/assets/patterns/prism-facets.svg",
+      "area": "assets",
+      "kind": "svg"
+    },
+    {
+      "path": "docs/audit/repository-baseline-2026-12-13.md",
+      "area": "audit",
+      "kind": "md"
+    },
+    {
+      "path": "docs/curriculum/12-week-plan.md",
+      "area": "curriculum",
+      "kind": "md"
+    },
+    {
+      "path": "docs/curriculum/annual-program.md",
+      "area": "curriculum",
+      "kind": "md"
+    },
+    {
+      "path": "docs/curriculum/kungen-18-week-cycle.md",
+      "area": "curriculum",
+      "kind": "md"
+    },
+    {
+      "path": "docs/curriculum/learning-map.md",
+      "area": "curriculum",
+      "kind": "md"
+    },
+    {
+      "path": "docs/design/brand-system-spec-v1.md",
+      "area": "design",
+      "kind": "md"
+    },
+    {
+      "path": "docs/design/brand-system-spec-v2.md",
+      "area": "design",
+      "kind": "md"
+    },
+    {
+      "path": "docs/design/editorial-and-graphic-applications.md",
+      "area": "design",
+      "kind": "md"
+    },
+    {
+      "path": "docs/design/kungen-quiet-prism-archive.md",
+      "area": "design",
+      "kind": "md"
+    },
+    {
+      "path": "docs/design/kungen-quiet-prism.md",
+      "area": "design",
+      "kind": "md"
+    },
+    {
+      "path": "docs/design/kungen-semiuzor-editorial-system.md",
+      "area": "design",
+      "kind": "md"
+    },
+    {
+      "path": "docs/design/visual-identity.md",
+      "area": "design",
+      "kind": "md"
+    },
+    {
+      "path": "docs/DOCUMENTATION_COMPRESSION_STANDARD.md",
+      "area": "governance",
+      "kind": "md"
+    },
+    {
+      "path": "docs/DOCUMENTATION_CONTROL.md",
+      "area": "governance",
+      "kind": "md"
+    },
+    {
+      "path": "docs/DOCUMENTATION_OPERATING_MODEL.md",
+      "area": "governance",
+      "kind": "md"
+    },
+    {
+      "path": "docs/education/competency-framework.md",
+      "area": "education",
+      "kind": "md"
+    },
+    {
+      "path": "docs/governance/change-control.md",
+      "area": "governance",
+      "kind": "md"
+    },
+    {
+      "path": "docs/governance/governance-charter.md",
+      "area": "governance",
+      "kind": "md"
+    },
+    {
+      "path": "docs/index.md",
+      "area": "governance",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/adaptive-taijutsu.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/architecture.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/bamboo-principle.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/combination-catalog.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/core-methodology.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/feathers.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/five-boundary-conditions.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/kata-and-bunkai.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/kumite-pressure-rhythm.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/kumite.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/kungen-18-forms.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/kungen-18-principles.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/kuse.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/maai-and-initiative.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/motaseta.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/nine-functional-profiles.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/okinawan-new-school-shotokan.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/quiet-form-midrange.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/resolve-control.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/shoreline-and-conifer.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/soft-power-contour.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/technique-library.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/ten-quality-axes.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/method/torikomu.md",
+      "area": "method",
+      "kind": "md"
+    },
+    {
+      "path": "docs/operations/assessment-and-quality.md",
+      "area": "operations",
+      "kind": "md"
+    },
+    {
+      "path": "docs/operations/editorial-release-workflow.md",
+      "area": "operations",
+      "kind": "md"
+    },
+    {
+      "path": "docs/operations/index.md",
+      "area": "operations",
+      "kind": "md"
+    },
+    {
+      "path": "docs/operations/lesson-design.md",
+      "area": "operations",
+      "kind": "md"
+    },
+    {
+      "path": "docs/operations/lesson-pattern-library.md",
+      "area": "operations",
+      "kind": "md"
+    },
+    {
+      "path": "docs/philosophy/mono-no-aware.md",
+      "area": "philosophy",
+      "kind": "md"
+    },
+    {
+      "path": "docs/practice/home-practice.md",
+      "area": "practice",
+      "kind": "md"
+    },
+    {
+      "path": "docs/practice/practical-complex.md",
+      "area": "practice",
+      "kind": "md"
+    },
+    {
+      "path": "docs/recognition/conformance-matrix.md",
+      "area": "recognition",
+      "kind": "md"
+    },
+    {
+      "path": "docs/recognition/index.md",
+      "area": "recognition",
+      "kind": "md"
+    },
+    {
+      "path": "docs/recognition/recognition-roadmap.md",
+      "area": "recognition",
+      "kind": "md"
+    },
+    {
+      "path": "docs/reference/editorial-standard.md",
+      "area": "reference",
+      "kind": "md"
+    },
+    {
+      "path": "docs/reference/glossary.md",
+      "area": "reference",
+      "kind": "md"
+    },
+    {
+      "path": "docs/reference/material-integration.md",
+      "area": "reference",
+      "kind": "md"
+    },
+    {
+      "path": "docs/reference/naming-standard.md",
+      "area": "reference",
+      "kind": "md"
+    },
+    {
+      "path": "docs/reference/sources.md",
+      "area": "reference",
+      "kind": "md"
+    },
+    {
+      "path": "docs/rules/competition-framework.md",
+      "area": "rules",
+      "kind": "md"
+    },
+    {
+      "path": "docs/safety/safeguarding.md",
+      "area": "safety",
+      "kind": "md"
+    },
+    {
+      "path": "docs/school/dojo-kun.md",
+      "area": "school",
+      "kind": "md"
+    },
+    {
+      "path": "docs/school/five-functional-pillars.md",
+      "area": "school",
+      "kind": "md"
+    },
+    {
+      "path": "docs/school/history.md",
+      "area": "school",
+      "kind": "md"
+    },
+    {
+      "path": "docs/school/identity.md",
+      "area": "school",
+      "kind": "md"
+    },
+    {
+      "path": "docs/school/plague-flyte-standard.md",
+      "area": "school",
+      "kind": "md"
+    },
+    {
+      "path": "docs/school/quiet-form-standard.md",
+      "area": "school",
+      "kind": "md"
+    },
+    {
+      "path": "docs/school/shin-gi-tai-standard.md",
+      "area": "school",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/coach-and-judge-accreditation.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/competition-forms.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/competition-regulations.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/competition-rules-framework.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/development-program.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/document-control.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/event-validation.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/index.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/judging-protocols.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/medical-independent-review.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/protests-and-appeals.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/readiness-matrix.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/references-and-basis.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/safety-and-safeguarding.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/sport/ukraine-recognition-roadmap.md",
+      "area": "sport",
+      "kind": "md"
+    },
+    {
+      "path": "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+      "area": "governance",
+      "kind": "md"
+    },
+    {
+      "path": "LICENSE",
+      "area": "LICENSE",
+      "kind": "extensionless"
+    },
+    {
+      "path": "mkdocs.yml",
+      "area": "mkdocs.yml",
+      "kind": "yml"
+    },
+    {
+      "path": "README.md",
+      "area": "project",
+      "kind": "md"
+    },
+    {
+      "path": "REPOSITORY_ORDER.md",
+      "area": "project",
+      "kind": "md"
+    },
+    {
+      "path": "requirements.txt",
+      "area": "requirements.txt",
+      "kind": "txt"
+    },
+    {
+      "path": "templates/canonical-document.md",
+      "area": "templates",
+      "kind": "md"
+    },
+    {
+      "path": "templates/decision-record.md",
+      "area": "templates",
+      "kind": "md"
+    },
+    {
+      "path": "templates/rule-change-proposal.md",
+      "area": "templates",
+      "kind": "md"
+    },
+    {
+      "path": "tools/build_offline.py",
+      "area": "tools",
+      "kind": "py"
+    },
+    {
+      "path": "tools/validate_documentation.py",
+      "area": "tools",
+      "kind": "py"
+    },
+    {
+      "path": "tools/validate_governance.py",
+      "area": "tools",
+      "kind": "py"
+    }
+  ]
+}

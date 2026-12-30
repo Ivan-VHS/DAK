@@ -1,0 +1,1372 @@
+{
+  "schemaVersion": 1,
+  "game": "Potreby",
+  "status": "content-contract; character art and atlas coordinates are not yet final",
+  "requiredAnimations": [
+    "idle",
+    "walk",
+    "run",
+    "dash_forward",
+    "backdash",
+    "move_forward",
+    "move_back",
+    "jump_start",
+    "jump_air",
+    "jump_land",
+    "attack_hand_light",
+    "attack_hand_medium",
+    "attack_hand_heavy",
+    "attack_leg_light",
+    "attack_leg_medium",
+    "attack_leg_heavy",
+    "defense_high",
+    "defense_low",
+    "parry",
+    "combo_01",
+    "combo_02",
+    "combo_03",
+    "ultimate",
+    "fall",
+    "knockdown",
+    "lose",
+    "getup",
+    "hit_light",
+    "hit_heavy",
+    "hit_launch",
+    "hit_combo",
+    "combo_react",
+    "taunt_01",
+    "taunt_02",
+    "mock",
+    "greet",
+    "random_01",
+    "random_02",
+    "random_03",
+    "random_04",
+    "random_05",
+    "random_06"
+  ],
+  "characters": [
+    {
+      "id": "fighter-01",
+      "displayName": "Fighter 01",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-01-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-01-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-01-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-02",
+      "displayName": "Fighter 02",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-02-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-02-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-02-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-03",
+      "displayName": "Fighter 03",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-03-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-03-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-03-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-04",
+      "displayName": "Fighter 04",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-04-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-04-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-04-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-05",
+      "displayName": "Fighter 05",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-05-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-05-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-05-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-06",
+      "displayName": "Fighter 06",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-06-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-06-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-06-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-07",
+      "displayName": "Fighter 07",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-07-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-07-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-07-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-08",
+      "displayName": "Fighter 08",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-08-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-08-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-08-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-09",
+      "displayName": "Fighter 09",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-09-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-09-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-09-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-10",
+      "displayName": "Fighter 10",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-10-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-10-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-10-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-11",
+      "displayName": "Fighter 11",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-11-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-11-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-11-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-12",
+      "displayName": "Fighter 12",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-12-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-12-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-12-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-13",
+      "displayName": "Fighter 13",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-13-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-13-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-13-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-14",
+      "displayName": "Fighter 14",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-14-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-14-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-14-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    },
+    {
+      "id": "fighter-15",
+      "displayName": "Fighter 15",
+      "artStatus": "awaiting-final-character-art",
+      "animationIds": [
+        "idle",
+        "walk",
+        "run",
+        "dash_forward",
+        "backdash",
+        "move_forward",
+        "move_back",
+        "jump_start",
+        "jump_air",
+        "jump_land",
+        "attack_hand_light",
+        "attack_hand_medium",
+        "attack_hand_heavy",
+        "attack_leg_light",
+        "attack_leg_medium",
+        "attack_leg_heavy",
+        "defense_high",
+        "defense_low",
+        "parry",
+        "combo_01",
+        "combo_02",
+        "combo_03",
+        "ultimate",
+        "fall",
+        "knockdown",
+        "lose",
+        "getup",
+        "hit_light",
+        "hit_heavy",
+        "hit_launch",
+        "hit_combo",
+        "combo_react",
+        "taunt_01",
+        "taunt_02",
+        "mock",
+        "greet",
+        "random_01",
+        "random_02",
+        "random_03",
+        "random_04",
+        "random_05",
+        "random_06"
+      ],
+      "combos": [
+        {
+          "id": "fighter-15-combo_01",
+          "name": "Short pressure",
+          "inputs": [
+            "lp",
+            "lp",
+            "hk"
+          ],
+          "animation": "combo_01",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-15-combo_02",
+          "name": "Launcher route",
+          "inputs": [
+            "mp",
+            "hk",
+            "hp",
+            "special"
+          ],
+          "animation": "combo_02",
+          "damageProfile": "tune-in-game"
+        },
+        {
+          "id": "fighter-15-combo_03",
+          "name": "Heavy finisher",
+          "inputs": [
+            "lk",
+            "mp",
+            "hp",
+            "hk",
+            "ultimate"
+          ],
+          "animation": "combo_03",
+          "damageProfile": "tune-in-game"
+        }
+      ]
+    }
+  ],
+  "inputVocabulary": [
+    "lp",
+    "mp",
+    "hp",
+    "lk",
+    "mk",
+    "hk",
+    "guard",
+    "jump",
+    "forward",
+    "back",
+    "dash",
+    "backdash",
+    "special",
+    "ultimate"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "ivhs.concept-visual-profile.v1",
+  "profile_version": "1.0.0",
+  "repository": "Ivan-VHS/VentuSample",
+  "product_surface": "audio-production-workstation",
+  "default_family": "neonpulse",
+  "available_families": [
+    "aether",
+    "neonpulse",
+    "bioroot",
+    "chronos",
+    "voxel",
+    "origami"
+  ],
+  "enabled_mechanics": [
+    "soundbox-pop-up",
+    "accordion-pack",
+    "docs-files-folio",
+    "multi-tool-pocket"
+  ],
+  "application_patterns": [
+    "sample-pack-soundbox",
+    "playlist-pop-up",
+    "chop-and-variation-accordion",
+    "preset-pocket",
+    "export-folio"
+  ],
+  "invariants": {
+    "preserve_existing_brand_palette": true,
+    "preserve_status_and_data_visualization_semantics": true,
+    "preserve_accessible_focus_and_keyboard_navigation": true,
+    "honor_reduced_motion": true,
+    "keep_domain_workers_and_real_time_paths_free_of_presentation_code": true
+  },
+  "do_not_do": [
+    "only VentuSample owns audio-specific modules in this portfolio",
+    "never animate DSP buffers or real-time audio paths",
+    "meter and waveform colours remain semantically truthful"
+  ],
+  "adapters": {
+    "web": "design-system/concept-visual-system.v1.css",
+    "qt": "design-system/concept-visual-system.v1.qss",
+    "tkinter": "design-system/concept_tk.py"
+  }
+}

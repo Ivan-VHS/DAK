@@ -1,0 +1,7 @@
+Repository: Ivan-VHS/Potreby
+Inspected base branch: main
+Inspected base commit: a854edf8d08a9a5e1a73fb7b327e81b9b001b05af829ccbe3eeda05d9ce594a1
+Relevant existing main.cpp blob: a0b2dd3631d25d95d0d274a54858e065ef9fbc9df71a246a1e0386070aff7e6f
+Relevant existing active CMakeLists.txt blob: 999751fcb74c9cdf50a6f248f636ba47fbd2d5513541886af69582b39be8a45f
+Remote write attempt: blocked by GitHub HTTP 403 API rate limit during this session.
+No remote branch, commit or pull request was created.

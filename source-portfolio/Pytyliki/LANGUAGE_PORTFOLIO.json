@@ -1,0 +1,118 @@
+{
+  "schema": "ivhs.language-portfolio.v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "component_catalog": "user-supplied-300-language-components-v1",
+  "component_count": 300,
+  "project_scope": "C11 processor diagnostics and bounded measurement toolkit. Language-related entries describe the implemented C/Python tooling, PTL hardware-contract syntax and explicit Reaper integration; they do not imply a general-purpose Pytyliki language compiler.",
+  "surfaces": [
+    {
+      "id": "c11-hardware-and-abi",
+      "language": "C11",
+      "role": "Native processor, ABI-layout, bounded memory and hardware-contract implementation",
+      "maturity": "partial",
+      "feature_families": [
+        "types-contracts",
+        "runtime-memory",
+        "compiler-analysis",
+        "tooling-ecosystem"
+      ],
+      "capabilities": [
+        "checked ABI/layout records",
+        "bounded hardware syntax and semantic validation",
+        "native runtime primitives"
+      ],
+      "source_evidence": [
+        "src/abi_layout.c",
+        "src/hardware_syntax.c",
+        "src/semantic_hardware.c"
+      ],
+      "test_evidence": [
+        "tests/fixtures/abi/x86_64_layout_probe.c",
+        "conformance/kremniy/v1/manifest.json"
+      ],
+      "limits": [
+        "Hardware/MMIO examples use fake or test backends; no physical-device access is claimed.",
+        "The repository is not presented as a standalone general-purpose language compiler."
+      ]
+    },
+    {
+      "id": "kremniy-ptl",
+      "language": "Kremniy/PTL",
+      "role": "Constrained hardware and memory-layout contract syntax",
+      "maturity": "partial",
+      "feature_families": [
+        "core-syntax",
+        "types-contracts",
+        "compiler-analysis",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "versioned conformance manifest",
+        "valid and invalid syntax fixtures",
+        "bounded hardware-contract examples"
+      ],
+      "source_evidence": [
+        "docs/PYTYLIKI_HARDWARE_LANGUAGE_SPEC_0.4.md",
+        "conformance/kremniy/v1/valid/hardware-contracts.ptl"
+      ],
+      "test_evidence": [
+        "conformance/kremniy/v1/invalid/unknown-memory-order.ptl"
+      ],
+      "limits": [
+        "Fixtures and parser support do not establish a complete native code-generation pipeline."
+      ]
+    },
+    {
+      "id": "python-workbench-and-tools",
+      "language": "Python",
+      "role": "Desktop workbench, automation, validation and test tooling",
+      "maturity": "partial",
+      "feature_families": [
+        "standard-library",
+        "tooling-ecosystem",
+        "formal-ai-governance"
+      ],
+      "capabilities": [
+        "desktop workbench entry point",
+        "automation and repository validation scripts",
+        "fuzz smoke tooling"
+      ],
+      "source_evidence": [
+        "desktop/pytyliki_desktop.py",
+        "scripts/fuzz_smoke.py",
+        ".clife/engine.py"
+      ],
+      "test_evidence": [
+        ".clife/test_engine.py"
+      ],
+      "limits": [
+        "The workbench delegates supported measurements to the native C11 CLI; Python code is not a replacement compiler backend."
+      ]
+    },
+    {
+      "id": "reaper-integration",
+      "language": "Reaper (.rpr)",
+      "role": "Explicit cross-repository compute contract examples",
+      "maturity": "adapter",
+      "feature_families": [
+        "core-syntax",
+        "types-contracts",
+        "tooling-ecosystem"
+      ],
+      "capabilities": [
+        "Reaper source integration fixture",
+        "cross-language contract boundary"
+      ],
+      "source_evidence": [
+        "examples/reaper_compute_contract.rpr",
+        "docs/REAPER_LANGUAGE_INTEGRATION.md"
+      ],
+      "test_evidence": [
+        "tests/creative_identity_lexicon.rpr"
+      ],
+      "limits": [
+        "This is an integration surface, not ownership of the Reaper compiler or runtime."
+      ]
+    }
+  ]
+}

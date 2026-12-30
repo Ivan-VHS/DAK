@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="oplague-threat-lattice-title oplague-threat-lattice-desc">
+<title id="oplague-threat-lattice-title">oplague threat lattice visual atmosphere</title>
+<desc id="oplague-threat-lattice-desc">Original layered vector atmosphere with gradients, fine technical geometry and controlled luminous accents.</desc>
+
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#090A0F"/><stop offset="1" stop-color="#171720"/></linearGradient><radialGradient id="halo"><stop stop-color="#7F6CBA" stop-opacity=".32"/><stop offset="1" stop-color="#7F6CBA" stop-opacity="0"/></radialGradient><filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1600" height="900" fill="url(#bg)"/><ellipse cx="1220" cy="340" rx="500" ry="430" fill="url(#halo)"/>
+<g transform="translate(1210 350)" fill="none" stroke-linejoin="round"><path d="M0-310L240-210L222 45Q180 230 0 320Q-180 230-222 45L-240-210Z" stroke="#A99BE0" stroke-opacity=".34" stroke-width="5"/><path d="M0-250L190-175L175 40Q130 185 0 250Q-130 185-175 40L-190-175Z" stroke="#FFC714" stroke-opacity=".62" stroke-width="3"/><path d="M-130-60L-30 40L130-120M-30 40V180M-130-60H130" stroke="#A99BE0" stroke-width="4" stroke-opacity=".64"/><circle cx="-130" cy="-60" r="10" fill="#FFC714" filter="url(#glow)"/><circle cx="130" cy="-120" r="10" fill="#FFC714" filter="url(#glow)"/><circle cx="-30" cy="40" r="12" fill="#A99BE0"/><circle cx="-30" cy="180" r="8" fill="#FFC714"/></g>
+<g fill="none" stroke="#8580A5" stroke-opacity=".30"><path d="M0 720L520 520L890 680L1220 350L1600 520M100 200L600 380L950 180L1300 560L1550 200"/></g>
+<g fill="#FFC714"><circle cx="520" cy="520" r="5"/><circle cx="890" cy="680" r="5"/><circle cx="600" cy="380" r="5"/></g>
+</svg>

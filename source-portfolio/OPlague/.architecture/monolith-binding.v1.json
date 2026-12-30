@@ -1,0 +1,72 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/.architecture/monolith-binding.v1.schema.json",
+  "schema": "ivhs.monolith-binding.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "standard": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/IVHS_MONOLITHIC_PLATFORM_STANDARD_V1.md",
+    "version": "1.0.0"
+  },
+  "architecture_style": "modular-monolith",
+  "portfolio_role": "Canonical operator workbench for hardware inventory, driver/package evidence, change plans, approvals and controlled device lifecycle UX.",
+  "canonical_capabilities": [
+    "hardware-inventory",
+    "driver-and-package-evidence",
+    "device-compatibility-review",
+    "operator-change-plans",
+    "device-lifecycle-UX",
+    "recovery-review"
+  ],
+  "forbidden_duplicate_capabilities": [
+    "processor-benchmark-authority",
+    "kernel-device-mechanisms",
+    "audio-engine",
+    "general-compiler"
+  ],
+  "module_model": {
+    "composition_root": "OPlague workbench composition root over read-only inspection and explicit lifecycle workflows.",
+    "layers": [
+      "inventory-and-evidence-domain",
+      "package-and-compatibility-analysis",
+      "change-planning",
+      "approval-and-recovery-flow",
+      "host-broker-adapters",
+      "workbench-presentation",
+      "tests-and-audit-evidence"
+    ],
+    "dependency_rule": "acyclic; dependencies point inward; adapters and hosts depend on domain contracts"
+  },
+  "runtime_boundaries": [
+    "Inventory and package inspection are non-mutating by default.",
+    "Install, remove, enable, disable and update actions require exact device matching, explicit operator approval, administrator authorization, integrity checks, recovery checks and post-change verification.",
+    "The privileged native broker remains separately owned and must be called only through a versioned narrow contract."
+  ],
+  "integration_contracts": [
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "purpose": "Use processor/host characterization and the explicitly owned native privilege-broker interface where available.",
+      "boundary": "Pytyliki owns measurement and broker mechanism; OPlague owns lifecycle workflow and evidence presentation."
+    },
+    {
+      "peer": "Ivan-VHS/DAK",
+      "purpose": "Consume platform device discovery and capability contracts where native support exists.",
+      "boundary": "DAK owns kernel and device mechanisms; OPlague does not implement drivers."
+    },
+    {
+      "peer": "Ivan-VHS/SAM",
+      "purpose": "Gate repository changes and releases with evidence.",
+      "boundary": "SAM owns GitHub merge policy; OPlague owns device change policy."
+    }
+  ],
+  "migration_gates": [
+    "inventory-files-targets-modules-and-consumers",
+    "assign-one-canonical-owner-per-capability",
+    "publish-versioned-contracts-for-cross-repository-exchange",
+    "validate-acyclic-module-dependency-graph",
+    "run-focused-tests-and-old-new-parity-checks",
+    "verify-clean-build-and-runtime-security-boundaries",
+    "retire-duplicates-only-after-consumer-migration-evidence"
+  ],
+  "status": "governance-binding-added; implementation-inventory-required"
+}

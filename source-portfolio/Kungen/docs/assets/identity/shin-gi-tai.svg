@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title desc">
+<title id="title">KUNGEN SHIN-GI-TAI secondary mark</title><desc id="desc">Three connected geometric elements represent mind, technique and body within the KUNGEN v3.0 visual system.</desc>
+<g fill="none" stroke="#252622" stroke-linecap="square" stroke-linejoin="miter"><circle cx="60" cy="28" r="13" stroke-width="3"/><path d="M34 48 L86 48 L60 78 Z" stroke-width="4"/><path d="M60 78 V104 M42 104 H78" stroke-width="5"/><path d="M27 60 A39 39 0 0 0 93 60" stroke="#686B65" stroke-width="2" stroke-dasharray="2 7"/></g>
+<g fill="#AD432F"><circle cx="34" cy="48" r="3"/><circle cx="86" cy="48" r="3"/></g>
+</svg>

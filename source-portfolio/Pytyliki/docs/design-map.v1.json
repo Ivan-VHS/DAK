@@ -1,0 +1,156 @@
+{
+  "schema": "ivhs.design-map.v1",
+  "version": "1.0.0",
+  "project": "Pytyliki",
+  "scope": "repository documentation, desktop workstation, CLI output and brand collateral",
+  "primaryJourney": {
+    "name": "Inspect a machine",
+    "steps": [
+      "Observe hardware",
+      "Select a bounded workload",
+      "Measure with repeat and integrity context",
+      "Explain the result",
+      "Export a traceable report"
+    ]
+  },
+  "informationArchitecture": [
+    "Overview",
+    "Hardware",
+    "Measurements",
+    "Diagnostics",
+    "TRACE ledger",
+    "Reports",
+    "Settings",
+    "Documentation"
+  ],
+  "surfaceMap": [
+    {
+      "id": "overview",
+      "name": "Hardware overview",
+      "purpose": "Establish machine context before interpretation",
+      "modules": [
+        "processor identity",
+        "topology and memory",
+        "reported ISA and usable vector state",
+        "capture metadata"
+      ]
+    },
+    {
+      "id": "measure",
+      "name": "Measurement workspace",
+      "purpose": "Run bounded workloads with visible limits and integrity context",
+      "modules": [
+        "suite selector",
+        "repeat and warm-up controls",
+        "progress",
+        "checksum and integrity summary"
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "name": "Diagnostics",
+      "purpose": "Inspect source and system facts without implying execution or mutation",
+      "modules": [
+        "diagnostic list",
+        "severity and origin",
+        "evidence detail",
+        "safe next steps"
+      ]
+    },
+    {
+      "id": "trace",
+      "name": "TRACE ledger",
+      "purpose": "Compare compatible measurements without hiding run conditions",
+      "modules": [
+        "run history",
+        "compatibility filter",
+        "paired comparison",
+        "export envelope"
+      ]
+    },
+    {
+      "id": "settings",
+      "name": "Workspace settings",
+      "purpose": "Control presentation and local retention explicitly",
+      "modules": [
+        "theme and density",
+        "keyboard and DPI",
+        "local data policy",
+        "about and version"
+      ]
+    }
+  ],
+  "componentFamilies": [
+    "workstation-shell",
+    "context-header",
+    "metric-card",
+    "capability-chip",
+    "measurement-runner",
+    "result-table",
+    "trace-row",
+    "evidence-panel",
+    "status-banner",
+    "empty-state",
+    "export-action"
+  ],
+  "stateVocabulary": [
+    "not-detected",
+    "detected",
+    "measurement-ready",
+    "running",
+    "completed",
+    "integrity-warning",
+    "unsupported",
+    "permission-limited",
+    "stale-comparison",
+    "exported"
+  ],
+  "layout": {
+    "desktop": "persistent navigation + contextual header + primary workspace + optional evidence inspector",
+    "tablet": "collapsible navigation + single-column metrics + inspector drawer",
+    "compact": "stacked results, full labels, no dense multi-column telemetry"
+  },
+  "interaction": {
+    "principles": [
+      "measurement controls remain explicit and bounded",
+      "progress never blocks safe navigation",
+      "selection and keyboard focus are distinct",
+      "export confirms scope and destination"
+    ],
+    "keyboard": "all primary tasks work without a pointer",
+    "feedback": "state label plus shape/icon; never colour alone"
+  },
+  "dataVisualization": {
+    "rules": [
+      "show units, workload and repeat count",
+      "show checksums/integrity adjacent to results",
+      "label unavailable data unknown, not zero",
+      "avoid comparing incompatible runs"
+    ]
+  },
+  "accessibility": {
+    "minimumTargetPx": 44,
+    "normalContrast": 4.5,
+    "focusVisible": true,
+    "reducedMotion": true,
+    "screenReaderLabels": true
+  },
+  "implementationBoundary": {
+    "nativeAdapter": "C11/Win32 surfaces; map semantic roles into native theme constants without changing measurement behaviour",
+    "cssExport": "assets/identity/tokens.css is the portable semantic-token reference",
+    "nonGoals": [
+      "no new hardware actions",
+      "no benchmark scoring semantics",
+      "no implicit collection or upload"
+    ]
+  },
+  "rollout": {
+    "foundation": "brand lockup, tokens, machine-readable identity and surface map are shipped by this change",
+    "adoption": "map existing native widgets to semantic roles without changing operation logic",
+    "acceptance": [
+      "both palette modes pass contrast checks",
+      "every state has text plus a non-colour cue",
+      "all surfaces retain the read-only boundary"
+    ]
+  }
+}

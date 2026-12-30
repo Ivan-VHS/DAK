@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 180" role="img" aria-labelledby="title desc">
+<title id="title">OPlague ecosystem visual grammar</title>
+<desc id="desc">A compact atlas combining orbital survey rings, a measured axis, point lattice, prism facets, gate checkpoints, capsule timeline, provenance graph and instrument ticks. All geometry is original and uses the OPlague Imperial Blue palette.</desc>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Mora: orbital survey and quiet radial depth. -->
+  <g transform="translate(8 8)">
+    <ellipse cx="78" cy="72" rx="59" ry="24" stroke="#605F5E" stroke-width="1.4"/>
+    <ellipse cx="78" cy="72" rx="40" ry="15" stroke="#247BA0" stroke-width="1.4"/>
+    <ellipse cx="78" cy="72" rx="22" ry="8" stroke="#0A2463" stroke-width="1.5"/>
+    <path d="M12 72 H145 M78 14 V132" stroke="#605F5E" stroke-width="1" stroke-dasharray="2 7"/>
+    <circle cx="78" cy="72" r="4.5" fill="#FB3640" stroke="none"/>
+    <circle cx="129" cy="52" r="3" fill="#247BA0" stroke="none"/>
+  </g>
+  <!-- Reaper / Pytyliki: aligned workbench rails and measured instrument ticks. -->
+  <g transform="translate(164 16)">
+    <path d="M0 25 H112 M0 56 H112 M0 87 H112 M0 118 H112" stroke="#605F5E" stroke-width="1"/>
+    <path d="M16 13 V130 M52 13 V130 M88 13 V130" stroke="#605F5E" stroke-width="1" opacity=".5"/>
+    <path d="M16 25 L52 56 L88 56" stroke="#0A2463" stroke-width="2.4"/>
+    <circle cx="16" cy="25" r="4" fill="#FB3640" stroke="none"/>
+    <circle cx="52" cy="56" r="3.5" fill="#247BA0" stroke="none"/>
+    <circle cx="88" cy="56" r="3.5" fill="#0A2463" stroke="none"/>
+  </g>
+  <!-- Kaskad: typed lattice of claims, sources and relations. -->
+  <g transform="translate(308 14)">
+    <path d="M28 26 L74 58 L120 26 M28 26 L28 94 L74 126 L120 94 L120 26 M28 94 L74 58 L120 94 M74 58 V126" stroke="#605F5E" stroke-width="1.5"/>
+    <path d="M28 26 L74 58 L120 26" stroke="#247BA0" stroke-width="2.2"/>
+    <circle cx="28" cy="26" r="5" fill="#0A2463" stroke="none"/>
+    <circle cx="74" cy="58" r="5" fill="#247BA0" stroke="none"/>
+    <circle cx="120" cy="26" r="5" fill="#0A2463" stroke="none"/>
+    <circle cx="28" cy="94" r="4" fill="#605F5E" stroke="none"/>
+    <circle cx="74" cy="126" r="4" fill="#605F5E" stroke="none"/>
+    <circle cx="120" cy="94" r="4" fill="#FB3640" stroke="none"/>
+  </g>
+  <!-- KUNGEN: open axis, 45-degree cut, point field and facets. -->
+  <g transform="translate(466 12)">
+    <path d="M28 18 V126 M28 74 H92 M64 102 L112 54" stroke="#0A2463" stroke-width="4"/>
+    <path d="M94 54 H112 V72" stroke="#247BA0" stroke-width="3"/>
+    <circle cx="28" cy="74" r="5" fill="#FB3640" stroke="none"/>
+    <circle cx="48" cy="88" r="2.5" fill="#605F5E" stroke="none"/>
+    <circle cx="61" cy="101" r="2.5" fill="#605F5E" stroke="none"/>
+    <circle cx="74" cy="114" r="2.5" fill="#605F5E" stroke="none"/>
+    <polygon points="118,16 146,28 128,58" fill="#0A2463" opacity=".12" stroke="none"/>
+    <polygon points="144,30 165,18 164,60" fill="#247BA0" opacity=".18" stroke="none"/>
+  </g>
+  <!-- SAM: gate lanes and evidence checkpoints. -->
+  <g transform="translate(666 18)">
+    <path d="M0 30 H152 M0 68 H152 M0 106 H152" stroke="#605F5E" stroke-width="1.5"/>
+    <path d="M28 19 V41 M76 57 V79 M124 95 V117" stroke="#0A2463" stroke-width="4"/>
+    <circle cx="28" cy="30" r="5" fill="#247BA0" stroke="none"/>
+    <circle cx="76" cy="68" r="5" fill="#FB3640" stroke="none"/>
+    <circle cx="124" cy="106" r="5" fill="#0A2463" stroke="none"/>
+    <path d="M28 30 L76 68 L124 106" stroke="#247BA0" stroke-width="1.5" stroke-dasharray="3 6"/>
+  </g>
+  <!-- MEMENTO: event capsules on a revision timeline. -->
+  <g transform="translate(850 22)">
+    <path d="M0 55 H166" stroke="#605F5E" stroke-width="2"/>
+    <rect x="6" y="36" width="40" height="38" rx="12" fill="#E2E2E2" stroke="#0A2463" stroke-width="2"/>
+    <rect x="63" y="36" width="40" height="38" rx="12" fill="#E2E2E2" stroke="#247BA0" stroke-width="2"/>
+    <rect x="120" y="36" width="40" height="38" rx="12" fill="#E2E2E2" stroke="#605F5E" stroke-width="2"/>
+    <circle cx="26" cy="55" r="4" fill="#FB3640" stroke="none"/>
+    <circle cx="83" cy="55" r="4" fill="#247BA0" stroke="none"/>
+    <circle cx="140" cy="55" r="4" fill="#0A2463" stroke="none"/>
+    <path d="M26 22 V36 M83 22 V36 M140 22 V36" stroke="#605F5E" stroke-width="1" stroke-dasharray="2 4"/>
+  </g>
+  <!-- Ynifed: provenance threads and linked decision alternatives. -->
+  <g transform="translate(1048 14)">
+    <path d="M18 36 C52 36 46 76 82 76 S112 36 142 36 M18 108 C52 108 46 76 82 76 S112 108 142 108" stroke="#247BA0" stroke-width="2"/>
+    <path d="M18 36 V108 M142 36 V108" stroke="#605F5E" stroke-width="1.2" stroke-dasharray="3 5"/>
+    <rect x="6" y="25" width="24" height="22" rx="5" fill="#E2E2E2" stroke="#0A2463" stroke-width="2"/>
+    <rect x="70" y="64" width="24" height="24" rx="5" fill="#E2E2E2" stroke="#247BA0" stroke-width="2"/>
+    <rect x="130" y="25" width="24" height="22" rx="5" fill="#E2E2E2" stroke="#0A2463" stroke-width="2"/>
+    <rect x="6" y="97" width="24" height="22" rx="5" fill="#E2E2E2" stroke="#605F5E" stroke-width="2"/>
+    <rect x="130" y="97" width="24" height="22" rx="5" fill="#E2E2E2" stroke="#FB3640" stroke-width="2"/>
+  </g>
+</g>
+<path d="M8 158 H1190" stroke="#605F5E" stroke-width="1" opacity=".45"/>
+<g fill="#605F5E" opacity=".6">
+  <circle cx="174" cy="158" r="2"/><circle cx="190" cy="158" r="2"/><circle cx="206" cy="158" r="2"/>
+  <circle cx="466" cy="158" r="2"/><circle cx="482" cy="158" r="2"/><circle cx="498" cy="158" r="2"/>
+  <circle cx="850" cy="158" r="2"/><circle cx="866" cy="158" r="2"/><circle cx="882" cy="158" r="2"/>
+</g>
+</svg>

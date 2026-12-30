@@ -1,0 +1,21 @@
+schema_version = 1
+
+[terms.k3]
+name = "K3 positional system"
+definition = "The named mathematical framework defined by the repository's canonical definitions and stated axioms."
+
+[terms.claim]
+name = "Mathematical claim"
+definition = "A precisely stated proposition whose status is recorded as definition, conjecture, theorem, lemma, corollary or open problem."
+
+[terms.proof_obligation]
+name = "Proof obligation"
+definition = "The logical conditions and intermediate results that must be established for a claim to count as proved."
+
+[terms.counterexample]
+name = "Counterexample"
+definition = "A valid object or case that demonstrates that a universally quantified claim is false."
+
+[terms.finite_evidence]
+name = "Finite computational evidence"
+definition = "A reproducible finite calculation or search result; it can support exploration but does not replace a general proof."

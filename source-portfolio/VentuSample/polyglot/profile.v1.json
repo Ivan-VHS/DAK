@@ -1,0 +1,34 @@
+{
+  "schema": "vhs.polyglot-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/VentuSample",
+  "contract": "VHS Polyglot ABI v1",
+  "module_id_prefix": "ivan-vhs.ventusample",
+  "languages": {
+    "c": "C11 / C ABI v1",
+    "cpp": "C++17+ behind C ABI v1",
+    "csharp": ".NET 8+ P/Invoke or verified NativeAOT"
+  },
+  "policy": {
+    "existing_language_ownership": "preserved",
+    "migration": "opt-in",
+    "unknown_module": "deny_execution",
+    "unknown_capability": "deny",
+    "cross_language_exception_unwinding": "forbidden",
+    "memory_ownership": "allocator_owns_deallocator",
+    "managed_runtime_loading": "explicit_and_host_controlled"
+  },
+  "conformance": {
+    "smoke_tests": [
+      "c",
+      "cpp",
+      "csharp"
+    ],
+    "platforms": [
+      "windows",
+      "linux",
+      "macos"
+    ],
+    "evidence_required": true
+  }
+}

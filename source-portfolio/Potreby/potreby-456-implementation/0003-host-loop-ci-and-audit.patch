@@ -1,0 +1,64 @@
+diff --git a/.github/workflows/potreby-host-loop.yml b/.github/workflows/potreby-host-loop.yml
+new file mode 100644
+index 0000000000000000000000000000000000000000..0000000000000000000000000000000000000000
+--- /dev/null
++++ b/.github/workflows/potreby-host-loop.yml
+@@ -0,0 +1,58 @@
++name: Potreby host loop and repository guardrails
++
++on:
++  pull_request:
++    paths:
++      - "02-Current-Source/v0.4.0/CMakeLists.txt"
++      - "02-Current-Source/v0.4.0/source/**"
++      - "02-Current-Source/v0.4.0/tests/**"
++      - "tools/repository_audit.py"
++      - "tools/validate_data.py"
++      - ".github/workflows/potreby-host-loop.yml"
++  push:
++    branches: [main]
++    paths:
++      - "02-Current-Source/v0.4.0/CMakeLists.txt"
++      - "02-Current-Source/v0.4.0/source/**"
++      - "02-Current-Source/v0.4.0/tests/**"
++      - "tools/repository_audit.py"
++      - "tools/validate_data.py"
++      - ".github/workflows/potreby-host-loop.yml"
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++jobs:
++  linux-host-loop:
++    runs-on: ubuntu-24.04
++    steps:
++      - name: Check out source
++        uses: actions/checkout@v4
++
++      - name: Install native build dependencies
++        run: |
++          sudo apt-get update
++          sudo apt-get install -y cmake g++ libx11-dev libpng-dev
++
++      - name: Configure native game and acceptance tests
++        run: >-
++          cmake -S 02-Current-Source/v0.4.0
++          -B build/potreby
++          -DCMAKE_BUILD_TYPE=Release
++          -DBUILD_TESTING=ON
++
++      - name: Build
++        run: cmake --build build/potreby --parallel
++
++      - name: Run CTest acceptance suite
++        run: ctest --test-dir build/potreby --output-on-failure
++
++      - name: Validate project data
++        run: python3 tools/validate_data.py
++
++      - name: Run read-only repository audit
++        run: python3 tools/repository_audit.py --check
++
++      - name: Check patch and whitespace hygiene
++        run: git diff --check

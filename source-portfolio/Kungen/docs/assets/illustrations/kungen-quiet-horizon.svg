@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN Quiet Horizon Field</title>
+  <desc id="desc">An original Kungen field composition: open spatial planes, sparse points, measured ripples and restrained prismatic facets convey depth, direction and visual pause.</desc>
+  <rect width="1200" height="560" fill="#3A2454"/>
+  <path d="M0 0 H1200 V214 C1020 246 850 222 620 238 C390 255 192 226 0 255 Z" fill="#281A3C"/>
+  <path d="M0 284 C220 252 395 301 604 277 C820 251 1010 281 1200 250 V560 H0 Z" fill="#F6F5F2"/>
+  <path d="M0 318 C200 292 354 334 544 311 S912 288 1200 307" fill="none" stroke="#A6A5AE" stroke-width="2" opacity=".8"/>
+  <path d="M0 362 C210 339 372 368 580 348 S965 333 1200 352" fill="none" stroke="#D8D7DE" stroke-width="2"/>
+  <path d="M0 414 C230 396 390 424 600 407 S980 390 1200 408" fill="none" stroke="#A6A5AE" stroke-width="1.5"/>
+  <path d="M548 279 L670 178 L747 282 Z" fill="#8D74B8" opacity=".95"/>
+  <path d="M670 178 L813 221 L747 282 Z" fill="#6C8DB7" opacity=".95"/>
+  <path d="M813 221 L907 271 L747 282 Z" fill="#79AEB2" opacity=".95"/>
+  <path d="M907 271 L1018 244 L990 293 L747 282 Z" fill="#BA83A2" opacity=".85"/>
+  <path d="M930 158 L960 121 L990 158 L960 195 Z" fill="none" stroke="#A6A5AE" stroke-width="1.5"/>
+  <g fill="#F6F5F2">
+    <circle cx="108" cy="88" r="2"/><circle cx="130" cy="74" r="1.6"/><circle cx="155" cy="94" r="1.8"/>
+    <circle cx="248" cy="166" r="1.7"/><circle cx="282" cy="151" r="2"/><circle cx="316" cy="173" r="1.5"/>
+    <circle cx="1004" cy="95" r="2"/><circle cx="1032" cy="111" r="1.6"/><circle cx="1066" cy="87" r="1.8"/>
+    <circle cx="1090" cy="322" r="2"/><circle cx="1110" cy="335" r="1.6"/><circle cx="1140" cy="319" r="1.8"/>
+  </g>
+  <path d="M78 461 C210 437 300 452 390 441" fill="none" stroke="#3A2454" stroke-width="1.5" opacity=".5"/>
+</svg>

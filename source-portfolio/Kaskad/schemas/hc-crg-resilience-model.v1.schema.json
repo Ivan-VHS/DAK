@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/hc-crg-resilience-model.v1.schema.json",
+  "title": "HC-CRG Facility Service Availability Model v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "model_status",
+    "scope",
+    "service_rule",
+    "assumptions",
+    "parameters",
+    "equations",
+    "worked_example",
+    "evidence_boundary",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.hc-crg.facility-availability-model.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "model_status": {
+      "const": "definition"
+    },
+    "scope": {
+      "const": "facility_service_availability"
+    },
+    "service_rule": {
+      "const": "service_available_when_at_least_one_node_is_available"
+    },
+    "assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binary_node_state",
+        "common_cause_disables_all_nodes",
+        "local_failures_conditionally_independent",
+        "shared_observation_horizon",
+        "repair_and_partial_capacity_excluded"
+      ],
+      "properties": {
+        "binary_node_state": {
+          "const": true
+        },
+        "common_cause_disables_all_nodes": {
+          "const": true
+        },
+        "local_failures_conditionally_independent": {
+          "const": true
+        },
+        "shared_observation_horizon": {
+          "const": true
+        },
+        "repair_and_partial_capacity_excluded": {
+          "const": true
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "q_common_cause_failure_probability",
+        "nodes"
+      ],
+      "properties": {
+        "q_common_cause_failure_probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "node_ref",
+              "p_local_failure_given_no_common_cause"
+            ],
+            "properties": {
+              "node_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 96
+              },
+              "p_local_failure_given_no_common_cause": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "equations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unavailability",
+        "availability"
+      ],
+      "properties": {
+        "unavailability": {
+          "const": "U = q + (1 - q) * product(p_i)"
+        },
+        "availability": {
+          "const": "A = (1 - q) * (1 - product(p_i))"
+        }
+      }
+    },
+    "worked_example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "q",
+        "local_failure_probabilities",
+        "availability_fraction",
+        "empirical_calibration"
+      ],
+      "properties": {
+        "classification": {
+          "const": "finite_arithmetic_example"
+        },
+        "q": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "local_failure_probabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "availability_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "empirical_calibration": {
+          "const": "not_supplied"
+        }
+      }
+    },
+    "evidence_boundary": {
+      "const": "A mathematical facility service availability model only; it does not model biological viability, cryopreservation quality, human survival, identity, memory or restoration."
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 8
+      }
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "schema": "ivhs.product-core-audit.v1",
+  "version": 1,
+  "audited_at": "2026-12-22",
+  "repository": "Ivan-VHS/Kungen",
+  "branch": "feat/product-core-audit-v1",
+  "main_application": {
+    "name": "KUNGEN Digital Handbook",
+    "entrypoint": "docs/index.md",
+    "role": "Канонический цифровой учебник и навигационный центр школы, методики и практики."
+  },
+  "selection_policy": "Выбраны 10–22 доменных подсистемы, которые формируют самостоятельную ценность главного приложения; каталоги, темы и CI-инструменты не считаются отдельными пользовательскими продуктами.",
+  "evidence_sources": [
+    "README.md",
+    "PRODUCT_SYSTEM.md",
+    "CONTROL_CENTER.md",
+    "control-center/catalog.json"
+  ],
+  "status_legend": {
+    "primary": "В каталоге отмечено как primary; это не равнозначно release-verified.",
+    "host": "Host-side приложение/поверхность существует; native OS/runtime готовность этим не доказывается.",
+    "partial": "Реализация обозначена как частичная.",
+    "tool": "Вспомогательный инструмент или команда.",
+    "docs": "Документ, контракт, каталог или спецификация; самостоятельный runtime не подтверждён."
+  },
+  "application_level_acceptance": [
+    "Единый versioned API и схема данных; UI не дублирует доменную логику.",
+    "Полный пользовательский workflow: создать, открыть, изменить, сохранить, экспортировать/восстановить собственные данные.",
+    "Состояния loading/empty/error/permission-denied/offline/recovery и стабильные коды ошибок.",
+    "Позитивные, негативные, граничные и миграционные тесты; воспроизводимый CI gate.",
+    "Документация, упаковка, backward-compatibility и доказательство запуска на заявленных платформах."
+  ],
+  "audit_notes": [
+    "KUNGEN Digital Handbook остаётся источником канонической методики; пользовательские заметки и прогресс должны жить отдельно от approved curriculum."
+  ],
+  "selected_module_count": 13,
+  "modules": [
+    {
+      "priority": 1,
+      "id": "handbook",
+      "name": "Digital Handbook",
+      "observed_status": "primary",
+      "source_paths": [
+        "docs/index.md",
+        "mkdocs.yml"
+      ],
+      "product_role": "Единая публикационная и учебная точка входа.",
+      "next_productization_step": "Проверить навигацию, поиск, mobile/print layout, offline build and broken links."
+    },
+    {
+      "priority": 2,
+      "id": "curriculum",
+      "name": "Curriculum Navigator",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/curriculum",
+        "docs/method/architecture.md"
+      ],
+      "product_role": "Учебные пути и prerequisites от kihon до review.",
+      "next_productization_step": "Связать темы с competency outcomes и понятными progression gates."
+    },
+    {
+      "priority": 3,
+      "id": "techniques",
+      "name": "Technique Atlas",
+      "observed_status": "docs",
+      "source_paths": [
+        "data/technique-catalog.json",
+        "docs/method/technique-library.md"
+      ],
+      "product_role": "Структурированный каталог техник с назначением и безопасностью.",
+      "next_productization_step": "Единая schema техники и проверка связей с учебными разделами."
+    },
+    {
+      "priority": 4,
+      "id": "kihon",
+      "name": "Kihon Foundation",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/method/technique-system.md",
+        "docs/method/technique-library.md"
+      ],
+      "product_role": "Базовый словарь техники и механики движения.",
+      "next_productization_step": "Для каждой записи определить prerequisites, phases, common errors and supervised safety notes."
+    },
+    {
+      "priority": 5,
+      "id": "kata_bunkai",
+      "name": "Kata and Bunkai Library",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/method/kata-and-bunkai.md"
+      ],
+      "product_role": "Формы ката и контекстный анализ bunkai.",
+      "next_productization_step": "Разделять описание формы, интерпретацию и доказательность источников."
+    },
+    {
+      "priority": 6,
+      "id": "renkei",
+      "name": "Renkei Catalogue",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/method/combination-catalog.md",
+        "data/renkei-index.json"
+      ],
+      "product_role": "Авторский каталог коротких и расширенных связок.",
+      "next_productization_step": "Проверять технику-референсы, nomenclature, duplicate IDs and progression context."
+    },
+    {
+      "priority": 7,
+      "id": "learning",
+      "name": "Learning Paths and Annual Programme",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/curriculum/annual-program.md",
+        "docs/curriculum/12-week-plan.md"
+      ],
+      "product_role": "Недельные/годовые образовательные траектории.",
+      "next_productization_step": "Prerequisite graph, age/adaptation variants and measurable learning outcomes."
+    },
+    {
+      "priority": 8,
+      "id": "practice",
+      "name": "Practice Planner",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/practice",
+        "PRODUCT_SYSTEM.md"
+      ],
+      "product_role": "Планирование индивидуальных и supervised sessions.",
+      "next_productization_step": "Пользовательские планы и schedule state отдельно от canonical curriculum."
+    },
+    {
+      "priority": 9,
+      "id": "sessions",
+      "name": "Session Log and Progress",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/practice",
+        "PRODUCT_SYSTEM.md"
+      ],
+      "product_role": "Запись практики, наблюдений и личного прогресса.",
+      "next_productization_step": "Версионируемые session records, privacy controls and export/restore."
+    },
+    {
+      "priority": 10,
+      "id": "safety",
+      "name": "Safety and Partner Practice",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/safety/safeguarding.md",
+        "docs/method/kumite.md"
+      ],
+      "product_role": "Consent, supervision, risk and partner-safety guidance.",
+      "next_productization_step": "Явные ограничения безопасной практики; не превращать опасные действия в домашние пошаговые инструкции."
+    },
+    {
+      "priority": 11,
+      "id": "competency",
+      "name": "Competency and Shinsa Reference",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/education/competency-framework.md",
+        "data/governance/readiness.json"
+      ],
+      "product_role": "Прозрачные критерии компетенций и подготовки к оцениванию.",
+      "next_productization_step": "Критерии, evidence, instructor judgement and approval remain separate."
+    },
+    {
+      "priority": 12,
+      "id": "governance",
+      "name": "Editorial Governance and Provenance",
+      "observed_status": "docs",
+      "source_paths": [
+        "docs/governance",
+        "CONFORMANCE.md",
+        "docs/reference/sources.md"
+      ],
+      "product_role": "Управление изменениями, источниками и статусами утверждений.",
+      "next_productization_step": "Разводить исторические факты, общепринятую терминологию и авторские разработки."
+    },
+    {
+      "priority": 13,
+      "id": "offline",
+      "name": "Offline and Publication Builder",
+      "observed_status": "tool",
+      "source_paths": [
+        "tools/build_offline.py",
+        "mkdocs.yml"
+      ],
+      "product_role": "Воспроизводимая сборка локального учебника и публикации.",
+      "next_productization_step": "Build receipts, link checking, offline search and versioned release checks."
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Pytyliki/blob/main/schemas/hc-crg-facility-telemetry.v1.schema.json",
+  "title": "HC-CRG Facility Telemetry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "sample_kind",
+    "site_ref",
+    "node_ref",
+    "observed_at",
+    "collector",
+    "readings",
+    "governance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.hc-crg.facility-telemetry.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "site_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "description": "Opaque site reference; no address or coordinates."
+    },
+    "node_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "collector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build",
+        "mode",
+        "source_ref"
+      ],
+      "properties": {
+        "build": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "mode": {
+          "const": "read_only"
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "readings": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sensor_ref",
+          "sequence",
+          "metric",
+          "value",
+          "unit",
+          "quality",
+          "calibration"
+        ],
+        "properties": {
+          "sensor_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "metric": {
+            "enum": [
+              "temperature",
+              "pressure",
+              "level",
+              "flow",
+              "power",
+              "door_state",
+              "vibration",
+              "humidity"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "quality": {
+            "enum": [
+              "valid",
+              "stale",
+              "invalid",
+              "unknown"
+            ]
+          },
+          "calibration": {
+            "enum": [
+              "current",
+              "overdue",
+              "unknown",
+              "not_applicable"
+            ]
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data_classification",
+        "storage",
+        "patient_data_included",
+        "actuator_commands_allowed",
+        "device_mutation_allowed",
+        "export_requires_human_approval"
+      ],
+      "properties": {
+        "data_classification": {
+          "const": "non_personal_facility_telemetry"
+        },
+        "storage": {
+          "const": "local_only"
+        },
+        "patient_data_included": {
+          "const": false
+        },
+        "actuator_commands_allowed": {
+          "const": false
+        },
+        "device_mutation_allowed": {
+          "const": false
+        },
+        "export_requires_human_approval": {
+          "const": true
+        }
+      }
+    },
+    "sample_kind": {
+      "enum": [
+        "synthetic_fixture",
+        "observed"
+      ]
+    }
+  }
+}

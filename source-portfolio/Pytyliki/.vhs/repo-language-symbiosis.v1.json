@@ -1,0 +1,63 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/repo-language-symbiosis.v1.schema.json",
+  "schema": "repo-language-symbiosis.repository.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "role": "native-systems-and-hardware-mechanisms",
+  "primary_workstream": "hardware-native-engineering",
+  "surfaces": [
+    {
+      "id": "pytyliki-language",
+      "kind": "language",
+      "maturity": "partial",
+      "execution": "native-host",
+      "owner": "pytyliki",
+      "summary": "Canonical native-mechanism language target; the complete textual frontend and general execution semantics are not yet shipped.",
+      "evidence": [
+        ".vhs/language-profile.v1.json",
+        "README.md"
+      ]
+    },
+    {
+      "id": "pytyliki-c11-core",
+      "kind": "native-runtime",
+      "maturity": "implemented",
+      "execution": "native-host",
+      "owner": "pytyliki",
+      "summary": "Existing bounded processor, memory, measurement and native ABI implementation; preserve its declared C11 bootstrap boundary.",
+      "evidence": [
+        "README.md",
+        "contracts/pytyre.reciprocal.v1.json"
+      ]
+    }
+  ],
+  "provides": [
+    "pytyliki.c-abi.v1",
+    "pytyliki.dak-target-layout.v1",
+    "dak.reaper-pytyliki-bridge.v1"
+  ],
+  "consumes": [
+    "reaper.c-abi.v1"
+  ],
+  "extension_policy": {
+    "proposal": "task-scoped-source-change",
+    "task_local_registration": "proposal-only",
+    "live_grammar_mutation": false,
+    "runtime_code_loading": "verified-adapter-only",
+    "activation": "after-merge-and-qualified-build",
+    "unsupported_constructs": "preserve-opaque-or-reject",
+    "required_gates": [
+      "single canonical owner and repository scope",
+      "versioned source, semantic, ABI or data contract",
+      "static validation and explicit effect/capability declaration",
+      "positive, negative, malformed-input and boundary conformance",
+      "backend-specific execution evidence and resource-budget validation",
+      "reviewed commit and successful required CI"
+    ]
+  },
+  "preservation": [
+    "Keep processor discovery and measurements read-only by default.",
+    "Keep the existing C11 core as the current native mechanism and compatibility foundation until a verified Pytyliki replacement exists.",
+    "Do not claim a complete Pytyliki compiler or physical hardware backend from metadata and contract coverage."
+  ]
+}

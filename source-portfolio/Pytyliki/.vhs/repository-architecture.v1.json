@@ -1,0 +1,236 @@
+{
+  "product": "Pytyliki",
+  "primary_domain": "native mechanisms, host characterization and performance evidence",
+  "architecture_mode": "domain_workbench",
+  "core": {
+    "name": "Atlas / Probe / Gauge",
+    "responsibility": "Build source-attributed host profiles, run bounded measurement plans and produce reproducible performance receipts.",
+    "owner": "local_repository"
+  },
+  "layers": [
+    {
+      "id": "foundation",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "src/",
+        "math/",
+        "iron/"
+      ],
+      "responsibility": "Portable native primitives, checked numeric operations and host characterization.",
+      "next_action": "Audit low-level APIs and preserve the bootstrap/runtime boundary."
+    },
+    {
+      "id": "contracts",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "contracts/",
+        "schemas/"
+      ],
+      "responsibility": "Versioned host profiles, benchmark plans and result receipts.",
+      "next_action": "Validate schema bounds, versions and compatibility fixtures."
+    },
+    {
+      "id": "systems",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "iron/",
+        "adapters/",
+        "modules/"
+      ],
+      "responsibility": "Processor, memory, platform and measurement services.",
+      "next_action": "Keep subsystem ownership explicit; retire out-of-domain duplication only after parity review."
+    },
+    {
+      "id": "frameworks",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "modules/",
+        "clife/"
+      ],
+      "responsibility": "Reusable measurement, lifecycle and capability patterns.",
+      "next_action": "Require a real consumer and stable contract."
+    },
+    {
+      "id": "subroutines",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "apsia/",
+        "automation/",
+        "integrations/"
+      ],
+      "responsibility": "Bounded workload preparation, normalization and orchestration.",
+      "next_action": "Separate pure measurement logic from host adapters."
+    },
+    {
+      "id": "applications",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "desktop/",
+        "mora/"
+      ],
+      "responsibility": "Workbench views over the same native/domain services.",
+      "next_action": "Verify CLI and desktop use identical receipt semantics."
+    },
+    {
+      "id": "tools",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "tools/",
+        "scripts/"
+      ],
+      "responsibility": "Focused diagnostics, benchmarking and developer tooling.",
+      "next_action": "Inventory by ownership and remove duplicate execution paths."
+    },
+    {
+      "id": "design",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "design-system/",
+        "assets/"
+      ],
+      "responsibility": "Visual tokens and assets for Workbench surfaces.",
+      "next_action": "Validate tokens, accessibility and generated bindings."
+    },
+    {
+      "id": "coordination",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "clife/",
+        "federation/"
+      ],
+      "responsibility": "Local service registration and declared peer contracts.",
+      "next_action": "Keep coordination out of global mutable state."
+    },
+    {
+      "id": "flagship",
+      "fit": "adapted",
+      "status": "mapped",
+      "path_anchors": [
+        "desktop/",
+        "mora/"
+      ],
+      "responsibility": "Workbench composition over canonical domain services.",
+      "next_action": "Complete a host-profile-to-benchmark-receipt vertical slice."
+    },
+    {
+      "id": "delivery",
+      "fit": "native",
+      "status": "mapped",
+      "path_anchors": [
+        "CMakeLists.txt",
+        ".github/",
+        "tests/",
+        "conformance/"
+      ],
+      "responsibility": "Build, tests, conformance and reproducible evidence.",
+      "next_action": "Add architecture/schema checks to existing CI."
+    }
+  ],
+  "integrations": [
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "direction": "incoming",
+      "artifact": "Typed policy, compile/workflow contracts and capability declarations",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "direction": "outgoing",
+      "artifact": "hardware-profile.v1 and benchmark-run.v1 evidence",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/DAK",
+      "direction": "outgoing",
+      "artifact": "Host capability evidence and target constraints",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "direction": "outgoing",
+      "artifact": "Read-only processor/platform facts",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "read_only"
+    },
+    {
+      "peer": "Ivan-VHS/VentuSample",
+      "direction": "outgoing",
+      "artifact": "Optional host profile for offline-render strategy; never audio semantics",
+      "transfer_mode": "versioned_contract",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kaskad",
+      "direction": "incoming",
+      "artifact": "Exact arithmetic vectors and numeric reference cases",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/SAM",
+      "direction": "incoming",
+      "artifact": "CI evidence and merge-gate patterns",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Ynifed",
+      "direction": "outgoing",
+      "artifact": "Decision evidence and reproducible hardware receipts",
+      "transfer_mode": "reference_artifact",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/MEMENTO",
+      "direction": "incoming",
+      "artifact": "Task/reminder lifecycle patterns for optional benchmark follow-up references; the measurement receipt remains canonical in Pytyliki.",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "candidate",
+      "effect": "artifact_only"
+    },
+    {
+      "peer": "Ivan-VHS/Kungen",
+      "direction": "incoming",
+      "artifact": "No native runtime or hardware domain overlap; curriculum records remain owned by Kungen.",
+      "transfer_mode": "knowledge_pattern",
+      "maturity": "not_applicable",
+      "effect": "artifact_only"
+    }
+  ],
+  "guardrails": [
+    "Read-only discovery and bounded measurement are the default.",
+    "A catalogue or fake backend is not evidence of physical hardware support.",
+    "Audio/DSP algorithms remain owned by VentuSample.",
+    "No driver/device mutation is delegated to Pytyliki."
+  ],
+  "schema": "ivan-vhs.repository-architecture.v1",
+  "version": "1.0.0",
+  "portfolio": "Ivan-VHS",
+  "repository": "Ivan-VHS/Pytyliki",
+  "naming": {
+    "standard": "Ivan-VHS Naming Standard v1",
+    "wordmark": "Ivan-VHS",
+    "reserved_prefix": "VHS",
+    "preserve_domain_vocabulary": true
+  }
+}

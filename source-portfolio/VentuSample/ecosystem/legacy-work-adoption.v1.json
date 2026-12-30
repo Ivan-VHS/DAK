@@ -1,0 +1,143 @@
+{
+  "schema": "ventusample.legacy-work-adoption.v1",
+  "version": 1,
+  "provenance": "conversation_history_and_saved_project_notes",
+  "exclusive_owner": "Ivan-VHS/VentuSample",
+  "policy": {
+    "audio_dsp_samples_stems_and_plugins_have_one_owner": true,
+    "other_repositories_may_consume_versioned_metadata_only": true,
+    "default_render_mode": "offline",
+    "arbitrary_plugin_code_loading": false
+  },
+  "workstreams": [
+    {
+      "id": "cineforge",
+      "historical_name": "CineForge / Hollywood Stem & Sample Engine",
+      "state": "implemented_source_present",
+      "evidence_paths": [
+        "src/cineforge.cpp",
+        "src/cineforge.hpp",
+        "src/cineforge_dialog.cpp",
+        "src/cineforge_window.cpp",
+        "docs/CINEFORGE.md"
+      ],
+      "current_scope": "offline deterministic media/scene pack generation with manifest and exported WAV assets",
+      "limits": [
+        "scene prompt is metadata, not a neural text-to-audio model",
+        "deterministic reflections are not physical room reconstruction",
+        "synthesis layers are not ML stem separation"
+      ]
+    },
+    {
+      "id": "jungelist-massive",
+      "historical_name": "Jungelist-Massive / Massive Jungle Catalog Workstream",
+      "state": "absorbed_into_crate_source_catalogue_seed_only",
+      "current_scope": "sample and loop catalogue workstream",
+      "note": "No separate product name or application. The source catalogue/loop-family work is owned by CRATE Studio. Original asset collection, taxonomy, BPM/key metadata, rights and provenance remain unavailable; no assets or licences are fabricated.",
+      "destination": "CRATE Source Catalogue and loop-family metadata"
+    },
+    {
+      "id": "plugin-catalogues",
+      "historical_name": "66 / 133 plugin and atomic-quantum plugin concepts",
+      "state": "adapted_into_distinct_current_catalogues",
+      "evidence_paths": [
+        "docs/PLUGINS.md",
+        "src/builtin_plugins.cpp",
+        "src/audio_suite.cpp",
+        "src/audio_suite.hpp",
+        "docs/QUANTUM_AUDIO_ENGINE.md"
+      ],
+      "current_scope": {
+        "built_in_plugins": 20,
+        "audio_suite_processors": 66,
+        "quantum_engine_module_identities": 133
+      },
+      "note": "These are separate product catalogues and execution paths; do not add their counts together or call every descriptor an independent low-level DSP kernel."
+    },
+    {
+      "id": "ventusample-v7-v14",
+      "historical_name": "VentuSample V7-V14",
+      "state": "adapted_crate_studio_stage_map",
+      "evidence_paths": [
+        "docs/CRATE_STUDIO_RECONCILIATION_V1.md",
+        "docs/CRATE_PRODUCTION_SUITE.md",
+        "docs/FEATURES.md",
+        "docs/AUDIO_SUITE.md",
+        "docs/PLUGINS.md",
+        "docs/QUANTUM_AUDIO_ENGINE.md",
+        "src/audio_suite.cpp",
+        "src/audio_suite.hpp",
+        "src/builtin_plugins.cpp",
+        "src/cineforge.cpp",
+        "src/cineforge.hpp"
+      ],
+      "note": "The original V7-V14 item definitions are not preserved in surviving history. This is an adapted CRATE Studio roadmap from current source and documentation. The former seed-only loop catalogue is integrated as a CRATE Source Catalogue workstream, but original assets/taxonomy/rights are still unrecovered.",
+      "adapted_stages": [
+        {
+          "stage": "V7",
+          "id": "source_crate_and_provenance",
+          "maturity": "partial_user_supplied_provenance"
+        },
+        {
+          "stage": "V8",
+          "id": "chop_bench_and_phrase_editing",
+          "maturity": "implemented_four_slice_workflow"
+        },
+        {
+          "stage": "V9",
+          "id": "pocket_and_drum_room",
+          "maturity": "implemented"
+        },
+        {
+          "stage": "V10",
+          "id": "loop_and_arrangement_grid",
+          "maturity": "partial_bar_based_variations"
+        },
+        {
+          "stage": "V11",
+          "id": "texture_rack_and_audio_suite",
+          "maturity": "implemented_offline_scope"
+        },
+        {
+          "stage": "V12",
+          "id": "beat_router_and_plugin_studio",
+          "maturity": "partial_reviewed_in_process_handlers"
+        },
+        {
+          "stage": "V13",
+          "id": "cineforge_and_pack_generator",
+          "maturity": "implemented_offline_scope"
+        },
+        {
+          "stage": "V14",
+          "id": "mix_analysis_and_pressing_plant",
+          "maturity": "implemented_documented_metrics_and_export"
+        }
+      ]
+    },
+    {
+      "id": "hiphop-production",
+      "historical_name": "MPC sample workflow, hip-hop packs, cinematic chops and stem production",
+      "state": "current_domain_owner",
+      "evidence_paths": [
+        "docs/CRATE_PRODUCTION_SUITE.md",
+        "docs/VENTUSAMPLE_CREATIVE_SESSION_V1.md",
+        "docs/CINEMATIC_ARRANGEMENT_V1.md",
+        "docs/DETERMINISTIC_SEED_STREAMS_V1.md"
+      ],
+      "note": "Keep source provenance, user rights, deterministic seeds and offline rendering explicit."
+    },
+    {
+      "id": "audio-plugin-federation",
+      "historical_name": "Stochastic routing and plugin federation concepts",
+      "state": "implemented_with_offline_limits",
+      "evidence_paths": [
+        "docs/PLUGINS.md",
+        "docs/PLUGIN_EXECUTION_POLICY.md",
+        "docs/PLUGIN_FEDERATION.md",
+        "src/builtin_plugins.cpp"
+      ],
+      "note": "Discovered manifests are metadata-only; arbitrary DLL/SO loading and automatic execution remain disabled."
+    }
+  ]
+}

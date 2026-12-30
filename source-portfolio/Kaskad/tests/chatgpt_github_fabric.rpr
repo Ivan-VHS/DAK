@@ -1,0 +1,9 @@
+# Kaskad evidence status and operation policy conformance.
+import "../integrations/chatgpt_github_fabric.rpr" as fabric
+assert(fabric["cghf_module_known"]("proof_status_guard"), "proof status guard exists")
+assert(fabric["cghf_module_known"]("reproducibility_reviewer"), "reproducibility review exists")
+assert(fabric["cghf_action_allowed"]("read.pull_request_files"), "source evidence can be inspected")
+assert(not fabric["cghf_action_allowed"]("change.proof"), "proof edits are denied")
+assert(not fabric["cghf_action_allowed"]("promote.conjecture"), "claim promotion is denied")
+assert(fabric["cghf_action_requires_human"]("change.theorem"), "theorem edits require human control")
+emit "CHATGPT_GITHUB_FABRIC_KASKAD:PASS"

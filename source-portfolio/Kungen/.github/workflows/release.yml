@@ -1,0 +1,176 @@
+name: Kungen Handbook Release
+
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "assets/**"
+      - "mkdocs.yml"
+      - "requirements.txt"
+      - "tools/build_offline.py"
+      - "tools/validate_governance.py"
+      - ".github/workflows/release.yml"
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kungen-handbook-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate and package the offline handbook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the exact source revision
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install handbook build dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Validate handbook governance
+        run: python tools/validate_governance.py
+
+      - name: Build the strict offline handbook
+        run: |
+          set -euo pipefail
+          python tools/build_offline.py
+          test -s dist/offline/index.html
+          test -s dist/kungen-offline.zip
+          python -m zipfile -t dist/kungen-offline.zip
+
+      - name: Read source commit timestamp
+        id: source_time
+        run: echo "source_date_epoch=$(git log -1 --format=%ct "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+
+      - name: Repack with stable metadata and installation note
+        env:
+          SOURCE_DATE_EPOCH: ${{ steps.source_time.outputs.source_date_epoch }}
+        run: |
+          python - <<'PY'
+          import os
+          import time
+          import zipfile
+          from pathlib import Path
+
+          root = Path("dist/offline")
+          note = root / "INSTALL.txt"
+          note.write_text(
+              "KUNGEN OFFLINE HANDBOOK\n\n"
+              "Extract this archive to a folder and open index.html in a modern browser.\n"
+              "All pages, styles, scripts and search assets are included in this offline edition.\n"
+              "This is an educational reference package, not an executable desktop installer.\n",
+              encoding="utf-8",
+          )
+          try:
+              epoch = int(os.environ["SOURCE_DATE_EPOCH"])
+          except (KeyError, ValueError):
+              epoch = int(time.time())
+          stamp = time.gmtime(max(epoch, 315532800))[:6]
+          archive_path = Path("dist/kungen-offline.zip")
+          with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+              for path in sorted(p for p in root.rglob("*") if p.is_file()):
+                  rel = path.relative_to(root).as_posix()
+                  info = zipfile.ZipInfo(rel, date_time=stamp)
+                  info.compress_type = zipfile.ZIP_DEFLATED
+                  info.external_attr = (0o100644 & 0xFFFF) << 16
+                  archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+          with zipfile.ZipFile(archive_path) as archive:
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt offline handbook archive member: {bad}")
+          PY
+
+      - name: Generate release manifest and SHA-256 checksums
+        env:
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          RELEASE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('research-{0}', github.sha) }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          root = Path("dist")
+          archive = root / "kungen-offline.zip"
+          digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+          manifest = {
+              "schema": "ivan-vhs.kungen-handbook-release.v1",
+              "schema_version": 1,
+              "project": "kungen",
+              "release_version": os.environ["RELEASE_VERSION"],
+              "channel": "research",
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "source_ref": os.environ["SOURCE_REF"],
+              "source_commit": os.environ["SOURCE_COMMIT"],
+              "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+              "artifacts": [{
+                  "name": archive.name,
+                  "sha256": digest,
+                  "size_bytes": archive.stat().st_size,
+                  "install_mode": "extract-and-open-index-html",
+              }],
+          }
+          (root / "RELEASE-MANIFEST.json").write_text(
+              json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          sums = [
+              f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}"
+              for path in sorted(root.iterdir())
+              if path.is_file() and path.name != "SHA256SUMS"
+          ]
+          (root / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
+          for line in sums:
+              digest_value, filename = line.split("  ", 1)
+              if hashlib.sha256((root / filename).read_bytes()).hexdigest() != digest_value:
+                  raise SystemExit(f"Checksum verification failed: {filename}")
+          PY
+
+      - name: Upload the offline handbook package
+        uses: actions/upload-artifact@v7
+        with:
+          name: kungen-offline-handbook
+          path: |
+            dist/kungen-offline.zip
+            dist/RELEASE-MANIFEST.json
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-release:
+    name: Publish versioned handbook release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified handbook package
+        uses: actions/download-artifact@v8
+        with:
+          name: kungen-offline-handbook
+          path: release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*

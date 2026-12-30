@@ -1,0 +1,315 @@
+{
+  "schema": "noi.interaction-pact.v1",
+  "release": "1.5.2",
+  "source": "User-supplied 50-point GUI quality specification",
+  "scope": "Compact desktop video player; animation-editor-only concepts are recorded as not applicable/not enabled rather than claimed as implemented.",
+  "rules": [
+    {
+      "id": "UIP-01",
+      "title": "8dp/4dp modular grid",
+      "status": "partial",
+      "implementation": "A shared 4 dp base and 8 dp minimum spacing are tokenized; individual legacy panels still need a full geometry audit."
+    },
+    {
+      "id": "UIP-02",
+      "title": "Luminance-separated active, hover and disabled states",
+      "status": "partial",
+      "implementation": "Canvas material buttons distinguish active and hover states; a complete luminance audit for every control is pending."
+    },
+    {
+      "id": "UIP-03",
+      "title": "Three-level typography scale",
+      "status": "partial",
+      "implementation": "The UI uses a restrained label/value/header hierarchy, but legacy inspector content retains additional sizes."
+    },
+    {
+      "id": "UIP-04",
+      "title": "At least 16 dp between functional groups",
+      "status": "partial",
+      "implementation": "Transport clusters are separated; a repository-wide 16 dp group-gap audit remains."
+    },
+    {
+      "id": "UIP-05",
+      "title": "Labels for critical actions and tooltips for frequent icon actions",
+      "status": "partial",
+      "implementation": "Icon controls have delayed tooltips; some high-frequency actions remain icon-only."
+    },
+    {
+      "id": "UIP-06",
+      "title": "Muted destructive and neutral constructive actions",
+      "status": "partial",
+      "implementation": "Danger states use semantic error color; some legacy action surfaces still need harmonization."
+    },
+    {
+      "id": "UIP-07",
+      "title": "Unified dark surface with thin separators",
+      "status": "partial",
+      "implementation": "The shell uses shared dark surfaces and material dividers; older configuration panels retain local backgrounds."
+    },
+    {
+      "id": "UIP-08",
+      "title": "Gold reserved for active/focus states",
+      "status": "partial",
+      "implementation": "Semantic gold is used as the active brand accent, but not every idle highlight has been migrated."
+    },
+    {
+      "id": "UIP-09",
+      "title": "Density-independent scaling",
+      "status": "implemented",
+      "implementation": "Tk scaling, per-monitor DPI awareness and the _px logical-size helper are active."
+    },
+    {
+      "id": "UIP-10",
+      "title": "Inner/drop shadows used only for depth",
+      "status": "implemented",
+      "implementation": "Canvas buttons and floating panels use recessed edges and drop shadows; flat actions do not use external shadow cards."
+    },
+    {
+      "id": "UIP-11",
+      "title": "400 ms tooltip delay",
+      "status": "implemented",
+      "implementation": "Tooltip popups are delayed; hover material feedback remains immediate."
+    },
+    {
+      "id": "UIP-12",
+      "title": "2 dp press depth with fast feedback",
+      "status": "implemented",
+      "implementation": "MaterialButton shifts its face and label into the recessed track on press."
+    },
+    {
+      "id": "UIP-13",
+      "title": "Live value update during slider drag",
+      "status": "implemented",
+      "implementation": "FaderCanvas and SeekCanvas update values while dragging."
+    },
+    {
+      "id": "UIP-14",
+      "title": "Distinct 2 px keyboard focus ring",
+      "status": "implemented",
+      "implementation": "Custom controls expose a dedicated focus ring separate from active selection."
+    },
+    {
+      "id": "UIP-15",
+      "title": "Spring motion for state transitions",
+      "status": "partial",
+      "implementation": "The material hover transition uses a damped spring; not all ttk toggles use spring animation."
+    },
+    {
+      "id": "UIP-16",
+      "title": "Optional click audio disabled by default",
+      "status": "implemented",
+      "implementation": "No UI click sound is emitted; playback audio remains separate."
+    },
+    {
+      "id": "UIP-17",
+      "title": "Haptic feedback at slider bounds",
+      "status": "platform-limited",
+      "implementation": "Desktop haptic hardware is not exposed by the current cross-platform host."
+    },
+    {
+      "id": "UIP-18",
+      "title": "Context-aware pointer cursors",
+      "status": "partial",
+      "implementation": "Buttons and draggable surfaces use pointer cursors; specialist canvas cursors are not implemented."
+    },
+    {
+      "id": "UIP-19",
+      "title": "Deterministic buffering progress",
+      "status": "partial",
+      "implementation": "Buffering state is explicit; FFplay does not currently expose a reliable byte/frame percentage for all sources."
+    },
+    {
+      "id": "UIP-20",
+      "title": "Error shake animation",
+      "status": "not-enabled",
+      "implementation": "No field-level shake is used; playback errors intentionally stop nonessential motion and remain static."
+    },
+    {
+      "id": "UIP-21",
+      "title": "Hide empty optional groups",
+      "status": "partial",
+      "implementation": "Queue and specialist drawers are hidden when unused; individual optional controls are not all dynamically culled."
+    },
+    {
+      "id": "UIP-22",
+      "title": "Three most recent tools",
+      "status": "implemented",
+      "implementation": "The Command Deck stores and surfaces the last three actions locally."
+    },
+    {
+      "id": "UIP-23",
+      "title": "Shift fine / Ctrl coarse adjustment",
+      "status": "implemented",
+      "implementation": "The perceptual volume fader supports fine and coarse keyboard stepping; timeline snapping is frame/marker aware."
+    },
+    {
+      "id": "UIP-24",
+      "title": "Modifier-held alternate action preview",
+      "status": "not-enabled",
+      "implementation": "Alt/Ctrl alternate tool previews are not exposed in the current player UI."
+    },
+    {
+      "id": "UIP-25",
+      "title": "Responsive compact workspace breakpoint",
+      "status": "implemented",
+      "implementation": "Below 1180 dp the six workspace tabs collapse into one workspace menu without changing video geometry."
+    },
+    {
+      "id": "UIP-26",
+      "title": "Pinned inspector protection",
+      "status": "implemented",
+      "implementation": "The inspector can be pinned to protect its expanded width at narrow window sizes."
+    },
+    {
+      "id": "UIP-27",
+      "title": "Fuzzy searchable command palette",
+      "status": "implemented",
+      "implementation": "Ctrl+K uses deterministic fuzzy subsequence ranking across the action catalogue."
+    },
+    {
+      "id": "UIP-28",
+      "title": "Frame-review history",
+      "status": "partial",
+      "implementation": "Local frame markers and exported review records exist; there is no undo thumbnail timeline."
+    },
+    {
+      "id": "UIP-29",
+      "title": "FPS-aware animation throttling",
+      "status": "partial",
+      "implementation": "Decorative motion is low-frequency and reduced-motion aware; adaptive throttling from a measured renderer FPS source is pending."
+    },
+    {
+      "id": "UIP-30",
+      "title": "Workspace presets",
+      "status": "implemented",
+      "implementation": "Cinema, Picture, Lookdev, Review and Monitoring presets are available; named user presets persist locally."
+    },
+    {
+      "id": "UIP-31",
+      "title": "Onion-skin tint control",
+      "status": "not-enabled",
+      "implementation": "This player reviews decoded frames but is not a layered animation compositor."
+    },
+    {
+      "id": "UIP-32",
+      "title": "Light-table mode",
+      "status": "not-enabled",
+      "implementation": "No editable animation canvas is part of Noi's playback scope."
+    },
+    {
+      "id": "UIP-33",
+      "title": "Frame counter overlay",
+      "status": "partial",
+      "implementation": "Timecode and frame-accurate stepping are available; a permanent current/total frame counter is not yet exposed."
+    },
+    {
+      "id": "UIP-34",
+      "title": "Safe-area guides",
+      "status": "not-enabled",
+      "implementation": "No viewport guide overlay is currently available."
+    },
+    {
+      "id": "UIP-35",
+      "title": "Camera-gate overlay",
+      "status": "partial",
+      "implementation": "Aspect presets and source-fit are available; a composited camera-gate guide remains pending."
+    },
+    {
+      "id": "UIP-36",
+      "title": "HDR-to-SDR exposure simulation",
+      "status": "partial",
+      "implementation": "Color pipeline profiles exist; a calibrated exposure simulation view requires display validation."
+    },
+    {
+      "id": "UIP-37",
+      "title": "Layer solo/mute",
+      "status": "not-enabled",
+      "implementation": "No multi-layer editing timeline exists in the playback product."
+    },
+    {
+      "id": "UIP-38",
+      "title": "Keyframe markers",
+      "status": "partial",
+      "implementation": "Review markers snap seek; imported editing keyframes are not yet a separate marker type."
+    },
+    {
+      "id": "UIP-39",
+      "title": "Pitch-corrected audio scrubbing",
+      "status": "not-enabled",
+      "implementation": "FFplay frame stepping and seeking are supported; scrub audio is not emitted."
+    },
+    {
+      "id": "UIP-40",
+      "title": "Export crop-region selector",
+      "status": "not-enabled",
+      "implementation": "Export/crop is outside the current playback baseline."
+    },
+    {
+      "id": "UIP-41",
+      "title": "Lazy icon resource loading",
+      "status": "partial",
+      "implementation": "Optional drawers are not built as GPU icon atlases; some resources are loaded when the interface starts."
+    },
+    {
+      "id": "UIP-42",
+      "title": "State-driven UI redraw",
+      "status": "partial",
+      "implementation": "Tk redraws on widget invalidation, with a small number of scheduled status/material updates."
+    },
+    {
+      "id": "UIP-43",
+      "title": "50 ms critical-action debounce",
+      "status": "implemented",
+      "implementation": "Play/Pause, Fullscreen and material buttons reject repeat activation inside the 50 ms guard."
+    },
+    {
+      "id": "UIP-44",
+      "title": "Atomic state persistence",
+      "status": "implemented",
+      "implementation": "Settings use temporary-file replacement and preserve older arrangement data during migration."
+    },
+    {
+      "id": "UIP-45",
+      "title": "UI GPU memory budget telemetry",
+      "status": "requires-hardware",
+      "implementation": "The Tk/FFplay host cannot report an isolated UI VRAM budget."
+    },
+    {
+      "id": "UIP-46",
+      "title": "Fallback font behavior",
+      "status": "partial",
+      "implementation": "Platform font fallback is delegated to Tk; a pinned packaged font stack is not included."
+    },
+    {
+      "id": "UIP-47",
+      "title": "Display ICC profile awareness",
+      "status": "not-enabled",
+      "implementation": "No ICC-aware UI color-management bridge is active in this release."
+    },
+    {
+      "id": "UIP-48",
+      "title": "Screen-reader accessibility tree",
+      "status": "platform-limited",
+      "implementation": "Keyboard focus and labels exist; a native UI Automation/AT-SPI accessibility bridge is still required."
+    },
+    {
+      "id": "UIP-49",
+      "title": "Opt-in telemetry only",
+      "status": "implemented",
+      "implementation": "No telemetry or network reporting is enabled by default; local media and settings remain local."
+    },
+    {
+      "id": "UIP-50",
+      "title": "Startup self-test and binding diagnostics",
+      "status": "implemented",
+      "implementation": "--self-check and --release-check verify resources and host capabilities; the Reaper binding receipt reports unavailable features."
+    }
+  ],
+  "summary": {
+    "implemented": 17,
+    "partial": 21,
+    "platform_limited": 2,
+    "not_enabled": 9,
+    "requires_hardware": 1
+  }
+}

@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/control-center">
+        <file alias="catalog.json">../control-center/catalog.json</file>
+    </qresource>
+</RCC>

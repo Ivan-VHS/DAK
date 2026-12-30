@@ -1,0 +1,217 @@
+{
+  "schema": "ivan-vhs.module-weight-profile.v1",
+  "version": 1,
+  "project": {
+    "id": "kungen",
+    "repository": "Ivan-VHS/Kungen",
+    "domain": "Authored karate curriculum, practical handbook, technique references and safety-led training progression."
+  },
+  "objective": "Increase the substance and instructional usefulness of every curriculum module while distinguishing established terminology, authored Kungen method and material requiring supervised instruction.",
+  "weighting": {
+    "scale": "1-5; 5 is highest architectural criticality and engineering priority, not a claim about current implementation quality",
+    "dimensions": [
+      {
+        "id": "functional_depth",
+        "weight": 25
+      },
+      {
+        "id": "contract_integrity",
+        "weight": 20
+      },
+      {
+        "id": "tests_and_conformance",
+        "weight": 20
+      },
+      {
+        "id": "reliability_and_safety",
+        "weight": 15
+      },
+      {
+        "id": "operations_and_observability",
+        "weight": 10
+      },
+      {
+        "id": "documentation_and_examples",
+        "weight": 10
+      }
+    ],
+    "maturity_states": [
+      "specified",
+      "implemented",
+      "tested",
+      "integrated",
+      "release_verified"
+    ],
+    "evidence_rule": "A module advances to a maturity state only when the corresponding implementation, automated checks and reproducible evidence exist. Documentation alone never proves implementation."
+  },
+  "module_completion_contract": [
+    "One stable owner and a narrow responsibility; no duplicate domain engine in another repository.",
+    "A versioned public contract for inputs, outputs, errors, state transitions and compatibility.",
+    "Bounded resource use, explicit cancellation and deterministic behavior wherever the domain permits it.",
+    "Positive, negative, boundary, malformed-input and regression tests.",
+    "Failure recovery and migration behavior documented and tested where persistent state exists.",
+    "Structured diagnostics and traceable evidence for operationally significant actions.",
+    "A runnable example and user-facing documentation tied to the actual implementation.",
+    "CI verifies the module's build, tests, contracts and package boundaries."
+  ],
+  "scoring_rule": "Priority weight and implementation maturity are separate fields. Do not invent a current percentage or mark a module release_verified until CI and release evidence prove it.",
+  "baseline_status": "not_scored",
+  "modules": [
+    {
+      "id": "kihon",
+      "name": "Kihon — foundational technique",
+      "path": "docs/method/okinawan-new-school-shotokan.md",
+      "weight": 5,
+      "purpose": "Provide the technical grammar for stance, posture, guard, transitions and individual movement.",
+      "uplift": [
+        "Give each technique a purpose, setup, execution phases and completion criteria.",
+        "Add common errors and safe correction cues.",
+        "Separate general Shotokan material from Kungen-authored additions.",
+        "Link techniques to prerequisites and related kata or combinations.",
+        "Review wording against practical demonstration and qualified instruction."
+      ],
+      "exit_gate": "Each technique entry is understandable, bounded and reviewable without implying that text replaces coaching.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "kata-bunkai",
+      "name": "Kata and Bunkai",
+      "path": "docs/method/kata-and-bunkai.md",
+      "weight": 5,
+      "purpose": "Connect formal sequences to contextual principles and carefully labelled interpretations.",
+      "uplift": [
+        "Keep sequence description distinct from interpretation.",
+        "Record multiple plausible applications where appropriate.",
+        "Mark uncertainty and avoid presenting speculation as historical fact.",
+        "Add prerequisite and partner-safety notes.",
+        "Link each analysis to the exact kata movement being discussed."
+      ],
+      "exit_gate": "Every bunkai note distinguishes observed form, interpretation and confidence.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "kumite",
+      "name": "Kumite and partner practice",
+      "path": "docs/practice/home-practice.md",
+      "weight": 5,
+      "purpose": "Define controlled partner practice, consent, progressive intensity and safe training conditions.",
+      "uplift": [
+        "Specify prerequisites before introducing contact or speed.",
+        "Make consent, protective equipment and stop signals explicit.",
+        "Separate solo drills from partner-only exercises.",
+        "Define supervision boundaries and contraindicated practice conditions.",
+        "Add incident and post-session review guidance."
+      ],
+      "exit_gate": "Every partner exercise states supervision, intensity, contact and stop conditions.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "renkei",
+      "name": "Renkei — authored combination grammar",
+      "path": "docs/method/renkei.md",
+      "weight": 4,
+      "purpose": "Compose compact combinations from already defined techniques and transitions.",
+      "uplift": [
+        "Reference canonical technique IDs rather than duplicating instructions.",
+        "Record entry, transition, distance and exit criteria.",
+        "Tag combinations by prerequisite and intensity.",
+        "Add slow technical practice and review variants.",
+        "Mark Kungen-authored names as original terminology."
+      ],
+      "exit_gate": "A combination can be decomposed into known techniques with explicit prerequisites.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "ido-and-kuse",
+      "name": "Idō, Kuse and Torikomu",
+      "path": "docs/method",
+      "weight": 4,
+      "purpose": "Develop footwork, angle, weight transfer and directional change as explicit learning areas.",
+      "uplift": [
+        "Separate footwork mechanics from stylistic interpretation.",
+        "Define balance and posture checkpoints.",
+        "Add common error catalogues and self-observation prompts.",
+        "Link drills to kihon and kata prerequisites.",
+        "Require supervised review for partner-dependent variants."
+      ],
+      "exit_gate": "Each drill has a clear learning objective and an observable quality criterion.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "ukemi-nage",
+      "name": "Ukemi and Nage progression",
+      "path": "docs/method",
+      "weight": 4,
+      "purpose": "Keep falling and throwing concepts within distinct, supervised learning progressions.",
+      "uplift": [
+        "State that unfamiliar falls and throws require qualified in-person supervision.",
+        "Define prerequisites and safe training surface requirements.",
+        "Keep high-risk or uncontrolled variants out of solo practice.",
+        "Document partner communication and abort conditions.",
+        "Review all descriptions for ambiguity before publication."
+      ],
+      "exit_gate": "No unsupervised reader is led to attempt a high-risk technique from text alone.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "technique-atlas",
+      "name": "Technique Atlas and terminology",
+      "path": "docs/method/technique-library.md",
+      "weight": 4,
+      "purpose": "Provide searchable, structured records for techniques, names, mechanics and sources.",
+      "uplift": [
+        "Normalize entry fields and accepted Japanese terminology.",
+        "Separate traditional terms from Kungen-authored terms.",
+        "Add source, revision and confidence metadata.",
+        "Cross-link techniques, kata, combinations and assessment criteria.",
+        "Audit duplicates and inconsistent translations."
+      ],
+      "exit_gate": "Every catalogue item has stable identity, terminology status and source or authorship.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "shinsa-review",
+      "name": "Shinsa, progression and practice diary",
+      "path": "docs/practice/training-notes.md",
+      "weight": 4,
+      "purpose": "Make progression observable through practice records and transparent assessment criteria.",
+      "uplift": [
+        "Define skills and prerequisites instead of relying only on belt labels.",
+        "Use repeatable observation criteria and instructor review.",
+        "Record date, content, effort, errors and next practice step.",
+        "Keep self-assessment distinct from formal grading.",
+        "Add accessible printable assessment sheets and progress templates."
+      ],
+      "exit_gate": "Progress claims are tied to dated observations and qualified assessment where required.",
+      "maturity": "not_scored"
+    },
+    {
+      "id": "sources-publication",
+      "name": "Sources, history and handbook publication",
+      "path": "docs/reference",
+      "weight": 3,
+      "purpose": "Keep historical claims, photo provenance and the published handbook trustworthy.",
+      "uplift": [
+        "Attach source and license records to every externally sourced image.",
+        "Separate history, accepted terminology and personal interpretation.",
+        "Add link, attribution and build checks to publication CI.",
+        "Version curriculum snapshots and preserve change history.",
+        "Keep lineage and affiliation claims conservative and evidence-based."
+      ],
+      "exit_gate": "Published material is traceable, attributed and clear about what is fact versus authorial interpretation.",
+      "maturity": "not_scored"
+    }
+  ],
+  "cross_cutting_requirements": [
+    "A module's priority weight is not a measured maturity score.",
+    "No module is considered complete solely because a directory, manifest, mockup or roadmap exists.",
+    "Cross-repository dependencies use versioned contracts and explicit producer/consumer ownership.",
+    "Build and test commands must be taken from the repository's actual toolchain; do not assume a universal build command."
+  ],
+  "exclusions": [
+    "Kungen-authored names must not be presented as historical Okinawan terminology.",
+    "The handbook is a learning reference, not an official federation grading authority or a substitute for qualified instruction."
+  ],
+  "cleanup_targets": [],
+  "review_note": "This profile records a concrete uplift target. Existing implementation maturity must be assessed from code, CI and release evidence before it is upgraded."
+}

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN Quiet Prism brandboard v3</title>
+  <desc id="desc">Independent KUNGEN identity board showing the geometric mark, violet grey porcelain white and raven black palette, point grid, short diagonal shift and flat prism facets.</desc>
+  <rect width="1600" height="1000" fill="#F6F5F2"/>
+  <text x="72" y="78" font-family="Arial, sans-serif" font-size="18" letter-spacing="5" fill="#66656F">KUNGEN / IDENTITY SYSTEM 03</text>
+  <text x="72" y="158" font-family="Arial Black, Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="1" fill="#111116">QUIET PRISM</text>
+  <text x="76" y="205" font-family="Arial, sans-serif" font-size="22" letter-spacing="2" fill="#3A2454">AXIS / SHIFT / POINT / FACET / PAUSE</text>
+  <g transform="translate(90 290)">
+    <g fill="none" stroke="#3A2454" stroke-linecap="square" stroke-linejoin="miter">
+      <path d="M14 16 H82 V176 H14" stroke-width="4"/>
+      <path d="M14 16 V176" stroke-width="12"/>
+      <path d="M66 57 A21 21 0 1 0 66 87" stroke-width="4"/>
+      <path d="M29 124 L66 87" stroke-width="4"/>
+    </g>
+  </g>
+  <text x="90" y="530" font-family="Arial Black, Arial, sans-serif" font-size="46" fill="#111116">KUNGEN</text>
+  <text x="90" y="568" font-family="monospace" font-size="15" fill="#66656F">PRIMARY MARK / ORIGINAL VECTOR MASTER</text>
+  <g transform="translate(480 285)">
+    <text x="0" y="0" font-family="Arial, sans-serif" font-size="18" letter-spacing="3" fill="#66656F">CORE PALETTE</text>
+    <rect x="0" y="30" width="420" height="112" fill="#3A2454"/>
+    <rect x="420" y="30" width="180" height="112" fill="#A6A5AE"/>
+    <rect x="600" y="30" width="180" height="112" fill="#F6F5F2" stroke="#D8D7DE"/>
+    <rect x="780" y="30" width="160" height="112" fill="#111116"/>
+    <text x="0" y="170" font-family="monospace" font-size="14" fill="#111116">VIOLET / #3A2454</text>
+    <text x="420" y="170" font-family="monospace" font-size="14" fill="#111116">GREY / #A6A5AE</text>
+    <text x="600" y="170" font-family="monospace" font-size="14" fill="#111116">PORCELAIN / #F6F5F2</text>
+    <text x="780" y="170" font-family="monospace" font-size="14" fill="#111116">RAVEN / #111116</text>
+  </g>
+  <g transform="translate(480 545)">
+    <text x="0" y="0" font-family="Arial, sans-serif" font-size="18" letter-spacing="3" fill="#66656F">POINT / SHIFT / FACET</text>
+    <rect x="0" y="28" width="430" height="250" fill="#F6F5F2" stroke="#D8D7DE"/>
+    <g fill="#3A2454">
+      <circle cx="28" cy="70" r="3"/><circle cx="56" cy="70" r="3"/><circle cx="84" cy="70" r="3"/><circle cx="112" cy="70" r="3"/><circle cx="140" cy="70" r="3"/>
+      <circle cx="28" cy="98" r="3"/><circle cx="56" cy="98" r="3"/><circle cx="84" cy="98" r="3"/><circle cx="112" cy="98" r="3"/><circle cx="140" cy="98" r="3"/>
+      <circle cx="28" cy="126" r="3"/><circle cx="56" cy="126" r="3"/><circle cx="84" cy="126" r="3"/><circle cx="112" cy="126" r="3"/><circle cx="140" cy="126" r="3"/>
+      <circle cx="28" cy="154" r="3"/><circle cx="56" cy="154" r="3"/><circle cx="84" cy="154" r="3"/><circle cx="112" cy="154" r="3"/>
+    </g>
+    <path d="M190 205 L250 78 L282 205" fill="none" stroke="#3A2454" stroke-width="5"/>
+    <path d="M300 205 L340 78 L380 205" fill="none" stroke="#A6A5AE" stroke-width="5"/>
+    <path d="M195 238 L280 150 L314 238 Z" fill="#8D74B8"/>
+    <path d="M280 150 L366 180 L314 238 Z" fill="#6C8DB7"/>
+    <text x="0" y="310" font-family="monospace" font-size="14" fill="#66656F">REGULAR GRID / SHORT DIAGONAL / FLAT FACETS</text>
+  </g>
+  <g transform="translate(980 285)">
+    <text x="0" y="0" font-family="Arial, sans-serif" font-size="18" letter-spacing="3" fill="#66656F">COMPOSITION RULE</text>
+    <rect x="0" y="30" width="540" height="490" fill="#3A2454"/>
+    <rect x="34" y="64" width="472" height="422" fill="none" stroke="#A6A5AE" stroke-width="2"/>
+    <path d="M90 405 V150 H455" fill="none" stroke="#F6F5F2" stroke-width="3"/>
+    <path d="M90 405 L215 280" fill="none" stroke="#A6A5AE" stroke-width="4"/>
+    <path d="M280 350 L350 220 L408 350 Z" fill="#8D74B8"/>
+    <path d="M350 220 L445 270 L408 350 Z" fill="#6C8DB7"/>
+    <circle cx="90" cy="150" r="8" fill="#F6F5F2"/>
+    <circle cx="215" cy="280" r="5" fill="#A6A5AE"/>
+    <circle cx="445" cy="270" r="5" fill="#F6F5F2"/>
+    <text x="0" y="555" font-family="monospace" font-size="14" fill="#66656F">ONE AXIS / ONE SHIFT / OPEN NEGATIVE SPACE</text>
+  </g>
+  <path d="M72 890 H1528" stroke="#D8D7DE" stroke-width="2"/>
+  <text x="72" y="935" font-family="Arial, sans-serif" font-size="18" fill="#3A2454">THE QUIET FORM</text>
+  <text x="1528" y="935" text-anchor="end" font-family="monospace" font-size="16" fill="#66656F">V3.0 / KUNGEN QUIET PRISM</text>
+</svg>

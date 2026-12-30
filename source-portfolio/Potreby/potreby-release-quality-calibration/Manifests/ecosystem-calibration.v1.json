@@ -1,0 +1,270 @@
+{
+  "schema": "potreby.ecosystem-calibration.v1",
+  "schema_version": 1,
+  "target": {
+    "repository": "Ivan-VHS/Potreby",
+    "product_version": "0.4.0",
+    "canonical_runtime": "Reaper",
+    "host_build": "C++20 / X11",
+    "release_platform": "Linux x86_64"
+  },
+  "calibration_policy": {
+    "integration_model": "pinned-source-contracts",
+    "copy_external_runtime_modules": false,
+    "audio_runtime_owner": "VentuSample",
+    "potreby_audio_runtime": "prohibited",
+    "privileged_host_access": false,
+    "native_dak_process_launch": "not-implemented",
+    "release_claims_require_ci_evidence": true
+  },
+  "repositories": [
+    {
+      "name": "Reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "revision": "391214316bf76234b00a1aa2ac71b7913b0f0bae",
+      "domains": [
+        "canonical-language",
+        "runtime",
+        "static-analysis",
+        "deterministic-game-logic"
+      ],
+      "module_surfaces": [
+        "reaper/",
+        "contracts/",
+        "scripts/ivhs_release.py",
+        ".github/workflows/ivhs-release-contract.yml"
+      ],
+      "required_paths": [
+        "reaper/__main__.py",
+        "pyproject.toml",
+        "scripts/ivhs_release.py",
+        ".github/workflows/ivhs-release-contract.yml"
+      ],
+      "adoption": [
+        "Pin the reference interpreter",
+        "Validate Potreby Reaper modules",
+        "Preserve deterministic 60 Hz simulation"
+      ],
+      "runtime_import": false,
+      "object_format": "sha1"
+    },
+    {
+      "name": "Pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "revision": "67716f74b6be94cf1ba1ea67727cc602e77b9fd9",
+      "domains": [
+        "native-build-quality",
+        "diagnostics",
+        "repeatability",
+        "test-harnesses",
+        "release-governance"
+      ],
+      "module_surfaces": [
+        "CMakeLists.txt",
+        "tools/",
+        "tests/",
+        ".github/workflows/quality-repeatability-native.yml"
+      ],
+      "required_paths": [
+        "CMakeLists.txt",
+        "tools/",
+        "tests/",
+        ".github/workflows/quality-repeatability-native.yml"
+      ],
+      "adoption": [
+        "Use explicit build options",
+        "Run bounded validation and test harnesses",
+        "Separate diagnostic gates from GUI smoke tests"
+      ],
+      "runtime_import": false,
+      "object_format": "sha1"
+    },
+    {
+      "name": "OPlague",
+      "repository": "Ivan-VHS/OPlague",
+      "revision": "46a251d8a329eee1c6f991778b1b7bfe82f02ea7",
+      "domains": [
+        "security-core",
+        "authorization",
+        "driver-transactions",
+        "evidence"
+      ],
+      "module_surfaces": [
+        "Cargo.toml",
+        "crates/oplague-core/src/authorization.rs",
+        "crates/oplague-core/src/driver_transaction.rs",
+        "crates/oplague-core/src/facility_evidence.rs"
+      ],
+      "required_paths": [
+        "Cargo.toml",
+        "crates/oplague-core/src/authorization.rs",
+        "crates/oplague-core/src/driver_transaction.rs",
+        "crates/oplague-core/src/facility_evidence.rs"
+      ],
+      "adoption": [
+        "Stage and verify install transactions",
+        "Keep least-privilege boundaries",
+        "Do not link foreign security runtime without an ABI decision"
+      ],
+      "runtime_import": false,
+      "object_format": "sha1"
+    },
+    {
+      "name": "VentuSample",
+      "repository": "Ivan-VHS/VentuSample",
+      "revision": "88f834906d297e5b830a51a86a06354b66434487",
+      "domains": [
+        "native-cmake-builds",
+        "audio-dsp",
+        "signal-analysis",
+        "asset-provenance",
+        "quality-gates"
+      ],
+      "module_surfaces": [
+        "CMakeLists.txt",
+        "CMakePresets.json",
+        "distribution/delivery-profile.v1.json",
+        "tests/analysis/",
+        "tests/compat/"
+      ],
+      "required_paths": [
+        "CMakeLists.txt",
+        "CMakePresets.json",
+        "distribution/delivery-profile.v1.json",
+        "tests/analysis/"
+      ],
+      "adoption": [
+        "Reuse native-build repeatability and asset-provenance practices only",
+        "Keep audio production, DSP, plugins and sample generation in VentuSample",
+        "Do not add audio libraries or runtime claims to Potreby"
+      ],
+      "runtime_import": false,
+      "object_format": "sha1"
+    },
+    {
+      "name": "DAK",
+      "repository": "Ivan-VHS/DAK",
+      "revision": "bc7f9206204c2297cc4837d3d556d72e063ce5ca",
+      "domains": [
+        "Duck-host-platform",
+        "kernel-contracts",
+        "application-schemas",
+        "game-engine",
+        "capability-policy"
+      ],
+      "module_surfaces": [
+        "kernel/",
+        "schemas/",
+        "policy/",
+        "tests/",
+        ".github/workflows/dak-verify.yml"
+      ],
+      "required_paths": [
+        "kernel/",
+        "schemas/",
+        ".github/workflows/dak-verify.yml"
+      ],
+      "adoption": [
+        "Validate DAK application manifests",
+        "Keep native launch disabled until implemented",
+        "Require explicit user consent and no privileged access"
+      ],
+      "runtime_import": false,
+      "object_format": "sha1"
+    },
+    {
+      "name": "Kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "revision": "91262ebf2fd4eaea3e0a260253cbe5ae4853655d",
+      "domains": [
+        "formal-validation",
+        "research-evidence",
+        "release-manifests",
+        "workflow-static-analysis"
+      ],
+      "module_surfaces": [
+        "formal/",
+        "tests/",
+        "distribution/delivery-profile.v1.json",
+        ".github/workflows/kaskad-full-release.yml",
+        ".github/workflows/workflow-static-analysis.yml"
+      ],
+      "required_paths": [
+        "tests/",
+        "distribution/delivery-profile.v1.json",
+        ".github/workflows/kaskad-full-release.yml",
+        ".github/workflows/workflow-static-analysis.yml"
+      ],
+      "adoption": [
+        "Keep source identity and checksums in release evidence",
+        "Do not turn research assertions into game runtime claims",
+        "Retain validation diagnostics"
+      ],
+      "runtime_import": false,
+      "object_format": "sha1"
+    },
+    {
+      "name": "SAM",
+      "repository": "Ivan-VHS/SAM",
+      "revision": "6e2a9da949c7ad9bb6a3a8b48ef68d751c6126b7ae360665e9917110b9be903a",
+      "domains": [
+        "distribution",
+        "release-orchestration",
+        "reusable-builds",
+        "atomic-installation",
+        "suite-bundling"
+      ],
+      "module_surfaces": [
+        "distribution/build_suite.py",
+        "distribution/standalone/install.py",
+        "distribution/tests/",
+        ".github/workflows/reusable-cross-platform-build.yml",
+        ".github/workflows/reusable-suite-bundle.yml"
+      ],
+      "required_paths": [
+        "distribution/build_suite.py",
+        "distribution/standalone/install.py",
+        "distribution/tests/",
+        ".github/workflows/reusable-cross-platform-build.yml",
+        ".github/workflows/reusable-suite-bundle.yml"
+      ],
+      "adoption": [
+        "Stage installation before activation",
+        "Test installer transaction paths",
+        "Publish binary, archive, manifest and SHA-256 index together"
+      ],
+      "runtime_import": false,
+      "object_format": "sha256"
+    },
+    {
+      "name": "Kungen",
+      "repository": "Ivan-VHS/Kungen",
+      "revision": "5af332c4eb4772bd101c7bd3aa3643287956e5c6a43e8e7427b6133c325e5ea9",
+      "domains": [
+        "documentation-governance",
+        "offline-builds",
+        "release-handbook",
+        "repository-completeness"
+      ],
+      "module_surfaces": [
+        "docs/",
+        "mkdocs.yml",
+        "verify_language_portfolio.py",
+        ".github/workflows/release.yml"
+      ],
+      "required_paths": [
+        "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+        "mkdocs.yml",
+        "verify_language_portfolio.py",
+        ".github/workflows/release.yml"
+      ],
+      "adoption": [
+        "Keep release instructions synchronized with the actual build and install commands.",
+        "Generate release metadata from the exact source commit.",
+        "Validate archives and checksums after packaging, not only before upload."
+      ],
+      "runtime_import": false,
+      "object_format": "sha256"
+    }
+  ]
+}

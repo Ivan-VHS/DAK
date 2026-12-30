@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1120" viewBox="0 0 1800 1120" role="img" aria-labelledby="title desc">
+<title id="title">Метод Бамбука</title><desc id="desc">Метафора KUNGEN: структура без жёсткости, адаптация без потери контроля</desc>
+<defs>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="1"/></pattern>
+  <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#FFE66D"/><stop offset="1" stop-color="#E9B800"/></linearGradient>
+  <linearGradient id="shade" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#202020"/><stop offset="1" stop-color="#090909"/></linearGradient>
+</defs>
+<rect width="1800" height="1120" fill="#090909"/><rect width="1800" height="1120" fill="url(#grid)"/>
+<path d="M0 0H1800V12H0Z" fill="url(#gold)"/><path d="M0 1108H1800V1120H0Z" fill="url(#gold)"/>
+<g font-family="Inter,Arial,sans-serif" fill="#F4F1E8">
+  <text x="72" y="76" font-size="20" letter-spacing="5" font-weight="700" fill="#F1C400">KUNGEN / VISUAL ATLAS</text>
+  <text x="72" y="142" font-size="52" font-weight="900" letter-spacing="-1">Метод Бамбука</text>
+  <text x="74" y="184" font-size="22" fill="#BDBAB1">Метафора KUNGEN: структура без жёсткости, адаптация без потери контроля</text>
+  
+<path d="M900 900V300M900 410L820 345M900 550L1000 470M900 690L800 620" stroke="#F1C400" stroke-width="18" stroke-linecap="round" fill="none"/>
+<path d="M900 300Q875 260 855 230M900 300Q935 255 960 220M900 420Q945 390 980 360M900 560Q850 525 820 485" stroke="#F1C400" stroke-width="8" fill="none"/>
+<path d="M760 910Q900 830 1040 910M790 940Q900 875 1010 940M820 965Q900 925 980 965" stroke="#B8B3A8" stroke-width="5" fill="none"/>
+<circle cx="900" cy="410" r="17" fill="#F4F1E8"/><circle cx="900" cy="550" r="17" fill="#F4F1E8"/><circle cx="900" cy="690" r="17" fill="#F4F1E8"/>
+<rect x="90" y="290" width="470" height="170" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="90" y="290" width="8" height="170" rx="4" fill="#F1C400"/>
+<text x="118" y="332" font-size="23" font-weight="800" fill="#F1C400">КОРНИ</text>
+<text x="118" y="374" font-size="20" fill="#E8E5DC">Контакт стоп с опорой</text><text x="118" y="408" font-size="20" fill="#E8E5DC">Осознание поверхности и баланса</text>
+<rect x="90" y="535" width="470" height="170" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="90" y="535" width="8" height="170" rx="4" fill="#F1C400"/>
+<text x="118" y="577" font-size="23" font-weight="800" fill="#F1C400">СТВОЛ</text>
+<text x="118" y="619" font-size="20" fill="#E8E5DC">Согласованная ось тела</text><text x="118" y="653" font-size="20" fill="#E8E5DC">Естественная подвижность и дыхание</text>
+<rect x="1240" y="290" width="470" height="170" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="1240" y="290" width="8" height="170" rx="4" fill="#F1C400"/>
+<text x="1268" y="332" font-size="23" font-weight="800" fill="#F1C400">УЗЛЫ</text>
+<text x="1268" y="374" font-size="20" fill="#E8E5DC">Сегменты сохраняют подвижность</text><text x="1268" y="408" font-size="20" fill="#E8E5DC">Не зажимать тело ради формы</text>
+<rect x="1240" y="535" width="470" height="170" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="1240" y="535" width="8" height="170" rx="4" fill="#F1C400"/>
+<text x="1268" y="577" font-size="23" font-weight="800" fill="#F1C400">ВЕТЕР</text>
+<text x="1268" y="619" font-size="20" fill="#E8E5DC">Меняется дистанция, линия или ритм</text><text x="1268" y="653" font-size="20" fill="#E8E5DC">Адаптация без лишнего раскачивания</text>
+<rect x="90" y="790" width="470" height="170" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="90" y="790" width="8" height="170" rx="4" fill="#F1C400"/>
+<text x="118" y="832" font-size="23" font-weight="800" fill="#F1C400">КОРОТКАЯ ТРАЕКТОРИЯ</text>
+<text x="118" y="874" font-size="20" fill="#E8E5DC">Достаточное движение вместо большого замаха</text><text x="118" y="908" font-size="20" fill="#E8E5DC">Не уменьшать амплитуду любой ценой</text>
+<rect x="1240" y="790" width="470" height="170" rx="18" fill="#151515" stroke="#DAB500" stroke-opacity=".65" stroke-width="2"/>
+<rect x="1240" y="790" width="8" height="170" rx="4" fill="#F1C400"/>
+<text x="1268" y="832" font-size="23" font-weight="800" fill="#F1C400">ВОЗВРАЩЕНИЕ</text>
+<text x="1268" y="874" font-size="20" fill="#E8E5DC">Восстановить управляемое положение</text><text x="1268" y="908" font-size="20" fill="#E8E5DC">Оставить возможность остановиться</text>
+<text x="900" y="1040" font-size="20" text-anchor="middle" fill="#F1C400">НЕ НЕПОДВИЖНОСТЬ, А ОТСУТСТВИЕ ЛИШНЕГО</text>
+</g></svg>

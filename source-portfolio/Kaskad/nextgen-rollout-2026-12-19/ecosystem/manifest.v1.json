@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "id": "kaskad",
+    "name": "Kaskad",
+    "repository": "Ivan-VHS/Kaskad",
+    "domain": "K3 mathematical research, formal definitions, proof obligations and exact finite computation"
+  },
+  "releaseTrain": "nextgen-2026.12",
+  "contracts": {
+    "provided": [
+      {
+        "id": "org.ivanvhs.proof-evidence/1.0",
+        "version": "1.0",
+        "direction": "provided"
+      }
+    ],
+    "consumed": []
+  },
+  "capabilities": [
+    {
+      "id": "k3.definitions",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "k3.claim-ledger",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "k3.proof-obligations",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "k3.finite-computation",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "k3.counterexample-atlas",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    },
+    {
+      "id": "k3.publication",
+      "maturity": "contract-ready",
+      "runtimeAdapter": "not-included-in-this-overlay"
+    }
+  ],
+  "guardrails": [
+    "Mathematics remains the primary and permanent scope.",
+    "Finite computation does not establish a universal proof.",
+    "Proof, conjecture, refutation and finite verification statuses remain orthogonal.",
+    "Cross-repository relationships are mathematical references only.",
+    "No OS, language, IDE, driver or application runtime scope is added."
+  ],
+  "qualityGates": [
+    "manifest-and-example-validation",
+    "provider-consumer-contract-graph",
+    "foreign-producer-rejection",
+    "undeclared-contract-rejection",
+    "payload-integrity-validation",
+    "project-native-ci-before-merge"
+  ]
+}

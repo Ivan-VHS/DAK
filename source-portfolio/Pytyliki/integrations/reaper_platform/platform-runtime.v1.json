@@ -1,0 +1,11 @@
+{
+  "contract":"reaper.platform-runtime/v1",
+  "project":"Pytyliki",
+  "adapter":"read-only-processor-snapshot",
+  "default_policy":"deny",
+  "granted_capabilities":["device.discovery","clock","system.info","telemetry","profiling"],
+  "granted_operations":["device.enumerate","clock.monotonic","driver.query","runtime.telemetry_emit","runtime.profile_mark"],
+  "forbidden":["clock.write","voltage.write","firmware.write","driver.bind","device.mmio_write","device.dma_allocate","kernel.register_write"],
+  "hardware_policy":"inspection-only",
+  "notes":"Processor inventory and monotonic timestamp only. No frequency, voltage, affinity, firmware or device mutation."
+}

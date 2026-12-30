@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "name": "Kaskad",
+    "url": "https://github.com/Ivan-VHS/Kaskad"
+  },
+  "packages": [
+    {
+      "id": "kaskad-runtime",
+      "name": "Kaskad K3 Runtime",
+      "type": "component",
+      "description": "Installs the Python K3 reference package into an isolated target folder.",
+      "build": {
+        "system": "python-project",
+        "source_dir": "."
+      }
+    },
+    {
+      "id": "kaskad-workbench",
+      "name": "Kaskad Workbench",
+      "type": "application",
+      "description": "Desktop Workbench entry point and exact K3 application package.",
+      "sources": [
+        "desktop/kaskad_desktop.py",
+        "src/kaskad_k3"
+      ],
+      "requires": [
+        "kaskad-runtime"
+      ],
+      "entrypoint": "desktop/kaskad_desktop.py"
+    },
+    {
+      "id": "claim-ledger",
+      "name": "Claim Ledger",
+      "type": "component",
+      "description": "Claim records inside Kaskad Workbench.",
+      "installable": false,
+      "reason": "Embedded research view; not a separate executable."
+    },
+    {
+      "id": "proof-desk",
+      "name": "Proof Desk",
+      "type": "component",
+      "description": "Proof review workflow inside Kaskad Workbench.",
+      "installable": false,
+      "reason": "Embedded research view; not a separate executable."
+    },
+    {
+      "id": "finite-lab",
+      "name": "Finite Lab",
+      "type": "component",
+      "description": "Finite computation workspace inside Kaskad Workbench.",
+      "installable": false,
+      "reason": "Embedded research view; not a separate executable."
+    },
+    {
+      "id": "publication-press",
+      "name": "Publication Press",
+      "type": "component",
+      "description": "Publication workflow inside Kaskad Workbench.",
+      "installable": false,
+      "reason": "Embedded research view; not a separate executable."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "East Coast Workbench",
+  "version": 1,
+  "description": "Warm editorial urban palette for the read-only desktop workbench.",
+  "dark": {
+    "background": "#080A0D",
+    "surface": "#151B22",
+    "elevated": "#202833",
+    "foreground": "#F4F1E8",
+    "muted": "#A9ADB2",
+    "signal": "#EAC64D",
+    "signalHover": "#F6D975",
+    "brick": "#B85A4D",
+    "harbor": "#456C65",
+    "border": "#3B4650",
+    "selection": "#3A2E11"
+  },
+  "light": {
+    "background": "#F3EEE3",
+    "surface": "#FFFCF4",
+    "elevated": "#EAE2D4",
+    "foreground": "#1A2025",
+    "muted": "#59636B",
+    "signal": "#725000",
+    "signalHover": "#5D4100",
+    "brick": "#9D4037",
+    "harbor": "#385A53",
+    "border": "#D4CABB",
+    "selection": "#F3E6B7"
+  },
+  "usage": {
+    "signal": "Primary actions and focus",
+    "brick": "Errors and destructive boundaries",
+    "harbor": "Secondary identity surfaces",
+    "muted": "Supporting labels; never primary body copy"
+  }
+}

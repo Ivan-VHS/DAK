@@ -1,0 +1,38 @@
+{
+  "schema": "vhs.reciprocal-evolution.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "canonical_policy": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+  "local_policy": "docs/RECIPROCAL_REPOSITORY_LANGUAGE_EVOLUTION_V1.md",
+  "language_owner": "oplag",
+  "language_maturity": "bootstrap",
+  "reciprocal_directions": [
+    "repository_to_language",
+    "language_to_repository"
+  ],
+  "task_policy": "mandatory_assess_and_distill",
+  "evolution_policy": "when_a_missing_language_capability_blocks_sound_native_implementation_evolve_the_owning_language_in_the_same_task_where_feasible",
+  "repository_to_language": [
+    "Inspection invariants become native OPLAG declarations, validation rules, bounded diagnostics and deterministic manifest fields.",
+    "Evidence schemas become typed OPLAG constraints only after frontend and conformance work exists."
+  ],
+  "language_to_repository": [
+    "OPLAG parsing, declaration validation and deterministic manifest generation become inspection-workbench workflows.",
+    "Reaper owns cross-project admission and orchestration; Pytyliki owns bounded native parsers and OS-facing read-only mechanisms."
+  ],
+  "preservation": [
+    "No driver installation, DLL loading, device mutation, MMIO, network access or hardware writes through OPlague or OPLAG.",
+    "A parser, manifest or syntax checker is not execution support. Preserve the static-inspection boundary."
+  ],
+  "transfer_gates": [
+    "single_owner",
+    "purpose_fit",
+    "maturity_evidence",
+    "compatibility",
+    "versioned_peer_contract_when_cross_repository",
+    "bounded_effects",
+    "positive_negative_boundary_tests",
+    "migration_parity"
+  ],
+  "no_transfer_policy": "record_reason; do_not_duplicate_ownership"
+}

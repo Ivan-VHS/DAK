@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "tracks": {
+    "newcomer": {
+      "title": "Newcomer — learn the definitions and research structure",
+      "steps": [
+        "overview",
+        "onboarding",
+        "architecture",
+        "k3_foundations",
+        "knowledge_map"
+      ]
+    },
+    "contributor": {
+      "title": "Contributor — formulate and verify a mathematical claim",
+      "steps": [
+        "overview",
+        "architecture",
+        "k3_foundations",
+        "documentation_standard",
+        "knowledge_map",
+        "completeness_profile",
+        "changelog"
+      ]
+    },
+    "maintainer": {
+      "title": "Maintainer — review proof status and published evidence",
+      "steps": [
+        "architecture",
+        "k3_foundations",
+        "documentation_standard",
+        "completeness_profile",
+        "changelog"
+      ]
+    }
+  }
+}

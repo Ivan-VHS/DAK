@@ -1,0 +1,86 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "portable-release",
+      "displayName": "VentuSample portable engine and contracts",
+      "binaryDir": "${sourceDir}/build/portable-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "VENTU_BUILD_DESKTOP": "OFF",
+        "VENTU_BUILD_TESTS": "ON",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "desktop-release",
+      "displayName": "VentuSample native Qt workstation",
+      "inherits": "portable-release",
+      "binaryDir": "${sourceDir}/build/desktop-release",
+      "cacheVariables": {
+        "VENTU_BUILD_DESKTOP": "ON"
+      }
+    },
+    {
+      "name": "portable-sanitized",
+      "displayName": "VentuSample portable ASan and UBSan checks",
+      "inherits": "portable-release",
+      "binaryDir": "${sourceDir}/build/portable-sanitized",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "VENTU_ENABLE_SANITIZERS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "portable-release",
+      "configurePreset": "portable-release",
+      "configuration": "Release",
+      "jobs": 2
+    },
+    {
+      "name": "desktop-release",
+      "configurePreset": "desktop-release",
+      "configuration": "Release",
+      "jobs": 2
+    },
+    {
+      "name": "portable-sanitized",
+      "configurePreset": "portable-sanitized",
+      "configuration": "Debug",
+      "jobs": 2
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "portable-release",
+      "configurePreset": "portable-release",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "desktop-release",
+      "configurePreset": "desktop-release",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "portable-sanitized",
+      "configurePreset": "portable-sanitized",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

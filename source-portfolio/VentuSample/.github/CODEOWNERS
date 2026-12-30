@@ -1,0 +1,12 @@
+# Repository-level ownership.
+# Changes across the repository are reviewed by its maintainer.
+/src/ @Ivan-VHS
+/src/compat/ @Ivan-VHS
+/tests/ @Ivan-VHS
+/schemas/ @Ivan-VHS
+/examples/ @Ivan-VHS
+/federation/ @Ivan-VHS
+/docs/ @Ivan-VHS
+/assets/ @Ivan-VHS
+/.github/ @Ivan-VHS
+* @Ivan-VHS

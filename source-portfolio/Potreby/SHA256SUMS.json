@@ -1,0 +1,122 @@
+{
+  "Animation References/vera-select-sequence.png": {
+    "size_bytes": 42012,
+    "sha256": "065727665706f920bb431df0d9a30dfbf12183c10b559097db3dc19c4d9509e9"
+  },
+  "Build/source-package-v0.4.0.tar.xz": {
+    "size_bytes": 77816,
+    "sha256": "9bed070a7a7ef2d973184999b7697f4ad15cb2935c308ef6bfb6a90707fefdf9"
+  },
+  "Fighter Atlas/fighter-art-index.json": {
+    "size_bytes": 7729,
+    "sha256": "c088acd22bf1593187d74755787ef926af917974d3cc8587d6bece650f8a6f1d"
+  },
+  "Fighter Atlas/fighters_atlas.png": {
+    "size_bytes": 37965,
+    "sha256": "65806b104ccb494f38f4b33c34d68d508bd6ee4cbaf88e00f7ec6df4eb998197"
+  },
+  "Legacy References/Динамичная битва Утки и Моры — PONDL legacy.png": {
+    "size_bytes": 2664165,
+    "sha256": "f70000cf72b8e1fa526f6fdf769f7f89ff83391c0d3fdad3227922cc2bfdc6a3"
+  },
+  "Original Artwork/Персонажи Potreby — Битва в закатной долине.png": {
+    "size_bytes": 3529789,
+    "sha256": "04c1bf959dbe90a095772da294107decc2b671b5fac7294c50f78dc0279e0d46"
+  },
+  "Original Artwork/Пиксельная битва Утка Party у замка.png": {
+    "size_bytes": 3569720,
+    "sha256": "67b1d999a88262ba8011606b4bf82abe13d4dedb6075504a5faaa9b12d912560"
+  },
+  "Original Artwork/Пиксельный турнир Потриби — Дуэль уток.png": {
+    "size_bytes": 3363449,
+    "sha256": "3072d7e2b5d19bf8b437f7969792c53edd2ec3fdf543ad3de96c4e139c45d8cd"
+  },
+  "Original Artwork/Пиксельный экран выбора бойцов — Утиная битва.png": {
+    "size_bytes": 3077445,
+    "sha256": "e2d12f82f1c541a5a23359884305e85496b628d8bcc8315bfb9833cb19ffea4f"
+  },
+  "Original Artwork/Потшебы — Битва у замка.png": {
+    "size_bytes": 3417097,
+    "sha256": "a62a078a08ba4a5439fd4961a344201c654300649be9a25791ed68d607088304"
+  },
+  "Original Artwork/Уличная битва Иван против Моры.png": {
+    "size_bytes": 2461997,
+    "sha256": "7c9a117a71a4e3ce0648156890e4fda6e85a369f022c5d3ed0dd7fc4e7fb615f"
+  },
+  "Original Artwork/Экран выбора бойцов Potreby.png": {
+    "size_bytes": 3512488,
+    "sha256": "267c10bd56c7032261ed1365a3ed8770b32491a7577c90e51e2b72ff87ee2052"
+  },
+  "Original Artwork/Экран выбора персонажей Duck Fighting.png": {
+    "size_bytes": 3227213,
+    "sha256": "ae04131036f11968c883f3c5ca40b6f6ec57dc37e4644c0383b2873c847fe359"
+  },
+  "Portrait Crops/blop.png": {
+    "size_bytes": 3754,
+    "sha256": "393ff943adfb62cc515c36d2c376a7b9ebf63b3efe8e82f6a8e721ff694ba055"
+  },
+  "Portrait Crops/boris.png": {
+    "size_bytes": 3376,
+    "sha256": "c13bf325bb8d742b967f2ed74541f43eb047c0bec3ac42bd44c3c49e1bc772d6"
+  },
+  "Portrait Crops/ivan.png": {
+    "size_bytes": 3909,
+    "sha256": "f8b042f72240e9a9ff9e57636abdc9d5583dbef18d89740e7d2b9c5714a014f7"
+  },
+  "Portrait Crops/kurt.png": {
+    "size_bytes": 3516,
+    "sha256": "36e8f13016e1e65ac3a042a7a3644654e386f816350f774f99c59b7e81b32a76"
+  },
+  "Portrait Crops/leya.png": {
+    "size_bytes": 3753,
+    "sha256": "3e4f5b0f30d40853c4413df9ace11aa1710f7a592868aef61cc3ec6541709126"
+  },
+  "Portrait Crops/marta.png": {
+    "size_bytes": 3571,
+    "sha256": "b94b2aa78f82721d082764087d6dcb9afba584bb0511a92982f670155a3cb814"
+  },
+  "Portrait Crops/max.png": {
+    "size_bytes": 3601,
+    "sha256": "f947519cfc527e311e4086f56bc95070a12694b510ea9360f4f90e1d01507cca"
+  },
+  "Portrait Crops/mora.png": {
+    "size_bytes": 3958,
+    "sha256": "5f594562819ae35c1c0f14fba4406f34f07b56277f10082937b7f38d7e517492"
+  },
+  "Portrait Crops/nika.png": {
+    "size_bytes": 3635,
+    "sha256": "aadd829ea13ebfc9ba7dd5c69fbebddcaf830181cd0e4f23e8445c0c1e630b70"
+  },
+  "Portrait Crops/r01.png": {
+    "size_bytes": 3499,
+    "sha256": "776ed96c4ca3314d5af5040b175852feb3fc85da7a0041ea85956e1f3195a73f"
+  },
+  "Portrait Crops/shadow.png": {
+    "size_bytes": 3700,
+    "sha256": "1e5f95094a881e319ec09619a6bf107e56321c94321198944d9e839656013b77"
+  },
+  "Portrait Crops/skech.png": {
+    "size_bytes": 3725,
+    "sha256": "d4822c6771795cbb845cf78826bb704fc4389bb5ce4446e3952f592f5681cb30"
+  },
+  "Portrait Crops/vera.png": {
+    "size_bytes": 3855,
+    "sha256": "90b37ef7a2669dbc97619ad4ebc3ba0c7dc5292cb640614b6f191be49864cb8a"
+  },
+  "Portrait Crops/vita.png": {
+    "size_bytes": 3551,
+    "sha256": "4b44c0341614d324d50a6445912fb32a85ae080c241bfa7ee47505c0c1c38fb1"
+  },
+  "README.md": {
+    "size_bytes": 1983,
+    "sha256": "500eeef5c721e0fadc15ee779f7ddd085dba1e1435f9b01972ff6b6f215ba1f5"
+  },
+  "Runtime Screenshots/fighter-select-runtime.png": {
+    "size_bytes": 213960,
+    "sha256": "37f804f41abc073ef25f466519f65c22927d4e0d4d279df47132174adf6e3f6c"
+  },
+  "Runtime Screenshots/portrait-contact-sheet.jpg": {
+    "size_bytes": 135233,
+    "sha256": "25c75774c0f6a048d1a67f9a52636e04cd52c7932aab2009cdd6edf8e5871c7d"
+  }
+}

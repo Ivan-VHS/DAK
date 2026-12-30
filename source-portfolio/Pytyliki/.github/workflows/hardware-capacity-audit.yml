@@ -1,0 +1,72 @@
+name: Hardware Capacity Audit
+
+on:
+  pull_request:
+    paths:
+      - "src/kremniy_frontend.c"
+      - "src/kremniy_frontend.h"
+      - "src/layout_contract.h"
+      - "tests/test_kremniy_frontend.c"
+      - "contracts/pytyliki-layout.v1.json"
+      - "spec/hardware-capacity-audit.v1.json"
+      - "spec/abi-layout.v1.schema.json"
+      - "schemas/pytyliki.hardware-capacity-audit.v1.schema.json"
+      - "tools/validate_hardware_capacity.py"
+      - "tests/test_hardware_capacity_audit.py"
+      - "docs/HARDWARE_CAPACITY_AUDIT_V1.md"
+      - ".github/workflows/hardware-capacity-audit.yml"
+  push:
+    branches: [main, "hardening/**"]
+    paths:
+      - "src/kremniy_frontend.c"
+      - "src/kremniy_frontend.h"
+      - "src/layout_contract.h"
+      - "tests/test_kremniy_frontend.c"
+      - "contracts/pytyliki-layout.v1.json"
+      - "spec/hardware-capacity-audit.v1.json"
+      - "spec/abi-layout.v1.schema.json"
+      - "schemas/pytyliki.hardware-capacity-audit.v1.schema.json"
+      - "tools/validate_hardware_capacity.py"
+      - "tests/test_hardware_capacity_audit.py"
+      - "docs/HARDWARE_CAPACITY_AUDIT_V1.md"
+      - ".github/workflows/hardware-capacity-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hardware-capacity-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Configure native tests
+        run: cmake -S . -B build/capacity -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build KREMNIY frontend and ABI layout tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake --build build/capacity --parallel 2 --target \
+            pytyliki-kremniy-frontend-tests pytyliki-abi-layout-tests
+      - name: Run exact capacity boundary tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          ctest --test-dir build/capacity --output-on-failure \
+            -R '^(kremniy-frontend-v1-tests|abi-layout-v1-tests)$'
+      - name: Validate hardware facts and published capacity limits
+        run: python tools/validate_hardware_capacity.py
+      - name: Run audit regression test
+        run: python -m unittest discover -s tests -p 'test_hardware_capacity_audit.py' -v

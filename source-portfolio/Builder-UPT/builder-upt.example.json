@@ -1,0 +1,29 @@
+{
+  "schema": "builder-upt.project.v1",
+  "project_id": "example-native-app",
+  "name": "Example Native App",
+  "version": "1.0.0",
+  "description": "A deterministic CMake release build.",
+  "targets": [
+    {
+      "target_id": "windows-x64",
+      "maturity": "partial",
+      "steps": [
+        {
+          "step_id": "configure",
+          "dependencies": [],
+          "toolchain": "cmake",
+          "argv": ["cmake", "-S", ".", "-B", "{output}", "-DCMAKE_BUILD_TYPE=Release"],
+          "timeout_seconds": 1800
+        },
+        {
+          "step_id": "compile",
+          "dependencies": ["configure"],
+          "toolchain": "cmake",
+          "argv": ["cmake", "--build", "{output}", "--config", "Release", "--parallel"],
+          "timeout_seconds": 3600
+        }
+      ]
+    }
+  ]
+}

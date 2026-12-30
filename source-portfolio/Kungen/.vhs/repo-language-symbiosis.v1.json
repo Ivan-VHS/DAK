@@ -1,0 +1,45 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/repo-language-symbiosis.v1.schema.json",
+  "schema": "repo-language-symbiosis.repository.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kungen",
+  "role": "karate-methodology-and-documentation-corpus",
+  "primary_workstream": "domain-integration-engineering",
+  "surfaces": [
+    {
+      "id": "kungen-documentation",
+      "kind": "documentation-corpus",
+      "maturity": "implemented",
+      "execution": "data-only",
+      "owner": "kungen",
+      "summary": "Markdown-first martial-arts methodology, curriculum, source notes and static/offline publication inputs; no general-purpose executable language is owned here.",
+      "evidence": [
+        "README.md",
+        "CONFORMANCE.md"
+      ]
+    }
+  ],
+  "provides": [],
+  "consumes": [],
+  "extension_policy": {
+    "proposal": "task-scoped-source-change",
+    "task_local_registration": "proposal-only",
+    "live_grammar_mutation": false,
+    "runtime_code_loading": "verified-adapter-only",
+    "activation": "after-merge-and-qualified-build",
+    "unsupported_constructs": "preserve-opaque-or-reject",
+    "required_gates": [
+      "single canonical owner and repository scope",
+      "versioned source, semantic, ABI or data contract",
+      "static validation and explicit effect/capability declaration",
+      "positive, negative, malformed-input and boundary conformance",
+      "backend-specific execution evidence and resource-budget validation",
+      "reviewed commit and successful required CI"
+    ]
+  },
+  "preservation": [
+    "Keep the school identity, methodology, terminology and evidence boundaries authoritative in the Kungen repository.",
+    "Do not force a programming language or runtime into a documentation-first repository.",
+    "Separate authored methodology from historical claims, official affiliation and externally recognized sports rules."
+  ]
+}

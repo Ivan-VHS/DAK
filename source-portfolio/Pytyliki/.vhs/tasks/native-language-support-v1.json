@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-language-support-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": ["c", "assembly", "swift", "pytyliki"],
+  "rationale": "Pytyliki owns native processor and memory primitives; C11 is the ABI anchor, x86-64 Assembly is optional, and Swift is a tested read-only adapter."
+}

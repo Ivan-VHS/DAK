@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   materialize:
-    if: github.ref == 'refs/heads/main'
+    name: Copy all eleven source trees into DAK
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

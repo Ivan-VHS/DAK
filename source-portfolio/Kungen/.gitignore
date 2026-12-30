@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.venv/
+venv/
+ENV/
+*.egg-info/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Generated MkDocs and offline-book output
+/site/
+/dist/
+
+# Logs
+*.log
+
+# Editors and operating systems
+.idea/
+.vs/
+.DS_Store
+Thumbs.db

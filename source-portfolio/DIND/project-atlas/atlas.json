@@ -1,0 +1,197 @@
+{
+  "schema": "project-atlas.v1",
+  "version": 1,
+  "repository": {
+    "name": "DIND",
+    "full_name": "Ivan-VHS/DIND",
+    "kind": "Reaper-native AI production studio",
+    "subtitle": "Brief · Storyboard · Shots · Continuity · QC · Delivery"
+  },
+  "summary": "DIND converts creative intent into validated, provider-neutral production plans and auditable media work orders. The atlas distinguishes a ready plan from an actual render, which requires an approved host adapter and returned artifacts.",
+  "flow": [
+    {
+      "label": "Creative brief",
+      "detail": "Capture project, director, characters, scenes, delivery and style context."
+    },
+    {
+      "label": "Storyboard",
+      "detail": "Build and validate the storyboard result against project and timeline contracts."
+    },
+    {
+      "label": "Shot planning",
+      "detail": "Compile shots, keyframes, chunking, prompts and provider envelopes."
+    },
+    {
+      "label": "Continuity",
+      "detail": "Carry identity, anatomy, camera, temporal and frame hand-off constraints."
+    },
+    {
+      "label": "Host execution",
+      "detail": "An explicitly installed and approved adapter submits provider jobs and retrieves outputs."
+    },
+    {
+      "label": "QC and delivery",
+      "detail": "Validate media evidence, assemble timeline, composite, encode and publish a verified master."
+    }
+  ],
+  "modules": [
+    {
+      "id": "studio",
+      "title": "Reaper production entry",
+      "layer": "Application",
+      "description": "Stable public DIND Studio entry and typed work-order planning.",
+      "path": "README.md"
+    },
+    {
+      "id": "storyboard",
+      "title": "Prompt and storyboard compiler",
+      "layer": "Pre-production",
+      "description": "Turn a creative brief into a validated storyboard request/result.",
+      "path": "docs/AI_VIDEO_ENGINE_4_1.md"
+    },
+    {
+      "id": "shots",
+      "title": "Shot, frame and chunk planner",
+      "layer": "Production planning",
+      "description": "Compile shots, keyframes, easing and long-shot chunk plans.",
+      "path": "docs/AI_VIDEO_ENGINE_4_1.md"
+    },
+    {
+      "id": "continuity",
+      "title": "Temporal continuity",
+      "layer": "Consistency",
+      "description": "Track identity, frame hand-offs and shot-to-shot constraints.",
+      "path": "docs/AI_VIDEO_ENGINE_4_1.md"
+    },
+    {
+      "id": "providers",
+      "title": "Provider contracts",
+      "layer": "External adapters",
+      "description": "Local ComfyUI, Comfy API v2 and generic asynchronous HTTP contracts.",
+      "path": "docs/AI_VIDEO_ENGINE_4_1.md"
+    },
+    {
+      "id": "qc",
+      "title": "Review and quality gates",
+      "layer": "Evidence",
+      "description": "Keep anatomy, keying, optics, VFX and quality checks explicit.",
+      "path": "docs/AI_VIDEO_ENGINE_4_1.md"
+    },
+    {
+      "id": "delivery",
+      "title": "Timeline and delivery",
+      "layer": "Post-production",
+      "description": "Describe NLE, compositing, encode, mux and artifact-manifest handoff.",
+      "path": "docs/AI_VIDEO_ENGINE_4_1.md"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Studio overview",
+      "path": "README.md",
+      "kind": "overview",
+      "note": "Public entry point, full production pipeline and execution boundary."
+    },
+    {
+      "label": "AI Video Engine 4.1",
+      "path": "docs/AI_VIDEO_ENGINE_4_1.md",
+      "kind": "architecture",
+      "note": "Prompt-first workflow, included modules, providers and runtime verification."
+    },
+    {
+      "label": "Short Anime Host Adapter",
+      "path": "docs/SHORT_ANIME_HOST_ADAPTER.md",
+      "kind": "integration",
+      "note": "Local GPU execution setup and explicit approval path."
+    },
+    {
+      "label": "Stable Reaper entry point",
+      "path": "dind_studio.rpr",
+      "kind": "entrypoint",
+      "note": "Public .rpr module entry point."
+    },
+    {
+      "label": "Production acceptance fixture",
+      "path": "tests/test_dind_studio.rpr",
+      "kind": "test",
+      "note": "Executable acceptance fixture for the production plan."
+    }
+  ],
+  "verification": [
+    {
+      "label": "Check the stable entry",
+      "command": "python -m reaper --check dind_studio.rpr",
+      "scope": "Validates the public Reaper module."
+    },
+    {
+      "label": "Run the production fixture",
+      "command": "python -m reaper tests/test_dind_studio.rpr",
+      "scope": "Runs the documented production-plan acceptance fixture."
+    },
+    {
+      "label": "Run the AI video fixture",
+      "command": "python -m reaper tests/test_dind_ai_video_v4.rpr",
+      "scope": "Runs the AI Video Engine acceptance suite when the Reaper runtime is installed."
+    }
+  ],
+  "boundaries": [
+    {
+      "title": "A plan is not a rendered film",
+      "detail": "PLAN_READY and HOST_ACTION_REQUIRED are planning states, not proof of completed media."
+    },
+    {
+      "title": "Host owns real execution",
+      "detail": "Provider submission, GPU inference, transfer, media processing, compositing, encoding and muxing require a trusted, explicitly approved host adapter."
+    },
+    {
+      "title": "Evidence before completion",
+      "detail": "A job remains host-required until artifacts, checksums and QC evidence are returned and validated."
+    },
+    {
+      "title": "Audio DSP is not duplicated",
+      "detail": "DIND owns creative audio planning; VentuSample remains the audio-production and DSP engine."
+    }
+  ],
+  "ecosystem": [
+    {
+      "name": "Reaper",
+      "full_name": "Ivan-VHS/Reaper",
+      "role": "Owns the language/runtime; DIND application and pipeline logic is written in .rpr."
+    },
+    {
+      "name": "VentuSample",
+      "full_name": "Ivan-VHS/VentuSample",
+      "role": "Supplies the mastered WAV path; DSP ownership stays in the audio workstation."
+    },
+    {
+      "name": "Pytyliki",
+      "full_name": "Ivan-VHS/Pytyliki",
+      "role": "Optional bounded evidence/conditioning metadata source."
+    },
+    {
+      "name": "OPlague",
+      "full_name": "Ivan-VHS/OPlague",
+      "role": "Optional bounded evidence/conditioning metadata source."
+    },
+    {
+      "name": "Potreby",
+      "full_name": "Ivan-VHS/Potreby",
+      "role": "Optional bounded game-data evidence/conditioning metadata source."
+    },
+    {
+      "name": "Kaskad",
+      "full_name": "Ivan-VHS/Kaskad",
+      "role": "Can record computational observations; research proof status remains independent."
+    },
+    {
+      "name": "DAK",
+      "full_name": "Ivan-VHS/DAK",
+      "role": "Retains platform and release roles; does not execute DIND provider jobs implicitly."
+    },
+    {
+      "name": "SAM",
+      "full_name": "Ivan-VHS/SAM",
+      "role": "Retains repository delivery and merge-policy roles."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "ivhs.concept-visual-profile.v1",
+  "profile_version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "product_surface": "hardware-inspection-workbench",
+  "default_family": "chronos",
+  "available_families": [
+    "aether",
+    "neonpulse",
+    "bioroot",
+    "chronos",
+    "voxel",
+    "origami"
+  ],
+  "enabled_mechanics": [
+    "multi-tool-pocket",
+    "docs-files-folio",
+    "accordion-evidence"
+  ],
+  "application_patterns": [
+    "device-inspection-pockets",
+    "driver-package-folio",
+    "read-only-evidence-accordion",
+    "change-plan-inspector"
+  ],
+  "invariants": {
+    "preserve_existing_brand_palette": true,
+    "preserve_status_and_data_visualization_semantics": true,
+    "preserve_accessible_focus_and_keyboard_navigation": true,
+    "honor_reduced_motion": true,
+    "keep_domain_workers_and_real_time_paths_free_of_presentation_code": true
+  },
+  "do_not_do": [
+    "inspection remains read-only unless existing approval path is used",
+    "no decorative severity recolouring",
+    "no simulated device state"
+  ],
+  "adapters": {
+    "web": "design-system/concept-visual-system.v1.css",
+    "qt": "design-system/concept-visual-system.v1.qss",
+    "tkinter": "design-system/concept_tk.py"
+  }
+}

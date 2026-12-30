@@ -1,0 +1,174 @@
+{
+  "schema": "ivhs.brand-system.v1",
+  "version": "1.0.0",
+  "project": "Pytyliki",
+  "repository": "Ivan-VHS/Pytyliki",
+  "identity": {
+    "publicName": "Pytyliki",
+    "descriptor": "Native processor-systems workstation",
+    "tagline": "Know your machine. Measure with bounds. Trust only evidence.",
+    "essence": "Calm precision for local processor inspection and bounded measurement.",
+    "personality": [
+      "precise",
+      "measured",
+      "transparent",
+      "technical",
+      "quietly confident"
+    ],
+    "audiences": [
+      "systems developers and performance engineers",
+      "IT labs and QA teams",
+      "native-tool and DSP developers"
+    ],
+    "symbolConcept": "A calibration die: a compact processor frame with four measurement rails converging on a central pulse.",
+    "lockup": {
+      "primary": "symbol + Pytyliki wordmark + functional descriptor",
+      "minimumSymbolPx": 24,
+      "minimumLockupWidthPx": 180,
+      "clearSpace": "one inner-frame width"
+    }
+  },
+  "palette": {
+    "dark": {
+      "canvas": "#080B0F",
+      "surface": "#111820",
+      "elevated": "#19242C",
+      "text": "#F4F7FA",
+      "secondary": "#D0D8DE",
+      "muted": "#A8B3BC",
+      "border": "#32414B",
+      "brand": "#E6B64C",
+      "onBrand": "#18212A",
+      "brandSubtle": "#332A16",
+      "accent": "#56C8D5",
+      "success": "#67C49A",
+      "warning": "#F0B44B",
+      "danger": "#E47772",
+      "info": "#77B8DF",
+      "focus": "#71D6E3"
+    },
+    "light": {
+      "canvas": "#F5F1E8",
+      "surface": "#FFFCF5",
+      "elevated": "#FFFFFF",
+      "text": "#202B33",
+      "secondary": "#384952",
+      "muted": "#667780",
+      "border": "#D7D0C1",
+      "brand": "#806000",
+      "onBrand": "#FFFFFF",
+      "brandSubtle": "#F3E8C8",
+      "accent": "#007B86",
+      "success": "#276B4A",
+      "warning": "#8A5700",
+      "danger": "#A33C39",
+      "info": "#146D9C",
+      "focus": "#007D8A"
+    }
+  },
+  "typography": {
+    "ui": [
+      "Inter",
+      "Segoe UI",
+      "Arial",
+      "sans-serif"
+    ],
+    "display": [
+      "Bahnschrift",
+      "Inter",
+      "Segoe UI",
+      "sans-serif"
+    ],
+    "code": [
+      "Cascadia Code",
+      "Consolas",
+      "monospace"
+    ],
+    "scalePx": {
+      "caption": 12,
+      "small": 14,
+      "body": 16,
+      "lead": 18,
+      "h3": 20,
+      "h2": 26,
+      "h1": 36,
+      "display": 48
+    }
+  },
+  "geometry": {
+    "spacingBasePx": 4,
+    "spacingScalePx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64
+    ],
+    "radiusPx": {
+      "control": 8,
+      "card": 12,
+      "panel": 16
+    },
+    "minimumTargetPx": 44,
+    "focusRingPx": 2
+  },
+  "accessibility": {
+    "normalTextContrast": 4.5,
+    "largeTextContrast": 3,
+    "focusContrast": 3,
+    "colorAloneNeverEncodesStatus": true,
+    "keyboardRequired": true,
+    "dpiAndTextScaling": true,
+    "reducedMotion": "disable-nonessential"
+  },
+  "motion": {
+    "feedbackMs": [
+      80,
+      140
+    ],
+    "panelMs": [
+      160,
+      220
+    ],
+    "contextMs": [
+      240,
+      320
+    ],
+    "animateLayoutDimensions": false,
+    "perpetualMotion": false
+  },
+  "voice": {
+    "traits": [
+      "precise",
+      "measured",
+      "transparent"
+    ],
+    "principles": [
+      "state what was observed, not assumed",
+      "publish workload bounds and environment",
+      "separate reported capability from usable capability",
+      "use concrete verbs and explicit measurement units"
+    ],
+    "avoid": [
+      "unqualified fastest/best claims",
+      "hardware certification language",
+      "implied system modification"
+    ]
+  },
+  "imagery": {
+    "style": "calibration grids, clean hardware silhouettes, signal paths and genuine evidence tables",
+    "avoid": [
+      "benchmark leaderboards without methodology",
+      "neon gamer tropes",
+      "decorative telemetry presented as real measurements"
+    ]
+  },
+  "claimGuardrails": [
+    "A reported ISA flag is not proof every instruction is executable on the current OS state.",
+    "A benchmark is a bounded observation, not a universal ranking.",
+    "Reference contracts do not imply shipped physical hardware control."
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "repository": "Ivan-VHS/Kaskad",
+  "purpose": "Mathematical research repository for the K3 positional system, including formal claims, proof obligations, computational evidence and explanatory publications.",
+  "profile_document": "docs/REPOSITORY_ENGINEERING_COMPLETENESS_V1.md",
+  "verifier": "tools/verify_repository_completeness.py",
+  "validation_workflow": ".github/workflows/repository-completeness.yml",
+  "entry_points": [
+    "README.md",
+    "ARCHITECTURE.md",
+    "GETTING_STARTED.md",
+    "CHANGELOG.md",
+    "docs/UNIFIED_DOCUMENTATION_STANDARD.md",
+    ".knowledge/graph.json",
+    ".knowledge/curriculum.yaml",
+    ".knowledge/glossary.toml",
+    "docs/KNOWLEDGE_MAP.md",
+    "tools/repository_knowledge.py"
+  ],
+  "required_directories": [
+    ".knowledge",
+    "docs",
+    "tools",
+    "scripts",
+    "src",
+    "formal",
+    "research",
+    "book",
+    "site",
+    "tests",
+    "assets",
+    "examples",
+    "schemas"
+  ],
+  "workflow_contracts": {
+    "verification": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/repository-quality.yml",
+      ".github/workflows/book-preflight.yml",
+      ".github/workflows/scientific-review-gate.yml",
+      ".github/workflows/k3-contract-validation.yml",
+      ".github/workflows/structural-invariants-validation.yml",
+      ".github/workflows/repository-completeness.yml"
+    ],
+    "documentation": [],
+    "publication": [
+      ".github/workflows/release.yml",
+      ".github/workflows/kaskad-full-release.yml",
+      ".github/workflows/publish-preview-release.yml"
+    ],
+    "governance": [
+      ".github/workflows/merge-conveyor.yml",
+      ".github/workflows/independent-review-gate.yml",
+      ".github/workflows/verified-auto-merge.yml"
+    ]
+  }
+}

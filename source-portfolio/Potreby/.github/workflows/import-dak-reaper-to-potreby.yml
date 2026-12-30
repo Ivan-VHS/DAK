@@ -1,0 +1,164 @@
+name: One-time DAK and Reaper source import
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-dak-reaper-to-potreby.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import-source-trees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out Potreby consolidation branch (SHA-256)
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 workspace
+          git -C workspace remote add origin https://github.com/Ivan-VHS/Potreby.git
+          auth_header="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          git -C workspace config http.https://github.com/.extraheader "AUTHORIZATION: basic $auth_header"
+          git -C workspace fetch --no-tags origin refs/heads/migration/dak-reaper-consolidation:refs/remotes/origin/migration/dak-reaper-consolidation
+          git -C workspace checkout --detach refs/remotes/origin/migration/dak-reaper-consolidation
+
+      - name: Check out DAK main
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/DAK
+          ref: main
+          path: workspace/integrated/DAK
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check out Reaper main
+        uses: actions/checkout@v7
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: main
+          path: workspace/integrated/Reaper
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Record source revisions and preserve gitlink metadata
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          import shutil
+          import subprocess
+
+          base = Path("workspace/integrated")
+          manifest = {
+              "schema": "potreby.source-import.v1",
+              "destination": "Ivan-VHS/Potreby",
+              "sources": {},
+              "notes": [
+                  "Each source is imported from its main branch as a tracked directory snapshot.",
+                  "Git metadata is removed from the imported working trees so the files belong to Potreby.",
+                  "Nested gitlinks are recorded in SOURCE_GITLINKS.json; their independent repositories are not silently flattened."
+              ]
+          }
+
+          for name in ("DAK", "Reaper"):
+              repo = base / name
+              if not repo.is_dir() or not (repo / ".git").exists():
+                  raise SystemExit(f"Missing checkout or Git metadata: {repo}")
+
+              def git(*args):
+                  return subprocess.check_output(
+                      ["git", "-C", str(repo), *args],
+                      text=True
+                  ).strip()
+
+              commit = git("rev-parse", "HEAD")
+              tree = git("rev-parse", "HEAD^{tree}")
+              raw = subprocess.check_output(
+                  ["git", "-C", str(repo), "ls-tree", "-r", "-z", "HEAD"]
+              )
+
+              gitlinks = []
+              blob_count = 0
+              for item in raw.split(b"\0"):
+                  if not item:
+                      continue
+                  metadata, path = item.split(b"\t", 1)
+                  mode, kind, object_id = metadata.decode("ascii").split()
+                  if kind == "blob":
+                      blob_count += 1
+                  elif mode == "160000" or kind == "commit":
+                      gitlinks.append({
+                          "path": path.decode("utf-8", errors="replace"),
+                          "commit": object_id
+                      })
+
+              (repo / "SOURCE_GITLINKS.json").write_text(
+                  json.dumps({
+                      "schema": "potreby.source-gitlinks.v1",
+                      "repository": f"Ivan-VHS/{name}",
+                      "source_commit": commit,
+                      "gitlinks": gitlinks
+                  }, ensure_ascii=False, indent=2) + "\n",
+                  encoding="utf-8"
+              )
+
+              shutil.rmtree(repo / ".git")
+
+              file_count = 0
+              total_bytes = 0
+              largest_file = 0
+              oversized = []
+              for item in repo.rglob("*"):
+                  if item.is_file() and not item.is_symlink():
+                      size = item.stat().st_size
+                      file_count += 1
+                      total_bytes += size
+                      largest_file = max(largest_file, size)
+                      if size >= 95 * 1024 * 1024:
+                          oversized.append({"path": str(item), "bytes": size})
+
+              if oversized:
+                  raise SystemExit(
+                      "Files approach GitHub's 100 MB per-file limit: "
+                      + json.dumps(oversized)
+                  )
+
+              manifest["sources"][name] = {
+                  "repository": f"Ivan-VHS/{name}",
+                  "source_branch": "main",
+                  "source_commit": commit,
+                  "source_tree": tree,
+                  "source_blob_count": blob_count,
+                  "gitlink_count": len(gitlinks),
+                  "imported_file_count_including_metadata": file_count,
+                  "imported_bytes": total_bytes,
+                  "largest_file_bytes": largest_file
+              }
+
+          Path("workspace/SOURCE_IMPORT_MANIFEST.json").write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          PY
+
+      - name: Commit full source snapshots to the migration branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd workspace
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -A integrated SOURCE_IMPORT_MANIFEST.json
+          if git diff --cached --quiet; then
+            echo "No source changes to import."
+            exit 0
+          fi
+          git commit -m "feat: import complete DAK and Reaper source snapshots"
+          git push origin HEAD:migration/dak-reaper-consolidation

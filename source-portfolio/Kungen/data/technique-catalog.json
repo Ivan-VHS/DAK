@@ -1,0 +1,1758 @@
+{
+  "schema_version": 1,
+  "system": "Kungen",
+  "status": "draft-catalog",
+  "editorial_note": "Все записи — кандидаты номенклатуры. Новые 148 элементов Low Transition Study представляют авторские бесконтактные учебные вариации видимых мотивов эскиза, а не 148 подтверждённых исторических боевых техник. Требуется очная преподавательская проверка названий, формы и допуска.",
+  "principles": [
+    "individual_technique_before_combination",
+    "broad_technique_catalogue",
+    "short_compact_sequences_of_4_to_7_actions",
+    "traditional_terms_separate_from_author_terms",
+    "safety_and_control_before_speed",
+    "photo_derived_study_entries_are_authorial_candidates",
+    "low_transition_renkei_24_full_forms_and_48_links",
+    "no_floor_contact_or_partner_throw_in_self_practice"
+  ],
+  "items": [
+    {
+      "id": "KUN-ST-001",
+      "category": "stance",
+      "name_ru": "Стойка heisoku-dachi",
+      "term": "heisoku-dachi",
+      "practice": "instructor_review",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Базовое положение стоп; уточнить контекст применения."
+    },
+    {
+      "id": "KUN-ST-002",
+      "category": "stance",
+      "name_ru": "Стойка musubi-dachi",
+      "term": "musubi-dachi",
+      "practice": "instructor_review",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Формальное положение; отрабатывать по принятому стандарту додзё."
+    },
+    {
+      "id": "KUN-ST-003",
+      "category": "stance",
+      "name_ru": "Передняя стойка",
+      "term": "zenkutsu-dachi",
+      "practice": "instructor_review",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Следить за согласованием колена и стопы."
+    },
+    {
+      "id": "KUN-ST-004",
+      "category": "stance",
+      "name_ru": "Задняя стойка",
+      "term": "kokutsu-dachi",
+      "practice": "instructor_review",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Распределение веса проверяется преподавателем."
+    },
+    {
+      "id": "KUN-ST-005",
+      "category": "stance",
+      "name_ru": "Конная стойка",
+      "term": "kiba-dachi",
+      "practice": "instructor_review",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Глубина стойки не форсируется."
+    },
+    {
+      "id": "KUN-ST-006",
+      "category": "stance",
+      "name_ru": "Кошачья стойка",
+      "term": "neko-ashi-dachi",
+      "practice": "instructor_review",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Баланс и положение стоп проверяются очно."
+    },
+    {
+      "id": "KUN-TS-001",
+      "category": "hand-technique",
+      "name_ru": "Прямой удар с шагом",
+      "term": "oi-zuki",
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Начинать с медленной координации."
+    },
+    {
+      "id": "KUN-TS-002",
+      "category": "hand-technique",
+      "name_ru": "Обратный прямой удар",
+      "term": "gyaku-zuki",
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Не проваливать корпус и плечо."
+    },
+    {
+      "id": "KUN-TS-003",
+      "category": "hand-technique",
+      "name_ru": "Передний прямой удар",
+      "term": "kizami-zuki",
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Контролировать дистанцию и возврат."
+    },
+    {
+      "id": "KUN-UC-001",
+      "category": "striking-technique",
+      "name_ru": "Удар тыльной стороной кулака",
+      "term": "uraken-uchi",
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Без контакта с твёрдой поверхностью."
+    },
+    {
+      "id": "KUN-UC-002",
+      "category": "striking-technique",
+      "name_ru": "Удар ребром ладони",
+      "term": "shuto-uchi",
+      "practice": "instructor_review",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Проверять форму кисти и траекторию."
+    },
+    {
+      "id": "KUN-UC-003",
+      "category": "striking-technique",
+      "name_ru": "Удар локтем",
+      "term": "empi-uchi",
+      "practice": "instructor_only",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Партнёрское применение не входит в домашнюю практику."
+    },
+    {
+      "id": "KUN-UK-001",
+      "category": "defense",
+      "name_ru": "Верхнее блокирующее действие",
+      "term": "age-uke",
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Изучать как элемент конкретного контекста."
+    },
+    {
+      "id": "KUN-UK-002",
+      "category": "defense",
+      "name_ru": "Наружное блокирующее действие",
+      "term": "soto-uke",
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Контролировать плечо и положение корпуса."
+    },
+    {
+      "id": "KUN-UK-003",
+      "category": "defense",
+      "name_ru": "Внутреннее блокирующее действие",
+      "term": "uchi-uke",
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Не путать название с универсальной функцией."
+    },
+    {
+      "id": "KUN-UK-004",
+      "category": "defense",
+      "name_ru": "Нижнее отбивающее действие",
+      "term": "gedan-barai",
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Начинать с медленного исполнения."
+    },
+    {
+      "id": "KUN-GR-001",
+      "category": "kick",
+      "name_ru": "Прямой удар ногой",
+      "term": "mae-geri",
+      "practice": "instructor_review",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Низкая амплитуда и равновесие имеют приоритет."
+    },
+    {
+      "id": "KUN-GR-002",
+      "category": "kick",
+      "name_ru": "Боковой удар ногой",
+      "term": "yoko-geri",
+      "practice": "instructor_only",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Требуется очная проверка биомеханики."
+    },
+    {
+      "id": "KUN-GR-003",
+      "category": "kick",
+      "name_ru": "Круговой удар ногой",
+      "term": "mawashi-geri",
+      "practice": "instructor_only",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Не форсировать высоту, скорость и поворот."
+    },
+    {
+      "id": "KUN-GR-004",
+      "category": "kick",
+      "name_ru": "Удар ногой назад",
+      "term": "ushiro-geri",
+      "practice": "instructor_only",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Требует пространства и преподавательского допуска."
+    },
+    {
+      "id": "KUN-MV-001",
+      "category": "movement",
+      "name_ru": "Перемещение ног",
+      "term": "ashi-sabaki",
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Ровная нескользкая поверхность."
+    },
+    {
+      "id": "KUN-MV-002",
+      "category": "movement",
+      "name_ru": "Управление движением тела",
+      "term": "tai-sabaki",
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Небольшая амплитуда; без силового скручивания колена."
+    },
+    {
+      "id": "KUN-MV-003",
+      "category": "distance",
+      "name_ru": "Дистанция",
+      "term": "maai",
+      "practice": "theory_and_instructor",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Пространственно-временное отношение, не фиксированное число."
+    },
+    {
+      "id": "KUN-MO-001",
+      "category": "grappling-principle",
+      "name_ru": "Нарушение равновесия",
+      "term": "kuzushi",
+      "practice": "instructor_only",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Только на матах и под контролем."
+    },
+    {
+      "id": "KUN-MO-002",
+      "category": "falling",
+      "name_ru": "Безопасное падение",
+      "term": "ukemi",
+      "practice": "instructor_only",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Не осваивать на бытовом покрытии."
+    },
+    {
+      "id": "KUN-MO-003",
+      "category": "throw-category",
+      "name_ru": "Бросковые техники",
+      "term": "nage-waza",
+      "practice": "instructor_only",
+      "status": "candidate",
+      "language_status": "requires_lineage_review",
+      "note": "Категория для методического описания; не домашнее упражнение."
+    },
+    {
+      "id": "KUN-MV-004",
+      "category": "movement-transition",
+      "name_ru": "Короткий диагональный выход со сменой уровня",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Короткий выход с исходной линии и неглубокая смена высоты; сохранять опору и не скрещивать ноги."
+    },
+    {
+      "id": "KUN-UK-005",
+      "category": "guard-frame-study",
+      "name_ru": "Собранная низкая защитная рамка",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Авторская бесконтактная рамка рук для низкого положения; сохранять обзор и свободное дыхание."
+    },
+    {
+      "id": "KUN-GR-005",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с контролем опоры",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Невысокий подъём колена и мягкая постановка стопы; это координационное упражнение, не контактный удар."
+    },
+    {
+      "id": "KUN-MV-005",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с переносом опоры",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Изменение направления через перестановку стоп; не скручивать колено на зафиксированной стопе."
+    },
+    {
+      "id": "KUN-MV-006",
+      "category": "low-position-recovery",
+      "name_ru": "Возврат из низкого положения",
+      "term": null,
+      "practice": "instructor_only",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Базовая версия ограничена неглубокой стойкой; переходы с пола и перекаты — только на матах под инструктором."
+    },
+    {
+      "id": "KUN-MV-007",
+      "category": "level-rhythm",
+      "name_ru": "Ритмическая смена уровня",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Собранное положение, неглубокое снижение и спокойное восстановление стойки с контролем дыхания."
+    },
+    {
+      "id": "KUN-GD-001",
+      "category": "guard-frame-study",
+      "name_ru": "Нейтральная собранная рамка",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Расположение рук в естественном поле зрения без жёсткой фиксации плеч."
+    },
+    {
+      "id": "KUN-GD-002",
+      "category": "guard-frame-study",
+      "name_ru": "Узкая локтевая рамка",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Компактное положение локтей без сдавливания грудной клетки."
+    },
+    {
+      "id": "KUN-GD-003",
+      "category": "guard-frame-study",
+      "name_ru": "Открытая рамка с обзором",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Положение рук, при котором пространство перед собой остаётся видимым."
+    },
+    {
+      "id": "KUN-GD-004",
+      "category": "guard-frame-study",
+      "name_ru": "Верхне-средняя диагональная рамка",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Диагональное распределение рук при сохранении свободного обзора."
+    },
+    {
+      "id": "KUN-GD-005",
+      "category": "guard-frame-study",
+      "name_ru": "Нижне-средняя диагональная рамка",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Смена высоты рук без резкого наклона корпуса."
+    },
+    {
+      "id": "KUN-GD-006",
+      "category": "guard-frame-study",
+      "name_ru": "Односторонняя передняя рамка",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Передняя рука обозначает рамку, задняя сохраняет готовность."
+    },
+    {
+      "id": "KUN-GD-007",
+      "category": "guard-frame-study",
+      "name_ru": "Симметричная двусторонняя рамка",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Равномерное положение обеих рук без чрезмерного напряжения."
+    },
+    {
+      "id": "KUN-GD-008",
+      "category": "guard-frame-study",
+      "name_ru": "Рамка с боковым переносом",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшое смещение рук вместе с боковым шагом."
+    },
+    {
+      "id": "KUN-GD-009",
+      "category": "guard-frame-study",
+      "name_ru": "Рамка с малым поворотом",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Поворот корпуса и рук в пределах устойчивой опоры."
+    },
+    {
+      "id": "KUN-GD-010",
+      "category": "guard-frame-study",
+      "name_ru": "Возврат передней руки в рамку",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Контролируемое восстановление положения передней руки."
+    },
+    {
+      "id": "KUN-GD-011",
+      "category": "guard-frame-study",
+      "name_ru": "Возврат задней руки в рамку",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Контролируемое восстановление положения задней руки."
+    },
+    {
+      "id": "KUN-GD-012",
+      "category": "guard-frame-study",
+      "name_ru": "Рамка без подъёма плеч",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Удержание плеч в естественном положении при смене уровня."
+    },
+    {
+      "id": "KUN-GD-013",
+      "category": "guard-frame-study",
+      "name_ru": "Рамка с мягким сгибанием коленей",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Согласование положения рук с неглубоким снижением центра тяжести."
+    },
+    {
+      "id": "KUN-GD-014",
+      "category": "guard-frame-study",
+      "name_ru": "Рамка при смене ведущей стороны",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Сохранение симметрии и обзора при смене стойки."
+    },
+    {
+      "id": "KUN-GD-015",
+      "category": "guard-frame-study",
+      "name_ru": "Рамка с остановкой по сигналу",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Способность остановить движение и вернуться в нейтральную позицию."
+    },
+    {
+      "id": "KUN-FW-001",
+      "category": "footwork-transition",
+      "name_ru": "Короткий шаг вперёд с фиксацией",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшое продвижение без переразгона и с полной остановкой."
+    },
+    {
+      "id": "KUN-FW-002",
+      "category": "footwork-transition",
+      "name_ru": "Короткий шаг назад с сохранением kamae",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Отход с сохранением дистанции и готовности."
+    },
+    {
+      "id": "KUN-FW-003",
+      "category": "footwork-transition",
+      "name_ru": "Боковой шаг влево",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Перенос влево без скрещивания стоп."
+    },
+    {
+      "id": "KUN-FW-004",
+      "category": "footwork-transition",
+      "name_ru": "Боковой шаг вправо",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Перенос вправо без скрещивания стоп."
+    },
+    {
+      "id": "KUN-FW-005",
+      "category": "footwork-transition",
+      "name_ru": "Диагональный шаг вперёд-влево",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Выход по диагонали с контролем направления колена."
+    },
+    {
+      "id": "KUN-FW-006",
+      "category": "footwork-transition",
+      "name_ru": "Диагональный шаг вперёд-вправо",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Выход по диагонали с контролем направления колена."
+    },
+    {
+      "id": "KUN-FW-007",
+      "category": "footwork-transition",
+      "name_ru": "Диагональный шаг назад-влево",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Освобождение линии с сохранением равновесия."
+    },
+    {
+      "id": "KUN-FW-008",
+      "category": "footwork-transition",
+      "name_ru": "Диагональный шаг назад-вправо",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Освобождение линии с сохранением равновесия."
+    },
+    {
+      "id": "KUN-FW-009",
+      "category": "footwork-transition",
+      "name_ru": "Подшаг с возвратом расстояния",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Сокращение и восстановление шага без подпрыгивания."
+    },
+    {
+      "id": "KUN-FW-010",
+      "category": "footwork-transition",
+      "name_ru": "Размыкание стойки коротким шагом",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Умеренное расширение базы без чрезмерного разведения стоп."
+    },
+    {
+      "id": "KUN-FW-011",
+      "category": "footwork-transition",
+      "name_ru": "Сборка стойки коротким шагом",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Возврат к естественной базе без сведения стоп вплотную."
+    },
+    {
+      "id": "KUN-FW-012",
+      "category": "footwork-transition",
+      "name_ru": "V-образный выход влево",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Два коротких шага образуют левую диагональную траекторию."
+    },
+    {
+      "id": "KUN-FW-013",
+      "category": "footwork-transition",
+      "name_ru": "V-образный выход вправо",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Два коротких шага образуют правую диагональную траекторию."
+    },
+    {
+      "id": "KUN-FW-014",
+      "category": "footwork-transition",
+      "name_ru": "Треугольный шаг с возвратом",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Три точки перемещения на полу без поворота на фиксированном колене."
+    },
+    {
+      "id": "KUN-FW-015",
+      "category": "footwork-transition",
+      "name_ru": "Смещение по боковой дуге влево",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшая дуга через последовательную перестановку стоп."
+    },
+    {
+      "id": "KUN-FW-016",
+      "category": "footwork-transition",
+      "name_ru": "Смещение по боковой дуге вправо",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшая дуга через последовательную перестановку стоп."
+    },
+    {
+      "id": "KUN-FW-017",
+      "category": "footwork-transition",
+      "name_ru": "Двойной короткий шаг с паузой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Два независимых шага с промежуточной проверкой опоры."
+    },
+    {
+      "id": "KUN-FW-018",
+      "category": "footwork-transition",
+      "name_ru": "Шаг и стоп по внешнему сигналу",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Остановка по заранее согласованному визуальному или голосовому сигналу."
+    },
+    {
+      "id": "KUN-FW-019",
+      "category": "footwork-transition",
+      "name_ru": "Перестановка ведущей ноги",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Смена ведущей стороны без перекрещивания ног."
+    },
+    {
+      "id": "KUN-FW-020",
+      "category": "footwork-transition",
+      "name_ru": "Возврат на исходную отметку",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Точное возвращение к исходному месту с сохранением ориентации."
+    },
+    {
+      "id": "KUN-FW-021",
+      "category": "footwork-transition",
+      "name_ru": "Боковое смещение с повторной центровкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Перемещение и восстановление центра между стопами."
+    },
+    {
+      "id": "KUN-FW-022",
+      "category": "footwork-transition",
+      "name_ru": "Диагональ с изменением длины шага",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Сокращение длины траектории без потери ритма."
+    },
+    {
+      "id": "KUN-FW-023",
+      "category": "footwork-transition",
+      "name_ru": "Шаг по двум параллельным линиям",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Перемещение вдоль условных направляющих без сближения стоп."
+    },
+    {
+      "id": "KUN-FW-024",
+      "category": "footwork-transition",
+      "name_ru": "Свободный шаг с фиксацией направления",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшое перемещение к свободному сектору и спокойная остановка."
+    },
+    {
+      "id": "KUN-LV-001",
+      "category": "level-transition",
+      "name_ru": "Вертикаль — средний уровень",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Неглубокое снижение из естественного положения с сохранением головы над опорой."
+    },
+    {
+      "id": "KUN-LV-002",
+      "category": "level-transition",
+      "name_ru": "Средний уровень — вертикаль",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Спокойное восстановление высоты без рывка."
+    },
+    {
+      "id": "KUN-LV-003",
+      "category": "level-transition",
+      "name_ru": "Вертикаль — неглубокий низкий уровень",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Контролируемое сгибание коленей без глубокого приседания."
+    },
+    {
+      "id": "KUN-LV-004",
+      "category": "level-transition",
+      "name_ru": "Неглубокий низкий уровень — вертикаль",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Выход вверх через перестановку и выравнивание опоры."
+    },
+    {
+      "id": "KUN-LV-005",
+      "category": "level-transition",
+      "name_ru": "Средний уровень — собранная стойка",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Уменьшение высоты с сохранением нейтральной спины."
+    },
+    {
+      "id": "KUN-LV-006",
+      "category": "level-transition",
+      "name_ru": "Собранная стойка — средний уровень",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Возврат в более свободное положение без запрокидывания корпуса."
+    },
+    {
+      "id": "KUN-LV-007",
+      "category": "level-transition",
+      "name_ru": "Диагональная смена уровня влево",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Смена высоты вместе с коротким перемещением влево."
+    },
+    {
+      "id": "KUN-LV-008",
+      "category": "level-transition",
+      "name_ru": "Диагональная смена уровня вправо",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Смена высоты вместе с коротким перемещением вправо."
+    },
+    {
+      "id": "KUN-LV-009",
+      "category": "level-transition",
+      "name_ru": "Боковая смена уровня влево",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Неглубокое снижение во время бокового перемещения."
+    },
+    {
+      "id": "KUN-LV-010",
+      "category": "level-transition",
+      "name_ru": "Боковая смена уровня вправо",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Неглубокое снижение во время бокового перемещения."
+    },
+    {
+      "id": "KUN-LV-011",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с паузой проверки",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Короткая пауза для проверки баланса на промежуточной высоте."
+    },
+    {
+      "id": "KUN-LV-012",
+      "category": "level-transition",
+      "name_ru": "Смена уровня без задержки дыхания",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Непрерывное естественное дыхание на всём переходе."
+    },
+    {
+      "id": "KUN-LV-013",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с узкой базой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Умеренная база без сведения стоп и без потери устойчивости."
+    },
+    {
+      "id": "KUN-LV-014",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с широкой базой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Контролируемая ширина стойки без принудительного растяжения."
+    },
+    {
+      "id": "KUN-LV-015",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с открытой рамкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Согласование рук и корпуса при сохранении обзора."
+    },
+    {
+      "id": "KUN-LV-016",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с компактной рамкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Согласование рук и корпуса в более закрытом положении."
+    },
+    {
+      "id": "KUN-LV-017",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с переносом центра вперёд",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшой перенос центра при сохранении стоп на полу."
+    },
+    {
+      "id": "KUN-LV-018",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с переносом центра назад",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшой перенос центра без ухода на пятки."
+    },
+    {
+      "id": "KUN-LV-019",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с боковым переносом центра",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Контролируемое изменение распределения веса между сторонами."
+    },
+    {
+      "id": "KUN-LV-020",
+      "category": "level-transition",
+      "name_ru": "Двухступенчатое снижение",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Два неглубоких этапа вместо одного резкого приседания."
+    },
+    {
+      "id": "KUN-LV-021",
+      "category": "level-transition",
+      "name_ru": "Двухступенчатое восстановление",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Возврат в вертикаль через две проверяемые фазы."
+    },
+    {
+      "id": "KUN-LV-022",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с остановкой на отметке",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Фиксация высоты по условной визуальной отметке."
+    },
+    {
+      "id": "KUN-LV-023",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с симметричным возвратом",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Восстановление исходной конфигурации без лишнего шага."
+    },
+    {
+      "id": "KUN-LV-024",
+      "category": "level-transition",
+      "name_ru": "Смена уровня с выходом в свободное пространство",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Завершение перемещением в открытый сектор и возвращением kamae."
+    },
+    {
+      "id": "KUN-PV-001",
+      "category": "pivot-transition",
+      "name_ru": "Малый поворот влево через перестановку",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Поворот направления через последовательное освобождение и постановку стоп."
+    },
+    {
+      "id": "KUN-PV-002",
+      "category": "pivot-transition",
+      "name_ru": "Малый поворот вправо через перестановку",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Поворот направления через последовательное освобождение и постановку стоп."
+    },
+    {
+      "id": "KUN-PV-003",
+      "category": "pivot-transition",
+      "name_ru": "Четверть поворота с восстановлением стойки",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшой поворот и проверка опоры до продолжения."
+    },
+    {
+      "id": "KUN-PV-004",
+      "category": "pivot-transition",
+      "name_ru": "Поворот на одну диагональную линию",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Изменение направления на соседний свободный сектор."
+    },
+    {
+      "id": "KUN-PV-005",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с открытой рамкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Согласование поворота и свободного положения рук."
+    },
+    {
+      "id": "KUN-PV-006",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с компактной рамкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Согласование поворота и собранного положения рук."
+    },
+    {
+      "id": "KUN-PV-007",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с коротким боковым шагом",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Сначала перестановка стоп, затем спокойное завершение поворота."
+    },
+    {
+      "id": "KUN-PV-008",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с шагом назад",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Изменение направления и дистанции без резкого отклонения корпуса."
+    },
+    {
+      "id": "KUN-PV-009",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с шагом вперёд",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Изменение направления с сохранением естественной длины шага."
+    },
+    {
+      "id": "KUN-PV-010",
+      "category": "pivot-transition",
+      "name_ru": "Поворот и остановка взгляда",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Перевод взгляда в новый сектор без резкого движения головы."
+    },
+    {
+      "id": "KUN-PV-011",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с повторной центровкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Восстановление положения таза и грудной клетки над опорой."
+    },
+    {
+      "id": "KUN-PV-012",
+      "category": "pivot-transition",
+      "name_ru": "Поворот на малой амплитуде с паузой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Проверяемая остановка в промежуточной фазе."
+    },
+    {
+      "id": "KUN-PV-013",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с возвращением на исходную линию",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Обратное перемещение через перестановку стоп."
+    },
+    {
+      "id": "KUN-PV-014",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с изменением ведущей стороны",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Смена стойки только после освобождения стопы."
+    },
+    {
+      "id": "KUN-PV-015",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с неглубокой сменой уровня",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшое снижение без кручения колена."
+    },
+    {
+      "id": "KUN-PV-016",
+      "category": "pivot-transition",
+      "name_ru": "Поворот с финальным zanshin",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Ориентация на новый сектор и спокойное сохранение внимания."
+    },
+    {
+      "id": "KUN-KN-001",
+      "category": "knee-chamber",
+      "name_ru": "Невысокая сборка переднего колена",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Подъём колена на небольшую высоту с устойчивой опорной ногой."
+    },
+    {
+      "id": "KUN-KN-002",
+      "category": "knee-chamber",
+      "name_ru": "Невысокая сборка заднего колена",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Тот же координационный навык на другой стороне."
+    },
+    {
+      "id": "KUN-KN-003",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с короткой паузой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Проверка баланса до возвращения стопы."
+    },
+    {
+      "id": "KUN-KN-004",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с тихой постановкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Мягкое возвращение стопы без удара об пол."
+    },
+    {
+      "id": "KUN-KN-005",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с открытой рамкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Сочетание подъёма колена и свободного обзора."
+    },
+    {
+      "id": "KUN-KN-006",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с компактной рамкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Сочетание подъёма колена и собранного положения рук."
+    },
+    {
+      "id": "KUN-KN-007",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена после диагонального шага",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Подъём ноги после контролируемого перемещения."
+    },
+    {
+      "id": "KUN-KN-008",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена после бокового шага",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Координация бокового выхода и последующей остановки."
+    },
+    {
+      "id": "KUN-KN-009",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена после малого поворота",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Подъём ноги только после восстановления направления таза."
+    },
+    {
+      "id": "KUN-KN-010",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с возвратом на ту же отметку",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Стопа возвращается в заранее выбранное место."
+    },
+    {
+      "id": "KUN-KN-011",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с альтернативной постановкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Стопа ставится в свободный сектор на небольшой дистанции."
+    },
+    {
+      "id": "KUN-KN-012",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с переносом рук",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Руки меняют положение без раскачивания корпуса."
+    },
+    {
+      "id": "KUN-KN-013",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с контролем опорной стопы",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Проверка устойчивости стопы без силового скручивания."
+    },
+    {
+      "id": "KUN-KN-014",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена с контролем таза",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Таз остаётся нейтральным, без заметного завала."
+    },
+    {
+      "id": "KUN-KN-015",
+      "category": "knee-chamber",
+      "name_ru": "Попеременная сборка колена без ускорения",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Смена стороны с паузой для восстановления баланса."
+    },
+    {
+      "id": "KUN-KN-016",
+      "category": "knee-chamber",
+      "name_ru": "Сборка колена и полный сброс напряжения",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Возврат стопы и расслабление плеч после каждого повторения."
+    },
+    {
+      "id": "KUN-CR-001",
+      "category": "coordination-study",
+      "name_ru": "Рамка и диагональный шаг",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Руки и стопы перемещаются согласованно без контакта."
+    },
+    {
+      "id": "KUN-CR-002",
+      "category": "coordination-study",
+      "name_ru": "Рамка и боковой шаг",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Положение рук сохраняется во время небольшого бокового смещения."
+    },
+    {
+      "id": "KUN-CR-003",
+      "category": "coordination-study",
+      "name_ru": "Рамка и неглубокое снижение",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Руки не опережают корпус при смене высоты."
+    },
+    {
+      "id": "KUN-CR-004",
+      "category": "coordination-study",
+      "name_ru": "Рамка и восстановление вертикали",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Руки спокойно возвращаются к kamae после подъёма."
+    },
+    {
+      "id": "KUN-CR-005",
+      "category": "coordination-study",
+      "name_ru": "Передняя рука и шаг с остановкой",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Короткая воздушная форма передней руки совмещается с безопасным шагом."
+    },
+    {
+      "id": "KUN-CR-006",
+      "category": "coordination-study",
+      "name_ru": "Возврат руки и перенос веса",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Возврат руки синхронизирован с восстановлением опоры."
+    },
+    {
+      "id": "KUN-CR-007",
+      "category": "coordination-study",
+      "name_ru": "Обе руки и смена ведущей стороны",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Перестройка защитной рамки без размаха."
+    },
+    {
+      "id": "KUN-CR-008",
+      "category": "coordination-study",
+      "name_ru": "Открытая ладонь и короткая диагональ",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Координационная форма ладони в воздухе с диагональным шагом."
+    },
+    {
+      "id": "KUN-CR-009",
+      "category": "coordination-study",
+      "name_ru": "Компактная кисть и боковое смещение",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Нейтральное положение кистей во время боковой смены."
+    },
+    {
+      "id": "KUN-CR-010",
+      "category": "coordination-study",
+      "name_ru": "Рамка и сборка колена",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Руки сохраняют обзор при невысокой сборке колена."
+    },
+    {
+      "id": "KUN-CR-011",
+      "category": "coordination-study",
+      "name_ru": "Рамка и постановка стопы",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Завершение подъёма ноги с одновременным возвращением к kamae."
+    },
+    {
+      "id": "KUN-CR-012",
+      "category": "coordination-study",
+      "name_ru": "Поворот головы и перестановка стоп",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Взгляд переводится вместе с контролируемым перемещением."
+    },
+    {
+      "id": "KUN-CR-013",
+      "category": "coordination-study",
+      "name_ru": "Смена уровня и смена положения рук",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Руки сопровождают уровень без резкой траектории."
+    },
+    {
+      "id": "KUN-CR-014",
+      "category": "coordination-study",
+      "name_ru": "Диагональ и нейтральный возврат рук",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "После смещения руки возвращаются в естественную рамку."
+    },
+    {
+      "id": "KUN-CR-015",
+      "category": "coordination-study",
+      "name_ru": "Три точки координации: взгляд, корпус, стопы",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Проверка согласования ориентации головы, корпуса и базы."
+    },
+    {
+      "id": "KUN-CR-016",
+      "category": "coordination-study",
+      "name_ru": "Координация с полной остановкой",
+      "term": null,
+      "practice": "solo_non_contact_after_instruction",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Любая фаза завершается остановкой по команде."
+    },
+    {
+      "id": "KUN-RC-001",
+      "category": "recovery-control",
+      "name_ru": "Возврат к центру после бокового шага",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Небольшая центровка между стопами после перемещения."
+    },
+    {
+      "id": "KUN-RC-002",
+      "category": "recovery-control",
+      "name_ru": "Возврат к центру после диагонали",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Восстановление опоры после диагонального выхода."
+    },
+    {
+      "id": "KUN-RC-003",
+      "category": "recovery-control",
+      "name_ru": "Возврат к kamae после смены уровня",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Руки и стопы собираются в естественную готовую позицию."
+    },
+    {
+      "id": "KUN-RC-004",
+      "category": "recovery-control",
+      "name_ru": "Стабилизация после сборки колена",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Пауза после возвращения стопы для проверки баланса."
+    },
+    {
+      "id": "KUN-RC-005",
+      "category": "recovery-control",
+      "name_ru": "Стабилизация после малого поворота",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Устранение остаточного вращения до нового движения."
+    },
+    {
+      "id": "KUN-RC-006",
+      "category": "recovery-control",
+      "name_ru": "Двухфазное восстановление стойки",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Сначала база, затем положение рук и взгляд."
+    },
+    {
+      "id": "KUN-RC-007",
+      "category": "recovery-control",
+      "name_ru": "Восстановление стойки без лишнего шага",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Контроль исходной позиции без дополнительных перестановок."
+    },
+    {
+      "id": "KUN-RC-008",
+      "category": "recovery-control",
+      "name_ru": "Восстановление стойки с одним корректирующим шагом",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Допускается одна небольшая коррекция, если она нужна для устойчивости."
+    },
+    {
+      "id": "KUN-RC-009",
+      "category": "recovery-control",
+      "name_ru": "Сброс напряжения плеч и кистей",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Возврат к свободному положению верхней части тела."
+    },
+    {
+      "id": "KUN-RC-010",
+      "category": "recovery-control",
+      "name_ru": "Сброс напряжения после низкого уровня",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Плавное восстановление без резкого выпрямления."
+    },
+    {
+      "id": "KUN-RC-011",
+      "category": "recovery-control",
+      "name_ru": "Контрольная остановка после связки",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Осознанный стоп и проверка положения тела."
+    },
+    {
+      "id": "KUN-RC-012",
+      "category": "recovery-control",
+      "name_ru": "Восстановление обзора после поворота",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Проверка свободного пространства перед продолжением."
+    },
+    {
+      "id": "KUN-RC-013",
+      "category": "recovery-control",
+      "name_ru": "Восстановление естественного дыхания",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Снижение темпа и свободный дыхательный цикл после формы."
+    },
+    {
+      "id": "KUN-RC-014",
+      "category": "recovery-control",
+      "name_ru": "Возврат на стартовую отметку",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Контроль положения в пространстве после связки."
+    },
+    {
+      "id": "KUN-RC-015",
+      "category": "recovery-control",
+      "name_ru": "Zanshin после полной остановки",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Сохранение спокойного внимания после завершения движения."
+    },
+    {
+      "id": "KUN-RH-001",
+      "category": "rhythm-study",
+      "name_ru": "Ровный ритм смены уровня",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Равные по длительности фазы без ускорения."
+    },
+    {
+      "id": "KUN-RH-002",
+      "category": "rhythm-study",
+      "name_ru": "Ритм: движение — пауза — восстановление",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Пауза используется для проверки опоры."
+    },
+    {
+      "id": "KUN-RH-003",
+      "category": "rhythm-study",
+      "name_ru": "Двухтемповая диагональ",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Медленный шаг и спокойное завершение."
+    },
+    {
+      "id": "KUN-RH-004",
+      "category": "rhythm-study",
+      "name_ru": "Трёхтемповый боковой выход",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Три небольшие фазы с ясным порядком."
+    },
+    {
+      "id": "KUN-RH-005",
+      "category": "rhythm-study",
+      "name_ru": "Медленный вход и быстрый стоп",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Скорость не повышается; тренируется ясность остановки."
+    },
+    {
+      "id": "KUN-RH-006",
+      "category": "rhythm-study",
+      "name_ru": "Плавный вход и плавный возврат",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Обе фазы выполняются с одинаковым контролем."
+    },
+    {
+      "id": "KUN-RH-007",
+      "category": "rhythm-study",
+      "name_ru": "Ритм с короткой серединной паузой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Короткая остановка делит переход на две части."
+    },
+    {
+      "id": "KUN-RH-008",
+      "category": "rhythm-study",
+      "name_ru": "Ритм с изменением длины шага",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Длина шага меняется без изменения безопасной скорости."
+    },
+    {
+      "id": "KUN-RH-009",
+      "category": "rhythm-study",
+      "name_ru": "Ритм с фиксированной амплитудой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Темп варьируется, амплитуда остаётся одинаковой."
+    },
+    {
+      "id": "KUN-RH-010",
+      "category": "rhythm-study",
+      "name_ru": "Ритм с фиксированным темпом",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Амплитуда слегка меняется в безопасных пределах."
+    },
+    {
+      "id": "KUN-RH-011",
+      "category": "rhythm-study",
+      "name_ru": "Чередование левой и правой диагонали",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Стороны сменяются с полной центровкой между ними."
+    },
+    {
+      "id": "KUN-RH-012",
+      "category": "rhythm-study",
+      "name_ru": "Чередование высокого и среднего уровня",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Неглубокая смена высоты с сохранением нейтральной оси."
+    },
+    {
+      "id": "KUN-RH-013",
+      "category": "rhythm-study",
+      "name_ru": "Чередование среднего и низкого уровня",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Низкий уровень остаётся неглубоким и контролируемым."
+    },
+    {
+      "id": "KUN-RH-014",
+      "category": "rhythm-study",
+      "name_ru": "Ритм по внешнему сигналу",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Движение начинается и завершается по согласованной команде."
+    },
+    {
+      "id": "KUN-RH-015",
+      "category": "rhythm-study",
+      "name_ru": "Ритм с произвольной безопасной остановкой",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Практикующий способен остановиться в любой фазе."
+    },
+    {
+      "id": "KUN-RH-016",
+      "category": "rhythm-study",
+      "name_ru": "Тихий ритм без звукового акцента",
+      "term": null,
+      "practice": "solo_safe_low_amplitude",
+      "status": "candidate",
+      "language_status": "authorial_kungen_name_no_japanese_claim",
+      "note": "Стопы ставятся мягко, без ударного шага."
+    }
+  ]
+}

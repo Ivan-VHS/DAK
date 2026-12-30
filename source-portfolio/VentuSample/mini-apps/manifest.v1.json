@@ -1,0 +1,82 @@
+{
+  "schema": "ivhs.repo-mini-app-suite.v1",
+  "version": 1,
+  "application": {
+    "id": "ventusample-mini-app-suite",
+    "name": "Ventu Crate Kit",
+    "tagline": "Мини-приложения для аудио-производства, контроля и интеграций",
+    "description": "Мини-приложения для аудио-производства, контроля и интеграций. Набор из 6 мини-приложений, которые принадлежат только репозиторию VentuSample; исходники не перемещаются и не дублируются."
+  },
+  "repository": {
+    "full_name": "Ivan-VHS/VentuSample",
+    "default_branch": "main"
+  },
+  "categories": [
+    {
+      "id": "workstation",
+      "title": "Рабочая станция"
+    },
+    {
+      "id": "production",
+      "title": "Продакшн"
+    },
+    {
+      "id": "integration",
+      "title": "Интеграции"
+    },
+    {
+      "id": "quality",
+      "title": "Качество"
+    }
+  ],
+  "apps": [
+    {
+      "id": "main-window",
+      "name": "Main Window",
+      "category": "workstation",
+      "description": "Основное окно рабочей станции VentuSample.",
+      "path": "src/mainwindow.cpp",
+      "status": "primary"
+    },
+    {
+      "id": "cineforge",
+      "name": "CineForge",
+      "category": "production",
+      "description": "Формирование и генерация cohesive sample packs.",
+      "path": "src/cineforge_window.cpp",
+      "status": "partial"
+    },
+    {
+      "id": "audio-suite",
+      "name": "Audio Suite",
+      "category": "production",
+      "description": "Набор аудио-инструментов и обработок.",
+      "path": "src/audio_suite.cpp",
+      "status": "partial"
+    },
+    {
+      "id": "track-health",
+      "name": "REAPER Track Health",
+      "category": "integration",
+      "description": "Помощник диагностики состояния дорожек REAPER.",
+      "path": "integrations/cockos-reaper/Kora_Track_Health.lua",
+      "status": "tool"
+    },
+    {
+      "id": "marker-report",
+      "name": "REAPER Marker Report",
+      "category": "integration",
+      "description": "Отчёт по маркерам и регионам проекта REAPER.",
+      "path": "integrations/cockos-reaper/Kora_Marker_Region_Report.lua",
+      "status": "tool"
+    },
+    {
+      "id": "project-quality",
+      "name": "Project Quality",
+      "category": "quality",
+      "description": "Проверки состояния проекта и производственной сессии.",
+      "path": "src/project_quality.cpp",
+      "status": "tool"
+    }
+  ]
+}

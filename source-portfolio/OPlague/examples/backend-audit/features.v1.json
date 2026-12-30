@@ -1,0 +1,41 @@
+{
+  "schema": "reaper.web-backend-feature-audit.v1",
+  "source_of_truth": "Ivan-VHS/Reaper/backend/web.v1.rpr",
+  "statuses": {
+    "native_c17": "A narrow native implementation has source and regression tests.",
+    "reaper_contract": "A versioned Reaper-language contract or policy record exists.",
+    "compatibility": "An existing local Python compatibility host implements the slice; this is not native AOT.",
+    "specified": "The capability is described as a future target and is not implemented.",
+    "delegated": "A target-specific native provider owns the mechanism; provider evidence is required."
+  },
+  "features": [
+    {"module":"http.request_line","status":"native_c17","evidence":["include/reaper/http_request.h","src/http_request.c","tests/test_http_request.c"]},
+    {"module":"http.transport","status":"compatibility","evidence":["reaper/backend.py"]},
+    {"module":"http.route_registry","status":"reaper_contract","evidence":["backend/web.v1.rpr"]},
+    {"module":"http.middleware","status":"specified","evidence":[]},
+    {"module":"http.body_decoder","status":"specified","evidence":[]},
+    {"module":"security.bearer","status":"compatibility","evidence":["reaper/backend.py"]},
+    {"module":"security.jwt_oauth","status":"specified","evidence":[]},
+    {"module":"security.capability","status":"reaper_contract","evidence":["backend/web.v1.rpr","backend/foundations.rpr"]},
+    {"module":"storage.sqlite_idempotency","status":"compatibility","evidence":["reaper/backend_store.py"]},
+    {"module":"storage.sql_prepared","status":"specified","evidence":[]},
+    {"module":"cache.content_addressed","status":"specified","evidence":[]},
+    {"module":"jobs.bounded_workers","status":"compatibility","evidence":["reaper/backend.py"]},
+    {"module":"jobs.scheduler","status":"specified","evidence":[]},
+    {"module":"stream.websocket","status":"specified","evidence":[]},
+    {"module":"integrations.webhooks","status":"specified","evidence":[]},
+    {"module":"observability.metrics","status":"compatibility","evidence":["reaper/backend.py"]},
+    {"module":"api.openapi","status":"reaper_contract","evidence":["docs/BACKEND_API_V1.yaml"]},
+    {"module":"files.safe_upload","status":"specified","evidence":[]},
+    {"module":"deployment.local_profile","status":"reaper_contract","evidence":["reaper/backend.py","docs/BACKEND_API_V1.yaml"]}
+  ],
+  "explicitly_not_claimed": [
+    "complete PHP framework parity",
+    "GraphQL server",
+    "public or hosted deployment",
+    "distributed SQL/NoSQL database or ORM layer",
+    "payment processing and e-commerce framework",
+    "cluster or serverless runtime",
+    "native AOT replacement for every compatibility module"
+  ]
+}

@@ -1,0 +1,41 @@
+name: VentuSample Native Mobile
+on:
+  push:
+    branches: [feat/ventu-native-mobile-render]
+    paths: ["mobile/android/**", ".github/workflows/ventu-mobile-native.yml", "src/**", "modules/**", "CMakeLists.txt"]
+  pull_request:
+    paths: ["mobile/android/**", ".github/workflows/ventu-mobile-native.yml", "src/**", "modules/**", "CMakeLists.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: "8.9"}
+      - run: gradle -p mobile/android :app:testDebugUnitTest :app:assembleDebug
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: gradle -p mobile/android :app:connectedDebugAndroidTest
+      - name: Pull real emulator screenshots
+        if: always()
+        run: adb pull /sdcard/Android/data/org.ivanvhs.ventusample.mobile/files/mobile-screenshots mobile-screenshots || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ventu-mobile-emulator-screenshots-and-apk
+          path: |
+            mobile-screenshots/*.png
+            mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn

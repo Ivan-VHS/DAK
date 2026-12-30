@@ -1,0 +1,14 @@
+[project]
+name = "dind-studio"
+version = "0.1.0"
+description = "Local-first video editing and animation studio foundation"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.unittest]
+start-directory = "tests"
+
+[tool.dind]
+project-schema = "contracts/dind.project.v1.schema.json"
+motion-schema = "contracts/dind.motion-clip.v1.schema.json"
+integration-mesh = "integrations/repository-mesh.v1.json"

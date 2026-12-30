@@ -1,0 +1,21 @@
+name: DarkNight Letter Functions
+on:
+  push:
+    paths:
+      - 'integrations/darknight-letter-functions/**'
+      - '.github/workflows/darknight-letter-functions.yml'
+  pull_request:
+    paths:
+      - 'integrations/darknight-letter-functions/**'
+      - '.github/workflows/darknight-letter-functions.yml'
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S integrations/darknight-letter-functions -B build/darknight-letter-functions -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build/darknight-letter-functions --parallel 2
+      - name: Test
+        run: ctest --test-dir build/darknight-letter-functions --output-on-failure

@@ -1,0 +1,65 @@
+{
+  "schema": "qwen-forge.project.v1",
+  "schema_version": 1,
+  "project": {
+    "id": "oplague",
+    "name": "OPlague",
+    "repository": "Ivan-VHS/OPlague",
+    "role": "Local read-only device and driver evidence workbench with bounded package inspection."
+  },
+  "engineering": {
+    "primary_languages": [
+      "Python 3.10+",
+      "Rust 2021 native diagnostics integration",
+      "JSON Schema"
+    ],
+    "build_systems": [
+      "Python unittest",
+      "Rust/Cargo",
+      "Windows host tooling"
+    ],
+    "authoritative_sources": [
+      "project-contract.json",
+      "docs/ARCHITECTURE.md",
+      "docs/UDRV_FORMAT_V1.md",
+      "docs/FEDERATED_INTEGRATION.md",
+      "CONTRIBUTING.md",
+      "SECURITY.md"
+    ],
+    "validation_commands": [
+      "python -m unittest discover -s tests -v",
+      "python tools/hardware_id_lint.py 'PCI\\\\VEN_8086&DEV_15F3' --json",
+      "python tools/validate_project_contract.py"
+    ],
+    "evidence_expectations": [
+      "Keep imported driver/package data untrusted and bounded.",
+      "Distinguish metadata matches, candidate links, integrity hashes and actual publisher/signature verification."
+    ]
+  },
+  "policy": {
+    "enforcement_boundary": "advisory-context-only; core-enforcement-and-github-rules-remain-authoritative",
+    "execution_default": "plan-only",
+    "application": "isolated-git-worktree-only",
+    "publishing": "explicit-confirmation-only",
+    "protected_branches": [
+      "main",
+      "master",
+      "production",
+      "release",
+      "develop"
+    ],
+    "cross_repository_changes": "separate-reviewable-pull-request-per-repository",
+    "cloud_context": "Send selected repository context to a provider only when repository policy permits that transfer. Never include credentials, secret files, private keys, or unrelated local data. This profile is advisory and is not data-sharing consent.",
+    "forbidden_actions": [
+      "Never install, remove, load or execute driver payloads.",
+      "Never modify services, registry, firmware, device configuration or kernel state.",
+      "Never extract untrusted driver archives during automated inspection.",
+      "Do not include live serial numbers, private inventory exports or proprietary driver payloads in fixtures."
+    ]
+  },
+  "agent_guidance": [
+    "Preserve read-only discovery, evidence provenance, parser resource limits and deterministic report digests.",
+    "Treat hardware-ID matches as candidates rather than proof of compatibility or safety.",
+    "Unknown or unavailable telemetry must remain unknown rather than being inferred."
+  ]
+}

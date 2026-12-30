@@ -1,0 +1,47 @@
+name: Repository or tooling defect
+description: Report a reproducible documentation, schema, build or verification defect without changing mathematical claims implicitly.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed defect
+      description: State the exact incorrect behavior or broken link.
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Commit SHA
+      description: Exact repository revision where the defect occurs.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Exact command, input or document path, with expected and actual output.
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence domain
+      options:
+        - Mathematical statement or proof
+        - Computational vector or experiment
+        - Source/test/build tool
+        - Documentation/navigation
+        - CI/repository policy
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Evidence boundary
+      options:
+        - label: I have not presented a finite test as a universal proof.
+          required: true
+        - label: I have removed secrets and private data from examples.
+          required: true

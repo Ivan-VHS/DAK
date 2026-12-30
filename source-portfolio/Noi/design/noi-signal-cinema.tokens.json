@@ -1,0 +1,138 @@
+{
+  "schema": "noi.design-tokens.v2",
+  "product": "Noi",
+  "release": "1.5.2",
+  "design_name": "Sovereign Graphite & Champagne",
+  "principles": [
+    "The video is the absolute visual dominant; playback chrome auto-hides after 2.4 seconds of inactivity.",
+    "Layer_Base owns only the FFplay surface; Layer_Overlay owns OSD/time metadata; Layer_Control owns all controls.",
+    "A 44 px time-axis hit area stays available while the visual chrome is hidden.",
+    "Transport, seek, volume and library/settings controls are separated into semantic groups.",
+    "Dark graphite surfaces; champagne semantic accent is reserved for active/focus; separate muted metal token is decorative only.",
+    "Playback errors outrank buffering, buffering outranks paused and paused outranks playing.",
+    "Hotkeys are first-class, display short-lived OSD feedback and share a predictable keyboard focus path.",
+    "The volume fader follows a logarithmic dB curve; review markers and source frames provide magnetic seeking.",
+    "Reduced motion, high contrast and software fallbacks are treated as platform preferences, not decoration.",
+    "Unknown GPU/AI capabilities are never fabricated; no telemetry is collected by default."
+  ],
+  "color": {
+    "canvas": "#0A0A0C",
+    "surface": "#121214",
+    "surface_raised": "#19191C",
+    "surface_hover": "#252529",
+    "border": "#343438",
+    "border_emphasis": "#6B5A3A",
+    "text": "#ECE9E1",
+    "muted": "#E3DFD5",
+    "subtle": "#928D84",
+    "accent": "#F7E5B7",
+    "accent_hover": "#FFE2A4",
+    "accent_metal": "#C5A059",
+    "accent_ink": "#171512",
+    "secondary": "#9AB6C0",
+    "success": "#84B99F",
+    "warning": "#D8A95D",
+    "pending": "#8DAEC0",
+    "danger": "#E27C75",
+    "video": "#070709"
+  },
+  "grid": {
+    "base_px": 4,
+    "spacing_px": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "hairline_px": 1,
+    "control_stroke_px": 1
+  },
+  "shape": {
+    "panel_radius_px": 10,
+    "control_radius_px": 8,
+    "pill_radius_px": 999,
+    "bevel_px": 1
+  },
+  "typography": {
+    "ui": "Segoe UI",
+    "ui_semibold": "Segoe UI Semibold",
+    "technical": "Consolas",
+    "timecode": "Consolas",
+    "tabular_numbers": true
+  },
+  "composition": {
+    "header": "brand + centered workspace navigation + local/private indicator + command deck; second row carries media identity and truthful stream badges",
+    "main": "64–76 px contextual tool rail / expanding 16:9 cinema viewport / 230 px inspector; viewport width takes priority",
+    "queue": "300 px on-demand drawer replacing the rail; hidden by default",
+    "viewport": "photographic idle artwork with editorial title lockup and moving light pass only when no file is loaded; FFplay surface owns playback",
+    "inspector": "Image / Look / Lens / Motion / Tools; contextual subpages only inside Tools; no duplicated workspace navigation",
+    "transport": "timecode scrubber above a three-part dock: identity, centered playback controls, speed and volume",
+    "status": "quiet one-line runtime status; unknown GPU/VRAM/FPS values remain unknown"
+  },
+  "motion": {
+    "enter": "ease-out",
+    "exit": "ease-in",
+    "interruption": "immediate-reverse",
+    "error_motion": "none",
+    "reduced_motion": "disable-nonessential-motion"
+  },
+  "semantic_boundaries": {
+    "audio": "playback stream selection, volume and A/V sync only; audio production belongs to VentuSample",
+    "shaders": "resources only unless a verified compositor backend executes them",
+    "telemetry": "unknown host metrics remain unavailable; signal preview is explicitly marked design-only"
+  },
+  "materials": {
+    "panel": "graphite glass with a restrained satin glint and inset edge",
+    "control": "dark graphite face, thin neutral border, inner edge and recessed pressed state",
+    "primary": "champagne metal reserved for selected/focused/high-priority actions",
+    "hero": "photographic mountain still with a quiet bottom fade and localized orbital seal"
+  },
+  "layers": {
+    "base": "FFplay video surface only; owns decode presentation and source aspect ratio",
+    "overlay": "OSD, timecode preview, buffering and error announcements; never owns decode",
+    "control": "Transport, seek bar, volume, queue, inspector and menus; always independently focusable"
+  },
+  "metrics": {
+    "base_unit_px": 4,
+    "minimum_interaction_px": 44,
+    "chrome_hide_delay_ms": 2400,
+    "toast_lifetime_ms": 1800,
+    "hover_transition_ms": 120,
+    "panel_transition_ms": 180,
+    "minimum_spacing_px": 8,
+    "video_aspect_ratio": "source",
+    "timecode_font": "Consolas",
+    "body_font": "Segoe UI",
+    "major_grid_dp": 8,
+    "group_gap_dp": 16,
+    "tooltip_delay_ms": 400,
+    "critical_action_debounce_ms": 50
+  },
+  "accessibility": {
+    "keyboard_order": [
+      "play_pause",
+      "seek",
+      "volume",
+      "settings"
+    ],
+    "focus_ring": true,
+    "reduced_motion_respected": true,
+    "high_contrast_variant": true,
+    "osd_contrast_backing": true
+  },
+  "playback_states": [
+    "error",
+    "buffering",
+    "paused",
+    "playing"
+  ],
+  "volume": {
+    "control_domain": "perceptual-dB",
+    "minimum_db": -60,
+    "maximum_db": 0,
+    "engine_domain": "0..100-percent",
+    "mute_is_separate_control": true
+  }
+}

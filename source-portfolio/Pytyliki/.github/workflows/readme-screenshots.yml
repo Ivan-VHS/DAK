@@ -1,0 +1,32 @@
+name: README live desktop screenshot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/readme-screenshots.yml"
+      - ".github/scripts/capture_desktop_screenshot.ps1"
+      - "src/**"
+      - "CMakeLists.txt"
+      - "README*"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture-live-workstation:
+    name: Pytyliki native Win32 live capture
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Configure C11 workstation
+        run: cmake -S . -B build -DBUILD_TESTING=OFF
+      - name: Build native Win32 GUI
+        run: cmake --build build --config Release --target pytyliki-gui --parallel 2
+      - name: Capture running Pytyliki workstation
+        shell: pwsh
+        run: .github/scripts/capture_desktop_screenshot.ps1 -FilePath "build/Release/pytyliki-gui.exe" -OutputPath "assets/screenshots/pytyliki-workstation.png" -StartupSeconds 12
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: readme-screenshot-pytyliki
+          path: assets/screenshots/pytyliki-workstation.png
+          if-no-files-found: error
+          retention-days: 30

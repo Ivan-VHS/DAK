@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Potreby — Signal Arena</title><desc id="desc">A cinematic competitive arena in a dense night city, with a suspended signal-yellow ring, layered industrial architecture and a reflective steel combat floor.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#080A0D"/><stop offset=".48" stop-color="#151B22"/><stop offset="1" stop-color="#090B0E"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#343A3E"/><stop offset=".25" stop-color="#1B2024"/><stop offset="1" stop-color="#07090C"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#FFE978"/><stop offset=".48" stop-color="#FFC714"/><stop offset="1" stop-color="#B98208"/></linearGradient>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#6B7378"/><stop offset=".22" stop-color="#2B3034"/><stop offset="1" stop-color="#101417"/></linearGradient>
+ <radialGradient id="haze"><stop stop-color="#A9C3D2" stop-opacity=".24"/><stop offset="1" stop-color="#A9C3D2" stop-opacity="0"/></radialGradient>
+ <radialGradient id="flare"><stop stop-color="#FFC714" stop-opacity=".36"/><stop offset="1" stop-color="#FFC714" stop-opacity="0"/></radialGradient>
+ <pattern id="windows" width="34" height="38" patternUnits="userSpaceOnUse"><path d="M6 7h7v14H6zM21 7h7v14h-7z" fill="#74A0B6" opacity=".42"/><path d="M6 28h7v4H6zM21 28h7v4h-7z" fill="#FFC714" opacity=".34"/></pattern>
+ <pattern id="floorGrid" width="140" height="42" patternUnits="userSpaceOnUse"><path d="M0 0L140 0M0 0L0 42M70 0L70 42" stroke="#E7EDF0" stroke-opacity=".1" fill="none"/></pattern>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<ellipse cx="810" cy="380" rx="720" ry="390" fill="url(#haze)"/>
+<ellipse cx="790" cy="320" rx="570" ry="320" fill="url(#flare)"/>
+<!-- distant skyline -->
+<g fill="#0A0E12" stroke="#313A40" stroke-width="3">
+ <path d="M0 440V260l54-38 53 32v186zM95 440V190l38-42 44 28v264zM168 440V278l54-42 44 19v185zM245 440V214l39-22 45 31v217zM322 440V146l52-28 61 30v292z"/>
+ <path d="M1135 440V205l42-32 44 23v244zM1212 440V265l58-43 57 30v188zM1312 440V156l46-31 56 25v290zM1406 440V225l62-42 55 33v224zM1516 440V292l41-29 43 22v155z"/>
+</g>
+<g opacity=".8"><path d="M0 260h397v180H0zM1120 175h480v265h-480z" fill="url(#windows)"/></g>
+<g fill="#11171C" stroke="#434B50" stroke-width="4">
+ <path d="M0 365h1600v110H0z"/><path d="M0 385h1600M0 428h1600" fill="none" stroke="#30373C" stroke-width="7"/>
+ <path d="M0 358l155 0 70 40H0zM1600 350h-190l-72 44h262z" fill="#21272B"/>
+</g>
+<!-- towers -->
+<g>
+ <path d="M680 130l92-65 96 65v390H680z" fill="#171D22" stroke="#596168" stroke-width="4"/>
+ <path d="M744 108h56v300h-56z" fill="#FFC714" opacity=".84" filter="url(#glow)"/>
+ <path d="M758 119h28v255h-28z" fill="#FFF2AE"/>
+ <path d="M696 151h250v24H696zM696 201h250v6H696zM696 420h250v8H696z" fill="#313B42"/>
+ <path d="M705 176h220v230H705z" fill="url(#windows)" opacity=".72"/>
+</g>
+<!-- overhead ring and structure -->
+<g fill="none" stroke-linecap="round">
+ <ellipse cx="800" cy="92" rx="422" ry="104" stroke="#11171B" stroke-width="54"/>
+ <ellipse cx="800" cy="92" rx="422" ry="104" stroke="#59636A" stroke-width="8"/>
+ <ellipse cx="800" cy="92" rx="393" ry="80" stroke="url(#gold)" stroke-width="16" filter="url(#glow)"/>
+ <ellipse cx="800" cy="92" rx="370" ry="62" stroke="#FFECA1" stroke-opacity=".65" stroke-width="2"/>
+ <path d="M378 92h844M800-15v214M487 27l-82 95m708-95 82 95M562 3l-50-56m576 56 50-56" stroke="#8B9498" stroke-width="6"/>
+ <path d="M420 92h65M1115 92h65M620 1v-46M980 1v-46" stroke="#FFC714" stroke-width="12" filter="url(#glow)"/>
+</g>
+<!-- floodlights -->
+<g fill="#DCE6E8">
+ <path d="M80 90h145v48H80zM1375 90h145v48h-145z" fill="#252C31" stroke="#657078" stroke-width="4"/>
+ <g fill="#DCE6E8"><path d="M96 103h28v18H96zM133 103h28v18h-28zM170 103h28v18h-28zM1391 103h28v18h-28zM1428 103h28v18h-28zM1465 103h28v18h-28z"/></g>
+ <path d="M154 140l-140 318M1445 140l140 318" stroke="#DDE7EB" stroke-opacity=".14" stroke-width="80" filter="url(#soft)"/>
+</g>
+<!-- arena balconies -->
+<g fill="none" stroke-linejoin="round">
+ <path d="M0 470H1600M0 507H1600M80 470l90-64h1280l90 64" stroke="#4D5960" stroke-width="8"/>
+ <path d="M110 470h1380M190 407h1220" stroke="#FFC714" stroke-opacity=".75" stroke-width="5" filter="url(#glow)"/>
+ <path d="M120 482h1360M280 510h1040" stroke="#AAB5B9" stroke-opacity=".36" stroke-width="2"/>
+</g>
+<!-- platform and stairs -->
+<path d="M420 530h760l-100 96H520z" fill="#22292E" stroke="#687279" stroke-width="4"/>
+<path d="M520 626h560l-42 52H562z" fill="#151A1E" stroke="#4C575D" stroke-width="4"/>
+<path d="M575 678h450l-55 54H630z" fill="#101519" stroke="#3B454B" stroke-width="4"/>
+<path d="M432 542h736M530 638h540M590 690h420" stroke="#FFC714" stroke-width="5" opacity=".9" filter="url(#glow)"/>
+<!-- floor -->
+<path d="M0 535L420 530H1180L1600 535V900H0z" fill="url(#floor)"/>
+<path d="M0 535L420 530H1180L1600 535V900H0z" fill="url(#floorGrid)" opacity=".9"/>
+<g stroke="#667078" stroke-opacity=".34" fill="none">
+ <path d="M800 535L0 900M800 535L180 900M800 535L360 900M800 535L540 900M800 535L1060 900M800 535L1240 900M800 535L1420 900M800 535L1600 900" stroke-width="3"/>
+ <path d="M0 620H1600M0 700H1600M0 795H1600M0 870H1600" stroke-width="2"/>
+</g>
+<path d="M0 543h1600" stroke="#FFC714" stroke-width="5" filter="url(#glow)"/>
+<path d="M0 811h300l85 24H0M1600 811h-300l-85 24h385" fill="#FFC714" opacity=".82"/>
+<path d="M0 855h1600" stroke="#68747A" stroke-opacity=".42" stroke-width="4"/>
+<!-- signal panels -->
+<g>
+ <path d="M70 285h190v118H70zM1340 270h190v134h-190z" fill="#111619" stroke="#596269" stroke-width="4"/>
+ <path d="M90 308h150v11H90zM90 342h96v6H90zM1360 294h150v11h-150zM1360 328h96v6h-96z" fill="#FFC714"/>
+ <path d="M70 403h190M1340 404h190" stroke="#D42629" stroke-width="6"/>
+</g>
+<!-- atmospheric accent -->
+<ellipse cx="820" cy="545" rx="700" ry="95" fill="#9BB8C7" opacity=".08" filter="url(#soft)"/>
+<rect width="1600" height="900" fill="#06090D" opacity=".10"/>
+</svg>

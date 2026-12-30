@@ -1,0 +1,57 @@
+{
+  "schema": "ivan-vhs.background-update-profile.v1",
+  "version": 1,
+  "policy_reference": "Ivan-VHS/DAK:distribution/background-update-policy.v1.json",
+  "project": "ventusample",
+  "repository": "Ivan-VHS/VentuSample",
+  "product_kind": "desktop-application",
+  "runtime_status": "not-yet-integrated",
+  "update_mode": "background",
+  "channels": [
+    "nightly",
+    "beta",
+    "stable"
+  ],
+  "default_channel": "stable",
+  "feed": {
+    "status": "published-feed",
+    "path": "feeds/ventusample/{channel}/latest.json"
+  },
+  "check": {
+    "interval_hours": 24,
+    "jitter_percent": 20,
+    "silent": true,
+    "defer_on_metered_network": true,
+    "defer_on_battery_saver": true
+  },
+  "install": {
+    "mode": "stage-and-apply-after-clean-exit",
+    "automatic_stage": true,
+    "automatic_apply": true,
+    "requires_idle": true,
+    "never_force_restart": true,
+    "never_force_reboot": true,
+    "preserve_user_data": true,
+    "ask_before_privileged_changes": true
+  },
+  "verification": {
+    "transport": "HTTPS",
+    "hash": "SHA-256",
+    "signature": "Cosign",
+    "provenance": "GitHub Actions build provenance",
+    "fail_closed": true,
+    "verify_repository_identity": true
+  },
+  "data": {
+    "preserve_local_data": true,
+    "backup_before_schema_migration": true,
+    "silent_destructive_migration": false,
+    "rollback_on_health_failure": true
+  },
+  "notes": [
+    "Never interrupt recording, playback, rendering, export or an active sample-pack operation.",
+    "Stage updates in the background and activate after a clean application exit.",
+    "Preserve projects, presets, sample libraries, local recordings and rendered stems.",
+    "Never upload audio, samples or sessions as part of update checks."
+  ]
+}

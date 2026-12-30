@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">Pytyliki — native application mark</title>
+<desc id="desc">Self-contained monochrome and solar-yellow vector mark for Pytyliki.</desc>
+<rect x="4" y="4" width="120" height="120" rx="28" fill="#050505" stroke="#4A4A4A" stroke-width="2"/>
+<rect x="38" y="38" width="52" height="52" rx="8" fill="#FFE600"/><rect x="47" y="47" width="34" height="34" rx="4" fill="#050505"/><path d="M47 24v10M61 24v10M75 24v10M47 94v10M61 94v10M75 94v10M24 47h10M24 61h10M24 75h10M94 47h10M94 61h10M94 75h10" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="64" r="6" fill="#FFE600"/>
+</svg>

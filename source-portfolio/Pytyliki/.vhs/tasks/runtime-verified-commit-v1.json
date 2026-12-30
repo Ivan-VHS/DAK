@@ -1,0 +1,10 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "runtime-verified-commit-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": ["c", "pytyliki"],
+  "rationale": "Pytyliki owns bounded native transaction mechanisms. This C11 change is limited to the existing bootstrap/runtime compatibility bridge and adds a semantic postcondition gate; the Pytyliki-language implementation must reach fixture parity before the bridge is retired."
+}

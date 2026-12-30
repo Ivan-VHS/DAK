@@ -1,0 +1,28 @@
+{
+  "schema_version": "ivan-vhs.ecosystem-component.v1",
+  "component_id": "pytyliki.compute-policy",
+  "repository": "Ivan-VHS/Pytyliki",
+  "component_version": "1.0.0",
+  "contract": "rforge.saas-control-plane.v1",
+  "compatibility_profile": "rforge.saas-control-plane.v1",
+  "runtime": {
+    "repository": "Ivan-VHS/Reaper",
+    "ref": "078861783000f4c5cf943b208faf6ad43679e757"
+  },
+  "requires": [
+    "reaper.control-plane"
+  ],
+  "contract_file": "automation/reaper/saas_compute_policy.rpr",
+  "test_file": "automation/reaper/saas_compute_policy_tests.rpr",
+  "workflow_file": ".github/workflows/reaper-saas-compute-policy.yml",
+  "release_channel": "preview",
+  "capabilities": [
+    "tenant-scoped-compute-policy",
+    "bounded-local-compute",
+    "explicit-user-approval"
+  ],
+  "theme_file": "mora/theme.json",
+  "design_system_version": 3,
+  "icon_sprite": "assets/identity/mora-icons.svg",
+  "iconography_version": 1
+}

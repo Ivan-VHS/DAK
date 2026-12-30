@@ -1,0 +1,283 @@
+{
+  "schema": "potreby.complete-fighting-library.v1",
+  "version": 1,
+  "created_utc": "2026-12-21",
+  "file_count": 53,
+  "files": [
+    {
+      "path": "Art/Legacy-Packs/Potreby-0.2.2-Six-Fighter-Art-Pack.zip",
+      "size_bytes": 4184014,
+      "sha256": "66266e7547a80d0576134dd15b5d215a3d10ebd2d0fbed2423b3181195dc3545"
+    },
+    {
+      "path": "Art/Legacy-Packs/Potreby-Duck-App-0.2.2-Pixel-Art-Fighters.zip",
+      "size_bytes": 4349285,
+      "sha256": "26be7d45ceac62c9a53cb083126a86654876c191f97714941063da1675ce695d"
+    },
+    {
+      "path": "Art/Legacy-Packs/Potreby_Character_Art_Collection_v0.4.0.zip",
+      "size_bytes": 28889467,
+      "sha256": "ce78c69d99557a7d4803862ff17ada7e374cb28f306a6583481eb53f70916853"
+    },
+    {
+      "path": "Art/Original-User-Sheets/existing-15-fighters-source.webp",
+      "size_bytes": 92522,
+      "sha256": "90a95d670d6cb47e606547f9c91c4a9ee169c250a903bdb339a7127dde94f72d"
+    },
+    {
+      "path": "Art/Original-User-Sheets/new-15-fighters-source.webp",
+      "size_bytes": 101052,
+      "sha256": "c0717df36668efd0128630dd4ed15066714f457b04e2cb0e46357aed9b62021e"
+    },
+    {
+      "path": "Art/Processed-Fighter-Atlases/roster-01-15.png",
+      "size_bytes": 174603,
+      "sha256": "c752b78e86de7e1a87391a94dbe672679476dae1db081b65f5844655c0ec1657"
+    },
+    {
+      "path": "Art/Processed-Fighter-Atlases/roster-16-30.png",
+      "size_bytes": 233032,
+      "sha256": "d88478e74560352cd5a64a96b1ca4d22b80d4f17cbbde7ad018e3857720d2507"
+    },
+    {
+      "path": "Art/References/Portraits/Potreby-0.2.2-Character-Archive.png",
+      "size_bytes": 68693,
+      "sha256": "af7a290f41f77a98c0f6c3af4e20112a320f92bfff18c74871fe1704cfae83e5"
+    },
+    {
+      "path": "Art/References/Portraits/legacy-14-portrait-atlas.png",
+      "size_bytes": 37965,
+      "sha256": "65806b104ccb494f38f4b33c34d68d508bd6ee4cbaf88e00f7ec6df4eb998197"
+    },
+    {
+      "path": "Art/References/Portraits/portrait-contact-sheet.jpg",
+      "size_bytes": 135233,
+      "sha256": "25c75774c0f6a048d1a67f9a52636e04cd52c7932aab2009cdd6edf8e5871c7d"
+    },
+    {
+      "path": "Art/References/Potreby-0.2.2-Character-Archive.png",
+      "size_bytes": 68693,
+      "sha256": "af7a290f41f77a98c0f6c3af4e20112a320f92bfff18c74871fe1704cfae83e5"
+    },
+    {
+      "path": "Art/References/fighter-select-runtime.jpg",
+      "size_bytes": 213960,
+      "sha256": "37f804f41abc073ef25f466519f65c22927d4e0d4d279df47132174adf6e3f6c"
+    },
+    {
+      "path": "Art/References/vera-select-sequence-5frames.png",
+      "size_bytes": 42012,
+      "sha256": "065727665706f920bb431df0d9a30dfbf12183c10b559097db3dc19c4d9509e9"
+    },
+    {
+      "path": "Art/References/Персонажи Potreby — Битва в закатной долине.png",
+      "size_bytes": 3529789,
+      "sha256": "04c1bf959dbe90a095772da294107decc2b671b5fac7294c50f78dc0279e0d46"
+    },
+    {
+      "path": "Art/References/Пиксельная битва Утка Party у замка.png",
+      "size_bytes": 3569720,
+      "sha256": "67b1d999a88262ba8011606b4bf82abe13d4dedb6075504a5faaa9b12d912560"
+    },
+    {
+      "path": "Art/References/Пиксельный турнир Потриби — Дуэль уток.png",
+      "size_bytes": 3363449,
+      "sha256": "3072d7e2b5d19bf8b437f7969792c53edd2ec3fdf543ad3de96c4e139c45d8cd"
+    },
+    {
+      "path": "Art/References/Пиксельный экран выбора бойцов — Утиная битва.png",
+      "size_bytes": 3077445,
+      "sha256": "e2d12f82f1c541a5a23359884305e85496b628d8bcc8315bfb9833cb19ffea4f"
+    },
+    {
+      "path": "Art/References/Потшебы — Битва у замка.png",
+      "size_bytes": 3417097,
+      "sha256": "a62a078a08ba4a5439fd4961a344201c654300649be9a25791ed68d607088304"
+    },
+    {
+      "path": "Art/References/Уличная битва Иван против Моры.png",
+      "size_bytes": 2461997,
+      "sha256": "7c9a117a71a4e3ce0648156890e4fda6e85a369f022c5d3ed0dd7fc4e7fb615f"
+    },
+    {
+      "path": "Art/References/Экран выбора бойцов Potreby.png",
+      "size_bytes": 3512488,
+      "sha256": "267c10bd56c7032261ed1365a3ed8770b32491a7577c90e51e2b72ff87ee2052"
+    },
+    {
+      "path": "Art/References/Экран выбора персонажей Duck Fighting.png",
+      "size_bytes": 3227213,
+      "sha256": "ae04131036f11968c883f3c5ca40b6f6ec57dc37e4644c0383b2873c847fe359"
+    },
+    {
+      "path": "Audio/MP3/Apex Championship (Remastered).mp3",
+      "size_bytes": 3109319,
+      "sha256": "d9c17897b2ba7c2389d891e6e82d45eb2dfbe593e9105a5b58cd963abe5a3aa3"
+    },
+    {
+      "path": "Audio/MP3/Apex Chess Arena (Remastered).mp3",
+      "size_bytes": 2896327,
+      "sha256": "ad02c0383dfc1a3a7410817d17e3d39b619cd9b34b1836eccc51008567b757e8"
+    },
+    {
+      "path": "Audio/MP3/Arcade Legends Collide (Remastered).mp3",
+      "size_bytes": 3551625,
+      "sha256": "c4db95f4c6de4a18c530e725c97ae778f766a18a9708d3a178cc4fc3a6075981"
+    },
+    {
+      "path": "Audio/MP3/Boss Stage Protocol (Remastered)(1).mp3",
+      "size_bytes": 4863056,
+      "sha256": "6c987ce3e58fdecb1c215846963ac2132a89368f8f30d880c47d057b15715b09"
+    },
+    {
+      "path": "Audio/MP3/Boss Stage Protocol 2(1).mp3",
+      "size_bytes": 4495935,
+      "sha256": "1d43a444e4f6071b9ebb16e3b16bfb8b2f0c681752d72c45070e66f9c6f92d6a"
+    },
+    {
+      "path": "Audio/MP3/SAMBO — Arcade Fighting Anthem (Remastered)(1).mp3",
+      "size_bytes": 3767774,
+      "sha256": "5947575129b1d742581f7eab7477f13d64a0f0328b4d90a06c539adb14747bfe"
+    },
+    {
+      "path": "Audio/MP3/Slavic Raijin (Remastered).mp3",
+      "size_bytes": 4640716,
+      "sha256": "01475a6d92d29df83d7a81518cdc8fd92f81ed3ebad0d80f8060dfb2a50dacdf"
+    },
+    {
+      "path": "Audio/MP3/Terminal Knockout (Remastered)(1).mp3",
+      "size_bytes": 4250553,
+      "sha256": "6c7796b3234e6a6024aad3964e4f19d1e47cf39aff35e8d4af088a513b26ffc5"
+    },
+    {
+      "path": "Audio/MP3/Terminal Knockout 2 (Remastered) (1)(1).mp3",
+      "size_bytes": 4369642,
+      "sha256": "bf9749422360e854e4493010c3257beff2fbedeb7321bc6eabc4876be02aac67"
+    },
+    {
+      "path": "Audio/WAV/01_Mix_Dry(1).wav",
+      "size_bytes": 1880858,
+      "sha256": "55e7ae1d90181c58e8bfcea46e55ddb170dde586c3fe93796b3fc63889cf49f4"
+    },
+    {
+      "path": "Audio/WAV/01_Mix_Dry(2).wav",
+      "size_bytes": 3214922,
+      "sha256": "db207fe96a92aeb64e99f3d3bf9f5ebcfb54d1e8dfcf614fcc2bdc5db8760696"
+    },
+    {
+      "path": "Audio/WAV/01_Mix_Dry.wav",
+      "size_bytes": 3005258,
+      "sha256": "8243393802643997d712107d8612d367cee01faf34723ec209ae71af9e6773e4"
+    },
+    {
+      "path": "Audio/WAV/CINEFORGE_Preview(1).wav",
+      "size_bytes": 806444,
+      "sha256": "2dfb248690f780ff58531cad7e43a27efdf767c70ee349fed8c6a69ddde8cd2e"
+    },
+    {
+      "path": "Audio/WAV/CINEFORGE_Preview.wav",
+      "size_bytes": 806444,
+      "sha256": "bf3183074192212e41eb822a97f7e1776f5c9fc6cb111fe85fb5fb337fd87e30"
+    },
+    {
+      "path": "Audio/WAV/hit_heavy_classic_arcade.wav",
+      "size_bytes": 65328,
+      "sha256": "b75aaa290dc14901f3c847b0960b3b2b946ca176de78adeb03caeb937a40b7e6"
+    },
+    {
+      "path": "Audio/WAV/hit_heavy_heavyweight_cinematic.wav",
+      "size_bytes": 65328,
+      "sha256": "d898cf88d58c4fbb9284be584a204acd87b3d9d562e39c94485279f23a91da43"
+    },
+    {
+      "path": "Audio/WAV/hit_heavy_neo_digital.wav",
+      "size_bytes": 65328,
+      "sha256": "57d190f3c3643122ea6215be88c35370b5d152ef541e20df931b9c28084596e9"
+    },
+    {
+      "path": "Audio/WAV/main_theme_full.wav",
+      "size_bytes": 34560044,
+      "sha256": "8d91e67e9b6fe4e8b8a1f9fa898b0952396ca4402f59c46edd1402899c68abd7"
+    },
+    {
+      "path": "Manifests/atlas-manifest.json",
+      "size_bytes": 9534,
+      "sha256": "9b9aef24efface884179c0e88aff91c7edb1b5a3832102e1a9ec024860837760"
+    },
+    {
+      "path": "Manifests/audio-source-library.v1.json",
+      "size_bytes": 10342,
+      "sha256": "7409871e6fd2475035c10ad21ba4e1056a393a7cb165d1c1733ab1aafb77385e"
+    },
+    {
+      "path": "Manifests/fighter-art-index.json",
+      "size_bytes": 8236,
+      "sha256": "c27292f75fb0882746a21d578c813a6e60c4df45d45342a7ed0be3678506d592"
+    },
+    {
+      "path": "Manifests/sprite-atlas-manifest.v1.json",
+      "size_bytes": 15361,
+      "sha256": "49d45cbbfc27a47c23b5e0315580809d60d377d1f7227b16461a5b3af4f23242"
+    },
+    {
+      "path": "Project-Canon/POTREBY_CANON_v1.md",
+      "size_bytes": 40487,
+      "sha256": "0c94e61c80583e6195572c19fefffed6b46f09349fa1df44336d0f65ecc744c3"
+    },
+    {
+      "path": "Project-Source-Snapshots/legacy-0.3-README.md",
+      "size_bytes": 3756,
+      "sha256": "7f6caafea4a533d05ae004d8dc1f815d65eecfdae8ee4bb070eca88c11469a3f"
+    },
+    {
+      "path": "Project-Source-Snapshots/legacy-0.3-fighters.v1.json",
+      "size_bytes": 2066,
+      "sha256": "6f8d70162763926849f10d8543936364c283e1525c38c5e9bb6e0301872028b2"
+    },
+    {
+      "path": "Project-Source-Snapshots/legacy-0.3-main.cpp",
+      "size_bytes": 42614,
+      "sha256": "2cd00274d74940e2105417e763c4073fd2e9bb18568b1b084cd6cc31f398c901"
+    },
+    {
+      "path": "Project-Source-Snapshots/legacy-0.3-potreby.rpr",
+      "size_bytes": 1532,
+      "sha256": "6a9e11274bcfe851687553be61cc9040eed08b8751a721de7accb5179d3d428e"
+    },
+    {
+      "path": "Project-Source-Snapshots/legacy-0.3-potreby_ai.rpr",
+      "size_bytes": 1295,
+      "sha256": "fa2a6827c78c1f29a9314a51d78c2808c033d95bab4e5f9edd35be1264795fd2"
+    },
+    {
+      "path": "Project-Source-Snapshots/legacy-0.3-potreby_arcade.rpr",
+      "size_bytes": 1355,
+      "sha256": "18dfb782c6e6267879c58e620bc3660b0388ed0feef588f7b1a4ab46fcc1c746"
+    },
+    {
+      "path": "Project-Source-Snapshots/legacy-0.3-potreby_data.rpr",
+      "size_bytes": 3519,
+      "sha256": "e2a137d025939d97f117e4ed2942622f77cd3942688f204f739ebaf91904fa0e"
+    },
+    {
+      "path": "Project-Source-Snapshots/legacy-0.3-potreby_engine.rpr",
+      "size_bytes": 12628,
+      "sha256": "5611c3047ef8d2159b5da1237e0873b4c550e96ddbeb3851fd588979429a7e5f"
+    },
+    {
+      "path": "Project-Source-Snapshots/legacy-0.3-visual-standard.md",
+      "size_bytes": 6815,
+      "sha256": "e96f855e5585608544fa5f0bd3956d6d98ab1ab0aeeace6019f972cb87b68416"
+    }
+  ],
+  "scope": {
+    "art": "user-provided sheets, processed sprite atlases, old portraits, old source art and legacy art packs",
+    "gameplay": "master canon, 0.3 snapshot, visual standard and provenance",
+    "audio": "all nine uploaded WAV originals plus all unique uploaded MP3 originals; file hashes/technical details are recorded"
+  },
+  "boundaries": [
+    "Legacy visual sheets and sprite archives are preserved as source material and are not automatically promoted to active runtime assets.",
+    "Two new 15-cell atlases are source-derived sprite atlases; full per-frame animation clips remain to be authored and qualified.",
+    "Audio files are inventoried, not yet mapped to runtime cue IDs; MP3 reference files remain subject to rights/provenance review."
+  ]
+}

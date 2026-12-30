@@ -1,0 +1,15 @@
+{
+  "name": "potreby-fighter-sprite-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Engine-agnostic 2D fighter sprite animation runtime and content contract for Potreby.",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check tools/validate-roster.mjs && node tools/validate-roster.mjs",
+    "check:atlas": "node tools/validate-atlas.mjs content/atlas-manifest.template.json"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

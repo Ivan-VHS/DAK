@@ -1,0 +1,33 @@
+{
+  "schema": "vhs.polyglot-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Kaskad",
+  "module_id_prefix": "ivan-vhs.kaskad",
+  "contract": "VHS Polyglot ABI v1",
+  "languages": {
+    "c": "C11 / C ABI v1",
+    "cpp": "C++17+ behind C ABI v1",
+    "csharp": ".NET 8+ P/Invoke or verified NativeAOT"
+  },
+  "compatibility": {
+    "existing_language_ownership": "preserved",
+    "migration": "opt-in",
+    "unknown_module": "deny_execution",
+    "unknown_capability": "deny",
+    "exception_unwinding": "forbidden",
+    "memory_ownership": "allocator_owns_deallocator"
+  },
+  "conformance": {
+    "smoke_tests": [
+      "c",
+      "cpp",
+      "csharp"
+    ],
+    "platforms": [
+      "windows",
+      "linux",
+      "macos"
+    ],
+    "evidence_required": true
+  }
+}

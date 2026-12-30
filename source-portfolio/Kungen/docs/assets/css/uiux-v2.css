@@ -1,0 +1,82 @@
+/* KUNGEN v3.0 — interaction and accessibility rules. */
+:root { --kungen-motion-fast: 120ms; --kungen-motion-panel: 220ms; --kungen-focus-width: 2px; }
+html { scroll-padding-top: 5rem; }
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline: var(--kungen-focus-width) solid var(--kungen-prism-lilac);
+  outline-offset: 3px;
+}
+.md-header__button, .md-tabs__link, .md-nav__link,
+.md-search__icon, .md-content__button {
+  min-height: 44px;
+}
+.md-typeset a:not(.headerlink) {
+  text-underline-offset: .18em;
+  text-decoration-thickness: .06em;
+}
+.md-typeset .md-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color var(--kungen-motion-fast) ease,
+              border-color var(--kungen-motion-fast) ease,
+              color var(--kungen-motion-fast) ease;
+}
+.md-typeset .admonition, .md-typeset details {
+  border-radius: 8px;
+}
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+.md-typeset table:not([class]) th,
+.md-typeset table:not([class]) td {
+  padding: .7rem .8rem;
+  vertical-align: top;
+}
+.md-nav__link--active, .md-nav__link:focus-visible {
+  font-weight: 700;
+}
+.md-search__input {
+  min-height: 44px;
+}
+.md-typeset img, .md-typeset svg {
+  max-width: 100%;
+  height: auto;
+}
+@media (max-width: 760px) {
+  .md-content__inner {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .md-typeset table:not([class]) {
+    display: block;
+    overflow-x: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* PRISM FIELD — editorial geometry and quiet discipline */
+
+/* PRISM FIELD — editorial geometry and quiet discipline */
+.md-typeset .md-button, .md-typeset .admonition, .md-typeset details {
+  border-radius: 2px;
+  box-shadow: none;
+}
+.md-typeset table:not([class]) th { border-bottom: 2px solid var(--kungen-prism-lilac); }
+.md-typeset table:not([class]) tr:nth-child(even) { background: rgba(166,165,174,.055); }
+.md-typeset img, .md-typeset svg { image-rendering: auto; }
+.md-typeset h1, .md-typeset h2, .md-typeset h3 {
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.md-typeset blockquote { border-left-width: 2px; }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+<title id="title">PLAGUE FLYTE secondary method mark</title><desc id="desc">Open boundary, grounded origin, diagonal movement vector and controlled return.</desc>
+<path d="M128 18 A110 110 0 1 0 238 128" fill="none" stroke="#252622" stroke-width="11" stroke-linecap="square"/>
+<path d="M54 190 C88 184 111 165 132 139 S173 89 202 57" fill="none" stroke="#252622" stroke-width="12" stroke-linecap="round"/>
+<path d="M174 57 H202 V85" fill="none" stroke="#252622" stroke-width="12" stroke-linecap="square"/>
+<path d="M65 218 C99 211 127 195 150 177" fill="none" stroke="#686B65" stroke-width="7" stroke-linecap="round"/>
+<circle cx="54" cy="190" r="10" fill="#AD432F"/><circle cx="87" cy="166" r="3" fill="#686B65"/>
+</svg>

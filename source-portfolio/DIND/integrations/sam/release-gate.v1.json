@@ -1,0 +1,29 @@
+{
+  "schema": "dind.sam-release-gate.v1",
+  "version": "1.0.0",
+  "owner": "Ivan-VHS/SAM",
+  "upstream_contract": "SAM/contracts/merge_gate.v1.json",
+  "decision_model": "pure and deterministic over a captured CI/review/policy snapshot",
+  "required_evidence": [
+    "DIND unit tests",
+    "contract validation",
+    "static syntax checks",
+    "dependency and license review",
+    "release artifact smoke test"
+  ],
+  "unknown_evidence": "deny_with_reason",
+  "host_actuator": {
+    "owner": "SAM",
+    "action": "request GitHub auto-merge only",
+    "immediate_merge": false,
+    "branch_protection_bypass": false
+  },
+  "reconciliation": [
+    "requested",
+    "queued",
+    "cancelled",
+    "completed",
+    "unknown"
+  ],
+  "maturity": "policy_mapping_defined_not_connected"
+}

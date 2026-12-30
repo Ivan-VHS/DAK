@@ -1,0 +1,39 @@
+{
+  "schema": "vhs.repository-language-profile.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/VentuSample",
+  "authority": "https://github.com/Ivan-VHS/Reaper/blob/main/docs/LANGUAGE_FABRIC_V1.md",
+  "language_ownership": {
+    "control_language": "reaper",
+    "native_mechanism_language": "pytyliki",
+    "existing_domain_languages": [
+      "cpp20"
+    ],
+    "bootstrap_compatibility_languages": [
+      "python",
+      "javascript",
+      "powershell",
+      "bash"
+    ],
+    "new_general_product_logic": "reaper"
+  },
+  "execution_policy": {
+    "default_mode": "inspect",
+    "unknown_adapter": "deny_execution",
+    "foreign_code": "adapter_required"
+  },
+  "preservation": [
+    "Do not delete, rename or translate an existing source file solely to make its extension or language uniform.",
+    "Do not add a third general-purpose product implementation language.",
+    "Preserve public APIs, file formats, ABI, source maps, numeric behavior, data provenance and domain-specific semantics.",
+    "Treat unverified foreign-language modules as inspect-only.",
+    "Promote a migration only after behavior parity, negative/boundary tests and target-runtime evidence.",
+    "Existing C++20 DSP remains an explicit domain-owned implementation until a verified Pytyliki replacement demonstrates parity. Do not mass-port or delete it as part of registry adoption."
+  ],
+  "role": "offline_audio_generation_and_dsp",
+  "routing": {
+    "project_preset_genre_and_render_policy": "reaper",
+    "native_dsp_and_numeric_kernels": "pytyliki",
+    "existing_dsp_implementation": "cpp20"
+  }
+}

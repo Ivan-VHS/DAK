@@ -1,0 +1,49 @@
+name: Validate Kungen documentation
+
+on:
+  workflow_call:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    - cron: "47 04 * * 2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kungen-docs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install documentation and validation tools
+        run: pip install -r requirements.txt
+
+      - name: Validate governance metadata
+        run: python tools/validate_governance.py
+
+      - name: Validate technique and Renkei catalogues
+        run: python tools/validate_technique_catalogues.py
+
+      - name: Test unified technique and curriculum catalog workspace
+        run: python -m unittest tests.test_catalog_workspace -v
+
+      - name: Build handbook with strict navigation checks
+        run: mkdocs build --strict
+
+      - name: Build offline handbook
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python tools/build_offline.py

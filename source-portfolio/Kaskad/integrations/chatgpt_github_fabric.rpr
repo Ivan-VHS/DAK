@@ -1,0 +1,30 @@
+# ChatGPT x GitHub Fabric v1 - Kaskad research evidence policy.
+# This module audits metadata and evidence labels; it does not prove mathematics.
+export make CGHF_SCHEMA := "vhs.chatgpt-github-profile.v1"
+export make CGHF_REPOSITORY := "Ivan-VHS/Kaskad"
+export make CGHF_DOMAIN := "mathematical_research_evidence_and_exact_computation_support"
+export make CGHF_MODULES := ["repo_sentinel", "pr_reviewer", "issue_triage", "source_citation_checker", "research_evidence_guard", "proof_status_guard", "exactness_and_rounding_auditor", "reproducibility_reviewer", "claim_graph_consistency", "document_structure_steward", "cross_reference_auditor", "release_readiness", "portfolio_digest", "interactive_research_assistant"]
+export make CGHF_TRIGGERS := ["pull_request", "issues", "issue_comment", "workflow_run", "workflow_dispatch", "schedule"]
+export make CGHF_ALLOWED_ACTIONS := ["read.repository", "read.pull_requests", "read.issues", "read.workflow_runs", "read.pull_request_files", "write.issue_comment", "write.step_summary"]
+export make CGHF_DENIED_ACTIONS := ["write.repository_content", "push.branch", "merge.pull_request", "enable.auto_merge", "bypass.branch_protection", "change.repository_settings", "change.actions_secrets", "deploy.release", "delete.branch", "change.theorem", "change.proof", "promote.conjecture", "write.remote_memory"]
+export make CGHF_HUMAN_GATED_ACTIONS := ["write.repository_content", "push.branch", "merge.pull_request", "change.theorem", "change.proof", "promote.conjecture"]
+
+export craft cghf_module_known(module_id) {
+    when kind(module_id) != "text" { yield false }
+    yield contains(CGHF_MODULES, module_id)
+}
+export craft cghf_trigger_allowed(trigger) {
+    when kind(trigger) != "text" { yield false }
+    yield contains(CGHF_TRIGGERS, trigger)
+}
+export craft cghf_action_allowed(action) {
+    when kind(action) != "text" { yield false }
+    yield contains(CGHF_ALLOWED_ACTIONS, action) and not contains(CGHF_DENIED_ACTIONS, action)
+}
+export craft cghf_action_requires_human(action) {
+    when kind(action) != "text" { yield false }
+    yield contains(CGHF_HUMAN_GATED_ACTIONS, action)
+}
+export craft cghf_profile_record() {
+    yield [CGHF_SCHEMA, CGHF_REPOSITORY, CGHF_DOMAIN, CGHF_MODULES, CGHF_TRIGGERS, CGHF_ALLOWED_ACTIONS, CGHF_DENIED_ACTIONS, CGHF_HUMAN_GATED_ACTIONS]
+}

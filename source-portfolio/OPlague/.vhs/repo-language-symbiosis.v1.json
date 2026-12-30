@@ -1,0 +1,72 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/repo-language-symbiosis.v1.schema.json",
+  "schema": "repo-language-symbiosis.repository.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/OPlague",
+  "role": "read-only-device-driver-and-package-evidence",
+  "primary_workstream": "domain-integration-engineering",
+  "surfaces": [
+    {
+      "id": "opl-v1",
+      "kind": "domain-dsl",
+      "maturity": "partial",
+      "execution": "read-only-inspection",
+      "owner": "oplague",
+      "summary": "Bounded declarative inspection language; host operations remain workspace-confined and non-mutating.",
+      "evidence": [
+        "docs/OPL_LANGUAGE_V1.md",
+        "README.md"
+      ]
+    },
+    {
+      "id": "oplag-manifest",
+      "kind": "domain-dsl",
+      "maturity": "specified_only",
+      "execution": "data-only",
+      "owner": "oplague",
+      "summary": "Separate platform-manifest track; do not merge it with OPL without a versioned migration.",
+      "evidence": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "oplage-evidence",
+      "kind": "workflow",
+      "maturity": "implemented",
+      "execution": "read-only-inspection",
+      "owner": "oplague",
+      "summary": "Device and driver-package evidence with bounded parsing and explicit provenance.",
+      "evidence": [
+        "README.md",
+        "schemas/oplage.device-snapshot.v1.schema.json"
+      ]
+    }
+  ],
+  "provides": [
+    "oplage.device-snapshot.v1"
+  ],
+  "consumes": [
+    "reaper.oplage-native-expression.v1"
+  ],
+  "extension_policy": {
+    "proposal": "task-scoped-source-change",
+    "task_local_registration": "proposal-only",
+    "live_grammar_mutation": false,
+    "runtime_code_loading": "verified-adapter-only",
+    "activation": "after-merge-and-qualified-build",
+    "unsupported_constructs": "preserve-opaque-or-reject",
+    "required_gates": [
+      "single canonical owner and repository scope",
+      "versioned source, semantic, ABI or data contract",
+      "static validation and explicit effect/capability declaration",
+      "positive, negative, malformed-input and boundary conformance",
+      "backend-specific execution evidence and resource-budget validation",
+      "reviewed commit and successful required CI"
+    ]
+  },
+  "preservation": [
+    "Keep OPL .opl and OPLAG .oplag as distinct source surfaces.",
+    "Never allow an imported language adapter to install, load, modify or execute a driver or package payload.",
+    "A hardware-ID candidate is not a compatibility certification."
+  ]
+}

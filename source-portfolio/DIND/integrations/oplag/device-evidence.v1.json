@@ -1,0 +1,25 @@
+{
+  "schema": "dind.oplag-device-evidence.v1",
+  "version": "1.0.0",
+  "upstream_schema": "oplage.device-snapshot.v1",
+  "upstream_schema_url": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/oplage.device-snapshot.v1.schema.json",
+  "required_source_mode": "read_only",
+  "consume": [
+    "captured_utc",
+    "source.provider",
+    "summary",
+    "devices.identity_sha256",
+    "devices.friendly_name",
+    "devices.class",
+    "devices.status",
+    "devices.problem_code",
+    "snapshot_sha256"
+  ],
+  "policy": {
+    "inventory_only": true,
+    "install_or_update_driver": false,
+    "privileged_operation": false,
+    "metadata_is_not_compatibility_certification": true
+  },
+  "maturity": "contract_defined_not_runtime_connected"
+}

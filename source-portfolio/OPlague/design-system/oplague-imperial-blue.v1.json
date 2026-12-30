@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0.0",
+  "system": "OPlague Imperial Blue",
+  "palette": [
+    {
+      "name": "Imperial Blue",
+      "token": "imperial_blue",
+      "hex": "#0A2463",
+      "role": "primary structure, navigation and primary actions"
+    },
+    {
+      "name": "Strawberry Red",
+      "token": "strawberry_red",
+      "hex": "#FB3640",
+      "role": "danger marker and destructive-action outline"
+    },
+    {
+      "name": "Charcoal",
+      "token": "charcoal",
+      "hex": "#605F5E",
+      "role": "body text, secondary text and structural boundaries"
+    },
+    {
+      "name": "Cerulean",
+      "token": "cerulean",
+      "hex": "#247BA0",
+      "role": "focus indicator, secondary accent and active outline"
+    },
+    {
+      "name": "Alabaster Grey",
+      "token": "alabaster_grey",
+      "hex": "#E2E2E2",
+      "role": "page canvas, panels and text on Imperial Blue"
+    }
+  ],
+  "semantic": {
+    "page": "#E2E2E2",
+    "surface": "#E2E2E2",
+    "surfaceRaised": "#E2E2E2",
+    "navigation": "#0A2463",
+    "primaryAction": {
+      "background": "#0A2463",
+      "foreground": "#E2E2E2"
+    },
+    "primaryActionHover": {
+      "background": "#E2E2E2",
+      "foreground": "#0A2463"
+    },
+    "text": "#605F5E",
+    "heading": "#0A2463",
+    "mutedText": "#605F5E",
+    "border": "#605F5E",
+    "focus": "#247BA0",
+    "selection": {
+      "background": "#0A2463",
+      "foreground": "#E2E2E2"
+    },
+    "danger": {
+      "marker": "#FB3640",
+      "outline": "#FB3640",
+      "text": "#605F5E"
+    }
+  },
+  "contrast": {
+    "imperialBlueOnAlabaster": 11.22,
+    "charcoalOnAlabaster": 4.92,
+    "ceruleanOnAlabaster": 3.67,
+    "strawberryRedOnAlabaster": 2.84,
+    "strawberryRedOnImperialBlue": 3.95
+  },
+  "composition": {
+    "alabasterSurfaces": "60-65%",
+    "imperialBlueStructure": "20-25%",
+    "charcoalTextAndBorders": "8-12%",
+    "ceruleanAccents": "3-7%",
+    "strawberrySignals": "0-2%"
+  },
+  "rules": [
+    "Use only the five named colors for OPlague brand chrome and controls.",
+    "Use Alabaster Grey text on Imperial Blue surfaces; use Charcoal text on Alabaster Grey surfaces.",
+    "Use Imperial Blue for primary buttons and selected navigation.",
+    "Use Cerulean for focus rings, secondary borders and non-text accents; do not use it for small text on Alabaster Grey.",
+    "Use Strawberry Red for icons, markers and outlines only; never use it as a text-bearing fill.",
+    "Do not convey device, driver, package or evidence status by color alone; retain explicit labels and icons.",
+    "Keep imported media, measured values and technical evidence colors semantically unchanged.",
+    "The palette changes presentation only; OPlague inspection remains read-only."
+  ],
+  "graphic_language": {
+    "source_reference": "Ivan-VHS portfolio visual systems: DAK/Mora 2027, Kaskad Technical Atlas, KUNGEN PRISM FIELD v3, MEMENTO/RIFT Capsule, Reaper Studio/Warm Atelier, SAM Gatehouse, VentuSample instrument panels, Pytyliki Dak Desktop, Ynifed Decision Mesh",
+    "adaptation": "OPlague-owned geometry and information architecture; sibling palettes, logos, characters, technical content and product behavior are not transferred",
+    "audit_scope": "All 10 accessible Ivan-VHS repositories; current default-branch visual sources and visible active visual-design PRs reviewed; not a commit-by-commit exhaustive replay of every archived branch",
+    "motifs": [
+      "orbital-survey-rings",
+      "measured-ground-line",
+      "constructive-workbench-grid",
+      "point-route",
+      "vertical-axis",
+      "45-degree-vector",
+      "flat-prism-facets",
+      "typed-evidence-lattice",
+      "gate-checkpoints",
+      "revision-capsules",
+      "provenance-mesh",
+      "instrument-ticks",
+      "intentional-negative-space"
+    ],
+    "source_repositories": [
+      {
+        "repo": "DAK",
+        "source": "Mora 2027 / native orbital graphic",
+        "role": "orbital survey geometry and layered desktop context"
+      },
+      {
+        "repo": "Kaskad",
+        "source": "Jade / Technical Atlas",
+        "role": "typed evidence lattice and claim-state distinctions"
+      },
+      {
+        "repo": "Kungen",
+        "source": "Brandbook v3 / PRISM FIELD",
+        "role": "axis, point route, facet geometry and editorial hierarchy"
+      },
+      {
+        "repo": "MEMENTO",
+        "source": "RIFT Capsule",
+        "role": "event chronology and revision capsules"
+      },
+      {
+        "repo": "Reaper",
+        "source": "Constructivist Studio / Warm Atelier",
+        "role": "task-first grid, workbench panes and state hierarchy"
+      },
+      {
+        "repo": "SAM",
+        "source": "Gatehouse",
+        "role": "gate checkpoints and decision receipts"
+      },
+      {
+        "repo": "VentuSample",
+        "source": "instrument workstation",
+        "role": "unit-aware parameter and metric grouping"
+      },
+      {
+        "repo": "Pytyliki",
+        "source": "Dak Desktop",
+        "role": "44px actions, DPI-aware geometry and opaque control surfaces"
+      },
+      {
+        "repo": "Ynifed",
+        "source": "Decision Mesh",
+        "role": "provenance links and relationship graph"
+      },
+      {
+        "repo": "OPlague",
+        "source": "Imperial Blue Evidence Workbench",
+        "role": "product-owned five-color palette and hardware evidence semantics"
+      }
+    ],
+    "editorial_fields": [
+      "focus",
+      "context",
+      "passport",
+      "route",
+      "method",
+      "check",
+      "continuation"
+    ],
+    "evidence_route": [
+      "scope",
+      "origin",
+      "parse",
+      "normalize",
+      "compare",
+      "verify",
+      "report"
+    ],
+    "evidence_vocabulary": [
+      "verified-source",
+      "parsed-metadata",
+      "candidate-match",
+      "incomplete"
+    ],
+    "progress_semantics": "static information map; not a live progress indicator",
+    "implementation_boundary": "native Slint UI binds real host inventory fields; privileged mutation remains unavailable until a qualified host broker exists"
+  }
+}

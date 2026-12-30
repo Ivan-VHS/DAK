@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kaskad/blob/main/schemas/leibniz-kaskad-crosswalk.v1.schema.json",
+  "title": "Kaskad–Leibniz mathematical crosswalk v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "program_id",
+    "reference_date",
+    "kaskad_snapshot",
+    "leibniz_corpus_basis",
+    "status_vocabulary",
+    "leibniz_research_families",
+    "bridges",
+    "formal_results",
+    "kaskad_document_inventory",
+    "support_artifact_inventory",
+    "generated_outputs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "program_id": {
+      "const": "KASKAD-LEIBNIZ-MATHEMATICAL-SYNTHESIS-1"
+    },
+    "reference_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "kaskad_snapshot": {
+      "type": "object",
+      "required": [
+        "repository",
+        "base_ref",
+        "commit",
+        "documentation_files",
+        "non_document_files",
+        "tracked_blobs",
+        "tree_paths",
+        "coverage"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Ivan-VHS/Kaskad"
+        },
+        "base_ref": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "documentation_files": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "non_document_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tracked_blobs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tree_paths": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coverage": {
+          "type": "string",
+          "minLength": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "leibniz_corpus_basis": {
+      "type": "object",
+      "required": [
+        "academic_edition",
+        "critical_overview",
+        "scope_note"
+      ],
+      "properties": {
+        "academic_edition": {
+          "type": "string",
+          "format": "uri"
+        },
+        "critical_overview": {
+          "type": "string",
+          "format": "uri"
+        },
+        "scope_note": {
+          "type": "string",
+          "minLength": 40
+        }
+      },
+      "additionalProperties": false
+    },
+    "status_vocabulary": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "DIRECT",
+          "CONDITIONAL",
+          "METHOD",
+          "ANALOGY",
+          "NO_DIRECT_BRIDGE"
+        ]
+      }
+    },
+    "leibniz_research_families": {
+      "type": "array",
+      "minItems": 12,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "scope",
+          "references"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^LBN-\\d{2}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 20
+          },
+          "references": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "bridges": {
+      "type": "array",
+      "minItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status",
+          "leibniz",
+          "kaskad",
+          "obligations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^LK-\\d{2}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 8
+          },
+          "status": {
+            "enum": [
+              "DIRECT",
+              "CONDITIONAL",
+              "METHOD",
+              "ANALOGY",
+              "NO_DIRECT_BRIDGE"
+            ]
+          },
+          "leibniz": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^LBN-\\d{2}$"
+            }
+          },
+          "kaskad": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "obligations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 8
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "formal_results": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status",
+          "proof_methods",
+          "sources",
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^LK3-P\\d{2}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 4
+          },
+          "status": {
+            "enum": [
+              "PROOF_IN_DOCUMENT",
+              "CLASSICAL_IDENTITY_REDERIVED",
+              "CONDITIONAL",
+              "OPEN"
+            ]
+          },
+          "proof_methods": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 4
+            }
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(docs/|book/|formal/|research/)"
+            }
+          },
+          "note": {
+            "type": "string",
+            "minLength": 12
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "kaskad_document_inventory": {
+      "type": "array",
+      "minItems": 127,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "role",
+          "bridge_ids",
+          "coverage",
+          "note"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^docs/"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 3
+          },
+          "bridge_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^LK-\\d{2}$"
+            }
+          },
+          "coverage": {
+            "const": "indexed_and_classified"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 20
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "support_artifact_inventory": {
+      "type": "array",
+      "minItems": 73,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "role",
+          "bridge_ids"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 3
+          },
+          "bridge_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^LK-\\d{2}$"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "generated_outputs": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

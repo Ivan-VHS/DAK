@@ -1,0 +1,41 @@
+{
+  "schema": "ivan-vhs.project-delivery-profile.v1",
+  "version": 1,
+  "project": "kungen",
+  "repository": "Ivan-VHS/Kungen",
+  "artifact": {
+    "workflow": "Kungen Handbook Release",
+    "name": "kungen-offline-handbook",
+    "kind": "offline-martial-arts-curriculum-and-handbook",
+    "current_formats": [
+      "offline-handbook-zip",
+      "static-site"
+    ],
+    "planned_formats": [
+      "epub",
+      "pdf"
+    ]
+  },
+  "channels": [
+    "research"
+  ],
+  "publication": {
+    "registry": "ghcr.io/ivan-vhs/kungen-delivery",
+    "s3_replicas": 3,
+    "delta": "xdelta3-vcdiff",
+    "signature": "sigstore-keyless"
+  },
+  "updates": {
+    "feed": "feeds/kungen/research/latest.json",
+    "client": "not-applicable",
+    "install_policy": "explicit-versioned-extraction; preserve original archive and source provenance"
+  },
+  "operations": {
+    "telemetry_default": "disabled",
+    "crash_upload": "not-applicable"
+  },
+  "release_gate": {
+    "research_requires_checksums": true,
+    "replica_readback_required_when_configured": true
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/Reaper/blob/main/schemas/repo-language-symbiosis.v1.schema.json",
+  "schema": "repo-language-symbiosis.repository.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/VentuSample",
+  "role": "offline-audio-generation-and-dsp",
+  "primary_workstream": "domain-integration-engineering",
+  "surfaces": [
+    {
+      "id": "ventu-vnt",
+      "kind": "language",
+      "maturity": "specified_only",
+      "execution": "offline-render",
+      "owner": "ventusample",
+      "summary": "VENTU .vnt federation surface is specified but is not a complete compiler.",
+      "evidence": [
+        ".vhs/language-profile.v1.json",
+        "README.md"
+      ]
+    },
+    {
+      "id": "ventu-vas",
+      "kind": "domain-dsl",
+      "maturity": "partial",
+      "execution": "offline-render",
+      "owner": "ventusample",
+      "summary": "Bounded Ventu Audio Script for offline DSP chains; preserve its own maturity and execution limits.",
+      "evidence": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "ventusample-dsp",
+      "kind": "native-runtime",
+      "maturity": "implemented",
+      "execution": "offline-render",
+      "owner": "ventusample",
+      "summary": "Existing C11/C++20 offline DSP and rendering implementation; preserve it as a domain-owned exception until parity is proven.",
+      "evidence": [
+        "README.md",
+        ".vhs/language-profile.v1.json"
+      ]
+    }
+  ],
+  "provides": [
+    "ventu.quantum-audio-chain.v1"
+  ],
+  "consumes": [],
+  "extension_policy": {
+    "proposal": "task-scoped-source-change",
+    "task_local_registration": "proposal-only",
+    "live_grammar_mutation": false,
+    "runtime_code_loading": "verified-adapter-only",
+    "activation": "after-merge-and-qualified-build",
+    "unsupported_constructs": "preserve-opaque-or-reject",
+    "required_gates": [
+      "single canonical owner and repository scope",
+      "versioned source, semantic, ABI or data contract",
+      "static validation and explicit effect/capability declaration",
+      "positive, negative, malformed-input and boundary conformance",
+      "backend-specific execution evidence and resource-budget validation",
+      "reviewed commit and successful required CI"
+    ]
+  },
+  "preservation": [
+    "Keep audio-domain semantics and offline rendering owned by VentuSample.",
+    "Do not remove or mechanically port the current C++20 DSP.",
+    "Promote shared native kernels only through a versioned ABI and repeatable output-parity evidence."
+  ]
+}

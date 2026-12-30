@@ -1,0 +1,29 @@
+{
+  "contract": "dak-anthem.mobile.v1",
+  "adapter": "oplague.evidence",
+  "version": 1,
+  "capability": "oplague.evidence.inspect",
+  "access": "read-only",
+  "inputs": [
+    "user-selected file URI via scoped Android picker",
+    "normalized device identifiers only when OS permissions support them"
+  ],
+  "outputs": {
+    "schema": "oplague-evidence-v1",
+    "fields": [
+      "source",
+      "observed_at",
+      "item_hash",
+      "findings",
+      "unknowns",
+      "manual_review"
+    ]
+  },
+  "deny": [
+    "install or load drivers",
+    "extract executable package content",
+    "write device configuration",
+    "treat hardware-ID match as certified compatibility"
+  ],
+  "status": "contract-only; native provider and content-URI adapter required"
+}

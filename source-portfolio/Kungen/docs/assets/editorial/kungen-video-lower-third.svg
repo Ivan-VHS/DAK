@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+  <title id="title">KUNGEN video lower third</title>
+  <desc id="desc">Transparent lower-third overlay with a quiet grid-aligned name and role label.</desc>
+  <g transform="translate(104 824)">
+    <path d="M0 0 H690" stroke="#A6A5AE" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="#8D74B8"/>
+    <rect x="0" y="24" width="690" height="152" fill="#111116" opacity=".94"/>
+    <rect x="0" y="24" width="8" height="152" fill="#3A2454"/>
+    <text x="36" y="86" font-family="Inter Tight, Arial, sans-serif" font-size="44" font-weight="700" fill="#F6F5F2">ИМЯ / ИНСТРУКТОР</text>
+    <text x="38" y="136" font-family="JetBrains Mono, IBM Plex Mono, monospace" font-size="22" letter-spacing="3" fill="#A6A5AE">KUNGEN / ТЕМА ИЛИ РОЛЬ</text>
+  </g>
+</svg>

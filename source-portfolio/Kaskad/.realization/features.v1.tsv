@@ -1,0 +1,7 @@
+id	state	implementation	verification	evidence	next_action_or_blocker
+realization-gate	IMPLEMENTED	tools/realization_gate.c	tools/realization_gate.c	.github/workflows/realization-audit.yml	Await green audit CI on this branch before promoting to VERIFIED
+repo-inventory-completeness	BLOCKED	-	-	README.md	Reconcile the full claim registry theorem corpus counterexamples computational evidence source tree and test inventory
+claim-implementation-traceability	PARTIAL	-	-	docs/08-computational-evidence/IMPLEMENTATION_TRACEABILITY.md	Verify every mapped formula and computational claim against the exact current source revision inputs tests outputs and workflow receipt
+proof-status-and-code-status-separation	PARTIAL	-	-	README.md	Keep theorem status proof review computational result and software maturity as separate typed records with cross-links and regression checks
+reproducible-computational-evidence	BLOCKED	-	-	docs/08-computational-evidence/IMPLEMENTATION_TRACEABILITY.md	Verify the exact current implementation and test symbols then attach reproducible inputs outputs source version and CI evidence for each computational claim
+mora-read-only-atlas-boundary	DEFERRED	-	-	README.md	Keep the specified panel-only read-only integration boundary; do not claim a native launcher or proof-editing runtime without separate implementation

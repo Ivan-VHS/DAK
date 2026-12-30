@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "identity": {
+    "project": {
+      "id": "KASKAD",
+      "name": "Kaskad"
+    },
+    "institute": {
+      "id": "KASKAD-ISM",
+      "name": "Институт саморазвивающейся математики Kaskad",
+      "charter_path": "docs/KASKAD_INSTITUTE_CHARTER.md",
+      "model": "repository-native-virtual-research-institute",
+      "legal_entity_claimed": false
+    },
+    "book_series": {
+      "id": "KASKAD-MATHEMATICAL-LIBRARY",
+      "name": "Математическая библиотека Kaskad",
+      "model": "author-self-published-book-series",
+      "legal_publisher_claimed": false
+    }
+  },
+  "volume": {
+    "id": "KASKAD-K3-VOL-01",
+    "title": "Теория Вьюненко",
+    "subtitle": "Фундаментальная математическая теория каскадно-тысячных чисел",
+    "volume_number": 1,
+    "edition_version": "0.1.0",
+    "edition_status": "editorial-preparation",
+    "language": "ru",
+    "author_id": "Ivan-VHS",
+    "canonical_source": "docs/VYUNENKO_THEORY.md",
+    "license_source": "LICENSE",
+    "rights_policy": "docs/ATTRIBUTION_AND_RIGHTS.md",
+    "isbn": null,
+    "doi": null,
+    "public_release_tag": null,
+    "release_tag_prefix": "book-k3-v"
+  },
+  "sources": [
+    {
+      "id": "K3-MAIN-TEXT",
+      "path": "docs/VYUNENKO_THEORY.md",
+      "role": "canonical-primary-text",
+      "inclusion": "full-text",
+      "order": 1
+    },
+    {
+      "id": "K3-SYNTAX",
+      "path": "docs/K3_CANONICAL_SYNTAX.md",
+      "role": "normative-companion-reference",
+      "inclusion": "reference-only",
+      "order": 2
+    },
+    {
+      "id": "K3-BOUNDARIES",
+      "path": "docs/K3_COUNTEREXAMPLES_AND_BOUNDARIES.md",
+      "role": "critical-boundaries-reference",
+      "inclusion": "reference-only",
+      "order": 3
+    },
+    {
+      "id": "K3-CLASSICAL-CROSSWALK",
+      "path": "docs/CLASSICAL_MATHEMATICS_CROSSWALK.md",
+      "role": "classical-mathematics-reference",
+      "inclusion": "reference-only",
+      "order": 4
+    }
+  ],
+  "build": {
+    "draft_output": "book/build/kaskad-vyunenko-theory-k3-vol-01-review-manuscript.md",
+    "provenance_output": "book/build/provenance.v1.json",
+    "build_mode": "canonical-source-assembly",
+    "public_formats_enabled": [],
+    "public_release_enabled": false
+  }
+}

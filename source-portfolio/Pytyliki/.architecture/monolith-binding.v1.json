@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/DAK/main/.architecture/monolith-binding.v1.schema.json",
+  "schema": "ivhs.monolith-binding.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/Pytyliki",
+  "standard": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/IVHS_MONOLITHIC_PLATFORM_STANDARD_V1.md",
+    "version": "1.0.0"
+  },
+  "architecture_style": "modular-monolith",
+  "portfolio_role": "Canonical owner of processor/host characterization, hardware capability evidence, repeatable measurements and native diagnostics.",
+  "canonical_capabilities": [
+    "processor-characterization",
+    "hardware-capability-evidence",
+    "repeatable-measurement",
+    "native-diagnostics"
+  ],
+  "forbidden_duplicate_capabilities": [
+    "OS-policy",
+    "audio-DSP",
+    "sample-generation",
+    "device-inventory-UX",
+    "repository-merge-policy"
+  ],
+  "module_model": {
+    "composition_root": "C11 diagnostics and measurement application/CLI composition root.",
+    "layers": [
+      "measurement-domain",
+      "processor-profile-and-evidence",
+      "native-diagnostics",
+      "CLI-and-desktop-adapters",
+      "tests-and-conformance"
+    ],
+    "dependency_rule": "acyclic; dependencies point inward; adapters and hosts depend on domain contracts"
+  },
+  "runtime_boundaries": [
+    "Hardware probes and measurement runs must have explicit bounds, cancellation, provenance and machine-profile evidence.",
+    "Privileged host operations must be isolated behind an explicit broker and must not be inferred from read-only diagnostics.",
+    "No audio engine or DSP module is owned here."
+  ],
+  "integration_contracts": [
+    {
+      "peer": "Ivan-VHS/DAK",
+      "purpose": "Consume explicit platform capability and device interfaces when supported.",
+      "boundary": "Versioned native contract; Pytyliki does not own OS policy or kernel mechanisms."
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "purpose": "Supply processor and host measurement evidence to device inspection workflows.",
+      "boundary": "Evidence exchange only; OPlague owns device inventory and lifecycle UX."
+    },
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "purpose": "Provide optional validated hardware-profile inputs for compiler target selection.",
+      "boundary": "Versioned profile schema; Reaper owns language and compiler semantics."
+    }
+  ],
+  "migration_gates": [
+    "inventory-files-targets-modules-and-consumers",
+    "assign-one-canonical-owner-per-capability",
+    "publish-versioned-contracts-for-cross-repository-exchange",
+    "validate-acyclic-module-dependency-graph",
+    "run-focused-tests-and-old-new-parity-checks",
+    "verify-clean-build-and-runtime-security-boundaries",
+    "retire-duplicates-only-after-consumer-migration-evidence"
+  ],
+  "status": "governance-binding-added; implementation-inventory-required"
+}

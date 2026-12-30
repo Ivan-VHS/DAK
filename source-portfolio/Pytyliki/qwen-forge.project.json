@@ -1,0 +1,67 @@
+{
+  "schema": "qwen-forge.project.v1",
+  "schema_version": 1,
+  "project": {
+    "id": "pytyliki",
+    "name": "Pytyliki",
+    "repository": "Ivan-VHS/Pytyliki",
+    "role": "Native C11 processor-systems workstation and bounded, read-only repository diagnostics."
+  },
+  "engineering": {
+    "primary_languages": [
+      "C11",
+      "CMake",
+      "Python 3 tooling"
+    ],
+    "build_systems": [
+      "CMake",
+      "CTest",
+      "MSVC",
+      "GCC",
+      "Clang"
+    ],
+    "authoritative_sources": [
+      "project-contract.json",
+      "docs/UNIFIED_PROJECT_CONTRACT.md",
+      "CONTRIBUTING.md",
+      "SECURITY.md"
+    ],
+    "validation_commands": [
+      "cmake -S . -B build -DBUILD_TESTING=ON",
+      "cmake --build build --config Release --parallel",
+      "ctest --test-dir build -C Release --output-on-failure",
+      "python scripts/validate_errors.py",
+      "git diff --check"
+    ],
+    "evidence_expectations": [
+      "Keep test evidence separate from hardware qualification.",
+      "Report target OS/compiler and exact CTest results."
+    ]
+  },
+  "policy": {
+    "enforcement_boundary": "advisory-context-only; core-enforcement-and-github-rules-remain-authoritative",
+    "execution_default": "plan-only",
+    "application": "isolated-git-worktree-only",
+    "publishing": "explicit-confirmation-only",
+    "protected_branches": [
+      "main",
+      "master",
+      "production",
+      "release",
+      "develop"
+    ],
+    "cross_repository_changes": "separate-reviewable-pull-request-per-repository",
+    "cloud_context": "Send selected repository context to a provider only when repository policy permits that transfer. Never include credentials, secret files, private keys, or unrelated local data. This profile is advisory and is not data-sharing consent.",
+    "forbidden_actions": [
+      "Do not write processor registers, CPU affinity, clocks, voltage, firmware or device configuration.",
+      "Do not install or update drivers or firmware.",
+      "Do not execute source files inspected by static diagnostics.",
+      "Do not turn a single benchmark run into a universal performance claim."
+    ]
+  },
+  "agent_guidance": [
+    "Keep the authoritative product core in native C11; Python is limited to explicitly scoped tooling.",
+    "Preserve read-only hardware discovery, bounded workload parameters, deterministic outputs and versioned C ABI compatibility.",
+    "Update English, Ukrainian, Russian and Simplified Chinese documentation when a user-facing contract changes."
+  ]
+}

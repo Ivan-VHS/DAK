@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" role="img" aria-labelledby="title desc">
+<title id="title">KUNGEN horizontal wordmark v3.0</title><desc id="desc">KUNGEN geometric sign and KUNGEN KARATE-DO wordmark.</desc>
+<g transform="translate(22 52) scale(1.15)" fill="none" stroke="#252622" stroke-width="10" stroke-linecap="square"><path d="M20 12 V88"/><path d="M20 50 H56"/><path d="M45 68 L81 32"/></g>
+<text x="180" y="127" fill="#252622" font-family="Inter Tight, Arial, sans-serif" font-size="86" font-weight="800" letter-spacing="1">KUNGEN</text>
+<text x="185" y="173" fill="#686B65" font-family="Inter, Arial, sans-serif" font-size="23" letter-spacing="7">KARATE-DŌ</text>
+<path d="M184 190 H830" stroke="#D8D4CA" stroke-width="2"/>
+</svg>

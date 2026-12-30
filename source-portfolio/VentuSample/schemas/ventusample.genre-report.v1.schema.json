@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/VentuSample/blob/main/schemas/ventusample.genre-report.v1.schema.json",
+  "title": "VentuSample Genre Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profile_schema",
+    "profile",
+    "render",
+    "compliance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ventusample.genre-report.v1"
+    },
+    "profile_schema": {
+      "const": "reaper.music.genre-profile.v1"
+    },
+    "profile": {
+      "$ref": "music-genre-profile.v1.schema.json"
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "style",
+        "bpm",
+        "swing_percent",
+        "density_percent",
+        "grit_percent",
+        "saturation_percent",
+        "source_mix_percent",
+        "seed"
+      ],
+      "properties": {
+        "style": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "bpm": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 190
+        },
+        "swing_percent": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 68
+        },
+        "density_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "grit_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "saturation_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "source_mix_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "compliance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compatible",
+        "score_percent",
+        "strict_mode",
+        "violations"
+      ],
+      "properties": {
+        "compatible": {
+          "type": "boolean"
+        },
+        "score_percent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "strict_mode": {
+          "type": "boolean"
+        },
+        "violations": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    }
+  },
+  "$comment": "The embedded profile follows the vendored offline copy of Reaper's canonical schema at schemas/music-genre-profile.v1.schema.json. Reaper remains the canonical owner."
+}

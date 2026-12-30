@@ -1,0 +1,358 @@
+{
+  "schema_version": 2,
+  "project": "Potreby",
+  "asset_type": "combat_sprite_pose_atlas",
+  "source": "User-supplied 15-fighter transparent sprite atlas: SAMBO, UTKA, KLOZ, ILLIDIA, HELDDUCK, BLOB, REAPER, NUN, SAINTSI, FRAGILE, LUCI, KLIPOT, TOOLNG, REAPERCRIPPLE and OPLAGUE.",
+  "runtime_atlas": {
+    "file": "combat_pose_atlas.png",
+    "width": 640,
+    "height": 384,
+    "columns": 5,
+    "rows": 3,
+    "cell_width": 128,
+    "cell_height": 128,
+    "frames": 15,
+    "encoding": "indexed PNG, 48 colours, transparency preserved",
+    "sha256": "475b498b007edfee27f1ad9020d4f02195e56bc4fdff8f0e766100d564cc62ec",
+    "embedded_source": "assets/fighters/combat_pose_atlas.b64/part-01.txt ... part-08.txt"
+  },
+  "roster_binding": {
+    "original_game_fighters": 14,
+    "added_game_fighters": 15,
+    "active_named_fighters": 29,
+    "roster_capacity": 30,
+    "reserved_game_slot": 30,
+    "original_roster": [
+      "VAYN",
+      "MORVA",
+      "KAIRO",
+      "VYRA",
+      "RUNE",
+      "BRIX",
+      "SHADE",
+      "KREO",
+      "VEXA",
+      "LYRA",
+      "MARZ",
+      "NYX",
+      "BORO",
+      "MAKO"
+    ],
+    "atlas_roster_order": [
+      "sambo",
+      "utka",
+      "kloz",
+      "illidia",
+      "hellduck",
+      "blob",
+      "reaper",
+      "nun",
+      "saintsi",
+      "fragile",
+      "luci",
+      "klipot",
+      "toolng",
+      "reapercripple",
+      "oplague"
+    ],
+    "game_slot_start": 15,
+    "game_slot_end": 29,
+    "zero_based_fighter_index_start": 14,
+    "zero_based_fighter_index_end": 28,
+    "note": "Atlas cells 1-15 map only to new fighters in roster slots 15-29. The original fourteen retain their previous portrait art and procedural renderer. Slot 30 remains a non-selectable reserve.",
+    "legacy_original_roster": [
+      "Ivan",
+      "Mora",
+      "Kurt",
+      "Vita",
+      "R-01",
+      "Blop",
+      "Shadow",
+      "Skech",
+      "Vera",
+      "Leia",
+      "Marta",
+      "Nika",
+      "Boris",
+      "Max"
+    ]
+  },
+  "animation_status": {
+    "ready_pose": "One reference pose per added fighter.",
+    "other_clips": "The supplied 15-cell pose atlas does not contain action-labelled clips. Walk, run, dash, jumps, attacks, guard, combos, special, ultimate, reactions, falls and taunts remain procedural until labelled frame sequences are imported."
+  },
+  "clip_contract": {
+    "idle": 6,
+    "walk": 8,
+    "run": 8,
+    "dash": 6,
+    "jump_start": 4,
+    "jump_flight": 4,
+    "jump_land": 4,
+    "backstep": 6,
+    "punch_hand": 6,
+    "kick_foot": 6,
+    "guard": 4,
+    "combo_03": 3,
+    "combo_04": 4,
+    "combo_05": 5,
+    "combo_06": 6,
+    "combo_07": 7,
+    "combo_08": 8,
+    "combo_09": 9,
+    "combo_10": 10,
+    "special": 8,
+    "ultimate": 12,
+    "hit_react": 4,
+    "combo_react": 4,
+    "fall": 6,
+    "defeat": 6,
+    "taunt": 6,
+    "mockery": 6,
+    "greeting": 4,
+    "reaction": 4,
+    "random_pose": 4
+  },
+  "character_slots": [
+    {
+      "slot": 1,
+      "id": "atlas_01",
+      "fighter_id": "sambo",
+      "name": "GRIP",
+      "game_roster_slot": 15,
+      "game_fighter_index": 14,
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "SAMBO"
+    },
+    {
+      "slot": 2,
+      "id": "atlas_02",
+      "fighter_id": "utka",
+      "name": "DUKA",
+      "game_roster_slot": 16,
+      "game_fighter_index": 15,
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "UTKA"
+    },
+    {
+      "slot": 3,
+      "id": "atlas_03",
+      "fighter_id": "kloz",
+      "name": "KLO",
+      "game_roster_slot": 17,
+      "game_fighter_index": 16,
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "KLOZ"
+    },
+    {
+      "slot": 4,
+      "id": "atlas_04",
+      "fighter_id": "illidia",
+      "name": "ILIX",
+      "game_roster_slot": 18,
+      "game_fighter_index": 17,
+      "frame": {
+        "x": 384,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "ILLIDIA"
+    },
+    {
+      "slot": 5,
+      "id": "atlas_05",
+      "fighter_id": "hellduck",
+      "name": "HELIX",
+      "game_roster_slot": 19,
+      "game_fighter_index": 18,
+      "frame": {
+        "x": 512,
+        "y": 0,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "HELLDUCK"
+    },
+    {
+      "slot": 6,
+      "id": "atlas_06",
+      "fighter_id": "blob",
+      "name": "BRUT",
+      "game_roster_slot": 20,
+      "game_fighter_index": 19,
+      "frame": {
+        "x": 0,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "BLOB"
+    },
+    {
+      "slot": 7,
+      "id": "atlas_07",
+      "fighter_id": "reaper",
+      "name": "VANTA",
+      "game_roster_slot": 21,
+      "game_fighter_index": 20,
+      "frame": {
+        "x": 128,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "REAPER"
+    },
+    {
+      "slot": 8,
+      "id": "atlas_08",
+      "fighter_id": "nun",
+      "name": "NULL",
+      "game_roster_slot": 22,
+      "game_fighter_index": 21,
+      "frame": {
+        "x": 256,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "NUN"
+    },
+    {
+      "slot": 9,
+      "id": "atlas_09",
+      "fighter_id": "saintsi",
+      "name": "SAINT",
+      "game_roster_slot": 23,
+      "game_fighter_index": 22,
+      "frame": {
+        "x": 384,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "SAINTSI"
+    },
+    {
+      "slot": 10,
+      "id": "atlas_10",
+      "fighter_id": "fragile",
+      "name": "FRAY",
+      "game_roster_slot": 24,
+      "game_fighter_index": 23,
+      "frame": {
+        "x": 512,
+        "y": 128,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "FRAGILE"
+    },
+    {
+      "slot": 11,
+      "id": "atlas_11",
+      "fighter_id": "luci",
+      "name": "LUX",
+      "game_roster_slot": 25,
+      "game_fighter_index": 24,
+      "frame": {
+        "x": 0,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "LUCI"
+    },
+    {
+      "slot": 12,
+      "id": "atlas_12",
+      "fighter_id": "klipot",
+      "name": "KLYRA",
+      "game_roster_slot": 26,
+      "game_fighter_index": 25,
+      "frame": {
+        "x": 128,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "KLIPOT"
+    },
+    {
+      "slot": 13,
+      "id": "atlas_13",
+      "fighter_id": "toolng",
+      "name": "TORQ",
+      "game_roster_slot": 27,
+      "game_fighter_index": 26,
+      "frame": {
+        "x": 256,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "TOOLNG"
+    },
+    {
+      "slot": 14,
+      "id": "atlas_14",
+      "fighter_id": "reapercripple",
+      "name": "RIOT",
+      "game_roster_slot": 28,
+      "game_fighter_index": 27,
+      "frame": {
+        "x": 384,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "REAPERCRIPPLE"
+    },
+    {
+      "slot": 15,
+      "id": "atlas_15",
+      "fighter_id": "oplague",
+      "name": "OXIDE",
+      "game_roster_slot": 29,
+      "game_fighter_index": 28,
+      "frame": {
+        "x": 512,
+        "y": 256,
+        "width": 128,
+        "height": 128
+      },
+      "available_art": "single_reference_pose",
+      "legacy_name": "OPLAGUE"
+    }
+  ]
+}

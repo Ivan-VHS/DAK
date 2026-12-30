@@ -1,0 +1,78 @@
+{
+  "schema": "ivhs.application-consolidation.v1",
+  "project": "VentuSample",
+  "status": "contract-added; implementation remains gated by source and test evidence",
+  "product_boundary": "VentuSample is a deterministic offline audio-generation and sample-production workstation with one creative-session model and a portable rendering core.",
+  "application_shape": [
+    {
+      "owner": "Session model",
+      "responsibility": "A session binds seed, style profile, bounded parameters, source material, musical timebase and output intent."
+    },
+    {
+      "owner": "CRATE workflow",
+      "responsibility": "Crate → Chop → Pocket → Drum → Loop → Arrangement → Texture → Beat Routing → Mix → Print is the common user journey."
+    },
+    {
+      "owner": "Audio core",
+      "responsibility": "C11 DSP primitives and C++20 composition/rendering core own numerical and signal behavior."
+    },
+    {
+      "owner": "Desktop",
+      "responsibility": "The Qt 6 workstation composes existing offline operations over one session state; UI controls do not become a second DSP implementation."
+    },
+    {
+      "owner": "Pack output",
+      "responsibility": "PCM16 WAV, pack manifest v2, preset/session schemas and analysis measurements form the durable output contract."
+    }
+  ],
+  "canonical_workflows": [
+    "Create or open a session with an explicit seed and profile.",
+    "Import bounded PCM16 source material, inspect it and create slices.",
+    "Generate and arrange deterministic variations against the musical timebase.",
+    "Apply offline processing and seeded routing; display peak/RMS/crest/LUFS analysis with stated limits.",
+    "Print/export WAV assets and a manifest that records seed, profile, processing and provenance."
+  ],
+  "shared_contracts": [
+    "One session object and versioned preset/session/pack schemas connect all panels.",
+    "DSP math remains in the portable C11/C++20 core; desktop panels orchestrate calls and present results.",
+    "Use the shared tick/frame timebase only where a specific integration has passed timing conformance; preserve existing frame-based paths elsewhere.",
+    "Seeded operations are deterministic; randomness and variation are explicit session inputs.",
+    "Keep stereo linking, saturation, compressor behavior, resampling, loudness gates and export metadata stable."
+  ],
+  "entrypoints": [
+    "Qt 6 workstation (CMake desktop target).",
+    "Portable core build with `VENTU_BUILD_DESKTOP=OFF`.",
+    "Pack/preset/session import and export contracts documented in the repository."
+  ],
+  "state_and_lifecycle": "A creative session is the unit of work. Undo/replay must preserve seed, parameter revision, source hashes and stage outputs. Presets are immutable recipes; edits create a new session revision. Render artifacts are written atomically.",
+  "diagnostics": "Distinguish unsupported audio format, invalid sample rate/channels, duration/frame limit, empty slice, invalid timebase, processing failure and export failure. Show the failed stage and preserve prior outputs.",
+  "security_boundary": "Offline/local rendering only. Do not silently add network, sample downloads, cloud inference, live device access, VST/AU hosting or real-time DAW transport. Imported media is bounded and validated.",
+  "verification_baseline": [
+    "`cmake -S . -B build-core -DCMAKE_BUILD_TYPE=Release -DVENTU_BUILD_DESKTOP=OFF -DVENTU_BUILD_TESTS=ON`",
+    "`cmake --build build-core --parallel`",
+    "`ctest --test-dir build-core --output-on-failure`",
+    "Build and test the optional Qt workstation separately.",
+    "Add deterministic golden audio vectors for every new consolidated workflow."
+  ],
+  "unqualified_capabilities": [
+    "A real-time DAW engine or live-recording system.",
+    "A VST/AU host or hardware driver.",
+    "Cloud generation or third-party sample distribution.",
+    "Musical-timebase integration in every renderer until frame/tick parity is proven."
+  ],
+  "implementation_sequence": [
+    "Map every existing generator, DSP effect, analysis operation and export action to a CRATE stage.",
+    "Introduce a session-level command/result boundary while preserving DSP ABI and current renderer behavior.",
+    "Connect adjacent stages through typed, versioned intermediate artifacts with provenance.",
+    "Add golden PCM/metadata tests for full multi-stage sessions with fixed seeds.",
+    "Expose the workflow in the Qt shell only after core orchestration is testable headlessly."
+  ],
+  "acceptance": {
+    "single_owner_per_operation": true,
+    "versioned_request_result_contract": true,
+    "deterministic_errors": true,
+    "explicit_state_and_effects": true,
+    "module_and_end_to_end_tests": true,
+    "no_unverified_backend_parity": true
+  }
+}

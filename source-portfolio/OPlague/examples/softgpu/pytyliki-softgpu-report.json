@@ -1,0 +1,16 @@
+{
+  "schema": "pytyliki.softgpu-device-report.v1",
+  "provider": "pytyliki-softgpu",
+  "backend": "cpu-scalar",
+  "device_name": "Pytyliki Software GPU",
+  "api_version": 1,
+  "max_width": 4096,
+  "max_height": 4096,
+  "memory_budget_bytes": 268435456,
+  "feature_bits": 7,
+  "hardware_accelerated": false,
+  "controls_performed": false,
+  "completed_commands": 0,
+  "scalar_operations": 0,
+  "bytes_touched": 0
+}

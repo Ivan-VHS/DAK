@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Pytyliki/blob/main/schemas/pytyliki.hardware-capacity-audit.v1.schema.json",
+  "title": "Pytyliki hardware capacity audit v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "target_profile",
+    "ownership",
+    "hardware_and_abi_facts",
+    "generic_descriptor_abi",
+    "kremniy_frontend_workspace",
+    "verification"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pytyliki.hardware-capacity-audit/v1"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "target_profile": {
+      "const": "x86_64-sysv64-freestanding-noalloc"
+    },
+    "ownership": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hardware_and_abi_facts": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {},
+          "minimum": {
+            "type": "integer"
+          },
+          "maximum": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unit": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "generic_descriptor_abi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_fields_per_aggregate",
+        "declaration",
+        "header",
+        "schema",
+        "caller_owned",
+        "allocation"
+      ],
+      "properties": {
+        "max_fields_per_aggregate": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "declaration": {
+          "type": "string"
+        },
+        "header": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "caller_owned": {
+          "const": true
+        },
+        "allocation": {
+          "const": "none"
+        }
+      }
+    },
+    "kremniy_frontend_workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_bytes",
+        "declared_types",
+        "fields_per_aggregate",
+        "memory_regions",
+        "irq_declarations",
+        "barrier_declarations",
+        "parser_workspace_budget_bytes",
+        "implementation_limits_not_isa_limits",
+        "expansion_policy",
+        "identifier_bytes"
+      ],
+      "properties": {
+        "source_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "declared_types": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory_regions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "irq_declarations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "barrier_declarations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parser_workspace_budget_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "implementation_limits_not_isa_limits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "expansion_policy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields_per_aggregate": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "identifier_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "implementation",
+        "boundary_tests",
+        "contract",
+        "workflow",
+        "required_cases"
+      ],
+      "properties": {
+        "implementation": {
+          "type": "string"
+        },
+        "boundary_tests": {
+          "type": "string"
+        },
+        "contract": {
+          "type": "string"
+        },
+        "workflow": {
+          "type": "string"
+        },
+        "required_cases": {
+          "type": "array",
+          "minItems": 7,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

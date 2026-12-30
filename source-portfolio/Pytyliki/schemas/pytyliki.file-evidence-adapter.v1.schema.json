@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Pytyliki/blob/main/schemas/pytyliki.file-evidence-adapter.v1.schema.json",
+  "title": "Pytyliki File Evidence Adapter v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "owner", "status", "available_primitives", "unsupported_operations", "network_access", "background_scanning"],
+  "properties": {
+    "schema": { "const": "pytyliki.file-evidence-adapter.v1" },
+    "version": { "const": "1.0.0" },
+    "owner": { "const": "Pytyliki" },
+    "status": { "enum": ["partial", "implemented"] },
+    "available_primitives": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "input_boundary", "description"],
+        "properties": {
+          "id": { "enum": ["sha256.buffer.v1", "evidence-ledger.v1", "snapshot.atomic.v1"] },
+          "status": { "const": "implemented" },
+          "input_boundary": { "enum": ["caller-owned-memory", "caller-supplied-evidence-record", "opaque-bounded-payload"] },
+          "max_payload_bytes": { "type": "integer", "minimum": 1 },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "unsupported_operations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "filesystem.enumerate",
+          "filesystem.open-path",
+          "filesystem.rename",
+          "filesystem.move",
+          "filesystem.delete",
+          "filesystem.copy",
+          "filesystem.sync",
+          "archive.create",
+          "archive.extract",
+          "signature.verify"
+        ]
+      }
+    },
+    "network_access": { "const": "none" },
+    "background_scanning": { "const": false },
+    "digest_authenticity": { "const": "not-established-by-hash" }
+  }
+}

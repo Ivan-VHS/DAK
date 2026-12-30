@@ -1,0 +1,52 @@
+{
+  "schema": "vhs.feature-adoption.v1",
+  "portfolio": {
+    "repository": "Ivan-VHS/DAK",
+    "path": "docs/VHS_ECOSYSTEM_2035_FEATURE_PORTFOLIO.md"
+  },
+  "repository": "Ivan-VHS/OPlague",
+  "features": [
+    {
+      "id": "OPL-01",
+      "name": "Device Snapshot Delta Atlas",
+      "status": "implemented_in_branch",
+      "module": "tools/snapshot_delta.py",
+      "tests": "tests/test_snapshot_delta.py"
+    },
+    {
+      "id": "OPL-02",
+      "name": "Driver Provenance Chain",
+      "status": "planned"
+    },
+    {
+      "id": "OPL-03",
+      "name": "Hardware ID Conflict Neighborhood",
+      "status": "planned"
+    },
+    {
+      "id": "OPL-04",
+      "name": "Device Resource Overlap Timeline",
+      "status": "planned"
+    },
+    {
+      "id": "OPL-05",
+      "name": "Firmware-Version Drift Watch",
+      "status": "planned"
+    },
+    {
+      "id": "OPL-06",
+      "name": "Driver Package Policy Matrix",
+      "status": "planned"
+    },
+    {
+      "id": "OPL-07",
+      "name": "Evidence Expiry & Freshness Monitor",
+      "status": "planned"
+    },
+    {
+      "id": "OPL-08",
+      "name": "Recovery Readiness Matrix",
+      "status": "planned"
+    }
+  ]
+}

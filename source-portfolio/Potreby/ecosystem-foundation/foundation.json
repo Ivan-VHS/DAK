@@ -1,0 +1,169 @@
+{
+  "schema": "ecosystem-foundation.profile.v1",
+  "version": 1,
+  "repository": {
+    "name": "Potreby",
+    "full_name": "Ivan-VHS/Potreby",
+    "kind": "Native C++20 fighting-game prototype",
+    "subtitle": "Roster · Combat · Motion · Atlas · Validation"
+  },
+  "ownership": {
+    "primary_owner": "Potreby",
+    "rule": "One canonical owner per subsystem; consumers use versioned adapters."
+  },
+  "media": {
+    "role": "game_media_asset_and_motion_owner",
+    "ownership": [
+      "Own sprite, texture, fighter atlas and motion-clip contracts",
+      "Bind deterministic sampled animation to the 60 Hz simulation and native renderer",
+      "Validate assets and emit game sound cues through audio-owner interfaces"
+    ],
+    "consumes": [
+      "Approved media artifacts, manifests and host-backend declarations"
+    ],
+    "built_in_foundation_capabilities": [
+      "media-header-probe",
+      "integer-pcm-wav-decode",
+      "pcm16-wav-encode",
+      "bounded-linear-resampling",
+      "packet-timestamp-model",
+      "playback-transport-state-core"
+    ],
+    "host_required": [
+      "Full audio DSP engine",
+      "OS device lifecycle and kernel media policy",
+      "Unverified animation completion claims for absent assets"
+    ],
+    "honesty_rule": "PCM WAV is the only built-in codec path; other codecs, containers, muxing and physical output require installed, conformance-tested host adapters."
+  },
+  "cross_platform": {
+    "foundation_targets": [
+      "Windows",
+      "Linux",
+      "macOS"
+    ],
+    "product_targets": {
+      "Linux": "primary C++20/X11 target",
+      "Windows": "portability target requires backend and build verification",
+      "macOS": "portability target requires backend and build verification"
+    }
+  },
+  "subsystems": [
+    {
+      "id": "combat",
+      "title": "Combat simulation",
+      "domain": "simulation"
+    },
+    {
+      "id": "roster",
+      "title": "Stable fighter roster",
+      "domain": "content"
+    },
+    {
+      "id": "motion",
+      "title": "Native motion runtime",
+      "domain": "motion"
+    },
+    {
+      "id": "atlas",
+      "title": "Character and motion atlas",
+      "domain": "assets"
+    },
+    {
+      "id": "media_assets",
+      "title": "Game media assets",
+      "domain": "media"
+    },
+    {
+      "id": "render",
+      "title": "Native renderer",
+      "domain": "rendering"
+    },
+    {
+      "id": "validation",
+      "title": "Data and release validation",
+      "domain": "quality"
+    }
+  ],
+  "main_functions": [
+    {
+      "id": "resolve_asset",
+      "action": "Resolve media asset",
+      "status": "declared-contract"
+    },
+    {
+      "id": "validate_atlas",
+      "action": "Validate sprite/texture atlas",
+      "status": "declared-contract"
+    },
+    {
+      "id": "sample_motion",
+      "action": "Sample animation frame",
+      "status": "declared-contract"
+    },
+    {
+      "id": "schedule_frame",
+      "action": "Schedule render frame",
+      "status": "declared-contract"
+    },
+    {
+      "id": "emit_sound_cue",
+      "action": "Emit sound cue",
+      "status": "declared-contract"
+    },
+    {
+      "id": "validate_release",
+      "action": "Validate game release",
+      "status": "declared-contract"
+    }
+  ],
+  "integrations": [
+    "VentuSample owns audio production/DSP; Potreby consumes approved audio cues/assets.",
+    "Duck may provide system device/media services; game retains renderer and simulation contracts.",
+    "DIND may consume game metadata as reference input, not proof of completed animation."
+  ],
+  "verification": {
+    "build_or_check": [
+      "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
+      "cmake --build build --config Release --parallel",
+      "ctest --test-dir build --build-config Release --output-on-failure --no-tests=error",
+      "python tools/validate_data.py"
+    ],
+    "foundation_tests": "python -m unittest discover -s ecosystem-foundation/tests -v"
+  },
+  "observability": {
+    "enabled": false,
+    "mode": "local",
+    "file": ".ecosystem-foundation/events.jsonl",
+    "collect_source_contents": false,
+    "network_export": false
+  },
+  "analysis": {
+    "exclude_dirs": [
+      "vendor",
+      "generated",
+      "artifacts",
+      "coverage",
+      "CMakeFiles"
+    ],
+    "max_files": 30000,
+    "max_file_bytes": 8388608
+  },
+  "improvement_policy": {
+    "default": "preview-only",
+    "apply_requires_explicit_flag": true,
+    "backup_directory": ".ecosystem-foundation/backups",
+    "safe_extensions": [
+      ".json",
+      ".md",
+      ".txt",
+      ".toml",
+      ".yaml",
+      ".yml",
+      ".ini",
+      ".cfg"
+    ],
+    "source_code_rewrite": "disabled-without-native-parser-and-formatter",
+    "automatic_merge": "forbidden"
+  }
+}

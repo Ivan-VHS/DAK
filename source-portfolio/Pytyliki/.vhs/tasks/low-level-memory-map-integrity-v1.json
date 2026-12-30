@@ -1,0 +1,13 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "low-level-memory-map-integrity-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": [
+    "c",
+    "pytyliki"
+  ],
+  "rationale": "Pytyliki owns native address-map mechanisms; C11 changes harden its existing bounded ABI without adding a new runtime language."
+}

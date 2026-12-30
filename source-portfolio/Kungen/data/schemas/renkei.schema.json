@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kungen/blob/main/data/schemas/renkei.schema.json",
+  "title": "KUNGEN Renkei index",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "catalogue",
+    "version",
+    "status",
+    "generated_from",
+    "editorial_rule",
+    "counts",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "catalogue": {
+      "const": "KUNGEN RENKEI"
+    },
+    "version": {
+      "type": "string"
+    },
+    "status": {
+      "const": "candidate_index"
+    },
+    "generated_from": {
+      "const": "docs/method/combination-catalog.md"
+    },
+    "editorial_rule": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "short_linear",
+        "extended",
+        "total"
+      ],
+      "properties": {
+        "short_linear": {
+          "const": 50
+        },
+        "extended": {
+          "const": 50
+        },
+        "total": {
+          "const": 100
+        }
+      },
+      "additionalProperties": false
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 100,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "family",
+          "family_label",
+          "group_id",
+          "source_group",
+          "primary_domain",
+          "geometry",
+          "sequence_steps",
+          "teaching_modes",
+          "editorial_status",
+          "sequence_source",
+          "source_note",
+          "diagram_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(F|X)-[0-9]{2}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "enum": [
+              "renkei_linear",
+              "renkei_extended"
+            ]
+          },
+          "family_label": {
+            "enum": [
+              "short_linear_renkei",
+              "extended_renkei_form"
+            ]
+          },
+          "group_id": {
+            "enum": [
+              "F-HAND",
+              "F-DEFENSE",
+              "F-KERI",
+              "F-RHYTHM",
+              "F-EXIT",
+              "X-AXIS",
+              "X-MOVEMENT",
+              "X-MOTASETA",
+              "X-RECOVERY",
+              "X-TEMPO"
+            ]
+          },
+          "source_group": {
+            "type": "string",
+            "minLength": 1
+          },
+          "primary_domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "geometry": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sequence_steps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 4,
+            "maximum": 7
+          },
+          "teaching_modes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "S",
+                "I",
+                "P"
+              ]
+            }
+          },
+          "editorial_status": {
+            "const": "candidate_needs_instructor_review"
+          },
+          "sequence_source": {
+            "const": "docs/method/combination-catalog.md"
+          },
+          "source_note": {
+            "type": "string"
+          },
+          "diagram_status": {
+            "enum": [
+              "representative_diagram_in_visual_atlas",
+              "diagram_to_be_added"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

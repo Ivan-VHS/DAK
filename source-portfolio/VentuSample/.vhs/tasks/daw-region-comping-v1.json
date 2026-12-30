@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "daw-region-comping-v1",
+  "repository": "Ivan-VHS/VentuSample",
+  "task_kind": "code",
+  "primary_workstream": "domain-integration-engineering",
+  "primary_language": "cpp",
+  "selected_languages": [
+    "cpp",
+    "json",
+    "markdown"
+  ],
+  "rationale": "Implement region-based non-destructive take comping in VentuSample's existing C++20 DAW engine and Qt desktop workflow. Keep comp edits off the audio callback and preserve identical real-time and offline render behavior."
+}

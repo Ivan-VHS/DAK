@@ -1,0 +1,290 @@
+{
+  "schema": "noi.color-covenant-2026.v1",
+  "release": "1.5.2",
+  "source": "User-supplied 50 color rules for GUI design, 2026",
+  "interpolation_space": "OKLCH",
+  "contrast_policy": {
+    "body_lc_target": 75,
+    "small_text_lc_target": 85,
+    "critical_lc_target": 90,
+    "wcag_aa_body_minimum": 4.5,
+    "algorithm_note": "Local APCA-style regression estimate is not a substitute for pinned upstream APCA certification."
+  },
+  "sections": [
+    {
+      "id": "foundation",
+      "rules": [
+        {
+          "id": "foundation_semantic_tokens",
+          "statement": "All interface colors resolve from semantic, versioned tokens; avoid render-code color literals.",
+          "status": "implemented"
+        },
+        {
+          "id": "foundation_limited_hues",
+          "statement": "Use a restrained neutral, interactive and warm-signal family; derive states by lightness and chroma.",
+          "status": "implemented"
+        },
+        {
+          "id": "foundation_tinted_neutrals",
+          "statement": "Use blue-charcoal tinted neutrals rather than flat generic gray.",
+          "status": "implemented"
+        },
+        {
+          "id": "foundation_dark_first",
+          "statement": "Dark cinema-room surfaces are the base theme; high-contrast is an accessible derivative.",
+          "status": "implemented"
+        },
+        {
+          "id": "foundation_contrast_gate",
+          "statement": "Check body, secondary and critical color contrast in CI; final APCA certification remains display-calibrated.",
+          "status": "partial"
+        },
+        {
+          "id": "foundation_saturation_hierarchy",
+          "statement": "Reserve high saturation for focus, selection and state; desaturate resting surfaces.",
+          "status": "implemented"
+        },
+        {
+          "id": "foundation_error_color",
+          "statement": "Error is a coral/red signal distinct from warning amber and the interactive accent.",
+          "status": "implemented"
+        },
+        {
+          "id": "foundation_color_vision",
+          "statement": "Status meaning must combine hue with luminance and text/icon labels.",
+          "status": "partial"
+        },
+        {
+          "id": "foundation_layered_surfaces",
+          "statement": "Use a small surface family and transparent/raised hierarchy instead of many unrelated grays.",
+          "status": "implemented"
+        },
+        {
+          "id": "foundation_single_source",
+          "statement": "Keep the palette JSON versioned beside the application and package it into the release.",
+          "status": "implemented"
+        }
+      ]
+    },
+    {
+      "id": "context",
+      "rules": [
+        {
+          "id": "context_hdr_ui_tone_map",
+          "statement": "Tone-map the UI independently when HDR output is supported; safe SDR palette remains the fallback.",
+          "status": "platform-limited"
+        },
+        {
+          "id": "context_ambient_adaptation",
+          "statement": "Ambient-light adaptation may adjust luminance only when a supported sensor/API exists.",
+          "status": "not-enabled"
+        },
+        {
+          "id": "context_content_accent",
+          "statement": "Extract frame/poster color only for optional decorative surface tint, never critical text or controls.",
+          "status": "not-enabled"
+        },
+        {
+          "id": "context_stable_state_colors",
+          "statement": "Success, warning, pending and error meanings stay stable across themes.",
+          "status": "implemented"
+        },
+        {
+          "id": "context_progressive_color",
+          "statement": "Keep secondary controls quiet until hover/focus/active state.",
+          "status": "implemented"
+        },
+        {
+          "id": "context_pending_color",
+          "statement": "Buffering has a dedicated pending color separate from the primary accent.",
+          "status": "implemented"
+        },
+        {
+          "id": "context_audio_reactive_limits",
+          "statement": "Audio-reactive effects are decorative-only and clamped; no audio-driven flashes are enabled.",
+          "status": "not-enabled"
+        },
+        {
+          "id": "context_system_color_filters",
+          "statement": "Avoid pure saturated blue for critical controls and tolerate OS-level display filters.",
+          "status": "partial"
+        },
+        {
+          "id": "context_high_contrast_mode",
+          "statement": "Provide a distinct high-contrast palette controlled by system or explicit user preference.",
+          "status": "implemented"
+        },
+        {
+          "id": "context_export_palette",
+          "statement": "Maintain luminance distinctions in exported UI imagery; CMYK validation is a separate print workflow.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "temporal",
+      "rules": [
+        {
+          "id": "temporal_perceptual_hue_motion",
+          "statement": "Interpolate bevel and focus colors in OKLCH along the shortest hue path.",
+          "status": "implemented"
+        },
+        {
+          "id": "temporal_transition_duration",
+          "statement": "Keep hover transitions near 100–150ms and panel transitions near 150–250ms.",
+          "status": "implemented"
+        },
+        {
+          "id": "temporal_focus_emission",
+          "statement": "Use a clearly visible accent focus treatment, not hover color alone.",
+          "status": "implemented"
+        },
+        {
+          "id": "temporal_stable_error",
+          "statement": "Errors are static, persistent states; do not pulse or shake controls.",
+          "status": "implemented"
+        },
+        {
+          "id": "temporal_disabled_color",
+          "statement": "Disabled controls retain their semantic hue with reduced emphasis.",
+          "status": "partial"
+        },
+        {
+          "id": "temporal_instant_hover",
+          "statement": "Change hover luminance in the first interaction frame; slower effects are limited to glint.",
+          "status": "implemented"
+        },
+        {
+          "id": "temporal_pressed_depth",
+          "statement": "Pressed state is darker/recessed than hover; resting < hover < pressed is explicit.",
+          "status": "implemented"
+        },
+        {
+          "id": "temporal_selection_focus_split",
+          "statement": "Selection uses a quiet fill; focus uses a separate high-luminance ring.",
+          "status": "implemented"
+        },
+        {
+          "id": "temporal_neutral_loading",
+          "statement": "Loading placeholders use neutral tones; pending playback status uses its own state label/color.",
+          "status": "implemented"
+        },
+        {
+          "id": "temporal_perceptual_interpolation",
+          "statement": "Color motion uses OKLCH instead of gamma-encoded RGB interpolation.",
+          "status": "implemented"
+        }
+      ]
+    },
+    {
+      "id": "legibility",
+      "rules": [
+        {
+          "id": "legibility_text_on_video",
+          "statement": "OSD and timecode use a stable opaque/semio-opaque backing, not contrast guessed from video frames.",
+          "status": "implemented"
+        },
+        {
+          "id": "legibility_off_white_text",
+          "statement": "Body copy uses warm off-white rather than pure white on dark UI.",
+          "status": "implemented"
+        },
+        {
+          "id": "legibility_tabular_digits",
+          "statement": "Timecodes and quantitative values use monospaced tabular figures.",
+          "status": "implemented"
+        },
+        {
+          "id": "legibility_label_levels",
+          "statement": "Primary, secondary and tertiary copy use separate semantic contrast roles.",
+          "status": "implemented"
+        },
+        {
+          "id": "legibility_link_color",
+          "statement": "Links have a distinct affordance from the brand accent.",
+          "status": "partial"
+        },
+        {
+          "id": "legibility_code_palette",
+          "statement": "Logs and configuration views use a readable dedicated code treatment.",
+          "status": "partial"
+        },
+        {
+          "id": "legibility_warning_copy",
+          "statement": "Warnings include text/icon labels as well as color.",
+          "status": "implemented"
+        },
+        {
+          "id": "legibility_small_text_contrast",
+          "statement": "Small labels are checked against a higher contrast threshold.",
+          "status": "partial"
+        },
+        {
+          "id": "legibility_font_rendering",
+          "statement": "Test font anti-aliasing on actual supported OS/display combinations.",
+          "status": "requires-hardware"
+        },
+        {
+          "id": "legibility_multilingual",
+          "statement": "Allow translated labels and Cyrillic text to expand without clipping controls.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "rules": [
+        {
+          "id": "verification_token_constant_names",
+          "statement": "Keep semantic token identifiers stable and machine-readable.",
+          "status": "implemented"
+        },
+        {
+          "id": "verification_shader_uniforms",
+          "statement": "Color values used in GPU shaders come from uniforms/tokens, not hidden magic constants.",
+          "status": "partial"
+        },
+        {
+          "id": "verification_contrast_ci",
+          "statement": "CI checks palette contrast and fails on critical legibility regressions.",
+          "status": "partial"
+        },
+        {
+          "id": "verification_hdr_metadata",
+          "statement": "Validate source/display HDR capability and report safe fallback when conversion is unsupported.",
+          "status": "partial"
+        },
+        {
+          "id": "verification_effect_budget",
+          "statement": "Profile glow, blur and material effects; allow reduced-motion and low-cost fallback.",
+          "status": "partial"
+        },
+        {
+          "id": "verification_fallback_chain",
+          "statement": "Replace unsupported blur/HDR effects with crisp solid panels and SDR-safe presentation.",
+          "status": "implemented"
+        },
+        {
+          "id": "verification_document_decisions",
+          "statement": "Document palette rationale and unsupported display certifications.",
+          "status": "implemented"
+        },
+        {
+          "id": "verification_versioned_migration",
+          "statement": "Migrate UI settings additively without deleting saved layouts or playback preferences.",
+          "status": "implemented"
+        },
+        {
+          "id": "verification_real_display_check",
+          "statement": "Run final contrast/HDR/anti-burn-in verification on calibrated reference displays.",
+          "status": "requires-hardware"
+        },
+        {
+          "id": "verification_color_api_contract",
+          "statement": "Treat semantic color roles as versioned UI integration contracts.",
+          "status": "implemented"
+        }
+      ]
+    }
+  ]
+}

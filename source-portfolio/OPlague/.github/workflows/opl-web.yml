@@ -1,0 +1,43 @@
+name: OPL Web language
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+    paths:
+      - "oplague/lang/web.py"
+      - "oplague/lang/cli.py"
+      - "tests/test_opl_web.py"
+      - "examples/web/**"
+      - "docs/OPL_INTERNET_FULLSTACK_LANGUAGE_V1.md"
+      - "docs/OPL_FULLSTACK_ROADMAP.md"
+      - ".github/workflows/opl-web.yml"
+  pull_request:
+    paths:
+      - "oplague/lang/web.py"
+      - "oplague/lang/cli.py"
+      - "tests/test_opl_web.py"
+      - "examples/web/**"
+      - "docs/OPL_INTERNET_FULLSTACK_LANGUAGE_V1.md"
+      - "docs/OPL_FULLSTACK_ROADMAP.md"
+      - ".github/workflows/opl-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compile OPL Web frontend
+        run: python -m compileall -q oplague/lang
+      - name: Run OPL v1 and v2 language tests
+        run: python -m unittest discover -s tests -p 'test_opl_*.py' -v
+      - name: Check OPL Web CLI
+        run: |
+          python -m oplague.lang --help
+          python -m oplague.lang web-check examples/web/hello.opl

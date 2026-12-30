@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Kungen/blob/main/data/schemas/technique.schema.json",
+  "title": "KUNGEN technique catalogue",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "system",
+    "status",
+    "principles",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "system": {
+      "const": "Kungen"
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "editorial_note": {
+      "type": "string"
+    },
+    "principles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "category",
+          "name_ru",
+          "term",
+          "practice",
+          "status",
+          "language_status",
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^KUN-(ST|TS|UC|UK|GR|MV|MO)-[0-9]{3}$"
+          },
+          "category": {
+            "enum": [
+              "stance",
+              "hand-technique",
+              "striking-technique",
+              "defense",
+              "kick",
+              "movement",
+              "distance",
+              "grappling-principle",
+              "falling",
+              "throw-category"
+            ]
+          },
+          "name_ru": {
+            "type": "string",
+            "minLength": 1
+          },
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "practice": {
+            "enum": [
+              "instructor_review",
+              "solo_non_contact_after_instruction",
+              "instructor_only",
+              "solo_safe_low_amplitude",
+              "theory_and_instructor"
+            ]
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "instructor_review",
+              "approved"
+            ]
+          },
+          "language_status": {
+            "enum": [
+              "requires_lineage_review",
+              "verified_common_term",
+              "kungen_authored_term"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

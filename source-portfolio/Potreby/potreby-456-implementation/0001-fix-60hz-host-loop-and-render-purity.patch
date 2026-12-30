@@ -1,0 +1,220 @@
+diff --git a/02-Current-Source/v0.4.0/source/main.cpp b/02-Current-Source/v0.4.0/source/main.cpp
+index a0b2dd3631d25d95d0d274a54858e065ef9fbc9d..0000000000000000000000000000000000000000 100644
+--- a/02-Current-Source/v0.4.0/source/main.cpp
++++ b/02-Current-Source/v0.4.0/source/main.cpp
+@@ -17,6 +17,7 @@
+ #include <unordered_map>
+ #include <stdexcept>
+ #include <sys/types.h>
++#include <thread>
+ #include <unistd.h>
+ #include "presentation_theme.hpp"
+ #include "procedural_combat.hpp"
+@@ -610,17 +611,12 @@
+ 
+  void drawFight(){
+   drawArenaBackground();
+-  if(shake>0){shake*=.84f;if(shake<.6f)shake=0;}
+   const auto& one=proceduralCombat.player_one();
+   const auto& two=proceduralCombat.player_two();
+   drawFighterArt(one.x+(int)(shake*((cell%2)?1:-1)),505-one.jump_height,p1,one.facing>0,2.15f);
+   drawFighterArt(two.x+(int)(shake*((cell%2)?-1:1)),505-two.jump_height,p2,two.facing>0,2.15f);
+-  if(hitFlash>0){rect(0,0,W,H,{255,246,224},false);hitFlash*=.78f;}
+-  float particleScale=Clock::now()<slowMoUntil?0.15f:1.0f;
+-  for(auto &particle:particles){
+-   particle.x+=particle.vx*particleScale;particle.y+=particle.vy*particleScale;
+-   particle.vy+=.18f*particleScale;particle.life-=.025f*particleScale;
++  if(hitFlash>0)rect(0,0,W,H,{255,246,224},false);
++  for(const auto& particle:particles){
+    circle((int)particle.x,(int)particle.y,2,particle.kind==0?Color{255,234,180}:Color{235,83,47});
+   }
+-  particles.erase(std::remove_if(particles.begin(),particles.end(),[](auto&p){return p.life<=0;}),particles.end());
+   rect(30,22,550,62,{20,22,28});rect(700,22,550,62,{20,22,28});
+@@ -708,7 +701,23 @@
+   }else if(player2Local&&(k==XK_comma||k==XK_less))addInput(2,'G');
+  }
+  void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
+  bool running=true;
++ void updatePresentation(double elapsedSeconds){
++  if(!std::isfinite(elapsedSeconds)||elapsedSeconds<=0.0)return;
++  const float frameScale=static_cast<float>(
++      elapsedSeconds*static_cast<double>(kCombatTicksPerSecond));
++  const float motionScale=frameScale*(Clock::now()<slowMoUntil?0.15f:1.0f);
++  if(shake>0){shake*=std::pow(0.84f,motionScale);if(shake<0.6f)shake=0;}
++  if(hitFlash>0){hitFlash*=std::pow(0.78f,motionScale);if(hitFlash<0.02f)hitFlash=0;}
++  for(auto& particle:particles){
++   particle.x+=particle.vx*motionScale;
++   particle.y+=particle.vy*motionScale;
++   particle.vy+=0.18f*motionScale;
++   particle.life-=0.025f*motionScale;
++  }
++  particles.erase(std::remove_if(particles.begin(),particles.end(),
++      [](const Particle& particle){return particle.life<=0.0f;}),particles.end());
++ }
+  void tick(){
+   const auto now=Clock::now();
+   const double rawDt=std::chrono::duration<double>(now-last).count();
+@@ -718,5 +730,6 @@
+   const double frameDt=std::clamp(rawDt,0.0,0.25);
+   anim+=static_cast<float>(frameDt);
+   if(screen==Screen::Fight&&!paused){
++   updatePresentation(frameDt);
+    proceduralCombat.advance(frameDt);
+    syncProceduralCombat();
+@@ -846,8 +859,26 @@
+   XSetWMNormalHints(d,w,&windowHints);
+   XStoreName(d,w,"Potreby — 14 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);titleFont=XLoadQueryFont(d,"12x24");if(!titleFont)titleFont=XLoadQueryFont(d,"10x20");font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");if(!titleFont)titleFont=font;loadPortraitAtlas();XMapWindow(d,w);XFlush(d);}}
+   ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);if(titleFont&&titleFont!=font)XFreeFont(d,titleFont);if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
+-  int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
++  int run(){
++   const auto framePeriod=std::chrono::duration_cast<Clock::duration>(
++       std::chrono::duration<double>(1.0/static_cast<double>(kCombatTicksPerSecond)));
++   auto nextFrame=Clock::now();
++   while(running){
++    nextFrame+=framePeriod;
++    while(XPending(d)){
++     XEvent event;XNextEvent(d,&event);
++     if(event.type==ClientMessage&&(Atom)event.xclient.data.l[0]==wmDelete)running=false;
++     else if(event.type==KeyPress){KeySym key=XLookupKeysym(&event.xkey,0);handle(key);}
++    }
++    tick();
++    render();
++    const auto now=Clock::now();
++    if(now<nextFrame)std::this_thread::sleep_until(nextFrame);
++    else nextFrame=now;
++   }
++   return 0;
++  }
+ };
+ }
+ int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
+   Game dummy(true);auto check=dummy.selfTest();auto count=FIGHTERS.size();int totalHp=0;for(auto&f:FIGHTERS)totalHp+=f.hp;if(check){std::cerr<<"POTREBY SELF-TEST FAIL (case "<<check<<")\n";return 1;}
+diff --git a/02-Current-Source/v0.4.0/tests/host_clock_tests.cpp b/02-Current-Source/v0.4.0/tests/host_clock_tests.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..0000000000000000000000000000000000000000
+--- /dev/null
++++ b/02-Current-Source/v0.4.0/tests/host_clock_tests.cpp
+@@ -0,0 +1,123 @@
++#include "procedural_combat.hpp"
++
++#include <cstdint>
++#include <iostream>
++#include <stdexcept>
++#include <string>
++
++namespace {
++using namespace potreby;
++
++void require(bool condition, const std::string& message)
++{
++    if (!condition) throw std::runtime_error(message);
++}
++
++ProceduralCombatConfig make_config()
++{
++    ProceduralCombatConfig config{};
++    config.player_one = {"Clock One", 1000, 70, 86, 7, 100};
++    config.player_two = {"Clock Two", 1000, 65, 82, 7, 100};
++    config.arena_width = 1280;
++    config.player_one_start_x = 360;
++    config.player_two_start_x = 920;
++    config.min_cell_seconds = 5;
++    config.max_cell_seconds = 5;
++    config.seed = 0x50545242u;
++    return config;
++}
++
++ProceduralCombat::Plan guard_plan()
++{
++    ProceduralCombat::Plan plan{};
++    plan.fill(CombatAction::Guard);
++    return plan;
++}
++
++void require_same_state(const ProceduralCombat& first,
++                        const ProceduralCombat& second)
++{
++    const auto& first_one = first.player_one();
++    const auto& second_one = second.player_one();
++    const auto& first_two = first.player_two();
++    const auto& second_two = second.player_two();
++
++    require(first.current_cell() == second.current_cell(), "Cell clocks diverged");
++    require(first.current_procedure() == second.current_procedure(), "Procedure clocks diverged");
++    require(first.current_cell_elapsed_ticks() == second.current_cell_elapsed_ticks(),
++            "Elapsed simulation ticks diverged");
++    require(first_one.health == second_one.health && first_two.health == second_two.health,
++            "Health diverged under equivalent elapsed time");
++    require(first_one.x == second_one.x && first_two.x == second_two.x,
++            "Fighter positions diverged under equivalent elapsed time");
++    require(first_one.motion == second_one.motion && first_two.motion == second_two.motion,
++            "Fighter motion states diverged under equivalent elapsed time");
++    require(first_one.attack_elapsed_ticks == second_one.attack_elapsed_ticks &&
++            first_two.attack_elapsed_ticks == second_two.attack_elapsed_ticks,
++            "Attack frame counters diverged");
++
++    const auto& first_events = first.events();
++    const auto& second_events = second.events();
++    require(first_events.size() == second_events.size(), "Event counts diverged");
++    for (std::size_t index = 0; index < first_events.size(); ++index) {
++        const auto& left = first_events[index];
++        const auto& right = second_events[index];
++        require(left.sequence == right.sequence && left.type == right.type &&
++                left.cell == right.cell && left.procedure == right.procedure &&
++                left.actor == right.actor && left.damage == right.damage &&
++                left.message == right.message,
++                "Event stream diverged under equivalent elapsed time");
++    }
++}
++
++void test_sixty_render_frames_equal_sixty_fixed_ticks()
++{
++    ProceduralCombat frame_driven;
++    ProceduralCombat tick_driven;
++    const auto config = make_config();
++    const auto plan = guard_plan();
++    frame_driven.start(config, plan, plan);
++    tick_driven.start(config, plan, plan);
++
++    const double render_delta = 1.0 / static_cast<double>(kCombatTicksPerSecond);
++    for (int frame = 0; frame < kCombatTicksPerSecond; ++frame) {
++        frame_driven.advance(render_delta);
++    }
++    tick_driven.step_ticks(static_cast<std::size_t>(kCombatTicksPerSecond));
++
++    require(frame_driven.current_cell_elapsed_ticks() == kCombatTicksPerSecond,
++            "Sixty host frames must advance exactly sixty 60 Hz simulation ticks");
++    require_same_state(frame_driven, tick_driven);
++}
++
++void test_different_frame_partitions_produce_the_same_replay_state()
++{
++    ProceduralCombat thirty_hz;
++    ProceduralCombat fixed_ticks;
++    const auto config = make_config();
++    const auto plan = guard_plan();
++    thirty_hz.start(config, plan, plan);
++    fixed_ticks.start(config, plan, plan);
++
++    for (int frame = 0; frame < 30; ++frame) {
++        thirty_hz.advance(1.0 / 30.0);
++    }
++    fixed_ticks.step_ticks(60);
++    require_same_state(thirty_hz, fixed_ticks);
++}
++
++} // namespace
++
++int main()
++{
++    try {
++        test_sixty_render_frames_equal_sixty_fixed_ticks();
++        test_different_frame_partitions_produce_the_same_replay_state();
++    } catch (const std::exception& error) {
++        std::cerr << "[FAIL] " << error.what() << '\n';
++        return 1;
++    }
++
++    std::cout << "All Potreby 60 Hz host-clock tests passed.\n";
++    return 0;
++}

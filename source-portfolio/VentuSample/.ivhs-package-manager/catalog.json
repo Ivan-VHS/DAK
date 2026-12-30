@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "name": "VentuSample",
+    "url": "https://github.com/Ivan-VHS/VentuSample"
+  },
+  "packages": [
+    {
+      "id": "ventu-workstation",
+      "name": "VentuSample Workstation",
+      "type": "application",
+      "description": "Native Qt desktop workstation. Requires CMake and Qt 6 Widgets; optional Multimedia enables audio-device playback.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "VentuSample",
+        "configure_args": [
+          "-DVENTU_BUILD_DESKTOP=ON",
+          "-DVENTU_BUILD_TESTS=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "signal-analysis",
+      "name": "Signal Analysis Engine",
+      "type": "component",
+      "description": "Separately buildable analysis library.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "ventusample_signal_analysis",
+        "configure_args": [
+          "-DVENTU_BUILD_TESTS=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "spatial-audio",
+      "name": "Spatial Audio Engine",
+      "type": "component",
+      "description": "Separately buildable spatial-audio library.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "ventusample_spatial_audio",
+        "configure_args": [
+          "-DVENTU_BUILD_TESTS=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "stochastic-router",
+      "name": "Stochastic Router",
+      "type": "component",
+      "description": "Separately buildable routing library.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "ventusample_stochastic_router",
+        "configure_args": [
+          "-DVENTU_BUILD_TESTS=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "musical-time",
+      "name": "Musical Time Engine",
+      "type": "component",
+      "description": "Timing and musical-grid component.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "ventusample_musical_time",
+        "configure_args": [
+          "-DVENTU_BUILD_TESTS=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "audio-evidence",
+      "name": "Audio Evidence",
+      "type": "component",
+      "description": "Provenance and render-evidence component.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "ventusample_audio_evidence",
+        "configure_args": [
+          "-DVENTU_BUILD_TESTS=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "audio-telemetry",
+      "name": "Audio Telemetry",
+      "type": "component",
+      "description": "Audio diagnostics and telemetry component.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "ventusample_audio_telemetry",
+        "configure_args": [
+          "-DVENTU_BUILD_TESTS=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "trill-drill-will",
+      "name": "Trill Drill Will",
+      "type": "component",
+      "description": "Separately buildable audio subsystem library.",
+      "build": {
+        "system": "cmake",
+        "source_dir": ".",
+        "target": "ventusample_trill_drill_will",
+        "configure_args": [
+          "-DVENTU_BUILD_TESTS=OFF"
+        ],
+        "jobs": 2
+      }
+    },
+    {
+      "id": "chop-desk",
+      "name": "Chop Desk",
+      "type": "component",
+      "description": "Sample chopping surface inside the Workstation.",
+      "installable": false,
+      "reason": "Integrated Workstation view; no independent executable target exists yet."
+    },
+    {
+      "id": "tone-lab",
+      "name": "Tone Lab",
+      "type": "component",
+      "description": "Sampler/synthesis surface inside the Workstation.",
+      "installable": false,
+      "reason": "Integrated Workstation view; no independent executable target exists yet."
+    },
+    {
+      "id": "route-graph",
+      "name": "Route Graph",
+      "type": "component",
+      "description": "Routing editor inside the Workstation.",
+      "installable": false,
+      "reason": "Integrated Workstation view; no independent executable target exists yet."
+    },
+    {
+      "id": "meter-room",
+      "name": "Meter Room",
+      "type": "component",
+      "description": "Analysis and diagnostics view inside the Workstation.",
+      "installable": false,
+      "reason": "Integrated Workstation view; no independent executable target exists yet."
+    },
+    {
+      "id": "print-queue",
+      "name": "Print Queue",
+      "type": "component",
+      "description": "Offline render/export queue inside the Workstation.",
+      "installable": false,
+      "reason": "Integrated Workstation view; no independent executable target exists yet."
+    }
+  ]
+}

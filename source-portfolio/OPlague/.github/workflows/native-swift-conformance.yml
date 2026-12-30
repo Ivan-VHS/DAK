@@ -1,0 +1,30 @@
+name: Native C and Swift 6 conformance
+
+on:
+  push:
+    paths:
+      - ".github/workflows/native-swift-conformance.yml"
+      - "native/**"
+  pull_request:
+    paths:
+      - ".github/workflows/native-swift-conformance.yml"
+      - "native/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  swift-package:
+    name: C11 ABI and Swift 6 package tests
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Report native toolchains
+        run: |
+          clang --version
+          swift --version
+      - name: Run SwiftPM tests and compile C11 targets
+        run: swift test --package-path native

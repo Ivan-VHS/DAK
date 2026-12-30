@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="kaskad-moss-topography-title kaskad-moss-topography-desc">
+<title id="kaskad-moss-topography-title">kaskad moss topography visual atmosphere</title>
+<desc id="kaskad-moss-topography-desc">Original layered vector atmosphere with gradients, fine technical geometry and controlled luminous accents.</desc>
+
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#F3F4E9"/><stop offset="1" stop-color="#E8EDDF"/></linearGradient><radialGradient id="sun"><stop stop-color="#D5F277" stop-opacity=".50"/><stop offset="1" stop-color="#D5F277" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#bg)"/><ellipse cx="1220" cy="300" rx="520" ry="400" fill="url(#sun)"/>
+<g fill="none" stroke="#315144" stroke-opacity=".18" stroke-width="3">
+<path d="M620 0C790 110 420 170 710 260S910 420 640 520 570 720 850 900"/><path d="M690 0C860 110 490 170 780 260S980 420 710 520 640 720 920 900"/><path d="M760 0C930 110 560 170 850 260S1050 420 780 520 710 720 990 900"/><path d="M830 0C1000 110 630 170 920 260S1120 420 850 520 780 720 1060 900"/><path d="M900 0C1070 110 700 170 990 260S1190 420 920 520 850 720 1130 900"/><path d="M970 0C1140 110 770 170 1060 260S1260 420 990 520 920 720 1200 900"/>
+</g>
+<g fill="none" stroke="#315144" stroke-width="5" stroke-linecap="round"><path d="M1040 800C1120 650 1080 560 1210 470S1360 300 1510 180"/><path d="M1180 570C1290 590 1380 540 1470 450M1220 465C1180 350 1210 250 1320 150"/></g>
+<g fill="#D5F277" stroke="#315144" stroke-width="4"><circle cx="1040" cy="800" r="10"/><circle cx="1210" cy="470" r="10"/><circle cx="1510" cy="180" r="10"/></g>
+<path d="M0 770H1600" stroke="#315144" stroke-opacity=".10" stroke-width="2"/>
+</svg>

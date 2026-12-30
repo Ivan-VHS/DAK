@@ -1,0 +1,81 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/mora-window-profile.v1.schema.json",
+  "schema": "mora.window-profile.v1",
+  "version": 1,
+  "id": "ventusample",
+  "project": "Ivan-VHS/VentuSample",
+  "surface_mode": "registered_application",
+  "windowing": {
+    "owner": "native_app_host",
+    "window_title": "VentuSample",
+    "placement": "native_top_level",
+    "multiple_instances": false,
+    "floating_panels": true,
+    "focus": "host_window_activation",
+    "drag": "native_titlebar_only",
+    "constrain_to_work_area": true,
+    "close": "application_lifecycle",
+    "minimize": "host_managed",
+    "restore": "host_managed"
+  },
+  "composition": {
+    "header_context": [
+      "current cohesive pack",
+      "generation preset",
+      "sample count",
+      "offline render state"
+    ],
+    "navigation": [
+      "Pack Browser",
+      "Sources",
+      "Generator",
+      "Stems",
+      "Export"
+    ],
+    "primary_view": "sample-pack workbench with waveform preview and offline generation controls",
+    "context_panel": "sample metadata, BPM/key, source lineage, stem relationships and render settings",
+    "footer_actions": [
+      "generate pack",
+      "audition selected sample",
+      "render stems offline",
+      "export pack"
+    ],
+    "filter_chips": [
+      "genre",
+      "BPM",
+      "key",
+      "texture",
+      "duration",
+      "stem type"
+    ],
+    "floating_preview": "non-blocking waveform/sample preview with explicit play and stop controls",
+    "dock_actions": [
+      "Packs",
+      "Generator",
+      "Stems",
+      "Export"
+    ]
+  },
+  "appearance": {
+    "theme_source": "MORA_THEME_MODE",
+    "inherits_shell_tokens": true,
+    "material_style": "warm_matte",
+    "canvas_reference": "#E6DFD3",
+    "text_reference": "#2B2B2B",
+    "accent_reference": "#A83232",
+    "glass_policy": "subtle_overlays_only"
+  },
+  "policy": {
+    "local_only": true,
+    "no_hidden_polling": true,
+    "no_auto_execution": true,
+    "privileged_operations": false,
+    "confirmation": "required_for_generation_and_export",
+    "writes": "application_owned",
+    "data_owner": "VentuSample offline DSP, pack and export contracts"
+  },
+  "maturity": {
+    "status": "specified",
+    "verification_status": "not_run"
+  }
+}

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" role="img" aria-label="TORIKOMU · ASHI-SABAKI">
+<title>TORIKOMU · ASHI-SABAKI</title><desc>Постановка стоп, короткий шаг, смена угла и восстановление базы без скручивания колена на фиксированной опоре.</desc>
+<defs>
+ <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.7" fill="#3A2454" opacity=".24"/></pattern>
+ <marker id="arr" markerWidth="12" markerHeight="12" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#3A2454"/></marker>
+ <marker id="arrGrey" markerWidth="12" markerHeight="12" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#66656F"/></marker>
+ <style>
+  .brand{font:700 34px 'Inter Tight',Arial,sans-serif;letter-spacing:5px;fill:#F6F5F2}
+  .eyebrow{font:700 14px 'Inter Tight',Arial,sans-serif;letter-spacing:3px;fill:#8D74B8}
+  .title{font:800 40px 'Inter Tight',Arial,sans-serif;letter-spacing:1px;fill:#111116}
+  .subtitle{font:400 19px 'Inter Tight',Arial,sans-serif;fill:#66656F}
+  .label{font:700 20px 'Inter Tight',Arial,sans-serif;fill:#111116}
+  .small{font:400 15px 'Inter Tight',Arial,sans-serif;fill:#66656F}
+  .tiny{font:500 12px 'IBM Plex Mono',Consolas,monospace;fill:#66656F}
+  .caption{font:600 16px 'Inter Tight',Arial,sans-serif;fill:#3A2454}
+  .rule{stroke:#D8D7DE;stroke-width:2}
+  .arrow{stroke:#3A2454;stroke-width:3;fill:none;marker-end:url(#arr)}
+  .guide{stroke:#A6A5AE;stroke-width:2;stroke-dasharray:7 7;fill:none}
+  .outer{stroke:#111116;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  .limb{stroke:#F6F5F2;stroke-width:26;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  .limb-outline{stroke:#111116;stroke-width:32;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  .joint{fill:#3A2454;stroke:#F6F5F2;stroke-width:3}
+  .gi{fill:#F6F5F2;stroke:#111116;stroke-width:4;stroke-linejoin:round}
+  .belt{fill:#3A2454;stroke:#111116;stroke-width:2}
+  .foot{fill:#F6F5F2;stroke:#111116;stroke-width:4;stroke-linejoin:round}
+  .point{fill:#3A2454}
+ </style>
+</defs>
+<rect width="1800" height="1200" fill="#F6F5F2"/>
+<rect x="0" y="0" width="1800" height="126" fill="#111116"/>
+<path d="M0 126 H1800" stroke="#3A2454" stroke-width="8"/>
+<text x="72" y="56" class="brand">KUNGEN</text><text x="74" y="88" class="eyebrow">METHOD ATLAS</text>
+<text x="72" y="196" class="title">TORIKOMU · ASHI-SABAKI</text>
+<text x="72" y="232" class="subtitle">Постановка стоп, короткий шаг, смена угла и восстановление базы без скручивания колена на фиксированной опоре.</text>
+<path d="M1490 126 L1610 126 L1550 208 Z" fill="#3A2454" opacity=".10"/>
+<path d="M1610 126 L1710 126 L1650 195 Z" fill="#8D74B8" opacity=".18"/>
+<rect x="1570" y="145" width="180" height="78" fill="url(#dots)"/>
+<rect x="72" y="285" width="760" height="600" rx="16" fill="white" stroke="#D8D7DE" stroke-width="2"/>
+<text x="112" y="335" class="label">ПЛАН ОПОРЫ · ВИД СВЕРХУ</text>
+<text x="112" y="365" class="small">Контур стопы условный; направление шага показано в плоскости пола.</text><g transform="translate(0 0)">
+ <path d="M205 560 L260 560 M405 560 L460 560" stroke="#A6A5AE" stroke-width="2" stroke-dasharray="5 7"/>
+ <g transform="translate(235 530) rotate(-6)"><path d="M-28 -18 Q-38 -4 -27 25 Q-14 60 6 62 Q26 58 31 22 Q34 -5 20 -24 Q0 -40 -18 -30 Z" fill="#D8D7DE" stroke="#66656F" stroke-width="3"/><circle cx="-14" cy="-23" r="5" fill="#3A2454"/><circle cx="0" cy="-30" r="5" fill="#3A2454"/><circle cx="14" cy="-24" r="5" fill="#3A2454"/></g>
+ <g transform="translate(430 530) rotate(5)"><path d="M-28 -18 Q-38 -4 -27 25 Q-14 60 6 62 Q26 58 31 22 Q34 -5 20 -24 Q0 -40 -18 -30 Z" fill="#D8D7DE" stroke="#66656F" stroke-width="3"/><circle cx="-14" cy="-23" r="5" fill="#3A2454"/><circle cx="0" cy="-30" r="5" fill="#3A2454"/><circle cx="14" cy="-24" r="5" fill="#3A2454"/></g>
+ <path d="M475 520 Q530 450 605 430" class="arrow"/><path d="M280 645 Q330 690 410 720" class="arrow"/>
+ <g transform="translate(600 430) rotate(28)"><path d="M-28 -18 Q-38 -4 -27 25 Q-14 60 6 62 Q26 58 31 22 Q34 -5 20 -24 Q0 -40 -18 -30 Z" fill="#8D74B8" fill-opacity=".28" stroke="#3A2454" stroke-width="3"/><circle cx="-14" cy="-23" r="5" fill="#3A2454"/><circle cx="0" cy="-30" r="5" fill="#3A2454"/><circle cx="14" cy="-24" r="5" fill="#3A2454"/></g>
+ <g transform="translate(410 700) rotate(-8)"><path d="M-28 -18 Q-38 -4 -27 25 Q-14 60 6 62 Q26 58 31 22 Q34 -5 20 -24 Q0 -40 -18 -30 Z" fill="#8D74B8" fill-opacity=".28" stroke="#3A2454" stroke-width="3"/><circle cx="-14" cy="-23" r="5" fill="#3A2454"/><circle cx="0" cy="-30" r="5" fill="#3A2454"/><circle cx="14" cy="-24" r="5" fill="#3A2454"/></g>
+ <text x="130" y="820" class="tiny">СТАРТОВАЯ БАЗА</text><text x="520" y="820" class="tiny">НОВАЯ ЛИНИЯ</text>
+</g><g transform="translate(890 300)"><rect width="360" height="150" rx="14" fill="#F6F5F2" stroke="#D8D7DE" stroke-width="2"/><circle cx="42" cy="42" r="23" fill="#3A2454"/><text x="42" y="49" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#F6F5F2">01</text><text x="82" y="47" class="label">Наблюдение</text><text x="28" y="94" class="small">взгляд и дистанция</text><path d="M28 117 H320" stroke="#D8D7DE" stroke-width="2"/></g><g transform="translate(1295 300)"><rect width="360" height="150" rx="14" fill="#F6F5F2" stroke="#D8D7DE" stroke-width="2"/><circle cx="42" cy="42" r="23" fill="#3A2454"/><text x="42" y="49" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#F6F5F2">02</text><text x="82" y="47" class="label">Переступание</text><text x="28" y="94" class="small">стопа поднимается и ставится</text><path d="M28 117 H320" stroke="#D8D7DE" stroke-width="2"/></g><g transform="translate(890 490)"><rect width="360" height="150" rx="14" fill="#F6F5F2" stroke="#D8D7DE" stroke-width="2"/><circle cx="42" cy="42" r="23" fill="#3A2454"/><text x="42" y="49" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#F6F5F2">03</text><text x="82" y="47" class="label">Поворот</text><text x="28" y="94" class="small">таз и стопы согласуются</text><path d="M28 117 H320" stroke="#D8D7DE" stroke-width="2"/></g><g transform="translate(1295 490)"><rect width="360" height="150" rx="14" fill="#F6F5F2" stroke="#D8D7DE" stroke-width="2"/><circle cx="42" cy="42" r="23" fill="#3A2454"/><text x="42" y="49" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#F6F5F2">04</text><text x="82" y="47" class="label">Проверка</text><text x="28" y="94" class="small">колено следует носку</text><path d="M28 117 H320" stroke="#D8D7DE" stroke-width="2"/></g><g transform="translate(1088 870)"><rect width="360" height="150" rx="14" fill="#F6F5F2" stroke="#D8D7DE" stroke-width="2"/><circle cx="42" cy="42" r="23" fill="#3A2454"/><text x="42" y="49" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#F6F5F2">05</text><text x="82" y="47" class="label">Возврат</text><text x="28" y="94" class="small">устойчивая kamae</text><path d="M28 117 H320" stroke="#D8D7DE" stroke-width="2"/></g><text x="890" y="1045" class="small">Нельзя: разворот на жёстко зафиксированной стопе с уходом колена внутрь.</text>
+<line x1="72" y1="1128" x2="1728" y2="1128" class="rule"/>
+<text x="72" y="1162" class="tiny">PLAGUE FLYTE · KUNGEN PRISM FIELD</text>
+<text x="1728" y="1162" text-anchor="end" class="tiny">СХЕМА ДВИЖЕНИЯ · НЕ ЗАМЕНЯЕТ ОЧНУЮ ПРОВЕРКУ</text>
+</svg>

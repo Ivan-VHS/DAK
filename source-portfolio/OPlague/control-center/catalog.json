@@ -1,0 +1,264 @@
+{
+  "schema": "ivhs.control-center.v1",
+  "repo": "Ivan-VHS/OPlague",
+  "product": "OPlague",
+  "center": "Device Fabric Control Center",
+  "tagline": "Единая точка инвентаризации устройств, анализа пакетов и доказательств.",
+  "description": "Нативный Rust/Slint Workbench, CLI и read-only инспекционные подсистемы. Desktop UI компилируется в приложение и не использует WebView.",
+  "mainApplication": {
+    "name": "OPlague Desktop Workbench",
+    "path": "apps/desktop/src/main.rs",
+    "role": "Собираемый Rust/Slint desktop UI (apps/desktop); нативный Workbench под хостовой ОС. Это не kernel-mode или driver-management authority.",
+    "status": "partial"
+  },
+  "groups": [
+    {
+      "id": "apps",
+      "title": "Системные приложения",
+      "items": [
+        {
+          "name": "OPlague Field Kit",
+          "path": "mini-apps/index.html",
+          "detail": "Отдельное приложение-контейнер с 6 мини-приложениями OPlague.",
+          "status": "host"
+        },
+        {
+          "name": "OPlague CLI",
+          "path": "tools/oplague_cli.py",
+          "detail": "Командная точка входа для инспекций.",
+          "status": "primary"
+        },
+        {
+          "name": "Rust / Slint Desktop",
+          "path": "apps/desktop/src/main.rs",
+          "detail": "Native UI-поверхность.",
+          "status": "partial"
+        },
+        {
+          "name": "Slint UI",
+          "path": "ui/app.slint",
+          "detail": "Декларация desktop-интерфейса.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "product-core",
+      "title": "Основные подсистемы главного приложения",
+      "items": [
+        {
+          "name": "Desktop Workbench",
+          "path": "apps/desktop/src/main.rs",
+          "detail": "Главный операторский интерфейс. Следующий шаг: Довести сквозные workflow и явные provider-availability states; не подменять отсутствующие адаптеры фиктивными данными.",
+          "status": "partial"
+        },
+        {
+          "name": "Device Inventory",
+          "path": "src/inventory/mod.rs",
+          "detail": "Инвентаризация устройств и системных идентификаторов. Следующий шаг: Добавить нормализацию устройств, provenance и тесты неполных/ошибочных ответов.",
+          "status": "partial"
+        },
+        {
+          "name": "Device Topology Graph",
+          "path": "src/inventory",
+          "detail": "Связи устройств, parent/child и ресурсов. Следующий шаг: Стабилизировать graph schema, поиск конфликтов и snapshot diff.",
+          "status": "partial"
+        },
+        {
+          "name": "Driver Package Inspector",
+          "path": "tools/udrv_inspector.py",
+          "detail": "Разбор структуры драйверного пакета без системных изменений. Следующий шаг: Добавить parser fixtures, malformed package tests и path traversal protection.",
+          "status": "tool"
+        },
+        {
+          "name": "UDRV Contract",
+          "path": "src/udrv.rs",
+          "detail": "Типизированный контракт драйверного пакета и операций. Следующий шаг: Зафиксировать versioning, validation и compatibility semantics.",
+          "status": "partial"
+        },
+        {
+          "name": "Compatibility Match Desk",
+          "path": "tools/driver_compatibility.py",
+          "detail": "Сопоставление device IDs, package metadata и target OS. Следующий шаг: Разделить факты, эвристические совпадения и подтверждённую совместимость.",
+          "status": "tool"
+        },
+        {
+          "name": "Signature and Integrity Inspector",
+          "path": "tools/udrv_inspector.py",
+          "detail": "Проверка цифровых подписей и целостности пакета. Следующий шаг: Валидировать chain/status/algorithm и показывать неизвестный/отозванный сертификат отдельно.",
+          "status": "partial"
+        },
+        {
+          "name": "Driver Change Planner",
+          "path": "src",
+          "detail": "Подготовка типизированного плана изменения до privileged execution. Следующий шаг: Сделать plan immutable, previewable и привязать к exact device/package IDs.",
+          "status": "partial"
+        },
+        {
+          "name": "Privileged Operation Broker",
+          "path": "PRODUCT_SYSTEM.md",
+          "detail": "Narrow allow-listed authority boundary для install/update. Следующий шаг: Реализовать только whitelisted typed operations с approval, authorization и no arbitrary shell.",
+          "status": "docs"
+        },
+        {
+          "name": "Recovery and Rollback",
+          "path": "src",
+          "detail": "Recovery points, rollback plan и verification. Следующий шаг: Проверить interrupted/partial operations, cancellation и восстановление.",
+          "status": "partial"
+        },
+        {
+          "name": "Change Receipt and Audit Trail",
+          "path": "tools/evidence_case.py",
+          "detail": "Evidence case, operator approvals и audit history. Следующий шаг: Подписывать/хэшировать receipt и связывать с device snapshot, plan и result.",
+          "status": "partial"
+        },
+        {
+          "name": "Platform Adapters and Provider Health",
+          "path": "src/inventory/windows.rs",
+          "detail": "Подключаемые провайдеры с явным статусом доступности. Следующий шаг: Контракты для Windows/host mocks, provider timeout и capability matrix.",
+          "status": "partial"
+        }
+      ]
+    },
+    {
+      "id": "helpers",
+      "title": "Вспомогательные приложения",
+      "items": [
+        {
+          "name": "PnP Inventory",
+          "path": "tools/pnp_inventory.py",
+          "detail": "Read-only инвентаризация устройств.",
+          "status": "tool"
+        },
+        {
+          "name": "UDRV Inspector",
+          "path": "tools/udrv_inspector.py",
+          "detail": "Проверка driver package.",
+          "status": "tool"
+        },
+        {
+          "name": "Evidence Case",
+          "path": "tools/evidence_case.py",
+          "detail": "Локальный доказательный журнал.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "systems",
+      "title": "Системы и подсистемы",
+      "items": [
+        {
+          "name": "Inventory Core",
+          "path": "src/inventory/mod.rs",
+          "detail": "Сбор и нормализация инвентаря.",
+          "status": "partial"
+        },
+        {
+          "name": "Windows Inventory",
+          "path": "src/inventory/windows.rs",
+          "detail": "Windows PnP-инвентаризация.",
+          "status": "partial"
+        },
+        {
+          "name": "UDRV Contract",
+          "path": "src/udrv.rs",
+          "detail": "Проверка manifest и целостности.",
+          "status": "partial"
+        },
+        {
+          "name": "Driver Compatibility",
+          "path": "tools/driver_compatibility.py",
+          "detail": "Сопоставление hardware ID.",
+          "status": "tool"
+        }
+      ]
+    },
+    {
+      "id": "frameworks",
+      "title": "Фреймворки и контракты",
+      "items": [
+        {
+          "name": "Cargo Workspace",
+          "path": "Cargo.toml",
+          "detail": "Корневой Rust workspace.",
+          "status": "primary"
+        },
+        {
+          "name": "Crates",
+          "path": "crates",
+          "detail": "Переиспользуемые библиотеки.",
+          "status": "partial"
+        },
+        {
+          "name": "System Capability Contract",
+          "path": ".architecture/system-capabilities.v1.json",
+          "detail": "Машиночитаемые области ответственности.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Графика и дизайн",
+      "items": [
+        {
+          "name": "Slint Workbench UI",
+          "path": "ui/app.slint",
+          "detail": "Native UI-слой.",
+          "status": "partial"
+        },
+        {
+          "name": "IVHS Color System",
+          "path": "design-system/ivhs-color-system-v1.css",
+          "detail": "Общие цветовые токены.",
+          "status": "primary"
+        },
+        {
+          "name": "Ivan-VHS Brand",
+          "path": "assets/ivan-vhs-brand.svg",
+          "detail": "Общий брендовый знак.",
+          "status": "docs"
+        }
+      ]
+    },
+    {
+      "id": "layers",
+      "title": "Остальные программные слои",
+      "items": [
+        {
+          "name": "Tools",
+          "path": "tools",
+          "detail": "CLI-утилиты и адаптеры.",
+          "status": "partial"
+        },
+        {
+          "name": "Integrations",
+          "path": "integrations",
+          "detail": "Межпроектные контракты.",
+          "status": "partial"
+        },
+        {
+          "name": "Documentation",
+          "path": "docs",
+          "detail": "Пределы применения и evidence formats.",
+          "status": "docs"
+        },
+        {
+          "name": "CI Workflows",
+          "path": ".github/workflows",
+          "detail": "Сборка и security checks.",
+          "status": "tool"
+        }
+      ]
+    }
+  ],
+  "links": {
+    "repo": "https://github.com/Ivan-VHS/OPlague",
+    "readme": "https://github.com/Ivan-VHS/OPlague/blob/main/README.md",
+    "architecture": "https://github.com/Ivan-VHS/OPlague/blob/main/ARCHITECTURE.md",
+    "actions": "https://github.com/Ivan-VHS/OPlague/actions",
+    "releases": "https://github.com/Ivan-VHS/OPlague/releases",
+    "security": "https://github.com/Ivan-VHS/OPlague/security"
+  }
+}

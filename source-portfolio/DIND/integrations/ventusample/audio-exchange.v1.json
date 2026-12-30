@@ -1,0 +1,50 @@
+{
+  "schema": "dind.ventusample-audio-exchange.v1",
+  "version": "1.0.0",
+  "owner": "Ivan-VHS/VentuSample",
+  "supported_exchange": {
+    "media": [
+      "WAV"
+    ],
+    "stems": [
+      "dry",
+      "wet",
+      "attack",
+      "body",
+      "tail"
+    ],
+    "sample_rates_hz": [
+      48000,
+      96000
+    ],
+    "sample_formats": [
+      "pcm_s24le",
+      "float32"
+    ],
+    "channels": [
+      1,
+      2
+    ]
+  },
+  "manifest_sources": [
+    "cineforge.pack.v1",
+    "VentuSample creative-session/export manifests when supplied"
+  ],
+  "timeline_mapping": {
+    "asset_kind": "audio",
+    "clip_timebase": "DIND rational project FPS",
+    "source_offset_unit": "audio_samples",
+    "sync_policy": "preserve source sample rate and explicit start-frame mapping"
+  },
+  "provenance": {
+    "retain_generator_seed": true,
+    "retain_manifest": true,
+    "retain_source_hash_when_available": true
+  },
+  "boundary": {
+    "dind_owns": "video timeline, picture edit and final delivery orchestration",
+    "ventusample_owns": "audio DSP, synthesis, multitrack audio graph and audio export",
+    "no_audio_engine_copy_in_dind": true
+  },
+  "maturity": "file_exchange_contract_only"
+}

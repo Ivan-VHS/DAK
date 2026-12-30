@@ -1,0 +1,14 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "native-control-center-v1",
+  "repository": "Ivan-VHS/Pytyliki",
+  "task_kind": "code",
+  "primary_workstream": "hardware-native-engineering",
+  "primary_language": "pytyliki",
+  "selected_languages": [
+    "c",
+    "python",
+    "pytyliki"
+  ],
+  "rationale": "Pytyliki owns the bounded native path-validation boundary; C11 implements and tests that mechanism, while the existing Tk Workbench hosts the native catalogue view as a presentation adapter. The browser page remains an optional preview."
+}

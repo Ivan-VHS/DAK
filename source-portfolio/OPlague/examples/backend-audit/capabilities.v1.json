@@ -1,0 +1,25 @@
+{
+  "schema": "reaper.backend-capabilities-audit.v1",
+  "source_of_truth": "Ivan-VHS/Reaper/backend/web.v1.rpr",
+  "authority_model": "host_issued_capabilities_only",
+  "default": "deny",
+  "declared_capabilities": [
+    {"name":"backend.inspect","meaning":"read backend metadata and operational counters","status":"contracted"},
+    {"name":"compiler.check","meaning":"parse and statically analyze trusted source under configured limits","status":"contracted"},
+    {"name":"backend.execute","meaning":"execute source under restricted local runtime budgets","status":"opt_in_compatibility","enabled_by_default":false}
+  ],
+  "forbidden_implicit_authority": [
+    "filesystem_write",
+    "process_launch",
+    "shell",
+    "public_network_bind",
+    "device_mutation",
+    "driver_install",
+    "native_library_load"
+  ],
+  "notes": [
+    "The backend registry documents capability names; it does not mint or issue them.",
+    "A runtime limit is not an operating-system sandbox.",
+    "The existing OPlague integration remains static and read-only."
+  ]
+}

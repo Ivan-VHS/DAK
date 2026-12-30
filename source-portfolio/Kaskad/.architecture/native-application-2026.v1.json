@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0.0",
+  "contract": "ivhs.native-application.2026.v1",
+  "repository": "Ivan-VHS/Kaskad",
+  "product": {
+    "name": "Kaskad",
+    "role": "Mathematical research corpus with exact computational and explanatory workbenches",
+    "kind": "research-workbench",
+    "primary_surface": "Canonical research records, exact K3 reference package, bounded native C tools and reader-facing publication surfaces",
+    "implementation_stack": [
+      "Python exact reference package",
+      "Native C research tools",
+      "Windows Kaskad Workbench",
+      "Static research documentation and figures"
+    ]
+  },
+  "architecture": {
+    "domain_core": "Pure domain rules, validated state transitions and versioned contracts; no UI or network dependency.",
+    "platform_abstraction": "Narrow per-OS adapters; avoid platform conditionals throughout domain code.",
+    "persistence": "Local source of truth where durable user data exists; schema versioning, atomic writes and crash recovery.",
+    "privileged_host": "Separate least-privilege service for privileged operations; keep policy and user presentation out of the kernel.",
+    "presentation": "Native surfaces, host shells and browser shells are separate execution targets with explicit maturity.",
+    "concurrency": [
+      "UI event loop handles input, layout and frame submission only.",
+      "Storage, indexing and diagnostics run on bounded workers or async I/O.",
+      "Publish immutable snapshots rather than sharing mutable UI state.",
+      "Prefer OS event delivery over background polling."
+    ]
+  },
+  "maturity": {
+    "native_ui": {
+      "status": "PARTIAL",
+      "note": "A focused Workbench exists for exact finite K3 operations; the research website and tools remain distinct surfaces.",
+      "evidence": [
+        "README.md",
+        "AGENTS.md",
+        "src/kaskad_k3/",
+        "native/function_access/",
+        "native/research_search/",
+        "desktop/kaskad_desktop.py"
+      ]
+    },
+    "local_first": {
+      "status": "IMPLEMENTED",
+      "note": "The canonical research corpus and computational records are versioned locally in the repository; no cloud-sync behavior is implied.",
+      "evidence": [
+        "README.md",
+        "AGENTS.md",
+        "src/kaskad_k3/",
+        "native/function_access/",
+        "native/research_search/",
+        "desktop/kaskad_desktop.py"
+      ]
+    },
+    "command_palette": {
+      "status": "NOT_APPLICABLE",
+      "note": "A global command launcher is not required for the bounded mathematical workbench.",
+      "evidence": [
+        "README.md",
+        "AGENTS.md",
+        "src/kaskad_k3/",
+        "native/function_access/",
+        "native/research_search/",
+        "desktop/kaskad_desktop.py"
+      ]
+    },
+    "shell_integration": {
+      "status": "NOT_APPLICABLE",
+      "note": "OS-wide shell extensions are outside the research corpus scope.",
+      "evidence": [
+        "README.md",
+        "AGENTS.md",
+        "src/kaskad_k3/",
+        "native/function_access/",
+        "native/research_search/",
+        "desktop/kaskad_desktop.py"
+      ]
+    },
+    "gpu_materials": {
+      "status": "NOT_APPLICABLE",
+      "note": "Proofs, formulae and scientific plots require high-contrast stable presentation, not refractive overlays.",
+      "evidence": [
+        "README.md",
+        "AGENTS.md",
+        "src/kaskad_k3/",
+        "native/function_access/",
+        "native/research_search/",
+        "desktop/kaskad_desktop.py"
+      ]
+    },
+    "accessibility": {
+      "status": "NOT_VERIFIED",
+      "note": "Reader accessibility and native workbench accessibility require explicit audits.",
+      "evidence": [
+        "README.md",
+        "AGENTS.md",
+        "src/kaskad_k3/",
+        "native/function_access/",
+        "native/research_search/",
+        "desktop/kaskad_desktop.py"
+      ]
+    }
+  },
+  "graphics": {
+    "tokens": "design-system/native-application-2026.tokens.json",
+    "illustration": "assets/native-2026/kaskad-mark.svg",
+    "glass_policy": "Glass is non-content chrome only; use opaque fallback under high-contrast and reduced-transparency modes.",
+    "content_policy": "Kernel logs, code, tables, scientific plots and settings content remain high-contrast and opaque."
+  },
+  "shell": {
+    "principles": [
+      "Shell features are modular and opt-in.",
+      "Quick overlays restore the previously focused surface.",
+      "Context verbs are shown only for supported object types.",
+      "Notifications respect focus/full-screen state.",
+      "Deep links validate identifiers and confirm destructive operations."
+    ],
+    "applicable_scope": "OS shell extensions are out of scope; use the workbench and static research surface."
+  },
+  "performance_targets": {
+    "cold_start_first_usable_ms": 250,
+    "idle_average_cpu_percent_max": 0.1,
+    "search_p95_ms": 50,
+    "frame_pacing": "Match active display refresh up to 240 Hz where supported.",
+    "memory_idle_mb": null,
+    "measurement_status": "TARGET_ONLY_NOT_MEASURED",
+    "qualification": "These are acceptance goals, not measured results. Add pinned-hardware baselines before making them release gates."
+  },
+  "security": {
+    "secret_storage": "Use platform credential stores; never store credentials in plain preferences.",
+    "transport": "TLS 1.3 and strict certificate validation where network features exist.",
+    "artifact_integrity": "Verify signatures and SHA-256 or BLAKE3 before accepting artifacts.",
+    "ipc": "Authenticate clients, validate bounded messages and enforce capability/path boundaries.",
+    "privacy": "No hidden telemetry; local anonymization and explicit opt-in before upload."
+  },
+  "accessibility": {
+    "contrast_body_min": 4.5,
+    "contrast_enhanced_target": 7,
+    "minimum_pointer_target_css_px": 44,
+    "text_scale_max_percent": 200,
+    "keyboard_complete": true,
+    "focus_visible": true,
+    "reduced_motion": "Honor platform setting and remove spatial movement.",
+    "semantic_tree": "Expose role, name, value, state and actions via platform accessibility interfaces."
+  },
+  "verification": {
+    "required": [
+      "Positive, negative, malformed-input and boundary tests.",
+      "Deterministic replay and persistence recovery tests where applicable.",
+      "Light/dark/high-contrast/reduced-motion visual snapshots for GUI surfaces.",
+      "Measured startup, idle CPU, search and frame pacing on pinned reference hardware.",
+      "Offline, interrupted I/O, full-disk, permission-denied and rollback tests where applicable."
+    ],
+    "evidence_paths": [
+      "README.md",
+      "AGENTS.md",
+      "src/kaskad_k3/",
+      "native/function_access/",
+      "native/research_search/",
+      "desktop/kaskad_desktop.py"
+    ],
+    "non_goals": [
+      "Do not turn Kaskad into an OS, IDE, general-purpose application or cloud collaboration service",
+      "Do not alter axioms, definitions, proofs or research claims as a side effect of UI work",
+      "Computational evidence must never be presented as proof of a conjecture"
+    ]
+  }
+}

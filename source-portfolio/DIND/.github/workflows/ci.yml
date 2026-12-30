@@ -1,0 +1,94 @@
+name: DIND CI
+
+on:
+  push:
+    branches: [main, "integration/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Python contracts and tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - name: Checkout DIND branch
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          # Resolve the branch name first: checkout@v4 treats a 64-character
+          # SHA-256 object ID as a ref name on this repository.
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          persist-credentials: false
+      - name: Verify the exact requested DIND commit
+        env:
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_HEAD_SHA" || {
+            echo "::error::Checked out $actual, expected $EXPECTED_HEAD_SHA"
+            exit 1
+          }
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reassemble and install host adapter sources
+        run: python tools/assemble_source_bundle.py --extract
+      - name: Compile Python tools
+        run: python -m compileall -q tools tests
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate contracts and integration inventory
+        run: python tools/validate.py
+
+  reaper-syntax:
+    name: Reaper source and delivery profile checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure DIND SHA-256 Git object format
+        run: git config --global init.defaultObjectFormat sha256
+      - name: Checkout DIND branch
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          path: DIND
+          persist-credentials: false
+      - name: Verify the exact DIND commit
+        working-directory: DIND
+        env:
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_HEAD_SHA" || {
+            echo "::error::Checked out $actual, expected $EXPECTED_HEAD_SHA"
+            exit 1
+          }
+      - name: Restore SHA-1 default for the pinned Reaper dependency
+        run: git config --global --unset init.defaultObjectFormat
+      - name: Checkout pinned Reaper runtime
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: a0376c91e5cb5921b0907c873aea4b75fa5f9358
+          path: .reaper-runtime
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Reaper runtime
+        working-directory: DIND
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ../.reaper-runtime
+      - name: Check Reaper production and audio delivery examples
+        working-directory: DIND
+        run: |
+          python -m reaper --check examples/short_anime.rpr
+          python -m reaper --check examples/audio_export.rpr

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+  "schema": "ivan-vhs.ecosystem-mesh-peer.v1",
+  "version": 1,
+  "project": {
+    "id": "pytyliki",
+    "repository": "Ivan-VHS/Pytyliki",
+    "role": "C11 processor-systems workstation, bounded measurements and native low-level primitives",
+    "ownership": "Pytyliki owns processor discovery, bounded measurement, native C11 primitives and its versioned evidence ABI."
+  },
+  "exports": [
+    {
+      "id": "pytyliki.processor-profile",
+      "description": "Processor, ISA and topology observations with platform limits",
+      "reference": "docs/FEATURES.md"
+    },
+    {
+      "id": "pytyliki.benchmark-report",
+      "description": "Bounded reproducible CPU/memory workload reports",
+      "reference": "docs/PYTYLIKI_TRACE_LEDGER_V1.md"
+    },
+    {
+      "id": "pytyliki.native-abi",
+      "description": "Caller-owned C ABI and structured report exchange",
+      "reference": "docs/BACKEND_RUNTIME_V1.md"
+    }
+  ],
+  "imports_from_peers": [
+    {
+      "peer": "dak",
+      "capability": "Host/OS context and user-selected measurement requests",
+      "channel": "C ABI or versioned local report",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "reaper",
+      "capability": "Semantic/diagnostic contract references for supported source slices",
+      "channel": "Versioned contracts + C ABI",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "oplague",
+      "capability": "Read-only inventory, package metadata and telemetry provenance",
+      "channel": "Versioned reports",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "ventusample",
+      "capability": "Offline render benchmark metadata and output metrics",
+      "channel": "Versioned measurement/render reports",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "kaskad",
+      "capability": "Reference vectors, formula assumptions and model invariants",
+      "channel": "Computational-evidence envelope",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "ynifed",
+      "capability": "Decision context and snapshot references",
+      "channel": "Local context handoff",
+      "status": "specified_not_runtime_certified"
+    },
+    {
+      "peer": "memento",
+      "capability": "User-managed reminder and task state",
+      "channel": "Local artifact/panel handoff",
+      "status": "specified_not_runtime_certified"
+    }
+  ],
+  "peer_links": [
+    {
+      "peer": "dak",
+      "this_to_peer": "Processor/topology observations and bounded benchmark reports",
+      "peer_to_this": "Host/OS context and user-selected measurement requests",
+      "channel": "C ABI or versioned local report",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "Read-only inspection; no clock, voltage, firmware or device writes."
+      ]
+    },
+    {
+      "peer": "reaper",
+      "this_to_peer": "Processor-target profiles and native ABI evidence",
+      "peer_to_this": "Semantic/diagnostic contract references for supported source slices",
+      "channel": "Versioned contracts + C ABI",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "No assumption that unverified backends or inspected code are executable."
+      ]
+    },
+    {
+      "peer": "oplague",
+      "this_to_peer": "Processor/topology context and bounded measurement reports",
+      "peer_to_this": "Read-only inventory, package metadata and telemetry provenance",
+      "channel": "Versioned reports",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "Device identifiers remain candidates/evidence, not compatibility approval."
+      ]
+    },
+    {
+      "peer": "ventusample",
+      "this_to_peer": "CPU/memory workload profile and bounded performance evidence",
+      "peer_to_this": "Offline render benchmark metadata and output metrics",
+      "channel": "Versioned measurement/render reports",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "No audio implementation or real-time audio dependency is introduced into Pytyliki."
+      ]
+    },
+    {
+      "peer": "kaskad",
+      "this_to_peer": "Exact numeric observations with units, inputs and uncertainty",
+      "peer_to_this": "Reference vectors, formula assumptions and model invariants",
+      "channel": "Computational-evidence envelope",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "Finite implementation results remain distinct from proof."
+      ]
+    },
+    {
+      "peer": "ynifed",
+      "this_to_peer": "Benchmark-run IDs, configuration and result provenance",
+      "peer_to_this": "Decision context and snapshot references",
+      "channel": "Local context handoff",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "Measurements are immutable observations; decisions remain user-owned."
+      ]
+    },
+    {
+      "peer": "memento",
+      "this_to_peer": "Measurement result references and optional follow-up context",
+      "peer_to_this": "User-managed reminder and task state",
+      "channel": "Local artifact/panel handoff",
+      "status": "specified_not_runtime_certified",
+      "guardrails": [
+        "No background monitoring or automatic benchmark scheduling."
+      ]
+    }
+  ],
+  "global_guardrails": [
+    "This repository remains the authority for its own implementation, contract, data and release.",
+    "Exchange only versioned, provenance-bearing artifacts or explicitly invoked local calls.",
+    "No hidden polling, background network access or implicit remote synchronization.",
+    "No peer payload execution; user-space invocation and privilege checks remain local to the owning product.",
+    "Untrusted package/device data is read-only and resource-bounded.",
+    "Audio generation and DSP implementation are owned only by VentuSample.",
+    "Kaskad proof, axiom and claim-state changes remain exclusively Kaskad-owned."
+  ],
+  "verification": {
+    "contract_status": "specified",
+    "runtime_status": "not_verified",
+    "required_before_runtime_claim": [
+      "Owner-side adapter and consumer-side adapter both exist.",
+      "Producer and consumer validate the same schema version.",
+      "Positive, negative, limit and unknown/null cases pass on exact pinned revisions.",
+      "Provenance, ownership, permissions and recovery behavior are recorded."
+    ]
+  }
+}

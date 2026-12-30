@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/OPlague/blob/main/schemas/hc-crg-device-evidence.v1.schema.json",
+  "title": "HC-CRG Read-only Device Evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "record_kind",
+    "inspection",
+    "device",
+    "firmware",
+    "driver",
+    "evidence",
+    "governance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.hc-crg.device-evidence.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "observed_at",
+        "tool_build",
+        "actions_performed"
+      ],
+      "properties": {
+        "mode": {
+          "const": "read_only"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "tool_build": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "actions_performed": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device_ref",
+        "class",
+        "hardware_id_status",
+        "inventory_status"
+      ],
+      "properties": {
+        "device_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 96
+        },
+        "class": {
+          "enum": [
+            "sensor_gateway",
+            "thermal_monitor",
+            "pressure_monitor",
+            "level_monitor",
+            "flow_monitor",
+            "power_monitor",
+            "environment_monitor",
+            "other"
+          ]
+        },
+        "hardware_id_status": {
+          "enum": [
+            "exact",
+            "partial",
+            "missing",
+            "unverified"
+          ]
+        },
+        "inventory_status": {
+          "enum": [
+            "present",
+            "not_present",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "firmware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "digest_sha256",
+        "signature_status",
+        "write_performed"
+      ],
+      "properties": {
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 96
+        },
+        "digest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "signature_status": {
+          "enum": [
+            "verified",
+            "unsigned",
+            "invalid",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "write_performed": {
+          "const": false
+        }
+      }
+    },
+    "driver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package_ref",
+        "version",
+        "digest_sha256",
+        "signature_status",
+        "load_performed",
+        "mutation_performed"
+      ],
+      "properties": {
+        "package_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 96
+        },
+        "digest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "signature_status": {
+          "enum": [
+            "verified",
+            "unsigned",
+            "invalid",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "load_performed": {
+          "const": false
+        },
+        "mutation_performed": {
+          "const": false
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_ref",
+        "capture_status",
+        "digest_sha256",
+        "classification"
+      ],
+      "properties": {
+        "artifact_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "digest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "classification": {
+          "const": "inspection_evidence_not_certification"
+        },
+        "capture_status": {
+          "enum": [
+            "captured",
+            "not_captured"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "capture_status": {
+                "const": "captured"
+              }
+            },
+            "required": [
+              "capture_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "digest_sha256": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capture_status": {
+                "const": "not_captured"
+              }
+            },
+            "required": [
+              "capture_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "digest_sha256": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device_state_changed",
+        "driver_installed",
+        "driver_loaded",
+        "firmware_changed",
+        "remote_control_enabled"
+      ],
+      "properties": {
+        "device_state_changed": {
+          "const": false
+        },
+        "driver_installed": {
+          "const": false
+        },
+        "driver_loaded": {
+          "const": false
+        },
+        "firmware_changed": {
+          "const": false
+        },
+        "remote_control_enabled": {
+          "const": false
+        }
+      }
+    },
+    "record_kind": {
+      "enum": [
+        "synthetic_fixture",
+        "read_only_observation"
+      ]
+    }
+  }
+}

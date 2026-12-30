@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Ivan-VHS/Kaskad/main/schemas/kaskad.digital-necropolis-domain.v1.schema.json",
+  "title": "Kaskad Digital Necropolis Research Record Profile v1",
+  "description": "Domain metadata for archival mathematical claims and computational evidence. This schema does not alter epistemic status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "provider",
+    "record",
+    "epistemic_status",
+    "evidence"
+  ],
+  "properties": {
+    "schema": {
+      "const": "kaskad.digital-necropolis-domain.v1"
+    },
+    "provider": {
+      "const": "kaskad.evidence_registry"
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "record_kind",
+        "source_revision"
+      ],
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "record_kind": {
+          "enum": [
+            "definition",
+            "axiom",
+            "assumption",
+            "lemma",
+            "theorem",
+            "corollary",
+            "conjecture",
+            "counterexample",
+            "experiment",
+            "computational_observation",
+            "research_program"
+          ]
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "parent_record_ids": {
+          "type": "array",
+          "maxItems": 512,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "canonical_source_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 768
+        }
+      }
+    },
+    "epistemic_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "proof_state",
+        "independent_review_state"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "axiom",
+            "definition",
+            "assumption",
+            "lemma",
+            "theorem",
+            "corollary",
+            "conjecture",
+            "counterexample",
+            "finite_exhaustive_verification",
+            "computational_observation",
+            "empirical_observation",
+            "numerical_estimate",
+            "heuristic",
+            "rejected",
+            "conditional_result",
+            "research_program",
+            "speculative_model",
+            "not_formulated"
+          ]
+        },
+        "proof_state": {
+          "enum": [
+            "proved",
+            "not_proved",
+            "not_applicable",
+            "open",
+            "rejected"
+          ]
+        },
+        "independent_review_state": {
+          "enum": [
+            "reviewed",
+            "pending",
+            "not_reviewed",
+            "not_applicable"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "envelope_ref",
+        "reproducible",
+        "computation_is_proof"
+      ],
+      "properties": {
+        "envelope_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "reproducible": {
+          "type": "boolean"
+        },
+        "dataset_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "random_seed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "prng_identifier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "computation_is_proof": {
+          "const": false
+        }
+      }
+    }
+  }
+}
