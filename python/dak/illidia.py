@@ -23,6 +23,20 @@ from tools.compat.dak.compat.bridge import (
     build_launch_plan as build_bridge_launch_plan,
     detect_runtimes as detect_bridge_runtimes,
 )
+from .illidia_engine import (
+    GameWeaveError,
+    build_compat_dna,
+    build_compatibility_ledger,
+    build_gameweave_plan,
+    clean_shader_vault,
+    framepulse_report,
+    host_capabilities,
+    inspect_capsule,
+    rollback_capsule_metadata,
+    runtime_fingerprint,
+    snapshot_capsule,
+    write_runtime_lock,
+)
 
 LIBRARY_SCHEMA = "dak.illidia-library.v1"
 LAUNCH_SCHEMA = "dak.illidia-launch.v1"
@@ -257,6 +271,7 @@ def add_game(
         "backend": backend, "bottle": bottle, "arguments": args,
         "added_at": _now(), "last_launched_at": None, "last_exit_code": None,
         "sha256": sha256_file(info["path"]), "approved_sha256": None,
+        "approved_plan_sha256": None,
     }
     library["games"].append(record)
     save_library(library, library_path)
@@ -333,6 +348,232 @@ def detect_runtimes() -> dict[str, Any]:
         "runtime_processes_started": False,
         "discovery_performed_network_access": False,
     }
+
+
+
+def _gameweave_context(
+    game_id: str, *, backend: str | None = None, bottle: str | None = None,
+    extra_arguments: list[str] | None = None,
+    library_path: str | Path | None = None,
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Build a read-only execution graph over the canonical DuckBridge planner."""
+    record = get_game(game_id, library_path)
+    binary = inspect_executable(record["executable"])
+    binary["sha256"] = sha256_file(binary["path"])
+    host = host_capabilities(
+        platform_name=_host_os(), architecture=_host_architecture(),
+    )
+    runtimes = detect_runtimes()
+    arguments = _validate_arguments(
+        list(record.get("arguments", [])) + list(extra_arguments or [])
+    )
+    selected = backend or record.get("backend", "auto")
+    selected_bottle = bottle or record.get("bottle")
+    compatibility_root = (
+        Path(library_path).expanduser() if library_path is not None
+        else default_library_path()
+    ).parent / "compatdata" / game_id
+    target = Path(binary["path"])
+
+    if binary["format"].startswith("PE") and _host_os() == "windows":
+        compatible = binary["architecture"] == _host_architecture() or (
+            binary["architecture"] == "x86" and _host_architecture() == "x86_64"
+        )
+        bridge_plan = {
+            "status": "ready" if compatible and selected in {"auto", "native"} else "unsupported",
+            "backend": "native" if compatible and selected in {"auto", "native"} else None,
+            "argv": [str(target), *arguments] if compatible and selected in {"auto", "native"} else [],
+            "environment": {},
+            "required_configuration": [],
+            "warnings": ["Windows host loader selected; no gameplay compatibility test was performed."],
+        }
+    elif binary["format"].startswith("ELF") and selected == "native":
+        compatible = _host_os() == "linux" and binary["architecture"] == _host_architecture()
+        executable_bit = bool(binary.get("executable_bit"))
+        ready = compatible and executable_bit
+        bridge_plan = {
+            "status": "ready" if ready else "unsupported",
+            "backend": "native" if ready else None,
+            "argv": [str(target), *arguments] if ready else [],
+            "environment": {},
+            "required_configuration": [],
+            "warnings": [] if ready else ["Native ELF requires a matching Linux host and existing execute permission."],
+        }
+    elif binary["format"].startswith("PE") and _host_os() == "windows":
+        bridge_plan = {
+            "status": "unsupported", "backend": None, "argv": [],
+            "environment": {}, "required_configuration": [],
+            "warnings": ["Selected backend is not available for native Windows PE execution."],
+        }
+    else:
+        try:
+            bridge_plan = build_bridge_launch_plan(
+                target,
+                purpose="game",
+                backend=selected,
+                bottle=selected_bottle,
+                compat_data=compatibility_root,
+                wine_prefix=compatibility_root,
+                arguments=arguments,
+            )
+        except DAKBridgeError as error:
+            raise IllidiaError(f"DuckBridge could not build a GameWeave plan: {error}") from error
+
+    plan = build_gameweave_plan(game_id, binary, runtimes, host, bridge_plan)
+    dna = build_compat_dna(binary, runtimes, host, bridge_plan)
+    ledger = build_compatibility_ledger(game_id, dna, plan)
+    plan["compat_dna"] = dna
+    plan["compatibility_ledger"] = ledger
+    return binary, runtimes, host, bridge_plan, plan
+
+
+def plan_game(
+    game_id: str, *, backend: str | None = None, bottle: str | None = None,
+    extra_arguments: list[str] | None = None,
+    library_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Return a dry-run GameWeave graph; does not create prefixes or start processes."""
+    try:
+        return _gameweave_context(
+            game_id, backend=backend, bottle=bottle,
+            extra_arguments=extra_arguments, library_path=library_path,
+        )[4]
+    except GameWeaveError as error:
+        raise IllidiaError(f"GameWeave rejected the plan: {error}") from error
+
+
+def explain_game(game_id: str, library_path: str | Path | None = None) -> dict[str, Any]:
+    plan = plan_game(game_id, library_path=library_path)
+    return {
+        "schema": "dak.illidia-gameweave-explanation.v1",
+        "game_id": game_id,
+        "status": plan["status"],
+        "backend": plan.get("backend"),
+        "plan_digest": plan["plan_digest"],
+        "graph": plan["graph"],
+        "explanation": plan["explanation"],
+        "required_configuration": plan["launch"]["required_configuration"],
+        "warnings": plan["launch"]["warnings"],
+        "execution_started": False,
+    }
+
+
+def compatibility_game(game_id: str, library_path: str | Path | None = None) -> dict[str, Any]:
+    plan = plan_game(game_id, library_path=library_path)
+    return {
+        "schema": "dak.illidia-compatibility-report.v1",
+        "game_id": game_id,
+        "compat_dna": plan["compat_dna"],
+        "ledger": plan["compatibility_ledger"],
+        "overall": "NOT_VERIFIED",
+        "gameplay_verified": False,
+    }
+
+
+def diagnose_game(game_id: str, library_path: str | Path | None = None) -> dict[str, Any]:
+    binary, runtimes, host, bridge_plan, plan = _gameweave_context(
+        game_id, library_path=library_path,
+    )
+    inspection = inspect_game(game_id, library_path)
+    return {
+        "schema": "dak.illidia-diagnostic.v1",
+        "game_id": game_id,
+        "binary": binary,
+        "host_capabilities": host,
+        "runtime_inventory": runtimes,
+        "trust": inspection["trust"],
+        "bridge_plan": bridge_plan,
+        "gameweave": plan,
+        "kernel_capabilities": {
+            "game_sync": "specified-not-integrated",
+            "game_qos": "specified-not-integrated",
+            "game_ipc": "specified-not-integrated",
+            "gpu_submission": "not-implemented",
+        },
+        "processes_started": False,
+        "system_settings_changed": False,
+    }
+
+
+def report_game(
+    game_id: str, *, redact: bool = False,
+    library_path: str | Path | None = None,
+) -> dict[str, Any]:
+    report = diagnose_game(game_id, library_path)
+    if redact:
+        report["binary"]["path"] = Path(report["binary"]["path"]).name
+        report["gameweave"]["binary"]["path"] = Path(
+            report["gameweave"]["binary"]["path"]
+        ).name
+        report["gameweave"]["launch"]["argv"] = [
+            Path(item).name if index == 0 and Path(item).is_absolute() else item
+            for index, item in enumerate(report["gameweave"]["launch"]["argv"])
+        ]
+        report["host_capabilities"].pop("gpu_devices", None)
+    report["schema"] = "dak.illidia-support-report.v1"
+    report["redacted"] = redact
+    return report
+
+
+def _illidia_data_root(library_path: str | Path | None) -> Path:
+    return (
+        Path(library_path).expanduser() if library_path is not None
+        else default_library_path()
+    ).parent
+
+
+def capsule_operation(
+    action: str, game_id: str, *, snapshot_id: str | None = None,
+    library_path: str | Path | None = None,
+) -> dict[str, Any]:
+    data_root = _illidia_data_root(library_path)
+    if action == "init":
+        plan = plan_game(game_id, library_path=library_path)
+        lock = write_runtime_lock(data_root, game_id, plan)
+        return {
+            "schema": "dak.illidia-capsule-init.v1",
+            "game_id": game_id,
+            "initialized": True,
+            "plan_digest": lock["plan_digest"],
+            "scope": lock["scope"],
+            "external_prefix_snapshot_included": False,
+        }
+    if action == "inspect":
+        return inspect_capsule(data_root, game_id)
+    if action == "snapshot":
+        return snapshot_capsule(data_root, game_id)
+    if action == "rollback":
+        if snapshot_id is None:
+            raise IllidiaError("capsule rollback requires --snapshot")
+        return rollback_capsule_metadata(data_root, game_id, snapshot_id)
+    raise IllidiaError(f"unknown capsule action: {action}")
+
+
+def shader_cache_operation(
+    action: str, game_id: str, library_path: str | Path | None = None,
+) -> dict[str, Any]:
+    data_root = _illidia_data_root(library_path)
+    if action == "status":
+        from .illidia_engine import shader_vault_status
+        return shader_vault_status(data_root, game_id)
+    if action == "clean":
+        return clean_shader_vault(data_root, game_id)
+    raise IllidiaError(f"unknown shader cache action: {action}")
+
+
+def load_frame_time_samples(path: str | Path) -> list[float]:
+    source = Path(path).expanduser()
+    if source.is_symlink() or not source.is_file() or source.stat().st_size > 4 * 1024 * 1024:
+        raise IllidiaError("frame-time input must be a regular non-symlink file no larger than 4 MiB")
+    try:
+        payload = json.loads(source.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise IllidiaError(f"cannot read frame-time samples: {error}") from error
+    values = payload.get("frame_times_ms") if isinstance(payload, dict) else payload
+    if not isinstance(values, list):
+        raise IllidiaError("frame-time JSON must be an array or contain frame_times_ms")
+    return values
+
 
 def _compatibility_directory(game_id: str, library_path: str | Path | None) -> Path:
     root = (Path(library_path).expanduser() if library_path is not None else default_library_path()).parent / "compatdata"
@@ -454,10 +695,19 @@ def launch_game(
         extra_arguments=extra_arguments, library_path=library_path,
     )
     current_hash = sha256_file(record["executable"])
-    if record.get("approved_sha256") != current_hash and not confirm_unverified:
+    gameweave = plan_game(
+        game_id, backend=backend, bottle=bottle,
+        extra_arguments=extra_arguments, library_path=library_path,
+    )
+    plan_digest = gameweave["plan_digest"]
+    approved = (
+        record.get("approved_sha256") == current_hash
+        and record.get("approved_plan_sha256") == plan_digest
+    )
+    if not approved and not confirm_unverified:
         raise IllidiaError(
-            "first launch or changed executable requires explicit digest approval; "
-            "review dak illidia inspect and pass --confirm-unverified"
+            "first launch or changed executable/runtime plan requires explicit approval; "
+            "review dak illidia plan and pass --confirm-unverified"
         )
     if sha256_file(record["executable"]) != current_hash:
         raise IllidiaError("executable changed during launch review; inspect it again before retrying")
@@ -476,6 +726,7 @@ def launch_game(
 
     exit_code = process.wait() if wait else None
     record["approved_sha256"] = current_hash
+    record["approved_plan_sha256"] = plan_digest
     record["sha256"] = current_hash
     record["last_launched_at"] = _now()
     record["last_exit_code"] = exit_code
@@ -485,6 +736,7 @@ def launch_game(
         "game_id": game_id, "game_name": record["name"], "target": record["executable"],
         "backend": selected_backend, "pid": int(process.pid), "started_at": record["last_launched_at"],
         "compatibility_data": compat_data, "waited_for_exit": wait, "exit_code": exit_code,
+        "plan_digest": plan_digest, "approval_scope": "executable-and-runtime-plan",
         "execution_started": True, "shell_used": False,
         "warnings": ["Process start does not guarantee graphics, audio, input, network, DRM or anti-cheat compatibility."],
     }
@@ -667,7 +919,35 @@ def build_parser() -> argparse.ArgumentParser:
     launch.add_argument("--arg", dest="arguments", action="append", default=[])
     remove = commands.add_parser("remove", help="remove library record without deleting game files")
     remove.add_argument("game_id")
-    commands.add_parser("runtimes", help="show detected local compatibility runtimes")
+    runtimes = commands.add_parser("runtimes", help="show detected local compatibility runtimes")
+    runtimes.add_argument("--capabilities", action="store_true", help="include read-only host and GPU capability evidence")
+    for action, help_text in (
+        ("plan", "build a deterministic dry-run GameWeave execution graph"),
+        ("explain", "explain each selected execution layer"),
+        ("compat", "show CompatDNA and the evidence ledger"),
+        ("diagnose", "collect local runtime, host and launch diagnostics"),
+    ):
+        item = commands.add_parser(action, help=help_text)
+        item.add_argument("game_id")
+    report = commands.add_parser("report", help="emit a support report without a compatibility rating")
+    report.add_argument("game_id")
+    report.add_argument("--redact", action="store_true")
+    capsule = commands.add_parser("capsule", help="manage Illidia runtime metadata capsules")
+    capsule_commands = capsule.add_subparsers(dest="capsule_action", required=True)
+    for action in ("init", "inspect", "snapshot"):
+        item = capsule_commands.add_parser(action)
+        item.add_argument("game_id")
+    rollback = capsule_commands.add_parser("rollback")
+    rollback.add_argument("game_id")
+    rollback.add_argument("--snapshot", required=True)
+    cache = commands.add_parser("cache", help="inspect or clear Illidia-owned ShaderVault metadata")
+    cache_commands = cache.add_subparsers(dest="cache_action", required=True)
+    for action in ("status", "clean"):
+        item = cache_commands.add_parser(action)
+        item.add_argument("game_id")
+    benchmark = commands.add_parser("benchmark", help="analyze caller-supplied frame-time samples")
+    benchmark.add_argument("game_id")
+    benchmark.add_argument("--frame-times", required=True, type=Path)
     catalog = commands.add_parser("catalog", help="show Potreby entry and build readiness")
     catalog.add_argument("--root", type=Path)
     register = commands.add_parser("register-potreby", help="register a built Potreby executable")
@@ -698,7 +978,33 @@ def main(argv: list[str] | None = None) -> int:
             remove_game(args.game_id)
             _print({"schema": "dak.illidia-remove-result.v1", "removed": True, "game_id": args.game_id, "game_files_deleted": False})
         elif args.action == "runtimes":
-            _print(detect_runtimes())
+            inventory = detect_runtimes()
+            if args.capabilities:
+                host = host_capabilities(platform_name=_host_os(), architecture=_host_architecture())
+                _print({
+                    **inventory,
+                    "host_capabilities": host,
+                    "runtime_fingerprint": runtime_fingerprint(inventory),
+                })
+            else:
+                _print(inventory)
+        elif args.action == "plan":
+            _print(plan_game(args.game_id))
+        elif args.action == "explain":
+            _print(explain_game(args.game_id))
+        elif args.action == "compat":
+            _print(compatibility_game(args.game_id))
+        elif args.action == "diagnose":
+            _print(diagnose_game(args.game_id))
+        elif args.action == "report":
+            _print(report_game(args.game_id, redact=args.redact))
+        elif args.action == "capsule":
+            _print(capsule_operation(args.capsule_action, args.game_id, snapshot_id=getattr(args, "snapshot", None)))
+        elif args.action == "cache":
+            _print(shader_cache_operation(args.cache_action, args.game_id))
+        elif args.action == "benchmark":
+            samples = load_frame_time_samples(args.frame_times)
+            _print(framepulse_report(samples))
         elif args.action == "catalog":
             _print(potreby_catalog(args.root))
         elif args.action == "register-potreby":
