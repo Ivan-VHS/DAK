@@ -1,0 +1,185 @@
+/* MORA / Sovereign Production UI 1.0
+   Canonical product presentation layer. Structural modules stay separate.
+   No service, OS, or host capability is implied by visual state. */
+#shell {
+  --mora-canvas:#080C12;
+  --mora-page:#0E141D;
+  --mora-surface:#141E29;
+  --mora-raised:#1C2A38;
+  --mora-floating:#293A4D;
+  --mora-text:#F3F6FA;
+  --mora-secondary:#D5DFEA;
+  --mora-muted:#9BAABD;
+  --mora-edge:rgba(202,220,239,.15);
+  --mora-edge-strong:rgba(255,216,77,.38);
+  --mora-gold:#FFD84D;
+  --mora-blue:#78BAF3;
+  --mora-green:#71D3A0;
+  --mora-violet:#A995F5;
+  --mora-shadow-1:0 8px 22px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.045);
+  --mora-shadow-2:0 16px 42px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.065);
+  --mora-shadow-3:0 28px 72px rgba(0,0,0,.44),inset 0 1px rgba(255,255,255,.075);
+  --mora-radius:16px;
+  --mora-ease:cubic-bezier(.2,.75,.25,1);
+  color:var(--mora-text);
+}
+#shell .topbar {
+  border-bottom:1px solid var(--mora-edge);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.012)),rgba(12,17,24,.94);
+  box-shadow:0 9px 28px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.065);
+  -webkit-backdrop-filter:blur(22px) saturate(135%);
+  backdrop-filter:blur(22px) saturate(135%);
+}
+#shell .brand-mark {
+  border:1px solid rgba(255,216,77,.5);
+  border-radius:11px;
+  box-shadow:0 8px 24px rgba(255,216,77,.2),inset 0 1px rgba(255,255,255,.32);
+}
+#shell .brand-channel {
+  color:var(--mora-gold);
+  border:1px solid rgba(255,216,77,.22);
+  border-radius:999px;
+  background:rgba(255,216,77,.08);
+  padding:4px 9px;
+  letter-spacing:.14em;
+}
+#shell .sidebar {
+  background:linear-gradient(180deg,#121C28 0%,#0E151F 100%);
+  border-right:1px solid var(--mora-edge);
+  box-shadow:12px 0 34px rgba(0,0,0,.12);
+}
+#shell .sidebar-heading {
+  color:#8193A7;
+  letter-spacing:.17em;
+}
+#shell .nav-item,#shell .project-item {
+  min-height:42px;
+  border:1px solid transparent;
+  border-radius:10px;
+  transition:background 150ms var(--mora-ease),border-color 150ms var(--mora-ease),transform 150ms var(--mora-ease),box-shadow 150ms var(--mora-ease);
+}
+#shell .nav-item:hover,#shell .project-item:hover {
+  transform:translateX(2px);
+  border-color:rgba(202,220,239,.12);
+  background:rgba(255,255,255,.045);
+}
+#shell .nav-item.active,#shell .project-item.active {
+  background:linear-gradient(100deg,rgba(255,216,77,.18),rgba(120,186,243,.055));
+  border-color:rgba(255,216,77,.17);
+  box-shadow:inset 3px 0 var(--mora-gold),0 7px 18px rgba(0,0,0,.16);
+}
+#shell .workspace {
+  min-width:0;
+  background:
+    radial-gradient(ellipse at 80% 0,rgba(120,186,243,.08),transparent 36%),
+    radial-gradient(ellipse at 8% 8%,rgba(255,216,77,.055),transparent 34%),
+    var(--mora-canvas);
+}
+#shell .welcome-row {
+  border:1px solid rgba(255,216,77,.17);
+  border-radius:22px;
+  padding:clamp(20px,2.5vw,34px);
+  background:radial-gradient(ellipse at 88% 0,rgba(255,216,77,.13),transparent 42%),linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012)),#111A25;
+  box-shadow:var(--mora-shadow-2);
+}
+#shell .welcome-copy h1 {
+  color:var(--mora-text);
+  letter-spacing:-.055em;
+  text-wrap:balance;
+}
+#shell .welcome-copy h1 span { color:var(--mora-gold); }
+#shell .hero-orb { filter:drop-shadow(0 24px 42px rgba(0,0,0,.42)); }
+#shell .orb-ring {
+  border-color:rgba(255,216,77,.34);
+  box-shadow:0 0 30px rgba(255,216,77,.1),inset 0 0 22px rgba(120,186,243,.07);
+}
+#shell .orb-glint {
+  background:radial-gradient(circle,rgba(255,255,255,.65),rgba(255,216,77,.2) 30%,transparent 72%);
+}
+#shell .metric-card,#shell .surface,#shell .panel,#shell .files-panel,
+#shell .network-panel,#shell .notifications-panel,#shell .mora-widget,
+#shell .mora-catalog-panel,#shell .mora-tray-panel {
+  border:1px solid var(--mora-edge);
+  border-radius:var(--mora-radius);
+  background:linear-gradient(145deg,rgba(255,255,255,.055),transparent 48%),linear-gradient(160deg,#1A2734,#121B26);
+  box-shadow:var(--mora-shadow-1);
+  transition:transform 170ms var(--mora-ease),border-color 170ms var(--mora-ease),box-shadow 170ms var(--mora-ease);
+}
+#shell .metric-card:hover,#shell .surface:hover,#shell .mora-widget:hover,
+#shell .mora-app-card:hover,#shell .file-row:hover {
+  transform:translateY(-2px);
+  border-color:rgba(255,216,77,.35);
+  box-shadow:var(--mora-shadow-2),0 0 20px rgba(255,216,77,.06);
+}
+#shell .primary-button,#shell .dialog-ok {
+  min-height:46px;
+  border-radius:11px;
+  box-shadow:0 9px 24px rgba(255,216,77,.15),inset 0 1px rgba(255,255,255,.34);
+  transition:transform 150ms var(--mora-ease),filter 150ms var(--mora-ease),box-shadow 150ms var(--mora-ease);
+}
+#shell .primary-button:hover,#shell .dialog-ok:hover {
+  transform:translateY(-1px);
+  filter:brightness(1.05);
+  box-shadow:0 13px 30px rgba(255,216,77,.2),inset 0 1px rgba(255,255,255,.4);
+}
+#shell .icon-button,#shell .user-chip,#shell .wallpaper-picker {
+  border-radius:10px;
+  border-color:var(--mora-edge);
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012)),#162230;
+}
+#shell .dock {
+  border:1px solid var(--mora-edge);
+  border-radius:18px;
+  background:rgba(16,24,34,.9);
+  box-shadow:0 18px 46px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.075);
+  -webkit-backdrop-filter:blur(20px) saturate(135%);
+  backdrop-filter:blur(20px) saturate(135%);
+}
+#shell .dock-app {
+  border-radius:11px;
+  transition:transform 150ms var(--mora-ease),background 150ms var(--mora-ease),box-shadow 150ms var(--mora-ease);
+}
+#shell .dock-app:hover { transform:translateY(-3px); }
+#shell .dock-app.active {
+  background:rgba(255,216,77,.14);
+  box-shadow:inset 0 0 0 1px rgba(255,216,77,.3);
+}
+#shell .app-dialog,#shell .command-dialog,#shell .quick-panel,#shell .file-workbench {
+  border:1px solid var(--mora-edge-strong);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.06),transparent 46%),#121C27;
+  box-shadow:var(--mora-shadow-3);
+}
+#shell :where(button,a,input,select,textarea,[tabindex]):focus-visible {
+  outline:2px solid var(--mora-gold);
+  outline-offset:3px;
+  box-shadow:0 0 0 5px rgba(255,216,77,.12);
+}
+#shell .demo-stamp {
+  color:#F0C56D;
+  border-color:rgba(240,197,109,.28);
+  background:rgba(240,197,109,.075);
+}
+@media(max-width:1120px) {
+  #shell .welcome-row { gap:20px; }
+  #shell .wallpaper-picker,#shell .user-label { display:none; }
+}
+@media(max-width:760px) {
+  #shell .welcome-row { padding:18px; }
+  #shell .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #shell .top-actions { gap:5px; }
+  #shell .welcome-copy h1 { font-size:clamp(2rem,8vw,3.6rem); }
+}
+@media(max-width:430px) {
+  #shell .metric-grid { grid-template-columns:minmax(0,1fr); }
+  #shell .welcome-actions { align-items:stretch; flex-direction:column; }
+  #shell .welcome-actions :where(button,a) { width:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #shell *,#shell *::before,#shell *::after {
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
