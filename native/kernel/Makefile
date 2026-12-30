@@ -1,7 +1,7 @@
 CC = clang
 LD = ld.lld
 BUILD_DIR := build
-INCLUDES := -Iinclude -I../../foundation -I../../kernel/core -I../../kernel/include -I../../kernel/net -I../../kernel/security -I../../kernel/drivers -I../../native/kernel/include
+INCLUDES := -Iinclude -I../../foundation -I../../kernel/core -I../../kernel/include -I../../kernel/net -I../../kernel/drivers -I../../native/kernel/include
 CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
 	-ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie \
 	-fno-asynchronous-unwind-tables -fno-unwind-tables \
@@ -67,7 +67,7 @@ $(BUILD_DIR)/firewall-control.o: ../../kernel/net/firewall_control.c ../../kerne
 $(BUILD_DIR)/firewall-system.o: ../../kernel/net/firewall_system.c ../../kernel/net/firewall_system.h ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(BUILD_DIR)/capability-ledger.o: ../../kernel/security/capability_ledger.c ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
+$(BUILD_DIR)/capability-ledger.o: ../../kernel/core/capability_ledger.c ../../kernel/core/capability_ledger.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/bav-kernel-broker.o: ../../kernel/security/bav_kernel_broker.c ../../kernel/security/bav_kernel_broker.h ../../kernel/net/firewall_control.h ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
