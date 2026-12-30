@@ -48,6 +48,23 @@ assert(
 )
 
 assert(
+    fabric["provider_decision"](providers, "pe32+", "x86_64", "x86_64", ["GPU_RENDER"], "missing-provider")[0] == "deny",
+    "a missing forced provider never silently falls back to a different provider"
+)
+assert(
+    fabric["provider_extension_decision"](provider, true, true, ["GPU_RENDER"])[0] == "deny",
+    "provider capability requests cannot exceed the host grant"
+)
+assert(
+    fabric["provider_extension_decision"](provider, true, true, ["GPU_RENDER", "AUDIO_OUTPUT"])[0] == "provider-metadata-admitted",
+    "provider capability requests pass when fully granted"
+)
+assert(
+    fabric["provider_force_decision"]("test-provider", 12, false, true)[0] == "approval-required",
+    "forced providers surface the score delta and require approval"
+)
+
+assert(
     fabric["pact_admission"](
         potreby["POTREBY_RESOURCE_PACT"],
         potreby["POTREBY_BEHAVIOR_PACT"],
@@ -166,4 +183,13 @@ assert(size(fabric["provider_loading_contract"]()) == 6, "provider loading remai
 assert(
     fabric["custom_pact_extension_contract"]()[5] == "not-integrated",
     "custom pact evaluator libraries are not executed by policy evaluation"
+)
+
+assert(
+    fabric["stage_status"]("igg-static-verify") == "partial-header-and-graph-structure-only",
+    "the current static verifier does not claim PE import-table or behavior analysis"
+)
+assert(
+    fabric["stage_status"]("reaper-pact-evaluation") == "not-integrated",
+    "embedding an RPR file is not the same as executing it"
 )
