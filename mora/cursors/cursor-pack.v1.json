@@ -1,0 +1,33 @@
+{
+  "schema": "dak.cursor-pack.v1",
+  "id": "dak-signal",
+  "name": "DAK Signal Cursor Pack",
+  "version": "2.0.0",
+  "palette": {"foreground":"#FFFFFF","accent":"#FFD600","outline":"#0D0D0D"},
+  "canvas": {"baseSize":32,"supportedSizes":[24,32,40,48],"renderer":"Qt QPainter","transparent":true},
+  "animation": {"frameCount":12,"intervalMs":120,"states":["busy","progress"]},
+  "states": [
+    {"id":"arrow","label":"Стандартный","qt":"ArrowCursor","hotspot":[4,3]},
+    {"id":"text","label":"Текст","qt":"IBeamCursor","hotspot":[16,16]},
+    {"id":"busy","label":"Загрузка","qt":"BusyCursor","hotspot":[16,16]},
+    {"id":"wait","label":"Ожидание","qt":"WaitCursor","hotspot":[16,16]},
+    {"id":"resize-horizontal","label":"Изменение ширины","qt":"SizeHorCursor","hotspot":[16,16]},
+    {"id":"resize-vertical","label":"Изменение высоты","qt":"SizeVerCursor","hotspot":[16,16]},
+    {"id":"resize-diagonal-nwse","label":"Изменение размера ↘","qt":"SizeFDiagCursor","hotspot":[16,16]},
+    {"id":"resize-diagonal-nesw","label":"Изменение размера ↗","qt":"SizeBDiagCursor","hotspot":[16,16]},
+    {"id":"move","label":"Перемещение","qt":"SizeAllCursor","hotspot":[16,16]},
+    {"id":"grab","label":"Захват","qt":"OpenHandCursor","hotspot":[16,16]},
+    {"id":"precision","label":"Точное позиционирование","qt":"CrossCursor","hotspot":[16,16]},
+    {"id":"forbidden","label":"Недоступно","qt":"ForbiddenCursor","hotspot":[16,16]},
+    {"id":"link","label":"Ссылка / действие","qt":"PointingHandCursor","hotspot":[16,16]},
+    {"id":"help","label":"Справка","qt":"WhatsThisCursor","hotspot":[4,3]},
+    {"id":"select","label":"Выделение / перенос","qt":"DragCopyCursor","hotspot":[16,16]},
+    {"id":"progress","label":"Выполнение","adapter":"DakCursorPack::Kind::Progress","hotspot":[16,16]}
+  ],
+  "integration": {
+    "owner":"Mora native Qt host",
+    "scope":"Mora application windows only",
+    "preferences":{"enabled":"input.cursorPackEnabled","size":"input.cursorSize","animations":"input.cursorAnimations"},
+    "hostOwned":["system cursor outside Mora","native window-frame resize cursors","host-owned system dialogs"]
+  }
+}

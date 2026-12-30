@@ -1636,6 +1636,8 @@ if(DAK_BUILD_NATIVE_MORA)
         if(Qt6_FOUND)
             add_executable(dak_mora_native
                 mora/native/main.cpp
+                mora/native/cursor_pack.cpp
+                mora/native/cursor_pack.h
                 mora/native/reaper_policy.cpp
                 mora/native/reaper_policy.h
                 mora/native/settings_center.cpp
@@ -1691,8 +1693,8 @@ if(DAK_BUILD_NATIVE_MORA)
                 DESTINATION share/duck/mora/native
                 COMPONENT Runtime
             )
-            install(DIRECTORY assets/cursors/nexus/
-                DESTINATION share/dak/cursors/nexus
+            install(FILES mora/cursors/cursor-pack.v1.json
+                DESTINATION share/dak/mora/cursors
                 COMPONENT Runtime
             )
             install(FILES

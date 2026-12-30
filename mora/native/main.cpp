@@ -4,6 +4,8 @@
 #include <QButtonGroup>
 #include <QCloseEvent>
 #include <QColor>
+#include <QCheckBox>
+#include <QPixmap>
 #include <QComboBox>
 #include <QDateTime>
 #include <QFileInfo>
@@ -56,8 +58,7 @@
 #include <QAction>
 #include <QSystemTrayIcon>
 #include "reaper_policy.h"
-#include "settings_center.h"
-#include "cursor_theme.h"
+#include "cursor_pack.h"
 
 #include <algorithm>
 #include <cmath>
@@ -782,7 +783,9 @@ private:
             : app_.maturity.contains("specified") ? "app.maturity.specified" : "app.maturity.local";
         layout->addWidget(localizedLabel(maturityKey, maturityText(app_.maturity), "muted"));
 
-        if (app_.id == "poi") {
+        if (app_.id == "workspace") {
+            buildWorkspaceSettings(layout);
+        } else if (app_.id == "poi") {
             buildNotes(layout);
         } else if (app_.id == "abriganza") {
             buildFiles(layout);
@@ -1014,6 +1017,122 @@ private:
         layout->addStretch(1);
     }
 
+
+    void buildWorkspaceSettings(QVBoxLayout* layout)
+    {
+        layout->addWidget(label("УКАЗАТЕЛЬ И ВВОД", "eyebrow"));
+        layout->addWidget(label("DAK Signal Cursor Pack", "heading"));
+        layout->addWidget(label(
+            "16 геометрических состояний · графитовый контур · белая форма · жёлтый сигнал. "
+            "Настройки сохраняются локально в профиле Mora.", "muted"));
+
+        QSettings settings("Ivan-VHS", "DAK Desktop");
+        auto* controls = panel();
+        auto* controlsLayout = new QVBoxLayout(controls);
+        controlsLayout->setContentsMargins(18, 16, 18, 16);
+        controlsLayout->setSpacing(12);
+
+        auto* sizeRow = new QHBoxLayout;
+        sizeRow->addWidget(label("Размер курсора"));
+        auto* sizeSelector = new QComboBox;
+        sizeSelector->setObjectName("dak-cursor-size");
+        sizeSelector->addItem("24 px · компактный", 24);
+        sizeSelector->addItem("32 px · стандартный", 32);
+        sizeSelector->addItem("40 px · крупный", 40);
+        sizeSelector->addItem("48 px · максимальная видимость", 48);
+        const int sizeIndex = sizeSelector->findData(settings.value("input.cursorSize", 32).toInt());
+        sizeSelector->setCurrentIndex(sizeIndex >= 0 ? sizeIndex : 1);
+        sizeRow->addWidget(sizeSelector, 1);
+        controlsLayout->addLayout(sizeRow);
+
+        auto* enabled = new QCheckBox("Использовать DAK Signal Cursor Pack");
+        enabled->setObjectName("dak-cursor-enabled");
+        enabled->setChecked(settings.value("input.cursorPackEnabled", true).toBool());
+        controlsLayout->addWidget(enabled);
+
+        auto* animations = new QCheckBox("Анимировать индикаторы занятости и выполнения");
+        animations->setObjectName("dak-cursor-animations");
+        animations->setChecked(settings.value("input.cursorAnimations", true).toBool());
+        controlsLayout->addWidget(animations);
+
+        auto* previewRow = new QHBoxLayout;
+        auto* preview = new QLabel;
+        preview->setObjectName("dak-cursor-preview");
+        preview->setMinimumSize(72, 64);
+        preview->setAlignment(Qt::AlignCenter);
+        preview->setStyleSheet(
+            "background:#0D0D0D;border:1px solid #3A3A3A;border-radius:12px;");
+        auto* previewCopy = label(
+            "Живой предпросмотр стандартного указателя. "
+            "Другие состояния назначаются по типу элемента интерфейса.", "muted");
+        previewCopy->setWordWrap(true);
+        previewRow->addWidget(preview, 0, Qt::AlignLeft);
+        previewRow->addWidget(previewCopy, 1);
+        controlsLayout->addLayout(previewRow);
+
+        auto updatePreview = [sizeSelector, enabled, preview]() {
+            if (!enabled->isChecked()) {
+                preview->setPixmap(QPixmap());
+                preview->setText("OS");
+                return;
+            }
+            const QCursor cursor = DakCursorPack::createCursor(
+                DakCursorPack::Kind::Arrow, sizeSelector->currentData().toInt());
+            preview->setText(QString());
+            preview->setPixmap(cursor.pixmap());
+        };
+        QObject::connect(sizeSelector, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                         this, [updatePreview](int) { updatePreview(); });
+        QObject::connect(enabled, &QCheckBox::toggled, this,
+                         [updatePreview](bool) { updatePreview(); });
+        updatePreview();
+
+        auto* footer = new QHBoxLayout;
+        auto* status = label("Пакет действует внутри окон Mora.", "muted");
+        status->setWordWrap(true);
+        auto* apply = actionButton("Применить");
+        apply->setObjectName("dak-cursor-apply");
+        footer->addWidget(status, 1);
+        footer->addWidget(apply);
+        controlsLayout->addLayout(footer);
+        layout->addWidget(controls);
+
+        auto* boundary = panel();
+        auto* boundaryLayout = new QVBoxLayout(boundary);
+        boundaryLayout->setContentsMargins(16, 12, 16, 12);
+        boundaryLayout->addWidget(label("ГРАНИЦА ИНТЕГРАЦИИ", "eyebrow"));
+        auto* boundaryText = label(
+            "Курсоры применяются к нативным окнам Mora. Рамки изменения размера, "
+            "системные диалоги и указатель за пределами Mora остаются под управлением "
+            "Windows или Linux; это не подмена глобального курсора хостовой системы.", "muted");
+        boundaryText->setWordWrap(true);
+        boundaryLayout->addWidget(boundaryText);
+        layout->addWidget(boundary);
+        layout->addStretch(1);
+
+        QObject::connect(apply, &QPushButton::clicked, this,
+            [sizeSelector, enabled, animations, status]() {
+                QSettings local("Ivan-VHS", "DAK Desktop");
+                const int size = sizeSelector->currentData().toInt();
+                const bool packEnabled = enabled->isChecked();
+                const bool motionEnabled = animations->isChecked();
+                local.setValue("input.cursorSize", size);
+                local.setValue("input.cursorPackEnabled", packEnabled);
+                local.setValue("input.cursorAnimations", motionEnabled);
+                local.sync();
+                if (local.status() != QSettings::NoError) {
+                    status->setText("Не удалось сохранить настройки курсора.");
+                    return;
+                }
+                DakCursorPack::applyToApplication(qApp, size, packEnabled, motionEnabled);
+                status->setText(packEnabled
+                    ? QString("Применено: DAK Signal · %1 px · анимация %2.")
+                        .arg(size).arg(motionEnabled ? "включена" : "выключена")
+                    : QString("Системный курсор восстановлен · %1 px сохранён для пакета.")
+                        .arg(size));
+            });
+    }
+
     void buildCataloguePanel(QVBoxLayout* layout)
     {
         if (EcosystemWorkbenchLauncher::supports(app_.id)) {
@@ -1052,8 +1171,14 @@ public:
         settings.remove("shell/visual-profile");
         settings.setValue("shell/appearance", QStringLiteral("signal-modern"));
         loadCatalogue();
-        loadNativeLocaleCatalog();
-        loadLocaleRegistry();
+        buildInterface();
+        const int cursorSize = settings.value("input.cursorSize", 32).toInt();
+        const bool cursorPackEnabled = settings.value("input.cursorPackEnabled", true).toBool();
+        const bool cursorAnimations = settings.value("input.cursorAnimations", true).toBool();
+        DakCursorPack::applyToApplication(
+            qApp, cursorSize, cursorPackEnabled, cursorAnimations);
+        setupSystemTray();
+        statusBar()->showMessage("Нативное окно Qt · управление окнами выполняет Windows/Linux", 6000);
 
         QSettings settings("Ivan-VHS", "DAK Desktop");
         const QString savedLocale = settings.value("locale/tag").toString();
@@ -1093,6 +1218,10 @@ public:
         if (!kThemeTokensLoaded || kBrand != QColor("#FFD84D")
             || kPage != QColor("#080A0C") || kUiFontFamily.isEmpty()) {
             return fail("The unified Signal Modern theme could not be loaded from mora/theme.json.");
+        }
+        QString cursorFailure;
+        if (!DakCursorPack::selfTest(&cursorFailure)) {
+            return fail("DAK cursor pack self-test failed: " + cursorFailure);
         }
         if (findChild<QComboBox*>(QStringLiteral("mora-profile-selector"))) {
             return fail("The obsolete multi-profile selector is still present.");
@@ -1997,7 +2126,13 @@ private:
             return;
         }
 
-        auto* window = new AppWindow(app, nativeLocaleCatalogs_, currentLocaleTag_, this);
+        auto* window = new AppWindow(app, &policy_, this);
+        QSettings cursorSettings("Ivan-VHS", "DAK Desktop");
+        DakCursorPack::applyToWidget(
+            window,
+            cursorSettings.value("input.cursorSize", 32).toInt(),
+            cursorSettings.value("input.cursorPackEnabled", true).toBool(),
+            cursorSettings.value("input.cursorAnimations", true).toBool());
         windows_.insert(id, window);
         // QPointer tracks window lifetime without a callback into DAKDesktopWindow during base-class teardown.
 
