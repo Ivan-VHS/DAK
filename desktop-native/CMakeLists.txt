@@ -44,10 +44,20 @@ add_library(dak-desktop-core STATIC
     ../foundation/mora_visual_profile.c
     ../foundation/mora_visual_profile.h
 )
-target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
+target_link_libraries(dak-desktop-core PUBLIC
+    Qt6::Core
+    Qt6::Gui
+    reaper-dabi64-host-abi
+    dak_continuum_state
+    dak_ventusample_adapter
+    dak_mobile_policy
+    dak_anthem_core
+    dak_anthem_runtime
+    dak_anthem_bus
+)
 target_include_directories(dak-desktop-core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-os/native/include"
 )
 if(WIN32)
     target_link_libraries(dak-desktop-core PUBLIC
@@ -298,9 +308,6 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
 endif()
 
 install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)
-if(TARGET dak-browser)
-    install(TARGETS dak-browser RUNTIME DESTINATION release/bin)
-endif()
 
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.

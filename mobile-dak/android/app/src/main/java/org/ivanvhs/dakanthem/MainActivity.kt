@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 
 private val Graphite = Color(0xFF050505)
-private val Panel = Color(0xFF141414)
-private val Signal = Color(0xFFD7FF00)
-private val Amber = Color(0xFFD7FF00)
-private val Muted = Color(0xFFA0A0A0)
+private val Panel = Color(0xFF101010)
+private val Signal = Color(0xFFFFD700)
+private val Amber = Color(0xFFFFE6A3)
+private val Muted = Color(0xFFA6A6A6)
 
 private data class Module(val title: String, val status: String, val detail: String, val url: String? = null)
 private val modules = listOf(

@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/dak-phone-profile.v1.schema.json",
+  "title": "DAK Phone Device Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profileId",
+    "supportLevel",
+    "status",
+    "identity",
+    "platform",
+    "hardware",
+    "boot",
+    "kernel",
+    "drivers",
+    "validation"
+  ],
+  "properties": {
+    "schema": { "const": "dak.phone-profile.v1" },
+    "profileId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+    },
+    "supportLevel": { "enum": ["P0", "P1", "P2", "P3"] },
+    "status": {
+      "enum": ["research", "bringup", "booting", "basic", "daily", "maintained", "blocked"]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manufacturer", "marketingName", "model", "codename"],
+      "properties": {
+        "manufacturer": { "type": "string", "minLength": 1 },
+        "marketingName": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "codename": { "type": "string", "minLength": 1 },
+        "hardwareRevision": { "type": ["string", "null"] }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "cpuArchitecture", "abis", "androidLaunchApi"],
+      "properties": {
+        "family": { "enum": ["android", "ios-companion", "other-companion"] },
+        "cpuArchitecture": { "enum": ["arm64", "arm32", "x86_64", "x86", "other", "unknown"] },
+        "abis": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "androidLaunchApi": { "type": ["integer", "null"], "minimum": 1 },
+        "trebleCompliant": { "type": ["boolean", "null"] },
+        "vintfVersion": { "type": ["string", "null"] }
+      }
+    },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["socVendor", "socModel", "gpu", "display", "modem"],
+      "properties": {
+        "socVendor": { "type": "string", "minLength": 1 },
+        "socModel": { "type": "string", "minLength": 1 },
+        "boardRevision": { "type": ["string", "null"] },
+        "gpu": { "type": "string", "minLength": 1 },
+        "display": { "type": "string", "minLength": 1 },
+        "touchController": { "type": ["string", "null"] },
+        "modem": { "type": "string", "minLength": 1 },
+        "vendorArtifactProvenance": { "type": "string", "minLength": 1 }
+      }
+    },
+    "boot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bootloaderFamily", "unlockable", "verifiedBoot", "recoveryPath"],
+      "properties": {
+        "bootloaderFamily": { "type": "string", "minLength": 1 },
+        "unlockable": { "type": ["boolean", "null"] },
+        "verifiedBoot": { "enum": ["avb", "other", "unknown"] },
+        "partitionMapRevision": { "type": ["string", "null"] },
+        "recoveryPath": { "type": "string", "minLength": 1 },
+        "rollbackTested": { "type": "boolean" }
+      }
+    },
+    "kernel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "version", "source", "gkiKmi"],
+      "properties": {
+        "family": { "enum": ["gki", "ack", "vendor", "mainline", "ios-host", "unknown"] },
+        "version": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "gkiKmi": { "type": ["string", "null"] },
+        "deviceTreeRevision": { "type": ["string", "null"] }
+      }
+    },
+    "drivers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "display",
+        "touch",
+        "wifi",
+        "bluetooth",
+        "cellular",
+        "gnss",
+        "camera",
+        "audio",
+        "sensors",
+        "power",
+        "usb"
+      ],
+      "properties": {
+        "display": { "$ref": "#/$defs/feature" },
+        "touch": { "$ref": "#/$defs/feature" },
+        "wifi": { "$ref": "#/$defs/feature" },
+        "bluetooth": { "$ref": "#/$defs/feature" },
+        "cellular": { "$ref": "#/$defs/feature" },
+        "gnss": { "$ref": "#/$defs/feature" },
+        "camera": { "$ref": "#/$defs/feature" },
+        "audio": { "$ref": "#/$defs/feature" },
+        "sensors": { "$ref": "#/$defs/feature" },
+        "power": { "$ref": "#/$defs/feature" },
+        "usb": { "$ref": "#/$defs/feature" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceRevision", "buildManifest", "evidence", "knownLimitations"],
+      "properties": {
+        "sourceRevision": { "type": "string", "minLength": 7 },
+        "buildManifest": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "result", "reference"],
+            "properties": {
+              "kind": {
+                "enum": ["build", "boot", "recovery", "cts", "vts", "hardware", "security", "battery", "thermal", "ota"]
+              },
+              "result": { "enum": ["pass", "fail", "partial", "not-run"] },
+              "reference": { "type": "string", "minLength": 1 },
+              "testedAt": { "type": ["string", "null"], "format": "date-time" }
+            }
+          }
+        },
+        "knownLimitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence"],
+      "properties": {
+        "status": { "enum": ["unknown", "not-supported", "partial", "working", "verified"] },
+        "evidence": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

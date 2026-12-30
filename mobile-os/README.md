@@ -12,6 +12,8 @@ DAK ANTHEM is the canonical mobile OS product in the DAK repository. The `mobile
 
 The existing `mobile-dak/` tree contains the DAK ANTHEM touch-first shell, user-facing mobile experience and Android companion/application surface. It is integrated as the mobile interaction layer of the same DAK ANTHEM product; it does not replace or claim to be the native kernel/firmware.
 
+**Cross-platform ownership:** `mobile-os/native/` is the canonical portable C11 system core. It is compiled into the native Qt desktop and Android/JNI frontends through `mobile-dak/native/`; it is not a second mobile-only kernel. The x86-64 PC boot/kernel and ARM64 phone platform adapters remain separate hardware profiles of the same DAK product. See [Unified Desktop and Mobile Platform v1](../docs/UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md).
+
 DAK ANTHEM owns:
 - the mobile product architecture, service contracts, native implementation and integration policy;
 - device-port definitions and build manifests;

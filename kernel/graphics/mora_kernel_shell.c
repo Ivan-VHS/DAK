@@ -3,17 +3,17 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define COLOR_CANVAS       UINT32_C(0xfff2eee6)
-#define COLOR_PAPER        UINT32_C(0xfffaf7f1)
-#define COLOR_LINEN        UINT32_C(0xffe8dfd2)
-#define COLOR_SAND         UINT32_C(0xffd8c8b5)
-#define COLOR_ESPRESSO     UINT32_C(0xff2d211b)
-#define COLOR_COCOA        UINT32_C(0xff5c4539)
-#define COLOR_CLAY         UINT32_C(0xffa65e4c)
-#define COLOR_BURGUNDY     UINT32_C(0xff713d3b)
-#define COLOR_CHAMPAGNE    UINT32_C(0xffd2b17b)
-#define COLOR_INK          UINT32_C(0xff382b24)
-#define COLOR_MUTED        UINT32_C(0xff806d60)
+#define COLOR_CANVAS       UINT32_C(0xff050505)
+#define COLOR_PAPER        UINT32_C(0xff101010)
+#define COLOR_LINEN        UINT32_C(0xff171717)
+#define COLOR_SAND         UINT32_C(0xff343434)
+#define COLOR_ESPRESSO     UINT32_C(0xff050505)
+#define COLOR_COCOA        UINT32_C(0xffe5e5e5)
+#define COLOR_CLAY         UINT32_C(0xffffd700)
+#define COLOR_BURGUNDY     UINT32_C(0xff2b2200)
+#define COLOR_CHAMPAGNE    UINT32_C(0xffffe6a3)
+#define COLOR_INK          UINT32_C(0xffffffff)
+#define COLOR_MUTED        UINT32_C(0xffa6a6a6)
 
 static const uint8_t alphabet[26][7] = {
     {14,17,17,31,17,17,17}, {30,17,17,30,17,17,30},

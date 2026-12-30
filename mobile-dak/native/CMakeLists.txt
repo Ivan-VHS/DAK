@@ -13,6 +13,16 @@ set(VENTU_BUILD_TESTS OFF)
 get_filename_component(DAK_REPOSITORY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 set(PYTYLIKI_SOURCE_DIR "${DAK_REPOSITORY_ROOT}/projects/pytyliki/src")
 
+# The shared OS policy/runtime/IPC core is the single source used by both
+# the desktop-native and Android-native frontends.
+set(DAK_MOBILE_POLICY_BUILD_TESTS OFF CACHE BOOL
+    "Run shared OS core tests from the dedicated mobile-os/native build" FORCE
+)
+add_subdirectory(
+    "${DAK_REPOSITORY_ROOT}/mobile-os/native"
+    "${CMAKE_CURRENT_BINARY_DIR}/mobile-system-core"
+)
+
 add_library(dak_pytyliki_processor STATIC
     "${PYTYLIKI_SOURCE_DIR}/core.c"
     "${PYTYLIKI_SOURCE_DIR}/processor.c"
@@ -60,7 +70,6 @@ foreach(_ventu_target IN ITEMS
     endif()
 endforeach()
 
-
 add_library(dak_continuum_state STATIC
     src/continuum_state.c
     src/repository_adapters.c
@@ -73,7 +82,14 @@ target_include_directories(dak_continuum_state
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 target_link_libraries(dak_continuum_state
-    PUBLIC dak_pytyliki_processor dak_kaskad_k3 reaper_ffi
+    PUBLIC
+        dak_pytyliki_processor
+        dak_kaskad_k3
+        reaper_ffi
+        dak_mobile_policy
+        dak_anthem_core
+        dak_anthem_runtime
+        dak_anthem_bus
 )
 target_include_directories(dak_continuum_state
     PRIVATE "${DAK_REPOSITORY_ROOT}/projects/reaper/include"

@@ -1,6 +1,9 @@
 # DAK documentation
 
-- [Duck buddy allocator v1](DUCK_BUDDY_ALLOCATOR_V1.md) — bitmap buddy pool contract, host-test boundary and Stage 1 integration gates.
+- [Unified Desktop and Mobile Platform v1](UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md) — one DAK product across x86-64 PCs and ARM64 phones, shared C11 core, platform boundaries and release gates.
+- [Universal Phone Compatibility v1](UNIFIED_PHONE_COMPATIBILITY_V1.md) — multi-vendor phone coverage tiers, Android GSI/GKI eligibility, iPhone companion limits and per-model release evidence.
+- [Phone device profile registry](../mobile-os/device-profiles/README.md) — exact model/codename/SoC inventory and port verification rules.
+- [ADR-0004 — One DAK product across desktop and phone](adr/0004-unified-desktop-mobile-platform.md) — accepted source-ownership and platform-profile decision.
 
 - [Duck DABI64 Ring 3 bootstrap v1](DUCK_DABI64_RING3_BOOTSTRAP_V1.md) — active Limine process path, DPL3 syscall gate, bounded ELF loader and first `duck-init` smoke process.
 - [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md) — exact Boot → Kernel → DABI64 → Ring 3 → Mora → system-app gates and current host/native maturity boundaries.

@@ -23,7 +23,7 @@ DAK brings the low-level system foundation and the user-facing desktop into one 
 - Mora: the shared desktop shell and application entry point.
 - Application and platform projects maintained inside the OS repository.
 
-**DAK is the desktop operating-system project; DAK ANTHEM is its separate smartphone operating-system product.**
+**One DAK operating-system product with desktop and phone platform profiles, a shared native system core and the Mora experience.**
 
 **Duck is an experimental x86_64 operating-system foundation with separate desktop and mobile shells.**
 
@@ -59,24 +59,42 @@ The currently published release entry is `preview-2026-12-04` and has no attache
 
 ## Canonical product identity
 
-The operating system's only product name is **Duck**. See [Duck Product Identity v2](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers.
+The operating system's only product name is **DAK**. See [DAK Product Identity v1](docs/DAK_PRODUCT_IDENTITY_V1.md) for the boot identity contract and staged migration of legacy technical identifiers. The cross-platform hardware profiles and shared-core ownership are defined in [Unified Desktop and Mobile Platform v1](docs/UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md).
 
-## Architecture
+## One OS, multiple hardware profiles
+
+The desktop and phone builds share one DAK product identity, canonical C11 system core, capability contracts, application catalogue and Mora interaction model. Their boot and hardware adapters are platform-specific.
 
 ~~~text
-                        Duck
-                         |
-          +--------------+---------------+
-          |              |               |
-          v              v               v
-     x86_64 boot     native contracts   host surfaces
-          |              |            /      |      \\
-          v              v           v       v       v
-      early kernel   tested C APIs  Mora   browser   mobile PWA
-                                      desktop shell
+                         DAK
+                          |
+             +------------+-------------+
+             |                          |
+             v                          v
+        PC profile                  Phone profile
+        x86-64                       ARM64
+        boot/ + kernel/              AOSP + Linux GKI
+             |                          |
+             v                          v
+        PC kernel path              Android platform
+        Stage 1 verified             device port pending
+             |                          |
+             v                          v
+        Qt Mora adapter              Compose / JNI
+             |                          |
+             +-------------+------------+
+                           |
+                           v
+                 mobile-os/native
+               shared C11 policy/runtime
+                capability + AnthemBus
+                           |
+                           v
+                shared app/session rules
+                  and Mora design system
 ~~~
 
-The two products share selected contracts and ecosystem applications, but use separate kernels, device interfaces and release evidence. The DAK native desktop must be launched by its kernel; the DAK ANTHEM mobile image must boot on a qualified phone. Host Qt, browser PWA and Android companion surfaces are development surfaces, not proof of either native OS session.
+The active PC image still stops before native userland; the phone target still needs a reference device and a qualified DAK platform image. The Qt shell and Android APK are host/platform applications, not proof of a completed kernel session or phone ROM. See [Unified Desktop and Mobile Platform v1](docs/UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md) and [ADR-0004](docs/adr/0004-unified-desktop-mobile-platform.md).
 
 ## Run the browser desktop
 
