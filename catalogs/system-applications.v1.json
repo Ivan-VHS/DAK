@@ -61,9 +61,9 @@
     },
     {
       "id": "web-browser",
-      "name": "Glassinecracks",
+      "name": "Web Browser",
       "category": "network",
-      "role": "Нативный браузер с вкладками, локальными закладками, поиском и страницами HTTP(S) в отдельном сетевом профиле; доступ к host-шинам не предоставляется напрямую.",
+      "role": "Браузер страниц HTTP(S) с вкладками, закладками, поиском и изолированным сетевым профилем.",
       "capabilities": [
         "isolated_tabs",
         "local_documentation",
@@ -227,27 +227,27 @@
     },
     {
       "id": "clocks-timers",
-      "name": "Часы и таймеры",
+      "name": "Glassinecracks",
       "category": "system",
-      "role": "Системное время, таймеры прогрева и охлаждения, секундомер и временные интервалы телеметрии.",
+      "role": "Локальные будильники с разовыми сигналами, повтором по дням недели, snooze, звуковым сигналом и системным треем.",
       "capabilities": [
-        "status_clock",
-        "countdown_timers",
-        "stopwatch",
-        "cooldown_timers",
-        "telemetry_interval_presets"
+        "multiple_alarms",
+        "one_shot_schedules",
+        "weekday_recurrence",
+        "snooze_and_dismiss",
+        "local_audio_alert",
+        "tray_residency"
       ],
       "system_apis": [
         "os.clock.v1",
-        "os.notifications.v1",
-        "os.telemetry.v1"
+        "os.notifications.v1"
       ],
       "permissions": [
         "clock.read",
-        "notifications.create",
-        "telemetry.read"
+        "alarms.manage",
+        "notifications.schedule"
       ],
-      "maturity_status": "specified"
+      "maturity_status": "native_qt_alarm_clock_prototype"
     },
     {
       "id": "os-calc",
