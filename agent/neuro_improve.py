@@ -260,18 +260,19 @@ def collect_sources(root: Path, base_sha: str, gate: NativeGate) -> tuple[list[d
 
 def validate_endpoint(endpoint: str) -> str:
     if not isinstance(endpoint, str) or not endpoint or len(endpoint) > 2048:
-        raise RuntimeError("provider endpoint must be a non-empty URL of at most 2048 characters")
+        raise RuntimeError("local model endpoint must be a non-empty URL of at most 2048 characters")
     parsed = urllib.parse.urlsplit(endpoint)
-    if parsed.scheme not in {"https", "http"} or not parsed.hostname or parsed.username or parsed.password:
-        raise RuntimeError("provider endpoint must be an HTTP(S) URL without embedded credentials")
-    if parsed.fragment or parsed.query:
-        raise RuntimeError("provider endpoint must not contain a query string or URL fragment")
+    if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "::1"}:
+        raise RuntimeError("DAK Neuro Improve accepts numeric loopback HTTP endpoints only")
+    if parsed.username or parsed.password or parsed.fragment or parsed.query:
+        raise RuntimeError("local model endpoint must not contain credentials, query parameters or fragments")
+    if parsed.path.rstrip("/") != "/v1/chat/completions":
+        raise RuntimeError("local model endpoint must end in /v1/chat/completions")
     try:
-        parsed.port
+        if parsed.port is not None and not 1 <= parsed.port <= 65535:
+            raise RuntimeError("local model endpoint port is outside 1..65535")
     except ValueError as exc:
-        raise RuntimeError("provider endpoint contains an invalid port") from exc
-    if parsed.scheme == "http" and parsed.hostname.lower() not in {"localhost", "127.0.0.1", "::1"}:
-        raise RuntimeError("plain HTTP is allowed only for a local model endpoint")
+        raise RuntimeError("local model endpoint contains an invalid port") from exc
     return endpoint
 
 
@@ -282,10 +283,10 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def call_model(files: list[dict[str, Any]], *, endpoint: str, model: str, api_key: str, repository: str, base_sha: str) -> dict[str, Any]:
+def call_model(files: list[dict[str, Any]], *, endpoint: str, model: str, repository: str, base_sha: str) -> dict[str, Any]:
     endpoint = validate_endpoint(endpoint)
-    if not model.strip() or not api_key.strip():
-        raise RuntimeError("DAK_NEURO_MODEL and DAK_NEURO_API_KEY must be configured")
+    if not model.strip():
+        raise RuntimeError("DAK_NEURO_MODEL must identify a model registered in the local DAK catalog")
 
     system_prompt = (
         "You are the read-only code improvement reviewer for the DAK operating-system repository. "
@@ -324,7 +325,7 @@ def call_model(files: list[dict[str, Any]], *, endpoint: str, model: str, api_ke
     request = urllib.request.Request(
         endpoint,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
+        headers={"Content-Type": "application/json"},
         method="POST",
     )
     try:
@@ -511,16 +512,15 @@ def command_propose(args: argparse.Namespace) -> int:
             "patch_requires_explicit_confirmation": True,
         }
     else:
-        endpoint = args.endpoint or os.environ.get("DAK_NEURO_ENDPOINT", "")
+        endpoint = args.endpoint or os.environ.get(
+            "DAK_NEURO_ENDPOINT",
+            "http://127.0.0.1:8765/v1/chat/completions",
+        )
         model = args.model or os.environ.get("DAK_NEURO_MODEL", "")
-        api_key = args.api_key or os.environ.get("DAK_NEURO_API_KEY", "")
-        if not endpoint:
-            raise RuntimeError("DAK_NEURO_ENDPOINT is not configured")
         result = call_model(
             sources,
             endpoint=endpoint,
             model=model,
-            api_key=api_key,
             repository=repository_name(root),
             base_sha=base_sha,
         )
@@ -596,9 +596,8 @@ def make_parser() -> argparse.ArgumentParser:
     propose.add_argument("--tool-root", default=None, help="checkout containing the trusted C policy build")
     propose.add_argument("--base-ref", required=True, help="base commit or ref for three-dot diff")
     propose.add_argument("--output", default="neuro-proposal.json", help="proposal JSON output path")
-    propose.add_argument("--endpoint", default=None, help="Chat Completions endpoint URL")
-    propose.add_argument("--model", default=None, help="provider model identifier")
-    propose.add_argument("--api-key", default=None, help="provider key; prefer DAK_NEURO_API_KEY environment variable")
+    propose.add_argument("--endpoint", default=None, help="numeric loopback DAK host endpoint; defaults to 127.0.0.1:8765")
+    propose.add_argument("--model", default=None, help="model id registered in the local DAK model catalog")
     propose.add_argument("--gate-library", default=None, help="path to dak_neuro_policy shared library")
     propose.set_defaults(handler=command_propose)
 
