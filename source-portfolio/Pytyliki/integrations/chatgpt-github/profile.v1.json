@@ -1,5 +1,5 @@
 {
-  "schema": "vhs.chatgpt-github-profile.v1",
+  "schema": "vhs.agent-github-profile.v1",
   "repository": "Ivan-VHS/Pytyliki",
   "domain": "native_hardware_compute_and_processor_services",
   "language": "Reaper",
