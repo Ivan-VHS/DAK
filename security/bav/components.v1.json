@@ -235,7 +235,7 @@
         "kernel/net/firewall_control.c",
         "kernel/net/firewall_system.c",
         "kernel/net/udp_sockets.c",
-        "kernel/security/capability_ledger.c",
+        "kernel/core/capability_ledger.c",
         "native/kernel/Makefile",
         "native/kernel/src/kernel.c"
       ],
@@ -263,7 +263,7 @@
         "kernel/security/bav_kernel_broker.h",
         "kernel/net/firewall_system.c",
         "kernel/net/firewall_control.c",
-        "kernel/security/capability_ledger.c",
+        "kernel/core/capability_ledger.c",
         "native/kernel/src/kernel.c"
       ],
       "scope": "Kernel-internal process-scoped firewall control broker. Raw Capability Ledger handles remain kernel-private; the opaque broker handle is bound to the authenticated process ID and generation.",
