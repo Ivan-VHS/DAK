@@ -405,7 +405,7 @@ public:
     explicit BrowserWindow(const QUrl &initialUrl = QUrl(), QWidget *parent = nullptr)
         : QMainWindow(parent)
     {
-        setWindowTitle(QStringLiteral("Mora Browser"));
+        setWindowTitle(QStringLiteral("DAK Browser"));
         setMinimumSize(900, 600);
         resize(1440, 900);
         setStyleSheet(QStringLiteral(
@@ -448,7 +448,7 @@ public:
         buildInterface();
         buildProfile();
         createTab(initialUrl, false, false);
-        statusBar()->showMessage(QStringLiteral("MORA WEB  ·  Защищённая навигация  ·  Данные профиля хранятся локально"));
+        statusBar()->showMessage(QStringLiteral("DAK WEB  ·  Локальный профиль  ·  Приватные вкладки  ·  HTTP(S)"));
     }
 
 private:
@@ -656,8 +656,8 @@ private:
                     : title.left(36);
                 tabs_->setTabText(index, (tab->isPrivate() ? QStringLiteral("◌ ") : QString()) + tabTitle);
             }
-            if (currentTab() == tab) setWindowTitle((title.isEmpty() ? QStringLiteral("Mora Browser") : title)
-                + QStringLiteral(" · Mora Browser"));
+            if (currentTab() == tab) setWindowTitle((title.isEmpty() ? QStringLiteral("DAK Browser") : title)
+                + QStringLiteral(" · DAK Browser"));
         });
         connect(tab->view(), &QWebEngineView::urlChanged, this, [this, tab](const QUrl &changed) {
             if (!changed.host().endsWith(QStringLiteral(".duck.local")))
@@ -679,7 +679,7 @@ private:
                 if (!ok) statusBar()->showMessage(QStringLiteral("Страница не загрузилась. Проверьте сеть или адрес."), 5000);
                 else statusBar()->showMessage(tab->isPrivate()
                     ? QStringLiteral("Приватная вкладка · история и cookies не сохраняются на диск")
-                    : QStringLiteral("Готово · Mora Browser"), 3500);
+                    : QStringLiteral("Готово · DAK Browser"), 3500);
             }
             if (ok && !tab->isPrivate() && !tab->isStartPage())
                 recordHistory(tab);
@@ -718,8 +718,8 @@ private:
         if (!tab)
             return;
         address_->setText(tab->isStartPage() ? QString() : tab->view()->url().toDisplayString());
-        setWindowTitle(tab->isTube() ? QStringLiteral("Tube · Mora Browser")
-            : QStringLiteral("Mora Browser"));
+        setWindowTitle(tab->isTube() ? QStringLiteral("Tube · DAK Browser")
+            : QStringLiteral("DAK Browser"));
         tab->view()->setFocus(Qt::OtherFocusReason);
     }
 
