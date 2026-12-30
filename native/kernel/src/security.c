@@ -19,3 +19,12 @@ duckos_security_status duckos_kernel_security_submit(
     }
     return duckos_security_ingest(&security_engine, event, evaluation);
 }
+
+uint64_t duckos_kernel_security_event_count(void)
+{
+    return security_initialized != 0 ? (uint64_t)security_engine.count : 0u;
+}
+int duckos_kernel_security_is_ready(void)
+{
+    return security_initialized;
+}

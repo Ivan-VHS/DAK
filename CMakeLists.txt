@@ -144,37 +144,26 @@ set_target_properties(dak_service_recovery PROPERTIES
     C_EXTENSIONS OFF
 )
 
-# DAK Semantic Domains Runtime v2: bounded programmer-symbol dispatch and typed operation plans.
-add_library(dak_semantic_runtime STATIC
-    src/semantic_runtime.c
-    include/dak/semantic/runtime.h
-    catalogs/semantic-runtime.v2.json
+# Host-testable C11 admission boundary for the Reaper system-program catalog.
+add_library(dak_system_program_policy STATIC
+    src/system_program_policy.c
+    include/dak/system/program_policy.h
 )
-target_include_directories(dak_semantic_runtime PUBLIC
+target_include_directories(dak_system_program_policy PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
-set_target_properties(dak_semantic_runtime PROPERTIES
+set_target_properties(dak_system_program_policy PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_semantic_runtime PRIVATE /W4 /sdl)
+    target_compile_options(dak_system_program_policy PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_semantic_runtime PRIVATE
+    target_compile_options(dak_system_program_policy PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
     )
 endif()
-install(TARGETS dak_semantic_runtime ARCHIVE DESTINATION lib)
-install(FILES include/dak/semantic/runtime.h DESTINATION include/dak/semantic)
-install(FILES catalogs/semantic-runtime.v2.json DESTINATION share/dak/catalogs)
-install(FILES
-    applications/semantic_runtime/semantic.rpr
-    applications/semantic_runtime/main.rpr
-    applications/semantic_runtime/smoke.rpr
-    applications/semantic_runtime/manifest.v2.json
-    DESTINATION share/dak/reaper/semantic_runtime
-)
 
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
@@ -859,6 +848,22 @@ if(BUILD_TESTING)
         target_link_options(dak_gpu_service_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-gpu-service-capability-contracts COMMAND dak_gpu_service_tests)
+
+    add_executable(dak_system_program_policy_tests tests/test_system_program_policy.c)
+    target_link_libraries(dak_system_program_policy_tests PRIVATE dak_system_program_policy)
+    set_target_properties(dak_system_program_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_system_program_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_system_program_policy_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-system-program-policy-v1 COMMAND dak_system_program_policy_tests)
 
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)

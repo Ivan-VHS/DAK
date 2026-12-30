@@ -55,6 +55,21 @@ jobs:
       - name: Test native security policy engine
         run: clang -std=c11 -Wall -Wextra -Werror -Ifoundation foundation/security.c native/tests/test_security_foundation.c -o /tmp/duckos-security-test && /tmp/duckos-security-test
 
+  native-system-services:
+    name: Native 563-service dispatcher contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure native host-testable C11 services
+        run: cmake -S native -B build/native-system-services -G Ninja -DBUILD_TESTING=ON
+      - name: Build the native system service test target
+        run: cmake --build build/native-system-services --target duckos_system_services_tests --parallel 2
+      - name: Execute native service tests
+        run: ctest --test-dir build/native-system-services --output-on-failure -R duckos-native-system-services-563
+
   wayland-egl-shell:
     runs-on: ubuntu-latest
     steps:

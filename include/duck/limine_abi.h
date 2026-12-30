@@ -142,6 +142,10 @@ struct limine_module_request {
     uint64_t internal_module_count;
     void **internal_modules;
 };
+#define LIMINE_RSDP_REQUEST_ID { LIMINE_COMMON_MAGIC, UINT64_C(0xc5e77b6b397e7b43), UINT64_C(0x27637845accdcf3c) }
+struct limine_rsdp_response { uint64_t revision; void *address; };
+struct limine_rsdp_request { uint64_t id[4]; uint64_t revision; struct limine_rsdp_response *response; };
+
 struct limine_executable_address_response { uint64_t revision; uint64_t physical_base; uint64_t virtual_base; };
 struct limine_executable_address_request { uint64_t id[4]; uint64_t revision; struct limine_executable_address_response *response; };
 
@@ -158,6 +162,7 @@ DUCK_ABI_STATIC_ASSERT(sizeof(struct limine_framebuffer) == 88u, "framebuffer AB
 DUCK_ABI_STATIC_ASSERT(sizeof(struct limine_framebuffer_request) == 48u, "framebuffer request ABI size");
 DUCK_ABI_STATIC_ASSERT(sizeof(struct limine_memmap_entry) == 24u, "memory-map entry ABI size");
 DUCK_ABI_STATIC_ASSERT(sizeof(struct limine_memmap_request) == 48u, "memory-map request ABI size");
+DUCK_ABI_STATIC_ASSERT(sizeof(struct limine_rsdp_request) == 48u, "RSDP request ABI size");
 DUCK_ABI_STATIC_ASSERT(sizeof(struct limine_module_request) == 64u, "module request ABI size");
 DUCK_ABI_STATIC_ASSERT(sizeof(struct limine_executable_address_request) == 48u, "image-address request ABI size");
 DUCK_ABI_STATIC_ASSERT(offsetof(struct limine_framebuffer, width) == 8u, "framebuffer width offset");

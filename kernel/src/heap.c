@@ -19,7 +19,31 @@ typedef struct {
     uint32_t magic;
     uint16_t class_index;
     uint16_t reserved;
+    uint64_t requested_size;
 } DuckOsAllocHeader;
+
+static DuckOsHeapStats heap_stats;
+
+static void heap_account_alloc(uint64_t bytes) {
+    if (UINT64_MAX - heap_stats.allocated_bytes < bytes ||
+        heap_stats.allocations == UINT64_MAX ||
+        heap_stats.total_allocations == UINT64_MAX) return;
+    ++heap_stats.allocations;
+    ++heap_stats.total_allocations;
+    heap_stats.allocated_bytes += bytes;
+    if (heap_stats.allocated_bytes > heap_stats.peak_allocated_bytes)
+        heap_stats.peak_allocated_bytes = heap_stats.allocated_bytes;
+}
+
+static void heap_account_free(uint64_t bytes) {
+    if (heap_stats.allocations != 0u) --heap_stats.allocations;
+    if (bytes <= heap_stats.allocated_bytes) heap_stats.allocated_bytes -= bytes;
+    else heap_stats.allocated_bytes = 0u;
+}
+
+DuckOsHeapStats duckos_heap_stats(void) {
+    return heap_stats;
+}
 
 struct DuckOsSlab {
     DuckOsSlab *next;
@@ -95,6 +119,8 @@ void *duckos_kmalloc(size_t size) {
         header->magic = SLAB_MAGIC;
         header->class_index = class_index;
         header->reserved = 0u;
+        header->requested_size = (uint64_t)size;
+        heap_account_alloc((uint64_t)size);
         duckos_irq_restore(irq_flags);
         return (uint8_t *)header + sizeof *header;
     }
@@ -117,6 +143,8 @@ void *duckos_kmalloc(size_t size) {
     header->magic = LARGE_MAGIC;
     header->class_index = UINT16_MAX;
     header->reserved = 0u;
+    header->requested_size = (uint64_t)size;
+    heap_account_alloc((uint64_t)size);
     duckos_irq_restore(irq_flags);
     return (uint8_t *)header + sizeof *header;
 }
@@ -130,6 +158,7 @@ void duckos_kfree(void *pointer) {
         uint64_t pages = header->owner;
         if (pages == 0u || pages > UINT32_MAX) return;
         uint64_t irq_flags = duckos_irq_save();
+        heap_account_free(header->requested_size);
         header->magic = 0u;
         duckos_free_pages(header, pages);
         duckos_irq_restore(irq_flags);
@@ -146,6 +175,7 @@ void duckos_kfree(void *pointer) {
         duckos_irq_restore(irq_flags);
         return;
     }
+    heap_account_free(header->requested_size);
     header->magic = 0u;
     DuckOsFreeBlock *block = (DuckOsFreeBlock *)header;
     block->next = slab->free_list;

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ivan-vhs.github.io/DAK/schemas/dak.system-programs-563.v1.schema.json",
+  "title": "Duck OS Reaper system-program catalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "program_count",
+    "execution_model",
+    "native_execution_status",
+    "programs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "duck.system-program-catalog.v1"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "program_count": {
+      "const": 563
+    },
+    "execution_model": {
+      "const": "reaper-policy-adapter"
+    },
+    "native_execution_status": {
+      "const": "provider-required"
+    },
+    "programs": {
+      "type": "array",
+      "minItems": 563,
+      "maxItems": 563,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "group",
+          "read_capability",
+          "manage_capability",
+          "effect_class",
+          "maturity",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 563
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "group": {
+            "type": "string"
+          },
+          "read_capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "manage_capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effect_class": {
+            "enum": [
+              "read-only",
+              "mutation",
+              "privileged",
+              "device",
+              "power"
+            ]
+          },
+          "maturity": {
+            "const": "policy-only"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^DAK/system/programs/[0-9]{3}_[a-z0-9-]+\\.rpr$"
+          }
+        }
+      }
+    }
+  }
+}

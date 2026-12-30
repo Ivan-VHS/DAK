@@ -208,3 +208,58 @@ bool initramfs_validate(const void *archive, uint64_t archive_size,
 
     return false;
 }
+
+
+bool initramfs_entry_at(const void *archive, uint64_t archive_size,
+                        uint64_t requested_index,
+                        duck_initramfs_entry_info *entry)
+{
+    const uint8_t *bytes = (const uint8_t *)archive;
+    uint64_t offset = 0u;
+    uint64_t index = 0u;
+
+    if (archive == NULL || entry == NULL) return false;
+
+    while (offset <= archive_size && archive_size - offset >= 110u) {
+        const uint8_t *header = bytes + offset;
+        uint64_t file_size, name_size, mode;
+        uint64_t name_offset, data_offset, next_offset;
+
+        if (!has_magic(header) ||
+            !parse_hex32(header + 14u, &mode) ||
+            !parse_hex32(header + 54u, &file_size) ||
+            !parse_hex32(header + 94u, &name_size) ||
+            name_size == 0u || name_size > 4096u) return false;
+
+        name_offset = offset + 110u;
+        if (name_size > archive_size - name_offset) return false;
+        if (!align4(name_offset + name_size, &data_offset) ||
+            data_offset > archive_size ||
+            file_size > archive_size - data_offset) return false;
+
+        const uint8_t *name = bytes + name_offset;
+        if (is_trailer(name, name_size)) return false;
+        if (!safe_archive_name(name, name_size)) return false;
+
+        if (index == requested_index) {
+            uint64_t name_bytes = name_size - 1u;
+            if (name_bytes >= DUCK_INITRAMFS_NAME_CAP) return false;
+            for (uint64_t i = 0u; i < name_bytes; ++i) {
+                if (name[i] == 0u) return false;
+                entry->name[i] = (char)name[i];
+            }
+            entry->name[name_bytes] = '\0';
+            entry->file_size = file_size;
+            entry->data_offset = data_offset;
+            entry->mode = (uint32_t)mode;
+            entry->reserved = 0u;
+            return true;
+        }
+
+        if (!align4(data_offset + file_size, &next_offset) ||
+            next_offset <= offset) return false;
+        offset = next_offset;
+        ++index;
+    }
+    return false;
+}
