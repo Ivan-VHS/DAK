@@ -21,7 +21,7 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o \
 	$(BUILD_DIR)/cycle-sentinel.o $(BUILD_DIR)/desktop-core.o \
 	$(BUILD_DIR)/resource-governor.o \
-	$(BUILD_DIR)/netstack.o $(BUILD_DIR)/netstack-ipv6.o $(BUILD_DIR)/udp-sockets.o \\
+	$(BUILD_DIR)/netstack.o $(BUILD_DIR)/netstack-ipv6.o $(BUILD_DIR)/udp-sockets.o \
 	$(BUILD_DIR)/firewall.o $(BUILD_DIR)/firewall-control.o \
 	$(BUILD_DIR)/firewall-system.o $(BUILD_DIR)/capability-ledger.o
 
