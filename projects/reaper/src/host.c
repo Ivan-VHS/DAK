@@ -873,7 +873,7 @@ ReaperHostStatus reaper_host_process_spawn(
                          "process argv must contain 1..128 entries");
     }
     for (index = 0u; index < argc; ++index) {
-        if (argv[index] == NULL || strchr(argv[index], '\0') == NULL) {
+        if (argv[index] == NULL) {
             return host_fail(error, REAPER_HOST_INVALID_ARGUMENT, 0,
                              "process argv entries must be NUL-terminated text");
         }
@@ -958,7 +958,13 @@ windows_spawn_invalid:
         if (pipe(exec_pipe) != 0)
             return host_fail(error, REAPER_HOST_PROCESS_ERROR, errno,
                              "cannot create child-exec status pipe");
-        (void)fcntl(exec_pipe[1], F_SETFD, FD_CLOEXEC);
+        if (fcntl(exec_pipe[1], F_SETFD, FD_CLOEXEC) != 0) {
+            const int code = errno;
+            (void)close(exec_pipe[0]);
+            (void)close(exec_pipe[1]);
+            return host_fail(error, REAPER_HOST_PROCESS_ERROR, code,
+                             "cannot mark child-exec status pipe close-on-exec");
+        }
         child = fork();
         if (child < 0) {
             const int code = errno;
