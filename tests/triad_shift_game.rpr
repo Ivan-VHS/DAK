@@ -13,7 +13,7 @@ assert(orbit_spawn[12] == true and orbit_spawn[13] == 1, "Orbit spawns a one-hit
 make orbit_hit := triad["triad_advance"](orbit_spawn, true)
 assert(orbit_hit[12] == false and orbit_hit[2] > orbit_spawn[2], "one pulse clears the radial target and scores")
 make orbit_hold := triad["triad_advance"](orbit_hit, true)
-assert(orbit_hold[2] == orbit_hit[2], "holding the button cannot fire repeatedly")
+assert(orbit_hold[2] == orbit_hit[2] + 1, "holding gives only the passive survival point, not another shot")
 
 make boss_seed := [triad["TRIAD_SCHEMA"], 600, 10, 3, 0, 600, 1, 420, 0, 1, false, 0, false, 0, 0]
 make boss_spawn := triad["triad_advance"](boss_seed, false)
