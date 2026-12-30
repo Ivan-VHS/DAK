@@ -1,0 +1,300 @@
+/* IVHS Workbench Visual System 2027 — MORA browser-shell adapter.
+   Presentation-only layer. Navigation, launch and state semantics stay in app.js. */
+:root {
+  --ivhs-canvas: #050505;
+  --ivhs-surface: #101010;
+  --ivhs-surface-raised: #181818;
+  --ivhs-surface-active: #232323;
+  --ivhs-ink: #F7F7F5;
+  --ivhs-secondary: #D7D7D2;
+  --ivhs-muted: #A2A29C;
+  --ivhs-dim: #777771;
+  --ivhs-line: #343434;
+  --ivhs-line-strong: #515151;
+  --ivhs-signal: #FFE600;
+  --ivhs-signal-soft: #FFF29A;
+  --ivhs-radius-control: 9px;
+  --ivhs-radius-card: 13px;
+  --ivhs-radius-window: 16px;
+  --ivhs-shadow: 0 18px 46px rgba(0,0,0,.34);
+}
+#shell {
+  --mora-2027-canvas: var(--ivhs-canvas);
+  --mora-2027-page: var(--ivhs-surface);
+  --mora-2027-surface: var(--ivhs-surface-raised);
+  --mora-2027-elevated: var(--ivhs-surface-active);
+  --mora-2027-text: var(--ivhs-ink);
+  --mora-2027-secondary: var(--ivhs-secondary);
+  --mora-2027-muted: var(--ivhs-muted);
+  --mora-2027-border: var(--ivhs-line);
+  --mora-2027-accent: var(--ivhs-signal);
+  --mora-2027-focus: var(--ivhs-signal-soft);
+  --mora-2027-shadow: var(--ivhs-shadow);
+  --mora-canvas: var(--ivhs-canvas);
+  --mora-accent: var(--ivhs-signal);
+  color: var(--ivhs-ink);
+  accent-color: var(--ivhs-signal);
+}
+#shell .topbar {
+  min-height: 58px;
+  border-bottom: 1px solid var(--ivhs-line);
+  background: rgba(5,5,5,.97);
+  box-shadow: 0 8px 22px rgba(0,0,0,.22);
+  -webkit-backdrop-filter: blur(16px) saturate(115%);
+  backdrop-filter: blur(16px) saturate(115%);
+}
+#shell .brand { color: var(--ivhs-ink); font-weight: 780; letter-spacing: -.035em; }
+#shell .brand-mark {
+  border: 1px solid var(--ivhs-signal);
+  border-radius: 9px;
+  color: #050505;
+  background: var(--ivhs-signal);
+  box-shadow: 0 0 22px rgba(255,230,0,.10);
+}
+#shell .brand-channel {
+  border: 1px solid var(--ivhs-line);
+  border-radius: 5px;
+  color: var(--ivhs-secondary);
+  background: #171717;
+}
+#shell .sidebar {
+  border-right: 1px solid var(--ivhs-line);
+  background: #101010;
+}
+#shell .sidebar-heading {
+  color: var(--ivhs-dim);
+  font: 650 10px/1.2 var(--mono, Consolas, monospace);
+  letter-spacing: .14em;
+}
+#shell .nav-item, #shell .project-item {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: var(--ivhs-radius-control);
+  color: var(--ivhs-secondary);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+#shell .nav-item:hover, #shell .project-item:hover {
+  border-color: var(--ivhs-line-strong);
+  color: var(--ivhs-ink);
+  background: #1A1A1A;
+}
+#shell .nav-item.active, #shell .project-item.active {
+  border-color: rgba(255,230,0,.34);
+  color: var(--ivhs-ink);
+  background: #24220C;
+  box-shadow: inset 3px 0 var(--ivhs-signal);
+}
+#shell .nav-item.active .nav-icon, #shell .project-item.active .project-glyph,
+#shell .nav-count, #shell .nav-key { color: var(--ivhs-signal); }
+#shell .project-glyph {
+  border-color: var(--ivhs-line-strong);
+  border-radius: 8px;
+  color: var(--ivhs-ink);
+  background: #1B1B1B;
+}
+#shell .workspace {
+  color: var(--ivhs-ink);
+  background-color: var(--ivhs-canvas);
+}
+#shell .welcome-copy h1 {
+  color: var(--ivhs-ink);
+  font-weight: 780;
+  letter-spacing: -.065em;
+}
+#shell .welcome-copy h1 span, #shell .eyebrow,
+#shell .section-kicker, #shell .panel-heading small,
+#shell .mora-widget-title > span { color: var(--ivhs-signal); }
+#shell .welcome-copy p, #shell .workspace .muted { color: var(--ivhs-secondary); }
+#shell .metric-card, #shell .surface, #shell .quick-control,
+#shell .files-panel, #shell .network-panel, #shell .notifications-panel,
+#shell .mora-widget, #shell .mora-window, #shell .catalog-card,
+#shell .settings-card, #shell .workspace-panel {
+  border: 1px solid var(--ivhs-line);
+  border-radius: var(--ivhs-radius-card);
+  color: var(--ivhs-ink);
+  background: linear-gradient(145deg, #171717, #111111 68%);
+  box-shadow: 0 10px 28px rgba(0,0,0,.22);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#shell .metric-card:hover, #shell .surface:hover,
+#shell .catalog-card:hover, #shell .settings-card:hover {
+  border-color: rgba(255,230,0,.40);
+  background: linear-gradient(145deg, #20200F, #141414 72%);
+  transform: translateY(-2px);
+}
+#shell .metric-icon, #shell .panel-icon, #shell .quick-symbol,
+#shell .mora-widget-title > span {
+  color: var(--ivhs-signal);
+  background: #24220D;
+}
+#shell .metric-number, #shell .mora-clock { color: var(--ivhs-ink); }
+#shell .metric-bottom, #shell .metric-bottom small,
+#shell .panel-heading small, #shell .file-meta small,
+#shell .file-size, #shell .panel-footnote,
+#shell .network-footer, #shell .notification-row small,
+#shell .mora-clock-date, #shell .mora-kernel-note { color: var(--ivhs-muted); }
+#shell .mini-track, #shell .mora-calendar-grid { background: #292929; }
+#shell .mini-track i, #shell .violet-track i,
+#shell .green-track i, #shell .amber-track i { background: var(--ivhs-signal); }
+#shell .file-row {
+  border-color: rgba(255,255,255,.10);
+  color: var(--ivhs-ink);
+}
+#shell .file-row:hover { background: #1D1D1D; }
+#shell .quick-control {
+  min-height: 48px;
+  border-radius: var(--ivhs-radius-control);
+  background: #151515;
+}
+#shell .quick-control.selected {
+  border-color: rgba(255,230,0,.55);
+  color: var(--ivhs-ink);
+  background: #29250A;
+}
+#shell .primary-button, #shell .primary, #shell .btn-primary {
+  min-height: 42px;
+  border: 1px solid var(--ivhs-signal);
+  border-radius: var(--ivhs-radius-control);
+  color: #080808;
+  background: var(--ivhs-signal);
+  box-shadow: 0 8px 20px rgba(255,230,0,.10);
+  font-weight: 800;
+}
+#shell .primary-button:hover, #shell .primary:hover,
+#shell .btn-primary:hover {
+  border-color: var(--ivhs-signal-soft);
+  color: #080808;
+  background: var(--ivhs-signal-soft);
+}
+#shell .text-button, #shell .quiet-button, #shell .more-button {
+  color: var(--ivhs-signal);
+}
+#shell .dock {
+  border: 1px solid var(--ivhs-line-strong);
+  border-radius: 14px;
+  color: var(--ivhs-ink);
+  background: rgba(16,16,16,.98);
+  box-shadow: var(--ivhs-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#shell .dock-app {
+  min-width: 44px; min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--ivhs-ink);
+}
+#shell .dock-app:hover, #shell .dock-app.selected {
+  border-color: var(--ivhs-signal);
+  color: #050505;
+  background: var(--ivhs-signal);
+}
+#shell .app-dialog, #shell .command-dialog, #shell .quick-panel,
+#shell .file-workbench, #shell .settings-dialog, #shell .catalog-dialog,
+#shell dialog {
+  border: 1px solid var(--ivhs-line-strong);
+  border-radius: var(--ivhs-radius-window);
+  color: var(--ivhs-ink);
+  background: #101010;
+  box-shadow: var(--ivhs-shadow);
+}
+#shell dialog::backdrop { background: rgba(0,0,0,.72); }
+#shell .dialog-mark {
+  color: #050505;
+  background: var(--ivhs-signal);
+}
+#shell .dialog-close {
+  min-width: 40px; min-height: 40px;
+  border: 1px solid var(--ivhs-line);
+  border-radius: 9px;
+  color: var(--ivhs-ink);
+  background: #1B1B1B;
+}
+#shell .dialog-close:hover { border-color: var(--ivhs-signal); background: #25220A; }
+#shell .dialog-note {
+  border: 1px solid var(--ivhs-line);
+  border-radius: 9px;
+  color: var(--ivhs-secondary);
+  background: #171717;
+}
+#shell .app-tile {
+  border: 1px solid var(--ivhs-line);
+  border-radius: 11px;
+  background: #151515;
+}
+#shell .app-tile:hover { border-color: rgba(255,230,0,.48); background: #1E1D11; }
+#shell input, #shell select, #shell textarea,
+#shell .wallpaper-picker select, #shell .search-input {
+  min-height: 40px;
+  border: 1px solid var(--ivhs-line-strong);
+  border-radius: 8px;
+  color: var(--ivhs-ink);
+  background: #151515;
+}
+#shell input::placeholder, #shell textarea::placeholder { color: var(--ivhs-dim); }
+#shell input:focus, #shell select:focus, #shell textarea:focus {
+  border-color: var(--ivhs-signal);
+  outline: none;
+}
+#shell .wallpaper-picker { color: var(--ivhs-muted); }
+#shell .wallpaper-picker select { padding-inline: 10px; }
+#shell .notification-dot { background: var(--ivhs-signal); box-shadow: 0 0 8px rgba(255,230,0,.28); }
+#shell .mora-widget { padding: 14px 15px; }
+#shell .mora-widget-title { color: var(--ivhs-ink); font-size: 12px; }
+#shell .mora-widget-kicker, #shell .mora-status-cell small {
+  color: var(--ivhs-muted);
+  font-family: var(--mono, Consolas, monospace);
+  letter-spacing: .10em;
+}
+#shell .mora-status-cell {
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 8px;
+  background: #141414;
+}
+#shell .mora-status-cell strong { color: var(--ivhs-ink); }
+#shell .mora-clock-zone { color: var(--ivhs-signal); }
+#shell .mora-task-check[aria-pressed="true"] {
+  border-color: var(--ivhs-signal);
+  color: #050505;
+  background: var(--ivhs-signal);
+}
+#shell .mora-task-add, #shell .mora-calendar-controls button {
+  border: 1px solid var(--ivhs-line-strong);
+  border-radius: 8px;
+  color: var(--ivhs-signal);
+  background: #191919;
+}
+#shell .mora-task-add:hover, #shell .mora-calendar-controls button:hover {
+  border-color: var(--ivhs-signal);
+  background: #24220D;
+}
+#shell .toast, #shell .mora-window-strip {
+  border: 1px solid var(--ivhs-line-strong);
+  border-radius: 10px;
+  color: var(--ivhs-ink);
+  background: #141414;
+  box-shadow: var(--ivhs-shadow);
+}
+#shell :where(button, a, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--ivhs-signal);
+  outline-offset: 3px;
+}
+#shell :where(button, input, select, textarea) { font: inherit; }
+#shell ::selection { color: #050505; background: var(--ivhs-signal); }
+#shell * { scrollbar-color: #766D13 #111; }
+@media (max-width: 960px) {
+  #shell .mora-widget-rail { width: min(300px, 36vw); }
+}
+@media (max-width: 700px) {
+  #shell .mora-widget-rail { position: static; width: 100%; max-height: none; min-width: 0; }
+  #shell .mora-stage { overflow: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #shell *, #shell *::before, #shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
