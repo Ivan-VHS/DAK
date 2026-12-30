@@ -26,9 +26,12 @@
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-<p align="center">
-  <img src="assets/readme/dak-architecture-loop.gif" alt="Animated DAK system architecture: boot, kernel, DABI64, services and Mora" width="100%">
-</p>
+- Boot metadata, kernel invariants and subsystem registration.
+- C11 foundation libraries for memory allocation, interrupt descriptors and system interfaces.
+- Native ABI, package, service and driver-integration work.
+- Mora: the shared desktop shell and application entry point.
+- SAM: the Reaper-authored kernel accounting contract for exact bits and bytes across memory, mappings, storage, network and device buffers.
+- Application and platform projects maintained inside the OS repository.
 
 <p align="center">
   <a href="https://cdn.jsdelivr.net/gh/Ivan-VHS/DAK@main/PROJECT_ATLAS.html"><strong>Explore Project Atlas</strong></a> ·
@@ -53,7 +56,11 @@ The eleven peer repositories are stored under source-portfolio/ as ordinary file
 
 Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby, DIND, Noi, Builder-UPT and Kungen.
 
-Exact source commits, object formats, licenses and file inventories are recorded in federation/repositories.v4.json.
+- [Mora design system](MORA_DESIGN_SYSTEM.md)
+- [Architecture](ARCHITECTURE.md)
+- [SAM bit/byte accounting](docs/DAK_SAM_BIT_BYTE_ACCOUNTING_V1.md)
+- [Project hierarchy](project-hierarchy.v1.json)
+- [Getting started](GETTING_STARTED.md)
 
 The intended execution path is deliberately easy to follow:
 

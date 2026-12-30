@@ -41,7 +41,7 @@ assert(onecore["multiplicative_gate"]([1, 1])[0] == "invalid",
        "a shortened status vector is rejected")
 
 make probes := onecore["policy_probe"]()
-assert(size(probes) == 20, "OneCore composes 20 policy contract probes")
+assert(size(probes) == 21, "OneCore composes 21 policy contract probes including SAM")
 each probe in probes {
     assert(probe[1], "composed policy contract failed: " ++ probe[0])
 }
