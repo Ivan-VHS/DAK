@@ -7,11 +7,12 @@ Potreby is an offline fighting game for DAK. The current combat module has a **1
 - C17 fixed-step 60 Hz combat runtime linked to the DAK Game Engine.
 - Bounded input buffer, deterministic state transitions, hit/hurt/push geometry, hit/block handling and round adjudication.
 - Seeded PCG32 random stream included in the deterministic state digest.
-- Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only.
-- Caller-owned `.rpl` recording and playback with ordered input events, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
-- Reaper input/replay policies and strict fighter, asset and host manifests.
-- CMake install rules and a `.pak` package target with SHA-256 output.
-- Deterministic procedural round director v1 with seeded selection, bounded phrases, authored action categories, contextual weights, anti-repeat history and AI-only playback into the existing input queue.
+- Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
+- Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
+- Strict fighter/asset/host manifests and Reaper input/replay policy.
+- **100-rule visual production contract v2:** expanded source registry, C17 profile/atlas/frame/VFX/exception validators and native-host startup gate. The full rules remain release-blocking until their evidence is present.
+- CMake install rules and a `.pak` + SHA-256 package target.
+- **Deterministic procedural round director v1:** seeded Park–Miller selection, 3–8 beat phrases on an eight-slot rhythm grid, five authored action categories, contextual integer weights, anti-repeat history, eight mood tags, syncopated/rubato timing, transition/momentum metadata and AI-only playback into the existing input queue with per-beat revalidation.
 
 The director never overrides human input and never decides collision, hit confirmation, hitboxes, damage or recovery. See [Procedural Rounds v1](docs/PROCEDURAL_ROUNDS_V1.md) and the [versioned profile](data/procedural-rounds.v1.json).
 
@@ -25,8 +26,9 @@ The workflow checks both files in Reaper's static checker and runs the policy te
 
 ```sh
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package --parallel
-ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director"
+cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests dak_potreby_visual_contract_tests potreby-package --parallel
+ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director|dak-potreby-visual-contract"
+
 ```
 
 Reaper policy checks and runtime parity:
@@ -70,17 +72,13 @@ To build the native host, install a C++17 compiler and Qt 6 Widgets development 
 
 ```sh
 cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
-cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests dak_potreby_visual_contract_tests potreby_native potreby-package --parallel
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
 ```
 
-## Remaining release gates
 
-- Production sprite art for all 13 retained fighters, authored frame data, atlas packing, LUT palettes and visual regression.
-- Host animation/camera consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
-- Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
-- Actual DAK shell registrar and playable window host consuming the app manifest.
-- Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
-- Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
-- Controller hotplug, resolution/focus transitions and package update/rollback integration tests.
-- Matchup and frame-data review of provisional v1 values.
+## Visual production contract v2
+
+The numbered source standard remains 100 rules. The expanded production text is `docs/VISUAL_STANDARD_100_EXPANDED_V2.md`; the machine-readable rule registry is `visual/standard.v2.json`. Native code in `src/visual_contract.c` validates the 320×180 / 3× canvas profile, feet-center pivot, indexed/RGBA atlas page compatibility, padding and mip extrusion, animation phase parity with authoritative combat frame data, VFX limits and documented exceptions. The Qt host refuses startup if the compiled visual profile is invalid.
+
+Metadata validation is not proof of visual completion. Production atlases, golden frames, rendered diffs and manual readability reviews remain separate release evidence gates.

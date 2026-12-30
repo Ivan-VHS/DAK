@@ -11,17 +11,16 @@
     "fighter_roster_runtime": "src/combat.c::potreby_fighter_at",
     "fighter_roster_metadata": "data/fighters.v1.json",
     "arenas": "data/arenas.v1.json",
-    "combat_public_api": "include/potreby/combat.h",
-    "combat_runtime": "src/combat.c",
-    "replay": "src/replay.c",
-    "round_director": "src/round_director.c",
-    "cpu": "src/hyr_ai.c",
-    "hyr_presentation_adapter": "src/hyr_engine.c",
-    "native_host": "host/qt/hyr_main.cpp",
-    "audio_manifest": "data/audio.v1.json",
-    "voice_bank": "assets/audio/voice-bank.v1.json",
-    "asset_manifest": "assets/assets.v1.json",
-    "implementation_status": "docs/status.md"
+    "reaper_public_api": "reaper/source/potreby.rpr",
+    "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
+    "reaper_game_data": "reaper/source/potreby_data.rpr",
+    "reaper_cpu": "reaper/source/potreby_ai.rpr",
+    "reaper_campaign": "reaper/source/potreby_arcade.rpr",
+    "visual_standard": "docs/VISUAL_STANDARD_100_EXPANDED_V2.md",
+    "implementation_status": "docs/status.md",
+    "visual_rule_registry": "visual/standard.v2.json",
+    "visual_contract_header": "include/potreby/visual_contract.h",
+    "visual_contract_source": "src/visual_contract.c"
   },
   "playable_roster": [
     "ivan",
@@ -53,7 +52,7 @@
     ],
     "cpu_toggle": "C",
     "smoke_test": "potreby-native-smoke",
-    "package_includes_native_host_when_enabled": true
+    "visual_contract_runtime": "dak_potreby_hyr_engine"
   },
   "content_policy": {
     "allow_unapproved_roster_entries": false,
@@ -108,7 +107,8 @@
       "ARGB8888-software-fallback-renderer",
       "nearest-neighbour-sprite-atlas-renderer",
       "deterministic-tick-animation-clips-and-events",
-      "Aggressor-Duelist-Breaker-CPU-policy"
+      "Aggressor-Duelist-Breaker-CPU-policy",
+      "100-rule-visual-contract-validation"
     ],
     "offline_only": true,
     "network_required": false,
