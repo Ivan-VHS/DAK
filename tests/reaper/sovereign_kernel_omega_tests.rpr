@@ -4,6 +4,7 @@
 
 import "../../DAK/kernel/sovereign_kernel.rpr" as sovereign
 import "../../DAK/system/composition_root.rpr" as composition
+import "../../DAK/system/onecore.rpr" as onecore
 
 make identity := sovereign["identity"]()
 make domains := sovereign["domain_catalog"]()
@@ -82,5 +83,7 @@ assert(composition["composition_plan_valid"](composition["composition_plan"]()),
        "the system composition plan remains dependency ordered")
 assert(composition["owned_contracts_valid"](),
        "the system composition root includes the sovereign kernel contract")
+assert(onecore["sovereign_kernel_contracts_valid"](),
+       "the shipped OneCore entrypoint exposes the sovereign kernel contract")
 
 emit "DAK_SOVEREIGN_KERNEL_OMEGA_REAPER_V1:PASS"
