@@ -2,7 +2,7 @@
 
 **Product:** BAV (Beelzebub AntiVirus), the single DAK security product  
 **Owner:** DAK  
-**Status:** kernel-resident policy core linked and boot-initialized; live file and network enforcement are not release-qualified  
+**Status:** IPv4/IPv6 stateless packet policy and process-scoped broker linked and boot-initialized; hardware NIC binding, user IPC and file/execute enforcement are not release-qualified  
 **Target:** DAK Stage 1 x86_64 freestanding kernel
 
 ## 1. One BAV, separate execution boundaries
@@ -31,15 +31,23 @@ Early kernel boot calls `dak_net_firewall_system_init()`. A successful call mean
 
 The existing CMake firewall regression target continues to test rule validation, ingress/egress decisions, Ethernet/IPv4 frame parsing, UDP socket checks, and capability-gated policy updates. BAV CI now builds the freestanding kernel and executes this targeted native regression suite.
 
-## 3. What this does not activate
+## 3. Driver and packet policy path added
+
+The E1000 runtime now accepts a validated pointer to the boot-owned firewall. Its RX path calls the generic Ethernet filter before invoking the upper-layer receive callback; its TX path filters the outbound Ethernet frame before writing the TX descriptor. The freestanding kernel includes the E1000 and PCI runtime sources, then attaches the singleton firewall to the E1000 runtime after PCI discovery. The generic parser handles IPv4 and a bounded IPv6 profile, and the firewall evaluates IPv4/IPv6 remote addresses plus TCP/UDP/ICMPv6 protocol/port rules. Ethernet ARP is admitted only after strict shape validation so IPv4 neighbour discovery is not accidentally black-holed.
+
+This is driver-level code wiring, not a claim of a live physical interface. The current Stage 1 DMA runtime intentionally has no allocation/remapping provider and disables identity DMA; E1000 probe therefore cannot bind a controller until a qualified IOMMU/DMA provider is installed. The receive polling function also requires a network worker/upper-layer stack. Do not enable unsafe bus mastering or identity DMA to bypass this gate.
+
+The new BAV kernel broker issues process-owned child capabilities through the Capability Ledger. It binds its opaque handle to `(pid, generation)` and keeps the underlying ledger handle in kernel memory. The boot initializes the broker root authority; the BAV/UI IPC endpoint and automatic process-exit revocation hook remain pending.
+
+## 4. What this does not activate
 
 The following remain release blockers for claims of full system-wide protection:
 
-1. **NIC-to-firewall wiring:** the e1000 source contains RX polling and TX helpers, but it is not in the freestanding `native/kernel/Makefile` source list and its receive callback is not wired to `dak_net_firewall_filter_frame()`.
+1. **Qualified physical NIC operation:** E1000 RX and TX now invoke the firewall before handing frames to an upper-layer callback or programming a TX descriptor. PCI runtime and E1000 sources are included in the freestanding build, but the current DMA manager has no IOMMU/remapping or qualified DMA allocation provider; it intentionally refuses unsafe identity DMA, so a physical controller cannot yet bind.
 2. **Live network stack:** the existing firewall tests exercise the C policy and UDP socket table; the kernel boot path does not yet attach an operational NIC receive/transmit datapath or a running socket service to that policy.
-3. **Protocol coverage:** the current native evaluator is bounded to Ethernet/IPv4 and the exercised UDP path. TCP, IPv6, connection tracking and payload inspection are not qualified.
-4. **BAV control broker:** the firewall control API expects an authenticated kernel principal and a process-owned capability handle. The BAV desktop has no authenticated IPC bridge that maps a user process to that handle.
-5. **File and execution hooks:** the Java scanner does not intercept kernel file opens, writes, executable mappings, process creation, module loads or driver loads. The C11 event/risk core has no qualified live sensor producers for those operations.
+3. **Protocol coverage:** the frame parser and stateless firewall now cover bounded IPv4/IPv6 TCP, UDP and ICMP/ICMPv6 packets. IPv6 fragments, jumbograms, routing, ESP/AH and unsupported extension chains are rejected. A full TCP socket state machine, connection tracking, reassembly and payload inspection are not implemented.
+4. **BAV control transport:** the kernel broker now issues and validates opaque process-owned handles bound to authenticated `(pid, generation)` identities; raw ledger handles stay private. The user-facing BAV/Mora authenticated IPC or DABI64 syscall adapter is not implemented, and the process manager does not yet revoke all mappings automatically on exit.
+5. **File and execution hooks:** the Java scanner still does not intercept kernel file opens, writes, executable mappings, process creation, module loads or driver loads. The user-process ELF loader and VFS admission path still need an active kernel adapter and a trusted scanner provider. No such live hook is claimed.
 6. **Signed bundle activation:** the `.bav` JSON schema is a format contract, not a signature verifier or activation service. The advanced scanner's detached Ed25519 hash-feed verification is a separate user-provisioned path; it does not activate arbitrary `.bav` bundles or provision a publisher trust store.
 
 No boot log, policy manifest, successful unit test or UI status may claim those capabilities are active.
@@ -85,7 +93,10 @@ BAV remains a preview / release candidate until all of these have evidence:
 - [x] Native kernel security event/risk core initialized during boot (advisory only).
 - [x] IPv4 firewall policy/control objects linked into the freestanding kernel image and initialized at boot.
 - [x] Native firewall regression added to the BAV release workflow.
-- [ ] e1000 or another qualified NIC receive/transmit path connected to the kernel firewall and exercised in QEMU and on a target profile.
+- [x] E1000 RX/TX source gates attached to the BAV firewall; hardware binding remains blocked by the fail-closed DMA provider gate.
+- [x] Bounded IPv6 TCP/UDP/ICMPv6 parser and stateless firewall rules with regression tests.
+- [x] Process-owned kernel firewall broker with PID/generation checks and revocation tests; user IPC endpoint pending.
+- [ ] qualified IOMMU/DMA provider plus NIC RX/TX poll worker and upper-layer callback exercised in QEMU and on a target profile.
 - [ ] authenticated BAV-to-kernel IPC broker with process-owned capability handles and recovery tests.
 - [ ] TCP/IPv6 policy path and explicit protocol maturity tests, or a clearly constrained supported-network profile.
 - [ ] qualified kernel file/execute hooks and trusted scanner/sensor integration before claiming on-access antivirus.
