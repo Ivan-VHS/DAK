@@ -873,8 +873,8 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
-# Native user-space Runtime Capability Completion core and regression tests.
-add_subdirectory(native/runtime_capability)
+# Host-tested NVMe register bring-up contract (not a device data-path driver).
+add_subdirectory(kernel/drivers/nvme)
 
 # Evidence-backed language/layer contracts and policy preflight tests.
 add_subdirectory(native/language_contract)
