@@ -192,6 +192,17 @@ target_include_directories(dak-game-catalog PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include"
 )
+
+add_library(dak-triad-arcade-rules STATIC
+    src/triad_arcade_rules.cpp
+    src/triad_arcade_rules.hpp
+)
+target_include_directories(dak-triad-arcade-rules PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-triad-arcade-rules PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-triad-arcade-rules PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
 set_target_properties(dak-game-catalog PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
@@ -214,6 +225,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
+    src/triad_arcade_window.cpp
+    src/triad_arcade_window.hpp
     src/system_center.cpp
     src/system_center.hpp
     src/native_hardware_panels.cpp
@@ -235,7 +248,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog dak-triad-arcade-rules Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -279,6 +292,10 @@ if(BUILD_TESTING)
         DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-game-catalog-contract COMMAND dak-desktop-game-catalog-tests)
+
+    add_executable(dak-triad-arcade-rules-tests tests/test_triad_arcade_rules.cpp)
+    target_link_libraries(dak-triad-arcade-rules-tests PRIVATE dak-triad-arcade-rules)
+    add_test(NAME native-triad-arcade-rules COMMAND dak-triad-arcade-rules-tests)
 
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
