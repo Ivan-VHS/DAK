@@ -53,11 +53,8 @@ private:
     void refreshDynamicWallpaper();
     void refreshSystemFacts();
     void refreshNotifications();
-    void persistNotifications();
-    void postNotification(
-        const QString &message,
-        const QString &source = QString(),
-        dak::notifications::Severity severity = dak::notifications::Severity::Info);
+    void postNotification(const QString &message);
+    void openCommandPalette();
     void runTerminalCommand();
     void openCommandPalette();
     void openApplication(const QString &id);

@@ -14,14 +14,9 @@
 
 ## Global command palette
 
-Mora's native shell exposes one global command palette from the top bar and `Ctrl+K`.
+The native Blackline shell opens **Mora Command Palette** with `Ctrl+K`. One search covers the shell's navigation sections, application catalogue and validated desktop appearance profiles. Keyboard navigation uses ↑/↓ and Enter; Escape closes the palette.
 
-- Search covers the ten shell destinations and applications that have a native action or a currently launchable host target.
-- Results show the app category and its actual availability state; unported catalogue entries are omitted rather than presented as executable.
-- `Enter` opens the selected result, `Down` moves from search to the result list, and `Esc` closes the palette.
-- The palette routes only to existing Mora pages or the existing application launcher. It does not invoke arbitrary shell commands, install packages, or grant host/system privileges.
-
-The application catalogue and the shell's existing launch and capability boundaries remain authoritative.
+Application entries are dispatched only through the existing `ApplicationCatalog`, `NativeApps` and `ApplicationLauncher` paths. The palette does not execute typed shell commands, manifest command strings or arbitrary paths. An application without a native action or qualified launcher remains visibly unavailable through the existing launch flow.
 
 ## Capability Index
 
