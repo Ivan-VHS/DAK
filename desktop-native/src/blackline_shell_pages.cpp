@@ -68,6 +68,9 @@ QWidget *BlacklineShellWindow::buildHomePage()
         ? QStringLiteral("CPU THREADS: %1").arg(logicalThreads)
         : QStringLiteral("CPU THREADS: UNKNOWN"), system));
     systemLayout->addWidget(makeValue(storageStatusText(), system));
+    auto *pulse = makeAction(QStringLiteral("OPEN SYSTEM PULSE"), system, true);
+    connect(pulse, &QPushButton::clicked, this, [this] { navigateTo(9); });
+    systemLayout->addWidget(pulse);
     bottom->addWidget(system, 2);
 
     auto *projects = makePanel(QStringLiteral("ПРОЕКТЫ / QUICK ACCESS"), page);
