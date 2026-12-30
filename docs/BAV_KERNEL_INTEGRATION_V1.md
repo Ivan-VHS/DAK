@@ -2,7 +2,7 @@
 
 **Product:** BAV (Beelzebub AntiVirus), the single DAK security product  
 **Owner:** DAK  
-**Status:** IPv4/IPv6 stateless packet policy and process-scoped broker linked and boot-initialized; hardware NIC binding, user IPC and file/execute enforcement are not release-qualified  
+**Status:** IPv4/IPv6 stateless firewall, process-scoped broker, boot VFS open/write guard and bounded file-event ring are linked/boot-initialized; physical NIC bind, DABI64 loader runtime, user IPC and signed intelligence trust provisioning are not release-qualified  
 **Target:** DAK Stage 1 x86_64 freestanding kernel
 
 ## 1. One BAV, separate execution boundaries
@@ -37,18 +37,24 @@ The E1000 runtime now accepts a validated pointer to the boot-owned firewall. It
 
 This is driver-level code wiring, not a claim of a live physical interface. The current Stage 1 DMA runtime intentionally has no allocation/remapping provider and disables identity DMA; E1000 probe therefore cannot bind a controller until a qualified IOMMU/DMA provider is installed. The receive polling function also requires a network worker/upper-layer stack. Do not enable unsafe bus mastering or identity DMA to bypass this gate.
 
-The new BAV kernel broker issues process-owned child capabilities through the Capability Ledger. It binds its opaque handle to `(pid, generation)` and keeps the underlying ledger handle in kernel memory. The boot initializes the broker root authority; the BAV/UI IPC endpoint and automatic process-exit revocation hook remain pending.
+The new BAV kernel broker issues process-owned child capabilities through the Capability Ledger. It binds its opaque handle to `(pid, generation)` and keeps the underlying ledger handle in kernel memory. The legacy scheduler now invokes a kernel-owned exit observer that revokes an existing BAV process grant on process exit. The BAV/UI IPC endpoint and trusted BAV-client admission remain pending.
 
-## 4. What this does not activate
+## 4. File hooks and live VFS telemetry
+
+The boot VFS now attaches the BAV file guard before normal task startup. Its open path evaluates the existing file bytes before allocating/returning a descriptor; its write path evaluates the incoming write fragment before changing storage, then records an observation over the complete resulting file. The BAV file guard uses the active signed rule catalogue for SHA-256 and bounded byte-pattern matching. Malicious matches deny the operation; suspicious and indeterminate execution attempts are denied in `PROTECT` mode. The DABI64 process-loader source also invokes the same guard against the complete ELF image before ELF admission.
+
+The DABI64 loader object is compiled as a separate CMake target; it is not yet called by the current Stage 1 scheduler or linked into the Stage 1 kernel ELF. The currently booted VFS remains bounded RAM storage rather than a general persistent filesystem filter. The file guard's fixed-capacity event journal receives successful and denied VFS observations and records a monotonically increasing sequence, PID, operation, path, digest, byte count and verdict. It has no trusted monotonic timestamp yet and is not connected to the generic security risk engine.
+
+## 5. What this does not activate
 
 The following remain release blockers for claims of full system-wide protection:
 
 1. **Qualified physical NIC operation:** E1000 RX and TX now invoke the firewall before handing frames to an upper-layer callback or programming a TX descriptor. PCI runtime and E1000 sources are included in the freestanding build, but the current DMA manager has no IOMMU/remapping or qualified DMA allocation provider; it intentionally refuses unsafe identity DMA, so a physical controller cannot yet bind.
 2. **Live network stack:** the existing firewall tests exercise the C policy and UDP socket table; the kernel boot path does not yet attach an operational NIC receive/transmit datapath or a running socket service to that policy.
 3. **Protocol coverage:** the frame parser and stateless firewall now cover bounded IPv4/IPv6 TCP, UDP and ICMP/ICMPv6 packets. IPv6 fragments, jumbograms, routing, ESP/AH and unsupported extension chains are rejected. A full TCP socket state machine, connection tracking, reassembly and payload inspection are not implemented.
-4. **BAV control transport:** the kernel broker now issues and validates opaque process-owned handles bound to authenticated `(pid, generation)` identities; raw ledger handles stay private. The user-facing BAV/Mora authenticated IPC or DABI64 syscall adapter is not implemented, and the process manager does not yet revoke all mappings automatically on exit.
-5. **File and execution hooks:** the Java scanner still does not intercept kernel file opens, writes, executable mappings, process creation, module loads or driver loads. The user-process ELF loader and VFS admission path still need an active kernel adapter and a trusted scanner provider. No such live hook is claimed.
-6. **Signed bundle activation:** the `.bav` JSON schema is a format contract, not a signature verifier or activation service. The advanced scanner's detached Ed25519 hash-feed verification is a separate user-provisioned path; it does not activate arbitrary `.bav` bundles or provision a publisher trust store.
+4. **BAV control transport:** the kernel broker issues and validates opaque process-owned handles bound to authenticated `(pid, generation)` identities; raw ledger handles stay private. The legacy scheduler exit hook revokes an existing process grant. The user-facing BAV/Mora authenticated IPC or DABI64 syscall adapter and trusted app admission are not implemented.
+5. **File and execution hooks:** the boot RAM VFS now calls the BAV guard for open/write, and the DABI64 loader source calls it before ELF admission. The DABI64 process loader is not part of the current Stage 1 scheduler image; executable mapping, process-memory, module-load and driver-load hooks are not connected. No persistent filesystem-wide filter is claimed.
+6. **Signed bundle activation:** the kernel now has a bounded verifier/activation API that hashes the exact signed payload and delegates publisher signature verification to a configured crypto provider; it rejects activation when that provider is absent, the key is untrusted, signature/digest fails, the bundle expires or the anti-rollback floor is exceeded. However, the `.bav` parser-to-signed-payload field binding, a production Ed25519 provider, pinned publisher trust store, revocation and persistent anti-rollback storage are not provisioned. The API is fail-closed and does not constitute a production update channel.
 
 No boot log, policy manifest, successful unit test or UI status may claim those capabilities are active.
 
@@ -95,12 +101,15 @@ BAV remains a preview / release candidate until all of these have evidence:
 - [x] Native firewall regression added to the BAV release workflow.
 - [x] E1000 RX/TX source gates attached to the BAV firewall; hardware binding remains blocked by the fail-closed DMA provider gate.
 - [x] Bounded IPv6 TCP/UDP/ICMPv6 parser and stateless firewall rules with regression tests.
-- [x] Process-owned kernel firewall broker with PID/generation checks and revocation tests; user IPC endpoint pending.
+- [x] Process-owned kernel firewall broker with PID/generation checks, process-exit revoke observer and regression tests; user IPC endpoint pending.
+- [x] Boot VFS open/write admission hooks use the BAV file guard; DABI64 ELF loader source contains a pre-inspection execute gate.
+- [x] Bounded kernel file-event ring attached to VFS observations; generic risk engine timestamp bridge pending.
+- [x] Bounded signed `.bav` verifier API and fail-closed activation contract; production signature trust provisioning and persistent anti-rollback pending.
 - [ ] qualified IOMMU/DMA provider plus NIC RX/TX poll worker and upper-layer callback exercised in QEMU and on a target profile.
-- [ ] authenticated BAV-to-kernel IPC broker with process-owned capability handles and recovery tests.
+- [ ] authenticated BAV-to-kernel IPC/DABI64 system call endpoint, trusted client admission and process-bound handle issuance tests.
 - [ ] TCP/IPv6 policy path and explicit protocol maturity tests, or a clearly constrained supported-network profile.
-- [ ] qualified kernel file/execute hooks and trusted scanner/sensor integration before claiming on-access antivirus.
-- [ ] signed `.bav` bundle verifier, pinned publisher trust store, revocation and anti-rollback activation tests.
+- [ ] integrate the DABI64 user-process loader into the Stage 1 scheduler image and qualify executable mapping/process-memory/module/driver hooks.
+- [ ] kernel-side canonical `.bav` field parser bound to the exact signed bytes, real Ed25519 provider, pinned publisher trust store, revocation and persistent anti-rollback activation tests.
 - [ ] target-specific boot, fault-injection, resource-bound and independent security review.
 - [ ] signed, reproducible release artifacts and SBOM with verified provenance.
 
