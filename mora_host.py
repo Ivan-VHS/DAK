@@ -25,14 +25,14 @@ DEFAULT_PORT = 43860
 
 APP_SPECS: tuple[dict[str, Any], ...] = (
     {
-        "id": "dak.browser",
+        "id": "dak.clock",
         "repo": "DAK",
         "fallback": {
             "name": "Glassinecracks",
-            "summary": "Светлый нативный браузер",
-            "description": "Вкладки, поиск, закладки и HTTP(S)-навигация в отдельном Qt WebEngine окне.",
-            "category": "network",
-            "capabilities": ["Вкладки", "Закладки", "HTTPS-first", "Подтверждение загрузок"],
+            "summary": "Нативные будильники и часы",
+            "description": "Несколько будильников, повтор по дням недели, локальное расписание, snooze и звуковое срабатывание.",
+            "category": "clock",
+            "capabilities": ["Будильники", "Повтор по дням", "Snooze", "Системный трей"],
             "accent": "#FFE600",
         },
     },
@@ -192,7 +192,7 @@ def app_manifest(repo: Path | None, spec: dict[str, Any]) -> dict[str, Any]:
 
 def launch_target(app_id: str, repo: Path) -> list[str] | None:
     """Resolve only known project entry points; manifest text is never executable."""
-    if app_id in {"dak.browser", "mora-browser", "glassinecracks"}:
+    if app_id in {"dak.clock", "glassinecracks"}:
         candidates = (
             repo / "build" / "glassinecracks" / "Glassinecracks.exe",
             repo / "build" / "glassinecracks" / "Glassinecracks",
