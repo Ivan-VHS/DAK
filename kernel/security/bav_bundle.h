@@ -53,6 +53,9 @@ typedef struct dak_bav_bundle_rule {
 } dak_bav_bundle_rule;
 
 /*
+ * The caller must serialize bundle activation with file scanning. The state is
+ * mutable and does not publish a persistent anti-rollback watermark by itself.
+ *
  * Parsed view of the BAV v1 JSON document. signed_payload must be the exact
  * canonical byte representation covered by the detached signature. The JSON
  * parser lives in the unprivileged BAV distribution adapter; the kernel never
