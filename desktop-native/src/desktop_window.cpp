@@ -56,58 +56,25 @@ QString themeColor(uint32_t color)
 
 QString cardStyle()
 {
-    const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
-    QString style = QStringLiteral(R"(
-        QFrame#appCard {
-            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                stop:0 @raised, stop:1 @surface);
-            border: 1px solid @border;
-            border-radius: @panelRadiuspx;
-        }
-        QFrame#appCard:hover {
-            background: @elevated;
-            border: 1px solid @accentStrong;
-        }
-        QLabel#appName { color: @text; font-size: 16px; font-weight: 700; }
-        QLabel#appState { color: @secondary; font-size: 10px; font-weight: 600; }
-        QLabel#appDescription { color: @muted; font-size: 11px; }
-        QPushButton#launchButton {
-            background: @accentStrong;
-            color: @onAccent;
-            border: 0;
-            border-radius: @controlRadiuspx;
-            min-height: @targetPx;
-            padding: 7px 14px;
-            font-weight: 700;
-        }
-        QPushButton#launchButton:hover { background: @accentHover; }
-        QPushButton#launchButton:focus { border: 2px solid @focus; }
-    )");
-    style.replace(QStringLiteral("@raised"), themeColor(theme->raised));
-    style.replace(QStringLiteral("@surface"), themeColor(theme->surface));
-    style.replace(QStringLiteral("@elevated"), themeColor(theme->elevated));
-    style.replace(QStringLiteral("@border"), themeColor(theme->border));
-    style.replace(QStringLiteral("@accentStrong"), themeColor(theme->accent_strong));
-    style.replace(QStringLiteral("@accentHover"), themeColor(theme->accent_hover));
-    style.replace(QStringLiteral("@text"), themeColor(theme->text));
-    style.replace(QStringLiteral("@secondary"), themeColor(theme->secondary));
-    style.replace(QStringLiteral("@muted"), themeColor(theme->muted));
-    style.replace(QStringLiteral("@onAccent"), themeColor(theme->on_accent));
-    style.replace(QStringLiteral("@focus"), themeColor(theme->focus));
-    style.replace(QStringLiteral("@panelRadius"), QString::number(theme->panel_radius_px));
-    style.replace(QStringLiteral("@controlRadius"), QString::number(theme->control_radius_px));
-    style.replace(QStringLiteral("@target"), QString::number(theme->minimum_target_px));
-    return style;
+    const MoraPalette &p = moraPalette();
+    return QStringLiteral(
+        "QFrame#appCard { background:#141414; border:1px solid #3B3B3A; border-radius:16px; }"
+        "QFrame#appCard:hover { border:1px solid #FFE600; background:#1F1F1F; }"
+        "QLabel#appName { color:#FFFFFF; font-size:16px; font-weight:700; }"
+        "QLabel#appState { color:#141414; font-size:10px; font-weight:600; }"
+        "QLabel#appDescription { color:#D4D4D4; font-size:11px; }"
+        "QPushButton#launchButton { background:#FFE600; color:#0A0A0A; border:0; border-radius:9px; min-height:36px; padding:7px 14px; font-weight:700; }"
+        "QPushButton#launchButton:hover { background:#FFD700; }"
+        "QPushButton#launchButton:focus { border:2px solid #FFE45C; }");
 }
 }
 
 QString desktopStyle()
 {
-    const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
-    QString style = QStringLiteral(R"(
-        QMainWindow, QWidget#moraDesktopRoot {
-            background: @page;
-            color: @text;
+    return QStringLiteral(R"(
+        QDialog, QMainWindow, QWidget#desktopRoot {
+            background: #050505;
+            color: #FFFFFF;
             font-family: "Segoe UI", "Noto Sans", sans-serif;
             font-size: 10pt;
         }
@@ -120,61 +87,48 @@ QString desktopStyle()
             border: 1px solid @border;
             border-radius: @panelRadiuspx;
         }
-        QFrame#topSystemBar { border-radius: @controlRadiuspx; }
-        QFrame#heroCard, QFrame#moraHeroPanel {
-            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                stop:0 @raised, stop:1 @elevated);
-        }
-        QFrame#dockBar { border-radius: @windowRadiuspx; }
-        QLabel#brandMark { color: @accentStrong; font-size: 16pt; font-weight: 900; }
-        QLabel#brandName { color: @text; font-size: 10pt; font-weight: 800; letter-spacing: 2px; }
-        QLabel#eyebrow { color: @muted; font-size: 8pt; font-weight: 800; letter-spacing: 1.5px; }
-        QLabel#mutedText { color: @muted; }
-        QLabel#cardTitle { color: @text; font-size: 11pt; font-weight: 800; }
-        QLabel#heroTitle { color: @text; font-size: 25pt; font-weight: 800; }
-        QLabel#heroCopy, QLabel#heroText { color: @secondary; font-size: 10pt; }
-        QLabel#heroEyebrow { color: @accentStrong; font-size: 8pt; font-weight: 800; letter-spacing: 1.4px; }
-        QLabel#heroSeal { color: @accentStrong; background: @surface; border: 1px solid @border; border-radius: @controlRadiuspx; font-weight: 900; }
-        QLabel#statusText { color: @success; font-size: 9pt; font-weight: 700; }
-        QLabel#warningText { color: @warning; }
-        QLabel#errorText { color: @danger; }
-        QLabel#infoText { color: @info; }
-        QLabel#clockLabel { color: @text; font-size: 10pt; font-weight: 800; }
-        QLabel#continuumStatus { color: @muted; font-size: 8pt; }
-        QLineEdit, QComboBox, QPlainTextEdit {
-            background: @surface;
-            color: @text;
-            border: 1px solid @border;
-            border-radius: @controlRadiuspx;
-            padding: 8px 10px;
-            min-height: 28px;
-            selection-background-color: @selection;
-            selection-color: @text;
-        }
-        QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus {
-            border: 2px solid @focus;
+        QFrame#topSystemBar { border-radius: 14px; }
+        QFrame#heroCard { background: #202020; border-color: #2B2200; }
+        QFrame#dockBar { background: rgba(17,17,17,238); border-radius: 18px; }
+        QLabel#brandMark { color: #FFE600; font-size: 16pt; font-weight: 900; }
+        QLabel#brandName { color: #FFFFFF; font-size: 10pt; font-weight: 800; letter-spacing: 2px; }
+        QLabel#eyebrow { color: #FFE600; font-size: 8pt; font-weight: 800; letter-spacing: 1.5px; }
+        QLabel#mutedText { color: #A8A8A8; }
+        QLabel#cardTitle { color: #FFFFFF; font-size: 11pt; font-weight: 800; }
+        QLabel#heroTitle { color: #FFFFFF; font-size: 25pt; font-weight: 800; }
+        QLabel#heroCopy { color: #D4D4D4; font-size: 10pt; }
+        QLabel#statusText { color: #FFE600; font-size: 9pt; font-weight: 700; }
+        QLabel#clockLabel { color: #FFFFFF; font-size: 10pt; font-weight: 800; }
+        QLabel#continuumStatus { color: #A8A8A8; font-size: 8pt; }
+        QLineEdit, QComboBox {
+            background: #151515;
+            color: #FFFFFF;
+            border: 1px solid #3B3B3B;
+            border-radius: 11px;
+            padding: 9px 11px;
+            min-height: 22px;
+            selection-background-color: #FFE600;
+            selection-color: #090909;
         }
         QPushButton {
-            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                stop:0 @raised, stop:1 @elevated);
-            color: @text;
-            border: 1px solid @border;
-            border-radius: @controlRadiuspx;
-            padding: 8px 12px;
-            min-height: 28px;
+            background: #1B1B1B;
+            color: #FFFFFF;
+            border: 1px solid #383838;
+            border-radius: 11px;
+            padding: 9px 13px;
+            min-height: 34px;
             font-weight: 700;
         }
-        QPushButton:hover { background: @selection; border-color: @accent; }
-        QPushButton:pressed { background: @surface; }
-        QPushButton:focus { border: 2px solid @focus; }
+        QPushButton:hover { background: #252525; border-color: #FFD700; }
+        QPushButton:pressed { background: #242424; }
         QPushButton#startButton, QPushButton#primaryButton {
             background: @accent;
             color: @canvas;
             border: 1px solid @accent;
         }
         QPushButton#startButton:hover, QPushButton#primaryButton:hover {
-            background: @accentHover;
-            border-color: @accentHover;
+            background: #FFD700;
+            border-color: #FFD700;
         }
         QPushButton#quietButton { background: transparent; border-color: transparent; color: #D8D8D8; }
         QPushButton#quietButton:hover { background: #1F1F1F; border-color: #4A4A4A; }
@@ -194,13 +148,13 @@ QString desktopStyle()
             padding: 7px 10px;
             font-weight: 700;
         }
-        QPushButton#dockApp:hover, QPushButton#dockButton:hover { background: @selection; border-color: @border; }
+        QPushButton#dockApp:hover { background: #202020; border-color: #2B2200; }
         QPushButton#quietButton {
             background: transparent;
             border: 1px solid transparent;
             color: @secondary;
         }
-        QPushButton#quietButton:hover { background: @selection; border-color: @border; }
+        QPushButton#quietButton:hover { background: #1E1E1E; border-color: #2B2200; }
         QProgressBar#categoryBar {
             background: @raised;
             border: 0;
@@ -215,13 +169,13 @@ QString desktopStyle()
         QPushButton#launchButton:hover { background: #FFE66E; }
         QScrollArea { border: 0; background: transparent; }
         QScrollArea QWidget { background: transparent; }
-        QLabel#emptyState {
-            color: @secondary;
-            background: @surface;
-            border: 1px dashed @border;
-            border-radius: @panelRadiuspx;
-            padding: 24px;
-            font-size: 13px;
+        QPlainTextEdit {
+            background: #111111;
+            color: #FFFFFF;
+            border: 1px solid #363636;
+            border-radius: 11px;
+            selection-background-color: #FFE600;
+            selection-color: #090909;
         }
     )");
     style.replace(QStringLiteral("@canvas"), themeColor(theme->canvas));
@@ -307,7 +261,17 @@ DesktopWindow::DesktopWindow(
     setObjectName(QStringLiteral("moraDesktopWindow"));
     resize(1440, 900);
     setMinimumSize(960, 640);
-    setStyleSheet(desktopStyle());
+    setStyleSheet(QStringLiteral(
+        "QMainWindow, QWidget { background:#050505; color:#FFFFFF; font-family:'Segoe UI'; font-size:10pt; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#141414; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:9px; padding:8px 10px; min-height:32px; selection-background-color:#FFE600; selection-color:#0A0A0A; }"
+        "QComboBox::drop-down { border:0; width:28px; }"
+        "QPushButton { background:#1F1F1F; color:#FFFFFF; border:1px solid #4A4A4A; border-radius:9px; padding:8px 13px; min-height:30px; }"
+        "QPushButton:hover { border-color:#FFE600; background:#2E2E2E; }"
+        "QPushButton:focus { border:2px solid #FFE45C; }"
+        "QScrollArea { border:0; background:transparent; }"
+        "QLabel#emptyState { color:#D4D4D4; background:#141414; border:1px dashed #4A4A4A; border-radius:16px; padding:24px; font-size:13px; }"
+        "QPushButton#dockButton { background:#141414; border:1px solid #3B3B3A; border-radius:10px; min-height:38px; padding:8px 14px; font-weight:600; }"
+        "QPushButton#dockButton:hover { background:#1F1F1F; border-color:#FFE600; }"));
     buildUi();
 }
 
@@ -549,7 +513,7 @@ void DesktopWindow::buildUi()
 
     auto *separator = new QFrame(dock);
     separator->setFrameShape(QFrame::VLine);
-    separator->setStyleSheet(QStringLiteral("color:%1;").arg(themeColor(theme->border)));
+    separator->setStyleSheet(QStringLiteral("color:#3A3A3A;"));
     dockLayout->addWidget(separator);
 
     const auto addDockButton = [this, dock, dockLayout](const QString &label, const QString &id) {

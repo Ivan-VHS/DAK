@@ -32,6 +32,15 @@ int main(void)
         size_t other;
         assert(profile != NULL);
         assert(dak_blackline_profile_validate(profile) == DAK_BLACKLINE_PROFILE_ISSUE_NONE);
+        assert(profile->background == UINT32_C(0x050505));
+        assert(profile->surface == UINT32_C(0x111111));
+        assert(profile->raised == UINT32_C(0x1B1B1B));
+        assert(profile->text == UINT32_C(0xF7F7F3));
+        assert(profile->secondary == UINT32_C(0xD0D0CB));
+        assert(profile->accent == UINT32_C(0xFFE600));
+        assert(profile->on_accent == UINT32_C(0x050505));
+        assert(profile->border == UINT32_C(0x303030));
+        assert(profile->focus == UINT32_C(0xFFF26B));
         for (other = index + 1U; other < dak_blackline_profile_count(); ++other) {
             const dak_blackline_profile *candidate = dak_blackline_profile_at(other);
             assert(candidate != NULL);
