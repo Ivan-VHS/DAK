@@ -1818,19 +1818,24 @@ if(DAK_BUILD_NATIVE_MORA)
     endif()
 endif()
 
-
-# Optional cross-language ABI SDK. This is a hosted adapter boundary, not a
-# kernel plugin loader; freestanding targets continue to link explicit native
-# contracts only.
-option(DAK_BUILD_POLYGLOT_SDK "Build the Duck Polyglot Platform ABI SDK" OFF)
-if(DAK_BUILD_POLYGLOT_SDK)
-    include(CheckLanguage)
-    check_language(CXX)
-    if(NOT CMAKE_CXX_COMPILER)
-        message(FATAL_ERROR "DAK_BUILD_POLYGLOT_SDK requires a C++17 compiler")
-    endif()
-    if(NOT CMAKE_CXX_COMPILER_LOADED)
-        enable_language(CXX)
-    endif()
-    add_subdirectory(polyglot)
+# Reaper-authored Mora host policy is tested independently of Qt availability.
+find_package(Python3 3.10 COMPONENTS Interpreter QUIET)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
+    add_test(
+        NAME dak-mora-reaper-policy
+        COMMAND "${Python3_EXECUTABLE}" -m reaper
+            "${CMAKE_CURRENT_SOURCE_DIR}/mora/native/mora_host_policy_checks.rpr"
+    )
+    set_tests_properties(dak-mora-reaper-policy PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+    )
+    add_test(
+        NAME dak-duck-core-single-facade
+        COMMAND "${Python3_EXECUTABLE}" -m reaper
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/duck_core_facade.rpr"
+    )
+    set_tests_properties(dak-duck-core-single-facade PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+    )
 endif()
