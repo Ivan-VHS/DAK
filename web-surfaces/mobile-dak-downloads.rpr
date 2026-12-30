@@ -1,31 +1,39 @@
-# Duck mobile downloads — Reaper-owned semantic scene.
 import "../frameworks/native_ui_scene_v1.rpr" as ui
 
 export craft scene() {
     yield [
-        "reaper.native-ui.scene.v1", "web.dak.mobile-downloads",
-        "Duck Mobile · Downloads", "web", 360, 560,
-        "dak-blackline", "tabs",
+        "reaper.native-ui.scene.v1", "web.dak.mobile-dak-downloads",
+        "DAK / ANTHEM — Центр загрузки", "web", 360, 560,
+        "dak-noir-yellow", "document",
         [
-            ui["ui_node"]("mobile.downloads.root", "", "window", "root", "Duck Mobile downloads", "", "visible", 0, "mobile.downloads.session"),
-            ui["ui_node"]("mobile.downloads.header", "mobile.downloads.root", "header", "topbar", "Duck Mobile · Downloads", "", "visible", 0, ""),
-            ui["ui_node"]("mobile.downloads.main", "mobile.downloads.root", "workspace_grid", "content", "Available Duck Mobile packages and source", "", "visible", 0, ""),
-            ui["ui_node"]("mobile.downloads.intro", "mobile.downloads.main", "article", "primary", "Choose a package compatible with this device", "", "visible", 0, ""),
-            ui["ui_node"]("mobile.downloads.catalog", "mobile.downloads.main", "file_browser", "content", "Download catalogue", "", "visible", 0, "mobile.downloads.catalog"),
-            ui["ui_node"]("mobile.downloads.release", "mobile.downloads.catalog", "file_row", "primary", "Published releases and package checksums", "mobile.downloads.open.releases", "visible", 1, "mobile.downloads.releases"),
-            ui["ui_node"]("mobile.downloads.source", "mobile.downloads.catalog", "file_row", "primary", "Source archive and build instructions", "mobile.downloads.open.source", "visible", 2, "mobile.downloads.source"),
-            ui["ui_node"]("mobile.downloads.compatibility", "mobile.downloads.main", "quality_report", "secondary", "Platform compatibility and release verification", "", "visible", 0, "mobile.downloads.compatibility"),
-            ui["ui_node"]("mobile.downloads.release.link", "mobile.downloads.main", "button", "toolbar", "Open verified releases", "mobile.downloads.open.releases", "visible", 3, ""),
-            ui["ui_node"]("mobile.downloads.source.link", "mobile.downloads.main", "button", "toolbar", "Open source and build guide", "mobile.downloads.open.source", "visible", 4, ""),
-            ui["ui_node"]("mobile.downloads.notice", "mobile.downloads.root", "status_bar", "status", "Install only packages verified for this device and release channel", "", "visible", 0, "")
+            ["dak.downloads.root", "", "window", "root", "DAK official download center", "", "visible", 0, "downloads.session"],
+            ["dak.downloads.header", "dak.downloads.root", "header", "topbar", "IVAN-VHS / DAK", "", "visible", 0, ""],
+            ["dak.downloads.home", "dak.downloads.header", "link", "navigation", "Открыть DAK ANTHEM", "dak.downloads.home", "visible", 1, ""],
+            ["dak.downloads.main", "dak.downloads.root", "workspace_grid", "content", "DAK download center", "", "visible", 0, ""],
+            ["dak.downloads.hero", "dak.downloads.main", "article", "primary", "DAK Download Center · Official Delivery", "", "visible", 0, ""],
+            ["dak.downloads.intro", "dak.downloads.main", "article", "secondary", "Центр загрузки DAK и DAK ANTHEM. Перед выдачей проверяет реально опубликованные релизы.", "", "visible", 0, ""],
+            ["dak.downloads.release.state", "dak.downloads.main", "status_bar", "status", "Проверка опубликованных релизов GitHub", "", "visible", 0, "downloads.release.status"],
+            ["dak.downloads.release.grid", "dak.downloads.main", "list", "primary", "Доступные пакеты и опубликованные релизы", "", "visible", 0, "downloads.release.items"],
+            ["dak.downloads.android", "dak.downloads.main", "article", "secondary", "DAK ANTHEM Android · подписанный APK только после публикации", "", "visible", 0, "downloads.android.status"],
+            ["dak.downloads.android.status", "dak.downloads.android", "status_bar", "status", "Поиск подписанного APK", "", "visible", 0, "downloads.android.status"],
+            ["dak.downloads.pwa", "dak.downloads.main", "link", "secondary", "Открыть ANTHEM PWA", "dak.downloads.pwa", "visible", 2, ""],
+            ["dak.downloads.steps", "dak.downloads.main", "article", "secondary", "Совместимость, SHA-256, резервная копия", "", "visible", 0, ""],
+            ["dak.downloads.firmware", "dak.downloads.main", "article", "secondary", "Firmware / ROM · загрузка отключена без подтверждённого профиля устройства", "", "visible", 0, "downloads.firmware.disabled"],
+            ["dak.downloads.source", "dak.downloads.root", "link", "footer", "Исходный репозиторий DAK", "dak.downloads.source", "visible", 3, ""],
+            ["dak.downloads.footer", "dak.downloads.root", "status_bar", "footer", "Release metadata · GitHub API · SHA-256 integrity", "", "visible", 0, ""]
         ],
         [
-            ui["ui_action"]("mobile.downloads.open.releases", "open", "network.read", false, "", "github.releases"),
-            ui["ui_action"]("mobile.downloads.open.source", "open", "network.read", false, "", "source.build-guide")
+            ["dak.downloads.home", "open", "network.read", false, "", "./index.html"],
+            ["dak.downloads.pwa", "open", "network.read", false, "", "./index.html"],
+            ["dak.downloads.source", "open", "network.read", false, "", "https://github.com/Ivan-VHS/DAK"]
         ]
     ]
 }
 
+export craft provenance() {
+    yield ["reaper.web-source.v1", "Ivan-VHS/DAK", "mobile-dak/downloads.html", "ca8cc1fc70974d97fce4423003209cb7fa44720b", "DAK / ANTHEM — Download Center"]
+}
+
 export craft validate() { yield ui["ui_scene_valid"](scene()) }
-export craft component_count() { yield ui["ui_scene_node_count"](scene()) }
-export craft action_count() { yield ui["ui_scene_action_count"](scene()) }
+export craft component_count() { yield size(scene()[8]) }
+export craft action_count() { yield size(scene()[9]) }
