@@ -1,108 +1,288 @@
-# Duck
+<!-- DAK README | English primary overview -->
 
-<p align="center"><strong>DUCK OS / MORA DESKTOP / NATIVE PLATFORM</strong></p>
-<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
-<p align="center"><sub>SOVEREIGN EDITION 2027</sub></p>
+<p align="center">
+  <img src="assets/readme/hero-banner-dark.svg" alt="DAK — operating-system project" width="100%">
+</p>
 
-## 1. 🜏 ONTOLOGICAL CONTRACT
+<h1 align="center">DAK — One System. Clear Boundaries.</h1>
 
-Duck is the operating-system project in the DAK repository: a native platform whose kernel, system ABI, user-space services, and Mora desktop shell are deliberately separate architectural layers.
+<p align="center">
+  <strong>An experimental x86_64 operating-system project built around a verifiable native core, explicit trust boundaries and one coherent desktop experience.</strong>
+</p>
 
-## 2. ⚔️ SOVEREIGNTY DECLARATION
+<p align="center">
+  <a href="https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml"><img src="https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/Ivan-VHS/DAK/actions/workflows/native.yml"><img src="https://github.com/Ivan-VHS/DAK/actions/workflows/native.yml/badge.svg?branch=main" alt="Native checks"></a>
+  <a href="https://github.com/Ivan-VHS/DAK/actions/workflows/mora.yml"><img src="https://github.com/Ivan-VHS/DAK/actions/workflows/mora.yml/badge.svg?branch=main" alt="Mora checks"></a>
+  <img src="https://img.shields.io/badge/STATUS-EXPERIMENTAL-FFD400?style=for-the-badge&labelColor=080808" alt="Experimental">
+  <img src="https://img.shields.io/badge/ARCH-x86__64-FFD400?style=for-the-badge&labelColor=080808" alt="x86 64">
+  <img src="https://img.shields.io/badge/POLICY-Reaper-FFD400?style=for-the-badge&labelColor=080808" alt="Reaper">
+</p>
 
-Duck's target is local, native execution. Boot firmware, toolchains, device support, and selected host facilities remain explicit platform dependencies. The repository also federates upstream source trees; that does not make those upstream applications native kernel modules. DAK is the repository identifier; Duck is the OS name.
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.uk.md">Українська</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-## 3. 🩸 BLOOD PACT SPEC
+<p align="center">
+  <img src="assets/readme/dak-architecture-loop.gif" alt="Animated DAK system architecture: boot, kernel, DABI64, services and Mora" width="100%">
+</p>
 
-- Keep kernel, ABI, user-space services, and desktop shell separated.
-- Privileged operations require an explicit authority boundary.
-- Source federation must preserve upstream identity and license metadata.
-- Emulator evidence is not physical-hardware evidence.
-- Mora remains the unified desktop entry point.
-
-- On-demand user-space capability completion with explicit authority checks and rollback.
-- Boot, kernel, memory, and system-service foundations.
-- One 22-domain [Sovereign System Layer](docs/SOVEREIGN_SYSTEM_LAYER_2027.md), validated by Reaper IR and a freestanding C11 contract in the bootable Stage 1 image.
-- Native interfaces and versioned platform contracts.
-- Mora desktop shell and application surfaces.
-- Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
-
-Current: kernel/boot foundations, native platform contracts, and Mora desktop direction. Next: reproducible target images, hardened user-space capability boundaries, and tested device paths. Ω: an independently bootable Duck system with a coherent native application platform; each target requires its own evidence.
-
-## 5. ⚙️ BOOTSTRAP CHAIN
-
-The repository uses the toolchain appropriate to each subsystem. Federation is operated by `tools/federate_repositories.py`; kernel and boot builds are target-specific. No single C89 seed or universal one-command production image is claimed.
-
-~~~sh
-make duck-os
-~~~
-
-## 6. 🛡️ THREAT MODEL MATRIX
-
-| Threat surface | Control / response | Limit |
-|---|---|---|
-| Privileged operation abuse | Keep authority checks explicit and operation scope bounded. | Host-side tests do not certify a booted kernel. |
-| Upstream source drift | Record upstream commit and inventory in federation metadata. | Synchronization does not transfer third-party ownership. |
-| Wrong boot target / firmware mode | Record target profile, firmware assumptions, and image revision. | Emulator success is not physical-device certification. |
-
-## 7. 📐 CONFORMANCE VECTORS
-
-Use federation sync/status tests and subsystem-specific build/test routes. Validate target architecture, firmware mode, and exact image revision. Do not claim a physical boot unless that target was actually boot-tested.
-
-~~~sh
-python tools/federate_repositories.py sync
-python tools/federate_repositories.py status --json
-python -m unittest tests.test_repository_federation -v
-~~~
-
-The command path is a verification route, not a blanket pass-rate promise. Current CI evidence belongs to the exact commit.
-
-## 8. 🗣️ ERROR DIALECT
-
-**Architecture:** [DAK Sovereign 2027 integration standard](docs/DAK_SOVEREIGN_2027_INTEGRATION.md) · [Sovereign System Layer](docs/SOVEREIGN_SYSTEM_LAYER_2027.md) · [System architecture](ARCHITECTURE.md)
-
-**Engineering workbench:** [C17 upgrade epoch harness](src/dak_upgrade/README.md) · portable rollback-core tests; Windows adds the Win32 visual harness.
-
-
-DAK is under active development. Boot, kernel, desktop and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A source tree being present in DAK does not by itself make its project a kernel feature or prove runtime integration.
-
-Preserve subsystem, operation, input context, native error details, and recovery steps. Do not invent a unified numeric code registry where one is not published.
-
-## DAK platform-federation contracts
-
-Duck exposes native, versioned platform contracts; DABI and subsystem interfaces must be treated as explicit ABI boundaries. Mora consumes user-space/application contracts. Federation manifest `federation/repositories.v4.json` records source identities, not a unified runtime ABI.
-
-## 10. ⏳ TEMPORAL ANCHOR
-
-- **Anchor date:** 2026-12-28
-- **Baseline commit:** `5c09a29fce3d55ebe8611d750870b4ac0832b102`
-- **Git tree object:** `d9f8f284b366ba8bbdb418744e98633703f90cff`
-- **Digest semantics:** native Git object ID; not SHA-3 or a release signature.
-
-Git commit and tree IDs below identify the exact baseline used for this rewrite. They are native Git object identifiers, not a fabricated SHA-3 digest or proof of a signed release.
-
-## 11. 🎭 AESTHETIC ARCHETYPE
-
-Dark Architect / Mora Signal: black, white, and restrained yellow as the product palette; hard grid, low visual noise, direct launch surfaces, and clear privilege state. The Sovereign README is editorial, not a mandate to recolor every application.
-
-## 12. 🔄 ECOSYSTEM SYMBIOSIS
-
-The source portfolio federates Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby, and DIND as tracked source trees. Kungen is excluded. Reaper and other projects remain user-space applications unless a real native port proves otherwise.
-
-## 13. 🪦 ANTI-PATTERNS GRAVEYARD
-
-No DAK-as-OS naming. No silent privilege escalation. No submodule pointers in the documented source-portfolio model. No assumption that a federated source tree is a kernel feature. No emulator screenshot presented as physical boot evidence.
-
-## 14. 📜 LICENSE AS COVENANT
-
-No general reuse license is granted for original repository content. Rights remain with the relevant rights holders. Third-party components retain their own licenses and notices. Do not copy, modify, publish, or redistribute original content without separate written permission from the rights holder.
-
-## 15. ✍️ AUTHORIAL SIGNATURE
-
-Repository owner / maintainer handle: `Ivan-VHS`. No personal GPG fingerprint is asserted. Verify signed commits through GitHub metadata.
-
-**Maintainer seal:** Ivan-VHS · DAK · Sovereign Edition 2027
+<p align="center">
+  <a href="https://cdn.jsdelivr.net/gh/Ivan-VHS/DAK@main/PROJECT_ATLAS.html"><strong>Explore Project Atlas</strong></a> ·
+  <a href="ARCHITECTURE.md">System architecture</a> ·
+  <a href="docs/IMPLEMENTATION_STATUS.md">Implementation status</a> ·
+  <a href="https://github.com/Ivan-VHS/DAK/releases">Releases</a>
+</p>
 
 ---
 
-<p align="center"><sub>Cold clarity. Explicit boundaries. Verifiable claims.</sub></p>
+## What DAK is
+
+DAK is the operating-system project and its canonical integration repository. It brings the boot path, experimental x86_64 kernel, native interfaces, user-space services, system tooling and the **Mora** desktop shell into one traceable system graph.
+
+The design is a **modular monolith with strict trust zones**: one product and one release direction, without collapsing kernel, services, applications or host tools into one privilege domain.
+
+- **The kernel owns mechanisms.** Memory, CPU state, privileged transitions and hardware-facing enforcement belong below user space.
+- **Contracts define the boundaries.** DABI64, versioned service interfaces and capability checks make requests explicit and testable.
+- **Services coordinate work.** Files, settings, packages, IPC, networking, notifications and recovery belong outside the privileged kernel wherever possible.
+- **Mora is the desktop centre.** It presents the workspace and application experience without pretending that a host preview is a kernel session.
+- **Reaper owns language and policy semantics.** It complements the native substrate; it does not replace native enforcement.
+
+> [!IMPORTANT]
+> **DAK is experimental and is not presented as a finished, production-ready operating system.** The repository contains a Stage 1 x86_64 boot path, native contracts, host-side desktop surfaces and partially integrated subsystems. A successful host build, browser preview, policy test or boot smoke test does not prove a complete installable OS or a hardware-qualified native desktop session.
+
+## The system map
+
+The intended execution path is deliberately easy to follow:
+
+```mermaid
+flowchart TB
+    FW["BIOS / UEFI firmware"] --> BL["Limine boot path"]
+    BL --> HANDOFF["Validated DAK boot handoff"]
+    HANDOFF --> KERNEL["DAK x86_64 kernel"]
+    KERNEL --> ABI["DABI64 · native contracts · capability boundary"]
+    ABI --> SERVICES["User-space system services"]
+    SERVICES --> MORA["Mora desktop and session shell"]
+    MORA --> APPS["First-party apps and utilities"]
+    MORA --> WORKBENCHES["Federated project workbenches"]
+```
+
+The first-stage kernel image currently focuses on controlled handoff, early machine state, memory-map validation, early frame allocation, paging groundwork and serial/framebuffer diagnostics. It is a native foundation — not yet a complete process kernel with a fully integrated desktop session.
+
+### Three kernel cores, one ownership model
+
+The 55-subsystem architecture keeps every responsibility traceable while grouping the work into three bounded cores.
+
+| Core | Subsystems | Responsibility |
+|---|---:|---|
+| **Platform Core** | 001–015 · 15 | Firmware handoff, CPU setup, exceptions, physical and virtual memory foundations, context switching, scheduling and timekeeping. |
+| **Execution & Trust Core** | 016–030 · 15 | Atomics, synchronization, IPC, process isolation, privilege transitions, capabilities, syscall dispatch, DABI64 and executable loading. |
+| **Device & I/O Fabric** | 031–055 · 25 | Device lifecycle, DMA/IOMMU, interrupts, storage, filesystems, networking, input, display, compositor, service supervision and recovery. |
+
+The canonical registry is `DAK/system/core55_registry.rpr`. It records stable IDs, module ownership, dependencies and conservative maturity labels. **The registry is an ownership and dependency map, not a claim that all 55 subsystems are already complete or hardware-qualified.**
+
+### The main engineering surfaces
+
+| Area | What is in the repository | Current boundary |
+|---|---|---|
+| **Boot & kernel** | Experimental x86_64 Stage 1 image, Limine handoff validation, early allocator and paging foundation, COM1/framebuffer diagnostics. | Not yet a complete process kernel or installable daily-use OS. |
+| **DABI64 & native contracts** | Versioned ABI, boot, driver, service and capability contracts with conformance tests. | A contract or test fixture does not by itself prove live native enforcement. |
+| **Security & authority** | Capability broker/ledger policies, trust gates, bounded input validation and deny-by-default design. | Native providers must be connected and qualified before a policy becomes an effective system control. |
+| **System services** | Service initialization, supervision, IPC, package, telemetry, recovery and update interfaces. | Several service paths remain staged or host-tested rather than fully integrated into a running kernel session. |
+| **AUR update core** | C11 A/B update transaction state machine, manifest admission and rollback/recovery rules. | Production trust, durable storage and boot-control adapters still require target qualification. |
+| **Mora desktop** | Native Qt 6 / C++20 host shell, application catalogue, workspaces and shared presentation system. | It is a host-native shell today, not proof of a kernel-owned desktop session. |
+| **Browser & mobile surfaces** | Browser desktop and mobile PWA for exploring the experience. | Preview surfaces do not grant kernel privileges or prove native hardware support. |
+| **Compatibility tooling** | Bounded PE inspection, launch policy and host compatibility adapters. | Compatibility is target- and provider-specific; universal Windows application support is not claimed. |
+
+For the 55-subsystem ownership map, see [DAK System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md) and the [three-core kernel architecture](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md).
+
+## Mora — the desktop experience
+
+**Mora** is DAK's single desktop shell and session centre. Its job is to make system capabilities understandable and reachable through one consistent environment.
+
+The current host-native composition includes a system bar, searchable app catalogue, workspace shortcuts, central work area, status/orbit rail, dock, quick settings and application panels. The shared visual language is intentionally restrained: **black structure, white content and yellow focus/action accents**.
+
+<p align="center">
+  <img src="assets/readme/dak-desktop.webp" alt="Mora desktop workspace" width="100%">
+</p>
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="assets/readme/dak-launcher.webp" alt="Mora application launcher" width="100%">
+      <p align="center"><sub><strong>Application catalogue</strong> — search, categories and launch surfaces.</sub></p>
+    </td>
+    <td width="50%">
+      <img src="assets/readme/dak-quick-settings.webp" alt="Mora quick settings" width="100%">
+      <p align="center"><sub><strong>Quick settings</strong> — compact access to host display and session controls.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="assets/readme/dak-app-window.webp" alt="Mora application window" width="100%">
+      <p align="center"><sub><strong>Application surface</strong> — shared window presentation and navigation.</sub></p>
+    </td>
+    <td width="50%">
+      <img src="assets/readme/screenshots/dak-mora-workbench.jpg" alt="DAK Mora workbench" width="100%">
+      <p align="center"><sub><strong>Workbench</strong> — project tools presented within the wider Mora experience.</sub></p>
+    </td>
+  </tr>
+</table>
+
+Mora organizes four documented workspaces:
+
+| Workspace | Focus | Shortcut |
+|---|---|---|
+| **Home** | Everyday apps and personal workspace | `Alt+1` |
+| **Studio** | Reaper, VentuSample and engineering tools | `Alt+2` |
+| **Play** | Illidia and gaming tools | `Alt+3` |
+| **System** | Settings, security, recovery and diagnostics | `Alt+4` |
+
+See the [Mora design system](MORA_DESIGN_SYSTEM.md) and [native desktop guide](docs/DAK_DESKTOP.md) for component ownership, visual tokens and host-shell boundaries.
+
+## Eight projects, one auditable source portfolio
+
+DAK maintains a versioned direct-source federation for eight upstream projects. The registry pins their exact revisions, Git object formats, licenses and file inventories. The synchronizer can materialize these projects under `source-portfolio/` as ordinary tracked files — **not Git submodule pointers** — while preserving their internal structure and provenance. Synchronization is explicit; imported code is not automatically built or executed.
+
+| Project | Responsibility in the wider ecosystem |
+|---|---|
+| [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Host-side processor and system evidence; read-only diagnostics. |
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language, compiler and policy/tooling semantics. |
+| [OPlague](https://github.com/Ivan-VHS/OPlague) | Device and driver-package inspection within supported host boundaries. |
+| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Offline-first audio and DSP ownership. |
+| [Kaskad](https://github.com/Ivan-VHS/Kaskad) | Mathematical research and exact-computation workbench. |
+| [SAM](https://github.com/Ivan-VHS/SAM) | Host-side GitHub workflow and pull-request automation. |
+| [Potreby](https://github.com/Ivan-VHS/Potreby) | Unprivileged game application and its workbench. |
+| [DIND](https://github.com/Ivan-VHS/DIND) | Deterministic production plans and user-space workflow tooling. |
+
+Source revisions, object formats, license declarations and inventories are recorded in [the federation registry](federation/repositories.v4.json). **Kungen is intentionally excluded from this source snapshot.**
+
+Audio/DSP stays owned by **VentuSample**; DAK does not absorb a separate audio engine into its privileged kernel. The OS integrates independent projects through versioned manifests, IPC and explicit capability boundaries — not private source imports across runtime layers.
+
+To validate or refresh the materialized portfolio:
+
+```sh
+python tools/federate_repositories.py validate --json
+python tools/federate_repositories.py sync --json
+python tools/federate_repositories.py status --json
+python -m unittest tests.test_repository_federation -v
+```
+
+## Run a local preview
+
+A browser preview is the fastest way to explore the desktop surface. From the repository root:
+
+```sh
+python -m http.server 4173 --bind 127.0.0.1
+```
+
+Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the server with `Ctrl+C`.
+
+For the mobile PWA, serve the repository root and open the mobile surface:
+
+```sh
+python -m http.server 8000
+```
+
+Then visit [http://localhost:8000/mobile-dak/](http://localhost:8000/mobile-dak/). Service-worker installation requires HTTPS or localhost. These are browser experiences; they are not a native kernel boot.
+
+## Build and verify
+
+The repository has separate test lanes because a browser shell, a host library and a freestanding kernel prove different things.
+
+<details>
+  <summary><strong>Browser / Mora host-surface tests</strong></summary>
+
+  Requirements: Node.js (the repository package declares Node.js 18 or newer).
+
+  ```sh
+  npm test
+  ```
+</details>
+
+<details>
+  <summary><strong>Native contracts and C11 test targets</strong></summary>
+
+  Requirements: CMake 3.21+ and a C11-capable compiler.
+
+  ```sh
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+  cmake --build build --parallel
+  ctest --test-dir build --output-on-failure
+  ```
+</details>
+
+<details>
+  <summary><strong>Early native kernel and service targets</strong></summary>
+
+  Requirements depend on the target; the kernel path uses Clang/LLD, while optional host components have their own toolchains.
+
+  ```sh
+  make -C native kernel initramfs test services-test
+  make -C native compat-test
+  ```
+
+  The current native boot path is an experimental Stage 1 foundation. Building the target is not proof of a complete desktop-capable operating system.
+</details>
+
+## Read the source without getting lost
+
+| Start here | What it explains |
+|---|---|
+| [Architecture overview](ARCHITECTURE.md) | Canonical system graph, layer ownership and engineering invariants. |
+| [Sovereign integration standard](docs/DAK_SOVEREIGN_2027_INTEGRATION.md) | Product identity, integration rules and staged implementation boundaries. |
+| [Bootable image guide](docs/BOOTABLE_IMAGE.md) | x86_64 Stage 1 boot path, boot handoff and current image limitations. |
+| [Implementation status](docs/IMPLEMENTATION_STATUS.md) | What is implemented, partial, awaiting CI or still an integration gate. |
+| [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md) | Stable subsystem IDs, owners, dependencies and regression coverage. |
+| [Three-core kernel map](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md) | Platform Core, Execution & Trust Core and Device & I/O Fabric. |
+| [Repository federation](docs/REPOSITORY_FEDERATION.md) | Source pinning, licenses, inventories and safe synchronization. |
+| [AUR update engine](docs/AUR_NATIVE_UPDATE_ENGINE_V1.md) | Transaction ordering, A/B slots and recovery boundaries. |
+| [Dependencies](DEPENDENCIES.md) | Build requirements and ownership of the eight included projects. |
+| [Contributing](CONTRIBUTING.md) | Code style, trust boundaries, tests and review expectations. |
+
+<p align="center">
+  <a href="PROJECT_ATLAS.html"><img src="assets/readme/DAK-overview.svg" alt="Open the interactive DAK Project Atlas" width="100%"></a>
+</p>
+
+<details>
+  <summary><strong>More project maps and visual references</strong></summary>
+
+  - [Interactive Project Atlas](https://cdn.jsdelivr.net/gh/Ivan-VHS/DAK@main/PROJECT_ATLAS.html)
+  - [Machine-readable Atlas manifest](project-atlas/atlas.json)
+  - [Ecosystem overview](assets/readme/screenshots/ecosystem-overview.svg)
+  - [System pipeline](assets/readme/pipeline.svg)
+  - [Technical visual language](assets/readme/technical-atlas-visual-language.svg)
+  - [Mora and DAK design tokens](assets/identity/tokens.css)
+</details>
+
+## Engineering rules
+
+- **Default deny:** a missing, stale, malformed or unverifiable capability is rejected.
+- **Bound all inputs:** validate lengths, ranges, counts, offsets, timeouts, queue depth and resource budgets.
+- **Separate intent from effects:** a request or policy decision is not proof that a native operation completed.
+- **Keep privilege narrow:** the kernel enforces; user-space services orchestrate; Mora presents.
+- **Make recovery explicit:** durable state, bounded retries, health checks and rollback are part of the design.
+- **Promote by evidence:** distinguish `specified`, `implemented`, `tested`, `integrated` and `release-verified`.
+- **Preserve project ownership:** use versioned contracts and manifests instead of importing another product's private runtime.
+
+The aim is not to claim more than the code proves. Every release statement should identify the target, exact build path, test evidence and remaining limitations.
+
+## Contribute and review
+
+Focused changes are easiest to verify. Keep kernel, ABI, service, desktop and host-tool work separate; add regression tests for failure cases; and update implementation maturity when evidence changes.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+- Review the [security policy](SECURITY.md) before reporting a vulnerability.
+- Check [licensing and collaboration](LICENSING_AND_COLLABORATION.md) before redistributing imported components.
+- Browse the [open issues](https://github.com/Ivan-VHS/DAK/issues) and [current workflows](https://github.com/Ivan-VHS/DAK/actions).
+
+---
+
+<p align="center">
+  <strong>DAK</strong> · One system graph · Explicit trust zones · Verifiable progress
+  <br>
+  <sub>Experimental engineering project · x86_64 · Mora desktop shell</sub>
+</p>
