@@ -869,8 +869,14 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
-# Keep the production-readiness CLI and its contract tests in the root build.
-add_subdirectory(native/production_readiness)
+# Build and test the bounded SMP scheduler and its x86-64 context backend.
+add_subdirectory(kernel/processor)
+
+# Native GPU HAL/RHI and bounded fault-recovery policy.
+add_subdirectory(native/graphics)
+
+# Shared native installer core and add-only second-OS installer.
+add_subdirectory(native/installer)
 
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
 add_subdirectory(projects/potreby)
