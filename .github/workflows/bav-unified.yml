@@ -11,8 +11,24 @@ on:
       - "tools/beelzebul.py"
       - "docs/BAV_UNIFIED_RELEASE.md"
       - ".github/workflows/bav-unified.yml"
+      - "native/kernel/**"
+      - "kernel/net/**"
+      - "kernel/security/**"
+      - "tests/test_kernel_net_firewall.c"
+      - "CMakeLists.txt"
+      - "ARCHITECTURE.md"
+      - "README.md"
+      - "README.ru.md"
+      - "README.uk.md"
+      - "README.zh-CN.md"
+      - "docs/BAV_KERNEL_INTEGRATION_V1.md"
+      - "docs/BAV_FIREWALL_ADAPTER_V1.md"
+      - "docs/BAV_UNIFIED_ARCHITECTURE_V1.md"
+      - "docs/SECURITY_ARCHITECTURE.md"
+      - "DAK/security/kernel_av.rpr"
+      - "DAK/network/security_profile.rpr"
   push:
-    branches: [main, "bav/**", "feat/bav-unified-defender"]
+    branches: [main, "bav/**", "feat/bav-unified-defender", "feat/bav-kernel-boundary-20261230"]
     paths:
       - "apps/beelzebub-av/**"
       - "security/bav/**"
@@ -22,6 +38,22 @@ on:
       - "tools/beelzebul.py"
       - "docs/BAV_UNIFIED_RELEASE.md"
       - ".github/workflows/bav-unified.yml"
+      - "native/kernel/**"
+      - "kernel/net/**"
+      - "kernel/security/**"
+      - "tests/test_kernel_net_firewall.c"
+      - "CMakeLists.txt"
+      - "ARCHITECTURE.md"
+      - "README.md"
+      - "README.ru.md"
+      - "README.uk.md"
+      - "README.zh-CN.md"
+      - "docs/BAV_KERNEL_INTEGRATION_V1.md"
+      - "docs/BAV_FIREWALL_ADAPTER_V1.md"
+      - "docs/BAV_UNIFIED_ARCHITECTURE_V1.md"
+      - "docs/SECURITY_ARCHITECTURE.md"
+      - "DAK/security/kernel_av.rpr"
+      - "DAK/network/security_profile.rpr"
   workflow_dispatch:
 
 permissions:
@@ -62,9 +94,12 @@ jobs:
           ids = [item["id"] for item in registry["components"]]
           assert len(ids) == len(set(ids)), "BAV component IDs must be unique"
           assert {"bav.endpoint.java", "bav.repository.reaper", "bav.appguard.veelsevul",
-                  "bav.content.red-sparrow", "bav.telemetry.honeypot", "bav.native.c11"} <= set(ids)
+                  "bav.content.red-sparrow", "bav.telemetry.honeypot", "bav.native.c11",
+                  "bav.kernel.event-risk", "bav.kernel.firewall"} <= set(ids)
           assert registry["integration_status"]["signed_bundle_activation"] == "not_implemented"
           assert registry["integration_status"]["kernel_enforcement"] == "not_implemented"
+          assert registry["integration_status"]["kernel_policy_core"] == "boot_linked_and_initialised"
+          assert registry["integration_status"]["kernel_firewall_datapath"] == "not_connected_to_operational_nic"
           print(f"BAV registry PASS: {len(ids)} isolated components")
           PY
 
@@ -90,5 +125,43 @@ jobs:
         with:
           name: BeelzebubAV-Core-JAR-Linux
           path: apps/beelzebub-av/build/beelzebub-av.jar
+          if-no-files-found: error
+          retention-days: 30
+
+  kernel-policy:
+    name: Freestanding kernel BAV policy and firewall regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install freestanding kernel toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes clang lld cmake
+
+      - name: Build freestanding DAK kernel with BAV policy core
+        run: make -C native/kernel clean all
+
+      - name: Verify BAV firewall boot initializer is linked into kernel image
+        run: |
+          nm native/kernel/build/kernel.elf | grep -q 'dak_net_firewall_system_init'
+          echo "BAV firewall policy initializer is present in kernel.elf"
+
+      - name: Configure native firewall regression target
+        run: cmake -S . -B build/bav-native -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Build native firewall regression target
+        run: cmake --build build/bav-native --target dak_kernel_net_firewall_tests --parallel 2
+
+      - name: Run native firewall and capability regression
+        run: ctest --test-dir build/bav-native --output-on-failure -R '^dak-kernel-net-firewall$'
+
+      - name: Publish linked Stage 1 kernel evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: DAK-BAV-Kernel-Policy-Core
+          path: native/kernel/build/kernel.elf
           if-no-files-found: error
           retention-days: 30
