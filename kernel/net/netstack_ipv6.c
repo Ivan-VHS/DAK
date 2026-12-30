@@ -302,6 +302,38 @@ dak_net_status dak_net_parse_ethernet(
         return dak_net_parse_ethernet_ipv4(frame, frame_bytes, packet, error);
     if (ether_type == DAK_ETHERTYPE_IPV6)
         return dak_net_parse_ethernet_ipv6(frame, frame_bytes, packet, error);
+    if (ether_type == 0x0806u) {
+        const size_t arp_offset = type_offset == 12u ? 14u : 18u;
+        if (!fits_v6(frame_bytes, arp_offset, 28u)) {
+            copy_error_v6(error, DAK_NET_TOO_SHORT, arp_offset,
+                          "ARP packet is truncated");
+            return DAK_NET_TOO_SHORT;
+        }
+        const uint8_t *arp = bytes + arp_offset;
+        if (read_be16_v6(arp) != 1u || read_be16_v6(arp + 2u) != DAK_ETHERTYPE_IPV4 ||
+            arp[4u] != 6u || arp[5u] != 4u ||
+            (read_be16_v6(arp + 6u) != 1u && read_be16_v6(arp + 6u) != 2u)) {
+            copy_error_v6(error, DAK_NET_UNSUPPORTED_PROTOCOL, arp_offset,
+                          "unsupported ARP format");
+            return DAK_NET_UNSUPPORTED_PROTOCOL;
+        }
+        zero_packet_v6(packet);
+        packet->frame = bytes;
+        packet->frame_bytes = frame_bytes;
+        packet->ether_type = 0x0806u;
+        packet->vlan_present = type_offset != 12u ? 1u : 0u;
+        packet->vlan_id = packet->vlan_present != 0u
+            ? (uint16_t)(read_be16_v6(bytes + 14u) & 0x0fffu) : 0u;
+        packet->protocol = (uint8_t)DAK_NET_TRANSPORT_ARP;
+        packet->payload = arp;
+        packet->payload_bytes = 28u;
+        if (error != NULL) {
+            error->status = DAK_NET_OK;
+            error->offset = 0u;
+            error->message[0] = '\\0';
+        }
+        return DAK_NET_OK;
+    }
     if (error != NULL) {
         error->status = DAK_NET_UNSUPPORTED_PROTOCOL;
         error->offset = 12u;
