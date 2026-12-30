@@ -426,6 +426,13 @@ public:
             "QLineEdit{min-height:40px;padding:0 15px;border:1px solid %2;border-radius:14px;"
             "background:rgba(255,255,251,.92);color:#17191d;selection-background-color:%4;}"
             "QLineEdit:focus{border:1px solid #d3b400;background:#fffef8;}"
+            "QFrame#glassineRail{background:rgba(255,255,251,.78);border:1px solid %2;border-radius:18px;}"
+            "QLabel#glassineBrand{font-size:11px;font-weight:900;letter-spacing:1.1px;color:#25282e;padding:5px 2px;}"
+            "QLabel#glassineKicker{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#858991;padding:7px 2px 2px;}"
+            "QLabel#glassineFooter{font-size:9px;font-family:monospace;color:#888d95;padding:8px 2px;}"
+            "QToolButton#glassineSpace{min-height:38px;text-align:left;padding:0 11px;border-radius:11px;background:transparent;border:1px solid transparent;color:#444951;}"
+            "QToolButton#glassineSpace:hover{background:#fff9df;border-color:#e5d17a;}"
+            "QToolButton#glassineSpace:checked{background:#fff4bd;border-color:#d7bd42;color:#181a1e;font-weight:800;}"
             "QTabWidget::pane{border:1px solid %2;border-radius:17px;background:rgba(255,255,251,.58);top:-1px;}"
             "QTabBar::tab{min-height:34px;padding:0 16px;margin:4px 3px 0 3px;"
             "border:1px solid %2;border-bottom:0;border-top-left-radius:12px;"
@@ -454,6 +461,7 @@ private:
     QStringList downloads_;
     QMenu *bookmarkMenu_ = nullptr;
     QHash<QString, QWebEngineProfile *> containerProfiles_;
+    QHash<QString, QToolButton *> spaceButtons_;
     QList<QPointer<GlassinePrivacyInterceptor>> privacyInterceptors_;
 
     void installPrivacyProtection(QWebEngineProfile *profile)
@@ -613,11 +621,78 @@ private:
         findRow->setVisible(false);
         root->addWidget(findRow);
 
-        tabs_ = new QTabWidget(central);
+        auto *browserWorkspace = new QWidget(central);
+        auto *workspaceLayout = new QHBoxLayout(browserWorkspace);
+        workspaceLayout->setContentsMargins(0, 0, 0, 0);
+        workspaceLayout->setSpacing(10);
+
+        auto *rail = new QFrame(browserWorkspace);
+        rail->setObjectName(QStringLiteral("glassineRail"));
+        rail->setFixedWidth(188);
+        auto *railLayout = new QVBoxLayout(rail);
+        railLayout->setContentsMargins(10, 14, 10, 12);
+        railLayout->setSpacing(6);
+
+        auto *brand = new QLabel(QStringLiteral("GLASSINECRACKS"), rail);
+        brand->setObjectName(QStringLiteral("glassineBrand"));
+        railLayout->addWidget(brand);
+        auto *spaceKicker = new QLabel(QStringLiteral("GLASS SPACES"), rail);
+        spaceKicker->setObjectName(QStringLiteral("glassineKicker"));
+        railLayout->addWidget(spaceKicker);
+
+        const QList<QPair<QString, QString>> railSpaces{
+            {QStringLiteral("◉  Personal"), QStringLiteral("personal")},
+            {QStringLiteral("▣  Work"), QStringLiteral("work")},
+            {QStringLiteral("⌕  Research"), QStringLiteral("research")},
+            {QStringLiteral("◇  Shopping"), QStringLiteral("shopping")}
+        };
+        for (const auto &entry : railSpaces) {
+            auto *spaceButton = makeButton(entry.first, QStringLiteral("Open %1 space").arg(entry.second));
+            spaceButton->setObjectName(QStringLiteral("glassineSpace"));
+            spaceButton->setCheckable(true);
+            spaceButton->setMinimumHeight(38);
+            spaceButtons_.insert(entry.second, spaceButton);
+            railLayout->addWidget(spaceButton);
+            connect(spaceButton, &QToolButton::clicked, this, [this, id = entry.second] {
+                if (auto *tab = currentTab(); tab != nullptr && tab->containerId() == id)
+                    return;
+                createTab(QUrl(), false, false, id);
+            });
+        }
+
+        auto *quickKicker = new QLabel(QStringLiteral("QUICK ACCESS"), rail);
+        quickKicker->setObjectName(QStringLiteral("glassineKicker"));
+        railLayout->addSpacing(8);
+        railLayout->addWidget(quickKicker);
+        const auto addRailAction = [this, railLayout, rail](const QString &label,
+                                                             const QString &hint,
+                                                             std::function<void()> callback) {
+            auto *button = makeButton(label, hint);
+            button->setObjectName(QStringLiteral("glassineSpace"));
+            button->setMinimumHeight(36);
+            railLayout->addWidget(button);
+            connect(button, &QToolButton::clicked, this, [callback] { callback(); });
+        };
+        addRailAction(QStringLiteral("☆  Bookmarks"), QStringLiteral("Open saved bookmarks"),
+                      [this] { showBookmarkMenu(); });
+        addRailAction(QStringLiteral("◷  History"), QStringLiteral("Open browsing history"),
+                      [this] { showHistory(); });
+        addRailAction(QStringLiteral("↓  Downloads"), QStringLiteral("Open downloads"),
+                      [this] { showDownloads(); });
+        addRailAction(QStringLiteral("◈  Privacy Center"), QStringLiteral("Review privacy protection"),
+                      [this] { showPrivacyCenter(); });
+        railLayout->addStretch(1);
+        auto *footer = new QLabel(QStringLiteral("IVAN VHS  /  REC ● 01"), rail);
+        footer->setObjectName(QStringLiteral("glassineFooter"));
+        railLayout->addWidget(footer);
+
+        tabs_ = new QTabWidget(browserWorkspace);
         tabs_->setDocumentMode(true);
         tabs_->setMovable(true);
         tabs_->setTabsClosable(true);
-        root->addWidget(tabs_, 1);
+        workspaceLayout->addWidget(rail);
+        workspaceLayout->addWidget(tabs_, 1);
+        root->addWidget(browserWorkspace, 1);
         setCentralWidget(central);
 
         progress_ = new QProgressBar(this);
@@ -779,6 +854,8 @@ private:
         address_->setText(tab->isStartPage() ? QString() : tab->view()->url().toDisplayString());
         setWindowTitle(tab->isTube() ? QStringLiteral("Tube · Glassinecracks")
             : QStringLiteral("Glassinecracks"));
+        for (auto it = spaceButtons_.begin(); it != spaceButtons_.end(); ++it)
+            it.value()->setChecked(it.key() == tab->containerId());
         tab->view()->setFocus(Qt::OtherFocusReason);
     }
 
