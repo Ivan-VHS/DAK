@@ -60,6 +60,7 @@
 #include <QAction>
 #include <QSystemTrayIcon>
 #include "reaper_policy.h"
+#include "app_surfaces.h"
 #include "cursor_pack.h"
 
 #include <algorithm>
@@ -851,6 +852,8 @@ private:
 
         if (app_.id == "dak-system") {
             buildSystemCenter(layout);
+        } else if (DakAppSurfaces::supports(app_.id)) {
+            DakAppSurfaces::build(app_.id, layout, this);
         } else if (app_.id == "poi") {
             buildNotes(layout);
         } else if (app_.id == "abriganza") {
@@ -1599,6 +1602,24 @@ public:
             : nullptr;
         if (!systemModules || systemModules->topLevelItemCount() != 22) {
             return fail("The single DAK System application did not load all 22 sections.");
+        }
+        const QStringList nativeApplications{
+            "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"
+        };
+        for (const QString& id : nativeApplications) {
+            if (!DakAppSurfaces::supports(id)) {
+                return fail("A first-party application is missing from the native surface registry: " + id);
+            }
+            openAppWindow(id);
+            QApplication::processEvents();
+            const QPointer<AppWindow> appWindow = windows_.value(id);
+            if (!appWindow || !appWindow->findChild<QWidget*>(
+                    QStringLiteral("dak-app-surface-") + id)) {
+                return fail("A first-party native application surface did not build: " + id);
+            }
+        }
+        if (DakAppSurfaces::supports("untrusted-app")) {
+            return fail("The native application surface registry accepts an unknown identifier.");
         }
         int nativeWindows = 0;
         for (QWidget* widget : QApplication::topLevelWidgets()) {
