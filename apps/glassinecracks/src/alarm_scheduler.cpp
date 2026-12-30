@@ -1,6 +1,8 @@
 #include "alarm_scheduler.hpp"
 
 #include <array>
+#include <cstddef>
+#include <QStringList>
 
 namespace glassinecracks {
 namespace {
