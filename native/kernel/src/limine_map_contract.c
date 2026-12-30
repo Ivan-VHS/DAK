@@ -1,5 +1,7 @@
 #include "limine_map_contract.h"
 
+#include <stddef.h>
+
 duckos_limine_map_status duckos_limine_map_validate(
     const struct limine_memmap_response *map
 ) {
