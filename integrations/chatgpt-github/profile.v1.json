@@ -1,5 +1,5 @@
 {
-  "schema": "vhs.chatgpt-github-profile.v1",
+  "schema": "vhs.agent-github-profile.v1",
   "repository": "Ivan-VHS/DAK",
   "domain": "Duck_OS_kernel_boot_services_and_native_system_contracts",
   "language": "Reaper",
