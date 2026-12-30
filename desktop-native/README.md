@@ -1,40 +1,73 @@
-# Mora Browser
+# Glassinecracks
 
-Mora Browser is a separate, native user-space browser for Duck, built on Qt 6 WebEngine (Chromium). It is intentionally launched as its own process. The Mora Qt desktop does not embed HTML/WebView windows.
+Glassinecracks is DAK's native user-space browser. It is launched by Mora as a separate process and uses Qt 6 WebEngine (Chromium) for web content and Qt Widgets for the browser chrome. It is not a kernel subsystem and does not embed a web UI into Mora.
 
-## Features
+## Product direction
 
-- Chromium web navigation with tabs, popup-to-tab handling, back/forward/reload and address-bar search.
-- Local bookmarks and bounded browsing history.
-- User-confirmed downloads with an explicit save location.
-- Private tabs with transient in-memory cache and non-persistent cookies.
-- Find-in-page and per-tab zoom controls.
-- Tube mode: a custom black/white/DAK-yellow viewing workspace, YouTube search, official privacy-enhanced embed player, and a local Watch Later list.
-- Camera and microphone permissions are prompted per request; other web features are denied by default.
-- Only HTTP and HTTPS navigation is accepted. The browser does not claim anonymity, does not bypass platform restrictions and does not remove YouTube advertising.
+**Glassinecracks — Privacy, freedom, control.**
 
-The browser profile is stored under the host user's application-data directory. Private tabs do not write their cookies or browsing history to the persistent profile; network requests remain visible to sites and network operators.
+The visual system combines the three previous light concepts into one IVAN VHS direction:
+
+- Warm glassine-paper white, pearl and soft graphite surfaces.
+- DAK signal yellow for focus and primary actions, with restrained electric-blue and coral signal details.
+- Layered translucent panels, fine scanlines, analog timecode details and soft reflections.
+- Native Qt controls; the Chromium document renderer is used only for actual web content and the browser's internal start page.
+
+The browser identity is Glassinecracks. The existing Mora catalogue ID mora-browser and executable name dak-browser remain stable for compatibility with existing DAK package and launcher contracts.
+
+## Current implementation
+
+| Capability | State |
+|---|---|
+| Chromium navigation, address/search bar, tabs, back/forward/reload | Implemented |
+| Local bookmarks and bounded browsing history | Implemented |
+| User-confirmed downloads | Implemented |
+| Private tabs with non-persistent cookies and memory cache | Implemented |
+| Per-tab find and page zoom | Implemented |
+| DuckDuckGo private search default | Implemented |
+| Tube workspace around the official YouTube player | Implemented |
+| Glass Spaces: Personal, Work, Research, Shopping | Implemented as separate persistent WebEngine profiles |
+| Request-level blocklist for a bounded set of known third-party trackers | Implemented; list is deliberately conservative and not a full ad-blocking list |
+| Global Privacy Control request header (Sec-GPC: 1) | Implemented and user-toggleable |
+| Tracking-parameter removal for known URL parameters | Implemented on main-frame navigation |
+| Fire Button: clear history, cookies, HTTP cache, visited-link state and open tabs across persistent spaces | Implemented; preserves bookmarks and downloaded files |
+| Per-site permission prompts for camera and microphone; other feature permissions denied by default | Implemented |
+| Native Mora launch route with package-root and symlink checks | Implemented |
+| Firefox WebExtensions compatibility | Not implemented by Qt WebEngine |
+| Firefox-style per-site Total Cookie Protection | Not implemented; Glass Spaces isolate separate user contexts, not every top-level site into its own jar |
+| Comprehensive ad blocking / cookie-consent automation | Not implemented |
+| Anti-fingerprinting normalization | Not implemented |
+| Password/passkey vault, encrypted cross-device sync, built-in translation, Reader Mode | Not implemented |
+| VPN, Email Alias and data-broker removal services | Not implemented; they require independent services and product/legal review |
+
+The UI does not display synthetic protection statistics. The Privacy Center shows the request-block count reported by the active interceptors for the current browser process.
+
+## Privacy behavior
+
+The request interceptor currently applies a small checked-in host deny-list to requests for known third-party analytics/ad endpoints and adds Sec-GPC: 1 when GPC is enabled. It does not claim that every tracker is blocked. Some domains serve both tracking and essential product functions; the initial rule set is intentionally bounded, and exceptions should be added only with a regression test.
+
+The URL cleaner removes a fixed set of common advertising and campaign identifiers (such as utm_*, gclid, fbclid and msclkid) from main-frame navigations. It preserves unrelated query parameters.
+
+Glass Spaces each have an independent persistent WebEngine profile directory, so cookies and storage are not shared between Personal, Work, Research and Shopping. A private tab instead creates a transient profile with memory cache and non-persistent cookies. These are browser-context boundaries, not OS user accounts.
+
+The Fire Button asks before acting. It clears the history managed by Glassinecracks, cookies, HTTP cache, WebEngine visited-link state and open tabs for the persistent spaces. It preserves bookmarks and files already downloaded. This first implementation does not claim to securely erase every storage artifact or data held by the operating system, DNS resolver, websites, network operator or downloaded files.
 
 ## Build
 
-Qt 6.4 or newer with the WebEngineWidgets development component is required for the optional `dak-browser` target.
+Qt 6.4 or newer with Qt6::WebEngineWidgets is required.
 
 From the repository root:
 
-```sh
+~~~sh
 cmake -S desktop-native -B build/desktop -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_BROWSER=ON
 cmake --build build/desktop --target dak-browser dak-desktop
 cmake --install build/desktop --prefix "$PWD"
-```
+~~~
 
-On Windows, use the same CMake flow with a Qt 6 kit that includes WebEngineWidgets. The installed browser executable is placed in `release/bin/dak-browser[.exe]`. Mora registers it only when that executable is present and resolves inside the DAK repository. The desktop launches it with QProcess' detached-process API and without a shell.
+The browser is installed at release/bin/dak-browser[.exe]. Mora exposes the catalogue item as Glassinecracks and launches the binary only when it exists as a non-symlink executable inside the selected DAK package root. Launching is user initiated; no shell interpreter or elevated privileges are used.
 
-When Qt WebEngine is unavailable, the browser target is skipped and the application catalogue shows the browser as requiring a build rather than exposing a non-functional launch action.
+When Qt WebEngine is unavailable, CMake skips the optional browser target and the Mora catalogue reports that the browser needs to be built.
 
-## YouTube behavior
+## Verification status
 
-Tube mode is a presentation layer around the official YouTube service. Searching opens the real YouTube results page; selecting a video uses `youtube-nocookie.com`'s official embed player. Age restrictions, sign-in, ads, content availability and YouTube's own policies are unchanged. Videos saved to Watch Later are stored as IDs in the local Mora Browser settings.
-
-## Maturity
-
-This is a host-native browser application, not a kernel or compositor feature. Its source is integrated into the DAK native desktop build and application catalogue. A working executable still requires a local Qt WebEngine toolchain and an install step.
+The repository change adds source, build wiring, catalogue metadata and this specification. A GitHub branch update is not a successful native build. The browser and DAK desktop still require a Qt WebEngine-capable CMake build and runtime smoke tests on the intended host before being marked build-verified or release-verified.
