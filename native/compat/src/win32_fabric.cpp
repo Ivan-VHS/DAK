@@ -1,7 +1,6 @@
 #include "duckos/compat/win32_fabric.hpp"
 
 #include <array>
-#include <cctype>
 #include <string>
 #include <utility>
 
@@ -67,9 +66,15 @@ constexpr std::array symbol_catalog{
 bool ascii_case_equal(std::string_view left, std::string_view right) noexcept {
     if (left.size() != right.size()) return false;
     for (std::size_t i = 0; i < left.size(); ++i) {
-        const auto a = static_cast<unsigned char>(left[i]);
-        const auto b = static_cast<unsigned char>(right[i]);
-        if (std::tolower(a) != std::tolower(b)) return false;
+        auto a = static_cast<unsigned char>(left[i]);
+        auto b = static_cast<unsigned char>(right[i]);
+        if (a >= static_cast<unsigned char>('A') && a <= static_cast<unsigned char>('Z')) {
+            a = static_cast<unsigned char>(a + ('a' - 'A'));
+        }
+        if (b >= static_cast<unsigned char>('A') && b <= static_cast<unsigned char>('Z')) {
+            b = static_cast<unsigned char>(b + ('a' - 'A'));
+        }
+        if (a != b) return false;
     }
     return true;
 }
@@ -125,6 +130,8 @@ Win32IntentPlan build_win32_intent_plan(const PeImageInfo& image) {
         declaration.symbol = imported.name;
         declaration.by_ordinal = imported.by_ordinal;
         declaration.ordinal = imported.ordinal;
+        declaration.module_index = imported.module_index;
+        declaration.thunk_index = imported.thunk_index;
         declaration.intent = imported.by_ordinal
             ? Win32L0Intent::none
             : win32_intent_for_symbol(imported.module, imported.name);
