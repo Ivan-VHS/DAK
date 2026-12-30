@@ -1,5 +1,5 @@
 {
-  "schema": "vhs.chatgpt-github-profile.v1",
+  "schema": "vhs.agent-github-profile.v1",
   "repository": "Ivan-VHS/Kungen",
   "domain": "karate_handbook_and_practice_documentation",
   "language": "Reaper",
