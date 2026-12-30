@@ -232,6 +232,76 @@ int run_windows_program(const RunOptions& options, const PeImageInfo& image) {
 #endif
 }
 
+
+int run_windows_dll(const RunOptions& options, const PeImageInfo& image) {
+#if defined(__unix__) || defined(__APPLE__)
+    if (!image.is_dll) {
+        throw std::invalid_argument("DLL launch requires a PE image marked as a DLL");
+    }
+    if (options.dll_export.empty()) {
+        throw std::invalid_argument("DLL launch requires an explicit named rundll32 export");
+    }
+    const auto exported = std::find_if(image.exports.begin(), image.exports.end(),
+        [&](const PeExport& item) {
+            return item.name == options.dll_export && !item.name.empty();
+        });
+    if (exported == image.exports.end()) {
+        throw std::invalid_argument("DLL does not export the requested rundll32 entrypoint: "
+            + options.dll_export);
+    }
+    if (!command_available("wine")) {
+        throw std::runtime_error("Wine was not found; install Wine before launching a DLL");
+    }
+
+    auto prefix = open_prefix_layout(options.compat_root, options.prefix_id);
+    if (image.architecture == PeArchitecture::unknown || image.architecture == PeArchitecture::arm64) {
+        throw std::runtime_error("this Wine backend supports x86 and x86_64 DLLs only; detected "
+            + std::string(to_string(image.architecture)));
+    }
+    if (prefix.wine_arch == "win32" && image.architecture == PeArchitecture::x86_64) {
+        throw std::runtime_error("a 64-bit DLL cannot run in a win32 prefix; create a win64 prefix");
+    }
+
+    const auto wine_prefix = std::filesystem::absolute(prefix.wine_prefix);
+    if (!std::filesystem::is_regular_file(wine_prefix / "system.reg")) {
+        std::cout << "Initialising Wine prefix '" << prefix.id << "'...\n";
+        (void)initialise_wine_prefix(prefix);
+    }
+
+    const auto module = std::filesystem::absolute(options.executable);
+    append_session_header(prefix, module, image);
+    {
+        std::ofstream log(prefix.logs / "session.log", std::ios::binary | std::ios::app);
+        if (log) log << "dll_export = " << options.dll_export << "\n"
+                     << "loader = rundll32.exe\n";
+    }
+
+    std::string windows_module = "Z:" + module.string();
+    std::replace(windows_module.begin(), windows_module.end(), '/', '\\');
+    const std::string rundll32_target = windows_module + "," + options.dll_export;
+    std::vector<std::pair<std::string, std::string>> environment{
+        {"WINEPREFIX", wine_prefix.string()},
+        {"WINEDEBUG", debug_level_for(prefix.profile)},
+        {"DUCKOS_PREFIX_ID", prefix.id},
+        {"DUCKOS_PROFILE", profile_name(prefix.profile)}
+    };
+    if (!std::getenv("WINEESYNC")) {
+        environment.emplace_back("WINEESYNC", prefix.profile == LaunchProfile::modern ? "1" : "0");
+    }
+
+    std::vector<std::string> command{"wine", "rundll32.exe", rundll32_target};
+    command.insert(command.end(), options.arguments.begin(), options.arguments.end());
+    std::cout << "Launching DLL export with Wine rundll32. Prefix: " << prefix.id
+              << ", export: " << options.dll_export << "\n";
+    std::cout << "Log: " << (prefix.logs / "session.log").string() << "\n";
+    return run_captured(command, environment, prefix.logs / "session.log");
+#else
+    (void)options;
+    (void)image;
+    throw std::runtime_error("the Wine DLL backend currently requires a POSIX host");
+#endif
+}
+
 void print_diagnostics(const std::filesystem::path& compat_root) {
     const auto check = [](const char* name) {
         std::cout << "  " << name << ": " << (command_available(name) ? "available" : "not found") << '\n';
