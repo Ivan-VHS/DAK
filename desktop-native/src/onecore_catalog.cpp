@@ -64,8 +64,7 @@ bool validReferenceUrl(const QString &text)
     }
 
     const QString host = url.host().toLower();
-    return host == QStringLiteral("github.com")
-        || host.endsWith(QStringLiteral(".github.com"));
+    return host == QStringLiteral("github.com");
 }
 
 bool readManifest(const QString &path, QJsonObject *object, QString *error)
@@ -105,7 +104,7 @@ int OneCoreCatalogSnapshot::catalogueCount() const noexcept
 {
     int count = 0;
     for (const OneCoreCatalogGroup &group : groups) {
-        count += group.catalogues.size();
+        count += static_cast<int>(group.catalogues.size());
     }
     return count;
 }
@@ -180,8 +179,15 @@ bool OneCoreCatalog::load(const QString &repositoryRoot,
 
     const QString manifestRelative = QStringLiteral("system/onecore/catalogs.v1.json");
     const QString manifestPath = QDir(canonicalRoot).filePath(manifestRelative);
+    const QFileInfo manifestInfo(manifestPath);
     if (!isSafeRepositoryPath(manifestRelative)) {
         *error = QStringLiteral("Internal OneCore manifest path is unsafe.");
+        snapshot->error = *error;
+        return false;
+    }
+    if (!manifestInfo.isFile()
+        || !pathIsInsideRoot(canonicalRoot, manifestInfo.canonicalFilePath())) {
+        *error = QStringLiteral("OneCore manifest must be a regular file inside the repository.");
         snapshot->error = *error;
         return false;
     }
