@@ -11,8 +11,6 @@ extern "C" {
 #define DAK_BOOT_INFO_VERSION 1u
 #define DAK_BOOT_MAX_MEMORY_REGIONS 256u
 
-
-
 typedef enum DAK_memory_type {
     DAK_MEMORY_USABLE = 1u,
     DAK_MEMORY_RESERVED = 2u,
@@ -31,6 +29,8 @@ typedef struct DAK_memory_region {
     uint32_t flags;
 } dak_memory_region;
 typedef dak_memory_region DAK_memory_region;
+/* Compatibility name retained by the allocator's established public API. */
+typedef dak_memory_region dakos_memory_region;
 
 /*
  * Versioned, fixed-width handoff record.

@@ -61,7 +61,7 @@ static int align_up(uint64_t value, uint64_t alignment, uint64_t *result) {
     return 1;
 }
 
-static int region_end(const DAK_memory_region *region, uint64_t *end) {
+static int region_end(const dakos_memory_region *region, uint64_t *end) {
     if (region == NULL || end == NULL || region->length == 0u) return 0;
     return add_u64(region->base, region->length, end);
 }
@@ -175,9 +175,8 @@ static int free_range_insertion_fits(
     uint64_t merged_end = end;
 
     if (allocator == NULL || begin >= end ||
-        !page_size_is_valid(allocator->page_size) ||
-        (begin % allocator->page_size) != 0u ||
-        (end % allocator->page_size) != 0u) {
+        (begin % (uint64_t)DAK_FRAME_PAGE_SIZE) != 0u ||
+        (end % (uint64_t)DAK_FRAME_PAGE_SIZE) != 0u) {
         return 0;
     }
 
@@ -335,21 +334,16 @@ static int allocation_removal_possible(
     uint64_t begin,
     uint64_t end
 ) {
-    if (allocator == NULL || begin >= end ||
-        !page_size_is_valid(allocator->page_size)) {
-        return 0;
-    }
-
     for (uint32_t index = 0u; index < allocator->allocation_count; ++index) {
         const dakos_frame_allocation *current = &allocator->allocations[index];
         uint64_t current_end;
-        if (!allocation_end(allocator, current, &current_end)) return 0;
+        if (!allocation_end(current, &current_end)) return 0;
         if (begin < current->base || end > current_end) continue;
 
         const uint64_t prefix_pages =
-            (begin - current->base) / allocator->page_size;
+            (begin - current->base) / (uint64_t)DAK_FRAME_PAGE_SIZE;
         const uint64_t suffix_pages =
-            (current_end - end) / allocator->page_size;
+            (current_end - end) / (uint64_t)DAK_FRAME_PAGE_SIZE;
         return !(prefix_pages != 0u && suffix_pages != 0u &&
                  allocator->allocation_count >=
                      DAK_FRAME_ALLOCATOR_MAX_ALLOCATIONS);
@@ -423,7 +417,7 @@ int dakos_frame_allocator_accounting_valid(
             &allocator->allocations[allocated_index];
         uint64_t allocated_end;
 
-        if (!allocation_end(allocator, allocation, &allocated_end)) return 0;
+        if (!allocation_end(allocation, &allocated_end)) return 0;
         if (range->next < allocated_end && allocation->base < range->end)
             return 0;
 
@@ -455,7 +449,7 @@ int duckos_frame_allocator_accounting_valid(
 
 dakos_frame_allocator_status dakos_frame_allocator_init_with_page_size(
     dakos_frame_allocator *allocator,
-    const DAK_memory_region *regions,
+    const dakos_memory_region *regions,
     uint32_t region_count,
     uint64_t min_address,
     uint64_t page_size
@@ -471,7 +465,7 @@ dakos_frame_allocator_status dakos_frame_allocator_init_with_page_size(
     next.page_size = page_size;
 
     for (uint32_t index = 0u; index < region_count; ++index) {
-        const DAK_memory_region *region = &regions[index];
+        const dakos_memory_region *region = &regions[index];
         uint64_t end;
         uint64_t aligned_begin;
         uint64_t aligned_end;
@@ -479,7 +473,7 @@ dakos_frame_allocator_status dakos_frame_allocator_init_with_page_size(
         uint64_t pages;
 
         if (region->type < (uint32_t)DAK_MEMORY_USABLE ||
-            region->type > (uint32_t)DAK_MEMORY_RESERVED_MAPPED ||
+            region->type > (uint32_t)DAK_MEMORY_BAD ||
             !region_end(region, &end) ||
             (index != 0u && region->base < previous_end)) {
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
@@ -598,7 +592,7 @@ dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous_below(
             return DAK_FRAME_ALLOCATOR_CAPACITY_EXHAUSTED;
 
         if (keep_prefix && keep_suffix) {
-            move_bytes(
+            memmove(
                 &allocator->ranges[index + 2u],
                 &allocator->ranges[index + 1u],
                 (size_t)(allocator->range_count - index - 1u) *
@@ -614,7 +608,7 @@ dakos_frame_allocator_status dakos_frame_allocator_allocate_contiguous_below(
         } else if (keep_suffix) {
             allocator->ranges[index].next = candidate_end;
         } else {
-            move_bytes(
+            memmove(
                 &allocator->ranges[index],
                 &allocator->ranges[index + 1u],
                 (size_t)(allocator->range_count - index - 1u) *

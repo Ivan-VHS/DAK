@@ -53,13 +53,6 @@ typedef enum dakos_frame_allocator_status {
     DAK_FRAME_ALLOCATOR_INVALID_FREE = 6
 } dakos_frame_allocator_status;
 
-
-/* Canonical DAK names; the lowercase dakos API remains as a source-compatible adapter. */
-typedef dakos_frame_range DAK_frame_range;
-typedef dakos_frame_allocation DAK_frame_allocation;
-typedef dakos_frame_allocator DAK_frame_allocator;
-typedef dakos_frame_allocator_status DAK_frame_allocator_status;
-
 typedef dakos_frame_allocator_status duckos_frame_allocator_status;
 typedef dakos_frame_allocator duckos_frame_allocator;
 #define DUCKOS_FRAME_ALLOCATOR_OK DAK_FRAME_ALLOCATOR_OK
@@ -79,7 +72,7 @@ typedef dakos_frame_allocator duckos_frame_allocator;
  */
 dakos_frame_allocator_status dakos_frame_allocator_init(
     dakos_frame_allocator *allocator,
-    const DAK_memory_region *regions,
+    const dakos_memory_region *regions,
     uint32_t region_count,
     uint64_t min_address
 );
@@ -91,7 +84,7 @@ dakos_frame_allocator_status dakos_frame_allocator_init(
  */
 dakos_frame_allocator_status dakos_frame_allocator_init_with_page_size(
     dakos_frame_allocator *allocator,
-    const DAK_memory_region *regions,
+    const dakos_memory_region *regions,
     uint32_t region_count,
     uint64_t min_address,
     uint64_t page_size
@@ -109,6 +102,35 @@ int duckos_frame_allocator_accounting_valid(
 dakos_frame_allocator_status dakos_frame_allocator_allocate(
     dakos_frame_allocator *allocator,
     uint64_t *physical_address
+);
+DAK_frame_allocator_status DAK_frame_allocator_allocate_contiguous(
+    DAK_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
+);
+DAK_frame_allocator_status DAK_frame_allocator_allocate_contiguous_below(
+    DAK_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t max_address,
+    uint64_t *physical_address
+);
+DAK_frame_allocator_status DAK_frame_allocator_allocate_dma32(
+    DAK_frame_allocator *allocator,
+    uint64_t page_count,
+    uint64_t alignment_pages,
+    uint64_t *physical_address
+);
+DAK_frame_allocator_status DAK_frame_allocator_free(
+    DAK_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
+);
+DAK_frame_allocator_status DAK_frame_allocator_release(
+    DAK_frame_allocator *allocator,
+    uint64_t physical_address,
+    uint64_t page_count
 );
 
 /* Allocates a bounded contiguous run below an exclusive physical-address limit. */
@@ -168,56 +190,6 @@ duckos_frame_allocator_status duckos_frame_allocator_free(
 );
 duckos_frame_allocator_status duckos_frame_allocator_release(
     duckos_frame_allocator *allocator,
-    uint64_t physical_address,
-    uint64_t page_count
-);
-
-
-/* Canonical DAK-prefixed API. */
-DAK_frame_allocator_status DAK_frame_allocator_init(
-    DAK_frame_allocator *allocator,
-    const DAK_memory_region *regions,
-    uint32_t region_count,
-    uint64_t min_address
-);
-DAK_frame_allocator_status DAK_frame_allocator_init_with_page_size(
-    DAK_frame_allocator *allocator,
-    const DAK_memory_region *regions,
-    uint32_t region_count,
-    uint64_t min_address,
-    uint64_t page_size
-);
-int DAK_frame_allocator_accounting_valid(const DAK_frame_allocator *allocator);
-DAK_frame_allocator_status DAK_frame_allocator_allocate(
-    DAK_frame_allocator *allocator,
-    uint64_t *physical_address
-);
-DAK_frame_allocator_status DAK_frame_allocator_allocate_contiguous(
-    DAK_frame_allocator *allocator,
-    uint64_t page_count,
-    uint64_t alignment_pages,
-    uint64_t *physical_address
-);
-DAK_frame_allocator_status DAK_frame_allocator_allocate_contiguous_below(
-    DAK_frame_allocator *allocator,
-    uint64_t page_count,
-    uint64_t alignment_pages,
-    uint64_t max_address,
-    uint64_t *physical_address
-);
-DAK_frame_allocator_status DAK_frame_allocator_allocate_dma32(
-    DAK_frame_allocator *allocator,
-    uint64_t page_count,
-    uint64_t alignment_pages,
-    uint64_t *physical_address
-);
-DAK_frame_allocator_status DAK_frame_allocator_free(
-    DAK_frame_allocator *allocator,
-    uint64_t physical_address,
-    uint64_t page_count
-);
-DAK_frame_allocator_status DAK_frame_allocator_release(
-    DAK_frame_allocator *allocator,
     uint64_t physical_address,
     uint64_t page_count
 );
