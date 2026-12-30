@@ -4,9 +4,11 @@
 
 #include <QAction>
 #include <QCursor>
+#include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QInputDialog>
+#include <QKeySequence>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
@@ -23,6 +25,7 @@
 #include <QWebEngineSettings>
 #include <QWebEngineView>
 #include <QSettings>
+#include <QStringList>
 
 namespace glassinecracks {
 namespace {
@@ -145,15 +148,29 @@ BrowserWindow::BrowserWindow(QWidget* parent)
     setMinimumSize(860, 600);
     setStyleSheet(application_style());
 
-    const QString data_root =
+    QString data_root =
         QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    profile_ = new QWebEngineProfile(QStringLiteral("Glassinecracks"), this);
-    profile_->setPersistentStoragePath(data_root + QStringLiteral("/browser-data"));
-    profile_->setCachePath(data_root + QStringLiteral("/cache"));
-    profile_->setHttpCacheType(QWebEngineProfile::DiskHttpCache);
-    profile_->setPersistentCookiesPolicy(
-        QWebEngineProfile::ForcePersistentCookies
-    );
+    if (data_root.isEmpty()) {
+        data_root = QDir::home().filePath(
+            QStringLiteral(".local/share/Ivan-VHS/Glassinecracks")
+        );
+    }
+
+    if (QDir().mkpath(data_root)) {
+        profile_ = new QWebEngineProfile(QStringLiteral("Glassinecracks"), this);
+        profile_->setPersistentStoragePath(data_root + QStringLiteral("/browser-data"));
+        profile_->setCachePath(data_root + QStringLiteral("/cache"));
+        profile_->setHttpCacheType(QWebEngineProfile::DiskHttpCache);
+        profile_->setPersistentCookiesPolicy(
+            QWebEngineProfile::ForcePersistentCookies
+        );
+    } else {
+        profile_ = new QWebEngineProfile(this);
+        statusBar()->showMessage(
+            QStringLiteral("Persistent storage is unavailable; this session is temporary."),
+            7000
+        );
+    }
 
     connect(
         profile_,
@@ -215,9 +232,29 @@ BrowserWindow::BrowserWindow(QWidget* parent)
     connect(address_, &QLineEdit::returnPressed,
             this, &BrowserWindow::navigate_from_address);
 
+    QAction* focus_address = add_action(QStringLiteral("Address"), [this] {
+        if (address_ != nullptr) {
+            address_->setFocus();
+            address_->selectAll();
+        }
+    });
+    focus_address->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_L));
+    focus_address->setShortcutContext(Qt::WindowShortcut);
+
     add_action(QStringLiteral("☆"), [this] { add_bookmark(); });
     add_action(QStringLiteral("Bookmarks"), [this] { show_bookmarks(); });
-    add_action(QStringLiteral("+"), [this] { new_tab(kHomeUrl); });
+
+    QAction* create_tab = add_action(QStringLiteral("+"), [this] {
+        new_tab(kHomeUrl);
+    });
+    create_tab->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_T));
+    create_tab->setShortcutContext(Qt::WindowShortcut);
+
+    QAction* close_current_tab = add_action(QStringLiteral("×"), [this] {
+        if (tabs_ != nullptr) close_tab(tabs_->currentIndex());
+    });
+    close_current_tab->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_W));
+    close_current_tab->setShortcutContext(Qt::WindowShortcut);
 
     tabs_ = new QTabWidget(this);
     tabs_->setDocumentMode(true);
@@ -253,6 +290,7 @@ QWebEngineView* BrowserWindow::new_tab(const QUrl& url) {
     auto* page = new SafePage(profile_, view);
     view->setPage(page);
     view->settings()->setAttribute(QWebEngineSettings::JavascriptEnabled, true);
+    view->settings()->setAttribute(QWebEngineSettings::PluginsEnabled, false);
     view->settings()->setAttribute(
         QWebEngineSettings::LocalContentCanAccessFileUrls,
         false
