@@ -4,13 +4,14 @@
 
 The DAK desktop exposes MoonTreach as a first-class Mora application named System Intelligence Center. It is opened from the Mora sidebar, the home-screen action and the command palette.
 
-The screen has five views:
+The screen has six views:
 
 - Overview: system posture, source timestamp, architecture map and delivery snapshot.
 - OS map: 13 components and their declared dependency edges.
 - Failure forecast: risk severity, horizon, confidence, probability (only when supplied), observed signals and source time.
 - Improvements: prioritised queue, selected tests and blockers from MoonTreach.
 - Updates: channel selection, signed candidate evidence, inactive-slot staging, activation preparation and rollback request.
+- Ecosystem / System Fabric: the eight pinned source workbenches, their ownership, runtime boundaries and intended integration routes.
 
 ## Data truth
 
@@ -50,3 +51,8 @@ The activation endpoint MUST NOT reboot the machine. It may return activation_pe
 ## Maturity boundary
 
 This change implements the Mora presentation, the same-origin read-only collector, contract validation and capability-gated action client. It does not implement the privileged native DAK Host provider, kernel telemetry sources, predictive models, A/B slot writer or rollback driver. Until that host provider is installed and advertises the relevant capabilities, the dashboard remains visibly disconnected and all update actions stay disabled.
+
+
+## System Fabric
+
+The sixth **Экосистема** view joins `desktop/federation-catalog.v1.json` to the authoritative `federation/repositories.v4.json` source registry. The new view is documented in [DAK System Fabric v1](DAK_SYSTEM_FABRIC_V1.md). It presents the eight imported workbenches without implying that their source presence proves a native service or active runtime connection. All modules remain explicit-user-action only; automatic execution is disabled.

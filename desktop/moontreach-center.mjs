@@ -210,6 +210,109 @@ function has(snapshot,name) { return snapshot?.source?.capabilities?.includes(na
 function time(value) { return dateOK(value)?new Date(value).toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"Нет данных"; }
 function stateOf(component,snapshot) { return snapshot?.components?.find((r)=>r.id===component.id)||{id:component.id,state:"unknown",details:"Ожидание подтверждённой телеметрии."}; }
 
+const COMPONENT_IDS = new Set(COMPONENTS.map((component)=>component.id));
+const ADAPTER_LABELS = {
+  "not-verified":"Нативная связь не подтверждена",
+  "contract-verified":"Контракт проверен",
+  "host-connected":"Host подключён",
+  "health-checked":"Проверка здоровья пройдена"
+};
+
+export function validateFabricCatalog(catalog,sourceRegistry) {
+  if(!catalog || typeof catalog!=="object" || Array.isArray(catalog)
+      || catalog.schema!=="dak.system-fabric.catalog.v1" || catalog.version!==1) {
+    throw new TypeError("Неподдерживаемый каталог System Fabric.");
+  }
+  if(!sourceRegistry || sourceRegistry.schema!=="dak.source-portfolio.v4"
+      || sourceRegistry.version!==4
+      || sourceRegistry.materialization!=="git-archive-to-ordinary-files"
+      || !Array.isArray(sourceRegistry.repositories)) {
+    throw new TypeError("Не подтверждён исходный реестр федерации DAK.");
+  }
+  if(!Array.isArray(catalog.modules) || catalog.modules.length!==8
+      || sourceRegistry.repositories.length!==8) {
+    throw new TypeError("System Fabric должен сопоставлять все восемь проектов source portfolio.");
+  }
+  const sourceById=new Map();
+  for(const repository of sourceRegistry.repositories) {
+    if(!repository || typeof repository.id!=="string" || sourceById.has(repository.id)
+        || typeof repository.repository!=="string" || !/^Ivan-VHS\/[A-Za-z0-9._-]+$/.test(repository.repository)
+        || typeof repository.url!=="string" || repository.url!==("https://github.com/"+repository.repository+".git")
+        || typeof repository.path!=="string" || !repository.path.startsWith("source-portfolio/")
+        || !sha(repository.pinned_commit) || typeof repository.license!=="string"
+        || typeof repository.responsibility!=="string" || typeof repository.runtime_boundary!=="string") {
+      throw new TypeError("Исходный реестр содержит некорректный или повторяющийся проект.");
+    }
+    sourceById.set(repository.id,repository);
+  }
+  const seen=new Set();
+  for(const module of catalog.modules) {
+    if(!module || typeof module.id!=="string" || seen.has(module.id) || !sourceById.has(module.id)) {
+      throw new TypeError("Модуль System Fabric отсутствует в pinned source registry или повторяется.");
+    }
+    seen.add(module.id);
+    if(module.adapter_status!=="not-verified"
+        || module.execution_policy!=="explicit-user-action" || module.auto_execute!==false
+        || !Array.isArray(module.targets) || module.targets.length<1 || module.targets.length>8) {
+      throw new TypeError("Нарушена политика исполнения или отсутствует карта интеграции модуля.");
+    }
+    const targetIds=new Set();
+    for(const target of module.targets) {
+      if(!target || !COMPONENT_IDS.has(target.component_id) || targetIds.has(target.component_id)
+          || typeof target.purpose!=="string" || target.purpose.length<8 || target.purpose.length>240) {
+        throw new TypeError("System Fabric ссылается на неизвестный слой или некорректную цель.");
+      }
+      targetIds.add(target.component_id);
+    }
+  }
+  if(seen.size!==sourceById.size) throw new TypeError("Не все проекты исходного портфеля представлены в System Fabric.");
+  return catalog;
+}
+
+export function renderFabricCatalog(catalog,sourceRegistry,selectedId,error="") {
+  if(error) return '<section class="mt-fabric"><div class="mt-empty"><strong>Каталог модулей не загружен</strong><p>'+esc(error)+'</p></div></section>';
+  try { validateFabricCatalog(catalog,sourceRegistry); }
+  catch(problem) { return '<section class="mt-fabric"><div class="mt-empty"><strong>Каталог System Fabric не прошёл проверку</strong><p>'+esc(problem.message)+'</p></div></section>'; }
+
+  const sourceById=new Map(sourceRegistry.repositories.map((repository)=>[repository.id,repository]));
+  const modules=catalog.modules.map((module)=>({...sourceById.get(module.id),...module}));
+  const selected=modules.find((module)=>module.id===selectedId)||modules[0];
+  const adapterCount=modules.filter((module)=>module.adapter_status!=="not-verified").length;
+  const cards=modules.map((module)=>{
+    const repository=sourceById.get(module.id);
+    const active=module.id===selected.id;
+    const targets=module.targets.map((target)=>{
+      const component=COMPONENTS.find((item)=>item.id===target.component_id);
+      return '<span class="mt-fabric-target">'+esc(component?.name||target.component_id)+'</span>';
+    }).join("");
+    return '<article class="mt-fabric-card-wrap"><button class="mt-fabric-card'+(active?" selected":"")+'" data-module="'+esc(module.id)+'" aria-pressed="'+active+'">'
+      +'<span class="mt-fabric-card-top"><span class="mt-fabric-domain">'+esc(repository.domain.replace(/-/g," "))+'</span><span class="mt-fabric-index">'+esc(module.id.toUpperCase())+'</span></span>'
+      +'<strong>'+esc(module.id==="ventusample"?"VentuSample":repository.repository.split("/")[1])+'</strong>'
+      +'<span class="mt-fabric-responsibility">'+esc(repository.responsibility)+'</span>'
+      +'<span class="mt-fabric-targets"><span>Целевые слои</span>'+targets+'</span>'
+      +'<span class="mt-fabric-statuses"><span class="mt-fabric-source">SOURCE · PRESENT</span><span class="mt-fabric-adapter">'+esc(ADAPTER_LABELS[module.adapter_status])+'</span></span>'
+      +'</button><a class="mt-fabric-repo-link" href="'+esc(repository.url.replace(/\.git$/,"")+"/tree/"+repository.pinned_commit)+'" target="_blank" rel="noopener noreferrer">Исходный проект ↗</a></article>';
+  }).join("");
+  const selectedTargets=selected.targets.map((target)=>{
+    const component=COMPONENTS.find((item)=>item.id===target.component_id);
+    return '<article class="mt-fabric-route"><span class="mt-fabric-route-node">'+esc(component?.name||target.component_id)+'</span><p>'+esc(target.purpose)+'</p></article>';
+  }).join("");
+  const repoUrl=selected.url.replace(/\.git$/,"");
+  return '<section class="mt-fabric">'
+    +'<header class="mt-fabric-intro"><div><span class="mt-eyebrow">DAK / SYSTEM FABRIC</span><h2>Восемь проектов.<br><em>Одна система связей.</em></h2><p>Единый индекс исходников, владельцев, границ исполнения и целевых слоёв DAK. Проекты сохраняют собственные границы и подключаются через явные адаптеры.</p></div>'
+    +'<div class="mt-fabric-total"><strong>'+modules.length+'</strong><span>PROJECTS<br>INDEXED</span><small>'+adapterCount+' / '+modules.length+' связей подтверждено</small></div></header>'
+    +'<div class="mt-fabric-truth"><strong>Как читать карту</strong><span>Исходники материализованы в DAK. Пунктирные маршруты — целевые точки интеграции, а не доказательство активного runtime-соединения. Автоматический запуск импортированных проектов запрещён.</span></div>'
+    +'<div class="mt-fabric-layout"><div class="mt-fabric-grid" aria-label="Проекты федерации">'+cards+'</div>'
+    +'<aside class="mt-fabric-detail"><span class="mt-eyebrow">MODULE RECORD</span><div class="mt-fabric-detail-heading"><h3>'+esc(selected.repository.split("/")[1])+'</h3><span class="mt-fabric-adapter">'+esc(ADAPTER_LABELS[selected.adapter_status])+'</span></div>'
+    +'<p>'+esc(selected.responsibility)+'</p><dl><div><dt>Источник</dt><dd><a href="'+esc(repoUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(selected.repository)+'</a></dd></div>'
+    +'<div><dt>Путь в DAK</dt><dd><code>'+esc(selected.path)+'</code></dd></div><div><dt>Закреплённый commit</dt><dd><code>'+esc(selected.pinned_commit)+'</code></dd></div>'
+    +'<div><dt>Лицензия</dt><dd>'+esc(selected.license)+'</dd></div><div><dt>Сборка</dt><dd>'+esc(selected.build_system)+'</dd></div></dl>'
+    +'<div class="mt-fabric-boundary"><span class="mt-eyebrow">EXECUTION BOUNDARY</span><p>'+esc(selected.runtime_boundary)+'</p><span>Запуск: только отдельным действием пользователя · auto_execute=false</span></div>'
+    +'<div class="mt-fabric-routes"><span class="mt-eyebrow">TARGET INTEGRATION ROUTES</span>'+selectedTargets+'</div>'
+    +'<a class="mt-button secondary mt-fabric-open" href="'+esc(repoUrl+"/tree/"+selected.pinned_commit)+'" target="_blank" rel="noopener noreferrer">Открыть закреплённый исходник ↗</a></aside></div>'
+    +'<footer class="mt-fabric-source">Metadata source: '+esc(catalog.source_registry)+' · pinned upstream commits remain authoritative in federation/repositories.v4.json.</footer></section>';
+}
+
 function edgesHtml() {
   const parts=[];
   for(const component of COMPONENTS) {
@@ -282,33 +385,53 @@ function overviewHtml(snapshot,state) {
   const count=(s)=>rows.filter((r)=>r.state===s).length,risks=snapshot?.risks||[],queue=snapshot?.improvements||[],system=snapshot?.system||{};
   return '<section class="mt-hero"><div><span class="mt-eyebrow">DAK / MORA / SYSTEM INTELLIGENCE</span><h2>Состояние всей системы.<br><em>В одном месте.</em></h2><p>Архитектура, диагностика, очередь улучшений и безопасная доставка DAK OS.</p><div class="mt-source-line"><i class="mt-live-dot '+(connected?"connected":"")+'"></i>'+(connected?"Нативный Host подключён":"Ожидается нативный DAK Host")+' · '+(connected?esc(time(snapshot.observed_at)):"Телеметрия отсутствует")+'</div></div><div class="mt-health-orbit '+(connected?"connected":"offline")+'"><span>'+(connected&&Number.isInteger(system.health_score)?system.health_score+"%":"—")+'</span><small>'+(connected?esc(system.overall_state||"Состояние не классифицировано"):"НЕТ ДАННЫХ ХОСТА")+'</small></div></section>'
   +(connected?"":'<aside class="mt-not-connected"><strong>Архитектурная карта доступна · телеметрия ещё нет</strong><p>Узлы перечислены по контракту. Реальные состояния, прогнозы и контроль обновлений не имитируются. Требуется локальный endpoint DAK Host.</p><span>API: '+esc(state.apiLabel)+'</span></aside>')
-  +'<section class="mt-stat-grid"><article><span>Компоненты</span><strong>'+(connected?count("healthy")+" / "+COMPONENTS.length:"—")+'</strong><small>'+(connected?count("degraded")+" требуют внимания · "+count("critical")+" критических":"Статусы неизвестны")+'</small></article><article><span>Прогнозы риска</span><strong>'+(connected?risks.length:"—")+'</strong><small>'+(connected?risks.filter((r)=>r.severity==="critical"||r.severity==="high").length+" высокого приоритета":"Нет сигнальных данных")+'</small></article><article><span>Очередь улучшений</span><strong>'+(connected?queue.length:"—")+'</strong><small>'+(connected?queue.filter((r)=>r.state==="blocked").length+" заблокировано":"Нет источника")+'</small></article><article><span>Канал обновлений</span><strong>'+(connected?esc(snapshot.updates?.channel||"—"):"—")+'</strong><small>'+(connected?(snapshot.updates?.available?.version?"Кандидат "+esc(snapshot.updates.available.version):"Нет кандидата"):"Host недоступен")+'</small></article></section>'
+  +'<section class="mt-stat-grid"><article><span>Компоненты</span><strong>'+(connected?count("healthy")+" / "+COMPONENTS.length:"—")+'</strong><small>'+(connected?count("degraded")+" требуют внимания · "+count("critical")+" критических":"Статусы неизвестны")+'</small></article><article><span>Прогнозы риска</span><strong>'+(connected?risks.length:"—")+'</strong><small>'+(connected?risks.filter((r)=>r.severity==="critical"||r.severity==="high").length+" высокого приоритета":"Нет сигнальных данных")+'</small></article><article><span>Очередь улучшений</span><strong>'+(connected?queue.length:"—")+'</strong><small>'+(connected?queue.filter((r)=>r.state==="blocked").length+" заблокировано":"Нет источника")+'</small></article><article><span>Канал обновлений</span><strong>'+(connected?esc(snapshot.updates?.channel||"—"):"—")+'</strong><small>'+(connected?(snapshot.updates?.available?.version?"Кандидат "+esc(snapshot.updates.available.version):"Нет кандидата"):"Host недоступен")+'</small></article><article><span>Проекты экосистемы</span><strong>'+(state.catalog?.modules?.length??"—")+'</strong><small>Закреплённые исходники · без автозапуска</small><button class="mt-button secondary" data-tab="federation">Открыть карту →</button></article></section>'
   +'<div class="mt-section-heading"><div><span class="mt-eyebrow">SYSTEM TOPOLOGY</span><h3>Живая карта DAK</h3></div><span class="mt-section-note">13 компонентов · граф зависимостей</span></div>'+mapHtml(snapshot,state.selectedComponent)+detailHtml(state.selectedComponent,snapshot)
   +'<div class="mt-overview-bottom"><section class="mt-mini-panel"><span class="mt-eyebrow">RISK RADAR</span><h3>Ближайшие сигналы</h3>'+(connected&&risks.length?risks.slice(0,3).map((r)=>'<p><b class="mt-severity-dot '+severityClass(r.severity)+'"></b>'+esc(r.title||r.id)+' <small>'+esc(SEVERITY[severityClass(r.severity)])+'</small></p>').join(""):'<p class="mt-muted">Нет подтверждённых прогнозов от Host.</p>')+'</section><section class="mt-mini-panel"><span class="mt-eyebrow">DELIVERY PIPELINE</span><h3>Обновления</h3><p>'+(connected?(snapshot.updates?.staged?"Пакет подготовлен в неактивном слоте.":"Ожидание проверенного подписанного пакета."):"Статус pipeline не подключён.")+'</p><button class="mt-button secondary" data-tab="updates">Открыть управление →</button></section></div>';
 }
 function paint(target,state) {
-  const tabs=[["overview","Обзор"],["components","Карта ОС"],["risks","Прогноз отказов"],["improvements","Улучшения"],["updates","Обновления"]];
+  const tabs=[["overview","Обзор"],["components","Карта ОС"],["federation","Экосистема"],["risks","Прогноз отказов"],["improvements","Улучшения"],["updates","Обновления"]];
   const body=state.tab==="overview"?overviewHtml(state.snapshot,state):state.tab==="components"
     ?'<div class="mt-section-heading"><div><span class="mt-eyebrow">DEPENDENCY INTELLIGENCE</span><h3>Архитектурная карта</h3><p>Выберите узел для просмотра зависимостей и evidence.</p></div></div>'+mapHtml(state.snapshot,state.selectedComponent)+detailHtml(state.selectedComponent,state.snapshot)
     :state.tab==="risks"?'<div class="mt-section-heading"><div><span class="mt-eyebrow">FAILURE FORECAST</span><h3>Прогноз отказов</h3><p>Только измеримые сигналы от DAK Host.</p></div></div>'+risksHtml(state.snapshot)
     :state.tab==="improvements"?'<div class="mt-section-heading"><div><span class="mt-eyebrow">SYSTEM EVOLUTION</span><h3>Очередь улучшений</h3><p>Приоритеты MoonTreach, тесты и блокирующие зависимости.</p></div></div>'+improvementsHtml(state.snapshot)
+    :state.tab==="federation"?renderFabricCatalog(state.catalog,state.sourceRegistry,state.selectedModule,state.catalogError)
     :'<div class="mt-section-heading"><div><span class="mt-eyebrow">UPDATE CONTROL</span><h3>Управление обновлениями</h3><p>Канал, подписанный кандидат, staging и подготовка переключения.</p></div></div>'+updatesHtml(state.snapshot);
   target.innerHTML='<section class="mt-center" aria-label="MoonTreach System Intelligence Center"><header class="mt-header"><div class="mt-brand-lockup"><span class="mt-brand-mark">M</span><span><b>MoonTreach</b><small>SYSTEM INTELLIGENCE CENTER</small></span></div><div class="mt-header-actions"><span class="mt-connection '+(state.snapshot?.source?.connected?"connected":"offline")+'">'+(state.snapshot?.source?.connected?"HOST ONLINE":"HOST DISCONNECTED")+'</span><button class="mt-button secondary" data-action="refresh" '+(state.loading?"disabled":"")+'>'+(state.loading?"Обновление…":"↻ Обновить")+'</button></div></header><nav class="mt-tabs" aria-label="Разделы">'+tabs.map((t)=>'<button data-tab="'+t[0]+'" class="'+(state.tab===t[0]?"active":"")+'" aria-pressed="'+(state.tab===t[0])+'">'+t[1]+'</button>').join("")+'</nav>'+(state.error?'<aside class="mt-error" role="status"><strong>Снимок Host недоступен</strong><span>'+esc(state.error)+'</span></aside>':"")+body+'<footer class="mt-footer"><span>DAK / MORA / MOONTREACH</span><span>'+(state.snapshot?.source?.connected?"Нативный Host":"Телеметрия не подключена")+' · автообновление 30 сек.</span></footer></section>';
 }
 export function mount(target,options={}) {
   if(!(target instanceof Element)) throw new TypeError("MoonTreach требует DOM-элемент.");
   ACTIVE.get(target)?.dispose();
-  const state={tab:"overview",selectedComponent:"kernel",snapshot:null,loading:false,error:"",runningAction:false,apiLabel:window.DAK_MOONTREACH_API_BASE||"/api/moontreach/v1"};
-  let disposed=false;
+  const state={tab:"overview",selectedComponent:"kernel",selectedModule:"reaper",snapshot:null,sourceRegistry:null,catalog:null,catalogError:"",loading:false,error:"",runningAction:false,apiLabel:window.DAK_MOONTREACH_API_BASE||"/api/moontreach/v1"};
+  let disposed=false,timer=null,abort=null,requestId=0;
   const render=()=>{if(!disposed&&target.isConnected)paint(target,state);};
-  const unsubscribe=subscribeOverview((view)=>{
-    if(disposed)return;
-    state.snapshot=view.snapshot;
-    state.error=view.error;
-    state.loading=view.loading;
-    render();
-  });
-  const refresh=()=>requestOverview().catch(()=>null);
+  const loadCatalog=async()=>{
+    try{
+      const [catalogResponse,sourceResponse]=await Promise.all([
+        fetch(new URL("./federation-catalog.v1.json",import.meta.url),{cache:"no-store",credentials:"same-origin",headers:{Accept:"application/json"}}),
+        fetch(new URL("../federation/repositories.v4.json",import.meta.url),{cache:"no-store",credentials:"same-origin",headers:{Accept:"application/json"}})
+      ]);
+      if(!catalogResponse.ok||!sourceResponse.ok) throw new Error("Не удалось прочитать каталог модулей или pinned source registry.");
+      const [catalog,sourceRegistry]=await Promise.all([catalogResponse.json(),sourceResponse.json()]);
+      validateFabricCatalog(catalog,sourceRegistry);
+      if(disposed)return;
+      state.catalog=catalog;state.sourceRegistry=sourceRegistry;state.catalogError="";
+    }catch(error){
+      if(!disposed)state.catalogError=error.message||"Не удалось загрузить карту федерации.";
+    }finally{render();}
+  };
+  const refresh=async()=>{
+    if(disposed||state.loading)return;
+    state.loading=true;state.error="";render();abort?.abort();abort=new AbortController();const current=++requestId;
+    try{
+      const response=await fetch(apiUrl("overview"),{method:"GET",cache:"no-store",credentials:"same-origin",headers:{Accept:"application/json"},signal:abort.signal});
+      if(!response.ok)throw new Error("DAK Host ответил HTTP "+response.status+".");
+      const payload=validateOverview(await response.json());
+      if(disposed||current!==requestId)return;
+      state.snapshot=payload;state.error="";
+    }catch(error){if(error?.name!=="AbortError"&&!disposed){state.snapshot=null;state.error=error.message||"Не удалось получить состояние DAK Host.";}}
+    finally{if(!disposed&&current===requestId){state.loading=false;render();}}
+  };
   const act=async(action)=>{
     if(state.runningAction||!state.snapshot?.source?.connected)return;
     const snapshot=state.snapshot,u=snapshot.updates||{},a=u.available||{};
@@ -334,6 +457,8 @@ export function mount(target,options={}) {
     finally{state.runningAction=false;render();}
   };
   const click=(event)=>{
+    const moduleNode=event.target.closest("[data-module]");
+    if(moduleNode&&target.contains(moduleNode)){state.selectedModule=moduleNode.dataset.module;state.tab="federation";render();return;}
     const tab=event.target.closest("[data-tab]");
     if(tab&&target.contains(tab)){state.tab=tab.dataset.tab;render();return;}
     const node=event.target.closest("[data-component]");
@@ -342,6 +467,8 @@ export function mount(target,options={}) {
     if(button&&target.contains(button)){button.dataset.action==="refresh"?refresh():act(button.dataset.action);}
   };
   const key=(event)=>{
+    const moduleNode=event.target.closest?.("[data-module]");
+    if(moduleNode&&target.contains(moduleNode)&&(event.key==="Enter"||event.key===" ")){event.preventDefault();state.selectedModule=moduleNode.dataset.module;state.tab="federation";render();return;}
     const node=event.target.closest?.("[data-component]");
     if(node&&target.contains(node)&&(event.key==="Enter"||event.key===" ")){event.preventDefault();state.selectedComponent=node.dataset.component;state.tab="components";render();}
   };
@@ -355,8 +482,7 @@ export function mount(target,options={}) {
     ACTIVE.delete(target);
     target.replaceChildren();
   };
-  ACTIVE.set(target,{dispose});
-  return dispose;
+  ACTIVE.set(target,{dispose});loadCatalog();refresh();timer=window.setInterval(refresh,POLL_MS);return dispose;
 }
 
 export function mountSystemPulse(target) {
@@ -394,11 +520,5 @@ export function mountSystemPulse(target) {
 }
 
 if (typeof window !== "undefined") {
-  window.DAKMoonTreach=Object.freeze({
-    mount,
-    mountSystemPulse,
-    pulseStatus,
-    validateOverview,
-    componentIds:Object.freeze(COMPONENTS.map((x)=>x.id))
-  });
+  window.DAKMoonTreach=Object.freeze({mount,validateOverview,validateFabricCatalog,renderFabricCatalog,componentIds:Object.freeze(COMPONENTS.map((x)=>x.id))});
 }
