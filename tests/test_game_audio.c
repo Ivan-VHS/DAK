@@ -1,150 +1,225 @@
-#include "dak/game/audio.h"
+#include "dak/audio/game_audio.h"
+
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 
 #include <assert.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-static DakGameAudioCue make_cue(uint64_t sequence, uint64_t tick, uint64_t asset,
-                                uint32_t volume, int32_t pan, uint8_t priority, uint8_t loop)
-{
-    DakGameAudioCue cue;
-    memset(&cue, 0, sizeof(cue));
-    cue.struct_size = (uint32_t)sizeof(cue);
-    cue.sequence = sequence;
-    cue.tick_index = tick;
-    cue.asset_id = asset;
-    cue.entity_index = UINT32_MAX;
-    cue.volume_permille = volume;
-    cue.pan_permille = pan;
-    cue.priority = priority;
-    cue.bus_id = DAK_GAME_AUDIO_BUS_COMBAT;
-    cue.loop = loop;
-    return cue;
+typedef struct AudioFixture {
+    DakGameAudioEngine engine;
+    DakGameAudioConfig config;
+    float effects[DAK_GAME_AUDIO_BUS_COUNT * DAK_GAME_AUDIO_EFFECT_LINES * 2U * 4800U];
+} AudioFixture;
+
+static void fixture_init(AudioFixture *fixture, uint32_t profile_id,
+                         uint32_t rate, uint32_t channels, int with_effects) {
+    memset(fixture, 0, sizeof(*fixture));
+    fixture->config.struct_size = (uint32_t)sizeof(fixture->config);
+    fixture->config.abi_major = DAK_GAME_AUDIO_ABI_MAJOR;
+    fixture->config.abi_minor = DAK_GAME_AUDIO_ABI_MINOR;
+    fixture->config.profile_id = profile_id;
+    fixture->config.sample_rate_hz = rate;
+    fixture->config.output_channels = channels;
+    fixture->config.max_block_frames = 256U;
+    fixture->config.max_voices = 8U;
+    fixture->config.master_gain = 1.0f;
+    if (with_effects != 0) {
+        fixture->config.effect_memory_frames = 4800U;
+        fixture->config.effect_memory = fixture->effects;
+        fixture->config.effect_memory_floats =
+            sizeof(fixture->effects) / sizeof(fixture->effects[0]);
+    }
+    assert(dak_game_audio_init(&fixture->engine, &fixture->config) == DAK_GAME_AUDIO_OK);
 }
 
-static void register_mono(DakGameAudioEngine *engine, uint64_t id, const int16_t *samples, uint64_t frames)
-{
-    DakGameAudioClip clip;
-    memset(&clip, 0, sizeof(clip));
-    clip.struct_size = (uint32_t)sizeof(clip);
-    clip.sample_rate_hz = 48000U;
-    clip.asset_id = id;
-    clip.samples = samples;
-    clip.frame_count = frames;
-    clip.channels = 1U;
-    assert(dak_game_audio_register_clip(engine, &clip) == DAK_GAME_AUDIO_OK);
+static DakGameAudioPlayParams default_play(void) {
+    DakGameAudioPlayParams params;
+    params.bus = DAK_GAME_AUDIO_BUS_SFX;
+    params.priority = 100U;
+    params.gain = 1.0f;
+    params.pan = 0.0f;
+    params.pitch = 1.0f;
+    return params;
 }
 
-static void test_mix_pan_and_bus(void)
-{
-    const int16_t pcm[] = {10000, 5000, -5000};
-    DakGameAudioConfig config = dak_game_audio_default_config();
-    config.voice_capacity = 2U;
-    DakGameAudioEngine *engine = dak_game_audio_create(&config);
-    assert(engine != NULL);
-    register_mono(engine, 11U, pcm, 3U);
-
-    DakGameAudioCue cue = make_cue(1U, 1U, 11U, 500U, 0, 20U, 0U);
-    assert(dak_game_audio_enqueue(engine, &cue) == DAK_GAME_AUDIO_OK);
-    int16_t output[6] = {0};
-    assert(dak_game_audio_render(engine, output, 3U) == DAK_GAME_AUDIO_OK);
-    assert(output[0] == 5000 && output[1] == 5000);
-    assert(output[2] == 2500 && output[3] == 2500);
-    assert(output[4] == -2500 && output[5] == -2500);
-
-    cue = make_cue(2U, 2U, 11U, 1000U, 1000, 20U, 0U);
-    assert(dak_game_audio_enqueue(engine, &cue) == DAK_GAME_AUDIO_OK);
-    assert(dak_game_audio_set_bus_gain(engine, DAK_GAME_AUDIO_BUS_COMBAT, 500U) == DAK_GAME_AUDIO_OK);
-    assert(dak_game_audio_render(engine, output, 3U) == DAK_GAME_AUDIO_OK);
-    assert(output[0] == 0 && output[1] == 5000);
-    dak_game_audio_destroy(engine);
+static void test_platform_profiles_are_explicit_and_bounded(void) {
+    DakGameAudioProfile profile;
+    assert(dak_game_audio_profile_get(DAK_GAME_AUDIO_PROFILE_ARCADE_8BIT_MONO,
+                                      &profile) == DAK_GAME_AUDIO_OK);
+    assert(profile.sample_rate_hz == 22050U && profile.channels == 1U);
+    assert(profile.bit_depth == 8U && profile.bandwidth_hz == 9500U);
+    assert(dak_game_audio_profile_get(DAK_GAME_AUDIO_PROFILE_MODERN_CONSOLE_51,
+                                      &profile) == DAK_GAME_AUDIO_OK);
+    assert(profile.sample_rate_hz == 48000U && profile.channels == 6U);
+    assert(profile.bit_depth == 24U);
+    assert(dak_game_audio_profile_get(999U, &profile) ==
+           DAK_GAME_AUDIO_UNSUPPORTED_PROFILE);
+    assert(dak_game_audio_profile_get(DAK_GAME_AUDIO_PROFILE_CD_ERA_44K,
+                                      NULL) == DAK_GAME_AUDIO_INVALID_ARGUMENT);
 }
 
-static void test_priority_loop_stop_and_stats(void)
-{
-    const int16_t quiet[] = {1000, 1000, 1000, 1000};
-    const int16_t loud[] = {12000, 12000, 12000, 12000};
-    DakGameAudioConfig config = dak_game_audio_default_config();
-    config.voice_capacity = 1U;
-    DakGameAudioEngine *engine = dak_game_audio_create(&config);
-    assert(engine != NULL);
-    register_mono(engine, 21U, quiet, 4U);
-    register_mono(engine, 22U, loud, 4U);
-    assert(dak_game_audio_enqueue(engine, &(DakGameAudioCue){
-        (uint32_t)sizeof(DakGameAudioCue), 1000U, 1U, 1U, 21U, UINT32_MAX, 0U, 0, 10U, 2U, 1U, 0U
-    }) == DAK_GAME_AUDIO_OK);
-    assert(dak_game_audio_enqueue(engine, &(DakGameAudioCue){
-        (uint32_t)sizeof(DakGameAudioCue), 1000U, 2U, 1U, 22U, UINT32_MAX, 0U, 0, 20U, 2U, 1U, 0U
-    }) == DAK_GAME_AUDIO_OK);
-
-    int16_t output[8] = {0};
-    assert(dak_game_audio_render(engine, output, 4U) == DAK_GAME_AUDIO_OK);
-    assert(output[0] == 12000 && output[1] == 12000 && output[6] == 12000);
-    DakGameAudioStats stats;
-    assert(dak_game_audio_get_stats(engine, &stats) == DAK_GAME_AUDIO_OK);
-    assert(stats.voices_stolen == 1U && stats.active_voices == 1U);
-    assert(stats.cues_started == 2U && stats.frames_rendered == 4U);
-
-    assert(dak_game_audio_stop_all(engine) == DAK_GAME_AUDIO_OK);
-    memset(output, 0x7f, sizeof(output));
-    assert(dak_game_audio_render(engine, output, 4U) == DAK_GAME_AUDIO_OK);
-    for (size_t i = 0U; i < 8U; ++i) assert(output[i] == 0);
-    assert(dak_game_audio_get_stats(engine, &stats) == DAK_GAME_AUDIO_OK);
-    assert(stats.active_voices == 0U);
-    dak_game_audio_destroy(engine);
+static void test_init_rejects_device_profile_mismatch_and_bad_limits(void) {
+    AudioFixture fixture;
+    memset(&fixture, 0, sizeof(fixture));
+    fixture.config.struct_size = (uint32_t)sizeof(fixture.config);
+    fixture.config.abi_major = DAK_GAME_AUDIO_ABI_MAJOR;
+    fixture.config.profile_id = DAK_GAME_AUDIO_PROFILE_CD_ERA_44K;
+    fixture.config.sample_rate_hz = 48000U;
+    fixture.config.output_channels = 2U;
+    fixture.config.max_block_frames = 128U;
+    fixture.config.max_voices = 8U;
+    fixture.config.master_gain = 1.0f;
+    assert(dak_game_audio_init(&fixture.engine, &fixture.config) ==
+           DAK_GAME_AUDIO_FORMAT_MISMATCH);
+    fixture.config.sample_rate_hz = 44100U;
+    fixture.config.max_block_frames = DAK_GAME_AUDIO_MAX_BLOCK_FRAMES + 1U;
+    assert(dak_game_audio_init(&fixture.engine, &fixture.config) ==
+           DAK_GAME_AUDIO_INVALID_ARGUMENT);
 }
 
-static void test_validation_queue_and_registry_freeze(void)
-{
-    const int16_t pcm[] = {1000, 1000};
-    DakGameAudioConfig config = dak_game_audio_default_config();
-    config.command_capacity = 2U;
-    DakGameAudioEngine *engine = dak_game_audio_create(&config);
-    assert(engine != NULL);
-    register_mono(engine, 31U, pcm, 2U);
+static void test_music_and_sfx_render_through_voice_mixer(void) {
+    AudioFixture fixture;
+    static const float music_samples[] = {
+        0.25f, 0.25f, 0.25f, 0.25f,
+        0.25f, 0.25f, 0.25f, 0.25f
+    };
+    static const float sfx_samples[] = {
+        0.75f, -0.75f, 0.75f, -0.75f,
+        0.75f, -0.75f, 0.75f, -0.75f
+    };
+    DakGameAudioClip music = {music_samples, 8U, 96000U, 1U, 0U, 0U, 1U, 0U};
+    DakGameAudioClip sfx = {sfx_samples, 4U, 96000U, 2U, 0U, 0U, 0U, 0U};
+    DakGameAudioPlayParams play = default_play();
+    float output[8U * 2U];
+    uint64_t music_id = 0U;
+    uint64_t sfx_id = 0U;
+    fixture_init(&fixture, DAK_GAME_AUDIO_PROFILE_NATIVE_STUDIO_96K,
+                 96000U, 2U, 0);
 
-    DakGameAudioCue cue = make_cue(1U, 2U, 31U, 1000U, 0, 1U, 0U);
-    assert(dak_game_audio_enqueue(engine, &cue) == DAK_GAME_AUDIO_OK);
-    assert(dak_game_audio_enqueue(engine, &cue) == DAK_GAME_AUDIO_STALE_SEQUENCE);
-    cue = make_cue(2U, 1U, 31U, 1000U, 0, 1U, 0U);
-    assert(dak_game_audio_enqueue(engine, &cue) == DAK_GAME_AUDIO_STALE_SEQUENCE);
-    cue = make_cue(2U, 2U, 31U, 1000U, 0, 1U, 0U);
-    assert(dak_game_audio_enqueue(engine, &cue) == DAK_GAME_AUDIO_OK);
-    cue = make_cue(3U, 3U, 31U, 1000U, 0, 1U, 0U);
-    assert(dak_game_audio_enqueue(engine, &cue) == DAK_GAME_AUDIO_QUEUE_FULL);
-    cue = make_cue(3U, 3U, 31U, 1000U, 1001, 1U, 0U);
-    assert(dak_game_audio_enqueue(engine, &cue) == DAK_GAME_AUDIO_INVALID_ARGUMENT);
-    assert(dak_game_audio_set_bus_gain(engine, DAK_GAME_AUDIO_BUS_UI, 1001U) == DAK_GAME_AUDIO_INVALID_ARGUMENT);
-    assert(dak_game_audio_register_clip(engine, &(DakGameAudioClip){
-        (uint32_t)sizeof(DakGameAudioClip), 48000U, 32U, pcm, 2U, 1U, 0U
-    }) == DAK_GAME_AUDIO_INVALID_STATE);
-
-    int16_t output[4] = {0};
-    assert(dak_game_audio_render(engine, output, 2U) == DAK_GAME_AUDIO_OK);
-    dak_game_audio_destroy(engine);
+    play.bus = DAK_GAME_AUDIO_BUS_MUSIC;
+    assert(dak_game_audio_play(&fixture.engine, &music, &play, &music_id) ==
+           DAK_GAME_AUDIO_OK);
+    play.bus = DAK_GAME_AUDIO_BUS_SFX;
+    play.pan = -0.5f;
+    assert(dak_game_audio_play(&fixture.engine, &sfx, &play, &sfx_id) ==
+           DAK_GAME_AUDIO_OK);
+    assert(music_id != 0U && sfx_id > music_id);
+    memset(output, 0, sizeof(output));
+    assert(dak_game_audio_render_f32(&fixture.engine, output, 8U) == DAK_GAME_AUDIO_OK);
+    {
+        int nonzero = 0;
+        for (size_t index = 0U; index < sizeof(output) / sizeof(output[0]); ++index) {
+            assert(isfinite(output[index]));
+            if (fabsf(output[index]) > 0.0001f) nonzero = 1;
+        }
+        assert(nonzero != 0);
+    }
+    assert(dak_game_audio_stop(&fixture.engine, music_id) == DAK_GAME_AUDIO_OK);
+    assert(dak_game_audio_stop_all(&fixture.engine) == DAK_GAME_AUDIO_OK);
+    assert(dak_game_audio_render_f32(&fixture.engine, output, 8U) == DAK_GAME_AUDIO_OK);
+    assert(dak_game_audio_shutdown(&fixture.engine) == DAK_GAME_AUDIO_OK);
 }
 
-static void test_create_and_render_limits(void)
-{
-    DakGameAudioConfig config = dak_game_audio_default_config();
-    config.command_capacity = 3U;
-    assert(dak_game_audio_create(&config) == NULL);
-    config = dak_game_audio_default_config();
-    DakGameAudioEngine *engine = dak_game_audio_create(&config);
-    assert(engine != NULL);
-    int16_t output[2] = {1, 1};
-    assert(dak_game_audio_render(engine, output, 0U) == DAK_GAME_AUDIO_INVALID_ARGUMENT);
-    assert(output[0] == 1 && output[1] == 1);
-    dak_game_audio_destroy(engine);
+static void test_looping_clip_and_block_budget(void) {
+    AudioFixture fixture;
+    static const float samples[] = {0.2f, 0.4f, 0.6f, 0.8f};
+    DakGameAudioClip clip = {samples, 4U, 96000U, 1U, 1U, 4U, 1U, 0U};
+    DakGameAudioPlayParams play = default_play();
+    float output[257U * 2U];
+    uint64_t voice_id = 0U;
+    fixture_init(&fixture, DAK_GAME_AUDIO_PROFILE_NATIVE_STUDIO_96K,
+                 96000U, 2U, 0);
+    assert(dak_game_audio_play(&fixture.engine, &clip, &play, &voice_id) ==
+           DAK_GAME_AUDIO_OK);
+    assert(dak_game_audio_render_f32(&fixture.engine, output, 257U) ==
+           DAK_GAME_AUDIO_BUFFER_TOO_SMALL);
+    assert(dak_game_audio_render_f32(&fixture.engine, output, 256U) == DAK_GAME_AUDIO_OK);
+    assert(dak_game_audio_shutdown(&fixture.engine) == DAK_GAME_AUDIO_OK);
 }
 
-int main(void)
-{
-    test_mix_pan_and_bus();
-    test_priority_loop_stop_and_stats();
-    test_validation_queue_and_registry_freeze();
-    test_create_and_render_limits();
-    puts("dak-game-audio:PASS");
+static void test_effect_memory_and_parameters_are_checked(void) {
+    AudioFixture fixture;
+    DakGameAudioBusParams params;
+    const size_t required = dak_game_audio_effect_memory_required(2U, 4800U);
+    fixture_init(&fixture, DAK_GAME_AUDIO_PROFILE_NATIVE_STUDIO_96K,
+                 96000U, 2U, 1);
+    assert(required == sizeof(fixture.effects) / sizeof(fixture.effects[0]));
+    memset(&params, 0, sizeof(params));
+    params.gain = 1.0f;
+    params.compressor_threshold = 0.9f;
+    params.compressor_ratio = 1.0f;
+    params.delay_ms = 40.0f;
+    params.delay_feedback = 0.25f;
+    params.delay_wet = 0.2f;
+    params.reverb_wet = 0.3f;
+    params.reverb_decay = 0.7f;
+    assert(dak_game_audio_set_bus(&fixture.engine, DAK_GAME_AUDIO_BUS_MUSIC,
+                                  &params) == DAK_GAME_AUDIO_OK);
+    params.delay_wet = 0.8f;
+    params.reverb_wet = 0.4f;
+    assert(dak_game_audio_set_bus(&fixture.engine, DAK_GAME_AUDIO_BUS_MUSIC,
+                                  &params) == DAK_GAME_AUDIO_INVALID_ARGUMENT);
+    params.delay_wet = 0.2f;
+    params.reverb_wet = 0.3f;
+    params.delay_ms = 0.0001f;
+    assert(dak_game_audio_set_bus(&fixture.engine, DAK_GAME_AUDIO_BUS_MUSIC,
+                                  &params) == DAK_GAME_AUDIO_INVALID_ARGUMENT);
+    assert(dak_game_audio_shutdown(&fixture.engine) == DAK_GAME_AUDIO_OK);
+}
+
+static void test_queue_capacity_is_bounded_without_losing_sequence(void) {
+    AudioFixture fixture;
+    static const float samples[] = {0.0f, 0.0f};
+    DakGameAudioClip clip = {samples, 2U, 96000U, 1U, 0U, 0U, 0U, 0U};
+    DakGameAudioPlayParams play = default_play();
+    uint64_t voice_id = 0U;
+    fixture_init(&fixture, DAK_GAME_AUDIO_PROFILE_NATIVE_STUDIO_96K,
+                 96000U, 2U, 0);
+    for (uint32_t index = 0U; index < DAK_GAME_AUDIO_COMMAND_CAPACITY; ++index) {
+        assert(dak_game_audio_play(&fixture.engine, &clip, &play, &voice_id) ==
+               DAK_GAME_AUDIO_OK);
+    }
+    voice_id = UINT64_C(777);
+    assert(dak_game_audio_play(&fixture.engine, &clip, &play, &voice_id) ==
+           DAK_GAME_AUDIO_QUEUE_FULL);
+    assert(voice_id == UINT64_C(777));
+    assert(dak_game_audio_shutdown(&fixture.engine) == DAK_GAME_AUDIO_OK);
+}
+
+static void test_invalid_clip_and_nonfinite_controls_fail_closed(void) {
+    AudioFixture fixture;
+    static const float samples[] = {0.5f, 0.5f};
+    DakGameAudioClip clip = {samples, 2U, 96000U, 1U, 0U, 0U, 0U, 0U};
+    DakGameAudioPlayParams play = default_play();
+    uint64_t voice_id = 0U;
+    fixture_init(&fixture, DAK_GAME_AUDIO_PROFILE_NATIVE_STUDIO_96K,
+                 96000U, 2U, 0);
+    clip.sample_rate_hz = 0U;
+    assert(dak_game_audio_play(&fixture.engine, &clip, &play, &voice_id) ==
+           DAK_GAME_AUDIO_INVALID_ARGUMENT);
+    clip.sample_rate_hz = 96000U;
+    play.gain = NAN;
+    assert(dak_game_audio_play(&fixture.engine, &clip, &play, &voice_id) ==
+           DAK_GAME_AUDIO_INVALID_ARGUMENT);
+    assert(dak_game_audio_render_f32(&fixture.engine, NULL, 32U) ==
+           DAK_GAME_AUDIO_INVALID_ARGUMENT);
+    assert(dak_game_audio_shutdown(&fixture.engine) == DAK_GAME_AUDIO_OK);
+}
+
+int main(void) {
+    test_platform_profiles_are_explicit_and_bounded();
+    test_init_rejects_device_profile_mismatch_and_bad_limits();
+    test_music_and_sfx_render_through_voice_mixer();
+    test_looping_clip_and_block_budget();
+    test_effect_memory_and_parameters_are_checked();
+    test_queue_capacity_is_bounded_without_losing_sequence();
+    test_invalid_clip_and_nonfinite_controls_fail_closed();
+    puts("DAK_GAME_AUDIO_V1:PASS");
     return 0;
 }
+
