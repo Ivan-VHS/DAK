@@ -2,7 +2,7 @@
 build/
 native/build/
 .cache/
-.chatgpt-code-helper-cache.json
+.vhs-agent-code-helper-cache.json
 *.so
 *.dll
 *.dylib
