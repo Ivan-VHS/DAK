@@ -53,7 +53,8 @@
 #include <QWidget>
 #include <QPushButton>
 #include "settings_center.h"
-#include "dak/i18n/locale.h"
+#include "rcc_center.h"
+#include "rcc_usage_journal.h"
 
 #include <algorithm>
 #include <cmath>
@@ -103,9 +104,13 @@ QColor kSelection("#514400");
 
 void loadThemeTokens()
 {
-    kThemeTokensLoaded = false;
-    QFile file(resolveMoraAsset(QStringLiteral("theme.json"), QString::fromUtf8(DAK_DESKTOP_THEME_PATH)));
-    if (!file.open(QIODevice::ReadOnly)) return;
+    QFile file(QString::fromUtf8(DAK_DESKTOP_THEME_PATH));
+    if (!file.open(QIODevice::ReadOnly)) {
+        const QString installed = QDir(QCoreApplication::applicationDirPath())
+            .filePath(QStringLiteral("../share/duck/mora/theme.json"));
+        file.setFileName(installed);
+        if (!file.open(QIODevice::ReadOnly)) return;
+    }
 
     QJsonParseError error{};
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
@@ -778,6 +783,8 @@ private:
             buildNotes(layout);
         } else if (app_.id == "abriganza") {
             buildFiles(layout);
+        } else if (app_.id == "rcc-center") {
+            dak_mora_build_rcc_center_panel(layout);
         } else if (app_.id == "ventusample-workbench" || app_.id == "ventusample") {
             buildAudio(layout);
         } else {
@@ -991,19 +998,12 @@ private:
             qint64 processId = 0;
             QString error;
             if (EcosystemWorkbenchLauncher::start(plan, &processId, &error)) {
-                if (processId > 0) {
-                    setDynamicStatus(status, "app.workbench.started",
-                        "Application started in the host OS. PID: %1.");
-                    dynamicStatusArgument_ = QString::number(processId);
-                    status->setText(nativeText("app.workbench.started",
-                        "Application started in the host OS. PID: %1.").arg(dynamicStatusArgument_));
-                } else {
-                    setDynamicStatus(status, "app.workbench.dispatched",
-                        "Application launch was requested from the host OS.");
-                }
+                status->setText(processId > 0
+                    ? QString("Приложение запущено в хостовой ОС. PID: %1.").arg(processId)
+                    : "Приложение передано хостовой ОС для запуска.");
+                RccUsageJournal::instance().record(id, "action.completed");
             } else {
-                dynamicStatusId_.clear();
-                dynamicStatusFallback_ = error;
+                RccUsageJournal::instance().record(id, "action.failed");
                 status->setText(error);
                 refreshStatus();
             }
@@ -1017,6 +1017,10 @@ private:
             buildWorkbenchPanel(layout);
             return;
         }
+        RccUsageJournal::instance().record(
+            app_.id,
+            app_.maturity.contains("partial")
+                ? "surface.partial" : "surface.missing");
         auto* info = panel();
         auto* infoLayout = new QVBoxLayout(info);
         infoLayout->setContentsMargins(18, 16, 18, 16);
@@ -1431,8 +1435,13 @@ private:
 
     void loadCatalogue()
     {
-        QFile file(resolveMoraAsset(QStringLiteral("apps.json"), QString::fromUtf8(DAK_DESKTOP_CATALOG_PATH)));
-        if (!file.open(QIODevice::ReadOnly)) return;
+        QFile file(QString::fromUtf8(DAK_DESKTOP_CATALOG_PATH));
+        if (!file.open(QIODevice::ReadOnly)) {
+            const QString installed = QDir(QCoreApplication::applicationDirPath())
+                .filePath(QStringLiteral("../share/duck/mora/apps.json"));
+            file.setFileName(installed);
+            if (!file.open(QIODevice::ReadOnly)) return;
+        }
         QJsonParseError error{};
         const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
         if (error.error != QJsonParseError::NoError || !document.isObject()) return;
@@ -1959,6 +1968,9 @@ private:
 
     void openAppWindow(const QString& id)
     {
+        if (id != QStringLiteral("rcc-center")) {
+            RccUsageJournal::instance().record(id, "window.open");
+        }
         const AppInfo app = findApp(id);
         const bool workbench = id.endsWith(QStringLiteral("-workbench"));
         const ReaperPolicyDecision authorization = workbench

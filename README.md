@@ -13,7 +13,12 @@
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
-**Главный центр приложения:** [Control Center](control-center/) · [Карта системы](CONTROL_CENTER.md) · [Download Center](portal/downloads/).
+- On-demand user-space capability completion: resolve, verify and activate missing or partial actions during a live session, with explicit authority checks and rollback.
+- Boot, kernel, memory, and system-service foundations.
+- Native interfaces and versioned platform contracts.
+- Mora desktop shell and application surfaces.
+- Developer tools, packaging, and integration workflows.
+- Runtime Capability Completion (RCC): safe on-demand user-space extensions with verification and live Mora attachment.
 
 
 ## DAK Boot & Deploy
@@ -94,4 +99,4 @@ Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the 
 
 The browser shell includes the application catalogue, panels, appearance settings and command palette. The optional local newsroom service can be started separately:
 
-**Explore:** [Architecture](ARCHITECTURE.md) · [Repository map](docs/REPO_MAP.md) · [System programs (4,563)](docs/SYSTEM_PROGRAMS_4563.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)
+**Explore:** [Architecture](ARCHITECTURE.md) · [RCC Center v1](docs/runtime/DUCK_RCC_CENTER_V1.md) · [Runtime Capability Completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Headphone implementation addendum](docs/runtime/DUCK_RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Live ISO build](tools/installer/build_duck_live_iso.sh) · [BIOS/UEFI QEMU matrix](tools/installer/test_duck_dualboot_qemu.sh) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)
