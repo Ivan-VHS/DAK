@@ -138,13 +138,14 @@ export craft triad_advance(state, button_down) {
 
     when drift > 0 { change drift := drift - 1 }
     when pulse_flash > 0 { change pulse_flash := pulse_flash - 1 }
+    make nitro_active_this_tick := nitro_ticks > 0
     when nitro_ticks > 0 { change nitro_ticks := nitro_ticks - 1 }
     when shield_ticks > 0 { change shield_ticks := shield_ticks - 1 }
 
     # Automatic race acceleration and distance are part of the same fixed-tick run.
     when next_tick % 300 == 0 and speed < TRIAD_MAX_SPEED { change speed := speed + 1 }
     make actual_speed := speed
-    when nitro_ticks > 0 { change actual_speed := speed + 4 }
+    when nitro_active_this_tick { change actual_speed := speed + 4 }
     change distance := triad_score_add(distance,actual_speed)
     change score := triad_score_add(score,actual_speed)
 
