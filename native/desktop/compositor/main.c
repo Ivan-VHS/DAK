@@ -600,7 +600,7 @@ static bool valid_socket_basename(const char *name)
     size_t length;
     size_t index;
 
-    if (name == NULL || name[0] == '\\0' ||
+    if (name == NULL || name[0] == '\0' ||
         strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
         return false;
     }
@@ -622,7 +622,7 @@ static const char *create_wayland_socket(struct wl_display *display)
 {
     const char *requested_name = getenv("DAK_WAYLAND_SOCKET");
 
-    if (requested_name == NULL || requested_name[0] == '\\0') {
+    if (requested_name == NULL || requested_name[0] == '\0') {
         return wl_display_add_socket_auto(display);
     }
     if (!valid_socket_basename(requested_name)) {
