@@ -51,9 +51,6 @@ $(BUILD_DIR)/security-api.o: src/security.c include/security_api.h ../../foundat
 	$(CC) $(CFLAGS) -fno-builtin $(INCLUDES) -c $< -o $@
 
 
-$(BUILD_DIR)/netstack.o: ../../kernel/net/netstack.c ../../kernel/net/netstack.h | $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
-
 $(BUILD_DIR)/udp-sockets.o: ../../kernel/net/udp_sockets.c ../../kernel/net/udp_sockets.h ../../kernel/net/firewall.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
