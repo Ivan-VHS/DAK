@@ -48,7 +48,16 @@
         "wine",
         "proton",
         "crossover",
-        "bottles"
+        "bottles",
+        "box64",
+        "qemu-x86",
+        "qemu-x86_64",
+        "qemu-arm",
+        "qemu-aarch64",
+        "qemu-riscv64",
+        "qemu-ppc",
+        "qemu-ppc64",
+        "qemu-s390x"
       ]
     },
     "pid": {
