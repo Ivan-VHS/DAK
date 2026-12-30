@@ -7,7 +7,7 @@
 
 ## What this adds
 
-The Deployment Center is a native Mora application entry backed by desktop-native/src/deployment_center_dialog.* and desktop-native/src/deployment_center_model.*. It groups the existing installation and boot tools without creating a second disk-writing implementation.
+The Deployment Center is a native system module inside the existing **DAK System** application, opened from the System Center overview backed by desktop-native/src/deployment_center_dialog.* and desktop-native/src/deployment_center_model.*. It groups the existing installation and boot tools without creating a second disk-writing implementation.
 
 The four pages have deliberately different authority:
 
