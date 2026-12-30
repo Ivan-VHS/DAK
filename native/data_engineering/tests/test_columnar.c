@@ -1,3 +1,7 @@
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
 #include "dak/data/columnar.h"
 
 #include <assert.h>
