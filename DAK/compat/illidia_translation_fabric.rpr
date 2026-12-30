@@ -306,7 +306,7 @@ export craft telemetry_pact_valid(pact) {
 }
 
 # Thorn rule tuple:
-# [event, action, severity, threshold]
+# [event, action, severity, threshold, action_value, user_message]
 export craft thorn_rule_valid(rule) {
     when kind(rule) != "list" or size(rule) != 6 {
         yield false
@@ -673,11 +673,11 @@ export craft stage_status(feature) {
 
 export craft stage_plan() {
     yield [
-        ["alpha", "IGG1 compile, bounded parser, DAG verification, native-header extraction", "active"],
-        ["beta", "provider negotiation and RPR pact runtime adapter", "planned"],
-        ["gamma", "authenticated DCB, sandbox adapter, Mora session channel", "blocked-on-native-service"],
-        ["delta", "Ed25519 provider signing, fuzzing, cross-host conformance", "planned"],
-        ["omega", "verified runtime monitoring and adaptive dispatch", "planned"]
+        ["alpha", "4 weeks", "IGG1 compiler, bounded verifier, DAG checks, native ELF support", "active"],
+        ["beta", "6 weeks", "WinPE provider, Reaper pact adapter, thorn monitor prototype, Potreby native adapter", "planned"],
+        ["gamma", "4 weeks", "adaptive resolver, provider ABI/loader, Mora broker IPC, fuzzing and security review", "planned"],
+        ["delta", "3 weeks", "aarch64 and macOS host matrix, legacy migration and public beta", "planned"],
+        ["omega", "ongoing", "opt-in telemetry, provider ecosystem, VR/multiplayer/modding pacts and upstream kernel work", "planned"]
     ]
 }
 
@@ -1054,4 +1054,171 @@ export craft provider_force_decision(provider_id, score_delta, user_approved, ca
         yield ["approval-required", provider_id, score_delta]
     }
     yield ["forced-provider-request-with-score-warning", provider_id, score_delta]
+}
+
+
+# Line-by-line semantic coverage for the Stage Omega proposal. Every mechanism
+# has a maturity state; these declarations never enable privileged host effects.
+export craft architecture_shift_matrix() {
+    yield [
+        ["binary-launch", "semantic-IR-materialization", "policy-and-graph-slice-implemented"],
+        ["static-backend-selection", "dynamic-provider-fabric", "provider-admission-contract-only"],
+        ["SHA-256-file-approval", "continuous-behavioral-pact", "digest-plus-pact-embedding; pact-evaluator-not-integrated"],
+        ["user-space-tool", "kernel-adjacent-broker", "unprivileged-CLI-retained; DCB-not-integrated"]
+    ]
+}
+
+export craft binary_analysis_pipeline() {
+    yield [
+        ["PE-ELF-header-and-machine", "implemented"],
+        ["import-export-table-and-resources", "planned"],
+        ["embedded-manifest-extraction", "planned"],
+        ["DLL-and-syscall-pattern-to-L0-intent", "planned"],
+        ["override-aware-runtime-dependency-DAG", "partial-binary-and-mandatory-gates-only"],
+        ["RPR-sidecar-embedding", "implemented-as-UTF8-payload-not-executed"],
+        ["Ed25519-graph-signing", "not-integrated"]
+    ]
+}
+
+export craft igg_verification_pipeline() {
+    yield [
+        ["BLAKE3-256-body-integrity", "implemented"],
+        ["Ed25519-signature", "not-integrated"],
+        ["node-kind-and-reference-validation", "implemented"],
+        ["dependency-cycle-and-reachability-validation", "implemented"],
+        ["forbidden-raw-IO-node-policy", "raw-IO-kind-not-representable"],
+        ["declared-intent-versus-host-capability", "not-integrated"],
+        ["unsigned-graph-extra-sandbox", "blocked-until-sandbox-service"]
+    ]
+}
+
+export craft materialize_session_example() {
+    yield [
+        "MATERIALIZE_SESSION",
+        ["graph_path", "verified-IGG1-path"],
+        ["pact_overrides", "bounded-and-expiring"],
+        ["display_target", "mora-panel-0"],
+        ["audio_sink", "pipewire-default"],
+        ["input_profile", "gamepad-xbox-series"],
+        "SESSION_MATERIALIZED",
+        ["session_id", "opaque"],
+        ["pid", "host-issued"],
+        ["sandbox_cgroup", "host-issued"],
+        ["ipc_endpoint", "authenticated-local-endpoint"],
+        ["status", "PACT_VERIFIED"]
+    ]
+}
+
+export craft session_effect_gate() {
+    yield [
+        ["file", "overlayfs-read-only-lower-writable-upper", "not-integrated"],
+        ["home", "explicit-bind-mounts-only", "not-integrated"],
+        ["network", "namespace-egress-controlled-DNS-through-broker", "not-integrated"],
+        ["devices", "GPU-audio-HID-allowlist", "not-integrated"],
+        ["IPC", "portal-and-com.dak.session-only", "not-integrated"],
+        ["native-ELF", "sandbox-always-required-even-when-trusted", "policy-only"]
+    ]
+}
+
+export craft adaptive_provider_inputs() {
+    yield [
+        ["hardware-video-and-compute", ["VA-API", "NVENC", "CUDA"]],
+        ["thermal-state", ["normal", "warm", "throttled", "critical"]],
+        ["previous-provider-result", ["success", "crash", "timeout"]],
+        ["fallback-example", ["DXVK", "WineD3D"]],
+        ["telemetry", "local-and-opt-in"],
+        ["adaptive-resolver", "not-integrated"]
+    ]
+}
+
+export craft adaptive_provider_decision(dispatcher_integrated, hardware_features, thermal_state, previous_provider_result, user_opted_in) {
+    when not unique_text_list(hardware_features, 64, 96) or
+         not one_of(thermal_state, ["normal", "warm", "throttled", "critical"]) or
+         not one_of(previous_provider_result, ["success", "crash", "timeout"]) or
+         kind(user_opted_in) != "boolean" {
+        yield ["deny", "invalid-adaptive-provider-observation"]
+    }
+    when dispatcher_integrated != true {
+        yield ["unavailable", "adaptive-thunk-resolver-not-integrated"]
+    }
+    yield ["adaptive-resolution-request-only", thermal_state, previous_provider_result, user_opted_in]
+}
+
+export craft provider_negotiation_pipeline() {
+    yield [
+        ["enumerate", "available-registered-providers", "planned"],
+        ["manifest", "JSON-or-RPR-capability-manifest", "policy-schema"],
+        ["score", ["target-match", "feature-coverage", "historical-success", "latency-estimate"], "not-integrated"],
+        ["select", "highest-compatible-score", "not-integrated"],
+        ["cache", "IGG-provider-metadata", "not-integrated"],
+        ["force", "--provider-force-with-score-delta-warning", "approval-gated"]
+    ]
+}
+
+export craft legacy_compatibility_model() {
+    yield [
+        ["input", "dak.illidia-library.v1"],
+        ["first-open", "bounded-library-schema-conversion-plan", "not-integrated"],
+        ["record-flag", "legacy_mode=true"],
+        ["legacy-execution", "existing-v1-user-space-launcher-only"],
+        ["trust", "existing-SHA-256-review-only"],
+        ["upgrade-command", "dak-illidia-migrate-entry-slug", "planned"],
+        ["preserve", "original-library-and-source-entry"],
+        ["warning", 90, "days"],
+        ["deprecation", 365, "days"]
+    ]
+}
+
+export craft probe_stage_policy() {
+    yield [
+        ["static", "headers-imports-strings-and-IGG", "fail-means-deny"],
+        ["probe", "instrumented-sandbox-five-seconds", "not-integrated"],
+        ["probe-failure", "warning-plus-explicit-confirm-unverified", "planned"],
+        ["runtime", "bounded-eBPF-perf-monitor", "not-integrated"],
+        ["non-critical-thorn", "adaptive-action-request", "not-integrated"],
+        ["critical-thorn", "session-termination-request", "not-integrated"]
+    ]
+}
+
+export craft engine_reference_integration() {
+    yield [
+        ["intent-source", "illidia.intent", "direct-native-declaration"],
+        ["RPR-source", "complete-game-sidecar"],
+        ["IPC", "authenticated-native-session-channel"],
+        ["provider-dependency", "none-for-Potreby-native-client"],
+        ["role", "ITF-reference-client-and-conformance-fixture"]
+    ]
+}
+
+export craft build_time_integration_contract() {
+    yield [
+        ["configure", "cmake -DDAK_ITF_AWARE=ON"],
+        ["graph", "emit-IGG-in-build-tree"],
+        ["pact", "derive-from-CMake-target-properties"],
+        ["verification", "static-probe-stage-in-ctest"],
+        ["registration", "pact_verified-only-after-implemented-verifier"],
+        ["current-state", "contract-only-not-wired-to-Potreby-build"]
+    ]
+}
+
+export craft engine_sdk_contract() {
+    yield [
+        "itf_query_resource(intent)->availability+quality_hint",
+        "itf_report_thorn(severity,message)",
+        "itf_bind_sandbox_ipc(endpoint)",
+        "itf_get_pact_status()->current_violations"
+    ]
+}
+
+export craft original_contribution_index() {
+    yield [
+        "intent-first-platform-neutral-abstraction",
+        "continuous-behavioral-pact",
+        "kernel-adjacent-thorn-policy",
+        "IGG-cross-platform-intermediate-representation",
+        "adaptive-thunk-resolution",
+        "Potreby-as-reference-implementation",
+        "host-compatibility-as-executable-RPR",
+        "bounded-zero-copy-oriented-materialization-design"
+    ]
 }
