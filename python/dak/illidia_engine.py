@@ -14,6 +14,7 @@ import platform
 import re
 import shutil
 import stat
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -89,8 +90,7 @@ def _read_linux_memory(path: Path = Path("/proc/meminfo")) -> int | None:
     return None
 
 
-def _linux_gpu_inventory() -> list[dict[str, str]]:
-    root = Path("/sys/class/drm")
+def _linux_gpu_inventory(root: Path = Path("/sys/class/drm")) -> list[dict[str, str]]:
     devices: list[dict[str, str]] = []
     if not root.is_dir():
         return devices
@@ -132,8 +132,8 @@ def host_capabilities(*, platform_name: str | None = None,
         root = Path(proc_root)
         cpu_features = _read_linux_cpu_features(root / "cpuinfo")
         memory_total = _read_linux_memory(root / "meminfo")
-        gpu_devices = _linux_gpu_inventory() if Path(drm_root) == Path("/sys/class/drm") else []
         drm_path = Path(drm_root)
+        gpu_devices = _linux_gpu_inventory(drm_path)
         try:
             render_nodes = sorted(
                 item.name for item in drm_path.iterdir()
@@ -184,8 +184,17 @@ def runtime_fingerprint(runtimes: dict[str, Any]) -> str:
                     "inode": metadata.st_ino,
                     "size": metadata.st_size,
                     "mtime_ns": metadata.st_mtime_ns,
+                    "mode": stat.S_IMODE(metadata.st_mode),
                     "regular_file": stat.S_ISREG(metadata.st_mode),
                 }
+                if stat.S_ISREG(metadata.st_mode) and metadata.st_size <= 512 * 1024 * 1024:
+                    digest = hashlib.sha256()
+                    with resolved.open("rb") as stream:
+                        for block in iter(lambda: stream.read(1024 * 1024), b""):
+                            digest.update(block)
+                    identity["entrypoint"]["content_sha256"] = digest.hexdigest()
+                else:
+                    identity["entrypoint"]["content_sha256"] = None
             except OSError:
                 identity["entrypoint"] = {"path": str(path), "present": False}
         rows.append(identity)
@@ -508,17 +517,25 @@ def _atomic_json(path: Path, payload: dict[str, Any]) -> None:
     ) + "\n"
     if len(encoded.encode("utf-8")) > MAX_CAPSULE_METADATA_BYTES:
         raise GameWeaveError("Illidia capsule metadata exceeds the size limit")
-    temporary = path.with_name(f".{path.name}.tmp")
+    descriptor = -1
+    temporary_name: str | None = None
     try:
-        with temporary.open("x", encoding="utf-8", newline="\n") as stream:
-            if os.name != "nt":
-                os.chmod(temporary, 0o600)
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=f".{path.name}.", suffix=".tmp", dir=path.parent
+        )
+        if os.name != "nt":
+            os.fchmod(descriptor, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\\n") as stream:
+            descriptor = -1
             stream.write(encoded)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
+        os.replace(temporary_name, path)
     except OSError as error:
-        temporary.unlink(missing_ok=True)
+        if descriptor >= 0:
+            os.close(descriptor)
+        if temporary_name:
+            Path(temporary_name).unlink(missing_ok=True)
         raise GameWeaveError(f"cannot commit Illidia metadata: {error}") from error
 
 
@@ -644,6 +661,7 @@ def rollback_capsule_metadata(data_root: str | Path, game_id: str,
         or payload.get("schema") != CAPSULE_SNAPSHOT_SCHEMA
         or payload.get("game_id") != game_id
         or payload.get("snapshot_id") != snapshot_id
+        or canonical_digest({key: value for key, value in payload.items() if key != "snapshot_id"})[:32] != snapshot_id
         or payload.get("runtime_lock_digest") != canonical_digest(payload.get("runtime_lock"))
         or not isinstance(payload.get("runtime_lock"), dict)
         or payload["runtime_lock"].get("schema") != RUNTIME_LOCK_SCHEMA
