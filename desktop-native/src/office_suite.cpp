@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <functional>
 #include <memory>
+#include <utility>
 
 namespace {
 
@@ -738,23 +739,25 @@ void open(const QString &repositoryRoot, QWidget *parent)
     };
 
     QObject::connect(addRowButton, &QPushButton::clicked, dialog,
-                     [sheets, state, status]() {
+                     [dialog, sheets, state, status]() {
         if (sheets->rowCount() >= 100) {
             status->setText(QStringLiteral("Maximum of 100 rows reached"));
             return;
         }
         sheets->insertRow(sheets->rowCount());
         state->dirty[1] = true;
+        dialog->setWindowModified(true);
         status->setText(QStringLiteral("Workbook changed · local CSV draft"));
     });
     QObject::connect(addColumnButton, &QPushButton::clicked, dialog,
-                     [sheets, state, status]() {
+                     [dialog, sheets, state, status]() {
         if (sheets->columnCount() >= 100) {
             status->setText(QStringLiteral("Maximum of 100 columns reached"));
             return;
         }
         sheets->insertColumn(sheets->columnCount());
         state->dirty[1] = true;
+        dialog->setWindowModified(true);
         status->setText(QStringLiteral("Workbook changed · local CSV draft"));
     });
     QObject::connect(openPdf, &QPushButton::clicked, dialog, [openWorkspace]() { openWorkspace(3); });
