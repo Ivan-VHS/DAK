@@ -1,0 +1,102 @@
+# DAKFS transactional filesystem admission policy.
+# The native VFS/storage provider owns sector I/O, hashing, allocation,
+# durable flushes, mount state and crash recovery.
+
+import "journal.rpr" as journal
+
+export craft superblock_valid(superblock) {
+    # [magic, version, block_size, total_blocks, root_inode, journal_head,
+    #  sequence, checksum].
+    when size(superblock) != 8 { yield false }
+    when superblock[0] != "DAKFS1" or superblock[1] != 1 {
+        yield false
+    }
+    when superblock[2] != 4096 or superblock[3] < 16 {
+        yield false
+    }
+    when superblock[4] <= 0 or superblock[5] <= 0 or
+        superblock[5] >= superblock[3] {
+        yield false
+    }
+    when superblock[6] < 0 or superblock[7] == "" { yield false }
+    yield true
+}
+
+export craft inode_valid(inode, total_blocks) {
+    # [inode_id, kind, byte_size, extent_count, permissions, checksum, links].
+    when size(inode) != 7 { yield false }
+    when inode[0] <= 0 or inode[2] < 0 or inode[3] < 0 or inode[3] > 12 {
+        yield false
+    }
+    when inode[1] != "file" and inode[1] != "directory" and inode[1] != "symlink" {
+        yield false
+    }
+    when inode[4] < 0 or inode[4] > 4095 or inode[5] == "" or inode[6] <= 0 {
+        yield false
+    }
+    when total_blocks <= 0 { yield false }
+    yield true
+}
+
+export craft extent_valid(extent, total_blocks) {
+    # [logical_block, physical_block, block_count].
+    when size(extent) != 3 or total_blocks <= 0 { yield false }
+    when extent[0] < 0 or extent[1] <= 0 or extent[2] <= 0 {
+        yield false
+    }
+    when extent[1] >= total_blocks or extent[2] > total_blocks - extent[1] {
+        yield false
+    }
+    yield true
+}
+
+export craft extent_set_valid(extents, total_blocks, maximum_extents) {
+    when size(extents) > maximum_extents or maximum_extents <= 0 {
+        yield false
+    }
+    vary previous_logical_end := -1
+    each extent in extents {
+        when not extent_valid(extent, total_blocks) { yield false }
+        when previous_logical_end >= 0 and extent[0] < previous_logical_end {
+            yield false
+        }
+        change previous_logical_end := extent[0] + extent[2]
+    }
+    yield true
+}
+
+export craft path_component_valid(component) {
+    when component == "" or component == "." or component == ".." {
+        yield false
+    }
+    when size(component) > 255 { yield false }
+    yield true
+}
+
+export craft content_write_decision(digest, byte_count, existing_block, free_blocks, block_limit) {
+    when digest == "" or byte_count <= 0 or byte_count > 1048576 {
+        yield "deny-invalid-content-descriptor"
+    }
+    when existing_block > 0 { yield "reuse-existing-content-policy-only" }
+    when free_blocks <= 0 or block_limit <= 0 { yield "deny-no-free-storage" }
+    yield "allocate-and-write-through-native-provider"
+}
+
+export craft transaction_commit_decision(entry, payload_flushed, metadata_flushed) {
+    when size(entry) != 4 { yield "deny-invalid-journal-entry" }
+    when not journal["entry_valid"](entry, entry[0]) {
+        yield "deny-invalid-journal-entry"
+    }
+    when entry[3] != "prepared" { yield "deny-transaction-not-prepared" }
+    yield journal["commit_decision"](entry, payload_flushed, metadata_flushed)
+}
+
+export craft mount_decision(superblock, journal_entries, device_ready, read_only_requested) {
+    when not superblock_valid(superblock) { yield "deny-invalid-superblock" }
+    when not journal["journal_valid"](journal_entries) {
+        yield "deny-invalid-journal"
+    }
+    when not device_ready { yield "defer-storage-device-unavailable" }
+    when read_only_requested { yield "mount-read-only-policy-only" }
+    yield "mount-read-write-after-native-recovery"
+}
