@@ -122,7 +122,7 @@ The plan command is read-only: it inspects the selected binary, queries local ho
 
 ### Approval binds the executable and execution plan
 
-The v1 `approved_sha256` field is retained. New records also have an optional `approved_plan_sha256`. A launch without a matching pair of approvals requires `--confirm-unverified`. The plan digest includes the executable digest, selected backend, argv/environment plan, host OS/architecture and a local runtime fingerprint. The fingerprint hashes detected runtime entry-point contents when the file is a regular file no larger than 512 MiB; larger or non-regular entry points are not content-hashed.
+The v1 `approved_sha256` field is retained. New records also have an optional `approved_plan_sha256`. A launch without a matching pair of approvals requires `--confirm-unverified`. The plan digest includes the executable digest, selected backend, argv/environment plan, host OS/architecture and a local runtime fingerprint. It also binds the local CPU-feature, memory and GPU/Vulkan capability inventory. `dak illidia inspect` now displays executable integrity approval and current execution-plan approval as separate states. The fingerprint hashes detected runtime entry-point contents when the file is a regular file no larger than 512 MiB; larger or non-regular entry points are not content-hashed.
 
 This is a local change-detection and user-approval gate. It is not malware scanning, publisher verification, Authenticode verification or a guarantee against every filesystem race.
 
