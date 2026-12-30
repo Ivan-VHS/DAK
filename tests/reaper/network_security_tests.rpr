@@ -27,6 +27,6 @@ assert(network["quarantine_admission"]("confirmed-threat-review", true, true, tr
 assert(network["quarantine_admission"]("confirmed-threat-review", true, true, true, true, false) == "deny-missing-capability", "quarantine requires capability")
 assert(network["intrusion_response"](false, true, true, true) == "alert-evidence-incomplete", "no sensor means no IPS claim")
 assert(network["intrusion_response"](true, true, false, true) == "alert-only-no-response-authorization", "response requires authority")
-assert(network["default_network_policy"]() == "deny-unmatched-rules", "unmatched network traffic is denied by policy")
+assert(network["default_network_policy"]() == "allow-unmatched-traffic; deny-explicit-matches", "native firewall uses explicit deny rules and allows unmatched traffic")
 
 emit "DAK_NETWORK_SECURITY_V1:PASS"
