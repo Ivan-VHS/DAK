@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFont>
 #include <QHeaderView>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -26,6 +27,7 @@
 #include <QWidget>
 
 #include <algorithm>
+#include <functional>
 
 namespace {
 
@@ -79,7 +81,7 @@ bool writeAtomicFile(const QString &path, const QByteArray &bytes, QString *erro
         return false;
     }
     const QFileInfo info(path);
-    if (info.exists() && info.isSymLink()) {
+    if (info.isSymLink()) {
         if (error) *error = QStringLiteral("Refusing to replace a symbolic-link file.");
         return false;
     }
@@ -183,16 +185,6 @@ QStringList splitSlides(const QString &text)
     }
     while (slides.size() > 1 && slides.last().isEmpty()) slides.removeLast();
     return slides;
-}
-
-QStringList filtersForTab(int index)
-{
-    switch (index) {
-    case 0: return {QStringLiteral("Text and Markdown (*.txt *.md)")};
-    case 1: return {QStringLiteral("Comma-separated values (*.csv)")};
-    case 2: return {QStringLiteral("Mora Office deck (*.json)")};
-    default: return {QStringLiteral("PDF documents (*.pdf)")};
-    }
 }
 
 QString expectedSuffix(int index)
@@ -550,6 +542,8 @@ void open(const QString &repositoryRoot, QWidget *parent)
     QObject::connect(slides, &QPlainTextEdit::textChanged, dialog, setDirty);
     QObject::connect(sheets, &QTableWidget::itemChanged, dialog, setDirty);
 
+    std::function<bool(int, bool)> saveWorkspace;
+
     const auto confirmDiscard = [&](int index) -> bool {
         if (!dirty[index]) return true;
         const QMessageBox::StandardButton choice = QMessageBox::warning(
@@ -563,9 +557,8 @@ void open(const QString &repositoryRoot, QWidget *parent)
             return true;
         }
         if (choice == QMessageBox::Save) {
-            if (index == 3) return false;
-            // The save routine is declared below and assigned before the window is shown.
-            return false;
+            if (index > 2 || !saveWorkspace) return false;
+            return saveWorkspace(index, false);
         }
         return false;
     };
@@ -588,7 +581,7 @@ void open(const QString &repositoryRoot, QWidget *parent)
         return bytes;
     };
 
-    const auto saveWorkspace = [&](int index, bool choosePath) -> bool {
+    saveWorkspace = [&](int index, bool choosePath) -> bool {
         if (index < 0 || index > 2) return false;
         QString path = paths[index];
         if (choosePath || path.isEmpty()) {
@@ -686,7 +679,8 @@ void open(const QString &repositoryRoot, QWidget *parent)
             sheets->clearContents();
             sheets->setRowCount(std::max(40, static_cast<int>(rows.size())));
             int columnCount = 16;
-            for (const QStringList &row : rows) columnCount = std::max(columnCount, row.size());
+            for (const QStringList &row : rows)
+                columnCount = std::max(columnCount, static_cast<int>(row.size()));
             sheets->setColumnCount(std::max(16, columnCount));
             for (int row = 0; row < rows.size(); ++row) {
                 for (int column = 0; column < rows.at(row).size(); ++column) {
