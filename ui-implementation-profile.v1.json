@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "repository": "Ivan-VHS/DAK",
   "product": "Duck OS / Mora desktop",
-  "status": "existing-native-ui",
-  "primary_surface": "desktop-native/src/desktop_window.cpp",
+  "status": "existing-native-ui-partial-with-workbench-federation",
+  "primary_surface": "desktop-native/src/desktop_window.cpp (Mora) + desktop-native/src/system_center.cpp (native System Center and Workbench Federation)",
   "renderer": {
     "framework": "Qt 6 Widgets shell; Qt Quick/QML for selected native shell surfaces",
     "language": "C++20/C11",
@@ -54,23 +54,27 @@
     "control center",
     "system settings",
     "service and device status",
-    "DuckBridge launch boundary"
+    "DuckBridge launch boundary",
+    "Native System Center federation buttons for the full 12-repository workbench catalog",
+    "Mora pinned-app area and corrected native application/category grid"
   ],
   "guardrails": [
     "Mora only displays host/kernel capabilities actually supplied by Duck services.",
     "A browser/host preview is not evidence of native kernel or device behavior.",
     "Keep kernel, DABI64, IPC and desktop renderer as separate layers.",
-    "Separate desktop pointer layout from BLACKLINE touch-first navigation."
+    "Separate desktop pointer layout from BLACKLINE touch-first navigation.",
+    "Mora remains the one desktop/session shell; repository workbenches are routed through the federation registry and explicit host launch policy."
   ],
   "next_steps": [
-    "Consolidate duplicate desktop shell styles into the native palette and component adapters.",
-    "Use Qt Quick only for bounded animated shell surfaces; keep system controls native and inspectable.",
-    "Make app launch, permission, update and device states explicit with source and freshness."
+    "Build dak-desktop and run all native CTest targets after the Mora grid/member corrections.",
+    "Add an application-catalog reachability test for all 12 workbench IDs and their launch policies.",
+    "Implement native panel views for entries whose federation policy is panel-only, without pretending missing entrypoints are executable.",
+    "Continue DABI64/kernel/service integration independently of the Qt host shell."
   ],
   "validation": [
-    "Build desktop-native and ui-foundry targets with their CMake presets.",
-    "Run shell layout, palette, interaction and native capability contract tests.",
-    "Test 1440/1280/1024/820/560/390 logical widths where relevant.",
-    "Verify host preview and Duck-native status are visually distinguished."
+    "Configure and build desktop-native CMake on Linux and Windows where Qt is available.",
+    "Run native-desktop-smoke, native-desktop-catalog and all related hardware/command-palette tests.",
+    "Test Mora search, categories, pinned apps, workspaces, focus and high-DPI behavior.",
+    "Verify each federated workbench either opens its configured native entrypoint or displays its panel-only/unavailable reason."
   ]
 }
