@@ -113,28 +113,39 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showCalculator(parent);
     } else if (action == QStringLiteral("browser")) {
 #ifdef Q_OS_WIN
-        const QString browserPath = QDir(repositoryRoot).filePath(QStringLiteral("release/bin/dak-browser.exe"));
+        const QString browserFileName = QStringLiteral("dak-browser.exe");
 #else
-        const QString browserPath = QDir(repositoryRoot).filePath(QStringLiteral("release/bin/dak-browser"));
+        const QString browserFileName = QStringLiteral("dak-browser");
 #endif
-        const QFileInfo browserInfo(browserPath);
+        const QStringList browserCandidates{
+            QDir(repositoryRoot).filePath(QStringLiteral("release/bin/") + browserFileName),
+            QDir(repositoryRoot).filePath(QStringLiteral("usr/bin/") + browserFileName)
+        };
         const QString canonicalRoot = QFileInfo(repositoryRoot).canonicalFilePath();
-        const QString canonicalBrowser = browserInfo.canonicalFilePath();
-        const QString relativeBrowser = canonicalRoot.isEmpty() || canonicalBrowser.isEmpty()
-            ? QString()
-            : QDir::fromNativeSeparators(QDir(canonicalRoot).relativeFilePath(canonicalBrowser));
-        const bool insideRoot = !relativeBrowser.isEmpty()
-            && relativeBrowser != QStringLiteral("..")
-            && !relativeBrowser.startsWith(QStringLiteral("../"))
-            && !QDir::isAbsolutePath(relativeBrowser);
+        QString canonicalBrowser;
+        for (const QString &candidate : browserCandidates) {
+            const QFileInfo browserInfo(candidate);
+            const QString candidatePath = browserInfo.canonicalFilePath();
+            const QString relativeBrowser = canonicalRoot.isEmpty() || candidatePath.isEmpty()
+                ? QString()
+                : QDir::fromNativeSeparators(QDir(canonicalRoot).relativeFilePath(candidatePath));
+            const bool insideRoot = !relativeBrowser.isEmpty()
+                && relativeBrowser != QStringLiteral("..")
+                && !relativeBrowser.startsWith(QStringLiteral("../"))
+                && !QDir::isAbsolutePath(relativeBrowser);
 #ifdef Q_OS_WIN
-        const bool executableReady = browserInfo.isFile();
+            const bool executableReady = browserInfo.isFile();
 #else
-        const bool executableReady = browserInfo.isFile() && browserInfo.isExecutable();
+            const bool executableReady = browserInfo.isFile() && browserInfo.isExecutable();
 #endif
-        if (!executableReady || browserInfo.isSymLink() || !insideRoot) {
+            if (executableReady && !browserInfo.isSymLink() && insideRoot) {
+                canonicalBrowser = candidatePath;
+                break;
+            }
+        }
+        if (canonicalBrowser.isEmpty()) {
             QMessageBox::warning(parent, appName,
-                QStringLiteral("DAK Browser ещё не собран или находится вне каталога DAK. "
+                QStringLiteral("DAK Browser ещё не собран или не установлен внутри каталога DAK. "
                                "Соберите цель dak-browser с Qt WebEngine."));
             return;
         }
