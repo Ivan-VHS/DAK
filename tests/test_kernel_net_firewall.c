@@ -370,12 +370,36 @@ static void test_ipv6_fragment_is_rejected(void) {
         DAK_NET_FRAGMENTED);
 }
 
+static void test_bounded_arp_frames_are_admitted_for_neighbor_discovery(void) {
+    uint8_t frame[42] = {0};
+    dak_net_packet packet;
+    dak_net_error error;
+    dak_net_firewall firewall;
+    dak_net_firewall_rule_v1 rules[2] = {{0}};
+    frame[12] = 0x08u;
+    frame[13] = 0x06u;
+    write_be16(frame + 14u, 1u);
+    write_be16(frame + 16u, 0x0800u);
+    frame[18u] = 6u;
+    frame[19u] = 4u;
+    write_be16(frame + 20u, 1u);
+    assert(dak_net_parse_ethernet(frame, sizeof(frame), &packet, &error) == DAK_NET_OK);
+    assert(packet.protocol == (uint8_t)DAK_NET_TRANSPORT_ARP);
+    assert(dak_net_firewall_init(&firewall, rules, 2u) == DAK_NET_FIREWALL_OK);
+    assert(dak_net_firewall_filter_frame(&firewall, DAK_NET_FIREWALL_INGRESS,
+        frame, sizeof(frame), NULL, &error) == DAK_NET_FIREWALL_ALLOW);
+    frame[18u] = 5u;
+    assert(dak_net_parse_ethernet(frame, sizeof(frame), &packet, &error) ==
+        DAK_NET_UNSUPPORTED_PROTOCOL);
+}
+
 int main(void) {
     test_policy_validation_and_limits();
     test_directional_evaluation_and_stats();
     test_raw_ethernet_ipv4_frame_filter();
     test_ipv6_tcp_frame_and_firewall();
     test_ipv6_fragment_is_rejected();
+    test_bounded_arp_frames_are_admitted_for_neighbor_discovery();
     test_udp_socket_path_enforces_firewall();
     test_invalid_policy_fails_closed_at_udp_entry();
     test_capability_gated_policy_updates();
