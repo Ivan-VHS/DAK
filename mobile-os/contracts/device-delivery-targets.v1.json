@@ -1,0 +1,97 @@
+{
+  "$schema": "device-delivery-targets.v1.schema.json",
+  "schema": "dak.device-delivery-targets.v1",
+  "schema_version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "releases_api_url": "https://api.github.com/repos/Ivan-VHS/DAK/releases?per_page=30",
+  "max_download_bytes": 17179869184,
+  "products": [
+    {
+      "id": "dak",
+      "name": "DAK",
+      "kind": "operating-system",
+      "profiles": [
+        {
+          "id": "desktop-x86_64",
+          "name": "Desktop PC x86_64",
+          "delivery": "image-download",
+          "support": "experimental",
+          "device_family": "desktop-pc",
+          "architectures": ["x86_64"],
+          "firmware": ["bios", "uefi"],
+          "release_asset_pattern": "^DuckOS-4GiB-[0-9]{4}-[0-9]{2}-[0-9]{2}-x86_64\\.iso\\.zst$",
+          "checksum": {
+            "mode": "sidecar",
+            "suffix": ".sha256"
+          },
+          "manual_next_step": "Verify the downloaded image, decompress it with a trusted Zstandard tool, then use a separately selected VM or boot-media tool. This loader never writes to disks or USB devices.",
+          "limitations": [
+            "The currently published image is an experimental Stage 1 preview, not a complete installable desktop OS.",
+            "The image is published for x86_64 BIOS/UEFI only.",
+            "The kernel validates the Limine handoff, initializes one early physical frame, emits the Stage 1 serial marker, and halts.",
+            "Mora is included as an offline browser shell and is not launched by the kernel."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dak-anthem",
+      "name": "DAK ANTHEM",
+      "kind": "mobile-operating-system-and-shell",
+      "profiles": [
+        {
+          "id": "browser-pwa",
+          "name": "Browser / PWA",
+          "delivery": "pwa",
+          "support": "available",
+          "platforms": ["Android browser", "iOS Safari", "desktop browser", "Linux mobile browser"],
+          "entry_url": "../index.html",
+          "limitations": [
+            "This installs the DAK ANTHEM web app shell, not a mobile kernel or firmware.",
+            "PWA installation and offline behavior depend on the browser and HTTPS support."
+          ]
+        },
+        {
+          "id": "android-companion",
+          "name": "Android companion app",
+          "delivery": "android-apk",
+          "support": "release-pending",
+          "architectures": ["arm64-v8a", "x86_64"],
+          "minimum_android_api": 26,
+          "release_asset_pattern": "^DAK-ANTHEM-.+-android\\.apk$",
+          "checksum": {
+            "mode": "manifest",
+            "asset": "SHA256SUMS"
+          },
+          "build_workflow_url": "https://github.com/Ivan-VHS/DAK/actions/workflows/dak-anthem-release.yml",
+          "limitations": [
+            "The Android APK is a companion application, not a replacement operating system.",
+            "The current repository has an Android build workflow, but no signed APK is currently published as a GitHub Release asset.",
+            "A release APK requires configured protected signing secrets."
+          ]
+        },
+        {
+          "id": "native-phone-os",
+          "name": "Native phone OS / firmware",
+          "delivery": "firmware-image",
+          "support": "unsupported",
+          "platforms": ["Android phones", "iPhone", "other mobile devices"],
+          "limitations": [
+            "No reference phone has been selected or qualified.",
+            "No universal phone image exists.",
+            "Per-model boot chain, kernel, device tree, vendor BSP/HAL, verified boot, recovery, OTA and physical-device validation are required.",
+            "iPhone dual-boot or iOS replacement is not supported."
+          ]
+        }
+      ]
+    }
+  ],
+  "security": {
+    "network": "HTTPS only",
+    "integrity": "Require a release-published SHA-256 sidecar or SHA256SUMS entry and verify the complete downloaded file before atomic rename.",
+    "execution": "Never execute downloaded content.",
+    "privilege": "Never request administrator/root privileges.",
+    "device_writes": "No disk, USB, bootloader, recovery, firmware or partition writes.",
+    "failure_policy": "Fail closed when a release asset, checksum, target profile or integrity check is missing."
+  }
+}

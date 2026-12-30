@@ -16,9 +16,9 @@ Open `http://<your-host>:8000/mobile-dak/`; HTTPS or localhost is required for s
 
 The generated catalogue contains 33 first-party Mora application entries, nine peer-repository workbenches, internal DAK projects (including Potreby and Entropy Relay) and DAK platform surfaces. It is a discovery and informational surface: browser JavaScript cannot call Android JNI libraries or launch host processes.
 
-## Install on iPhone and iPad
+## Download center
 
-Open [`install.html`](install.html) in Safari over HTTPS, tap Share → **Add to Home Screen**, enable **Open as Web App**, then tap Add. DAK ANTHEM opens in its own window and uses the service-worker shell cache after its first successful load. The installer detects Safari and standalone launch mode; it does not attempt a private install API or download a fabricated IPA. Full steps and platform boundaries: [`ios/INSTALLATION.md`](ios/INSTALLATION.md). Apple's current instructions: [Turn a website into an app in Safari on iPhone](https://support.apple.com/guide/iphone/iphea86e5236).
+Open the [DAK / DAK ANTHEM Download Center](installer/) for the supported target catalog, verified release links and browser SHA-256 check. The companion Python CLI is documented in [tools/dak_device_loader.py](../tools/dak_device_loader.py). The center does not flash devices or claim universal phone support.
 
 ## Native Android companion
 

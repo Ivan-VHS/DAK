@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/mobile-os/contracts/device-delivery-targets.v1.schema.json",
+  "title": "DAK device delivery targets v1",
+  "type": "object",
+  "required": ["schema", "schema_version", "repository", "releases_api_url", "max_download_bytes", "products", "security"],
+  "properties": {
+    "schema": {"const": "dak.device-delivery-targets.v1"},
+    "schema_version": {"const": 1},
+    "repository": {"type": "string", "const": "Ivan-VHS/DAK"},
+    "releases_api_url": {"type": "string", "format": "uri", "pattern": "^https://api\\.github\\.com/"},
+    "max_download_bytes": {"type": "integer", "minimum": 1, "maximum": 68719476736},
+    "products": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "profiles"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]+$"},
+          "name": {"type": "string", "minLength": 1},
+          "kind": {"type": "string", "minLength": 1},
+          "profiles": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "delivery", "support", "limitations"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]+$"},
+                "name": {"type": "string", "minLength": 1},
+                "delivery": {"enum": ["image-download", "pwa", "android-apk", "firmware-image"]},
+                "support": {"enum": ["available", "experimental", "release-pending", "unsupported"]},
+                "architectures": {"type": "array", "items": {"type": "string"}},
+                "firmware": {"type": "array", "items": {"enum": ["bios", "uefi"]}},
+                "release_asset_pattern": {"type": "string"},
+                "checksum": {"type": "object"},
+                "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}}
+              },
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": ["network", "integrity", "execution", "privilege", "device_writes", "failure_policy"],
+      "properties": {
+        "network": {"type": "string"},
+        "integrity": {"type": "string"},
+        "execution": {"type": "string"},
+        "privilege": {"type": "string"},
+        "device_writes": {"type": "string"},
+        "failure_policy": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
