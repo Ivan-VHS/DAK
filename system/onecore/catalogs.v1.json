@@ -3,7 +3,7 @@
   "version": 1,
   "application": {
     "id": "dak.onecore",
-    "name": "DAK OneCore",
+    "name": "Duck OneCore",
     "entrypoint": "DAK/system/onecore.rpr",
     "navigation": "one-root-entry-with-nested-catalogues",
     "root_entry_count": 1,
