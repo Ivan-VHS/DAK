@@ -38,7 +38,7 @@ The canonical Reaper repository adds targets/dak/hyper_kinetic_target_v1.rpr. It
 - module admission that rejects non-Reaper source, unbounded effects, foreign source imports and host-runtime dependencies;
 - release promotion that is blocked without self-hosting, native artifact, boot and hardware evidence.
 
-These descriptors are a target contract, not proof that every intrinsic already has machine-code lowering. The compiler work is separately tracked in the Reaper tenfold uplift specification.
+These descriptors are a target contract, not proof that every intrinsic already has machine-code lowering. The Reaper branch also adds a narrow native DABI64 constant-i64 return emitter (`projects/reaper/selfhost/dabi64_backend_v1.rpr` in this integration tree). It writes the 16-byte DuckValue result record via R11 and returns status in EAX. This proves one small native lowering slice; generic LIR, parameter/call lowering, relocations, linker integration and the boot image remain incomplete. The broader compiler work is tracked in the Reaper tenfold uplift specification.
 
 ## Test gate
 
