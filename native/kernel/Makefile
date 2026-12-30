@@ -1,7 +1,7 @@
 CC = clang
 LD = ld.lld
 BUILD_DIR := build
-INCLUDES := -Iinclude -I../../foundation -I../../kernel/core -I../../kernel/include -I../../kernel/net -I../../kernel/drivers
+INCLUDES := -Iinclude -I../../foundation -I../../kernel/core -I../../kernel/include -I../../kernel/net -I../../kernel/security -I../../kernel/drivers
 CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
 	-ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie \
 	-fno-asynchronous-unwind-tables -fno-unwind-tables \
@@ -20,7 +20,10 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(patsubst %.S,$(BUILD_DIR)/%.o,$(ASM_SOURCES)) \
 	$(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o \
 	$(BUILD_DIR)/cycle-sentinel.o $(BUILD_DIR)/desktop-core.o \
-	$(BUILD_DIR)/resource-governor.o
+	$(BUILD_DIR)/resource-governor.o \
+	$(BUILD_DIR)/netstack.o $(BUILD_DIR)/udp-sockets.o \
+	$(BUILD_DIR)/firewall.o $(BUILD_DIR)/firewall-control.o \
+	$(BUILD_DIR)/firewall-system.o $(BUILD_DIR)/capability-ledger.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
@@ -47,6 +50,24 @@ $(BUILD_DIR)/security-foundation.o: ../../foundation/security.c ../../foundation
 $(BUILD_DIR)/security-api.o: src/security.c include/security_api.h ../../foundation/security.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -fno-builtin $(INCLUDES) -c $< -o $@
 
+
+$(BUILD_DIR)/netstack.o: ../../kernel/net/netstack.c ../../kernel/net/netstack.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/udp-sockets.o: ../../kernel/net/udp_sockets.c ../../kernel/net/udp_sockets.h ../../kernel/net/firewall.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/firewall.o: ../../kernel/net/firewall.c ../../kernel/net/firewall.h ../../kernel/net/netstack.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/firewall-control.o: ../../kernel/net/firewall_control.c ../../kernel/net/firewall_control.h ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/firewall-system.o: ../../kernel/net/firewall_system.c ../../kernel/net/firewall_system.h ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/capability-ledger.o: ../../kernel/security/capability_ledger.c ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/memory.o: src/memory.c include/runtime_memory.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
