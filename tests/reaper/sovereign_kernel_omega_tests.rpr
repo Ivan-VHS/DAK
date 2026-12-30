@@ -36,8 +36,10 @@ assert(not sovereign["nvme_controller_valid"]([1, 8, 1, 66304, 1048576, 4096, 64
        "non-NVMe PCI programming interface is rejected")
 assert(sovereign["nvme_submission_valid"]([2, 1, 0, 0, 0, 4096, 0, 0, 0, 0, 0, 0, 0]),
        "aligned NVMe read command descriptor is accepted")
-assert(not sovereign["nvme_submission_valid"]([2, 1, 0, 0, 0, 4097, 0, 0, 0, 0, 0, 0, 0]),
-       "unaligned NVMe PRP mapping is rejected")
+assert(sovereign["nvme_submission_valid"]([2, 1, 0, 0, 0, 4097, 0, 0, 0, 0, 0, 0, 0]),
+       "PRP1 may contain an offset within its first page")
+assert(not sovereign["nvme_submission_valid"]([2, 1, 0, 0, 0, 4096, 4097, 0, 0, 0, 0, 0, 0]),
+       "a nonzero PRP2 page pointer must be aligned")
 
 assert(sovereign["page_mapping_admission"](65536, 8192, 4096, "rw")[0] ==
        "admit-policy-only",
