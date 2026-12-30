@@ -45,6 +45,7 @@ import "DAK/ui/session.rpr" as session
 import "DAK/system/project_quality.rpr" as quality
 import "DAK/security/desktop_sandbox.rpr" as desktop_sandbox
 import "DAK/ui/native_bridge.rpr" as native_bridge
+import "examples/compatibility-personalization.rpr" as compatibility_personalization_tests
 
 make phases := ["reset", "firmware", "memory", "interrupts", "scheduler", "ipc", "drivers", "services", "desktop"]
 assert(boot["sequence_valid"](phases), "boot phases must remain ordered")

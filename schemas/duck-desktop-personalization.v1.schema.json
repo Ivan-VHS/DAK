@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/duck-desktop-personalization.v1.schema.json",
+  "title": "Duck Mora desktop personalization bundle v1",
+  "type": "object",
+  "required": ["schema", "theme", "typography", "wallpaper"],
+  "properties": {
+    "schema": { "const": "duck.desktop-personalization.v1" },
+    "theme": {
+      "type": "object",
+      "required": ["schema", "profile_id", "mode", "palette", "density", "material", "corner_radius", "display_scale_percent", "motion", "taskbar_position", "dock_enabled", "icon_pack", "cursor_theme", "sound_scheme"],
+      "properties": {
+        "schema": { "const": "duck.personalization.theme.v1" },
+        "profile_id": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "mode": { "enum": ["dark", "light", "high-contrast"] },
+        "palette": { "const": "duck-noir-yellow" },
+        "density": { "enum": ["comfortable", "standard", "compact"] },
+        "material": { "enum": ["none", "acrylic", "mica", "frosted-glass"] },
+        "corner_radius": { "type": "integer", "minimum": 0, "maximum": 24 },
+        "display_scale_percent": { "type": "integer", "minimum": 100, "maximum": 300, "multipleOf": 25 },
+        "motion": { "enum": ["normal", "reduced", "off"] },
+        "taskbar_position": { "enum": ["bottom", "left", "top", "hidden"] },
+        "dock_enabled": { "type": "boolean" },
+        "icon_pack": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "cursor_theme": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "sound_scheme": { "type": "string", "minLength": 1, "maxLength": 96 }
+      },
+      "additionalProperties": false
+    },
+    "typography": {
+      "type": "object",
+      "required": ["schema", "family_id", "format", "weight", "size_px", "tracking", "hinting", "smoothing", "fallback_families", "unicode_coverage", "install_scope", "sha256"],
+      "properties": {
+        "schema": { "const": "duck.personalization.font.v1" },
+        "family_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "format": { "enum": ["ttf", "otf", "ttc", "woff", "woff2"] },
+        "weight": { "type": "integer", "minimum": 100, "maximum": 900, "multipleOf": 100 },
+        "size_px": { "type": "number", "minimum": 8, "maximum": 96 },
+        "tracking": { "type": "number", "minimum": -2, "maximum": 8 },
+        "hinting": { "enum": ["default", "none", "slight", "medium", "full"] },
+        "smoothing": { "enum": ["grayscale", "subpixel", "cleartype-compatible", "aliased"] },
+        "fallback_families": { "type": "array", "maxItems": 16, "items": { "type": "string", "minLength": 1, "maxLength": 128 } },
+        "unicode_coverage": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": { "enum": ["latin", "cyrillic", "cjk", "emoji", "symbols", "arabic"] }
+        },
+        "install_scope": { "enum": ["user-fonts", "system-fonts", "web-assets"] },
+        "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    "wallpaper": {
+      "type": "object",
+      "required": ["schema", "wallpaper_id", "mode", "source_scope", "path_parts", "format", "fit", "monitor_layout", "schedule", "motion", "parallax_percent", "sha256"],
+      "properties": {
+        "schema": { "const": "duck.personalization.wallpaper.v1" },
+        "wallpaper_id": { "type": "string", "minLength": 1, "maxLength": 96 },
+        "mode": { "enum": ["static", "slideshow", "daypart", "dynamic", "animated", "live", "parallax"] },
+        "source_scope": { "enum": ["system-wallpapers", "user-wallpapers"] },
+        "path_parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": { "type": "string", "minLength": 1, "maxLength": 255, "pattern": "^(?!\\.{1,2}$)[^/\\\\:]+$" }
+        },
+        "format": { "enum": ["png", "jpg", "jpeg", "webp", "avif", "svg", "mp4"] },
+        "fit": { "enum": ["fill", "contain", "tile", "stretch", "center"] },
+        "monitor_layout": { "enum": ["per-monitor", "span", "mirror"] },
+        "schedule": { "enum": ["none", "hourly", "daily", "time-of-day"] },
+        "motion": { "enum": ["off", "subtle", "full"] },
+        "parallax_percent": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
