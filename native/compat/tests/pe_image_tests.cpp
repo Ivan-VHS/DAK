@@ -126,6 +126,31 @@ void test_import_by_ordinal() {
     std::filesystem::remove(path);
 }
 
+void test_pe32_import_thunk() {
+    auto bytes = make_pe(0x014c, 0x10b);
+    const std::size_t optional = 0x98;
+    const std::size_t directories = optional + 96;
+    put32(bytes, directories + 8, 0x1100);
+    put32(bytes, directories + 12, 40);
+    put32(bytes, 0x300, 0x1180);
+    put32(bytes, 0x300 + 12, 0x1040);
+    put32(bytes, 0x300 + 16, 0x1180);
+    put32(bytes, 0x380, 0x1080);
+    const std::string module = "KERNEL32.dll";
+    const std::string symbol = "ReadFile";
+    for (std::size_t i = 0; i < module.size(); ++i) {
+        bytes[0x240 + i] = static_cast<std::uint8_t>(module[i]);
+    }
+    for (std::size_t i = 0; i < symbol.size(); ++i) {
+        bytes[0x282 + i] = static_cast<std::uint8_t>(symbol[i]);
+    }
+    const auto path = write_fixture("imports32", bytes);
+    const auto info = duckos::compat::inspect_pe(path);
+    expect(info.imported_symbols.size() == 1, "PE32 import thunk was not enumerated");
+    expect(info.imported_symbols.front().name == "ReadFile", "PE32 import name was parsed incorrectly");
+    std::filesystem::remove(path);
+}
+
 void test_rejects_non_pe() {
     const auto path = write_fixture("notpe", std::vector<std::uint8_t>(128, 0));
     bool rejected = false;
@@ -158,6 +183,7 @@ int main() {
         test_valid_pe32();
         test_import_table();
         test_import_by_ordinal();
+        test_pe32_import_thunk();
         test_rejects_non_pe();
         test_rejects_bitness_mismatch();
         std::cout << "All PE inspection tests passed.\n";
