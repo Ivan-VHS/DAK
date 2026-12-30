@@ -80,12 +80,12 @@ assert(not vm["mapping_valid"](65536, 8192, 4097, "rw"),
        "non-page-multiple mapping size is rejected")
 
 # Process and scheduler: policy selection remains separate from CPU switching.
-make parent := [1, 0, 10, 100, 65536, "running", ["process.spawn", "fs.read"]]
-make child := [2, 1, 5, 50, 32768, "created", ["fs.read"]]
+make parent := [1, 0, 10, 100, 90, "running", ["process.spawn", "fs.read"]]
+make child := [2, 1, 5, 50, 40, "created", ["fs.read"]]
 assert(core["process_spawn_admission"](parent, child)[0] ==
        "admit-policy-only",
        "child capabilities cannot exceed the parent grants")
-make amplified_child := [3, 1, 5, 50, 32768, "created", ["process.spawn", "device.mmio"]]
+make amplified_child := [3, 1, 5, 50, 40, "created", ["process.spawn", "device.mmio"]]
 assert(core["process_spawn_admission"](parent, amplified_child)[0] ==
        "deny",
        "capability amplification is rejected")
@@ -131,7 +131,7 @@ assert(core["filesystem_path_admission"](["home", "user", "init"]) ==
 assert(core["filesystem_path_admission"](["home", "..", "etc"])[0] ==
        "deny",
        "path traversal is rejected")
-make mount := [1, "ramfs", "ram0", true, 1]
+make mount := [1, "fat32", "ram0", true, 1]
 assert(core["filesystem_access_admission"](mount, "read", ["fs.read"])[0] ==
        "admit-policy-only",
        "authorized filesystem read is admitted")
