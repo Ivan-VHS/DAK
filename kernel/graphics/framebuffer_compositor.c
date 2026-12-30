@@ -18,8 +18,15 @@ static int ranges_overlap(const void *left, uint64_t left_bytes,
                           const void *right, uint64_t right_bytes) {
     const uintptr_t left_start = (uintptr_t)left;
     const uintptr_t right_start = (uintptr_t)right;
-    const uintptr_t left_end = left_start + (uintptr_t)left_bytes;
-    const uintptr_t right_end = right_start + (uintptr_t)right_bytes;
+    uintptr_t left_end;
+    uintptr_t right_end;
+
+    if (left_bytes == 0U || right_bytes == 0U) return 0;
+    if (!address_range_valid(left, left_bytes) ||
+        !address_range_valid(right, right_bytes)) return 1;
+
+    left_end = left_start + (uintptr_t)left_bytes;
+    right_end = right_start + (uintptr_t)right_bytes;
     return left_start < right_end && right_start < left_end;
 }
 
