@@ -909,6 +909,9 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
+# Freestanding Mora layout core: host conformance plus the same kernel source.
+add_subdirectory(kernel/graphics)
+
 # DAK Compute Fabric: local provider broker and offline CPU fallback.
 add_subdirectory(native/compute-fabric)
 
