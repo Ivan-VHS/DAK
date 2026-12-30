@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L
 #include "reaper/host.h"
 
 #include <errno.h>
@@ -5,6 +6,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <sys/types.h>
+#endif
 
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
@@ -870,6 +876,10 @@ ReaperHostStatus reaper_host_process_spawn(
         if (argv[index] == NULL || strchr(argv[index], '\0') == NULL) {
             return host_fail(error, REAPER_HOST_INVALID_ARGUMENT, 0,
                              "process argv entries must be NUL-terminated text");
+        }
+        if (strlen(argv[index]) + 1u > REAPER_HOST_PROCESS_TEXT_MAX - total_bytes) {
+            return host_fail(error, REAPER_HOST_LIMIT_EXCEEDED, 0,
+                             "process argv exceeds 64 KiB");
         }
         total_bytes += strlen(argv[index]) + 1u;
         if (total_bytes > REAPER_HOST_PROCESS_TEXT_MAX) {
