@@ -1,0 +1,57 @@
+{
+  "schema": "duck.external-workbench.v1",
+  "id": "dind.motion-studio",
+  "title": "DIND Motion Studio",
+  "owner": "Ivan-VHS/DIND",
+  "repository": "https://github.com/Ivan-VHS/DIND",
+  "contract_version": 1,
+  "project_schema": "dind.motion-project.v1",
+  "project_extension": ".motion.json",
+  "source_restore": "python tools/restore_motion_studio.py",
+  "restored_source": "motion-studio/source/dind-motion-studio",
+  "launch": {
+    "kind": "native-allowlisted-user-confirmed",
+    "host_app_id": "dind-motion-studio",
+    "entry_point": "python -m dind_motion.ui"
+  },
+  "capabilities": [
+    {
+      "id": "project.read",
+      "scope": "user-selected-project-root",
+      "required": true
+    },
+    {
+      "id": "project.write",
+      "scope": "user-selected-project-root",
+      "required": true
+    },
+    {
+      "id": "render.local-process",
+      "scope": "Blender-and-FFmpeg-resolved-local-binaries",
+      "required": true
+    },
+    {
+      "id": "gpu.query",
+      "scope": "read-only-device-capability",
+      "required": false
+    },
+    {
+      "id": "audio.import",
+      "scope": "user-selected-audio-file",
+      "required": false
+    }
+  ],
+  "denied_by_default": [
+    "kernel-admin",
+    "driver-install",
+    "unrestricted-filesystem",
+    "network-inference",
+    "arbitrary-shell",
+    "unapproved-process"
+  ],
+  "desktop": {
+    "shell": "Mora",
+    "theme_tokens": "duck.black-white-yellow.v1"
+  },
+  "status": "manifest-and-native-host-allowlist-integration; requires restored package and local renderer installation"
+}

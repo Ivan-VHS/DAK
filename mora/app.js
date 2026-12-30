@@ -53,7 +53,7 @@ const appDefinitions = {
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  "duckcut-workbench": { name: "DuckCut", subtitle: "Простой монтаж видео", color: DAK_ACCENT, glyph: "D" }
+  "dind-motion-studio-workbench": { name: "DIND Motion Studio", subtitle: "Покадровая анимация и рендер", color: DAK_ACCENT, glyph: "M" }
 };
 
 const SUITE_APP_ALIASES = Object.freeze({
@@ -656,51 +656,16 @@ function federatedProjectPanel(projectId) {
     '<p class="window-copy">Внешнее выполнение отключено. Запускать host-программы следует вручную после проверки целевой платформы и разрешений.</p>';
 }
 
-async function initializeSystemToolsPanel(appWindow){
- const summary=appWindow.querySelector("[data-system-tools-summary]"),notice=appWindow.querySelector("[data-system-tools-notice]");
- const search=appWindow.querySelector("[data-system-tools-search]"),domain=appWindow.querySelector("[data-system-tools-domain]");
- const count=appWindow.querySelector("[data-system-tools-count]"),list=appWindow.querySelector("[data-system-tools-list]");
- const providersNode=appWindow.querySelector("[data-system-tools-providers]");
- if(!summary||!notice||!search||!domain||!list)return;
- try{
-  const [cr,er]=await Promise.all([fetch("../catalogs/duck-system-programs-3.v1.json",{cache:"no-store"}),fetch("../catalogs/duck-system-tools-native-evidence.v1.json",{cache:"no-store"})]);
-  if(!cr.ok||!er.ok)throw new Error("Каталог или native evidence недоступен.");
-  const catalog=await cr.json(),evidence=await er.json(),programs=Array.isArray(catalog.programs)?catalog.programs:[];
-  const stats=summarizeDuckSystemTools(catalog,evidence);summary.replaceChildren();
-  for(const [value,caption] of [[stats.total,"в каталоге"],[stats.liveToolCount,"live DABI64"],[stats.providerEvidenceCount,"native evidence"]]){
-   const cell=document.createElement("div"),strong=document.createElement("strong"),span=document.createElement("span");
-   strong.textContent=String(value);span.textContent=caption;cell.append(strong,span);summary.append(cell);
-  }
-  notice.textContent="DABI64 dispatcher: не подключён. Все 3 записи остаются policy-catalogued; Mora не отправляет привилегированные команды.";
-  notice.classList.add("system-tools-warning");
-  for(const p of programs)if(!Array.from(domain.options).some(o=>o.value===p.domain)){const option=document.createElement("option");option.value=p.domain;option.textContent=p.domain;domain.append(option);}
-  const render=()=>{
-   const matches=filterDuckSystemTools(programs,{query:search.value,domain:domain.value});
-   count.textContent="Найдено: "+matches.length+" из "+programs.length;list.replaceChildren();
-   if(!matches.length){const empty=document.createElement("p");empty.className="window-copy";empty.textContent="Инструменты по запросу не найдены.";list.append(empty);return;}
-   const fragment=document.createDocumentFragment();
-   for(const p of matches){
-    const provider=duckSystemToolEvidence(evidence,p.id),row=document.createElement("article");row.className="system-tool-row";
-    const head=document.createElement("div");head.className="system-tool-head";
-    const id=document.createElement("strong"),name=document.createElement("span");id.textContent=p.id;name.textContent=p.name;head.append(id,name);
-    const meta=document.createElement("p");meta.textContent=p.domain+" · "+p.capability+" · "+p.effect;
-    const maturity=document.createElement("small");maturity.textContent="Каталог: "+duckSystemToolMaturityLabel(p.maturity)+" · "+p.execution;
-    const providerLine=document.createElement("small");providerLine.textContent=provider?"Evidence: "+provider.title+" · "+duckSystemToolMaturityLabel(provider.maturity):"Native provider evidence: не привязано";
-    row.append(head,meta,maturity,providerLine);fragment.append(row);
-   }
-   list.append(fragment);
-  };
-  search.addEventListener("input",render);domain.addEventListener("change",render);render();
-  if(providersNode){
-   providersNode.replaceChildren();const title=document.createElement("h3");title.textContent="Проверяемые native foundations";providersNode.append(title);
-   for(const p of evidence.providers??[]){
-    const card=document.createElement("article");card.className="system-tool-provider";
-    const heading=document.createElement("strong"),status=document.createElement("small"),details=document.createElement("p");
-    heading.textContent=p.title;status.textContent=duckSystemToolMaturityLabel(p.maturity);details.textContent=p.execution_boundary;
-    card.append(heading,status,details);providersNode.append(card);
-   }
-  }
- }catch(error){notice.textContent=error instanceof Error?error.message:"Не удалось прочитать каталог.";notice.classList.add("system-tools-warning");if(count)count.textContent="Сведения о зрелости недоступны.";}
+function dindMotionStudioPanelMarkup() {
+  return '<div class="federated-project-panel"><p class="window-kicker">DIND · LOCAL ANIMATION WORKBENCH</p>' +
+    '<h2 class="window-heading">DIND Motion Studio</h2>' +
+    '<p class="window-copy">Покадровая студия: timeline, transform keyframes, Blender scene render, 16-bit PNG sequence, FFmpeg encode и FFprobe verification.</p>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>8K UHD 7680×4320 — профиль вывода, а не гарантия скорости или качества любой сцены. Анатомическая проверка оценивает предоставленные rig/landmark данные; итоговые кадры требуют визуального контроля.</span></div>' +
+    '<div class="setting-block"><strong>Подготовка</strong><span>В клоне Ivan-VHS/DIND выполните <code>python tools/restore_motion_studio.py</code>. Нужны Python 3.10+, Blender 4.x, FFmpeg и FFprobe.</span></div>' +
+    '<div class="setting-block"><strong>Права</strong><span>Только выбранный проект, явный локальный render и импорт выбранного audio file. Доступ к ядру, установке драйверов, произвольному shell и сетевой инференции запрещён.</span></div>' +
+    '<div class="approval-actions"><button class="action-button" type="button" data-action="launch-dind-motion-studio">Открыть в Native Mora</button>' +
+    '<a class="subtle-button" href="https://github.com/Ivan-VHS/DIND" target="_blank" rel="noopener">DIND repository</a></div>' +
+    '<p class="window-copy" data-motion-studio-launch-status role="status" aria-live="polite">Запуск доступен в Native Mora после восстановления исходников и установки локальных инструментов.</p></div>';
 }
 
 function panelMarkup(appId) {
@@ -862,8 +827,8 @@ function panelMarkup(appId) {
       return federatedProjectPanel("oplague");
     case "ventusample-workbench":
       return federatedProjectPanel("ventusample");
-    case "duckcut-workbench":
-      return federatedProjectPanel("duckcut");
+    case "dind-motion-studio-workbench":
+      return dindMotionStudioPanelMarkup();
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }
@@ -1173,6 +1138,31 @@ function startWindowDrag(appWindow, header, pointerEvent) {
 }
 
 document.addEventListener("click", (event) => {
+  const launchMotion = event.target.closest('[data-action="launch-dind-motion-studio"]');
+  if (launchMotion) {
+    const owner = launchMotion.closest(".app-window");
+    const status = owner && owner.querySelector("[data-motion-studio-launch-status]");
+    launchMotion.disabled = true;
+    if (status) status.textContent = "Проверяем Native Mora и локальный пакет…";
+    fetch("/api/launch/dind-motion-studio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    }).then(async (response) => {
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Native Mora launch failed");
+      if (status) status.textContent = result.already_running
+        ? "DIND Motion Studio уже запущена."
+        : "Команда запуска передана Native Mora.";
+      showToast("DIND Motion Studio: " + (result.already_running ? "уже открыта" : "запуск запрошен"));
+    }).catch((error) => {
+      if (status) status.textContent = "Native Mora недоступна или исходники не восстановлены: " + error.message;
+    }).finally(() => {
+      launchMotion.disabled = false;
+    });
+    return;
+  }
+
   const saveRedSparrow = event.target.closest('[data-action="save-red-sparrow"]');
   if (saveRedSparrow) {
     const owner = saveRedSparrow.closest(".app-window");

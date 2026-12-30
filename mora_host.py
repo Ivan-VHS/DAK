@@ -72,6 +72,18 @@ APP_SPECS: tuple[dict[str, Any], ...] = (
             "accent": "#386CAA",
         },
     },
+    {
+        "id": "dind-motion-studio",
+        "repo": "DIND",
+        "fallback": {
+            "name": "DIND Motion Studio",
+            "summary": "Покадровая анимация и локальный видеорендер",
+            "description": "Ключевые кадры, Blender render, проверка последовательности кадров и локальный FFmpeg export.",
+            "category": "creative",
+            "capabilities": ["Frame timeline", "Blender scene render", "16-bit PNG sequence", "FFmpeg / FFprobe"],
+            "accent": "#FFD700",
+        },
+    },
 )
 
 _processes: dict[str, subprocess.Popen[bytes]] = {}
@@ -184,16 +196,31 @@ def launch_target(app_id: str, repo: Path) -> list[str] | None:
         )
         target = next((item for item in candidates if item.is_file()), None)
         return [str(target)] if target else None
-    if app_id == "pytyliki":
-        if os.name != "nt":
-            return None
-        candidates = (
-            repo / "build" / "Release" / "pytyliki-gui.exe",
-            repo / "build" / "pytyliki-gui.exe",
-        )
-        target = next((item for item in candidates if item.is_file()), None)
-        return [str(target)] if target else None
+    if app_id == "dind-motion-studio":
+        package_root = repo / "motion-studio" / "source" / "dind-motion-studio"
+        entry = package_root / "dind_motion" / "ui.py"
+        return [sys.executable, "-m", "dind_motion.ui"] if entry.is_file() else None
     return None
+
+
+def launch_context(app_id: str, repo: Path) -> tuple[Path, dict[str, str]]:
+    """Build a fixed working directory and environment for an approved workbench."""
+    environment = os.environ.copy()
+    environment["MORA_DESKTOP"] = "1"
+    if app_id == "dind-motion-studio":
+        package_root = (repo / "motion-studio" / "source" / "dind-motion-studio").resolve()
+        entry = package_root / "dind_motion" / "ui.py"
+        if not entry.is_file():
+            raise FileNotFoundError(
+                "DIND Motion Studio source is not restored. Run "
+                "'python tools/restore_motion_studio.py' in the DIND repository."
+            )
+        existing = environment.get("PYTHONPATH", "")
+        environment["PYTHONPATH"] = str(package_root) + (
+            os.pathsep + existing if existing else ""
+        )
+        return package_root, environment
+    return repo, environment
 
 
 def describe_apps() -> dict[str, Any]:
@@ -224,6 +251,11 @@ def describe_apps() -> dict[str, Any]:
             elif spec["id"] == "pytyliki" and command is None:
                 status_message = (
                     "Не найдена сборка pytyliki-gui.exe. Соберите Windows target через CMake."
+                )
+            elif spec["id"] == "dind-motion-studio" and command is None:
+                status_message = (
+                    "Исходный пакет Motion Studio не восстановлен. Выполните "
+                    "python tools/restore_motion_studio.py в репозитории DIND."
                 )
             elif command is None:
                 status_message = "Не найден заявленный entry point приложения."
@@ -262,8 +294,7 @@ def launch_app(app_id: str) -> dict[str, Any]:
                 "already_running": True,
                 "message": spec["repo"] + " уже запущен.",
             }
-        environment = os.environ.copy()
-        environment["MORA_DESKTOP"] = "1"
+        working_directory, environment = launch_context(app_id, repo)
         environment["MORA_THEME_MODE"] = config["theme"]
         creationflags = 0
         if os.name == "nt":
@@ -273,7 +304,7 @@ def launch_app(app_id: str) -> dict[str, Any]:
             )
         process = subprocess.Popen(
             command,
-            cwd=str(repo),
+            cwd=str(working_directory),
             env=environment,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
