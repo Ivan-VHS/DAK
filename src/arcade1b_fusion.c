@@ -126,7 +126,7 @@ static void update_orbit(DakFusionState *state)
         state->orbit_radius_q16, FUSION_MIN_RADIUS, FUSION_MAX_RADIUS);
 }
 
-static void process_action(DakFusionState *state, uint32_t phase_before)
+static void process_action(DakFusionState *state)
 {
     const int beat = on_beat(state->tick_index);
     if (beat) {
@@ -149,7 +149,7 @@ static void process_action(DakFusionState *state, uint32_t phase_before)
     }
 
     if (state->game_kind == (uint32_t)DAK_FUSION_RIFT_WARDEN &&
-        beat && phase_before == state->boss_phase) {
+        beat && state->phase_layer == state->boss_phase) {
         const uint32_t boss_angle = seeded_angle(
             state->seed ^ UINT64_C(0xA11CE5EED),
             state->tick_index, 71U, 19U);
@@ -331,7 +331,6 @@ DakFusionResult dak_fusion_step(
     DakFusionState *state,
     const DakFusionInput *input)
 {
-    uint32_t phase_before;
     uint32_t held;
     if (!state_valid(state)) return DAK_FUSION_ABI_MISMATCH;
     if (input == NULL || input->dt_ticks != 1U ||
@@ -348,10 +347,13 @@ DakFusionResult dak_fusion_step(
     }
 
     ++state->tick_index;
-    phase_before = state->phase_layer;
     held = input->held;
 
-    if (input->pressed != 0U) process_action(state, phase_before);
+    if (state->game_kind == (uint32_t)DAK_FUSION_RIFT_WARDEN) {
+        state->boss_phase =
+            (uint32_t)((state->tick_index / 96U + (state->seed >> 5U)) & 1U);
+    }
+    if (input->pressed != 0U) process_action(state);
     if (state->outcome == (uint32_t)DAK_FUSION_RUNNING) {
         update_hold(state, held);
         update_orbit(state);
