@@ -2,7 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
+import os
+import platform
+import re
+import shutil
+import stat
+import subprocess
+import tempfile
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -75,6 +85,14 @@ class Builtin:
     maximum: int | None
 
 
+@dataclass(slots=True)
+class ProcessHandle:
+    """Opaque process handle returned by Reaper's explicit Host API."""
+
+    process: Any
+    argv: tuple[str, ...]
+
+
 class _ReturnSignal(Exception):
     def __init__(self, value: Any) -> None:
         self.value = value
@@ -93,6 +111,8 @@ class Interpreter:
         max_open_resources: int = 64,
         debugger: RuntimeDebugger | None = None,
         consent_authority: ConsentAuthority | None = None,
+        allow_process_execution: bool = False,
+        program_arguments: list[str] | None = None,
     ) -> None:
         if (
             max_steps < 1
@@ -111,6 +131,13 @@ class Interpreter:
         self.filename = "<memory>"
         self.globals = Environment()
         self.allow_native_ffi = allow_native_ffi
+        self.allow_process_execution = bool(allow_process_execution)
+        self.program_arguments = list(program_arguments or [])
+        if len(self.program_arguments) > 256 or any(
+            not isinstance(item, str) or "\x00" in item or len(item.encode("utf-8")) > 16_384
+            for item in self.program_arguments
+        ):
+            raise ValueError("program arguments must be at most 256 bounded NUL-free strings")
         self.memory = MemoryManager(max_heap_bytes=max_heap_bytes)
         self.resources = ResourceManager(max_open=max_open_resources)
         self.module_loader = ModuleLoader(self)
@@ -788,6 +815,496 @@ class Interpreter:
         register("pytyliki_dot", pytyliki_dot, 3, 3)
         register("pytyliki_distance", pytyliki_distance, 3, 3)
         register("pytyliki_orthogonal", pytyliki_orthogonal, 4, 4)
+
+        # Reaper Host API v1. Host inspection is read-only. Process creation is
+        # a separate opt-in capability and never uses a shell.
+        def _json_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+            result: dict[str, Any] = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError(f"duplicate JSON key: {key}")
+                result[key] = value
+            return result
+
+        def _reject_json_constant(value: str) -> None:
+            raise ValueError(f"non-finite JSON constant is not permitted: {value}")
+
+        def _validate_json_tree(value: Any) -> Any:
+            pending = [value]
+            visited = 0
+            while pending:
+                current = pending.pop()
+                visited += 1
+                if visited > self.max_collection_items * 8:
+                    raise ValueError("JSON structure exceeds the bounded node limit")
+                if isinstance(current, dict):
+                    if len(current) > self.max_collection_items:
+                        raise ValueError("JSON object exceeds the map item limit")
+                    for key, item in current.items():
+                        if not isinstance(key, str):
+                            raise TypeError("JSON object keys must be text")
+                        pending.append(item)
+                elif isinstance(current, list):
+                    if len(current) > self.max_collection_items:
+                        raise ValueError("JSON array exceeds the collection item limit")
+                    pending.extend(current)
+                elif isinstance(current, float) and not math.isfinite(current):
+                    raise ValueError("JSON numbers must be finite")
+                elif current is not None and not isinstance(current, (str, int, float, bool)):
+                    raise TypeError(f"value of type {type(current).__name__} is not JSON-compatible")
+                if isinstance(current, str) and len(current) > self.max_text_length:
+                    raise ValueError("JSON text value exceeds the Reaper text limit")
+            return value
+
+        def json_parse(source: Any) -> Any:
+            source = self._require_text(source)
+            if len(source.encode("utf-8")) > self.max_text_length:
+                raise ValueError("JSON input exceeds the Reaper text limit")
+            try:
+                value = json.loads(
+                    source,
+                    object_pairs_hook=_json_pairs,
+                    parse_constant=_reject_json_constant,
+                )
+            except (json.JSONDecodeError, UnicodeError) as error:
+                raise ValueError(f"invalid JSON: {error}") from error
+            return _validate_json_tree(value)
+
+        def json_encode(value: Any) -> str:
+            _validate_json_tree(value)
+            try:
+                encoded = json.dumps(
+                    value, ensure_ascii=False, sort_keys=True,
+                    separators=(",", ":"), allow_nan=False,
+                )
+            except (TypeError, ValueError, OverflowError) as error:
+                raise ValueError(f"value cannot be encoded as JSON: {error}") from error
+            if len(encoded.encode("utf-8")) > self.max_text_length:
+                raise ValueError("JSON output exceeds the Reaper text limit")
+            return encoded
+
+        def map_new() -> dict[str, Any]:
+            return {}
+
+        def map_set(value: Any, key: Any, item: Any) -> dict[str, Any]:
+            if not isinstance(value, dict):
+                raise TypeError("map_set expects a Map as its first argument")
+            if not isinstance(key, str) or not key:
+                raise TypeError("map keys must be non-empty text")
+            if key not in value and len(value) >= self.max_collection_items:
+                raise ValueError("map item limit exceeded")
+            result = dict(value)
+            result[key] = item
+            return result
+
+        def map_get(value: Any, key: Any, fallback: Any = None) -> Any:
+            if not isinstance(value, dict):
+                raise TypeError("map_get expects a Map as its first argument")
+            if not isinstance(key, str):
+                raise TypeError("map keys must be text")
+            return value.get(key, fallback)
+
+        def map_has(value: Any, key: Any) -> bool:
+            if not isinstance(value, dict):
+                raise TypeError("map_has expects a Map as its first argument")
+            if not isinstance(key, str):
+                raise TypeError("map keys must be text")
+            return key in value
+
+        def map_keys(value: Any) -> list[str]:
+            if not isinstance(value, dict):
+                raise TypeError("map_keys expects a Map")
+            return sorted(value.keys())
+
+        def env_get(name: Any, fallback: Any = None) -> Any:
+            name = self._require_text(name)
+            if not name or "\x00" in name or "=" in name:
+                raise ValueError("environment variable name is invalid")
+            return os.environ.get(name, fallback)
+
+        def path_info(value: Any) -> dict[str, Any]:
+            if not isinstance(value, str) or not value or "\x00" in value:
+                raise TypeError("path_info expects non-empty path text")
+            path = Path(value).expanduser()
+            try:
+                link_metadata = path.lstat()
+            except FileNotFoundError:
+                return {
+                    "path": str(path), "exists": False, "is_symlink": False,
+                    "is_file": False, "is_dir": False, "size_bytes": None,
+                    "modified_ns": None, "executable": False,
+                }
+            is_link = stat.S_ISLNK(link_metadata.st_mode)
+            try:
+                metadata = path.stat()
+                exists = True
+            except OSError:
+                metadata = None
+                exists = False
+            return {
+                "path": str(path),
+                "exists": exists,
+                "is_symlink": is_link,
+                "is_file": bool(metadata and stat.S_ISREG(metadata.st_mode)),
+                "is_dir": bool(metadata and stat.S_ISDIR(metadata.st_mode)),
+                "size_bytes": metadata.st_size if metadata and stat.S_ISREG(metadata.st_mode) else None,
+                "modified_ns": metadata.st_mtime_ns if metadata else None,
+                "executable": bool(metadata and (metadata.st_mode & 0o111)) if os.name != "nt" else bool(metadata and stat.S_ISREG(metadata.st_mode)),
+            }
+
+        def _reject_symlink_path(path: Path) -> None:
+            absolute = path.absolute()
+            current = Path(absolute.anchor)
+            for part in absolute.parts[1:]:
+                current = current / part
+                try:
+                    metadata = current.lstat()
+                except FileNotFoundError:
+                    continue
+                if stat.S_ISLNK(metadata.st_mode):
+                    raise ValueError(f"managed path contains a symbolic link: {current}")
+
+        def path_list(value: Any) -> list[str]:
+            if not isinstance(value, str) or not value or "\x00" in value:
+                raise TypeError("path_list expects non-empty path text")
+            directory = Path(value).expanduser()
+            _reject_symlink_path(directory)
+            if not directory.is_dir():
+                raise ValueError(f"path_list target is not a directory: {directory}")
+            try:
+                entries = sorted(item.name for item in directory.iterdir())
+            except OSError as error:
+                raise ValueError(f"cannot list directory: {error}") from error
+            if len(entries) > self.max_collection_items:
+                raise ValueError("directory entry limit exceeded")
+            return entries
+
+        def path_read(value: Any, maximum: Any = None) -> str:
+            if not isinstance(value, str) or not value or "\x00" in value:
+                raise TypeError("path_read expects non-empty path text")
+            limit = self.max_text_length if maximum is None else maximum
+            if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= self.max_text_length:
+                raise ValueError("path_read maximum must be within the configured text limit")
+            path = Path(value).expanduser()
+            _reject_symlink_path(path)
+            if not path.is_file() or path.stat().st_size > limit:
+                raise ValueError(f"file is missing, not regular, or larger than {limit} bytes")
+            try:
+                return path.read_text(encoding="utf-8")
+            except (OSError, UnicodeError) as error:
+                raise ValueError(f"cannot read UTF-8 file: {error}") from error
+
+        def file_read_bytes(value: Any, offset: Any = 0, count: Any = 64) -> list[int]:
+            if not isinstance(value, str) or not value or "\x00" in value:
+                raise TypeError("file_read_bytes expects non-empty path text")
+            if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
+                raise ValueError("byte offset must be a non-negative integer")
+            if isinstance(count, bool) or not isinstance(count, int) or not 0 <= count <= 1_048_576:
+                raise ValueError("byte count must be within 0..1048576")
+            path = Path(value).expanduser()
+            _reject_symlink_path(path)
+            if not path.is_file():
+                raise ValueError("byte input must be a regular file")
+            try:
+                with path.open("rb") as stream:
+                    stream.seek(offset)
+                    return list(stream.read(count))
+            except OSError as error:
+                raise ValueError(f"cannot read file bytes: {error}") from error
+
+        def path_write_atomic(value: Any, contents: Any) -> str:
+            if not isinstance(value, str) or not value or "\x00" in value:
+                raise TypeError("path_write_atomic expects non-empty path text")
+            contents = self._require_text(contents)
+            encoded = contents.encode("utf-8")
+            if len(encoded) > self.max_text_length:
+                raise ValueError("atomic file output exceeds the configured text limit")
+            destination = Path(value).expanduser()
+            parent = destination.parent
+            _reject_symlink_path(parent)
+            parent.mkdir(parents=True, exist_ok=True)
+            if destination.is_symlink() or destination.is_dir():
+                raise ValueError("atomic file destination cannot be a symbolic link or directory")
+            descriptor = -1
+            temporary_name: str | None = None
+            try:
+                descriptor, temporary_name = tempfile.mkstemp(
+                    prefix=f".{destination.name}.", suffix=".tmp", dir=str(parent)
+                )
+                if os.name != "nt":
+                    os.fchmod(descriptor, 0o600)
+                with os.fdopen(descriptor, "wb") as stream:
+                    descriptor = -1
+                    stream.write(encoded)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.replace(temporary_name, destination)
+                if os.name != "nt":
+                    directory_fd = os.open(parent, os.O_RDONLY)
+                    try:
+                        os.fsync(directory_fd)
+                    finally:
+                        os.close(directory_fd)
+            except OSError as error:
+                if descriptor >= 0:
+                    os.close(descriptor)
+                if temporary_name:
+                    Path(temporary_name).unlink(missing_ok=True)
+                raise ValueError(f"atomic file write failed: {error}") from error
+            return str(destination)
+
+        def path_mkdir(value: Any) -> str:
+            if not isinstance(value, str) or not value or "\x00" in value:
+                raise TypeError("path_mkdir expects non-empty path text")
+            directory = Path(value).expanduser()
+            _reject_symlink_path(directory)
+            directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+            if not directory.is_dir():
+                raise ValueError("path_mkdir target is not a directory")
+            return str(directory)
+
+        def path_remove_tree(value: Any, allowed_root: Any) -> bool:
+            if not all(isinstance(item, str) and item and "\x00" not in item for item in (value, allowed_root)):
+                raise TypeError("path_remove_tree expects target and allowed root text")
+            target = Path(value).expanduser()
+            root = Path(allowed_root).expanduser()
+            _reject_symlink_path(target)
+            _reject_symlink_path(root)
+            if target.is_symlink() or root.is_symlink() or not root.exists() or not target.exists():
+                raise ValueError("path_remove_tree target/root must be existing non-symlink paths")
+            resolved_root = root.resolve(strict=True)
+            resolved_target = target.resolve(strict=True)
+            if resolved_target == resolved_root:
+                raise ValueError("path_remove_tree cannot remove the allowed root")
+            try:
+                resolved_target.relative_to(resolved_root)
+            except ValueError as error:
+                raise ValueError("path_remove_tree target escapes the allowed root") from error
+            if not resolved_target.is_dir():
+                raise ValueError("path_remove_tree target must be a directory")
+            shutil.rmtree(resolved_target)
+            return True
+
+        def sha256_file(value: Any) -> str:
+            if not isinstance(value, str) or not value or "\x00" in value:
+                raise TypeError("sha256_file expects non-empty path text")
+            path = Path(value).expanduser()
+            _reject_symlink_path(path)
+            if not path.is_file():
+                raise ValueError("sha256_file target must be a regular file")
+            digest = hashlib.sha256()
+            try:
+                with path.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1_048_576), b""):
+                        digest.update(chunk)
+            except OSError as error:
+                raise ValueError(f"cannot hash file: {error}") from error
+            return digest.hexdigest()
+
+        def sha256_text(value: Any) -> str:
+            return hashlib.sha256(self._require_text(value).encode("utf-8")).hexdigest()
+
+        def find_program(value: Any) -> str | None:
+            if not isinstance(value, str) or not value or "\x00" in value or "/" in value or "\\" in value:
+                raise ValueError("find_program expects a bare executable name")
+            path_value = os.environ.get("PATH", "")
+            extensions = [""]
+            if os.name == "nt":
+                extensions = [item.lower() for item in os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";")]
+                if Path(value).suffix:
+                    extensions = [""]
+            for folder in path_value.split(os.pathsep):
+                if not folder:
+                    continue
+                directory = Path(folder).expanduser()
+                for extension in extensions:
+                    candidate = directory / (value + extension)
+                    if candidate.is_file() and (os.name == "nt" or os.access(candidate, os.X_OK)):
+                        return str(candidate.resolve())
+            return None
+
+        def host_info() -> dict[str, Any]:
+            system = platform.system().casefold()
+            aliases = {
+                "amd64": "x86_64", "x86_64": "x86_64", "x64": "x86_64",
+                "i386": "x86", "i486": "x86", "i586": "x86", "i686": "x86",
+                "arm64": "aarch64", "aarch64": "aarch64", "armv7l": "armv7",
+            }
+            machine = platform.machine().casefold()
+            architecture = aliases.get(machine, machine.replace("-", "_"))
+            host_os = "windows" if system == "windows" else "macos" if system == "darwin" else system
+            memory_total = None
+            cpu_features: list[str] = []
+            gpu_devices: list[dict[str, str]] = []
+            render_nodes: list[str] = []
+            vulkan_found = False
+            if system == "linux":
+                try:
+                    for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
+                        if line.startswith("MemTotal:"):
+                            parts = line.split()
+                            if len(parts) > 1 and parts[1].isdigit():
+                                memory_total = int(parts[1]) * 1024
+                            break
+                except OSError:
+                    pass
+                try:
+                    for line in Path("/proc/cpuinfo").read_text(encoding="utf-8", errors="replace").splitlines():
+                        key, separator, values = line.partition(":")
+                        if separator and key.strip().casefold() in {"flags", "features"}:
+                            cpu_features = sorted(set(values.split()))
+                            break
+                except OSError:
+                    pass
+                drm = Path("/sys/class/drm")
+                try:
+                    for entry in sorted(drm.iterdir(), key=lambda item: item.name)[:96]:
+                        if re.fullmatch(r"card[0-9]+", entry.name):
+                            identity: dict[str, str] = {"drm_node": entry.name}
+                            for field in ("vendor", "device"):
+                                try:
+                                    raw = (entry / "device" / field).read_text(encoding="ascii").strip().lower()
+                                except OSError:
+                                    continue
+                                if re.fullmatch(r"0x[0-9a-f]{4}", raw):
+                                    identity[field] = raw
+                            if len(identity) > 1:
+                                gpu_devices.append(identity)
+                        elif re.fullmatch(r"renderD[0-9]+", entry.name):
+                            render_nodes.append(entry.name)
+                except OSError:
+                    pass
+                library_roots = [Path("/lib"), Path("/lib64"), Path("/usr/lib"), Path("/usr/lib64"), Path("/usr/local/lib")]
+                candidates = list(library_roots)
+                for root in library_roots:
+                    try:
+                        candidates.extend(item for item in root.iterdir() if item.is_dir())
+                    except OSError:
+                        pass
+                for folder in candidates[:1024]:
+                    try:
+                        if any(item.is_file() for item in folder.glob("libvulkan.so*")):
+                            vulkan_found = True
+                            break
+                    except OSError:
+                        continue
+            return {
+                "schema": "reaper.host-capabilities.v1",
+                "host_os": host_os,
+                "host_architecture": architecture,
+                "logical_cpu_count": os.cpu_count(),
+                "memory_total_bytes": memory_total,
+                "cpu_features": cpu_features,
+                "gpu_devices": gpu_devices,
+                "drm_render_nodes": sorted(render_nodes),
+                "vulkan_loader_found": vulkan_found,
+                "network_access_performed": False,
+                "commands_executed": False,
+                "system_settings_changed": False,
+            }
+
+        def spawn_process(argv: Any, cwd: Any = None, environment: Any = None) -> dict[str, Any]:
+            if not self.allow_process_execution:
+                raise ValueError("process_spawn is disabled; run Reaper with --allow-process")
+            if not isinstance(argv, list) or not 1 <= len(argv) <= 128:
+                raise TypeError("process argv must be a list containing 1..128 strings")
+            if any(not isinstance(item, str) or "\x00" in item for item in argv):
+                raise TypeError("process argv entries must be NUL-free text")
+            if sum(len(item.encode("utf-8")) for item in argv) > 65_536:
+                raise ValueError("process argv exceeds 64 KiB")
+            working_directory = None
+            if cwd is not None:
+                if not isinstance(cwd, str) or "\x00" in cwd:
+                    raise TypeError("process cwd must be path text or nothing")
+                path = Path(cwd).expanduser()
+                if not path.is_dir():
+                    raise ValueError("process cwd must be an existing directory")
+                working_directory = str(path.resolve())
+            child_environment = dict(os.environ)
+            if environment is not None:
+                if not isinstance(environment, dict) or len(environment) > 128:
+                    raise TypeError("process environment must be a Map with at most 128 entries")
+                for key, item in environment.items():
+                    if not isinstance(key, str) or not key or "=" in key or "\x00" in key:
+                        raise ValueError("process environment contains an invalid variable name")
+                    if not isinstance(item, str) or "\x00" in item:
+                        raise ValueError(f"process environment {key} must be NUL-free text")
+                    child_environment[key] = item
+            options: dict[str, Any] = {
+                "cwd": working_directory,
+                "env": child_environment,
+                "shell": False,
+                "close_fds": True,
+            }
+            if os.name == "nt":
+                options["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+            else:
+                options["start_new_session"] = True
+            try:
+                process = subprocess.Popen(list(argv), **options)
+            except OSError as error:
+                raise ValueError(f"cannot start process: {error}") from error
+            handle = ProcessHandle(process, tuple(argv))
+            return {"pid": int(process.pid), "handle": handle, "argv": list(argv), "state": "running"}
+
+        def _check_process(value: Any) -> ProcessHandle:
+            if not isinstance(value, ProcessHandle):
+                raise TypeError("expected a ProcessHandle returned by process_spawn")
+            return value
+
+        def process_poll(value: Any) -> dict[str, Any]:
+            handle = _check_process(value)
+            code = handle.process.poll()
+            return {
+                "pid": int(handle.process.pid),
+                "state": "running" if code is None else "exited",
+                "exit_code": code,
+            }
+
+        def process_wait(value: Any, timeout_ms: Any = 0) -> dict[str, Any]:
+            handle = _check_process(value)
+            if isinstance(timeout_ms, bool) or not isinstance(timeout_ms, int) or not 0 <= timeout_ms <= 86_400_000:
+                raise ValueError("process_wait timeout must be within 0..86400000 milliseconds")
+            if timeout_ms == 0:
+                code = handle.process.poll()
+            else:
+                try:
+                    code = handle.process.wait(timeout=timeout_ms / 1000.0)
+                except subprocess.TimeoutExpired:
+                    code = None
+            return {
+                "pid": int(handle.process.pid),
+                "state": "running" if code is None else "exited",
+                "exit_code": code,
+            }
+
+        def utc_now() -> str:
+            return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+        register("program_args", lambda: list(self.program_arguments), 0, 0)
+        register("json_parse", json_parse, 1, 1)
+        register("json_encode", json_encode, 1, 1)
+        register("map_new", map_new, 0, 0)
+        register("map_set", map_set, 3, 3)
+        register("map_get", map_get, 2, 3)
+        register("map_has", map_has, 2, 2)
+        register("map_keys", map_keys, 1, 1)
+        register("env_get", env_get, 1, 2)
+        register("host_info", host_info, 0, 0)
+        register("path_info", path_info, 1, 1)
+        register("path_list", path_list, 1, 1)
+        register("path_read", path_read, 1, 2)
+        register("file_read_bytes", file_read_bytes, 1, 3)
+        register("path_write_atomic", path_write_atomic, 2, 2)
+        register("path_mkdir", path_mkdir, 1, 1)
+        register("path_remove_tree", path_remove_tree, 2, 2)
+        register("sha256_file", sha256_file, 1, 1)
+        register("sha256_text", sha256_text, 1, 1)
+        register("find_program", find_program, 1, 1)
+        register("process_spawn", spawn_process, 1, 3)
+        register("process_poll", process_poll, 1, 1)
+        register("process_wait", process_wait, 1, 2)
+        register("utc_now", utc_now, 0, 0)
 
     @staticmethod
     def _require_pytyliki(value: Any) -> PytylikiBridge:
