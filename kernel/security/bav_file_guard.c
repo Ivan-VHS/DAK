@@ -29,6 +29,11 @@ dak_bav_bundle_status dak_bav_file_guard_init(
     return DAK_BAV_BUNDLE_OK;
 }
 
+void dak_bav_file_guard_set_epoch(dak_bav_file_guard *guard, uint64_t current_epoch)
+{
+    if (guard != NULL) guard->current_epoch = current_epoch;
+}
+
 void dak_bav_file_guard_set_event_sink(
     dak_bav_file_guard *guard,
     dak_bav_file_guard_event_fn event,
@@ -108,10 +113,12 @@ void dak_bav_file_guard_vfs_observe(
     uint8_t digest[DAK_CRYPTO_SHA256_BYTES];
     char matched_rule[DAK_BAV_BUNDLE_ID_MAX + 1u];
     dak_bav_file_guard_verdict verdict;
+    static const uint8_t empty_bytes[1] = {0u};
     (void)inode;
     if (guard == NULL || guard->event == NULL) return;
     clear_digest(digest);
     if (bytes == NULL && byte_count != 0u) return;
+    if (bytes == NULL) bytes = empty_bytes;
     if (dak_crypto_sha256(bytes, byte_count, digest) != DAK_CRYPTO_OK) return;
     verdict = dak_bav_file_guard_evaluate(
         guard, operation, bytes, byte_count, matched_rule);
