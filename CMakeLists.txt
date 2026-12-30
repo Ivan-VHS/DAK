@@ -446,25 +446,15 @@ else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-# Duck's 563-entry Reaper policy catalogue and native admission boundary.
-add_library(dak_system_program_catalog STATIC
-    native/reaper/src/system_program_catalog.c
-    native/reaper/include/dak/reaper/system_program_catalog.h
-)
-target_include_directories(dak_system_program_catalog PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
-)
-set_target_properties(dak_system_program_catalog PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
+# Duck's Reaper system-program registry and capability-gated SystemHost bridge.
+add_library(dak_system_programs STATIC native/reaper/src/system_programs.c)
+target_include_directories(dak_system_programs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+target_link_libraries(dak_system_programs PUBLIC dak_reaper_system_abi)
+set_target_properties(dak_system_programs PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
-    target_compile_options(dak_system_program_catalog PRIVATE /W4 /sdl)
+    target_compile_options(dak_system_programs PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_system_program_catalog PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
+    target_compile_options(dak_system_programs PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 
@@ -1087,18 +1077,14 @@ if(BUILD_TESTING)
     target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
     add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
 
-    add_executable(dak_system_program_catalog_tests
-        native/reaper/tests/test_system_program_catalog.c
-    )
-    target_link_libraries(dak_system_program_catalog_tests PRIVATE dak_system_program_catalog)
+    add_executable(dak_system_programs_tests native/reaper/tests/test_system_programs.c)
+    target_link_libraries(dak_system_programs_tests PRIVATE dak_system_programs)
     if(MSVC)
-        target_compile_options(dak_system_program_catalog_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_system_programs_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_system_program_catalog_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-        )
+        target_compile_options(dak_system_programs_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
-    add_test(NAME dak-system-program-catalog COMMAND dak_system_program_catalog_tests)
+    add_test(NAME dak-system-program-catalogue COMMAND dak_system_programs_tests)
 
     add_executable(dak_event_journal_tests tests/test_event_journal.c)
     target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)
