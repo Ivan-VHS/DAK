@@ -19,7 +19,7 @@ cmake --build build/reaper --config Release --target reaper-c reaper-host-tests
 ctest --test-dir build/reaper --build-config Release --output-on-failure -R native-host-api-v1
 ~~~
 
-The native host workflow builds the same target on Linux, Windows and macOS.
+The native host workflow builds the same target on Linux and Windows.
 
 ## C ABI
 
