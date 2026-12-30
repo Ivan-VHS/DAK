@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak.dev/schemas/illidia-runtime-lock.v1.schema.json",
+  "title": "Illidia per-game runtime metadata lock",
+  "type": "object",
+  "required": [
+    "schema",
+    "game_id",
+    "plan_digest",
+    "runtime_fingerprint",
+    "backend",
+    "host",
+    "graph",
+    "created_at",
+    "scope",
+    "external_prefix_snapshot_included"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.illidia-runtime-lock.v1"
+    },
+    "game_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,47}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "runtime_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "backend": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "host": {
+      "type": "object"
+    },
+    "graph": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "const": "Illidia-managed-runtime-metadata-only"
+    },
+    "external_prefix_snapshot_included": {
+      "const": false
+    }
+  },
+  "additionalProperties": false
+}
