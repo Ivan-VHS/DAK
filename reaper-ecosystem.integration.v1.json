@@ -1,0 +1,57 @@
+{
+  "schema": "reaper.ecosystem.integration.v1",
+  "version": "1.0.0",
+  "updated_at": "2026-12-30",
+  "toolchain": {
+    "repository": "Ivan-VHS/Reaper",
+    "path": "ecosystem/Reaper",
+    "pinned_commit": "feb5293fcedcd3c987ce2ec32b7ffb8259902f6e",
+    "source_extension": ".rpr",
+    "flow_operator": "::",
+    "minimum_python": "3.10",
+    "install": "python -m pip install --no-deps -e ecosystem/Reaper",
+    "check": "python -m reaper --check ecosystem/Reaper/tests/repository_fabric_v1.rpr",
+    "conformance": "python -m reaper ecosystem/Reaper/tests/repository_fabric_v1.rpr"
+  },
+  "integration_model": "canonical-reaper-source-with-versioned-domain-adapters",
+  "project": {
+    "id": "dak",
+    "role": "x86_64 operating-system foundation, boot/kernel contracts, system services and MORA desktop surfaces",
+    "namespaces": [
+      "std.system",
+      "std.process",
+      "std.device"
+    ],
+    "adapter_state": "partial",
+    "native_boundaries": [
+      "C and assembly boot/kernel/architecture code",
+      "native device and driver ABI",
+      "C++ and host desktop integration",
+      "user-space Reaper programs and policies"
+    ],
+    "reaper_targets": [
+      "user-space system orchestration and policy",
+      "read-only boot and hardware inventory audits",
+      "service and process request planning",
+      "desktop/application workflows and deterministic validation"
+    ],
+    "constraints": [
+      "Reaper policy does not gain kernel privilege or raw MMIO access",
+      "kernel, boot and driver operations require the actual versioned DAK ABI and target qualification",
+      "never treat a declarative .rpr contract as proof of bootability or native enforcement",
+      "preserve syscall numbers, memory layouts, calling conventions, boot image and device protocols"
+    ]
+  },
+  "migration": {
+    "target": "repository-owned application, service, CLI, GUI, test, packaging and automation behavior authored in Reaper .rpr",
+    "method": "vertical slices with boot smoke tests, hardware snapshot fixtures, ABI layout checks, host/kernel boundary tests and reproducible image evidence",
+    "legacy_retirement": "blocked until all evidence gates pass",
+    "third_party": "retain third-party code and licenses; do not copy or rewrite it"
+  },
+  "effects": {
+    "default": "pure",
+    "filesystem": "explicit filesystem capability",
+    "process": "explicit process capability",
+    "hardware": "hardware.read or hardware.write only through a qualified DAK host/target adapter"
+  }
+}
