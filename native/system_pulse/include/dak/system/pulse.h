@@ -13,6 +13,7 @@ extern "C" {
 #define DAK_SYSTEM_PULSE_ABI_VERSION 1u
 #define DAK_SYSTEM_PULSE_MAX_SERVICES 64u
 #define DAK_SYSTEM_PULSE_MAX_LAYERS 64u
+#define DAK_SYSTEM_PULSE_JSON_MAX_SIZE 512u
 
 typedef enum dak_system_pulse_status {
     DAK_SYSTEM_PULSE_OK = 0,
@@ -22,7 +23,9 @@ typedef enum dak_system_pulse_status {
     DAK_SYSTEM_PULSE_INVALID_SERVICE = -4,
     DAK_SYSTEM_PULSE_DUPLICATE_SERVICE = -5,
     DAK_SYSTEM_PULSE_INVALID_LAYER = -6,
-    DAK_SYSTEM_PULSE_DUPLICATE_LAYER = -7
+    DAK_SYSTEM_PULSE_DUPLICATE_LAYER = -7,
+    DAK_SYSTEM_PULSE_INVALID_SNAPSHOT = -8,
+    DAK_SYSTEM_PULSE_BUFFER_TOO_SMALL = -9
 } dak_system_pulse_status;
 
 typedef enum dak_system_pulse_health {
@@ -57,6 +60,16 @@ enum {
     DAK_SYSTEM_PULSE_FLAG_HARDWARE_NOT_QUALIFIED = UINT32_C(1) << 6,
     DAK_SYSTEM_PULSE_FLAG_NO_LAYER_DATA = UINT32_C(1) << 7
 };
+
+#define DAK_SYSTEM_PULSE_KNOWN_FLAGS ( \
+    DAK_SYSTEM_PULSE_FLAG_NO_SERVICE_DATA | \
+    DAK_SYSTEM_PULSE_FLAG_REQUIRED_SERVICE_UNAVAILABLE | \
+    DAK_SYSTEM_PULSE_FLAG_OPTIONAL_SERVICE_UNAVAILABLE | \
+    DAK_SYSTEM_PULSE_FLAG_STALE_SERVICE | \
+    DAK_SYSTEM_PULSE_FLAG_REQUIRED_LAYER_UNINTEGRATED | \
+    DAK_SYSTEM_PULSE_FLAG_LAYER_NOT_TARGET_TESTED | \
+    DAK_SYSTEM_PULSE_FLAG_HARDWARE_NOT_QUALIFIED | \
+    DAK_SYSTEM_PULSE_FLAG_NO_LAYER_DATA)
 
 typedef struct dak_system_pulse_service_v1 {
     uint32_t struct_size;
@@ -125,6 +138,22 @@ typedef struct dak_system_pulse_snapshot_v1 {
 dak_system_pulse_status dak_system_pulse_build(
     const dak_system_pulse_input_v1 *input,
     dak_system_pulse_snapshot_v1 *snapshot
+);
+
+/*
+ * Serialize a validated snapshot using the dak.system-pulse.snapshot.v1 JSON
+ * shape. The function allocates no memory and performs no I/O.
+ *
+ * A NULL output with zero capacity is a size query. required_size includes the
+ * trailing NUL. If the buffer is too small, neither it nor the snapshot is
+ * modified. observed_ticks is emitted as a decimal string to preserve uint64
+ * precision in JavaScript and other IEEE-754 based consumers.
+ */
+dak_system_pulse_status dak_system_pulse_format_json_v1(
+    const dak_system_pulse_snapshot_v1 *snapshot,
+    char *output,
+    size_t output_capacity,
+    size_t *required_size
 );
 
 const char *dak_system_pulse_health_name(uint32_t health);
