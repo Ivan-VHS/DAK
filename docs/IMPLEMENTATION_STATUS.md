@@ -316,7 +316,7 @@ The ledger is a kernel-core authority mechanism, not a cryptographic token syste
 
 ## Duck Deployment Center and initramfs read primitive — 2026-12-30
 
-- [x] Add a native Qt 6 Mora Deployment Center with glass surfaces, firmware one-shot boot selection and read-only package metadata.
+- [x] Add a native Qt 6 Duck Deployment Center module inside the existing DAK System composition root, with glass surfaces, one-shot firmware selection and read-only package metadata.
 - [x] Reuse the existing Live installer; do not add a second partition/write implementation.
 - [x] Add the freestanding C11 initramfs_read_file API for copying one unambiguous regular file from a fully validated newc archive into a caller-owned buffer.
 - [x] Reject traversal, duplicate archive names, directory/symlink entries and insufficient buffers without partial writes.

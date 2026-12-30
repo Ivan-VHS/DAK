@@ -131,6 +131,6 @@ are maintained in [DAK Native Workspace UI v1](DAK_NATIVE_WORKSPACE_UI_V1.md).
 
 ## Duck Deployment Center
 
-Mora exposes a native **Duck Deployment Center** panel for the existing Live installer, UEFI next-boot selection and local package-catalog inspection. It reuses the single disk-writing backend under tools/installer; the shell itself never partitions or formats storage. Firmware selection is Linux/UEFI-only and changes BootNext for one boot, not the persistent BootOrder. The package catalog is inspection-only until the signed package repository and transaction service are implemented.
+The existing **DAK System** application contains a native **Duck Deployment Center** module for the Live installer, UEFI next-boot selection and local package-catalog inspection. It reuses the single disk-writing backend under tools/installer; the shell itself never partitions or formats storage. Firmware selection is Linux/UEFI-only and changes BootNext for one boot, not the persistent BootOrder. The package catalog is inspection-only until the signed package repository and transaction service are implemented.
 
 See [Duck Deployment Center v1](DUCK_DEPLOYMENT_CENTER_V1.md) for the safety model, maturity boundaries, build steps and the remaining kernel-owned desktop milestones. This is a host-native Mora feature; it does not claim that Stage 1 launches PID 1 or starts Mora from the DAK kernel.

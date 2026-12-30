@@ -1,4 +1,5 @@
 #include "system_center.hpp"
+#include "deployment_center_dialog.hpp"
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
@@ -136,7 +137,7 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
     title->setStyleSheet(QStringLiteral(
         "font-size:22px;font-weight:800;letter-spacing:1px;color:#FFD84D;"));
     auto *subtitle = makeBody(
-        QStringLiteral("Единое системное приложение Mora · 10 функциональных направлений · локальная работа по умолчанию"),
+        QStringLiteral("Единое системное приложение Mora · 10 направлений и центр развёртывания · локальная работа по умолчанию"),
         header);
     auto *titleColumn = new QVBoxLayout;
     titleColumn->addWidget(title);
@@ -283,6 +284,38 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
         QStringLiteral("Mora является основной оболочкой DAK"));
 
     overviewLayout->addWidget(moduleTable, 1);
+
+    // Deployment is a system-center module, not another canonical application ID.
+    auto *deploymentCard = new QFrame(overview);
+    deploymentCard->setObjectName(QStringLiteral("deploymentLaunchCard"));
+    deploymentCard->setStyleSheet(QStringLiteral(
+        "QFrame#deploymentLaunchCard{"
+        "background:qlineargradient(x1:0,y1:0,x2:1,y2:1,"
+        "stop:0 rgba(255,255,255,34),stop:1 rgba(255,255,255,10));"
+        "border:1px solid rgba(255,255,255,68);border-radius:14px;}"
+        "QLabel{color:#F7F8F7;}"
+        "QPushButton{background:#FFD84D;color:#17150A;border:1px solid #FFE98A;"
+        "border-radius:9px;padding:10px 16px;font-weight:800;}"
+        "QPushButton:hover{background:#FFF09A;}"
+    ));
+    auto *deploymentLayout = new QHBoxLayout(deploymentCard);
+    deploymentLayout->setContentsMargins(16, 12, 16, 12);
+    auto *deploymentText = new QVBoxLayout;
+    deploymentText->addWidget(makeHeading(QStringLiteral("Duck Deployment Center"), deploymentCard));
+    deploymentText->addWidget(makeBody(
+        QStringLiteral("Загрузка, установка, восстановление, выбор следующей ОС и каталог пакетов. "
+                       "Запись диска остаётся в существующем Live Installer."),
+        deploymentCard));
+    deploymentLayout->addLayout(deploymentText, 1);
+    auto *deploymentButton = new QPushButton(QStringLiteral("ОТКРЫТЬ ЦЕНТР"), deploymentCard);
+    deploymentButton->setMinimumHeight(44);
+    QObject::connect(deploymentButton, &QPushButton::clicked, dialog,
+        [rootPath, dialog] {
+            DeploymentCenterDialog::open(rootPath, dialog);
+        });
+    deploymentLayout->addWidget(deploymentButton);
+    overviewLayout->addWidget(deploymentCard);
+
     overviewLayout->addWidget(makeBody(
         QStringLiteral("Архитектурное правило: host-инструменты не объявляются нативными ring-3 "
                        "приложениями DAK. Реальные аппаратные и системные операции требуют "

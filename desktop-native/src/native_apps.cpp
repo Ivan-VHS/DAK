@@ -5,7 +5,6 @@
 #include "mora_v3_panels.hpp"
 #include "native_hardware_panels.hpp"
 #include "system_center.hpp"
-#include "deployment_center_dialog.hpp"
 #include "file_workbench.hpp"
 #include "virtualization_lab.hpp"
 
@@ -78,9 +77,7 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName,
                       const QString &repositoryRoot, QWidget *parent)
 {
-    if (action == QStringLiteral("duck-deployment-center")) {
-        DeploymentCenterDialog::open(repositoryRoot, parent);
-    } else if (action == QStringLiteral("system-center")) {
+    if (action == QStringLiteral("system-center")) {
         showSystemCenter(repositoryRoot, parent);
     } else if (action == QStringLiteral("virtualization-lab")) {
         showVirtualizationLab(parent);
