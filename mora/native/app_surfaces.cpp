@@ -17,6 +17,9 @@
 #include <QHeaderView>
 #include <QImage>
 #include <QImageReader>
+#include <QPixmap>
+#include <QPolygonF>
+#include <QSet>
 #include <QIcon>
 #include <QListView>
 #include <QLocale>
@@ -560,6 +563,7 @@ void buildKabon(QVBoxLayout* layout, QWidget* owner)
     budgetRow->addWidget(textLabel(QStringLiteral("Месячный лимит расходов")));
     auto* budget = amountInput(root);
     budget->setObjectName(QStringLiteral("kabon-monthly-budget"));
+    budget->setRange(0.0, 100000000.0);
     if (valid) budget->setValue(state->store.value(QStringLiteral("budget_minor")).toDouble() / 100.0);
     budgetRow->addWidget(budget);
     budgetRow->addStretch(1);
