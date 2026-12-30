@@ -1,0 +1,65 @@
+name: Materialize pinned source portfolio
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "federation/repositories.v5.json"
+      - "tools/federate_repositories.py"
+      - "tests/test_repository_federation.py"
+      - ".github/workflows/materialize-source-portfolio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dak-source-portfolio-materialization
+  cancel-in-progress: false
+
+jobs:
+  materialize:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out DAK main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+
+      - name: Validate pinned source registry
+        run: python3 tools/federate_repositories.py validate --json
+
+      - name: Export all pinned upstream source trees
+        run: python3 tools/federate_repositories.py sync --json
+
+      - name: Verify source portfolio contract
+        run: |
+          python3 -m unittest tests.test_repository_federation tests.test_portfolio_catalog -v
+
+      - name: Open a reviewable source materialization pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add source-portfolio federation/source-materialization.v5.json
+          if git diff --cached --quiet; then
+            echo "The pinned source portfolio is already materialized."
+            exit 0
+          fi
+
+          branch="bot/source-portfolio-${GITHUB_RUN_ID}"
+          git switch --create "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(federation): materialize pinned source portfolio"
+          git push --set-upstream origin "$branch"
+
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "chore(federation): materialize eleven pinned source repositories" \
+            --body "Automated source export from federation/repositories.v5.json. This PR contains ordinary tracked source files and the v5 provenance receipt. Imported code was not built or executed. Review the diff and license/provenance metadata before merging."
