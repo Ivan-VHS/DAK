@@ -901,8 +901,30 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
-# Host-tested NVMe register bring-up contract (not a device data-path driver).
-add_subdirectory(kernel/drivers/nvme)
+# DuckMedia: native, headless codec and playback runtime (user space).
+add_subdirectory(media/duckmedia)
+
+# Host-testable PCI, USB, HID and xHCI descriptor policy.
+add_library(dak_kernel_device_classes STATIC
+    kernel/drivers/device_classes.c
+    kernel/drivers/device_classes.h
+    kernel/drivers/device.h
+)
+target_include_directories(dak_kernel_device_classes PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_kernel_device_classes PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_device_classes PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_device_classes PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
 
 # Evidence-backed language/layer contracts and policy preflight tests.
 add_subdirectory(native/language_contract)
