@@ -34,6 +34,8 @@ struct PeImportSymbol {
     std::string name;
     bool by_ordinal{};
     std::uint16_t ordinal{};
+    std::uint32_t module_index{};
+    std::uint32_t thunk_index{};
 };
 
 struct PeImageInfo {
