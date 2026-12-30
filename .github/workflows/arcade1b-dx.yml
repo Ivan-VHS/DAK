@@ -47,10 +47,12 @@ jobs:
           if [[ "${RUNNER_OS}" == "Linux" ]]; then
             cmake -S projects/arcade1b-dx/native -B build \
               -DDAK_ARCADE1B_ENABLE_SANITIZERS=ON \
+              -DDAK_ARCADE1B_BUILD_APPS=OFF \
               -DCMAKE_BUILD_TYPE=Debug
           else
             cmake -S projects/arcade1b-dx/native -B build \
-              -DDAK_ARCADE1B_ENABLE_SANITIZERS=OFF
+              -DDAK_ARCADE1B_ENABLE_SANITIZERS=OFF \
+              -DDAK_ARCADE1B_BUILD_APPS=OFF
           fi
 
       - name: Build native tests
