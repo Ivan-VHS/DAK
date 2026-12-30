@@ -304,7 +304,7 @@ def compile_graph(
         raise IllidiaFabricError(f"RPR pact must be readable UTF-8 text: {error}") from error
     if (pact_after.st_size, pact_after.st_mtime_ns) != (pact_stat.st_size, pact_stat.st_mtime_ns):
         raise IllidiaFabricError("RPR pact changed while its content was being read")
-    if b"\\x00" in pact_bytes:
+    if b"\x00" in pact_bytes:
         raise IllidiaFabricError("RPR pact must not contain NUL bytes")
     if not pact_bytes.strip():
         raise IllidiaFabricError("RPR pact must not be empty")
@@ -486,7 +486,7 @@ def inspect_graph(value: str | Path) -> dict[str, Any]:
                 string_starts: set[int] = set()
                 string_cursor = 0
                 while string_cursor < len(strings):
-                    string_end = strings.find(b"\\x00", string_cursor)
+                    string_end = strings.find(b"\x00", string_cursor)
                     if string_end < 0 or string_end == string_cursor:
                         raise IllidiaFabricError("IGG string table contains an empty or unterminated entry")
                     string_starts.add(string_cursor)
