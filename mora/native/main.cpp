@@ -11,6 +11,7 @@
 #include <QDesktopServices>
 #include <QUrl>
 #include <QFileInfo>
+#include <QFrame>
 #include <QFontDatabase>
 #include <QDirIterator>
 #include <QSet>
@@ -711,6 +712,9 @@ public:
         if (app_.id == "dak-system") {
             setMinimumSize(900, 600);
             resize(1180, 780);
+        } else if (DakAppSurfaces::supports(app_.id)) {
+            setMinimumSize(760, 540);
+            resize(1000, 720);
         } else {
             setMinimumSize(480, 340);
             resize(720, 470);
@@ -869,7 +873,12 @@ private:
             buildCataloguePanel(layout);
         }
 
-        setCentralWidget(root);
+        auto* scroll = new QScrollArea(this);
+        scroll->setObjectName(QStringLiteral("dak-app-content-scroll"));
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidget(root);
+        setCentralWidget(scroll);
     }
 
     void buildSystemCenter(QVBoxLayout* layout)
