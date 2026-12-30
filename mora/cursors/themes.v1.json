@@ -1,0 +1,331 @@
+{
+  "schema": "dak.cursor.themes.v1",
+  "api": "dak.cursor.v1",
+  "defaultTheme": "mono-signal",
+  "themeCount": 20,
+  "roleCount": 16,
+  "sharedRoles": [
+    {
+      "id": "default",
+      "labelRu": "Стандартный",
+      "descriptionRu": "Обычный указатель"
+    },
+    {
+      "id": "pointer",
+      "labelRu": "Ссылка",
+      "descriptionRu": "Наведение на ссылку или интерактивный элемент"
+    },
+    {
+      "id": "text",
+      "labelRu": "Текст",
+      "descriptionRu": "Выделение и ввод текста"
+    },
+    {
+      "id": "crosshair",
+      "labelRu": "Прицел",
+      "descriptionRu": "Точное позиционирование"
+    },
+    {
+      "id": "move",
+      "labelRu": "Перемещение",
+      "descriptionRu": "Перетаскивание окна или объекта"
+    },
+    {
+      "id": "wait",
+      "labelRu": "Ожидание",
+      "descriptionRu": "Операция занята"
+    },
+    {
+      "id": "progress",
+      "labelRu": "Выполняется",
+      "descriptionRu": "Фоновая операция с доступным взаимодействием"
+    },
+    {
+      "id": "not-allowed",
+      "labelRu": "Недоступно",
+      "descriptionRu": "Запрещённое действие"
+    },
+    {
+      "id": "grab",
+      "labelRu": "Взять",
+      "descriptionRu": "Объект можно перетащить"
+    },
+    {
+      "id": "grabbing",
+      "labelRu": "Перетаскивание",
+      "descriptionRu": "Объект удерживается"
+    },
+    {
+      "id": "resize-ns",
+      "labelRu": "Размер по вертикали",
+      "descriptionRu": "Изменение вертикального размера"
+    },
+    {
+      "id": "resize-ew",
+      "labelRu": "Размер по горизонтали",
+      "descriptionRu": "Изменение горизонтального размера"
+    },
+    {
+      "id": "resize-nesw",
+      "labelRu": "Размер по диагонали ↗",
+      "descriptionRu": "Диагональное изменение размера"
+    },
+    {
+      "id": "resize-nwse",
+      "labelRu": "Размер по диагонали ↘",
+      "descriptionRu": "Диагональное изменение размера"
+    },
+    {
+      "id": "zoom-in",
+      "labelRu": "Увеличить",
+      "descriptionRu": "Увеличение масштаба"
+    },
+    {
+      "id": "zoom-out",
+      "labelRu": "Уменьшить",
+      "descriptionRu": "Уменьшение масштаба"
+    }
+  ],
+  "themes": [
+    {
+      "id": "mono-signal",
+      "nameRu": "Моно-сигнал",
+      "palette": {
+        "primary": "#111111",
+        "accent": "#FFD400",
+        "outline": "#FFFFFF"
+      },
+      "motion": "none",
+      "descriptionRu": "Контрастный чёрно-бело-жёлтый стиль Mora/DAK по умолчанию.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "citrus-pulse",
+      "nameRu": "Цитрус-пульс",
+      "palette": {
+        "primary": "#151515",
+        "accent": "#C8F500",
+        "outline": "#FFFFFF"
+      },
+      "motion": "pulse",
+      "descriptionRu": "Кислотный лайм и короткая мягкая пульсация.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "carbon-glass",
+      "nameRu": "Карбоновое стекло",
+      "palette": {
+        "primary": "#20242A",
+        "accent": "#F4F7FA",
+        "outline": "#FFFFFF"
+      },
+      "motion": "none",
+      "descriptionRu": "Строгий графит с холодным светлым акцентом.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "neon-circuit",
+      "nameRu": "Неон-схема",
+      "palette": {
+        "primary": "#10131D",
+        "accent": "#00E5FF",
+        "outline": "#F8FCFF"
+      },
+      "motion": "dash",
+      "descriptionRu": "Технические линии и циановый акцент.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "vapor-wave",
+      "nameRu": "Вейв",
+      "palette": {
+        "primary": "#211B35",
+        "accent": "#FF72C6",
+        "outline": "#FFFFFF"
+      },
+      "motion": "orbit",
+      "descriptionRu": "Мягкий фиолетово-розовый цифровой стиль.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "frostline",
+      "nameRu": "Ледяная линия",
+      "palette": {
+        "primary": "#173044",
+        "accent": "#9DEBFF",
+        "outline": "#FFFFFF"
+      },
+      "motion": "none",
+      "descriptionRu": "Холодная палитра с выразительной обводкой.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "solar-edge",
+      "nameRu": "Солнечный край",
+      "palette": {
+        "primary": "#201A12",
+        "accent": "#FFB000",
+        "outline": "#FFFDF7"
+      },
+      "motion": "pulse",
+      "descriptionRu": "Тёплый янтарный акцент и энергичная геометрия.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "chrome-dot",
+      "nameRu": "Хромовая точка",
+      "palette": {
+        "primary": "#25282C",
+        "accent": "#BFC7D1",
+        "outline": "#FFFFFF"
+      },
+      "motion": "orbit",
+      "descriptionRu": "Сдержанный металлический минимализм.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "pixel-pilot",
+      "nameRu": "Пиксельный пилот",
+      "palette": {
+        "primary": "#101010",
+        "accent": "#F7E733",
+        "outline": "#FFFFFF"
+      },
+      "motion": "step",
+      "descriptionRu": "Ретро-пиксельная эстетика без размытия контуров.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "soft-outline",
+      "nameRu": "Мягкий контур",
+      "palette": {
+        "primary": "#252525",
+        "accent": "#F2F2F2",
+        "outline": "#FFFFFF"
+      },
+      "motion": "none",
+      "descriptionRu": "Спокойные формы и мягкий контраст.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "orbit",
+      "nameRu": "Орбита",
+      "palette": {
+        "primary": "#171B2C",
+        "accent": "#8B9CFF",
+        "outline": "#FFFFFF"
+      },
+      "motion": "orbit",
+      "descriptionRu": "Орбитальный акцент вокруг активного указателя.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "kinetic-dash",
+      "nameRu": "Кинетический штрих",
+      "palette": {
+        "primary": "#111820",
+        "accent": "#FF4D6D",
+        "outline": "#FFFFFF"
+      },
+      "motion": "dash",
+      "descriptionRu": "Динамичный штрих, отключаемый режимом reduced motion.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "paper-ink",
+      "nameRu": "Бумага и тушь",
+      "palette": {
+        "primary": "#171717",
+        "accent": "#E9DCC3",
+        "outline": "#FFFFFF"
+      },
+      "motion": "none",
+      "descriptionRu": "Тактильная монохромная палитра.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "cyber-lime",
+      "nameRu": "Кибер-лайм",
+      "palette": {
+        "primary": "#0C1710",
+        "accent": "#B6FF3B",
+        "outline": "#F7FFF0"
+      },
+      "motion": "pulse",
+      "descriptionRu": "Яркий лайм на тёмном фоне.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "scarlet-vector",
+      "nameRu": "Алый вектор",
+      "palette": {
+        "primary": "#1B1114",
+        "accent": "#FF445E",
+        "outline": "#FFFFFF"
+      },
+      "motion": "none",
+      "descriptionRu": "Контрастный красный акцент и точная геометрия.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "deep-violet",
+      "nameRu": "Глубокий фиолет",
+      "palette": {
+        "primary": "#171323",
+        "accent": "#B58CFF",
+        "outline": "#FFFFFF"
+      },
+      "motion": "orbit",
+      "descriptionRu": "Глубокая фиолетовая палитра.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "aqua-motion",
+      "nameRu": "Аква-движение",
+      "palette": {
+        "primary": "#102226",
+        "accent": "#41E6CF",
+        "outline": "#FFFFFF"
+      },
+      "motion": "pulse",
+      "descriptionRu": "Бирюзовый цвет и лёгкая кинетика.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "amber-core",
+      "nameRu": "Янтарное ядро",
+      "palette": {
+        "primary": "#21180A",
+        "accent": "#FFBF47",
+        "outline": "#FFF9EC"
+      },
+      "motion": "none",
+      "descriptionRu": "Тёплый янтарный курсор с чётким контуром.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "minimal-ghost",
+      "nameRu": "Минимал-призрак",
+      "palette": {
+        "primary": "#202020",
+        "accent": "#D8DDE4",
+        "outline": "#FFFFFF"
+      },
+      "motion": "none",
+      "descriptionRu": "Минимум декора, максимум читаемости.",
+      "assetSet": "role-sprite-v1"
+    },
+    {
+      "id": "aurora-grid",
+      "nameRu": "Полярная сетка",
+      "palette": {
+        "primary": "#101D2B",
+        "accent": "#73F0C7",
+        "outline": "#FFFFFF"
+      },
+      "motion": "orbit",
+      "descriptionRu": "Холодная полярная палитра с орбитальным акцентом.",
+      "assetSet": "role-sprite-v1"
+    }
+  ]
+}

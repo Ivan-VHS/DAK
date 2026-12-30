@@ -1,0 +1,33 @@
+{
+  "schema": "dak.cursor.ipc.v1",
+  "transport": "DAK user-space IPC",
+  "service": "dak-cursor-service",
+  "operations": {
+    "getProfile": {
+      "kind": "request",
+      "payload": {
+        "profileVersion": 1
+      }
+    },
+    "setProfile": {
+      "kind": "request",
+      "payload": {
+        "profile": "DAK Cursor Profile v1"
+      }
+    },
+    "profileChanged": {
+      "kind": "event",
+      "payload": {
+        "revision": "positive integer",
+        "profile": "DAK Cursor Profile v1"
+      }
+    }
+  },
+  "invariants": [
+    "The cursor service is user-space and owned by the session/compositor boundary.",
+    "Mora and native DAK Settings Center update the same versioned profile.",
+    "A backend validates the complete profile before atomic application.",
+    "reducedMotion disables animation and cursor trails regardless of theme recipe.",
+    "The kernel does not render or animate the desktop cursor."
+  ]
+}

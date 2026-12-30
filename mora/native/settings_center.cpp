@@ -292,8 +292,20 @@ QList<DomainSpec> makeSettingsCatalog()
             choice("input.mousePrimaryButton", "Основная кнопка мыши", "Выбор ведущей кнопки для основного действия.", { "Левая", "Правая" }, "Левая", "user", "Глобальное переназначение требует native input provider."),
             integer("input.scrollSpeed", "Скорость прокрутки", "Желаемая чувствительность колеса мыши.", 5, 1, 10, 1, "ур.", "user", "Глобальная скорость колеса пока не меняется."),
             integer("input.doubleClickInterval", "Интервал двойного щелчка", "Максимальная пауза между двумя нажатиями.", 400, 200, 900, 50, "мс", "user", "System double-click provider не подключён."),
-            integer("input.pointerSize", "Размер указателя", "Желаемый размер курсора мыши.", 24, 16, 64, 2, "px", "user", "Применяется в окнах Mora; системный compositor требует отдельного input provider."),
-            choice("input.pointerTheme", "Тема курсора", "Один из 16 визуальных пресетов DAK Nexus.", { "Nexus", "Noir", "VHS", "Dipset", "Matrix", "Neon", "Philly", "Soviet", "Elbrus", "Minimal", "Cinema", "Kung-Fu", "Grime", "Drill", "Ukraine", "DAK Gold" }, "Nexus", "user", "Применяется ко всем окнам нативной Mora; вне процесса Mora нужен DAK compositor/input provider."),
+            integer("input.pointerSize", "Размер указателя", "Единый размер курсора Mora/DAK в логических пикселях.", 32, 16, 96, 2, "px", "user", "Хранится в общем профиле cursor.sizePx; реальное применение требует compositor adapter."),
+            choice("input.pointerTheme", "Тема курсора", "Единый идентификатор темы курсора для Mora и системных настроек DAK.", {
+                "mono-signal", "citrus-pulse", "carbon-glass", "neon-circuit", "vapor-wave",
+                "frostline", "solar-edge", "chrome-dot", "pixel-pilot", "soft-outline",
+                "orbit", "kinetic-dash", "paper-ink", "cyber-lime", "scarlet-vector",
+                "deep-violet", "aqua-motion", "amber-core", "minimal-ghost", "aurora-grid"
+            }, "mono-signal", "user", "Хранится в общем профиле cursor.themeId; native cursor provider пока не подключён."),
+            choice("cursor.scaleMode", "Масштаб курсора", "Системный DPI/scale factor или фиксированный размер.", { "system", "fixed" }, "system", "user", "Общее поле cursor.scaleMode; требует compositor adapter."),
+            toggle("cursor.animationEnabled", "Анимация курсора", "Разрешить короткие анимации состояния курсора.", true, "user", "Профильное предпочтение; compositor adapter пока не подключён."),
+            integer("cursor.animationSpeedPercent", "Скорость анимации курсора", "Множитель скорости анимации темы.", 100, 25, 200, 5, "%", "user", "Значение 100 соответствует базовой скорости."),
+            toggle("cursor.reducedMotion", "Уменьшить движение курсора", "Отключает анимации и след курсора.", false, "user", "Объединяется с системным reduced-motion."),
+            toggle("cursor.highContrast", "Высокая контрастность курсора", "Усилить различимость курсора на сложном фоне.", true, "user", "Требует native cursor renderer."),
+            toggle("cursor.outlineEnabled", "Контур курсора", "Сохранять контрастную обводку указателя.", true, "user", "Требует native cursor renderer."),
+            toggle("cursor.trailEnabled", "След курсора", "Необязательный визуальный след; выключен по умолчанию.", false, "user", "Эффект должен отключаться при reduced-motion."),
             toggle("input.naturalScroll", "Естественная прокрутка", "Предпочитать обратное направление прокрутки.", false, "user", "Глобальный input driver не подключён."),
             toggle("input.touchpadGestures", "Жесты тачпада", "Предпочитать много-пальцевые жесты.", true, "user", "Глобальный gesture service отсутствует.")
         }),

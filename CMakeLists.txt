@@ -293,23 +293,23 @@ if(UNIX)
     target_link_libraries(dak_mora_theme_contract PUBLIC m)
 endif()
 
-# Shared native Duck locale contract; user-space only, never linked into early boot.
-add_library(dak_i18n_locale STATIC
-    src/i18n_locale.c
-    include/dak/i18n/locale.h
+/* Shared, bounded C11 cursor-profile policy for Mora and DAK user-space adapters. */
+add_library(dak_cursor_profile STATIC
+    foundation/dak_cursor_profile.c
+    foundation/dak_cursor_profile.h
 )
-target_include_directories(dak_i18n_locale PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+target_include_directories(dak_cursor_profile PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
-set_target_properties(dak_i18n_locale PROPERTIES
+set_target_properties(dak_cursor_profile PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_i18n_locale PRIVATE /W4 /sdl)
+    target_compile_options(dak_cursor_profile PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_i18n_locale PRIVATE
+    target_compile_options(dak_cursor_profile PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
     )
 endif()
@@ -1155,6 +1155,22 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
 
+    add_executable(dak_cursor_profile_tests tests/test_dak_cursor_profile.c)
+    target_link_libraries(dak_cursor_profile_tests PRIVATE dak_cursor_profile)
+    set_target_properties(dak_cursor_profile_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_cursor_profile_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_cursor_profile_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-cursor-profile-contract COMMAND dak_cursor_profile_tests)
+
     add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
     target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
     set_target_properties(dak_kavun_photo_search_tests PROPERTIES
@@ -1677,6 +1693,10 @@ if(DAK_BUILD_NATIVE_MORA)
 
             install(TARGETS dak_mora_native
                 RUNTIME DESTINATION bin
+                COMPONENT Runtime
+            )
+            install(DIRECTORY mora/cursors/
+                DESTINATION share/duck/mora/cursors
                 COMPONENT Runtime
             )
             install(FILES

@@ -1,9 +1,23 @@
-# DAK Signal Cursor Pack
+# DAK Cursor System v1
 
-The Mora-native cursor family uses a transparent 32×32 logical canvas, a white stroke, a graphite outline and the #FFD600 signal accent. Qt paints the vector geometry at runtime; no external SVG plugin or bitmap atlas is required.
+Единый профиль указателя для **Mora** и **DAK Settings Center**. Обе панели используют одинаковые идентификаторы тем и параметры; C11-контракт проверяет границы профиля перед передачей системному адаптеру.
 
-The pack contains 16 states: arrow, text, busy spinner, wait/hourglass, horizontal resize, vertical resize, two diagonal resize directions, move, grab, precision, forbidden, link, help, select and progress.
+## Входит в слой
+- 20 тем в `themes.v1.json` и общий набор из 16 семантических ролей.
+- Версионированная JSON-схема профиля и описание IPC операций.
+- C11 API в `foundation/dak_cursor_profile.h` для defaults / validation / normalization.
+- Mora Control: тема, размер, масштаб, скорость анимации, контрастность, обводка, reduced motion и след; профиль сохраняется в настройках Mora.
+- Native Settings Center: те же 20 theme IDs и значения размеров/доступности. Исторические `input.pointerSize` и `input.pointerTheme` остаются совместимыми ключами.
 
-Open the gear button in Mora to access cursor settings. The panel supports 24, 32, 40 and 48 px, pack enablement, and Busy/Progress animation preferences. Settings are stored in the local Ivan-VHS / DAK Desktop QSettings profile.
+## Единые правила
+- Default: `mono-signal`, 32 logical px, system scaling.
+- Theme ID — стабильный ключ, а не локализованная подпись.
+- Размер: 16–96 px; animation speed: 25–200%.
+- `reducedMotion` отключает анимацию и след независимо от темы.
+- High contrast и outline требуют поддержки renderer; след выключен по умолчанию.
+- Курсор и его анимация относятся к user-space/session/compositor, а не к ядру.
 
-Scope is limited to Mora Qt windows. The host window manager still owns resize cursors on native window borders, host-owned system dialogs, and the system pointer outside Mora.
+## Текущий статус
+Настройки Mora и native Settings Center подготовлены как общий профиль/каталог; C11-контракт и тесты подключаются через CMake. **Реальное системное переключение пока не заявляется:** compositor cursor backend и endpoint `dak-cursor-service` ещё не реализованы. До их появления изменение параметров сохраняется как preference и отражается в UI preview.
+
+Следующий этап: compositor adapter, атомарное применение profile revision, проверка ресурсов, Xcursor backend и Windows CUR/ANI adapter там, где поддерживаются.
