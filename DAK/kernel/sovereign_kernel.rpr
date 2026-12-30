@@ -227,9 +227,9 @@ export craft kernel_contracts_valid() {
     when nvme_controller_admission(
         [4660, 22136, 1, 8, 2, 65536, 1, 2],
         [8, 64, 16, 64, 16],
-        [1, 4096, 4096, 4096, "to-device", 1, "allocated"],
-        [2, 8192, 4096, 16, "from-device", 1, "allocated"],
-        [4272947200, 8192, 4, "rw", "little", "device.mmio", false],
+        [1, 4096, 4096, 4096, "to-device", 1, "mapped"],
+        [2, 8192, 4096, 16, "from-device", 1, "mapped"],
+        [4272947200, 8192, 4, "rw", "little", "device.mmio", true],
         ["nvme", 1, "pci", ["device.inspect", "device.mmio", "dma.map"]],
         1, ["pci"], ["device.inspect", "device.mmio", "dma.map"]
     )[0] != "admit-policy-only" { yield false }
