@@ -14,7 +14,14 @@ export craft catalogue_digest_valid(digest) {
 export craft catalogue_entry_path_valid(path) {
     when kind(path) != "text" or size(path) < 5 or size(path) > 256 { yield false }
     when path[0] == "/" or path[0] == "\\" or path[1] == ":" { yield false }
-    when contains(path, "..") or contains(path, "\\") { yield false }
+    vary index := 0
+    loop while index < size(path) {
+        when path[index] == "\\" { yield false }
+        when index + 1 < size(path) and path[index] == "." and path[index + 1] == "." {
+            yield false
+        }
+        change index := index + 1
+    }
     when path[size(path) - 4] != "." or path[size(path) - 3] != "r" or
          path[size(path) - 2] != "p" or path[size(path) - 1] != "r" { yield false }
     yield true
@@ -23,15 +30,22 @@ export craft catalogue_entry_path_valid(path) {
 export craft catalogue_capabilities_valid(capabilities) {
     when kind(capabilities) != "list" or size(capabilities) > 32 { yield false }
     each capability in capabilities {
-        when size(capability) == 0 or capability == "*" or capability == "kernel.raw" or
-             capability == "mmio.raw" or capability == "capability.admin" or
-             capability == "session.unlock" { yield false }
+        when kind(capability) != "text" or size(capability) == 0 or capability == "*" or
+             capability == "kernel.raw" or capability == "mmio.raw" or
+             capability == "capability.admin" or capability == "session.unlock" { yield false }
     }
     yield true
 }
 
 export craft manifest_valid(manifest) {
     when kind(manifest) != "list" or size(manifest) != 11 { yield false }
+    when kind(manifest[0]) != "text" or kind(manifest[1]) != "text" or
+         kind(manifest[2]) != "text" or kind(manifest[3]) != "text" or
+         kind(manifest[4]) != "text" or kind(manifest[5]) != "boolean" or
+         kind(manifest[6]) != "boolean" or kind(manifest[7]) != "boolean" or
+         kind(manifest[8]) != "list" or kind(manifest[9]) != "number" or
+         kind(manifest[10]) != "number" { yield false }
+    when manifest[9] % 1 != 0 or manifest[10] % 1 != 0 { yield false }
     when size(manifest[0]) == 0 or size(manifest[0]) > 128 or size(manifest[1]) == 0 { yield false }
     when not catalogue_entry_path_valid(manifest[2]) or not catalogue_digest_valid(manifest[3]) { yield false }
     when size(manifest[4]) == 0 or manifest[5] != true or manifest[6] != true or manifest[7] != false {
