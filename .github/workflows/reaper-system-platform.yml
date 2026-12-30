@@ -65,6 +65,20 @@ jobs:
       - name: Run system platform contracts with the reference engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/policy/tests/system_platform_tests.rpr"
 
+      - name: Check and execute Sovereign Kernel Reaper policy on both engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          source="$GITHUB_WORKSPACE/policy/specs/kernel/sovereign_core.rpr"
+          tests="$GITHUB_WORKSPACE/policy/tests/sovereign_kernel_tests.rpr"
+          python -m reaper --check "$source"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee sovereign-kernel-reference.txt
+          grep -qx "DAK_SOVEREIGN_KERNEL_RPR_V1:PASS" sovereign-kernel-reference.txt
+          python -m reaper --engine vm "$tests" | tee sovereign-kernel-vm.txt
+          grep -qx "DAK_SOVEREIGN_KERNEL_RPR_V1:PASS" sovereign-kernel-vm.txt
+
       - name: Validate and execute SaaS Common v1 across all 45 DAK applications
         shell: bash
         run: |
