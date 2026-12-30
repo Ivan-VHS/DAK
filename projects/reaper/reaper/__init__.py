@@ -12,7 +12,7 @@ from .decomposition import (
 )
 from .errors import ExecutionLimitError, LexError, ParseError, ReaperError, ReaperRuntimeError
 from .evolution import EvolutionEngine, EvolutionReport
-from .runtime import Interpreter, run
+from .runtime import HOST_API_VERSION, Interpreter, ProcessHandle, run
 from .transactions import RuntimeTransaction, Snapshot, TransactionConflict, TransactionError, TransactionLimitError
 from .ir import CanonicalIR, IRVerificationError, lower as lower_to_ir
 from .vm import BytecodeProgram, VirtualMachine, assemble as assemble_bytecode
@@ -33,7 +33,7 @@ __all__ = [
     "compound", "convolve", "couple", "cross_multiply", "expand", "exponentiate",
     "factor", "fuse", "multiply", "pair", "product", "scale",
     "compose", "concat", "concat_text", "merge_mappings", "pipe",
-    "Interpreter", "LexError", "ParseError", "ReaperError", "ReaperRuntimeError",
+    "Interpreter", "ProcessHandle", "HOST_API_VERSION", "LexError", "ParseError", "ReaperError", "ReaperRuntimeError",
     "decompose_sequence", "distribute_weighted", "divide_fraction",
     "euclidean_divmod", "factor_pairs", "recombine", "run", "split_evenly",
     "TOKEN_CATALOG_SIZE", "token_catalog", "token_info", "token_is_reserved",
