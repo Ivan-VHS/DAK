@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QElapsedTimer>
+#include <QFont>
 #include <QFocusEvent>
 #include <QKeyEvent>
 #include <QMouseEvent>
