@@ -98,6 +98,7 @@ State advance(State state, bool buttonDown) noexcept
 
     if (state.pulseFlashTicks > 0U) --state.pulseFlashTicks;
     if (state.driftTicks > 0U) --state.driftTicks;
+    const bool nitroActiveThisTick = state.nitroTicks > 0U;
     if (state.nitroTicks > 0U) --state.nitroTicks;
     if (state.shieldTicks > 0U) --state.shieldTicks;
 
@@ -106,7 +107,7 @@ State advance(State state, bool buttonDown) noexcept
         ++state.speed;
     }
     const unsigned actualSpeed = static_cast<unsigned>(state.speed)
-        + (state.nitroTicks > 0U ? 4U : 0U);
+        + (nitroActiveThisTick ? 4U : 0U);
     state.distance = safeAdd(state.distance, static_cast<std::int64_t>(actualSpeed));
     state.score = safeAdd(state.score, static_cast<std::int64_t>(actualSpeed));
 
