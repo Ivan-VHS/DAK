@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-reaper-sovereign-kernel-omega-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/dak-sovereign-kernel-reaper-omega-20261230",
+  "goal": "Translate the supplied DAK sovereign-kernel specification into valid Reaper policy modules and integrate a tested composition into DAK's existing system root without claiming unqualified Ring 0 execution.",
+  "implementation_languages": [
+    {
+      "language": "Reaper",
+      "role": "Compose the existing DAK boot, memory, scheduler, IPC, storage, driver, syscall, userland and build contracts; add Multiboot2/NVMe descriptor validation.",
+      "rationale": "Reaper is the canonical policy and orchestration language for DAK."
+    },
+    {
+      "language": "CMake",
+      "role": "Install the Reaper module and its relative imports; register its conformance test with CTest.",
+      "rationale": "Root CMake is the canonical DAK host build and test graph."
+    },
+    {
+      "language": "Markdown",
+      "role": "Record the source mapping, corrected assumptions and execution-readiness boundary.",
+      "rationale": "Keep the migration evidence and limitations explicit."
+    },
+    {
+      "language": "JSON",
+      "role": "Track this task and its changed artifacts.",
+      "rationale": "DAK task traceability convention."
+    }
+  ],
+  "changed_artifacts": [
+    "DAK/kernel/sovereign_kernel.rpr",
+    "DAK/system/composition_root.rpr",
+    "tests/reaper/sovereign_kernel_omega_tests.rpr",
+    "CMakeLists.txt",
+    "docs/DAK_REAPER_SOVEREIGN_KERNEL_OMEGA_V1.md",
+    ".vhs/tasks/dak-reaper-sovereign-kernel-omega-v1.json"
+  ],
+  "verification": {
+    "reaper_contract_test": "Registered with CTest; exact-branch execution pending.",
+    "native_kernel_build": "Not claimed by this policy-only integration.",
+    "ring0_boot": "Not qualified; requires native Reaper DABI64 lowering, freestanding linking, loader/privilege checks and QEMU/hardware evidence.",
+    "existing_native_anchors": "Retained as implementation boundaries; no privileged native mechanism was replaced by a Reaper policy function."
+  }
+}
