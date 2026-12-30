@@ -277,6 +277,11 @@ ReaperPolicyDecision ReaperPolicyBridge::authorizeAppPanel(const QString& appId)
     return invoke({QStringLiteral("app-panel"), appId});
 }
 
+ReaperPolicyDecision ReaperPolicyBridge::authorizeSystemSection(const QString& sectionId)
+{
+    return invoke({QStringLiteral("system-section"), sectionId, QStringLiteral("inspect")});
+}
+
 ReaperPolicyDecision ReaperPolicyBridge::authorizeWorkbenchPanel(const QString& workbenchId)
 {
     return invoke({QStringLiteral("workbench-panel"), workbenchId});

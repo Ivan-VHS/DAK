@@ -295,13 +295,17 @@
       "maturity": "implemented_local_catalog"
     },
     {
-      "id": "system-tools",
-      "name": "DAK System Center",
+      "id": "dak-system",
+      "name": "DAK System",
       "category": "system",
-      "panel": "mora/app.js#system-tools",
-      "maturity": "native_mora_integrated",
-      "data_policy": "read_only_host_observation_and_user_confirmed_local_package_operations",
-      "native_execution": "in_process_native_system_center"
+      "panel": "mora/app.js#dak-system",
+      "maturity": "single_instance_system_center_22_sections",
+      "data_policy": "local_system_manifest_and_source_evidence",
+      "native_execution": "read_only_until_reaper_and_native_adapter_are_registered",
+      "required_capabilities": [
+        "system.catalog.read"
+      ],
+      "system_app_manifest": "mora/dak-system-app.v1.json"
     }
   ],
   "widgets": [

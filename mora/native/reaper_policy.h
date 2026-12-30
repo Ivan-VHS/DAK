@@ -25,6 +25,7 @@ public:
         const QString& action,
         bool confirmed);
     ReaperPolicyDecision authorizeAppPanel(const QString& appId);
+    ReaperPolicyDecision authorizeSystemSection(const QString& sectionId);
     ReaperPolicyDecision authorizeWorkbenchPanel(const QString& workbenchId);
     ReaperPolicyDecision authorizeWorkbenchLaunch(
         const QString& workbenchId,

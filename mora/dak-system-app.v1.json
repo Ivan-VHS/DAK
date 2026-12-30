@@ -1,0 +1,483 @@
+{
+  "schema": "dak.system-application.v1",
+  "version": 1,
+  "application": {
+    "id": "dak-system",
+    "name": "DAK System",
+    "kind": "single-native-system-center",
+    "single_instance": true,
+    "section_count": 22,
+    "default_authority": "read-only",
+    "navigation": "one-window-local-sections"
+  },
+  "architecture": {
+    "kernel_registry": "kernel/subsystems/system.{h,c}",
+    "subsystem_registry": "kernel/subsystems/registry.{h,c}",
+    "low_level_subsystem_count": 55,
+    "core_start_order": [
+      "DAK_SYSTEM_CORE_PLATFORM",
+      "DAK_SYSTEM_CORE_EXECUTION_TRUST",
+      "DAK_SYSTEM_CORE_DEVICE_IO"
+    ],
+    "cores": [
+      {
+        "id": "DAK_SYSTEM_CORE_PLATFORM",
+        "slug": "platform",
+        "name": "Platform Core",
+        "subsystems": 15,
+        "scope": "firmware, boot, CPU, memory and scheduling foundations"
+      },
+      {
+        "id": "DAK_SYSTEM_CORE_EXECUTION_TRUST",
+        "slug": "execution-trust",
+        "name": "Execution & Trust Core",
+        "subsystems": 15,
+        "scope": "synchronization, process execution, ABI, capabilities and credentials"
+      },
+      {
+        "id": "DAK_SYSTEM_CORE_DEVICE_IO",
+        "slug": "device-io",
+        "name": "Device & I/O Fabric",
+        "subsystems": 25,
+        "scope": "devices, storage, networking, graphics, services and recovery"
+      }
+    ]
+  },
+  "boundaries": {
+    "unknown_section": "deny",
+    "unknown_action": "deny",
+    "privileged_operations": "disabled-until-native-adapter-and-capability-evidence",
+    "audio_dsp_owner": "VentuSample"
+  },
+  "sections": [
+    {
+      "id": "DAK-SYS-001",
+      "slug": "firmware-boot",
+      "title": "Прошивка и UEFI/GPT",
+      "group": "BOOT",
+      "core_id": "DAK_SYSTEM_CORE_PLATFORM",
+      "core_slug": "platform",
+      "core_name": "Platform Core",
+      "maturity": "partial-native",
+      "required_capability": "system.boot.inspect",
+      "description": "Единая точка входа для UEFI/Limine handoff, таблиц платформы и проверки загрузочной среды. GPT и разметка остаются задачей установщика; этот раздел не пишет на диск.",
+      "readiness": "В Stage 1 есть проверяемая передача boot-информации и загрузка через Limine. Полный собственный EFI stub, все варианты ACPI/Device Tree и готовая GPT-транзакция не заявляются.",
+      "evidence": [
+        "kernel/boot/entry.c",
+        "foundation/boot_info.c",
+        "boot/build-iso.sh"
+      ],
+      "next_gate": "Связать полный набор firmware descriptors с единым валидатором; квалифицировать UEFI и таблицы платформы в QEMU и на оборудовании."
+    },
+    {
+      "id": "DAK-SYS-002",
+      "slug": "early-bootstrap",
+      "title": "Ранний bootstrap",
+      "group": "BOOT",
+      "core_id": "DAK_SYSTEM_CORE_PLATFORM",
+      "core_slug": "platform",
+      "core_name": "Platform Core",
+      "maturity": "partial-native",
+      "required_capability": "system.boot.inspect",
+      "description": "Ранний x86-64 старт, сериал-консоль, проверка handoff, базовая настройка GDT/IDT, памяти и переход к следующим фазам.",
+      "readiness": "Реальный Stage 1 entry и ранние проверки связаны с образом ядра. Это ещё не завершённый набор всех bootstrap-путей и архитектур.",
+      "evidence": [
+        "kernel/boot/entry.c",
+        "kernel/arch/x86_64/gdt.c",
+        "kernel/arch/x86_64/interrupts.c",
+        "boot/build-iso.sh"
+      ],
+      "next_gate": "Уплотнить раннюю инициализацию в конечный state machine с проверкой отказов и отдельной квалификацией каждого перехода."
+    },
+    {
+      "id": "DAK-SYS-003",
+      "slug": "kernel-scheduler-smp",
+      "title": "Ядро, планировщик и SMP",
+      "group": "EXECUTION",
+      "core_id": "DAK_SYSTEM_CORE_PLATFORM",
+      "core_slug": "platform",
+      "core_name": "Platform Core",
+      "maturity": "partial-source",
+      "required_capability": "system.scheduler.inspect",
+      "description": "Планирование задач, очереди выполнения, таймеры и подготовка межъядерной координации под один kernel-owned lifecycle.",
+      "readiness": "Есть нативный scheduler source и Reaper policy. Полный AP startup, SMP concurrency и квалификация preemption не считаются готовыми.",
+      "evidence": [
+        "kernel/processor/scheduler.c",
+        "kernel/processor/scheduler.h",
+        "kernel/reaper-heritage/kernel_scheduler.rpr",
+        "kernel/subsystems/system.c"
+      ],
+      "next_gate": "Доказать timer/preemption, AP startup, IRQ-safe locking и нагрузочные SMP-инварианты."
+    },
+    {
+      "id": "DAK-SYS-004",
+      "slug": "memory-manager",
+      "title": "Менеджер памяти",
+      "group": "EXECUTION",
+      "core_id": "DAK_SYSTEM_CORE_PLATFORM",
+      "core_slug": "platform",
+      "core_name": "Platform Core",
+      "maturity": "partial-native",
+      "required_capability": "system.memory.inspect",
+      "description": "Физические страницы, page tables, отображения, границы памяти ядра и будущая основа виртуальной памяти процессов.",
+      "readiness": "Frame allocator и page-table takeover участвуют в Stage 1; host/boot проверки существуют. Полная COW, userspace VM и reclaim политика ещё не завершены.",
+      "evidence": [
+        "foundation/frame_allocator.c",
+        "foundation/page_table.c",
+        "kernel/boot/entry.c",
+        "tests/test_kernel_system_cores.c"
+      ],
+      "next_gate": "Закрыть page-fault/COW lifecycle, reclaim, guard mappings и memory isolation для ring-3."
+    },
+    {
+      "id": "DAK-SYS-005",
+      "slug": "hal-bus",
+      "title": "HAL и системные шины",
+      "group": "DEVICE_IO",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "partial-source",
+      "required_capability": "system.hardware.inspect",
+      "description": "Общий hardware abstraction boundary: PCI configuration, ACPI MCFG, ресурсы устройств, идентификаторы и lifecycle.",
+      "readiness": "Есть PCI/ACPI/ресурсные C-модули. Полное перечисление всех шин и безопасный lifecycle для каждого устройства ещё требует связки с драйверным fabric.",
+      "evidence": [
+        "kernel/drivers/pci.c",
+        "kernel/drivers/pci_config.c",
+        "kernel/drivers/acpi_mcfg.c",
+        "kernel/drivers/hw_resources.c"
+      ],
+      "next_gate": "Связать enumeration с device model, BAR validation, IRQ routing и DMA/IOMMU gates."
+    },
+    {
+      "id": "DAK-SYS-006",
+      "slug": "driver-foundation",
+      "title": "Базовые драйверы",
+      "group": "DEVICE_IO",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "partial-source",
+      "required_capability": "system.drivers.inspect",
+      "description": "Реестр драйверов, xHCI ring foundation, framebuffer и безопасная граница подключения устройств.",
+      "readiness": "Некоторые нативные основы уже есть; полный NVMe controller, универсальный driver loader и весь набор устройств не заявляются как подключённые.",
+      "evidence": [
+        "kernel/drivers/driver_registry.c",
+        "kernel/drivers/driver_fabric.c",
+        "kernel/drivers/xhci_ring.c",
+        "kernel/graphics/framebuffer_compositor.c"
+      ],
+      "next_gate": "Подключить проверенные драйверы через device model; подтверждать готовность только после реального init и health-check."
+    },
+    {
+      "id": "DAK-SYS-007",
+      "slug": "vfs-filesystems",
+      "title": "VFS и файловые системы",
+      "group": "STORAGE",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "partial-native",
+      "required_capability": "system.storage.inspect",
+      "description": "Единый namespace, проверка путей, inode/descriptor policy и слой хранения для сервисов DAK.",
+      "readiness": "Существует bounded RAM VFS. Постоянный block-device backend и production filesystem driver не следует путать с текущим RAM слоем.",
+      "evidence": [
+        "kernel/src/vfs.c",
+        "kernel/vfs.rpr",
+        "native/vfs/tests/test_vfs.c",
+        "native/kernel/src/initramfs.c"
+      ],
+      "next_gate": "Связать block I/O, persistent filesystem, mount lifecycle, journaling и crash-recovery."
+    },
+    {
+      "id": "DAK-SYS-008",
+      "slug": "init-supervisor",
+      "title": "Init и сервисный супервизор",
+      "group": "SERVICES",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "contract-only",
+      "required_capability": "system.services.inspect",
+      "description": "Единая модель сервисов, зависимости, запуск/остановка, health state, restart budget и журнал событий.",
+      "readiness": "Есть Reaper service state contracts и lifecycle subsystem registry. Полноценный PID 1, spawn/exec supervisor и service graph runtime ещё не подключены.",
+      "evidence": [
+        "kernel/services.rpr",
+        "kernel/subsystems/registry.c",
+        "kernel/subsystems/system.c",
+        "policy/specs/system/recovery.rpr"
+      ],
+      "next_gate": "Подключить PID 1 к native process runtime, dependency graph и bounded crash-loop recovery."
+    },
+    {
+      "id": "DAK-SYS-009",
+      "slug": "security-isolation",
+      "title": "Безопасность и изоляция",
+      "group": "TRUST",
+      "core_id": "DAK_SYSTEM_CORE_EXECUTION_TRUST",
+      "core_slug": "execution-trust",
+      "core_name": "Execution & Trust Core",
+      "maturity": "partial-native",
+      "required_capability": "system.security.inspect",
+      "description": "Capability ledger, deny-by-default policy, fault containment, firewall control и границы недоверенного user code.",
+      "readiness": "Есть нативный capability ledger, audit journal, fault guard и firewall authorization. Полная process sandbox и hardware-enforced isolation ещё требуют завершения runtime.",
+      "evidence": [
+        "kernel/core/capability_ledger.c",
+        "foundation/fault_guard.c",
+        "kernel/net/firewall_control.c",
+        "kernel/net/firewall_system.c"
+      ],
+      "next_gate": "Доказать процессную изоляцию, полномочия syscall, user-pointer validation и изоляцию DMA."
+    },
+    {
+      "id": "DAK-SYS-010",
+      "slug": "syscall-dabi64",
+      "title": "Syscall и DABI64",
+      "group": "TRUST",
+      "core_id": "DAK_SYSTEM_CORE_EXECUTION_TRUST",
+      "core_slug": "execution-trust",
+      "core_name": "Execution & Trust Core",
+      "maturity": "partial-source",
+      "required_capability": "system.abi.inspect",
+      "description": "Один ABI для системных вызовов, DABI64 process frames и безопасного перехода между userland и kernel.",
+      "readiness": "Есть DABI64 ABI и process-frame foundation. Полный ring-3 entry/return, syscall table runtime и conformance всей пользовательской среды ещё не подтверждены.",
+      "evidence": [
+        "kernel/process/dabi64_frame.c",
+        "kernel/process/user_process.c",
+        "native/reaper/src/dabi64.c",
+        "native/reaper/src/system.c"
+      ],
+      "next_gate": "Поднять полноценный ring-3 process, syscall entry/return и end-to-end ABI smoke tests."
+    },
+    {
+      "id": "DAK-SYS-011",
+      "slug": "network-stack",
+      "title": "Сетевой стек",
+      "group": "DEVICE_IO",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "partial-native",
+      "required_capability": "system.network.inspect",
+      "description": "IPv4, UDP endpoints, firewall rules и общая политика сети; NIC datapath должен подключаться отдельным driver adapter.",
+      "readiness": "Нативные IPv4/UDP/firewall foundations существуют. Рабочий физический NIC datapath не следует считать подключённым.",
+      "evidence": [
+        "kernel/net/netstack.c",
+        "kernel/net/udp_sockets.c",
+        "kernel/net/firewall_system.c",
+        "kernel/net/firewall_control.c"
+      ],
+      "next_gate": "Подключить NIC driver, RX/TX rings, DMA/IOMMU и полный packet path."
+    },
+    {
+      "id": "DAK-SYS-012",
+      "slug": "graphics-media",
+      "title": "Графика и мультимедийная граница",
+      "group": "DEVICE_IO",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "partial-source",
+      "required_capability": "system.graphics.inspect",
+      "description": "Framebuffer modeset, compositor surfaces, display lifecycle и единый UI boundary. Аудиодвижок и DSP остаются отдельной областью VentuSample, не подсистемой ядра DAK.",
+      "readiness": "Есть framebuffer compositor и Mora shell groundwork. Полноценный GPU acceleration и kernel-owned window manager ещё не квалифицированы; audio/DSP не переносится в DAK.",
+      "evidence": [
+        "kernel/graphics/framebuffer_compositor.c",
+        "kernel/graphics/mora_kernel_shell.c",
+        "projects/ventusample/README.md"
+      ],
+      "next_gate": "Завершить display/input/compositor service и отдельный GPU driver path; аудио-интеграцию оставлять через VentuSample."
+    },
+    {
+      "id": "DAK-SYS-013",
+      "slug": "package-manager",
+      "title": "Пакетный менеджер",
+      "group": "STORAGE",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "policy-only",
+      "required_capability": "system.packages.inspect",
+      "description": "Подписанный package manifest, проверка зависимостей, permissions, staging, atomic commit и rollback.",
+      "readiness": "Есть Reaper policy для манифеста и транзакций. Нативный extraction backend, trust store и атомарная установка пакетов не подключены.",
+      "evidence": [
+        "policy/specs/system/package_manager.rpr",
+        "native/installer/installer.c"
+      ],
+      "next_gate": "Подключить signature verifier, безопасное извлечение и транзакционный VFS/package backend."
+    },
+    {
+      "id": "DAK-SYS-014",
+      "slug": "live-rescue",
+      "title": "Live и Rescue среда",
+      "group": "RECOVERY",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "partial-source",
+      "required_capability": "system.recovery.inspect",
+      "description": "Initramfs validation, минимальная rescue environment, recovery mounts и безопасный диагностический режим.",
+      "readiness": "Есть CPIO initramfs validator и recovery policy. Полноценный rescue userspace и законченный live image не считаются выпущенными.",
+      "evidence": [
+        "native/kernel/src/initramfs.c",
+        "native/kernel/src/initramfs.h",
+        "policy/specs/system/recovery.rpr"
+      ],
+      "next_gate": "Добавить reproducible rescue root, bounded recovery services и QEMU recovery tests."
+    },
+    {
+      "id": "DAK-SYS-015",
+      "slug": "disk-partitioner",
+      "title": "Разметка дисков",
+      "group": "STORAGE",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "contract-only",
+      "required_capability": "system.storage.plan",
+      "description": "Планирование GPT/EFI/root layout и проверка целевого устройства до любых записей.",
+      "readiness": "Есть install preflight/transition policy и storage manager foundations. Автоматическое destructive partitioning не включено и не запускается из Mora.",
+      "evidence": [
+        "policy/specs/system/installer.rpr",
+        "native/installer/storage_manager.c",
+        "native/installer/README.md"
+      ],
+      "next_gate": "Закрыть GPT parser/writer, backup table, rollback plan и destructive-operation confirmation tests."
+    },
+    {
+      "id": "DAK-SYS-016",
+      "slug": "installer-deployer",
+      "title": "Установщик и deploy engine",
+      "group": "INSTALL",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "partial-native",
+      "required_capability": "system.install.inspect",
+      "description": "Проверка образа, target preflight, staging, readback, boot-entry plan и установка DAK.",
+      "readiness": "Есть native installer core and tests. End-to-end production deployment на реальном железе и финальный boot validation не подтверждены этим приложением.",
+      "evidence": [
+        "native/installer/installer.c",
+        "native/installer/dualboot.c",
+        "native/installer/tests/test_installer.c",
+        "native/installer/tests/test_dualboot.c"
+      ],
+      "next_gate": "Подключить проверенный block backend, durable journal, independent readback и QEMU/physical installation QA."
+    },
+    {
+      "id": "DAK-SYS-017",
+      "slug": "hardware-detector",
+      "title": "Детектор оборудования",
+      "group": "DEVICE_IO",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "partial-source",
+      "required_capability": "system.hardware.inspect",
+      "description": "Инвентаризация PCI/ACPI устройств, ресурсы, driver match и readiness report для одного device model.",
+      "readiness": "Есть PCI discovery and firmware/device inventory source. Это не доказательство наличия драйвера для каждого обнаруженного устройства.",
+      "evidence": [
+        "kernel/drivers/pci.c",
+        "kernel/drivers/firmware_inventory.c",
+        "kernel/drivers/device.c",
+        "kernel/drivers/driver_registry.c"
+      ],
+      "next_gate": "Подключить driver matching, signature verification, lifecycle, hotplug and per-device health checks."
+    },
+    {
+      "id": "DAK-SYS-018",
+      "slug": "first-run-oobe",
+      "title": "OOBE и первичная настройка",
+      "group": "SESSION",
+      "core_id": "DAK_SYSTEM_CORE_EXECUTION_TRUST",
+      "core_slug": "execution-trust",
+      "core_name": "Execution & Trust Core",
+      "maturity": "shell-only",
+      "required_capability": "system.session.inspect",
+      "description": "Локаль, часовой пояс, пользовательский профиль и параметры первого запуска через единый first-run flow.",
+      "readiness": "SetupUP и Mora shell имеют пользовательские панели/сохранение настроек. Нативный first-boot account/session service пока не подключён.",
+      "evidence": [
+        "mora/apps.json",
+        "mora/app.js",
+        "mora/experience_shell.rpr"
+      ],
+      "next_gate": "Связать OOBE с native user/credential service, timezone service и persistent configuration."
+    },
+    {
+      "id": "DAK-SYS-019",
+      "slug": "qa-compatibility",
+      "title": "QA и совместимость",
+      "group": "VALIDATION",
+      "core_id": "DAK_SYSTEM_CORE_EXECUTION_TRUST",
+      "core_slug": "execution-trust",
+      "core_name": "Execution & Trust Core",
+      "maturity": "test-infrastructure",
+      "required_capability": "system.qa.inspect",
+      "description": "Host contracts, CTest, Reaper tests, QEMU boot smoke and compatibility evidence in one traceable qualification matrix.",
+      "readiness": "Инфраструктура тестирования существует. Полная hardware matrix, sleep/resume across devices and certification evidence remain incomplete.",
+      "evidence": [
+        "tests/test_kernel_system_cores.c",
+        "tests/qemu/run-stage1-smoke.sh",
+        ".github/workflows/boot-image.yml",
+        "tools/validate_kernel_subsystems.py"
+      ],
+      "next_gate": "Собирать machine-readable test evidence по платформам и связывать maturity promotion с результатами CI/QEMU/hardware."
+    },
+    {
+      "id": "DAK-SYS-020",
+      "slug": "stress-recovery",
+      "title": "Стресс-тесты и recovery",
+      "group": "RECOVERY",
+      "core_id": "DAK_SYSTEM_CORE_DEVICE_IO",
+      "core_slug": "device-io",
+      "core_name": "Device & I/O Fabric",
+      "maturity": "policy-only",
+      "required_capability": "system.recovery.inspect",
+      "description": "Stress/recovery policies, bounded service restart, journal checks and controlled failure injection in test environments.",
+      "readiness": "Есть service recovery core and policies. Реальное power-cut simulation и hardware data-loss qualification не подтверждены.",
+      "evidence": [
+        "foundation/service_recovery.c",
+        "tests/test_service_recovery.c",
+        "policy/specs/system/recovery.rpr"
+      ],
+      "next_gate": "Добавить disposable disk/QEMU power-failure harness and verify durable recovery invariants."
+    },
+    {
+      "id": "DAK-SYS-021",
+      "slug": "secure-boot",
+      "title": "Secure Boot и цепочка доверия",
+      "group": "TRUST",
+      "core_id": "DAK_SYSTEM_CORE_EXECUTION_TRUST",
+      "core_slug": "execution-trust",
+      "core_name": "Execution & Trust Core",
+      "maturity": "planned",
+      "required_capability": "system.secureboot.inspect",
+      "description": "Подписанный loader/kernel chain, защищённый trust store, key lifecycle and revocation policy.",
+      "readiness": "Production Secure Boot signing and protected key custody are not implemented. The ISO build path alone does not constitute a signed trust chain.",
+      "evidence": [
+        "docs/DAK_NATIVE_KERNEL_CORE_V1.md",
+        "boot/build-iso.sh"
+      ],
+      "next_gate": "Implement verified signing roots, key custody, revocation, signed EFI loader and tamper-positive/negative tests."
+    },
+    {
+      "id": "DAK-SYS-022",
+      "slug": "build-pipeline",
+      "title": "Сборочный конвейер",
+      "group": "BUILD",
+      "core_id": "DAK_SYSTEM_CORE_EXECUTION_TRUST",
+      "core_slug": "execution-trust",
+      "core_name": "Execution & Trust Core",
+      "maturity": "partial-native",
+      "required_capability": "system.build.inspect",
+      "description": "Единый CMake graph, freestanding kernel compilation, ISO assembly, artifact checksums and boot-image CI.",
+      "readiness": "CMake, ISO builder and GitHub workflow exist. Release signing, full reproducibility proof and release qualification remain separate gates.",
+      "evidence": [
+        "CMakeLists.txt",
+        "boot/build-iso.sh",
+        ".github/workflows/boot-image.yml"
+      ],
+      "next_gate": "Add reproducible build attestation, signed release manifest and complete BIOS/UEFI QEMU qualification."
+    }
+  ]
+}

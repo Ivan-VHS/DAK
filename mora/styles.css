@@ -1247,24 +1247,37 @@ input[type="range"] { accent-color: #FFE600; }
 @media(max-width:560px){.system-tools-filters{grid-template-columns:1fr}.system-tools-summary strong{font-size:16px}}
 
 
-/* Unified Mora / DAK cursor profile controls. Preview is not a native cursor backend. */
-.cursor-studio { margin:26px 0 8px; padding:20px; border:1px solid var(--line); border-radius:18px; background:rgba(8,8,8,.66); box-shadow:0 18px 48px rgba(0,0,0,.18); }
-.cursor-studio-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
-.cursor-studio-heading h3 { margin:0 0 6px; font-size:20px; letter-spacing:-.04em; font-weight:600; }
-.cursor-studio-heading p:not(.window-kicker) { margin:0; color:var(--muted); font-size:12px; line-height:1.55; }
-.cursor-studio-count { flex:0 0 auto; padding:6px 9px; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:9px; letter-spacing:.12em; }
-.cursor-preview { display:flex; align-items:center; gap:16px; margin:18px 0; padding:16px 18px; border:1px solid var(--line); border-radius:14px; background:linear-gradient(115deg,rgba(255,255,255,.055),rgba(255,255,255,.015)); }
-.cursor-preview-glyph { display:grid; place-items:center; width:48px; height:48px; color:var(--cursor-accent,#FFD400); font-size:40px; line-height:1; filter:drop-shadow(0 0 12px var(--cursor-accent,#FFD400)); animation:dak-cursor-float 1.8s ease-in-out infinite; }
-.cursor-preview.is-static .cursor-preview-glyph,.cursor-reduced-motion .cursor-preview-glyph { animation:none; }
-.cursor-preview strong,.cursor-preview small { display:block; } .cursor-preview strong { font-size:12px; } .cursor-preview small { margin-top:5px; color:var(--muted); font-size:11px; }
-.cursor-studio-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
-.cursor-field,.cursor-range-field { display:grid; gap:8px; color:var(--mora-text,#fff); font-size:12px; }
-.cursor-field select { width:100%; min-height:40px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; background:#111; color:#fff; }
-.cursor-range-field { grid-template-columns:1fr auto; align-items:center; } .cursor-range-field input { grid-column:1/-1; width:100%; accent-color:#FFD700; }
-.cursor-range-field output { color:var(--mora-secondary,#FFD700); font-variant-numeric:tabular-nums; }
-.cursor-setting-row { margin:8px 0; }
-.cursor-studio-note { margin:16px 0 12px; padding:12px 14px; border-left:2px solid var(--mora-brand,#FFD700); background:rgba(255,255,255,.035); color:var(--muted); font-size:11px; line-height:1.6; }
-.cursor-reset { margin-top:4px; }
-@keyframes dak-cursor-float { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-4px) rotate(1deg); } }
-@media (max-width:720px) { .cursor-studio { padding:14px; } .cursor-studio-heading { display:block; } .cursor-studio-count { display:inline-block; margin-top:10px; } .cursor-studio-grid { grid-template-columns:1fr; } }
-@media (prefers-reduced-motion:reduce) { .cursor-preview-glyph { animation:none!important; } }
+/* DAK System — one application, 22 sections, three kernel-core owners. */
+.dak-system-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.dak-system-summary>div{border:1px solid rgba(255,215,0,.22);border-radius:11px;background:rgba(255,255,255,.035);padding:12px}
+.dak-system-summary strong,.dak-system-summary span{display:block}
+.dak-system-summary strong{font-size:20px;color:var(--mora-brand)}
+.dak-system-summary span{font-size:10px;color:var(--mora-muted)}
+.dak-system-notice{padding:11px 12px;border:1px solid rgba(255,215,0,.24);border-radius:10px;margin:10px 0;font-size:11px;line-height:1.5}
+.dak-system-warning{background:rgba(255,190,0,.07)}
+.dak-system-toolbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:8px;margin:12px 0}
+.dak-system-toolbar input,.dak-system-toolbar select{min-width:0;width:100%;background:#080808;color:#fff;border:1px solid rgba(255,215,0,.25);border-radius:9px;padding:10px}
+.dak-system-count{font-size:11px;color:var(--mora-muted);margin:8px 0}
+.dak-system-workspace{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.3fr);gap:10px;align-items:start}
+.dak-system-list{display:grid;gap:6px;max-height:510px;overflow:auto;padding-right:4px}
+.dak-system-module{text-align:left;display:grid;gap:6px;padding:10px 12px;border:1px solid rgba(255,255,255,.11);border-radius:10px;background:rgba(255,255,255,.025);color:inherit;min-width:0;cursor:pointer}
+.dak-system-module:hover,.dak-system-module[aria-pressed="true"]{border-color:rgba(255,215,0,.65);background:rgba(255,215,0,.065)}
+.dak-system-module-head,.dak-system-module-foot{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dak-system-module-head strong{font-size:11px}
+.dak-system-module-head small,.dak-system-module-foot small{font-size:9px;color:var(--mora-muted)}
+.dak-system-module-foot span{font-size:9px;color:var(--mora-muted)}
+.dak-system-details{min-width:0;border:1px solid rgba(255,215,0,.18);border-radius:12px;background:rgba(255,255,255,.025);padding:14px}
+.dak-system-details h3{font-size:17px;margin:0 0 4px}
+.dak-system-details h4{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mora-brand);margin:16px 0 6px}
+.dak-system-details p{font-size:11px;line-height:1.55;color:var(--mora-muted);overflow-wrap:anywhere}
+.dak-system-id{display:block;color:var(--mora-muted);font-size:9px}
+.dak-system-detail-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.dak-system-detail-meta>div{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px}
+.dak-system-detail-meta small,.dak-system-detail-meta strong{display:block;overflow-wrap:anywhere}
+.dak-system-detail-meta small{font-size:8px;color:var(--mora-muted);margin-bottom:5px}
+.dak-system-detail-meta strong{font-size:10px}
+.dak-system-details ul{padding-left:18px;margin:6px 0}
+.dak-system-details li{font-size:10px;color:var(--mora-muted);padding:3px 0;overflow-wrap:anywhere}
+.dak-system-details code{font-size:9px}
+.dak-system-boundary{border-left:2px solid var(--mora-brand);padding-left:10px}
+@media(max-width:680px){.dak-system-toolbar,.dak-system-workspace{grid-template-columns:1fr}.dak-system-list{max-height:260px}.dak-system-summary strong{font-size:16px}}
