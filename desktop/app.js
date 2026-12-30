@@ -985,6 +985,11 @@ import * as AgentTrustCenter from "./agent-trust-center.mjs";
     showToast("Уведомления очищены. Действие можно отменить.");
   });
 
+  const pulseMount = document.getElementById("moraSystemPulse");
+  if (pulseMount && typeof window.DAKMoonTreach?.mountSystemPulse === "function") {
+    window.DAKMoonTreach.mountSystemPulse(pulseMount);
+  }
+
   function updateClock() {
     const now = new Date();
     document.getElementById('clock').textContent = new Intl.DateTimeFormat('ru-RU', {

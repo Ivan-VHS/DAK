@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateOverview } from "../desktop/moontreach-center.mjs";
+import { pulseStatus, validateOverview } from "../desktop/moontreach-center.mjs";
 
 const sha = (value) => value.repeat(40);
 const good = () => ({
@@ -79,4 +79,34 @@ test("rejects stale or malformed observation timestamps", () => {
   const value = good();
   value.observed_at = "not-a-date";
   assert.throws(() => validateOverview(value), /достоверное время/);
+});
+
+
+test("keeps the global pulse unknown when native telemetry is missing", () => {
+  const status = pulseStatus(null, "Host unavailable");
+  assert.equal(status.state, "unknown");
+  assert.equal(status.label, "НЕТ СИГНАЛА");
+  assert.equal(status.score, "—");
+});
+
+test("maps native health state, score and component attention into the pulse", () => {
+  const value = good();
+  value.system.overall_state = "degraded";
+  value.system.health_score = 84;
+  value.components[0].state = "degraded";
+
+  const status = pulseStatus(value);
+  assert.equal(status.state, "degraded");
+  assert.equal(status.label, "ЕСТЬ ПРЕДУПРЕЖДЕНИЯ");
+  assert.equal(status.score, "84%");
+  assert.match(status.detail, /1 предупреждение/);
+});
+
+test("does not invent an overall status when the Host omitted it", () => {
+  const value = good();
+  delete value.system.overall_state;
+
+  const status = pulseStatus(value);
+  assert.equal(status.state, "unknown");
+  assert.equal(status.label, "НЕТ ОЦЕНКИ");
 });

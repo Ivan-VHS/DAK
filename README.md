@@ -17,8 +17,8 @@
 - Boot, kernel, memory, and system-service foundations.
 - Native interfaces and versioned platform contracts.
 - Mora desktop shell and application surfaces.
-- Developer tools, packaging, and integration workflows.
-- Runtime Capability Completion (RCC): safe on-demand user-space extensions with verification and live Mora attachment.
+- Persistent Mora System Pulse sharing verified MoonTreach Host telemetry with System Intelligence Center.
+- Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
 
 
 ## DAK Boot & Deploy
@@ -107,8 +107,4 @@ The [Polyglot Platform ABI v2](polyglot/README.md) adds a bounded C ABI and lang
 
 Duck is under active development. Boot, kernel, desktop, and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A federated source checkout does not by itself make a workbench a kernel feature or a bootable capability.
 
-**Explore:** [Architecture](ARCHITECTURE.md) · [Language stack](docs/DUCK_LANGUAGE_STACK_V1.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Live ISO build](tools/installer/build_duck_live_iso.sh) · [BIOS/UEFI QEMU matrix](tools/installer/test_duck_dualboot_qemu.sh) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)
-
-## Native runtime capability completion
-
-Duck includes a native C11 RCC task and device-inventory core, a deterministic descriptor-only user-module generator, a Linux bubblewrap compiler/worker path, generation staging/rollback and a Mora System-page inventory panel. The generator emits only operations reported by a device provider; compiling never authorizes or activates a module. The current Mora headphone request remains blocked until the device exposes its advanced control API and the live capability-broker/verifier path is connected. See [Runtime Capability Completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) for implementation limits and verification boundaries.
+**Explore:** [Architecture](ARCHITECTURE.md) · [Mora System Pulse](docs/MORA_SYSTEM_PULSE_V1.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)

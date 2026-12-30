@@ -148,6 +148,8 @@ jobs:
           node-version: "22"
       - name: Check MoonTreach module syntax
         run: node --check desktop/moontreach-center.mjs
+      - name: Check Mora application module syntax
+        run: node --check desktop/app.js
       - name: Test native-host snapshot contract
         run: node --test tests/moontreach-center.test.mjs
       - name: Validate host API schema JSON
@@ -157,3 +159,7 @@ jobs:
           grep -F 'import "./moontreach-center.mjs";' desktop/preview-entry.js
           grep -F 'data-app="System Intelligence Center"' desktop/index.html
           grep -F 'mount.id = "moontreachMount"' desktop/app.js
+          grep -F 'id="moraSystemPulse"' desktop/index.html
+          grep -F 'mountSystemPulse(pulseMount)' desktop/app.js
+          grep -F 'system-pulse.css' desktop/index.html
+          test -f desktop/system-pulse.css

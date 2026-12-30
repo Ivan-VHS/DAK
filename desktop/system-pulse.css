@@ -1,0 +1,142 @@
+/* Mora System Pulse — compact, accessible, host-backed shell status. */
+.mora-system-pulse-slot {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.mora-system-pulse {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 176px;
+  min-height: 38px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 230, 0, .23);
+  border-radius: 11px;
+  color: #f5f5f5;
+  background: linear-gradient(145deg, #181818, #0b0b0b);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.mora-system-pulse:hover {
+  border-color: rgba(255, 230, 0, .72);
+  background: #171717;
+  box-shadow: 0 0 18px rgba(255, 230, 0, .08);
+}
+
+.mora-system-pulse:focus-visible {
+  outline: 2px solid #ffe600;
+  outline-offset: 3px;
+}
+
+.mora-pulse-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: #858585;
+}
+
+.mora-pulse-mark::after {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: .35;
+  content: "";
+}
+
+.mora-system-pulse[data-state="healthy"] .mora-pulse-mark {
+  color: #b4db86;
+  background: #b4db86;
+  box-shadow: 0 0 9px rgba(180, 219, 134, .55);
+}
+
+.mora-system-pulse[data-state="degraded"] .mora-pulse-mark {
+  color: #ffe600;
+  background: #ffe600;
+  box-shadow: 0 0 9px rgba(255, 230, 0, .45);
+}
+
+.mora-system-pulse[data-state="critical"] .mora-pulse-mark {
+  color: #f07878;
+  background: #f07878;
+  box-shadow: 0 0 9px rgba(240, 120, 120, .5);
+}
+
+.mora-system-pulse[data-state="unknown"] .mora-pulse-mark {
+  color: #898989;
+  background: #898989;
+}
+
+.mora-system-pulse[data-state="checking"] .mora-pulse-mark {
+  color: #ffe600;
+  background: #ffe600;
+  animation: mora-pulse-breathe 1.2s ease-in-out infinite;
+}
+
+.mora-pulse-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mora-pulse-copy strong {
+  overflow: hidden;
+  color: #f5f5f5;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .075em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mora-pulse-copy small {
+  overflow: hidden;
+  color: #a7a7a7;
+  font-size: 8px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mora-pulse-score {
+  flex: 0 0 auto;
+  color: #ffe600;
+  font: 800 11px/1 Manrope, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes mora-pulse-breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.76); }
+}
+
+@media (max-width: 1320px) {
+  .mora-system-pulse { width: 146px; gap: 7px; padding: 0 8px; }
+  .mora-pulse-copy small { display: none; }
+}
+
+@media (max-width: 1040px) {
+  .mora-system-pulse { width: 38px; justify-content: center; padding: 0; }
+  .mora-pulse-copy, .mora-pulse-score { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mora-system-pulse,
+  .mora-system-pulse * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
