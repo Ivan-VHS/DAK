@@ -134,6 +134,7 @@ QString nativeActionFor(const QString &id)
 {
     static const QMap<QString, QString> actions{
         {QStringLiteral("dak-system"), QStringLiteral("dak-system-center")},
+        {QStringLiteral("mora-office"), QStringLiteral("office-suite")},
         {QStringLiteral("sestem"), QStringLiteral("system-overview")},
         {QStringLiteral("kavun"), QStringLiteral("local-collection")},
         {QStringLiteral("kabon"), QStringLiteral("local-collection")},
