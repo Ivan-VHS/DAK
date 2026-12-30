@@ -14,7 +14,8 @@ Duck — проєкт операційної системи в репозито�
 
 ## BAV — єдиний контур безпеки
 
-BAV (Beelzebub AntiVirus) — єдиний продукт безпеки DAK: антивірусне сканування, firewall, нативні події безпеки, аудит репозиторіїв та захисні політики застосунків. Користувацький сканер залишається в user space; freestanding-ядро Stage 1 тепер лінкує та ініціалізує обмежене IPv4-ядро firewall, а нативний C11 рушій подій запускається в advisory-режимі. Робоча фільтрація трафіку через NIC, TCP/IPv6, перехоплення відкриття/запуску файлів, IPC-міст BAV↔ядро й активація підписаних `.bav`-пакетів ще не завершені. Об’єднання продукту не скасовує меж повноважень і типів доказів. Див. [статус BAV](docs/BAV_UNIFIED_RELEASE.md) та [інтеграцію в ядро](docs/BAV_KERNEL_INTEGRATION_V1.md).
+BAV (Beelzebub AntiVirus) — єдиний продукт безпеки DAK: сканування файлів, firewall, нативні події, аудит репозиторіїв і захисні політики застосунків. Freestanding-ядро лінкує IPv4/IPv6 policy та RX/TX firewall gates драйвера E1000, але фізичне підключення NIC залишається закритим до появи кваліфікованого DMA/IOMMU provider і RX poll worker. Boot VFS підключає перевірки open/write та bounded file-event journal; DABI64 ELF execute gate збирається окремо, але ще не є активним шляхом запуску процесів Stage 1. Process-scoped broker перевіряє PID/generation і відкликає грант після завершення процесу, однак автентифікований IPC BAV/Mora ще не підключено. .bav verifier працює fail-closed без налаштованого signature provider, publisher trust store, перевірки відповідності полів підписаним байтам і постійного anti-rollback сховища. Межі повноважень і типів доказів збережено. Див. [статус BAV](docs/BAV_UNIFIED_RELEASE.md) та [інтеграцію в ядро](docs/BAV_KERNEL_INTEGRATION_V1.md).
+
 
 ## 3. 🩸 СПЕЦИФІКАЦІЯ КРИВАВОГО ПАКТУ
 
