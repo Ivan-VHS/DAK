@@ -109,7 +109,8 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
                 QStringLiteral("The Glassinecracks process could not be started."));
         }
     } else if (action == QStringLiteral("virtualization-lab")) {
-        showVirtualizationLab(parent);    } else if (action == QStringLiteral("gaming-center")) {
+        showVirtualizationLab(parent);
+    } else if (action == QStringLiteral("gaming-center")) {
         showGamingCenter(repositoryRoot, appId, parent);
     } else if (action == QStringLiteral("virtual-machine-center")) {
         showVirtualMachineCenter(parent);
