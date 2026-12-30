@@ -112,6 +112,8 @@ void test_import_table() {
     expect(info.imported_symbols.size() == 1, "imported function table was not enumerated");
     expect(info.imported_symbols.front().name == "CreateFileW", "imported function name was parsed incorrectly");
     expect(!info.imported_symbols.front().by_ordinal, "named import was incorrectly parsed as ordinal");
+    expect(info.imported_symbols.front().module_index == 0, "module descriptor index was not retained");
+    expect(info.imported_symbols.front().thunk_index == 0, "IAT thunk index was not retained");
     std::filesystem::remove(path);
 }
 
@@ -123,6 +125,23 @@ void test_import_by_ordinal() {
     expect(info.imported_symbols.size() == 1, "ordinal import was not enumerated");
     expect(info.imported_symbols.front().by_ordinal, "ordinal import flag was lost");
     expect(info.imported_symbols.front().ordinal == 0x123, "ordinal import value was parsed incorrectly");
+    expect(info.imported_symbols.front().thunk_index == 0, "ordinal thunk index was not retained");
+    std::filesystem::remove(path);
+}
+
+void test_duplicate_import_slots_are_preserved() {
+    auto bytes = make_pe(0x8664, 0x20b);
+    prepare_import_fixture(bytes, 0x1080);
+    put64(bytes, 0x388, 0x1080);
+    const std::string symbol = "CreateFileW";
+    for (std::size_t i = 0; i < symbol.size(); ++i) {
+        bytes[0x282 + i] = static_cast<std::uint8_t>(symbol[i]);
+    }
+    const auto path = write_fixture("duplicate-imports", bytes);
+    const auto info = duckos::compat::inspect_pe(path);
+    expect(info.imported_symbols.size() == 2, "duplicate IAT slots must not be collapsed");
+    expect(info.imported_symbols[0].thunk_index == 0 && info.imported_symbols[1].thunk_index == 1,
+           "duplicate IAT slot order was not retained");
     std::filesystem::remove(path);
 }
 
@@ -183,6 +202,7 @@ int main() {
         test_valid_pe32();
         test_import_table();
         test_import_by_ordinal();
+        test_duplicate_import_slots_are_preserved();
         test_pe32_import_thunk();
         test_rejects_non_pe();
         test_rejects_bitness_mismatch();
