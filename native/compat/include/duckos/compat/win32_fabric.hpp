@@ -45,6 +45,8 @@ struct Win32IntentDeclaration {
     Win32L0Intent intent{Win32L0Intent::none};
     std::uint16_t ordinal{};
     bool by_ordinal{};
+    std::uint32_t module_index{};
+    std::uint32_t thunk_index{};
 };
 
 struct Win32IntentPlan {
