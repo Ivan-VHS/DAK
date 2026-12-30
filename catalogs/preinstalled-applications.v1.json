@@ -4,7 +4,7 @@
   "operating_system": "DAK",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product scope and module contracts. DAK System is the single top-level application; module records describe internal surfaces and do not prove kernel integration or binary readiness.",
+  "note": "Product specification and host-application registry. Native applications remain separate from the kernel and boot image unless explicitly integrated.",
   "applications": [
     {
       "id": "dak-system",
@@ -139,6 +139,30 @@
       "prototype_evidence": [
         "prototype/mora-home.html"
       ]
+    },
+    {
+      "id": "mora-browser",
+      "name": "Mora Browser",
+      "domain": "web_browser",
+      "maturity_status": "specified",
+      "capabilities": [
+        "chromium_based_web_navigation",
+        "tabbed_browsing",
+        "address_bar_search",
+        "local_bookmarks",
+        "local_browsing_history",
+        "user_confirmed_downloads",
+        "ephemeral_private_tabs",
+        "youtube_tube_mode_using_official_player"
+      ],
+      "boundaries": [
+        "A separate user-space Qt WebEngine application; it is not a kernel browser or an embedded Mora browser panel",
+        "The browser target is available only when Qt6 WebEngineWidgets is installed and the dak-browser executable is built",
+        "Private tabs use a transient profile and are not an anonymity service; network providers and visited sites can still observe requests",
+        "Tube mode uses official YouTube search pages and the official privacy-enhanced embed player; platform ads, sign-in and content restrictions remain in force",
+        "Downloads require a user-selected save path; external protocols, file URLs and insecure mixed content are not opened"
+      ],
+      "naming_review": "not_assessed"
     },
     {
       "id": "illidia",

@@ -1015,7 +1015,8 @@ void DesktopWindow::showNotifications()
 
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
 {
-    if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенная панель");
+    if (application.state == QStringLiteral("needs-build")) return QStringLiteral("NEEDS BUILD · требуется Qt WebEngine");
+    if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенный модуль");
     if (application.installedPackage) return QStringLiteral("INSTALLED · VERIFIED · %1").arg(application.packageVersion);
     if (application.launchable) return QStringLiteral("READY · отдельный процесс");
     return QStringLiteral("NOT PORTED · спецификация / прототип");
