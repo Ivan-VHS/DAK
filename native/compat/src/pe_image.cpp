@@ -316,6 +316,8 @@ PeImageInfo inspect_pe(const std::filesystem::path& file) {
 
                 PeImportSymbol imported;
                 imported.module = module;
+                imported.module_index = static_cast<std::uint32_t>(i);
+                imported.thunk_index = static_cast<std::uint32_t>(index);
                 if ((thunk & ordinal_flag) != 0) {
                     imported.by_ordinal = true;
                     imported.ordinal = static_cast<std::uint16_t>(thunk & UINT64_C(0xffff));
@@ -345,19 +347,9 @@ PeImageInfo inspect_pe(const std::filesystem::path& file) {
     info.imports.erase(std::unique(info.imports.begin(), info.imports.end()), info.imports.end());
     std::sort(info.imported_symbols.begin(), info.imported_symbols.end(),
         [](const PeImportSymbol& left, const PeImportSymbol& right) {
-            if (left.module != right.module) return left.module < right.module;
-            if (left.name != right.name) return left.name < right.name;
-            if (left.by_ordinal != right.by_ordinal) return left.by_ordinal < right.by_ordinal;
-            return left.ordinal < right.ordinal;
+            if (left.module_index != right.module_index) return left.module_index < right.module_index;
+            return left.thunk_index < right.thunk_index;
         });
-    info.imported_symbols.erase(
-        std::unique(info.imported_symbols.begin(), info.imported_symbols.end(),
-            [](const PeImportSymbol& left, const PeImportSymbol& right) {
-                return left.module == right.module && left.name == right.name &&
-                       left.by_ordinal == right.by_ordinal && left.ordinal == right.ordinal;
-            }),
-        info.imported_symbols.end()
-    );
     return info;
 }
 
