@@ -25,7 +25,9 @@ DuckDuckGo Tracker Radar parity.
 ## Implemented integration
 
 - CMake writes the executable to `release/bin/dak-browser`, the path checked by
-  Mora's application catalogue, and installs it to `usr/bin` for the system image.
+  Mora's application catalogue, and installs it to `bin/dak-browser` under the
+  chosen prefix (for the DAK image, `CMAKE_INSTALL_PREFIX=/usr` means
+  `/usr/bin/dak-browser`).
 - Mora launches the browser with `QProcess::startDetached`, without a shell,
   after verifying that the executable is inside the selected DAK repository root.
 - The browser accepts one initial HTTP(S) URL and a `--kiosk` startup flag.
@@ -58,8 +60,11 @@ cmake --build build/desktop --target dak-browser dak-desktop
 The browser target is enabled only when Qt 6 WebEngineWidgets is installed.
 The target is emitted at `release/bin/dak-browser`; CMake installation places
 the executable at `usr/bin/dak-browser` under the selected install prefix.
-The target OS image must also ship compatible Qt 6 WebEngine runtime libraries,
-the WebEngine helper process and its resource/locales files.
+The DAK Live image installs `qt6-base-dev`, `qt6-webengine-dev` and
+`qt6-qpa-plugins`, builds the browser in its chroot hook, installs it under
+`/usr/bin`, and starts it from the `dak-session` script ahead of the Firefox
+ESR fallback. Windows packaging verifies the WebEngine helper process, resource
+archive and locale directory after `windeployqt`.
 
 Repository integration tests include the application-catalogue gate: when the
 browser binary exists at the expected path, the `mora-browser` entry must be
