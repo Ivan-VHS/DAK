@@ -249,10 +249,19 @@ def build_compat_dna(binary: dict[str, Any], runtimes: dict[str, Any],
     backend = (bridge_plan or {}).get("backend")
 
     if file_format.startswith("ELF"):
+        if host_os == "linux" and cpu["status"] == "ready":
+            abi_status = "ready"
+            abi_reason = "native Linux ABI requested"
+        elif host_os == "linux" and cpu["status"] == "conditional":
+            abi_status = "conditional"
+            abi_reason = "CPU user-mode translation still requires a matching guest sysroot and libraries"
+        else:
+            abi_status = "unsupported"
+            abi_reason = "ELF requires a Linux host and a qualified native or translated CPU route"
         abi = {
             "provider": "linux-native-abi" if host_os == "linux" else None,
-            "status": "ready" if host_os == "linux" and cpu["status"] == "ready" else "unsupported",
-            "reason": "native Linux ABI requested" if host_os == "linux" else "ELF requires a Linux host",
+            "status": abi_status,
+            "reason": abi_reason,
         }
     elif file_format.startswith("PE") and host_os == "windows":
         abi = {"provider": "windows-native", "status": "ready",
@@ -377,12 +386,26 @@ def build_gameweave_plan(game_id: str, binary: dict[str, Any],
         raise GameWeaveError("DuckBridge returned an invalid environment map")
 
     fingerprint = runtime_fingerprint(runtimes)
+    host_fingerprint = canonical_digest({
+        "host_os": host_os,
+        "host_architecture": host.get("host_architecture"),
+        "logical_cpu_count": host.get("logical_cpu_count"),
+        "cpu_features": sorted(host.get("cpu_features", [])),
+        "memory_total_bytes": host.get("memory_total_bytes"),
+        "gpu_devices": sorted(
+            host.get("gpu_devices", []),
+            key=lambda item: json.dumps(item, sort_keys=True),
+        ),
+        "drm_render_nodes": sorted(host.get("drm_render_nodes", [])),
+        "vulkan_loader_found": bool(host.get("vulkan_loader_found")),
+    })
     digest_payload = {
         "schema": PLAN_SCHEMA,
         "game_id": game_id,
         "binary_sha256": binary.get("sha256"),
         "host_os": host_os,
         "host_architecture": host.get("host_architecture"),
+        "host_capability_fingerprint": host_fingerprint,
         "backend": backend,
         "argv": argv,
         "environment": environment,
@@ -396,6 +419,7 @@ def build_gameweave_plan(game_id: str, binary: dict[str, Any],
         "status": status,
         "plan_digest": plan_digest,
         "runtime_fingerprint": fingerprint,
+        "host_capability_fingerprint": host_fingerprint,
         "binary": {
             "path": binary.get("path"),
             "format": binary.get("format"),
