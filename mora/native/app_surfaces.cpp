@@ -1,4 +1,5 @@
 #include "app_surfaces.h"
+#include "reaper_policy.h"
 
 #include <QAbstractItemView>
 #include <QApplication>
@@ -951,7 +952,7 @@ void buildGloverty(QVBoxLayout* layout, QWidget* owner)
     column->addStretch(1);
 }
 
-void buildIllidia(QVBoxLayout* layout, QWidget* owner)
+void buildIllidia(QVBoxLayout* layout, QWidget* owner, ReaperPolicyBridge* policy)
 {
     struct State { QJsonObject store; };
     auto state = std::make_shared<State>();
@@ -1072,7 +1073,7 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
     });
 
     QObject::connect(launch, &QPushButton::clicked, owner,
-                     [owner, state, table, status]() {
+                     [owner, policy, state, table, status]() {
         const int row = table->currentRow();
         if (row < 0 || !table->item(row, 0)) {
             setStatus(status, QStringLiteral("Выберите игру в библиотеке."));
@@ -1099,6 +1100,17 @@ void buildIllidia(QVBoxLayout* layout, QWidget* owner)
                 .arg(path),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
         if (answer != QMessageBox::Yes) return;
+
+        const ReaperPolicyDecision authorization = policy
+            ? policy->authorizeSessionAction(QStringLiteral("games"),
+                                             QStringLiteral("launch-local-game"), true)
+            : ReaperPolicyDecision{};
+        if (!authorization.available || !authorization.allowed) {
+            setStatus(status, authorization.message.isEmpty()
+                ? QStringLiteral("Reaper policy is unavailable; game launch is denied.")
+                : authorization.message);
+            return;
+        }
 
         auto* process = new QProcess(owner);
         process->setProgram(path);
@@ -1310,7 +1322,8 @@ bool supports(const QString& applicationId)
     return ids.contains(applicationId);
 }
 
-void build(const QString& applicationId, QVBoxLayout* layout, QWidget* owner)
+void build(const QString& applicationId, QVBoxLayout* layout, QWidget* owner,
+           ReaperPolicyBridge* policy)
 {
     if (!layout || !owner || !supports(applicationId)) return;
     if (applicationId == QStringLiteral("cockos")) buildCockos(layout, owner);
@@ -1318,7 +1331,7 @@ void build(const QString& applicationId, QVBoxLayout* layout, QWidget* owner)
     else if (applicationId == QStringLiteral("kabon")) buildKabon(layout, owner);
     else if (applicationId == QStringLiteral("gloverty")) buildGloverty(layout, owner);
     else if (applicationId == QStringLiteral("po")) buildPo(layout, owner);
-    else if (applicationId == QStringLiteral("illidia")) buildIllidia(layout, owner);
+    else if (applicationId == QStringLiteral("illidia")) buildIllidia(layout, owner, policy);
     else if (applicationId == QStringLiteral("unify")) buildUnify(layout, owner);
 }
 
