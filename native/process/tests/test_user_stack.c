@@ -1,4 +1,5 @@
 #include "dak/process/user_stack.h"
+#include "dak/process/elf64_loader.h"
 
 #include <stdio.h>
 #include <string.h>
