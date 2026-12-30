@@ -94,3 +94,28 @@ The local JSON library is stored at:
 The library stores paths, argument vectors, file hashes, approval state and the last launch result. Removing a record never deletes the executable or its compatibility prefix. Writes use a temporary file, fsync and atomic replace.
 
 The current launcher is a host-side user-space process starter, not a privileged DAK process broker. Native Mora window integration, authenticated DAK IPC, kernel-enforced game sandboxing, store-account integration, cloud saves and game compatibility ratings remain separate work and are not claimed here.
+## Stage Omega — IGG1 compatibility graph (alpha)
+
+Illidia can compile a bounded PE/ELF metadata graph into the binary IGG1 format and verify the graph before any launch decision. The graph uses a BLAKE3-256 digest over its body, typed nodes, a UTF-8 string table, dependency edges and an embedded RPR pact. Dependency edges are checked for dangling references, duplicates and cycles.
+
+Install the optional digest provider:
+
+~~~sh
+python -m pip install -e ".[illidia-fabric]"
+~~~
+
+Compile a graph from an executable and an explicit RPR sidecar:
+
+~~~sh
+dak illidia compile-graph /path/to/game.exe \
+  --output /path/to/game.igg \
+  --pact apps/potreby/illidia-compatibility-pact.rpr
+
+dak illidia inspect-graph /path/to/game.igg
+~~~
+
+The first implementation is intentionally bounded. It reads PE/ELF headers and file identity; it does not yet parse PE import/export tables, extract game assets, infer a complete L0 intent graph, resolve symbols/thunks, or verify target libraries. PE graphs identify DuckBridge as a plan-only provider and an external Windows sysroot; ELF graphs identify a host-provided ABI dependency. The mandatory sandbox and RPR pact gates are recorded in the graph.
+
+**Verification is not execution or trust.** IGG1 graphs are currently unsigned. The RPR sidecar is embedded and UTF-8 checked, not executed by Reaper or enforced by a kernel verifier. Graph inspection does not run the executable, start a compatibility provider, probe runtime behavior, create namespaces/cgroups, inject eBPF, or authorize process launch. Its result explicitly reports `launch_eligible=false`.
+
+The remaining Stage Omega components—Ed25519 signing, authenticated DAK Compatibility Broker, mandatory session sandbox, provider loader/negotiation, instrumented probe, runtime monitoring/eBPF thorns, adaptive thunk dispatch and Mora session IPC—remain **not integrated**. The existing explicit user-space launcher and SHA-256 review path remain unchanged.
