@@ -862,7 +862,9 @@ void DesktopWindow::rebuildGrid()
     }
 
     const QString query = search_->text().trimmed().toCaseFolded();
-    const QString selectedCategory = category_->currentData().toString();
+    QString selectedCategory = category_->currentText();
+    if (selectedCategory == QStringLiteral("Все приложения"))
+        selectedCategory.clear();
     int visible = 0;
     for (const ApplicationInfo &entry : catalog_.desktopApplications()) {
         if (!selectedCategory.isEmpty() && entry.category != selectedCategory) continue;
@@ -968,8 +970,10 @@ void DesktopWindow::showLauncher(const QString &initialQuery)
     search->setText(initialQuery);
     auto *category = new QComboBox(dialog);
     category->addItem(QStringLiteral("Все категории"), QString());
-    for (int i = 1; i < category_->count(); ++i)
-        category->addItem(category_->itemText(i), category_->itemData(i));
+    for (int i = 1; i < category_->count(); ++i) {
+        const QString label = category_->itemText(i);
+        category->addItem(label, label);
+    }
     auto *scroll = new QScrollArea(dialog);
     scroll->setWidgetResizable(true);
     auto *host = new QWidget(scroll);
