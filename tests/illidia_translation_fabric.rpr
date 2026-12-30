@@ -113,7 +113,6 @@ assert(
     "compatibility broker status cannot be inferred from a policy declaration"
 )
 
-print("Illidia Stage Omega Reaper contracts passed.")
 make sandbox := fabric["sandbox_profile"]()
 assert(fabric["sandbox_profile_valid"](sandbox), "filesystem, network, device and IPC sandbox policy is structurally valid")
 assert(
@@ -193,3 +192,27 @@ assert(
     fabric["stage_status"]("reaper-pact-evaluation") == "not-integrated",
     "embedding an RPR file is not the same as executing it"
 )
+assert(size(fabric["architecture_shift_matrix"]()) == 4, "all four architecture evolution transitions are captured")
+assert(size(fabric["binary_analysis_pipeline"]()) == 7, "PE/ELF analysis, intent extraction, DAG, sidecar and signing stages are explicit")
+assert(size(fabric["igg_verification_pipeline"]()) == 7, "IGG integrity, signature, kind, DAG, raw-IO and host-intent gates are explicit")
+assert(size(fabric["materialize_session_example"]()) == 12, "the complete broker request and response contract is represented")
+assert(size(fabric["session_effect_gate"]()) == 6, "filesystem, network, devices, IPC and native sandbox requirements are represented")
+assert(size(fabric["adaptive_provider_inputs"]()) == 6, "GPU, thermal, crash fallback and opt-in telemetry inputs are explicit")
+assert(
+    fabric["adaptive_provider_decision"](false, ["CUDA"], "throttled", "crash", true)[0] == "unavailable",
+    "adaptive provider decisions stay disabled before resolver integration"
+)
+assert(size(fabric["provider_negotiation_pipeline"]()) == 6, "provider manifests, scoring, selection, caching and force override are represented")
+assert(size(fabric["legacy_compatibility_model"]()) == 9, "v1 conversion, legacy execution, SHA approval and 90/365-day policy are represented")
+assert(size(fabric["probe_stage_policy"]()) == 6, "static, five-second probe and runtime verifier stages remain distinct")
+assert(size(fabric["engine_reference_integration"]()) == 5, "Potreby is modeled as a native-first reference client")
+assert(size(fabric["build_time_integration_contract"]()) == 6, "CMake and ctest integration stages are explicit but not falsely wired")
+assert(size(fabric["engine_sdk_contract"]()) == 4, "HopeYouRise SDK functions are represented")
+assert(size(fabric["original_contribution_index"]()) == 8, "the eight original architectural contributions are indexed")
+assert(fabric["stage_plan"]()[0][1] == "4 weeks", "Slice alpha retains the four-week estimate")
+assert(fabric["stage_plan"]()[1][1] == "6 weeks", "Slice beta retains the six-week estimate")
+assert(fabric["stage_plan"]()[2][1] == "4 weeks", "Slice gamma retains the four-week estimate")
+assert(fabric["stage_plan"]()[3][1] == "3 weeks", "Slice delta retains the three-week estimate")
+assert(fabric["stage_plan"]()[4][1] == "ongoing", "Slice Omega is an ongoing workstream")
+
+print("Illidia Stage Omega Reaper contracts passed.")
