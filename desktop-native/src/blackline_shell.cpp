@@ -97,10 +97,12 @@ BlacklineShellWindow::BlacklineShellWindow(
         if (clock_ != nullptr) {
             clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd · dd MMM yyyy · HH:mm:ss")));
         }
-        refreshSystemFacts();
-        refreshActivity();
     });
     timer->start(1000);
+
+    auto *pulseTimer = new QTimer(this);
+    connect(pulseTimer, &QTimer::timeout, this, [this] { refreshSystemFacts(); });
+    pulseTimer->start(5000);
     auto *wallpaperTimer = new QTimer(this);
     connect(wallpaperTimer, &QTimer::timeout, this, [this] { refreshDynamicWallpaper(); });
     wallpaperTimer->start(60000);
@@ -237,7 +239,7 @@ void BlacklineShellWindow::buildUi()
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
-        button->setMinimumWidth(76);
+        button->setMinimumWidth(68);
         connect(button, &QPushButton::clicked, this, [this, page = entry.second] { navigateTo(page); });
         dockLayout->addWidget(button);
     }
@@ -247,9 +249,9 @@ void BlacklineShellWindow::buildUi()
     connect(commandButton, &QPushButton::clicked, this, [this] { openCommandPalette(); });
     dockLayout->addWidget(commandButton);
     dockLayout->addStretch(1);
-    status_ = new QLabel(QStringLiteral("LOCAL SHELL · SAFE HOST MODE"), dock);
-    status_->setObjectName(QStringLiteral("statusLabel"));
-    dockLayout->addWidget(status_);
+    pulseButton_ = new MoraPulseButton(dock);
+    connect(pulseButton_, &QPushButton::clicked, this, [this] { navigateTo(4); });
+    dockLayout->addWidget(pulseButton_);
     contentLayout->addWidget(dock);
 
     rootLayout->addWidget(sidebar);
@@ -594,8 +596,7 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && profileSelector_ != nullptr
         && commandPaletteShortcut_ != nullptr
         && profileSelector_->count() > 0
-        && quickPanelButton_ != nullptr
-        && quickPanelButton_->property("quickPanelRole").toBool()
+        && pulseButton_ != nullptr
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr
         && commandEntries_.size() >= 50;
@@ -986,7 +987,4 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     }
     rebuildApplicationCards();
 
-    if (status_ != nullptr) {
-        status_->setText(QStringLiteral("PROFILE · %1 · LOCAL SHELL").arg(QString::fromUtf8(profile->name)));
-    }
 }
