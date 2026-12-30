@@ -58,7 +58,6 @@ private:
     QComboBox *workspaceSelector_ = nullptr;
     QComboBox *categorySelector_ = nullptr;
     QLineEdit *search_ = nullptr;
-    QComboBox *workspaceSelector_ = nullptr;
     QComboBox *category_ = nullptr;
     QGridLayout *grid_ = nullptr;
     QWidget *gridHost_ = nullptr;
@@ -72,6 +71,4 @@ private:
     QLabel *workspaceDescription_ = nullptr;
     QLabel *appCount_ = nullptr;
     QLabel *hostContext_ = nullptr;
-    QLabel *clock_ = nullptr;
-    QLabel *status_ = nullptr;
 };
