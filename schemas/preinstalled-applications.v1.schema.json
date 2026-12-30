@@ -346,7 +346,8 @@
             "po-2",
             "gamecharager",
             "exedotexe",
-            "beelzebub-av"
+            "beelzebub-av",
+            "jora"
           ],
           "properties": {
             "cockos": {
@@ -510,6 +511,14 @@
               "minItems": 1
             },
             "beelzebub-av": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "jora": {
               "type": "array",
               "items": {
                 "type": "string",

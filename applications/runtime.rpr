@@ -1,6 +1,6 @@
 # DAK application registry and admission contracts.
-# This module defines the 45 unique applications found in the current DAK
-# Mora and base-suite catalogs. It validates requests; it does not execute
+# This module defines the 50 unique canonical applications across the DAK base suite,
+# Mora catalogue, product catalogue and specialist app packages. It validates requests; it does not execute
 # host actions, grant kernel privileges or claim that a UI backend exists.
 
 export craft app_catalog() {
@@ -52,22 +52,37 @@ export craft app_catalog() {
         ["provenance", "Proof", "provenance", ["provenance.hash.read", "provenance.hash.compute"], ["read", "inspect", "hash", "verify"], "selected-file-readonly"],
         ["mora-boost", "Mora Boost", "performance-profiles", ["performance.profiles.read", "performance.profiles.write"], ["read", "create", "update", "delete", "preview"], "user-profile-only"],
         ["desktop", "DAK Desktop", "desktop-maintenance", ["desktop.audit.read", "desktop.items.move.request", "startup.entries.manage.request"], ["read", "inspect", "move-selected", "startup-change"], "host-userland"],
-        ["mora-commons", "Mora Commons", "application-catalogue", ["catalog.read", "packages.install.request"], ["read", "search", "review-install"], "catalogue-only"]
+        ["mora-commons", "Mora Commons", "application-catalogue", ["catalog.read", "packages.install.request"], ["read", "search", "review-install"], "catalogue-only"],
+        ["dak.news", "Newspaper and News Feed", "news-feed", ["network.access", "news.sources.read", "news.bookmarks.write"], ["read", "refresh", "bookmark"], "network-opt-in"],
+        ["seamvault", "Seamvault", "sealed-pacts", ["seamvault.pacts.read", "seamvault.pacts.write", "files.read.selected", "files.write.selected"], ["read", "create", "update", "seal", "verify", "export", "import"], "local-sealed-pacts"],
+        ["beelzebub-av", "Beelzebub AV", "security", ["files.read.selected", "security.scan.request", "security.quarantine.request"], ["read", "scan", "inspect", "quarantine-request", "restore-request"], "user-approved-file-quarantine"],
+        ["jora", "Jora", "application-factory", ["packages.read", "packages.create.request", "files.write.selected"], ["read", "create", "validate", "export"], "local-package-workspace"],
+        ["potreby", "Potreby", "fighting-game", ["games.library.read", "games.library.write", "files.read.selected", "game.session.local"], ["read", "inspect", "play-local", "record-replay", "export"], "user-selected-game-data"]
     ]
 }
 
 export craft app_descriptor_valid(app) {
-    when size(app) != 6 { yield false }
-    when app[0] == "" or size(app[0]) > 128 { yield false }
-    when app[1] == "" or size(app[1]) > 128 { yield false }
-    when app[2] == "" or size(app[2]) > 64 { yield false }
-    when app[3] == [] or app[4] == [] or app[5] == "" { yield false }
+    when kind(app) != "list" or size(app) != 6 { yield false }
+    when kind(app[0]) != "text" or app[0] == "" or size(app[0]) > 128 { yield false }
+    when kind(app[1]) != "text" or app[1] == "" or size(app[1]) > 128 { yield false }
+    when kind(app[2]) != "text" or app[2] == "" or size(app[2]) > 64 { yield false }
+    when kind(app[3]) != "list" or size(app[3]) == 0 or size(app[3]) > 32 { yield false }
+    when kind(app[4]) != "list" or size(app[4]) == 0 or size(app[4]) > 32 { yield false }
+    when kind(app[5]) != "text" or app[5] == "" or size(app[5]) > 128 { yield false }
+    each capability in app[3] {
+        when kind(capability) != "text" or capability == "" or size(capability) > 128 { yield false }
+    }
+    each operation in app[4] {
+        when kind(operation) != "text" or operation == "" or size(operation) > 64 { yield false }
+    }
     yield true
 }
 
+export craft app_count() { yield size(app_catalog()) }
+
 export craft catalog_valid() {
     vary catalog := app_catalog()
-    when size(catalog) != 45 { yield false }
+    when size(catalog) != 50 { yield false }
     vary position := 0
     each app in catalog {
         when not app_descriptor_valid(app) { yield false }
@@ -84,10 +99,27 @@ export craft catalog_valid() {
 }
 
 export craft resolve_app_id(app_id) {
+    when app_id == "settings" { yield "dak.settings" }
+    when app_id == "files" { yield "dak.files" }
+    when app_id == "calendar" { yield "dak.calendar" }
+    when app_id == "clock" { yield "dak.clock" }
+    when app_id == "notes" { yield "dak.notes" }
+    when app_id == "tasks" { yield "dak.tasks" }
+    when app_id == "calculator" { yield "dak.calculator" }
+    when app_id == "browser" { yield "dak.browser" }
+    when app_id == "news" { yield "dak.news" }
+    when app_id == "mail" { yield "dak.mail" }
+    when app_id == "contacts" { yield "dak.contacts" }
+    when app_id == "gallery" { yield "dak.gallery" }
+    when app_id == "media" { yield "dak.media" }
+    when app_id == "editor" { yield "dak.editor" }
+    when app_id == "system-tools" { yield "dak.system-tools" }
+    when app_id == "software-center" { yield "dak.software-center" }
     when app_id == "ka-bon" or app_id == "dak.kabon" { yield "kabon" }
     when app_id == "dak.sestem" { yield "sestem" }
     when app_id == "dak.setupup" { yield "setupup" }
     when app_id == "dak.orriganize" { yield "orriganize" }
+    when app_id == "dak.seamvault" { yield "seamvault" }
     when app_id == "dak.abriganza" { yield "abriganza" }
     when app_id == "dak.olaab" { yield "olaab" }
     when app_id == "dak.concrete-thump" { yield "concrete-thump" }
@@ -97,7 +129,25 @@ export craft resolve_app_id(app_id) {
     when app_id == "dak.poi-2" { yield "poi-2" }
     when app_id == "dak.po-2" { yield "po-2" }
     when app_id == "dak.gamecharager" { yield "gamecharager" }
+    when app_id == "dak.beelzebub-av" { yield "beelzebub-av" }
+    when app_id == "dak.jora" { yield "jora" }
     when app_id == "dak.exedotexe" { yield "exedotexe" }
+    when app_id == "dak.potreby" { yield "potreby" }
+    when app_id == "sys-settings" { yield "dak.settings" }
+    when app_id == "pkg-center" { yield "dak.software-center" }
+    when app_id == "web-browser" { yield "dak.browser" }
+    when app_id == "mail-client" { yield "dak.mail" }
+    when app_id == "contacts-dir" { yield "dak.contacts" }
+    when app_id == "file-manager" { yield "dak.files" }
+    when app_id == "quick-notes" { yield "dak.notes" }
+    when app_id == "todo-tasks" { yield "dak.tasks" }
+    when app_id == "os-calendar" { yield "dak.calendar" }
+    when app_id == "clocks-timers" { yield "dak.clock" }
+    when app_id == "os-calc" { yield "dak.calculator" }
+    when app_id == "text-doc-view" { yield "dak.editor" }
+    when app_id == "media-gallery" { yield "dak.gallery" }
+    when app_id == "av-player" { yield "dak.media" }
+    when app_id == "term-sysmon" { yield "dak.system-tools" }
     each app in app_catalog() {
         when app[0] == app_id { yield app_id }
     }
