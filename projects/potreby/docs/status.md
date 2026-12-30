@@ -31,12 +31,20 @@ This document records the v0.5.0 baseline and the current production-contract in
 
 ## Не завершено
 
-- Полные индивидуальные sprite atlases, animation frame sets и authored move presentation для 15 бойцов.
-- Вывод animation clip poses в финальный Qt render loop и production GPU backend.
-- Девять полноценных сцен с art, transitions и playable stage hazards; текущий JSON — каталог данных.
-- Полноценные меню Training/Replay/Story, matchup tuning и соревновательный balance review.
-- Проверенный Mora registrar/launcher и package lifecycle.
-- Gamepad hotplug, focus recovery, accessibility и cross-platform release qualification.
-- Online PvP и rollback.
+- C++20 host adapter now exposes `advanceAndPrepareRenderFrame` and `prepareRenderFrame` to compose authoritative tick input, animation pose, atlas lookup and GPU-ready packet buffers.
+- A buffer-capacity shortfall returns the current pose/player state. The host may grow buffers outside the frame loop and retry packet preparation without advancing combat ticks twice.
+- Hitstop is represented by a zero visual time scale; the authoritative Reaper combat simulation and hitbox timing remain separate.
+- Premultiplied translucent sprites sort far-to-near per authored layer and keep stable source order at equal depth. Texture-set changes cannot reorder transparent sprites.
+- Tests cover the composition path, buffer retry, resolved frame asset, hitstop and equal-depth transparent texture-set conflicts.
+- The packaged X11 renderer, GPU resource backend, full fighter art sheets, visual regression and GPU performance qualification remain separate gates. CI is required before this increment is marked verified.
 
-Ни один из этих пунктов не следует считать готовым до появления реализации и проверок.
+## Tactical Cell Combat v2 — source increment
+
+- Added an eight-cell C17 tactical director and matching Reaper policy companion.
+- The director builds a deterministic 5–15 second schedule per cell, emits fifteen integer-timed beats per cell, resolves circular neighbour patterns and submits ordinary input masks through the existing Potreby input API.
+- Added deterministic jump input/vertical physics. Jump height is included in world hitbox/hurtbox geometry, render transform, snapshots, interpolation and state digest.
+- Extended replay input validation for the Jump bit and mapped W / Up to Jump in the desktop host.
+- Added C17 tactical-cell and jump/replay regression test sources.
+- Added Qt desktop menu entries for Tactical vs CPU and Tactical Local Versus, a keyboard/mouse eight-cell plan editor, seeded CPU plan generation, per-round tactical director integration, replay input capture and a live cell/beat HUD.
+- **Verification status:** code and tests are committed on a feature branch; the full DAK build, CTest, Reaper runtime tests and packaged renderer smoke tests have not yet been confirmed. Do not mark them passed before CI/runtime evidence exists.
+- Full design contract: docs/TACTICAL_CELL_COMBAT_V2_RU.md.

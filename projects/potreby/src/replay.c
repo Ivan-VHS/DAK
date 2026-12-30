@@ -3,7 +3,7 @@
 #include <string.h>
 
 static const uint8_t replay_magic_bytes[8] = {'P', 'O', 'T', 'R', 'P', 'L', 'Y', '1'};
-#define POTREBY_REPLAY_BUTTON_MASK UINT16_C(63)
+#define POTREBY_REPLAY_BUTTON_MASK UINT16_C(127)
 
 static int match_compatible(const PotrebyReplay *replay, const PotrebyMatch *match) {
     return replay != NULL && match != NULL && match->magic == POTREBY_MATCH_MAGIC &&
