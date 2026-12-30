@@ -275,10 +275,16 @@ bool ApplicationCatalog::addBuiltIns(const QJsonObject &mora, const QJsonObject 
         if (app.id.isEmpty() || app.name.isEmpty() || seen.contains(app.id)) continue;
         seen.insert(app.id);
         const QJsonObject spec = specs.value(app.id);
-        app.category = categoryFor(spec.value(QStringLiteral("domain")).toString());
+        const QString declaredCategory = entry.value(QStringLiteral("category")).toString().trimmed();
+        app.category = declaredCategory.isEmpty()
+            ? categoryFor(spec.value(QStringLiteral("domain")).toString())
+            : declaredCategory.left(1).toUpper() + declaredCategory.mid(1);
         const QJsonArray boundaries = spec.value(QStringLiteral("boundaries")).toArray();
         if (!boundaries.isEmpty()) app.description = boundaries.first().toString();
-        if (app.description.isEmpty()) app.description = QStringLiteral("Historical DuckOS app identity. Native feature port is tracked separately.");
+        if (app.description.isEmpty())
+            app.description = entry.value(QStringLiteral("description")).toString().trimmed();
+        if (app.description.isEmpty())
+            app.description = QStringLiteral("Historical DuckOS app identity. Native feature port is tracked separately.");
         app.nativeAction = nativeActionFor(app.id);
         app.state = app.nativeAction.isEmpty() ? QStringLiteral("not-ported") : QStringLiteral("native");
         app.launchable = !app.nativeAction.isEmpty();
