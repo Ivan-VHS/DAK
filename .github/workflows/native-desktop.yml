@@ -117,6 +117,9 @@ jobs:
           python -m unittest discover -s tests -v
           Pop-Location
 
+      - name: Verify DAK Browser Live image contract
+        run: python3 tests/test_dak_browser_live_contract.py
+
       - name: Build Reaper native C17 CLI
         shell: pwsh
         run: |
