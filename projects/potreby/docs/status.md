@@ -1,31 +1,49 @@
-# Potreby integration status
+# Potreby — статус интеграции 0.7.0
 
-**Roster:** 15 selectable fighters. **Match:** two active fighter slots. **Stage metadata:** nine arena records. **Network:** offline-only.
+## Собранные игровые режимы
 
-## Included in the unified build
+- **Браузерный матч:** 15 выбираемых бойцов, 15 индивидуальных SVG-анимационных атласов, 64 кадра на бойца и семь клипов: idle, walk, punch, kick, guard, hit reaction и signature special.
+- **Боевой каталог:** 40 техник; все 15 бойцов наследуют полный набор с индивидуальными значениями mastery. Архив техник встроен в игровой интерфейс.
+- **Браузерные арены:** девять разных арен, режим игрок против CPU, локальный матч на двух игроков, раунды, hit/block resolution, hitboxes/hurtboxes, meter, специальные атаки, пауза, перезапуск и touch controls.
+- **Нативная сборка:** C++20/X11 host, 15 выбираемых бойцов и 15 дополнительных архивных концептов, 22 арены, Arcade/Story, Local Versus, Training и Fighter Gallery. Тактический матч состоит из восьми ячеек Attack / Maneuver / Mobile Guard.
+- **DAK/Mora:** карточка Potreby открывает реальный браузерный игровой экран внутри окна Mora; прежняя информационная заглушка заменена игровой страницей.
+- **Пакетирование:** CMake устанавливает нативный бинарник и портретные/анимационные данные; офлайн-ресурсы браузерного режима перечислены в service worker.
 
-- C17 deterministic combat runtime at 60 Hz: input, collision geometry, attack/guard resolution, damage/stun, round progression and state digest.
-- Local CPU Duelist and local two-player keyboard mode.
-- 15-fighter selection; one match still has two active fighters.
-- HopeYouRise world projection, fixed-step interface, world hash, broad-phase diagnostics and ARGB8888 software renderer.
-- Replay record/playback API with ordered events, step digest and CRC32.
-- Procedural round director and Reaper policies for actions, moves, animation markers and local replay sequencing.
-- Machine-readable art bible for 15 canonical fighter IDs and 64 vector source frames per fighter (960 total).
-- GDD compatibility C17 library now participates in parent CMake, tests and package graph.
-- With POTREBY_BUILD_NATIVE=ON the package contains bin/potreby.
+## Единые продуктовые правила
 
-## Asset readiness
+- Основной выбираемый ростер: 15 ID из `data/fighters.v1.json`.
+- Дополнительные 15 персонажей сохранены как архивный резерв и не выбираются в обычном матче.
+- В браузерном режиме доступны девять арен; нативная Story-кампания включает 22 арены.
+- Размер матча — два бойца; каталог из 40 техник общий для 15 основных персонажей.
+- Аудиомодули не включены. Сетевой PvP и rollback netcode не заявлены.
 
-- 15 SVG source atlases: source_atlas_committed; all remain not_consumed_by_qt_host.
-- 15 palette profiles: concept_profile_only.
-- 960 vector frames are committed in SVG source atlases; live renderer import and screenshot QA remain open.
-- Voice-bank event playback is present; no full soundtrack/audio-production suite.
-- Nine arena records do not equal nine fully rendered interactive stages.
+## Граница игровых движков
 
-## Verification contract
+Сейчас продукт объединяет два запускаемых игровых интерфейса, но ещё не одну общую authoritative simulation:
 
-CI is configured to build the Qt host and run its offscreen --self-test, compile the combat/HYR/GDD libraries, run Python presentation validation and execute the Reaper gameplay tests. Do not mark the branch verified until its GitHub Actions run is green.
+1. Browser host исполняет собственный JavaScript combat loop 60 Hz и использует SVG-анимации.
+2. Native C++20/X11 host исполняет тактический восьмиячеечный матч с расширенной 22-аренной кампанией.
+3. C17/Reaper combat core и DAK animation bridge существуют как отдельные инженерные слои. Их versioned adapter ещё не подключён к обоим игровым циклам, поэтому frame data, replay state и combat authority нельзя считать синхронизированными между хостами.
 
-## Open release gates
+Нативный X11 renderer пока не проигрывает 64-кадровые SVG-атласы. Для полноразмерной графики он использует текущий нативный fallback; browser host уже отображает индивидуальные анимационные листы.
 
-SVG-to-runtime atlas import, live animation selection and screenshot QA; stage selection and hazards; expanded jump/throw/parry/cancel/combo move coverage and balance review; replay file UX; controller hotplug; cross-platform Qt deployment; audio endpoint qualification; Duck shell registration and atomic updates; target-hardware sanitizer/soak/frametime qualification. Online rollback/netcode is outside the current offline scope.
+## Проверки
+
+В репозитории добавлены контракты для:
+- JSON-схем ростера, атласов и каталога техник;
+- 15×40 inheritance и двух игровых слотов;
+- структуры 64-кадровых SVG-клипов;
+- browser match loop, collision boxes, CPU, round flow и touch controls;
+- нативного CLI, self-test, asset audit и CMake package.
+
+**Статус запуска тестов:** результаты будут считаться подтверждёнными только после выполнения CI для этого интеграционного commit. Само наличие workflow или тестового файла не означает PASS.
+
+## Оставшиеся релизные ворота
+
+- Один общий authoritative combat core для browser/native hosts.
+- Подключение SVG-анимаций к нативному renderer и визуальные screenshot-regression tests.
+- Проверка чистой нативной сборки/установки на целевой Linux/X11 платформе.
+- Балансировка 40 техник, CPU и 22-аренной Story-кампании на реальных игровых сессиях.
+- Проверка сохранений и воспроизводимых replay между сборками.
+
+Сетевой PvP, Windows/macOS host и финальная нативная анимационная графика не считаются готовыми.

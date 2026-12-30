@@ -2,7 +2,7 @@ name: Potreby C17 combat core
 
 on:
   push:
-    branches: [main, "feat/**", "release/**"]
+    branches: [main, "feat/**", "fix/**"]
     paths:
       - "CMakeLists.txt"
       - "projects/potreby/**"

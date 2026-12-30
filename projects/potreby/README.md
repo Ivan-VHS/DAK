@@ -1,19 +1,25 @@
-# Potreby — deterministic combat module
+# Potreby — deterministic fighting game for DAK
 
-Potreby is a DAK-owned offline fighting game with a **15-fighter selectable roster** and exactly two active match slots. Canonical source location: `projects/potreby/`. See [UNIFIED_GAME_BUILD_RU.md](docs/UNIFIED_GAME_BUILD_RU.md) for the integration map and release gates.
+Potreby is an offline fighting game for DAK. The current combat module has a **13-fighter selectable roster** and two simultaneous match slots. Canonical source location: `projects/potreby/`.
 
-## Implemented in this increment
+## Implemented
 
 - C17 fixed-step 60 Hz combat runtime linked to the DAK Game Engine.
 - Bounded input buffer, deterministic state transitions, hit/hurt/push geometry, hit/block handling and round adjudication.
 - Seeded PCG32 random stream included in the deterministic state digest.
-- Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
-- Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
-- Strict fighter/asset/host manifests and Reaper input/replay policy.
-- CMake install rules and a `.pak` + SHA-256 package target. With `POTREBY_BUILD_NATIVE=ON`, the package contains the Qt executable at `bin/potreby` and the separately tested GDD compatibility library.
-- **Deterministic procedural round director v1:** seeded Park–Miller selection, 3–8 beat phrases on an eight-slot rhythm grid, five authored action categories, contextual integer weights, anti-repeat history, eight mood tags, syncopated/rubato timing, transition/momentum metadata and AI-only playback into the existing input queue with per-beat revalidation.
+- Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only.
+- Caller-owned `.rpl` recording and playback with ordered input events, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
+- Reaper input/replay policies and strict fighter, asset and host manifests.
+- CMake install rules and a `.pak` package target with SHA-256 output.
+- Deterministic procedural round director v1 with seeded selection, bounded phrases, authored action categories, contextual weights, anti-repeat history and AI-only playback into the existing input queue.
 
 The director never overrides human input and never decides collision, hit confirmation, hitboxes, damage or recovery. See [Procedural Rounds v1](docs/PROCEDURAL_ROUNDS_V1.md) and the [versioned profile](data/procedural-rounds.v1.json).
+
+## Offline Reaper policy
+
+`policy/offline_profile.rpr` and `policy/offline_profile_tests.rpr` verify the offline game profile: Arcade, Local Versus, Training and Replay; exactly two fighter slots; fixed 60 Hz simulation; no remote participants or network dependency. Reaper remains the admission and policy-validation layer; the C17 combat runtime is the sole authority for simulation and hit confirmation.
+
+The workflow checks both files in Reaper's static checker and runs the policy tests in both the interpreter and VM. See `docs/OFFLINE_RPR_CONTRACT_V1.md`.
 
 ## Build and test
 
@@ -21,7 +27,6 @@ The director never overrides human input and never decides collision, hit confir
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
 cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby-package --parallel
 ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat|dak-potreby-round-director"
-python -m unittest tests.test_potreby_roster tests.test_potreby_runtime_contract tests.test_potreby_sprite_assets -v
 ```
 
 Reaper policy checks and runtime parity:
@@ -37,54 +42,31 @@ PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/round_direct
 PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/round_director_policy_tests.rpr
 ```
 
-## Runtime authority and roster parity
+## Roster and visual assets
 
-The C17 library is the sole authority for movement, hit confirmation, damage, stun, rounds and replay state. HopeYouRise supplies the fixed-step/presentation bridge; it does not decide hits or apply damage. Reaper `.rpr` files validate input, replay and procedural-director contracts; they are not a second combat engine.
+The active canonical roster is Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leya, Marta, Nika, Boris, Max and Shcherbaty. `POTREBY_ROSTER_COUNT` is 13; `POTREBY_FIGHTER_COUNT` remains 2 because one match contains two fighters.
 
-The Reaper input policy accepts the same 15 stable IDs as `data/fighters.v1.json`. Replay recording and decoding resolve fighter IDs through the native canonical roster lookup, so every selectable fighter can be recorded and played back. CI checks ID parity across the JSON manifest, compiled C registry and Reaper policy.
+The asset manifest declares the 13 logical sprite keys, 2–4 px atlas-padding, feet-center pivot and 16–32-color palette constraints. The retained fighter references are preview material only; production sprite atlases and animation frames are not yet bundled. Collision proxies are transparent and must never be presented as character artwork. Flat rectangles, primitive stand-ins and placeholder bodies are not acceptable production assets.
+
+Potreby does not include audio playback, voice profiles or Qt Multimedia dependencies. Audio production remains isolated in VentuSample.
 
 ## Replay contract
 
-The recorder uses caller-provided fixed-capacity storage. The host calls `potreby_replay_record_input()` after every accepted input sample, `potreby_replay_record_step()` after every successful host step (including hitstop), and `potreby_replay_record_round_transition()` immediately after a successful round transition. Playback replays the exact ordered input events and checks the deterministic digest after each step. The `.rpl` file is versioned, little-endian and CRC32 checked. CRC32 detects accidental corruption; it is not an authenticity mechanism. The match digest is regression evidence, not an anti-cheat signature.
+The recorder uses caller-provided fixed-capacity storage. The host calls `potreby_replay_record_input()` after each accepted input sample, `potreby_replay_record_step()` after each successful host step (including hitstop), and `potreby_replay_record_round_transition()` after a successful round transition. Playback replays the exact ordered input events and checks the deterministic digest after each step. The `.rpl` file is versioned, little-endian and CRC32 checked. CRC32 detects accidental corruption; it is not an authenticity mechanism. The match digest is regression evidence, not an anti-cheat signature.
 
 The procedural director exposes a stable plan digest, but the `.rpl` v1 event format has not yet been extended with director-decision events. Hosts must not describe those events as recorded until that format extension is implemented.
 
-## Assets and DAK integration
+## Native HopeYouRise host
 
-The asset manifest now contains 15 unique transparent pixel-art SVG atlases with **64 frames per fighter (4× the previous 16)**, for 960 frames total. Each 8×8 atlas contains seven clips: idle (8), walk (8), punch (12), kick (12), guard (8), hit reaction (8) and signature special (8). Per-fighter clip timing, movement/strike/guard style, palette and feet-centre pivot are registered in `assets/assets.v1.json`. Gameplay hitboxes remain independent. The SVGs and browser preview are ready as source assets; native host playback and frame-data visual regression remain integration gates.
+Potreby uses HopeYouRise as a native C17 game-engine stack: fixed-step clock, generation-checked entity world, Q16.16 transforms, layer-masked AABB broad phase, canonical world hash, software renderer, sprite-atlas renderer and deterministic animation clip/event player.
 
-The six-recording Chiptune Voice Pack v2 contains 159 one-shots across all 15 roster slots. The Qt host loads each fighter's WAV directory and randomly alternates clips without repeating the immediately previous take. Voice playback remains presentation-only: it never changes combat state, frame timing, PRNG state, or replay digests. Import the pack with `python projects/potreby/tools/import_chiptune_voice_pack.py --pack /path/to/Potreby_GameReady_16bit_Voices_v2.zip`. The importer validates PCM format and maps C01–C15 to canonical fighter IDs. See [Roster and Audio v2](docs/ROSTER_AUDIO_V1.md) and `data/fighters.v1.json`.
+The separate `dak_potreby_hyr_engine` library synchronizes the two authoritative fighters into a HYR world for presentation and diagnostics. Potreby remains the sole owner of combat simulation and hit confirmation; HYR AABB pairs never confirm hits or apply damage.
 
-The asset manifest now points to 15 committed SVG source atlases: one per canonical fighter, each 512×512 with an 8×8 grid of 64×64 frames. They are packaged as source art; the live Qt host still does not consume them, and the manifest marks `renderer_status` as `not_consumed_by_qt_host`.
+The Qt 6 host uses Widgets only, advances the combat runtime through the HYR tick budget and displays the stage in a native window. Press **C** to switch player two between a local human and the HopeYouRise Duelist CPU. The game remains fully offline.
 
-The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
+The active native roster contains 13 retained fighters and starts its default match with Kurt and Vita. The two retired fighter definitions, dedicated SVG resources and special rendering path have been removed. Production-quality animation sheets for the retained roster are not yet bundled; concept strips are preview material only and are not treated as runtime art.
 
-## Remaining release gates
-
-- SVG-to-runtime atlas import, clip selection in the Qt render loop, palette/LUT qualification and screenshot regression.
-- Host animation/camera consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
-- Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
-- Actual DAK shell registrar and playable window host consuming the manifest.
-- Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
-- Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
-- Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.
-- Matchup and frame-data review of provisional v1 values.
-
-## Playable browser host preview
-
-A playable browser-host prototype is available at `apps/potreby/preview/playable-arena.html`. It reads the canonical fifteen-fighter roster, all fifteen 64-frame SVG atlases and the nine-arena list. The current host provides CPU and local-versus matches, a fixed 60 Hz JavaScript loop, round timer, three attack classes, guard, combo/meter feedback, hitstop, round transitions, pause/restart and debug overlays.
-
-Start a repository-root static server with `python3 -m http.server 8000` and open `/apps/potreby/preview/playable-arena.html`.
-
-This is a playable presentation prototype, not the native DAK runtime and not yet frame-data-parity qualified against `dak_potreby_combat`. The browser loop is currently separate JavaScript. The native C17 simulation remains authoritative; a shared WebAssembly/native host adapter, runtime sprite dispatch, arena rendering in the native host, golden gameplay screenshots and browser/native deterministic parity remain release gates.
-
-## Technique runtime and fighter-specific frame data
-
-The sprite-atlas renderer and clip/event API are present in HopeYouRise. Fifteen SVG source atlases are now packaged, but Qt-host SVG loading and sprite selection are not yet connected. No native GPU backend is claimed.
-
-The browser match reads startup/active/recovery frames, damage, hitstun, blockstun, hitstop, chip percentage, pushback and hitbox source geometry from the selected fighter's own `moves` array in `data/fighters.v1.json`. This unifies authored move data between the prototype and project catalogues. The JavaScript tick remains separate from the C17 deterministic core, so actual simulation parity still requires a shared WebAssembly/native adapter and snapshot comparison tests.
-
-### Fighter selection and combat feedback
+To build the native host, install a C++17 compiler and Qt 6 Widgets development modules (for example `qt6-base-dev` on Ubuntu 24.04), then run from the DAK repository root:
 
 ```sh
 cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
@@ -92,7 +74,13 @@ cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_te
 ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
 ```
 
+## Remaining release gates
 
-## Visual contract
-
-The 15-fighter art bible is machine-readable in `data/fighter-presentation.v1.json`. All 15 source atlases are committed (64 frames each, 960 total), but their live-renderer status remains `not_consumed_by_qt_host`; palette references remain `concept_profile_only`. Reaper policy packs do not implement a second combat world.
+- Production sprite art for all 13 retained fighters, authored frame data, atlas packing, LUT palettes and visual regression.
+- Host animation/camera consumption of procedural mood, rhythm and transition metadata, with screenshot regression.
+- Production authored Hand/Leg/Guard/Footwork/Breath catalogues per fighter and the final AI decision policy.
+- Actual DAK shell registrar and playable window host consuming the app manifest.
+- Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
+- Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
+- Controller hotplug, resolution/focus transitions and package update/rollback integration tests.
+- Matchup and frame-data review of provisional v1 values.

@@ -17,10 +17,18 @@
     "scheduling"
   ],
   "properties": {
-    "schema": {"const": "dak.game-module-manifest.v1"},
-    "version": {"const": 1},
-    "app_id": {"const": "org.ivanhvs.potreby"},
-    "display_name": {"const": "Potreby"},
+    "schema": {
+      "const": "duck.game-module-manifest.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "app_id": {
+      "const": "org.ivanhvs.potreby"
+    },
+    "display_name": {
+      "const": "Potreby"
+    },
     "module": {
       "type": "object",
       "additionalProperties": false,
@@ -67,8 +75,7 @@
       "items": {
         "enum": [
           "controller.input",
-          "render.snapshot",
-          "audio.events"
+          "render.snapshot"
         ]
       }
     },

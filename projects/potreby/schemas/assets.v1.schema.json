@@ -10,10 +10,7 @@
     "grid",
     "roster_order",
     "sprites",
-    "voice_bank",
-    "voice_profiles",
-    "palettes",
-    "presentation_profile"
+    "palettes"
   ],
   "properties": {
     "schema": {
@@ -38,71 +35,65 @@
           "const": "px"
         },
         "atlas_padding_min_px": {
-          "const": 0
+          "const": 2
         },
         "atlas_padding_max_px": {
-          "const": 0
+          "const": 4
         },
         "pivot": {
           "const": "feet_center"
         },
         "palette_colors_min": {
-          "const": 7
+          "const": 16
         },
         "palette_colors_max": {
-          "const": 10
+          "const": 32
         }
       }
     },
     "roster_order": {
-      "const": [
-        "ivan",
-        "mora",
-        "kurt",
-        "vita",
-        "r01",
-        "blop",
-        "shadow",
-        "skech",
-        "vera",
-        "leya",
-        "marta",
-        "nika",
-        "boris",
-        "max",
-        "shcherbaty"
-      ]
+      "type": "array",
+      "minItems": 13,
+      "maxItems": 13,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "kurt",
+          "vita",
+          "r01",
+          "blop",
+          "shadow",
+          "skech",
+          "vera",
+          "leya",
+          "marta",
+          "nika",
+          "boris",
+          "max",
+          "shcherbaty"
+        ]
+      }
     },
     "sprites": {
       "type": "array",
-      "minItems": 15,
-      "maxItems": 15,
+      "minItems": 13,
+      "maxItems": 13,
+      "uniqueItems": true,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "key",
           "fighter_id",
-          "source",
-          "format",
-          "frame_width_px",
-          "frame_height_px",
-          "columns",
-          "rows",
-          "frame_count",
-          "pivot",
-          "status",
-          "renderer_status"
+          "status"
         ],
         "properties": {
           "key": {
             "type": "string",
-            "pattern": "^potreby[.](ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)[.]body$"
+            "pattern": "^potreby\\.(kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)\\.body$"
           },
           "fighter_id": {
             "enum": [
-              "ivan",
-              "mora",
               "kurt",
               "vita",
               "r01",
@@ -118,162 +109,18 @@
               "shcherbaty"
             ]
           },
-          "source": {
-            "type": "string",
-            "pattern": "^assets/fighters/(ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)[.]svg$"
-          },
-          "format": {
-            "const": "svg"
-          },
-          "frame_width_px": {
-            "const": 64
-          },
-          "frame_height_px": {
-            "const": 64
-          },
-          "columns": {
-            "const": 8
-          },
-          "rows": {
-            "const": 8
-          },
-          "frame_count": {
-            "const": 64
-          },
-          "pivot": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "x",
-              "y"
-            ],
-            "properties": {
-              "x": {
-                "const": 32
-              },
-              "y": {
-                "const": 57
-              }
-            }
-          },
-          "status": {
-            "const": "source_atlas_committed"
-          },
-          "renderer_status": {
-            "const": "not_consumed_by_qt_host"
-          }
-        }
-      }
-    },
-    "voice_bank": {
-      "const": "audio/voice-bank.v1.json"
-    },
-    "voice_profiles": {
-      "type": "array",
-      "minItems": 15,
-      "maxItems": 15,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "fighter_id",
-          "key",
-          "status",
-          "events"
-        ],
-        "properties": {
-          "fighter_id": {
-            "enum": [
-              "ivan",
-              "mora",
-              "kurt",
-              "vita",
-              "r01",
-              "blop",
-              "shadow",
-              "skech",
-              "vera",
-              "leya",
-              "marta",
-              "nika",
-              "boris",
-              "max",
-              "shcherbaty"
-            ]
-          },
-          "key": {
-            "type": "string",
-            "pattern": "^potreby[.]audio[.](ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)$"
-          },
           "status": {
             "enum": [
-              "bundled",
-              "pending"
+              "awaiting_source_art",
+              "ready"
             ]
-          },
-          "events": {
-            "type": "array",
-            "uniqueItems": true,
-            "items": {
-              "enum": [
-                "attack_active",
-                "hitstun",
-                "blockstun",
-                "ko"
-              ]
-            }
           }
         }
       }
     },
     "palettes": {
       "type": "array",
-      "minItems": 15,
-      "maxItems": 15,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "fighter_id",
-          "palette_id",
-          "source",
-          "status"
-        ],
-        "properties": {
-          "fighter_id": {
-            "enum": [
-              "ivan",
-              "mora",
-              "kurt",
-              "vita",
-              "r01",
-              "blop",
-              "shadow",
-              "skech",
-              "vera",
-              "leya",
-              "marta",
-              "nika",
-              "boris",
-              "max",
-              "shcherbaty"
-            ]
-          },
-          "palette_id": {
-            "type": "string",
-            "pattern": "^potreby[.]palette[.](ivan|mora|kurt|vita|r01|blop|shadow|skech|vera|leya|marta|nika|boris|max|shcherbaty)$"
-          },
-          "source": {
-            "const": "data/fighter-presentation.v1.json"
-          },
-          "status": {
-            "const": "concept_profile_only"
-          }
-        }
-      }
-    },
-    "presentation_profile": {
-      "const": "data/fighter-presentation.v1.json"
+      "maxItems": 32
     }
   }
 }

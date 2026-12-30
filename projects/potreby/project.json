@@ -1,6 +1,6 @@
 {
   "schema": "potreby.project.v1",
-  "version": "0.5.0",
+  "version": "0.7.0",
   "id": "potreby",
   "name": "Potreby",
   "product": "DAK",
@@ -9,95 +9,101 @@
   "project_root": "projects/potreby",
   "source_of_truth": {
     "fighter_roster": "data/fighters.v1.json",
-    "arenas": "data/arenas.v1.json",
-    "reaper_public_api": "reaper/source/potreby.rpr",
-    "reaper_combat_engine": "reaper/source/potreby_engine.rpr",
-    "reaper_game_data": "reaper/source/potreby_data.rpr",
-    "reaper_cpu": "reaper/source/potreby_ai.rpr",
-    "reaper_campaign": "reaper/source/potreby_arcade.rpr",
-    "visual_standard": "docs/visual-standard.md",
-    "implementation_status": "docs/status.md",
-    "combat_arsenal": "data/arsenal.v1.json",
-    "combat_arsenal_schema": "schemas/arsenal.v1.schema.json"
+    "technique_arsenal": "data/arsenal.v1.json",
+    "browser_assets": "assets/assets.v1.json",
+    "base_arenas": "data/arenas.v1.json",
+    "arena_campaign": "data/arena-campaign.v1.json",
+    "final_ray_zone": "data/final-ray-zone.v1.json",
+    "implementation_status": "docs/status.md"
   },
-  "roster": [
+  "playable_roster": [
     "ivan",
     "mora"
   ],
+  "reserve_archive": [
+    "kairo",
+    "suri",
+    "riff",
+    "brakka",
+    "masterro",
+    "vesper",
+    "riot",
+    "quill",
+    "renji",
+    "titan",
+    "zuri",
+    "voss",
+    "pip",
+    "sefu",
+    "raze"
+  ],
+  "selectable_fighter_count": 15,
+  "reserve_fighter_count": 15,
   "stage_count": 22,
-  "canonical_runtime": {
-    "language": "Reaper",
-    "source_extension": ".rpr",
-    "simulation_rate_hz": 60,
-    "network_authority": "deterministic-local-simulation"
+  "hosts": {
+    "browser": {
+      "entrypoint": "apps/potreby/preview/playable-arena.html",
+      "simulation": "independent-JavaScript-60Hz",
+      "selectable_fighters": 15,
+      "arenas": 9,
+      "techniques": 40,
+      "modes": [
+        "one-player-vs-cpu",
+        "local-two-player"
+      ],
+      "offline_cache": "potreby-sw.js"
+    },
+    "native": {
+      "entrypoint": "projects/potreby/unpacked-source-v0.5.0/source/main.cpp",
+      "language": "C++20",
+      "backend": "X11",
+      "selectable_fighters": 15,
+      "reserve_archive": 15,
+      "arenas": 22,
+      "combat_format": "eight-tactical-cells",
+      "build_target": "potreby"
+    }
   },
-  "host_prototype": {
-    "language": "C++20",
-    "backend": "X11",
-    "mode": "separate 30-fighter eight-cell C++20/X11 local fighting host; not yet authoritative Reaper runtime",
-    "entrypoint": "unpacked-source-v0.5.0/source/main.cpp",
-    "build_target": "potreby",
-    "dependencies": [
-      "X11",
-      "libpng"
-    ],
-    "version": "0.7.0",
-    "integration_status": "standalone playable host; Reaper authority adapter pending"
+  "combat_contract": {
+    "tick_rate_hz": 60,
+    "match_size": 2,
+    "arsenal_techniques": 40,
+    "authority": "host-local; shared authoritative cross-host simulation is not yet connected",
+    "network_authority": "local-only"
   },
-  "content_policy": {
-    "allow_unapproved_roster_entries": false,
-    "allow_workbook_placeholders_as_game_content": false,
-    "allow_audio_production_modules": false,
-    "online_pvp_claimed": false,
-    "final_sprite_assets_claimed": false,
-    "allow_online_pvp": false
+  "integration_boundary": {
+    "reaper_c17_core": "separate deterministic combat implementation; not yet wired as the authoritative simulation for either playable host",
+    "shared_animation_renderer": "browser SVG animation is live; native X11 renderer still uses its own presentation path",
+    "cross_host_parity": "not claimed"
   },
   "artwork": {
-    "portrait_atlas": "unpacked-source-v0.5.0/assets/fighters/fighters_atlas.png",
-    "portrait_index": "unpacked-source-v0.5.0/assets/fighters/fighter-art-index.json",
-    "portrait_count": 14,
-    "tile_size": [
-      64,
-      64
+    "browser_atlases": "assets/fighters/*.svg",
+    "fighter_atlas_count": 15,
+    "frames_per_fighter": 64,
+    "animation_clips": [
+      "idle",
+      "walk",
+      "punch",
+      "kick",
+      "guard",
+      "hit-reaction",
+      "signature-special"
     ],
-    "animation_references": [
-      "ChatGPT Library:/Potreby/Character Art/Animation References/vera-select-sequence.png"
-    ],
-    "portrait_crops_library": "/Potreby/Character Art/Portrait Crops",
-    "procedural_fighter_portraits": [
-      "shcherbaty"
-    ],
-    "playable_fighters": 15,
-    "sprite_atlas_sources": [
-      "Potreby Library: Potreby_Complete_Fighting_Library_v1.zip / Art/Processed-Fighter-Atlases/roster-01-15.png",
-      "Potreby Library: Potreby_Complete_Fighting_Library_v1.zip / Art/Processed-Fighter-Atlases/roster-16-30.png"
-    ],
-    "binary_import_status": "preserved-in-library; not-yet-bundled-in-this-branch",
-    "concept_poster_library": "Постер пиксельного файтинга «Последний луч».png"
+    "native_full_body_atlases": "not bundled; native host uses procedural fallback",
+    "portrait_atlas": "unpacked-source-v0.5.0/assets/fighters/fighters_atlas.png"
+  },
+  "content_policy": {
+    "allow_audio_production_modules": false,
+    "online_pvp_claimed": false,
+    "allow_unapproved_roster_entries": false,
+    "reserve_entries_selectable": false
   },
   "release": {
-    "source_archive": "source-package-v0.5.0.tar.xz",
-    "art_sources": 8,
-    "named_fighters": 15,
-    "arenas": 22,
-    "legacy_art_sources": 1,
-    "derived_portrait_crops": 14,
-    "library_artwork_fighters": 14,
-    "original_additions": 1,
-    "final_ray_zone_stages": 13
-  },
-  "animation_runtime": {
-    "contract": "hope-you-rise.presentation/v1",
-    "owner": "HopeYouRise HYR presentation runtime; Potreby owns fighter content",
-    "api_header": "include/potreby/hyr_engine.h",
-    "native_library": "dak_potreby_hyr_engine",
-    "authoritative_tick_source": "HYR 60 Hz accumulator budget; successful Potreby steps drive animation cursors",
-    "asset_catalog_owner": "Potreby host",
-    "streaming_policy": "bounded host cache; deterministic prefetch hints",
-    "integration_status": "shared C17 runtime and C++20 adapter added; packaged X11 render-loop hookup remains pending"
-  },
-  "base_stage_count": 9,
-  "arena_expansions": [
-    "data/final-ray-zone.v1.json"
-  ]
+    "status": "integration-candidate",
+    "native_arena_count": 22,
+    "browser_arena_count": 9,
+    "primary_roster_count": 15,
+    "reserve_archive_count": 15,
+    "technique_count": 40
+  }
 }

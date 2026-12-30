@@ -23,12 +23,9 @@
 #include <QSaveFile>
 #include <QSet>
 #include <QSettings>
-#include <QSoundEffect>
 #include <QStandardPaths>
 #include <QStringList>
 #include <QTimer>
-#include <QRandomGenerator>
-#include <QStringList>
 #include <QWidget>
 
 #include <algorithm>
@@ -105,15 +102,6 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
-        QString audio_directory = QStringLiteral(POTREBY_AUDIO_ASSET_DIR);
-        if (!QFile::exists(audio_directory + QStringLiteral("/voice-bank.v1.json"))) {
-            const QString application_directory = QCoreApplication::applicationDirPath();
-            const QString package_assets = application_directory + QStringLiteral("/../assets/audio");
-            const QString installed_assets = application_directory + QStringLiteral("/../share/potreby/audio");
-            audio_directory = QFile::exists(package_assets + QStringLiteral("/voice-bank.v1.json"))
-                ? package_assets : installed_assets;
-        }
-        (void)audio_output_.start(audio_directory);
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
@@ -252,10 +240,10 @@ protected:
         case FrontendScreen::Settings:
             if (key == Qt::Key_Escape || key == Qt::Key_Backspace) screen_ = settings_return_screen_;
             else if (key == Qt::Key_Left) { if (settings_category_ > 0) --settings_category_; settings_focus_ = 0; }
-            else if (key == Qt::Key_Right) { settings_category_ = (settings_category_ + 1) % 5; settings_focus_ = 0; }
+            else if (key == Qt::Key_Right) { settings_category_ = (settings_category_ + 1) % 4; settings_focus_ = 0; }
             else if (key == Qt::Key_Up || key == Qt::Key_Down) {
-                const int count = settings_category_ == 2 ? 3 :
-                    ((settings_category_ == 0 || settings_category_ == 3) ? 2 : 1);
+                const int count = settings_category_ == 1 ? 3 :
+                    ((settings_category_ == 0 || settings_category_ == 2) ? 2 : 1);
                 settings_focus_ = (settings_focus_ + (key == Qt::Key_Down ? 1 : count - 1)) % count;
             }
             else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_D) adjust_setting(1);
@@ -367,8 +355,8 @@ protected:
                 if (index >= 0 && index < replay_files_.size()) selected_replay_ = index;
             }
         } else if (screen_ == FrontendScreen::Settings && point.y() >= 78 && point.y() <= 126) {
-            const int segment = qMax(1, width() / 5);
-            settings_category_ = qBound(0, point.x() / segment, 4);
+            const int segment = qMax(1, width() / 4);
+            settings_category_ = qBound(0, point.x() / segment, 3);
             settings_focus_ = 0;
         }
         update();
@@ -391,19 +379,56 @@ protected:
 private:
     QString locate_music_file() const
     {
-        const QString relative_path =
-            QStringLiteral("assets/music/pixel_showdown_remastered.wav");
-        const QStringList candidates = {
-            QDir(QCoreApplication::applicationDirPath()).filePath(relative_path),
-            QDir(QCoreApplication::applicationDirPath()).filePath(
-                QStringLiteral("../share/potreby/") + relative_path),
-            QDir::current().filePath(
-                QStringLiteral("projects/potreby/") + relative_path),
-            QDir::current().filePath(relative_path)
-        };
-        for (const QString &candidate : candidates) {
-            const QFileInfo file(candidate);
-            if (file.isFile() && file.isReadable()) return file.absoluteFilePath();
+        QSettings settings;
+        full_screen_ = settings.value(QStringLiteral("display/fullscreen"), false).toBool();
+        high_contrast_ = settings.value(QStringLiteral("accessibility/highContrast"), false).toBool();
+        round_duration_seconds_ = static_cast<uint16_t>(qBound(
+            30, settings.value(QStringLiteral("gameplay/roundSeconds"), 99).toInt(), 180));
+        const int style = qBound(0, settings.value(QStringLiteral("gameplay/cpuStyle"), 1).toInt(), 2);
+        cpu_style_ = static_cast<PotrebyHyrAiStyle>(style);
+        replay_event_storage_.resize(131072U);
+    }
+
+    void save_settings()
+    {
+        QSettings settings;
+        settings.setValue(QStringLiteral("display/fullscreen"), full_screen_);
+        settings.setValue(QStringLiteral("accessibility/highContrast"), high_contrast_);
+        settings.setValue(QStringLiteral("gameplay/roundSeconds"), round_duration_seconds_);
+        settings.setValue(QStringLiteral("gameplay/cpuStyle"), static_cast<int>(cpu_style_));
+        settings.sync();
+    }
+
+    QString replay_directory() const
+    {
+        return QDir::cleanPath(QStandardPaths::writableLocation(
+            QStandardPaths::AppDataLocation) + QStringLiteral("/replays"));
+    }
+
+    void refresh_replay_files()
+    {
+        QDir directory(replay_directory());
+        if (!directory.exists()) directory.mkpath(QStringLiteral("."));
+        replay_files_ = directory.entryInfoList(
+            QStringList() << QStringLiteral("*.rpl"), QDir::Files, QDir::Time);
+        if (replay_files_.isEmpty()) selected_replay_ = 0;
+        else selected_replay_ = qBound(0, selected_replay_,
+            static_cast<int>(replay_files_.size()) - 1);
+    }
+
+    void show_notice(const QString &message)
+    {
+        notice_ = message;
+        update();
+    }
+
+    QString cpu_style_name() const
+    {
+        switch (cpu_style_) {
+        case POTREBY_HYR_AI_STYLE_AGGRESSOR: return QStringLiteral("AGGRESSOR");
+        case POTREBY_HYR_AI_STYLE_DUELIST: return QStringLiteral("DUELIST");
+        case POTREBY_HYR_AI_STYLE_BREAKER: return QStringLiteral("BREAKER");
+        default: return QStringLiteral("DUELIST");
         }
         return {};
     }
@@ -432,11 +457,27 @@ private:
 
     void toggle_music()
     {
-#if POTREBY_WITH_QT_MULTIMEDIA
-        if (!music_available_ || music_player_ == nullptr) return;
-        music_enabled_ = !music_enabled_;
-        if (music_enabled_) {
-            music_player_->play();
+        if (settings_category_ == 0) {
+            toggle_fullscreen();
+            return;
+        }
+        if (settings_category_ == 1) {
+            show_notice(QStringLiteral("The current keyboard map is fixed; key remapping is not exposed in this build."));
+        } else if (settings_category_ == 2) {
+            if (settings_focus_ == 0) {
+                const int next = (static_cast<int>(cpu_style_) + (direction > 0 ? 1 : 2)) % 3;
+                cpu_style_ = static_cast<PotrebyHyrAiStyle>(next);
+                show_notice(QStringLiteral("CPU style set to %1.").arg(cpu_style_name()));
+            } else {
+                const std::array<int, 4> durations{{30, 60, 99, 180}};
+                int current = 0;
+                for (size_t index = 0U; index < durations.size(); ++index) {
+                    if (durations[index] == round_duration_seconds_) current = static_cast<int>(index);
+                }
+                current = (current + (direction > 0 ? 1 : 3)) % 4;
+                round_duration_seconds_ = static_cast<uint16_t>(durations[static_cast<size_t>(current)]);
+                show_notice(QStringLiteral("Round timer set to %1 seconds.").arg(round_duration_seconds_));
+            }
         } else {
             music_player_->stop();
         }
@@ -800,13 +841,12 @@ private:
     {
         paint_background(painter, QStringLiteral("Settings"));
         const QStringList tabs{
-            QStringLiteral("DISPLAY"), QStringLiteral("AUDIO"),
-            QStringLiteral("CONTROLS"), QStringLiteral("GAMEPLAY"),
-            QStringLiteral("ACCESSIBILITY")
+            QStringLiteral("DISPLAY"), QStringLiteral("CONTROLS"),
+            QStringLiteral("GAMEPLAY"), QStringLiteral("ACCESSIBILITY")
         };
         const int margin = 36;
         const int tab_gap = 8;
-        const int tab_width = (width() - margin * 2 - tab_gap * 4) / 5;
+        const int tab_width = (width() - margin * 2 - tab_gap * 3) / 4;
         for (int index = 0; index < tabs.size(); ++index) {
             const QRect tab(margin + index * (tab_width + tab_gap), 78, tab_width, 48);
             const bool active = index == settings_category_;
@@ -846,11 +886,6 @@ private:
             descriptions << QStringLiteral("Toggle between windowed and fullscreen presentation.");
             break;
         case 1:
-            labels << QStringLiteral("FIGHTER VOICE VOLUME");
-            values << QStringLiteral("%1%").arg(master_volume_);
-            descriptions << QStringLiteral("Adjust the level of Potreby character voice effects.");
-            break;
-        case 2:
             labels << QStringLiteral("PLAYER ONE")
                    << QStringLiteral("PLAYER TWO")
                    << QStringLiteral("GAME MENU");
@@ -861,7 +896,7 @@ private:
                         << QStringLiteral("Local-versus controls are shared on the same keyboard.")
                         << QStringLiteral("The keyboard map is fixed; remapping is not exposed yet.");
             break;
-        case 3:
+        case 2:
             labels << QStringLiteral("CPU FIGHTING STYLE") << QStringLiteral("ROUND TIMER");
             values << cpu_style_name() << QStringLiteral("%1 SECONDS").arg(round_duration_seconds_);
             descriptions << QStringLiteral("Select the opponent decision policy.")
@@ -1288,90 +1323,6 @@ private:
         reset_match();
     }
 
-    void load_voice_effects()
-    {
-        last_voice_pick_.fill(-1);
-
-        QString voice_root;
-#ifdef POTREBY_AUDIO_SOURCE_DIR
-        const QString source_root = QStringLiteral(POTREBY_AUDIO_SOURCE_DIR);
-        if (QDir(source_root).exists()) voice_root = source_root;
-#endif
-        if (voice_root.isEmpty()) {
-            const QString executable_dir = QCoreApplication::applicationDirPath();
-            const QString installed_root = QDir(executable_dir).absoluteFilePath(
-                QStringLiteral("../share/potreby/audio/voices"));
-            if (QDir(installed_root).exists()) voice_root = installed_root;
-        }
-        if (voice_root.isEmpty()) {
-            qWarning() << "Potreby voice bank is not installed; audio cues are disabled.";
-            return;
-        }
-
-        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
-            if (fighter == nullptr || fighter->id == nullptr) continue;
-
-            const QDir fighter_dir(QDir(voice_root).filePath(
-                QString::fromLatin1(fighter->id)));
-            const QStringList wav_files = fighter_dir.entryList(
-                QStringList{QStringLiteral("*.wav")}, QDir::Files, QDir::Name);
-            auto &fighter_clips = voice_effects_[index];
-            fighter_clips.reserve(static_cast<size_t>(wav_files.size()));
-
-            for (const QString &file_name : wav_files) {
-                auto *effect = new QSoundEffect(this);
-                effect->setSource(QUrl::fromLocalFile(fighter_dir.absoluteFilePath(file_name)));
-                effect->setVolume(0.55);
-                fighter_clips.push_back(effect);
-            }
-
-            if (fighter_clips.empty()) {
-                qWarning() << "Potreby voice bank has no WAV clips for" << fighter->id;
-            }
-        }
-    }
-
-    void play_voice_transition(
-        uint8_t fighter_index,
-        PotrebyFighterState previous,
-        PotrebyFighterState current)
-    {
-        if (fighter_index >= POTREBY_FIGHTER_COUNT || previous == current) return;
-        if (current == POTREBY_STATE_ACTIVE ||
-            current == POTREBY_STATE_HITSTUN ||
-            current == POTREBY_STATE_BLOCKSTUN ||
-            current == POTREBY_STATE_KO) {
-            const char *fighter_id = match_.fighters[fighter_index].definition != nullptr
-                ? match_.fighters[fighter_index].definition->id : nullptr;
-            if (fighter_id == nullptr) return;
-            for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-                const PotrebyFighterDefinition *definition = potreby_fighter_at(index);
-                if (definition != nullptr && std::strcmp(definition->id, fighter_id) == 0) {
-                    auto &clips = voice_effects_[index];
-                    if (clips.empty()) return;
-
-                    int clip_index = 0;
-                    if (clips.size() > 1U) {
-                        clip_index = static_cast<int>(
-                            QRandomGenerator::global()->bounded(
-                                static_cast<quint32>(clips.size())));
-                        if (clip_index == last_voice_pick_[index]) {
-                            clip_index = (clip_index + 1) % static_cast<int>(clips.size());
-                        }
-                    }
-                    last_voice_pick_[index] = clip_index;
-
-                    QSoundEffect *effect = clips[static_cast<size_t>(clip_index)];
-                    if (effect == nullptr) return;
-                    effect->stop();
-                    effect->play();
-                    return;
-                }
-            }
-        }
-    }
-
     void advance_simulation()
     {
         const qint64 now = clock_.nsecsElapsed();
@@ -1454,13 +1405,8 @@ private:
                 record_replay_input(1U, player_two_sequence, player_two_buttons);
             }
 
-            PotrebyFighter previous_fighters[POTREBY_FIGHTER_COUNT] = {
-                match_.fighters[0], match_.fighters[1]
-            };
             const PotrebyStatus step_status = potreby_match_step(&match_);
-            if (step_status == POTREBY_OK) {
-                audio_output_.emit_match_transitions(previous_fighters, match_, match_.step_index);
-            }
+            if (step_status == POTREBY_OK) record_replay_step();
             if (step_status != POTREBY_OK) {
                 if (step_status != POTREBY_MATCH_FINISHED) {
                     error_ = QString::fromLatin1(potreby_status_name(step_status));
@@ -1563,8 +1509,9 @@ private:
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
-    std::array<std::vector<QSoundEffect *>, POTREBY_ROSTER_COUNT> voice_effects_{};
-    std::array<int, POTREBY_ROSTER_COUNT> last_voice_pick_{};
+    PotrebyReplay replay_{};
+    PotrebyReplayPlayback replay_playback_{};
+    std::vector<PotrebyReplayEvent> replay_event_storage_;
     std::array<int, POTREBY_FIGHTER_COUNT> selected_fighters_{{0, 1}};
     std::array<bool, POTREBY_FIGHTER_COUNT> selection_locked_{{false, false}};
     FrontendScreen screen_ = FrontendScreen::MainMenu;
@@ -1576,7 +1523,6 @@ private:
     int settings_category_ = 0;
     int settings_focus_ = 0;
     int selected_replay_ = 0;
-    int master_volume_ = 55;
     uint16_t round_duration_seconds_ = POTREBY_DEFAULT_ROUND_SECONDS;
     PotrebyHyrAiStyle cpu_style_ = POTREBY_HYR_AI_STYLE_DUELIST;
     QFileInfoList replay_files_;

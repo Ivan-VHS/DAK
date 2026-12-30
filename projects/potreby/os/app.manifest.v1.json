@@ -15,8 +15,7 @@
   },
   "capabilities": [
     "controller.input",
-    "render.snapshot",
-    "audio.events"
+    "render.snapshot"
   ],
   "file_associations": [
     {

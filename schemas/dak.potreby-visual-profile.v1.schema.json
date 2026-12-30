@@ -15,7 +15,8 @@
     "hud",
     "rendering",
     "accessibility",
-    "qa"
+    "qa",
+    "screenshot_policy"
   ],
   "properties": {
     "schema": {
@@ -319,6 +320,38 @@
         },
         "exception_register": {
           "const": true
+        }
+      }
+    },
+    "screenshot_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "display_callsigns_only",
+        "show_internal_roster_names",
+        "photographic_portraits",
+        "facial_geometry",
+        "real_person_likeness",
+        "source_photo_projection"
+      ],
+      "properties": {
+        "display_callsigns_only": {
+          "const": true
+        },
+        "show_internal_roster_names": {
+          "const": false
+        },
+        "photographic_portraits": {
+          "const": false
+        },
+        "facial_geometry": {
+          "const": false
+        },
+        "real_person_likeness": {
+          "const": false
+        },
+        "source_photo_projection": {
+          "const": false
         }
       }
     }

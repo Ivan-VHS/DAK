@@ -61,4 +61,41 @@ Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx остаётся в Library;
 
 ## Интеграция DAK
 
-App manifest описывает контракт пользовательского приложения. Наличие manifest не означает, что системный shell registrar, launch lifecycle и atomic package updater уже развернуты.
+## Поддержка платформ
+
+В этом recovered baseline поддерживается Linux/X11. Windows и macOS не объявляются поддержанными: описанный ранее Windows build kit ещё не прошёл фактическую сборку и runtime-проверку.
+
+
+## Ключевой арт и визуальный модкит
+
+Для Potreby подготовлен отдельный статичный key art и рабочий визуальный модкит. Модкит содержит 90 листов: восемь художественных профилей (Boxer, Nerd, Sailor, Cadet, Robot, Afro, Glitch, BatGirl), а также правила пиксельной сетки, палитр, контуров, освещения, анимационных состояний, VFX, HUD и visual QA.
+
+Файлы выдачи: `Arcade_Fighter_Final_Key_Art.png` (1672×941), `Arcade_Fighter_89x150_ModKit_Final_Art_Release.xlsx` (90 листов) и `Arcade_Fighter_Final_Art_Package.zip`. Их SHA-256 и состав записаны в `assets/artwork/visual-modkit-release.v1.json`; полноразмерные файлы передаются отдельно, в этот исходный коммит бинарники не добавлены.
+
+**Граница готовности:** key art — статичная композиция, а не игровой скриншот или sprite atlas. Оно не заменяет покадровые анимации, pivot, hitbox/hurtbox, frame data и игровые данные бойцов.
+
+Восстановленная версия 0.2.0 сохраняет исторический ростер из 16 бойцов и рассматривается как отдельный миграционный baseline. В актуальный native host для DAK использует сохранённый ростер из 13 бойцов. Две выведенные из игры идентичности, их SVG-ресурсы и специальный путь отрисовки удалены из активного пакета.
+
+
+
+## HopeYouRise как технологии Potreby
+
+Potreby использует HopeYouRise как игровой C17 engine stack, а не только как CPU-политику. Подключены fixed-step clock, generation-checked entity world, Q16.16 transforms, AABB broad-phase, canonical state hash, ARGB8888 software renderer, sprite-atlas renderer и детерминированные animation clips/events.
+
+Отдельная библиотека `dak_potreby_hyr_engine` синхронизирует двух бойцов Potreby в HYR world для рендеринга и диагностики. Потrебy остаётся единственным владельцем боевой симуляции и подтверждения попаданий; HYR AABB-пары не наносят урон и не заменяют hitbox-проверку.
+
+Native host `potreby_native` на Qt 6 использует HYR fixed-step accumulator и выполняет каждый рассчитанный тик через авторитетную боевую симуляцию Potreby. Активный ростер состоит из 13 сохранённых бойцов; стартовый матч использует Kurt и Vita. Специальные SVG-ресурсы и отдельный векторный путь отрисовки двух снятых с игры бойцов удалены.
+
+Подтверждение попаданий по-прежнему принадлежит Potreby; HYR collision proxies используются только для пространственной синхронизации. Клавиша **C** переключает второго бойца между локальным игроком и CPU HopeYouRise Duelist. Режим полностью офлайн. Проверка native host подтверждает запуск и игровой цикл. Производственные спрайт-листы для оставшихся 13 бойцов ещё не включены; концептные полосы кадров не являются готовыми игровыми ресурсами.
+
+Покадровые production sprite atlases, законченные arena art, полная HUD skinning, GPU backend и финальная golden-frame квалификация остаются отдельными задачами; наличие Qt vector rendering не выдаётся за готовый GPU или frame-atlas backend.
+
+Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
+
+Для native host установите C++17 compiler и Qt 6 Widgets development modules (Ubuntu 24.04: `qt6-base-dev`), затем из корня DAK:
+
+```sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+```

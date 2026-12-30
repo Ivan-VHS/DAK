@@ -1,42 +1,33 @@
-# Potreby status — native host 0.7.0
+# Potreby native host — status 0.7.0
 
-## Реализовано в нативном host
+## Playable host
 
-- C++20/X11 host собирается отдельным CMake-проектом; версия CMake, CLI и window title синхронизированы на 0.7.0.
-- Ростер содержит 30 стабильных fighter ID; в игровых данных описаны девять арен.
-- Tactical setup: восемь ячеек, в каждой Attack / Maneuver / Mobile Guard; запуск боя разрешён после заполнения плана.
-- Native combat movement в frame-loop: approach, retreat, footwork, смена линии и контроль дистанции.
-- Range-aware strikes с промахом вне радиуса, mobile guard, maneuver/evasion, окна контратаки и close-range feint.
-- Meter, фирменные приёмы, контекстная адаптация CPU, action poses, hitstop, slow motion, particles, flash, shake и wall-splat.
-- Портретный атлас и индекс портретов входят в исходный репозиторий. При отсутствии full-body atlas host сохраняет процедурный fallback.
-- --self-test, --help, --version и --asset-audit доступны без запуска игрового окна.
+- C++20/X11 executable, built with CMake and libpng.
+- 15 selectable fighters; the additional 15 fighter profiles remain in the gallery as reserve concepts.
+- 22 arenas, including the 13-stage Final Ray Zone extension.
+- Arcade story, local versus, training and fighter gallery.
+- Eight-cell tactical setup: Attack, Maneuver or Mobile Guard in each cell.
+- Live footwork and spacing, range-aware attacks, CPU adaptation, meter, signatures, feints, evasion, mobile guard, hitstop, slow motion, particles, flash, shake and wall-splat.
+- The story advances through all 22 arenas; fighter selection and CPU opponent selection remain restricted to the 15 canonical fighters.
 
-## Build, package and CI
+## Build and release checks
 
-- Нативная сборка выполняется из unpacked-source-v0.5.0, использует C++20, X11 и libpng.
-- Бинарники размещаются в build directory, а не в source tree.
-- Install tree использует GNUInstallDirs; asset resolver проверяет POTREBY_ASSET_DIR, install-relative ../share/potreby/fighters и development fallback.
-- .github/workflows/potreby.yml собирает GCC и Clang, гоняет CTest, устанавливает приложение в изолированный prefix, проверяет --asset-audit, CLI и видимое окно под Xvfb.
-- .github/workflows/potreby-check.yml проверяет ростер/версии/ресурсы и гоняет C17 combat, replay, round-director и package targets под ASan/UBSan.
-- Успешность этих workflows подтверждается только результатами конкретного commit; факт наличия workflow сам по себе не означает PASS.
+```sh
+cmake -S projects/potreby/unpacked-source-v0.5.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/potreby --parallel 2
+ctest --test-dir build/potreby --output-on-failure
+cmake --install build/potreby --prefix build/potreby-install
+build/potreby/bin/potreby --asset-audit
+build/potreby/bin/potreby --self-test
+```
 
-## Важная граница между боевыми runtime
+The build places its executable and package data in the build/install trees, not in the source directory. CTest covers self-test, CLI help/version and asset audit. This commit's test status is pending the repository CI run; test definitions are not evidence of a passing run.
 
-- Native C++20/X11 host реализует текущий восьмиячеечный tactical match loop.
-- Reaper/C17 содержит отдельную детерминированную 60 Hz симуляцию и собственный CPU/runtime; текущая C17 roster schema подтверждает только два fighter profiles: Ivan и Mora.
-- Versioned adapter, который назначает Reaper единственным authoritative simulation и подключает host input/render к его state, ещё не подключён. Два execution path нельзя объявлять одним production runtime.
-- C17 replay имеет версионированный little-endian codec, CRC32 и проверку state digest; но native host не пишет и не проигрывает этот формат как authoritative match replay.
+## Content and runtime boundary
 
-## Непоставленные ресурсы и функциональность
-
-- В репозитории есть 14 библиотечных портретов. Два ожидаемых full-body sprite atlas, full-body sprite index и 30 полноразмерных кадровых наборов отсутствуют. В metadata это теперь отмечено как missing_from_repository; shipped full-body count равен нулю, применяется procedural fallback.
-- Полноценная система GPU/device rendering, asynchronous asset streaming и screenshot visual regression не квалифицированы.
-- Audio runtime и игровые audio binaries не подключены.
-- Подтверждён только Linux/X11 host. Windows, macOS и Wayland не квалифицированы; DAK shell registrar и package update/rollback не подтверждены.
-- Controller hotplug, configurable bindings, resolution/focus lifecycle и accessibility regression не прошли платформенную сертификацию.
-- Online PvP и rollback netcode не реализованы и не заявляются.
-- Баланс frame data требует review и плейтестов; целевой seeded soak и измерения p50/p95/p99 ещё не приложены.
-
-## Release decision
-
-**NOT PRODUCTION READY.** Текущий increment закрывает проблемы сборки, установки, asset lookup и тестовых контрактов. Для production tag обязательны: зелёные CI на commit релиза, единая authoritative Reaper ↔ host интеграция либо документированное решение отказаться от неё, финальные утверждённые sprite/animation assets, тесты save/update/recovery, поддерживаемые platform/input/audio матрицы и измеренная игровая QA. Local-versus build не должен рекламироваться как online-capable.
+- The 22-stage data and campaign manifests are packaged with the native host.
+- Fourteen portrait crops are loaded from the portrait atlas; Shcherbaty has its authored native presentation. The 64-frame SVG animation atlases are used by the browser host, not yet by this X11 renderer.
+- The 15 extra native fighter records remain archive content and are not selectable in matches.
+- C++20/X11 tactical combat, the browser JavaScript combat loop and Reaper/C17 combat library remain separate execution paths. A shared authoritative state adapter and cross-host replay parity are pending.
+- Confirmed target: Linux/X11. Online PvP, Windows/macOS support and rollback netcode are not claimed.
+- Audio resources and Qt Multimedia dependencies are not part of this host.

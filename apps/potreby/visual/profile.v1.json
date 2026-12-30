@@ -73,5 +73,13 @@
     "distance_readability_review": true,
     "export_guide": true,
     "exception_register": true
+  },
+  "screenshot_policy": {
+    "display_callsigns_only": true,
+    "show_internal_roster_names": false,
+    "photographic_portraits": false,
+    "facial_geometry": false,
+    "real_person_likeness": false,
+    "source_photo_projection": false
   }
 }

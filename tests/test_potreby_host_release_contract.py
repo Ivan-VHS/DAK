@@ -1,96 +1,92 @@
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HOST = ROOT / "projects" / "potreby" / "unpacked-source-v0.5.0"
+PROJECT = ROOT / "projects" / "potreby"
+HOST = PROJECT / "unpacked-source-v0.5.0"
 
 
-def read_json(path: Path) -> dict:
+def load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-class PotrebyHostReleaseContractTests(unittest.TestCase):
+class PotrebyUnifiedReleaseContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.project = read_json(HOST / "project.json")
-        cls.roster = read_json(HOST / "data" / "fighters.v1.json")
-        cls.arenas = read_json(HOST / "data" / "arenas.v1.json")
-        cls.cmake = (HOST / "CMakeLists.txt").read_text(encoding="utf-8")
-        cls.source = (HOST / "source" / "main.cpp").read_text(encoding="utf-8")
-        cls.readme = (HOST / "README.md").read_text(encoding="utf-8")
-        cls.module_project = read_json(ROOT / "projects" / "potreby" / "project.json")
-        cls.game_manifest = read_json(ROOT / "projects" / "potreby" / "potreby.game.v1.json")
+        cls.project = load(PROJECT / "project.json")
+        cls.native_project = load(HOST / "project.json")
+        cls.roster = load(PROJECT / "data/fighters.v1.json")
+        cls.arsenal = load(PROJECT / "data/arsenal.v1.json")
+        cls.game = load(PROJECT / "potreby.game.v1.json")
+        cls.native_source = (HOST / "source/main.cpp").read_text(encoding="utf-8")
+        cls.native_cmake = (HOST / "CMakeLists.txt").read_text(encoding="utf-8")
+        cls.root_cmake = (PROJECT / "CMakeLists.txt").read_text(encoding="utf-8")
+        cls.qt_host = (PROJECT / "host/qt/hyr_main.cpp").read_text(encoding="utf-8")
+        cls.browser = (ROOT / "apps/potreby/preview/playable-arena.html").read_text(encoding="utf-8")
+        cls.mora = (ROOT / "ecosystem/mora/app.js").read_text(encoding="utf-8")
+        cls.mora_catalog = load(ROOT / "mora/apps.json")
+        cls.manifest = load(PROJECT / "os/app.manifest.v1.json")
 
-    def test_host_version_is_one_contract(self) -> None:
-        cmake_version = re.search(r"project\(Potreby VERSION ([0-9]+\.[0-9]+\.[0-9]+)", self.cmake)
-        source_version = re.search(r'#define POTREBY_VERSION "([0-9]+\.[0-9]+\.[0-9]+)"', self.source)
-        window_version = re.search(r'XStoreName\(d,w,"Potreby ([0-9]+\.[0-9]+\.[0-9]+)', self.source)
-        self.assertIsNotNone(cmake_version)
-        self.assertIsNotNone(source_version)
-        self.assertIsNotNone(window_version)
-        assert cmake_version is not None and source_version is not None and window_version is not None
-        expected = self.project["version"]
-        self.assertEqual(cmake_version.group(1), expected)
-        self.assertEqual(source_version.group(1), expected)
-        self.assertEqual(window_version.group(1), expected)
+    def test_single_product_has_a_clear_fifteen_plus_fifteen_roster_boundary(self) -> None:
+        self.assertEqual(len(self.roster["fighters"]), 15)
+        self.assertEqual([item["id"] for item in self.roster["fighters"]], self.project["playable_roster"])
+        self.assertEqual(self.project["selectable_fighter_count"], 15)
+        self.assertEqual(self.project["reserve_fighter_count"], 15)
+        self.assertEqual(len(self.native_project["playable_roster"]), 15)
+        self.assertEqual(len(self.native_project["reserve_archive"]), 15)
+        self.assertIn("std::array<Fighter,30> FIGHTERS", self.native_source)
+        self.assertIn("PLAYABLE_FIGHTER_COUNT=15", self.native_source)
+        self.assertIn("index=(index+delta+PLAYABLE_FIGHTER_COUNT)%PLAYABLE_FIGHTER_COUNT;", self.native_source)
 
-    def test_dak_manifest_separates_native_host_from_two_fighter_core(self) -> None:
-        self.assertEqual(self.module_project["product"], "DAK")
-        self.assertEqual(self.module_project["roster"], ["ivan", "mora"])
-        self.assertEqual(self.module_project["native_host"]["version"], self.project["version"])
-        self.assertEqual(self.module_project["native_host"]["playable_fighters"], 30)
-        self.assertEqual(self.game_manifest["gameplay"]["fighters"], [
-            fighter["display_name_en"] for fighter in self.roster["fighters"]
-        ])
-        self.assertEqual(self.game_manifest["release_readiness"]["status"], "blocked")
-        self.assertEqual(self.game_manifest["dak"]["app_manifest"], "os/app.manifest.v1.json")
+    def test_forty_techniques_are_inherited_by_the_full_primary_roster(self) -> None:
+        self.assertEqual(len(self.arsenal["techniques"]), 40)
+        for fighter in self.roster["fighters"]:
+            techniques = fighter["technique_inheritance"]["techniques"]
+            self.assertEqual(len(techniques), 40)
+            self.assertEqual(len({item["technique_id"] for item in techniques}), 40)
 
-    def test_all_thirty_stable_fighter_ids_are_represented(self) -> None:
-        fighters = self.roster["fighters"]
-        ids = [fighter["id"] for fighter in fighters]
-        self.assertEqual(self.project["roster"], ids)
-        self.assertEqual(len(ids), 30)
-        self.assertEqual([fighter["fighter_id"] for fighter in fighters], list(range(1, 31)))
-        self.assertEqual(len(set(ids)), 30)
-        self.assertIn("std::array<Fighter,30> FIGHTERS", self.source)
+    def test_browser_host_has_assets_and_is_reachable_from_mora(self) -> None:
+        atlas_dir = PROJECT / "assets/fighters"
+        atlases = sorted(atlas_dir.glob("*.svg"))
+        self.assertEqual(len(atlases), 15)
+        self.assertIn("playable-arena.html", self.game["runtimes"]["browser"]["entrypoint"])
+        self.assertIn("embedded: true", self.mora)
+        self.assertIn('embeddedPageMarkup("potreby-game")', self.mora)
+        app = next(item for item in self.mora_catalog["built_in_apps"] if item["id"] == "potreby")
+        self.assertEqual(app["browser_entrypoint"], "apps/potreby/preview/playable-arena.html")
+        self.assertEqual(app["execution_surface"], "embedded-game")
 
-    def test_nine_arenas_and_portrait_assets_are_present(self) -> None:
-        arenas = self.arenas["arenas"]
-        self.assertEqual(len(arenas), self.project["stage_count"])
-        self.assertEqual(len({arena["id"] for arena in arenas}), 9)
-        artwork = self.project["artwork"]
-        self.assertTrue((HOST / artwork["portrait_atlas"]).is_file())
-        self.assertTrue((HOST / artwork["portrait_index"]).is_file())
-        self.assertEqual(artwork["portrait_count"], 14)
+    def test_nine_browser_arenas_and_twenty_two_native_arenas_are_distinguished(self) -> None:
+        base = load(PROJECT / "data/arenas.v1.json")
+        self.assertEqual(len(base["arenas"]), 9)
+        self.assertEqual(self.project["stage_count"], 22)
+        self.assertEqual(self.native_project["stage_count"], 22)
+        self.assertIn("ARENAS.size()!=22", self.native_source)
+        self.assertTrue((PROJECT / "data/final-ray-zone.v1.json").is_file())
+        self.assertTrue((PROJECT / "data/arena-campaign.v1.json").is_file())
 
-    def test_missing_full_body_art_is_not_claimed_as_shipped(self) -> None:
-        artwork = self.project["artwork"]
-        expected_atlases = artwork["full_body_atlases"]
-        existing = [path for path in expected_atlases if (HOST / path).is_file()]
-        self.assertEqual(existing, [])
-        self.assertEqual(artwork["full_body_atlas_status"], "missing_from_repository")
-        self.assertEqual(artwork["full_body_index_status"], "missing_from_repository")
-        self.assertEqual(artwork["full_body_sprite_count"], 0)
-        self.assertEqual(artwork["full_body_sprite_metadata_count"], 30)
-        self.assertEqual(artwork["full_body_sprite_fallback"], "procedural")
-        self.assertFalse(self.project["content_policy"]["final_sprite_assets_claimed"])
+    def test_release_versions_and_native_package_contract(self) -> None:
+        self.assertIn('project(Potreby VERSION 0.7.0', self.native_cmake)
+        self.assertIn('#define POTREBY_VERSION "0.7.0"', self.native_source)
+        self.assertIn("install(TARGETS potreby", self.native_cmake)
+        self.assertFalse(self.native_project["content_policy"]["audio_modules"])
 
-    def test_installed_asset_resolution_and_out_of_tree_build_are_contractual(self) -> None:
-        self.assertIn('RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin"', self.cmake)
-        self.assertIn('directory/"../share/potreby/fighters"', self.source)
-        self.assertIn('findFighterAsset("fighters_atlas.png")', self.source)
-        self.assertIn('"--asset-audit"', self.source)
-        self.assertIn("POTREBY_ENABLE_SANITIZERS", self.cmake)
-        self.assertIn("cmake --install build/potreby", self.readme)
+    def test_audio_modules_are_absent(self) -> None:
+        self.assertNotIn("AudioContext", self.browser)
+        self.assertNotIn("sound-button", self.browser)
+        self.assertNotIn("QSoundEffect", self.qt_host)
+        self.assertNotIn("Qt6::Multimedia", self.root_cmake)
+        self.assertNotIn("AUDIO_PROFILE", self.root_cmake)
+        self.assertNotIn("audio.events", json.dumps(self.manifest))
+        self.assertFalse((PROJECT / "data/audio.v1.json").exists())
 
-    def test_docs_state_real_release_limitations(self) -> None:
-        self.assertIn("30 бойцами", self.readme)
-        self.assertIn("Production release остаётся заблокирован", self.readme)
-        self.assertIn("full-body", self.readme.lower())
+    def test_online_and_cross_host_claims_remain_honest(self) -> None:
+        self.assertFalse(self.game["content_policy"]["online_pvp"])
+        self.assertFalse(self.game["runtimes"]["reaper_c17"]["authoritative_for_browser_or_native"])
+        self.assertEqual(self.game["release_readiness"]["status"], "blocked")
 
 
 if __name__ == "__main__":

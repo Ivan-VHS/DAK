@@ -105,13 +105,13 @@ class PlayableArenaContractTests(unittest.TestCase):
         self.assertIn('id="pick-p1"', self.html)
         self.assertIn('id="pick-p2"', self.html)
 
-    def test_fighter_portraits_and_local_synth_audio_are_available(self) -> None:
+    def test_fighter_portraits_render_without_audio_modules(self) -> None:
         self.assertIn('id="p1-portrait"', self.html)
         self.assertIn('id="p2-portrait"', self.html)
         self.assertIn("function setHudPortrait", self.html)
-        self.assertIn("function playSfx", self.html)
-        self.assertIn("window.AudioContext", self.html)
-        self.assertIn('id="sound-button"', self.html)
+        self.assertNotIn("AudioContext", self.html)
+        self.assertNotIn("audioContext", self.html)
+        self.assertNotIn("sound-button", self.html)
 
     def test_playable_match_contract_is_present(self) -> None:
         for feature in (

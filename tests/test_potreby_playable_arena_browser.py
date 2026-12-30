@@ -107,8 +107,8 @@ class PlayableArenaBrowserSmokeTests(unittest.TestCase):
         self.assertTrue(page.locator("#pause").is_visible())
         page.locator("#resume").click()
         self.assertFalse(page.locator("#pause").is_visible())
-        page.locator("#sound-button").click()
-        self.assertEqual(page.locator("#sound-button").get_attribute("aria-pressed"), "false")
+        self.assertEqual(page.locator("#sound-button").count(), 0)
+        self.assertNotIn("AudioContext", page.content())
 
         page.wait_for_function(
             "() => 'serviceWorker' in navigator && navigator.serviceWorker.controller !== null",

@@ -1,0 +1,84 @@
+{
+  "schema": "potreby.native-fullbody-atlas.v1",
+  "version": 1,
+  "grid": {
+    "columns": 5,
+    "rows": 3,
+    "cell_width": 256,
+    "cell_height": 288,
+    "transparent_background": true,
+    "source_orientation": "faces right; mirror each 256px cell for player two"
+  },
+  "atlas": {
+    "file": "fighter-sprite-atlas-1.png",
+    "group": "playable",
+    "selectable": true,
+    "fighters": [
+      {
+        "fighter_id": "ivan",
+        "slot": 0
+      },
+      {
+        "fighter_id": "mora",
+        "slot": 1
+      },
+      {
+        "fighter_id": "kurt",
+        "slot": 2
+      },
+      {
+        "fighter_id": "vita",
+        "slot": 3
+      },
+      {
+        "fighter_id": "r01",
+        "slot": 4
+      },
+      {
+        "fighter_id": "blop",
+        "slot": 5
+      },
+      {
+        "fighter_id": "shadow",
+        "slot": 6
+      },
+      {
+        "fighter_id": "skech",
+        "slot": 7
+      },
+      {
+        "fighter_id": "vera",
+        "slot": 8
+      },
+      {
+        "fighter_id": "leya",
+        "slot": 9
+      },
+      {
+        "fighter_id": "marta",
+        "slot": 10
+      },
+      {
+        "fighter_id": "nika",
+        "slot": 11
+      },
+      {
+        "fighter_id": "boris",
+        "slot": 12
+      },
+      {
+        "fighter_id": "max",
+        "slot": 13
+      },
+      {
+        "fighter_id": "shcherbaty",
+        "slot": 14
+      }
+    ]
+  },
+  "roster_policy": {
+    "selectable_fighter_count": 15,
+    "unique_art_per_fighter": true,
+    "pairings": false
+  }
+}

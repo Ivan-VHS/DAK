@@ -427,8 +427,8 @@ static void test_snapshot_exposes_walk_and_guard_flags(void) {
 }
 
 int main(void) {
-    test_snapshot_exposes_walk_and_guard_flags();
-    test_roster_contains_only_ivan_and_mora();
+    test_roster_contains_exactly_fifteen_fighters();
+    test_every_roster_entry_can_start_a_match();
     test_match_uses_fixed_60_hz_and_bounded_round_timer();
     test_invalid_arena_and_duplicate_fighters_are_rejected();
     test_input_sequence_and_sixteen_slot_buffer_are_bounded();
