@@ -36,7 +36,8 @@ The browser identity is Glassinecracks. The existing Mora catalogue ID mora-brow
 | Firefox WebExtensions compatibility | Not implemented by Qt WebEngine |
 | Firefox-style per-site Total Cookie Protection | Not implemented; Glass Spaces isolate separate user contexts, not every top-level site into its own jar |
 | Comprehensive ad blocking / cookie-consent automation | Not implemented |
-| Anti-fingerprinting normalization | Not implemented |
+| WebRTC local-interface reduction and canvas-read restriction on Qt 6.6+ | Implemented as partial hardening; may affect sites that rely on local WebRTC candidates or canvas readback |
+| Full browser fingerprint normalization | Not implemented |
 | Password/passkey vault, encrypted cross-device sync, built-in translation, Reader Mode | Not implemented |
 | VPN, Email Alias and data-broker removal services | Not implemented; they require independent services and product/legal review |
 
@@ -44,7 +45,7 @@ The UI does not display synthetic protection statistics. The Privacy Center show
 
 ## Privacy behavior
 
-The request interceptor currently applies a small checked-in host deny-list to requests for known third-party analytics/ad endpoints and adds Sec-GPC: 1 when GPC is enabled. It does not claim that every tracker is blocked. Some domains serve both tracking and essential product functions; the initial rule set is intentionally bounded, and exceptions should be added only with a regression test.
+The request interceptor currently applies a small checked-in host deny-list to requests for known third-party analytics/ad endpoints and adds Sec-GPC: 1 when GPC is enabled. The browser also limits WebRTC to public interfaces and, on Qt 6.6+, disables canvas readback as partial fingerprint-surface hardening. It does not claim that every tracker is blocked. Some domains serve both tracking and essential product functions; the initial rule set is intentionally bounded, and exceptions should be added only with a regression test.
 
 The URL cleaner removes a fixed set of common advertising and campaign identifiers (such as utm_*, gclid, fbclid and msclkid) from main-frame navigations. It preserves unrelated query parameters.
 
