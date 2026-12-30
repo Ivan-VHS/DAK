@@ -1,7 +1,7 @@
 {
   "schema": "ivan-vhs.application-contract.v1",
   "version": 1,
-  "id": "glassinecracks",
+  "id": "dak.browser",
   "display_name": "Glassinecracks",
   "owner": "DAK / Mora",
   "kind": "native-desktop-browser",
@@ -31,5 +31,10 @@
     "extension_isolation": "not-implemented",
     "site_permission_ui": "not-implemented",
     "credential_storage": "not-implemented"
-  }
+  },
+  "aliases": [
+    "mora-browser",
+    "glassinecracks",
+    "web-browser"
+  ]
 }
