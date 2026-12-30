@@ -17,6 +17,11 @@ assert(apps["capability_declared"]("mora-office", "files.read.selected"), "Mora 
 assert(apps["capability_declared"]("mora-office", "documents.export"), "Mora Office declares document export capability")
 assert(apps["operation_declared"]("mora-office", "export"), "Mora Office declares export operation")
 
+make office_read_payload := ["read", true, 1024, false]
+assert(domains["payload_valid"]("mora-office", office_read_payload), "Mora Office reuses the bounded document payload contract")
+make office_export_without_consent := ["export", true, 1024, false]
+assert(not domains["payload_valid"]("mora-office", office_export_without_consent), "Mora Office export requires explicit consent")
+
 assert(apps["resolve_app_id"]("settings") == "dak.settings", "legacy Settings ID resolves to canonical identity")
 assert(apps["resolve_app_id"]("sys-settings") == "dak.settings", "system settings alias resolves to canonical identity")
 assert(apps["resolve_app_id"]("pkg-center") == "dak.software-center", "package centre alias resolves to canonical identity")
