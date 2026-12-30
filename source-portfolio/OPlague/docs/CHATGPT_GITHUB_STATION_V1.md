@@ -1,6 +1,6 @@
 # OPlague Steward Station v1
 
-OPlague's ChatGPT/GitHub integration is a full repository engineering station with two explicit modes.
+OPlague's VHS Agent/GitHub integration is a full repository engineering station with two explicit modes.
 
 ## Modes
 
@@ -25,4 +25,4 @@ The station can develop OPlague source code, policy contracts, tests and docs. I
 
 ## Activation
 
-Configure `OPENAI_API_KEY` as a GitHub Actions secret and optionally set `OPENAI_MODEL` as a repository Actions variable. The workflow uses the OpenAI Responses API with function calling. API use is billed separately from a ChatGPT subscription.
+Configure `OPENAI_API_KEY` as a GitHub Actions secret and optionally set `OPENAI_MODEL` as a repository Actions variable. The workflow uses the OpenAI Responses API with function calling. VHS Agent currently uses the OpenAI API; API credentials and billing are managed by the provider.
