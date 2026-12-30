@@ -13,11 +13,13 @@ typedef enum dak_net_status {
     DAK_NET_BAD_ETHERNET, DAK_NET_UNSUPPORTED_PROTOCOL,
     DAK_NET_BAD_IPV4, DAK_NET_FRAGMENTED, DAK_NET_BAD_TRANSPORT,
     DAK_NET_BAD_CHECKSUM, DAK_NET_ROUTE_FULL, DAK_NET_ROUTE_DUPLICATE,
-    DAK_NET_ROUTE_NOT_FOUND
+    DAK_NET_ROUTE_NOT_FOUND,
+    DAK_NET_BAD_IPV6,
+    DAK_NET_EXTENSION_LIMIT
 } dak_net_status;
 typedef enum dak_net_transport {
     DAK_NET_TRANSPORT_ICMP = 1, DAK_NET_TRANSPORT_TCP = 6,
-    DAK_NET_TRANSPORT_UDP = 17
+    DAK_NET_TRANSPORT_UDP = 17, DAK_NET_TRANSPORT_ICMPV6 = 58
 } dak_net_transport;
 typedef struct dak_net_packet {
     const uint8_t *frame;
@@ -38,6 +40,9 @@ typedef struct dak_net_packet {
     uint8_t tcp_flags;
     uint8_t ttl;
     uint8_t vlan_present;
+    uint8_t address_family;
+    uint8_t source_ipv6[16];
+    uint8_t destination_ipv6[16];
 } dak_net_packet;
 typedef struct dak_net_error {
     dak_net_status status;
@@ -48,9 +53,18 @@ typedef struct dak_net_error {
 dak_net_status dak_net_parse_ethernet_ipv4(
     const void *frame, size_t frame_bytes,
     dak_net_packet *packet, dak_net_error *error);
+dak_net_status dak_net_parse_ethernet_ipv6(
+    const void *frame, size_t frame_bytes,
+    dak_net_packet *packet, dak_net_error *error);
+dak_net_status dak_net_parse_ethernet(
+    const void *frame, size_t frame_bytes,
+    dak_net_packet *packet, dak_net_error *error);
 uint16_t dak_net_checksum(const void *bytes, size_t byte_count);
 uint16_t dak_net_ipv4_transport_checksum(
     uint32_t source_ipv4, uint32_t destination_ipv4,
+    uint8_t protocol, const void *segment, size_t segment_bytes);
+uint16_t dak_net_ipv6_transport_checksum(
+    const uint8_t source_ipv6[16], const uint8_t destination_ipv6[16],
     uint8_t protocol, const void *segment, size_t segment_bytes);
 typedef struct dak_net_route {
     uint32_t network;
