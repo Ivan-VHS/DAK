@@ -50,6 +50,29 @@ export craft clock_payload_valid(payload) {
     yield consent_flag_valid(payload[3])
 }
 
+export craft clock_alarm_schedule_valid(payload) {
+    # [label, minutes-after-midnight, repeat-day-mask, enabled, consent]
+    when size(payload) != 5 { yield false }
+    when not text_length_valid(payload[0], 80) { yield false }
+    when payload[1] < 0 or payload[1] > 1439 { yield false }
+    when payload[2] < 0 or payload[2] > 127 { yield false }
+    when not consent_flag_valid(payload[3]) { yield false }
+    yield consent_flag_valid(payload[4])
+}
+
+export craft clock_alarm_action_valid(payload) {
+    # [operation, alarm-id, snooze-minutes, user-consent]
+    when size(payload) != 4 { yield false }
+    when payload[0] != "enable" and payload[0] != "disable"
+        and payload[0] != "snooze" and payload[0] != "dismiss"
+        and payload[0] != "delete" { yield false }
+    when not text_length_valid(payload[1], 64) { yield false }
+    when payload[2] < 0 or payload[2] > 60 { yield false }
+    when payload[0] == "snooze" and payload[2] < 1 { yield false }
+    when payload[0] == "delete" and not payload[3] { yield false }
+    yield consent_flag_valid(payload[3])
+}
+
 export craft notes_payload_valid(payload) {
     when size(payload) != 3 { yield false }
     when not byte_length_valid(payload[0], 1048576) { yield false }
