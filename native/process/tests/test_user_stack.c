@@ -109,7 +109,7 @@ static int test_rejects_malformed_strings_and_arguments(void)
 
 static int test_rejects_range_limits_and_small_stack_without_writes(void)
 {
-    uint8_t memory[128];
+    uint8_t memory[32];
     const char *argv[] = {"/bin/a-very-long-argument"};
     dak_user_stack_layout_v1 layout;
     uint8_t before[sizeof(memory)];
