@@ -305,7 +305,7 @@ bool DesktopWindow::shellContractSatisfied() const
         && findChild<QWidget *>(QStringLiteral("rightOrbitRail")) != nullptr
         && findChild<QWidget *>(QStringLiteral("dockBar")) != nullptr
         && workspaceSelector_ != nullptr && workspaceSelector_->count() == 4
-        && pinnedGrid_ != nullptr && appGrid_ != nullptr
+        && pinnedGrid_ != nullptr && grid_ != nullptr && gridHost_ != nullptr
         && findChild<QPushButton *>(QStringLiteral("startButton")) != nullptr;
 }
 
@@ -431,6 +431,15 @@ void DesktopWindow::buildUi()
         connect(button, &QPushButton::clicked, this, [this, id] { openApplication(id); });
         leftLayout->addWidget(button);
     }
+    leftLayout->addWidget(makeEyebrow(QStringLiteral("ЗАКРЕПЛЁННОЕ"), leftRail));
+    auto *pinnedHost = new QWidget(leftRail);
+    pinnedHost->setObjectName(QStringLiteral("pinnedAppsHost"));
+    pinnedGrid_ = new QGridLayout(pinnedHost);
+    pinnedGrid_->setContentsMargins(0, 0, 0, 0);
+    pinnedGrid_->setHorizontalSpacing(5);
+    pinnedGrid_->setVerticalSpacing(5);
+    leftLayout->addWidget(pinnedHost);
+
     leftLayout->addItem(new QSpacerItem(1, 1, QSizePolicy::Minimum, QSizePolicy::Expanding));
     auto *railFootnote = new QLabel(QStringLiteral("LOCAL SESSION\nQt 6 · HOST NATIVE"), leftRail);
     railFootnote->setObjectName(QStringLiteral("mutedText"));
@@ -846,14 +855,14 @@ void DesktopWindow::rebuildPinnedApps()
 
 void DesktopWindow::rebuildGrid()
 {
-    if (appGrid_ == nullptr) return;
-    while (QLayoutItem *item = appGrid_->takeAt(0)) {
+    if (grid_ == nullptr) return;
+    while (QLayoutItem *item = grid_->takeAt(0)) {
         if (QWidget *widget = item->widget()) widget->deleteLater();
         delete item;
     }
 
     const QString query = search_->text().trimmed().toCaseFolded();
-    const QString selectedCategory = categorySelector_->currentData().toString();
+    const QString selectedCategory = category_->currentData().toString();
     int visible = 0;
     for (const ApplicationInfo &entry : catalog_.desktopApplications()) {
         if (!selectedCategory.isEmpty() && entry.category != selectedCategory) continue;
@@ -861,7 +870,7 @@ void DesktopWindow::rebuildGrid()
             && !entry.id.toCaseFolded().contains(query)
             && !entry.description.toCaseFolded().contains(query)) continue;
 
-        auto *card = makeCard(appGridHost_, QStringLiteral("appCard"));
+        auto *card = makeCard(gridHost_, QStringLiteral("appCard"));
         auto *layout = qobject_cast<QVBoxLayout *>(card->layout());
         auto *icon = new QLabel(glyphForCategory(entry.category), card);
         icon->setObjectName(QStringLiteral("eyebrow"));
@@ -886,7 +895,7 @@ void DesktopWindow::rebuildGrid()
         layout->addWidget(state);
         layout->addWidget(description, 1);
         layout->addWidget(button);
-        appGrid_->addWidget(card, visible / gridColumns_, visible % gridColumns_);
+        grid_->addWidget(card, visible / gridColumns_, visible % gridColumns_);
         ++visible;
     }
 
@@ -894,14 +903,14 @@ void DesktopWindow::rebuildGrid()
         auto *empty = new QLabel(
             query.isEmpty() ? QStringLiteral("В этой категории пока нет приложений.")
                             : QStringLiteral("Ничего не найдено. Измените запрос или категорию."),
-            appGridHost_);
+            gridHost_);
         empty->setObjectName(QStringLiteral("mutedText"));
         empty->setAlignment(Qt::AlignCenter);
         empty->setMinimumHeight(140);
-        appGrid_->addWidget(empty, 0, 0, 1, gridColumns_);
+        grid_->addWidget(empty, 0, 0, 1, gridColumns_);
     }
     for (int column = 0; column < kMaximumGridColumns; ++column)
-        appGrid_->setColumnStretch(column, column < gridColumns_ ? 1 : 0);
+        grid_->setColumnStretch(column, column < gridColumns_ ? 1 : 0);
 
     appCount_->setText(QStringLiteral("%1 верхнеуровневое приложение · %2 внутренних модулей")
         .arg(visible).arg(qMax(0, catalog_.applications().size() - 1)));
@@ -909,8 +918,8 @@ void DesktopWindow::rebuildGrid()
 
 void DesktopWindow::updateGridColumns()
 {
-    if (appScroll_ == nullptr) return;
-    const int width = appScroll_->viewport()->width();
+    if (gridScroll_ == nullptr) return;
+    const int width = gridScroll_->viewport()->width();
     if (width <= 0) return;
     const int next = std::clamp((width + kCardGap) / (kCardMinimumWidth + kCardGap), 1, kMaximumGridColumns);
     if (next == gridColumns_) return;
@@ -959,8 +968,8 @@ void DesktopWindow::showLauncher(const QString &initialQuery)
     search->setText(initialQuery);
     auto *category = new QComboBox(dialog);
     category->addItem(QStringLiteral("Все категории"), QString());
-    for (int i = 1; i < categorySelector_->count(); ++i)
-        category->addItem(categorySelector_->itemText(i), categorySelector_->itemData(i));
+    for (int i = 1; i < category_->count(); ++i)
+        category->addItem(category_->itemText(i), category_->itemData(i));
     auto *scroll = new QScrollArea(dialog);
     scroll->setWidgetResizable(true);
     auto *host = new QWidget(scroll);
