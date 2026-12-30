@@ -6,6 +6,28 @@ static void clear_digest(uint8_t digest[DAK_CRYPTO_SHA256_BYTES])
         digest[index] = 0u;
 }
 
+static void publish_event(
+    dak_bav_file_guard *guard,
+    uint32_t operation,
+    uint64_t owner_id,
+    const char *path,
+    const void *bytes,
+    size_t byte_count,
+    dak_bav_file_guard_verdict verdict,
+    const char *matched_rule)
+{
+    static const uint8_t empty_bytes[1] = {0u};
+    uint8_t digest[DAK_CRYPTO_SHA256_BYTES];
+    if (guard == NULL || guard->event == NULL ||
+        (bytes == NULL && byte_count != 0u)) return;
+    clear_digest(digest);
+    if (bytes == NULL) bytes = empty_bytes;
+    if (dak_crypto_sha256(bytes, byte_count, digest) != DAK_CRYPTO_OK) return;
+    guard->event(guard->event_context, operation, owner_id, path, digest,
+                 byte_count, verdict, matched_rule);
+    clear_digest(digest);
+}
+
 dak_bav_bundle_status dak_bav_file_guard_init(
     dak_bav_file_guard *guard,
     dak_bav_bundle_state *bundle,
@@ -91,12 +113,16 @@ int dak_bav_file_guard_vfs_admit(
     verdict = dak_bav_file_guard_evaluate(
         guard, operation, bytes, byte_count, matched_rule);
     if (guard == NULL) return 0;
-    if (verdict == DAK_BAV_FILE_GUARD_MALICIOUS) return 0;
-    if (verdict == DAK_BAV_FILE_GUARD_SUSPICIOUS &&
-        operation == DUCK_VFS_SECURITY_EXECUTE) return 0;
-    if (verdict == DAK_BAV_FILE_GUARD_INDETERMINATE &&
-        guard->mode == (uint8_t)DAK_BAV_FILE_GUARD_PROTECT &&
-        operation == DUCK_VFS_SECURITY_EXECUTE) return 0;
+    if (verdict == DAK_BAV_FILE_GUARD_MALICIOUS ||
+        (verdict == DAK_BAV_FILE_GUARD_SUSPICIOUS &&
+         operation == DUCK_VFS_SECURITY_EXECUTE) ||
+        (verdict == DAK_BAV_FILE_GUARD_INDETERMINATE &&
+         guard->mode == (uint8_t)DAK_BAV_FILE_GUARD_PROTECT &&
+         operation == DUCK_VFS_SECURITY_EXECUTE)) {
+        publish_event(guard, operation, owner_id, path, bytes, byte_count,
+                      verdict, matched_rule);
+        return 0;
+    }
     return 1;
 }
 
@@ -110,19 +136,12 @@ void dak_bav_file_guard_vfs_observe(
     size_t byte_count)
 {
     dak_bav_file_guard *guard = (dak_bav_file_guard *)context;
-    uint8_t digest[DAK_CRYPTO_SHA256_BYTES];
     char matched_rule[DAK_BAV_BUNDLE_ID_MAX + 1u];
     dak_bav_file_guard_verdict verdict;
-    static const uint8_t empty_bytes[1] = {0u};
     (void)inode;
-    if (guard == NULL || guard->event == NULL) return;
-    clear_digest(digest);
-    if (bytes == NULL && byte_count != 0u) return;
-    if (bytes == NULL) bytes = empty_bytes;
-    if (dak_crypto_sha256(bytes, byte_count, digest) != DAK_CRYPTO_OK) return;
+    if (guard == NULL) return;
     verdict = dak_bav_file_guard_evaluate(
         guard, operation, bytes, byte_count, matched_rule);
-    guard->event(guard->event_context, operation, owner_id, path, digest,
-                 byte_count, verdict, matched_rule);
-    clear_digest(digest);
+    publish_event(guard, operation, owner_id, path, bytes, byte_count,
+                  verdict, matched_rule);
 }
