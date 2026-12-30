@@ -1,0 +1,56 @@
+name: Reaper native Host API
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "projects/reaper/CMakeLists.txt"
+      - "projects/reaper/include/reaper/host.h"
+      - "projects/reaper/src/host.c"
+      - "projects/reaper/src/main.c"
+      - "projects/reaper/tests/test_host.c"
+      - ".github/workflows/reaper-native-host.yml"
+  pull_request:
+    paths:
+      - "projects/reaper/CMakeLists.txt"
+      - "projects/reaper/include/reaper/host.h"
+      - "projects/reaper/src/host.c"
+      - "projects/reaper/src/main.c"
+      - "projects/reaper/tests/test_host.c"
+      - ".github/workflows/reaper-native-host.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-host-api:
+    name: Native Host API on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Configure native C17 build
+        run: cmake -S projects/reaper -B build/reaper -DREAPER_BUILD_TESTS=ON
+      - name: Build native runtime and Host API tests
+        run: cmake --build build/reaper --config Release --target reaper-c reaper-host-tests
+      - name: Run native Host API conformance test
+        run: ctest --test-dir build/reaper -C Release --output-on-failure -R "^native-host-api-v1$"
+      - name: Verify native Host API CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          binary="build/reaper/reaper-c"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            binary="build/reaper/Release/reaper-c.exe"
+          fi
+          "$binary" --host-api-version
+          "$binary" --path-info projects/reaper/CMakeLists.txt
+          "$binary" --sha256 projects/reaper/CMakeLists.txt
+          "$binary" --find-program cmake
+          "$binary" --inspect-executable "$binary"
