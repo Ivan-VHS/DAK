@@ -1,0 +1,104 @@
+# Reaper admission contract for NVMe queues and block commands.
+# PCI discovery, BAR mapping, DMA pinning, doorbells and completion polling
+# are owned by the reviewed native controller implementation.
+
+import "../storage/block.rpr" as block
+
+export craft queue_descriptor_valid(queue) {
+    # [queue_id, depth, outstanding, initialized, submission_aligned,
+    #  completion_aligned, dma_mapping_valid, controller_ready].
+    when size(queue) != 8 { yield false }
+    when queue[0] < 0 or queue[1] < 2 or queue[1] > 1024 {
+        yield false
+    }
+    when queue[1] != 2 and queue[1] != 4 and queue[1] != 8 and
+        queue[1] != 16 and queue[1] != 32 and queue[1] != 64 and
+        queue[1] != 128 and queue[1] != 256 and queue[1] != 512 and
+        queue[1] != 1024 {
+        yield false
+    }
+    when queue[2] < 0 or queue[2] >= queue[1] { yield false }
+    each index in range(3, 8) {
+        when queue[index] != true and queue[index] != false {
+            yield false
+        }
+    }
+    yield true
+}
+
+export craft command_descriptor_valid(command) {
+    # [opcode, namespace_id, command_id, lba, sectors, sector_bytes,
+    #  transfer_bytes, prp1_valid, dma_mapping_valid, timeout_ms].
+    when size(command) != 10 { yield false }
+    when command[0] != 0 and command[0] != 1 and command[0] != 2 {
+        yield false
+    }
+    when command[1] <= 0 or command[2] <= 0 or command[3] < 0 {
+        yield false
+    }
+    when command[5] != 512 and command[5] != 4096 { yield false }
+    when command[9] <= 0 or command[9] > 60000 { yield false }
+    when command[0] == 0 {
+        yield command[4] == 0 and command[6] == 0
+    }
+    when command[4] <= 0 or command[4] > 2048 { yield false }
+    when command[4] > 9223372036854775807 - command[3] { yield false }
+    when command[4] > 1048576 // command[5] { yield false }
+    when command[6] != command[4] * command[5] { yield false }
+    when not command[7] or not command[8] { yield false }
+    yield true
+}
+
+export craft queue_admission(queue, command) {
+    when not queue_descriptor_valid(queue) {
+        yield "deny-invalid-queue"
+    }
+    when not queue[3] or not queue[6] or not queue[7] {
+        yield "deny-controller-or-dma-not-ready"
+    }
+    when not queue[4] or not queue[5] {
+        yield "deny-queue-alignment"
+    }
+    when not command_descriptor_valid(command) {
+        yield "deny-invalid-command"
+    }
+    when queue[2] >= queue[1] - 1 { yield "backpressure" }
+    yield "admit-command-policy-only"
+}
+
+export craft completion_decision(queue, command_id, completion_status, expected_command_id) {
+    when not queue_descriptor_valid(queue) { yield "deny-invalid-queue" }
+    when command_id <= 0 or command_id != expected_command_id {
+        yield "deny-unmatched-completion"
+    }
+    when queue[2] <= 0 { yield "deny-unsolicited-completion" }
+    when completion_status < 0 or completion_status > 65535 {
+        yield "deny-invalid-completion-status"
+    }
+    when completion_status != 0 { yield "complete-with-device-error" }
+    yield "complete-successfully-policy-only"
+}
+
+export craft probe_decision(class_code, subclass, programming_interface, bar_valid, controller_version, minimum_version) {
+    when class_code != 1 or subclass != 8 or programming_interface != 2 {
+        yield "not-an-nvme-controller"
+    }
+    when not bar_valid { yield "deny-invalid-controller-bar" }
+    when controller_version < minimum_version {
+        yield "deny-unsupported-controller-version"
+    }
+    yield "eligible-for-reviewed-native-probe"
+}
+
+export craft block_request_admission(request, queue) {
+    when not block["request_valid"](request) {
+        yield "deny-invalid-block-request"
+    }
+    when not queue_descriptor_valid(queue) or not queue[7] {
+        yield "deny-nvme-queue-unavailable"
+    }
+    when request[1] == "discard" {
+        yield "deny-discard-until-native-deallocation-contract"
+    }
+    yield "admit-block-request-policy-only"
+}
