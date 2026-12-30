@@ -1140,16 +1140,19 @@ class Interpreter:
             vulkan_found = False
             if system == "linux":
                 try:
-                    for line in Path("/proc/meminfo").read_text(encoding="ascii").splitlines():
-                        if line.startswith("MemTotal:"):
-                            parts = line.split()
-                            if len(parts) > 1 and parts[1].isdigit():
-                                memory_total = int(parts[1]) * 1024
-                            break
+                    with Path("/proc/meminfo").open("r", encoding="ascii") as stream:
+                        for line in stream:
+                            if line.startswith("MemTotal:"):
+                                parts = line.split()
+                                if len(parts) > 1 and parts[1].isdigit():
+                                    memory_total = int(parts[1]) * 1024
+                                break
                 except OSError:
                     pass
                 try:
-                    for line in Path("/proc/cpuinfo").read_text(encoding="utf-8", errors="replace").splitlines():
+                    with Path("/proc/cpuinfo").open("r", encoding="utf-8", errors="replace") as stream:
+                        content = stream.read(2 * 1024 * 1024)
+                    for line in content.splitlines():
                         key, separator, values = line.partition(":")
                         if separator and key.strip().casefold() in {"flags", "features"}:
                             cpu_features = sorted(set(values.split()))
@@ -1491,6 +1494,8 @@ class Interpreter:
             return "craft"
         if isinstance(value, ResourceHandle):
             return "resource"
+        if isinstance(value, ProcessHandle):
+            return "process"
         return "unknown"
 
     def _assert(self, condition: Any, message: Any = "assertion failed") -> None:
