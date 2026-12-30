@@ -70,6 +70,8 @@ else()
 endif()
 
 add_library(dak-desktop-core STATIC
+    src/deployment_center_model.cpp
+    src/deployment_center_model.hpp
     src/command_palette_model.cpp
     src/command_palette_model.hpp
     src/application_services.cpp
@@ -214,6 +216,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
+    src/deployment_center_dialog.cpp
+    src/deployment_center_dialog.hpp
     src/system_center.cpp
     src/system_center.hpp
     src/native_hardware_panels.cpp
@@ -273,6 +277,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-deployment-center-model-tests tests/test_deployment_center_model.cpp)
+    target_link_libraries(dak-deployment-center-model-tests PRIVATE dak-desktop-core Qt6::Core)
+    add_test(NAME native-deployment-center-model COMMAND dak-deployment-center-model-tests)
+
     add_executable(dak-desktop-game-catalog-tests tests/test_game_catalog.cpp)
     target_link_libraries(dak-desktop-game-catalog-tests PRIVATE dak-game-catalog Qt6::Core)
     target_compile_definitions(dak-desktop-game-catalog-tests PRIVATE

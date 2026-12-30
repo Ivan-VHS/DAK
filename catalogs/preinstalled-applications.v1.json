@@ -4,7 +4,7 @@
   "operating_system": "DAK",
   "maturity_status": "specified",
   "distribution_intent": "preinstalled",
-  "note": "Product scope for the 22 preinstalled applications. This is a distribution view of the canonical 50-app Duck registry; catalogue presence does not prove native package readiness.",
+  "note": "Product scope for the preinstalled applications, including the native deployment and firmware panel. This is a distribution view of the canonical 50-app Duck registry; catalogue presence does not prove native package readiness.",
   "applications": [
     {
       "id": "dak-system",
@@ -443,6 +443,26 @@
         "No privileged action, driver installation, firmware change, or kernel update is performed automatically."
       ],
       "integration": "Mora native action: system-center"
+    },
+    {
+      "id": "deployment-center",
+      "name": "Duck Deployment Center",
+      "domain": "system_management",
+      "maturity_status": "native_host_deployment_panel",
+      "capabilities": [
+        "read_only_boot_inventory",
+        "one_shot_uefi_bootnext_selection",
+        "existing_live_installer_launch",
+        "package_catalog_inspection"
+      ],
+      "boundaries": [
+        "The native panel does not write disks or partition tables.",
+        "Firmware selection can request BootNext only on Linux UEFI hosts; BootOrder is not modified.",
+        "The existing Live installer owns disk operations, backup, confirmation and rollback.",
+        "Package metadata is not a signed binary repository or an install transaction.",
+        "The host Qt panel is not a kernel-owned desktop session."
+      ],
+      "prototype_status": "native_host_panel"
     }
   ],
   "workflows": [

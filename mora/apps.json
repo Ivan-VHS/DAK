@@ -306,6 +306,16 @@
         "system.catalog.read"
       ],
       "system_app_manifest": "mora/dak-system-app.v1.json"
+    },
+    {
+      "id": "deployment-center",
+      "name": "Duck Deployment Center",
+      "category": "system",
+      "panel": "native:deployment-center",
+      "visibility": "internal",
+      "execution_surface": "native-host-panel",
+      "maturity": "native_host_deployment_and_firmware_panel",
+      "data_policy": "local_read_only_inventory; explicit_one_shot_uefi_bootnext; existing_installer_only"
     }
   ],
   "widgets": [
