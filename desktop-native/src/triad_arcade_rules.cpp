@@ -90,7 +90,7 @@ State advance(State state, bool buttonDown) noexcept
         const auto beat = static_cast<std::uint16_t>(state.phaseTick % kHazardPeriodTicks);
         if (state.phaseTick > 0 && beat == 1) {
             state.orbitTargetActive = true;
-            const auto segment = state.phaseTick / kHazardPeriodTicks;
+            const unsigned segment = static_cast<unsigned>(state.phaseTick / kHazardPeriodTicks);
             state.orbitTargetHealth = (segment % 5U == 0U) ? 3U : 1U;
         }
         if (pressed) {
