@@ -1,0 +1,95 @@
+import "DAK/compat/illidia_translation_fabric.rpr" as fabric
+import "apps/potreby/illidia-compatibility-pact.rpr" as potreby
+
+make digest := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+make nodes := [
+    [1, "binary", "sample", "{}", 4, ["PROCESS_EXEC"]],
+    [2, "sandbox", "required-isolation", "{}", 4, []]
+]
+make edges := [[1, 2]]
+make header := [
+    fabric["IGG_SCHEMA"], 1, digest, 2, 1,
+    "unsigned", true, "passed"
+]
+
+assert(fabric["intent_list_valid"](["PROCESS_EXEC", "GPU_RENDER"]), "L0 intent vocabulary accepts declared intents")
+assert(not fabric["intent_list_valid"](["KERNEL_ROOT"]), "unknown L0 intents are rejected")
+assert(fabric["igg_header_valid"](header), "IGG1 header fields are bounded")
+assert(fabric["igg_nodes_valid"](nodes), "IGG node identifiers and metadata are valid")
+assert(fabric["igg_edges_valid"](nodes, edges), "IGG edges resolve to existing nodes")
+assert(fabric["igg_graph_valid"](header, nodes, edges), "verified acyclic graph envelope is admitted")
+assert(not fabric["igg_edges_valid"](nodes, [[1, 99]]), "dangling graph references are rejected")
+
+assert(fabric["host_catalog_valid"](fabric["host_pact_catalog"]()), "host compatibility matrix is structurally valid")
+assert(potreby["potreby_pact_valid"](), "Potreby behavioral pact is structurally valid")
+assert(potreby["POTREBY_RESOURCE_PACT"][1] == 2048, "Potreby VRAM floor remains 2048 MiB")
+assert(potreby["POTREBY_RESOURCE_PACT"][2] == 4096, "Potreby RAM floor remains 4096 MiB")
+assert(potreby["POTREBY_BEHAVIOR_PACT"][3] == false, "Potreby network egress remains disabled")
+
+make provider := [
+    "test-provider", "1.0", fabric["PROVIDER_ABI"], "integrated",
+    ["pe32+"], ["x86_64"], ["x86_64"], [],
+    true, true, true
+]
+make providers := [provider]
+assert(fabric["provider_table_valid"](providers), "provider registry is bounded and unique")
+assert(
+    fabric["provider_decision"](providers, "pe32+", "x86_64", "x86_64", [], "")[0] == "selected",
+    "only integrated, available, sandboxed and signed providers are selected"
+)
+change provider[10] := false
+assert(
+    fabric["provider_decision"]([provider], "pe32+", "x86_64", "x86_64", [], "")[0] == "deny",
+    "unsigned providers are excluded"
+)
+
+assert(
+    fabric["pact_admission"](
+        potreby["POTREBY_RESOURCE_PACT"],
+        potreby["POTREBY_BEHAVIOR_PACT"],
+        potreby["POTREBY_COMPATIBILITY_PACT"],
+        potreby["POTREBY_TELEMETRY_PACT"],
+        potreby["POTREBY_THORN_RULES"],
+        false, false, true
+    )[0] == "approval-required",
+    "unsigned graph requires explicit review"
+)
+assert(
+    fabric["materialization_decision"](
+        ["policy-valid"], ["selected", "test-provider"], true, true, false
+    )[1] == "compatibility-broker-not-integrated",
+    "no session is materialized without a native compatibility broker"
+)
+assert(
+    fabric["probe_decision"]("passed", true, false, 5000)[0] == "unavailable",
+    "instrumented runtime probe stays unavailable without its native adapter"
+)
+assert(
+    fabric["runtime_monitor_decision"](false, false, 1)[0] == "unavailable",
+    "runtime monitoring is not claimed before verified kernel integration"
+)
+assert(
+    fabric["thorn_action_decision"](
+        ["FORBIDDEN_SYSCALL", "terminate_session", "critical", 1],
+        2, false
+    )[0] == "report-only",
+    "thorn policies cannot pretend to enforce events without a monitor"
+)
+assert(
+    fabric["mora_session_decision"](true, false, true, "list")[0] == "unavailable",
+    "Mora session controls remain broker-mediated"
+)
+assert(
+    fabric["performance_policy_valid"](1024, 2, 1, 1, 200),
+    "IGG size, complexity, telemetry and materialization budgets are bounded"
+)
+assert(
+    fabric["legacy_migration_decision"]("dak.illidia-library.v1", true, false)[0] == "legacy-review-required",
+    "legacy libraries are not silently migrated"
+)
+assert(
+    fabric["stage_status"]("dcb") == "not-integrated",
+    "compatibility broker status cannot be inferred from a policy declaration"
+)
+
+print("Illidia Stage Omega Reaper contracts passed.")
