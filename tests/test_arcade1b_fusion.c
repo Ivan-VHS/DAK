@@ -124,6 +124,7 @@ static int test_rejects_invalid_input(void)
 int main(void)
 {
     CHECK(sizeof(DakFusionInput) == 16U, "stable input structure layout");
+    CHECK(sizeof(DakFusionState) == 136U, "stable fusion state ABI layout");
     CHECK(run_determinism_case(DAK_FUSION_AETHER_RELAY) == 0,
           "Aether Relay deterministic regression");
     CHECK(run_determinism_case(DAK_FUSION_RIFT_WARDEN) == 0,
