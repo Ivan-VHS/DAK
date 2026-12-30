@@ -909,6 +909,35 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
+# Canonical kernel and native-service graph. These components already existed as
+# separate subprojects; connect their tested implementations to the product build.
+add_subdirectory(kernel/processor)
+add_subdirectory(kernel/vm)
+add_subdirectory(native/desktop)
+add_subdirectory(native/storage)
+add_subdirectory(native/ai_runtime)
+add_subdirectory(native/approval)
+add_subdirectory(native/data_engineering)
+add_subdirectory(native/devtools)
+
+# Cloud storage is an optional native service dependency, never a fake stub.
+find_package(SQLite3 3.35 QUIET)
+if(SQLite3_FOUND)
+    add_subdirectory(native/services/ivhs_cloud)
+else()
+    message(STATUS "DAK Cloud service skipped: SQLite 3.35+ development files were not found")
+endif()
+
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+    add_test(
+        NAME dak-native-machine-stack-integrity
+        COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tools/validate_dak_reaper_stack.py
+            --root ${CMAKE_CURRENT_SOURCE_DIR}
+    )
+endif()
+
 # DAK Compute Fabric: local provider broker and offline CPU fallback.
 add_subdirectory(native/compute-fabric)
 

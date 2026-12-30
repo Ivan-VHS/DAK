@@ -1,0 +1,158 @@
+{
+  "schema": "dak.native-machine-stack.v1",
+  "product": "DAK",
+  "target": {
+    "architecture": "x86_64",
+    "object_format": "ELF64",
+    "boot_protocol": "Limine",
+    "privileged_code_owner": "DAK kernel",
+    "language_compiler_owner": "Reaper submodule"
+  },
+  "boot": {
+    "sources": ["boot/entry.S", "boot/limine.conf", "boot/build-iso.sh", "boot/test-qemu.sh"],
+    "tests": [{"cmake": "CMakeLists.txt", "name": "dak-kernel-process-elf64"}]
+  },
+  "kernel": {
+    "gdt_idt_interrupts": {
+      "sources": [
+        "kernel/arch/x86_64/gdt.c", "kernel/arch/x86_64/gdt.h",
+        "kernel/arch/x86_64/interrupts.c", "kernel/arch/x86_64/interrupts.S",
+        "kernel/arch/x86_64/exceptions.S", "foundation/gdt_descriptor.c",
+        "foundation/idt.c"
+      ],
+      "tests": [
+        {"cmake": "CMakeLists.txt", "name": "dakos-x86-64-gdt-tss"},
+        {"cmake": "CMakeLists.txt", "name": "dakos-idt-contract"}
+      ]
+    },
+    "memory": {
+      "sources": [
+        "foundation/frame_allocator.c", "foundation/page_table.c",
+        "kernel/arch/x86_64/paging.c", "kernel/arch/x86_64/address_space.c",
+        "kernel/arch/x86_64/virtual_memory.c", "kernel/vm/dak_vm.c",
+        "kernel/vm/dak_vm_x86_64_adapter.c"
+      ],
+      "tests": [
+        {"cmake": "CMakeLists.txt", "name": "dak-page-table-pml4-pml5"},
+        {"cmake": "kernel/vm/CMakeLists.txt", "name": "dak-vm-demand-cow-oom"},
+        {"cmake": "CMakeLists.txt", "name": "dakos-frame-allocator"}
+      ]
+    },
+    "scheduler_context": {
+      "sources": [
+        "kernel/processor/scheduler.c", "kernel/processor/perf_policy.c",
+        "kernel/arch/x86_64/context.c", "kernel/arch/x86_64/context_switch.S"
+      ],
+      "tests": [
+        {"cmake": "kernel/processor/CMakeLists.txt", "name": "dak-kernel-processor-scheduler"},
+        {"cmake": "kernel/processor/CMakeLists.txt", "name": "dak-kernel-x86-64-context-frame"}
+      ]
+    },
+    "process_elf_syscalls": {
+      "sources": [
+        "kernel/process/elf64.c", "kernel/process/user_process.c",
+        "kernel/process/dabi64_frame.c", "kernel/arch/x86_64/dabi64_syscall.S",
+        "kernel/core/syscall_policy.c", "include/dak/process/elf64_loader.h"
+      ],
+      "tests": [
+        {"cmake": "CMakeLists.txt", "name": "dak-kernel-process-elf64"},
+        {"cmake": "CMakeLists.txt", "name": "dak-kernel-dabi64-frame-admission"}
+      ]
+    },
+    "vfs": {
+      "sources": ["include/dak/storage/vfs.h", "native/storage/vfs_mem.c"],
+      "tests": [{"cmake": "native/storage/CMakeLists.txt", "name": "dak-bounded-vfs"}]
+    }
+  },
+  "abi": {
+    "header": "include/dak/abi/dabi64.h",
+    "major": 1,
+    "minor": 0,
+    "elf_osabi": "0xD5",
+    "call_frame_register": "R10",
+    "result_register": "R11",
+    "status_register": "RAX",
+    "stack_alignment_bytes": 32,
+    "pointer_alignment_bytes": 16
+  },
+  "reaper": {
+    "submodule": "ecosystem/Reaper",
+    "submodule_url": "https://github.com/Ivan-VHS/Reaper.git",
+    "pinned_revision": "94e2f1882380c4946e8a329f5e3cd2b6a87b605c",
+    "compiler_owner": "Reaper",
+    "compiler_target": "reaper_core",
+    "dak_backend_target": "dak_reaper_dabi64_codegen",
+    "dak_owned_sources": [
+      "native/reaper/src/dabi64_program.c",
+      "native/reaper/src/codegen_dak_dabi64.c",
+      "native/reaper/src/codegen_dak_lir.c"
+    ],
+    "tests": [
+      {"cmake": "CMakeLists.txt", "name": "dak-reaper-dabi64-program-runtime"},
+      {"cmake": "CMakeLists.txt", "name": "dak-reaper-dabi64-codegen"},
+      {"cmake": "CMakeLists.txt", "name": "dak-reaper-dabi64-runtime"}
+    ]
+  },
+  "domains": [
+    {
+      "id": "ai_ml",
+      "kind": "isolated-native-runtime-and-compute-fabric",
+      "build_targets": ["dak_ai_cpu_runtime", "dak_compute_fabric"],
+      "source_files": ["native/ai_runtime/ai_runtime.c", "native/compute-fabric/src/dak_compute_fabric.c"],
+      "tests": [
+        {"cmake": "native/ai_runtime/CMakeLists.txt", "name": "dak-ai-cpu-runtime"},
+        {"cmake": "native/compute-fabric/CMakeLists.txt", "name": "dak-compute-fabric"}
+      ]
+    },
+    {
+      "id": "cloud",
+      "kind": "isolated-native-service",
+      "availability": "conditional-on-sqlite3-3.35-or-newer",
+      "build_targets": ["ivhs_cloud_core", "ivhs-cloud"],
+      "source_files": [
+        "native/services/ivhs_cloud/src/auth.c",
+        "native/services/ivhs_cloud/src/http.c",
+        "native/services/ivhs_cloud/src/store.c",
+        "native/services/ivhs_cloud/src/edge.c"
+      ],
+      "tests": [{"cmake": "native/services/ivhs_cloud/CMakeLists.txt", "name": "ivhs-cloud-contracts"}]
+    },
+    {
+      "id": "fintech",
+      "kind": "isolated-native-money-runtime",
+      "build_targets": ["dak_approval_money"],
+      "source_files": ["native/approval/money.c"],
+      "tests": [{"cmake": "native/approval/CMakeLists.txt", "name": "dak-fintech-money-contracts"}]
+    },
+    {
+      "id": "data_engineering",
+      "kind": "isolated-native-columnar-runtime",
+      "build_targets": ["dak_data_engineering"],
+      "source_files": [
+        "native/data_engineering/src/columnar.c",
+        "native/data_engineering/include/dak/data/columnar.h"
+      ],
+      "tests": [{"cmake": "native/data_engineering/CMakeLists.txt", "name": "dak-data-engineering-columnar-contracts"}]
+    },
+    {
+      "id": "devtools",
+      "kind": "isolated-native-diagnostics-with-reaper-toolchain",
+      "build_targets": ["dak_native_devtools_trace", "dak_reaper_dabi64_codegen"],
+      "source_files": [
+        "native/kernel/src/boot_trace.c",
+        "native/reaper/src/codegen_dak_dabi64.c",
+        "DAK/system/programs/505_compiler-flag-audit.rpr",
+        "DAK/system/programs/506_compiler-cache-inspect.rpr",
+        "DAK/system/programs/539_signal-tracer.rpr"
+      ],
+      "tests": [
+        {"cmake": "native/devtools/CMakeLists.txt", "name": "dak-native-devtools-trace"},
+        {"cmake": "CMakeLists.txt", "name": "dak-reaper-dabi64-codegen"}
+      ]
+    }
+  ],
+  "required_subdirectories": [
+    "kernel/processor", "kernel/vm", "native/desktop", "native/storage",
+    "native/ai_runtime", "native/approval", "native/data_engineering", "native/devtools"
+  ]
+}
