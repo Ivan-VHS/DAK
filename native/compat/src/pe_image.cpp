@@ -249,7 +249,11 @@ PeImageInfo inspect_pe(const std::filesystem::path& file) {
         constexpr std::uint64_t max_import_descriptors = 4096;
         constexpr std::uint64_t max_import_symbols = 8192;
         const auto import_offset = rva_to_offset(image, import_rva, sections, size_of_headers, "import directory");
-        const auto descriptor_count = std::min<std::uint64_t>(import_size / 20, max_import_descriptors);
+        const auto declared_descriptor_count = import_size / 20;
+        if (declared_descriptor_count > max_import_descriptors) {
+            throw PeFormatError("PE image imports more than 4096 modules");
+        }
+        const auto descriptor_count = declared_descriptor_count;
         std::uint64_t total_symbols = 0;
         for (std::uint64_t i = 0; i < descriptor_count; ++i) {
             const auto descriptor = import_offset + i * 20;
