@@ -1,4 +1,5 @@
 #include "bav_file_guard.h"
+#include "bav_file_events.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
@@ -29,40 +30,6 @@ static int verify_test_signature(
         memcmp(message, signed_payload, message_length) != 0)
         return 0;
     return memcmp(signature, test_signature, sizeof(test_signature)) == 0;
-}
-
-typedef struct guard_events {
-    uint32_t opened;
-    uint32_t written;
-    uint32_t executed;
-    uint32_t unlinked;
-    uint32_t malicious;
-} guard_events;
-
-static void record_guard_event(
-    void *context,
-    uint32_t operation,
-    uint64_t owner_id,
-    const char *path,
-    const uint8_t digest[DAK_CRYPTO_SHA256_BYTES],
-    size_t byte_count,
-    dak_bav_file_guard_verdict verdict,
-    const char *matched_rule_id)
-{
-    guard_events *events = (guard_events *)context;
-    (void)owner_id;
-    (void)path;
-    (void)digest;
-    (void)byte_count;
-    (void)matched_rule_id;
-    switch (operation) {
-    case DUCK_VFS_SECURITY_OPEN: ++events->opened; break;
-    case DUCK_VFS_SECURITY_WRITE: ++events->written; break;
-    case DUCK_VFS_SECURITY_EXECUTE: ++events->executed; break;
-    case DUCK_VFS_SECURITY_UNLINK: ++events->unlinked; break;
-    default: break;
-    }
-    if (verdict == DAK_BAV_FILE_GUARD_MALICIOUS) ++events->malicious;
 }
 
 static void digest_hex(const void *bytes, size_t length, char output[65])
@@ -152,7 +119,7 @@ static void test_signed_bundle_scan_and_vfs_hooks(void)
     dak_bav_bundle_candidate candidate = {0};
     dak_crypto_provider provider = {NULL, trusted_key, verify_test_signature};
     char payload_digest[DAK_CRYPTO_SHA256_HEX_CAPACITY];
-    guard_events events = {0u, 0u, 0u, 0u, 0u};
+    static dak_bav_file_event_ring events;
     uint64_t handle = 0u;
     size_t written = 0u;
     static const char malicious[] = "prefix-MALWARE-suffix";
@@ -187,7 +154,8 @@ static void test_signed_bundle_scan_and_vfs_hooks(void)
         DAK_BAV_BUNDLE_OK);
     assert(dak_bav_file_guard_init(&guard, &bundle,
         DAK_BAV_FILE_GUARD_PROTECT, 4096u, 100u) == DAK_BAV_BUNDLE_OK);
-    dak_bav_file_guard_set_event_sink(&guard, record_guard_event, &events);
+    dak_bav_file_event_ring_init(&events);
+    dak_bav_file_guard_set_event_sink(&guard, dak_bav_file_event_record, &events);
 
     duck_vfs_init(&vfs);
     assert(duck_vfs_create_file(&vfs, "/bad.exe", 128u, 0u, 0u) == DUCK_VFS_OK);
@@ -216,9 +184,19 @@ static void test_signed_bundle_scan_and_vfs_hooks(void)
     assert(duck_vfs_open(&vfs, "/good.exe", DUCK_VFS_OPEN_READ, 7u, 0u, &handle) ==
         DUCK_VFS_OK);
     assert(duck_vfs_close(&vfs, handle, 7u) == DUCK_VFS_OK);
-    assert(events.opened == 1u);
-    assert(events.executed == 1u);
-    assert(events.malicious >= 2u);
+    assert(events.count >= 4u);
+    dak_bav_file_event latest;
+    assert(dak_bav_file_event_read(&events, 0u, &latest));
+    assert(latest.sequence != 0u && latest.owner_id == 7u);
+    assert(strcmp(latest.path, "/good.exe") == 0);
+    size_t malicious_events = 0u;
+    for (size_t cursor = 0u; cursor < events.count; ++cursor) {
+        dak_bav_file_event event;
+        assert(dak_bav_file_event_read(&events, cursor, &event));
+        if (event.verdict == (uint32_t)DAK_BAV_FILE_GUARD_MALICIOUS)
+            ++malicious_events;
+    }
+    assert(malicious_events >= 2u);
 
     dak_bav_file_guard_set_epoch(&guard, 500u);
     assert(duck_vfs_admit_execute(&vfs, "/good.exe", 7u) ==
