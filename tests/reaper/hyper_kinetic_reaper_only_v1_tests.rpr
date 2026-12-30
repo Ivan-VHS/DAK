@@ -2,19 +2,19 @@
 # The tests exercise bounded Reaper policy contracts only; hardware execution
 # is promoted separately after the Reaper native target supplies real providers.
 
-import "../../DAK/graphics/surface.rpr" as surfaces
-import "../../DAK/graphics/frame_pipeline.rpr" as frames
-import "../../DAK/graphics/compositor.rpr" as compositor
-import "../../DAK/kernel/dabi64.rpr" as dabi64
-import "../../DAK/kernel/graphics_ipc.rpr" as graphics_ipc
-import "../../DAK/input/focus.rpr" as focus
-import "../../DAK/security/secure_session.rpr" as secure_session
-import "../../DAK/ui/workspace_isolation.rpr" as workspace
-import "../../DAK/services/application_catalog.rpr" as catalogue
-import "../../DAK/services/sam_telemetry.rpr" as sam
-import "../../DAK/services/mora_supervisor.rpr" as supervisor
-import "../../DAK/system/hyper_kinetic_registry.rpr" as hyper_kinetic_registry
-import "../../DAK/system/core55_registry.rpr" as core55
+import "DAK/graphics/surface.rpr" as surfaces
+import "DAK/graphics/frame_pipeline.rpr" as frames
+import "DAK/graphics/compositor.rpr" as compositor
+import "DAK/kernel/dabi64.rpr" as dabi64
+import "DAK/kernel/graphics_ipc.rpr" as graphics_ipc
+import "DAK/input/focus.rpr" as focus
+import "DAK/security/secure_session.rpr" as secure_session
+import "DAK/ui/workspace_isolation.rpr" as workspace
+import "DAK/services/application_catalog.rpr" as catalogue
+import "DAK/services/sam_telemetry.rpr" as sam
+import "DAK/services/mora_supervisor.rpr" as supervisor
+import "DAK/system/hyper_kinetic_registry.rpr" as hyper_kinetic_registry
+import "DAK/system/core55_registry.rpr" as core55
 
 make surface := [
     1, 7, 101, 2, 1920, 1080, 7680, 8294400,
