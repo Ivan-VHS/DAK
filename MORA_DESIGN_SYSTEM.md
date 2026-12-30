@@ -68,3 +68,8 @@ The primary Mora desktop surface is a host-native Qt 6 Widgets application. Its 
 
 The browser implementation remains available as a reference/compatibility preview, not as the native desktop. The Qt host adapter is still distinct from the DAK kernel desktop: Stage 1 does not launch user processes, and a kernel-owned compositor, input service, font stack, accessibility bridge and capability broker remain separate D8 work.
 
+
+
+## Unified Graphical System v2
+
+The canonical implementation contract is now `design-system/mora/mora-system.v2.json`. The DAK shell palette remains defined in `mora/theme.json`; browser and native renderers consume `design-system/mora/mora-system.css` and `design-system/mora/mora-native.qss`. Older `dak-mora-2027` and `mora-visual-tokens.v1` artifacts are compatibility snapshots, not independent design authorities. All repository applications inherit Mora geometry, typography roles, material depth, focus, accessibility and motion rules while retaining their own product palettes and data-visualization semantics. See `design-system/mora/README.md` for the complete contract.

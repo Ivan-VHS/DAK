@@ -129,19 +129,8 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-notification-center STATIC
-    src/notification_center.cpp
-    src/notification_center.hpp
-)
-target_link_libraries(dak-notification-center PUBLIC Qt6::Core)
-target_include_directories(dak-notification-center PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-if(MSVC)
-    target_compile_options(dak-notification-center PRIVATE /W4 /permissive- /EHsc)
-else()
-    target_compile_options(dak-notification-center PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
-add_executable(dak-desktop WIN32 MACOSX_BUNDLE
+add_executable(dak-desktop WIN32
+    src/mora_theme.hpp
     src/main.cpp
     src/desktop_window.cpp
     src/desktop_window.hpp
@@ -293,3 +282,8 @@ install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
 add_subdirectory(ui-foundry)
+
+
+# Ship Mora palette and native theme beside the installed package root.
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../mora/theme.json" DESTINATION "mora")
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../design-system/mora/mora-native.qss" DESTINATION "design-system/mora")

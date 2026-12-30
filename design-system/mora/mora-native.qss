@@ -1,0 +1,88 @@
+/* Mora Qt 6 native theme. Placeholders are resolved from mora/theme.json by mora_theme.hpp. */
+QMainWindow, QWidget {
+    background: {{page}};
+    color: {{text}};
+    font-family: "Segoe UI", "Noto Sans", sans-serif;
+    font-size: 10pt;
+}
+QFrame#topSystemBar, QFrame#appRail, QFrame#orbitRail,
+QFrame#heroCard, QFrame#recentCard, QFrame#orbitCard,
+QFrame#dockBar {
+    background: {{surface}};
+    color: {{text}};
+    border: 1px solid {{border}};
+    border-radius: 16px;
+}
+QFrame#heroCard { background: {{elevated}}; }
+QFrame#dockBar { border-radius: 18px; }
+QLabel#brandMark, QLabel#eyebrow, QLabel#panelKicker { color: {{brand}}; font-weight: 800; }
+QLabel#brandName, QLabel#cardTitle, QLabel#heroTitle, QLabel#panelHeading { color: {{text}}; font-weight: 800; }
+QLabel#mutedText, QLabel#heroCopy, QLabel#continuumStatus, QLabel#muted { color: {{muted}}; }
+QLineEdit, QComboBox, QSpinBox, QPlainTextEdit {
+    background: {{surface}};
+    color: {{text}};
+    border: 1px solid {{border}};
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-height: 28px;
+    selection-background-color: {{brand}};
+    selection-color: {{onBrand}};
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QPlainTextEdit:focus {
+    border: 2px solid {{focus}};
+}
+QPushButton {
+    background: {{elevated}};
+    color: {{text}};
+    border: 1px solid {{border}};
+    border-radius: 10px;
+    padding: 8px 12px;
+    min-height: 28px;
+    font-weight: 650;
+}
+QPushButton:hover { background: {{surface}}; border-color: {{brand}}; }
+QPushButton:pressed { background: {{selection}}; }
+QPushButton:focus { border: 2px solid {{focus}}; }
+QPushButton:disabled { color: {{muted}}; background: {{page}}; border-color: {{border}}; }
+QPushButton[primary="true"], QPushButton#startButton,
+QPushButton#primaryButton, QPushButton#launchButton {
+    background: {{brand}};
+    color: {{onBrand}};
+    border: 1px solid {{brand}};
+    font-weight: 800;
+}
+QPushButton[primary="true"]:hover, QPushButton#startButton:hover,
+QPushButton#primaryButton:hover, QPushButton#launchButton:hover {
+    background: {{brandHover}};
+    border-color: {{brandHover}};
+}
+QPushButton#dockButton, QPushButton#shortcutTile {
+    min-height: 44px;
+    border-radius: 12px;
+}
+QFrame#appCard {
+    background: {{elevated}};
+    border: 1px solid {{border}};
+    border-radius: 14px;
+}
+QFrame#appCard:hover { border-color: {{brand}}; background: {{surface}}; }
+QLabel#appName { color: {{text}}; font-size: 12pt; font-weight: 750; }
+QLabel#appState { color: {{secondary}}; font-size: 9pt; }
+QLabel#appDescription { color: {{muted}}; font-size: 9pt; }
+QProgressBar {
+    background: {{elevated}};
+    border: 1px solid {{border}};
+    border-radius: 6px;
+    min-height: 14px;
+    text-align: center;
+    color: {{text}};
+}
+QProgressBar::chunk { background: {{brand}}; border-radius: 5px; }
+QScrollArea { border: 0; background: transparent; }
+QScrollArea QWidget { background: transparent; }
+QToolTip {
+    color: {{text}};
+    background: {{elevated}};
+    border: 1px solid {{border}};
+    padding: 6px 8px;
+}

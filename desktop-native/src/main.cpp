@@ -13,7 +13,7 @@
 
 #include "application_catalog.hpp"
 #include "desktop_window.hpp"
-#include "blackline_shell.hpp"
+#include "mora_theme.hpp"
 
 #include <dak/continuum_state.h>
 
@@ -99,6 +99,8 @@ int main(int argc, char *argv[])
             QStringLiteral("Не найден каталог Duck. Укажи --root PATH или установи приложение рядом с системным пакетом."));
         return 2;
     }
+
+    MoraTheme::apply(app, root);
 
     ApplicationCatalog catalog;
     QString error;

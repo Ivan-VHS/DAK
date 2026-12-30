@@ -40,9 +40,15 @@
 #include <utility>
 
 namespace {
-constexpr int kCardMinimumWidth = 252;
-constexpr int kCardGap = 14;
-constexpr int kMaximumGridColumns = 12;
+constexpr uint32_t kGridMinimumCardWidthDp = 248u;
+constexpr uint32_t kGridHorizontalMarginDp = 14u;
+constexpr uint32_t kGridGapDp = 16u;
+
+QString cardStyle()
+{
+    // The QApplication-level Mora stylesheet owns card presentation.
+    return {};
+}
 
 QString desktopStyle()
 {
@@ -169,14 +175,10 @@ DesktopWindow::DesktopWindow(
     Q_UNUSED(continuumStore_);
     setWindowTitle(QStringLiteral("DAK · Mora Desktop"));
     setObjectName(QStringLiteral("moraDesktopWindow"));
-    setMinimumSize(1200, 675);
-    resize(1600, 900);
-
-    QSettings settings;
-    const QString savedWorkspace = settings.value(QStringLiteral("desktop/workspace"), QStringLiteral("home")).toString();
-    activeWorkspace_ = workspaceIds().contains(savedWorkspace) ? savedWorkspace : QStringLiteral("home");
-
-    setStyleSheet(desktopStyle());
+    resize(1440, 900);
+    setMinimumSize(960, 640);
+    // The native host stylesheet is loaded once from the canonical Mora package theme.
+    setStyleSheet(QString());
     buildUi();
 }
 

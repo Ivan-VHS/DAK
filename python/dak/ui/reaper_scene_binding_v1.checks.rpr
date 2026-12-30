@@ -1,5 +1,6 @@
 # Run: python -m reaper dak/ui/reaper_scene_binding_v1.rpr
 import "reaper_scene_binding_v1.rpr" as binding
+import "theme.rpr" as theme
 
 assert(binding["dak_ui_binding_valid"](), "DAK must resolve the canonical Reaper scene catalogue")
 assert(size(binding["dak_ui_scene_ids"]()) == 14, "DAK must see fourteen Reaper scenes")
@@ -22,5 +23,19 @@ assert(denied[0] == "DENY", "hardware inspection must require the explicit devic
 make host_contract := binding["dak_ui_host_contract"]()
 assert(host_contract[0] == "dak.reaper.native-ui.binding.v1", "binding schema must remain versioned")
 assert(host_contract[5] == "renderer_status: adapter_required", "the contract must not claim a renderer that is not installed")
+assert(host_contract[7] == "visual_policy_status: Reaper contract; renderer qualification remains separate", "visual policy must not imply a qualified renderer")
+
+assert(binding["dak_ui_visual_contract_valid"](), "MORA Reaper visual policy must be valid")
+assert(binding["dak_ui_visual_token"]("brand") == "#FFD700", "Reaper UI bridge must expose signal yellow")
+assert(binding["dak_ui_visual_token"]("surface") == "#101010", "Reaper UI bridge must expose canonical surface token")
+assert(binding["dak_ui_visual_material_profile"]("context-overlay")[0] == "guarded-glass", "MORA material profile must resolve")
+assert(binding["dak_ui_visual_layout"](1440, 900, 1000)[1][0] == "wide", "Reaper visual layout must resolve wide screens")
+assert(binding["dak_ui_visual_motion_budget"](500, false, true)[1][0] == 80, "Reaper visual motion must respect Eco mode")
+
+assert(theme["palette_color"]("accent") == "#FFD700", "legacy theme callers must resolve the canonical yellow")
+assert(theme["palette_color"]("page") == "#050505", "legacy theme callers must resolve the canonical black")
+assert(theme["palette_color"]("success") == "#4DBA83", "legacy theme callers must preserve semantic status colors")
+assert(theme["palette_color"]("unknown") == "", "unknown legacy theme tokens must fail closed")
+assert(theme["motion_profile"](true) == "static", "legacy theme callers must retain reduced motion")
 
 emit "DAK_REAPER_NATIVE_UI_BINDING_V1:PASS"

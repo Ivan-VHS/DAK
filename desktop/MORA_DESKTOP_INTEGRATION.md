@@ -32,3 +32,8 @@
 ## Проверка
 
 Файл подключает отдельные `mora-catalog.css` и `mora-catalog.js`. Интеграция не является подтверждением нативной Windows/Qt квалификации; полный CI и host tests должны проходить в соответствующих PR/CI workflow.
+
+
+## Unified visual system update — 2026-12-22
+
+The native Qt host and browser reference now consume the same Mora visual contract. `mora/theme.json` is the palette source; `desktop-native/src/mora_theme.hpp` resolves `mora-native.qss` locally for Qt 6 Widgets, and `desktop/index.html` loads `design-system/mora/mora-system.css` after the reference styles. The QML theme mirrors the same semantic roles. Each product adapter preserves the application's existing palette and information architecture while inheriting shell chrome, spacing, typography, geometry, focus treatment, material depth and accessibility policy. The adapter status remains implementation-in-progress until the native and browser CI suites pass.

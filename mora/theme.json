@@ -1,7 +1,7 @@
 {
   "schema": "mora.theme.v1",
-  "name": "DAK Mora — Signal Modern",
-  "version": 6,
+  "name": "Mora Unified · Noir, White and Signal Yellow",
+  "version": 3,
   "palettes": {
     "DAK": {
       "page": "#080A0C",
@@ -26,9 +26,9 @@
     }
   },
   "shape": {
-    "windowRadius": 20,
-    "cardRadius": 17,
-    "controlRadius": 12
+    "windowRadius": 22,
+    "cardRadius": 14,
+    "controlRadius": 10
   },
   "spacing": [
     4,
@@ -44,11 +44,11 @@
     "focusRingPx": 2
   },
   "motion": {
-    "fastMs": 110,
+    "fastMs": 120,
     "standardMs": 180,
     "spatialMs": 240,
     "reduceMotionMaxMs": 0,
-    "ecoVisualsMaxMs": 80
+    "ecoVisualsMaxMs": 0
   },
   "typography": {
     "ui": "Lato",

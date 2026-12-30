@@ -1,0 +1,162 @@
+{
+  "$schema": "../../schemas/mora-visual-system.v2.schema.json",
+  "schema": "mora.visual-system.v2",
+  "version": "2.0.0",
+  "name": "Mora Unified Graphical System",
+  "purpose": "One interaction, geometry, material and accessibility system for the complete Ivan-VHS application family.",
+  "canonical_sources": {
+    "shell_palette": "mora/theme.json",
+    "system_contract": "design-system/mora/mora-system.v2.json",
+    "web_tokens": "design-system/mora/mora-system.css",
+    "native_qt_tokens": "design-system/mora/mora-native.qss",
+    "native_theme_loader": "desktop-native/src/mora_theme.hpp"
+  },
+  "identity": {
+    "shell": "Mora",
+    "platform": "DAK",
+    "design_language": "Future Luminous Functionalism",
+    "material_principles": [
+      "tactile matte surfaces",
+      "layered depth with soft relief",
+      "directional highlights and grounded shadows",
+      "organic but disciplined contours",
+      "physically legible controls",
+      "quiet, content-first composition"
+    ]
+  },
+  "palette": {
+    "shell_source": "mora/theme.json#palettes.DAK",
+    "shell_roles": {
+      "page": "#050505",
+      "surface": "#101010",
+      "elevated": "#171717",
+      "text": "#FFFFFF",
+      "secondary": "#E5E5E5",
+      "muted": "#A6A6A6",
+      "brand": "#FFD700",
+      "brand_hover": "#FFE6A3",
+      "on_brand": "#080808",
+      "border": "#343434",
+      "selection": "#2B2200",
+      "focus": "#FFE6A3"
+    },
+    "status_roles": {
+      "success": "#4DBA83",
+      "info": "#5B9FE6",
+      "warning": "#E0B84C",
+      "danger": "#E35D5B"
+    },
+    "ownership": {
+      "shell_chrome": "DAK shell palette",
+      "application_brand": "preserve each product's existing palette",
+      "data_visualization": "preserve product-defined series and semantic meanings",
+      "status": "use semantic status roles; never communicate state by hue alone",
+      "user_content": "never recolor imported media, source previews or user-authored content"
+    },
+    "contrast_profiles": {
+      "dark": "canonical DAK shell palette",
+      "reading": "high-contrast inverse surfaces derived from the same black, white and signal-yellow identity; not a second product brand"
+    }
+  },
+  "geometry": {
+    "spacing_px": [4, 8, 12, 16, 24, 32],
+    "minimum_target_px": 44,
+    "topbar_height_px": 58,
+    "dock_height_px": 64,
+    "sidebar_expanded_px": 248,
+    "sidebar_compact_px": 72,
+    "window_radius_px": 22,
+    "panel_radius_px": 16,
+    "card_radius_px": 14,
+    "control_radius_px": 10,
+    "focus_ring_px": 2,
+    "grid_gap_px": 16
+  },
+  "typography": {
+    "ui": ["Segoe UI", "Inter", "Noto Sans", "sans-serif"],
+    "display": ["Unbounded", "Segoe UI", "sans-serif"],
+    "code": ["Cascadia Mono", "Consolas", "monospace"],
+    "scale_px": { "caption": 11, "small": 12, "body": 14, "body_large": 16, "title": 22, "display": 34 },
+    "line_height": { "compact": 1.2, "body": 1.45, "reading": 1.6 }
+  },
+  "materials": {
+    "base": "matte-opaque",
+    "surface_layers": ["base", "raised", "floating"],
+    "maximum_translucent_layers": 1,
+    "translucency": "overlays-only-progressive-enhancement",
+    "highlight": "subtle-directional-inset",
+    "shadow": "soft-grounded-low-contrast",
+    "glow": "signal-yellow-only-and-sparse",
+    "blur_fallback": "opaque-readable-surface",
+    "ambient_motion": "disabled"
+  },
+  "motion": {
+    "focus_ms": 120,
+    "panel_ms": 180,
+    "context_ms": 240,
+    "reduced_motion_ms": 0,
+    "eco_mode": "remove blur, parallax and nonessential transitions",
+    "policy": "state transitions must be deterministic and never communicate essential status by animation alone"
+  },
+  "components": {
+    "window": { "radius": "window_radius_px", "chrome": "mora-owned", "content": "application-owned" },
+    "panel": { "radius": "panel_radius_px", "surface": "surface/elevated", "depth": "raised" },
+    "card": { "radius": "card_radius_px", "surface": "elevated", "hover": "edge-and-surface-only" },
+    "control": { "radius": "control_radius_px", "minimum_target": "minimum_target_px", "focus": "visible-two-pixel-ring" },
+    "navigation": { "active": "signal-yellow-marker-and-label", "inactive": "secondary-text" },
+    "status": { "requires_label_or_icon": true, "semantic_role": "status_roles" },
+    "data_surface": { "density": "application-owned", "selection": "mora-selection-role" }
+  },
+  "accessibility": {
+    "normal_text_contrast_minimum": 4.5,
+    "large_text_contrast_minimum": 3,
+    "non_text_contrast_minimum": 3,
+    "keyboard_focus_visible": true,
+    "minimum_interactive_target_px": 44,
+    "reduced_motion": true,
+    "high_contrast": true,
+    "native_dpi_and_text_scaling": true,
+    "keyboard_navigation": true,
+    "escape_closes_transient_surface": true,
+    "status_not_color_only": true
+  },
+  "responsive": {
+    "reflow_before_text_shrink": true,
+    "collapse_navigation_before_hit_target_shrink": true,
+    "minimum_work_surface_width_px": 320,
+    "safe_area_insets": true,
+    "native_window_constraints": "host-owned"
+  },
+  "runtime": {
+    "theme_assets": "local-only",
+    "remote_css": false,
+    "remote_theme_fetch": false,
+    "manifest_command_execution": false,
+    "application_process_launch": "explicit-host-policy-only",
+    "application_data_owner": "each product retains its own domain state"
+  },
+  "renderers": ["qt6-widgets", "qml", "native-c11", "native-cpp", "web-reference"],
+  "ecosystem": {
+    "repository_owner": "Ivan-VHS",
+    "repositories": [
+      { "repository": "DAK", "role": "desktop-shell-and-native-host", "surface": "shell" },
+      { "repository": "Reaper", "role": "language-studio-and-runtime", "surface": "native-application" },
+      { "repository": "Pytyliki", "role": "hardware-workstation", "surface": "native-application" },
+      { "repository": "OPlague", "role": "device-and-driver-evidence", "surface": "native-application" },
+      { "repository": "VentuSample", "role": "sample-generation-workstation", "surface": "native-application" },
+      { "repository": "Kaskad", "role": "mathematical-research-atlas", "surface": "embedded-workbench" },
+      { "repository": "Ynifed", "role": "decision-and-evidence-archive", "surface": "embedded-workbench" },
+      { "repository": "MEMENTO", "role": "local-first-task-and-context-workbench", "surface": "embedded-workbench" },
+      { "repository": "SAM", "role": "repository-policy-and-merge-control", "surface": "embedded-workbench" },
+      { "repository": "Kungen", "role": "learning-and-practice-reference", "surface": "embedded-workbench" }
+    ]
+  },
+  "compatibility": {
+    "legacy_token_sets": [
+      "design-system/dak-mora-2027.json",
+      "design-system/mora-visual-tokens.v1.json",
+      "design-system/mora-visual-tokens.v1.css"
+    ],
+    "policy": "legacy files are compatibility inputs only; new work must use this contract and mora/theme.json"
+  }
+}

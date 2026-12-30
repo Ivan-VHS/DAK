@@ -1,0 +1,37 @@
+name: Mora Unified Visual System
+
+on:
+  push:
+    paths:
+      - "mora/theme.json"
+      - "design-system/mora/**"
+      - "integrations/mora/**"
+      - "desktop/index.html"
+      - "desktop-native/src/mora_theme.hpp"
+      - "desktop-native/ui-foundry/qml/components/Theme.qml"
+      - "tools/validate_mora_visual_system.py"
+      - ".github/workflows/mora-unified-visual.yml"
+  pull_request:
+    paths:
+      - "mora/theme.json"
+      - "design-system/mora/**"
+      - "integrations/mora/**"
+      - "desktop/index.html"
+      - "desktop-native/src/mora_theme.hpp"
+      - "desktop-native/ui-foundry/qml/components/Theme.qml"
+      - "tools/validate_mora_visual_system.py"
+      - ".github/workflows/mora-unified-visual.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Mora token and renderer consistency
+        run: python tools/validate_mora_visual_system.py
