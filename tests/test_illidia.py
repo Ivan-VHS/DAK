@@ -213,13 +213,22 @@ class IllidiaTests(unittest.TestCase):
             calls.append((argv, kwargs))
             return FakeProcess()
 
-        with patch(
-            "dak.illidia._launch_plan",
-            return_value=([str(binary)], {}, "wine", None),
-        ), patch(
-            "dak.illidia.plan_game",
-            side_effect=lambda *_a, **_kw: {"plan_digest": next(digests)},
-        ):
+        def fake_plan(*_args, **_kwargs):
+            digest = next(digests)
+            return {
+                "status": "ready-to-review",
+                "plan_digest": digest,
+                "backend": "wine",
+                "binary": {"sha256": illidia.sha256_file(binary)},
+                "launch": {
+                    "argv": ["/usr/bin/wine", str(binary.resolve())],
+                    "environment": {"WINEPREFIX": str(self.library_path.parent / "compatdata" / "approved")},
+                    "warnings": [],
+                    "required_configuration": [],
+                },
+            }
+
+        with patch("dak.illidia.plan_game", side_effect=fake_plan):
             first = illidia.launch_game(
                 "approved", confirm_unverified=True,
                 library_path=self.library_path, popen=fake_popen,
