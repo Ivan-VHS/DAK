@@ -41,68 +41,286 @@ using namespace blackline_ui;
 
 QWidget *BlacklineShellWindow::buildHomePage()
 {
-    auto *page = new QWidget;
-    auto *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(8, 8, 8, 8);
-    layout->setSpacing(12);
-    layout->addWidget(makeEyebrow(QStringLiteral("01 // DAK · MORA DESKTOP"), page));
+    auto *scroll = new QScrollArea;
+    scroll->setObjectName(QStringLiteral("moraHomePage"));
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
 
-    auto *hero = makePanel(QStringLiteral("BLACKLINE COMMAND"), page);
-    auto *heroLayout = qobject_cast<QVBoxLayout *>(hero->layout());
-    auto *clock = makeHeading(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm")), hero);
-    clock->setObjectName(QStringLiteral("heroClock"));
-    heroLayout->addWidget(clock);
-    heroLayout->addWidget(new QLabel(
-        QStringLiteral("Нативная оболочка DAK · управление приложениями, файлами и локальными системными сервисами."),
-        hero));
+    auto *page = new QWidget(scroll);
+    page->setObjectName(QStringLiteral("moraHomeCanvas"));
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(8, 8, 12, 16);
+    layout->setSpacing(14);
+
+    auto *intro = new QHBoxLayout;
+    auto *introCopy = new QVBoxLayout;
+    introCopy->setSpacing(4);
+    introCopy->addWidget(makeEyebrow(QStringLiteral("MORA  /  SIGNAL GLASS DESKTOP"), page));
+    auto *title = makeHeading(QStringLiteral("Ваше пространство. Ваш ритм."), page);
+    title->setObjectName(QStringLiteral("homeTitle"));
+    introCopy->addWidget(title);
+    auto *subtitle = new QLabel(
+        QStringLiteral("Приложения, рабочие контексты и системные инструменты Duck — в одной нативной оболочке."),
+        page);
+    subtitle->setObjectName(QStringLiteral("homeSubtitle"));
+    subtitle->setWordWrap(true);
+    introCopy->addWidget(subtitle);
+    intro->addLayout(introCopy, 1);
+
+    auto *command = makeAction(QStringLiteral("КОМАНДНАЯ ПАЛИТРА  ·  CTRL + K"), page, true);
+    command->setObjectName(QStringLiteral("homeCommandButton"));
+    command->setMinimumWidth(220);
+    connect(command, &QPushButton::clicked, this, [this] { openCommandPalette(); });
+    intro->addWidget(command, 0, Qt::AlignVCenter);
+
+    auto *allApps = makeAction(QStringLiteral("ПРИЛОЖЕНИЯ"), page);
+    allApps->setObjectName(QStringLiteral("homeAllAppsButton"));
+    connect(allApps, &QPushButton::clicked, this, [this] { navigateTo(1); });
+    intro->addWidget(allApps, 0, Qt::AlignVCenter);
+    layout->addLayout(intro);
 
     auto *heroRow = new QHBoxLayout;
+    heroRow->setSpacing(14);
+
+    auto *hero = makePanel(QStringLiteral("COMMAND DECK  /  PERSONAL WORKSPACE"), page);
+    hero->setObjectName(QStringLiteral("homeHero"));
+    auto *heroLayout = qobject_cast<QVBoxLayout *>(hero->layout());
+
+    auto *heroBody = new QHBoxLayout;
+    heroBody->setSpacing(18);
+    auto *timeColumn = new QVBoxLayout;
+    timeColumn->setSpacing(2);
+    auto *clock = new QLabel(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm")), hero);
+    clock->setObjectName(QStringLiteral("homeClock"));
+    clock->setMinimumWidth(190);
+    timeColumn->addWidget(clock);
+    auto *date = new QLabel(QDateTime::currentDateTime().toString(QStringLiteral("dddd  ·  dd MMMM yyyy")), hero);
+    date->setObjectName(QStringLiteral("homeDate"));
+    timeColumn->addWidget(date);
+    heroBody->addLayout(timeColumn, 0);
+
+    auto *heroCopy = new QVBoxLayout;
+    heroCopy->setSpacing(8);
+    auto *heroHeading = makeHeading(QStringLiteral("Рабочий стол, собранный вокруг дела."), hero);
+    heroHeading->setObjectName(QStringLiteral("homeHeroHeading"));
+    heroCopy->addWidget(heroHeading);
+    auto *heroDescription = new QLabel(
+        QStringLiteral("Открывайте нужные инструменты, переключайте рабочие пространства и наблюдайте только те системные показатели, для которых действительно подключён источник."),
+        hero);
+    heroDescription->setObjectName(QStringLiteral("homeHeroDescription"));
+    heroDescription->setWordWrap(true);
+    heroCopy->addWidget(heroDescription, 1);
+    heroBody->addLayout(heroCopy, 1);
+    heroLayout->addLayout(heroBody);
+
+    auto *heroActions = new QHBoxLayout;
+    auto *openApps = makeAction(QStringLiteral("ОТКРЫТЬ КАТАЛОГ"), hero, true);
+    openApps->setObjectName(QStringLiteral("homeOpenCatalog"));
+    connect(openApps, &QPushButton::clicked, this, [this] { navigateTo(1); });
+    heroActions->addWidget(openApps);
+    auto *openFiles = makeAction(QStringLiteral("ФАЙЛЫ"), hero);
+    connect(openFiles, &QPushButton::clicked, this, [this] { openApplication(QStringLiteral("files")); });
+    heroActions->addWidget(openFiles);
+    auto *openControl = makeAction(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ"), hero);
+    connect(openControl, &QPushButton::clicked, this, [this] { navigateTo(9); });
+    heroActions->addWidget(openControl);
+    heroActions->addStretch(1);
+    heroLayout->addLayout(heroActions);
+    heroRow->addWidget(hero, 3);
+
+    auto *session = makePanel(QStringLiteral("SESSION  /  TRUST BOUNDARY"), page);
+    session->setObjectName(QStringLiteral("homeSessionPanel"));
+    auto *sessionLayout = qobject_cast<QVBoxLayout *>(session->layout());
+    auto *sessionState = new QLabel(QStringLiteral("●  HOST-NATIVE SESSION ACTIVE"), session);
+    sessionState->setObjectName(QStringLiteral("homeSessionState"));
+    sessionLayout->addWidget(sessionState);
+
+    auto *sessionDetail = new QLabel(
+        QStringLiteral("Mora запущена как обычное приложение Qt 6 на хост-системе. Окна, ввод и графический драйвер пока предоставляет хост."),
+        session);
+    sessionDetail->setObjectName(QStringLiteral("homeSessionDetail"));
+    sessionDetail->setWordWrap(true);
+    sessionLayout->addWidget(sessionDetail, 1);
+
+    auto *kernelBoundary = new QLabel(
+        QStringLiteral("KERNEL-OWNED DESKTOP\nNOT CONNECTED"),
+        session);
+    kernelBoundary->setObjectName(QStringLiteral("homeKernelBoundary"));
+    kernelBoundary->setWordWrap(true);
+    sessionLayout->addWidget(kernelBoundary);
+
+    auto *sessionAction = makeAction(QStringLiteral("СОСТОЯНИЕ СИСТЕМЫ"), session);
+    connect(sessionAction, &QPushButton::clicked, this, [this] { navigateTo(4); });
+    sessionLayout->addWidget(sessionAction);
+    heroRow->addWidget(session, 2);
+    layout->addLayout(heroRow, 2);
+
+    auto *workRow = new QHBoxLayout;
+    workRow->setSpacing(14);
+
+    auto *quick = makePanel(QStringLiteral("QUICK LAUNCH  /  PINNED TOOLS"), page);
+    quick->setObjectName(QStringLiteral("homeQuickLaunch"));
+    auto *quickLayout = qobject_cast<QVBoxLayout *>(quick->layout());
+    auto *quickHint = new QLabel(
+        QStringLiteral("Закреплённые приложения из реального каталога Mora. Недоступные сборки остаются отключёнными."),
+        quick);
+    quickHint->setObjectName(QStringLiteral("homeMuted"));
+    quickHint->setWordWrap(true);
+    quickLayout->addWidget(quickHint);
+
+    auto *gridHost = new QWidget(quick);
+    gridHost->setObjectName(QStringLiteral("homeQuickGrid"));
+    auto *quickGrid = new QGridLayout(gridHost);
+    quickGrid->setContentsMargins(0, 2, 0, 0);
+    quickGrid->setHorizontalSpacing(10);
+    quickGrid->setVerticalSpacing(10);
+
+    int quickIndex = 0;
     for (const QString &id : {QStringLiteral("files"), QStringLiteral("notes"),
                               QStringLiteral("calculator"), QStringLiteral("clock")}) {
         const ApplicationInfo *app = catalog_.find(id);
-        if (app == nullptr) continue;
-        auto *button = makeAction(app->name.toUpper(), hero);
-        connect(button, &QPushButton::clicked, this, [this, id] { openApplication(id); });
-        heroRow->addWidget(button);
+        if (app == nullptr) {
+            continue;
+        }
+
+        auto *tile = new QFrame(gridHost);
+        tile->setObjectName(QStringLiteral("homeQuickCard"));
+        auto *tileLayout = new QVBoxLayout(tile);
+        tileLayout->setContentsMargins(12, 10, 12, 10);
+        tileLayout->setSpacing(5);
+
+        auto *name = new QLabel(app->name, tile);
+        name->setObjectName(QStringLiteral("homeQuickName"));
+        tileLayout->addWidget(name);
+
+        auto *state = new QLabel(appDisplayState(*app), tile);
+        state->setObjectName(QStringLiteral("homeQuickState"));
+        state->setWordWrap(true);
+        tileLayout->addWidget(state);
+
+        auto *description = new QLabel(app->description, tile);
+        description->setObjectName(QStringLiteral("homeQuickDescription"));
+        description->setWordWrap(true);
+        description->setMinimumHeight(34);
+        tileLayout->addWidget(description, 1);
+
+        const bool canOpen = app->launchable || !app->nativeAction.isEmpty();
+        auto *open = makeAction(canOpen ? QStringLiteral("ОТКРЫТЬ") : QStringLiteral("НЕТ СБОРКИ"),
+                                tile, canOpen);
+        open->setObjectName(QStringLiteral("homeQuickOpen"));
+        open->setEnabled(canOpen);
+        connect(open, &QPushButton::clicked, this, [this, id] { openApplication(id); });
+        tileLayout->addWidget(open);
+
+        quickGrid->addWidget(tile, quickIndex / 2, quickIndex % 2);
+        ++quickIndex;
     }
-    auto *pulse = makeAction(QStringLiteral("LIVE PULSE"), hero);
-    connect(pulse, &QPushButton::clicked, this, [this] { navigateTo(10); });
-    heroRow->addWidget(pulse);
-    heroLayout->addLayout(heroRow);
 
-    auto *intelligence = makeAction(
-        QStringLiteral("MORA NEXUS  /  OPEN SYSTEM HUB"), hero, true);
-    intelligence->setObjectName(QStringLiteral("systemIntelligenceShortcut"));
-    connect(intelligence, &QPushButton::clicked, this, [this] { navigateTo(9); });
-    heroLayout->addWidget(intelligence);
-    layout->addWidget(hero, 2);
+    if (quickIndex == 0) {
+        auto *empty = new QLabel(QStringLiteral("В каталоге пока нет закреплённых инструментов."), gridHost);
+        empty->setObjectName(QStringLiteral("homeMuted"));
+        quickGrid->addWidget(empty, 0, 0);
+    }
+    quickGrid->setColumnStretch(0, 1);
+    quickGrid->setColumnStretch(1, 1);
+    quickLayout->addWidget(gridHost, 1);
 
-    auto *bottom = new QHBoxLayout;
-    auto *system = makePanel(QStringLiteral("СИСТЕМНАЯ СВОДКА"), page);
+    auto *browse = makeAction(QStringLiteral("ВСЕ ПРИЛОЖЕНИЯ"), quick);
+    connect(browse, &QPushButton::clicked, this, [this] { navigateTo(1); });
+    quickLayout->addWidget(browse);
+    workRow->addWidget(quick, 3);
+
+    auto *system = makePanel(QStringLiteral("MORA PULSE  /  VERIFIED HOST FACTS"), page);
+    system->setObjectName(QStringLiteral("homeSystemPanel"));
     auto *systemLayout = qobject_cast<QVBoxLayout *>(system->layout());
-    systemLayout->addWidget(makeValue(QStringLiteral("OS: ") + QSysInfo::prettyProductName(), system));
-    systemLayout->addWidget(makeValue(QStringLiteral("ARCH: ") + QSysInfo::currentCpuArchitecture(), system));
-    const int logicalThreads = QThread::idealThreadCount();
-    systemLayout->addWidget(makeValue(logicalThreads > 0
-        ? QStringLiteral("CPU THREADS: %1").arg(logicalThreads)
-        : QStringLiteral("CPU THREADS: UNKNOWN"), system));
-    systemLayout->addWidget(makeValue(storageStatusText(), system));
-    auto *openSystemPulse = makeAction(QStringLiteral("OPEN SYSTEM PULSE"), system, true);
-    connect(openSystemPulse, &QPushButton::clicked, this, [this] { navigateTo(4); });
-    systemLayout->addWidget(openSystemPulse);
-    bottom->addWidget(system, 2);
 
-    auto *projects = makePanel(QStringLiteral("ПРОЕКТЫ / QUICK ACCESS"), page);
-    auto *projectLayout = qobject_cast<QVBoxLayout *>(projects->layout());
-    for (const QString &name : {QStringLiteral("DAK"), QStringLiteral("Reaper"),
-                                QStringLiteral("VentuSample"), QStringLiteral("Jungelist")}) {
-        auto *line = new QLabel(QStringLiteral("///  %1").arg(name), projects);
-        line->setObjectName(QStringLiteral("projectLine"));
-        projectLayout->addWidget(line);
+    auto *source = new QLabel(QStringLiteral("READ-ONLY SNAPSHOT  ·  HOST PROVIDERS"), system);
+    source->setObjectName(QStringLiteral("homeMetricSource"));
+    systemLayout->addWidget(source);
+
+    const auto addMetric = [systemLayout, system](const QString &label, const QString &value, const QString &objectName) {
+        auto *metric = new QLabel(QStringLiteral("%1\n%2").arg(label, value), system);
+        metric->setObjectName(objectName);
+        metric->setWordWrap(true);
+        systemLayout->addWidget(metric);
+    };
+
+    addMetric(QStringLiteral("HOST OS"), QSysInfo::prettyProductName(), QStringLiteral("homeMetricOs"));
+    addMetric(QStringLiteral("ARCHITECTURE"), QSysInfo::currentCpuArchitecture(), QStringLiteral("homeMetricArchitecture"));
+
+    const int logicalThreads = QThread::idealThreadCount();
+    addMetric(QStringLiteral("LOGICAL CPU THREADS"),
+              logicalThreads > 0 ? QString::number(logicalThreads) : QStringLiteral("UNAVAILABLE"),
+              QStringLiteral("homeMetricCpu"));
+
+    const QStorageInfo rootStorage = QStorageInfo::root();
+    QString storageLabel = QStringLiteral("UNAVAILABLE");
+    if (rootStorage.isValid() && rootStorage.isReady() && rootStorage.bytesTotal() > 0
+        && rootStorage.bytesAvailable() >= 0) {
+        storageLabel = QStringLiteral("%1 FREE  /  %2 TOTAL")
+            .arg(humanBytes(static_cast<quint64>(rootStorage.bytesAvailable())),
+                 humanBytes(static_cast<quint64>(rootStorage.bytesTotal())));
     }
-    bottom->addWidget(projects, 1);
-    layout->addLayout(bottom, 2);
-    return page;
+    addMetric(QStringLiteral("HOST ROOT STORAGE"), storageLabel, QStringLiteral("homeMetricStorage"));
+
+    auto *providerNote = new QLabel(
+        QStringLiteral("Kernel CPU/RAM, GPU, network and service telemetry are not displayed until their native providers are attached."),
+        system);
+    providerNote->setObjectName(QStringLiteral("homeProviderNote"));
+    providerNote->setWordWrap(true);
+    systemLayout->addWidget(providerNote, 1);
+
+    auto *catalogSummary = new QLabel(
+        QStringLiteral("APPLICATION CATALOG  ·  %1 ENTRIES").arg(catalog_.applications().size()),
+        system);
+    catalogSummary->setObjectName(QStringLiteral("homeCatalogSummary"));
+    systemLayout->addWidget(catalogSummary);
+
+    auto *systemActions = new QHBoxLayout;
+    auto *pulse = makeAction(QStringLiteral("PULSE"), system, true);
+    connect(pulse, &QPushButton::clicked, this, [this] { navigateTo(4); });
+    systemActions->addWidget(pulse);
+    auto *atlas = makeAction(QStringLiteral("SYSTEM ATLAS"), system);
+    connect(atlas, &QPushButton::clicked, this, [this] { navigateTo(10); });
+    systemActions->addWidget(atlas);
+    systemLayout->addLayout(systemActions);
+    workRow->addWidget(system, 2);
+    layout->addLayout(workRow, 3);
+
+    auto *spaces = makePanel(QStringLiteral("WORKSPACES  /  SWITCH CONTEXT"), page);
+    spaces->setObjectName(QStringLiteral("homeWorkspacePanel"));
+    auto *spaceLayout = qobject_cast<QVBoxLayout *>(spaces->layout());
+    auto *spaceHint = new QLabel(
+        QStringLiteral("Переключение меняет локальный контекст и оформление Mora, но не расширяет системные привилегии."),
+        spaces);
+    spaceHint->setObjectName(QStringLiteral("homeMuted"));
+    spaceHint->setWordWrap(true);
+    spaceLayout->addWidget(spaceHint);
+
+    auto *spaceRow = new QHBoxLayout;
+    const QString activeId = workspaceStore_.activeWorkspace().id;
+    int spaceCount = 0;
+    for (const MoraWorkspaceProfile &workspace : workspaceStore_.workspaces()) {
+        if (spaceCount >= 4) {
+            break;
+        }
+        auto *button = makeAction(workspace.name.toUpper(), spaces, workspace.id == activeId);
+        button->setObjectName(QStringLiteral("homeWorkspaceButton"));
+        button->setProperty("active", workspace.id == activeId);
+        button->setToolTip(workspace.description);
+        connect(button, &QPushButton::clicked, this, [this, id = workspace.id] { activateWorkspace(id); });
+        spaceRow->addWidget(button, 1);
+        ++spaceCount;
+    }
+
+    auto *manageSpaces = makeAction(QStringLiteral("УПРАВЛЯТЬ"), spaces);
+    connect(manageSpaces, &QPushButton::clicked, this, [this] { navigateTo(7); });
+    spaceRow->addWidget(manageSpaces);
+    spaceLayout->addLayout(spaceRow);
+    layout->addWidget(spaces);
+
+    scroll->setWidget(page);
+    return scroll;
 }
 
 QWidget *BlacklineShellWindow::buildApplicationsPage()

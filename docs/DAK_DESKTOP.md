@@ -4,7 +4,9 @@
 **Desktop shell:** MORA  
 **Native host UI:** Qt 6 Widgets / C++20  
 **Implementation:** `desktop-native/`  
-**Status:** implemented host-native shell; kernel-owned desktop session remains a separate milestone.
+**Status:** working host-native shell; kernel-owned desktop session remains a separate milestone.
+
+**Current default:** the active entry point is `BlacklineShellWindow` with eleven native sections. The earlier `DesktopWindow` composition below is retained as the optional `--classic-desktop` layout. See [Mora Signal Glass Desktop v1](desktop/MORA_SIGNAL_GLASS_DESKTOP_V1.md) for the current default home surface and visual system.
 
 MORA is the native desktop shell for DAK. It owns the host desktop presentation, the application catalogue, workspace selection and the launch hand-off to bounded native panels and allowlisted application processes.
 
