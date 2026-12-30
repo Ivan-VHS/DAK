@@ -8,6 +8,8 @@ The compatibility workbench inspects Windows PE applications and, on a suitable 
 ## Implemented behavior
 
 - Bounded PE32 / PE32+ inspection: DOS and PE signatures, machine type, bitness, subsystem, section table, entry point, relocation presence and imported DLL names.
+- Bounded PE import-table inspection now enumerates import-by-name and import-by-ordinal thunks (up to 8,192 symbols); the CLI exposes a Win32 L0 intent preview with explicit unmapped imports.
+- The preview catalog shares stable L0 IDs 1–24 with Reaper. It is planning/diagnostic output only: no signed IGG executor, native thunk provider or DAK kernel sandbox is wired yet.
 - Architecture checks for x86, x86_64 and ARM64 PE headers. The Wine runner currently launches x86 and x86_64 applications only.
 - Per-application prefix layout under the user's data directory, with versioned `prefix.toml`, Wine prefix and log directory.
 - `os-run` CLI for inspection, runtime diagnostics, prefix creation and launching a PE executable through Wine.
@@ -34,6 +36,9 @@ Inspect an executable before trying to run it:
 
 ```sh
 ./build/os-run inspect ./setup.exe
+
+# Preview Win32 imports against the shared Reaper L0 intent catalog
+./build/os-run plan ./setup.exe
 ```
 
 Check available host-side components:
