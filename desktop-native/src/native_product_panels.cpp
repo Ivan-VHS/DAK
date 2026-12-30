@@ -6,6 +6,8 @@
 
 #include <QAbstractItemView>
 #include <QCheckBox>
+#include <QColor>
+#include <QGraphicsDropShadowEffect>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -150,6 +152,11 @@ QDialog *makeDialog(const QString &title, const QString &subtitle, QWidget *pare
     dialog->setMinimumSize(760, 520);
     dialog->setStyleSheet(QStringLiteral(
         "QDialog{background:#080808;color:#fff;}"
+        "QFrame#glassHero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(255,255,255,24),stop:0.46 rgba(255,255,255,7),stop:1 rgba(255,212,0,16));"
+        "border:1px solid rgba(255,212,0,110);border-top:1px solid rgba(255,255,255,125);border-radius:17px;}"
+        "QFrame#vhsScanline{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 rgba(255,212,0,0),stop:0.25 rgba(255,212,0,235),stop:0.72 rgba(255,255,255,160),stop:1 rgba(255,212,0,0));border:0;min-height:2px;max-height:2px;}"
+        "QLabel#signalTag{background:rgba(255,212,0,24);color:#ffd400;border:1px solid rgba(255,212,0,105);border-radius:7px;padding:5px 9px;font-size:9px;font-weight:900;}"
+
         "QLabel{color:#f5f5f5;}"
         "QLabel#kicker{color:#ffd400;font-size:10px;font-weight:800;letter-spacing:2px;}"
         "QLabel#muted{color:#b9b9b9;}"
@@ -168,19 +175,42 @@ QDialog *makeDialog(const QString &title, const QString &subtitle, QWidget *pare
     layout->setContentsMargins(22, 20, 22, 20);
     layout->setSpacing(12);
 
-    auto *kicker = new QLabel(QStringLiteral("IVAN-VHS  /  MORA NATIVE WORKSPACE"), dialog);
+    auto *hero = new QFrame(dialog);
+    hero->setObjectName(QStringLiteral("glassHero"));
+    auto *heroLayout = new QVBoxLayout(hero);
+    heroLayout->setContentsMargins(18, 14, 18, 15);
+    heroLayout->setSpacing(8);
+
+    auto *heroTop = new QHBoxLayout;
+    auto *kicker = new QLabel(QStringLiteral("IVAN-VHS  /  MORA NATIVE WORKSPACE"), hero);
     kicker->setObjectName(QStringLiteral("kicker"));
-    auto *heading = new QLabel(title, dialog);
+    auto *signalTag = new QLabel(QStringLiteral("VHS SIGNAL  //  LOCAL"), hero);
+    signalTag->setObjectName(QStringLiteral("signalTag"));
+    heroTop->addWidget(kicker);
+    heroTop->addStretch();
+    heroTop->addWidget(signalTag);
+
+    auto *heading = new QLabel(title, hero);
     QFont font = heading->font();
     font.setPixelSize(25);
     font.setWeight(QFont::Bold);
     heading->setFont(font);
-    auto *hint = new QLabel(subtitle, dialog);
+    auto *hint = new QLabel(subtitle, hero);
     hint->setObjectName(QStringLiteral("muted"));
     hint->setWordWrap(true);
-    layout->addWidget(kicker);
-    layout->addWidget(heading);
-    layout->addWidget(hint);
+    auto *scanline = new QFrame(hero);
+    scanline->setObjectName(QStringLiteral("vhsScanline"));
+    heroLayout->addLayout(heroTop);
+    heroLayout->addWidget(heading);
+    heroLayout->addWidget(hint);
+    heroLayout->addWidget(scanline);
+
+    auto *glow = new QGraphicsDropShadowEffect(hero);
+    glow->setBlurRadius(30.0);
+    glow->setColor(QColor(255, 212, 0, 28));
+    glow->setOffset(0.0, 7.0);
+    hero->setGraphicsEffect(glow);
+    layout->addWidget(hero);
     *layoutOut = layout;
     return dialog;
 }
