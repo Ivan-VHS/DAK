@@ -240,3 +240,9 @@ This index is a documentation entry point. It does not itself assert that any pa
 ## Compatibility and desktop personalization
 
 - [Duck application compatibility and Mora personalization v1](COMPATIBILITY_AND_PERSONALIZATION_V1.md) — Reaper admission for PE/ELF and compatibility adapters, safe installer policy, theme/typography/wallpaper profiles and native integration maturity.
+
+
+## Documentation quality profile
+
+- [Repository documentation profile](DOCUMENTATION_PROFILE_V1.md) — this project's minimum context, technical details, evidence and useful-visual rules for independently readable pages.
+- [Shared documentation standard v1.3](https://github.com/Ivan-VHS/DAK/blob/docs/standalone-visual-documentation-v1/docs/UNIFIED_DOCUMENTATION_STANDARD.md) — common document roles, self-containment, technical preservation and visual-information acceptance.
