@@ -1,0 +1,58 @@
+{
+  "schema": "builder-upt.project.v1",
+  "project_id": "dak",
+  "name": "DAK",
+  "version": "development",
+  "description": "Builder-UPT plan for DAK native OS foundation targets. This does not claim a complete bootable OS image. Partial until executed on a supported host.",
+  "targets": [
+    {
+      "target_id": "native-foundation",
+      "maturity": "partial",
+      "steps": [
+        {
+          "step_id": "configure",
+          "dependencies": [],
+          "toolchain": "cmake",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "{output}/build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DBUILD_TESTING=ON"
+          ],
+          "timeout_seconds": 1800
+        },
+        {
+          "step_id": "compile",
+          "dependencies": [
+            "configure"
+          ],
+          "toolchain": "cmake",
+          "argv": [
+            "cmake",
+            "--build",
+            "{output}/build",
+            "--parallel"
+          ],
+          "timeout_seconds": 3600
+        },
+        {
+          "step_id": "test",
+          "dependencies": [
+            "compile"
+          ],
+          "toolchain": "cmake",
+          "argv": [
+            "ctest",
+            "--test-dir",
+            "{output}/build",
+            "--output-on-failure"
+          ],
+          "timeout_seconds": 3600
+        }
+      ]
+    }
+  ]
+}
