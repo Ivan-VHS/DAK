@@ -1,3 +1,4 @@
+import { loadSystemFabric, renderSystemFabric } from "./system-fabric.mjs";
 const COMPONENTS = [
   {id:"boot",name:"Boot",layer:"Загрузка",depends:[]},
   {id:"abi",name:"ABI",layer:"Контракты",depends:[]},
@@ -390,19 +391,20 @@ function overviewHtml(snapshot,state) {
   +'<div class="mt-overview-bottom"><section class="mt-mini-panel"><span class="mt-eyebrow">RISK RADAR</span><h3>Ближайшие сигналы</h3>'+(connected&&risks.length?risks.slice(0,3).map((r)=>'<p><b class="mt-severity-dot '+severityClass(r.severity)+'"></b>'+esc(r.title||r.id)+' <small>'+esc(SEVERITY[severityClass(r.severity)])+'</small></p>').join(""):'<p class="mt-muted">Нет подтверждённых прогнозов от Host.</p>')+'</section><section class="mt-mini-panel"><span class="mt-eyebrow">DELIVERY PIPELINE</span><h3>Обновления</h3><p>'+(connected?(snapshot.updates?.staged?"Пакет подготовлен в неактивном слоте.":"Ожидание проверенного подписанного пакета."):"Статус pipeline не подключён.")+'</p><button class="mt-button secondary" data-tab="updates">Открыть управление →</button></section></div>';
 }
 function paint(target,state) {
-  const tabs=[["overview","Обзор"],["components","Карта ОС"],["federation","Экосистема"],["risks","Прогноз отказов"],["improvements","Улучшения"],["updates","Обновления"]];
+  const tabs=[["overview","Обзор"],["components","Карта ОС"],["fabric","System Fabric"],["risks","Прогноз отказов"],["improvements","Улучшения"],["updates","Обновления"]];
   const body=state.tab==="overview"?overviewHtml(state.snapshot,state):state.tab==="components"
     ?'<div class="mt-section-heading"><div><span class="mt-eyebrow">DEPENDENCY INTELLIGENCE</span><h3>Архитектурная карта</h3><p>Выберите узел для просмотра зависимостей и evidence.</p></div></div>'+mapHtml(state.snapshot,state.selectedComponent)+detailHtml(state.selectedComponent,state.snapshot)
+    :state.tab==="fabric"?renderSystemFabric(state.fabric,{loading:state.fabricLoading,error:state.fabricError,loadedAt:state.fabricLoadedAt})
     :state.tab==="risks"?'<div class="mt-section-heading"><div><span class="mt-eyebrow">FAILURE FORECAST</span><h3>Прогноз отказов</h3><p>Только измеримые сигналы от DAK Host.</p></div></div>'+risksHtml(state.snapshot)
     :state.tab==="improvements"?'<div class="mt-section-heading"><div><span class="mt-eyebrow">SYSTEM EVOLUTION</span><h3>Очередь улучшений</h3><p>Приоритеты MoonTreach, тесты и блокирующие зависимости.</p></div></div>'+improvementsHtml(state.snapshot)
     :state.tab==="federation"?renderFabricCatalog(state.catalog,state.sourceRegistry,state.selectedModule,state.catalogError)
     :'<div class="mt-section-heading"><div><span class="mt-eyebrow">UPDATE CONTROL</span><h3>Управление обновлениями</h3><p>Канал, подписанный кандидат, staging и подготовка переключения.</p></div></div>'+updatesHtml(state.snapshot);
-  target.innerHTML='<section class="mt-center" aria-label="MoonTreach System Intelligence Center"><header class="mt-header"><div class="mt-brand-lockup"><span class="mt-brand-mark">M</span><span><b>MoonTreach</b><small>SYSTEM INTELLIGENCE CENTER</small></span></div><div class="mt-header-actions"><span class="mt-connection '+(state.snapshot?.source?.connected?"connected":"offline")+'">'+(state.snapshot?.source?.connected?"HOST ONLINE":"HOST DISCONNECTED")+'</span><button class="mt-button secondary" data-action="refresh" '+(state.loading?"disabled":"")+'>'+(state.loading?"Обновление…":"↻ Обновить")+'</button></div></header><nav class="mt-tabs" aria-label="Разделы">'+tabs.map((t)=>'<button data-tab="'+t[0]+'" class="'+(state.tab===t[0]?"active":"")+'" aria-pressed="'+(state.tab===t[0])+'">'+t[1]+'</button>').join("")+'</nav>'+(state.error?'<aside class="mt-error" role="status"><strong>Снимок Host недоступен</strong><span>'+esc(state.error)+'</span></aside>':"")+body+'<footer class="mt-footer"><span>DAK / MORA / MOONTREACH</span><span>'+(state.snapshot?.source?.connected?"Нативный Host":"Телеметрия не подключена")+' · автообновление 30 сек.</span></footer></section>';
+  target.innerHTML='<section class="mt-center" aria-label="MoonTreach System Intelligence Center"><header class="mt-header"><div class="mt-brand-lockup"><span class="mt-brand-mark">M</span><span><b>MoonTreach</b><small>SYSTEM INTELLIGENCE CENTER</small></span></div><div class="mt-header-actions"><span class="mt-connection '+(state.snapshot?.source?.connected?"connected":"offline")+'">'+(state.snapshot?.source?.connected?"HOST ONLINE":"HOST DISCONNECTED")+'</span><button class="mt-button secondary" data-action="refresh" '+(state.loading?"disabled":"")+'>'+(state.loading?"Обновление…":"↻ Обновить")+'</button></div></header><nav class="mt-tabs" aria-label="Разделы">'+tabs.map((t)=>'<button data-tab="'+t[0]+'" class="'+(state.tab===t[0]?"active":"")+'" aria-pressed="'+(state.tab===t[0])+'">'+t[1]+'</button>').join("")+'</nav>'+(state.tab!=="fabric"&&state.error?'<aside class="mt-error" role="status"><strong>Снимок Host недоступен</strong><span>'+esc(state.error)+'</span></aside>':"")+body+'<footer class="mt-footer"><span>DAK / MORA / MOONTREACH</span><span>'+(state.snapshot?.source?.connected?"Нативный Host":"Телеметрия не подключена")+' · автообновление 30 сек.</span></footer></section>';
 }
 export function mount(target,options={}) {
   if(!(target instanceof Element)) throw new TypeError("MoonTreach требует DOM-элемент.");
   ACTIVE.get(target)?.dispose();
-  const state={tab:"overview",selectedComponent:"kernel",selectedModule:"reaper",snapshot:null,sourceRegistry:null,catalog:null,catalogError:"",loading:false,error:"",runningAction:false,apiLabel:window.DAK_MOONTREACH_API_BASE||"/api/moontreach/v1"};
+  const state={tab:"overview",selectedComponent:"kernel",snapshot:null,loading:false,error:"",runningAction:false,fabric:null,fabricLoading:false,fabricError:"",fabricLoadedAt:"",apiLabel:window.DAK_MOONTREACH_API_BASE||"/api/moontreach/v1"};
   let disposed=false,timer=null,abort=null,requestId=0;
   const render=()=>{if(!disposed&&target.isConnected)paint(target,state);};
   const loadCatalog=async()=>{
@@ -432,6 +434,16 @@ export function mount(target,options={}) {
     }catch(error){if(error?.name!=="AbortError"&&!disposed){state.snapshot=null;state.error=error.message||"Не удалось получить состояние DAK Host.";}}
     finally{if(!disposed&&current===requestId){state.loading=false;render();}}
   };
+  const refreshFabric=async()=>{
+    if(disposed||state.fabricLoading)return;
+    state.fabricLoading=true;state.fabricError="";state.fabric=null;render();
+    try{
+      const value=await loadSystemFabric();
+      if(disposed)return;
+      state.fabric=value;state.fabricLoadedAt=new Date().toISOString();
+    }catch(error){if(!disposed)state.fabricError=error.message||"Не удалось загрузить реестры System Fabric."}
+    finally{if(!disposed){state.fabricLoading=false;render();}}
+  };
   const act=async(action)=>{
     if(state.runningAction||!state.snapshot?.source?.connected)return;
     const snapshot=state.snapshot,u=snapshot.updates||{},a=u.available||{};
@@ -460,11 +472,11 @@ export function mount(target,options={}) {
     const moduleNode=event.target.closest("[data-module]");
     if(moduleNode&&target.contains(moduleNode)){state.selectedModule=moduleNode.dataset.module;state.tab="federation";render();return;}
     const tab=event.target.closest("[data-tab]");
-    if(tab&&target.contains(tab)){state.tab=tab.dataset.tab;render();return;}
+    if(tab&&target.contains(tab)){state.tab=tab.dataset.tab;render();if(state.tab==="fabric"&&!state.fabric&&!state.fabricLoading)refreshFabric();return;}
     const node=event.target.closest("[data-component]");
     if(node&&target.contains(node)){state.selectedComponent=node.dataset.component;if(state.tab!=="overview"&&state.tab!=="components")state.tab="components";render();return;}
     const button=event.target.closest("[data-action]");
-    if(button&&target.contains(button)){button.dataset.action==="refresh"?refresh():act(button.dataset.action);}
+    if(button&&target.contains(button)){button.dataset.action==="refresh"?refresh():button.dataset.action==="refresh-fabric"?refreshFabric():act(button.dataset.action);}
   };
   const key=(event)=>{
     const moduleNode=event.target.closest?.("[data-module]");
@@ -472,15 +484,16 @@ export function mount(target,options={}) {
     const node=event.target.closest?.("[data-component]");
     if(node&&target.contains(node)&&(event.key==="Enter"||event.key===" ")){event.preventDefault();state.selectedComponent=node.dataset.component;state.tab="components";render();}
   };
-  target.addEventListener("click",click);target.addEventListener("keydown",key);
+  const filterFabric=(event)=>{
+    const input=event.target.closest?.("[data-fabric-search]");
+    if(!input||!target.contains(input))return;
+    const query=input.value.trim().toLocaleLowerCase();
+    target.querySelectorAll("[data-fabric-card]").forEach((card)=>{card.hidden=Boolean(query)&&!card.textContent.toLocaleLowerCase().includes(query)});
+  };
+  target.addEventListener("click",click);target.addEventListener("keydown",key);target.addEventListener("input",filterFabric);
   const dispose=()=>{
-    if(disposed)return;
-    disposed=true;
-    unsubscribe();
-    target.removeEventListener("click",click);
-    target.removeEventListener("keydown",key);
-    ACTIVE.delete(target);
-    target.replaceChildren();
+    if(disposed)return;disposed=true;if(timer!==null)window.clearInterval(timer);abort?.abort();
+    target.removeEventListener("click",click);target.removeEventListener("keydown",key);target.removeEventListener("input",filterFabric);ACTIVE.delete(target);target.replaceChildren();
   };
   ACTIVE.set(target,{dispose});loadCatalog();refresh();timer=window.setInterval(refresh,POLL_MS);return dispose;
 }
