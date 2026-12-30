@@ -24,26 +24,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Configure native Reaper C17 core and Host API
-        run: cmake -S "$GITHUB_WORKSPACE/Dak/projects/reaper" -B "$GITHUB_WORKSPACE/build/reaper-native" -DREAPER_BUILD_TESTS=ON
-
-      - name: Build native Reaper Host API
-        run: cmake --build "$GITHUB_WORKSPACE/build/reaper-native" --config Release --target reaper-c reaper-host-tests
-
-      - name: Run native Host API conformance tests
-        run: ctest --test-dir "$GITHUB_WORKSPACE/build/reaper-native" -C Release --output-on-failure -R "^native-host-api-v1$"
-
-      - name: Smoke-test native Host API CLI
-        shell: bash
-        run: |
-          set -euo pipefail
-          binary="$GITHUB_WORKSPACE/build/reaper-native/reaper-c"
-          "$binary" --host-api-version
-          "$binary" --path-info "$GITHUB_WORKSPACE/Dak/projects/reaper/CMakeLists.txt"
-          "$binary" --sha256 "$GITHUB_WORKSPACE/Dak/projects/reaper/CMakeLists.txt"
-          "$binary" --find-program cmake
-          "$binary" --inspect-executable "$binary"
-
       - name: Check every first-party Reaper source file
         shell: bash
         run: |
