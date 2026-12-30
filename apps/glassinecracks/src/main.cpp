@@ -1,8 +1,8 @@
-#include "browser_window.hpp"
+#include "alarm_clock_window.hpp"
 
 #include <QApplication>
 #include <QCoreApplication>
-#include <QStandardPaths>
+#include <QIcon>
 
 int main(int argc, char* argv[]) {
     QCoreApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
@@ -10,9 +10,11 @@ int main(int argc, char* argv[]) {
     QCoreApplication::setApplicationName(QStringLiteral("Glassinecracks"));
 
     QApplication application(argc, argv);
-    QStandardPaths::setTestModeEnabled(false);
+    application.setQuitOnLastWindowClosed(false);
+    application.setApplicationDisplayName(QStringLiteral("Glassinecracks"));
+    application.setWindowIcon(QIcon::fromTheme(QStringLiteral("alarm-clock")));
 
-    glassinecracks::BrowserWindow window;
+    glassinecracks::AlarmClockWindow window;
     window.show();
     return application.exec();
 }
