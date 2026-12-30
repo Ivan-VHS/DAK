@@ -196,6 +196,102 @@ static int test_invalid_or_duplicate_records_fail_without_mutating_output(void) 
     CHECK(dak_system_pulse_build(&input, NULL) ==
         DAK_SYSTEM_PULSE_INVALID_ARGUMENT);
     CHECK(strcmp(dak_system_pulse_status_name(DAK_SYSTEM_PULSE_OK), "ok") == 0);
+    CHECK(strcmp(dak_system_pulse_status_name(DAK_SYSTEM_PULSE_OUTPUT_TOO_SMALL),
+        "output-too-small") == 0);
+    CHECK(strcmp(dak_system_pulse_status_name(DAK_SYSTEM_PULSE_INVALID_SNAPSHOT),
+        "invalid-snapshot") == 0);
+    return 1;
+}
+
+
+static int test_json_export_is_stable_and_bounded(void) {
+    dak_system_pulse_snapshot_v1 snapshot = {0};
+    char json[512];
+    char small[16];
+    size_t required = 0u;
+    static const char expected[] =
+        "{\"schema\":\"dak.system-pulse.snapshot.v1\","
+        "\"abi_version\":1,"
+        "\"observed_ticks\":200,"
+        "\"health\":\"healthy\","
+        "\"flags\":0,"
+        "\"services\":{\"seen\":2,\"online\":2,"
+            "\"transitioning\":0,\"stopped\":0,\"failed\":0,"
+            "\"quarantined\":0,\"stale\":0,\"required_unavailable\":0},"
+        "\"layers\":{\"seen\":2,\"integrated\":2,"
+            "\"target_tested\":2,\"hardware_qualified\":0,"
+            "\"required_unintegrated\":0}}";
+
+    snapshot.struct_size = (uint32_t)sizeof(snapshot);
+    snapshot.version = DAK_SYSTEM_PULSE_ABI_VERSION;
+    snapshot.health = DAK_SYSTEM_PULSE_HEALTHY;
+    snapshot.observed_ticks = 200u;
+    snapshot.services_seen = 2u;
+    snapshot.services_online = 2u;
+    snapshot.layers_seen = 2u;
+    snapshot.layers_integrated = 2u;
+    snapshot.layers_target_tested = 2u;
+
+    CHECK(dak_system_pulse_write_json(&snapshot, NULL, 0u, &required) ==
+        DAK_SYSTEM_PULSE_OK);
+    CHECK(required == sizeof(expected));
+
+    (void)memset(small, 'X', sizeof(small));
+    CHECK(dak_system_pulse_write_json(&snapshot, small, sizeof(small), &required) ==
+        DAK_SYSTEM_PULSE_OUTPUT_TOO_SMALL);
+    for (size_t index = 0u; index < sizeof(small); ++index) {
+        CHECK(small[index] == 'X');
+    }
+
+    CHECK(dak_system_pulse_write_json(&snapshot, json, sizeof(json), &required) ==
+        DAK_SYSTEM_PULSE_OK);
+    CHECK(strcmp(json, expected) == 0);
+    CHECK(required == sizeof(expected));
+    return 1;
+}
+
+
+static int test_json_export_handles_full_width_counter(void) {
+    dak_system_pulse_snapshot_v1 snapshot = {0};
+    char json[512];
+    size_t required = 0u;
+
+    snapshot.struct_size = (uint32_t)sizeof(snapshot);
+    snapshot.version = DAK_SYSTEM_PULSE_ABI_VERSION;
+    snapshot.health = DAK_SYSTEM_PULSE_DEGRADED;
+    snapshot.flags = DAK_SYSTEM_PULSE_FLAG_NO_SERVICE_DATA |
+        DAK_SYSTEM_PULSE_FLAG_NO_LAYER_DATA;
+    snapshot.observed_ticks = UINT64_MAX;
+
+    CHECK(dak_system_pulse_write_json(&snapshot, NULL, 0u, &required) ==
+        DAK_SYSTEM_PULSE_OK);
+    CHECK(required > 1u && required < sizeof(json));
+    CHECK(dak_system_pulse_write_json(&snapshot, json, sizeof(json), &required) ==
+        DAK_SYSTEM_PULSE_OK);
+    CHECK(strstr(json, "\"observed_ticks\":18446744073709551615") != NULL);
+    return 1;
+}
+
+static int test_json_export_rejects_invalid_snapshots(void) {
+    dak_system_pulse_snapshot_v1 snapshot = {0};
+    char output[512];
+    size_t required = 77u;
+
+    snapshot.struct_size = (uint32_t)sizeof(snapshot);
+    snapshot.version = DAK_SYSTEM_PULSE_ABI_VERSION;
+    snapshot.health = DAK_SYSTEM_PULSE_HEALTHY;
+    snapshot.services_seen = 2u;
+    snapshot.services_online = 1u;
+
+    (void)memset(output, 'Y', sizeof(output));
+    CHECK(dak_system_pulse_write_json(&snapshot, output, sizeof(output), &required) ==
+        DAK_SYSTEM_PULSE_INVALID_SNAPSHOT);
+    CHECK(required == 77u);
+    for (size_t index = 0u; index < sizeof(output); ++index) {
+        CHECK(output[index] == 'Y');
+    }
+    CHECK(dak_system_pulse_write_json(&snapshot, NULL, 1u, &required) ==
+        DAK_SYSTEM_PULSE_INVALID_ARGUMENT);
     return 1;
 }
 
@@ -311,10 +407,9 @@ int main(void) {
         !test_stale_required_service_is_blocking() ||
         !test_empty_observation_set_is_not_healthy() ||
         !test_invalid_or_duplicate_records_fail_without_mutating_output() ||
-        !test_json_export_is_deterministic_and_preserves_u64() ||
-        !test_json_export_short_buffer_is_not_modified() ||
-        !test_json_export_rejects_wrapped_counters() ||
-        !test_json_export_rejects_bad_snapshots_atomically()) {
+        !test_json_export_is_stable_and_bounded() ||
+        !test_json_export_handles_full_width_counter() ||
+        !test_json_export_rejects_invalid_snapshots()) {
         return 1;
     }
     puts("DAK System Pulse tests passed");

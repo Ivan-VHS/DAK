@@ -1,6 +1,6 @@
 add_library(dak_system_pulse STATIC
     system_pulse.c
-    pulse_json.c
+    json.c
     include/dak/system/pulse.h
     include/dak/system/pulse_json.h
 )

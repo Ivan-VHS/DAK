@@ -42,6 +42,21 @@ cmake --build build --target dak_system_pulse dak_system_pulse_tests
 ctest --test-dir build -R dak-system-pulse-contracts --output-on-failure
 ~~~
 
+## JSON wire format
+
+`dak_system_pulse_write_json` exports a validated snapshot using the stable
+`dak.system-pulse.snapshot.v1` schema. The output contains the health label,
+flags, observation tick, and service/layer counters in deterministic key order.
+It is suitable for a Mora/System Monitor adapter without coupling the UI to the
+C structure layout.
+
+The API uses caller-owned storage. Call it with a null buffer and zero capacity
+to query the required size (including the NUL terminator), then call again with
+that capacity. An undersized buffer returns `DAK_SYSTEM_PULSE_OUTPUT_TOO_SMALL`
+without modifying any byte. Malformed snapshots and unknown flag bits are
+rejected before serialization. No allocation, file I/O, network I/O, or live
+kernel/device probing is performed.
+
 ## Runtime boundary
 
 A successful host test proves the deterministic aggregator contract only. It does not prove that a booted kernel, scheduler, service manager or physical device is publishing live observations. Integrations must pass authenticated, generation-pinned observations from their owning subsystem and keep kernel/user-space trust boundaries intact.

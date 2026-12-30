@@ -24,8 +24,8 @@ typedef enum dak_system_pulse_status {
     DAK_SYSTEM_PULSE_DUPLICATE_SERVICE = -5,
     DAK_SYSTEM_PULSE_INVALID_LAYER = -6,
     DAK_SYSTEM_PULSE_DUPLICATE_LAYER = -7,
-    DAK_SYSTEM_PULSE_INVALID_SNAPSHOT = -8,
-    DAK_SYSTEM_PULSE_BUFFER_TOO_SMALL = -9
+    DAK_SYSTEM_PULSE_OUTPUT_TOO_SMALL = -8,
+    DAK_SYSTEM_PULSE_INVALID_SNAPSHOT = -9
 } dak_system_pulse_status;
 
 typedef enum dak_system_pulse_health {
@@ -61,15 +61,7 @@ enum {
     DAK_SYSTEM_PULSE_FLAG_NO_LAYER_DATA = UINT32_C(1) << 7
 };
 
-#define DAK_SYSTEM_PULSE_KNOWN_FLAGS ( \
-    DAK_SYSTEM_PULSE_FLAG_NO_SERVICE_DATA | \
-    DAK_SYSTEM_PULSE_FLAG_REQUIRED_SERVICE_UNAVAILABLE | \
-    DAK_SYSTEM_PULSE_FLAG_OPTIONAL_SERVICE_UNAVAILABLE | \
-    DAK_SYSTEM_PULSE_FLAG_STALE_SERVICE | \
-    DAK_SYSTEM_PULSE_FLAG_REQUIRED_LAYER_UNINTEGRATED | \
-    DAK_SYSTEM_PULSE_FLAG_LAYER_NOT_TARGET_TESTED | \
-    DAK_SYSTEM_PULSE_FLAG_HARDWARE_NOT_QUALIFIED | \
-    DAK_SYSTEM_PULSE_FLAG_NO_LAYER_DATA)
+#define DAK_SYSTEM_PULSE_FLAGS_KNOWN_MASK UINT32_C(0xff)
 
 typedef struct dak_system_pulse_service_v1 {
     uint32_t struct_size;
@@ -141,19 +133,17 @@ dak_system_pulse_status dak_system_pulse_build(
 );
 
 /*
- * Serialize a validated snapshot using the dak.system-pulse.snapshot.v1 JSON
- * shape. The function allocates no memory and performs no I/O.
+ * Serialize a validated snapshot as deterministic JSON.
  *
- * A NULL output with zero capacity is a size query. required_size includes the
- * trailing NUL. If the buffer is too small, neither it nor the snapshot is
- * modified. observed_ticks is emitted as a decimal string to preserve uint64
- * precision in JavaScript and other IEEE-754 based consumers.
+ * Pass buffer == NULL and capacity == 0 to query the required byte count,
+ * including the trailing NUL. A short buffer returns OUTPUT_TOO_SMALL and is
+ * left untouched. No allocation, I/O or mutable global state is used.
  */
-dak_system_pulse_status dak_system_pulse_format_json_v1(
+dak_system_pulse_status dak_system_pulse_write_json(
     const dak_system_pulse_snapshot_v1 *snapshot,
-    char *output,
-    size_t output_capacity,
-    size_t *required_size
+    char *buffer,
+    size_t buffer_capacity,
+    size_t *required_capacity
 );
 
 const char *dak_system_pulse_health_name(uint32_t health);

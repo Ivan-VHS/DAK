@@ -416,8 +416,8 @@ const char *dak_system_pulse_status_name(dak_system_pulse_status status) {
     case DAK_SYSTEM_PULSE_DUPLICATE_SERVICE: return "duplicate-service";
     case DAK_SYSTEM_PULSE_INVALID_LAYER: return "invalid-layer";
     case DAK_SYSTEM_PULSE_DUPLICATE_LAYER: return "duplicate-layer";
+    case DAK_SYSTEM_PULSE_OUTPUT_TOO_SMALL: return "output-too-small";
     case DAK_SYSTEM_PULSE_INVALID_SNAPSHOT: return "invalid-snapshot";
-    case DAK_SYSTEM_PULSE_BUFFER_TOO_SMALL: return "buffer-too-small";
     default: return "unknown";
     }
 }
