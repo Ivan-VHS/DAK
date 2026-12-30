@@ -9,31 +9,6 @@ use core::ffi::c_char;
 pub const ABI_MAJOR: u32 = 2;
 pub const ABI_MINOR: u32 = 0;
 
-/// Canonical Duck language identifiers accepted for metadata admission only.
-pub mod languages {
-    pub const C11: &str = "c11";
-    pub const CPP17: &str = "cpp17";
-    pub const RUST: &str = "rust";
-    pub const REAPER: &str = "reaper";
-    pub const PYTYLIKI: &str = "pytyliki";
-    pub const X86_64_ASM: &str = "x86_64-asm";
-    pub const PYTHON: &str = "python";
-    pub const CSHARP: &str = "csharp";
-    pub const TYPESCRIPT: &str = "typescript";
-    pub const QML: &str = "qml";
-    pub const LUA: &str = "lua";
-    pub const ZIG: &str = "zig";
-    pub const ODIN: &str = "odin";
-    pub const DART: &str = "dart";
-    pub const GLSL: &str = "glsl";
-    pub const ADA: &str = "ada";
-    pub const SPARK: &str = "spark";
-    pub const ALL: [&str; 17] = [
-        C11, CPP17, RUST, REAPER, PYTYLIKI, X86_64_ASM, PYTHON, CSHARP,
-        TYPESCRIPT, QML, LUA, ZIG, ODIN, DART, GLSL, ADA, SPARK,
-    ];
-}
-
 pub const CAP_FILE_READ: u64 = 1 << 0;
 pub const CAP_FILE_WRITE: u64 = 1 << 1;
 pub const CAP_UI_RENDER: u64 = 1 << 2;

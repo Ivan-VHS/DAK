@@ -1,0 +1,41 @@
+name: Duck language stack v2
+
+on:
+  push:
+    paths:
+      - "policy/specs/runtime/language_stack_v2.rpr"
+      - "policy/tests/language_stack_v2_tests.rpr"
+      - ".github/workflows/language-stack-v2.yml"
+  pull_request:
+    paths:
+      - "policy/specs/runtime/language_stack_v2.rpr"
+      - "policy/tests/language_stack_v2_tests.rpr"
+      - ".github/workflows/language-stack-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reaper-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check and execute policy on reference and VM engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
+          policy="$GITHUB_WORKSPACE/policy/specs/runtime/language_stack_v2.rpr"
+          tests="$GITHUB_WORKSPACE/policy/tests/language_stack_v2_tests.rpr"
+          python -m reaper --check "$policy"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee language-stack-reference.txt
+          grep -qx "DUCK_LANGUAGE_STACK_V2:PASS" language-stack-reference.txt
+          python -m reaper --engine vm "$tests" | tee language-stack-vm.txt
+          grep -qx "DUCK_LANGUAGE_STACK_V2:PASS" language-stack-vm.txt
