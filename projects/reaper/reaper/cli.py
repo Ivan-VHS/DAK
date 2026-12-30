@@ -40,6 +40,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--profile", action="store_true", help="report elapsed time and interpreter step count")
     parser.add_argument("--engine", choices=("treewalk", "vm"), default="treewalk", help="execution engine (default: treewalk)")
     parser.add_argument("--allow-native-ffi", action="store_true", help="allow loading native C ABI libraries")
+    parser.add_argument("--allow-process", action="store_true", help="allow .rpr programs to start child processes through the bounded Reaper Host API")
+    parser.add_argument("--program-arg", dest="program_arguments", action="append", default=[], metavar="VALUE", help="pass one argument to the .rpr program; repeat to add more")
     native_group = parser.add_mutually_exclusive_group()
     native_group.add_argument("--emit-c", metavar="PATH", help="emit the checked native C17 subset to PATH; use '-' for stdout")
     native_group.add_argument("--native", metavar="PATH", help="compile the checked native C17 subset to a host executable")
@@ -131,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
             args.available_languages, args.systems_json, args.systems_architectures,
             args.architecture_profile is not None, args.available_architectures,
             args.architectures_json, args.profile, args.engine != "treewalk",
-            args.allow_native_ffi,
+            args.allow_native_ffi, args.allow_process,
         ))
         if conflicting_mode:
             parser.error("native compilation cannot be combined with other execution, inspection, audit, or FFI modes")
@@ -390,6 +392,8 @@ def main(argv: list[str] | None = None) -> int:
             max_collection_items=args.items,
             max_text_length=args.text_length,
             allow_native_ffi=args.allow_native_ffi,
+            allow_process_execution=args.allow_process,
+            program_arguments=args.program_arguments,
             max_heap_bytes=args.heap_bytes,
             max_open_resources=args.open_resources,
         )
