@@ -368,8 +368,6 @@ endforeach()
 add_library(duckos_desktop_ipc STATIC
     foundation/desktop_ipc.c
     foundation/desktop_ipc.h
-    native/reaper/src/system.c
-    native/reaper/src/dabi64_desktop.c
 )
 target_include_directories(duckos_desktop_ipc PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
@@ -590,6 +588,10 @@ if(MSVC)
 else()
     target_compile_options(dak_reaper_system_abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
+
+# Desktop IPC owns the transport adapter; the Reaper-origin system/DABI64
+# implementation is compiled once by dak_reaper_system_abi and reused here.
+target_link_libraries(duckos_desktop_ipc PUBLIC dak_reaper_system_abi)
 
 add_library(dak_system_runtime STATIC native/reaper/src/system_runtime.c)
 target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
