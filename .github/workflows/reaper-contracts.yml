@@ -87,6 +87,18 @@ jobs:
           python -m reaper "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/dabi64.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/security/capability_broker.rpr"
           python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/services/ipc_contract.rpr"
+
+      - name: Run composed DAK x86-64 and Reaper native-stack contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          source="$GITHUB_WORKSPACE/Dak/DAK/kernel/native_stack_contract_tests.rpr"
+          python -m reaper --check "$source"
+          python -m reaper "$source" | tee dak-native-stack-reference.txt
+          grep -qx "DAK_REAPER_NATIVE_STACK_CONTRACTS:PASS" dak-native-stack-reference.txt
+          python -m reaper --engine vm "$source" | tee dak-native-stack-vm.txt
+          grep -qx "DAK_REAPER_NATIVE_STACK_CONTRACTS:PASS" dak-native-stack-vm.txt
       - name: Check Digital Necropolis Reaper source modules
         shell: bash
         run: |
