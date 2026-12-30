@@ -100,7 +100,7 @@ The canonical registry is `DAK/system/core55_registry.rpr`. It records stable ID
 | **Security & authority** | Capability broker/ledger policies, trust gates, bounded input validation and deny-by-default design. | Native providers must be connected and qualified before a policy becomes an effective system control. |
 | **System services** | Service initialization, supervision, IPC, package, telemetry, recovery and update interfaces. | Several service paths remain staged or host-tested rather than fully integrated into a running kernel session. |
 | **AUR update core** | C11 A/B update transaction state machine, manifest admission and rollback/recovery rules. | Production trust, durable storage and boot-control adapters still require target qualification. |
-| **Mora desktop** | Native Qt 6 / C++20 host shell, application catalogue, workspaces and shared presentation system. | It is a host-native shell today, not proof of a kernel-owned desktop session. |
+| **Mora desktop** | Qt 6 / C++20 host preview plus a strict Wayland entry path for the DAK-owned session compositor. | Kernel display/input providers and the interactive Duck session remain pending. |
 | **Browser & mobile surfaces** | Browser desktop and mobile PWA for exploring the experience. | Preview surfaces do not grant kernel privileges or prove native hardware support. |
 | **Compatibility tooling** | Bounded PE inspection, launch policy and host compatibility adapters. | Compatibility is target- and provider-specific; universal Windows application support is not claimed. |
 
