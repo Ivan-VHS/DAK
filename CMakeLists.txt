@@ -1,5 +1,15 @@
 cmake_minimum_required(VERSION 3.21)
 project(DuckOS VERSION 0.1.0 LANGUAGES C)
+# Keep a native test target, its direct links and CTest registration together.
+function(dak_add_native_test target test_name)
+  cmake_parse_arguments(TEST "" "" "LINK_LIBRARIES" ${ARGN})
+  add_executable(${target} ${TEST_UNPARSED_ARGUMENTS})
+  if(TEST_LINK_LIBRARIES)
+    target_link_libraries(${target} PRIVATE ${TEST_LINK_LIBRARIES})
+  endif()
+  add_test(NAME ${test_name} COMMAND ${target})
+endfunction()
+
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -1364,10 +1374,7 @@ if(BUILD_TESTING)
         endif()
         add_test(NAME dak-hyr-engine-adapter COMMAND dak_hyr_engine_adapter_tests)
     endif()
-
-    add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
-    target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
-    add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+dak_add_native_test("dak_processor_control_tests" "dak-processor-control-contracts" "native/processor_control/tests/test_processor_control.c" LINK_LIBRARIES "dak_processor_control")
 
     add_executable(dak_runtime_capability_tests
         native/runtime_capability/tests/test_runtime_capability.c
@@ -1410,13 +1417,8 @@ if(BUILD_TESTING)
 
 
     if(TARGET dak_reaper_dabi64_codegen)
-        add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
-        target_link_libraries(dak_reaper_dabi64_program_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
-        add_test(NAME dak-reaper-dabi64-program-runtime COMMAND dak_reaper_dabi64_program_tests)
-
-        add_executable(dak_reaper_codegen_tests native/reaper/tests/test_dak_codegen.c)
-        target_link_libraries(dak_reaper_codegen_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
-        add_test(NAME dak-reaper-dabi64-codegen COMMAND dak_reaper_codegen_tests)
+dak_add_native_test("dak_reaper_dabi64_program_tests" "dak-reaper-dabi64-program-runtime" "native/reaper/tests/test_dabi64_program.c" LINK_LIBRARIES "dak_reaper_dabi64_codegen" "reaper_core")
+dak_add_native_test("dak_reaper_codegen_tests" "dak-reaper-dabi64-codegen" "native/reaper/tests/test_dak_codegen.c" LINK_LIBRARIES "dak_reaper_dabi64_codegen" "reaper_core")
     endif()
 
 
@@ -1443,17 +1445,9 @@ if(BUILD_TESTING)
     add_test(NAME dak-kernel-process-elf64 COMMAND dak_kernel_process_elf64_tests)
 
     # Test the imported DAK-owned Reaper ABI and system-service implementation.
-    add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
-    target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
-    add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
-
-    add_executable(dak_system_catalog_tests tests/test_system_catalog.c)
-    target_link_libraries(dak_system_catalog_tests PRIVATE dak_reaper_system_abi)
-    add_test(NAME dak-system-operation-catalog COMMAND dak_system_catalog_tests)
-
-    add_executable(dak_system_program_tests native/reaper/tests/test_system_programs.c)
-    target_link_libraries(dak_system_program_tests PRIVATE dak_reaper_system_abi)
-    add_test(NAME dak-system-programs-owner-routing COMMAND dak_system_program_tests)
+dak_add_native_test("dak_reaper_dabi64_tests" "dak-reaper-dabi64-runtime" "native/reaper/tests/test_dabi64.c" LINK_LIBRARIES "dak_reaper_system_abi")
+dak_add_native_test("dak_system_catalog_tests" "dak-system-operation-catalog" "tests/test_system_catalog.c" LINK_LIBRARIES "dak_reaper_system_abi")
+dak_add_native_test("dak_system_program_tests" "dak-system-programs-owner-routing" "native/reaper/tests/test_system_programs.c" LINK_LIBRARIES "dak_reaper_system_abi")
 
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
@@ -1475,44 +1469,13 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-reaper-dabi64-platform COMMAND dak_reaper_dabi64_platform_tests)
-
-    add_executable(dak_reaper_dabi64_desktop_tests native/reaper/tests/test_dabi64_desktop.c)
-    target_link_libraries(dak_reaper_dabi64_desktop_tests PRIVATE dak_reaper_system_abi)
-    add_test(NAME dak-reaper-dabi64-desktop-abi COMMAND dak_reaper_dabi64_desktop_tests)
-
-    add_executable(dak_reaper_dabi64_process_tests native/reaper/tests/test_dabi64_process.c)
-    target_link_libraries(dak_reaper_dabi64_process_tests PRIVATE dak_reaper_system_abi)
-    add_test(NAME dak-reaper-dabi64-process-abi COMMAND dak_reaper_dabi64_process_tests)
-
-    add_executable(dak_kernel_dabi64_frame_tests tests/test_dabi64_frame.c)
-    target_link_libraries(dak_kernel_dabi64_frame_tests PRIVATE dak_kernel_dabi64_frame)
-    add_test(NAME dak-kernel-dabi64-frame-admission COMMAND dak_kernel_dabi64_frame_tests)
-
-    add_executable(dak_pytyliki_x86_64_mmu_tests
-        tests/test_pytyliki_x86_64_mmu_contract.c
-    )
-    target_link_libraries(dak_pytyliki_x86_64_mmu_tests
-        PRIVATE dak_pytyliki_x86_64_mmu
-    )
-    add_test(NAME dak-pytyliki-x86-64-mmu-contract
-        COMMAND dak_pytyliki_x86_64_mmu_tests
-    )
-
-    add_executable(dak_page_table_tests tests/test_page_table.c)
-    target_link_libraries(dak_page_table_tests PRIVATE dak_kernel_address_space)
-    add_test(NAME dak-page-table-pml4-pml5 COMMAND dak_page_table_tests)
-
-    add_executable(dak_x86_address_space_tests tests/test_x86_address_space.c)
-    target_link_libraries(dak_x86_address_space_tests
-        PRIVATE dak_kernel_address_space
-    )
-    add_test(NAME dak-x86-address-space-pml4-pml5
-        COMMAND dak_x86_address_space_tests
-    )
-
-    add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
-    target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
-    add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+dak_add_native_test("dak_reaper_dabi64_desktop_tests" "dak-reaper-dabi64-desktop-abi" "native/reaper/tests/test_dabi64_desktop.c" LINK_LIBRARIES "dak_reaper_system_abi")
+dak_add_native_test("dak_reaper_dabi64_process_tests" "dak-reaper-dabi64-process-abi" "native/reaper/tests/test_dabi64_process.c" LINK_LIBRARIES "dak_reaper_system_abi")
+dak_add_native_test("dak_kernel_dabi64_frame_tests" "dak-kernel-dabi64-frame-admission" "tests/test_dabi64_frame.c" LINK_LIBRARIES "dak_kernel_dabi64_frame")
+dak_add_native_test("dak_pytyliki_x86_64_mmu_tests" "dak-pytyliki-x86-64-mmu-contract" "tests/test_pytyliki_x86_64_mmu_contract.c" LINK_LIBRARIES "dak_pytyliki_x86_64_mmu")
+dak_add_native_test("dak_page_table_tests" "dak-page-table-pml4-pml5" "tests/test_page_table.c" LINK_LIBRARIES "dak_kernel_address_space")
+dak_add_native_test("dak_x86_address_space_tests" "dak-x86-address-space-pml4-pml5" "tests/test_x86_address_space.c" LINK_LIBRARIES "dak_kernel_address_space")
+dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "native/reaper/tests/test_system_runtime.c" LINK_LIBRARIES "dak_system_runtime")
 
     add_executable(dak_system_programs_tests native/reaper/tests/test_system_programs.c)
     target_link_libraries(dak_system_programs_tests PRIVATE dak_system_programs)
