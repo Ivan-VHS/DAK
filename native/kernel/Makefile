@@ -26,7 +26,6 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/firewall-system.o $(BUILD_DIR)/capability-ledger.o \
 	$(BUILD_DIR)/bav-kernel-broker.o $(BUILD_DIR)/crypto-fabric.o \
 	$(BUILD_DIR)/bav-bundle.o $(BUILD_DIR)/bav-file-guard.o
-	$(BUILD_DIR)/crypto-fabric.o $(BUILD_DIR)/bav-bundle.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
