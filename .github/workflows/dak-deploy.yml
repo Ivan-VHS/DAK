@@ -1,0 +1,57 @@
+name: DAK Boot & Deploy Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "dak/deploy/**"
+      - "include/dak/deploy_gate.h"
+      - "native/deploy/**"
+      - "tests/test_deploy_*.py"
+      - "tests/test_deploy_gate.c"
+      - ".github/workflows/dak-deploy.yml"
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "dak/deploy/**"
+      - "include/dak/deploy_gate.h"
+      - "native/deploy/**"
+      - "tests/test_deploy_*.py"
+      - "tests/test_deploy_gate.c"
+      - ".github/workflows/dak-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-deploy-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile deployment package
+        run: python -m compileall -q dak/deploy
+      - name: Run deployment policy tests
+        run: PYTHONPATH=. python -m unittest discover -s tests -p 'test_deploy_cli.py' -v
+      - name: Validate built-in catalogs
+        run: PYTHONPATH=. python -m dak.deploy.cli selftest
+
+  c11-policy-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run C11 authorization gate
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Iinclude native/deploy/deploy_gate.c tests/test_deploy_gate.c \
+            -o /tmp/dak-deploy-gate-test
+          /tmp/dak-deploy-gate-test

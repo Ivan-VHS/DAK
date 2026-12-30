@@ -1,0 +1,55 @@
+{
+  "schema": "dak.deploy.target-catalog.v1",
+  "version": 1,
+  "publisher": "Ivan-VHS",
+  "targets": [
+    {
+      "id": "pc-uefi-x86_64",
+      "architecture": "x86_64",
+      "boot_protocol": "limine-uefi",
+      "status": "experimental",
+      "actions": ["inspect", "fetch", "verify"],
+      "reason": "The DAK x86_64 kernel path is experimental; a qualified user-install image and write adapter are not yet published."
+    },
+    {
+      "id": "pc-uefi-aarch64",
+      "architecture": "aarch64",
+      "boot_protocol": "uefi",
+      "status": "adapter-pending",
+      "actions": ["inspect", "fetch", "verify"],
+      "reason": "No qualified DAK AArch64 bootloader, kernel and device profile are registered."
+    },
+    {
+      "id": "android-aarch64",
+      "architecture": "aarch64",
+      "boot_protocol": "android-fastboot",
+      "status": "adapter-pending",
+      "actions": ["inspect", "fetch", "verify"],
+      "reason": "A per-model bootloader, partition map, vendor interface and recovery profile are required."
+    },
+    {
+      "id": "ios-arm64",
+      "architecture": "arm64",
+      "boot_protocol": "apple-secure-boot",
+      "status": "blocked",
+      "actions": ["inspect"],
+      "reason": "No supported alternate-OS boot/install path is qualified; the tool will not bypass Apple security or modify iOS partitions."
+    },
+    {
+      "id": "generic-arm64",
+      "architecture": "aarch64",
+      "boot_protocol": "platform-specific",
+      "status": "adapter-pending",
+      "actions": ["inspect", "fetch", "verify"],
+      "reason": "ARM64 alone does not define a boot ABI, firmware interface or usable driver set."
+    },
+    {
+      "id": "generic-unknown",
+      "architecture": "unknown",
+      "boot_protocol": "unknown",
+      "status": "blocked",
+      "actions": ["inspect"],
+      "reason": "Unknown hardware is inspection-only."
+    }
+  ]
+}
