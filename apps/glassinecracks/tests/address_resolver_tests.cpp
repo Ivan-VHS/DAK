@@ -41,9 +41,18 @@ int main(int argc, char* argv[]) {
     const auto ftp = resolve_address(QStringLiteral("ftp://example.com/file"));
     assert(ftp.kind == AddressKind::Invalid);
 
+    const auto data = resolve_address(QStringLiteral("data:text/html,<h1>blocked</h1>"));
+    assert(data.kind == AddressKind::Invalid);
+
+    const auto malformed_http = resolve_address(QStringLiteral("http://"));
+    assert(malformed_http.kind == AddressKind::Invalid);
+
+    const auto invalid_port = resolve_address(QStringLiteral("example.com:65536"));
+    assert(invalid_port.kind == AddressKind::Invalid);
+
     const auto empty = resolve_address(QStringLiteral("   "));
     assert(empty.kind == AddressKind::Invalid);
 
-    std::cout << "Glassinecracks address resolver: 8 assertions passed.\n";
+    std::cout << "Glassinecracks address resolver: 11 assertions passed.\n";
     return 0;
 }
