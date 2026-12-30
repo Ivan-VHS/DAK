@@ -121,17 +121,19 @@ int main(int argc, char *argv[])
     }
 
     for (const QString &id : {QStringLiteral("kavun"), QStringLiteral("kabon"),
-                              QStringLiteral("gloverty"), QStringLiteral("illidia"),
-                              QStringLiteral("unify"), QStringLiteral("olaab"),
-                              QStringLiteral("seu-beu"), QStringLiteral("love-il"),
-                              QStringLiteral("poi"), QStringLiteral("poi-2"),
-                              QStringLiteral("po-2"), QStringLiteral("gamecharager"),
-                              QStringLiteral("red-sparrow")}) {
+                              QStringLiteral("gloverty"), QStringLiteral("unify"),
+                              QStringLiteral("po")}) {
         const ApplicationInfo *entry = catalog.find(id);
-        if (!entry || !entry->launchable || entry->nativeAction != QStringLiteral("local-collection")) {
-            std::cerr << "Missing native local collection port: " << id.toStdString() << '\n';
+        if (!entry || !entry->launchable || entry->nativeAction != QStringLiteral("native-product")) {
+            std::cerr << "Missing native specialist panel: " << id.toStdString() << '\n';
             return 7;
         }
+    }
+    const ApplicationInfo *illidia = catalog.find(QStringLiteral("illidia"));
+    if (!illidia || !illidia->launchable
+        || illidia->nativeAction != QStringLiteral("gaming-center")) {
+        std::cerr << "Illidia must use the native gaming catalogue, not a generic collection.\n";
+        return 17;
     }
 
     for (const QString &id : {QStringLiteral("exedotexe"), QStringLiteral("runtime")}) {
@@ -222,12 +224,17 @@ int main(int argc, char *argv[])
         return 6;
     }
 
-    for (const QString &id : {QStringLiteral("cockos"), QStringLiteral("po"), QStringLiteral("mora-ai")}) {
+    for (const QString &id : {QStringLiteral("cockos"), QStringLiteral("mora-ai")}) {
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || entry->launchable || entry->state != QStringLiteral("not-ported")) {
-            std::cerr << "Large legacy app must remain explicitly not ported: " << id.toStdString() << '\n';
+            std::cerr << "App without a verified native execution target must remain not ported: " << id.toStdString() << '\n';
             return 8;
         }
+    }
+    const ApplicationInfo *po = catalog.find(QStringLiteral("po"));
+    if (!po || !po->launchable || po->nativeAction != QStringLiteral("native-product")) {
+        std::cerr << "Po must route to its native command/permission workspace.\n";
+        return 18;
     }
 
     std::cout << "Native app catalog passed: " << catalog.applications().size()
