@@ -1037,6 +1037,10 @@ if(TARGET hyr)
     add_subdirectory(integrations/hope_you_rise)
 endif()
 
+# Bounded ELF64 loading and initial argc/argv/envp stack-image primitives.
+# This host-testable contract is part of the root DAK build and CTest graph.
+add_subdirectory(native/process)
+
 add_subdirectory(projects/potreby)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
