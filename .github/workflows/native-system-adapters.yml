@@ -1,0 +1,45 @@
+name: Native system adapters
+on:
+  push:
+    branches: [main]
+    paths:
+      - "native/system_adapters/**"
+      - "native/reaper/include/dak/reaper/system.h"
+      - "native/reaper/src/system.c"
+      - "DAK/system/programs_563.rpr"
+      - "DAK/system/composition_root.rpr"
+      - "catalogs/system-programs-563.v2.json"
+      - "schemas/system-programs-563.v2.schema.json"
+      - "tools/validate_system_programs_563.py"
+      - "CMakeLists.txt"
+      - ".github/workflows/native-system-adapters.yml"
+  pull_request:
+    paths:
+      - "native/system_adapters/**"
+      - "native/reaper/include/dak/reaper/system.h"
+      - "native/reaper/src/system.c"
+      - "DAK/system/programs_563.rpr"
+      - "DAK/system/composition_root.rpr"
+      - "catalogs/system-programs-563.v2.json"
+      - "schemas/system-programs-563.v2.schema.json"
+      - "tools/validate_system_programs_563.py"
+      - "CMakeLists.txt"
+      - ".github/workflows/native-system-adapters.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  posix-hosted:
+    name: Build and test POSIX native adapters
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure adapter
+        run: cmake -S native/system_adapters -B build/native-system-adapters -DCMAKE_BUILD_TYPE=Release
+      - name: Build adapter and tests
+        run: cmake --build build/native-system-adapters --parallel 2
+      - name: Run native adapter tests
+        run: ctest --test-dir build/native-system-adapters --output-on-failure
+      - name: Validate Reaper catalogue and adapter allowlist
+        run: python tools/validate_system_programs_563.py

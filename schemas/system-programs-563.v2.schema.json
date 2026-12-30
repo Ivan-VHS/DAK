@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Duck OS System Program Catalogue 563 — Hosted Adapter Coverage",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema",
+    "version",
+    "project",
+    "repository",
+    "total_programs",
+    "native_execution",
+    "execution_boundary",
+    "categories",
+    "programs",
+    "status",
+    "hosted_execution",
+    "native_adapter_coverage"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "schema": {
+      "const": "duck.system-program-catalogue.v2"
+    },
+    "version": {
+      "const": 2
+    },
+    "project": {
+      "const": "Duck OS"
+    },
+    "repository": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "status": {
+      "const": "hosted-adapter-partial"
+    },
+    "total_programs": {
+      "const": 563
+    },
+    "native_execution": {
+      "const": false
+    },
+    "execution_boundary": {
+      "type": "string",
+      "minLength": 20
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 18,
+      "maxItems": 18,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "program_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "program_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "programs": {
+      "type": "array",
+      "minItems": 563,
+      "maxItems": 563,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ordinal",
+          "id",
+          "entrypoint",
+          "category",
+          "title_en",
+          "summary",
+          "operation",
+          "capability",
+          "risk",
+          "max_args",
+          "max_output_bytes",
+          "maturity",
+          "execution"
+        ],
+        "properties": {
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 563
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$"
+          },
+          "entrypoint": {
+            "type": "string",
+            "pattern": "^program_[a-z0-9_]+$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "boot",
+              "process",
+              "memory",
+              "storage",
+              "device",
+              "network",
+              "security",
+              "package",
+              "observability",
+              "power",
+              "session",
+              "desktop",
+              "virtualization",
+              "backup",
+              "developer",
+              "automation",
+              "configuration",
+              "ipc"
+            ]
+          },
+          "title_en": {
+            "type": "string",
+            "minLength": 2
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 40
+          },
+          "operation": {
+            "enum": [
+              "read",
+              "mutate"
+            ]
+          },
+          "capability": {
+            "type": "string",
+            "pattern": "^system\\.[a-z]+\\.(read|manage)$"
+          },
+          "risk": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "max_args": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 32
+          },
+          "max_output_bytes": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 65536
+          },
+          "maturity": {
+            "enum": [
+              "policy-only",
+              "native-adapter-available"
+            ]
+          },
+          "execution": {
+            "enum": [
+              "verified-native-broker-required",
+              "posix-hosted-v1"
+            ]
+          }
+        }
+      }
+    },
+    "hosted_execution": {
+      "const": true
+    },
+    "native_adapter_coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend",
+        "implemented_program_count",
+        "total_program_count",
+        "duck_kernel_execution",
+        "implemented_program_ids",
+        "capability_mapping"
+      ],
+      "properties": {
+        "backend": {
+          "const": "posix-hosted-v1"
+        },
+        "implemented_program_count": {
+          "const": 4
+        },
+        "total_program_count": {
+          "const": 563
+        },
+        "duck_kernel_execution": {
+          "const": false
+        },
+        "implemented_program_ids": {
+          "const": [
+            "sysinfo-snapshot",
+            "clock-jitter",
+            "file-magic-db",
+            "atomic-write"
+          ]
+        },
+        "capability_mapping": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sysinfo-snapshot",
+            "clock-jitter",
+            "file-magic-db",
+            "atomic-write"
+          ],
+          "properties": {
+            "sysinfo-snapshot": {
+              "const": [
+                "DAK_SYSTEM_CAP_PROCESS_INSPECT",
+                "DAK_SYSTEM_CAP_CLOCK"
+              ]
+            },
+            "clock-jitter": {
+              "const": [
+                "DAK_SYSTEM_CAP_CLOCK"
+              ]
+            },
+            "file-magic-db": {
+              "const": [
+                "DAK_SYSTEM_CAP_FS_HANDLE",
+                "DAK_SYSTEM_CAP_FS_READ"
+              ]
+            },
+            "atomic-write": {
+              "const": [
+                "DAK_SYSTEM_CAP_FS_WRITE",
+                "DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
