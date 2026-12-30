@@ -1313,5 +1313,8 @@ int main(int argc, char *argv[])
 
     BrowserWindow window;
     window.show();
+    if (app.arguments().contains(QStringLiteral("--smoke-test"))) {
+        QTimer::singleShot(1200, &app, &QApplication::quit);
+    }
     return app.exec();
 }
