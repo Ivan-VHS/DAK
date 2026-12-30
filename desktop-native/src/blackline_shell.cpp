@@ -179,6 +179,10 @@ void BlacklineShellWindow::buildUi()
     connect(quickOpen, &QPushButton::clicked, this, [this] { openCommandPalette(); });
     topbarLayout->addWidget(quickOpen);
     topbarLayout->addStretch(1);
+    auto *commandDeckButton = makeAction(QStringLiteral("⌕  ПОИСК / CTRL+K"), topbar, true);
+    commandDeckButton->setObjectName(QStringLiteral("commandDeckButton"));
+    connect(commandDeckButton, &QPushButton::clicked, this, [this] { openCommandPalette(); });
+    topbarLayout->addWidget(commandDeckButton);
     profileSelector_ = new QComboBox(topbar);
     profileSelector_->setObjectName(QStringLiteral("profileSelector"));
     for (size_t index = 0U; index < dak_blackline_profile_count(); ++index) {
@@ -248,12 +252,9 @@ void BlacklineShellWindow::buildUi()
     connect(fullscreen, &QShortcut::activated, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
     });
-    auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    palette->setObjectName(QStringLiteral("moraCommandPaletteShortcut"));
-    palette->setContext(Qt::WindowShortcut);
-    connect(palette, &QShortcut::activated, this, [this] {
-        openCommandPalette();
-    });
+    commandPaletteShortcut_ = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    commandPaletteShortcut_->setObjectName(QStringLiteral("commandPaletteShortcut"));
+    connect(commandPaletteShortcut_, &QShortcut::activated, this, [this] { openCommandPalette(); });
     for (int index = 0; index < 9; ++index) {
         auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
         connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
@@ -342,6 +343,7 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && navigation_ != nullptr
         && navigation_->buttons().size() == 10
         && profileSelector_ != nullptr
+        && commandPaletteShortcut_ != nullptr
         && profileSelector_->count() > 0
         && findChild<QShortcut *>(QStringLiteral("moraCommandPaletteShortcut")) != nullptr
         && catalog_.find(QStringLiteral("files")) != nullptr

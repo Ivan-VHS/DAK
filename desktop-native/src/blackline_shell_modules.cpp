@@ -10,11 +10,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
-#include <QGuiApplication>
-#include <QScreen>
-#include <QSysInfo>
-#include <QStorageInfo>
-#include <QFileInfo>
+#include <QDialog>
 #include <QDir>
 #include <QFormLayout>
 #include <QFrame>
@@ -22,9 +18,14 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
+#include <QLineEdit>
+#include <QListWidgetItem>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
+#include <QShortcut>
+#include <QKeySequence>
+#include <QStringList>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -185,13 +186,7 @@ QWidget *BlacklineShellWindow::buildWorkspacesPage()
         auto *activate = makeAction(QStringLiteral("АКТИВИРОВАТЬ"), card, true);
         box->addWidget(activate);
         connect(activate, &QPushButton::clicked, this, [this, id = space.first, profile = space.second] {
-            activeWorkspace_ = id;
-            QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
-            settings.setValue(QStringLiteral("workspace/active"), id);
-            settings.sync();
-            applyProfile(profile);
-            workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
-            postNotification(QStringLiteral("Активирован профиль рабочего пространства %1.").arg(id), QStringLiteral("Workspaces"), dak::notifications::Severity::Success);
+            activateWorkspace(id, profile);
         });
         grid->addWidget(card, index / 2, index % 2);
         ++index;
@@ -587,4 +582,230 @@ QWidget *BlacklineShellWindow::buildControlPage()
     layout->addWidget(wrapInScroll(content, page), 1);
     refreshSnapshot();
     return page;
+}
+
+void BlacklineShellWindow::activateWorkspace(const QString &workspaceId, const QString &profileId)
+{
+    if (workspaceId.trimmed().isEmpty() || profileId.trimmed().isEmpty()) return;
+
+    activeWorkspace_ = workspaceId;
+    QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+    settings.setValue(QStringLiteral("workspace/active"), activeWorkspace_);
+    settings.sync();
+
+    applyProfile(profileId);
+    if (workspaceStatus_ != nullptr) {
+        workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
+    }
+    postNotification(QStringLiteral("Активировано рабочее пространство %1.").arg(activeWorkspace_));
+}
+
+void BlacklineShellWindow::openCommandPalette()
+{
+    struct CommandEntry {
+        QString title;
+        QString detail;
+        QString type;
+        QString target;
+        QString auxiliary;
+        QString searchText;
+    };
+
+    QList<CommandEntry> entries = {
+        {QStringLiteral("Командный центр"), QStringLiteral("Обзор системы и быстрые действия"), QStringLiteral("page"), QStringLiteral("0"), {}, QStringLiteral("home overview command dashboard")},
+        {QStringLiteral("Приложения"), QStringLiteral("Каталог и запуск приложений"), QStringLiteral("page"), QStringLiteral("1"), {}, QStringLiteral("apps applications launcher")},
+        {QStringLiteral("Файлы"), QStringLiteral("Локальные файлы и архив"), QStringLiteral("page"), QStringLiteral("2"), {}, QStringLiteral("files file manager archive")},
+        {QStringLiteral("Терминал"), QStringLiteral("Командная строка оболочки"), QStringLiteral("page"), QStringLiteral("3"), {}, QStringLiteral("terminal shell console")},
+        {QStringLiteral("Система"), QStringLiteral("Состояние и доступные аппаратные панели"), QStringLiteral("page"), QStringLiteral("4"), {}, QStringLiteral("system hardware telemetry device")},
+        {QStringLiteral("Настройки"), QStringLiteral("Внешний вид и параметры сеанса"), QStringLiteral("page"), QStringLiteral("5"), {}, QStringLiteral("settings appearance preferences")},
+        {QStringLiteral("Магазин"), QStringLiteral("Каталог программных компонентов"), QStringLiteral("page"), QStringLiteral("6"), {}, QStringLiteral("store catalog packages")},
+        {QStringLiteral("Рабочие пространства"), QStringLiteral("Локальные профили DAK, DEV, AUDIO и GAMES"), QStringLiteral("page"), QStringLiteral("7"), {}, QStringLiteral("workspace workspaces profiles")},
+        {QStringLiteral("Уведомления"), QStringLiteral("История локальных событий оболочки"), QStringLiteral("page"), QStringLiteral("8"), {}, QStringLiteral("notifications events history")},
+        {QStringLiteral("Центр управления"), QStringLiteral("Быстрые параметры оболочки и устройств"), QStringLiteral("page"), QStringLiteral("9"), {}, QStringLiteral("control center quick settings")},
+        {QStringLiteral("Полноэкранный режим"), QStringLiteral("Переключить окно / полный экран"), QStringLiteral("fullscreen"), {}, {}, QStringLiteral("fullscreen window display")}
+    };
+
+    const QList<QPair<QString, QString>> workspaces = {
+        {QStringLiteral("DAK"), QStringLiteral("mora-home")},
+        {QStringLiteral("DEV"), QStringLiteral("dev-console")},
+        {QStringLiteral("AUDIO"), QStringLiteral("studio")},
+        {QStringLiteral("GAMES"), QStringLiteral("illidia-gaming")}
+    };
+    for (const auto &space : workspaces) {
+        entries.push_back({
+            QStringLiteral("Рабочее пространство: %1").arg(space.first),
+            QStringLiteral("Локальный профиль · %1").arg(space.second),
+            QStringLiteral("workspace"),
+            space.first,
+            space.second,
+            QStringLiteral("workspace %1 %2").arg(space.first, space.second)
+        });
+    }
+
+    if (profileSelector_ != nullptr) {
+        for (int index = 0; index < profileSelector_->count(); ++index) {
+            const QString profileId = profileSelector_->itemData(index).toString();
+            if (profileId.isEmpty()) continue;
+            const QString name = profileSelector_->itemText(index);
+            entries.push_back({
+                QStringLiteral("Визуальный профиль: %1").arg(name),
+                QStringLiteral("Применить оформление оболочки"),
+                QStringLiteral("profile"),
+                profileId,
+                {},
+                QStringLiteral("theme profile appearance %1 %2").arg(name, profileId)
+            });
+        }
+    }
+
+    for (const ApplicationInfo &app : catalog_.applications()) {
+        if (app.nativeAction.isEmpty() && !app.launchable) continue;
+        entries.push_back({
+            app.name,
+            QStringLiteral("%1 · %2").arg(app.category, appDisplayState(app)),
+            QStringLiteral("app"),
+            app.id,
+            {},
+            QStringLiteral("%1 %2 %3 %4").arg(app.name).arg(app.id).arg(app.category).arg(app.description)
+        });
+    }
+
+    QDialog dialog(this);
+    dialog.setObjectName(QStringLiteral("moraCommandPalette"));
+    dialog.setWindowTitle(QStringLiteral("Mora Command Deck"));
+    dialog.setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
+    dialog.setModal(true);
+    dialog.resize(740, 570);
+    dialog.setStyleSheet(QStringLiteral(
+        "QDialog#moraCommandPalette { background:#0B0C0D; color:#F4F3EE; border:1px solid #D7B52B; border-radius:16px; }"
+        "QLabel#commandPaletteTitle { color:#F2C94C; font-size:13px; font-weight:900; letter-spacing:2px; }"
+        "QLabel#commandPaletteHint { color:#A7A8A5; font-size:11px; }"
+        "QLineEdit#commandPaletteSearch { background:#151719; color:#F4F3EE; border:1px solid #3A3D3F; border-radius:10px; padding:14px 16px; font-size:17px; selection-background-color:#D7B52B; selection-color:#111111; }"
+        "QLineEdit#commandPaletteSearch:focus { border:1px solid #D7B52B; }"
+        "QListWidget#commandPaletteResults { background:#101213; color:#F4F3EE; border:1px solid #292D2F; border-radius:10px; padding:6px; outline:0; }"
+        "QListWidget#commandPaletteResults::item { padding:12px 14px; border-bottom:1px solid #242729; }"
+        "QListWidget#commandPaletteResults::item:selected { background:#29230F; color:#FFE28A; border-left:3px solid #F2C94C; }"
+        "QLabel#commandPaletteEmpty { color:#A7A8A5; padding:18px; }"
+        "QLabel#commandPaletteFooter { color:#8B8D8D; font-size:10px; }"
+    ));
+
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(20, 18, 20, 16);
+    layout->setSpacing(10);
+
+    auto *title = new QLabel(QStringLiteral("MORA  /  COMMAND DECK"), &dialog);
+    title->setObjectName(QStringLiteral("commandPaletteTitle"));
+    auto *hint = new QLabel(QStringLiteral("Найди раздел, приложение, рабочее пространство или визуальный профиль."), &dialog);
+    hint->setObjectName(QStringLiteral("commandPaletteHint"));
+    auto *search = new QLineEdit(&dialog);
+    search->setObjectName(QStringLiteral("commandPaletteSearch"));
+    search->setPlaceholderText(QStringLiteral("Поиск действий и приложений…"));
+    auto *results = new QListWidget(&dialog);
+    results->setObjectName(QStringLiteral("commandPaletteResults"));
+    results->setSelectionMode(QAbstractItemView::SingleSelection);
+    results->setUniformItemSizes(true);
+    auto *emptyState = new QLabel(QStringLiteral("Совпадений нет. Попробуй другое название."), &dialog);
+    emptyState->setObjectName(QStringLiteral("commandPaletteEmpty"));
+    emptyState->setAlignment(Qt::AlignCenter);
+    emptyState->hide();
+    auto *footer = new QLabel(&dialog);
+    footer->setObjectName(QStringLiteral("commandPaletteFooter"));
+
+    for (const CommandEntry &entry : entries) {
+        auto *item = new QListWidgetItem(
+            QStringLiteral("%1    ·    %2").arg(entry.title, entry.detail), results);
+        item->setData(Qt::UserRole, entry.type);
+        item->setData(Qt::UserRole + 1, entry.target);
+        item->setData(Qt::UserRole + 2, entry.auxiliary);
+        item->setData(Qt::UserRole + 3, entry.searchText.toCaseFolded());
+        item->setToolTip(entry.detail);
+    }
+
+    const auto refreshMatches = [search, results, footer, emptyState] {
+        const QString query = search->text().trimmed().toCaseFolded();
+        int matches = 0;
+        int firstVisible = -1;
+        for (int index = 0; index < results->count(); ++index) {
+            QListWidgetItem *item = results->item(index);
+            const bool visible = query.isEmpty()
+                || item->data(Qt::UserRole + 3).toString().contains(query);
+            item->setHidden(!visible);
+            if (visible) {
+                if (firstVisible < 0) firstVisible = index;
+                ++matches;
+            }
+        }
+        if (firstVisible >= 0) results->setCurrentRow(firstVisible);
+        else results->setCurrentRow(-1);
+        emptyState->setVisible(matches == 0);
+        footer->setText(matches == 0
+            ? QStringLiteral("0 РЕЗУЛЬТАТОВ  ·  Esc — закрыть")
+            : QStringLiteral("%1 РЕЗУЛЬТАТОВ  ·  Enter — открыть  ·  Esc — закрыть").arg(matches));
+    };
+
+    QString selectedType;
+    QString selectedTarget;
+    QString selectedAuxiliary;
+    const auto activateItem = [&dialog, &selectedType, &selectedTarget, &selectedAuxiliary](QListWidgetItem *item) {
+        if (item == nullptr || item->isHidden()) return;
+        selectedType = item->data(Qt::UserRole).toString();
+        selectedTarget = item->data(Qt::UserRole + 1).toString();
+        selectedAuxiliary = item->data(Qt::UserRole + 2).toString();
+        dialog.accept();
+    };
+
+    connect(search, &QLineEdit::textChanged, &dialog, [refreshMatches] { refreshMatches(); });
+    connect(results, &QListWidget::itemActivated, &dialog, activateItem);
+    connect(search, &QLineEdit::returnPressed, &dialog, [&] {
+        QListWidgetItem *item = results->currentItem();
+        if (item == nullptr || item->isHidden()) {
+            for (int index = 0; index < results->count(); ++index) {
+                if (!results->item(index)->isHidden()) {
+                    item = results->item(index);
+                    break;
+                }
+            }
+        }
+        activateItem(item);
+    });
+
+    const auto moveSelection = [results](int direction) {
+        int candidate = results->currentRow() + direction;
+        while (candidate >= 0 && candidate < results->count() && results->item(candidate)->isHidden()) {
+            candidate += direction;
+        }
+        if (candidate >= 0 && candidate < results->count()) results->setCurrentRow(candidate);
+    };
+    auto *nextResult = new QShortcut(QKeySequence(Qt::Key_Down), &dialog);
+    nextResult->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(nextResult, &QShortcut::activated, &dialog, [moveSelection] { moveSelection(1); });
+    auto *previousResult = new QShortcut(QKeySequence(Qt::Key_Up), &dialog);
+    previousResult->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(previousResult, &QShortcut::activated, &dialog, [moveSelection] { moveSelection(-1); });
+
+    layout->addWidget(title);
+    layout->addWidget(hint);
+    layout->addWidget(search);
+    layout->addWidget(results, 1);
+    layout->addWidget(emptyState);
+    layout->addWidget(footer);
+    refreshMatches();
+
+    dialog.move(mapToGlobal(rect().center()) - QPoint(dialog.width() / 2, dialog.height() / 2));
+    search->setFocus(Qt::ShortcutFocusReason);
+    if (dialog.exec() != QDialog::Accepted) return;
+
+    if (selectedType == QStringLiteral("page")) {
+        bool indexOk = false;
+        const int index = selectedTarget.toInt(&indexOk);
+        if (indexOk) navigateTo(index);
+    } else if (selectedType == QStringLiteral("app")) {
+        openApplication(selectedTarget);
+    } else if (selectedType == QStringLiteral("profile")) {
+        applyProfile(selectedTarget);
+    } else if (selectedType == QStringLiteral("workspace")) {
+        activateWorkspace(selectedTarget, selectedAuxiliary);
+    } else if (selectedType == QStringLiteral("fullscreen")) {
+        isFullScreen() ? showMaximized() : showFullScreen();
+    }
 }
