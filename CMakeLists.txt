@@ -522,57 +522,25 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
 endif()
 
-# DAK-owned user-space sprite decoder, asset registration and texture-provider
-# bridge. The platform host supplies the callback that uploads a real texture.
-add_library(dak_game_sprite_import STATIC
-    src/game_sprite_import.c
-    include/dak/game/sprite_import.h
+# Shared bounded PCM mixer for game-owned audio cues (user-space host runtime).
+add_library(dak_game_audio STATIC
+    src/game_audio.c
+    include/dak/game/audio.h
 )
-target_include_directories(dak_game_sprite_import PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-target_link_libraries(dak_game_sprite_import PUBLIC dak_game_engine)
-set_target_properties(dak_game_sprite_import PROPERTIES
+target_include_directories(dak_game_audio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_game_audio PROPERTIES
     C_STANDARD 17
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_game_sprite_import PRIVATE /W4 /sdl)
+    target_compile_options(dak_game_audio PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_game_sprite_import PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-    )
+    target_compile_options(dak_game_audio PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
-
-# PNG and WebP are optional system codecs. BMP and TGA decoding remain built in,
-# so the core importer has no mandatory third-party dependency.
-find_package(PNG QUIET)
-if(PNG_FOUND)
-    target_compile_definitions(dak_game_sprite_import PUBLIC
-        DAK_GAME_SPRITE_IMPORT_HAS_PNG=1
-    )
-    target_link_libraries(dak_game_sprite_import PUBLIC PNG::PNG)
-endif()
-
-find_package(PkgConfig QUIET)
-if(PkgConfig_FOUND)
-    pkg_check_modules(DAK_WEBP QUIET IMPORTED_TARGET libwebp)
-    if(DAK_WEBP_FOUND)
-        target_compile_definitions(dak_game_sprite_import PUBLIC
-            DAK_GAME_SPRITE_IMPORT_HAS_WEBP=1
-        )
-        target_link_libraries(dak_game_sprite_import PUBLIC PkgConfig::DAK_WEBP)
-    endif()
-endif()
-
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_game_sprite_import PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
-    target_link_options(dak_game_sprite_import INTERFACE
-        -fsanitize=address,undefined
-    )
+    target_compile_options(dak_game_audio PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_game_audio INTERFACE -fsanitize=address,undefined)
 endif()
 
 # DAK-owned processor control plane migrated from Reaper.
@@ -1016,29 +984,23 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-game-engine-core COMMAND dak_game_engine_tests)
 
-    add_executable(dak_game_sprite_import_tests tests/test_game_sprite_import.c)
-    target_link_libraries(dak_game_sprite_import_tests PRIVATE dak_game_sprite_import)
-    set_target_properties(dak_game_sprite_import_tests PROPERTIES
+    add_executable(dak_game_audio_tests tests/test_game_audio.c)
+    target_link_libraries(dak_game_audio_tests PRIVATE dak_game_audio)
+    set_target_properties(dak_game_audio_tests PROPERTIES
         C_STANDARD 17
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_game_sprite_import_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_game_audio_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_game_sprite_import_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
+        target_compile_options(dak_game_audio_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_game_sprite_import_tests PRIVATE
-            -fsanitize=address,undefined -fno-omit-frame-pointer
-        )
-        target_link_options(dak_game_sprite_import_tests PRIVATE
-            -fsanitize=address,undefined
-        )
+        target_compile_options(dak_game_audio_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_game_audio_tests PRIVATE -fsanitize=address,undefined)
     endif()
-    add_test(NAME dak-game-sprite-import COMMAND dak_game_sprite_import_tests)
+    add_test(NAME dak-game-audio-core COMMAND dak_game_audio_tests)
 
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)

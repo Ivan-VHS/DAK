@@ -108,4 +108,23 @@ SVG-атласы в ARGB8888 и не вызывает этот адаптер в
 маршрутизатор кадровых эффектов остаются отдельными задачами. До появления
 маршрутизатора адаптер отклоняет клипы с event-флагами, а не теряет эффекты.
 
-Исходный pin и границы владения: [integration/UPSTREAM.md](integration/UPSTREAM.md).
+Рендерер спрайтов и clip/event API подключены, но утверждённые атласы бойцов и выбор art clips в host ещё не поставлены. GPU backend не заявляется.
+
+Подробности: [Полная интеграция HopeYouRise Engine](docs/HOPE_YOU_RISE_ENGINE_INTEGRATION_RU.md).
+
+Для native host установите Qt 6 Widgets и C++17 compiler, затем из корня DAK:
+
+```sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+```
+
+
+## Игровой аудиодвижок v1
+
+Potreby использует общий игровой аудиослой: Reaper задаёт контракт событий, приоритеты и маршрутизацию; DAK предоставляет нативный PCM16-микшер; Qt 6 Multimedia выводит стереопоток. Звуковые события отправляются после завершения боевого шага и не вмешиваются в combat resolver, replay или детерминированное состояние.
+
+В пакет входят 15 голосовых клипов — по одному на каждого бойца — и три варианта удара: classic arcade, neo-digital и heavyweight cinematic. Банки находятся в `assets/audio/`, профиль событий — в `data/audio.v1.json`. Все клипы подготовлены как 48 kHz mono PCM16.
+
+Звук запускается fail-silent: отсутствие устройства или ошибка загрузки не блокируют офлайн-матч. Вся длинная музыка пока не встроена в PCM-пакет; для `Pixel Showdown (Remastered).wav` требуется отдельный потоковый декодер, чтобы не загружать весь soundtrack в память.
