@@ -8,7 +8,7 @@ This directory contains the repository-owned boot and image-production entry poi
 | `limine-toolchain.lock` | Pinned Limine release and integrity metadata |
 | `build-iso.sh` | Build the freestanding kernel payload and BIOS/UEFI hybrid ISO |
 | `build-release-iso.sh` | Assemble the offline ecosystem release payload and ISO |
-| `test-qemu.sh` | Smoke-test BIOS/UEFI boot, exception-table installation, capability/audit initialization and the validated initramfs module |
+| `test-qemu.sh` | Smoke-test BIOS/UEFI boot, exception-table installation, capability/audit initialization, initramfs validation and the one-shot DABI64 Ring 3 process |
 
 Typical entry points from the repository root:
 
@@ -24,4 +24,4 @@ The Stage 1 image statically links the bounded capability ledger, event journal 
 
 Building an ISO is not, by itself, proof of a successful boot. The smoke test checks the serial handoff marker, CPU exception-table installation, ledger/journal initialization and `initramfs=newc-validated` marker in BIOS and UEFI. Hardware support and boot-stage maturity must be reported only from corresponding test evidence.
 
-The kernel still does not unpack or mount the CPIO archive, create PID 1, run a service supervisor, or launch MORA. The validated initramfs is a boot payload, not yet an active user space.
+The QEMU Stage 1 path now maps one private user stack page, constructs a bounded DABI64 v1 initial `argc`/`argv`/`envp` layout, and launches an embedded smoke ELF as a one-shot PID 1. The smoke process validates its argument and environment strings from Ring 3, writes a success marker through DABI64, exits, and leaves the test kernel halted. This is an executable process-boundary test, not a general-purpose process manager or production init. The kernel still does not unpack or mount the CPIO archive, use it as the executable namespace, or run a persistent service supervisor that launches Mora.
