@@ -17,6 +17,9 @@ on:
       - "tests/test_kernel_net_firewall.c"
       - "tests/test_bav_kernel_broker.c"
       - "tests/test_bav_vfs_hooks.c"
+      - "tests/test_bav_bundle_guard.c"
+      - "kernel/security/bav_file_guard.*"
+      - "kernel/security/bav_bundle.*"
       - "CMakeLists.txt"
       - "ARCHITECTURE.md"
       - "README.md"
@@ -46,6 +49,9 @@ on:
       - "tests/test_kernel_net_firewall.c"
       - "tests/test_bav_kernel_broker.c"
       - "tests/test_bav_vfs_hooks.c"
+      - "tests/test_bav_bundle_guard.c"
+      - "kernel/security/bav_file_guard.*"
+      - "kernel/security/bav_bundle.*"
       - "CMakeLists.txt"
       - "ARCHITECTURE.md"
       - "README.md"
@@ -159,7 +165,7 @@ jobs:
         run: cmake -S . -B build/bav-native -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug
 
       - name: Build native firewall and process broker regression targets
-        run: cmake --build build/bav-native --target dak_kernel_net_firewall_tests dak_bav_kernel_enforcement_tests --parallel 2
+        run: cmake --build build/bav-native --target dak_kernel_net_firewall_tests dak_bav_kernel_enforcement_tests dak_bav_vfs_hook_tests dak_bav_bundle_guard_tests --parallel 2
 
       - name: Run firewall, IPv6 and process capability broker regressions
         run: ctest --test-dir build/bav-native --output-on-failure -R '^dak-(kernel-net-firewall|bav-kernel-enforcement)
