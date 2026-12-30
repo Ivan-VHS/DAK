@@ -167,7 +167,7 @@ int main(int argc, char *argv[])
     const QJsonObject manifestObject = manifestDocument.object();
     const QJsonArray moduleEntries = manifestObject.value(QStringLiteral("modules")).toArray();
     if (manifestObject.value(QStringLiteral("schema")).toString()
-            != QStringLiteral("dak.system-center.v1")
+            != QStringLiteral("dak.system-center.v2")
         || manifestObject.value(QStringLiteral("application")).toObject()
                .value(QStringLiteral("id")).toString() != QStringLiteral("system-tools")
         || moduleEntries.size() != 1) {
