@@ -2,14 +2,14 @@
 
 **Product:** Beelzebub AV / BAV  
 **Owner:** Ivan-VHS/DAK  
-**Status:** implemented Linux host adapter; partial native DAK IPv4 policy core with UDP hooks; device datapath and GUI broker pending  
+**Status:** Linux host adapter implemented; IPv4 policy core linked into the Stage 1 kernel image and initialized at boot; live NIC datapath and GUI broker pending  
 **Platform:** Linux with `nftables`; optional elevation through `pkexec`
 
 ## Purpose
 
 BAV presents one security workbench for local file scanning, quarantine and user-selected network block rules. The firewall page stores a local draft and applies it only after a separate operator confirmation.
 
-The Linux adapter uses the host `nft` utility and remains separate from the native DAK policy core. DAK now has a bounded C11 IPv4 rule evaluator, a raw Ethernet/IPv4 frame evaluation entry point and ingress/egress checks in the UDP socket table. The Stage 1 freestanding image initializes the static policy table and a kernel-internal control API that reserves and commits rule changes through a DAK_CAP_CONTROL capability scoped to DAK_RESOURCE_NETWORK. However, no operational NIC driver currently feeds frames to this stack, TCP socket enforcement is not wired, and BAV has no authenticated IPC broker or process-owned capability-handle bridge to configure the kernel table. The host adapter is not proof of those missing native integrations.
+The Linux adapter uses the host `nft` utility in user space. Separately, the Stage 1 freestanding kernel now links the bounded C11 network parser, IPv4 firewall evaluator, firewall control/system providers, UDP socket hooks and Capability Ledger implementation. Early boot calls the boot-owned policy initializer; policy mutation remains gated by a kernel-owned capability contract. This is a kernel-resident policy core, not yet a live traffic filter: the e1000 source has RX/TX helpers but is not included in the freestanding kernel Makefile, and no operational NIC receive callback is attached to `dak_net_firewall_filter_frame()`. TCP/IPv6 service paths and the authenticated BAV IPC/process-handle bridge are also pending. The Linux host adapter does not prove those native integrations.
 
 ## Owned ruleset
 
@@ -41,11 +41,13 @@ The user may disable the adapter from the firewall page. The adapter never silen
 
 - **Implemented:** local policy persistence, strict input validation, nftables script generation, narrow table ownership checks, explicit apply/disable flow, UI status and audit messages, unit and headless UI tests.
 - **Host-dependent:** live rule application requires Linux, `nft`, network-administration privilege and a functioning authorization agent if `pkexec` is used.
-- **Implemented, partial native core:** fixed-capacity IPv4 policy table, Ethernet/IPv4 frame evaluator, remote-address/protocol/destination-port matches, boot-owned policy singleton, UDP socket ingress/egress rejection hooks, a kernel-internal rule mutation API gated by Capability Ledger reservations/commits and bounded child-capability delegation to a kernel-authenticated process principal.
-- **Not implemented:** operational network-device drivers, a complete RX/TX packet datapath, TCP socket enforcement, IPv6, the authenticated BAV UI-to-kernel IPC bridge and process-owned capability-handle mapping, connection tracking, payload inspection and system-wide network isolation.
+- **Implemented and kernel-linked:** fixed-capacity IPv4 policy table, Ethernet/IPv4 frame evaluator, remote-address/protocol/destination-port matches, boot-owned policy singleton, UDP socket ingress/egress rejection hooks, capability-gated rule mutation and Capability Ledger linkage. The Stage 1 kernel ELF links these objects and initializes the singleton during boot.
+- **Not implemented:** an operational NIC RX/TX path in the freestanding kernel image, connection of a NIC receive callback to the frame evaluator, TCP service enforcement, IPv6, the authenticated BAV UI-to-kernel IPC bridge and process-owned capability-handle mapping, connection tracking, payload inspection and system-wide network isolation.
 
-A successful native policy test proves only the exercised C11 evaluator and attached UDP socket path. It does not prove NIC packet interception: the operational device driver and complete RX/TX path are absent. The Linux host adapter must separately be verified on a Linux target with `nft list table inet dak_bav_guard` and a controlled traffic test. A CI pass on a non-Linux host does not establish live firewall activation.
+A successful native policy test proves only the exercised C11 evaluator and attached UDP socket path. A successful freestanding link proves the policy objects are in `kernel.elf` and boot initialization is called; it does not prove live NIC packet interception. The Linux host adapter must separately be verified on a Linux target with `nft list table inet dak_bav_guard` and a controlled traffic test. A CI pass on a non-Linux host does not establish live firewall activation.
 
 ## Verification
+
+The freestanding kernel link and boot initializer are part of the BAV workflow: `make -C native/kernel clean all`. The native firewall test remains `dak-kernel-net-firewall` and is run by the same BAV workflow after CMake builds `dak_kernel_net_firewall_tests`. This still does not replace a QEMU/target NIC integration test.
 
 `FirewallServiceSelfTest` verifies address and port validation plus the generated owned-table ruleset, including the unchanged accept policy and absence of global ruleset flushes. `FirewallPageSelfTest` checks headless UI construction and clear disclosure of the native DAK boundary. These tests do not replace a live nftables integration test on the target OS.
