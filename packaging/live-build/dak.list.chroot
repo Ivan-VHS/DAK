@@ -1,6 +1,8 @@
 # DAK live desktop and native X11 runtime
 qt6-base-dev
 qt6-webengine-dev
+libqt6webenginecore6-bin
+libqt6webengine6-data
 qt6-qpa-plugins
 live-boot
 live-config
