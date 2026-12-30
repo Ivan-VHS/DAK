@@ -17,9 +17,9 @@
       "secondary": "#D4D0C5",
       "muted": "#AAA79F",
       "border": "#4A4D52",
-      "accent": "#E3B72F",
-      "accentStrong": "#FFE36C",
-      "accentHover": "#F1C94C",
+      "accent": "#FFE500",
+      "accentStrong": "#FFF176",
+      "accentHover": "#E8CF00",
       "selection": "#3B382C",
       "focus": "#FFFFFF",
       "success": "#8CC9A6",
@@ -71,7 +71,7 @@
     "defaultSurface": "matte-graphite",
     "glassLayers": 1,
     "blur": "progressive-enhancement",
-    "glow": "signal-gold-only",
+    "glow": "signal-yellow-only",
     "shadows": "soft-layered"
   },
   "accessibility": {
