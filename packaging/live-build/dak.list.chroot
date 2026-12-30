@@ -46,8 +46,11 @@ lightdm-gtk-greeter
 firefox-esr
 fonts-dejavu-core
 fonts-noto-color-emoji
-xcursorgen
-python3-cairosvg
+fonts-lato
+fonts-noto-core
+fontconfig
+python3-fonttools
+python3-shapely
 linux-image-amd64
 passwd
 

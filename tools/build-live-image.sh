@@ -34,17 +34,7 @@ if [ -n "$SIGNING_KEY" ]; then
     chmod 0644 config/includes.chroot/usr/share/dak/keys/installer-release.pem
 fi
 rsync -a --delete --exclude .git --exclude build --exclude .venv --exclude Reaper "$ROOT/" \
-    config/includes.chroot/usr/share/duckos/source/
-if [ -n "$PYTYLIKI_SOURCE" ]; then
-    if [ ! -f "$PYTYLIKI_SOURCE/CMakeLists.txt" ] ||
-       [ ! -f "$PYTYLIKI_SOURCE/duck-system-suite/catalog.v1.json" ]; then
-        echo "PYTYLIKI_SOURCE_DIR must point to a Pytyliki checkout containing Duck System Suite 563." >&2
-        exit 1
-    fi
-    mkdir -p config/includes.chroot/usr/share/duckos/Pytyliki
-    rsync -a --delete --exclude .git --exclude build --exclude .venv \
-        "$PYTYLIKI_SOURCE/" config/includes.chroot/usr/share/duckos/Pytyliki/
-fi
+    config/includes.chroot/usr/share/dak/source/
 if [ -n "$REAPER_SOURCE" ]; then
     if [ ! -d "$REAPER_SOURCE/reaper" ] || [ ! -f "$REAPER_SOURCE/pyproject.toml" ]; then
         echo "REAPER_SOURCE_DIR must point to a Reaper checkout." >&2
@@ -55,7 +45,7 @@ if [ -n "$REAPER_SOURCE" ]; then
         config/includes.chroot/usr/share/dak/Reaper/
 fi
 mkdir -p config/package-lists config/hooks/live
-cp "$ROOT/packaging/live-build/duckos.list.chroot" config/package-lists/duckos.list.chroot
+cp "$ROOT/packaging/live-build/dak.list.chroot" config/package-lists/dak.list.chroot
 install -m 0755 "$ROOT/packaging/live-build/0500-install-dak.hook.chroot" \
     config/hooks/live/0500-install-dak.hook.chroot
 

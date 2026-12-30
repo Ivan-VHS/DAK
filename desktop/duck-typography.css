@@ -1,0 +1,36 @@
+/* Duck/Mora system typography. The selected face is installed by the OS package. */
+:root {
+  --duck-system-font: "Duck Ubuntu Evo", "Noto Sans", "DejaVu Sans", sans-serif;
+}
+body, button, input, select, textarea, kbd {
+  font-family: var(--duck-system-font);
+}
+button, input, select, textarea {
+  font-synthesis: none;
+}
+.mora-setting-row.typography select {
+  box-sizing: border-box;
+  width: min(58%, 540px);
+  min-width: 220px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 215, 0, .28);
+  border-radius: 8px;
+  color: var(--text, #f5f5f5);
+  background: rgba(16, 16, 16, .94);
+  font: inherit;
+}
+.mora-setting-row.typography select:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .mora-setting-row.typography {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .mora-setting-row.typography select {
+    width: 100%;
+    min-width: 0;
+  }
+}
