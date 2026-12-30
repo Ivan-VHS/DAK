@@ -118,7 +118,6 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/process"
     -I "$ROOT/dakboot/include"
     -I "$ROOT/native/reaper/include"
-    -I "$ROOT/native/pytyliki/include"
     -I "$ROOT/third_party/limine-protocol"
 )
 
@@ -158,8 +157,6 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
-compile_kernel_c native/pytyliki/src/x86_64_mmu_contract.c pytyliki-x86_64-mmu.o
-compile_kernel_c native/reaper/src/system_catalog.c reaper-system-catalog.o
 compile_kernel_c foundation/dak_address_fabric.c dak-address-fabric.o
 compile_kernel_c kernel/arch/x86_64/address_space.c address-space.o
 compile_kernel_c dakboot/core/elf64.c dakboot-elf64.o
@@ -190,7 +187,8 @@ gcc -m64 -c "$embed_source" -o "$WORK_DIR/objects/dabi64-smoke-embedded.o"
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/dabi64_syscall.S" -o "$WORK_DIR/objects/dabi64-syscall.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/user_entry.S" -o "$WORK_DIR/objects/user-entry.o"
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
@@ -246,8 +244,6 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
-    "$WORK_DIR/objects/pytyliki-x86_64-mmu.o" \
-    "$WORK_DIR/objects/reaper-system-catalog.o" \
     "$WORK_DIR/objects/dak-address-fabric.o" \
     "$WORK_DIR/objects/address-space.o" \
     "$WORK_DIR/objects/dakboot-elf64.o" \
