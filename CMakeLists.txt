@@ -446,15 +446,14 @@ else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-# Duck's Reaper system-program registry and capability-gated SystemHost bridge.
-add_library(dak_system_programs STATIC native/reaper/src/system_programs.c)
-target_include_directories(dak_system_programs PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
-target_link_libraries(dak_system_programs PUBLIC dak_reaper_system_abi)
-set_target_properties(dak_system_programs PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+# Native validator for the bounded Reaper system-program request ABI.
+add_library(dak_system_program_contract STATIC native/reaper/src/system_programs.c native/reaper/include/dak/system_programs.h)
+target_include_directories(dak_system_program_contract PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+set_target_properties(dak_system_program_contract PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
-    target_compile_options(dak_system_programs PRIVATE /W4 /sdl)
+    target_compile_options(dak_system_program_contract PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_system_programs PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak_system_program_contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
 endif()
 
 
@@ -875,6 +874,15 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-system-program-policy-v1 COMMAND dak_system_program_policy_tests)
+
+    add_executable(dak_system_program_contract_tests tests/test_system_programs_4563.c)
+    target_link_libraries(dak_system_program_contract_tests PRIVATE dak_system_program_contract)
+    if(MSVC)
+        target_compile_options(dak_system_program_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_system_program_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-system-program-contract COMMAND dak_system_program_contract_tests)
 
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
