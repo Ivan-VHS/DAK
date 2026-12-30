@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "id": "dak.browser",
+  "display_name": "VANTA",
+  "product_line": "The web. Yours.",
+  "category": "internet",
+  "shell": "Mora",
+  "entry": "app://dak.browser/main",
+  "execution_surface": "native-process",
+  "native_target": "dak-browser",
+  "rendering_runtime": "Qt WebEngine (Chromium-based, replaceable)",
+  "capabilities": [
+    "browser.tabs.manage",
+    "browser.navigation",
+    "browser.profiles.isolate",
+    "browser.bookmarks.local",
+    "browser.history.local",
+    "browser.downloads.user-selected",
+    "browser.permissions.prompt",
+    "browser.privacy.request-policy",
+    "browser.search.local",
+    "browser.reader",
+    "browser.focus",
+    "browser.session.clear"
+  ],
+  "permissions": [
+    "network.access",
+    "sites.permissions.request",
+    "files.download.selected",
+    "browser.profile.storage",
+    "browser.privacy.policy"
+  ],
+  "services": [
+    {
+      "id": "dak.network.v1",
+      "connected": false,
+      "purpose": "OS network transport and policy adapter"
+    },
+    {
+      "id": "dak.search.v1",
+      "connected": false,
+      "purpose": "future DAK-owned public-web index and ranking service"
+    }
+  ],
+  "data_policy": {
+    "default": "local_first",
+    "history": "local_persistent_except_temporary_sessions",
+    "bookmarks": "local",
+    "search": "local_history_and_bookmarks_until_dak_search_provider_is_deployed",
+    "telemetry": "none_from_vanta",
+    "container_profiles": "separate_persistent_profiles_for_personal_work_banking; temporary_is_memory_only"
+  },
+  "privacy": {
+    "request_interception": true,
+    "known_third_party_tracker_blocking": true,
+    "dnt_header": true,
+    "global_privacy_control_header": true,
+    "https_upgrade": true,
+    "anti_fingerprinting": "partial_surface_reduction_only; not_anonymity",
+    "site_permissions": "explicit_user_prompt",
+    "fire_button": "confirmation_required"
+  },
+  "maturity": {
+    "status": "native_browser_prototype",
+    "implemented": [
+      "qt_webengine_navigation",
+      "browser_profiles_and_tabs",
+      "local_history_and_bookmarks",
+      "request_policy_core"
+    ],
+    "pending": [
+      "dak.search.v1_provider_and_public_web_index",
+      "native_kernel_network_seal",
+      "extension_runtime",
+      "encrypted_device_sync",
+      "complete_fingerprinting_defense",
+      "release_ci_and_manual_security_review"
+    ]
+  },
+  "network_policy": {
+    "default_referrer_policy": "strict-origin-when-cross-origin",
+    "external_search_provider": null,
+    "allow_schemes": ["http", "https", "about", "daksearch"],
+    "blocked_schemes": ["file", "javascript", "data", "ftp"]
+  }
+}
