@@ -34,12 +34,6 @@ static int translate_operation(
     case REAPER_PLATFORM_OP_FILE_WRITE:
         *operation = DAK_SYSTEM_FS_WRITE;
         return 1;
-    case REAPER_PLATFORM_OP_FILE_STAT:
-        *operation = DAK_SYSTEM_FS_STAT;
-        return 1;
-    case REAPER_PLATFORM_OP_FILE_RENAME_ATOMIC:
-        *operation = DAK_SYSTEM_FS_ATOMIC_REPLACE;
-        return 1;
     case REAPER_PLATFORM_OP_PROCESS_SPAWN:
         *operation = DAK_SYSTEM_PROCESS_SPAWN;
         return 1;
