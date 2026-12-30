@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "dak-universal-bundle-loader-v1",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/dak-universal-loader-v2",
+  "goal": "Add a versioned and auditable DAK / DAK ANTHEM release-bundle catalogue, validator and bounded downloader that delegates installation to existing platform owners.",
+  "implementation_languages": [
+    {"language": "Reaper", "extension": ".rpr", "role": "Canonical delivery policy, compatibility routing and installer handoff admission."},
+    {"language": "C", "standard": "C11", "role": "Native artifact contract and typed handoff to the existing DAK installer descriptor."},
+    {"language": "Python", "standard": "3.12", "role": "Host-side schema validation, HTTPS retrieval, streaming SHA-256 verification and release-manifest generation; standard library only."},
+    {"language": "Bash", "role": "Portable command entry point only; no privileged writes or flashing."},
+    {"language": "JSON", "role": "Versioned manifest and task metadata."},
+    {"language": "YAML", "role": "GitHub Actions workflow configuration only."},
+    {"language": "Markdown", "role": "Runbook, trust model and platform boundaries."}
+  ],
+  "excluded_new_implementation_languages": ["PowerShell", "JavaScript", "TypeScript", "Rust", "Go", "C++", "Kotlin"],
+  "ownership": {
+    "policy": "Reaper",
+    "native_contract": "C11",
+    "host_delivery": "Python standard library",
+    "installer": "Existing DAK installer core",
+    "android_package_installation": "Android Package Manager",
+    "ios_distribution": "PWA browser delivery only"
+  },
+  "verification": {
+    "python_tests": "host contract tests included",
+    "c11_tests": "host contract tests included",
+    "reaper_reference_and_vm": "CI execution configured",
+    "physical_device_installation": "not implemented; profile and backend bridge required",
+    "universal_firmware_flashing": "explicitly unsupported"
+  }
+}

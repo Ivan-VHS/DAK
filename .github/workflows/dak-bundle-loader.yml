@@ -1,0 +1,69 @@
+name: DAK Bundle Loader Contracts
+
+on:
+  pull_request:
+    paths:
+      - "dak/system/bundle_loader.rpr"
+      - "tests/bundle_loader.rpr"
+      - "include/dak/installer/bundle_loader.h"
+      - "native/installer/bundle_loader.c"
+      - "native/installer/tests/test_bundle_loader.c"
+      - "tools/dak_bundle_loader.py"
+      - "tests/test_dak_bundle_loader.py"
+      - "schemas/dak.install-bundle.v1.schema.json"
+      - "manifests/dak.install-bundle.example.json"
+      - ".github/workflows/dak-bundle-loader.yml"
+  push:
+    branches: ["main", "feat/**"]
+    paths:
+      - "dak/system/bundle_loader.rpr"
+      - "tests/bundle_loader.rpr"
+      - "include/dak/installer/bundle_loader.h"
+      - "native/installer/bundle_loader.c"
+      - "native/installer/tests/test_bundle_loader.c"
+      - "tools/dak_bundle_loader.py"
+      - "tests/test_dak_bundle_loader.py"
+      - "schemas/dak.install-bundle.v1.schema.json"
+      - "manifests/dak.install-bundle.example.json"
+      - ".github/workflows/dak-bundle-loader.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-bundle-loader-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Python CLI and manifest contracts
+        run: |
+          python -m compileall -q tools
+          python -m unittest discover -s tests -p 'test_dak_bundle_loader.py' -v
+          python -m json.tool schemas/dak.install-bundle.v1.schema.json >/dev/null
+          python -m json.tool manifests/dak.install-bundle.example.json >/dev/null
+          bash -n tools/dak-bundle-loader
+      - name: Build and run native C11 contracts
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Iinclude native/installer/bundle_loader.c \
+            native/installer/tests/test_bundle_loader.c \
+            -o "$RUNNER_TEMP/dak-bundle-loader-tests"
+          "$RUNNER_TEMP/dak-bundle-loader-tests"
+      - name: Check and execute Reaper policy contracts
+        env:
+          PYTHONPATH: projects/reaper
+        run: |
+          python -m reaper --check dak/system/bundle_loader.rpr
+          python -m reaper tests/bundle_loader.rpr
+          python -m reaper --engine vm tests/bundle_loader.rpr
