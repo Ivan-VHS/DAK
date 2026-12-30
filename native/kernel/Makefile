@@ -24,7 +24,8 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/netstack.o $(BUILD_DIR)/netstack-ipv6.o $(BUILD_DIR)/udp-sockets.o \
 	$(BUILD_DIR)/firewall.o $(BUILD_DIR)/firewall-control.o \
 	$(BUILD_DIR)/firewall-system.o $(BUILD_DIR)/capability-ledger.o \
-	$(BUILD_DIR)/bav-kernel-broker.o
+	$(BUILD_DIR)/bav-kernel-broker.o $(BUILD_DIR)/crypto-fabric.o \
+	$(BUILD_DIR)/bav-bundle.o $(BUILD_DIR)/bav-file-guard.o
 	$(BUILD_DIR)/crypto-fabric.o $(BUILD_DIR)/bav-bundle.o
 
 .PHONY: all clean
@@ -76,6 +77,9 @@ $(BUILD_DIR)/crypto-fabric.o: ../../foundation/crypto_fabric.c ../../foundation/
 
 $(BUILD_DIR)/bav-bundle.o: ../../kernel/security/bav_bundle.c ../../kernel/security/bav_bundle.h ../../foundation/crypto_fabric.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/bav-file-guard.o: ../../kernel/security/bav_file_guard.c ../../kernel/security/bav_file_guard.h ../../kernel/security/bav_bundle.h ../../native/kernel/include/duck_vfs.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -I../../native/kernel/include -c $< -o $@
 
 $(BUILD_DIR)/memory.o: src/memory.c include/runtime_memory.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
