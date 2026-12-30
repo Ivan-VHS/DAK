@@ -131,6 +131,38 @@ set_target_properties(dak_service_recovery PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# DAK Semantic Domains Runtime v2: bounded programmer-symbol dispatch and typed operation plans.
+add_library(dak_semantic_runtime STATIC
+    src/semantic_runtime.c
+    include/dak/semantic/runtime.h
+    catalogs/semantic-runtime.v2.json
+)
+target_include_directories(dak_semantic_runtime PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_semantic_runtime PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_semantic_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_semantic_runtime PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+install(TARGETS dak_semantic_runtime ARCHIVE DESTINATION lib)
+install(FILES include/dak/semantic/runtime.h DESTINATION include/dak/semantic)
+install(FILES catalogs/semantic-runtime.v2.json DESTINATION share/dak/catalogs)
+install(FILES
+    applications/semantic_runtime/semantic.rpr
+    applications/semantic_runtime/main.rpr
+    applications/semantic_runtime/smoke.rpr
+    applications/semantic_runtime/manifest.v2.json
+    DESTINATION share/dak/reaper/semantic_runtime
+)
+
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
@@ -335,6 +367,7 @@ add_library(dak_reaper_system_abi STATIC
     native/reaper/src/system_programs.c
 )
 target_compile_definitions(dak_reaper_system_abi PUBLIC DAK_DABI64_STATIC=1)
+target_link_libraries(dak_reaper_system_abi PUBLIC dak_semantic_runtime)
 
 # Install the three Reaper system-program entrypoints and their ownership map.
 install(FILES
@@ -398,6 +431,7 @@ endif()
 
 add_library(dak_system_runtime STATIC native/reaper/src/system_runtime.c)
 target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
+target_link_libraries(dak_system_runtime PUBLIC dak_semantic_runtime)
 set_target_properties(dak_system_runtime PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_system_runtime PRIVATE /W4 /sdl /experimental:c11atomics)
@@ -1032,6 +1066,28 @@ if(BUILD_TESTING)
         target_link_options(dak_service_recovery_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-service-recovery-contracts COMMAND dak_service_recovery_tests)
+
+    add_executable(dak_semantic_runtime_tests tests/test_semantic_runtime.c)
+    target_link_libraries(dak_semantic_runtime_tests PRIVATE dak_semantic_runtime)
+    set_target_properties(dak_semantic_runtime_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_semantic_runtime_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_semantic_runtime_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_semantic_runtime_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_semantic_runtime_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-semantic-runtime COMMAND dak_semantic_runtime_tests)
 
     add_executable(dak_layer_matrix_tests tests/test_layer_matrix.c)
     target_link_libraries(dak_layer_matrix_tests PRIVATE dak_layer_matrix)

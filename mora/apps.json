@@ -392,6 +392,11 @@
       "id": "settings-center",
       "maturity": "partial_native_local_profile",
       "scope": "13-domain Qt settings dialog, QSettings persistence, local import/export and snapshots; C11 scope resolution; no privileged host/kernel/driver/hardware writes"
+    },
+    {
+      "id": "semantic-runtime",
+      "maturity": "source-integrated-host-test-target",
+      "scope": "487 individually callable Reaper semantic functions; 35 active typed programmer operation IDs across runtime/compiler/memory/scheduler/events/security/storage/testing; deterministic plans only"
     }
   ],
   "ecosystem_workbenches": [
