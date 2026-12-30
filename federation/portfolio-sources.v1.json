@@ -42,7 +42,7 @@
       "domain": "language-and-toolchain",
       "dak_materialization": "git-submodule",
       "dak_path": "ecosystem/Reaper",
-      "current_dak_gitlink": "1e39880d97eefcb239cc1b9b585470e68a5d2a12",
+      "current_dak_gitlink": "459d69ee180efb1951651ac247d826910c8e9314",
       "integration_boundary": "Reaper language/compiler and user-space toolchain; no freestanding-kernel or OS-sandbox authority.",
       "maturity": "source-present-upstream-update-review-required"
     },
@@ -148,10 +148,12 @@
   ],
   "safety_and_integrity": [
     "No imported source was built, launched, loaded or executed by this change.",
-    "The four current SHA-1 gitlinks are recorded without advancing their existing pinned revisions; upstream heads require contract and CI review before pin updates.",
     "SHA-256 source references are not represented as ordinary DAK gitlinks. A compatible object-name mapping or separately reviewed source materialization strategy is required.",
     "Kaskad remains an independent mathematics-first source integrated by reference and domain artifacts, not a duplicated OS source tree.",
     "Existing DAK-owned project snapshots and overlays are not overwritten.",
-    "Kungen is excluded from this eight-repository source inventory and no Kungen source checkout is added."
+    "Kungen is excluded from this eight-repository source inventory and no Kungen source checkout is added.",
+    "The four canonical SHA-1 source gitlinks under ecosystem/ remain pinned at their existing revisions; duplicate copies under federation/ have been removed.",
+    "The portfolio audit checks out all eight in-scope repositories at exact observed upstream heads; SHA-256 sources are independent checkouts, never mixed-format submodules.",
+    "Kungen is removed from active Mora workbench, portfolio audit checkout and Duck ecosystem registry."
   ]
 }

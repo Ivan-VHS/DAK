@@ -67,26 +67,44 @@
         "version": 1,
         "runtime_status": "not_verified"
       },
-      "source_revision": "e7f34254d5287b3caec9f2f798245be010cb1434",
-      "source_snapshot_path": "source-portfolio/Kaskad",
-      "license": "Apache-2.0",
-      "auto_execute": false,
-      "native_process_launch": false
+      "source_revision": "23a28b9b9a739188b4399d3dcbd16d16964d710b"
     },
     {
-      "id": "kungen",
-      "name": "Kungen Digital Handbook",
-      "project": "Ivan-VHS/Kungen",
-      "repository": "https://github.com/Ivan-VHS/Kungen",
+      "id": "ynifed",
+      "name": "Ynifed Decision Archive",
+      "project": "Ivan-VHS/Ynifed",
+      "repository": "https://github.com/Ivan-VHS/Ynifed",
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
       "maturity": "specified_not_activated",
-      "source_revision": "67cc71e46d350c38ddf2e2887b72f45a219f15bdfbdd822efe25dfb5e9d369b7",
-      "source_snapshot_path": "source-portfolio/Kungen",
-      "license": "Apache-2.0",
-      "auto_execute": false,
-      "native_process_launch": false
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      }
+    },
+    {
+      "id": "memento",
+      "name": "MEMENTO RIFT",
+      "project": "Ivan-VHS/MEMENTO",
+      "repository": "https://github.com/Ivan-VHS/MEMENTO",
+      "contract_path": "integrations/mora/workbench.v1.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated"
+    },
+    {
+      "id": "sam",
+      "name": "SAM Merge Queue Workbench",
+      "project": "Ivan-VHS/SAM",
+      "repository": "https://github.com/Ivan-VHS/SAM",
+      "contract_path": "integrations/mora/workbench.v1.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated",
+      "source_revision": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1"
     },
     {
       "id": "noi",
