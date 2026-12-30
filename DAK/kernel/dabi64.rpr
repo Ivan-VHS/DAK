@@ -1,5 +1,8 @@
-# DABI64 process boundary contracts, implemented in Reaper.
-# This module validates descriptors only; it does not enter user mode or issue syscalls.
+# DABI64 process boundary and graphics/session IPC contracts, implemented in Reaper.
+# This module validates descriptors and ABI messages; the native target layer
+# supplies syscall entry, context switching and trusted transport mechanics.
+
+import "graphics_ipc.rpr" as graphics_ipc
 
 craft valid_call_frame(frame) {
     when size(frame) != 4 {
@@ -27,6 +30,14 @@ craft valid_process_transition(previous, next) {
     when previous == "BLOCKED" and (next == "READY" or next == "ZOMBIE") { yield true }
     when previous == "ZOMBIE" and next == "DEAD" { yield true }
     yield false
+}
+
+export craft valid_graphics_session_message(message) {
+    yield graphics_ipc["message_valid"](message)
+}
+
+export craft admit_graphics_session_message(message, capability_granted, target_live, same_session) {
+    yield graphics_ipc["ipc_admission"](message, capability_granted, target_live, same_session)
 }
 
 make read_frame := [1, 3, 0, 1]
