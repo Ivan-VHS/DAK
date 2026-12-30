@@ -37,7 +37,7 @@ export craft gpu_snapshot_valid(snapshot) {
     when snapshot[0] != "oplage.gpu-telemetry.v1" or
          kind(snapshot[1]) != "text" or snapshot[1] == "" or
          kind(snapshot[2]) != "text" or snapshot[2] == "" or
-         snapshot[3] != "nvidia-smi" or snapshot[4] != "read_only" { yield false }
+         not contains(["nvidia-smi", "amd-smi"], snapshot[3]) or snapshot[4] != "read_only" { yield false }
     when kind(snapshot[5]) != "boolean" or kind(snapshot[6]) != "text" or
          snapshot[7] != false or snapshot[8] != true or
          kind(snapshot[9]) != "list" or size(snapshot[9]) > 16 { yield false }

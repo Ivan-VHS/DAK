@@ -2,7 +2,7 @@
 
 **OS owner:** Duck (DAK)  
 **Policy owner:** Reaper  
-**API providers:** Pytyliki Vulkan / NVIDIA CUDA Driver API / Direct3D 12 adapters
+**API providers:** Pytyliki NVIDIA CUDA Driver API / AMD ROCm HIP / Vulkan / Direct3D 12 adapters
 
 ## Responsibility
 
@@ -36,7 +36,7 @@ Resource and fence handles are opaque slot/generation pairs. Handles from anothe
 
 ## Provider boundary
 
-The host adapter receives a device descriptor, caller-owned native resource IDs and a bounded command payload. Before it calls Vulkan, CUDA or Direct3D, it remains responsible for revalidating API handles, resource ranges, command-specific state, adapter/device generation, deadlines, synchronization and device loss. Reaper route selection is policy, not authorization.
+The host adapter receives a device descriptor, caller-owned native resource IDs and a bounded command payload. Before it calls Vulkan, CUDA, AMD HIP or Direct3D, it remains responsible for revalidating API handles, resource ranges, command-specific state, adapter/device generation, deadlines, synchronization and device loss. Reaper route selection is policy, not authorization.
 
 The first broker increments include a provider-neutral resource create/destroy and submit/wait path. A production host adapter still needs explicit registration for each supported provider, a command envelope with typed graphics/compute operations, device-loss recovery and compositor/swapchain ownership. No fake adapter is treated as a live driver.
 
