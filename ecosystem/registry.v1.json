@@ -42,15 +42,15 @@
       "status": "integrated_submodule",
       "repository": "Ivan-VHS/Reaper",
       "path": "ecosystem/Reaper",
-      "commit": "bc6363aabd588c6216140fe0a40c11fc623a9544",
+      "commit": "e861041ffe528a2212ee6fdb1bc0d3d4aeb56e24",
       "contracts": [
         "reaper.oplage-comparison.v1"
       ],
       "boundaries": [
-        "Python reference runtime remains compatibility oracle",
-        "native C17 implementation is partial",
-        "not a freestanding kernel compiler",
-        "execution quotas are not a sandbox"
+        "Reaper language, toolchain and user-space game policy remain upstream-owned",
+        "HYR C17 engine is compiled from the pinned Reaper submodule; DAK supplies host/session callbacks",
+        "No engine or game code is loaded by the DAK kernel",
+        "Native GPU, asset decoding and process/window providers remain separately qualified"
       ]
     },
     {
