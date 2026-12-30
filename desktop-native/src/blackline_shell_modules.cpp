@@ -15,8 +15,12 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDateTime>
-#include <QDialog>
-#include <QDialogButtonBox>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
+#include <QStringList>
 #include <QDir>
 #include <QFormLayout>
 #include <QFrame>
@@ -897,3 +901,259 @@ QWidget *BlacklineShellWindow::buildControlPage()
     layout->addWidget(wrapInScroll(content, page), 1);
     return page;
 }
+
+QWidget *BlacklineShellWindow::buildSystemAtlasPage()
+{
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->setSpacing(10);
+    layout->addWidget(makeEyebrow(QStringLiteral("11 // ARCHITECTURE SNAPSHOT"), page));
+    layout->addWidget(makeHeading(QStringLiteral("SYSTEM ATLAS / ЕДИНАЯ КАРТА"), page));
+
+    auto *intro = new QLabel(
+        QStringLiteral("Архитектурные слои, зрелость подсистем, владение проектами и явные границы интеграции. "
+                       "Это проверяемый снимок реестров, а не live-телеметрия."),
+        page);
+    intro->setWordWrap(true);
+    intro->setObjectName(QStringLiteral("mutedText"));
+    layout->addWidget(intro);
+
+    const QString atlasPath = QDir(catalog_.rootPath()).filePath(
+        QStringLiteral("control-center/system-atlas.v1.json"));
+    QFile file(atlasPath);
+    if (!file.open(QIODevice::ReadOnly) || file.size() < 2 || file.size() > 4 * 1024 * 1024) {
+        auto *missing = makePanel(QStringLiteral("ATLAS SNAPSHOT NOT AVAILABLE"), page);
+        auto *missingLayout = qobject_cast<QVBoxLayout *>(missing->layout());
+        auto *message = new QLabel(
+            QStringLiteral("Не удалось загрузить локальный снимок Atlas. "
+                           "Выполни: python tools/build_system_atlas.py"),
+            missing);
+        message->setWordWrap(true);
+        missingLayout->addWidget(message);
+        layout->addWidget(missing, 1);
+        return page;
+    }
+
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+        auto *invalid = makePanel(QStringLiteral("ATLAS SNAPSHOT INVALID"), page);
+        auto *invalidLayout = qobject_cast<QVBoxLayout *>(invalid->layout());
+        auto *message = new QLabel(parseError.errorString(), invalid);
+        message->setWordWrap(true);
+        invalidLayout->addWidget(message);
+        layout->addWidget(invalid, 1);
+        return page;
+    }
+
+    const QJsonObject atlas = document.object();
+    if (atlas.value(QStringLiteral("schema")).toString() != QStringLiteral("dak.system-atlas.v1")
+        || atlas.value(QStringLiteral("repository")).toString() != QStringLiteral("Ivan-VHS/DAK")) {
+        auto *invalid = makePanel(QStringLiteral("ATLAS CONTRACT MISMATCH"), page);
+        auto *invalidLayout = qobject_cast<QVBoxLayout *>(invalid->layout());
+        invalidLayout->addWidget(new QLabel(
+            QStringLiteral("Схема или идентификатор репозитория не соответствует DAK System Atlas v1."),
+            invalid));
+        layout->addWidget(invalid, 1);
+        return page;
+    }
+
+    const QJsonObject counts = atlas.value(QStringLiteral("counts")).toObject();
+    const QJsonArray layers = atlas.value(QStringLiteral("layers")).toArray();
+    const QJsonArray systems = atlas.value(QStringLiteral("systems")).toArray();
+    const QJsonArray portfolio = atlas.value(QStringLiteral("portfolio")).toArray();
+    const QJsonArray integrations = atlas.value(QStringLiteral("integration_contracts")).toArray();
+    if (counts.value(QStringLiteral("layers")).toInt(-1) != layers.size()
+        || counts.value(QStringLiteral("systems")).toInt(-1) != systems.size()
+        || counts.value(QStringLiteral("repositories")).toInt(-1) != portfolio.size()
+        || counts.value(QStringLiteral("integration_contracts")).toInt(-1) != integrations.size()) {
+        auto *invalid = makePanel(QStringLiteral("ATLAS COUNTS DO NOT MATCH"), page);
+        auto *invalidLayout = qobject_cast<QVBoxLayout *>(invalid->layout());
+        invalidLayout->addWidget(new QLabel(
+            QStringLiteral("Счётчики снимка не соответствуют содержимому массивов. Пересобери Atlas."),
+            invalid));
+        layout->addWidget(invalid, 1);
+        return page;
+    }
+
+    auto *scroll = new QScrollArea(page);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    auto *content = new QWidget(scroll);
+    auto *contentLayout = new QVBoxLayout(content);
+    contentLayout->setContentsMargins(2, 2, 8, 8);
+    contentLayout->setSpacing(14);
+
+    auto *metrics = new QGridLayout;
+    metrics->setHorizontalSpacing(10);
+    metrics->setVerticalSpacing(10);
+    const QList<QPair<QString, QString>> metricValues = {
+        {QStringLiteral("ARCHITECTURE LAYERS"), QString::number(layers.size())},
+        {QStringLiteral("OS SYSTEMS"), QString::number(systems.size())},
+        {QStringLiteral("PORTFOLIO OWNERS"), QString::number(portfolio.size())},
+        {QStringLiteral("INTEGRATION CONTRACTS"), QString::number(integrations.size())}
+    };
+    int metricIndex = 0;
+    for (const auto &metric : metricValues) {
+        auto *card = makePanel(metric.first, content);
+        auto *cardLayout = qobject_cast<QVBoxLayout *>(card->layout());
+        auto *value = makeHeading(metric.second, card);
+        value->setObjectName(QStringLiteral("statValue"));
+        cardLayout->addWidget(value);
+        metrics->addWidget(card, 0, metricIndex++);
+    }
+    contentLayout->addLayout(metrics);
+
+    auto arrayLines = [](const QJsonValue &value) {
+        QStringList result;
+        if (!value.isArray()) return result;
+        for (const QJsonValue &entry : value.toArray()) {
+            if (entry.isString() && !entry.toString().isEmpty()) {
+                result.append(QStringLiteral("• ") + entry.toString());
+            } else if (entry.isArray()) {
+                QStringList edge;
+                for (const QJsonValue &part : entry.toArray()) {
+                    if (part.isString()) edge.append(part.toString());
+                }
+                if (!edge.isEmpty()) result.append(QStringLiteral("• ") + edge.join(QStringLiteral(" → ")));
+            }
+        }
+        return result;
+    };
+
+    auto addSectionLabel = [contentLayout, content](const QString &eyebrow,
+                                                     const QString &heading,
+                                                     const QString &description) {
+        contentLayout->addWidget(makeEyebrow(eyebrow, content));
+        contentLayout->addWidget(makeHeading(heading, content));
+        auto *note = new QLabel(description, content);
+        note->setWordWrap(true);
+        note->setObjectName(QStringLiteral("mutedText"));
+        contentLayout->addWidget(note);
+    };
+
+    auto addCard = [content](QGridLayout *grid, int columns, int index,
+                             const QString &heading, const QString &state,
+                             const QString &description, const QString &details) {
+        auto *card = makePanel(heading, content);
+        auto *cardLayout = qobject_cast<QVBoxLayout *>(card->layout());
+        cardLayout->addWidget(makeEyebrow(state, card));
+        auto *body = new QLabel(description, card);
+        body->setWordWrap(true);
+        cardLayout->addWidget(body);
+        if (!details.isEmpty()) {
+            auto *detail = new QLabel(details, card);
+            detail->setWordWrap(true);
+            detail->setObjectName(QStringLiteral("mutedText"));
+            detail->setTextInteractionFlags(Qt::TextSelectableByMouse);
+            cardLayout->addWidget(detail);
+        }
+        grid->addWidget(card, index / columns, index % columns);
+    };
+
+    addSectionLabel(QStringLiteral("01 / PLATFORM TOPOLOGY"),
+        QStringLiteral("АРХИТЕКТУРНЫЕ СЛОИ"),
+        QStringLiteral("Слои задают границы ответственности. Разрешённые зависимости описывают контракт, "
+                       "а не измеренный граф компоновки или выполнения."));
+    auto *layersGridHost = new QWidget(content);
+    auto *layersGrid = new QGridLayout(layersGridHost);
+    layersGrid->setSpacing(10);
+    int index = 0;
+    for (const QJsonValue &value : layers) {
+        if (!value.isObject()) continue;
+        const QJsonObject layer = value.toObject();
+        const QString details =
+            QStringLiteral("PATHS\n") + arrayLines(layer.value(QStringLiteral("current_paths"))).join(QLatin1Char('\n'))
+            + QStringLiteral("\n\nALLOWED CONTRACTS\n")
+            + arrayLines(layer.value(QStringLiteral("allowed_dependencies"))).join(QLatin1Char('\n'))
+            + QStringLiteral("\n\nFORBIDDEN DEPENDENCIES\n")
+            + arrayLines(layer.value(QStringLiteral("forbidden_dependencies"))).join(QLatin1Char('\n'));
+        addCard(layersGrid, 2, index++,
+            layer.value(QStringLiteral("name")).toString(),
+            QStringLiteral("LAYER · ") + layer.value(QStringLiteral("status")).toString(),
+            layer.value(QStringLiteral("responsibility")).toString(), details);
+    }
+    contentLayout->addWidget(layersGridHost);
+
+    addSectionLabel(QStringLiteral("02 / CAPABILITY MATURITY"),
+        QStringLiteral("СИСТЕМЫ ОС"),
+        QStringLiteral("Зрелость перенесена из канонического реестра без автоматического повышения."));
+    auto *systemsGridHost = new QWidget(content);
+    auto *systemsGrid = new QGridLayout(systemsGridHost);
+    systemsGrid->setSpacing(10);
+    index = 0;
+    for (const QJsonValue &value : systems) {
+        if (!value.isObject()) continue;
+        const QJsonObject system = value.toObject();
+        const QString details =
+            QStringLiteral("EVIDENCE\n") + arrayLines(system.value(QStringLiteral("evidence_paths"))).join(QLatin1Char('\n'))
+            + QStringLiteral("\n\nACCEPTANCE GATE\n") + system.value(QStringLiteral("acceptance_gate")).toString();
+        addCard(systemsGrid, 2, index++,
+            system.value(QStringLiteral("name")).toString(),
+            system.value(QStringLiteral("id")).toString() + QStringLiteral(" · ")
+                + system.value(QStringLiteral("maturity")).toString().toUpper(),
+            system.value(QStringLiteral("responsibility")).toString(), details);
+    }
+    contentLayout->addWidget(systemsGridHost);
+
+    addSectionLabel(QStringLiteral("03 / ONE OWNER PER CAPABILITY"),
+        QStringLiteral("ПОРТФЕЛЬ ПРОЕКТОВ"),
+        QStringLiteral("Каждый проект показывает собственную область ответственности и то, чем он не владеет."));
+    auto *portfolioGridHost = new QWidget(content);
+    auto *portfolioGrid = new QGridLayout(portfolioGridHost);
+    portfolioGrid->setSpacing(10);
+    index = 0;
+    for (const QJsonValue &value : portfolio) {
+        if (!value.isObject()) continue;
+        const QJsonObject project = value.toObject();
+        const QString details =
+            QStringLiteral("OWNS\n") + arrayLines(project.value(QStringLiteral("owns"))).join(QLatin1Char('\n'))
+            + QStringLiteral("\n\nDOES NOT OWN\n")
+            + arrayLines(project.value(QStringLiteral("does_not_own"))).join(QLatin1Char('\n'));
+        addCard(portfolioGrid, 2, index++,
+            project.value(QStringLiteral("repository")).toString(),
+            QStringLiteral("DOMAIN OWNER"),
+            project.value(QStringLiteral("domain")).toString(), details);
+    }
+    contentLayout->addWidget(portfolioGridHost);
+
+    addSectionLabel(QStringLiteral("04 / PEER CONNECTIONS"),
+        QStringLiteral("КОНТРАКТЫ ИНТЕГРАЦИИ"),
+        QStringLiteral("Связи описывают ограниченные обмены через версионированные контракты, а не общие импорты исходников."));
+    auto *integrationsGridHost = new QWidget(content);
+    auto *integrationsGrid = new QGridLayout(integrationsGridHost);
+    integrationsGrid->setSpacing(10);
+    index = 0;
+    for (const QJsonValue &value : integrations) {
+        if (!value.isObject()) continue;
+        const QJsonObject contract = value.toObject();
+        const QString details =
+            QStringLiteral("PURPOSE\n") + contract.value(QStringLiteral("purpose")).toString()
+            + QStringLiteral("\n\nBOUNDARY\n") + contract.value(QStringLiteral("boundary")).toString();
+        addCard(integrationsGrid, 2, index++,
+            contract.value(QStringLiteral("peer")).toString(),
+            QStringLiteral("VERSIONED PEER CONTRACT"),
+            QStringLiteral("Ограниченная интеграция портфеля DAK."), details);
+    }
+    contentLayout->addWidget(integrationsGridHost);
+
+    auto *footnote = makePanel(QStringLiteral("SOURCE OF TRUTH / INTERPRETATION"), content);
+    auto *footnoteLayout = qobject_cast<QVBoxLayout *>(footnote->layout());
+    for (const QString &line : {
+        QStringLiteral("• Snapshot generated from four canonical architecture registries."),
+        QStringLiteral("• Build/link/runtime dependency graph and CI state are not measured here."),
+        QStringLiteral("• Source presence does not upgrade implementation maturity."),
+        QStringLiteral("• Page is read-only; it does not move files or alter runtime privileges.")
+    }) {
+        auto *label = new QLabel(line, footnote);
+        label->setWordWrap(true);
+        label->setObjectName(QStringLiteral("mutedText"));
+        footnoteLayout->addWidget(label);
+    }
+    contentLayout->addWidget(footnote);
+    scroll->setWidget(content);
+    layout->addWidget(scroll, 1);
+    return page;
+}
+

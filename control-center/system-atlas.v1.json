@@ -1,0 +1,466 @@
+{
+  "schema": "dak.system-atlas.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "generation": {
+    "mode": "deterministic-source-derived-snapshot",
+    "timestamp": null,
+    "runtime_graph_verified": false,
+    "live_ci_status_included": false
+  },
+  "sources": {
+    "layers": ".architecture/module-boundaries.v1.json",
+    "systems": ".architecture/repository-systems.v1.json",
+    "portfolio": ".architecture/monolith-registry.v1.json",
+    "integrations": ".architecture/monolith-binding.v1.json"
+  },
+  "counts": {
+    "layers": 6,
+    "systems": 6,
+    "repositories": 10,
+    "integration_contracts": 4
+  },
+  "maturity_legend": {
+    "implemented": "Source and focused test evidence are present in the checked paths; this does not imply production completeness.",
+    "partial": "Some source, contracts or test surfaces exist; the full system contract or cross-surface parity remains incomplete.",
+    "specification_only": "The concept is documented but executable implementation evidence is not mapped."
+  },
+  "layers": [
+    {
+      "id": "boot",
+      "name": "Boot & Platform",
+      "owner": "dak",
+      "responsibility": "Firmware handoff, image construction and boot-stage transitions.",
+      "status": "existing-boundary",
+      "current_paths": [
+        "boot/"
+      ],
+      "allowed_dependencies": [
+        "versioned-contracts"
+      ],
+      "forbidden_dependencies": [
+        "desktop",
+        "host-compatibility",
+        "python-runtime"
+      ]
+    },
+    {
+      "id": "native-kernel",
+      "name": "Native Kernel",
+      "owner": "dak",
+      "responsibility": "Privileged and hardware-facing mechanisms; current native sources remain bootstrap compatibility until replacement parity.",
+      "status": "migration-boundary",
+      "current_paths": [
+        "kernel/",
+        "foundation/"
+      ],
+      "allowed_dependencies": [
+        "versioned-contracts"
+      ],
+      "forbidden_dependencies": [
+        "reaper-policy",
+        "desktop",
+        "host-compatibility"
+      ]
+    },
+    {
+      "id": "system-policy",
+      "name": "System Policy",
+      "owner": "dak",
+      "responsibility": "Policy, admission, service orchestration and declarative OS behavior.",
+      "status": "mixed-legacy-root",
+      "current_paths": [
+        "DAK/kernel/",
+        "DAK/drivers/",
+        "DAK/security/",
+        "DAK/services/",
+        "DAK/storage/",
+        "DAK/network/",
+        "DAK/system/",
+        "DAK/gaming/"
+      ],
+      "allowed_dependencies": [
+        "versioned-contracts",
+        "explicit-native-interfaces"
+      ],
+      "forbidden_dependencies": [
+        "native-implementation-details",
+        "host-compatibility"
+      ]
+    },
+    {
+      "id": "desktop-applications",
+      "name": "Desktop & Applications",
+      "owner": "dak",
+      "responsibility": "Application behavior, desktop policy, session contracts and host UI adapters.",
+      "status": "existing-mixed-boundary",
+      "current_paths": [
+        "applications/",
+        "desktop/",
+        "mora/",
+        "portal/",
+        "DAK/ui/"
+      ],
+      "allowed_dependencies": [
+        "system-policy-contracts",
+        "versioned-contracts"
+      ],
+      "forbidden_dependencies": [
+        "kernel-implementation-details"
+      ]
+    },
+    {
+      "id": "compatibility",
+      "name": "Compatibility Fabric",
+      "owner": "dak",
+      "responsibility": "Read-only inspection, component discovery and dependency planning, migration support and compatibility entry points.",
+      "status": "current-host-tooling-paths-mapped; legacy-parity-review-required",
+      "current_paths": [
+        "duckos/mora/",
+        "duckos/ui/",
+        "tools/compat/duckos/",
+        "tools/compat/dak/",
+        "tools/",
+        "dak/component_fabric/",
+        "src/component_fabric.c"
+      ],
+      "allowed_dependencies": [
+        "versioned-contracts"
+      ],
+      "forbidden_dependencies": [
+        "canonical-policy-ownership",
+        "privileged-mutation"
+      ]
+    },
+    {
+      "id": "contract-evidence",
+      "name": "Contracts & Evidence",
+      "owner": "dak",
+      "responsibility": "Canonical schemas, manifests, conformance evidence and architecture documentation.",
+      "status": "existing",
+      "current_paths": [
+        "schemas/",
+        "catalogs/",
+        "manifests/",
+        "tests/",
+        "evidence/",
+        "docs/",
+        "include/dak/component_fabric.h"
+      ],
+      "allowed_dependencies": [
+        "versioned-contracts"
+      ],
+      "forbidden_dependencies": [
+        "runtime-implementation-as-authority"
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "id": "DAK-01",
+      "name": "Boot & Platform",
+      "responsibility": "Bootloader handoff, validated boot metadata, architecture setup and early boot journal.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "boot/",
+        "kernel/arch/x86_64/",
+        "dak_kernel_tests.rpr",
+        "ARCHITECTURE.md"
+      ],
+      "acceptance_gate": "Malformed boot information is rejected before memory or capability state is initialized."
+    },
+    {
+      "id": "DAK-02",
+      "name": "Kernel Core",
+      "responsibility": "Freestanding x86_64 core, CPU setup, interrupt boundary and kernel invariants.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "kernel/",
+        "include/duckos/abi.h",
+        "dak_kernel_tests.rpr"
+      ],
+      "acceptance_gate": "Kernel targets remain freestanding and never acquire host-only dependencies."
+    },
+    {
+      "id": "DAK-03",
+      "name": "Memory & Execution",
+      "responsibility": "Physical/virtual memory, context switching, scheduling and process execution foundations.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "kernel/arch/x86_64/context.c",
+        "kernel/arch/x86_64/cpu.c",
+        "include/duckos/runtime.h",
+        "dak_kernel_tests.rpr"
+      ],
+      "acceptance_gate": "Bounds, overflow and ownership are checked; unsupported process/scheduler behavior remains explicitly unimplemented."
+    },
+    {
+      "id": "DAK-04",
+      "name": "DABI64 & Capability Authority",
+      "responsibility": "Versioned native ABI, syscall contracts and capability-scoped authority.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "include/duckos/abi/dabi64.h",
+        "contracts/targets/dak-kernel.v1.json",
+        "contracts/system-services/dak-host-call-contracts.v1.json"
+      ],
+      "acceptance_gate": "No handle grants ambient privilege; ABI changes require versioned conformance evidence."
+    },
+    {
+      "id": "DAK-05",
+      "name": "Device Fabric & Service Yard",
+      "responsibility": "Device discovery/binding contracts, IPC and user-space service lifecycle boundaries.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "include/duckos/",
+        "contracts/",
+        "dak/",
+        "docs/"
+      ],
+      "acceptance_gate": "Host-side adapters cannot claim kernel-enforced device authority; service failures are isolated."
+    },
+    {
+      "id": "DAK-06",
+      "name": "Mora Session & Application Bridge",
+      "responsibility": "Desktop session, app manifests, launch policy and compatibility boundary for external applications.",
+      "maturity": "partial",
+      "evidence_paths": [
+        "mora/",
+        "desktop-native/",
+        "desktop/",
+        "contracts/",
+        "desktop_shell_tests.rpr"
+      ],
+      "acceptance_gate": "Host previews are labelled host-side; native launch requires a validated manifest, runtime and capability grant."
+    }
+  ],
+  "portfolio": [
+    {
+      "repository": "Ivan-VHS/DAK",
+      "domain": "operating-system-and-system-platform",
+      "owns": [
+        "kernel",
+        "native-abi",
+        "system-services",
+        "capability-policy",
+        "Mora-session",
+        "application-manifests"
+      ],
+      "does_not_own": [
+        "language-semantics",
+        "audio-dsp",
+        "processor-measurement"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "domain": "language-and-compiler",
+      "owns": [
+        "language-semantics",
+        "compiler",
+        "FlowIR",
+        "verifier",
+        "backends",
+        "language-runtime",
+        "language-tooling"
+      ],
+      "does_not_own": [
+        "OS-kernel",
+        "audio-engine",
+        "generic-hardware-measurement"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/VentuSample",
+      "domain": "audio-production-and-DSP",
+      "owns": [
+        "audio-production",
+        "sample-generation",
+        "slicing",
+        "synthesis",
+        "DSP",
+        "routing",
+        "mastering",
+        "plugin-host",
+        "audio-project-data"
+      ],
+      "does_not_own": [
+        "OS-policy",
+        "general-compiler",
+        "repository-merge-policy"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "domain": "processor-and-host-diagnostics",
+      "owns": [
+        "processor-characterization",
+        "hardware-capability-evidence",
+        "repeatable-measurement",
+        "native-diagnostics"
+      ],
+      "does_not_own": [
+        "OS-policy",
+        "audio-DSP",
+        "device-inventory-UX"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "domain": "device-inventory-and-lifecycle",
+      "owns": [
+        "hardware-inventory",
+        "driver-package-evidence",
+        "operator-change-plans",
+        "controlled-device-lifecycle-UX"
+      ],
+      "does_not_own": [
+        "processor-benchmark-authority",
+        "kernel-mechanisms",
+        "audio-engine"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/SAM",
+      "domain": "repository-automation",
+      "owns": [
+        "repository-intake",
+        "merge-eligibility",
+        "dependency-aware-queue",
+        "GitHub-auto-merge-actuator",
+        "decision-receipts"
+      ],
+      "does_not_own": [
+        "product-build-logic",
+        "domain-application-runtime"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/MEMENTO",
+      "domain": "local-first-task-and-context",
+      "owns": [
+        "task-records",
+        "memo-records",
+        "alert-records",
+        "RIFT-lifecycle",
+        "persistence",
+        "projections"
+      ],
+      "does_not_own": [
+        "general-decision-compiler",
+        "product-session-state"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Kaskad",
+      "domain": "mathematical-research-and-scientific-computing",
+      "owns": [
+        "K3-mathematics",
+        "proof-and-research-records",
+        "numerical-experiments",
+        "scientific-computing-workflows"
+      ],
+      "does_not_own": [
+        "general-programming-language",
+        "OS",
+        "audio-runtime"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Ynifed",
+      "domain": "decision-archive-and-federation",
+      "owns": [
+        "decision-archive",
+        "YNI-federation-language",
+        "Ynifed-Data-Language",
+        "proof-compiler-domain"
+      ],
+      "does_not_own": [
+        "general-compiler-authority",
+        "generic-task-and-memo-storage"
+      ]
+    },
+    {
+      "repository": "Ivan-VHS/Kungen",
+      "domain": "martial-arts-methodology-and-education",
+      "owns": [
+        "curriculum",
+        "methodology",
+        "technique-library",
+        "learning-material",
+        "practice-safety-guidance"
+      ],
+      "does_not_own": [
+        "OS",
+        "compiler",
+        "hardware-subsystems",
+        "audio-subsystems"
+      ]
+    }
+  ],
+  "integration_contracts": [
+    {
+      "peer": "Ivan-VHS/Reaper",
+      "purpose": "Consume Reaper-produced DABI64-targeted objects and language toolchain contracts.",
+      "boundary": "DAK owns ABI and kernel enforcement; Reaper owns compiler semantics and code generation."
+    },
+    {
+      "peer": "Ivan-VHS/SAM",
+      "purpose": "Use repository governance and release evidence for platform changes.",
+      "boundary": "SAM owns merge and queue policy; DAK owns OS release acceptance."
+    },
+    {
+      "peer": "Ivan-VHS/Pytyliki",
+      "purpose": "Consume hardware characterization and native diagnostics through explicit contracts.",
+      "boundary": "Pytyliki supplies evidence; DAK owns kernel mechanisms and policy."
+    },
+    {
+      "peer": "Ivan-VHS/OPlague",
+      "purpose": "Exchange device inventory and controlled lifecycle requests when native device APIs exist.",
+      "boundary": "DAK owns platform authority; OPlague owns operator workflow."
+    }
+  ],
+  "invariants": [
+    "Every capability has exactly one canonical owner.",
+    "Every product has one composition root and an acyclic internal module graph.",
+    "Cross-repository exchange uses versioned contracts or package artifacts, never private source imports.",
+    "The audio engine, DSP, sample generation and audio plugin host exist only in VentuSample.",
+    "DAK kernel and privileged mechanisms remain isolated from desktop and application code.",
+    "Device inspection does not imply authorization to mutate a device.",
+    "Existing product data, APIs, ABI, formats, licenses and visual identities are preserved unless migrated explicitly.",
+    "A specification or binding manifest is not evidence of executable implementation."
+  ],
+  "forbidden_edges": [
+    [
+      "reaper-policy",
+      "privileged-mechanism"
+    ],
+    [
+      "desktop",
+      "kernel-implementation-details"
+    ],
+    [
+      "kernel-implementation",
+      "hosted-ui-or-runtime"
+    ],
+    [
+      "compatibility",
+      "canonical-contract-ownership"
+    ]
+  ],
+  "migration_gates": [
+    "caller-and-import-graph-reviewed",
+    "abi-and-format-compatibility",
+    "positive-negative-boundary-regression-tests",
+    "clean-build-and-platform-evidence",
+    "direct-legacy-replacement-parity",
+    "downstream-docs-and-ci-reference-update",
+    "reviewed-diff-without-unverified-claims"
+  ],
+  "interpretation": [
+    "This file is a generated view of architecture registries, not a live process or kernel telemetry feed.",
+    "Declared layer boundaries and allowed dependencies are design contracts, not measured compile, link, IPC or runtime edges.",
+    "Maturity is copied from the owning registry and is never upgraded by file presence or generation.",
+    "A repository ownership declaration does not imply that its peer source is linked into DAK."
+  ]
+}

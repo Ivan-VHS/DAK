@@ -1,0 +1,52 @@
+name: System Atlas contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".architecture/module-boundaries.v1.json"
+      - ".architecture/repository-systems.v1.json"
+      - ".architecture/monolith-registry.v1.json"
+      - ".architecture/monolith-binding.v1.json"
+      - "control-center/system-atlas.v1.json"
+      - "tools/build_system_atlas.py"
+      - "tests/test_system_atlas.py"
+      - "desktop-native/src/blackline_shell_modules.cpp"
+      - "desktop-native/src/blackline_shell.cpp"
+      - "desktop-native/src/blackline_shell.hpp"
+      - "control-center/preview.js"
+      - "control-center/preview.css"
+      - ".github/workflows/system-atlas-contract.yml"
+  pull_request:
+    paths:
+      - ".architecture/module-boundaries.v1.json"
+      - ".architecture/repository-systems.v1.json"
+      - ".architecture/monolith-registry.v1.json"
+      - ".architecture/monolith-binding.v1.json"
+      - "control-center/system-atlas.v1.json"
+      - "tools/build_system_atlas.py"
+      - "tests/test_system_atlas.py"
+      - "desktop-native/src/blackline_shell_modules.cpp"
+      - "desktop-native/src/blackline_shell.cpp"
+      - "desktop-native/src/blackline_shell.hpp"
+      - "control-center/preview.js"
+      - "control-center/preview.css"
+      - ".github/workflows/system-atlas-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  atlas-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify generated snapshot
+        run: python tools/build_system_atlas.py --check
+      - name: Run Atlas contract tests
+        run: python -m unittest discover -s tests -p "test_system_atlas.py" -v

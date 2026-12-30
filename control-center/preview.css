@@ -60,22 +60,32 @@
 .cc-nav-button:hover,.cc-nav-button.active{border-color:rgba(255,230,0,.25);background:rgba(255,230,0,.07);color:#ffe600}
 
 
-/* System Atlas entry: same navigation rail, separate read-only integration view. */
-.atlas-nav-link{
-  display:flex;align-items:center;gap:10px;min-height:45px;
-  margin:10px 10px 0;padding:9px 11px;
-  border:1px solid rgba(255,230,0,.24);border-radius:9px;
-  color:#ffe600;text-decoration:none;background:rgba(255,230,0,.045);
-  transition:border-color .16s ease,background .16s ease,transform .16s ease;
-}
-.atlas-nav-link:hover{border-color:rgba(255,230,0,.62);background:rgba(255,230,0,.09);transform:translateY(-1px)}
-.atlas-nav-link:focus-visible{outline:2px solid #ffe600;outline-offset:3px}
-.atlas-nav-symbol{font-size:17px;line-height:1}
-.atlas-nav-copy{display:block;min-width:0}
-.atlas-nav-copy b,.atlas-nav-copy small{display:block}
-.atlas-nav-copy b{font:700 10px "Inter","Segoe UI",sans-serif;letter-spacing:.01em}
-.atlas-nav-copy small{margin-top:3px;color:#92928a;font:9px "Inter","Segoe UI",sans-serif}
-.atlas-nav-arrow{margin-left:auto;color:#a9a9a1;font:11px ui-monospace,Consolas,monospace}
-@media(max-width:760px){.atlas-nav-link{margin-inline:8px}}
-.cc-sidebar-collapsed .atlas-nav-link{justify-content:center;padding-inline:4px}
-.cc-sidebar-collapsed .atlas-nav-copy,.cc-sidebar-collapsed .atlas-nav-arrow{display:none}
+/* System Atlas — unified architecture surface, sourced from system-atlas.v1.json. */
+.sa-atlas{display:grid;gap:22px;padding:clamp(18px,2.2vw,34px);border:1px solid rgba(255,230,0,.18);border-radius:20px;background:linear-gradient(150deg,rgba(255,230,0,.045),transparent 33%),rgba(15,15,15,.88);scroll-margin-top:100px}
+.sa-heading{display:grid;gap:8px}
+.sa-heading h2{margin:0;color:#fff;font-size:clamp(25px,3vw,40px);letter-spacing:-.055em}
+.sa-intro{max-width:880px;margin:0;color:#b7b7b0;font-size:12px;line-height:1.65}
+.sa-snapshot-note{justify-self:start;margin-top:5px;padding:8px 10px;border:1px solid rgba(255,230,0,.25);border-radius:7px;color:#ffe600;background:rgba(255,230,0,.045);font:700 8px/1.4 "IBM Plex Mono",Consolas,monospace;letter-spacing:.08em}
+.sa-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.sa-stat{display:grid;gap:7px;padding:15px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:linear-gradient(145deg,#1c1c1c,#101010)}
+.sa-stat strong{color:#ffe600;font:700 28px/1 "IBM Plex Mono",Consolas,monospace}
+.sa-stat span{color:#aaa;font:700 8px/1.4 "IBM Plex Mono",Consolas,monospace;letter-spacing:.1em}
+.sa-group{display:grid;gap:11px}
+.sa-group-head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:5px 14px}
+.sa-group-head .cc-eyebrow{grid-column:1/-1}
+.sa-group-head h3{margin:0;color:#f3f3ee;font-size:17px;letter-spacing:-.025em}
+.sa-group-count{color:#ffe600;font:10px "IBM Plex Mono",Consolas,monospace}
+.sa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sa-card{min-width:0;padding:15px;border:1px solid rgba(255,255,255,.105);border-radius:12px;background:linear-gradient(145deg,#191919,#101010)}
+.sa-card-eyebrow{color:#ffe600;font:700 8px/1.5 "IBM Plex Mono",Consolas,monospace;letter-spacing:.08em;overflow-wrap:anywhere}
+.sa-card-title{margin:9px 0 6px;color:#fff;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.sa-card-description{margin:0;color:#b1b1aa;font-size:10px;line-height:1.6}
+.sa-card-details{display:grid;gap:5px;margin:12px 0 0;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.08);list-style:none}
+.sa-card-details li{color:#83837c;font:8px/1.55 "IBM Plex Mono",Consolas,monospace;overflow-wrap:anywhere}
+.sa-interpretation{padding:16px 18px;border-left:2px solid #ffe600;background:rgba(255,255,255,.025)}
+.sa-interpretation strong{color:#ffe600;font:700 9px "IBM Plex Mono",Consolas,monospace;letter-spacing:.1em}
+.sa-interpretation p{margin:7px 0 0;color:#aaa;font-size:10px;line-height:1.65}
+.cc-nav-atlas{margin-top:8px;border-top:1px solid rgba(255,255,255,.1);padding-top:13px;color:#ffe600}
+@media(max-width:900px){.sa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.sa-atlas{padding:14px}.sa-grid{grid-template-columns:1fr}.sa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sa-stat strong{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.sa-atlas *{scroll-behavior:auto!important}}
