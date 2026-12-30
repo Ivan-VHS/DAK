@@ -1,5 +1,5 @@
 {
-  "schema": "dak.system-center.v1",
+  "schema": "dak.system-center.v2",
   "version": 2,
   "application": {
     "id": "system-tools",
