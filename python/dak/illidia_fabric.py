@@ -7,6 +7,7 @@ apply cgroups, inject eBPF, or claim that an RPR policy has been executed.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import mmap
 import os
@@ -293,7 +294,10 @@ def compile_graph(
     if pact_stat.st_size > MAX_PACT_BYTES:
         raise IllidiaFabricError("RPR pact exceeds 1 MiB")
     try:
-        pact_bytes = pact_file.read_bytes()
+        with pact_file.open("rb") as stream:
+            pact_bytes = stream.read(MAX_PACT_BYTES + 1)
+        if len(pact_bytes) > MAX_PACT_BYTES:
+            raise IllidiaFabricError("RPR pact exceeds 1 MiB")
         pact_bytes.decode("utf-8")
     except (OSError, UnicodeError) as error:
         raise IllidiaFabricError(f"RPR pact must be readable UTF-8 text: {error}") from error
@@ -307,7 +311,14 @@ def compile_graph(
         info = inspector(source)
     except Exception as error:
         raise IllidiaFabricError(f"executable inspection failed: {error}") from error
+    if int(info.get("file_size_bytes", source_stat.st_size)) != source_stat.st_size:
+        raise IllidiaFabricError("executable changed while its IGG metadata was being collected")
     executable_sha256 = _sha256_file(source)
+    after_hash = source.stat()
+    if (after_hash.st_size, after_hash.st_mtime_ns) != (
+        source_stat.st_size, source_stat.st_mtime_ns
+    ):
+        raise IllidiaFabricError("executable changed while its IGG digest was being computed")
     pact_sha256 = hashlib.sha256(pact_bytes).hexdigest()
     nodes, edges = _build_graph_records(info, executable_sha256, pact_bytes, pact_sha256)
     string_table, string_offsets = _encode_string_table(nodes)
@@ -432,7 +443,7 @@ def inspect_graph(value: str | Path) -> dict[str, Any]:
 
                 body = mapped[_HEADER.size:]
                 actual_digest = _digest(body)
-                if not hashlib.compare_digest(expected_digest, actual_digest):
+                if not hmac.compare_digest(expected_digest, actual_digest):
                     raise IllidiaFabricError("IGG BLAKE3 content hash mismatch")
 
                 node_records: list[dict[str, Any]] = []
