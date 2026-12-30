@@ -166,6 +166,12 @@ static void test_sequence_and_authorization(void) {
                DUCKOS_SECURITY_AUTH_TARGET_AUTHORIZED;
     assert(!duckos_security_authorize(&r));
     r.flags |= DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS;
+    assert(!duckos_security_authorize(&r)); /* Partial scan evidence must not authorize quarantine. */
+    r.flags |= DUCKOS_SECURITY_AUTH_SCAN_COMPLETE;
+    assert(duckos_security_authorize(&r));
+    r.flags |= (1u << 8);
+    assert(!duckos_security_authorize(&r)); /* Unknown authorization flags fail closed. */
+    r.flags &= ~(1u << 8);
     assert(duckos_security_authorize(&r));
     r.flags &= ~(uint32_t)DUCKOS_SECURITY_AUTH_HUMAN_APPROVED;
     assert(!duckos_security_authorize(&r));

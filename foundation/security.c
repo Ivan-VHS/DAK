@@ -329,7 +329,7 @@ int duckos_security_authorize(const duckos_security_authorization_request_v1 *r)
     if (r == NULL || r->struct_size < sizeof(*r) ||
         r->version != DUCKOS_SECURITY_ABI_VERSION ||
         r->caller_trust != (uint32_t)DUCKOS_SECURITY_TRUST_TRUSTED || r->reserved != 0u ||
-        (r->flags & ~((1u << 7) - 1u)) != 0u)
+        (r->flags & ~((1u << 8) - 1u)) != 0u)
         return 0;
     const uint32_t must = DUCKOS_SECURITY_AUTH_EVIDENCE_FRESH |
                           DUCKOS_SECURITY_AUTH_POLICY_VALID;
@@ -340,7 +340,8 @@ int duckos_security_authorize(const duckos_security_authorization_request_v1 *r)
         const uint32_t quarantine = DUCKOS_SECURITY_AUTH_HUMAN_APPROVED |
             DUCKOS_SECURITY_AUTH_CONTENT_VERIFIED |
             DUCKOS_SECURITY_AUTH_TARGET_AUTHORIZED |
-            DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS;
+            DUCKOS_SECURITY_AUTH_VERDICT_MALICIOUS |
+            DUCKOS_SECURITY_AUTH_SCAN_COMPLETE;
         if ((r->flags & quarantine) != quarantine) return 0;
     }
     if (r->action == (uint32_t)DUCKOS_SECURITY_OP_FILE_RESTORE) {
