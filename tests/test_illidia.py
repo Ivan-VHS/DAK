@@ -203,6 +203,81 @@ class IllidiaTests(unittest.TestCase):
                 illidia.build_potreby(self.root)
         run.assert_not_called()
 
+    def test_changed_runtime_plan_requires_fresh_digest_approval(self) -> None:
+        binary = self.make_pe(self.root / "approved.exe")
+        illidia.add_game(binary, name="Approved", library_path=self.library_path)
+        digests = iter(["a" * 64, "b" * 64])
+        calls = []
+
+        def fake_popen(argv, **kwargs):
+            calls.append((argv, kwargs))
+            return FakeProcess()
+
+        with patch(
+            "dak.illidia._launch_plan",
+            return_value=([str(binary)], {}, "wine", None),
+        ), patch(
+            "dak.illidia.plan_game",
+            side_effect=lambda *_a, **_kw: {"plan_digest": next(digests)},
+        ):
+            first = illidia.launch_game(
+                "approved", confirm_unverified=True,
+                library_path=self.library_path, popen=fake_popen,
+            )
+            self.assertEqual(first["approval_scope"], "executable-and-runtime-plan")
+            with self.assertRaisesRegex(illidia.IllidiaError, "runtime plan"):
+                illidia.launch_game(
+                    "approved", confirm_unverified=False,
+                    library_path=self.library_path, popen=fake_popen,
+                )
+
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(calls[0][1]["shell"])
+
+    def test_gameweave_plan_is_dry_run_and_does_not_create_compatdata(self) -> None:
+        binary = self.make_elf(self.root / "planned-game")
+        illidia.add_game(binary, name="Planned Game", library_path=self.library_path)
+        runtime_inventory = {
+            "schema": "dak.illidia-runtime-inventory.v1",
+            "host_os": "linux",
+            "host_architecture": "x86_64",
+            "runtimes": [],
+            "runtime_installation_performed": False,
+            "runtime_processes_started": False,
+            "discovery_performed_network_access": False,
+        }
+        host = {
+            "schema": "dak.illidia-host-capabilities.v1",
+            "host_os": "linux",
+            "host_architecture": "x86_64",
+            "logical_cpu_count": 8,
+            "cpu_features": [],
+            "memory_total_bytes": 1024,
+            "gpu_devices": [],
+            "drm_render_nodes": [],
+            "vulkan_loader_found": False,
+        }
+        bridge = {
+            "status": "ready",
+            "backend": "native",
+            "argv": [str(binary.resolve())],
+            "environment": {},
+            "required_configuration": [],
+            "warnings": [],
+        }
+        with patch("dak.illidia._host_os", return_value="linux"), patch(
+            "dak.illidia._host_architecture", return_value="x86_64"
+        ), patch("dak.illidia.host_capabilities", return_value=host), patch(
+            "dak.illidia.detect_runtimes", return_value=runtime_inventory
+        ), patch("dak.illidia.build_bridge_launch_plan", return_value=bridge):
+            result = illidia.plan_game("planned-game", library_path=self.library_path)
+
+        self.assertEqual(result["status"], "ready-to-review")
+        self.assertFalse(result["execution_started"])
+        self.assertFalse(result["gameplay_verified"])
+        self.assertEqual(result["compatibility_ledger"]["overall"], "NOT_VERIFIED")
+        self.assertFalse((self.root / "data" / "compatdata").exists())
+
     def test_runtime_inventory_uses_duckbridge_without_starting_or_installing(self) -> None:
         bridge_inventory = {
             "runtimes": [{
