@@ -65,7 +65,7 @@ static dak_user_stack_status measure_strings(
         if (!arguments && !environment_key_valid(strings[index], length)) {
             return DAK_USER_STACK_INVALID_STRING;
         }
-        if (length >= DAK_USER_STACK_MAX_STRING_BYTES) {
+        if (length > DAK_USER_STACK_MAX_STRING_BYTES) {
             return DAK_USER_STACK_LIMIT;
         }
         if (length + 1u > DAK_USER_STACK_MAX_STRINGS_BYTES - *total_bytes) {
