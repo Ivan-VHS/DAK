@@ -14,11 +14,13 @@
 #include <QFont>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDialog>
 #include <QDateTime>
 #include <QDialog>
 #include <QDir>
 #include <QFormLayout>
 #include <QFrame>
+#include <QGuiApplication>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -28,9 +30,8 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
-#include <QShortcut>
-#include <QKeySequence>
-#include <QStringList>
+#include <QScreen>
+#include <QSysInfo>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -122,6 +123,203 @@ QWidget *BlacklineShellWindow::buildSettingsPage()
     return page;
 }
 
+void BlacklineShellWindow::setWorkspace(const QString &workspaceId)
+{
+    static const QList<QPair<QString, QString>> workspaces = {
+        {QStringLiteral("DAK"), QStringLiteral("mora-home")},
+        {QStringLiteral("DEV"), QStringLiteral("dev-console")},
+        {QStringLiteral("AUDIO"), QStringLiteral("studio")},
+        {QStringLiteral("GAMES"), QStringLiteral("illidia-gaming")}
+    };
+
+    QString profileId;
+    for (const auto &workspace : workspaces) {
+        if (workspace.first == workspaceId) {
+            profileId = workspace.second;
+            break;
+        }
+    }
+    if (profileId.isEmpty()) return;
+    if (activeWorkspace_ == workspaceId && activeProfileId_ == profileId) return;
+
+    QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+    settings.setValue(QStringLiteral("workspace/active"), workspaceId);
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        QMessageBox::warning(this, QStringLiteral("Mora Workspace"),
+            QStringLiteral("Не удалось сохранить выбранное рабочее пространство."));
+        return;
+    }
+
+    activeWorkspace_ = workspaceId;
+    applyProfile(profileId);
+    if (workspaceStatus_ != nullptr) {
+        workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
+    }
+    postNotification(QStringLiteral("Активировано рабочее пространство %1.").arg(workspaceId));
+}
+
+void BlacklineShellWindow::showQuickPanel()
+{
+    if (quickPanelButton_ == nullptr) return;
+
+    auto *panel = new QDialog(this, Qt::Popup);
+    panel->setObjectName(QStringLiteral("moraQuickPanel"));
+    panel->setAttribute(Qt::WA_DeleteOnClose);
+    panel->setWindowFlag(Qt::FramelessWindowHint, true);
+    panel->setFixedWidth(472);
+    panel->setStyleSheet(QStringLiteral(
+        "QDialog#moraQuickPanel { background:#080808; color:#FFFFFF; border:1px solid #FFD400; }"
+        "QLabel { color:#FFFFFF; }"
+        "QLabel#pageHeading { color:#FFFFFF; font-size:22px; font-weight:800; }"
+        "QLabel#eyebrow { color:#FFD400; font-size:10px; font-weight:700; }"
+        "QFrame#blacklinePanel { background:#151515; border:1px solid #3A3A3A; border-radius:13px; }"
+        "QLabel#panelHeading { color:#FFD400; font-weight:700; }"
+        "QLabel#statValue { color:#FFFFFF; }"
+        "QComboBox { background:#151515; color:#FFFFFF; border:1px solid #505050; border-radius:8px; min-height:34px; padding:3px 8px; }"
+        "QComboBox QAbstractItemView { background:#151515; color:#FFFFFF; selection-background-color:#3A3100; }"
+        "QPushButton#secondaryAction { background:#1A1A1A; color:#FFFFFF; border:1px solid #414141; border-radius:9px; padding:7px 10px; }"
+        "QPushButton#secondaryAction:hover { border-color:#FFD400; }"
+        "QPushButton#primaryAction { background:#FFD400; color:#080808; border:0; border-radius:9px; font-weight:800; padding:7px 10px; }"));
+
+    auto *layout = new QVBoxLayout(panel);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(10);
+
+    auto *header = new QHBoxLayout;
+    auto *title = makeHeading(QStringLiteral("MORA QUICK PANEL"), panel);
+    auto *close = makeAction(QStringLiteral("CLOSE"), panel);
+    close->setMinimumWidth(72);
+    close->setMaximumWidth(82);
+    close->setMinimumHeight(38);
+    header->addWidget(title, 1);
+    header->addWidget(close);
+    connect(close, &QPushButton::clicked, panel, [panel] { panel->close(); });
+    layout->addLayout(header);
+    layout->addWidget(makeEyebrow(QStringLiteral("LIVE LOCAL SNAPSHOT · HOST MODE"), panel));
+
+    int launchReady = 0;
+    for (const ApplicationInfo &application : catalog_.applications()) {
+        if (application.launchable || !application.nativeAction.isEmpty()) ++launchReady;
+    }
+    const int totalApplications = static_cast<int>(catalog_.applications().size());
+    QSettings localSettings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+    const int localEvents = static_cast<int>(localSettings.value(QStringLiteral("notifications/history")).toStringList().size());
+
+    auto *factsHost = new QWidget(panel);
+    auto *facts = new QGridLayout(factsHost);
+    facts->setContentsMargins(0, 0, 0, 0);
+    facts->setSpacing(8);
+    const auto addFact = [facts, factsHost](int row, int column, const QString &label, const QString &value) {
+        auto *card = makePanel(label, factsHost);
+        auto *cardLayout = qobject_cast<QVBoxLayout *>(card->layout());
+        if (cardLayout != nullptr) cardLayout->addWidget(makeValue(value, card));
+        facts->addWidget(card, row, column);
+    };
+    addFact(0, 0, QStringLiteral("HOST PLATFORM"),
+        QSysInfo::prettyProductName() + QStringLiteral("\n") + QSysInfo::currentCpuArchitecture());
+    addFact(0, 1, QStringLiteral("ROOT STORAGE"), storageStatusText());
+    addFact(1, 0, QStringLiteral("APPLICATION ROUTES"),
+        QStringLiteral("%1 / %2 have a native launch route").arg(launchReady).arg(totalApplications));
+    addFact(1, 1, QStringLiteral("LOCAL SESSION"),
+        QStringLiteral("Continuum: %1\nJournal: %2 events")
+            .arg(continuumStore_ != nullptr
+                ? QStringLiteral("host store available")
+                : QStringLiteral("not attached"))
+            .arg(localEvents));
+    layout->addWidget(factsHost);
+
+    auto *session = makePanel(QStringLiteral("SESSION"), panel);
+    auto *sessionLayout = qobject_cast<QVBoxLayout *>(session->layout());
+    auto *form = new QFormLayout;
+    auto *workspace = new QComboBox(session);
+    workspace->setObjectName(QStringLiteral("quickWorkspaceSelector"));
+    workspace->addItem(QStringLiteral("DAK · HOME"), QStringLiteral("DAK"));
+    workspace->addItem(QStringLiteral("DEV · WORKBENCH"), QStringLiteral("DEV"));
+    workspace->addItem(QStringLiteral("AUDIO · STUDIO"), QStringLiteral("AUDIO"));
+    workspace->addItem(QStringLiteral("GAMES · ILLIDIA"), QStringLiteral("GAMES"));
+    int workspaceIndex = workspace->findData(activeWorkspace_);
+    if (workspaceIndex < 0 && !activeWorkspace_.isEmpty()) {
+        workspace->addItem(activeWorkspace_ + QStringLiteral(" · SAVED"), activeWorkspace_);
+        workspaceIndex = workspace->count() - 1;
+    }
+    if (workspaceIndex >= 0) workspace->setCurrentIndex(workspaceIndex);
+
+    auto *profile = new QComboBox(session);
+    profile->setObjectName(QStringLiteral("quickProfileSelector"));
+    if (profileSelector_ != nullptr) {
+        for (int index = 0; index < profileSelector_->count(); ++index) {
+            profile->addItem(profileSelector_->itemText(index), profileSelector_->itemData(index));
+        }
+        profile->setCurrentIndex(profileSelector_->currentIndex());
+    }
+    form->addRow(QStringLiteral("Рабочее пространство"), workspace);
+    form->addRow(QStringLiteral("Визуальный профиль"), profile);
+    if (sessionLayout != nullptr) sessionLayout->addLayout(form);
+    layout->addWidget(session);
+
+    connect(workspace, &QComboBox::currentIndexChanged, panel, [this, panel, workspace](int index) {
+        if (index < 0) return;
+        const QString selected = workspace->itemData(index).toString();
+        setWorkspace(selected);
+        panel->close();
+    });
+    connect(profile, &QComboBox::currentIndexChanged, panel, [this, panel, profile](int index) {
+        if (index < 0 || profileSelector_ == nullptr) return;
+        const int sourceIndex = profileSelector_->findData(profile->itemData(index));
+        if (sourceIndex >= 0 && sourceIndex != profileSelector_->currentIndex()) {
+            profileSelector_->setCurrentIndex(sourceIndex);
+        }
+        panel->close();
+    });
+
+    auto *navigation = makePanel(QStringLiteral("GO TO"), panel);
+    auto *navigationGrid = new QGridLayout;
+    navigationGrid->setContentsMargins(0, 0, 0, 0);
+    navigationGrid->setSpacing(8);
+    const QList<QPair<QString, int>> destinations = {
+        {QStringLiteral("SYSTEM"), 4},
+        {QStringLiteral("SETTINGS"), 5},
+        {QStringLiteral("WORKSPACES"), 7},
+        {QStringLiteral("EVENTS"), 8},
+        {QStringLiteral("CONTROL CENTER"), 9}
+    };
+    int destinationIndex = 0;
+    for (const auto &destination : destinations) {
+        auto *button = makeAction(destination.first, navigation, destinationIndex == 4);
+        button->setMinimumHeight(40);
+        connect(button, &QPushButton::clicked, panel, [this, panel, page = destination.second] {
+            panel->close();
+            navigateTo(page);
+        });
+        navigationGrid->addWidget(button, destinationIndex / 2, destinationIndex % 2);
+        ++destinationIndex;
+    }
+    auto *navigationLayout = qobject_cast<QVBoxLayout *>(navigation->layout());
+    if (navigationLayout != nullptr) navigationLayout->addLayout(navigationGrid);
+    layout->addWidget(navigation);
+    layout->addWidget(makeEyebrow(QStringLiteral("LOCAL HOST ADAPTER · NO KERNEL-LEVEL OR HARDWARE WRITES"), panel));
+
+    panel->adjustSize();
+    QPoint anchor = quickPanelButton_->mapToGlobal(
+        QPoint(quickPanelButton_->width(), quickPanelButton_->height() + 8));
+    QScreen *screen = QGuiApplication::screenAt(anchor);
+    if (screen == nullptr) screen = QGuiApplication::primaryScreen();
+    QPoint position(anchor.x() - panel->width(), anchor.y());
+    if (screen != nullptr) {
+        const QRect bounds = screen->availableGeometry().adjusted(8, 8, -8, -8);
+        const int maximumX = qMax(bounds.left(), bounds.right() - panel->width() + 1);
+        position.setX(qBound(bounds.left(), position.x(), maximumX));
+        if (position.y() + panel->height() > bounds.bottom()) {
+            position.setY(qMax(bounds.top(), anchor.y() - panel->height() - 12));
+        }
+        const int maximumY = qMax(bounds.top(), bounds.bottom() - panel->height() + 1);
+        position.setY(qBound(bounds.top(), position.y(), maximumY));
+    }
+    panel->move(position);
+    panel->show();
+}
+
 QWidget *BlacklineShellWindow::buildStorePage()
 {
     auto *page = new QWidget;
@@ -190,8 +388,8 @@ QWidget *BlacklineShellWindow::buildWorkspacesPage()
         box->addWidget(details, 1);
         auto *activate = makeAction(QStringLiteral("АКТИВИРОВАТЬ"), card, true);
         box->addWidget(activate);
-        connect(activate, &QPushButton::clicked, this, [this, id = space.first, profile = space.second] {
-            activateWorkspace(id, profile);
+        connect(activate, &QPushButton::clicked, this, [this, id = space.first] {
+            setWorkspace(id);
         });
         grid->addWidget(card, index / 2, index % 2);
         ++index;

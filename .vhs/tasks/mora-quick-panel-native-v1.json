@@ -1,0 +1,30 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "mora-quick-panel-native-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "native-desktop-engineering",
+  "primary_language": "cpp20",
+  "selected_languages": [
+    "cpp20",
+    "json",
+    "markdown"
+  ],
+  "rationale": "The Quick Panel is an everyday shell surface, so it is implemented in the existing Mora Qt 6/C++20 host desktop. It composes existing workspace/profile, application catalogue, storage, Continuum and local event-journal contracts without inventing a new kernel or telemetry provider.",
+  "status": "implemented-awaiting-native-ci",
+  "deliverables": [
+    "Mora top-bar QUICK PANEL control",
+    "Ctrl+Shift+Space keyboard shortcut",
+    "native popup with workspace and visual-profile selectors",
+    "live host platform, root storage, application-route and local-session facts",
+    "direct navigation to existing System, Settings, Workspaces, Events and Control Center pages",
+    "workspace selection persistence through the existing QSettings key",
+    "shell contract smoke gate requiring the Quick Panel control",
+    "capability-boundary documentation"
+  ],
+  "verification": {
+    "source_review": "completed",
+    "local_build": "not run in the remote GitHub editing session",
+    "native_desktop_smoke": "pending pull request workflow"
+  }
+}

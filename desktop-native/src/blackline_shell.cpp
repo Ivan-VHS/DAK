@@ -194,11 +194,14 @@ void BlacklineShellWindow::buildUi()
         profileSelector_->addItem(QString::fromUtf8(profile->name), QString::fromUtf8(profile->id));
     }
     topbarLayout->addWidget(profileSelector_);
-    notificationButton_ = makeAction(QStringLiteral("◉ 0"), topbar);
-    notificationButton_->setMinimumWidth(104);
-    notificationButton_->setToolTip(QStringLiteral("Открыть центр уведомлений"));
-    connect(notificationButton_, &QPushButton::clicked, this, [this] { navigateTo(8); });
-    topbarLayout->addWidget(notificationButton_);
+    quickPanelButton_ = makeAction(QStringLiteral("QUICK PANEL"), topbar);
+    quickPanelButton_->setProperty("quickPanelRole", true);
+    quickPanelButton_->setMinimumHeight(40);
+    quickPanelButton_->setMaximumWidth(132);
+    quickPanelButton_->setAccessibleName(QStringLiteral("Mora Quick Panel"));
+    quickPanelButton_->setToolTip(QStringLiteral("Открыть быструю системную панель · Ctrl+Shift+Space"));
+    topbarLayout->addWidget(quickPanelButton_);
+    connect(quickPanelButton_, &QPushButton::clicked, this, [this] { showQuickPanel(); });
     clock_ = new QLabel(topbar);
     clock_->setObjectName(QStringLiteral("clockLabel"));
     clock_->setMinimumWidth(250);
@@ -262,6 +265,8 @@ void BlacklineShellWindow::buildUi()
     connect(fullscreen, &QShortcut::activated, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
     });
+    auto *quickPanelShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Space), this);
+    connect(quickPanelShortcut, &QShortcut::activated, this, [this] { showQuickPanel(); });
     auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
     connect(palette, &QShortcut::activated, this, [this] { openCommandPalette(); });
     for (int index = 0; index < 9; ++index) {
@@ -589,7 +594,8 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && profileSelector_ != nullptr
         && commandPaletteShortcut_ != nullptr
         && profileSelector_->count() > 0
-        && findChild<QShortcut *>(QStringLiteral("moraCommandPaletteShortcut")) != nullptr
+        && quickPanelButton_ != nullptr
+        && quickPanelButton_->property("quickPanelRole").toBool()
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr
         && commandEntries_.size() >= 50;

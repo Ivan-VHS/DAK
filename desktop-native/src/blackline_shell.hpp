@@ -22,7 +22,7 @@ class QPlainTextEdit;
 class QStackedWidget;
 class QButtonGroup;
 class QFrame;
-class QProcess;
+class QPushButton;
 class QWidget;
 class QShortcut;
 
@@ -52,7 +52,8 @@ private:
     QWidget *buildWorkspacesPage();
     QWidget *buildNotificationsPage();
     QWidget *buildControlPage();
-    QWidget *buildActivityPage();
+    void showQuickPanel();
+    void setWorkspace(const QString &workspaceId);
     void rebuildApplicationCards();
     void navigateTo(int index);
     void applyProfile(const QString &profileId, bool persist = true);
@@ -85,6 +86,7 @@ private:
     QShortcut *commandPaletteShortcut_ = nullptr;
     QButtonGroup *navigation_ = nullptr;
     QComboBox *profileSelector_ = nullptr;
+    QPushButton *quickPanelButton_ = nullptr;
     QLineEdit *applicationSearch_ = nullptr;
     QComboBox *applicationCategory_ = nullptr;
     QStackedWidget *applicationResults_ = nullptr;
