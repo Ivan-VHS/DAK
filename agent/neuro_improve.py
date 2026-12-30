@@ -262,7 +262,7 @@ def validate_endpoint(endpoint: str) -> str:
     if not isinstance(endpoint, str) or not endpoint or len(endpoint) > 2048:
         raise RuntimeError("local model endpoint must be a non-empty URL of at most 2048 characters")
     parsed = urllib.parse.urlsplit(endpoint)
-    if parsed.scheme != "http" or parsed.hostname not in {"127.0.0.1", "::1"}:
+    if parsed.scheme != "http" or parsed.hostname != "127.0.0.1":
         raise RuntimeError("DAK Neuro Improve accepts numeric loopback HTTP endpoints only")
     if parsed.username or parsed.password or parsed.fragment or parsed.query:
         raise RuntimeError("local model endpoint must not contain credentials, query parameters or fragments")
@@ -329,7 +329,7 @@ def call_model(files: list[dict[str, Any]], *, endpoint: str, model: str, reposi
         method="POST",
     )
     try:
-        opener = urllib.request.build_opener(_NoRedirectHandler())
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirectHandler())
         with opener.open(request, timeout=90) as response:
             body = response.read(MAX_PROVIDER_RESPONSE + 1)
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
