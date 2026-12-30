@@ -1,30 +1,33 @@
 {
-  "schema": "ivan-vhs.glassinecracks-tokens.v1",
-  "version": 1,
+  "schema": "ivan-vhs.glassinecracks-tokens.v2",
+  "version": 2,
   "brand": "Ivan-VHS",
   "product": "Glassinecracks",
+  "product_id": "dak.clock",
   "appearance": "light",
   "surfaces": {
-    "paper": "#F7F7F2",
-    "glass": "#FFFFFF",
-    "raised": "#FCFCF8",
-    "ink": "#141414",
-    "secondary": "#565656",
-    "muted": "#77766F",
-    "border": "#E4E2D9",
+    "canvas": "#F6F5EF",
+    "paper": "#FFFFFF",
+    "glass": "rgba(255,255,255,0.93)",
+    "raised": "#FAF9F5",
+    "ink": "#171715",
+    "secondary": "#59584F",
+    "muted": "#77756B",
+    "border": "#E4E1D5",
     "signal": "#FFE600",
     "signalInk": "#111111",
-    "focus": "#D9B900"
+    "focus": "#D9B900",
+    "alarm": "#A83B2F"
   },
   "materials": {
-    "glassOpacity": 0.92,
+    "glassOpacity": 0.93,
     "borderWidthPx": 1,
     "radiusPx": {
-      "toolbar": 14,
-      "control": 12,
-      "tab": 10
+      "window": 20,
+      "panel": 18,
+      "control": 11
     },
-    "blur": "native-surface-only; never blur page text or browser evidence"
+    "blur": "native chrome and non-content overlays only"
   },
   "geometry": {
     "spacingPx": [
@@ -36,11 +39,11 @@
       32
     ],
     "minimumWindow": {
-      "width": 860,
-      "height": 600
+      "width": 900,
+      "height": 660
     },
-    "targetCanvas": "16:9",
-    "minimumHitTargetPx": 36
+    "minimumHitTargetPx": 40,
+    "clockDisplay": "dominant"
   },
   "motionMs": {
     "micro": [
@@ -50,20 +53,13 @@
     "panel": [
       160,
       240
-    ],
-    "context": [
-      260,
-      380
     ]
   },
   "constraints": [
-    "Use signal yellow for focus, selected state and primary action, not body copy.",
-    "Preserve page colors and site-provided media.",
-    "Browser chrome is native Qt Widgets; embedded web content is rendered by Qt WebEngine.",
-    "Reduced-motion preferences disable nonessential transitions.",
-    "Do not use transparency that compromises address or tab readability."
-  ],
-  "product_id": "dak.browser",
-  "canonical_catalog": "catalogs/duck-applications.v1.json",
-  "canonical_display_name": "Glassinecracks"
+    "Use signal yellow for the primary add-alarm action and keyboard focus.",
+    "Alarm firing and overdue state must have a text label, not color alone.",
+    "Keep the local clock, alarm list and active alarm controls immediately readable.",
+    "No web runtime, browser chrome, network access or site content is part of this application.",
+    "System wake-from-sleep is not implemented until a DAK clock provider is connected."
+  ]
 }
