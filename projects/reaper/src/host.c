@@ -209,7 +209,13 @@ ReaperHostStatus reaper_host_read_bytes(
                                                 : REAPER_HOST_IO_ERROR,
                          errno, "cannot open file for binary reading");
     }
-    if (offset > (uint64_t)LONG_MAX || fseek(stream, (long)offset, SEEK_SET) != 0) {
+#ifdef _WIN32
+    if (offset > (uint64_t)INT64_MAX ||
+        _fseeki64(stream, (__int64)offset, SEEK_SET) != 0) {
+#else
+    if (offset > (uint64_t)INT64_MAX ||
+        fseeko(stream, (off_t)offset, SEEK_SET) != 0) {
+#endif
         const int code = errno;
         (void)fclose(stream);
         return host_fail(error, REAPER_HOST_IO_ERROR, code,
@@ -998,7 +1004,9 @@ windows_spawn_invalid:
         }
         if (received < 0) {
             const int code = errno;
+            int ignored_status;
             (void)kill(child, SIGTERM);
+            while (waitpid(child, &ignored_status, 0) < 0 && errno == EINTR) { }
             return host_fail(error, REAPER_HOST_PROCESS_ERROR, code,
                              "could not read child-exec status");
         }
