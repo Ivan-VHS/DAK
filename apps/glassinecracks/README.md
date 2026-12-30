@@ -1,6 +1,6 @@
 # Glassinecracks
 
-**Glassinecracks** is the light-theme browser application in the Ivan-VHS portfolio. It is designed as a native desktop window with an embedded Qt WebEngine page renderer.
+**Glassinecracks** is the light-theme browser application in the Ivan-VHS portfolio. Its canonical DAK application ID is `dak.browser`; `mora-browser` and `web-browser` are aliases, not separate apps. It is designed as a native desktop window with an embedded Qt WebEngine page renderer.
 
 ## Current implementation
 
