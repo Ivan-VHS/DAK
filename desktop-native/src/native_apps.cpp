@@ -111,6 +111,37 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showLocalCollection(appId, appName, parent);
     } else if (action == QStringLiteral("calculator")) {
         showCalculator(parent);
+    } else if (action == QStringLiteral("browser")) {
+#ifdef Q_OS_WIN
+        const QString browserPath = QDir(repositoryRoot).filePath(QStringLiteral("release/bin/dak-browser.exe"));
+#else
+        const QString browserPath = QDir(repositoryRoot).filePath(QStringLiteral("release/bin/dak-browser"));
+#endif
+        const QFileInfo browserInfo(browserPath);
+        const QString canonicalRoot = QFileInfo(repositoryRoot).canonicalFilePath();
+        const QString canonicalBrowser = browserInfo.canonicalFilePath();
+        const QString relativeBrowser = canonicalRoot.isEmpty() || canonicalBrowser.isEmpty()
+            ? QString()
+            : QDir::fromNativeSeparators(QDir(canonicalRoot).relativeFilePath(canonicalBrowser));
+        const bool insideRoot = !relativeBrowser.isEmpty()
+            && relativeBrowser != QStringLiteral("..")
+            && !relativeBrowser.startsWith(QStringLiteral("../"))
+            && !QDir::isAbsolutePath(relativeBrowser);
+#ifdef Q_OS_WIN
+        const bool executableReady = browserInfo.isFile();
+#else
+        const bool executableReady = browserInfo.isFile() && browserInfo.isExecutable();
+#endif
+        if (!executableReady || browserInfo.isSymLink() || !insideRoot) {
+            QMessageBox::warning(parent, appName,
+                QStringLiteral("DAK Browser ещё не собран или находится вне каталога DAK. "
+                               "Соберите цель dak-browser с Qt WebEngine."));
+            return;
+        }
+        if (!QProcess::startDetached(canonicalBrowser, {}, canonicalRoot)) {
+            QMessageBox::critical(parent, appName,
+                QStringLiteral("Не удалось запустить DAK Browser. Проверьте Qt WebEngine и системные библиотеки."));
+        }
     } else if (action == QStringLiteral("clock")) {
         auto *dialog = makeDialog(QStringLiteral("DAK Clock"), parent);
         auto *layout = new QVBoxLayout(dialog);
