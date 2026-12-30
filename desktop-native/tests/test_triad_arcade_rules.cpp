@@ -70,6 +70,8 @@ int main()
                 "all three systems can be cleared in one shared gate");
     ok &= check(run.lives == 3 && run.score > 100,
                 "clean combined play retains shared health and awards shared score");
+    ok &= check(run.shieldTicks == 180 && run.nitroCharge == 30,
+                "perfect triad gates grant an orbital shield and clean road gates charge nitro");
     ok &= check(stateValid(run), "gate resolution preserves state invariants");
 
     State boss = newGame();
@@ -92,6 +94,32 @@ int main()
     hit = advance(hit, false);
     ok &= check(hit.lives == 2 && hit.lastHitMask != 0U,
                 "a missed combined gate costs one shared life, not one per failed layer");
+
+    State nitro = newGame();
+    nitro.tick = 119;
+    nitro.gateTick = 119;
+    nitro.lane = 2;
+    nitro.orbitCleared = true;
+    nitro.nitroCharge = 70;
+    nitro.driftTicks = 18;
+    nitro = advance(nitro, false);
+    ok &= check(nitro.nitroCharge == 0 && nitro.nitroTicks == 90,
+                "a full clean-pass nitro meter automatically starts a bounded boost");
+
+    State acceleration = newGame();
+    acceleration.tick = 299;
+    acceleration.gateTick = static_cast<std::uint16_t>(acceleration.tick % 120U);
+    acceleration = advance(acceleration, false);
+    ok &= check(acceleration.speed == 9,
+                "the endless racer accelerates automatically every five seconds");
+
+    State shield = newGame();
+    shield.tick = 120;
+    shield.gateTick = 0;
+    shield.shieldTicks = 180;
+    for (int tick = 0; tick < 120; ++tick) shield = advance(shield, false);
+    ok &= check(shield.lives == 3 && shield.shieldTicks == 0 && shield.lastHitMask != 0U,
+                "a shared orbital shield absorbs one failed combined checkpoint");
 
     State first = newGame();
     State second = newGame();
