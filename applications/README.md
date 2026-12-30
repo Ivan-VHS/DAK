@@ -119,6 +119,10 @@ Allowed transitions are explicit:
 
 A stopped application cannot be reopened by an implicit state transition. A package manager or supervisor must create a new lifecycle instance.
 
+## Illidia native arcade
+
+Illidia includes the built-in **TRI//SHIFT** one-button survival arcade. The canonical game rules are authored in `applications/illidia/games/triad_shift.rpr`; DAK's Qt 6 desktop provides the local native presentation and fixed-tick input host. Its three equal 18-second acts (Orbit, Overdrive, Circus) share one run and one score/lives/combo state. Launch is an explicit built-in Gaming Center route, not a manifest-provided process command. Native rules tests live under `desktop-native/tests/test_triad_arcade_rules.cpp`; Reaper source conformance lives in `tests/triad_shift_game.rpr`.
+
 ## Implementation boundary
 
 The canonical catalog and Reaper policy surface are now aligned. They do not yet contain 50 native application frontends or domain services. The next implementation slices must add independently testable services for local persistence, VFS access, notifications, media, scheduler, package management, pairing, and process launch—then connect each frontend through the contracts above.
