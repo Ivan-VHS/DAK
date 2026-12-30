@@ -8,11 +8,11 @@ export craft app_catalog() {
         ["dak.settings", "Settings", "system-settings", ["system.settings.read", "system.settings.write"], ["read", "update"], "user-settings"],
         ["dak.files", "Files", "file-management", ["files.read.user", "files.write.user", "volumes.enumerate"], ["read", "create", "update", "delete", "export"], "selected-files"],
         ["dak.calendar", "Calendar", "calendar", ["calendar.read", "calendar.write", "notifications.schedule"], ["read", "create", "update", "delete", "export"], "local-calendar"],
-        ["dak.clock", "Clock", "clock", ["clock.read", "alarms.manage", "notifications.schedule"], ["read", "create", "update", "delete"], "local-clock"],
+        ["dak.clock", "Glassinecracks", "clock", ["clock.read", "alarms.manage", "notifications.schedule"], ["read", "create", "update", "delete"], "local-clock"],
         ["dak.notes", "Notes", "notes", ["notes.read", "notes.write"], ["read", "create", "update", "delete", "export"], "local-notes"],
         ["dak.tasks", "Tasks and Reminders", "tasks", ["tasks.read", "tasks.write", "notifications.schedule"], ["read", "create", "update", "delete"], "local-tasks"],
         ["dak.calculator", "Calculator", "calculator", ["calculator.use"], ["calculate"], "local-compute"],
-        ["dak.browser", "Glassinecracks", "browser", ["network.access", "sites.permissions.request", "files.download.selected"], ["read", "navigate", "bookmark", "close", "download", "update"], "network-opt-in"],
+        ["dak.browser", "Web Browser", "browser", ["network.access", "sites.permissions.request", "files.download.selected"], ["read", "navigate", "bookmark", "close", "download", "update"], "network-opt-in"],
         ["dak.mail", "Mail", "mail", ["network.access", "mail.accounts.manage", "files.attach.selected", "notifications.publish", "secrets.use.mail"], ["read", "create", "update", "delete", "send"], "mail-account"],
         ["dak.contacts", "Contacts", "contacts", ["contacts.read", "contacts.write"], ["read", "create", "update", "delete", "export"], "local-contacts"],
         ["dak.gallery", "Gallery", "gallery", ["files.read.user", "files.write.selected", "media.decode"], ["read", "create", "update", "delete", "export"], "selected-media"],
@@ -103,6 +103,7 @@ export craft resolve_app_id(app_id) {
     when app_id == "files" { yield "dak.files" }
     when app_id == "calendar" { yield "dak.calendar" }
     when app_id == "clock" { yield "dak.clock" }
+    when app_id == "glassinecracks" { yield "dak.clock" }
     when app_id == "notes" { yield "dak.notes" }
     when app_id == "tasks" { yield "dak.tasks" }
     when app_id == "calculator" { yield "dak.calculator" }
