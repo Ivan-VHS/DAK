@@ -61,3 +61,15 @@ python -m compileall -q dak
 ~~~
 
 The CI workflow `.github/workflows/illidia.yml` runs the PE/ELF header, library, digest-approval and process-boundary tests on Linux and Windows hosts. Mock process tests verify argv handling and `shell=False`; they do not launch commercial games or certify Proton/Wine compatibility.
+## Stage Omega / IGG1 alpha
+
+The Reaper policy contract is `DAK/compat/illidia_translation_fabric.rpr`; the Potreby example pact is `apps/potreby/illidia-compatibility-pact.rpr`. The host-side encoder/verifier is `python/dak/illidia_fabric.py`, exposed through `dak illidia compile-graph` and `dak illidia inspect-graph`.
+
+The first slice implements:
+- a fixed-width IGG1 header, typed node and edge tables, bounded UTF-8 string table and embedded RPR sidecar;
+- BLAKE3-256 integrity verification (provided by the optional `illidia-fabric` extra);
+- bounded node/edge checks, reference validation, unique IDs/edges and DAG cycle detection;
+- PE/ELF header-derived root nodes plus explicit unresolved sysroot/provider, mandatory sandbox and RPR gates;
+- deterministic output with atomic file replacement and read-only inspection.
+
+The slice does **not** implement full import/export analysis, full intent extraction, BLAKE3 signing, Ed25519 trust, RPR execution, session materialization, provider loading, namespace isolation, cgroup/eBPF enforcement, runtime probes, adaptive dispatch or Mora IPC. An IGG file is a verified description, not an authorization token or executable launch plan. It never changes the existing launch path.
