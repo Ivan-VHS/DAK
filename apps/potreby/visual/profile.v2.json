@@ -1,0 +1,124 @@
+{
+  "schema": "potreby.visual-profile.v2",
+  "logical_canvas": {
+    "width": 480,
+    "height": 270,
+    "aspect_ratio": "16:9"
+  },
+  "pixel_art": {
+    "integer_scale": 3,
+    "filter": "nearest-neighbor",
+    "pixel_snap": true,
+    "do_not_invent_detail_by_upscaling": true
+  },
+  "display": {
+    "canonical_capture": {
+      "width_px": 7680,
+      "height_px": 4320,
+      "aspect_ratio": "16:9"
+    },
+    "reference_display": {
+      "width_px": 1920,
+      "height_px": 1080,
+      "aspect_ratio": "16:9"
+    },
+    "maximum_display_surface_px": {
+      "width": 7680,
+      "height": 4320
+    },
+    "arena_stage_aspect_ratio": "16:9",
+    "adaptive_mobile_layout": true,
+    "device_pixel_ratio": "native browser and OS scaling"
+  },
+  "fighter": {
+    "palette_colors": 24,
+    "atlas_padding_px": 3,
+    "outline_width_px": 1,
+    "pivot": "root-center",
+    "hit_reaction_archetypes": 5,
+    "shape_modules": 5,
+    "material_ramp_stops": 4
+  },
+  "arena": {
+    "background_saturation_permille": 380,
+    "main_light_sources": 1,
+    "fog_between_layers_only": true,
+    "fog_between_fighters": false,
+    "consistent_exposure": true,
+    "contact_shadows": true,
+    "contrast_reviewed": true
+  },
+  "animation": {
+    "logic_fps": 60,
+    "hitstun_distinct_from_blockstun": true,
+    "anticipation": true,
+    "follow_through": true,
+    "explicit_mirroring_policy": true
+  },
+  "vfx": {
+    "max_fighter_occlusion_frames": 3,
+    "damage_scaled_hitstop": true,
+    "bounded_screen_shake": true,
+    "reduced_flash_option": true,
+    "separate_super_flash_layer": true,
+    "no_text_bloom": true,
+    "no_neon_bloom": true,
+    "material_color_mapping": true
+  },
+  "hud": {
+    "safe_margin_px": 24,
+    "canonical_white": "#F5F4EF",
+    "aspect_ratios": [
+      "16:9",
+      "16:10",
+      "21:9"
+    ],
+    "minimal_hud": true,
+    "consistent_status_codes": true,
+    "font_glyph_coverage": true,
+    "minimum_functional_text_css_px": 12,
+    "minimum_control_height_css_px": 44
+  },
+  "rendering": {
+    "filter": "nearest-neighbor",
+    "pixel_snap": true,
+    "selective_outline": true,
+    "vector_first_ui": true,
+    "no_false_detail_upscaling": true
+  },
+  "accessibility": {
+    "reduced_flash": true,
+    "reduced_screen_shake": true,
+    "reduced_motion": true,
+    "visible_keyboard_focus": true
+  },
+  "qa": {
+    "capture_sizes": [
+      [
+        1920,
+        1080
+      ],
+      [
+        3840,
+        2160
+      ],
+      [
+        7680,
+        4320
+      ]
+    ],
+    "debug_overlay_layers": [
+      "Pushbox",
+      "Hurtbox",
+      "Hitbox",
+      "Pivot",
+      "Frame#"
+    ],
+    "golden_frames": true,
+    "visual_diff": true,
+    "distance_readability_review": true,
+    "export_guide": true,
+    "exception_register": true,
+    "compact_reflow": true
+  }
+}

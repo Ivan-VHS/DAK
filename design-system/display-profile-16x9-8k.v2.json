@@ -1,0 +1,121 @@
+{
+  "schema": "ivhs.display-profile.v2",
+  "profile": "16:9 8K Ultra HD",
+  "canonical_canvas": {
+    "width_px": 7680,
+    "height_px": 4320,
+    "aspect_ratio": "16:9",
+    "orientation": "landscape"
+  },
+  "reference_canvases": [
+    {
+      "width_px": 7680,
+      "height_px": 4320,
+      "purpose": "8K visual regression and master capture"
+    },
+    {
+      "width_px": 3840,
+      "height_px": 2160,
+      "purpose": "4K desktop and integration review"
+    },
+    {
+      "width_px": 1920,
+      "height_px": 1080,
+      "purpose": "baseline desktop acceptance"
+    }
+  ],
+  "desktop_window": {
+    "preferred_aspect_ratio": "16:9",
+    "reference_size_px": {
+      "width": 3840,
+      "height": 2160
+    },
+    "maximum_surface_px": {
+      "width": 7680,
+      "height": 4320
+    },
+    "screen_coverage": 0.94,
+    "centered_on_available_work_area": true,
+    "respect_taskbar_and_safe_areas": true,
+    "resizable": true,
+    "aspect_ratio_policy": "16:9 when the available work area permits; reflow before clipping on compact or short screens"
+  },
+  "scaling": {
+    "windows_dpi_awareness": "per-monitor-v2",
+    "use_system_dpi_scale": true,
+    "force_fixed_1x_scaling": false,
+    "runtime_coordinate_space": "logical-pixels",
+    "device_pixel_ratio": "native per-monitor DPI; follow operating-system scaling",
+    "typography": "fluid and readable at 100%, 150% and 200% text zoom",
+    "layout": "resolution-independent vector-first geometry with bounded content measures",
+    "asset_export_scales": [
+      1,
+      2,
+      3,
+      4,
+      8
+    ],
+    "vector_first": true,
+    "no_false_detail_upscaling": true
+  },
+  "responsive_fallbacks": [
+    {
+      "min_width_px": 3840,
+      "layout": "wide-8k",
+      "columns": 12,
+      "aspect_ratio": "16:9",
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 2560,
+      "layout": "wide-4k",
+      "columns": 12,
+      "aspect_ratio": "16:9",
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 1600,
+      "layout": "wide-desktop",
+      "columns": 12,
+      "aspect_ratio": "16:9",
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 1024,
+      "layout": "compact-desktop",
+      "columns": 12,
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 768,
+      "layout": "tablet",
+      "columns": 8,
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 480,
+      "layout": "large-mobile",
+      "columns": 4,
+      "allow_reflow": true
+    },
+    {
+      "min_width_px": 0,
+      "layout": "stacked",
+      "columns": 4,
+      "allow_reflow": true
+    }
+  ],
+  "implementation_rules": [
+    "Use 7680x4320 as the canonical 8K visual-regression canvas; retain 3840x2160 and 1920x1080 acceptance captures.",
+    "Keep runtime coordinates in logical pixels and honor the operating system per-monitor DPI scale.",
+    "Never force fixed 1x scaling or assume physical pixels equal logical pixels.",
+    "Use vector source assets or native high-resolution masters; do not invent detail by enlarging low-resolution bitmaps.",
+    "Prefer 16:9 for desktop application windows while allowing adaptive reflow when content or available work area would otherwise clip.",
+    "Keep document and reading surfaces vertically scrollable; do not crop long content to force a 16:9 page.",
+    "Maintain functional text at 14 CSS px or larger where practical, controls at 44 CSS px or larger, and visible keyboard focus.",
+    "Support 100%, 150% and 200% text zoom, long labels, Cyrillic and Latin glyphs, and narrow viewports.",
+    "Use semantic status colors with restrained saturation; avoid neon glow, bloom and animated light effects.",
+    "Keep each interactive panel independently scrollable when the desktop canvas height is constrained.",
+    "Verify 8K, 4K and 1080p layouts plus compact reflow and reduced-motion behavior before marking a visual surface complete."
+  ]
+}
