@@ -151,16 +151,13 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-mora-pulse STATIC
-    src/mora_pulse.cpp
-    src/mora_pulse.hpp
-)
-target_link_libraries(dak-mora-pulse PUBLIC Qt6::Widgets)
-target_include_directories(dak-mora-pulse PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+add_library(dak-workspace-manager STATIC src/workspace_manager.cpp src/workspace_manager.hpp)
+target_link_libraries(dak-workspace-manager PUBLIC Qt6::Core)
+target_include_directories(dak-workspace-manager PUBLIC src)
 if(MSVC)
-    target_compile_options(dak-mora-pulse PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(dak-workspace-manager PRIVATE /W4 /permissive- /EHsc)
 else()
-    target_compile_options(dak-mora-pulse PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-workspace-manager PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 add_executable(dak-desktop WIN32 MACOSX_BUNDLE
@@ -189,7 +186,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-mora-pulse Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-workspace-manager Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -238,9 +235,9 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-workspace-capsule-tests tests/test_workspace_capsule.cpp)
-    target_link_libraries(dak-workspace-capsule-tests PRIVATE dak-desktop-core Qt6::Core)
-    add_test(NAME native-workspace-capsule COMMAND dak-workspace-capsule-tests)
+    add_executable(dak-workspace-manager-tests tests/test_workspace_manager.cpp)
+    target_link_libraries(dak-workspace-manager-tests PRIVATE dak-workspace-manager Qt6::Core)
+    add_test(NAME native-mora-workspace-manager COMMAND dak-workspace-manager-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)

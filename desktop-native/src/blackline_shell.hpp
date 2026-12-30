@@ -2,7 +2,7 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
-#include "mora_pulse.hpp"
+#include "workspace_manager.hpp"
 
 #include <dak/continuum_state.h>
 #include <QHash>
@@ -22,7 +22,7 @@ class QPlainTextEdit;
 class QStackedWidget;
 class QButtonGroup;
 class QFrame;
-class QPushButton;
+class QGridLayout;
 class QWidget;
 class QShortcut;
 
@@ -51,6 +51,12 @@ private:
     QWidget *buildStorePage();
     QWidget *buildWorkspacesPage();
     QWidget *buildNotificationsPage();
+    void refreshWorkspacesPage();
+    void activateWorkspace(const QString &workspaceId);
+    void createWorkspace();
+    void editWorkspace(const QString &workspaceId);
+    void removeWorkspace(const QString &workspaceId);
+    void cycleWorkspace(int direction);
     QWidget *buildControlPage();
     void showQuickPanel();
     void setWorkspace(const QString &workspaceId);
@@ -76,6 +82,8 @@ private:
     ApplicationLauncher launcher_;
     QVector<CommandPaletteEntry> commandEntries_;
     dak_global_state_store *continuumStore_ = nullptr;
+    MoraWorkspaceStore workspaceStore_;
+    QString workspaceStoreWarning_;
     QString activeProfileId_ = QStringLiteral("mora-home");
     QString activeWorkspace_ = QStringLiteral("DAK");
     QWidget *root_ = nullptr;
@@ -91,7 +99,9 @@ private:
     QComboBox *applicationCategory_ = nullptr;
     QStackedWidget *applicationResults_ = nullptr;
     QListWidget *notificationList_ = nullptr;
-    QListWidget *activityList_ = nullptr;
+    QGridLayout *workspaceGrid_ = nullptr;
+    QLabel *workspaceSummary_ = nullptr;
+    QLabel *workspaceStoreNotice_ = nullptr;
     QPlainTextEdit *terminalOutput_ = nullptr;
     QLineEdit *terminalInput_ = nullptr;
     QLabel *clock_ = nullptr;
