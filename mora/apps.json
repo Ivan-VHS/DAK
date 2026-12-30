@@ -30,6 +30,20 @@
       "execution_surface": "mora-panel"
     },
     {
+      "id": "media-studio",
+      "name": "DAK Media Studio",
+      "category": "multimedia",
+      "panel": "mora/app.js#media-studio",
+      "maturity": "browser_local_media_timeline_v1",
+      "data_policy": "user_selected_local_files_and_local_project_metadata",
+      "native_process_launch": "not-implemented",
+      "required_capabilities": [
+        "local-file-picker",
+        "browser-media-preview"
+      ],
+      "runtime_boundary": "timeline_and_export_plan_only; media_encoding_requires_approved_host_adapter"
+    },
+    {
       "id": "kabon",
       "name": "Ka-bon",
       "category": "finance",

@@ -1,0 +1,148 @@
+{
+  "schema": "dak.media-capability-catalog.v1",
+  "version": 1,
+  "status_legend": {
+    "browser_implemented": "Implemented in the Mora local browser panel; no native or kernel guarantee.",
+    "contract_only": "Data model or export-plan representation exists; execution requires a host adapter.",
+    "owner_workbench": "Owned by another repository; it remains the source of truth and is not copied into DAK's audio engine.",
+    "not_implemented": "Not implemented by this vertical slice.",
+    "native_contract_implemented": "Host-testable C11 contract and validation tests exist; this does not provide a codec, driver or kernel execution path."
+  },
+  "capabilities": [
+    {
+      "id": "native_project_contract",
+      "description": "Bounded C11 project/track/clip validation, rational frame clock and export profile gate; no codec execution",
+      "status": "native_contract_implemented"
+    },
+    [
+      "local_import",
+      "video/audio/image import through explicit file picker",
+      "browser_implemented"
+    ],
+    [
+      "local_preview",
+      "image, HTML video and audio preview, browser-codec dependent",
+      "browser_implemented"
+    ],
+    [
+      "media_library",
+      "local metadata list, search and selection",
+      "browser_implemented"
+    ],
+    [
+      "timeline",
+      "video/audio/overlay tracks and clip placement",
+      "browser_implemented"
+    ],
+    [
+      "clip_editing",
+      "split, delete, trim-by-source-in, move not yet in UI",
+      "browser_implemented"
+    ],
+    [
+      "markers",
+      "timeline markers and playhead",
+      "browser_implemented"
+    ],
+    [
+      "project_io",
+      "versioned JSON project save/open/export; source media remains external",
+      "browser_implemented"
+    ],
+    [
+      "history",
+      "bounded undo/redo snapshots for edits",
+      "browser_implemented"
+    ],
+    [
+      "clip_transform",
+      "scale, rotation and opacity preview/metadata",
+      "browser_implemented"
+    ],
+    [
+      "clip_speed",
+      "speed parameter 0.25x–4x in inspector; rendered retiming not provided",
+      "contract_only"
+    ],
+    [
+      "transitions",
+      "cut/fade/dissolve/wipe descriptors; compositor execution not implemented",
+      "contract_only"
+    ],
+    [
+      "render_export",
+      "codec/container/dimensions/fps/bitrate export plan",
+      "contract_only"
+    ],
+    [
+      "ffmpeg_encoding",
+      "real encode/mux/stream output",
+      "not_implemented"
+    ],
+    [
+      "proxy_cache",
+      "proxy generation and disk cache manager",
+      "not_implemented"
+    ],
+    [
+      "gpu_effects",
+      "stabilization, denoise, chroma key, roto, tracking and GPU effects",
+      "not_implemented"
+    ],
+    [
+      "color_suite",
+      "LUT/curves/vectorscope/histogram/10-bit/HDR grading",
+      "not_implemented"
+    ],
+    [
+      "photo_editor",
+      "RAW develop, layers, retouch, masking, clone/heal and object removal",
+      "not_implemented"
+    ],
+    [
+      "photo_gallery",
+      "EXIF/RAW metadata, face/object indexing, albums and duplicate detection",
+      "not_implemented"
+    ],
+    [
+      "audio_workstation",
+      "CrateGraph, sampler, synthesis, multitrack DSP, routing and offline audio render",
+      "owner_workbench"
+    ],
+    [
+      "audio_playback",
+      "file playback and sample audition via VentuSample's playback/host profiles",
+      "owner_workbench"
+    ],
+    [
+      "video_planning",
+      "prompt/storyboard/shot/chunk/continuity/NLE delivery plans",
+      "owner_workbench"
+    ],
+    [
+      "automation",
+      "Reaper scripts, bounded orchestration and compile-time validation",
+      "owner_workbench"
+    ],
+    [
+      "hardware_profiles",
+      "processor topology and bounded host benchmarks",
+      "owner_workbench"
+    ],
+    [
+      "device_evidence",
+      "read-only device/driver/GPU metadata and candidate profiles",
+      "owner_workbench"
+    ],
+    [
+      "math_timebase",
+      "rational frame/time conversions in Media Studio; external proof/evidence remains optional",
+      "browser_implemented"
+    ],
+    [
+      "ci_release",
+      "tests, merge gate and release policy",
+      "owner_workbench"
+    ]
+  ]
+}

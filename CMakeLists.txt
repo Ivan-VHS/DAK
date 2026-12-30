@@ -882,6 +882,27 @@ add_subdirectory(native/language_contract)
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
 
+# Bounded C11 media-project, timeline and delivery-profile contract.
+add_subdirectory(native/media_studio)
+
+# Native, host-testable desktop services and software rendering fallback.
+add_subdirectory(native/desktop)
+
+# Bounded VFS core backed by caller-owned memory until persistent drivers are qualified.
+add_subdirectory(native/storage)
+
+# Device discovery contracts with injected PCI configuration-space providers.
+add_subdirectory(native/drivers)
+
+# Bounded static ELF64 program validation/loading boundary.
+add_subdirectory(native/process)
+
+# Bounded user-space service IPC endpoint broker.
+add_subdirectory(native/ipc)
+
+# Versioned Duck layer/language ownership contract and host conformance tests.
+add_subdirectory(native/platform/language_stack)
+
 # Shared native installer core and add-only second-OS installer.
 add_subdirectory(native/installer)
 
