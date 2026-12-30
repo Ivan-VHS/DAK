@@ -1932,6 +1932,8 @@ if(DAK_BUILD_NATIVE_MORA)
                     tests/test_mora_app_surfaces.cpp
                     mora/native/app_surfaces.cpp
                     mora/native/app_surfaces.h
+                    mora/native/reaper_policy.cpp
+                    mora/native/reaper_policy.h
                 )
                 target_include_directories(dak_mora_app_surfaces_tests PRIVATE
                     "${CMAKE_CURRENT_SOURCE_DIR}/mora/native"
