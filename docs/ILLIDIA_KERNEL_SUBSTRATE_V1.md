@@ -15,7 +15,7 @@ Illidia remains an unprivileged host-side launcher. It must not obtain raw kerne
 | GameIPC | DAK IPC core | Bounded shared rings and object/handle transfer |
 | GPU submission | DAK device/I/O fabric | Not implemented; driver and API translation remain user-space |
 | GameWeave | Illidia user space | Builds dry-run graphs and explains provider selection |
-| CPU/Windows/graphics bridges | DuckBridge + upstream providers | Wine/Proton, Box64/FEX/QEMU, Vulkan, DXVK, VKD3D-Proton |
+| CPU/Windows/graphics bridges | DuckBridge + upstream providers | Wine/Proton, Box64/QEMU (current detection), Vulkan, DXVK, VKD3D-Proton; FEX is a future adapter |
 
 ## DABI-GAME-SYNC/1
 
