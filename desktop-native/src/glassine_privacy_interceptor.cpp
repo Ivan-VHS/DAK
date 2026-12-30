@@ -10,8 +10,8 @@ bool sameSiteBoundary(const QString &left, const QString &right)
     if (left.isEmpty() || right.isEmpty())
         return false;
     return left == right
-        || left.endsWith(QLatin1Char('.') + right)
-        || right.endsWith(QLatin1Char('.') + left);
+        || left.endsWith(QStringLiteral(".") + right)
+        || right.endsWith(QStringLiteral(".") + left);
 }
 
 bool knownTracker(const QUrl &url)
