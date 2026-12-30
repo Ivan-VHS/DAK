@@ -187,6 +187,9 @@ int initialise_wine_prefix(const PrefixInfo& prefix) {
 
 int run_windows_program(const RunOptions& options, const PeImageInfo& image) {
 #if defined(__unix__) || defined(__APPLE__)
+    if (image.is_dll) {
+        throw std::invalid_argument("a DLL must be launched through run_windows_dll with an explicit export");
+    }
     if (!command_available("wine")) {
         throw std::runtime_error("Wine was not found. Install Wine or configure a Proton-backed runtime before launching Windows applications.");
     }
