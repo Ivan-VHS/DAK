@@ -23,7 +23,8 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/resource-governor.o \
 	$(BUILD_DIR)/netstack.o $(BUILD_DIR)/netstack-ipv6.o $(BUILD_DIR)/udp-sockets.o \
 	$(BUILD_DIR)/firewall.o $(BUILD_DIR)/firewall-control.o \
-	$(BUILD_DIR)/firewall-system.o $(BUILD_DIR)/capability-ledger.o
+	$(BUILD_DIR)/firewall-system.o $(BUILD_DIR)/capability-ledger.o \
+	$(BUILD_DIR)/bav-kernel-broker.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
@@ -64,6 +65,9 @@ $(BUILD_DIR)/firewall-system.o: ../../kernel/net/firewall_system.c ../../kernel/
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/capability-ledger.o: ../../kernel/security/capability_ledger.c ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/bav-kernel-broker.o: ../../kernel/security/bav_kernel_broker.c ../../kernel/security/bav_kernel_broker.h ../../kernel/net/firewall_control.h ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/memory.o: src/memory.c include/runtime_memory.h | $(BUILD_DIR)
