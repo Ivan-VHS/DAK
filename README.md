@@ -52,6 +52,10 @@ DAK is the operating-system project and its canonical integration repository. It
 
 The design is a **modular monolith with strict trust zones**: one product and one release direction, without collapsing kernel, services, applications or host tools into one privilege domain.
 
+## BAV — one unified security product
+
+BAV (Beelzebub AntiVirus) is DAK's single security product for endpoint scanning, firewall policy, native security events, repository assurance and specialist application guardrails. Its user-space scanner remains separate from the kernel: the Stage 1 freestanding kernel now links and initializes the bounded IPv4 firewall policy core and initializes the native C11 event/risk engine, while live NIC packet filtering, TCP/IPv6, file-open/execute interception, an authenticated BAV-to-kernel broker and signed `.bav` bundle activation remain incomplete. BAV preserves distinct evidence and privilege boundaries rather than presenting unconnected policies as active protection. See [BAV release status](docs/BAV_UNIFIED_RELEASE.md), [kernel integration](docs/BAV_KERNEL_INTEGRATION_V1.md) and [component registry](security/bav/components.v1.json).
+
 The eleven peer repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
 
 Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby, DIND, Noi, Builder-UPT and Kungen.
