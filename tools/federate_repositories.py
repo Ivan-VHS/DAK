@@ -43,9 +43,9 @@ EXPECTED = {
     "sam": ("Ivan-VHS/SAM", "Apache-2.0", "sha256", "SAM", "LICENSE"),
     "potreby": ("Ivan-VHS/Potreby", "Apache-2.0", "sha256", "Potreby", "LICENSE"),
     "dind": ("Ivan-VHS/DIND", "Apache-2.0", "sha256", "DIND", "LICENSE.rpr"),
-    "kungen": ("Ivan-VHS/Kungen", "Apache-2.0", "sha256", "Kungen", "LICENSE"),
     "noi": ("Ivan-VHS/Noi", "MIT", "sha256", "Noi", "LICENSE"),
     "builder-upt": ("Ivan-VHS/Builder-UPT", "MIT", "sha256", "Builder-UPT", "LICENSE"),
+    "kungen": ("Ivan-VHS/Kungen", "Apache-2.0", "sha256", "Kungen", "LICENSE"),
 }
 
 

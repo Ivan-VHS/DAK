@@ -40,7 +40,7 @@ Current Reaper-owned decisions:
 - Explicitly confirmed workbench launch requests.
 - The selected-folder browsing action and destructive-action confirmation policy.
 
-The Qt host still owns rendering and the OS adapter. The workbench launcher independently verifies that the executable resolves under a trusted DAK checkout and starts it with `QProcess`; Reaper approval does not bypass that path check.
+The Qt host still owns rendering and the OS adapter. The workbench launcher independently verifies that the executable resolves under a trusted DAK checkout and starts it with `QProcess`; Reaper approval does not bypass that path check. The root marker is the pair `federation/repositories.v4.json` and `mora/system-modules.v1.json`. The currently allowlisted native launchers are Reaper, Pytyliki, OPlague, VentuSample, Noi and Builder-UPT; other project panels remain read-only until their own reviewed adapters exist.
 
 Presentation-only navigation and local panels remain available when the policy runtime is unavailable. External process launch and policy-gated filesystem actions remain disabled. This is a transitional bridge to a future native Reaper runtime/ABI, not a claim that Reaper currently emits the Qt binary.
 
@@ -51,8 +51,9 @@ Requirements:
 - CMake 3.16+
 - C++17 compiler
 - Qt 6.4+ Widgets
-- Python 3.10+ at runtime for the current Reaper reference policy runtime
-- The `projects/reaper` source package (submodule/check-out)
+- Python 3.10+ at runtime for the current Reaper reference policy runtime; Builder-UPT's launcher requires Python 3.11+ and Tk, while Noi requires an installed `noi` entry point plus FFplay/FFmpeg
+- The `source-portfolio/Reaper` source package (materialized source snapshot)
+- The pinned peer source portfolio under `source-portfolio/` when the materialization workflow has completed
 
 From the DAK repository root:
 
@@ -63,7 +64,7 @@ ctest --test-dir build --output-on-failure
 cmake --install build --prefix staging
 ```
 
-The install tree contains the Qt executable, Mora theme/catalogue, Reaper policy modules, and the Reaper package when its source directory is present.
+The install tree contains the Qt executable, Mora theme/catalogue, Reaper policy modules, the pinned federation registry, and all 11 peer source snapshots under `share/duck/source-portfolio/`. The complete source archive is installed for browse/build workbench access; third-party runtime dependencies are not silently installed.
 
 Before running the installer, stage the Qt runtime alongside the CMake install tree. The GitHub Actions workflow performs these steps automatically.
 

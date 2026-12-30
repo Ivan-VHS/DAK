@@ -1,6 +1,6 @@
 # Source federation registry and materialization contract
 
-The v4 registry records eight pinned upstream repositories and their intended locations. At the reviewed main baseline, the Git tree contained no tracked files under source-portfolio/. The registry is therefore a source-pin and provenance contract, not proof that all eight snapshots are present in the checkout. Run the validator and status command before relying on any materialization claim. The intended layout after a successful sync is:
+All eleven peer repositories are materialized as ordinary files directly inside the DAK Git tree, under a dedicated root directory:
 
 ~~~text
 source-portfolio/
@@ -12,9 +12,9 @@ source-portfolio/
   SAM/
   Potreby/
   DIND/
-  Kungen/
   Noi/
   Builder-UPT/
+  Kungen/
 ~~~
 
 When materialized successfully, this is a file-level source import, not a Git submodule. Each project keeps its original internal directory layout, including hidden files, dotfiles, CI workflows, tests, documentation, source code, assets, manifests, and committed archive files. Same-named files never collide because each repository has its own namespace. A registry entry or an existing project directory elsewhere in the tree is not a materialization receipt.
@@ -33,11 +33,11 @@ The authoritative v4 registry is federation/repositories.v4.json. It records exa
 | SAM | source-portfolio/SAM | SHA-256 | Apache-2.0 |
 | Potreby | source-portfolio/Potreby | SHA-256 | Apache-2.0 |
 | DIND | source-portfolio/DIND | SHA-256 | Apache-2.0 (LICENSE.rpr) |
-| Kungen | source-portfolio/Kungen | SHA-256 | Apache-2.0 |
 | Noi | source-portfolio/Noi | SHA-256 | MIT |
 | Builder-UPT | source-portfolio/Builder-UPT | SHA-256 | MIT |
+| Kungen | source-portfolio/Kungen | SHA-256 | Apache-2.0 |
 
-Kungen, Noi and Builder-UPT are included. DAK itself is the integration host and is not re-imported into itself.
+Kungen is now included as a complete source snapshot.
 
 ## Upstream repositories
 
@@ -89,9 +89,9 @@ Each launch is an explicit user action with a confirmation prompt. This is a dev
 - **Kaskad** remains a mathematical research and exact-computation workbench.
 - **SAM** remains a host-side GitHub automation tool under GitHub's permission and branch-protection rules.
 - **Potreby** remains an unprivileged game application launched through the approved app path.
-- **DIND** produces production work orders; actual rendering still requires a separately installed and approved host adapter plus artifact/QC evidence.
-- **Kungen** supplies a structured karate learning and handbook library; educational content is not an accreditation service.
-- **Noi** supplies offline-first video playback and picture workspaces; it does not replace VentuSample as the sole audio/DSP production owner.
-- **Builder-UPT** plans and executes local builds only after explicit approval and toolchain checks.
+- **DIND** produces deterministic production work orders; actual rendering still requires a separately installed and approved host adapter plus artifact/QC evidence.
+- **Noi** remains an offline-first desktop video player; running it requires Python/Tk and compatible FFplay/FFmpeg tools.
+- **Builder-UPT** remains a local build orchestrator; executing project build commands requires review and explicit approval.
+- **Kungen** remains an educational archive; source presence does not certify rank, lineage or training outcomes.
 
 After a successful, inventory-verified export, the tracked upstream files are available inside DAK. This still does not prove that a program has been compiled, launched, ported to the native Duck ABI, integrated into Mora, or made part of the kernel.

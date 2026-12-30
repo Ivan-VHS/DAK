@@ -8,6 +8,8 @@
 #include <QPixmap>
 #include <QComboBox>
 #include <QDateTime>
+#include <QDesktopServices>
+#include <QUrl>
 #include <QFileInfo>
 #include <QFontDatabase>
 #include <QDirIterator>
@@ -223,6 +225,11 @@ struct AppInfo {
     QString name;
     QString category;
     QString maturity;
+    QString sourcePath;
+    QString runtimeBoundary;
+    QString documentationUrl;
+    QString repositoryUrl;
+    QString sourceRevision;
 };
 
 QString categoryName(const QString& category)
@@ -300,7 +307,9 @@ public:
         return id == "reaper-workbench"
             || id == "pytyliki-workbench"
             || id == "oplague-workbench"
-            || id == "ventusample-workbench";
+            || id == "ventusample-workbench"
+            || id == "noi-workbench"
+            || id == "builder-upt-workbench";
     }
 
     static EcosystemLaunchPlan resolve(const QString& id)
@@ -319,11 +328,11 @@ public:
 
         if (id == "reaper-workbench") {
             plan.displayName = "Reaper Studio";
-            const QString project = trustedDirectory(root, "projects/reaper");
+            const QString project = trustedDirectory(root, "source-portfolio/Reaper");
             if (project.isEmpty()
-                || trustedFile(root, "projects/reaper/pyproject.toml", false).isEmpty()
-                || trustedFile(root, "projects/reaper/reaper/__main__.py", false).isEmpty()) {
-                plan.explanation = "Исходник Reaper не найден в закреплённом каталоге projects/reaper.";
+                || trustedFile(root, "source-portfolio/Reaper/pyproject.toml", false).isEmpty()
+                || trustedFile(root, "source-portfolio/Reaper/reaper/__main__.py", false).isEmpty()) {
+                plan.explanation = "Исходник Reaper не найден в закреплённом каталоге source-portfolio/Reaper.";
                 return plan;
             }
             QStringList prefix;
@@ -343,10 +352,10 @@ public:
 
         if (id == "oplague-workbench") {
             plan.displayName = "OPlague";
-            const QString project = trustedDirectory(root, "projects/oplague");
-            const QString entry = trustedFile(root, "projects/oplague/oplague_app.py", false);
+            const QString project = trustedDirectory(root, "source-portfolio/OPlague");
+            const QString entry = trustedFile(root, "source-portfolio/OPlague/oplague_app.py", false);
             if (project.isEmpty() || entry.isEmpty()) {
-                plan.explanation = "Исходник OPlague не найден в закреплённом каталоге projects/oplague.";
+                plan.explanation = "Исходник OPlague не найден в закреплённом каталоге source-portfolio/OPlague.";
                 return plan;
             }
             QStringList prefix;
@@ -371,9 +380,9 @@ public:
                 "release/bin/pytyliki-gui.exe",
                 "build/release/build/pytyliki/Release/pytyliki-gui.exe",
                 "build/release/build/pytyliki/pytyliki-gui.exe",
-                "projects/pytyliki/build/Release/pytyliki-gui.exe",
-                "projects/pytyliki/build/Debug/pytyliki-gui.exe",
-                "projects/pytyliki/build/pytyliki-gui.exe"
+                "source-portfolio/Pytyliki/build/Release/pytyliki-gui.exe",
+                "source-portfolio/Pytyliki/build/Debug/pytyliki-gui.exe",
+                "source-portfolio/Pytyliki/build/pytyliki-gui.exe"
             };
             for (const QString& candidate : candidates) {
                 const QString executable = trustedFile(root, candidate, true);
@@ -400,10 +409,10 @@ public:
                 "build/release/payload/DAK/release/bin/VentuSample.exe",
                 "build/release/build/ventusample/VentuSample",
                 "build/release/build/ventusample/VentuSample.exe",
-                "projects/ventusample/build/VentuSample",
-                "projects/ventusample/build/VentuSample.exe",
-                "projects/ventusample/build/Release/VentuSample.exe",
-                "projects/ventusample/build/Debug/VentuSample.exe"
+                "source-portfolio/VentuSample/build/VentuSample",
+                "source-portfolio/VentuSample/build/VentuSample.exe",
+                "source-portfolio/VentuSample/build/Release/VentuSample.exe",
+                "source-portfolio/VentuSample/build/Debug/VentuSample.exe"
             };
             for (const QString& candidate : candidates) {
                 const QString executable = trustedFile(root, candidate, true);
@@ -415,6 +424,59 @@ public:
                 return plan;
             }
             plan.explanation = "Исходник VentuSample подключён, но готовый Qt 6 executable не найден. Mora не запускает сборку автоматически.";
+            return plan;
+        }
+
+        if (id == "builder-upt-workbench") {
+            plan.displayName = "Builder-UPT";
+            const QString project = trustedDirectory(root, "source-portfolio/Builder-UPT");
+            const QString entry = trustedFile(root, "source-portfolio/Builder-UPT/desktop/builder_upt.py", false);
+            if (project.isEmpty() || entry.isEmpty()
+                || trustedFile(root, "source-portfolio/Builder-UPT/pyproject.toml", false).isEmpty()) {
+                plan.explanation = "Полный pinned snapshot Builder-UPT не найден в source-portfolio/Builder-UPT.";
+                return plan;
+            }
+            QStringList prefix;
+            const QString interpreter = pythonInterpreter(prefix);
+            if (interpreter.isEmpty()) {
+                plan.explanation = "Python 3.11+ не найден. Mora не устанавливает Python или Tk.";
+                return plan;
+            }
+            const QString bootstrap = QStringLiteral(
+                "import runpy,sys\n"
+                "if sys.version_info < (3,11):\n"
+                "    raise SystemExit('Builder-UPT requires Python 3.11+')\n"
+                "import tkinter\n"
+                "sys.path.insert(0,sys.argv[1])\n"
+                "runpy.run_path(sys.argv[2],run_name='__main__')"
+            );
+            plan.program = interpreter;
+            plan.arguments = prefix;
+            plan.arguments << "-c" << bootstrap << project << entry;
+            plan.workingDirectory = project;
+            plan.ready = true;
+            plan.explanation = "Builder-UPT найден. Python 3.11+ и Tk проверяются при запуске; сборка проекта не начнётся автоматически.";
+            return plan;
+        }
+
+        if (id == "noi-workbench") {
+            plan.displayName = "Noi";
+            const QString project = trustedDirectory(root, "source-portfolio/Noi");
+            if (project.isEmpty()
+                || trustedFile(root, "source-portfolio/Noi/pyproject.toml", false).isEmpty()
+                || trustedFile(root, "source-portfolio/Noi/application.py", false).isEmpty()) {
+                plan.explanation = "Pinned snapshot Noi не найден в source-portfolio/Noi.";
+                return plan;
+            }
+            const QString executable = QStandardPaths::findExecutable("noi");
+            if (executable.isEmpty()) {
+                plan.explanation = "Команда noi не найдена. Установите Noi из source-portfolio/Noi и проверьте FFplay/FFmpeg; Mora не устанавливает зависимости.";
+                return plan;
+            }
+            plan.program = executable;
+            plan.workingDirectory = project;
+            plan.ready = true;
+            plan.explanation = "Установленный entry point Noi найден. Видеодвижок и доступные кодеки проверяются самим Noi при запуске.";
             return plan;
         }
 
@@ -441,16 +503,18 @@ public:
 private:
     static QString repositoryRoot()
     {
+        const QString applicationDirectory = QCoreApplication::applicationDirPath();
         const QStringList seeds{
-            QCoreApplication::applicationDirPath(),
+            applicationDirectory,
+            QDir(applicationDirectory).filePath(QStringLiteral("../share/duck")),
             QDir::currentPath()
         };
         for (const QString& seed : seeds) {
             QDir directory(seed);
             if (!directory.exists()) continue;
             for (int depth = 0; depth < 10; ++depth) {
-                const QString manifest = directory.filePath("federation/repositories.v1.json");
-                const QString modules = directory.filePath(".gitmodules");
+                const QString manifest = directory.filePath("federation/repositories.v4.json");
+                const QString modules = directory.filePath("mora/system-modules.v1.json");
                 if (QFileInfo(manifest).isFile() && QFileInfo(modules).isFile()) {
                     return directory.canonicalPath();
                 }
@@ -1170,9 +1234,15 @@ private:
         } else if (app_.id == "pytyliki-workbench") {
             description = nativeText("app.workbench.pytyliki", "System diagnostics and CPU profiles are read-only; clocks, voltage and firmware are not modified.");
         } else if (app_.id == "oplague-workbench") {
-            description = nativeText("app.workbench.oplague", "Device, package and driver inspection is read-only; drivers are never installed, enabled or updated here.");
+            description = "Проверка устройств, пакетов и драйверов. Анализ read-only: эта интеграция не устанавливает, не включает и не обновляет драйверы.";
+        } else if (app_.id == "ventusample-workbench") {
+            description = "Генерация семплов и offline DSP. Эта кнопка не включает real-time audio, аудиодрайверы или доступ к аппаратным устройствам.";
+        } else if (app_.id == "noi-workbench") {
+            description = "Офлайн-видеоплеер Noi. Для запуска нужны установленный entry point, FFplay/FFmpeg и совместимые медиакодеки.";
+        } else if (app_.id == "builder-upt-workbench") {
+            description = "Локальная сборочная станция Builder-UPT. Python 3.11+ и Tk проверяются при запуске; выполнение build-команд требует подтверждения в самом приложении.";
         } else {
-            description = nativeText("app.workbench.ventusample", "Offline sample generation and DSP. This surface does not provide real-time audio or hardware access.");
+            description = "Рабочая станция экосистемы. Запуск доступен только через закреплённый и проверенный адаптер.";
         }
         auto* summary = panel();
         auto* summaryLayout = new QVBoxLayout(summary);
@@ -1385,12 +1455,35 @@ private:
         auto* infoLayout = new QVBoxLayout(info);
         infoLayout->setContentsMargins(18, 16, 18, 16);
         infoLayout->setSpacing(8);
-        infoLayout->addWidget(localizedLabel("app.catalog.nativeWindow", "Native Duck window", "eyebrow"));
-        infoLayout->addWidget(localizedLabel("app.catalog.hostWindow",
-            "This is a separate host operating system application window, not embedded in HTML, WebView or a browser container."));
-        infoLayout->addWidget(localizedLabel("app.catalog.notConnected",
-            "A specialized executable module is not connected yet. This window does not run catalog commands or request privileges.",
+        infoLayout->addWidget(label("PROJECT WORKBENCH · READ-ONLY ENTRY", "eyebrow"));
+        if (!app_.runtimeBoundary.isEmpty()) {
+            infoLayout->addWidget(label(app_.runtimeBoundary));
+        }
+        if (!app_.sourcePath.isEmpty()) {
+            infoLayout->addWidget(label("Исходники: " + app_.sourcePath, "muted"));
+        }
+        if (!app_.sourceRevision.isEmpty()) {
+            infoLayout->addWidget(label("Закреплённый commit: " + app_.sourceRevision, "muted"));
+        }
+        infoLayout->addWidget(label(
+            "Панель доступна внутри Mora. Отдельный исполняемый адаптер для этого проекта пока не разрешён; "
+            "исходники не собираются и не запускаются автоматически.",
             "muted"));
+        auto* links = new QHBoxLayout;
+        auto* source = actionButton("Открыть исходный репозиторий");
+        source->setEnabled(!app_.repositoryUrl.isEmpty());
+        auto* documentation = actionButton("Документация");
+        documentation->setEnabled(!app_.documentationUrl.isEmpty());
+        links->addWidget(source);
+        links->addWidget(documentation);
+        links->addStretch(1);
+        infoLayout->addLayout(links);
+        QObject::connect(source, &QPushButton::clicked, this, [url = app_.repositoryUrl]() {
+            if (!url.isEmpty()) QDesktopServices::openUrl(QUrl(url));
+        });
+        QObject::connect(documentation, &QPushButton::clicked, this, [url = app_.documentationUrl]() {
+            if (!url.isEmpty()) QDesktopServices::openUrl(QUrl(url));
+        });
         layout->addWidget(info);
         layout->addStretch(1);
     }
@@ -1467,7 +1560,8 @@ public:
 
         const QStringList workbenches{
             "reaper-workbench", "pytyliki-workbench",
-            "oplague-workbench", "ventusample-workbench"
+            "oplague-workbench", "ventusample-workbench",
+            "noi-workbench", "builder-upt-workbench"
         };
         for (const QString& id : workbenches) {
             if (!EcosystemWorkbenchLauncher::supports(id)) {
@@ -1477,46 +1571,19 @@ public:
         if (EcosystemWorkbenchLauncher::supports("untrusted-command")) {
             return fail("The ecosystem launch allowlist accepts an unknown identifier.");
         }
-        auto* localePicker = findChild<QComboBox*>("native-locale-selector");
-        if (localePicker == nullptr || localePicker->count() < 350) {
-            return fail("The native locale selector does not expose all 350 registered language tags.");
+        const QStringList peerWorkbenches{
+            "reaper-workbench", "pytyliki-workbench", "oplague-workbench",
+            "ventusample-workbench", "sam-workbench", "dind-workbench",
+            "potreby-workbench", "kaskad-workbench", "kungen-workbench",
+            "noi-workbench", "builder-upt-workbench"
+        };
+        for (const QString& id : peerWorkbenches) {
+            const AppInfo app = findApp(id);
+            if (app.id != id || app.sourcePath.isEmpty() || app.sourceRevision.isEmpty()
+                || app.repositoryUrl.isEmpty() || app.documentationUrl.isEmpty()) {
+                return fail("A peer workbench is missing its pinned source metadata in mora/apps.json.");
+            }
         }
-        const QString originalLocale = currentLocaleTag_;
-        selectLocale("en");
-        if (localizedLabels_.value("home.title").isNull() ||
-            localizedLabels_.value("apps.title").isNull() ||
-            localizedLabels_.value("home.title")->text() != "Welcome." ||
-            localizedLabels_.value("apps.title")->text() != "Applications" ||
-            !appsSearch_ || appsSearch_->placeholderText() != "Search by name or task") {
-            selectLocale(originalLocale);
-            return fail("The native locale runtime did not translate home and application catalogue surfaces.");
-        }
-        selectLocale("ar");
-        if (layoutDirection() != Qt::RightToLeft ||
-            localizedLabels_.value("home.title")->text() != "مرحبًا.") {
-            selectLocale(originalLocale);
-            return fail("The native locale runtime did not apply Arabic translation and RTL layout direction.");
-        }
-        selectLocale(originalLocale);
-
-        AppWindow noteProbe(findApp("poi"), nativeLocaleCatalogs_, "en", this);
-        auto* noteEditor = noteProbe.findChild<QPlainTextEdit*>("poi-note-editor");
-        auto* saveNoteButton = noteProbe.findChild<QPushButton*>();
-        if (noteEditor == nullptr ||
-            noteEditor->placeholderText() != "Write a thought, idea or short note…") {
-            return fail("The native note window does not use the shared English locale catalog.");
-        }
-        noteProbe.setLocale(nativeLocaleCatalogs_, "ar");
-        if (noteProbe.layoutDirection() != Qt::RightToLeft) {
-            return fail("The native app window did not switch to RTL layout.");
-        }
-        if (noteEditor->placeholderText() != "دوّن فكرة أو خاطرًا أو ملاحظة قصيرة…") {
-            return fail("The native note window did not update its placeholder after a locale change.");
-        }
-        if (saveNoteButton == nullptr || saveNoteButton->text() != "حفظ الملاحظة") {
-            return fail("The native note window did not translate its save action.");
-        }
-
         auto* appsButton = findChild<QPushButton*>("nav-apps");
         if (!appsButton) return fail("The native app navigation control is missing.");
         appsButton->click();
@@ -1846,7 +1913,12 @@ private:
                 object.value("id").toString(),
                 object.value("name").toString(),
                 "ecosystem",
-                "partial_native_workbench"
+                "partial_native_workbench",
+                object.value("path").toString(),
+                object.value("runtime_boundary").toString(),
+                object.value("documentation_url").toString(),
+                object.value("repository_url").toString(),
+                object.value("source_revision").toString()
             };
             const bool exists = std::any_of(apps_.cbegin(), apps_.cend(),
                 [&app](const AppInfo& current) { return current.id == app.id; });

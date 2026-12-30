@@ -37,7 +37,11 @@
   <a href="https://github.com/Ivan-VHS/DAK/releases">Releases</a>
 </p>
 
----
+- On-demand user-space capability completion with explicit authority checks and rollback.
+- Boot, kernel, memory, and system-service foundations.
+- Native interfaces and versioned platform contracts.
+- Mora desktop shell and application surfaces.
+- Eleven complete peer source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
 
 ## What DAK is
 
@@ -45,16 +49,11 @@ DAK is the operating-system project and its canonical integration repository. It
 
 The design is a **modular monolith with strict trust zones**: one product and one release direction, without collapsing kernel, services, applications or host tools into one privilege domain.
 
-- **The kernel owns mechanisms.** Memory, CPU state, privileged transitions and hardware-facing enforcement belong below user space.
-- **Contracts define the boundaries.** DABI64, versioned service interfaces and capability checks make requests explicit and testable.
-- **Services coordinate work.** Files, settings, packages, IPC, networking, notifications and recovery belong outside the privileged kernel wherever possible.
-- **Mora is the desktop centre.** It presents the workspace and application experience without pretending that a host preview is a kernel session.
-- **Reaper owns language and policy semantics.** It complements the native substrate; it does not replace native enforcement.
+The eleven peer repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
 
-> [!IMPORTANT]
-> **DAK is experimental and is not presented as a finished, production-ready operating system.** The repository contains a Stage 1 x86_64 boot path, native contracts, host-side desktop surfaces and partially integrated subsystems. A successful host build, browser preview, policy test or boot smoke test does not prove a complete installable OS or a hardware-qualified native desktop session.
+Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby, DIND, Noi, Builder-UPT and Kungen.
 
-## The system map
+Exact source commits, object formats, licenses and file inventories are recorded in federation/repositories.v4.json.
 
 The intended execution path is deliberately easy to follow:
 

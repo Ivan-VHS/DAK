@@ -70,14 +70,13 @@ const appDefinitions = {
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная арифметика", color: DAK_ACCENT, glyph: "K" },
-  "kaskad-research-workbench": { name: "Kaskad Research", subtitle: "Математические исследования", color: DAK_ACCENT, glyph: "∑" },
-  "sam-workbench": { name: "SAM", subtitle: "Контроль CI и слияний", color: DAK_ACCENT, glyph: "S" },
-  "potreby-workbench": { name: "Potreby", subtitle: "Боевая игра", color: DAK_ACCENT, glyph: "P" },
-  "dind-workbench": { name: "DIND", subtitle: "Анимация и кино", color: DAK_ACCENT, glyph: "D" },
-  "kungen-workbench": { name: "Kungen", subtitle: "Учебная библиотека", color: DAK_ACCENT, glyph: "教" },
-  "noi-workbench": { name: "Noi", subtitle: "Видео и изображение", color: DAK_ACCENT, glyph: "N" },
-  "builder-upt-workbench": { name: "Builder-UPT", subtitle: "Сборка и доставка", color: DAK_ACCENT, glyph: "B" }
+  "sam-workbench": { name: "SAM", subtitle: "Управление доставкой и GitHub", color: DAK_ACCENT, glyph: "S" },
+  "dind-workbench": { name: "DIND", subtitle: "AI production work orders", color: DAK_ACCENT, glyph: "D" },
+  "potreby-workbench": { name: "Potreby", subtitle: "Игровой проект", color: DAK_ACCENT, glyph: "P" },
+  "kaskad-workbench": { name: "Kaskad", subtitle: "Математика и исследования", color: DAK_ACCENT, glyph: "K" },
+  "kungen-workbench": { name: "Kungen", subtitle: "Учебный архив", color: DAK_ACCENT, glyph: "K" },
+  "noi-workbench": { name: "Noi", subtitle: "Видео и медиа", color: DAK_ACCENT, glyph: "N" },
+  "builder-upt-workbench": { name: "Builder-UPT", subtitle: "Сборка и упаковка", color: DAK_ACCENT, glyph: "B" }
 };
 
 const SUITE_APP_ALIASES = Object.freeze({
@@ -960,249 +959,140 @@ function federatedProjectPanel(projectId) {
   const projects = {
     reaper: {
       name: "Reaper", kind: "НАТИВНЫЙ C17 TOOLCHAIN",
-      summary: "Язык Reaper, компиляторная инфраструктура, CLI и FFI для пользовательских инструментов.",
+      summary: "Язык Reaper, компиляторная инфраструктура, CLI, Studio, LSP/DAP и пользовательские расширения.",
       boundary: "User-space only. Это не freestanding kernel compiler и не исполняемая часть ядра DAK.",
-      source: "../source-portfolio/Reaper/README.md", license: "../source-portfolio/Reaper/LICENSE",
+      sourcePath: "source-portfolio/Reaper", source: "../source-portfolio/Reaper/README.md",
+      license: "../source-portfolio/Reaper/LICENSE",
       build: "cmake -S source-portfolio/Reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON",
-      test: "ctest --test-dir build/reaper --output-on-failure", command: "release/bin/reaper-c"
+      test: "ctest --test-dir build/reaper --output-on-failure",
+      command: "release/bin/reaper-c"
     },
     pytyliki: {
       name: "Pytyliki", kind: "НАТИВНЫЙ C11 COMPUTE",
-      summary: "Инструменты измерений, профилирования, системных отчётов и локальной диагностики.",
-      boundary: "Пользовательский уровень. Инвентаризация хоста ограничена read-only операциями.",
-      source: "../source-portfolio/Pytyliki/README.md", license: "../source-portfolio/Pytyliki/LICENSE",
+      summary: "Вычислительные и системные утилиты, профилирование, host inventory, диагностика и C ABI.",
+      boundary: "Пользовательский уровень. Инвентаризация хоста и аппаратные отчёты ограничены read-only операциями.",
+      sourcePath: "source-portfolio/Pytyliki", source: "../source-portfolio/Pytyliki/README.md",
+      license: "../source-portfolio/Pytyliki/LICENSE",
       build: "cmake -S source-portfolio/Pytyliki -B build/pytyliki -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON",
-      test: "ctest --test-dir build/pytyliki --output-on-failure", command: "release/bin/pytyliki"
+      test: "ctest --test-dir build/pytyliki --output-on-failure",
+      command: "release/bin/pytyliki"
     },
     oplague: {
       name: "OPlague", kind: "READ-ONLY DEVICE WORKBENCH",
-      summary: "Инспекция устройств, PE/INF и driver package evidence, хешей и совместимости.",
+      summary: "Инспекция устройств, PE/INF и driver package evidence, хешей, подписей и SBOM.",
       boundary: "Python/Tk user-space. Не устанавливает, не включает и не выгружает драйверы.",
-      source: "../source-portfolio/OPlague/README.md", license: "../source-portfolio/OPlague/LICENSE",
+      sourcePath: "source-portfolio/OPlague", source: "../source-portfolio/OPlague/README.md",
+      license: "../source-portfolio/OPlague/LICENSE",
       build: "python3 -m compileall -q source-portfolio/OPlague/oplague_app.py source-portfolio/OPlague/oplague",
-      test: "cd projects/oplague && python3 -m unittest discover -s tests -v",
+      test: "python3 -m unittest discover -s source-portfolio/OPlague/tests -v",
       command: "python3 source-portfolio/OPlague/oplague_app.py"
     },
     ventusample: {
       name: "VentuSample", kind: "C++20 · C11 DSP · QT 6",
-      summary: "Генерация и обработка сэмплов, WAV/MIDI, офлайн-DSP и локальные пресеты.",
+      summary: "Генерация и обработка сэмплов, WAV/MIDI, офлайн-DSP, синтез, эффекты и анализ.",
       boundary: "Пользовательский аудиосервис, offline-by-default. Не заменяет kernel audio/driver stack.",
-      source: "../source-portfolio/VentuSample/README.md", license: "../source-portfolio/VentuSample/LICENSE",
+      sourcePath: "source-portfolio/VentuSample", source: "../source-portfolio/VentuSample/README.md",
+      license: "../source-portfolio/VentuSample/LICENSE",
       build: "cmake -S source-portfolio/VentuSample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/source-portfolio/Reaper",
-      test: "ctest --test-dir build/ventusample --output-on-failure", command: "release/bin/VentuSample"
+      test: "ctest --test-dir build/ventusample --output-on-failure",
+      command: "release/bin/VentuSample"
     },
-    duckcut: {
-      name: "DuckCut", kind: "REAPER PROJECT CONTRACT · FFMPEG MEDIA",
-      summary: "Локальный видеоредактор: мультидорожечный монтаж, титры, базовые эффекты, звук и экспорт MP4/MKV/MOV.",
-      boundary: "Desktop Tkinter app. Проект и команды проверяет Reaper; кодеки выполняет установленный FFmpeg. Предпросмотр кадра доступен внутри приложения, воспроизведение исходника — через FFplay.",
-      source: "../apps/duckcut/README.md", license: "../LICENSE",
-      build: "python3 apps/duckcut/build.py",
-      test: "python3 apps/duckcut/build.py", command: "python3 apps/duckcut/app.py"
+    sam: {
+      name: "SAM", kind: "DELIVERY GOVERNANCE · USER-SPACE",
+      summary: "Управление PR eligibility, очередью слияния, required checks, запросами auto-merge и аудитом.",
+      boundary: "GitHub остаётся источником полномочий. SAM не обходит reviews, branch protection или repository rulesets.",
+      sourcePath: "source-portfolio/SAM", source: "../source-portfolio/SAM/README.md",
+      license: "../source-portfolio/SAM/LICENSE",
+      command: "Контрольный центр и CLI — по документации исходного проекта."
+    },
+    dind: {
+      name: "DIND", kind: "AI FILM & ANIMATION WORK ORDERS",
+      summary: "Reaper-native production-планы для сцен, кадров, движения, композитинга, звука и доставки.",
+      boundary: "DIND создаёт work orders; рендер и inference требуют отдельного установленного и подтверждённого host adapter.",
+      sourcePath: "source-portfolio/DIND", source: "../source-portfolio/DIND/README.md",
+      license: "../source-portfolio/DIND/LICENSE.rpr",
+      command: "Открытие DIND work orders выполняется через совместимый Reaper user-space workflow."
+    },
+    potreby: {
+      name: "Potreby", kind: "NATIVE GAME · USER-SPACE",
+      summary: "Игровой проект, движок, игровые данные, контент и ресурсы.",
+      boundary: "Непривилегированное игровое приложение. Запуск делегирован Illidia после проверки native build.",
+      sourcePath: "source-portfolio/Potreby", source: "../source-portfolio/Potreby/README.md",
+      license: "../source-portfolio/Potreby/LICENSE",
+      command: "Запуск через Illidia после отдельной сборки и проверки игрового runtime."
+    },
+    kaskad: {
+      name: "Kaskad", kind: "MATHEMATICAL RESEARCH ATLAS",
+      summary: "Точная арифметика, математические корпуса, доказательства, контрпримеры и исследовательские материалы.",
+      boundary: "Исследовательский user-space проект. Источники доступны для чтения; сборка и запуск не заявляются без соответствующего адаптера.",
+      sourcePath: "source-portfolio/Kaskad", source: "../source-portfolio/Kaskad/README.md",
+      license: "../source-portfolio/Kaskad/LICENSE",
+      command: "Исследовательский корпус и документы — в исходном дереве Kaskad."
+    },
+    kungen: {
+      name: "Kungen", kind: "EDUCATION & OFFLINE HANDBOOK",
+      summary: "Учебный архив: терминология, история, методические материалы, техники и offline-handbook workflow.",
+      boundary: "Образовательный архив, не орган сертификации и не замена очной практике с квалифицированным инструктором.",
+      sourcePath: "source-portfolio/Kungen", source: "../source-portfolio/Kungen/README.md",
+      license: "../source-portfolio/Kungen/LICENSE",
+      command: "Сборка офлайн-справочника описана в README и tools/ исходного проекта."
+    },
+    noi: {
+      name: "Noi", kind: "OFFLINE VIDEO PLAYER · FFPLAY / FFMPEG",
+      summary: "Полноценный видеоплеер с Player, Image, Look, Lens, Motion, Tools, очередью и Command Deck.",
+      boundary: "Локальное desktop-приложение. Требуются Python 3.10+, Tk, Pillow и совместимые FFplay/FFmpeg; AI/GPU функции зависят от установленных провайдеров.",
+      sourcePath: "source-portfolio/Noi", source: "../source-portfolio/Noi/README.md",
+      license: "../source-portfolio/Noi/LICENSE",
+      build: "python -m pip install -e 'source-portfolio/Noi[test]'",
+      test: "python -m pytest -q source-portfolio/Noi/tests",
+      command: "noi"
+    },
+    "builder-upt": {
+      name: "Builder-UPT", kind: "LOCAL BUILD ORCHESTRATOR",
+      summary: "Инспекция проектов, проверка toolchain, планирование сборок, guarded execution, receipts и portable ZIP.",
+      boundary: "Локальный user-space инструмент. Каждая сборочная команда требует проверки плана и явного подтверждения; автоматический запуск отключён.",
+      sourcePath: "source-portfolio/Builder-UPT", source: "../source-portfolio/Builder-UPT/README.md",
+      license: "../source-portfolio/Builder-UPT/LICENSE",
+      build: "python -m pip install -e 'source-portfolio/Builder-UPT'",
+      test: "python -m pytest -q source-portfolio/Builder-UPT/tests",
+      command: "python source-portfolio/Builder-UPT/desktop/builder_upt.py"
     }
   };
   const project = projects[projectId];
   if (!project) return '<h2 class="window-heading">Workbench not found</h2>';
-  return '<p class="window-kicker">' + project.kind + '</p>' +
-    '<h2 class="window-heading">' + project.name + '</h2>' +
-    '<p class="window-copy">' + project.summary + '</p>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span>' + project.boundary + '</span></div>' +
-    '<div class="setting-block"><strong>В релизном образе</strong><span>Полные исходники, документация и лицензия включены в каталог projects/. Сборки находятся в release/bin/ и предназначены для Linux x86_64 host.</span></div>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span><code>' + project.build + '</code></span></div>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span><code>' + project.test + '</code></span></div>' +
-    '<div class="system-notice"><span class="notice-dot"></span><span>Исполняемая точка: <code>' + project.command + '</code>. DAK показывает команду как справку и не запускает её.</span></div>' +
-    '<div class="approval-actions"><a class="action-button" href="' + project.source + '" target="_blank" rel="noopener">Открыть локальный README</a>' +
-    '<a class="subtle-button" href="' + project.license + '" target="_blank" rel="noopener">Лицензия</a></div>' +
-    '<p class="window-copy">Внешнее выполнение отключено. Запускать host-программы следует вручную после проверки целевой платформы и разрешений.</p>';
+  const build = project.build
+    ? '<div class="system-notice"><span class="notice-dot"></span><span><strong>Build</strong><br><code>' + dakSystemEscape(project.build) + '</code></span></div>'
+    : '';
+  const test = project.test
+    ? '<div class="system-notice"><span class="notice-dot"></span><span><strong>Verify</strong><br><code>' + dakSystemEscape(project.test) + '</code></span></div>'
+    : '';
+  const command = project.command
+    ? '<div class="system-notice"><span class="notice-dot"></span><span><strong>Entry / workflow</strong><br><code>' + dakSystemEscape(project.command) + '</code></span></div>'
+    : '';
+  return '<p class="window-kicker">' + dakSystemEscape(project.kind) + '</p>' +
+    '<h2 class="window-heading">' + dakSystemEscape(project.name) + '</h2>' +
+    '<p class="window-copy">' + dakSystemEscape(project.summary) + '</p>' +
+    '<div class="system-notice"><span class="notice-dot"></span><span>' + dakSystemEscape(project.boundary) + '</span></div>' +
+    '<div class="setting-block"><strong>Локальное дерево исходников</strong><span>' + dakSystemEscape(project.sourcePath) + ' · полный pinned snapshot, включая скрытые tracked files и лицензию.</span></div>' +
+    build + test + command +
+    '<div class="approval-actions"><a class="action-button" href="' + project.source + '" target="_blank" rel="noopener noreferrer">Открыть локальный README</a>' +
+    '<a class="subtle-button" href="' + project.license + '" target="_blank" rel="noopener noreferrer">Лицензия</a></div>' +
+    '<p class="window-copy">Команды приведены как справка и не запускаются из браузерной панели. Реальный процесс запускается только отдельным проверенным host adapter с явным подтверждением пользователя.</p>';
 }
-
-async const DAK_SYSTEM_MATURITY_LABELS = {
-  "partial-native": "Частично встроено",
-  "partial-source": "Есть нативный исходный код",
-  "contract-only": "Контракт / спецификация",
-  "policy-only": "Reaper-политика",
-  "shell-only": "Только интерфейс оболочки",
-  "test-infrastructure": "Тестовая инфраструктура",
-  "planned": "Не реализовано",
-  "external-owner": "Внешний владелец"
-};
-
-async function initializeDakSystemPanel(appWindow) {
-  const notice = appWindow.querySelector("[data-dak-system-notice]");
-  const search = appWindow.querySelector("[data-dak-system-search]");
-  const coreFilter = appWindow.querySelector("[data-dak-system-core]");
-  const count = appWindow.querySelector("[data-dak-system-count]");
-  const list = appWindow.querySelector("[data-dak-system-list]");
-  const details = appWindow.querySelector("[data-dak-system-details]");
-  if (!notice || !search || !coreFilter || !count || !list || !details) return;
-
-  try {
-    const response = await fetch("./dak-system-app.v1.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("Манифест DAK System недоступен.");
-    const manifest = await response.json();
-    const modules = Array.isArray(manifest.sections) ? manifest.sections : [];
-    if (manifest.schema !== "dak.system-application.v1" ||
-        manifest.application?.id !== "dak-system" ||
-        modules.length !== 22) {
-      throw new Error("Манифест не прошёл проверку схемы или количества разделов.");
-    }
-
-    const coreNames = new Map(
-      (manifest.architecture?.cores ?? []).map((core) => [core.id, core.name])
-    );
-    for (const module of modules) {
-      if (!module.id || !module.slug || !coreNames.has(module.core_id)) {
-        throw new Error("В реестре найден раздел без стабильного ID или владельца ядра.");
-      }
-    }
-
-    notice.textContent =
-      "Единое приложение · 22 раздела · 3 владельца ядра · 55 низкоуровневых подсистем. " +
-      "Режим просмотра: привилегированные операции не запускаются из Mora.";
-    notice.classList.remove("dak-system-warning");
-
-    const renderDetails = (module) => {
-      details.replaceChildren();
-
-      const heading = document.createElement("h3");
-      heading.textContent = module.title;
-      const id = document.createElement("small");
-      id.className = "dak-system-id";
-      id.textContent = module.id + " · " + module.slug;
-
-      const description = document.createElement("p");
-      description.textContent = module.description;
-
-      const meta = document.createElement("div");
-      meta.className = "dak-system-detail-meta";
-      const fields = [
-        ["ВЛАДЕЛЕЦ", module.core_name],
-        ["ЗРЕЛОСТЬ", DAK_SYSTEM_MATURITY_LABELS[module.maturity] ?? "Не подтверждена"],
-        ["CAPABILITY", module.required_capability]
-      ];
-      for (const [title, value] of fields) {
-        const cell = document.createElement("div");
-        const caption = document.createElement("small");
-        caption.textContent = title;
-        const strong = document.createElement("strong");
-        strong.textContent = value;
-        cell.append(caption, strong);
-        meta.append(cell);
-      }
-
-      const readinessTitle = document.createElement("h4");
-      readinessTitle.textContent = "Текущее состояние";
-      const readiness = document.createElement("p");
-      readiness.textContent = module.readiness;
-
-      const gateTitle = document.createElement("h4");
-      gateTitle.textContent = "Следующий инженерный gate";
-      const gate = document.createElement("p");
-      gate.textContent = module.next_gate;
-
-      const evidenceTitle = document.createElement("h4");
-      evidenceTitle.textContent = "Исходники и доказательства";
-      const evidence = document.createElement("ul");
-      for (const path of module.evidence ?? []) {
-        const item = document.createElement("li");
-        const code = document.createElement("code");
-        code.textContent = path;
-        item.append(code);
-        evidence.append(item);
-      }
-
-      details.append(heading, id, description, meta, readinessTitle, readiness,
-        gateTitle, gate, evidenceTitle, evidence);
-
-      if (module.slug === "graphics-media") {
-        const boundary = document.createElement("p");
-        boundary.className = "dak-system-boundary";
-        boundary.textContent =
-          "Граница владения: аудио и DSP остаются в отдельном проекте VentuSample; " +
-          "этот раздел DAK отвечает только за графику и display/compositor.";
-        details.append(boundary);
-      }
-    };
-
-    const render = () => {
-      const query = search.value.trim().toLocaleLowerCase("ru-RU");
-      const coreId = coreFilter.value;
-      const filtered = modules.filter((module) => {
-        if (coreId !== "all" && module.core_id !== coreId) return false;
-        if (!query) return true;
-        return [
-          module.id, module.slug, module.title, module.description,
-          module.core_name, module.readiness, module.required_capability
-        ].filter(Boolean).join(" ").toLocaleLowerCase("ru-RU").includes(query);
-      });
-
-      count.textContent = "Найдено: " + filtered.length + " из 22";
-      list.replaceChildren();
-      if (!filtered.length) {
-        const empty = document.createElement("p");
-        empty.className = "window-copy";
-        empty.textContent = "Разделы не найдены. Измените запрос или владельца ядра.";
-        list.append(empty);
-        details.replaceChildren();
-        return;
-      }
-
-      const fragment = document.createDocumentFragment();
-      for (const module of filtered) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "dak-system-module";
-        button.dataset.moduleId = module.slug;
-        button.setAttribute("aria-pressed", "false");
-
-        const header = document.createElement("span");
-        header.className = "dak-system-module-head";
-        const title = document.createElement("strong");
-        title.textContent = module.title;
-        const id = document.createElement("small");
-        id.textContent = module.id;
-        header.append(title, id);
-
-        const footer = document.createElement("span");
-        footer.className = "dak-system-module-foot";
-        const owner = document.createElement("span");
-        owner.textContent = module.core_name;
-        const maturity = document.createElement("small");
-        maturity.textContent = DAK_SYSTEM_MATURITY_LABELS[module.maturity] ?? "Не подтверждена";
-        footer.append(owner, maturity);
-
-        button.append(header, footer);
-        button.addEventListener("click", () => {
-          list.querySelectorAll("[data-module-id]").forEach((entry) =>
-            entry.setAttribute("aria-pressed", String(entry === button))
-          );
-          renderDetails(module);
-        });
-        fragment.append(button);
-      }
-      list.append(fragment);
-      const initial = filtered[0];
-      const firstButton = list.querySelector("[data-module-id]");
-      if (firstButton) firstButton.setAttribute("aria-pressed", "true");
-      renderDetails(initial);
-    };
-
-    for (const core of manifest.architecture.cores) {
-      const option = document.createElement("option");
-      option.value = core.id;
-      option.textContent = core.name;
-      coreFilter.append(option);
-    }
-    search.addEventListener("input", render);
-    coreFilter.addEventListener("change", render);
-    render();
-  } catch (error) {
-    notice.textContent = error instanceof Error
-      ? error.message
-      : "Не удалось загрузить DAK System.";
-    notice.classList.add("dak-system-warning");
-    count.textContent = "Реестр недоступен.";
-    list.replaceChildren();
-    details.replaceChildren();
+async function initializeSystemToolsPanel(appWindow){
+ const summary=appWindow.querySelector("[data-system-tools-summary]"),notice=appWindow.querySelector("[data-system-tools-notice]");
+ const search=appWindow.querySelector("[data-system-tools-search]"),domain=appWindow.querySelector("[data-system-tools-domain]");
+ const count=appWindow.querySelector("[data-system-tools-count]"),list=appWindow.querySelector("[data-system-tools-list]");
+ const providersNode=appWindow.querySelector("[data-system-tools-providers]");
+ if(!summary||!notice||!search||!domain||!list)return;
+ try{
+  const [cr,er]=await Promise.all([fetch("../catalogs/duck-system-programs-3.v1.json",{cache:"no-store"}),fetch("../catalogs/duck-system-tools-native-evidence.v1.json",{cache:"no-store"})]);
+  if(!cr.ok||!er.ok)throw new Error("Каталог или native evidence недоступен.");
+  const catalog=await cr.json(),evidence=await er.json(),programs=Array.isArray(catalog.programs)?catalog.programs:[];
+  const stats=summarizeDuckSystemTools(catalog,evidence);summary.replaceChildren();
+  for(const [value,caption] of [[stats.total,"в каталоге"],[stats.liveToolCount,"live DABI64"],[stats.providerEvidenceCount,"native evidence"]]){
+   const cell=document.createElement("div"),strong=document.createElement("strong"),span=document.createElement("span");
+   strong.textContent=String(value);span.textContent=caption;cell.append(strong,span);summary.append(cell);
   }
 }
 
@@ -1368,22 +1258,20 @@ function panelMarkup(appId) {
       return federatedProjectPanel("oplague");
     case "ventusample-workbench":
       return federatedProjectPanel("ventusample");
-    case "kaskad-k3-workbench":
-      return portfolioProjectPanel("kaskad-k3");
-    case "kaskad-research-workbench":
-      return portfolioProjectPanel("kaskad-research");
     case "sam-workbench":
-      return portfolioProjectPanel("sam");
-    case "potreby-workbench":
-      return portfolioProjectPanel("potreby");
+      return federatedProjectPanel("sam");
     case "dind-workbench":
-      return portfolioProjectPanel("dind");
+      return federatedProjectPanel("dind");
+    case "potreby-workbench":
+      return federatedProjectPanel("potreby");
+    case "kaskad-workbench":
+      return federatedProjectPanel("kaskad");
     case "kungen-workbench":
-      return portfolioProjectPanel("kungen");
+      return federatedProjectPanel("kungen");
     case "noi-workbench":
-      return portfolioProjectPanel("noi");
+      return federatedProjectPanel("noi");
     case "builder-upt-workbench":
-      return portfolioProjectPanel("builder-upt");
+      return federatedProjectPanel("builder-upt");
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }

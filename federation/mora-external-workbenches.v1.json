@@ -8,49 +8,76 @@
     "external_process_launch": false,
     "auto_execute": false,
     "local_checkout_required_for_future_native_adapter": true,
-    "source_snapshot_root": "source-portfolio",
-    "source_registry": "federation/repositories.v5.json",
-    "snapshot_is_not_launch_authority": true
+    "source_revision_policy": "Every workbench source revision is pinned to the exact main-branch commit recorded in federation/repositories.v4.json."
   },
   "workbenches": [
     {
-      "id": "builder-upt",
-      "name": "Builder-UPT Build Planner",
-      "project": "Ivan-VHS/Builder-UPT",
-      "repository": "https://github.com/Ivan-VHS/Builder-UPT",
-      "contract_path": "builder-upt.example.json",
-      "documentation_path": "README.md",
-      "integration_mode": "panel_only",
-      "maturity": "source_snapshot_only",
-      "source_revision": "ec685f22f70135575adaefb7f93b6b576683937e6a5ab2308ff0c9aee29a6985",
-      "source_snapshot_path": "source-portfolio/Builder-UPT",
-      "license": "MIT",
-      "native_process_launch": false,
-      "auto_execute": false,
-      "constraints": [
-        "Manifests and build plans are readable source inputs; commands are not executed during source synchronization.",
-        "Build execution remains an explicit, user-confirmed operation in Builder-UPT."
-      ]
+      "id": "pytyliki",
+      "name": "Pytyliki",
+      "project": "Ivan-VHS/Pytyliki",
+      "repository": "https://github.com/Ivan-VHS/Pytyliki",
+      "contract_path": "integrations/mora/manifest.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "existing_native_workbench_contract",
+      "maturity": "specified",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      },
+      "source_revision": "bed3339ac4a006c3a979921606fa6dfc507df9d6"
     },
     {
-      "id": "dind",
-      "name": "DIND AI Production Studio",
-      "project": "Ivan-VHS/DIND",
-      "repository": "https://github.com/Ivan-VHS/DIND",
-      "contract_path": "integrations/mora-app.json",
-      "documentation_path": "ARCHITECTURE.md",
-      "integration_mode": "panel_only",
-      "maturity": "specified_not_activated",
-      "source_revision": "31bb49bf5e7c868d9e89d7f21f958374198c0b3ba06741bc26aed5f95242ae66",
-      "constraints": [
-        "Mora discovery only; remote content loading is disabled.",
-        "No automatic process launch or code execution.",
-        "Real media generation/rendering requires a separately installed and approved DIND Host Adapter."
-      ],
-      "source_snapshot_path": "source-portfolio/DIND",
-      "license": "Apache-2.0",
-      "auto_execute": false,
-      "native_process_launch": false
+      "id": "reaper",
+      "name": "Reaper Studio",
+      "project": "Ivan-VHS/Reaper",
+      "repository": "https://github.com/Ivan-VHS/Reaper",
+      "contract_path": "integrations/mora/manifest.json",
+      "documentation_path": "docs/MORA_DESKTOP_INTEGRATION.md",
+      "integration_mode": "existing_native_workbench_contract",
+      "maturity": "specified",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      },
+      "source_revision": "8d1409f92d4f3fbae4c6384bec7c0f3e8001cb5b"
+    },
+    {
+      "id": "oplague",
+      "name": "OPlague",
+      "project": "Ivan-VHS/OPlague",
+      "repository": "https://github.com/Ivan-VHS/OPlague",
+      "contract_path": "integrations/mora/manifest.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "existing_native_workbench_contract",
+      "maturity": "specified",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      },
+      "source_revision": "636ca2308792ec909428d65cbdce7840a4e8e0e7"
+    },
+    {
+      "id": "ventusample",
+      "name": "VentuSample",
+      "project": "Ivan-VHS/VentuSample",
+      "repository": "https://github.com/Ivan-VHS/VentuSample",
+      "contract_path": "integrations/mora/manifest.json",
+      "documentation_path": "integrations/mora/README.md",
+      "integration_mode": "existing_native_workbench_contract",
+      "maturity": "specified",
+      "ecosystem_mesh": {
+        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
+        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
+        "version": 1,
+        "runtime_status": "not_verified"
+      },
+      "source_revision": "01c9a60e94b2b6711138567f99bb8b888445d659"
     },
     {
       "id": "kaskad",
@@ -67,7 +94,7 @@
         "version": 1,
         "runtime_status": "not_verified"
       },
-      "source_revision": "23a28b9b9a739188b4399d3dcbd16d16964d710b"
+      "source_revision": "b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb"
     },
     {
       "id": "ynifed",
@@ -104,7 +131,7 @@
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
       "maturity": "specified_not_activated",
-      "source_revision": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1"
+      "source_revision": "c4531f7429caf25a534707d03b3444a28ca8c3134d83022575695c8742a645fb"
     },
     {
       "id": "noi",
@@ -196,37 +223,66 @@
       "contract_path": "integrations/mora/workbench.v1.json",
       "documentation_path": "integrations/mora/README.md",
       "integration_mode": "panel_only",
-      "maturity": "specified_not_activated",
-      "source_revision": "ad633168a6cca6db5b879f40ed88d2e102f6dc8b22ae40aad4f2af8ec96dfed0",
-      "source_snapshot_path": "source-portfolio/SAM",
-      "license": "Apache-2.0",
-      "auto_execute": false,
-      "native_process_launch": false
+      "maturity": "pinned_source_archive",
+      "source_revision": "33e2713498a2f5c6ca6ab2fb7b4cc18f1913f1ba2a09ae9a4cde05ad328d478e",
+      "constraints": [
+        "The Kungen source snapshot is preserved for offline handbook and archive access.",
+        "Digital content does not grant rank, certification or teaching authority.",
+        "Partner practice remains consent-based and supervised."
+      ]
     },
     {
-      "id": "ventusample",
-      "name": "VentuSample",
-      "project": "Ivan-VHS/VentuSample",
-      "repository": "https://github.com/Ivan-VHS/VentuSample",
-      "contract_path": "integrations/mora/manifest.json",
-      "documentation_path": "integrations/mora/README.md",
-      "integration_mode": "existing_native_workbench_contract",
-      "maturity": "specified",
-      "ecosystem_mesh": {
-        "profile_path": "federation/ivan-vhs-ecosystem-mesh-peer.v1.json",
-        "schema_url": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh-peer.v1.schema.json",
-        "version": 1,
-        "runtime_status": "not_verified"
-      },
-      "source_revision": "d279f798ded2fac81fe26c0710a5e0cb2a3bdcbe",
-      "source_snapshot_path": "source-portfolio/VentuSample",
-      "license": "Apache-2.0",
-      "auto_execute": false,
-      "native_process_launch": false
+      "id": "dind",
+      "name": "DIND AI Production Studio",
+      "project": "Ivan-VHS/DIND",
+      "repository": "https://github.com/Ivan-VHS/DIND",
+      "contract_path": "integrations/mora-app.json",
+      "documentation_path": "ARCHITECTURE.md",
+      "integration_mode": "panel_only",
+      "maturity": "specified_not_activated",
+      "source_revision": "2b06413392b6268592dcafcf6cd1b722b90d64373e403088ce3ef6b05cfa036a",
+      "constraints": [
+        "Mora discovery only; remote content loading is disabled.",
+        "No automatic process launch or code execution.",
+        "Real media generation/rendering requires a separately installed and approved DIND Host Adapter."
+      ]
+    },
+    {
+      "id": "noi",
+      "name": "Noi CineCore Video Workbench",
+      "project": "Ivan-VHS/Noi",
+      "repository": "https://github.com/Ivan-VHS/Noi",
+      "contract_path": "noi_pipeline_contract.v1.json",
+      "documentation_path": "README.md",
+      "integration_mode": "panel_only",
+      "maturity": "pinned_source_adapter_pending",
+      "source_revision": "577beb7902b67e582247f8c877786ebc292558562907911af424137766331487",
+      "constraints": [
+        "The browser surface remains panel-only; no remote content is loaded or executed.",
+        "Desktop playback requires Python 3.10+, Tk and compatible FFplay/FFmpeg binaries.",
+        "Native process launch remains disabled until a reviewed adapter verifies the installed runtime."
+      ]
+    },
+    {
+      "id": "builder-upt",
+      "name": "Builder-UPT Build Workbench",
+      "project": "Ivan-VHS/Builder-UPT",
+      "repository": "https://github.com/Ivan-VHS/Builder-UPT",
+      "contract_path": "BUILDER-UPT-MANIFEST.json",
+      "documentation_path": "README.md",
+      "integration_mode": "panel_only",
+      "maturity": "pinned_source_adapter_pending",
+      "source_revision": "05744919006ea6a760345b5eb800ce54781878b1b6db62db78219d2b93557678",
+      "constraints": [
+        "The browser surface remains panel-only; project commands are never run from a manifest card.",
+        "Desktop use requires Python 3.11+ and Tk.",
+        "Every build command requires project inspection, a visible plan and explicit user approval."
+      ]
     }
   ],
   "distinction": {
     "kaskad_research_atlas": "The Kaskad repository integration is distinct from the Kaskad K3 bounded calculator panel currently described inside the Pytyliki workbench.",
-    "native_launch": "No new external launcher is enabled by this registry. Native launch remains a separate allowlisted, user-confirmed host capability."
+    "native_launch": "No new external launcher is enabled by this registry. Native launch remains a separate allowlisted, user-confirmed host capability.",
+    "portfolio_scope": "The connected Ivan-VHS owner account currently exposes DAK plus eleven peer repositories; the source federation tracks those eleven peers."
   }
 }

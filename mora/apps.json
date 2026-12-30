@@ -323,8 +323,7 @@
   "integration": {
     "manifest_schema": "mora/app-manifest.schema.json",
     "external_launch": "native_allowlisted_user_confirmed",
-    "execution_rule": "Mora is the single DAK application entry point. Browser panels are panel-only. Native workspaces use a hard-coded executable allowlist, resolve paths under the trusted DAK root, use QProcess without a shell and require explicit user confirmation. No imported manifest command executes automatically; SAM credentials stay in a separately authorized development host.",
-    "source_materialization": "federation/repositories.v4.json"
+    "execution_rule": "Browser panels remain panel-only. The native Qt desktop uses a hard-coded allowlist, resolves executables under the trusted DAK root, launches with QProcess without a shell, and requires an explicit user confirmation for opening a workbench. No manifest command is executed and auto_execute remains false. Two additional launch adapters (Noi and Builder-UPT) require installed host tools; source manifests never execute commands. The native catalogue reads all 11 peer project entries from source-portfolio. Projects without a reviewed native launch adapter are shown as read-only source workbenches."
   },
   "system_services": [
     {
@@ -417,9 +416,12 @@
       "panel": "mora/app.js#reaper-workbench",
       "documentation": "source-portfolio/Reaper/README.md",
       "license": "Apache-2.0",
-      "runtime_boundary": "user-space toolchain",
+      "runtime_boundary": "Reaper language, compiler, Studio, CLI and LSP/DAP; user-space only, never a kernel module.",
       "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false
+      "auto_execute": false,
+      "repository_url": "https://github.com/Ivan-VHS/Reaper",
+      "documentation_url": "https://github.com/Ivan-VHS/Reaper/blob/8d1409f92d4f3fbae4c6384bec7c0f3e8001cb5b/README.md",
+      "source_revision": "8d1409f92d4f3fbae4c6384bec7c0f3e8001cb5b"
     },
     {
       "id": "pytyliki-workbench",
@@ -429,9 +431,12 @@
       "panel": "mora/app.js#pytyliki-workbench",
       "documentation": "source-portfolio/Pytyliki/README.md",
       "license": "MIT",
-      "runtime_boundary": "user-space compute and read-only host inspection",
+      "runtime_boundary": "C11 system tools and read-only host inventory; native GUI release is Windows-only.",
       "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false
+      "auto_execute": false,
+      "repository_url": "https://github.com/Ivan-VHS/Pytyliki",
+      "documentation_url": "https://github.com/Ivan-VHS/Pytyliki/blob/bed3339ac4a006c3a979921606fa6dfc507df9d6/README.md",
+      "source_revision": "bed3339ac4a006c3a979921606fa6dfc507df9d6"
     },
     {
       "id": "oplague-workbench",
@@ -441,9 +446,12 @@
       "panel": "mora/app.js#oplague-workbench",
       "documentation": "source-portfolio/OPlague/README.md",
       "license": "Apache-2.0",
-      "runtime_boundary": "read-only user-space device and driver evidence",
+      "runtime_boundary": "Read-only device and driver package inspection; no driver mutation or installation.",
       "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false
+      "auto_execute": false,
+      "repository_url": "https://github.com/Ivan-VHS/OPlague",
+      "documentation_url": "https://github.com/Ivan-VHS/OPlague/blob/636ca2308792ec909428d65cbdce7840a4e8e0e7/README.md",
+      "source_revision": "636ca2308792ec909428d65cbdce7840a4e8e0e7"
     },
     {
       "id": "ventusample-workbench",
@@ -453,9 +461,12 @@
       "panel": "mora/app.js#ventusample-workbench",
       "documentation": "source-portfolio/VentuSample/README.md",
       "license": "Apache-2.0",
-      "runtime_boundary": "offline-by-default user-space audio and DSP",
+      "runtime_boundary": "Offline-first C++ audio and DSP; real-time device access is not implied.",
       "external_launch": "native_allowlisted_user_confirmed",
-      "auto_execute": false
+      "auto_execute": false,
+      "repository_url": "https://github.com/Ivan-VHS/VentuSample",
+      "documentation_url": "https://github.com/Ivan-VHS/VentuSample/blob/01c9a60e94b2b6711138567f99bb8b888445d659/README.md",
+      "source_revision": "01c9a60e94b2b6711138567f99bb8b888445d659"
     },
     {
       "id": "kaskad-k3-workbench",
@@ -466,10 +477,13 @@
       "documentation": "source-portfolio/Pytyliki/docs/KASKAD_K3_BOUNDED_NATIVE_V1.md",
       "license": "Apache-2.0",
       "runtime_boundary": "bounded-exact radix-1000 host CLI; signed-int64 domain; native calculator in Mora",
-      "external_launch": "native_allowlisted_user_confirmed",
+      "external_launch": "panel_only",
       "executable": "release/bin/pytyliki-k3",
       "interface": "pytyliki.k3.result.v1",
-      "auto_execute": false
+      "auto_execute": false,
+      "repository_url": "https://github.com/Ivan-VHS/Pytyliki",
+      "source_revision": "bed3339ac4a006c3a979921606fa6dfc507df9d6",
+      "documentation_url": "https://github.com/Ivan-VHS/Pytyliki/blob/bed3339ac4a006c3a979921606fa6dfc507df9d6/docs/KASKAD_K3_BOUNDED_NATIVE_V1.md"
     },
     {
       "id": "kaskad-research-workbench",
@@ -480,9 +494,41 @@
       "documentation": "source-portfolio/Kaskad/README.md",
       "license": "Apache-2.0",
       "runtime_boundary": "static mathematics-first research corpus; authoritative source documents remain read-only",
+      "external_launch": "panel_only",
+      "auto_execute": false,
+      "repository_url": "https://github.com/Ivan-VHS/Kaskad",
+      "source_revision": "b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb",
+      "documentation_url": "https://github.com/Ivan-VHS/Kaskad/blob/b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb/README.md"
+    },
+    {
+      "id": "noi-workbench",
+      "name": "Noi",
+      "project": "noi",
+      "path": "source-portfolio/Noi",
+      "panel": "mora/app.js#noi-workbench",
+      "documentation": "source-portfolio/Noi/README.md",
+      "license": "MIT",
+      "runtime_boundary": "Offline desktop video player; requires installed Noi, Python/Tk, FFplay and FFmpeg.",
       "external_launch": "native_allowlisted_user_confirmed",
       "auto_execute": false,
-      "source_repository": "Ivan-VHS/Kaskad"
+      "repository_url": "https://github.com/Ivan-VHS/Noi",
+      "documentation_url": "https://github.com/Ivan-VHS/Noi/blob/577beb7902b67e582247f8c877786ebc292558562907911af424137766331487/README.md",
+      "source_revision": "577beb7902b67e582247f8c877786ebc292558562907911af424137766331487"
+    },
+    {
+      "id": "builder-upt-workbench",
+      "name": "Builder-UPT",
+      "project": "builder-upt",
+      "path": "source-portfolio/Builder-UPT",
+      "panel": "mora/app.js#builder-upt-workbench",
+      "documentation": "source-portfolio/Builder-UPT/README.md",
+      "license": "MIT",
+      "runtime_boundary": "Local build orchestrator; every build plan requires explicit user approval.",
+      "external_launch": "native_allowlisted_user_confirmed",
+      "auto_execute": false,
+      "repository_url": "https://github.com/Ivan-VHS/Builder-UPT",
+      "documentation_url": "https://github.com/Ivan-VHS/Builder-UPT/blob/05744919006ea6a760345b5eb800ce54781878b1b6db62db78219d2b93557678/README.md",
+      "source_revision": "05744919006ea6a760345b5eb800ce54781878b1b6db62db78219d2b93557678"
     },
     {
       "id": "sam-workbench",
@@ -491,9 +537,72 @@
       "path": "source-portfolio/SAM",
       "panel": "mora/app.js#sam-workbench",
       "documentation": "source-portfolio/SAM/README.md",
+      "repository_url": "https://github.com/Ivan-VHS/SAM",
+      "documentation_url": "https://github.com/Ivan-VHS/SAM/blob/c4531f7429caf25a534707d03b3444a28ca8c3134d83022575695c8742a645fb/README.md",
       "license": "Apache-2.0",
-      "runtime_boundary": "host-side GitHub governance control plane; credentials and mutation authority remain outside the Duck kernel and Mora browser",
-      "external_launch": "panel-only",
+      "runtime_boundary": "GitHub delivery control plane; GitHub reviews and branch protections remain authoritative.",
+      "source_revision": "c4531f7429caf25a534707d03b3444a28ca8c3134d83022575695c8742a645fb",
+      "external_launch": "panel_only",
+      "auto_execute": false
+    },
+    {
+      "id": "dind-workbench",
+      "name": "DIND",
+      "project": "dind",
+      "path": "source-portfolio/DIND",
+      "panel": "mora/app.js#dind-workbench",
+      "documentation": "source-portfolio/DIND/README.md",
+      "repository_url": "https://github.com/Ivan-VHS/DIND",
+      "documentation_url": "https://github.com/Ivan-VHS/DIND/blob/2b06413392b6268592dcafcf6cd1b722b90d64373e403088ce3ef6b05cfa036a/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "Production work orders; actual rendering requires a separate approved adapter.",
+      "source_revision": "2b06413392b6268592dcafcf6cd1b722b90d64373e403088ce3ef6b05cfa036a",
+      "external_launch": "panel_only",
+      "auto_execute": false
+    },
+    {
+      "id": "potreby-workbench",
+      "name": "Potreby",
+      "project": "potreby",
+      "path": "source-portfolio/Potreby",
+      "panel": "mora/app.js#potreby-workbench",
+      "documentation": "source-portfolio/Potreby/README.md",
+      "repository_url": "https://github.com/Ivan-VHS/Potreby",
+      "documentation_url": "https://github.com/Ivan-VHS/Potreby/blob/9362f0ef63aa5d791a6987bb68b1b318bb22d49b80a1814d919241b08b3f2a61/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "Unprivileged game application; launch is delegated to Illidia after a verified build.",
+      "source_revision": "9362f0ef63aa5d791a6987bb68b1b318bb22d49b80a1814d919241b08b3f2a61",
+      "external_launch": "panel_only",
+      "auto_execute": false
+    },
+    {
+      "id": "kaskad-workbench",
+      "name": "Kaskad",
+      "project": "kaskad",
+      "path": "source-portfolio/Kaskad",
+      "panel": "mora/app.js#kaskad-workbench",
+      "documentation": "source-portfolio/Kaskad/README.md",
+      "repository_url": "https://github.com/Ivan-VHS/Kaskad",
+      "documentation_url": "https://github.com/Ivan-VHS/Kaskad/blob/b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "Mathematical research and exact computation archive; no standalone GUI adapter claimed.",
+      "source_revision": "b2d0cc5f7f0a00459e346f41a8ecef34a8408cdb",
+      "external_launch": "panel_only",
+      "auto_execute": false
+    },
+    {
+      "id": "kungen-workbench",
+      "name": "Kungen",
+      "project": "kungen",
+      "path": "source-portfolio/Kungen",
+      "panel": "mora/app.js#kungen-workbench",
+      "documentation": "source-portfolio/Kungen/README.md",
+      "repository_url": "https://github.com/Ivan-VHS/Kungen",
+      "documentation_url": "https://github.com/Ivan-VHS/Kungen/blob/33e2713498a2f5c6ca6ab2fb7b4cc18f1913f1ba2a09ae9a4cde05ad328d478e/README.md",
+      "license": "Apache-2.0",
+      "runtime_boundary": "Educational archive; not a certification authority and not a substitute for supervised practice.",
+      "source_revision": "33e2713498a2f5c6ca6ab2fb7b4cc18f1913f1ba2a09ae9a4cde05ad328d478e",
+      "external_launch": "panel_only",
       "auto_execute": false
     },
     {
