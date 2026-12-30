@@ -1,26 +1,20 @@
-# DAK System Pulse — JSON export
+# DAK System Pulse history
 
-The JSON exporter adds a stable machine-readable representation for an already-built dak_system_pulse_snapshot_v1.
+This module extends the existing `dak_system_pulse` readiness snapshot with a bounded in-memory history for Mora/System Monitor trend views.
 
-It is intended for the Mora System Monitor, diagnostics tools and test/reporting adapters. It does not collect observations, query the kernel, inspect devices or control services. The existing Pulse builder remains the read-only aggregation boundary; the exporter only formats the supplied snapshot.
+- Stores complete validated service/layer readiness snapshots in a fixed-capacity ring of up to 120 entries.
+- Supports newest-first reads, suitable for a recent readiness timeline and small health-history charts.
+- Requires strictly increasing monotonic observation ticks.
+- Overwrites the oldest item when full and increments a saturating dropped-sample counter.
+- Rejects unknown flags, invalid health values, inconsistent aggregate counters and malformed ABI headers.
+- Uses caller-owned memory only; it does not allocate, poll services, access hardware, write files or synchronize threads.
 
-## Contract
+The caller selects the sample cadence and owns synchronization. The history is volatile memory, not persistent telemetry storage. It summarizes evidence already supplied to `dak_system_pulse_build`; it does not prove a booted kernel or live hardware readiness.
 
-- Schema identifier: dak.system-pulse.v1.
-- C11 implementation with caller-owned storage and no dynamic allocation.
-- Output includes every snapshot counter, a trailing newline and a NUL terminator.
-- Invalid snapshots are rejected before output is touched.
-- A short output buffer is detected before copying; the caller receives the exact required capacity and the supplied buffer remains unchanged.
-- The serializer is a user-space/tooling adapter because it uses the C library snprintf; it is not a freestanding kernel routine.
+Build and run the focused test from the repository root:
 
-## Build and test
-
-From the DAK repository root:
-
-~~~sh
+```sh
 cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build --target dak_system_pulse_tests dak_system_pulse_json_tests
-ctest --test-dir build --output-on-failure -R dak-system-pulse
-~~~
-
-The public API is in include/dak/system/pulse_json.h and the implementation is in pulse_json.c.
+cmake --build build --target dak_system_pulse_history_tests --parallel
+ctest --test-dir build -R dak-system-pulse-history --output-on-failure
+```
