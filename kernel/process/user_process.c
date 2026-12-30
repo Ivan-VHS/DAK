@@ -851,6 +851,10 @@ dak_user_process_status dak_user_process_run_smoke(
         process_space_ready != 0) {
         return DAK_USER_PROCESS_INVALID_ARGUMENT;
     }
+    /* This is the final executable admission point; VFS open is not enough. */
+    if (!dak_vfs_bav_admit_execute_bytes(elf_image, elf_size, UINT64_C(1))) {
+        return DAK_USER_PROCESS_SECURITY_DENIED;
+    }
     if (dakboot_elf64_inspect_dabi64(elf_image, elf_size, &image) != DAKBOOT_ELF_OK) {
         return DAK_USER_PROCESS_BAD_ELF;
     }
