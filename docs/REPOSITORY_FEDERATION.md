@@ -1,75 +1,76 @@
-# DAK direct source portfolio
+# Duck repository federation
 
-All eight requested upstream repositories are materialized as ordinary files directly inside the DAK Git tree, under a dedicated root directory:
+Duck federates specialist repositories through three deliberately separate source layers. Each upstream repository keeps its own Git history, release cadence, build system, contributors and license notices.
 
-~~~text
-source-portfolio/
-  Pytyliki/
-  Reaper/
-  OPlague/
-  VentuSample/
-  Kaskad/
-  SAM/
-  Potreby/
-  DIND/
-~~~
+## The three layers
 
-This is a file-level source import, not a Git submodule. Each project keeps its original internal directory layout, including hidden files, dotfiles, CI workflows, tests, documentation, source code, assets, manifests, and committed archive files. Same-named files never collide because each repository has its own namespace.
-
-## Source versions and scope
-
-The authoritative v4 registry is federation/repositories.v4.json. It records exact upstream commit IDs, hash format, license, original license-file name, responsibility, runtime boundary, and recursive Git-tree inventory. A materialization receipt is written to federation/source-materialization.v4.json after a successful export.
-
-| Project | Source directory | Git objects | License |
+| Layer | Path | Authority | Mutation rule |
 |---|---|---|---|
-| Pytyliki | source-portfolio/Pytyliki | SHA-1 | MIT |
-| Reaper | source-portfolio/Reaper | SHA-1 | Apache-2.0 |
-| OPlague | source-portfolio/OPlague | SHA-1 | Apache-2.0 |
-| VentuSample | source-portfolio/VentuSample | SHA-1 | Apache-2.0 |
-| Kaskad | source-portfolio/Kaskad | SHA-1 | Apache-2.0 |
-| SAM | source-portfolio/SAM | SHA-256 | Apache-2.0 |
-| Potreby | source-portfolio/Potreby | SHA-256 | Apache-2.0 |
-| DIND | source-portfolio/DIND | SHA-256 | Apache-2.0 (LICENSE.rpr) |
+| Upstream source | \`ecosystem/<Repository>\` | Exact pinned Git submodules for Pytyliki, Reaper, OPlague and VentuSample | Advance only by reviewed commit-pin update; never use \`--remote\` |
+| Federation contracts | \`federation/\` | Duck-owned manifests, schemas, source references, relationship graph and integration evidence | Normal Duck commits; no duplicate upstream source checkouts |
+| Duck-owned overlays | \`projects/<id>\` | Local adapters, compatibility patches, integration code, app code and tests | Preserve local changes; upstream sync must never overwrite these trees |
 
-Kungen is explicitly excluded.
+The canonical machine-readable authority is \`federation/repositories.v2.json\`, validated by \`schemas/repository-federation.v2.schema.json\` and \`tools/federate_repositories.py\`. The old \`repositories.v1.json\` is retained as a historical migration record only; it is not loaded by current tooling.
 
-## Why ordinary files
+## Upstream repositories
 
-A Git submodule stores only a commit pointer; it does not put the source files in the DAK tree. This integration instead exports the exact tracked files from each pinned upstream commit using Git archive. The upstream .git directory is not copied, so the DAK tree has the files themselves rather than nested repositories. The origin URL and immutable source commit are preserved in the v4 registry and materialization receipt.
+| Upstream checkout | Duck-owned overlay | Project | Domain | License |
+|---|---|---|---|---|
+| \`ecosystem/Pytyliki\` | \`projects/pytyliki\` | [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | C11 processor and host systems workstation | MIT |
+| \`ecosystem/Reaper\` | \`projects/reaper\` | [Reaper](https://github.com/Ivan-VHS/Reaper) | Language, reference runtime, IDE and toolchain | Apache-2.0 |
+| \`ecosystem/OPlague\` | \`projects/oplague\` | [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device and driver evidence workstation | Apache-2.0 |
+| \`ecosystem/VentuSample\` | \`projects/ventusample\` | [VentuSample](https://github.com/Ivan-VHS/VentuSample) | C++20 procedural audio and offline DSP | Apache-2.0 |
 
-Five upstream projects use SHA-1 and three use SHA-256. Direct file export works with both object formats and avoids pretending that SHA-256 commit IDs are valid SHA-1 gitlinks.
+Kaskad is an independent mathematics-first repository, not a Duck source submodule. \`projects/kaskad\` remains a Duck-owned local integration tree; its upstream history stays in [Kaskad](https://github.com/Ivan-VHS/Kaskad).
 
-## Synchronize and verify
+## Checkout and validation
+
+First checkout:
 
 ~~~sh
-python tools/federate_repositories.py validate --json
-python tools/federate_repositories.py sync --json
+git clone --recurse-submodules https://github.com/Ivan-VHS/DAK.git
+cd DAK
+python tools/federate_repositories.py status
+~~~
+
+Existing checkout:
+
+~~~sh
+python tools/federate_repositories.py validate
 python tools/federate_repositories.py status --json
+python tools/federate_repositories.py sync
 python -m unittest tests.test_repository_federation -v
 ~~~
 
-The synchronizer:
-1. Clones each canonical upstream repository into a temporary workspace.
-2. Verifies the repository object format, canonical origin, and exact pinned commit.
-3. Exports the complete tracked tree, including dotfiles and hidden directories.
-4. Checks file count, total tracked bytes, and hidden-file count against the source inventory.
-5. Places the files under the dedicated source-portfolio directory.
-6. Writes the source materialization receipt.
+The validator checks:
+- v2 schema invariants, exact source IDs, canonical URLs, 40-character pins, licenses and dependency graph;
+- a one-to-one mapping between \`.gitmodules\` and the four \`ecosystem/*\` registry entries;
+- each Gitlink SHA against the v2 manifest;
+- the absence of Gitlinks under \`federation/\` and anywhere outside \`ecosystem/\`;
+- the presence of each \`projects/*\` overlay as a normal Git tree, not a submodule.
 
-It never copies upstream .git metadata, never overwrites DAK-owned files outside source-portfolio, and never builds or executes imported code. If a materialized source tree has local edits, the synchronizer refuses to replace it.
+The sync command runs \`git submodule sync --recursive\` and \`git submodule update --init --recursive\` without \`--remote\`. It does not copy, replace or reset files under \`projects/\` or \`federation/\`. Before syncing it refuses to proceed when an initialized upstream checkout has local modifications or untracked files.
 
-## Automatic GitHub materialization
+## Host workbench launch boundary
+
+The Qt host-native Mora shell has explicit per-launch entry points for the four federated workbenches. It uses a fixed ID allowlist and fixed relative executable/script locations beneath the validated Duck checkout. It does not execute manifest strings, build missing projects, use a shell command line or elevate privileges.
 
 The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.yml runs from the DAK branch/PR and writes the ordinary source files into that same DAK branch. It commits only the generated source-portfolio tree and provenance receipt. The resulting files are normal, browsable GitHub files; the workflow is not a submodule checkout-only action.
 
-## Runtime integration boundaries
+Each launch is an explicit user action with a confirmation prompt. This is a development/host integration only; it does not replace the missing Duck process model, syscall ABI, capability enforcement, service supervisor, native filesystem or compositor. A successful host launch is not evidence that a project runs inside the Duck kernel session.
 
-- **Reaper** remains a user-space language/compiler and developer toolchain, not privileged kernel code.
-- **Pytyliki** and **OPlague** provide bounded, read-only host/device evidence; no driver installation or hardware mutation is implied.
-- **VentuSample** remains offline-first user-space audio/DSP.
-- **Kaskad** remains a mathematical research and exact-computation workbench.
-- **SAM** remains a host-side GitHub automation tool under GitHub's permission and branch-protection rules.
-- **Potreby** remains an unprivileged game application launched through the approved app path.
-- **DIND** produces deterministic production work orders; actual rendering still requires a separately installed and approved host adapter plus artifact/QC evidence.
+## Ownership and safety boundaries
 
-The source import makes every tracked upstream file available in DAK. It does not by itself prove that a program has been compiled, launched, ported to the native Duck ABI, integrated into Mora, or made part of the kernel.
+- **Pytyliki** owns processor mechanisms and bounded benchmark/profile evidence. Duck calls narrow versioned interfaces or consumes JSON reports; no implicit clocks, voltage, affinity, fan-curve or firmware writes.
+- **Reaper** owns language semantics and user-space tooling. Its native-workbench status does not make imported interpreters or programs kernel code.
+- **OPlague** owns read-only device, package and driver evidence. Device matches are candidates, not permission to install a driver.
+- **VentuSample** owns audio generation and offline DSP. Its optional Reaper integration is not a boot dependency. Real-time audio and device access require a separate reviewed service contract.
+- **Kaskad** owns mathematical definitions, proofs, claims and epistemic status. Reaper may coordinate typed exchange metadata; it does not become the owner of mathematical truth.
+
+Every upstream \`LICENSE\` and its notices remain in the original checkout. Validate licensing and per-asset provenance before redistribution. The Potreby upstream license remains \`NOASSERTION\` until its own provenance record establishes otherwise.
+
+## Cross-repository interfaces
+
+\`federation/integration-graph.v1.json\` remains the source of truth for cross-repository artifacts, schema versions, exact pins, licenses, transports and maturity. A specified or metadata-only edge is not proof of runtime interoperability.
+
+Preferred integration order is versioned JSON first, narrow C ABI second, and IPC only after Duck has a process model, capabilities, resource quotas, cancellation and audit. Never flatten submodules into the kernel tree or copy upstream implementation code into Duck-owned overlays without a reviewed provenance and compatibility decision.
