@@ -1,0 +1,35 @@
+{
+  "schema": "ivan-vhs.application-contract.v1",
+  "version": 1,
+  "id": "glassinecracks",
+  "display_name": "Glassinecracks",
+  "owner": "DAK / Mora",
+  "kind": "native-desktop-browser",
+  "runtime": {
+    "language": "C++20",
+    "framework": "Qt 6 Widgets",
+    "page_renderer": "Qt WebEngine",
+    "standalone_cmake_project": true
+  },
+  "capabilities": [
+    "tabbed-browsing",
+    "http-https-navigation",
+    "search-fallback",
+    "local-bookmarks",
+    "download-save-path-confirmation"
+  ],
+  "permissions": {
+    "network": "user-visible-browser-session",
+    "filesystem": "application-data-and-user-selected-downloads",
+    "local_file_navigation": false,
+    "arbitrary_scheme_navigation": false
+  },
+  "maturity": {
+    "application": "prototype",
+    "sandbox": "host-provider-required",
+    "private_profiles": "not-implemented",
+    "extension_isolation": "not-implemented",
+    "site_permission_ui": "not-implemented",
+    "credential_storage": "not-implemented"
+  }
+}
