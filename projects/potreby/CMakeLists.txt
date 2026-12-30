@@ -62,10 +62,43 @@ else()
     )
 endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_potreby_hyr_presentation PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
+    target_compile_options(dak_potreby_hyr_engine PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_potreby_hyr_engine INTERFACE -fsanitize=address,undefined)
+endif()
+
+if(POTREBY_BUILD_NATIVE)
+    find_package(Qt6 6.4 COMPONENTS Widgets REQUIRED)
+    find_package(Qt6 6.4 COMPONENTS Multimedia QUIET)
+    add_executable(potreby_native host/qt/hyr_main.cpp)
+    target_link_libraries(potreby_native PRIVATE
+        Qt6::Widgets
+        dak_potreby_combat
+        dak_potreby_hyr_engine
     )
-    target_link_options(dak_potreby_hyr_presentation INTERFACE -fsanitize=address,undefined)
+    if(TARGET Qt6::Multimedia)
+        target_link_libraries(potreby_native PRIVATE Qt6::Multimedia)
+        target_compile_definitions(potreby_native PRIVATE POTREBY_WITH_QT_MULTIMEDIA=1)
+    else()
+        target_compile_definitions(potreby_native PRIVATE POTREBY_WITH_QT_MULTIMEDIA=0)
+        message(STATUS "Qt Multimedia not found: Potreby music playback is disabled; the game remains playable.")
+    endif()
+    target_compile_features(potreby_native PRIVATE cxx_std_17)
+    if(MSVC)
+        target_compile_options(potreby_native PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(potreby_native PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    install(TARGETS potreby_native RUNTIME DESTINATION bin)
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/assets/music/"
+        DESTINATION share/potreby/assets/music
+        FILES_MATCHING PATTERN "*.mp3" PATTERN "*.wav")
+    install(FILES assets/music/music-library.v1.json
+        DESTINATION share/potreby/assets/music)
+    if(BUILD_TESTING)
+        add_test(NAME potreby-native-smoke COMMAND potreby_native --self-test)
+        set_tests_properties(potreby-native-smoke PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    endif()
 endif()
 
 if(BUILD_TESTING)
@@ -200,6 +233,7 @@ add_custom_target(potreby-package
         -DHYR_ENGINE_LIBRARY=$<TARGET_FILE:dak_potreby_hyr_engine>
         -DSTAGING_DIR=${CMAKE_CURRENT_BINARY_DIR}/package-staging
         -DOUTPUT_DIR=${POTREBY_PACKAGE_OUTPUT_DIR}
+        -DMUSIC_DIR=${CMAKE_CURRENT_SOURCE_DIR}/assets/music
         -DAPP_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/os/app.manifest.v1.json
         -DASSET_MANIFEST=${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.v1.json
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
@@ -213,16 +247,11 @@ add_custom_target(potreby-package
 )
 install(TARGETS dak_potreby_combat dak_potreby_hyr_presentation ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
-install(FILES os/app.manifest.v1.json data/fighters.v1.json
-    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json DESTINATION share/potreby)
-
-install(FILES
-    "${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_combat.h"
-    "${POTREBY_HYR_V1_ROOT}/include/reaper/hope_you_rise_presentation.h"
-    DESTINATION include/reaper
-)
-install(FILES
-    integration/hope-you-rise.v1.json
-    integration/UPSTREAM.md
-    DESTINATION share/potreby/hope-you-rise
-)
+install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
+install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
+install(FILES os/app.manifest.v1.json assets/assets.v1.json assets/music/music-library.v1.json data/fighters.v1.json
+    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json
+    data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
+    DESTINATION share/potreby)
+install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
+    DESTINATION share/potreby/third_party/hope_you_rise)
