@@ -151,7 +151,6 @@ static dak_mora_native_layout_status aligned_extent(
 
 static dak_mora_native_layout_status layout_stack_child(
     const dak_mora_native_layout_node *child,
-    const dak_mora_native_layout_result *parent_result,
     dak_mora_fixed inner_x,
     dak_mora_fixed inner_y,
     dak_mora_fixed inner_width,
@@ -175,7 +174,6 @@ static dak_mora_native_layout_status layout_stack_child(
 
     child_result->x = inner_x + offset_x;
     child_result->y = inner_y + offset_y;
-    (void)parent_result;
     return DAK_MORA_NATIVE_LAYOUT_OK;
 }
 
@@ -214,13 +212,12 @@ static dak_mora_native_layout_status layout_flow_children(
         const dak_mora_fixed minimum_cross = row ? child->min_height : child->min_width;
         const dak_mora_fixed preferred_cross = row ? child->preferred_height : child->preferred_width;
         const dak_mora_fixed maximum_cross = row ? child->max_height : child->max_width;
-        dak_mora_fixed cross_offset = 0;
         dak_mora_native_layout_status status;
 
         main_sizes[index] = clamp_fixed(preferred_main, minimum_main, maximum_main);
         status = aligned_extent(cross_available, minimum_cross,
             preferred_cross, maximum_cross, child->align,
-            &cross_sizes[index], &cross_offset);
+            &cross_sizes[index], &(dak_mora_fixed){0});
         if (status != DAK_MORA_NATIVE_LAYOUT_OK) return status;
 
         if (main_sizes[index] > main_available - base_total) {
@@ -246,7 +243,6 @@ static dak_mora_native_layout_status layout_flow_children(
     if (weight_total != 0U && free_space > 0) {
         for (index = 0U; index < child_count; ++index) {
             const dak_mora_native_layout_node *child = &nodes[children[index]];
-            const dak_mora_fixed minimum_main = row ? child->min_width : child->min_height;
             const dak_mora_fixed maximum_main = row ? child->max_width : child->max_height;
             const uint64_t share = ((uint64_t)free_space *
                 (uint64_t)child->grow_weight) / weight_total;
@@ -254,7 +250,6 @@ static dak_mora_native_layout_status layout_flow_children(
             const dak_mora_fixed addition = share > (uint64_t)remaining
                 ? remaining : (dak_mora_fixed)share;
             main_sizes[index] += addition;
-            (void)minimum_main;
         }
     }
 
@@ -340,7 +335,7 @@ dak_mora_native_layout_status dak_mora_native_layout_compute(
         if (parent->flow == (uint8_t)DAK_MORA_NATIVE_FLOW_STACK) {
             for (index = 0U; index < child_count; ++index) {
                 const uint16_t child_index = children[index];
-                status = layout_stack_child(&nodes[child_index], parent_result,
+                status = layout_stack_child(&nodes[child_index],
                     inner_x, inner_y, inner_width, inner_height,
                     &staged[child_index]);
                 if (status != DAK_MORA_NATIVE_LAYOUT_OK) return status;
