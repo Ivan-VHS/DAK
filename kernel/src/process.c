@@ -22,6 +22,7 @@ struct DuckOsProcess {
 static DuckOsProcess *processes;
 static DuckOsProcess *current_process;
 static uint64_t next_process_id = 1u;
+static size_t process_count;
 static uint64_t *scheduler_stack;
 static uint8_t scheduler_active;
 
@@ -31,13 +32,15 @@ void duckos_process_init(void) {
     processes = NULL;
     current_process = NULL;
     next_process_id = 1u;
+    process_count = 0u;
     scheduler_stack = 0u;
     scheduler_active = 0u;
 }
 
 DuckOsProcess *duckos_process_create(const char *name,
                                      DuckOsProcessEntry entry, void *argument) {
-    if (name == NULL || entry == NULL) return NULL;
+    if (name == NULL || entry == NULL || process_count >= PROCESS_LIMIT ||
+        next_process_id == UINT64_MAX) return NULL;
     DuckOsProcess *process = (DuckOsProcess *)duckos_kcalloc(1u, sizeof *process);
     if (process == NULL) return NULL;
     process->stack_allocation = duckos_kmalloc(PROCESS_STACK_SIZE);
@@ -64,6 +67,7 @@ DuckOsProcess *duckos_process_create(const char *name,
 
     process->next = processes;
     processes = process;
+    process_count++;
     return process;
 }
 
@@ -76,6 +80,7 @@ static void reap_zombies(void) {
             continue;
         }
         *link = process->next;
+        if (process_count != 0u) process_count--;
         duckos_serial_write("[DuckOS] process ");
         duckos_serial_u64(process->id);
         duckos_serial_write(" exited with ");

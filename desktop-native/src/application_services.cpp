@@ -170,6 +170,16 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("gamepad-hardware"), QStringLiteral("gamepad-hardware")},
         {QStringLiteral("audio-routing"), QStringLiteral("audio-routing")},
         {QStringLiteral("ai-inference"), QStringLiteral("ai-inference")},
+        {QStringLiteral("sovereign-monitor"), QStringLiteral("sovereign-monitor")},
+        {QStringLiteral("sovereign-noi-studio"), QStringLiteral("sovereign-noi-studio")},
+        {QStringLiteral("sovereign-manifest-keeper"), QStringLiteral("sovereign-manifest-keeper")},
+        {QStringLiteral("sovereign-epoch-switcher"), QStringLiteral("sovereign-epoch-switcher")},
+        {QStringLiteral("sovereign-power-architect"), QStringLiteral("sovereign-power-architect")},
+        {QStringLiteral("sovereign-shield-commander"), QStringLiteral("sovereign-shield-commander")},
+        {QStringLiteral("sovereign-driver-forge"), QStringLiteral("sovereign-driver-forge")},
+        {QStringLiteral("sovereign-reaper-ide"), QStringLiteral("sovereign-reaper-ide")},
+        {QStringLiteral("sovereign-inventory-scout"), QStringLiteral("sovereign-inventory-scout")},
+        {QStringLiteral("sovereign-shell-of-sovereignty"), QStringLiteral("sovereign-shell-of-sovereignty")},
         {QStringLiteral("vm-center"), QStringLiteral("virtual-machine-center")}
     };
     return actions.value(id);

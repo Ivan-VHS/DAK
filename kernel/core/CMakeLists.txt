@@ -18,6 +18,10 @@ target_include_directories(dak_kernel_capability_ledger
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
+add_library(dak_kernel_page_ownership STATIC page_ownership.c page_ownership.h)
+target_include_directories(dak_kernel_page_ownership PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(dak_kernel_page_ownership PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+
 add_library(dak_kernel_ipc_ring STATIC ipc_ring.c ipc_ring.h)
 target_include_directories(dak_kernel_ipc_ring PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 set_target_properties(dak_kernel_ipc_ring PROPERTIES
@@ -47,6 +51,31 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+
+    add_executable(dak_kernel_vfs_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/../src/vfs.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_kernel_vfs.c
+    )
+    target_include_directories(dak_kernel_vfs_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/../include
+    )
+    if(MSVC)
+        target_compile_options(dak_kernel_vfs_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_vfs_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME dak-kernel-vfs COMMAND dak_kernel_vfs_tests)
+
+    add_executable(dak_kernel_page_ownership_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_page_ownership.c
+    )
+    target_link_libraries(dak_kernel_page_ownership_tests PRIVATE dak_kernel_page_ownership)
+    if(MSVC)
+        target_compile_options(dak_kernel_page_ownership_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_page_ownership_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME dak-kernel-page-ownership COMMAND dak_kernel_page_ownership_tests)
 
     add_executable(dak_kernel_ipc_ring_tests
         ${CMAKE_CURRENT_SOURCE_DIR}/../../tests/test_kernel_ipc_ring.c

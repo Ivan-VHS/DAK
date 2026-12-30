@@ -50,12 +50,41 @@ jobs:
           ref: main
           path: control-plane
           persist-credentials: false
+      - name: Select Git object format for the source repository
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          case "${#SOURCE_SHA}" in
+            40) git config --global --unset-all init.defaultObjectFormat || true ;;
+            64) git config --global init.defaultObjectFormat sha256 ;;
+            *) echo "::error::Source commit SHA must contain 40 or 64 hexadecimal characters" >&2; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
           ref: ${{ inputs.source_sha }}
           path: source-repository
           persist-credentials: false
+      - name: Verify source checkout identity
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          actual="$(git -C source-repository rev-parse HEAD)"
+          format="$(git -C source-repository rev-parse --show-object-format)"
+          expected_format=sha1
+          if [[ "${#SOURCE_SHA}" -eq 64 ]]; then expected_format=sha256; fi
+          test "$format" = "$expected_format" || {
+            echo "::error::Source repository uses $format, expected $expected_format" >&2
+            exit 1
+          }
+          test "$actual" = "$SOURCE_SHA" || {
+            echo "::error::Checked out $actual, expected $SOURCE_SHA" >&2
+            exit 1
+          }
       - uses: actions/download-artifact@v4
         with:
           name: ${{ inputs.artifact_name }}
@@ -80,7 +109,7 @@ jobs:
           profile=json.loads(Path("source-repository/distribution/delivery-profile.v1.json").read_text())
           validate(profile,json.loads((root/"schemas/project-delivery-profile.v1.schema.json").read_text()))
           if profile["project"]!=os.environ["PROJECT"] or profile["repository"]!=os.environ["GITHUB_REPOSITORY"] or os.environ["CHANNEL"] not in profile["channels"]: raise SystemExit("Caller profile identity/channel mismatch.")
-          if not re.fullmatch(r"[0-9a-f]{40}",os.environ["SOURCE_SHA"]): raise SystemExit("Full source commit SHA required.")
+          if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})",os.environ["SOURCE_SHA"]): raise SystemExit("Full SHA-1 or SHA-256 source commit ID required.")
           if not os.environ["VERSION"] or any(c in os.environ["VERSION"] for c in "/\\: "): raise SystemExit("Invalid version.")
           PY
           python3 -m unittest discover -s control-plane/tools/delivery_tests -p 'test_*.py' -v

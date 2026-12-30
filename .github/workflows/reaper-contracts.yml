@@ -66,6 +66,20 @@ jobs:
           python -m reaper --engine vm "$tests" | tee service-recovery-vm.txt
           grep -qx "DAK_SERVICE_RECOVERY_POLICY_V1:PASS" service-recovery-vm.txt
 
+      - name: Check and execute Duck session privacy contracts on both Reaper engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          policy="$GITHUB_WORKSPACE/Dak/integrations/reaper/user_session_privacy.rpr"
+          tests="$GITHUB_WORKSPACE/Dak/tests/reaper/user_session_privacy_tests.rpr"
+          python -m reaper --check "$policy"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee session-privacy-reference.txt
+          grep -qx "DUCK_SESSION_PRIVACY_V1:PASS" session-privacy-reference.txt
+          python -m reaper --engine vm "$tests" | tee session-privacy-vm.txt
+          grep -qx "DUCK_SESSION_PRIVACY_V1:PASS" session-privacy-vm.txt
+
       - name: Check and execute Runtime Capability Completion policy on both Reaper engines
         shell: bash
         run: |
@@ -139,6 +153,20 @@ jobs:
 
       - name: Run system contract suite with VM engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/contract_tests.rpr"
+
+      - name: Check and execute the DAK OneCore 55-subsystem application
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          app="$GITHUB_WORKSPACE/Dak/DAK/system/onecore.rpr"
+          tests="$GITHUB_WORKSPACE/Dak/DAK/system/onecore_tests.rpr"
+          python -m reaper --check "$app"
+          python -m reaper --check "$tests"
+          python -m reaper "$tests" | tee dak-onecore-reference.txt
+          grep -qx "DAK_ONECORE_55_SUBSYSTEM_APPLICATION:PASS" dak-onecore-reference.txt
+          python -m reaper --engine vm "$tests" | tee dak-onecore-vm.txt
+          grep -qx "DAK_ONECORE_55_SUBSYSTEM_APPLICATION:PASS" dak-onecore-vm.txt
 
       - name: Run core MVP contract suite with VM engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/core_mvp_tests.rpr"

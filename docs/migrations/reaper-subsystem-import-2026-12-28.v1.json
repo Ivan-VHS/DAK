@@ -1,0 +1,33 @@
+{
+  "schema": "ecosystem.subsystem-import-receipt.v1",
+  "batch_id": "2026-12-28-reaper-subsystem-import",
+  "destination": "Ivan-VHS/DAK",
+  "archive_sha256": "9e9f4b26d586e307a5bfdef743486474f88b2f39ec8047ac0198a89a85a0d400",
+  "sources": [
+    {
+      "id": "source-security-03",
+      "content_class": "defensive evidence triage concepts",
+      "license": "not-present-in-source-set",
+      "disposition": "independent-policy-respecification-no-source-code-copied",
+      "sha256": [
+        "33b77bdb5a20fbebbf9e60fd7432d57f0e2b44b040a316f21d0019aabc9a2c94",
+        "6faec3b50f8626b5a0f67fe2769ef829d1c8b3847660d9a6865826da6c758743"
+      ]
+    },
+    {
+      "id": "source-boot-04",
+      "content_class": "boot image structural and signature status metadata",
+      "license": "metadata-only",
+      "disposition": "normalized-evidence-contract",
+      "sha256": [
+        "bb5cb20869b90d6796e5b1502dc7479c66a337bf65de060ea586620c47c9d453",
+        "8db9d11c2e08e84b7a2a91c3459115aca88a34462cde57f443006d4ff7a0d8a4"
+      ]
+    }
+  ],
+  "validation": {
+    "relative_imports": "passed",
+    "legacy_label_scan": "passed",
+    "reaper_runtime": "not executed in preparation environment"
+  }
+}

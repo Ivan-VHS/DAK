@@ -1,5 +1,6 @@
 #include "duckos/kernel.h"
 
+#include <limits.h>
 #include <string.h>
 
 #define VFS_NODE_COUNT 32u
@@ -35,7 +36,8 @@ static int valid_path(const char *path) {
         if ((uint8_t)path[length] < 0x20u) return 0;
         length++;
     }
-    if (length <= 1u || length > DUCKOS_MAX_PATH_LENGTH) return 0;
+    if (length <= 1u || length > DUCKOS_MAX_PATH_LENGTH ||
+        path[length - 1u] == '/') return 0;
 
     size_t component_start = 1u;
     for (size_t i = 1u; i <= length; ++i) {
@@ -109,9 +111,15 @@ int64_t duckos_vfs_open(const char *path, uint32_t mode) {
         node = create_node(path);
     }
     if (node == NULL) return -3;
-    if (mode == VFS_MODE_WRITE) node->size = 0u;
+    /* Reserve the descriptor before truncating an existing file. A failed
+       open must not destroy data merely because the descriptor table is full. */
     int descriptor = allocate_descriptor(node, (uint8_t)mode);
-    return descriptor < 0 ? -4 : descriptor;
+    if (descriptor < 0) return -4;
+    if (mode == VFS_MODE_WRITE) {
+        node->size = 0u;
+        descriptors[(uint32_t)descriptor].position = 0u;
+    }
+    return descriptor;
 }
 
 int64_t duckos_vfs_read(int64_t descriptor, void *buffer, uint64_t capacity) {
@@ -123,6 +131,11 @@ int64_t duckos_vfs_read(int64_t descriptor, void *buffer, uint64_t capacity) {
     DuckOsVfsDescriptor *fd = &descriptors[(uint32_t)descriptor];
     if (!fd->used || fd->mode != VFS_MODE_READ || fd->node == NULL)
         return -3;
+    /* Another descriptor may have truncated this node since this fd moved. */
+    if (fd->position >= fd->node->size) {
+        fd->position = fd->node->size;
+        return 0;
+    }
     uint32_t remaining = fd->node->size - fd->position;
     uint64_t count = remaining < capacity ? remaining : capacity;
     if (count != 0u)
@@ -133,7 +146,7 @@ int64_t duckos_vfs_read(int64_t descriptor, void *buffer, uint64_t capacity) {
 
 int64_t duckos_vfs_write(int64_t descriptor, const void *buffer, uint64_t length) {
     if (!vfs_initialized || descriptor < 0 || descriptor >= (int64_t)VFS_FD_COUNT ||
-        (length != 0u && buffer == NULL))
+        (length != 0u && buffer == NULL) || length > (uint64_t)INT64_MAX)
         return -1;
     if (descriptor == 1 || descriptor == 2) {
         const uint8_t *bytes = (const uint8_t *)buffer;

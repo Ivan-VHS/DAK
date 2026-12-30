@@ -71,18 +71,6 @@
       "note": "Последний репозиторный кадр Studio. Для статуса fresh native capture требуется запуск текущей Windows-сборки и проверка окна."
     },
     {
-      "id": "pytyliki",
-      "name": "Pytyliki Workstation",
-      "repository": "Pytyliki",
-      "surface": "Native processor workbench",
-      "kind": "baseline",
-      "baselineImage": "../../projects/pytyliki/assets/screenshots/pytyliki-workstation.png",
-      "baselineUpdatedAt": "2026-11-25T20:13:13Z",
-      "liveUrl": null,
-      "sourceUrl": "https://github.com/Ivan-VHS/Pytyliki",
-      "note": "Снимок из DAK federation snapshot; текущая отдельная native-сборка здесь не запускалась."
-    },
-    {
       "id": "oplague",
       "name": "OPlague Workbench",
       "repository": "OPlague",

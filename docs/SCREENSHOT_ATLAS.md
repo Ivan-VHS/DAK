@@ -18,12 +18,6 @@ Tracked screenshot: `assets/screenshots/dak-desktop.png`.
 
 Tracked screenshot: `assets/screenshots/dak-mobile.png`.
 
-### Pytyliki workbench
-
-![Pytyliki workbench](../projects/pytyliki/assets/screenshots/pytyliki-workstation.png)
-
-Tracked screenshot: `projects/pytyliki/assets/screenshots/pytyliki-workstation.png`. The desktop build is also produced by the [Pytyliki Desktop Build workflow](https://github.com/Ivan-VHS/Pytyliki/actions).
-
 ### Reaper Studio
 
 ![Reaper Studio](../projects/reaper/assets/screenshots/reaper-studio.png)
