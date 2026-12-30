@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QJsonParseError>
 #include <QTemporaryDir>
 
 #include <iostream>
@@ -138,6 +139,40 @@ int main(int argc, char *argv[])
         std::cerr << "Duplicate catalogue IDs must be rejected.\n";
         return 13;
     }
+
+#ifdef Q_OS_UNIX
+    QTemporaryDir externalSourceRoot;
+    if (externalSourceRoot.isValid()) {
+        const QString externalSourcePath = QDir(externalSourceRoot.path())
+            .filePath(QStringLiteral("outside.rpr"));
+        QFile externalSource(externalSourcePath);
+        if (externalSource.open(QIODevice::WriteOnly)
+            && externalSource.write("external") == 8) {
+            externalSource.close();
+            const QString symlinkPath = QDir(fixtureRoot)
+                .filePath(QStringLiteral("system/onecore/escape.rpr"));
+            if (QFile::link(externalSourcePath, symlinkPath)) {
+                QJsonObject badSymlink = base;
+                groups = badSymlink.value(QStringLiteral("groups")).toArray();
+                firstGroup = groups.at(0).toObject();
+                catalogues = firstGroup.value(QStringLiteral("catalogues")).toArray();
+                firstCatalogue = catalogues.at(0).toObject();
+                firstCatalogue.insert(QStringLiteral("canonical_source"),
+                                      QStringLiteral("system/onecore/escape.rpr"));
+                catalogues.replace(0, firstCatalogue);
+                firstGroup.insert(QStringLiteral("catalogues"), catalogues);
+                groups.replace(0, firstGroup);
+                badSymlink.insert(QStringLiteral("groups"), groups);
+                if (!writeManifest(fixtureRoot, badSymlink)) return 14;
+                OneCoreCatalogSnapshot symlinkEscape;
+                if (loadFixture(fixtureRoot, &symlinkEscape, &error) || error.isEmpty()) {
+                    std::cerr << "A source symlink escaping the repository must be rejected.\n";
+                    return 15;
+                }
+            }
+        }
+    }
+#endif
 
     std::cout << "DAK_ONECORE_CATALOG_FEDERATION:PASS\n";
     return 0;
