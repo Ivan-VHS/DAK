@@ -70,10 +70,19 @@ session-test:
 		-o $(BUILD)/duckos-session-test
 	$(BUILD)/duckos-session-test
 
+# Versioned Mora handoff contract: validates a Duck-owned Wayland session
+# independently of X11, systemd and the host window manager.
+native-session-contract-test:
+	mkdir -p $(BUILD)
+	$(CC) $(SESSION_CFLAGS) -Idesktop/session \
+		tests/test_native_session_contract.c desktop/session/native_session_contract.c \
+		-o $(BUILD)/duckos-native-session-contract-test
+	$(BUILD)/duckos-native-session-contract-test
+
 iso:
 	bash scripts/build-iso.sh
 
-test: security-test readiness-test visual-profile-test
+test: security-test readiness-test visual-profile-test native-session-contract-test
 	$(PYTHON) -m unittest discover -s tests -v
 
 services-test:
