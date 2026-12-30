@@ -15,7 +15,7 @@ SPEC.loader.exec_module(mora_host)
 def test_glassinecracks_is_listed_in_mora_catalogue() -> None:
     spec = next(
         item for item in mora_host.APP_SPECS
-        if item["id"] == "glassinecracks"
+        if item["id"] == "dak.browser"
     )
     assert spec["repo"] == "DAK"
     assert spec["fallback"]["name"] == "Glassinecracks"
@@ -26,7 +26,8 @@ def test_glassinecracks_launcher_uses_only_a_fixed_build_path(tmp_path: Path) ->
     binary.parent.mkdir(parents=True)
     binary.write_text("test executable placeholder", encoding="utf-8")
 
-    assert mora_host.launch_target("glassinecracks", tmp_path) == [str(binary)]
+    assert mora_host.launch_target("dak.browser", tmp_path) == [str(binary)]
+    assert mora_host.launch_target("mora-browser", tmp_path) == [str(binary)]
 
 
 def test_unknown_application_has_no_launcher(tmp_path: Path) -> None:
