@@ -10,20 +10,10 @@
  * copies the request through validated user pages and returns 12 I64 fields.
  */
 _start:
-    subq $128, %rsp
-
-    /* DakDabi64PlatformRequestV1: v1, 32 bytes, memory domain, request 42. */
-    movl $1, 0(%rsp)
-    movl $32, 4(%rsp)
-    movl $3, 8(%rsp)
-    movl $0, 12(%rsp)
-    movq $42, 16(%rsp)
-    movq $0, 24(%rsp)
-
-    leaq 32(%rsp), %rsi
-    movq $96, %rdx
-    movq %rsp, %rdi
-    movq $0x9001, %rax
+    movq $0xB001, %rax
+    movq $1, %rdi
+    leaq message(%rip), %rsi
+    movq $(message_end - message), %rdx
     int $0x80
 
     cmpq $96, %rax
@@ -59,12 +49,12 @@ _start:
     cmpq $(success_message_end - success_message), %rax
     jne platform_failed
 
-    movq $2, %rax
+    movq $0x1004, %rax
     xorq %rdi, %rdi
     int $0x80
 
-platform_failed:
-    movq $2, %rax
+write_failed:
+    movq $0x1004, %rax
     movq $1, %rdi
     int $0x80
 1:

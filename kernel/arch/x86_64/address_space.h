@@ -6,6 +6,7 @@
 #include "dak_address_fabric.h"
 #include "frame_allocator.h"
 #include "page_table.h"
+#include "pytyliki/x86_64_mmu_contract.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -19,6 +20,7 @@ typedef struct dak_x86_address_space_slab dak_x86_address_space_slab;
 
 typedef struct dak_x86_address_space {
     duckos_page_table_space hardware;
+    pl_x86_64_mmu_target mmu_target;
     dak_address_fabric logical;
     dakos_frame_allocator *frames;
     dak_x86_address_space_slab *slabs;
@@ -49,9 +51,9 @@ typedef enum dak_x86_address_space_status {
 
 /*
  * The object is non-movable after initialization: its allocator callbacks use
- * the object address as context. The selected PML4 slot must be empty in the
- * kernel template; supervisor-only kernel root subtrees are shared read-only
- * as page-table metadata, while this slot and its user mappings are private.
+ * the object address as context. The selected top-level PML4/PML5 slot must be
+ * empty in the kernel template; supervisor-only kernel root subtrees are
+ * borrowed, while this slot and its user mappings remain private.
  */
 dak_x86_address_space_status dak_x86_address_space_init(
     dak_x86_address_space *space,

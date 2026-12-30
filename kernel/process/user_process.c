@@ -5,10 +5,8 @@
 #include "gdt.h"
 #include "interrupts.h"
 #include "dak/reaper/dabi64_process.h"
-#include "elf64.h"
-#include "dak/platform/platform.h"
-#include "dak/reaper/dabi64_platform.h"
 #include "dak/reaper/system.h"
+#include "dakboot/elf64.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -19,16 +17,17 @@ _Static_assert(sizeof(DakDabi64ProcessFrameV1) == 160u,
 
 #define DAK_USER_PAGE_SIZE 4096u
 #define DAK_USER_MAPPING_LIMIT 8u
-#define DAK_DABI64_SYSCALL_WRITE 1u
-#define DAK_DABI64_SYSCALL_EXIT 2u
 #define DAK_DABI64_MAX_WRITE 512u
 #define DAK_DABI64_SYSCALL_PLATFORM_SNAPSHOT DAK_SYSTEM_PLATFORM_SNAPSHOT_READ
 #define DAK_DABI64_PLATFORM_RESULT_BYTES (DAK_DABI64_PLATFORM_RESULT_I64_COUNT * sizeof(int64_t))
 #define DAK_DABI64_PLATFORM_MAX_REQUEST_BYTES 65536u
 
-#define DAK_USER_CAP_CONSOLE_WRITE (UINT64_C(1) << 0)
-#define DAK_USER_CAP_PROCESS_EXIT  (UINT64_C(1) << 1)
-#define DAK_USER_CAP_PLATFORM_READ (UINT64_C(1) << 2)
+_Static_assert(DAK_SYSTEM_PROCESS_EXIT == 0x1004,
+               "DABI64 process.exit must retain the Reaper System v1 ID");
+_Static_assert(DAK_SYSTEM_CONSOLE_WRITE == 0xB001,
+               "DABI64 console.write must retain the Reaper System v1 ID");
+_Static_assert(DAK_SYSTEM_CAP_CONSOLE_WRITE == (UINT64_C(1) << 21),
+               "DABI64 console capability bit must match Reaper System v1");
 
 typedef enum dak_supervised_process_state {
     DAK_SUPERVISED_PROCESS_EMPTY = 0,
@@ -758,40 +757,54 @@ static void syscall_denied(const char *reason)
 void dakos_dabi64_syscall_dispatch(dakos_dabi64_hardware_frame *frame)
 {
     DakDabi64ProcessFrameV1 official;
+    const DakSystemOperationInfo *operation_info;
+    DakSystemOperation operation;
+
     if (frame == NULL ||
         current_process.state != DAK_SUPERVISED_PROCESS_RUNNING ||
         !validate_hardware_frame(frame, &official)) {
         syscall_denied("invalid-process-frame");
     }
 
-    if (frame->rax == DAK_DABI64_SYSCALL_WRITE) {
-        if ((current_process.capabilities & DAK_USER_CAP_CONSOLE_WRITE) == 0u ||
-            frame->rdi != 1u || frame->rdx > DAK_DABI64_MAX_WRITE ||
-            !user_range_valid(frame->rsi, frame->rdx)) {
-            frame->rax = (uint64_t)(int64_t)-13;
+    if (frame->rax > UINT16_MAX) {
+        frame->rax = (uint64_t)(int64_t)-38;
+        return;
+    }
+    operation = (DakSystemOperation)frame->rax;
+    operation_info = dak_system_operation_find(operation);
+    if (operation_info == NULL) {
+        frame->rax = (uint64_t)(int64_t)-38;
+        return;
+    }
+
+    /* Capability requirements are read from the canonical Reaper System
+       catalogue. Grants are kernel-owned state, never supplied by user code. */
+    if ((current_process.capabilities &
+         operation_info->required_capabilities) !=
+        operation_info->required_capabilities) {
+        frame->rax = (uint64_t)(int64_t)-13;
+        return;
+    }
+
+    switch (operation) {
+    case DAK_SYSTEM_CONSOLE_WRITE:
+        if (frame->rdi != 1u) {
+            frame->rax = (uint64_t)(int64_t)-9;
             return;
         }
-        if (!serial_write_user(frame->rsi, frame->rdx)) {
+        if (frame->rdx > DAK_DABI64_MAX_WRITE) {
+            frame->rax = (uint64_t)(int64_t)-7;
+            return;
+        }
+        if (!user_range_valid(frame->rsi, frame->rdx) ||
+            !serial_write_user(frame->rsi, frame->rdx)) {
             frame->rax = (uint64_t)(int64_t)-14;
             return;
         }
         frame->rax = frame->rdx;
         return;
-    }
 
-    if (frame->rax == DAK_DABI64_SYSCALL_PLATFORM_SNAPSHOT) {
-        uint64_t result_bytes = 0u;
-        if (!invoke_platform_snapshot(frame, &result_bytes)) {
-            frame->rax = (uint64_t)(int64_t)-13;
-            return;
-        }
-        frame->rax = result_bytes;
-        return;
-    }
-
-    if (frame->rax == DAK_DABI64_SYSCALL_EXIT) {
-        if ((current_process.capabilities & DAK_USER_CAP_PROCESS_EXIT) == 0u)
-            syscall_denied("process-exit-capability-missing");
+    case DAK_SYSTEM_PROCESS_EXIT:
         current_process.exit_status = (int64_t)frame->rdi;
         current_process.state = DAK_SUPERVISED_PROCESS_EXITED;
         serial_write("DAK_PROCESS_SUPERVISOR pid=");
@@ -806,9 +819,13 @@ void dakos_dabi64_syscall_dispatch(dakos_dabi64_hardware_frame *frame)
             serial_write("\nDAK_STAGE1_SMOKE_FAIL\n");
         }
         halt_forever();
-    }
 
-    frame->rax = (uint64_t)(int64_t)-38;
+    default:
+        /* Other registered operations remain unavailable until their kernel
+           service adapter is present; registration alone never dispatches. */
+        frame->rax = (uint64_t)(int64_t)-38;
+        return;
+    }
 }
 
 dak_user_process_status dak_user_process_run_smoke(
@@ -877,10 +894,7 @@ dak_user_process_status dak_user_process_run_smoke(
     current_process.generation = UINT64_C(1);
     current_process.name = "dak-init";
     current_process.capabilities =
-        DAK_USER_CAP_CONSOLE_WRITE |
-        DAK_USER_CAP_PROCESS_EXIT |
-        DAK_USER_CAP_PLATFORM_READ;
-    current_process.platform_sequence = 1u;
+        DAK_SYSTEM_CAP_CONSOLE_WRITE | DAK_SYSTEM_CAP_PROCESS_CONTROL;
     current_process.exit_status = 0;
     current_process.state = DAK_SUPERVISED_PROCESS_READY;
     if (!initialize_process_platform_authority(

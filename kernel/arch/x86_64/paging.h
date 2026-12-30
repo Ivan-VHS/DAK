@@ -21,12 +21,9 @@ uint64_t duckos_x86_paging_read_cr3(void);
 int duckos_x86_paging_nx_enabled(void);
 uint8_t duckos_x86_paging_levels(void);
 
-/* Activate an already-built four-level address space on the current CPU.
- * All address spaces must share the same supervisor-only kernel mappings. */
-int duckos_x86_paging_activate_space(duckos_page_table_space *space);
-
-/* Activate an already-built four-level address space on the current CPU.
- * All address spaces must share the same supervisor-only kernel mappings. */
+/* Activate an already-built four- or five-level address space on the current CPU.
+ * Its paging depth must match the active CR4.LA57 mode. Shared kernel mappings
+ * must be identical and supervisor-only in every address space. */
 int duckos_x86_paging_activate_space(duckos_page_table_space *space);
 
 /* Protect a page-aligned half-open virtual-address range. */

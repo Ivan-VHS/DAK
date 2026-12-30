@@ -15,6 +15,25 @@ fail() {
     exit 1
 }
 
+assert_ring3_evidence() {
+    local serial_log="$1"
+    local marker
+    local -a required_markers=(
+        "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
+        "DAK_DABI64_RING3_OK"
+        "DAK_PROCESS_SUPERVISOR pid=1 state=exited generation=1"
+        "DAK_USER_PROCESS_EXIT status=0"
+    )
+
+    for marker in "${required_markers[@]}"; do
+        if ! grep -Fq -- "$marker" "$serial_log"; then
+            echo "FAIL: Ring 3 smoke did not produce required evidence: $marker" >&2
+            cat "$serial_log" >&2 || true
+            return 1
+        fi
+    done
+}
+
 print_logs() {
     local file
     for file in "$@"; do
@@ -152,6 +171,11 @@ run_mode() {
         fi
 
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
+            if ! assert_ring3_evidence "$serial_log"; then
+                stop_qemu "$QEMU_PID"
+                QEMU_PID=""
+                return 1
+            fi
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
             if ! verify_core_summary "$serial_log"; then
@@ -174,12 +198,8 @@ echo "PASS [$mode]: found success marker and all three kernel-core summaries"
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                if ! verify_core_summary "$serial_log"; then
-    echo "FAIL [$mode]: three-core kernel status was not reported" >&2
-    print_logs "$serial_log" "$qemu_log" "$stderr_log"
-    return 1
-fi
-echo "PASS [$mode]: found success marker and all three kernel-core summaries"
+                assert_ring3_evidence "$serial_log" || return 1
+                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER' with Ring 3 evidence"
                 return 0
             fi
 

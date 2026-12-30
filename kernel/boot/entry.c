@@ -14,6 +14,7 @@
 #include "../graphics/framebuffer_compositor.h"
 #include "../arch/x86_64/gdt.h"
 #include "../arch/x86_64/paging.h"
+#include "../process/user_process.h"
 #include "../net/firewall_system.h"
 #include "../../foundation/rule_epoch.h"
 #include "../../foundation/predictive_guard.h"
@@ -49,6 +50,9 @@ extern unsigned char __data_start[];
 extern unsigned char __data_end[];
 extern unsigned char _binary_dabi64_smoke_elf_start[];
 extern unsigned char _binary_dabi64_smoke_elf_end[];
+
+extern const unsigned char dak_dabi64_smoke_start[];
+extern const unsigned char dak_dabi64_smoke_end[];
 
 __attribute__((used, section(".limine_requests_start"), aligned(8)))
 static volatile uint64_t requests_start[4] = LIMINE_REQUESTS_START_MARKER;
@@ -983,22 +987,17 @@ void _start(void) {
     record_boot_milestone(
         DAK_BOOT_EVENT_STAGE1_READY,
         "Stage 1 boot handoff ready");
-
-    const size_t user_elf_size = (size_t)(
-        _binary_dabi64_smoke_elf_end - _binary_dabi64_smoke_elf_start);
-    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 ring3=launching\n");
-    serial_write("DAK_DABI64_PLATFORM providers=memory authority=kernel-ledger\n");
-    const dak_user_process_status user_status = dak_user_process_run_smoke(
-        _binary_dabi64_smoke_elf_start,
-        user_elf_size,
+    serial_write("DAK_BOOT_OK stage=1 handoff=v1 frames=1 reaper_policy=reference-only ring3=next\n");
+    serial_write("DABI64_BOOTSTRAP image=embedded-elf64 state=loading\n");
+    const dak_user_process_status process_status = dak_user_process_run_smoke(
+        dak_dabi64_smoke_start,
+        (size_t)(dak_dabi64_smoke_end - dak_dabi64_smoke_start),
         &kernel_page_tables,
         &early_frame_allocator,
-        hhdm_request.response->offset,
-        &boot_capabilities,
-        boot_kernel_authority
+        hhdm_request.response->offset
     );
-    serial_write("DAK_USER_PROCESS_START_FAILED status=");
-    serial_decimal((uint64_t)(int64_t)user_status);
-    serial_write("\nDAK_STAGE1_SMOKE_FAIL\n");
-    halt_forever();
+    serial_write("DAK_USER_PROCESS_RETURN status=");
+    serial_decimal((uint64_t)(int64_t)process_status);
+    serial_write("\n");
+    boot_failure("DABI64 Ring 3 bootstrap process failed or returned unexpectedly");
 }
