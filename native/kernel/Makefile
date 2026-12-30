@@ -25,6 +25,7 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/firewall.o $(BUILD_DIR)/firewall-control.o \
 	$(BUILD_DIR)/firewall-system.o $(BUILD_DIR)/capability-ledger.o \
 	$(BUILD_DIR)/bav-kernel-broker.o
+	$(BUILD_DIR)/crypto-fabric.o $(BUILD_DIR)/bav-bundle.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
@@ -68,6 +69,12 @@ $(BUILD_DIR)/capability-ledger.o: ../../kernel/security/capability_ledger.c ../.
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/bav-kernel-broker.o: ../../kernel/security/bav_kernel_broker.c ../../kernel/security/bav_kernel_broker.h ../../kernel/net/firewall_control.h ../../kernel/security/capability_ledger.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/crypto-fabric.o: ../../foundation/crypto_fabric.c ../../foundation/crypto_fabric.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -DDAK_CRYPTO_FREESTANDING $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/bav-bundle.o: ../../kernel/security/bav_bundle.c ../../kernel/security/bav_bundle.h ../../foundation/crypto_fabric.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/memory.o: src/memory.c include/runtime_memory.h | $(BUILD_DIR)
