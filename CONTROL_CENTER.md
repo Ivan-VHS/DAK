@@ -2,13 +2,7 @@
 
 **Основное приложение-навигатор:** Mora Native Desktop → кнопка **SYSTEM CONTROL**.
 
-## Быстрая системная панель Mora
-
-Кнопка **QUICK PANEL** в верхней панели Mora и сочетание **Ctrl+Shift+Space** открывают нативную всплывающую панель. Она сводит в одном месте локальный статус хост-сессии, переключение рабочего пространства и визуального профиля, а также переходы к System, Settings, Workspaces, Events и Control Center.
-
-Панель отображает только доступные источники: сведения платформы, свободное место корневого хранилища, количество приложений с нативным маршрутом запуска, состояние host-side Continuum store и число записей локального журнала. Она не заявляет о kernel telemetry и не имитирует управление радио, яркостью, питанием или драйверами. Подробности и границы реализации описаны в desktop-native/MORA_QUICK_PANEL.md.
-
-Control Center теперь доступен в нативном Qt 6 Widgets-приложении. Он загружает существующий `control-center/catalog.json`, показывает слои и статусы компонентов, поддерживает поиск и открывает локальные элементы только после C11-проверки пути и canonical-path containment. WebView и локальный HTTP-сервер для desktop-сценария не используются.
+Control Center встроен в нативную Mora / Blackline-оболочку. Его экран отображает DAK System Constellation: шесть системных слоёв, пять архитектурных переходов и восемь закреплённых рабочих репозиториев. Карта и портфель читаются из версионированных JSON-контрактов; нативный экран не использует WebView или локальный HTTP-сервер. `control-center/catalog.json` остаётся источником данных для независимого browser preview и проверки каталога.
 
 ## Сборка и запуск нативного Control Center
 
@@ -16,14 +10,14 @@ Control Center теперь доступен в нативном Qt 6 Widgets-п
 
 ```sh
 cmake -S desktop-native -B build/dak-desktop-native -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/dak-desktop-native --target duckos-desktop dak-repository-path-policy-tests --parallel
-ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-repository-path-policy|native-desktop-control-center-smoke"
+cmake --build build/dak-desktop-native --target dak-desktop --parallel
+ctest --test-dir build/dak-desktop-native --output-on-failure -R "native-desktop-smoke|native-desktop-catalog"
 ```
 
-Запусти `build/dak-desktop-native/duckos-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем нажми **SYSTEM CONTROL**. Offscreen smoke запускается командой:
+Запусти `build/dak-desktop-native/dak-desktop` (на Windows — бинарник в соответствующей конфигурационной папке), затем открой **ЦЕНТР УПРАВЛЕНИЯ**. Offscreen smoke запускается командой:
 
 ```sh
-build/dak-desktop-native/duckos-desktop --control-center-smoke-test --root .
+build/dak-desktop-native/dak-desktop --smoke-test --root .
 ```
 
 ## Необязательный HTML preview
@@ -117,3 +111,25 @@ node --test tests/system-atlas.test.mjs
 ## Definition of done
 
 Наличие пути в каталоге не означает полной реализации. Готовность подтверждается согласованными кодом, тестами, документацией, совместимостью и CI evidence. Host-приложения, прототипы и документационные контракты маркируются отдельно.
+
+## System Constellation — единая карта композиции
+
+На странице **ЦЕНТР УПРАВЛЕНИЯ** нативной Mora-оболочки теперь отображается **DAK System Constellation** — граф системных слоёв и связанный каталог рабочих репозиториев.
+
+- Каноническая карта: `federation/system-constellation.v1.json`.
+- Нативная поверхность: `desktop-native/src/system_constellation_panel.cpp`, подключена к `BlacklineShellWindow::buildControlPage()`.
+- Системная цепочка: Boot / Platform → Kernel → DABI64 → User Services → Mora / Desktop → Apps / Manifests.
+- Между слоями показаны контракты перехода: validated handoff, syscall boundary, versioned contracts, service lifecycle / IPC и manifest-driven surfaces.
+- Внешний портфель берётся из `federation/repositories.v4.json`: восемь закреплённых upstream-репозиториев показываются отдельно от ядра и нативной цепочки.
+
+Статусы — репозиторные оценки зрелости, а не телеметрия и не автоматическое доказательство готовности. Текущий Mora Native Desktop обозначен как host-side приложение. Включённый в портфель проект не становится частью ядра, автоматически собираемым пакетом или запущенным системным сервисом.
+
+Кнопка **OPEN LOCAL SOURCE** открывает только существующий путь внутри канонического корня DAK после проверки containment. Кнопка **OPEN REPOSITORY** открывает закреплённый HTTPS-репозиторий GitHub. Код соседних проектов не загружается, не собирается и не исполняется из этого экрана.
+
+Проверка карты, последовательности рёбер, путей, восьми upstream-записей, форматов commit ID и запрета автоматической сборки/запуска выполняется командой:
+
+```sh
+python control-center/validate.py
+```
+
+Нативная поверхность входит в стандартную сборку `desktop-native` и не требует WebView или локального HTTP-сервера.

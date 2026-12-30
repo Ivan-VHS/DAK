@@ -1,0 +1,94 @@
+{
+  "schema": "dak.system-constellation.v1",
+  "version": 1,
+  "title": "DAK System Constellation",
+  "description": "One readable composition graph for the DAK platform. It connects the boot path, kernel, ABI, user-space services, Mora and application manifests without collapsing their execution or trust boundaries.",
+  "maturity_model": {
+    "partial": "The source or contract exists, but the full end-to-end path is not yet release-verified.",
+    "host": "Runs as a host-side desktop component; it is not proof of a kernel-launched DAK session."
+  },
+  "core_flow": [
+    {
+      "id": "boot",
+      "name": "BOOT / PLATFORM",
+      "status": "partial",
+      "path": "native/boot/limine.conf",
+      "role": "Establishes the platform handoff and passes validated boot state toward the kernel."
+    },
+    {
+      "id": "kernel",
+      "name": "KERNEL",
+      "status": "partial",
+      "path": "native/kernel/src",
+      "role": "Owns privileged mechanisms: memory, CPU state, scheduling, processes and syscall dispatch."
+    },
+    {
+      "id": "abi",
+      "name": "DABI64",
+      "status": "partial",
+      "path": "src/abi/dabi64.c",
+      "role": "Defines the versioned application and syscall boundary between privileged and user-space code."
+    },
+    {
+      "id": "services",
+      "name": "USER SERVICES",
+      "status": "partial",
+      "path": "native/services",
+      "role": "Owns user-space lifecycle, service contracts and orchestration above the kernel boundary."
+    },
+    {
+      "id": "mora",
+      "name": "MORA / DESKTOP",
+      "status": "host",
+      "path": "desktop-native/src/main.cpp",
+      "role": "Presents the desktop and system workspace through the current Qt host-side shell."
+    },
+    {
+      "id": "apps",
+      "name": "APPS / MANIFESTS",
+      "status": "partial",
+      "path": "mora/apps.json",
+      "role": "Describes first-party applications and their launch capabilities without granting implicit execution."
+    }
+  ],
+  "edges": [
+    {
+      "from": "boot",
+      "to": "kernel",
+      "label": "validated handoff"
+    },
+    {
+      "from": "kernel",
+      "to": "abi",
+      "label": "syscall boundary"
+    },
+    {
+      "from": "abi",
+      "to": "services",
+      "label": "versioned contracts"
+    },
+    {
+      "from": "services",
+      "to": "mora",
+      "label": "service lifecycle / IPC"
+    },
+    {
+      "from": "mora",
+      "to": "apps",
+      "label": "manifest-driven surfaces"
+    }
+  ],
+  "peer_registry": "federation/repositories.v4.json",
+  "peer_policy": {
+    "build_automatically": false,
+    "execute_automatically": false,
+    "load_into_kernel": false,
+    "description": "Peer projects are pinned development and workbench references. Their presence in this registry does not make them kernel code, active DAK services or automatically launchable applications."
+  },
+  "presentation": {
+    "core_graph": "ordered-layer-flow",
+    "peer_projects": "separate-workbench-portfolio",
+    "status_source": "repository-authored-maturity-labels",
+    "live_telemetry": false
+  }
+}

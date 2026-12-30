@@ -1,0 +1,41 @@
+name: System Constellation Contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "federation/system-constellation.v1.json"
+      - "federation/repositories.v4.json"
+      - "control-center/catalog.json"
+      - "control-center/validate.py"
+      - "desktop-native/src/system_constellation_panel.*"
+      - "desktop-native/src/blackline_shell_modules.cpp"
+      - "desktop-native/CMakeLists.txt"
+  pull_request:
+    paths:
+      - "federation/system-constellation.v1.json"
+      - "federation/repositories.v4.json"
+      - "control-center/catalog.json"
+      - "control-center/validate.py"
+      - "desktop-native/src/system_constellation_panel.*"
+      - "desktop-native/src/blackline_shell_modules.cpp"
+      - "desktop-native/CMakeLists.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-constellation:
+    name: Validate composition graph and peer boundaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate catalogue and system constellation
+        run: python control-center/validate.py

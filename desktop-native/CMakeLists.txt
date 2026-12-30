@@ -172,8 +172,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/game_catalog.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
-    src/chrono_vault.cpp
-    src/chrono_vault.hpp
+    src/system_constellation_panel.cpp
+    src/system_constellation_panel.hpp
     src/blackline_shell.cpp
     src/blackline_shell.hpp
     src/command_palette_dialog.cpp

@@ -1,11 +1,7 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
-
-#include <QAbstractItemView>
-#include <QListWidget>
-#include <QListWidgetItem>
-#include <QProcess>
+#include "system_constellation_panel.hpp"
 #include "blackline_desktop_profiles.h"
 #include "workspace_capsule.hpp"
 
@@ -816,200 +812,40 @@ QWidget *BlacklineShellWindow::buildControlPage()
 
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(8, 8, 8, 8);
-    layout->setSpacing(12);
-
-    auto *heading = new QHBoxLayout;
-    auto *headingText = new QVBoxLayout;
-    headingText->addWidget(makeEyebrow(QStringLiteral("10 // SYSTEM INTELLIGENCE · READ-ONLY"), page));
-    headingText->addWidget(makeHeading(QStringLiteral("SYSTEM PULSE"), page));
-    auto *mode = new QLabel(QStringLiteral("HOST MODE  /  KERNEL SESSION NOT ATTACHED"), page);
-    mode->setObjectName(QStringLiteral("mutedText"));
-    mode->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    heading->addLayout(headingText, 1);
-    heading->addWidget(mode);
-    auto *refresh = makeAction(QStringLiteral("REFRESH SNAPSHOT"), page, true);
-    heading->addWidget(refresh);
-    layout->addLayout(heading);
 
     auto *content = new QWidget(page);
     auto *contentLayout = new QVBoxLayout(content);
-    contentLayout->setContentsMargins(2, 2, 8, 8);
+    contentLayout->setContentsMargins(0, 0, 0, 0);
     contentLayout->setSpacing(14);
+    contentLayout->addWidget(makeEyebrow(QStringLiteral("10 // SYSTEM CONTROL & COMPOSITION"), content));
+    contentLayout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ / SYSTEM CONSTELLATION"), content));
 
-    auto *summary = new QWidget(content);
-    auto *summaryGrid = new QGridLayout(summary);
-    summaryGrid->setContentsMargins(0, 0, 0, 0);
-    summaryGrid->setSpacing(12);
+    auto *gridHost = new QWidget(content);
+    auto *grid = new QGridLayout(gridHost);
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->setSpacing(14);
 
-    const auto addMetric = [summary, summaryGrid](const QString &title, QLabel **value,
-                                                   QLabel **detail, int column) {
-        auto *panel = makePanel(title, summary);
-        panel->setMinimumHeight(122);
-        auto *box = qobject_cast<QVBoxLayout *>(panel->layout());
-        *value = makeValue(QStringLiteral("—"), panel);
-        (*value)->setStyleSheet(QStringLiteral("font-size:22px;font-weight:900;"));
-        *detail = new QLabel(panel);
-        (*detail)->setObjectName(QStringLiteral("mutedText"));
-        (*detail)->setWordWrap(true);
-        box->addWidget(*value);
-        box->addWidget(*detail, 1);
-        summaryGrid->addWidget(panel, 0, column);
-    };
+    auto *fullscreen = makePanel(QStringLiteral("DISPLAY MODE"), gridHost);
+    auto *fullscreenLayout = qobject_cast<QVBoxLayout *>(fullscreen->layout());
+    fullscreenLayout->addWidget(new QLabel(QStringLiteral("Переключение режима окна Mora Native Desktop."), fullscreen));
+    auto *fullscreenButton = makeAction(QStringLiteral("FULLSCREEN / WINDOWED"), fullscreen, true);
+    connect(fullscreenButton, &QPushButton::clicked, this, [this] {
+        isFullScreen() ? showMaximized() : showFullScreen();
+    });
+    fullscreenLayout->addWidget(fullscreenButton);
+    grid->addWidget(fullscreen, 0, 0);
 
-    QLabel *sessionValue = nullptr;
-    QLabel *sessionDetail = nullptr;
-    QLabel *catalogValue = nullptr;
-    QLabel *catalogDetail = nullptr;
-    QLabel *storageValue = nullptr;
-    QLabel *storageDetail = nullptr;
-    addMetric(QStringLiteral("MORA SESSION"), &sessionValue, &sessionDetail, 0);
-    addMetric(QStringLiteral("APPLICATION CATALOG"), &catalogValue, &catalogDetail, 1);
-    addMetric(QStringLiteral("HOST ROOT STORAGE"), &storageValue, &storageDetail, 2);
-    for (int column = 0; column < 3; ++column) summaryGrid->setColumnStretch(column, 1);
-    contentLayout->addWidget(summary);
-
-    const auto applyStatusStyle = [](QLabel *label, const QString &color) {
-        label->setStyleSheet(QStringLiteral(
-            "QLabel { color:%1; background:rgba(255,255,255,0.035); "
-            "border:1px solid %1; border-radius:8px; padding:4px 8px; "
-            "font-size:9px; font-weight:800; }").arg(color));
-    };
-
-    auto *layers = makePanel(QStringLiteral("SYSTEM LAYERS  /  SOURCE EVIDENCE"), content);
-    auto *layerGridHost = new QWidget(layers);
-    auto *layerGrid = new QGridLayout(layerGridHost);
-    layerGrid->setContentsMargins(0, 0, 0, 0);
-    layerGrid->setSpacing(9);
-
-    QList<QLabel *> sourceProbes;
-    const auto addLayer = [&](int index, const QString &name, const QString &state,
-                              const QString &detail, const QString &stateColor,
-                              const QString &sourcePath = QString()) {
-        auto *card = new QFrame(layerGridHost);
-        card->setObjectName(QStringLiteral("blacklinePanel"));
-        auto *cardLayout = new QVBoxLayout(card);
-        cardLayout->setContentsMargins(13, 11, 13, 11);
-        cardLayout->setSpacing(6);
-
-        auto *top = new QHBoxLayout;
-        auto *title = new QLabel(name, card);
-        title->setStyleSheet(QStringLiteral("font-size:12px;font-weight:800;"));
-        auto *status = new QLabel(state, card);
-        status->setAlignment(Qt::AlignCenter);
-        applyStatusStyle(status, stateColor);
-        top->addWidget(title, 1);
-        top->addWidget(status, 0, Qt::AlignRight);
-
-        auto *description = new QLabel(detail, card);
-        description->setObjectName(QStringLiteral("mutedText"));
-        description->setWordWrap(true);
-        cardLayout->addLayout(top);
-        cardLayout->addWidget(description);
-        layerGrid->addWidget(card, index / 2, index % 2);
-
-        if (!sourcePath.isEmpty()) {
-            status->setProperty("sourcePath", sourcePath);
-            status->setProperty("presentText", QStringLiteral("SOURCE FOUND"));
-            sourceProbes.append(status);
-        }
-    };
-
-    addLayer(0, QStringLiteral("Mora desktop shell"), QStringLiteral("ACTIVE · HOST"),
-        QStringLiteral("The Qt 6 host session is active. This is not a kernel-launched DAK desktop session."),
-        QStringLiteral("#8CC9A6"));
-    addLayer(1, QStringLiteral("Application catalog"), QStringLiteral("LOADED"),
-        QStringLiteral("The native application catalog passed startup validation and is available to the shell."),
-        QStringLiteral("#8CC9A6"));
-    addLayer(2, QStringLiteral("Continuum state"),
-        continuumStore_ != nullptr ? QStringLiteral("ALLOCATED · NO KERNEL PROVIDER")
-                                   : QStringLiteral("UNAVAILABLE"),
-        QStringLiteral("The host state store is separate from a kernel desktop-state provider."),
-        continuumStore_ != nullptr ? QStringLiteral("#E4B36B") : QStringLiteral("#D27A72"));
-
-    addLayer(3, QStringLiteral("Boot handoff"), QStringLiteral("CHECKING SOURCE…"),
-        QStringLiteral("Presence of boot configuration is source evidence, not a successful boot."),
-        QStringLiteral("#E4B36B"), QStringLiteral("native/boot/limine.conf"));
-    addLayer(4, QStringLiteral("Kernel substrate"), QStringLiteral("CHECKING SOURCE…"),
-        QStringLiteral("Kernel source directory only; this panel does not infer that the kernel is running."),
-        QStringLiteral("#E4B36B"), QStringLiteral("native/kernel/src"));
-    addLayer(5, QStringLiteral("DABI64 ABI"), QStringLiteral("CHECKING SOURCE…"),
-        QStringLiteral("ABI source is distinct from evidence of live in-session ABI execution."),
-        QStringLiteral("#E4B36B"), QStringLiteral("src/abi/dabi64.c"));
-    addLayer(6, QStringLiteral("Native compositor"), QStringLiteral("CHECKING SOURCE…"),
-        QStringLiteral("Compositor source may exist while the active desktop remains host-rendered."),
-        QStringLiteral("#E4B36B"), QStringLiteral("native/desktop/compositor/main.c"));
-    addLayer(7, QStringLiteral("User services"), QStringLiteral("CHECKING SOURCE…"),
-        QStringLiteral("Service sources do not prove that every service has a connected runtime provider."),
-        QStringLiteral("#E4B36B"), QStringLiteral("native/services"));
-
-    auto *layerNote = new QLabel(
-        QStringLiteral("SOURCE FOUND means a file or directory exists in the selected DAK root. "
-                       "It does not mean the component has built, booted, or passed hardware qualification."),
-        layers);
-    layerNote->setObjectName(QStringLiteral("mutedText"));
-    layerNote->setWordWrap(true);
-    auto *layersLayout = qobject_cast<QVBoxLayout *>(layers->layout());
-    layersLayout->addWidget(layerGridHost);
-    layersLayout->addWidget(layerNote);
-    contentLayout->addWidget(layers);
-
-    auto *providers = makePanel(QStringLiteral("CONNECTED PROVIDERS  /  LIVE HOST BOUNDARIES"), content);
-    auto *providerGridHost = new QWidget(providers);
-    auto *providerGrid = new QGridLayout(providerGridHost);
-    providerGrid->setContentsMargins(0, 0, 0, 0);
-    providerGrid->setSpacing(9);
-
-    QLabel *displayStatus = nullptr;
-    QLabel *displayDetail = nullptr;
-    QLabel *storageProviderStatus = nullptr;
-    QLabel *storageProviderDetail = nullptr;
-    const auto addProvider = [&](int index, const QString &name, const QString &state,
-                                 const QString &detail, const QString &stateColor,
-                                 QLabel **stateOut = nullptr, QLabel **detailOut = nullptr) {
-        auto *card = new QFrame(providerGridHost);
-        card->setObjectName(QStringLiteral("blacklinePanel"));
-        auto *box = new QVBoxLayout(card);
-        box->setContentsMargins(12, 10, 12, 10);
-        box->setSpacing(6);
-
-        auto *top = new QHBoxLayout;
-        auto *title = new QLabel(name, card);
-        title->setStyleSheet(QStringLiteral("font-size:11px;font-weight:800;"));
-        auto *status = new QLabel(state, card);
-        status->setAlignment(Qt::AlignCenter);
-        applyStatusStyle(status, stateColor);
-        top->addWidget(title, 1);
-        top->addWidget(status, 0, Qt::AlignRight);
-
-        auto *description = new QLabel(detail, card);
-        description->setObjectName(QStringLiteral("mutedText"));
-        description->setWordWrap(true);
-        box->addLayout(top);
-        box->addWidget(description);
-        providerGrid->addWidget(card, index / 3, index % 3);
-
-        if (stateOut != nullptr) *stateOut = status;
-        if (detailOut != nullptr) *detailOut = description;
-    };
-
-    addProvider(0, QStringLiteral("Display"), QStringLiteral("CHECKING"),
-        QStringLiteral("Primary screen provider."), QStringLiteral("#E4B36B"),
-        &displayStatus, &displayDetail);
-    addProvider(1, QStringLiteral("Storage"), QStringLiteral("CHECKING"),
-        QStringLiteral("Host root volume provider."), QStringLiteral("#E4B36B"),
-        &storageProviderStatus, &storageProviderDetail);
-    addProvider(2, QStringLiteral("Network"), QStringLiteral("NOT CONNECTED"),
-        QStringLiteral("No trusted live network telemetry provider is attached."),
-        QStringLiteral("#E4B36B"));
-    addProvider(3, QStringLiteral("Wi-Fi / Bluetooth"), QStringLiteral("NOT CONNECTED"),
-        QStringLiteral("Radio controls remain unavailable until a trusted device provider is attached."),
-        QStringLiteral("#E4B36B"));
-    addProvider(4, QStringLiteral("Power policy"), QStringLiteral("HOST POLICY ONLY"),
-        QStringLiteral("Power actions are not forwarded to DAK firmware or kernel services."),
-        QStringLiteral("#E4B36B"));
-    addProvider(5, QStringLiteral("GPU / NPU"), QStringLiteral("HOST-DEPENDENT"),
-        QStringLiteral("Use the native hardware panel; available counters depend on the host adapter."),
-        QStringLiteral("#E4B36B"));
+    auto *theme = makePanel(QStringLiteral("DESIGN PROFILE"), gridHost);
+    auto *themeLayout = qobject_cast<QVBoxLayout *>(theme->layout());
+    themeLayout->addWidget(new QLabel(QStringLiteral("Десять профилей оформления с отдельной схемой компоновки и акцентной палитрой."), theme));
+    auto *nextTheme = makeAction(QStringLiteral("NEXT BLACKLINE PROFILE"), theme, true);
+    connect(nextTheme, &QPushButton::clicked, this, [this] {
+        if (profileSelector_ == nullptr || profileSelector_->count() == 0) return;
+        const int next = (profileSelector_->currentIndex() + 1) % profileSelector_->count();
+        profileSelector_->setCurrentIndex(next);
+    });
+    themeLayout->addWidget(nextTheme);
+    grid->addWidget(theme, 0, 1);
 
     auto *providersLayout = qobject_cast<QVBoxLayout *>(providers->layout());
     providersLayout->addWidget(providerGridHost);
@@ -1030,142 +866,8 @@ QWidget *BlacklineShellWindow::buildControlPage()
     actions->addWidget(settings);
     contentLayout->addLayout(actions);
 
-    auto *stamp = new QLabel(content);
-    stamp->setObjectName(QStringLiteral("mutedText"));
-    stamp->setAlignment(Qt::AlignRight);
-    contentLayout->addWidget(stamp);
-
-    const auto refreshSnapshot = [this, sessionValue, sessionDetail, catalogValue, catalogDetail,
-                                  storageValue, storageDetail, displayStatus, displayDetail,
-                                  storageProviderStatus, storageProviderDetail, stamp, sourceProbes,
-                                  applyStatusStyle] {
-        QStorageInfo storage = QStorageInfo::root();
-        storage.refresh();
-        const bool storageReady = storage.isValid() && storage.isReady() && storage.bytesTotal() > 0;
-        if (storageReady) {
-            const quint64 total = static_cast<quint64>(storage.bytesTotal());
-            const quint64 available = static_cast<quint64>(qMax<qint64>(0, storage.bytesAvailable()));
-            const quint64 used = total > available ? total - available : 0U;
-            const int percentUsed = qBound(0, qRound((static_cast<double>(used) /
-                static_cast<double>(total)) * 100.0), 100);
-            storageValue->setText(QStringLiteral("%1% USED").arg(percentUsed));
-            storageDetail->setText(QStringLiteral("%1 of %2 · %3 free on the host root volume")
-                .arg(humanBytes(used), humanBytes(total), humanBytes(available)));
-            storageProviderStatus->setText(QStringLiteral("CONNECTED"));
-            storageProviderDetail->setText(QStringLiteral("%1 free · %2 total")
-                .arg(humanBytes(available), humanBytes(total)));
-            applyStatusStyle(storageProviderStatus, QStringLiteral("#8CC9A6"));
-        } else {
-            storageValue->setText(QStringLiteral("UNKNOWN"));
-            storageDetail->setText(QStringLiteral("Host root volume provider is unavailable."));
-            storageProviderStatus->setText(QStringLiteral("UNAVAILABLE"));
-            storageProviderDetail->setText(QStringLiteral("No valid, ready host root volume was reported."));
-            applyStatusStyle(storageProviderStatus, QStringLiteral("#D27A72"));
-        }
-
-        int nativeCount = 0;
-        int processCount = 0;
-        for (const ApplicationInfo &app : catalog_.applications()) {
-            if (!app.nativeAction.isEmpty()) ++nativeCount;
-            if (app.launchable) ++processCount;
-        }
-        catalogValue->setText(QStringLiteral("%1 APPS").arg(catalog_.applications().size()));
-        catalogDetail->setText(QStringLiteral("%1 native actions · %2 process launchers · catalog loaded")
-            .arg(nativeCount).arg(processCount));
-
-        sessionValue->setText(QStringLiteral("ACTIVE · HOST"));
-        sessionDetail->setText(QStringLiteral("%1 · %2 · Qt 6; kernel-launched session not asserted")
-            .arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture()));
-
-        QScreen *screen = QGuiApplication::primaryScreen();
-        if (screen != nullptr) {
-            const QRect geometry = screen->geometry();
-            displayStatus->setText(QStringLiteral("CONNECTED"));
-            displayDetail->setText(QStringLiteral("%1 × %2 · %3 DPI")
-                .arg(geometry.width()).arg(geometry.height())
-                .arg(screen->logicalDotsPerInch(), 0, 'f', 0));
-            applyStatusStyle(displayStatus, QStringLiteral("#8CC9A6"));
-        } else {
-            displayStatus->setText(QStringLiteral("UNAVAILABLE"));
-            displayDetail->setText(QStringLiteral("Qt did not report a primary display."));
-            applyStatusStyle(displayStatus, QStringLiteral("#D27A72"));
-        }
-
-        const QString root = catalog_.rootPath();
-        for (QLabel *probe : sourceProbes) {
-            const QString relativePath = probe->property("sourcePath").toString();
-            const QFileInfo info(QDir(root).filePath(relativePath));
-            const bool present = info.exists();
-            probe->setText(present ? probe->property("presentText").toString()
-                                   : QStringLiteral("NOT IN PACKAGE"));
-            applyStatusStyle(probe, present ? QStringLiteral("#8CC9A6")
-                                            : QStringLiteral("#E4B36B"));
-        }
-
-        stamp->setText(QStringLiteral("SNAPSHOT · %1 · READ-ONLY")
-            .arg(QDateTime::currentDateTime().toString(QStringLiteral("dd MMM yyyy · HH:mm:ss"))));
-    };
-
-    connect(refresh, &QPushButton::clicked, this, refreshSnapshot);
+    contentLayout->addWidget(gridHost);
+    contentLayout->addWidget(new SystemConstellationPanel(catalog_.rootPath(), content));
     layout->addWidget(wrapInScroll(content, page), 1);
-    refreshSnapshot();
-    return page;
-}
-
-
-QWidget *BlacklineShellWindow::buildActivityPage()
-{
-    auto *page = new QWidget;
-    auto *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(8, 8, 8, 8);
-    layout->setSpacing(12);
-    layout->addWidget(makeEyebrow(QStringLiteral("11 // MORA LIVE PULSE"), page));
-    layout->addWidget(makeHeading(QStringLiteral("АКТИВНОСТЬ / LIVE PULSE"), page));
-
-    auto *panel = makePanel(QStringLiteral("LIVE PROCESS LEDGER"), page);
-    auto *panelLayout = qobject_cast<QVBoxLayout *>(panel->layout());
-    auto *intro = new QLabel(
-        QStringLiteral("Фактические процессы, запущенные из нативного каталога DAK. "
-                       "Показываются PID, длительность и код завершения; прогресс не выдумывается."),
-        panel);
-    intro->setObjectName(QStringLiteral("mutedText"));
-    intro->setWordWrap(true);
-    panelLayout->addWidget(intro);
-
-    auto *toolbar = new QHBoxLayout;
-    activitySummary_ = new QLabel(QStringLiteral("0 ACTIVE · 0 RECENT"), panel);
-    activitySummary_->setObjectName(QStringLiteral("eyebrow"));
-    toolbar->addWidget(activitySummary_);
-    toolbar->addStretch(1);
-    auto *clear = makeAction(QStringLiteral("ОЧИСТИТЬ ЗАВЕРШЁННЫЕ"), panel);
-    connect(clear, &QPushButton::clicked, this, [this] {
-        activityModel_.clearFinished();
-        QList<quint64> stale;
-        for (auto it = activityProcesses_.cbegin(); it != activityProcesses_.cend(); ++it) {
-            if (it.value().isNull() || it.value()->state() == QProcess::NotRunning) {
-                stale.push_back(it.key());
-            }
-        }
-        for (const quint64 id : stale) activityProcesses_.remove(id);
-        refreshActivity();
-    });
-    toolbar->addWidget(clear);
-    panelLayout->addLayout(toolbar);
-
-    activityList_ = new QListWidget(panel);
-    activityList_->setObjectName(QStringLiteral("liveActivityList"));
-    activityList_->setSelectionMode(QAbstractItemView::NoSelection);
-    activityList_->setSpacing(8);
-    panelLayout->addWidget(activityList_, 1);
-
-    auto *boundary = new QLabel(
-        QStringLiteral("Охват: только дочерние процессы штатного ApplicationLauncher. "
-                       "Это не системный диспетчер всех процессов и не источник GPU/CPU-телеметрии."),
-        page);
-    boundary->setObjectName(QStringLiteral("mutedText"));
-    boundary->setWordWrap(true);
-    layout->addWidget(panel, 1);
-    layout->addWidget(boundary);
-    refreshActivity();
     return page;
 }
