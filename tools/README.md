@@ -19,3 +19,23 @@ This is one of the five standard entry areas for **DAK**: `docs/`, `src/`, `test
 - Start with the [repository overview](../README.md).
 - Follow existing module-level READMEs and contracts for component-specific guidance.
 - Keep this index current when the area gains a new major component.
+
+## DAK Pulse
+
+Run a local, read-only host snapshot:
+
+```sh
+python -m tools.dak_pulse
+```
+
+Use `--json` for a versioned machine-readable snapshot or `--watch 5` for a
+live terminal view refreshed every five seconds. `--watch` accepts intervals
+from 1 to 60 seconds. The optional
+`--root PATH` argument selects the filesystem whose capacity is displayed; it does not write to that path.
+
+DAK Pulse is a host-side diagnostic utility, not a kernel service or proof of
+native DAK runtime support. It reads aggregate CPU/load, memory, uptime and
+filesystem information where the host exposes those metrics. Unsupported
+values remain `null` or unavailable. The tool does not inspect process details,
+network state, sensors, application content or user identity, and it never
+changes host configuration.
