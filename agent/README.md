@@ -33,3 +33,15 @@ python agent/neuro_improve.py apply --root . --proposal build/neuro/neuro-propos
 ~~~
 
 The reviewer defaults to `http://127.0.0.1:8765/v1/chat/completions`; an override must use numeric loopback HTTP. The model can return findings and a patch, but cannot execute commands, write files directly, approve a review or merge. The native admission gate and exact patch-hash confirmation remain mandatory.
+
+## Offline knowledge retrieval
+
+`offline_rag.py` builds a local SQLite FTS5 index and answers questions from retrieved source passages using the local DAK model host. It has no vector or remote search service and is intentionally lexical/BM25 in v1.
+
+~~~sh
+python agent/offline_rag.py index --root ./docs
+python agent/offline_rag.py search --query "local inference policy"
+python agent/offline_rag.py ask --model <local-model-id> --question "What does the policy allow?"
+~~~
+
+Answers include the exact retrieved file and line spans. A local model is required for `ask`; `index` and `search` work without loading a model.
