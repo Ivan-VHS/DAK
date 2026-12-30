@@ -9,13 +9,14 @@ export make NEON_TICK_HZ := 60
 export make NEON_OBSTACLE_PERIOD := 90
 export make NEON_MAX_SPEED := 24
 
-# State: [schema, tick, score, lane(0..2), speed, streak, lives, button_was_down, distance]
+# State: [schema, tick, score, lane(0..2), speed, streak, lives,
+#         button_was_down, distance, nitro_charge, nitro_ticks, drift_ticks]
 export craft neon_new_game() {
-    yield [NEON_SCHEMA, 0, 0, 1, 8, 0, 3, false, 0]
+    yield [NEON_SCHEMA, 0, 0, 1, 8, 0, 3, false, 0, 0, 0, 0]
 }
 
 export craft neon_state_valid(state) {
-    when kind(state) != "list" or size(state) != 9 or state[0] != NEON_SCHEMA { yield false }
+    when kind(state) != "list" or size(state) != 12 or state[0] != NEON_SCHEMA { yield false }
     yield arcade["arcade_integer_between"](state[1], 0, 9007199254740991) and
         arcade["arcade_integer_between"](state[2], 0, 9007199254740991) and
         arcade["arcade_integer_between"](state[3], 0, 2) and
@@ -23,7 +24,10 @@ export craft neon_state_valid(state) {
         arcade["arcade_integer_between"](state[5], 0, 1000000) and
         arcade["arcade_integer_between"](state[6], 0, 3) and
         kind(state[7]) == "boolean" and
-        arcade["arcade_integer_between"](state[8], 0, 9007199254740991)
+        arcade["arcade_integer_between"](state[8], 0, 9007199254740991) and
+        arcade["arcade_integer_between"](state[9], 0, 100) and
+        arcade["arcade_integer_between"](state[10], 0, 90) and
+        arcade["arcade_integer_between"](state[11], 0, 18)
 }
 
 export craft neon_hazard_lane(segment) {
@@ -39,11 +43,27 @@ export craft neon_tick(state, button_down) {
     vary speed := state[4]
     vary streak := state[5]
     vary lives := state[6]
-    vary distance := state[8] + speed
-    vary score := state[2] + speed
+    vary nitro := state[9]
+    vary nitro_ticks := state[10]
+    vary drift_ticks := state[11]
 
-    when edge and lives > 0 { change lane := (lane + 1) % 3 }
+    when edge and lives > 0 {
+        change lane := (lane + 1) % 3
+        change drift_ticks := 18
+    }
+    when drift_ticks > 0 { change drift_ticks := drift_ticks - 1 }
     when next_tick % 300 == 0 and speed < NEON_MAX_SPEED { change speed := speed + 1 }
+
+    when nitro_ticks > 0 { change nitro_ticks := nitro_ticks - 1 }
+    when nitro_ticks == 0 and nitro >= 100 {
+        change nitro := nitro - 100
+        change nitro_ticks := 90
+    }
+
+    vary actual_speed := speed
+    when nitro_ticks > 0 { change actual_speed := speed + 4 }
+    vary distance := state[8] + actual_speed
+    vary score := state[2] + actual_speed
 
     when next_tick % NEON_OBSTACLE_PERIOD == 0 and lives > 0 {
         make segment := next_tick // NEON_OBSTACLE_PERIOD
@@ -54,11 +74,18 @@ export craft neon_tick(state, button_down) {
         } otherwise {
             change streak := streak + 1
             change score := score + 80 + streak * 12
-            when arcade["arcade_abs"](lane - hazard) == 1 { change score := score + 35 }
+            change nitro := arcade["arcade_clamp"](nitro + 12, 0, 100)
+            when arcade["arcade_abs"](lane - hazard) == 1 {
+                change score := score + 35
+                when drift_ticks > 0 {
+                    change score := score + 40
+                    change nitro := arcade["arcade_clamp"](nitro + 8, 0, 100)
+                }
+            }
         }
     }
 
-    yield [NEON_SCHEMA, next_tick, score, lane, speed, streak, lives, button_down, distance]
+    yield [NEON_SCHEMA, next_tick, score, lane, speed, streak, lives, button_down, distance, nitro, nitro_ticks, drift_ticks]
 }
 
 export craft neon_status(state) {
@@ -90,8 +117,8 @@ export craft neon_scene(state) {
     make title := arcade["arcade_text"]("neon.title", "Game title", 88, 62, 420, 36, "NEON OVERDRIVE", "text")
     make subtitle := arcade["arcade_text"]("neon.subtitle", "Game subtitle", 90, 103, 440, 24, "ENDLESS HIGHWAY // NIGHT RUN", "secondary")
     make score := arcade["arcade_text"]("neon.score", "Score", 1120, 62, 360, 34, "DISTANCE  " ++ text(state[8]), "text")
-    make telemetry := arcade["arcade_text"]("neon.telemetry", "Speed and hull", 1120, 104, 360, 24, "SPEED " ++ text(state[4]) ++ "   //   HULL " ++ text(state[6]), "brand")
-    make meter := arcade["arcade_progress"]("neon.streak", "Clean pass streak", 600, 790, 400, 10, arcade["arcade_clamp"](state[5] % 20, 0, 20), 20)
+    make telemetry := arcade["arcade_text"]("neon.telemetry", "Speed, hull and nitro", 1120, 104, 360, 24, "SPEED " ++ text(state[4]) ++ "   //   HULL " ++ text(state[6]) ++ "   //   NITRO " ++ text(state[9]), "brand")
+    make meter := arcade["arcade_progress"]("neon.nitro", "Nitro charge", 600, 790, 400, 10, state[9], 100)
     make button := arcade["arcade_button"]("neon.shift", "SHIFT LANE — TAP", 610, 820, 380, 58, state[6] > 0, "brand")
 
     yield arcade["arcade_base_scene"]("neon.scene", "NEON OVERDRIVE — 2027 arcade scene", [bg[1], track[1], glass[1], shoulder_l[1], shoulder_r[1], lane_l[1], lane_r[1], horizon[1], car_shadow[1], car[1], obstacle_a[1], obstacle_b[1], title[1], subtitle[1], score[1], telemetry[1], meter[1], button[1]])
