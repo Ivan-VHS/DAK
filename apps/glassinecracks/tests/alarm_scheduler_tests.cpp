@@ -74,6 +74,6 @@ int main(int argc, char* argv[]) {
     assert(AlarmScheduler::repeat_summary(0x1Fu) == QStringLiteral("Weekdays"));
     assert(AlarmScheduler::repeat_summary(0x60u) == QStringLiteral("Weekends"));
 
-    std::cout << "Glassinecracks alarm scheduler: 18 assertions passed.\n";
+    std::cout << "Glassinecracks alarm scheduler: 19 assertions passed.\n";
     return 0;
 }
