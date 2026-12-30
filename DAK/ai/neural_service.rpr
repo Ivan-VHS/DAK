@@ -1,3 +1,5 @@
+import "rvoid_service.rpr" as rvoid
+
 # DAK Reaper neural service admission contract v1.
 # User-space policy only. No kernel scheduling, device or network operation.
 
@@ -141,3 +143,30 @@ assert(admit_request(oversized_request)[0] == "DENY", "oversized memory request 
 assert(admit_request(excessive_steps)[0] == "DENY", "excessive work request must be denied")
 
 emit "DAK_REAPER_NEURAL_SERVICE:PASS"
+
+
+# RVoid v2 is the canonical local text-inference extension of the DAK neural
+# service. The older v1 vector admission surface remains available for callers.
+export craft rvoid_service_manifest() {
+    yield rvoid["service_manifest"]()
+}
+
+export craft admit_rvoid_request(request, model_binding) {
+    yield rvoid["admit_request"](request, model_binding)
+}
+
+export craft validate_rvoid_result(request, result, model_binding) {
+    yield rvoid["validate_result"](request, result, model_binding)
+}
+
+export craft rvoid_backend_catalog() {
+    yield rvoid["neural_backend_catalog"]()
+}
+
+export craft validate_rvoid_request(request) {
+    yield rvoid["validate_request"](request)
+}
+
+export craft validate_rvoid_binding(binding) {
+    yield rvoid["validate_model_binding"](binding)
+}
