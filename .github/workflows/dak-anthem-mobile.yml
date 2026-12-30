@@ -22,9 +22,11 @@ jobs:
       - name: Check PWA and catalogue verifier syntax
         run: |
           node --check mobile-dak/app.js
+          node --check mobile-dak/installer/app.js
           node --check mobile-dak/scripts/verify-mobile-catalog.mjs
       - run: node --test mobile-dak/bridge/anthem-host.test.mjs
-      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
+      - run: node --test mobile-dak/installer/installer-contract.test.mjs
+      - run: node -e "for (const f of ['mobile-dak/manifest.webmanifest','mobile-dak/contracts/mobile-session.v1.schema.json','mobile-dak/contracts/repository-adapters.v1.json','mobile-dak/installer/manifest.webmanifest','mobile-dak/installer/supported-devices.v1.json','mobile-dak/installer/contracts/installer-host.v1.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
       - run: grep -q "DAK ANTHEM" mobile-dak/blackline.html
 
   native-core:
