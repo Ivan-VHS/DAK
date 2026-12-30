@@ -3,7 +3,7 @@ set -eu
 
 # The current compositor binary keeps its legacy filename until its package
 # target and all launchers move together; the session itself is DAK-native.
-COMPOSITOR=/usr/bin/duckos-compositor
+COMPOSITOR=/usr/bin/duckos-mora-x11
 MORA_ROOT=/usr/share/dak/mora
 MORA_URL=http://127.0.0.1:8760
 
