@@ -3512,7 +3512,7 @@
       ],
       "distribution": "mora-extension",
       "release_state": "partial-user-space",
-      "implementation_summary": "Native Qt host MVP supports bounded UTF-8 TXT/Markdown, CSV and versioned slide-outline JSON; PDF opens externally only. No OOXML/ODF engines or full editor parity.",
+      "implementation_summary": "Native Qt host MVP uses user-selected local Qt file dialogs and bounded QFile/QSaveFile operations for TXT/Markdown, CSV and versioned slide-outline JSON; PDF opens externally only. DAK VFS, provider-enforced sandboxing and OOXML/ODF engines are not integrated.",
       "legacy_names": [],
       "evidence": [
         "desktop-native/src/office_suite.cpp",
@@ -3524,6 +3524,8 @@
         "docs/DUCK_OFFICE_SUITE_V1.md"
       ],
       "release_blockers": [
+        "Route selected-file access through DAK VFS, path policy, snapshot and capability-provider services; replace direct Qt filesystem access before production.",
+        "Enforce the declared per-process memory, CPU, queue and request budgets through the native host and capability broker; a manifest declaration is not enforcement.",
         "Implement and qualify DOCX/ODT/XLSX/ODS/PPTX/ODP round-trip engines.",
         "Implement formula recalculation and spreadsheet behavior conformance.",
         "Implement presentation rendering, PDF view/edit/signature/redaction and accessibility.",
