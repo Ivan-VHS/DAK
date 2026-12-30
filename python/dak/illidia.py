@@ -397,7 +397,7 @@ def _gameweave_context(
             "argv": [str(target), *arguments] if ready else [],
             "environment": {},
             "required_configuration": [],
-            "warnings": [] if ready else ["Native ELF requires a matching Linux host and existing execute permission."],
+            "warnings": [] if ready else ["ELF architecture does not match host, the host is not Linux, or the existing execute bit is missing."],
         }
     elif binary["format"].startswith("PE") and _host_os() == "windows":
         bridge_plan = {
