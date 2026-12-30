@@ -14,6 +14,10 @@ Security reports are welcome for code and configuration maintained in this repos
 
 Third-party submodules and bootloader inputs retain their own upstream security policies. A report affecting an upstream project should identify the exact pinned commit and affected component.
 
+## BAV security boundary
+
+BAV is the unified DAK security product, but its components retain separate execution and evidence domains. The endpoint scanner runs in user space; the Stage 1 kernel links and initializes an IPv4 firewall policy core and initializes an advisory native event/risk engine. This does not yet provide an operational NIC packet filter, TCP/IPv6 enforcement, kernel file-open/execute interception, process blocking, an authenticated BAV IPC broker or signed `.bav` bundle activation. Reports must identify the exact component and distinguish a finding, an advisory recommendation, an authorized request and an enforcement result. See [BAV kernel integration](docs/BAV_KERNEL_INTEGRATION_V1.md).
+
 ## Private disclosure
 
 **Do not publish suspected vulnerabilities in a public GitHub issue, discussion or pull request.**
