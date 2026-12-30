@@ -27,6 +27,14 @@ static size_t process_count;
 static uint64_t *scheduler_stack;
 static uint8_t scheduler_active;
 
+extern void duck_x86_64_context_switch(
+    uint64_t **old_stack, uint64_t *new_stack, void *argument);
+
+void duckos_context_switch(uint64_t **old_stack, uint64_t *new_stack)
+{
+    duck_x86_64_context_switch(old_stack, new_stack, NULL);
+}
+
 static void process_bootstrap(void) __attribute__((noreturn));
 
 void duckos_process_init(void) {
