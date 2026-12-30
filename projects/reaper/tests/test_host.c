@@ -35,6 +35,7 @@ static void test_sha256(void) {
 static void test_files(const char *directory) {
     char path[REAPER_HOST_PATH_MAX];
     char readback[64] = {0};
+    char digest[65];
     size_t read_count = 0u;
     ReaperHostFileInfo info;
     ReaperHostError error;
@@ -50,7 +51,7 @@ static void test_files(const char *directory) {
     assert(read_count == 6u && memcmp(readback, "native", 6u) == 0);
     assert(reaper_host_read_bytes(path, 0u, sizeof readback, (unsigned char *)readback,
                                   4u, &read_count, &error) == REAPER_HOST_INVALID_ARGUMENT);
-    assert(reaper_host_sha256_file(path, readback, &error) == REAPER_HOST_INVALID_ARGUMENT);
+    assert(reaper_host_sha256_file(path, digest, &error) == REAPER_HOST_INVALID_ARGUMENT);
 }
 
 static void test_inspection(const char *directory) {
