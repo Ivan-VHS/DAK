@@ -3,8 +3,8 @@ set -eu
 
 SOURCE=/usr/share/dak/source
 if [ ! -d "$SOURCE" ]; then
-    # Read-only compatibility fallback for older source overlays.
-    SOURCE=/usr/share/duckos/source
+    echo "DAK source overlay is missing: $SOURCE" >&2
+    exit 1
 fi
 BUILD=/tmp/dak-native-build
 
@@ -19,30 +19,9 @@ cmake --install "$BUILD"
 
 python3 -m pip install --break-system-packages --no-deps "$SOURCE"
 
-PYTYLIKI_SOURCE=/usr/share/duckos/Pytyliki
-if [ -d "$PYTYLIKI_SOURCE" ]; then
-    if [ ! -f "$PYTYLIKI_SOURCE/CMakeLists.txt" ] ||
-       [ ! -f "$PYTYLIKI_SOURCE/duck-system-suite/catalog.v1.json" ]; then
-        echo "Staged Pytyliki source is incomplete" >&2
-        exit 1
-    fi
-    PYTYLIKI_BUILD=/tmp/pytyliki-duck-system-build
-    cmake -S "$PYTYLIKI_SOURCE" -B "$PYTYLIKI_BUILD" \
-        -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/usr
-    cmake --build "$PYTYLIKI_BUILD" --target \
-        pytyliki-duck-system pytyliki-duck-system-catalog-tests --parallel
-    ctest --test-dir "$PYTYLIKI_BUILD" -R duck-system-suite --output-on-failure
-    cmake --install "$PYTYLIKI_BUILD"
-    install -D -m 0644 "$PYTYLIKI_SOURCE/duck-system-suite/catalog.v1.json" \
-        /usr/share/duck/system-suite/catalog.v1.json
-    install -D -m 0644 "$PYTYLIKI_SOURCE/duck-system-suite/README.md" \
-        /usr/share/duck/system-suite/README.md
-    /usr/bin/pytyliki-duck-system version
-else
-    echo "Pytyliki source not staged; Duck System Suite installation skipped."
-fi
-
-install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs /etc/dak
+getent group dak >/dev/null 2>&1 || groupadd --system dak
+install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs \
+    /usr/share/duck /etc/dak /usr/local/bin
 cp -a "$SOURCE/mora/." /usr/share/dak/mora/
 
 # Build editable SVG cursor assets into a real animated Xcursor theme.
@@ -51,10 +30,51 @@ python3 "$SOURCE/tools/build_mora_cursor_theme.py" \
     --output /usr/share/icons/DAK-Alive
 cp -a "$SOURCE/docs/." /usr/share/dak/docs/
 
-# Preserve existing local service policy/credentials when upgrading an old image.
+# Preserve local service policy/credentials when upgrading an older image.
 if [ -d /etc/duckos ] && [ ! -e /etc/dak/host-policy.json ]; then
     cp -an /etc/duckos/. /etc/dak/
 fi
+
+install -D -m 0644 "$SOURCE/catalogs/system-programs.v1.json" \
+    /usr/share/duck/system-programs.v1.json
+install -D -m 0644 "$SOURCE/DAK/userland/system_programs.rpr" \
+    /usr/share/duck/system_programs.rpr
+install -D -o root -g dak -m 0640 "$SOURCE/distribution/system-programs-policy.v1.json" \
+    /etc/dak/system-programs-policy.json
+
+# Expose every catalogue entry as a multicall executable. The Python entry
+# point sees the invoked symlink name and dispatches that applet by identity.
+if [ ! -x /usr/local/bin/duck-system ]; then
+    echo "duck-system console entry point was not installed" >&2
+    exit 1
+fi
+python3 - "$SOURCE/catalogs/system-programs.v1.json" <<'PY'
+import json
+import os
+import sys
+from pathlib import Path
+
+catalog_path = Path(sys.argv[1])
+payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+programs = payload.get("programs")
+if payload.get("count") != 563 or not isinstance(programs, list) or len(programs) != 563:
+    raise SystemExit("invalid Duck system-program catalogue during image installation")
+
+entrypoint = Path("/usr/local/bin/duck-system")
+for program in programs:
+    name = program["name"]
+    target = Path("/usr/local/bin") / name
+    if name == "duck-system":
+        continue
+    if target.is_symlink() and target.resolve() == entrypoint.resolve():
+        continue
+    if target.exists() or target.is_symlink():
+        # Do not replace a separately installed tool owned by another package.
+        continue
+    target.symlink_to(entrypoint)
+PY
+
+python3 -m dak.system_programs.cli --list >/dev/null
 
 install -D -m 0755 "$SOURCE/packaging/live-build/dak-session" /usr/bin/dak-session
 install -D -m 0644 "$SOURCE/packaging/live-build/dak.desktop" /usr/share/xsessions/dak.desktop
@@ -76,17 +96,6 @@ install -D -m 0644 "$SOURCE/packaging/live-build/duck-qemu-firstboot.service" /u
 
 install -D -m 0644 "$SOURCE/systemd/dak-hostd.service" /lib/systemd/system/dak-hostd.service
 
-getent group dak >/dev/null 2>&1 || groupadd --system dak
-getent group duck-installer >/dev/null 2>&1 || groupadd --system duck-installer
-for group in audio video; do
-    getent group "$group" >/dev/null 2>&1 || groupadd --system "$group"
-done
-if ! getent passwd ducklive >/dev/null 2>&1; then
-    useradd --create-home --shell /bin/bash --groups duck-installer,audio,video ducklive
-    live_password="$(head -c 32 /dev/urandom | sha256sum | cut -d' ' -f1)"
-    printf '%s\n' "ducklive:$live_password" | chpasswd
-    unset live_password
-fi
 install -d -m 0755 /etc/lightdm/lightdm.conf.d
 cat > /etc/lightdm/lightdm.conf.d/50-dak.conf <<'EOF'
 [Seat:*]
