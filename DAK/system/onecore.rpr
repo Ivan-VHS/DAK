@@ -1,4 +1,4 @@
-# DAK OneCore — the single system-application entrypoint for the 55 kernel subsystems.
+# Duck OneCore — the single system-application and catalogue entrypoint for Duck.
 # The native runtime lifecycle remains owned by kernel/subsystems/system.c and
 # kernel/subsystems/registry.c. This Reaper surface composes OS policy only.
 
@@ -25,7 +25,16 @@ import "../kernel/telemetry.rpr" as telemetry
 import "../kernel/sam_accounting.rpr" as sam_accounting
 
 export craft identity() {
-    yield ["dak.onecore", "DAK OneCore", 1, 55, "single-system-application"]
+    yield ["dak.onecore", "Duck OneCore", 1, 55, "single-system-application"]
+}
+
+export craft catalogue_federation_contract() {
+    yield [
+        "dak.onecore.catalog-federation.v1",
+        "system/onecore/catalogs.v1.json",
+        1,
+        "one-root-entry-owner-preserving-non-additive-counts"
+    ]
 }
 
 # Stable IDs come from kernel/subsystems/registry.h, not from a duplicate list.
