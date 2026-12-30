@@ -25,7 +25,7 @@ cmake -S "$SOURCE/desktop-native" -B "$BROWSER_BUILD" \
     -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_BROWSER=ON -DBUILD_TESTING=OFF \
     -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build "$BROWSER_BUILD" --target dak-browser --parallel 2
-cmake --install "$BROWSER_BUILD"
+cmake --install "$BROWSER_BUILD" --component Browser
 if [ ! -x /usr/bin/dak-browser ]; then
     echo "DAK Browser was not installed. Verify Qt6 WebEngineWidgets is available in the image." >&2
     exit 1
