@@ -1,0 +1,204 @@
+{
+  "schema": "ivhs.product-core-audit.v1",
+  "version": 1,
+  "audited_at": "2026-12-22",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/product-core-audit-v1",
+  "main_application": {
+    "name": "Mora Native Desktop",
+    "entrypoint": "desktop-native/src/main.cpp",
+    "role": "Единая host-side оболочка Mora для системных приложений, окон, служб и настройки DAK."
+  },
+  "selection_policy": "Выбраны 10–22 доменных подсистемы, которые формируют самостоятельную ценность главного приложения; каталоги, темы и CI-инструменты не считаются отдельными пользовательскими продуктами.",
+  "evidence_sources": [
+    "README.md",
+    "PRODUCT_SYSTEM.md",
+    "CONTROL_CENTER.md",
+    "control-center/catalog.json"
+  ],
+  "status_legend": {
+    "primary": "В каталоге отмечено как primary; это не равнозначно release-verified.",
+    "host": "Host-side приложение/поверхность существует; native OS/runtime готовность этим не доказывается.",
+    "partial": "Реализация обозначена как частичная.",
+    "tool": "Вспомогательный инструмент или команда.",
+    "docs": "Документ, контракт, каталог или спецификация; самостоятельный runtime не подтверждён."
+  },
+  "application_level_acceptance": [
+    "Единый versioned API и схема данных; UI не дублирует доменную логику.",
+    "Полный пользовательский workflow: создать, открыть, изменить, сохранить, экспортировать/восстановить собственные данные.",
+    "Состояния loading/empty/error/permission-denied/offline/recovery и стабильные коды ошибок.",
+    "Позитивные, негативные, граничные и миграционные тесты; воспроизводимый CI gate.",
+    "Документация, упаковка, backward-compatibility и доказательство запуска на заявленных платформах."
+  ],
+  "audit_notes": [
+    "Mora Native Desktop — host-side приложение; оно не доказывает завершённость kernel-launched desktop session."
+  ],
+  "selected_module_count": 14,
+  "modules": [
+    {
+      "priority": 1,
+      "id": "mora",
+      "name": "Mora Desktop Shell",
+      "observed_status": "host",
+      "source_paths": [
+        "desktop-native/src/main.cpp",
+        "PRODUCT_SYSTEM.md"
+      ],
+      "product_role": "Главная рабочая поверхность, приложение-каталог, поиск, настройки и сессия.",
+      "next_productization_step": "Завершить реальный lifecycle приложений, окон, сессий, восстановления и пользовательских настроек."
+    },
+    {
+      "priority": 2,
+      "id": "windowing",
+      "name": "Window Manager and Session",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/desktop/shell/main.c",
+        "desktop-native"
+      ],
+      "product_role": "Оконная модель, focus, workspaces и управление сессией.",
+      "next_productization_step": "Утвердить window/session protocol, input/focus semantics и persistence."
+    },
+    {
+      "priority": 3,
+      "id": "compositor",
+      "name": "Native Compositor",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/desktop/compositor/main.c"
+      ],
+      "product_role": "Композиция поверхностей и вывод на экран.",
+      "next_productization_step": "Довести протокол surface/buffer/frame scheduling и GPU/fallback tests."
+    },
+    {
+      "priority": 4,
+      "id": "boot",
+      "name": "Boot and Live Image",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/boot/limine.conf",
+        "tools/build-live-image.sh"
+      ],
+      "product_role": "Загрузка, handoff и воспроизводимый системный образ.",
+      "next_productization_step": "Покрыть boot stages, image validation, recovery boot и target matrix."
+    },
+    {
+      "priority": 5,
+      "id": "kernel",
+      "name": "Kernel Core",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/kernel/src"
+      ],
+      "product_role": "Минимальное ядро и базовые архитектурные механизмы.",
+      "next_productization_step": "Закрыть kernel acceptance tests по прерываниям, исключениям, таймеру и отказам."
+    },
+    {
+      "priority": 6,
+      "id": "memory",
+      "name": "Memory Manager",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/kernel/src",
+        "native"
+      ],
+      "product_role": "Физическая/виртуальная память, heap и mapping.",
+      "next_productization_step": "Утвердить allocator invariants, bounds, reclamation и fault tests."
+    },
+    {
+      "priority": 7,
+      "id": "process",
+      "name": "Process and Scheduler",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/kernel/src"
+      ],
+      "product_role": "Процессы, потоки, планирование и syscall entry.",
+      "next_productization_step": "Добавить изоляцию address space, scheduler contract и process lifecycle tests."
+    },
+    {
+      "priority": 8,
+      "id": "abi",
+      "name": "DABI64",
+      "observed_status": "partial",
+      "source_paths": [
+        "src/abi/dabi64.c",
+        "contracts"
+      ],
+      "product_role": "Нативный ABI между приложениями, runtime и ядром.",
+      "next_productization_step": "Версионировать syscall/ABI structs, calling convention и compatibility tests."
+    },
+    {
+      "priority": 9,
+      "id": "vfs",
+      "name": "VFS and Storage",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/kernel/src",
+        "native/services"
+      ],
+      "product_role": "Файловая модель и persistency для user space.",
+      "next_productization_step": "Реализовать mount/file lifecycle, error recovery и power-failure tests."
+    },
+    {
+      "priority": 10,
+      "id": "services",
+      "name": "User Services and IPC",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/services",
+        "contracts"
+      ],
+      "product_role": "Системные службы, события, IPC и capability mediation.",
+      "next_productization_step": "Свести service discovery, request/reply, cancellation, quotas и audit в версионированные протоколы."
+    },
+    {
+      "priority": 11,
+      "id": "packages",
+      "name": "Package Manager",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/pkg/duckpkg.py"
+      ],
+      "product_role": "Установка, обновление, удаление и проверка пакетов.",
+      "next_productization_step": "Добавить signed manifests, dependency resolution, rollback и atomic install."
+    },
+    {
+      "priority": 12,
+      "id": "security",
+      "name": "Security and Capability Sandbox",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/security/duck-sandbox.py",
+        "contracts"
+      ],
+      "product_role": "Изоляция приложений и разграничение привилегий.",
+      "next_productization_step": "Построить threat model, capability handles, policy tests и fail-closed behavior."
+    },
+    {
+      "priority": 13,
+      "id": "drivers",
+      "name": "Device and Driver Framework",
+      "observed_status": "partial",
+      "source_paths": [
+        "native",
+        "ecosystem",
+        "contracts"
+      ],
+      "product_role": "Обнаружение устройств и драйверные контракты.",
+      "next_productization_step": "Определить driver ABI, lifecycle, resource ownership и host/mock parity."
+    },
+    {
+      "priority": 14,
+      "id": "compat",
+      "name": "Compatibility and Game Bridge",
+      "observed_status": "partial",
+      "source_paths": [
+        "native/compat",
+        "PRODUCT_SYSTEM.md"
+      ],
+      "product_role": "Совместимость приложений и игр через отдельные runtime adapters.",
+      "next_productization_step": "Сделать capability detection, prefix/profile management и explicit runtime selection; не выдавать за завершённую совместимость."
+    }
+  ]
+}
