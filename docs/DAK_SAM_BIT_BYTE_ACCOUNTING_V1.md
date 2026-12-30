@@ -67,6 +67,7 @@ Supported operations are resident add/remove, map/unmap, read/write, network rx/
 - Counters reject overflow; no saturation or wraparound is presented as an exact result.
 - A release cannot exceed the live resident amount for its domain.
 - An unmap cannot exceed the live mapped amount for its domain.
+- The append path also validates resident and mapped balances for the exact domain/object pair, so one process or device cannot release another object's bits.
 - The same checks run per domain, so one domain cannot hide another domain's underflow in a global total.
 - Corrections are compensating events; history is not silently rewritten.
 
