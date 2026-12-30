@@ -47,6 +47,7 @@ struct PeImageInfo {
     bool is_dll{};
     bool has_relocations{};
     std::vector<std::string> imports;
+    std::vector<PeExport> exports;
 };
 
 class PeFormatError : public std::runtime_error {
