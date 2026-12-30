@@ -928,6 +928,43 @@ else()
     )
 endif()
 
+# The DABI64 loader has a final signed-BAV executable admission point. This
+# target compiles the loader against the same kernel security broker used by
+# the Stage 1 image; it remains a separate bring-up object until process launch
+# is wired into the live scheduler.
+add_library(dak_user_process_loader STATIC
+    kernel/process/user_process.c
+    kernel/process/user_process.h
+)
+target_include_directories(dak_user_process_loader PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/process
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/dakboot/include
+)
+target_link_libraries(dak_user_process_loader PUBLIC
+    dak_kernel_address_space
+    dak_kernel_dabi64_frame
+    dak_bav_kernel_enforcement
+    dak_capability_ledger
+)
+set_target_properties(dak_user_process_loader PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_user_process_loader PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_user_process_loader PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 # Native read-only platform providers and Capability Ledger bridge.
 # This library implements boot evidence, frame accounting, firewall policy,
 # service registry and configuration snapshots; runtime boot wiring is separate.
