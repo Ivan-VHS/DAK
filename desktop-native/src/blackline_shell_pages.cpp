@@ -3,7 +3,7 @@
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
 #include "blackline_desktop_profiles.h"
-#include "system_observatory.hpp"
+#include "system_readiness.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -26,6 +26,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QProgressBar>
 #include <QScrollArea>
 #include <QSettings>
 #include <QStorageInfo>
@@ -72,9 +73,9 @@ QWidget *BlacklineShellWindow::buildHomePage()
         ? QStringLiteral("CPU THREADS: %1").arg(logicalThreads)
         : QStringLiteral("CPU THREADS: UNKNOWN"), system));
     systemLayout->addWidget(makeValue(storageStatusText(), system));
-    auto *pulse = makeAction(QStringLiteral("OPEN SYSTEM PULSE"), system, true);
-    connect(pulse, &QPushButton::clicked, this, [this] { navigateTo(9); });
-    systemLayout->addWidget(pulse);
+    auto *openSystemPulse = makeAction(QStringLiteral("OPEN SYSTEM PULSE"), system, true);
+    connect(openSystemPulse, &QPushButton::clicked, this, [this] { navigateTo(4); });
+    systemLayout->addWidget(openSystemPulse);
     bottom->addWidget(system, 2);
 
     auto *projects = makePanel(QStringLiteral("ПРОЕКТЫ / QUICK ACCESS"), page);
@@ -299,26 +300,113 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     auto *content = new QWidget;
     auto *layout = new QVBoxLayout(content);
     layout->setContentsMargins(8, 8, 8, 8);
-    layout->setSpacing(12);
-    layout->addWidget(makeEyebrow(QStringLiteral("05 // SYSTEM OBSERVATORY"), content));
-    layout->addWidget(makeHeading(QStringLiteral("СИСТЕМА / SYSTEM PULSE"), content));
+    layout->setSpacing(10);
+    layout->addWidget(makeEyebrow(QStringLiteral("05 // SYSTEM OBSERVATORY"), page));
+    layout->addWidget(makeHeading(QStringLiteral("DAK SYSTEM PULSE / LIVE READINESS"), page));
 
-    auto *observatory = new dak::desktop::SystemObservatoryPanel(content);
-    layout->addWidget(observatory);
+    auto *summaryRow = new QHBoxLayout;
+    systemPulseSummary_ = new QLabel(QStringLiteral("COLLECTING LOCAL SIGNALS…"), page);
+    systemPulseSummary_->setObjectName(QStringLiteral("systemPulseSummary"));
+    systemPulseSummary_->setWordWrap(true);
+    systemPulseSummary_->setStyleSheet(QStringLiteral(
+        "font-size:11px;font-weight:800;letter-spacing:1px;color:#FFE600;"));
+    systemPulseUpdated_ = new QLabel(QStringLiteral("NOT SAMPLED"), page);
+    systemPulseUpdated_->setObjectName(QStringLiteral("mutedText"));
+    auto *refresh = makeAction(QStringLiteral("REFRESH SNAPSHOT"), page, true);
+    connect(refresh, &QPushButton::clicked, this, [this] { refreshSystemFacts(); });
+    summaryRow->addWidget(systemPulseSummary_, 1);
+    summaryRow->addWidget(systemPulseUpdated_);
+    summaryRow->addWidget(refresh);
+    layout->addLayout(summaryRow);
 
-    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), content);
-    auto *securityLayout = qobject_cast<QVBoxLayout *>(security->layout());
-    auto *securityNote = new QLabel(
-        QStringLiteral("Beelzebub выполняет проверку по запросу пользователя. Это не on-access защита: "
-                       "системное перехватывание файлов и блокировка запуска пока не подключены."),
-        security);
-    securityNote->setWordWrap(true);
-    securityNote->setObjectName(QStringLiteral("mutedText"));
-    auto *openDefender = makeAction(QStringLiteral("OPEN BEELZEBUB SECURITY CENTER"), security, true);
-    connect(openDefender, &QPushButton::clicked, this, [this] { openApplication(QStringLiteral("security")); });
-    securityLayout->addWidget(securityNote);
-    securityLayout->addWidget(openDefender);
-    layout->addWidget(security);
+    auto *gridHost = new QWidget(page);
+    auto *grid = new QGridLayout(gridHost);
+    grid->setContentsMargins(0, 0, 0, 0);
+    grid->setHorizontalSpacing(12);
+    grid->setVerticalSpacing(12);
+
+    const auto addSignal = [grid, gridHost](
+        int row, int column, const QString &title, const QString &value,
+        const QString &detail, QLabel **stateOutput, QLabel **valueOutput) {
+        auto *panel = makePanel(title, gridHost);
+        auto *box = qobject_cast<QVBoxLayout *>(panel->layout());
+        auto *state = new QLabel(QStringLiteral("UNKNOWN"), panel);
+        state->setObjectName(QStringLiteral("eyebrow"));
+        auto *mainValue = makeValue(value, panel);
+        mainValue->setWordWrap(true);
+        mainValue->setMinimumHeight(30);
+        auto *description = new QLabel(detail, panel);
+        description->setObjectName(QStringLiteral("mutedText"));
+        description->setWordWrap(true);
+        box->addWidget(state);
+        box->addWidget(mainValue);
+        box->addWidget(description, 1);
+        grid->addWidget(panel, row, column);
+        if (stateOutput != nullptr) *stateOutput = state;
+        if (valueOutput != nullptr) *valueOutput = mainValue;
+    };
+
+    addSignal(0, 0, QStringLiteral("DESKTOP SESSION"),
+        QStringLiteral("MORA HOST SHELL"),
+        QStringLiteral("Qt 6 desktop process is running on the host. This is not a kernel-launched DAK session."),
+        &sessionState_, nullptr);
+    addSignal(0, 1, QStringLiteral("BOOT + KERNEL"),
+        QStringLiteral("KERNEL SESSION NOT ATTACHED"),
+        QStringLiteral("Boot and kernel bring-up are tracked separately; this desktop process does not claim a native kernel boot."),
+        &kernelState_, nullptr);
+    addSignal(0, 2, QStringLiteral("APPLICATION SURFACE"),
+        QStringLiteral("Reading validated catalogue…"),
+        QStringLiteral("Inventory is split into native actions, launchable processes and catalogue-only entries."),
+        &applicationState_, &applicationInventory_);
+    addSignal(1, 0, QStringLiteral("CONTINUUM STATE"),
+        QStringLiteral("Checking shared state store…"),
+        QStringLiteral("A host-side store does not imply that a kernel desktop provider is attached."),
+        &continuumState_, &continuumValue_);
+
+    auto *storagePanel = makePanel(QStringLiteral("ROOT STORAGE"), gridHost);
+    auto *storageLayout = qobject_cast<QVBoxLayout *>(storagePanel->layout());
+    storageState_ = new QLabel(QStringLiteral("UNKNOWN"), storagePanel);
+    storageState_->setObjectName(QStringLiteral("eyebrow"));
+    storageValue_ = makeValue(QStringLiteral("Storage provider not sampled"), storagePanel);
+    storageValue_->setWordWrap(true);
+    storageProgress_ = new QProgressBar(storagePanel);
+    storageProgress_->setRange(0, 100);
+    storageProgress_->setValue(0);
+    storageProgress_->setTextVisible(false);
+    storageProgress_->setFixedHeight(8);
+    storageProgress_->setStyleSheet(QStringLiteral(
+        "QProgressBar { background:#242424; border:0; border-radius:4px; }"
+        "QProgressBar::chunk { background:#FFD400; border-radius:4px; }"));
+    auto *storageDetail = new QLabel(
+        QStringLiteral("Host root-volume capacity. At or below 10% free is marked LIMITED."),
+        storagePanel);
+    storageDetail->setObjectName(QStringLiteral("mutedText"));
+    storageDetail->setWordWrap(true);
+    storageLayout->addWidget(storageState_);
+    storageLayout->addWidget(storageValue_);
+    storageLayout->addWidget(storageProgress_);
+    storageLayout->addWidget(storageDetail, 1);
+    grid->addWidget(storagePanel, 1, 1);
+
+    addSignal(1, 2, QStringLiteral("NETWORK TELEMETRY"),
+        QStringLiteral("NO PROVIDER CONNECTED"),
+        QStringLiteral("No live connectivity or bandwidth provider is currently attached to this overview."),
+        &networkState_, nullptr);
+    addSignal(2, 0, QStringLiteral("GPU / NPU PROVIDERS"),
+        QStringLiteral("LIVE SAMPLE NOT ATTACHED"),
+        QStringLiteral("Use the native hardware monitor for host-supported adapter counters. Unknown is not treated as healthy."),
+        &computeState_, nullptr);
+    addSignal(2, 1, QStringLiteral("REAL-TIME SECURITY"),
+        QStringLiteral("ON-DEMAND SCAN ONLY"),
+        QStringLiteral("Real-time file interception and launch blocking are not connected in this desktop session."),
+        &securityState_, nullptr);
+    addSignal(2, 2, QStringLiteral("SYSTEM BOUNDARY"),
+        QStringLiteral("HOST ≠ KERNEL"),
+        QStringLiteral("Every value on this page is scoped to the active host adapter unless a dedicated provider says otherwise."),
+        nullptr, nullptr);
+
+    for (int column = 0; column < 3; ++column) grid->setColumnStretch(column, 1);
+    layout->addWidget(gridHost, 1);
 
     auto *rccPanel = makePanel(QStringLiteral("RUNTIME CAPABILITY COMPLETION / RCC"), page);
     auto *rccLayout = qobject_cast<QVBoxLayout *>(rccPanel->layout());
@@ -402,23 +490,28 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     const QList<QPair<QString, QString>> panels = {
         {QStringLiteral("GPU / NPU MONITOR"), QStringLiteral("hardware-monitor")},
         {QStringLiteral("DEVICE & DRIVER"), QStringLiteral("driver-manager")},
-        {QStringLiteral("GAMEPAD"), QStringLiteral("gamepad-hardware")},
         {QStringLiteral("AUDIO ROUTING"), QStringLiteral("audio-routing")},
-        {QStringLiteral("LOCAL AI"), QStringLiteral("ai-inference")}
+        {QStringLiteral("SECURITY CENTER"), QStringLiteral("security")}
     };
     for (const auto &entry : panels) {
         auto *button = makeAction(entry.first, content);
         connect(button, &QPushButton::clicked, this, [this, id = entry.second, title = entry.first] {
+            if (id == QStringLiteral("security")) {
+                openApplication(id);
+                return;
+            }
             NativeApps::open(id, id, title, catalog_.rootPath(), this);
         });
         actions->addWidget(button);
     }
     layout->addLayout(actions);
 
-    auto *scroll = new QScrollArea;
-    scroll->setWidgetResizable(true);
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidget(content);
-    return scroll;
+    auto *note = new QLabel(
+        QStringLiteral("UNKNOWN and UNAVAILABLE stay visible. No readiness percentage is calculated from missing telemetry."),
+        page);
+    note->setObjectName(QStringLiteral("mutedText"));
+    note->setWordWrap(true);
+    layout->addWidget(note);
+    return page;
 }
 
