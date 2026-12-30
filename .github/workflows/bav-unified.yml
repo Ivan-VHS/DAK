@@ -115,7 +115,7 @@ jobs:
           assert registry["integration_status"]["signed_bundle_activation"] == "fail_closed_verifier_api_no_provisioned_ed25519_provider_or_persistent_rollback"
           assert registry["integration_status"]["kernel_enforcement"] == "partial_firewall_policy_and_vfs_file_guard_user_ipc_and_physical_nic_not_qualified"
           assert registry["integration_status"]["kernel_policy_core"] == "boot_linked_and_initialised"
-          assert registry["integration_status"]["kernel_firewall_datapath"] == "driver_filter_attached_dma_provider_not_ready"
+          assert registry["integration_status"]["kernel_firewall_datapath"] == "e1000_rx_tx_filter_gates_linked_dma_iommu_provider_not_ready"
           assert registry["integration_status"]["kernel_broker"] == "boot_initialised_process_bound_api_process_exit_revoke_user_ipc_pending"
           assert registry["integration_status"]["kernel_file_interception"] == "boot_vfs_open_write_guard_attached_dabi64_exec_gate_source_not_in_stage1_image"
           assert registry["integration_status"]["live_kernel_sensors"] == "bounded_boot_vfs_file_event_ring_no_monotonic_timestamp_or_process_memory_driver_network_sensors"
