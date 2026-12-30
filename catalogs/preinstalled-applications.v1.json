@@ -644,5 +644,16 @@
       "max_clip_bytes": 12582912,
       "scope": "Manual export/import of selected browser tabs, user-selected clips and selected local settings; not live device synchronization."
     }
-  ]
+  ],
+  "native_shell": {
+    "path": "tools/compat/duckos/desktop/native_ui.py",
+    "maturity_status": "implemented",
+    "runtime": "tkinter",
+    "storage": [],
+    "scope": "Tkinter user-space maintenance window and service adapter; not the DAK compositor.",
+    "app_boundaries": {
+      "compositor": "The host adapter does not own or implement the system compositor.",
+      "services": "Desktop operations are delegated through the DesktopService adapter."
+    }
+  }
 }

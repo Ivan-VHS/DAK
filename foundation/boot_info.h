@@ -11,6 +11,8 @@ extern "C" {
 #define DAK_BOOT_INFO_VERSION 1u
 #define DAK_BOOT_MAX_MEMORY_REGIONS 256u
 
+
+
 typedef enum DAK_memory_type {
     DAK_MEMORY_USABLE = 1u,
     DAK_MEMORY_RESERVED = 2u,
