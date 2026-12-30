@@ -276,6 +276,32 @@ export craft rollup(events, requested_domain) {
     ]]
 }
 
+# Owner/object scope prevents one allocation from being freed by another object.
+export craft object_rollup(events, domain, object_id) {
+    when kind(events) != "list" or not domain_valid(domain) {
+        yield ["err", "SAM-E0028-invalid-object-scope"]
+    }
+    when kind(object_id) != "text" or size(trim(object_id)) == 0 or size(object_id) > 128 {
+        yield ["err", "SAM-E0029-invalid-object-id"]
+    }
+
+    vary scoped_events := []
+    each event in events {
+        when not event_valid(event) {
+            yield ["err", "SAM-E0030-invalid-object-event"]
+        }
+        when event[2] == domain and event[3] == object_id {
+            change scoped_events := push(scoped_events, event)
+        }
+    }
+
+    make totals := rollup(scoped_events, domain)
+    when totals[0] != "ok" {
+        yield totals
+    }
+    yield ["ok", [domain, object_id, totals[1]]]
+}
+
 export craft events_valid(events, capacity) {
     when kind(events) != "list" or not unsigned_integer(capacity) or capacity == 0 {
         yield false
