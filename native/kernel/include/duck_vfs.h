@@ -59,7 +59,7 @@ typedef int (*duck_vfs_security_admit_fn)(
     const char *path, const void *bytes, size_t byte_count);
 typedef void (*duck_vfs_security_observe_fn)(
     void *context, uint32_t operation, uint64_t owner_id,
-    uint64_t inode, const char *path, size_t byte_count);
+    uint64_t inode, const char *path, const void *bytes, size_t byte_count);
 
 typedef struct duck_vfs_security_hooks {
     void *context;
