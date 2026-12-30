@@ -104,6 +104,10 @@ The exact command results and supported runtime profile must be recorded. A buil
 The Stage 1 freestanding kernel now links and initializes the BAV IPv4 firewall policy core, while the native event/risk engine is initialized as an advisory kernel component. The NIC, live TCP/IPv6, file-open/execute hooks, authenticated BAV IPC broker and signed `.bav` activation remain distinct release gates. See [BAV Kernel Integration v1](BAV_KERNEL_INTEGRATION_V1.md) for the exact build, evidence and remaining qualification matrix.
 
 
+## BAV file guard and live observations
+
+The boot VFS is attached to BAV's native file guard before normal task startup. The open path evaluates stored bytes before returning a descriptor; writes are checked before mutation and the full resulting file is re-observed. The DABI64 loader source also performs a full-image execute admission check before ELF parsing. In the current Stage 1 image, the DABI64 loader remains a separate compiled object and is not yet the scheduler's active process-entry path. Successful and denied VFS decisions are kept in a fixed 64-record kernel file event journal with sequence/PID/path/SHA-256/verdict, but no monotonic timestamp is fabricated and the records are not yet forwarded into the general security risk correlator.
+
 ## BAV process broker and packet enforcement
 
 BAV's kernel broker is a separate kernel-only C11 module. It issues an opaque handle bound to an authenticated `(pid, generation)` principal and retains the underlying Capability Ledger handle in kernel memory. Firewall mutation validates that exact owner pair and process revocation invalidates the broker handle and revokes the ledger capability. IPv4/IPv6 frame parsing and stateless TCP/UDP/ICMPv6 firewall rules are linked into the Stage 1 image; the E1000 driver calls the firewall on RX and TX before passing a frame upward or submitting a descriptor. The DMA manager still fails closed until an IOMMU/DMA provider is qualified, and user IPC, live network poll worker, file/execute hooks and trusted timestamped sensors remain separate integration gates. See [BAV Kernel Integration v1](BAV_KERNEL_INTEGRATION_V1.md).
