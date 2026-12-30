@@ -90,7 +90,7 @@ static const dak_layer_profile_v1 layer_profiles[] = {
     PROFILE(DAK_LAYER_WINDOW_MANAGER, "Window Manager",
         DAK_LAYER_LANG_RUST, DAK_LAYER_LANG_NONE, DAK_LAYER_LANG_NONE, 1u,
         DAK_LAYER_LANG_REAPER, DAK_LAYER_LANG_CPP, DAK_LAYER_LANG_NONE, 2u, 0u),
-    PROFILE(DAK_LAYER_DESKTOP_SHELL_MORA, "Desktop Shell Mora",
+    PROFILE(DAK_LAYER_MORA_SHELL, "Desktop Shell Mora",
         DAK_LAYER_LANG_REAPER, DAK_LAYER_LANG_NONE, DAK_LAYER_LANG_NONE, 1u,
         DAK_LAYER_LANG_CPP, DAK_LAYER_LANG_TYPESCRIPT, DAK_LAYER_LANG_NONE, 2u, 0u),
     PROFILE(DAK_LAYER_DESKTOP_WIDGETS, "Desktop Widgets",
@@ -141,7 +141,7 @@ static const dak_layer_profile_v1 layer_profiles[] = {
     PROFILE(DAK_LAYER_VISUAL_EFFECTS, "Visual Effects",
         DAK_LAYER_LANG_CPP, DAK_LAYER_LANG_NONE, DAK_LAYER_LANG_NONE, 1u,
         DAK_LAYER_LANG_GLSL, DAK_LAYER_LANG_ODIN, DAK_LAYER_LANG_NONE, 2u, 1u),
-    PROFILE(DAK_LAYER_3D_DESKTOP, "3D Desktop",
+    PROFILE(DAK_LAYER_DESKTOP_3D, "3D Desktop",
         DAK_LAYER_LANG_CPP, DAK_LAYER_LANG_NONE, DAK_LAYER_LANG_NONE, 1u,
         DAK_LAYER_LANG_RUST, DAK_LAYER_LANG_ODIN, DAK_LAYER_LANG_NONE, 2u, 1u)
 };
@@ -171,12 +171,12 @@ const char *dak_layer_language_name(dak_layer_language language) {
         case DAK_LAYER_LANG_PYTHON: return "Python";
         case DAK_LAYER_LANG_ZIG: return "Zig";
         case DAK_LAYER_LANG_ODIN: return "Odin";
+        case DAK_LAYER_LANG_GLSL: return "GLSL";
+        case DAK_LAYER_LANG_DART: return "Dart";
         case DAK_LAYER_LANG_TYPESCRIPT: return "TypeScript";
         case DAK_LAYER_LANG_QML: return "QML";
-        case DAK_LAYER_LANG_DART: return "Dart";
-        case DAK_LAYER_LANG_GLSL: return "GLSL";
-        case DAK_LAYER_LANG_LUA: return "Lua";
         case DAK_LAYER_LANG_CSHARP: return "C#";
+        case DAK_LAYER_LANG_LUA: return "Lua";
         case DAK_LAYER_LANG_NONE: return "None";
         default: return "Unknown";
     }

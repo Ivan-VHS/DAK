@@ -38,7 +38,7 @@ typedef enum dak_layer_id {
     DAK_LAYER_RENDERER_3D = 24,
     DAK_LAYER_COMPOSITOR = 25,
     DAK_LAYER_WINDOW_MANAGER = 26,
-    DAK_LAYER_DESKTOP_SHELL_MORA = 27,
+    DAK_LAYER_MORA_SHELL = 27,
     DAK_LAYER_DESKTOP_WIDGETS = 28,
     DAK_LAYER_ANIMATION_ENGINE = 29,
     DAK_LAYER_THEME_ENGINE = 30,
@@ -55,7 +55,7 @@ typedef enum dak_layer_id {
     DAK_LAYER_GUI_SCRIPTING = 41,
     DAK_LAYER_UI_AUTOMATION = 42,
     DAK_LAYER_VISUAL_EFFECTS = 43,
-    DAK_LAYER_3D_DESKTOP = 44
+    DAK_LAYER_DESKTOP_3D = 44
 } dak_layer_id;
 
 typedef enum dak_layer_language {
@@ -70,12 +70,12 @@ typedef enum dak_layer_language {
     DAK_LAYER_LANG_PYTHON = 8,
     DAK_LAYER_LANG_ZIG = 9,
     DAK_LAYER_LANG_ODIN = 10,
-    DAK_LAYER_LANG_TYPESCRIPT = 11,
-    DAK_LAYER_LANG_QML = 12,
-    DAK_LAYER_LANG_DART = 13,
-    DAK_LAYER_LANG_GLSL = 14,
-    DAK_LAYER_LANG_LUA = 15,
-    DAK_LAYER_LANG_CSHARP = 16
+    DAK_LAYER_LANG_GLSL = 11,
+    DAK_LAYER_LANG_DART = 12,
+    DAK_LAYER_LANG_TYPESCRIPT = 13,
+    DAK_LAYER_LANG_QML = 14,
+    DAK_LAYER_LANG_CSHARP = 15,
+    DAK_LAYER_LANG_LUA = 16
 } dak_layer_language;
 
 typedef enum dak_layer_maturity {
