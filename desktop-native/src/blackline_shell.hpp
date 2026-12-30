@@ -2,7 +2,7 @@
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
-#include "notification_center.hpp"
+#include "rcc_desktop_service.hpp"
 
 #include <dak/continuum_state.h>
 #include <QMainWindow>
@@ -66,6 +66,7 @@ private:
 
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
+    RccDesktopService rccService_;
     dak_global_state_store *continuumStore_ = nullptr;
     QString activeProfileId_ = QStringLiteral("mora-home");
     QString activeWorkspace_ = QStringLiteral("DAK");

@@ -873,8 +873,11 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
-# Host-side polyglot intake and evidence-gated language admission.
-add_subdirectory(native/polyglot)
+# Native user-space Runtime Capability Completion core and regression tests.
+add_subdirectory(native/runtime_capability)
+
+# Evidence-backed language/layer contracts and policy preflight tests.
+add_subdirectory(native/language_contract)
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
