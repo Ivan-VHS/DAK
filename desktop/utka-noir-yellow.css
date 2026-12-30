@@ -1,0 +1,120 @@
+/* Duck / Mora — UTKA Noir and Signal Yellow desktop skin. */
+:root{
+  color-scheme:dark;
+  --mora-2027-canvas:#08090B;
+  --mora-2027-page:#0D0F13;
+  --mora-2027-surface:#12151A;
+  --mora-2027-elevated:#1A1E25;
+  --mora-2027-border:rgba(244,244,240,.12);
+  --mora-2027-text:#F4F4F0;
+  --mora-2027-secondary:#CFD2D7;
+  --mora-2027-muted:#9298A2;
+  --mora-2027-accent:#FFD600;
+  --mora-2027-success:#91C49E;
+  --mora-2027-warning:#FFD600;
+  --mora-2027-shadow:0 28px 80px rgba(0,0,0,.44);
+}
+html,body{background:#08090B;color:#F4F4F0}
+body{
+  background:
+    radial-gradient(ellipse at 74% 8%,rgba(255,214,0,.075),transparent 34rem),
+    linear-gradient(145deg,#08090B,#0D0F13 60%,#08090B);
+}
+.ambient-one,.ambient-two{background:#FFD600;opacity:.06;filter:blur(100px)}
+#shell.app-shell{
+  --bg:#08090B;
+  --bg-deep:#08090B;
+  --surface:rgba(18,21,26,.92);
+  --surface-strong:#191D24;
+  --surface-soft:rgba(17,20,25,.82);
+  --line:rgba(244,244,240,.12);
+  --line-bright:rgba(255,214,0,.34);
+  --text:#F4F4F0;
+  --muted:#CFD2D7;
+  --muted-soft:#9298A2;
+  --cyan:#FFD600;
+  --blue:#8E949E;
+  --violet:#777E89;
+  --green:#91C49E;
+  --amber:#FFD600;
+  color-scheme:dark;
+  color:#F4F4F0;
+  background:linear-gradient(150deg,#101318,#0B0D11 72%);
+  border:1px solid rgba(255,214,0,.16);
+  box-shadow:0 32px 100px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.035);
+}
+#shell .topbar{
+  background:rgba(8,9,11,.94);
+  color:#F4F4F0;
+  border-bottom:1px solid rgba(255,214,0,.19);
+}
+#shell .sidebar{
+  background:linear-gradient(180deg,#0C0E12,#090A0D);
+  border-right:1px solid rgba(255,255,255,.09);
+}
+#shell .workspace{
+  background:
+    radial-gradient(ellipse at 84% 0,rgba(255,214,0,.04),transparent 32rem),
+    #0D0F13;
+}
+#shell .brand,#shell .top-context,#shell .top-context strong,
+#shell .icon-button,#shell .user-chip,#shell .user-label strong{color:#F4F4F0}
+#shell .brand-mark{
+  background:#FFD600;color:#08090B;border:1px solid #FFF1A3;
+  border-radius:10px;box-shadow:0 8px 24px rgba(255,214,0,.12);
+}
+#shell .brand-channel{color:#FFD600;border-color:rgba(255,214,0,.28);background:rgba(255,214,0,.06)}
+#shell .context-dot,#shell .online-indicator{background:#FFD600;box-shadow:0 0 10px rgba(255,214,0,.4)}
+#shell .nav-item{color:#A7ABB3}
+#shell .nav-item:hover{color:#F4F4F0;background:rgba(255,255,255,.045)}
+#shell .nav-item.active{color:#FFD600;background:rgba(255,214,0,.075);box-shadow:inset 2px 0 #FFD600}
+#shell .nav-item.active .nav-icon{color:#FFD600}
+#shell .sidebar-heading,#shell .sidebar-heading-spaced{color:#777E89}
+#shell .surface,#shell .metric-card,#shell .mora-catalog-panel,
+#shell .files-panel,#shell .network-panel,#shell .quick-panel,
+#shell .notifications-panel,#shell .app-dialog{
+  color:#F4F4F0;
+  background:linear-gradient(145deg,rgba(24,28,35,.96),rgba(15,18,23,.98));
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);
+}
+#shell .section-heading,#shell .panel-heading,#shell .mora-catalog-head{color:#F4F4F0}
+#shell .eyebrow,#shell .section-kicker,#shell .mora-kicker{color:#FFD600}
+#shell .metric-icon,#shell .metric-number,#shell .mora-results-count{color:#FFD600}
+#shell .metric-icon.blue,#shell .metric-icon.violet{color:#A7ABB3}
+#shell .metric-icon.green{color:#91C49E}
+#shell .metric-icon.amber{color:#FFD600}
+#shell .primary-button{
+  color:#08090B;background:#FFD600;border-color:#FFD600;
+  box-shadow:0 10px 26px rgba(255,214,0,.12);
+}
+#shell .primary-button:hover{background:#FFF1A3;border-color:#FFF1A3}
+#shell .text-button,#shell .quiet-button,#shell .icon-button{
+  color:#CFD2D7;background:rgba(255,255,255,.035);
+  border-color:rgba(255,255,255,.13);
+}
+#shell .text-button:hover,#shell .quiet-button:hover,#shell .icon-button:hover{
+  color:#FFD600;border-color:rgba(255,214,0,.35);
+}
+#shell .quick-control.selected,#shell .mora-filter-group .is-active{
+  color:#FFD600;background:rgba(255,214,0,.08);border-color:rgba(255,214,0,.3);
+}
+#shell .dock{
+  background:rgba(12,14,18,.88);
+  border:1px solid rgba(255,214,0,.18);
+  box-shadow:0 16px 46px rgba(0,0,0,.36);
+  backdrop-filter:blur(22px);
+}
+#shell .dock-app.is-active{border-color:rgba(255,214,0,.48);box-shadow:0 0 0 2px rgba(255,214,0,.09)}
+#shell .metric-card:hover,#shell .surface:hover,#shell .files-panel:hover{
+  border-color:rgba(255,214,0,.24);
+}
+#shell .file-row{border-color:rgba(255,255,255,.07)}
+#shell .file-row:hover{background:rgba(255,214,0,.045)}
+#shell .app-dialog{background:#111318}
+#shell button:focus-visible,#shell a:focus-visible,#shell input:focus-visible{
+  outline:2px solid #FFD600;outline-offset:3px;box-shadow:0 0 0 3px rgba(255,214,0,.18);
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
