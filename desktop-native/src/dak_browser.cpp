@@ -465,7 +465,7 @@ private:
             settings.value(QStringLiteral("browser/privacy/tracking"), true).toBool());
         interceptor->setGlobalPrivacyControlEnabled(
             settings.value(QStringLiteral("browser/privacy/gpc"), true).toBool());
-        profile->setRequestInterceptor(interceptor);
+        profile->setUrlRequestInterceptor(interceptor);
         privacyInterceptors_.append(interceptor);
         connect(interceptor, &QObject::destroyed, this, [this, interceptor] {
             privacyInterceptors_.removeAll(interceptor);
