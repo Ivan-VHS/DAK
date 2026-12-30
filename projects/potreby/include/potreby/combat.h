@@ -167,6 +167,9 @@ typedef struct PotrebyFighterSnapshot {
     uint16_t max_health;
     PotrebyFighterState state;
     uint16_t state_frames;
+    uint16_t current_move;
+    uint8_t is_guarding;
+    uint8_t is_moving;
     uint16_t combo_hits;
     PotrebyRect hurtbox;
     PotrebyRect pushbox;
