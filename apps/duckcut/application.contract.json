@@ -1,0 +1,35 @@
+{
+  "schema": "dak.application.contract.v1",
+  "id": "duckcut-workbench",
+  "name": "DuckCut",
+  "version": "0.1.0",
+  "owner": "DAK",
+  "source_language": "Reaper",
+  "source_profile": "reaper.syntax/implemented-v1",
+  "entry": "app.py",
+  "source_files": [
+    "core/project.rpr", "core/render.rpr", "shell/desktop_shell.rpr", "app/duckcut.rpr", "tests/conformance.rpr",
+    "duckcut/model.py", "duckcut/project_store.py", "duckcut/rpr_bridge.py", "duckcut/media_engine.py", "duckcut/ui.py", "app.py",
+    "tests/test_project.py", "tests/test_rpr_bridge.py", "tests/test_media_engine.py", "tests/test_ffmpeg_integration.py", "build.py", "release.py", "launch-duckcut.cmd", "README.md"
+  ],
+  "runtime": {
+    "ui": "Python 3.10+ Tkinter user-space desktop window",
+    "project_contract": "Reaper .rpr reference runtime and VM",
+    "media_backend": "external FFmpeg and FFprobe; FFplay optional",
+    "network": "not-used", "privileges": "current-user only"
+  },
+  "effects": {
+    "ambient_filesystem": false, "user_selected_media_import": true, "local_project_storage": true,
+    "external_processes": "fixed FFmpeg/FFprobe/FFplay binaries and native Mora Python-script launcher",
+    "shell_interpreter": false, "network_access": false, "elevated_execution": false, "background_sync": false
+  },
+  "capabilities": ["multitrack_video_and_audio_timeline", "video_audio_image_import", "clip_split_move_trim_remove", "dynamic_video_and_audio_tracks", "clip_gain_and_fade", "title_overlay", "basic_video_effects", "mp4_mkv_mov_export", "render_progress_and_cancel", "data_only_rpr_projects"],
+  "boundaries": [
+    "FFmpeg codec and filter availability depends on the installed FFmpeg build.",
+    "The in-window preview is a source still frame; clip playback opens FFplay when installed.",
+    "Advanced keyframe animation, multicam, proxies, HDR/LUT color management, pro audio mastering and real-time compositing are not implemented in v1.",
+    "No cloud upload, automatic sync, privileged system integration or bundled media codec is provided."
+  ],
+  "maturity": "functional-user-space-v1",
+  "acceptance": {"reaper_conformance_marker": "DUCKCUT_V1:PASS", "reaper_test_engines": ["tree-walk", "vm"], "python_tests": "python -m unittest discover -s apps/duckcut/tests -v", "real_media_test": "synthetic multitrack MP4 render with FFmpeg/FFprobe when installed"}
+}

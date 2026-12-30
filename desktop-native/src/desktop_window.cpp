@@ -850,9 +850,46 @@ void DesktopWindow::rebuildPinnedApps()
         delete item;
     }
 
-    int index = 0;
-    for (const ApplicationInfo &entry : catalog_.desktopApplications()) {
-        auto *button = new QPushButton(QStringLiteral("D\nDAK System"), this);
+    QStringList preferred;
+    if (activeWorkspace_ == QStringLiteral("studio")) {
+        preferred = {QStringLiteral("reaper-workbench"), QStringLiteral("duckcut-workbench"), QStringLiteral("ventusample-workbench"),
+                     QStringLiteral("pytyliki-workbench"), QStringLiteral("poi"),
+                     QStringLiteral("setupup"), QStringLiteral("kavun")};
+    } else if (activeWorkspace_ == QStringLiteral("play")) {
+        preferred = {QStringLiteral("illidia"), QStringLiteral("gamecharager"),
+                     QStringLiteral("mora-boost"), QStringLiteral("gamepad-hardware"),
+                     QStringLiteral("hardware-monitor"), QStringLiteral("unify")};
+    } else if (activeWorkspace_ == QStringLiteral("system")) {
+        preferred = {QStringLiteral("sestem"), QStringLiteral("setupup"),
+                     QStringLiteral("security"), QStringLiteral("updates"),
+                     QStringLiteral("hardware-monitor"), QStringLiteral("driver-manager")};
+    } else {
+        preferred = {QStringLiteral("abriganza"), QStringLiteral("poi"),
+                     QStringLiteral("kavun"), QStringLiteral("orriganize"),
+                     QStringLiteral("sestem"), QStringLiteral("setupup")};
+    }
+
+    QSet<QString> used;
+    QStringList selected;
+    for (const QString &id : preferred) {
+        if (catalog_.find(id) != nullptr && !used.contains(id) && selected.size() < 8) {
+            selected.push_back(id);
+            used.insert(id);
+        }
+    }
+    for (const ApplicationInfo &entry : catalog_.applications()) {
+        if (selected.size() >= 8) break;
+        if (!used.contains(entry.id)) {
+            selected.push_back(entry.id);
+            used.insert(entry.id);
+        }
+    }
+
+    for (int index = 0; index < selected.size(); ++index) {
+        const ApplicationInfo *entry = catalog_.find(selected.at(index));
+        if (entry == nullptr) continue;
+        auto *button = new QPushButton(
+            QStringLiteral("%1\n%2").arg(glyphForCategory(entry->category), entry->name), this);
         button->setObjectName(QStringLiteral("shortcutTile"));
         button->setToolTip(QStringLiteral("Единый центр · %1 внутренних модулей")
             .arg(qMax(0, catalog_.applications().size() - 1)));
@@ -1297,6 +1334,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
 
     const bool guiProcess = application.installedPackage
         || application.id == QStringLiteral("ventusample-workbench")
+        || application.id == QStringLiteral("duckcut-workbench")
         || application.id == QStringLiteral("oplague-workbench")
 #ifdef Q_OS_WIN
         || application.id == QStringLiteral("pytyliki-workbench")

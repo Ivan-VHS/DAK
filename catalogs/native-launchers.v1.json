@@ -122,6 +122,27 @@
           "working_directory": "projects/potreby"
         }
       }
+    },
+    {
+      "id": "duckcut-workbench",
+      "kind": "python-script",
+      "platforms": {
+        "unix": {
+          "program": "apps/duckcut/app.py",
+          "python_arguments": [],
+          "working_directory": "apps/duckcut"
+        },
+        "windows": {
+          "program": "apps/duckcut/app.py",
+          "python_arguments": [],
+          "working_directory": "apps/duckcut"
+        },
+        "macos": {
+          "program": "apps/duckcut/app.py",
+          "python_arguments": [],
+          "working_directory": "apps/duckcut"
+        }
+      }
     }
   ]
 }

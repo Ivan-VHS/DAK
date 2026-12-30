@@ -53,17 +53,7 @@ const appDefinitions = {
   "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
   "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
   "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  files: { name: "Файлы", subtitle: "Локальный файловый менеджер", color: DAK_ACCENT, glyph: "▤" },
-  terminal: { name: "Терминал", subtitle: "Безопасные команды Mora", color: DAK_ACCENT, glyph: ">_" },
-  git: { name: "Git", subtitle: "Репозитории и проекты", color: DAK_ACCENT, glyph: "⑂" },
-  projects: { name: "Проекты", subtitle: "Локальная доска проектов", color: DAK_ACCENT, glyph: "▣" },
-  documents: { name: "Документы", subtitle: "Локальный Markdown", color: DAK_ACCENT, glyph: "▤" },
-  trash: { name: "Корзина", subtitle: "Восстановление записей Mora", color: DAK_ACCENT, glyph: "⌫" },
-  disk: { name: "Диск", subtitle: "Квота браузерного хранилища", color: DAK_ACCENT, glyph: "▱" },
-  downloads: { name: "Загрузки", subtitle: "Экспорт рабочего пространства", color: DAK_ACCENT, glyph: "↓" },
-  duckbridge: { name: "DuckBridge", subtitle: "Инспектор PE / ELF", color: DAK_ACCENT, glyph: "⇄" },
-  "kaskad-studio": { name: "Kaskad Mat Studio", subtitle: "Математическое исследование и K3", color: DAK_ACCENT, glyph: "∑" },
-  "duck-suite": { name: "Duck Suite", subtitle: "Единая среда приложений Mora", color: DAK_ACCENT, glyph: "D" }
+  "duckcut-workbench": { name: "DuckCut", subtitle: "Простой монтаж видео", color: DAK_ACCENT, glyph: "D" }
 };
 
 const SUITE_APP_ALIASES = Object.freeze({
@@ -641,6 +631,14 @@ function federatedProjectPanel(projectId) {
       source: "../projects/ventusample/README.md", license: "../projects/ventusample/LICENSE",
       build: "cmake -S projects/ventusample -B build/ventusample -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=ON -DREAPER_SOURCE_DIR=$PWD/projects/reaper",
       test: "ctest --test-dir build/ventusample --output-on-failure", command: "release/bin/VentuSample"
+    },
+    duckcut: {
+      name: "DuckCut", kind: "REAPER PROJECT CONTRACT · FFMPEG MEDIA",
+      summary: "Локальный видеоредактор: мультидорожечный монтаж, титры, базовые эффекты, звук и экспорт MP4/MKV/MOV.",
+      boundary: "Desktop Tkinter app. Проект и команды проверяет Reaper; кодеки выполняет установленный FFmpeg. Предпросмотр кадра доступен внутри приложения, воспроизведение исходника — через FFplay.",
+      source: "../apps/duckcut/README.md", license: "../LICENSE",
+      build: "python3 apps/duckcut/build.py",
+      test: "python3 apps/duckcut/build.py", command: "python3 apps/duckcut/app.py"
     }
   };
   const project = projects[projectId];
@@ -864,6 +862,8 @@ function panelMarkup(appId) {
       return federatedProjectPanel("oplague");
     case "ventusample-workbench":
       return federatedProjectPanel("ventusample");
+    case "duckcut-workbench":
+      return federatedProjectPanel("duckcut");
     default:
       return '<h2 class="window-heading">Приложение не найдено</h2>';
   }
