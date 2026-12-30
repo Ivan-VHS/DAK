@@ -711,12 +711,12 @@ def launch_game(
     command = launch_contract.get("argv")
     environment_delta = launch_contract.get("environment")
     if not isinstance(command, list) or not command or not all(
-        isinstance(value, str) and "\\x00" not in value for value in command
+        isinstance(value, str) and "\x00" not in value for value in command
     ):
         raise IllidiaError("GameWeave returned an invalid process argument vector")
     if not isinstance(environment_delta, dict) or not all(
         isinstance(key, str) and isinstance(value, str)
-        and key and "=" not in key and "\\x00" not in key and "\\x00" not in value
+        and key and "=" not in key and "\x00" not in key and "\x00" not in value
         for key, value in environment_delta.items()
     ):
         raise IllidiaError("GameWeave returned an invalid process environment")
