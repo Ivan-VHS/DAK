@@ -236,7 +236,7 @@ QString tubeHomeHtml()
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tube · Glassinecracks</title><style>
 :root{color-scheme:light;--gold:#ffd400;--line:#d8d6d0;--muted:#666b74}
-*{box-sizing:border-box}body{margin:0;padding:34px;background:radial-gradient(ellipse at 55% 0,#17191d4ca 0,transparent 45%),linear-gradient(135deg,#f7f5ef,#edf0f6);color:#17191d;font:15px "Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:34px;background:radial-gradient(ellipse at 55% 0,#fff4ca 0,transparent 45%),linear-gradient(135deg,#f7f5ef,#edf0f6);color:#17191d;font:15px "Segoe UI",sans-serif}
 main{max-width:980px;margin:auto}.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--gold);font-weight:800}
 h1{font-size:clamp(40px,7vw,66px);letter-spacing:-.06em;margin:12px 0}.lead{color:var(--muted);margin:0 0 28px}
 form{display:flex;gap:10px;padding:9px;border:1px solid #d5c35e;border-radius:16px;background:#fffdf5;box-shadow:0 12px 36px #b9a34c22}
@@ -424,18 +424,18 @@ public:
             "QToolButton:pressed,QPushButton:pressed{background:#ffe56b;}"
             "QLineEdit{min-height:40px;padding:0 15px;border:1px solid %2;border-radius:14px;"
             "background:rgba(255,255,251,.92);color:#17191d;selection-background-color:%4;}"
-            "QLineEdit:focus{border:1px solid #d3b400;background:#17191def8;}"
+            "QLineEdit:focus{border:1px solid #d3b400;background:#fffef8;}"
             "QTabWidget::pane{border:1px solid %2;border-radius:17px;background:rgba(255,255,251,.58);top:-1px;}"
             "QTabBar::tab{min-height:34px;padding:0 16px;margin:4px 3px 0 3px;"
             "border:1px solid %2;border-bottom:0;border-top-left-radius:12px;"
             "border-top-right-radius:12px;background:#eeece5;color:#5f646c;}"
-            "QTabBar::tab:selected{background:#17191d7cf;color:#17191d;border-color:#d0ad00;}"
+            "QTabBar::tab:selected{background:#fff7cf;color:#17191d;border-color:#d0ad00;}"
             "QStatusBar{background:#f1efe8;color:#666b74;border-top:1px solid %2;}"
             "QProgressBar{height:3px;border:0;background:#e3e0d7;}"
             "QProgressBar::chunk{background:%4;}"
             "QListWidget{background:rgba(255,255,251,.9);color:#17191d;border:1px solid %2;border-radius:12px;}"
             "QListWidget::item{padding:9px;border-bottom:1px solid #e9e6de;}"
-            "QListWidget::item:selected{background:#17191d2ae;color:#17191d;}"
+            "QListWidget::item:selected{background:#fff2ae;color:#17191d;}"
         ).arg(kPage, kBorder, kElevated, kBrand));
 
         buildInterface();
