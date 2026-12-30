@@ -92,7 +92,7 @@ static void test_reaper_platform_uses_dak_system_host(void) {
         mock_system_dispatch
     };
     DakReaperPlatformAdapterV1 adapter = {0};
-    DakSystemError error = { DAK_SYSTEM_OK, {0} };
+    DakSystemError error = {0};
     ReaperPlatformContext platform;
     ReaperPlatformRequest request;
     ReaperPlatformResponse response;
