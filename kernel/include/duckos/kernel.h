@@ -78,6 +78,10 @@ void duckos_serial_u64(uint64_t value);
 void duckos_kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info);
 
 int duckos_memory_init(uint64_t multiboot_info);
+struct limine_memmap_response;
+int duckos_memory_init_limine(
+    const struct limine_memmap_response *response,
+    uint64_t hhdm_offset);
 void *duckos_alloc_page(void);
 void duckos_free_page(void *address);
 void *duckos_alloc_pages(uint64_t count);
