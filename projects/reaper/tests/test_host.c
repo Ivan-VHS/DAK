@@ -100,9 +100,9 @@ static void test_program_lookup(void) {
     char path[REAPER_HOST_PATH_MAX];
     ReaperHostError error;
 #ifdef _WIN32
-    const char *program = "cmd";
+    const char *program = "cmake";
 #else
-    const char *program = "sh";
+    const char *program = "cmake";
 #endif
     assert(reaper_host_find_program(program, path, sizeof path, &error) == REAPER_HOST_OK);
     assert(path[0] != '\0');
