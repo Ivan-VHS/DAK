@@ -13,7 +13,7 @@
 
 #include "application_catalog.hpp"
 #include "desktop_window.hpp"
-#include "mora_theme.hpp"
+#include "native_surface_theme.hpp"
 
 #include <dak/continuum_state.h>
 
@@ -67,9 +67,7 @@ int main(int argc, char *argv[])
 #endif
 
     QApplication app(argc, argv);
-    QFont interfaceFont = app.font();
-    interfaceFont.setPointSize(10);
-    app.setFont(interfaceFont);
+    dak::ui::applyNativeSurfaceTheme(app);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QApplication::setApplicationName(QStringLiteral("DAK System"));
     QApplication::setApplicationDisplayName(QStringLiteral("DAK · Mora Native Desktop"));
