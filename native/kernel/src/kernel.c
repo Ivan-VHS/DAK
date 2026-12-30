@@ -9,6 +9,7 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
+#include "firewall_system.h"
 #include "cycle_sentinel.h"
 #include "boot_trace.h"
 #include "device_registry.h"
@@ -501,6 +502,12 @@ _Noreturn void kmain(void)
                 "early kernel entry reached");
 
     duckos_kernel_security_init();
+    const dak_net_firewall_status bav_firewall_status = dak_net_firewall_system_init();
+    if (bav_firewall_status == DAK_NET_FIREWALL_OK) {
+        serial_write("[BAV] kernel IPv4 firewall policy core initialised; live NIC datapath pending\\n");
+    } else {
+        serial_write("[BAV] kernel firewall policy initialisation failed; policy unavailable\\n");
+    }
     native_services_context.security_ready = (uint32_t)duckos_kernel_security_is_ready();
     native_services_context.security_event_count = duckos_kernel_security_event_count();
     serial_write("\nDAK kernel bring-up\n");
