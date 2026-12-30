@@ -1,7 +1,11 @@
-# Duck — experimental x86_64 operating-system foundation
+# Duck — experimental x86-64 operating system architecture
 
-> Portfolio map: [Ivan-VHS project portfolio](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_INDEX.md).
-> **Unified experience:** [IVHS Unified Experience 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_UNIFIED_EXPERIENCE_2027.md)
+<!-- README_LANGUAGE_SWITCHER -->
+**Read this in:** [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)
+<!-- /README_LANGUAGE_SWITCHER -->
+
+![Duck — project visual preview](docs/uiux/hero.svg)
+## Repository map
 
 > **Design convergence:** [IVHS Visual Convergence 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PORTFOLIO_DESIGN_CONVERGENCE_2027.md) · [Product naming](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PRODUCT_NAMING_STANDARD.md)
 
