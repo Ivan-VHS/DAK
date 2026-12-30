@@ -10,10 +10,12 @@ const root = new URL("../", import.meta.url);
 const suite = validateSystemAppManifest(JSON.parse(await readFile(new URL("desktop/system-apps.json", root), "utf8")));
 const mora = JSON.parse(await readFile(new URL("mora/apps.json", root), "utf8"));
 
-test("the ten-screen suite extends Mora without replacing existing app identities", () => {
-  assert.equal(suite.length, 10);
+test("the eleven-screen suite extends Mora without replacing existing app identities", () => {
+  assert.equal(suite.length, 11);
   assert.deepEqual(suite.map((item) => item.id), SYSTEM_APP_IDS);
   const canonicalIds = new Set(mora.built_in_apps.map((item) => item.id));
+  assert.ok(suite.some((item) => item.id === "porog-school"));
+  assert.ok(canonicalIds.has("porog-school"));
   for (const item of suite.filter((entry) => entry.canonical_id)) assert.ok(canonicalIds.has(item.canonical_id));
 });
 

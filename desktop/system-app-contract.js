@@ -8,7 +8,8 @@ export const SYSTEM_APPS = Object.freeze([
   { id: "kavun", name: "Kavun", aliases: ["Kavun"], category: "Изображения", icon: "▧", description: "Локальная фотогалерея и просмотр изображений." },
   { id: "vhs-visual-studio", name: "VHS Visual Studio", aliases: ["VHS Visual Studio"], category: "Медиа", icon: "▨", description: "Визуальная доска изображений и видео без аудиоплеера." },
   { id: "dak-cloud", name: "DAK Cloud", aliases: ["DAK Cloud"], category: "Резервирование", icon: "☁", description: "Экспорт и восстановление локального снимка пользовательских настроек." },
-  { id: "setupup", name: "Настройки", aliases: ["Настройки", "Settings"], category: "Персонализация", icon: "⚙", description: "Параметры локального интерфейса Mora." }
+  { id: "setupup", name: "Настройки", aliases: ["Настройки", "Settings"], category: "Персонализация", icon: "⚙", description: "Параметры локального интерфейса Mora." },
+  { id: "porog-school", name: "Порог", aliases: ["Порог", "Школа Порог", "Porog"], category: "Творчество и обучение", icon: "П", description: "Школа графики, иллюстрации и концепт-арта с 12 модулями и локальным прогрессом." }
 ]);
 
 export const SYSTEM_APP_IDS = Object.freeze(SYSTEM_APPS.map((app) => app.id));
@@ -28,7 +29,7 @@ export function validateSystemAppManifest(value) {
     throw new TypeError("Unsupported Mora system-app manifest.");
   }
   if (!Array.isArray(value.apps) || value.apps.length !== SYSTEM_APPS.length) {
-    throw new TypeError("The system-app manifest must contain exactly ten entries.");
+    throw new TypeError("The system-app manifest must contain one entry for every registered first-party panel.");
   }
   const ids = new Set();
   const rows = value.apps.map((entry) => {
