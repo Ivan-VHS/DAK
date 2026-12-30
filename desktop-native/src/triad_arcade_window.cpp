@@ -233,8 +233,12 @@ void TriadArcadeWindow::keyPressEvent(QKeyEvent *event)
     if (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return
         || event->key() == Qt::Key_Enter) {
         if (!event->isAutoRepeat()) {
-            if (!started_ || paused_ || state_.lives == 0) queuePulse();
-            else inputDown_ = true;
+            if (!started_ || paused_ || state_.lives == 0) {
+                queuePulse();
+            } else {
+                inputDown_ = true;
+                tapQueued_ = true;
+            }
         }
         event->accept();
         return;
