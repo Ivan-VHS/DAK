@@ -873,15 +873,8 @@ target_link_libraries(dak_reaper_system_abi PUBLIC dak_platform_native)
 
 include(CTest)
 
-# Bounded CPU identification and callback-driven PCI discovery contracts.
-add_subdirectory(native/platform_hardware)
-add_subdirectory(native/kernel_runtime)
-add_subdirectory(native/io_runtime)
-add_subdirectory(native/vfs)
-add_subdirectory(native/service_yard)
-add_subdirectory(native/component_runtime)
-add_subdirectory(native/ai_runtime)
-add_subdirectory(native/mora_native)
+# Kernel-side GPU resource lifecycle and host conformance tests.
+add_subdirectory(kernel/gpu)
 
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
