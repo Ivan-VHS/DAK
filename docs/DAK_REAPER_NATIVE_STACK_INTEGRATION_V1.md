@@ -8,7 +8,7 @@ The canonical CPU target is x86-64 and the canonical user object format is ELF64
 
 ## Integrated build graph
 
-The root CMake graph now includes the scheduler/context and VM subprojects, native desktop support used by the bounded VFS, AI CPU runtime, Compute Fabric, FinTech money runtime, Data Engineering columnar runtime, DevTools trace runtime, and the Cloud service when SQLite 3.35+ is available. Each component remains a separate target with its own headers and tests.
+The root CMake graph now includes the scheduler/context and VM subprojects, the native input stack used by the desktop core, native desktop support used by the bounded VFS, AI CPU runtime, Compute Fabric, FinTech money runtime, Data Engineering columnar runtime, DevTools trace runtime, and the Cloud service when SQLite 3.35+ is available. Each component remains a separate target with its own headers and tests.
 
 The Reaper compiler is built from the pinned `ecosystem/Reaper` submodule. The DAK backend uses DABI64 and links to `reaper_core`; no System V prototype compiler is copied into the kernel or substituted for the canonical compiler.
 

@@ -913,6 +913,7 @@ include(CTest)
 # separate subprojects; connect their tested implementations to the product build.
 add_subdirectory(kernel/processor)
 add_subdirectory(kernel/vm)
+add_subdirectory(native/input)
 add_subdirectory(native/desktop)
 add_subdirectory(native/storage)
 add_subdirectory(native/ai_runtime)
