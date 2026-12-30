@@ -49,6 +49,7 @@ jobs:
             "DAK/services/application_catalog.rpr"
             "DAK/services/sam_telemetry.rpr"
             "DAK/services/mora_supervisor.rpr"
+            "DAK/system/hyper_kinetic_registry.rpr"
             "tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr"
           )
           for source in "${sources[@]}"; do
