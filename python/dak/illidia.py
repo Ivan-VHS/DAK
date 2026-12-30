@@ -514,11 +514,12 @@ def diagnose_game(game_id: str, library_path: str | Path | None = None) -> dict[
 
 
 def _is_absolute_path_text(value: str) -> bool:
+    separator = chr(92)
     is_windows_drive = (
         len(value) >= 3 and value[0].isalpha() and value[1] == ":"
-        and value[2] in ("\\\\", "/")
+        and value[2] in (separator, "/")
     )
-    return Path(value).is_absolute() or is_windows_drive or value.startswith(("\\\\\\\\", "//"))
+    return Path(value).is_absolute() or is_windows_drive or value.startswith((separator * 2, "//"))
 
 
 def _redact_report_paths(value: Any, key: str | None = None) -> Any:
@@ -533,7 +534,7 @@ def _redact_report_paths(value: Any, key: str | None = None) -> Any:
     if isinstance(value, str):
         should_redact = key in path_keys or (key is not None and key.endswith("_PATH")) or _is_absolute_path_text(value)
         if should_redact and value.strip():
-            return value.rstrip("\\\\/").replace("\\\\", "/").split("/")[-1]
+            return value.rstrip(separator + "/").replace(separator, "/").split("/")[-1]
     return value
 
 def report_game(
