@@ -1451,6 +1451,23 @@ if(BUILD_TESTING)
 
     # Test the imported DAK-owned Reaper ABI and system-service implementation.
     if(TARGET reaper_platform_runtime)
+        # Compile the legacy include path only: it must forward to the one DAK
+        # implementation and must not reintroduce a second host adapter.
+        add_library(dak_reaper_host_legacy_header_check OBJECT
+            tests/test_reaper_host.c
+        )
+        target_include_directories(dak_reaper_host_legacy_header_check PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_link_libraries(dak_reaper_host_legacy_header_check PRIVATE
+            reaper_platform_runtime
+        )
+        set_target_properties(dak_reaper_host_legacy_header_check PROPERTIES
+            C_STANDARD 17
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+
         add_executable(dak_reaper_platform_adapter_tests
             native/reaper/tests/test_platform_adapter.c
         )
