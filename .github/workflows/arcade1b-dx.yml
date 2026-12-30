@@ -5,7 +5,9 @@ on:
     paths:
       - "include/dak/arcade1b/**"
       - "src/arcade1b.c"
+      - "src/arcade1b_fusion.c"
       - "tests/test_arcade1b.c"
+      - "tests/test_arcade1b_fusion.c"
       - "projects/arcade1b-dx/**"
       - "CMakeLists.txt"
       - ".github/workflows/arcade1b-dx.yml"
@@ -14,7 +16,9 @@ on:
     paths:
       - "include/dak/arcade1b/**"
       - "src/arcade1b.c"
+      - "src/arcade1b_fusion.c"
       - "tests/test_arcade1b.c"
+      - "tests/test_arcade1b_fusion.c"
       - "projects/arcade1b-dx/**"
       - "CMakeLists.txt"
       - ".github/workflows/arcade1b-dx.yml"
