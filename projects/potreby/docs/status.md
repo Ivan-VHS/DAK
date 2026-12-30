@@ -6,15 +6,16 @@
 
 ## Реализовано в исходниках
 
-- 15 именованных fighter definitions и move slots.
-- Детерминированная 60 Hz симуляция: startup/active/recovery, hit/hurt geometry, block, hit/blockstun, hitstop, pushback, combo window, таймер и раунды.
-- Seeded RNG и state digest.
-- Bounded input queue и CPU decision adapter.
-- Replay API с версионированной сериализацией, CRC32 и digest checks.
-- Procedural round director для AI-вводов с повторной валидацией.
-- HYR C17 fixed-step clock, fighter projection, AABB candidate diagnostics, canonical world hash и ARGB8888 software renderer.
-- Qt 6 host с экраном выбора 15 бойцов, CPU/local 2P, health HUD, pause/restart.
-- 15 индивидуальных PCM16 mono 48 kHz voice clips; source bank и Qt resource manifest включены.
+This document records the v0.5.0 baseline and the current production-contract increment. The Reaper reference runtime is vendored under `projects/reaper`; its combat and composite-policy checks are run by `potreby-check.yml`. A capability is treated as verified only after the corresponding workflow reports success.
+
+## Combat policy increment
+
+- Combat ABI minor advanced to 1.2 to reflect the eight-entry input ring.
+- The input ring keeps at most eight pending attack edges; entries expire after eight authoritative simulation frames.
+- Zero-frame Recovery is valid and transitions directly from Active to Idle.
+- Reaper policy validates the complete 15-fighter roster and the same eight-slot/eight-frame input contract.
+- The `.neka` input-admission composite is built from explicit `.ne` stages and a `.ka` link; its Reaper test rejects malformed counts without mutating the native combat state.
+- Native combat CTest includes 20 seeded replay round trips and 1,000 headless scripted-bot rounds rotating through the 15-fighter roster.
 
 ## Интеграционный increment
 

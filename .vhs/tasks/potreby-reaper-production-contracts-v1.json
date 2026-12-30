@@ -1,0 +1,23 @@
+{
+  "schema": "vhs.task-language-plan.v1",
+  "task_id": "potreby-reaper-production-contracts-v1",
+  "repository": "Ivan-VHS/DAK",
+  "task_kind": "code",
+  "primary_workstream": "game-runtime",
+  "primary_language": "c",
+  "selected_languages": [
+    "c",
+    "reaper",
+    "json"
+  ],
+  "rationale": "C17 remains the authoritative deterministic combat mechanism. Reaper owns input admission and versioned combat policy. The source-role composite is generated from explicit .ne/.ka modules and validated by the Reaper reference runtime.",
+  "implementation_anchor": "projects/potreby/src/combat.c",
+  "policy_source": "projects/potreby/policy/combat_policy.rpr",
+  "tests": [
+    "projects/potreby/tests/test_combat.c",
+    "projects/potreby/policy/combat_policy_tests.rpr",
+    "projects/potreby/policy/composite_input_buffer_tests.rpr"
+  ],
+  "capabilities": [],
+  "native_process_launch": "not-implemented"
+}
