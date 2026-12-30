@@ -1,15 +1,15 @@
-name: ChatGPT Code Helper (Reaper)
+name: VHS Agent Code Helper (Reaper)
 
 on:
   push:
     branches: ["feat/**", "main"]
     paths:
-      - "applications/chatgpt_code_helper/**"
-      - ".github/workflows/chatgpt-code-helper.yml"
+      - "applications/vhs_agent_code_helper/**"
+      - ".github/workflows/vhs-agent-code-helper.yml"
   pull_request:
     paths:
-      - "applications/chatgpt_code_helper/**"
-      - ".github/workflows/chatgpt-code-helper.yml"
+      - "applications/vhs_agent_code_helper/**"
+      - ".github/workflows/vhs-agent-code-helper.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,23 +29,23 @@ jobs:
         run: python -m pip install -e .
       - name: Check application and test entry points
         run: |
-          python -m reaper --check applications/chatgpt_code_helper/main.rpr
-          python -m reaper --check applications/chatgpt_code_helper/tests/conformance.rpr
-          python -m reaper --check applications/chatgpt_code_helper/tests/patch_conformance.rpr
-          python -m reaper --check applications/chatgpt_code_helper/tests/native_runtime_contract.rpr
-          python -m reaper --check applications/chatgpt_code_helper/tests/native_ui_stream.rpr
+          python -m reaper --check applications/vhs_agent_code_helper/main.rpr
+          python -m reaper --check applications/vhs_agent_code_helper/tests/conformance.rpr
+          python -m reaper --check applications/vhs_agent_code_helper/tests/patch_conformance.rpr
+          python -m reaper --check applications/vhs_agent_code_helper/tests/native_runtime_contract.rpr
+          python -m reaper --check applications/vhs_agent_code_helper/tests/native_ui_stream.rpr
       - name: Run tree-walk conformance
         run: |
-          python -m reaper applications/chatgpt_code_helper/tests/conformance.rpr
-          python -m reaper applications/chatgpt_code_helper/tests/patch_conformance.rpr
-          python -m reaper applications/chatgpt_code_helper/tests/native_runtime_contract.rpr
-          python -m reaper applications/chatgpt_code_helper/tests/native_ui_stream.rpr
+          python -m reaper applications/vhs_agent_code_helper/tests/conformance.rpr
+          python -m reaper applications/vhs_agent_code_helper/tests/patch_conformance.rpr
+          python -m reaper applications/vhs_agent_code_helper/tests/native_runtime_contract.rpr
+          python -m reaper applications/vhs_agent_code_helper/tests/native_ui_stream.rpr
       - name: Run bytecode VM conformance
         run: |
-          python -m reaper --engine vm applications/chatgpt_code_helper/tests/conformance.rpr
-          python -m reaper --engine vm applications/chatgpt_code_helper/tests/patch_conformance.rpr
-          python -m reaper --engine vm applications/chatgpt_code_helper/tests/native_runtime_contract.rpr
-          python -m reaper --engine vm applications/chatgpt_code_helper/tests/native_ui_stream.rpr
+          python -m reaper --engine vm applications/vhs_agent_code_helper/tests/conformance.rpr
+          python -m reaper --engine vm applications/vhs_agent_code_helper/tests/patch_conformance.rpr
+          python -m reaper --engine vm applications/vhs_agent_code_helper/tests/native_runtime_contract.rpr
+          python -m reaper --engine vm applications/vhs_agent_code_helper/tests/native_ui_stream.rpr
 
   native-host:
     name: Transitional C17 HTTPS bridge (removal gate)
@@ -56,10 +56,10 @@ jobs:
       - name: Install C toolchain and libcurl
         run: sudo apt-get update && sudo apt-get install -y build-essential cmake libcurl4-openssl-dev
       - name: Restore compressed C17 adapter source
-        run: gzip -dc applications/chatgpt_code_helper/native/chatgpt_host.c.gz > applications/chatgpt_code_helper/native/chatgpt_host.c
+        run: gzip -dc applications/vhs_agent_code_helper/native/vhs_agent_host.c.gz > applications/vhs_agent_code_helper/native/vhs_agent_host.c
       - name: Configure
-        run: cmake -S applications/chatgpt_code_helper/native -B build/chatgpt-host -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+        run: cmake -S applications/vhs_agent_code_helper/native -B build/vhs-agent-host -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Build
-        run: cmake --build build/chatgpt-host --parallel 2
+        run: cmake --build build/vhs-agent-host --parallel 2
       - name: Test
-        run: ctest --test-dir build/chatgpt-host --output-on-failure
+        run: ctest --test-dir build/vhs-agent-host --output-on-failure
