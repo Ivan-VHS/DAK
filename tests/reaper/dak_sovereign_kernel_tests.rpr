@@ -29,6 +29,8 @@ make regions := [[1048576, 4194304, 1, 0]]
 assert(physical["allocator_descriptor_valid"](allocator), "bitmap dimensions are consistent")
 assert(physical["usable_region_contains"](regions, 1048576, 8388608), "usable aligned frames are recognized")
 assert(not physical["usable_region_contains"](regions, 1048577, 8388608), "unaligned frames are rejected")
+assert(physical["frame_allocation_decision"](allocator, 2, 1048576, regions, 8388608) == "admit-frame-allocation-policy-only", "a contiguous range inside one usable region is admitted")
+assert(physical["frame_allocation_decision"](allocator, 2, 5238784, regions, 8388608) == "deny-frame-range-not-fully-usable", "a range crossing the usable-region boundary is rejected")
 assert(physical["frame_release_decision"](1048576, true, false, 1, false, true) == "release-frame-policy-only", "owned unpinned frames can be released by the provider")
 assert(physical["frame_release_decision"](1048576, true, true, 1, false, true) == "deny-reserved-frame", "reserved frames cannot be returned")
 
