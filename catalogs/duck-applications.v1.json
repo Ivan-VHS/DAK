@@ -959,9 +959,7 @@
       "capabilities": [
         "network.access",
         "sites.permissions.request",
-        "files.download.selected",
-        "browser.bookmarks.write",
-        "browser.tabs.manage"
+        "files.download.selected"
       ],
       "operations": [
         "read",
