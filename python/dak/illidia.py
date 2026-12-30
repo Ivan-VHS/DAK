@@ -513,20 +513,43 @@ def diagnose_game(game_id: str, library_path: str | Path | None = None) -> dict[
     }
 
 
+def _is_absolute_path_text(value: str) -> bool:
+    normalized = value.replace("\\\\", "/")
+    return (
+        Path(value).is_absolute()
+        or value.startswith(("\\\\\\\\", "//"))
+        or bool(re.match(r"^[A-Za-z]:[\\\\/]", value))
+    )
+
+
+def _redact_report_paths(value: Any, key: str | None = None) -> Any:
+    path_keys = {
+        "path", "executable", "target", "cache_root", "compatibility_data",
+        "WINEPREFIX", "STEAM_COMPAT_DATA_PATH", "STEAM_COMPAT_CLIENT_INSTALL_PATH",
+    }
+    if isinstance(value, dict):
+        return {
+            item_key: _redact_report_paths(item, str(item_key))
+            for item_key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_redact_report_paths(item, key) for item in value]
+    if isinstance(value, str):
+        should_redact = key in path_keys or (
+            key is not None and key.endswith("_PATH")
+        ) or _is_absolute_path_text(value)
+        if should_redact and (value.strip()):
+            return value.rstrip("\\\\/").replace("\\\\", "/").split("/")[-1]
+    return value
+
+
 def report_game(
     game_id: str, *, redact: bool = False,
     library_path: str | Path | None = None,
 ) -> dict[str, Any]:
     report = diagnose_game(game_id, library_path)
     if redact:
-        report["binary"]["path"] = Path(report["binary"]["path"]).name
-        report["gameweave"]["binary"]["path"] = Path(
-            report["gameweave"]["binary"]["path"]
-        ).name
-        report["gameweave"]["launch"]["argv"] = [
-            Path(item).name if index == 0 and Path(item).is_absolute() else item
-            for index, item in enumerate(report["gameweave"]["launch"]["argv"])
-        ]
+        report = _redact_report_paths(report)
         report["host_capabilities"].pop("gpu_devices", None)
     report["schema"] = "dak.illidia-support-report.v1"
     report["redacted"] = redact
