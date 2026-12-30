@@ -154,7 +154,7 @@ void BlacklineShellWindow::buildUi()
         QStringLiteral("КОМАНДНЫЙ ЦЕНТР"), QStringLiteral("ПРИЛОЖЕНИЯ"), QStringLiteral("ФАЙЛЫ"),
         QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМА"), QStringLiteral("НАСТРОЙКИ"),
         QStringLiteral("МАГАЗИН"), QStringLiteral("РАБОЧИЕ СТОЛЫ"), QStringLiteral("УВЕДОМЛЕНИЯ"),
-        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ"), QStringLiteral("АКТИВНОСТЬ")
+        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ"), QStringLiteral("NEXUS / СВЯЗИ")
     };
     navigation_ = new QButtonGroup(this);
     navigation_->setExclusive(true);
@@ -238,7 +238,7 @@ void BlacklineShellWindow::buildUi()
     pages_->addWidget(buildWorkspacesPage());
     pages_->addWidget(buildNotificationsPage());
     pages_->addWidget(buildControlPage());
-    pages_->addWidget(buildActivityPage());
+    pages_->addWidget(buildNexusPage());
     contentLayout->addWidget(pages_, 1);
 
     auto *dock = new QFrame(content);
@@ -250,7 +250,7 @@ void BlacklineShellWindow::buildUi()
     const QList<QPair<QString, int>> dockEntries = {
         {QStringLiteral("HOME"), 0}, {QStringLiteral("APPS"), 1}, {QStringLiteral("FILES"), 2},
         {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4}, {QStringLiteral("CONTROL"), 9},
-        {QStringLiteral("PULSE"), 10}
+        {QStringLiteral("NEXUS"), 10}
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
@@ -810,7 +810,7 @@ void BlacklineShellWindow::navigateTo(int index)
         QStringLiteral("COMMAND"), QStringLiteral("APPLICATIONS"), QStringLiteral("FILES"),
         QStringLiteral("TERMINAL"), QStringLiteral("SYSTEM"), QStringLiteral("SETTINGS"),
         QStringLiteral("STORE"), QStringLiteral("WORKSPACES"), QStringLiteral("NOTIFICATIONS"),
-        QStringLiteral("CONTROL"), QStringLiteral("LIVE PULSE")
+        QStringLiteral("CONTROL"), QStringLiteral("NEXUS")
     };
     if (pageTitle_ != nullptr) pageTitle_->setText(titles.at(index));
     if (workspaceStatus_ != nullptr) workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));

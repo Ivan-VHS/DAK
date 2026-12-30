@@ -58,8 +58,7 @@ private:
     void removeWorkspace(const QString &workspaceId);
     void cycleWorkspace(int direction);
     QWidget *buildControlPage();
-    void showQuickPanel();
-    void setWorkspace(const QString &workspaceId);
+    QWidget *buildNexusPage();
     void rebuildApplicationCards();
     void navigateTo(int index);
     void applyProfile(const QString &profileId, bool persist = true);
