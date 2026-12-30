@@ -10,6 +10,7 @@ internal struct VhsPolyglotModuleV1 {
 internal static class VhsPolyglotNative {
   private const string Library = "vhs_polyglot";
   static VhsPolyglotNative() => NativeLibrary.SetDllImportResolver(typeof(VhsPolyglotNative).Assembly, Resolve);
+  internal static void EnsureResolver() { }
   [DllImport(Library, EntryPoint="vhs_polyglot_abi_version", ExactSpelling=true, CallingConvention=CallingConvention.Cdecl)]
   internal static extern uint AbiVersion();
   [DllImport(Library, EntryPoint="vhs_polyglot_validate_module_v1", ExactSpelling=true, CallingConvention=CallingConvention.Cdecl)]
@@ -25,4 +26,25 @@ internal static class VhsPolyglotNative {
       OperatingSystem.IsMacOS() ? "libvhs_polyglot.dylib" : "libvhs_polyglot.so";
     return NativeLibrary.Load(Path.Combine(dir, file));
   }
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct DuckPlatformModuleV2 {
+  internal uint AbiVersion, StructSize;
+  internal nint ModuleIdUtf8;
+  internal uint ModuleIdBytes;
+  internal nint ModuleVersionUtf8;
+  internal uint ModuleVersionBytes;
+  internal ulong RequiredCapabilities, OptionalCapabilities;
+  internal uint Flags, Reserved;
+}
+internal static class DuckPlatformV2Native {
+  private const string Library = "vhs_polyglot";
+  static DuckPlatformV2Native() => VhsPolyglotNative.EnsureResolver();
+  [DllImport(Library, EntryPoint="duck_platform_abi_version", ExactSpelling=true, CallingConvention=CallingConvention.Cdecl)]
+  internal static extern uint AbiVersion();
+  [DllImport(Library, EntryPoint="duck_platform_validate_module_v2", ExactSpelling=true, CallingConvention=CallingConvention.Cdecl)]
+  internal static extern int Validate(ref DuckPlatformModuleV2 module);
+  [DllImport(Library, EntryPoint="duck_platform_authorize_module_v2", ExactSpelling=true, CallingConvention=CallingConvention.Cdecl)]
+  internal static extern int Authorize(ref DuckPlatformModuleV2 module, ulong granted, out ulong enabledOptional);
 }

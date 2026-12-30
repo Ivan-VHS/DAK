@@ -99,4 +99,12 @@ Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the 
 
 The browser shell includes the application catalogue, panels, appearance settings and command palette. The optional local newsroom service can be started separately:
 
-**Explore:** [Architecture](ARCHITECTURE.md) · [RCC Center v1](docs/runtime/DUCK_RCC_CENTER_V1.md) · [Runtime Capability Completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Headphone implementation addendum](docs/runtime/DUCK_RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Live ISO build](tools/installer/build_duck_live_iso.sh) · [BIOS/UEFI QEMU matrix](tools/installer/test_duck_dualboot_qemu.sh) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)
+See [Repository federation](docs/REPOSITORY_FEDERATION.md) for the eight upstream projects, their object formats, source locations, licenses and integration boundaries.
+
+The [Polyglot Platform ABI v2](polyglot/README.md) adds a bounded C ABI and language ownership matrix for C/C++, Rust, C#, Python, TypeScript and Lua. See the [implementation and hardware-support gates](docs/DUCK_POLYGLOT_IMPLEMENTATION_PLAN_V2.md); language ownership is not a claim of universal device support.
+
+## Status
+
+Duck is under active development. Boot, kernel, desktop, and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A federated source checkout does not by itself make a workbench a kernel feature or a bootable capability.
+
+**Explore:** [Architecture](ARCHITECTURE.md) · [Language stack](docs/DUCK_LANGUAGE_STACK_V1.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [Safe dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Live ISO build](tools/installer/build_duck_live_iso.sh) · [BIOS/UEFI QEMU matrix](tools/installer/test_duck_dualboot_qemu.sh) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE)

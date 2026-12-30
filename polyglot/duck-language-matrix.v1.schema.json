@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duckos.dev/schemas/duck-language-matrix.v1.schema.json",
+  "title": "Duck Language Matrix v1",
+  "type": "object",
+  "required": ["schema", "version", "product", "component_count", "components", "policy"],
+  "properties": {
+    "schema": {"const": "ivan-vhs.duck-language-matrix.v1"},
+    "version": {"const": 1},
+    "product": {"const": "Duck"},
+    "repository": {"type": "string"},
+    "abi_contract": {"type": "string"},
+    "component_count": {"const": 44},
+    "implementation_state_values": {"type": "array", "items": {"type": "string"}},
+    "policy": {"type": "object"},
+    "components": {
+      "type": "array",
+      "minItems": 44,
+      "maxItems": 44,
+      "items": {
+        "type": "object",
+        "required": ["id", "component", "group", "primary_language", "additional_languages", "implementation_state", "verified_targets"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "component": {"type": "string", "minLength": 1},
+          "group": {"enum": ["system", "desktop"]},
+          "primary_language": {"type": "string", "minLength": 1},
+          "additional_languages": {"type": "array", "items": {"type": "string"}},
+          "implementation_state": {"enum": ["not_assessed", "specified", "implemented", "tested", "integrated", "release_verified"]},
+          "verified_targets": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

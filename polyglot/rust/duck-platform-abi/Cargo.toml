@@ -1,0 +1,10 @@
+[package]
+name = "duck-platform-abi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+license = "MIT"
+description = "Safe Rust view of Duck's versioned C platform ABI"
+
+[lib]
+path = "src/lib.rs"

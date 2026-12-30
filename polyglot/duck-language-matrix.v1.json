@@ -1,0 +1,523 @@
+{
+  "$schema": "./duck-language-matrix.v1.schema.json",
+  "schema": "ivan-vhs.duck-language-matrix.v1",
+  "version": 1,
+  "product": "Duck",
+  "repository": "Ivan-VHS/DAK",
+  "abi_contract": "VHS Polyglot ABI v2",
+  "component_count": 44,
+  "implementation_state_values": [
+    "not_assessed",
+    "specified",
+    "implemented",
+    "tested",
+    "integrated",
+    "release_verified"
+  ],
+  "policy": {
+    "language_ownership": "Each component has one primary implementation language or an explicitly ordered primary-language group; additional languages are adapters, tooling or verified alternate implementations.",
+    "interoperability": "Cross-language calls use versioned C ABI or bounded user-space IPC. No C++ object, Rust trait, Python object, Lua value, QML object or Reaper runtime value crosses the native ABI directly.",
+    "privilege": "Only the kernel and trusted native services enforce authority. A language binding cannot grant a capability.",
+    "support_claims": "The language matrix is an ownership target, not proof that every language backend, device or component is implemented. Update implementation_state and verified_targets only with reproducible build/test evidence.",
+    "hardware": "Device support is target-specific and requires a named controller/device plus hardware or emulator test evidence."
+  },
+  "components": [
+    {
+      "id": "system-bootloader",
+      "component": "Bootloader",
+      "group": "system",
+      "primary_language": "Assembly",
+      "additional_languages": [
+        "C"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-cpu-modes-and-context-switching",
+      "component": "CPU modes and context switching",
+      "group": "system",
+      "primary_language": "Assembly",
+      "additional_languages": [
+        "Reaper"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-hal",
+      "component": "HAL",
+      "group": "system",
+      "primary_language": "C11",
+      "additional_languages": [
+        "Reaper"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-monolithic-kernel",
+      "component": "Monolithic kernel",
+      "group": "system",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "C11"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-microkernel-components",
+      "component": "Microkernel components",
+      "group": "system",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "Rust"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-scheduler",
+      "component": "Scheduler",
+      "group": "system",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "C11"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-memory-manager",
+      "component": "Memory manager",
+      "group": "system",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "C11",
+        "Assembly"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-system-calls",
+      "component": "System calls",
+      "group": "system",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "Assembly"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-usb-pcie-and-nvme",
+      "component": "USB, PCIe and NVMe",
+      "group": "system",
+      "primary_language": "C11 / Rust",
+      "additional_languages": [
+        "Reaper"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-gpu-drivers",
+      "component": "GPU drivers",
+      "group": "system",
+      "primary_language": "C / Rust",
+      "additional_languages": [
+        "Assembly"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-file-systems",
+      "component": "File systems",
+      "group": "system",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "C11"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-network-stack",
+      "component": "Network stack",
+      "group": "system",
+      "primary_language": "Reaper / Rust",
+      "additional_languages": [
+        "C11"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-processes-and-services",
+      "component": "Processes and services",
+      "group": "system",
+      "primary_language": "Reaper / Rust",
+      "additional_languages": [
+        "C++"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-compositor-and-window-manager",
+      "component": "Compositor and Window Manager",
+      "group": "system",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Rust"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-mora-desktop",
+      "component": "Mora Desktop",
+      "group": "system",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Reaper"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-system-utilities",
+      "component": "System utilities",
+      "group": "system",
+      "primary_language": "Pytyliki",
+      "additional_languages": [
+        "Reaper"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-build-and-testing",
+      "component": "Build and testing",
+      "group": "system",
+      "primary_language": "Pytyliki",
+      "additional_languages": [
+        "Python"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-game-runtime",
+      "component": "Game runtime",
+      "group": "system",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Rust"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "system-ai-infrastructure",
+      "component": "AI infrastructure",
+      "group": "system",
+      "primary_language": "C++ / Rust",
+      "additional_languages": [
+        "Python"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-gpu-abstraction-layer",
+      "component": "GPU abstraction layer",
+      "group": "desktop",
+      "primary_language": "C11",
+      "additional_languages": [
+        "C++",
+        "Reaper"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-display-manager",
+      "component": "Display Manager",
+      "group": "desktop",
+      "primary_language": "Rust",
+      "additional_languages": [
+        "C11"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-graphics-renderer",
+      "component": "Graphics Renderer",
+      "group": "desktop",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Rust",
+        "Zig"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-2d-rendering-engine",
+      "component": "2D Rendering Engine",
+      "group": "desktop",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Rust"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-3d-rendering-engine",
+      "component": "3D Rendering Engine",
+      "group": "desktop",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Rust",
+        "Odin"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-compositor",
+      "component": "Compositor",
+      "group": "desktop",
+      "primary_language": "Rust",
+      "additional_languages": [
+        "C++",
+        "C11"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-window-manager",
+      "component": "Window Manager",
+      "group": "desktop",
+      "primary_language": "Rust",
+      "additional_languages": [
+        "Reaper",
+        "C++"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-desktop-shell-mora",
+      "component": "Desktop Shell Mora",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "C++",
+        "TypeScript"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-desktop-widgets",
+      "component": "Desktop Widgets",
+      "group": "desktop",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Reaper",
+        "QML"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-animation-engine",
+      "component": "Animation Engine",
+      "group": "desktop",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Rust",
+        "Dart"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-theme-engine",
+      "component": "Theme Engine",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "TypeScript"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-font-engine",
+      "component": "Font Engine",
+      "group": "desktop",
+      "primary_language": "C",
+      "additional_languages": [
+        "C++"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-input-manager",
+      "component": "Input Manager",
+      "group": "desktop",
+      "primary_language": "C11",
+      "additional_languages": [
+        "Rust"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-touchscreen-manager",
+      "component": "Touchscreen Manager",
+      "group": "desktop",
+      "primary_language": "C11",
+      "additional_languages": [
+        "Rust"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-accessibility-engine",
+      "component": "Accessibility Engine",
+      "group": "desktop",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Rust"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-notification-center",
+      "component": "Notification Center",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "C++"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-settings-center",
+      "component": "Settings Center",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "C#",
+        "C++"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-file-manager",
+      "component": "File Manager",
+      "group": "desktop",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Reaper"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-system-monitor",
+      "component": "System Monitor",
+      "group": "desktop",
+      "primary_language": "C11",
+      "additional_languages": [
+        "Rust"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-application-launcher",
+      "component": "Application Launcher",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "C++"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-app-sdk",
+      "component": "App SDK",
+      "group": "desktop",
+      "primary_language": "Reaper",
+      "additional_languages": [
+        "C",
+        "C++"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-gui-scripting",
+      "component": "GUI scripting",
+      "group": "desktop",
+      "primary_language": "Lua",
+      "additional_languages": [
+        "Reaper"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-ui-automation",
+      "component": "UI automation",
+      "group": "desktop",
+      "primary_language": "Python",
+      "additional_languages": [
+        "Reaper"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-visual-effects",
+      "component": "Visual Effects",
+      "group": "desktop",
+      "primary_language": "C++",
+      "additional_languages": [
+        "GLSL",
+        "Odin"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    },
+    {
+      "id": "desktop-3d-desktop",
+      "component": "3D Desktop",
+      "group": "desktop",
+      "primary_language": "C++",
+      "additional_languages": [
+        "Rust",
+        "Odin"
+      ],
+      "implementation_state": "not_assessed",
+      "verified_targets": []
+    }
+  ]
+}
