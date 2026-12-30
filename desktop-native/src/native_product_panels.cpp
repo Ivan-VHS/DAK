@@ -17,6 +17,8 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QFrame>
+#include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
 #include <QJsonArray>
@@ -227,7 +229,8 @@ void openKavun(const QString &appName, QWidget *parent)
     const QString path = stateFile(QStringLiteral("kavun"));
     QJsonObject state;
     QString error;
-    if (!loadState(path, QStringLiteral("dak.kavun.library.v1"), &state, &error)) {
+    const bool stateLoaded = loadState(path, QStringLiteral("dak.kavun.library.v1"), &state, &error);
+    if (!stateLoaded) {
         showError(dialog, appName, error + QStringLiteral("\nНовая пустая библиотека не перезапишет повреждённый файл."));
     }
 
@@ -241,6 +244,9 @@ void openKavun(const QString &appName, QWidget *parent)
     auto *open = new QPushButton(QStringLiteral("Открыть выбранное"), dialog);
     auto *remove = new QPushButton(QStringLiteral("Убрать из библиотеки"), dialog);
     auto *save = new QPushButton(QStringLiteral("Сохранить библиотеку"), dialog);
+    add->setEnabled(stateLoaded);
+    remove->setEnabled(stateLoaded);
+    save->setEnabled(stateLoaded);
     actions->addWidget(add);
     actions->addWidget(open);
     actions->addWidget(remove);
@@ -378,7 +384,8 @@ void openKabon(const QString &appName, QWidget *parent)
     const QString path = stateFile(QStringLiteral("kabon"));
     QJsonObject state;
     QString error;
-    if (!loadState(path, QStringLiteral("dak.kabon.ledger.v1"), &state, &error))
+    const bool stateLoaded = loadState(path, QStringLiteral("dak.kabon.ledger.v1"), &state, &error);
+    if (!stateLoaded)
         showError(dialog, appName, error);
 
     auto *table = new QTableWidget(dialog);
@@ -399,7 +406,7 @@ void openKabon(const QString &appName, QWidget *parent)
         if (!value.isObject() || table->rowCount() >= kMaximumLedgerRows) continue;
         const QJsonObject entry = value.toObject();
         bool ok = false;
-        const qint64 minor = entry.value(QStringLiteral("amountMinor")).toString().toLongLong(&ok);
+        const std::int64_t minor = entry.value(QStringLiteral("amountMinor")).toString().toLongLong(&ok);
         const QString currency = entry.value(QStringLiteral("currency")).toString();
         const QByteArray currencyBytes = currency.toLatin1();
         if (!ok || dak_approval_money_validate(minor, 2, currencyBytes.constData()) != DAK_APPROVAL_OK) continue;
@@ -423,7 +430,7 @@ void openKabon(const QString &appName, QWidget *parent)
     }
 
     const auto refreshSummary = [table, summary] {
-        QMap<QString, qint64> totals;
+        QMap<QString, std::int64_t> totals;
         for (int row = 0; row < table->rowCount(); ++row) {
             const QJsonObject entry = QJsonDocument::fromJson(
                 table->item(row, 0)->data(Qt::UserRole).toByteArray()).object();
@@ -434,8 +441,8 @@ void openKabon(const QString &appName, QWidget *parent)
             const qint64 signedAmount = entry.value(QStringLiteral("kind")).toString() == QStringLiteral("expense")
                 ? -amount : amount;
             const QByteArray code = currency.toLatin1();
-            qint64 total = totals.value(currency, 0);
-            qint32 scale = 2;
+            std::int64_t total = totals.value(currency, 0);
+            std::int32_t scale = 2;
             if (dak_approval_money_add(total, 2, code.constData(), signedAmount, 2, code.constData(),
                                        &total, &scale) == DAK_APPROVAL_OK) totals.insert(currency, total);
         }
@@ -452,6 +459,9 @@ void openKabon(const QString &appName, QWidget *parent)
     auto *add = new QPushButton(QStringLiteral("Новая операция"), dialog);
     auto *remove = new QPushButton(QStringLiteral("Удалить выбранную"), dialog);
     auto *save = new QPushButton(QStringLiteral("Сохранить журнал"), dialog);
+    add->setEnabled(stateLoaded);
+    remove->setEnabled(stateLoaded);
+    save->setEnabled(stateLoaded);
     actions->addWidget(add);
     actions->addWidget(remove);
     actions->addStretch();
@@ -560,7 +570,8 @@ void openGloverty(const QString &appName, QWidget *parent)
     const QString path = stateFile(QStringLiteral("gloverty"));
     QJsonObject state;
     QString error;
-    if (!loadState(path, QStringLiteral("dak.gloverty.rules.v1"), &state, &error))
+    const bool stateLoaded = loadState(path, QStringLiteral("dak.gloverty.rules.v1"), &state, &error);
+    if (!stateLoaded)
         showError(dialog, appName, error);
 
     auto *table = new QTableWidget(dialog);
@@ -613,6 +624,9 @@ void openGloverty(const QString &appName, QWidget *parent)
     auto *dryRun = new QPushButton(QStringLiteral("Dry-run выбранного"), dialog);
     auto *remove = new QPushButton(QStringLiteral("Удалить"), dialog);
     auto *save = new QPushButton(QStringLiteral("Сохранить правила"), dialog);
+    add->setEnabled(stateLoaded);
+    remove->setEnabled(stateLoaded);
+    save->setEnabled(stateLoaded);
     actions->addWidget(add);
     actions->addWidget(dryRun);
     actions->addWidget(remove);
@@ -726,7 +740,8 @@ void openPo(const QString &appName, const QString &repositoryRoot, QWidget *pare
     const QString path = stateFile(QStringLiteral("po"));
     QJsonObject state;
     QString error;
-    if (!loadState(path, QStringLiteral("dak.po.compass.v1"), &state, &error))
+    const bool stateLoaded = loadState(path, QStringLiteral("dak.po.compass.v1"), &state, &error);
+    if (!stateLoaded)
         showError(dialog, appName, error);
     auto *links = new QListWidget(dialog);
     for (const QJsonValue &value : state.value(QStringLiteral("links")).toArray()) {
@@ -812,6 +827,8 @@ void openPo(const QString &appName, const QString &repositoryRoot, QWidget *pare
     });
 
     auto *save = new QPushButton(QStringLiteral("Сохранить ссылки"), dialog);
+    addLink->setEnabled(stateLoaded);
+    save->setEnabled(stateLoaded);
     QObject::connect(save, &QPushButton::clicked, dialog, [links, path, dialog, appName] {
         QJsonArray rows;
         for (int i = 0; i < links->count(); ++i) rows.append(itemObject(links->item(i)));
@@ -941,8 +958,9 @@ void openUnify(const QString &appName, QWidget *parent)
     const QString path = stateFile(QStringLiteral("unify"));
     QJsonObject state;
     QString error;
-    if (!loadState(path, QStringLiteral("dak.unify.workspace.v1"), &state, &error,
-                   kMaximumTransferBytes))
+    const bool stateLoaded = loadState(path, QStringLiteral("dak.unify.workspace.v1"), &state, &error,
+                                      kMaximumTransferBytes);
+    if (!stateLoaded)
         showError(dialog, appName, error);
 
     auto *tabs = new QListWidget(dialog);
@@ -961,6 +979,11 @@ void openUnify(const QString &appName, QWidget *parent)
     auto *import = new QPushButton(QStringLiteral("Импорт пакета…"), dialog);
     auto *export = new QPushButton(QStringLiteral("Экспорт пакета…"), dialog);
     auto *save = new QPushButton(QStringLiteral("Сохранить локально"), dialog);
+    add->setEnabled(stateLoaded);
+    remove->setEnabled(stateLoaded);
+    import->setEnabled(stateLoaded);
+    export->setEnabled(stateLoaded);
+    save->setEnabled(stateLoaded);
     auto *status = new QLabel(QStringLiteral("Вкладки: %1  ·  Медиа-вложения: %2")
         .arg(tabs->count()).arg(state.value(QStringLiteral("clips")).toArray().size()), dialog);
     status->setObjectName(QStringLiteral("muted"));
