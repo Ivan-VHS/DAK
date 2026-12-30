@@ -184,6 +184,11 @@ static void test_limits_and_invalid_viewport(void)
     check(dak_mora_native_layout_compute(nodes, 1U, &viewport,
         results, 1U) == DAK_MORA_NATIVE_LAYOUT_INVALID_GEOMETRY,
         "zero viewport is rejected");
+    viewport.width = px(100);
+    nodes[0].min_width = px(101);
+    check(dak_mora_native_layout_compute(nodes, 1U, &viewport,
+        results, 1U) == DAK_MORA_NATIVE_LAYOUT_INSUFFICIENT_SPACE,
+        "root constraints must contain the viewport");
     check(strcmp(dak_mora_native_layout_status_name(
         DAK_MORA_NATIVE_LAYOUT_OK), "ok") == 0,
         "status names are stable");
