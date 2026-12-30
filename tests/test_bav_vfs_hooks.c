@@ -41,12 +41,13 @@ static int admit(
 
 static void observe(
     void *context, uint32_t operation, uint64_t owner_id,
-    uint64_t inode, const char *path, size_t byte_count)
+    uint64_t inode, const char *path, const void *bytes, size_t byte_count)
 {
     hook_state *state = (hook_state *)context;
     (void)owner_id;
     (void)inode;
     (void)path;
+    (void)bytes;
     (void)byte_count;
     if (operation < sizeof(state->observed) / sizeof(state->observed[0]))
         ++state->observed[operation];
