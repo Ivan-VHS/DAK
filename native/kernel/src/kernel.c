@@ -504,9 +504,9 @@ _Noreturn void kmain(void)
     duckos_kernel_security_init();
     const dak_net_firewall_status bav_firewall_status = dak_net_firewall_system_init();
     if (bav_firewall_status == DAK_NET_FIREWALL_OK) {
-        serial_write("[BAV] kernel IPv4 firewall policy core initialised; live NIC datapath pending\\n");
+        serial_write("[BAV] kernel IPv4 firewall policy core initialised; live NIC datapath pending\n");
     } else {
-        serial_write("[BAV] kernel firewall policy initialisation failed; policy unavailable\\n");
+        serial_write("[BAV] kernel firewall policy initialisation failed; policy unavailable\n");
     }
     native_services_context.security_ready = (uint32_t)duckos_kernel_security_is_ready();
     native_services_context.security_event_count = duckos_kernel_security_event_count();
