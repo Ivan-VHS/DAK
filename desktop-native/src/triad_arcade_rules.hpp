@@ -23,6 +23,11 @@ struct State final {
     std::uint8_t lastCleanMask = 0;
     std::uint8_t lastHitMask = 0;
     std::uint16_t circuitCount = 0;
+    std::uint8_t speed = 8;
+    std::uint8_t nitroCharge = 0;
+    std::uint8_t nitroTicks = 0;
+    std::uint16_t shieldTicks = 0;
+    std::int64_t distance = 0;
 };
 
 inline constexpr std::uint32_t kTickRateHz = 60;
