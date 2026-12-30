@@ -8,6 +8,7 @@
 #include <QDialog>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QGraphicsDropShadowEffect>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -22,6 +23,7 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QStandardPaths>
+#include <QStackedWidget>
 #include <QStatusBar>
 #include <QTabWidget>
 #include <QTimer>
@@ -124,70 +126,139 @@ QUrl youtubeEmbedUrl(const QString &videoId)
     return url;
 }
 
-QString startPageHtml()
+QWidget *createStartPage(
+    QWidget *parent,
+    bool tubeMode,
+    std::function<void(const QString &)> searchAction,
+    std::function<void(const QUrl &)> navigateAction)
 {
-    return QStringLiteral(R"HTML(
-<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mora Browser · Новая вкладка</title>
-<style>
-:root{color-scheme:dark;--bg:#080808;--panel:#121212;--line:#343434;--gold:#ffd700;--muted:#a6a6a6}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 2%,#25200b 0,transparent 45%),var(--bg);color:#fff;font:15px "Segoe UI",sans-serif}
-main{width:min(1080px,calc(100% - 48px));margin:8vh auto 60px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
-h1{margin:14px 0 8px;font-size:clamp(40px,7vw,72px);letter-spacing:-.065em}.lead{color:var(--muted);font-size:16px}
-.search{display:flex;gap:10px;margin:34px 0 40px;padding:9px;border:1px solid #4a4322;border-radius:18px;background:#151515;box-shadow:0 16px 50px #0008}
-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:white;padding:10px 14px;font:inherit}
-button{border:0;border-radius:12px;background:var(--gold);color:#080808;font-weight:800;padding:0 22px;cursor:pointer;min-height:46px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{display:block;min-height:142px;padding:22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#1b1b1b,#101010);color:inherit;text-decoration:none;transition:border-color .16s,transform .16s}
-.card:hover{border-color:var(--gold);transform:translateY(-2px)}.mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#302700;color:var(--gold);font-size:18px}
-h2{font-size:17px;margin:15px 0 6px}.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
-footer{margin-top:28px;color:#777;font-size:12px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}main{margin-top:5vh}.search{flex-wrap:wrap}.search button{width:100%}}
-</style></head><body><main>
-<div class="eyebrow">MORA · DAK BROWSER</div><h1>Интернет.<br><span style="color:var(--gold)">В своём ритме.</span></h1>
-<p class="lead">Чистое рабочее пространство для поиска, чтения и видео.</p>
-<form class="search" action="https://duckduckgo.com/" method="get">
-<input name="q" type="search" autofocus placeholder="Найти что-нибудь интересное…" aria-label="Поиск">
-<button type="submit">Искать ↗</button></form>
-<div class="grid">
-<a class="card" href="https://www.youtube.com/"><span class="mark">▶</span><h2>YouTube</h2><p>Официальный видеосервис в отдельном режиме Tube.</p></a>
-<a class="card" href="https://duckduckgo.com/"><span class="mark">⌕</span><h2>Поиск</h2><p>Поиск в интернете без лишних панелей.</p></a>
-<a class="card" href="https://www.wikipedia.org/"><span class="mark">W</span><h2>Wikipedia</h2><p>Справочные материалы и новые темы.</p></a>
-</div><footer>Чёрный · белый · жёлтый. Ваши закладки и история хранятся локально.</footer>
-</main></body></html>)HTML");
-}
+    auto *page = new QWidget(parent);
+    page->setObjectName(QStringLiteral("browserStartPage"));
 
-QString tubeHomeHtml()
-{
-    return QStringLiteral(R"HTML(
-<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tube · Mora Browser</title><style>
-:root{color-scheme:dark;--gold:#ffd700;--line:#363636;--muted:#a6a6a6}
-*{box-sizing:border-box}body{margin:0;padding:34px;background:radial-gradient(ellipse at 55% 0,#302600 0,transparent 45%),#080808;color:#fff;font:15px "Segoe UI",sans-serif}
-main{max-width:980px;margin:auto}.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--gold);font-weight:800}
-h1{font-size:clamp(40px,7vw,66px);letter-spacing:-.06em;margin:12px 0}.lead{color:var(--muted);margin:0 0 28px}
-form{display:flex;gap:10px;padding:9px;border:1px solid #4c4219;border-radius:16px;background:#151515}
-input{flex:1;min-width:0;padding:12px;border:0;outline:0;background:transparent;color:#fff;font:inherit}
-button{min-height:46px;border:0;border-radius:11px;padding:0 20px;background:var(--gold);color:#080808;font-weight:800;cursor:pointer}
-.section{margin-top:38px}.section h2{font-size:17px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-a{display:block;padding:18px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#1b1b1b,#101010);color:#fff;text-decoration:none}
-a:hover{border-color:var(--gold)}a b{display:block;margin-bottom:7px}a span{font-size:12px;color:var(--muted)}
-.note{margin-top:30px;padding:15px;border-left:3px solid var(--gold);background:#171717;color:#aaa;font-size:12px;line-height:1.6}
-@media(max-width:720px){body{padding:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}form{flex-wrap:wrap}form button{width:100%}}
-</style></head><body><main>
-<div class="eyebrow">MORA / TUBE</div><h1>Смотри. <span style="color:#ffd700">Своё.</span></h1>
-<p class="lead">Лаконичная видеосцена поверх официального YouTube Player. Поиск остаётся настоящим, подборки — под рукой.</p>
-<form action="https://www.youtube.com/results" method="get"><input name="search_query" type="search" autofocus placeholder="Найти видео или канал…" aria-label="Поиск видео"><button>Найти видео ↗</button></form>
-<section class="section"><h2>Выбери настроение</h2><div class="grid">
-<a href="https://www.youtube.com/results?search_query=music+mix"><b>Музыка</b><span>Миксы, лайвы, открытия</span></a>
-<a href="https://www.youtube.com/results?search_query=technology+documentary"><b>Технологии</b><span>Идеи и большие системы</span></a>
-<a href="https://www.youtube.com/results?search_query=cinema+analysis"><b>Кино</b><span>Разборы и визуальная культура</span></a>
-<a href="https://www.youtube.com/results?search_query=educational+science"><b>Знания</b><span>Наука и обучение</span></a>
-</div></section>
-<div class="note">Воспроизведение использует официальный YouTube Player. Реклама, вход в аккаунт, возрастные ограничения и условия самого сервиса сохраняются; этот режим меняет оболочку, а не обходится с правилами YouTube.</div>
-</main></body></html>)HTML");
+    auto *outer = new QVBoxLayout(page);
+    outer->setContentsMargins(26, 24, 26, 28);
+    outer->addStretch(1);
+
+    auto *surface = new QFrame(page);
+    surface->setObjectName(QStringLiteral("startGlass"));
+    surface->setMaximumWidth(920);
+
+    auto *surfaceLayout = new QVBoxLayout(surface);
+    surfaceLayout->setContentsMargins(34, 34, 34, 30);
+    surfaceLayout->setSpacing(14);
+
+    auto *eyebrow = new QLabel(
+        tubeMode ? QStringLiteral("MORA  /  TUBE")
+                 : QStringLiteral("DAK  /  PRIVATE WEB"),
+        surface);
+    eyebrow->setObjectName(QStringLiteral("startEyebrow"));
+
+    auto *title = new QLabel(
+        tubeMode ? QStringLiteral("Смотри. Своё.")
+                 : QStringLiteral("Интернет. В своём ритме."),
+        surface);
+    title->setObjectName(QStringLiteral("startTitle"));
+    title->setWordWrap(true);
+
+    auto *subtitle = new QLabel(
+        tubeMode
+            ? QStringLiteral("Видео, каналы и подборки — в отдельном рабочем пространстве.")
+            : QStringLiteral("Открывай страницы, исследуй темы и сохраняй важное."),
+        surface);
+    subtitle->setObjectName(QStringLiteral("startCaption"));
+    subtitle->setWordWrap(true);
+
+    auto *searchRow = new QHBoxLayout();
+    searchRow->setSpacing(10);
+    auto *searchField = new QLineEdit(surface);
+    searchField->setObjectName(QStringLiteral("startSearch"));
+    searchField->setPlaceholderText(
+        tubeMode ? QStringLiteral("Найти видео или канал…")
+                 : QStringLiteral("Поиск DuckDuckGo или адрес сайта…"));
+    searchField->setClearButtonEnabled(true);
+    searchField->setMinimumHeight(52);
+
+    auto *searchButton = new QPushButton(QStringLiteral("Найти  ↗"), surface);
+    searchButton->setObjectName(QStringLiteral("startSearchButton"));
+    searchButton->setMinimumHeight(52);
+    searchRow->addWidget(searchField, 1);
+    searchRow->addWidget(searchButton);
+
+    const auto submitSearch = [searchField, searchAction] {
+        const QString query = searchField->text().trimmed();
+        if (!query.isEmpty() && searchAction)
+            searchAction(query);
+    };
+    QObject::connect(searchButton, &QPushButton::clicked, page, submitSearch);
+    QObject::connect(searchField, &QLineEdit::returnPressed, page, submitSearch);
+
+    auto *quickTitle = new QLabel(
+        tubeMode ? QStringLiteral("ВЫБЕРИ НАСТРОЕНИЕ")
+                 : QStringLiteral("БЫСТРЫЙ ДОСТУП"),
+        surface);
+    quickTitle->setObjectName(QStringLiteral("startEyebrow"));
+
+    auto *quickRow = new QHBoxLayout();
+    quickRow->setSpacing(10);
+
+    const auto addQuickButton = [surface, quickRow](const QString &label,
+                                                     const QString &detail,
+                                                     std::function<void()> action) {
+        auto *button = new QPushButton(label + QStringLiteral("\n") + detail, surface);
+        button->setObjectName(QStringLiteral("startQuick"));
+        button->setMinimumHeight(76);
+        button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        QObject::connect(button, &QPushButton::clicked, surface, [action] {
+            if (action)
+                action();
+        });
+        quickRow->addWidget(button, 1);
+    };
+
+    if (tubeMode) {
+        addQuickButton(QStringLiteral("Музыка"), QStringLiteral("Миксы и лайвы"),
+            [searchAction] { if (searchAction) searchAction(QStringLiteral("music mix")); });
+        addQuickButton(QStringLiteral("Технологии"), QStringLiteral("Идеи и системы"),
+            [searchAction] { if (searchAction) searchAction(QStringLiteral("technology documentary")); });
+        addQuickButton(QStringLiteral("Кино"), QStringLiteral("Разборы и визуал"),
+            [searchAction] { if (searchAction) searchAction(QStringLiteral("cinema analysis")); });
+    } else {
+        addQuickButton(QStringLiteral("DuckDuckGo"), QStringLiteral("Частный поиск"),
+            [navigateAction] { if (navigateAction) navigateAction(QUrl(QStringLiteral("https://duckduckgo.com/"))); });
+        addQuickButton(QStringLiteral("YouTube"), QStringLiteral("Видео и каналы"),
+            [navigateAction] { if (navigateAction) navigateAction(QUrl(QStringLiteral("https://www.youtube.com/"))); });
+        addQuickButton(QStringLiteral("Wikipedia"), QStringLiteral("Знания и справка"),
+            [navigateAction] { if (navigateAction) navigateAction(QUrl(QStringLiteral("https://www.wikipedia.org/"))); });
+    }
+
+    auto *note = new QLabel(
+        tubeMode
+            ? QStringLiteral("Официальный YouTube Player. Реклама, вход и ограничения сервиса сохраняются.")
+            : QStringLiteral("По умолчанию используется DuckDuckGo. Приватные вкладки не сохраняют историю и cookies на диск."),
+        surface);
+    note->setObjectName(QStringLiteral("startCaption"));
+    note->setWordWrap(true);
+
+    surfaceLayout->addWidget(eyebrow);
+    surfaceLayout->addWidget(title);
+    surfaceLayout->addWidget(subtitle);
+    surfaceLayout->addSpacing(12);
+    surfaceLayout->addLayout(searchRow);
+    surfaceLayout->addSpacing(10);
+    surfaceLayout->addWidget(quickTitle);
+    surfaceLayout->addLayout(quickRow);
+    surfaceLayout->addSpacing(4);
+    surfaceLayout->addWidget(note);
+
+    auto *shadow = new QGraphicsDropShadowEffect(surface);
+    shadow->setBlurRadius(48.0);
+    shadow->setOffset(0.0, 18.0);
+    shadow->setColor(QColor(0, 0, 0, 190));
+    surface->setGraphicsEffect(shadow);
+
+    outer->addWidget(surface, 0, Qt::AlignHCenter);
+    outer->addStretch(1);
+    return page;
 }
 
 class BrowserWindow;
@@ -252,16 +323,13 @@ public:
     void showStartPage()
     {
         startPage_ = true;
-        if (tubeMode_) {
-            view_->setHtml(tubeHomeHtml(), QUrl(QStringLiteral("https://tube.duck.local/")));
-        } else {
-            view_->setHtml(startPageHtml(), QUrl(QStringLiteral("https://start.duck.local/")));
-        }
+        content_->setCurrentWidget(startPageWidget_);
     }
 
     void navigate(const QUrl &url)
     {
         startPage_ = false;
+        content_->setCurrentWidget(view_);
         const QString videoId = tubeMode_ ? youtubeVideoId(url) : QString();
         if (!videoId.isEmpty()) {
             playVideo(videoId);
@@ -275,6 +343,7 @@ public:
         if (query.trimmed().isEmpty())
             return;
         startPage_ = false;
+        content_->setCurrentWidget(view_);
         view_->load(youtubeSearchUrl(query));
     }
 
@@ -283,14 +352,17 @@ public:
         const QString id = youtubeVideoId(url);
         if (!id.isEmpty())
             playVideo(id);
-        else
+        else {
+            content_->setCurrentWidget(view_);
             view_->load(url);
+        }
     }
 
     void playVideo(const QString &videoId)
     {
         if (videoId.isEmpty())
             return;
+        content_->setCurrentWidget(view_);
         currentVideoId_ = videoId;
         if (nowPlaying_)
             nowPlaying_->setText(QStringLiteral("ВИДЕО · %1").arg(videoId));
@@ -312,6 +384,8 @@ public:
 
 private:
     BrowserWindow *owner_ = nullptr;
+    QStackedWidget *content_ = nullptr;
+    QWidget *startPageWidget_ = nullptr;
     QWebEngineView *view_ = nullptr;
     BrowserPage *page_ = nullptr;
     QWebEngineProfile *privateProfile_ = nullptr;
@@ -328,7 +402,7 @@ private:
 class BrowserWindow final : public QMainWindow
 {
 public:
-    explicit BrowserWindow(QWidget *parent = nullptr)
+    explicit BrowserWindow(const QUrl &initialUrl = QUrl(), QWidget *parent = nullptr)
         : QMainWindow(parent)
     {
         setWindowTitle(QStringLiteral("Mora Browser"));
@@ -336,29 +410,44 @@ public:
         resize(1440, 900);
         setStyleSheet(QStringLiteral(
             "QMainWindow,QWidget{background:%1;color:#fff;font-family:'Segoe UI';}"
-            "QToolButton,QPushButton{min-height:38px;padding:0 12px;border:1px solid %2;"
-            "border-radius:10px;background:%3;color:#eee;font-weight:600;}"
-            "QToolButton:hover,QPushButton:hover{border-color:%4;color:%4;}"
+            "QFrame#browserToolbar{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(48,48,48,238),stop:1 rgba(18,18,18,226));"
+            "border:1px solid rgba(255,255,255,42);border-radius:18px;}"
+            "QToolButton,QPushButton{min-height:38px;padding:0 12px;border:1px solid rgba(255,255,255,34);"
+            "border-radius:11px;background:rgba(42,42,42,205);color:#eee;font-weight:600;}"
+            "QToolButton:hover,QPushButton:hover{border-color:%4;color:%4;background:rgba(68,58,20,220);}"
             "QToolButton:pressed,QPushButton:pressed{background:#302700;}"
-            "QLineEdit{min-height:38px;padding:0 14px;border:1px solid %2;border-radius:12px;"
-            "background:#181818;color:#fff;selection-background-color:%4;}"
-            "QLineEdit:focus{border:1px solid %4;}"
+            "QLineEdit{min-height:38px;padding:0 14px;border:1px solid rgba(255,255,255,42);border-radius:12px;"
+            "background:rgba(16,16,16,218);color:#fff;selection-background-color:%4;}"
+            "QLineEdit:focus{border:1px solid %4;background:rgba(12,12,12,242);}"
             "QTabWidget::pane{border:0;background:%1;}"
             "QTabBar::tab{min-height:34px;padding:0 16px;margin:4px 3px 0 3px;"
-            "border:1px solid %2;border-bottom:0;border-top-left-radius:10px;"
-            "border-top-right-radius:10px;background:#101010;color:#aaa;}"
-            "QTabBar::tab:selected{background:#24200f;color:#fff;border-color:%4;}"
-            "QStatusBar{background:#101010;color:#aaa;border-top:1px solid %2;}"
+            "border:1px solid rgba(255,255,255,34);border-bottom:0;border-top-left-radius:12px;"
+            "border-top-right-radius:12px;background:rgba(20,20,20,210);color:#aaa;}"
+            "QTabBar::tab:selected{background:rgba(55,45,12,235);color:#fff;border-color:%4;}"
+            "QStatusBar{background:rgba(12,12,12,232);color:#aaa;border-top:1px solid rgba(255,255,255,28);}"
             "QProgressBar{height:3px;border:0;background:#222;}"
             "QProgressBar::chunk{background:%4;}"
-            "QListWidget{background:#101010;border:1px solid %2;border-radius:12px;}"
+            "QListWidget{background:rgba(16,16,16,232);border:1px solid rgba(255,255,255,42);border-radius:14px;}"
             "QListWidget::item{padding:9px;border-bottom:1px solid #242424;}"
             "QListWidget::item:selected{background:#302700;color:#fff;}"
+            "QWidget#browserStartPage{background:qradialgradient(cx:0.52,cy:0.26,radius:0.92,stop:0 #24200f,stop:0.42 #101010,stop:1 #070707);}"
+            "QFrame#startGlass{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(48,48,48,230),stop:0.52 rgba(25,25,25,238),stop:1 rgba(12,12,12,246));"
+            "border:1px solid rgba(255,255,255,58);border-radius:28px;}"
+            "QLabel#startEyebrow{color:%4;font-size:10px;font-weight:800;letter-spacing:2px;background:transparent;}"
+            "QLabel#startTitle{font-size:46px;font-weight:800;letter-spacing:-1px;background:transparent;}"
+            "QLabel#startCaption{color:rgba(255,255,255,168);font-size:13px;background:transparent;}"
+            "QLineEdit#startSearch{min-height:50px;padding:0 16px;border:1px solid rgba(255,255,255,78);"
+            "border-radius:15px;background:rgba(5,5,5,168);font-size:15px;}"
+            "QPushButton#startSearchButton{min-height:50px;padding:0 22px;border:0;border-radius:15px;"
+            "background:%4;color:#090909;font-weight:800;}"
+            "QPushButton#startQuick{min-height:76px;padding:12px 16px;text-align:left;white-space:pre-wrap;"
+            "border:1px solid rgba(255,255,255,48);border-radius:17px;background:rgba(255,255,255,14);color:#fff;}"
+            "QPushButton#startQuick:hover{border-color:%4;background:rgba(255,215,0,28);}"
         ).arg(kPage, kBorder, kElevated, kBrand));
 
         buildInterface();
         buildProfile();
-        createTab(QUrl(), false, false);
+        createTab(initialUrl, false, false);
         statusBar()->showMessage(QStringLiteral("MORA WEB  ·  Защищённая навигация  ·  Данные профиля хранятся локально"));
     }
 
@@ -396,7 +485,10 @@ private:
         root->setContentsMargins(12, 10, 12, 8);
         root->setSpacing(8);
 
-        auto *toolbar = new QHBoxLayout();
+        auto *toolbarSurface = new QFrame(central);
+        toolbarSurface->setObjectName(QStringLiteral("browserToolbar"));
+        auto *toolbar = new QHBoxLayout(toolbarSurface);
+        toolbar->setContentsMargins(10, 8, 10, 8);
         toolbar->setSpacing(6);
         auto *back = makeButton(QStringLiteral("‹"), QStringLiteral("Назад"));
         auto *forward = makeButton(QStringLiteral("›"), QStringLiteral("Вперёд"));
@@ -448,7 +540,12 @@ private:
         toolbar->addWidget(history);
         toolbar->addWidget(downloads);
         toolbar->addWidget(find);
-        root->addLayout(toolbar);
+        auto *toolbarShadow = new QGraphicsDropShadowEffect(toolbarSurface);
+        toolbarShadow->setBlurRadius(30.0);
+        toolbarShadow->setOffset(0.0, 8.0);
+        toolbarShadow->setColor(QColor(0, 0, 0, 150));
+        toolbarSurface->setGraphicsEffect(toolbarShadow);
+        root->addWidget(toolbarSurface);
 
         auto *findRow = new QWidget(central);
         auto *findLayout = new QHBoxLayout(findRow);
@@ -846,6 +943,23 @@ public:
             tab->searchTube(query);
     }
 
+    void searchWeb(BrowserTab *tab, const QString &query)
+    {
+        if (!tab || query.trimmed().isEmpty())
+            return;
+        QUrl url(QStringLiteral("https://duckduckgo.com/"));
+        QUrlQuery parameters;
+        parameters.addQueryItem(QStringLiteral("q"), query.trimmed());
+        url.setQuery(parameters);
+        tab->navigate(url);
+    }
+
+    void navigateTab(BrowserTab *tab, const QUrl &url)
+    {
+        if (tab && isWebUrl(url))
+            tab->navigate(url);
+    }
+
     void saveWatchLater(const QString &videoId)
     {
         if (!QRegularExpression(QStringLiteral("^[A-Za-z0-9_-]{11}$")).match(videoId).hasMatch())
@@ -912,8 +1026,24 @@ BrowserTab::BrowserTab(BrowserWindow *owner, QWebEngineProfile *persistentProfil
     body->setContentsMargins(0, 0, 0, 0);
     body->setSpacing(0);
 
+    content_ = new QStackedWidget(this);
+    startPageWidget_ = createStartPage(
+        content_,
+        tubeMode_,
+        [this](const QString &query) {
+            if (tubeMode_)
+                owner_->searchTube(this, query);
+            else
+                owner_->searchWeb(this, query);
+        },
+        [this](const QUrl &url) {
+            owner_->navigateTab(this, url);
+        });
     view_ = new QWebEngineView(this);
-    body->addWidget(view_, 1);
+    content_->addWidget(startPageWidget_);
+    content_->addWidget(view_);
+    content_->setCurrentWidget(startPageWidget_);
+    body->addWidget(content_, 1);
 
     if (tubeMode_) {
         auto *rail = new QFrame(this);
@@ -1022,12 +1152,45 @@ int main(int argc, char *argv[])
 {
     QCoreApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("ivan-vhs.local"));
-    QCoreApplication::setApplicationName(QStringLiteral("Mora Browser"));
+    QCoreApplication::setApplicationName(QStringLiteral("DAK Browser"));
     QApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QApplication app(argc, argv);
-    app.setApplicationDisplayName(QStringLiteral("Mora Browser"));
+    app.setApplicationDisplayName(QStringLiteral("DAK Browser"));
 
-    BrowserWindow window;
-    window.show();
+    bool kiosk = false;
+    QString initialTarget;
+    const QStringList arguments = app.arguments();
+    for (int index = 1; index < arguments.size(); ++index) {
+        const QString argument = arguments.at(index);
+        if (argument == QStringLiteral("--kiosk")) {
+            kiosk = true;
+        } else if (argument.startsWith(QStringLiteral("--"))) {
+            QMessageBox::critical(nullptr, QStringLiteral("DAK Browser"),
+                QStringLiteral("Неизвестный параметр запуска: %1").arg(argument));
+            return 2;
+        } else if (initialTarget.isEmpty()) {
+            initialTarget = argument;
+        } else {
+            QMessageBox::critical(nullptr, QStringLiteral("DAK Browser"),
+                QStringLiteral("Можно передать только один начальный URL."));
+            return 2;
+        }
+    }
+
+    QUrl initialUrl;
+    if (!initialTarget.isEmpty()) {
+        initialUrl = QUrl::fromUserInput(initialTarget);
+        if (!isWebUrl(initialUrl)) {
+            QMessageBox::critical(nullptr, QStringLiteral("DAK Browser"),
+                QStringLiteral("Разрешены только HTTP и HTTPS адреса."));
+            return 2;
+        }
+    }
+
+    BrowserWindow window(initialUrl);
+    if (kiosk)
+        window.showFullScreen();
+    else
+        window.show();
     return app.exec();
 }
