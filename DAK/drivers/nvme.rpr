@@ -59,9 +59,9 @@ export craft nvme_controller_admission(controller, queue, sq, cq, registers, dri
     when sq[2] < queue[0] * queue[1] or cq[2] < queue[0] * queue[2] { yield ["deny", "queue-buffer-too-small"] }
     when sq[4] != "to-device" and sq[4] != "bidirectional" { yield ["deny", "submission-direction-mismatch"] }
     when cq[4] != "from-device" and cq[4] != "bidirectional" { yield ["deny", "completion-direction-mismatch"] }
-    when sq[6] != "allocated" or cq[6] != "allocated" { yield ["deny", "dma-buffer-not-cpu-owned"] }
+    when sq[6] != "mapped" or cq[6] != "mapped" { yield ["deny", "dma-buffer-not-iommu-mapped"] }
     when not mmio["region_valid"](registers) { yield ["deny", "invalid-register-window"] }
-    when registers[3] != "rw" or registers[4] != "little" { yield ["deny", "register-access-mismatch"] }
+    when registers[3] != "rw" or registers[4] != "little" or not registers[6] { yield ["deny", "register-window-not-mapped-or-access-mismatch"] }
     when driver_abi["load_policy"](driver, expected_abi, buses, grants) != "descriptor-approved" {
         yield ["deny", "driver-abi-or-capability-denied"]
     }
