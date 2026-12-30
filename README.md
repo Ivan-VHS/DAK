@@ -295,6 +295,6 @@ Focused changes are easiest to verify. Keep kernel, ABI, service, desktop and ho
 </p>
 
 
-## Поисковая видимость и развитие проекта
+## Search visibility and project growth
 
-См. [руководство Duck OS по SEO, Google Visibility, SERM, SMM, CRM и ROI](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), [локальный HTML-аудитор](growth/search_visibility_audit.py) и [шаблон Google Sheets](growth/google_sheets_dashboard.gs). В документе разграничены продукт Duck, репозиторий DAK и среда Mora.
+See the [DAK OS growth and visibility playbook](docs/GROWTH_VISIBILITY_PLAYBOOK_2026.md), [local HTML audit](growth/search_visibility_audit.py) and [Google Sheets dashboard](growth/google_sheets_dashboard.gs). The document distinguishes DAK OS product identity, repository implementation and the Mora desktop shell.
