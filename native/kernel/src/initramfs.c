@@ -263,3 +263,111 @@ bool initramfs_entry_at(const void *archive, uint64_t archive_size,
     }
     return false;
 }
+
+/*
+ * Copy one regular file from a structurally validated newc archive.
+ *
+ * The caller owns the destination buffer. No archive path is created and no
+ * symlink is followed. Duplicate names are rejected as ambiguous.
+ */
+bool initramfs_read_file(const void *archive, uint64_t archive_size,
+                         const char *name, void *destination,
+                         uint64_t destination_capacity, uint64_t *bytes_read)
+{
+    if (bytes_read != NULL) {
+        *bytes_read = 0u;
+    }
+    if (archive == NULL || name == NULL || bytes_read == NULL) {
+        return false;
+    }
+
+    uint64_t requested_length = 0u;
+    while (requested_length < DUCK_INITRAMFS_NAME_CAP &&
+           name[requested_length] != '\0') {
+        ++requested_length;
+    }
+    if (requested_length == 0u ||
+        requested_length >= DUCK_INITRAMFS_NAME_CAP ||
+        !safe_archive_name((const uint8_t *)name, requested_length + 1u)) {
+        return false;
+    }
+
+    uint64_t entry_count = 0u;
+    if (!initramfs_validate(archive, archive_size, &entry_count)) {
+        return false;
+    }
+
+    const uint8_t *bytes = (const uint8_t *)archive;
+    uint64_t offset = 0u;
+    uint64_t selected_data_offset = 0u;
+    uint64_t selected_file_size = 0u;
+    bool found = false;
+
+    for (uint64_t index = 0u; index < entry_count; ++index) {
+        if (offset > archive_size || archive_size - offset < 110u) {
+            return false;
+        }
+
+        const uint8_t *record = bytes + offset;
+        uint64_t file_size = 0u;
+        uint64_t name_size = 0u;
+        uint64_t mode = 0u;
+        if (!has_magic(record) ||
+            !parse_hex32(record + 14u, &mode) ||
+            !parse_hex32(record + 54u, &file_size) ||
+            !parse_hex32(record + 94u, &name_size) ||
+            name_size == 0u || name_size > DUCK_INITRAMFS_NAME_CAP) {
+            return false;
+        }
+
+        const uint64_t name_offset = offset + 110u;
+        if (name_offset > archive_size ||
+            name_size > archive_size - name_offset) {
+            return false;
+        }
+
+        uint64_t data_offset = 0u;
+        if (!align4(name_offset + name_size, &data_offset) ||
+            data_offset > archive_size ||
+            file_size > archive_size - data_offset) {
+            return false;
+        }
+
+        const uint8_t *entry_name = bytes + name_offset;
+        bool matches = name_size == requested_length + 1u;
+        for (uint64_t character = 0u;
+             matches && character < requested_length; ++character) {
+            if (entry_name[character] != (uint8_t)name[character]) {
+                matches = false;
+            }
+        }
+
+        if (matches) {
+            if (found || (mode & 0170000u) != 0100000u) {
+                return false;
+            }
+            found = true;
+            selected_data_offset = data_offset;
+            selected_file_size = file_size;
+        }
+
+        if (!align4(data_offset + file_size, &offset)) {
+            return false;
+        }
+    }
+
+    if (!found || selected_file_size > destination_capacity ||
+        (selected_file_size != 0u && destination == NULL) ||
+        selected_data_offset > archive_size ||
+        selected_file_size > archive_size - selected_data_offset) {
+        return false;
+    }
+
+    uint8_t *output = (uint8_t *)destination;
+    for (uint64_t index = 0u; index < selected_file_size; ++index) {
+        output[index] = bytes[selected_data_offset + index];
+    }
+
+    *bytes_read = selected_file_size;
+    return true;
+}

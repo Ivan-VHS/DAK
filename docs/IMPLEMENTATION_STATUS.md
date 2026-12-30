@@ -1,20 +1,5 @@
 # DAK implementation status
 
-## Duck Deployment Center v1 — 2026-12-30
-
-- [x] Add a native Qt 6 deployment panel to the Mora application registry and NativeApps dispatch path.
-- [x] Reuse the current Live installer launcher; do not add a second disk-writing backend.
-- [x] Add bounded UEFI Boot#### parsing, stale-entry revalidation and explicit one-shot BootNext request flow.
-- [x] Add bounded package-catalog parsing, duplicate identity checks and repository-relative path validation.
-- [x] Add glass-material native Qt surfaces and focused model regression tests.
-- [ ] Execute strict CMake/CTest and the desktop smoke test on the feature branch.
-- [ ] Qualify efibootmgr/Polkit behavior on a disposable Linux UEFI machine.
-- [ ] Qualify the existing installer using disposable virtual disks and full backup/rollback fault injection.
-
-**Maturity:** native host-side Mora panel and metadata model. The panel does not create the kernel's PID 1, unpack or mount initramfs, implement a privileged package transaction service, or prove a kernel-owned Mora session. See [Duck Deployment Center v1](DUCK_DEPLOYMENT_CENTER_V1.md).
-
-# DAK implementation status
-
 ## VM Memory v1 — 2026-12-28
 
 - [x] Add a bounded C11 virtual-region registry with private/shared/guard regions and W^X admission.
