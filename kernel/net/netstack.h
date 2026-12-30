@@ -19,7 +19,7 @@ typedef enum dak_net_status {
 } dak_net_status;
 typedef enum dak_net_transport {
     DAK_NET_TRANSPORT_ICMP = 1, DAK_NET_TRANSPORT_TCP = 6,
-    DAK_NET_TRANSPORT_UDP = 17, DAK_NET_TRANSPORT_ICMPV6 = 58
+    DAK_NET_TRANSPORT_UDP = 17, DAK_NET_TRANSPORT_ICMPV6 = 58, DAK_NET_TRANSPORT_ARP = 0
 } dak_net_transport;
 typedef struct dak_net_packet {
     const uint8_t *frame;
