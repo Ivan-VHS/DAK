@@ -521,7 +521,7 @@ _Noreturn void kmain(void)
     duckos_kernel_security_init();
     const dak_net_firewall_status bav_firewall_status = dak_net_firewall_system_init();
     if (bav_firewall_status == DAK_NET_FIREWALL_OK) {
-        const dak_capability_principal bav_authority = {1u, 1u};
+        const dak_capability_principal bav_authority = {UINT64_MAX, 1u};
         const dak_capability_status ledger_status = dak_capability_ledger_init(
             &bav_capability_ledger, 1u, bav_authority, NULL);
         serial_write("[BAV] kernel IPv4 firewall policy core initialised; live NIC datapath pending\n");
