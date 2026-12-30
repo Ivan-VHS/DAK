@@ -22,11 +22,11 @@ The existing built-in catalogue had six entries:
 | Phase Shift DX | C11 Arcade1B mode and one-button Qt host | Solid/Echo switching, ghost phase and resonance protection become world rules shared by both new titles |
 | Pulse Vault DX | C11 Arcade1B mode and one-button Qt host | Beat windows, chain, lockout and Master Lock concepts become the shared pulse/phase control |
 | ORBITAL BREACH | Standalone C#/.NET 10 simulation, eight-slot action plan, orbit/tether/shield/cargo/extraction and OBR1 replay | Its orbital movement, tether, heat, cargo, extraction and boss loop are re-expressed in the new C11 simulation |
-| Ponble | Project README and Linux X11 host profile; no verified DAK/Illidia launch path in this tree | Remains an external project; it is not counted as an embedded DAK game and is not silently placed in either title |
+| Ponble | Project README and Linux X11 host profile; no verified DAK/Illidia launch path. A Reaper source snapshot also contains a pure combat-policy module (P/K/G/F/D/R, stamina, Perfect Guard, anti-spam, Overdrive, finisher and Desperation predicates), but it is policy data rather than the native game/runtime. | Remains an external project; its unverified combat policy is not presented as a playable DAK subsystem or silently attributed to either new title |
 
 The three Arcade1B games already shared a C11 deterministic core, but were still emitted as three separate applications with independent hazard/presentation clocks. ORBITAL BREACH lived in a separate managed simulation. Combining catalogue rows alone would not produce the requested gameplay fusion.
 
-The DAK Game Engine Core remains a separate, partial user-space substrate. This change does not claim a complete kernel game runtime, GPU backend, process/session manager, package installer or compatibility runtime. Reuse the existing engine and host boundaries rather than adding another ECS, renderer or scheduler.
+The Reaper snapshot also contains HopeYouRise gameplay/engine sources and DAK has a HYR host bridge. The inspected game catalogue does not identify HYR as a separate built-in title; it is an engine/bridge workload, while the vendor copy under Potreby is excluded with Potreby. The DAK Game Engine Core remains a separate, partial user-space substrate. This change does not claim a complete kernel game runtime, GPU backend, process/session manager, package installer or compatibility runtime. Reuse the existing engine and host boundaries rather than adding another ECS, renderer or scheduler.
 
 ## Fused design
 
@@ -99,6 +99,7 @@ Until those gates pass, both new games stay in_review with launchable: false.
 ## Explicit non-goals
 
 - No changes to Potreby.
-- No claim that Ponble has been absorbed; its actual game source/runtime and launch evidence are not present in the inspected built-in boundary.
+- No claim that Ponble has been absorbed; its native game source remains an external artifact, and the available Reaper combat module is a policy-only snapshot rather than a qualified native runtime. No Ponble-specific stamina or character values are invented or folded into these two games.
+- No separate HopeYouRise game is added: the inspected DAK evidence is an engine/bridge integration, not a qualified built-in game, and Potreby's vendored copy is excluded.
 - No deletion of original C# ORBITAL BREACH source during this step. It remains a migration reference until parity evidence justifies a separately reviewed retirement.
 - No merge of these changes into main without review and green gates.
