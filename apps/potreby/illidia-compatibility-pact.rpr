@@ -47,9 +47,9 @@ export make POTREBY_TELEMETRY_PACT := [
 # The forbidden-syscall event is critical. A native monitor must identify the
 # syscall before this rule can be acted upon; the RPR declaration is not a hook.
 export make POTREBY_THORN_RULES := [
-    ["MAX_THREADS", "throttle_cpu", "warning", 32, "50%"],
-    ["FORBIDDEN_SYSCALL", "terminate_session", "critical", 1, "immediate"],
-    ["VRAM_EXHAUSTION", "reduce_quality", "adaptive", 1, "texture-quality-level-2"]
+    ["MAX_THREADS", "throttle_cpu", "warning", 32, "50%", "Слишком много потоков. Успокойся."],
+    ["FORBIDDEN_SYSCALL", "terminate_session", "critical", 1, "immediate", "Попытка выхода за границы. Сессия уничтожена."],
+    ["VRAM_EXHAUSTION", "reduce_quality", "adaptive", 1, "texture-quality-level-2", "Нехватка VRAM. Качество текстур снижено."]
 ]
 
 export craft potreby_pact_valid() {
