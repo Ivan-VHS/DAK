@@ -1,7 +1,8 @@
 #include "potreby/combat.h"
 #include "potreby/hyr_engine.h"
 #include "potreby/hyr_ai.h"
-#include "potreby/visual_contract.h"
+#include "potreby_audio_system.h"
+#include "potreby/replay.h"
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -114,8 +115,15 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
-        load_voice_effects();
-        if (!load_martial_profiles()) return;
+        if (start_timer) {
+            QString audio_error;
+            if (audio_.initialize(&audio_error)) {
+                audio_.setMasterVolume(master_volume_);
+                audio_.playMenuMusic();
+            } else {
+                show_notice(QStringLiteral("Audio unavailable: %1").arg(audio_error));
+            }
+        }
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
@@ -268,14 +276,24 @@ protected:
         const int key = event->key();
         switch (screen_) {
         case FrontendScreen::MainMenu:
-            if (key == Qt::Key_Up || key == Qt::Key_W) menu_index_ = (menu_index_ + 4) % 5;
-            else if (key == Qt::Key_Down || key == Qt::Key_S) menu_index_ = (menu_index_ + 1) % 5;
-            else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) activate_main_menu_item();
+            if (key == Qt::Key_Up || key == Qt::Key_W) {
+                menu_index_ = (menu_index_ + 4) % 5;
+                audio_.playSfx(QStringLiteral("ui_move"));
+            } else if (key == Qt::Key_Down || key == Qt::Key_S) {
+                menu_index_ = (menu_index_ + 1) % 5;
+                audio_.playSfx(QStringLiteral("ui_move"));
+            } else if (key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Space) {
+                audio_.playSfx(QStringLiteral("ui_confirm"));
+                activate_main_menu_item();
+            }
             else if (key == Qt::Key_Escape) close();
             break;
         case FrontendScreen::CharacterSelect:
-            if (key == Qt::Key_C) cpu_opponent_ = !cpu_opponent_;
-            else if (key == Qt::Key_Tab) {
+            if (key == Qt::Key_C) {
+                cpu_opponent_ = !cpu_opponent_;
+                audio_.playSfx(QStringLiteral("ui_select"));
+            } else if (key == Qt::Key_Tab) {
+                audio_.playSfx(QStringLiteral("ui_move"));
                 const uint8_t next = static_cast<uint8_t>(1U - selection_player_);
                 if (!selection_locked_[next]) selection_player_ = next;
             } else if (key == Qt::Key_A || key == Qt::Key_Left) cycle_selected_fighter(-1);
@@ -284,6 +302,8 @@ protected:
             else if (key == Qt::Key_S || key == Qt::Key_Down) cycle_selected_fighter(5);
             else if (key == Qt::Key_Return || key == Qt::Key_Enter) confirm_selected_fighter();
             else if (key == Qt::Key_Escape) {
+                audio_.playSfx(QStringLiteral("ui_back"));
+                audio_.playMenuMusic();
                 selecting_ = true; screen_ = FrontendScreen::MainMenu;
                 selection_player_ = 0U; selection_locked_ = {{false, false}}; timer_.stop();
             }
@@ -326,24 +346,36 @@ protected:
             } else if (key == Qt::Key_Left) {
                 show_notice(QStringLiteral("Replay format v1 supports forward deterministic playback; reverse stepping is unavailable."));
             }
-            if (event->key() == Qt::Key_D || event->key() == Qt::Key_Right) {
-                cycle_selected_fighter(1);
-                event->accept();
-                return;
+            break;
+        case FrontendScreen::Match:
+            if (key == Qt::Key_F2) {
+                audio_.setEnabled(!audio_.isEnabled());
+            } else if (key == Qt::Key_P || key == Qt::Key_Escape) {
+                audio_.playSfx(QStringLiteral("sfx_pause"));
+                audio_.setPaused(true);
+                paused_ = true; screen_ = FrontendScreen::PauseMenu; pause_menu_index_ = 0; timer_.stop();
+            } else if (key == Qt::Key_R) reset_match();
+            else if (key == Qt::Key_C) toggle_cpu_opponent();
+            else if (key == Qt::Key_F11) toggle_fullscreen();
+            else pressed_keys_.insert(key);
+            break;
+        case FrontendScreen::PauseMenu:
+            if (key == Qt::Key_Escape || key == Qt::Key_P) resume_match();
+            else if (key == Qt::Key_Up || key == Qt::Key_W) pause_menu_index_ = (pause_menu_index_ + 5) % 6;
+            else if (key == Qt::Key_Down || key == Qt::Key_S) pause_menu_index_ = (pause_menu_index_ + 1) % 6;
+            else if (key == Qt::Key_Return || key == Qt::Key_Enter) activate_pause_menu_item();
+            break;
+        case FrontendScreen::Results:
+            if (key == Qt::Key_S) save_current_replay();
+            else if (key == Qt::Key_E) open_replay_theater(FrontendScreen::Results);
+            else if (key == Qt::Key_Return || key == Qt::Key_Enter) continue_after_result();
+            else if (key == Qt::Key_Escape) {
+                audio_.playSfx(QStringLiteral("ui_back"));
+                audio_.playMenuMusic();
+                timer_.stop();
+                screen_ = FrontendScreen::MainMenu;
             }
-            if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
-                confirm_selected_fighter();
-                event->accept();
-                return;
-            }
-            if (event->key() == Qt::Key_Escape) {
-                selection_player_ = 0U;
-                selection_locked_ = {{false, false}};
-                selected_fighters_ = {{0, 1}};
-                update();
-                event->accept();
-                return;
-            }
+            break;
         }
         if ((event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) &&
             !event->isAutoRepeat() && match_.state != POTREBY_ROUND_FIGHTING) {
@@ -447,19 +479,476 @@ private:
         const QJsonDocument document = QJsonDocument::fromJson(file.readAll());
         if (!document.isObject()) return;
 
-        const QJsonArray fighters = document.object().value(QStringLiteral("fighters")).toArray();
-        for (const QJsonValue &entry : fighters) {
-            if (!entry.isObject()) continue;
-            const QJsonObject fighter = entry.toObject();
-            const QString id = fighter.value(QStringLiteral("id")).toString();
-            if (id.isEmpty() || id == QStringLiteral("shcherbaty")) continue;
-            const QJsonObject portrait = fighter.value(QStringLiteral("portrait")).toObject();
-            const QRect source(portrait.value(QStringLiteral("x")).toInt(-1),
-                portrait.value(QStringLiteral("y")).toInt(-1),
-                portrait.value(QStringLiteral("width")).toInt(0),
-                portrait.value(QStringLiteral("height")).toInt(0));
-            if (source.isValid() && fighter_atlas_.rect().contains(source))
-                portrait_rects_.insert(id, source);
+    QString replay_directory() const
+    {
+        return QDir::cleanPath(QStandardPaths::writableLocation(
+            QStandardPaths::AppDataLocation) + QStringLiteral("/replays"));
+    }
+
+    void refresh_replay_files()
+    {
+        QDir directory(replay_directory());
+        if (!directory.exists()) directory.mkpath(QStringLiteral("."));
+        replay_files_ = directory.entryInfoList(
+            QStringList() << QStringLiteral("*.rpl"), QDir::Files, QDir::Time);
+        if (replay_files_.isEmpty()) selected_replay_ = 0;
+        else selected_replay_ = qBound(0, selected_replay_,
+            static_cast<int>(replay_files_.size()) - 1);
+    }
+
+    void show_notice(const QString &message)
+    {
+        notice_ = message;
+        update();
+    }
+
+    QString cpu_style_name() const
+    {
+        switch (cpu_style_) {
+        case POTREBY_HYR_AI_STYLE_AGGRESSOR: return QStringLiteral("AGGRESSOR");
+        case POTREBY_HYR_AI_STYLE_DUELIST: return QStringLiteral("DUELIST");
+        case POTREBY_HYR_AI_STYLE_BREAKER: return QStringLiteral("BREAKER");
+        default: return QStringLiteral("DUELIST");
+        }
+    }
+
+    void toggle_fullscreen()
+    {
+        full_screen_ = !full_screen_;
+        if (full_screen_) showFullScreen();
+        else showNormal();
+        save_settings();
+        show_notice(full_screen_ ? QStringLiteral("Fullscreen enabled.")
+                                 : QStringLiteral("Windowed mode enabled."));
+    }
+
+    void adjust_setting(int direction)
+    {
+        if (settings_category_ == 0) {
+            toggle_fullscreen();
+            return;
+        }
+        if (settings_category_ == 1) {
+            master_volume_ = qBound(0, master_volume_ + direction * 5, 100);
+            audio_.setMasterVolume(master_volume_);
+            show_notice(QStringLiteral("Fighter voice volume: %1%.").arg(master_volume_));
+        } else if (settings_category_ == 2) {
+            show_notice(QStringLiteral("The current keyboard map is fixed; key remapping is not exposed in this build."));
+        } else if (settings_category_ == 3) {
+            if (settings_focus_ == 0) {
+                const int next = (static_cast<int>(cpu_style_) + (direction > 0 ? 1 : 2)) % 3;
+                cpu_style_ = static_cast<PotrebyHyrAiStyle>(next);
+                show_notice(QStringLiteral("CPU style set to %1.").arg(cpu_style_name()));
+            } else {
+                const std::array<int, 4> durations{{30, 60, 99, 180}};
+                int current = 0;
+                for (size_t index = 0U; index < durations.size(); ++index) {
+                    if (durations[index] == round_duration_seconds_) current = static_cast<int>(index);
+                }
+                current = (current + (direction > 0 ? 1 : 3)) % 4;
+                round_duration_seconds_ = static_cast<uint16_t>(durations[static_cast<size_t>(current)]);
+                show_notice(QStringLiteral("Round timer set to %1 seconds.").arg(round_duration_seconds_));
+            }
+        } else {
+            high_contrast_ = !high_contrast_;
+            show_notice(high_contrast_ ? QStringLiteral("High contrast enabled.")
+                                       : QStringLiteral("High contrast disabled."));
+        }
+        save_settings();
+    }
+
+    void activate_main_menu_item()
+    {
+        switch (menu_index_) {
+        case 0: begin_character_select(true); break;
+        case 1: begin_character_select(false); break;
+        case 2: open_replay_theater(FrontendScreen::MainMenu); break;
+        case 3:
+            settings_return_screen_ = FrontendScreen::MainMenu;
+            settings_category_ = 0;
+            settings_focus_ = 0;
+            screen_ = FrontendScreen::Settings;
+            break;
+        default: close(); break;
+        }
+        update();
+    }
+
+    void begin_character_select(bool cpu_opponent)
+    {
+        timer_.stop();
+        cpu_opponent_ = cpu_opponent;
+        selecting_ = true;
+        screen_ = FrontendScreen::CharacterSelect;
+        selection_player_ = 0U;
+        selection_locked_ = {{false, false}};
+        selected_fighters_ = {{0, 1}};
+        pressed_keys_.clear();
+        paused_ = false;
+        show_notice(cpu_opponent_
+            ? QStringLiteral("QUICK DUEL / choose your fighter and the CPU opponent.")
+            : QStringLiteral("LOCAL VERSUS / choose one fighter for each player."));
+    }
+
+    void open_replay_theater(FrontendScreen return_screen)
+    {
+        replay_return_screen_ = return_screen;
+        refresh_replay_files();
+        screen_ = FrontendScreen::ReplayTheater;
+        timer_.stop();
+        replay_playing_ = false;
+    }
+
+    void resume_match()
+    {
+        paused_ = false;
+        audio_.setPaused(false);
+        audio_.playSfx(QStringLiteral("sfx_resume"));
+        screen_ = FrontendScreen::Match;
+        last_ns_ = clock_.nsecsElapsed();
+        timer_.start(16);
+        pressed_keys_.clear();
+    }
+
+    void activate_pause_menu_item()
+    {
+        switch (pause_menu_index_) {
+        case 0: resume_match(); break;
+        case 1: save_current_replay(); break;
+        case 2: reset_match(); break;
+        case 3:
+            settings_return_screen_ = FrontendScreen::PauseMenu;
+            settings_category_ = 0;
+            settings_focus_ = 0;
+            screen_ = FrontendScreen::Settings;
+            break;
+        case 4: open_replay_theater(FrontendScreen::PauseMenu); break;
+        default:
+            timer_.stop();
+            paused_ = false;
+            selecting_ = true;
+            screen_ = FrontendScreen::MainMenu;
+            audio_.setPaused(false);
+            audio_.playMenuMusic();
+            break;
+        }
+    }
+
+    void continue_after_result()
+    {
+        if (match_.state == POTREBY_ROUND_OVER) {
+            const PotrebyStatus status = potreby_match_next_round(&match_);
+            if (status != POTREBY_OK) {
+                show_notice(QStringLiteral("Could not advance round: %1")
+                    .arg(QString::fromLatin1(potreby_status_name(status))));
+                return;
+            }
+            if (replay_recording_) {
+                const PotrebyReplayStatus replay_status =
+                    potreby_replay_record_round_transition(&replay_, &match_);
+                if (replay_status != POTREBY_REPLAY_OK) {
+                    replay_recording_ = false;
+                    recording_note_ = QStringLiteral("Replay recording stopped: %1")
+                        .arg(QString::fromLatin1(potreby_replay_status_name(replay_status)));
+                }
+            }
+            const PotrebyHyrEngineStatus engine_status =
+                potreby_hyr_engine_init(&hyr_engine_, next_world_id());
+            if (engine_status != POTREBY_HYR_ENGINE_OK) {
+                error_ = QString::fromLatin1(potreby_hyr_engine_status_name(engine_status));
+                return;
+            }
+            if (cpu_opponent_) {
+                const PotrebyHyrAiStatus ai_status =
+                    potreby_hyr_ai_init(&cpu_agent_, 1U, cpu_style_);
+                if (ai_status != POTREBY_HYR_AI_OK) {
+                    error_ = QString::fromLatin1(potreby_hyr_ai_status_name(ai_status));
+                    return;
+                }
+            }
+            if (!sync_hyr_world()) return;
+            audio_.playRoundStart();
+            audio_.setPaused(false);
+            screen_ = FrontendScreen::Match;
+            paused_ = false;
+            last_ns_ = clock_.nsecsElapsed();
+            timer_.start(16);
+        } else {
+            reset_match();
+        }
+        update();
+    }
+
+    void initialize_replay_recording()
+    {
+        replay_recording_ = false;
+        replay_.events = nullptr;
+        replay_.event_count = 0U;
+        recording_note_ = QStringLiteral("Replay v1 recording currently supports Ivan vs Mora only.");
+        if (replay_event_storage_.size() < 131072U) replay_event_storage_.resize(131072U);
+        const PotrebyReplayStatus status = potreby_replay_init(
+            &replay_, replay_event_storage_.data(),
+            static_cast<uint32_t>(replay_event_storage_.size()), &match_);
+        if (status == POTREBY_REPLAY_OK) {
+            replay_recording_ = true;
+            recording_note_ = QStringLiteral("CURRENT MATCH RECORDING: READY");
+        }
+    }
+
+    void record_replay_input(uint8_t player, uint64_t sequence, uint16_t buttons)
+    {
+        if (!replay_recording_) return;
+        const PotrebyReplayStatus status =
+            potreby_replay_record_input(&replay_, player, sequence, buttons);
+        if (status != POTREBY_REPLAY_OK) {
+            replay_recording_ = false;
+            recording_note_ = QStringLiteral("Replay recording stopped: %1")
+                .arg(QString::fromLatin1(potreby_replay_status_name(status)));
+        }
+    }
+
+    void record_replay_step()
+    {
+        if (!replay_recording_) return;
+        const PotrebyReplayStatus status = potreby_replay_record_step(&replay_, &match_);
+        if (status != POTREBY_REPLAY_OK) {
+            replay_recording_ = false;
+            recording_note_ = QStringLiteral("Replay recording stopped: %1")
+                .arg(QString::fromLatin1(potreby_replay_status_name(status)));
+        }
+    }
+
+    void save_current_replay()
+    {
+        if (!replay_recording_ || replay_.event_count == 0U) {
+            show_notice(recording_note_.isEmpty()
+                ? QStringLiteral("No compatible replay data is available for this match.")
+                : recording_note_);
+            return;
+        }
+        const size_t encoded_size = potreby_replay_encoded_size(&replay_);
+        if (encoded_size == 0U || encoded_size > 8U * 1024U * 1024U) {
+            show_notice(QStringLiteral("Replay could not be encoded: invalid replay size."));
+            return;
+        }
+        QByteArray encoded;
+        encoded.resize(static_cast<qsizetype>(encoded_size));
+        size_t bytes_written = 0U;
+        const PotrebyReplayStatus status = potreby_replay_encode(
+            &replay_, reinterpret_cast<uint8_t *>(encoded.data()),
+            encoded_size, &bytes_written);
+        if (status != POTREBY_REPLAY_OK || bytes_written != encoded_size) {
+            show_notice(QStringLiteral("Replay export failed: %1")
+                .arg(QString::fromLatin1(potreby_replay_status_name(status))));
+            return;
+        }
+        QDir directory(replay_directory());
+        if (!directory.exists() && !directory.mkpath(QStringLiteral("."))) {
+            show_notice(QStringLiteral("Could not create the Potreby replay folder."));
+            return;
+        }
+        const QString first_id = QString::fromLatin1(replay_.fighter_ids[0]);
+        const QString second_id = QString::fromLatin1(replay_.fighter_ids[1]);
+        const QString file_name = QDateTime::currentDateTime().toString(
+            QStringLiteral("yyyyMMdd-HHmmss-zzz")) + QStringLiteral("_") +
+            first_id + QStringLiteral("_vs_") + second_id + QStringLiteral(".rpl");
+        QSaveFile file(directory.filePath(file_name));
+        if (!file.open(QIODevice::WriteOnly) ||
+            file.write(encoded.constData(), static_cast<qint64>(bytes_written)) !=
+                static_cast<qint64>(bytes_written) || !file.commit()) {
+            show_notice(QStringLiteral("Could not save replay: %1").arg(file.errorString()));
+            return;
+        }
+        refresh_replay_files();
+        show_notice(QStringLiteral("Replay saved: %1").arg(file_name));
+    }
+
+    bool copy_replay_file(const QString &source_path, const QString &destination_path)
+    {
+        QFile source(source_path);
+        if (!source.open(QIODevice::ReadOnly)) {
+            show_notice(QStringLiteral("Cannot read replay file: %1").arg(source.errorString()));
+            return false;
+        }
+        QSaveFile destination(destination_path);
+        if (!destination.open(QIODevice::WriteOnly)) {
+            show_notice(QStringLiteral("Cannot create replay file: %1").arg(destination.errorString()));
+            return false;
+        }
+        while (!source.atEnd()) {
+            const QByteArray chunk = source.read(64 * 1024);
+            if (chunk.isEmpty() && source.error() != QFile::NoError) {
+                destination.cancelWriting();
+                show_notice(QStringLiteral("Replay import/export read failed."));
+                return false;
+            }
+            if (destination.write(chunk) != chunk.size()) {
+                destination.cancelWriting();
+                show_notice(QStringLiteral("Replay import/export write failed."));
+                return false;
+            }
+        }
+        if (!destination.commit()) {
+            show_notice(QStringLiteral("Replay import/export could not be committed."));
+            return false;
+        }
+        return true;
+    }
+
+    void import_replay()
+    {
+        const QString source = QFileDialog::getOpenFileName(
+            this, QStringLiteral("Import Potreby replay"), QString(),
+            QStringLiteral("Potreby replay (*.rpl)"));
+        if (source.isEmpty()) return;
+        QDir directory(replay_directory());
+        if (!directory.exists()) directory.mkpath(QStringLiteral("."));
+        QString file_name = QFileInfo(source).fileName();
+        QString destination = directory.filePath(file_name);
+        if (QFileInfo::exists(destination)) {
+            file_name = QFileInfo(source).completeBaseName() + QStringLiteral("_") +
+                QDateTime::currentDateTime().toString(QStringLiteral("hhmmss")) +
+                QStringLiteral(".rpl");
+            destination = directory.filePath(file_name);
+        }
+        if (copy_replay_file(source, destination)) {
+            refresh_replay_files();
+            show_notice(QStringLiteral("Replay imported: %1").arg(file_name));
+        }
+    }
+
+    void export_selected_replay()
+    {
+        refresh_replay_files();
+        if (replay_files_.isEmpty() || selected_replay_ < 0 ||
+            selected_replay_ >= replay_files_.size()) {
+            show_notice(QStringLiteral("Select a replay before exporting."));
+            return;
+        }
+        const QFileInfo info = replay_files_[selected_replay_];
+        const QString destination = QFileDialog::getSaveFileName(
+            this, QStringLiteral("Export Potreby replay"),
+            info.fileName(), QStringLiteral("Potreby replay (*.rpl)"));
+        if (destination.isEmpty()) return;
+        if (copy_replay_file(info.filePath(), destination)) show_notice(QStringLiteral("Replay exported."));
+    }
+
+    void delete_selected_replay()
+    {
+        refresh_replay_files();
+        if (replay_files_.isEmpty() || selected_replay_ < 0 ||
+            selected_replay_ >= replay_files_.size()) {
+            show_notice(QStringLiteral("Select a replay before deleting."));
+            return;
+        }
+        const QFileInfo info = replay_files_[selected_replay_];
+        const auto choice = QMessageBox::question(
+            this, QStringLiteral("Delete replay"),
+            QStringLiteral("Permanently delete %1?").arg(info.fileName()),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (choice != QMessageBox::Yes) return;
+        if (!QFile::remove(info.filePath())) {
+            show_notice(QStringLiteral("Replay file could not be deleted."));
+            return;
+        }
+        refresh_replay_files();
+        show_notice(QStringLiteral("Replay deleted."));
+    }
+
+    void load_selected_replay()
+    {
+        refresh_replay_files();
+        if (replay_files_.isEmpty() || selected_replay_ < 0 ||
+            selected_replay_ >= replay_files_.size()) {
+            show_notice(QStringLiteral("There is no replay to play."));
+            return;
+        }
+        const QFileInfo info = replay_files_[selected_replay_];
+        QFile file(info.filePath());
+        if (!file.open(QIODevice::ReadOnly)) {
+            show_notice(QStringLiteral("Cannot open replay: %1").arg(file.errorString()));
+            return;
+        }
+        if (file.size() < static_cast<qint64>(POTREBY_REPLAY_HEADER_BYTES + POTREBY_REPLAY_TRAILER_BYTES) ||
+            file.size() > 8 * 1024 * 1024) {
+            show_notice(QStringLiteral("Replay file size is invalid or exceeds the safe limit."));
+            return;
+        }
+        const QByteArray bytes = file.readAll();
+        const size_t payload = static_cast<size_t>(bytes.size()) -
+            POTREBY_REPLAY_HEADER_BYTES - POTREBY_REPLAY_TRAILER_BYTES;
+        if (payload % POTREBY_REPLAY_EVENT_BYTES != 0U) {
+            show_notice(QStringLiteral("Replay file has an invalid event section."));
+            return;
+        }
+        const size_t event_capacity = payload / POTREBY_REPLAY_EVENT_BYTES;
+        replay_event_storage_.assign(std::max<size_t>(1U, event_capacity), PotrebyReplayEvent{});
+        const PotrebyReplayStatus decode_status = potreby_replay_decode(
+            reinterpret_cast<const uint8_t *>(bytes.constData()),
+            static_cast<size_t>(bytes.size()), &replay_, replay_event_storage_.data(),
+            static_cast<uint32_t>(replay_event_storage_.size()));
+        if (decode_status != POTREBY_REPLAY_OK) {
+            show_notice(QStringLiteral("Replay rejected: %1")
+                .arg(QString::fromLatin1(potreby_replay_status_name(decode_status))));
+            return;
+        }
+        const PotrebyReplayStatus playback_status =
+            potreby_replay_playback_start(&replay_, &match_, &replay_playback_);
+        if (playback_status != POTREBY_REPLAY_OK) {
+            show_notice(QStringLiteral("Replay cannot start: %1")
+                .arg(QString::fromLatin1(potreby_replay_status_name(playback_status))));
+            return;
+        }
+        const PotrebyHyrEngineStatus engine_status =
+            potreby_hyr_engine_init(&hyr_engine_, next_world_id());
+        if (engine_status != POTREBY_HYR_ENGINE_OK) {
+            show_notice(QStringLiteral("Replay renderer could not start."));
+            return;
+        }
+        if (!sync_hyr_world()) return;
+        replay_file_name_ = info.fileName();
+        replay_recording_ = false;
+        replay_playing_ = true;
+        replay_loaded_ = true;
+        selecting_ = false;
+        paused_ = false;
+        screen_ = FrontendScreen::ReplayViewer;
+        last_ns_ = clock_.nsecsElapsed();
+        timer_.start(16);
+        show_notice(QStringLiteral("Replay loaded. SPACE pauses playback; RIGHT advances one simulation step."));
+    }
+
+    void advance_replay()
+    {
+        if (!replay_loaded_ || !replay_playing_) {
+            timer_.stop();
+            return;
+        }
+        const uint64_t before_step = match_.step_index;
+        for (uint32_t count = 0U; count < 8U && match_.step_index == before_step; ++count) {
+            const PotrebyReplayStatus status =
+                potreby_replay_playback_step(&replay_, &replay_playback_, &match_);
+            if (status == POTREBY_REPLAY_COMPLETE) {
+                replay_playing_ = false;
+                timer_.stop();
+                show_notice(QStringLiteral("Replay playback complete."));
+                return;
+            }
+            if (status != POTREBY_REPLAY_OK) {
+                replay_playing_ = false;
+                timer_.stop();
+                show_notice(QStringLiteral("Replay stopped: %1")
+                    .arg(QString::fromLatin1(potreby_replay_status_name(status))));
+                return;
+            }
+        }
+        if (match_.step_index != before_step) {
+            if (!sync_hyr_world()) {
+                replay_playing_ = false;
+                timer_.stop();
+                return;
+            }
+            update();
         }
     }
 
@@ -1187,6 +1676,7 @@ private:
             if (selection_player_ == 0U || next != selected_fighters_[0]) break;
         }
         selected_fighters_[selection_player_] = next;
+        audio_.playSfx(QStringLiteral("ui_move"));
         update();
     }
 
@@ -1194,6 +1684,7 @@ private:
     {
         if (selection_locked_[selection_player_]) return;
         if (selection_player_ == 0U) {
+            audio_.playSfx(QStringLiteral("ui_select"));
             selection_locked_[0] = true;
             selection_player_ = 1U;
             if (selected_fighters_[1] == selected_fighters_[0]) {
@@ -1207,175 +1698,10 @@ private:
             cycle_selected_fighter(1);
             return;
         }
+        audio_.playSfx(QStringLiteral("ui_confirm"));
         selection_locked_[1] = true;
         selecting_ = false;
         reset_match();
-    }
-
-    void load_voice_effects()
-    {
-        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
-            if (fighter == nullptr) continue;
-            QSoundEffect &effect = voice_effects_[index];
-            effect.setSource(QUrl(QStringLiteral("qrc:/potreby/audio/%1.wav")
-                .arg(QString::fromLatin1(fighter->id))));
-            effect.setVolume(0.55);
-        }
-    }
-
-    bool load_martial_profiles()
-    {
-        QFile file(QStringLiteral(":/potreby/data/martial-arts-motion.v1.json"));
-        if (!file.open(QIODevice::ReadOnly)) {
-            error_ = QStringLiteral("Cannot open Potreby martial movement profile");
-            return false;
-        }
-
-        QJsonParseError parse_error{};
-        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parse_error);
-        if (parse_error.error != QJsonParseError::NoError || !document.isObject()) {
-            error_ = QStringLiteral("Invalid Potreby martial movement JSON");
-            return false;
-        }
-
-        const QJsonObject root = document.object();
-        const QJsonArray fighters = root.value("fighters").toArray();
-        const QJsonArray styles = root.value("styles").toArray();
-        if (root.value("schema").toString() !=
-                QStringLiteral("potreby.martial-arts-motion.v1") ||
-            root.value("version").toInt(-1) != 1 ||
-            fighters.size() != static_cast<int>(potreby_fighter_roster_count()) ||
-            styles.size() != 100) {
-            error_ = QStringLiteral("Potreby martial movement profile contract mismatch");
-            return false;
-        }
-
-        QHash<QString, QJsonObject> loaded_profiles;
-        for (const QJsonValue &value : fighters) {
-            if (!value.isObject()) {
-                error_ = QStringLiteral("Potreby martial fighter profile is not an object");
-                return false;
-            }
-            const QJsonObject profile = value.toObject();
-            const QString fighter_id = profile.value("fighter_id").toString();
-            const int style_count = profile.value("style_count").toInt(-1);
-            if (fighter_id.isEmpty() || loaded_profiles.contains(fighter_id) ||
-                (style_count != 6 && style_count != 7) ||
-                profile.value("style_ids").toArray().size() != style_count ||
-                profile.value("moveset").toObject().isEmpty()) {
-                error_ = QStringLiteral("Potreby martial fighter profile is malformed");
-                return false;
-            }
-            loaded_profiles.insert(fighter_id, profile);
-        }
-
-        QSet<int> style_ids;
-        for (const QJsonValue &value : styles) {
-            if (!value.isObject()) {
-                error_ = QStringLiteral("Potreby martial style entry is not an object");
-                return false;
-            }
-            const int style_id = value.toObject().value("id").toInt(-1);
-            if (style_id < 1 || style_id > 100 || style_ids.contains(style_id)) {
-                error_ = QStringLiteral("Potreby martial style IDs are invalid or duplicated");
-                return false;
-            }
-            style_ids.insert(style_id);
-        }
-        if (style_ids.size() != 100) {
-            error_ = QStringLiteral("Potreby martial style catalogue is incomplete");
-            return false;
-        }
-
-        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
-            if (fighter == nullptr ||
-                !loaded_profiles.contains(QString::fromLatin1(fighter->id))) {
-                error_ = QStringLiteral("Potreby martial profile does not match the canonical roster");
-                return false;
-            }
-        }
-
-        QFile identity_file(QStringLiteral(":/potreby/data/fighter-visual-identity.v1.json"));
-        if (!identity_file.open(QIODevice::ReadOnly)) {
-            error_ = QStringLiteral("Cannot open Potreby fighter visual identity profile");
-            return false;
-        }
-        QJsonParseError identity_parse_error{};
-        const QJsonDocument identity_document =
-            QJsonDocument::fromJson(identity_file.readAll(), &identity_parse_error);
-        if (identity_parse_error.error != QJsonParseError::NoError ||
-            !identity_document.isObject()) {
-            error_ = QStringLiteral("Invalid Potreby fighter visual identity JSON");
-            return false;
-        }
-
-        const QJsonObject identity_root = identity_document.object();
-        const QJsonArray identity_fighters = identity_root.value("fighters").toArray();
-        if (identity_root.value("schema").toString() !=
-                QStringLiteral("potreby.fighter-visual-identity.v1") ||
-            identity_root.value("version").toInt(-1) != 1 ||
-            identity_root.value("policy").toObject().value("canonical_roster_only").toBool(false) !=
-                true ||
-            identity_fighters.size() != static_cast<int>(potreby_fighter_roster_count())) {
-            error_ = QStringLiteral("Potreby fighter visual identity contract mismatch");
-            return false;
-        }
-
-        QHash<QString, QJsonObject> loaded_visual_identities;
-        QSet<QString> visual_signatures;
-        for (const QJsonValue &value : identity_fighters) {
-            if (!value.isObject()) {
-                error_ = QStringLiteral("Potreby fighter visual identity is not an object");
-                return false;
-            }
-            const QJsonObject identity = value.toObject();
-            const QString fighter_id = identity.value("id").toString();
-            const QString signature = identity.value("signature").toString();
-            if (fighter_id.isEmpty() || loaded_visual_identities.contains(fighter_id) ||
-                signature.isEmpty() || visual_signatures.contains(signature) ||
-                identity.value("fighter_id").toInt(-1) < 1 ||
-                identity.value("fighter_id").toInt(-1) >
-                    static_cast<int>(potreby_fighter_roster_count()) ||
-                identity.value("silhouette").toString().isEmpty() ||
-                identity.value("head").toString().isEmpty() ||
-                identity.value("costume").toString().isEmpty() ||
-                identity.value("lock").toArray().size() < 2 ||
-                identity.value("avoid").toArray().size() < 2) {
-                error_ = QStringLiteral("Potreby fighter visual identity is malformed or duplicated");
-                return false;
-            }
-            visual_signatures.insert(signature);
-            loaded_visual_identities.insert(fighter_id, identity);
-        }
-
-        for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-            const PotrebyFighterDefinition *fighter = potreby_fighter_at(index);
-            if (fighter == nullptr) {
-                error_ = QStringLiteral("Potreby canonical fighter registry is invalid");
-                return false;
-            }
-            const QString fighter_id = QString::fromLatin1(fighter->id);
-            if (!loaded_profiles.contains(fighter_id) ||
-                !loaded_visual_identities.contains(fighter_id)) {
-                error_ = QStringLiteral("Potreby fighter profiles do not match the canonical roster");
-                return false;
-            }
-            const QJsonObject identity = loaded_visual_identities.value(fighter_id);
-            const QString expected_accent = QString::number(
-                static_cast<qulonglong>(fighter->accent_argb), 16)
-                .rightJustified(8, QLatin1Char('0')).toUpper();
-            if (identity.value("fighter_id").toInt(-1) != static_cast<int>(index + 1U) ||
-                identity.value("accent_argb").toString() != expected_accent) {
-                error_ = QStringLiteral("Potreby fighter visual identity changed its canonical ID or palette");
-                return false;
-            }
-        }
-
-        martial_profiles_ = loaded_profiles;
-        visual_identities_ = loaded_visual_identities;
-        return true;
     }
 
     void play_voice_transition(
@@ -1384,22 +1710,20 @@ private:
         PotrebyFighterState current)
     {
         if (fighter_index >= POTREBY_FIGHTER_COUNT || previous == current) return;
-        if (current == POTREBY_STATE_ACTIVE ||
-            current == POTREBY_STATE_HITSTUN ||
-            current == POTREBY_STATE_BLOCKSTUN ||
-            current == POTREBY_STATE_KO) {
-            const char *fighter_id = match_.fighters[fighter_index].definition != nullptr
-                ? match_.fighters[fighter_index].definition->id : nullptr;
-            if (fighter_id == nullptr) return;
-            for (size_t index = 0U; index < potreby_fighter_roster_count(); ++index) {
-                const PotrebyFighterDefinition *definition = potreby_fighter_at(index);
-                if (definition != nullptr && std::strcmp(definition->id, fighter_id) == 0) {
-                    QSoundEffect &effect = voice_effects_[index];
-                    effect.stop();
-                    effect.play();
-                    return;
-                }
-            }
+        const PotrebyFighterDefinition *fighter = match_.fighters[fighter_index].definition;
+        if (fighter == nullptr || fighter->id == nullptr) return;
+
+        if (current == POTREBY_STATE_ACTIVE || current == POTREBY_STATE_HITSTUN ||
+            current == POTREBY_STATE_BLOCKSTUN || current == POTREBY_STATE_KO) {
+            audio_.playVoice(QString::fromLatin1(fighter->id));
+        }
+        if (current == POTREBY_STATE_HITSTUN) {
+            const PotrebyFighter &attacker = match_.fighters[1U - fighter_index];
+            audio_.playImpact(attacker.current_move);
+        } else if (current == POTREBY_STATE_BLOCKSTUN) {
+            audio_.playSfx(QStringLiteral("sfx_guard"));
+        } else if (current == POTREBY_STATE_KO) {
+            audio_.playSfx(QStringLiteral("sfx_ko"));
         }
     }
 
@@ -1474,7 +1798,36 @@ private:
                 record_replay_input(1U, player_two_sequence, player_two_buttons);
             }
 
+            const PotrebyFighterState previous_states[POTREBY_FIGHTER_COUNT] = {
+                match_.fighters[0].state, match_.fighters[1].state
+            };
+            const uint16_t previous_health[POTREBY_FIGHTER_COUNT] = {
+                match_.fighters[0].health, match_.fighters[1].health
+            };
+            const uint16_t previous_combos[POTREBY_FIGHTER_COUNT] = {
+                match_.fighters[0].combo_hits, match_.fighters[1].combo_hits
+            };
+            const PotrebyRoundState previous_round_state = match_.state;
             const PotrebyStatus step_status = potreby_match_step(&match_);
+            if (step_status == POTREBY_OK) {
+                record_replay_step();
+                for (uint8_t fighter_index = 0U; fighter_index < POTREBY_FIGHTER_COUNT; ++fighter_index) {
+                    const PotrebyFighter &fighter = match_.fighters[fighter_index];
+                    play_voice_transition(fighter_index, previous_states[fighter_index], fighter.state);
+                    if (fighter.definition != nullptr && fighter.definition->max_health > 0U &&
+                        previous_health[fighter_index] > static_cast<uint32_t>(fighter.definition->max_health) * 35U / 100U &&
+                        fighter.health <= static_cast<uint32_t>(fighter.definition->max_health) * 35U / 100U) {
+                        audio_.playSfx(QStringLiteral("sfx_low_hp"));
+                    }
+                    if (fighter.combo_hits > previous_combos[fighter_index]) {
+                        audio_.playSfx(QStringLiteral("sfx_combo_confirm"));
+                    }
+                }
+            }
+            if (previous_round_state == POTREBY_ROUND_FIGHTING &&
+                match_.state == POTREBY_MATCH_OVER) {
+                audio_.playResultMusic(match_.result == POTREBY_RESULT_PLAYER_ONE);
+            }
             if (step_status != POTREBY_OK) {
                 if (step_status != POTREBY_MATCH_FINISHED) {
                     error_ = QString::fromLatin1(potreby_status_name(step_status));
@@ -1606,6 +1959,9 @@ private:
         screen_ = FrontendScreen::Match;
         initialize_replay_recording();
         if (!sync_hyr_world()) return;
+        audio_.playBattleMusic();
+        audio_.playRoundStart();
+        audio_.setPaused(false);
         last_ns_ = clock_.nsecsElapsed();
         timer_.start(16);
         update();
@@ -1616,9 +1972,10 @@ private:
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};
     PotrebyHyrAiAgent cpu_agent_{};
-    std::array<QSoundEffect, POTREBY_ROSTER_COUNT> voice_effects_{};
-    QHash<QString, QJsonObject> martial_profiles_;
-    QHash<QString, QJsonObject> visual_identities_;
+    PotrebyReplay replay_{};
+    PotrebyReplayPlayback replay_playback_{};
+    std::vector<PotrebyReplayEvent> replay_event_storage_;
+    PotrebyAudioSystem audio_{};
     std::array<int, POTREBY_FIGHTER_COUNT> selected_fighters_{{0, 1}};
     std::array<bool, POTREBY_FIGHTER_COUNT> selection_locked_{{false, false}};
     FrontendScreen screen_ = FrontendScreen::MainMenu;

@@ -1,3 +1,5 @@
+include(GNUInstallDirs)
+
 add_library(dak_potreby_combat STATIC
     src/combat.c
     src/replay.c
@@ -120,8 +122,11 @@ endif()
 
 if(POTREBY_BUILD_NATIVE)
     find_package(Qt6 6.4 COMPONENTS Widgets Multimedia REQUIRED)
-    add_executable(potreby_native host/qt/hyr_main.cpp host/qt/potreby_audio.qrc host/qt/potreby_martial_styles.qrc)
-    set_target_properties(potreby_native PROPERTIES AUTORCC ON)
+    add_executable(potreby_native
+        host/qt/hyr_main.cpp
+        host/qt/potreby_audio_system.cpp
+        host/qt/potreby_audio_system.h
+    )
     target_link_libraries(potreby_native PRIVATE
         Qt6::Widgets
         dak_potreby_combat
@@ -129,15 +134,9 @@ if(POTREBY_BUILD_NATIVE)
         dak_game_audio
     )
     target_compile_definitions(potreby_native PRIVATE
-        POTREBY_AUDIO_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/audio"
+        POTREBY_AUDIO_BUILD_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/audio\"
+        POTREBY_AUDIO_INSTALL_DIR=\"${CMAKE_INSTALL_FULL_DATADIR}/potreby/audio\"
     )
-    if(TARGET Qt6::Multimedia)
-        target_link_libraries(potreby_native PRIVATE Qt6::Multimedia)
-        target_compile_definitions(potreby_native PRIVATE POTREBY_WITH_QT_MULTIMEDIA=1)
-    else()
-        target_compile_definitions(potreby_native PRIVATE POTREBY_WITH_QT_MULTIMEDIA=0)
-        message(STATUS "Qt Multimedia not found: Potreby music playback is disabled; the game remains playable.")
-    endif()
     target_compile_features(potreby_native PRIVATE cxx_std_17)
     target_compile_definitions(potreby_native PRIVATE
         POTREBY_AUDIO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voices")
@@ -164,6 +163,11 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
 endif()
 
 if(BUILD_TESTING)
+    find_package(Python3 3.8 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/music/ost_01_iron_crown.wav")
+        add_test(NAME potreby-audio-assets COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/potreby_audio_assets_test.py)
+        set_tests_properties(potreby-audio-assets PROPERTIES WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+    endif()
     add_executable(dak_potreby_combat_tests tests/test_combat.c)
     target_link_libraries(dak_potreby_combat_tests PRIVATE dak_potreby_combat)
     set_target_properties(dak_potreby_combat_tests PROPERTIES
@@ -313,11 +317,9 @@ add_custom_target(potreby-package
         -DHYR_ADAPTER_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/hope-you-rise-adapter.v1.schema.json
         -DHYR_LICENSE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/LICENSE
         -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
-        -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
-        -DAUDIO_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
-        -DART_ATLAS=${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighters_atlas.png
-        -DART_INDEX=${CMAKE_CURRENT_SOURCE_DIR}/assets/fighters/fighter-art-index.json
-        ${POTREBY_NATIVE_PACKAGE_ARGS}
+        -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/audio-runtime.v1.json
+        -DAUDIO_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/banks/voice-bank.v1.json
+        -DAUDIO_DIR=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
     DEPENDS dak_potreby_combat dak_potreby_hyr_engine potreby_gdd_combat
     VERBATIM
@@ -330,12 +332,10 @@ install(DIRECTORY include/ DESTINATION include)
 install(DIRECTORY gdd-core/include/ DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/hyr DESTINATION include)
 install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
-install(FILES os/app.manifest.v1.json assets/assets.v1.json visual/standard.v2.json data/fighters.v1.json
-    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json data/audio.v1.json
-    assets/audio/voice-bank.v1.json data/martial-arts-motion.v1.json
-    schemas/martial-arts-motion.v1.schema.json data/fighter-visual-identity.v1.json
-    schemas/fighter-visual-identity.v1.schema.json
+install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
+    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
     DESTINATION share/potreby)
+install(DIRECTORY assets/audio/ DESTINATION ${CMAKE_INSTALL_DATADIR}/potreby/audio)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
     DESTINATION share/potreby/third_party/hope_you_rise)
