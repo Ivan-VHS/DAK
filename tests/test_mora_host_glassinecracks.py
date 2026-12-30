@@ -1,4 +1,4 @@
-"""Regression coverage for the fixed Glassinecracks launcher integration."""
+"""Mora launch integration for Glassinecracks, the DAK clock application."""
 from __future__ import annotations
 
 import importlib.util
@@ -12,22 +12,19 @@ mora_host = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(mora_host)
 
 
-def test_glassinecracks_is_listed_in_mora_catalogue() -> None:
-    spec = next(
-        item for item in mora_host.APP_SPECS
-        if item["id"] == "dak.browser"
-    )
+def test_glassinecracks_uses_the_existing_clock_application_id() -> None:
+    spec = next(item for item in mora_host.APP_SPECS if item["id"] == "dak.clock")
     assert spec["repo"] == "DAK"
     assert spec["fallback"]["name"] == "Glassinecracks"
+    assert spec["fallback"]["category"] == "clock"
 
 
-def test_glassinecracks_launcher_uses_only_a_fixed_build_path(tmp_path: Path) -> None:
+def test_glassinecracks_launcher_uses_only_a_fixed_native_build_path(tmp_path: Path) -> None:
     binary = tmp_path / "build" / "glassinecracks" / "Glassinecracks"
     binary.parent.mkdir(parents=True)
     binary.write_text("test executable placeholder", encoding="utf-8")
 
-    assert mora_host.launch_target("dak.browser", tmp_path) == [str(binary)]
-    assert mora_host.launch_target("mora-browser", tmp_path) == [str(binary)]
+    assert mora_host.launch_target("dak.clock", tmp_path) == [str(binary)]
 
 
 def test_unknown_application_has_no_launcher(tmp_path: Path) -> None:
