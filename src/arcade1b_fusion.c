@@ -83,8 +83,10 @@ static int on_beat(uint64_t tick)
 static uint32_t seeded_angle(uint64_t seed, uint64_t tick, uint32_t rate,
                              uint32_t salt)
 {
-    return wrap_angle((int64_t)(uint32_t)(seed >> salt) +
-                      (int64_t)(tick * (uint64_t)rate));
+    const uint32_t seed_part = (uint32_t)(seed >> salt);
+    const uint32_t tick_part = (uint32_t)(
+        (tick % DAK_FUSION_FULL_TURN) * (uint64_t)(rate % DAK_FUSION_FULL_TURN));
+    return (seed_part + tick_part) % DAK_FUSION_FULL_TURN;
 }
 
 static void add_score(DakFusionState *state, uint64_t points)
@@ -141,7 +143,7 @@ static void process_action(DakFusionState *state, uint32_t phase_before)
         add_score(state, 60U * (uint64_t)state->pulse_chain);
     } else {
         state->pulse_chain = 0U;
-        state->pulse_misses = clamp_u32(state->pulse_misses + 1U, UINT32_MAX);
+        if (state->pulse_misses < UINT32_MAX) ++state->pulse_misses;
         state->combo = 0U;
         state->heat = clamp_u32(state->heat + 28U, FUSION_HEAT_MAX);
     }
