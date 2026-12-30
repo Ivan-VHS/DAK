@@ -1,0 +1,59 @@
+name: Duck Pytyliki Syskit 45 Contract
+
+on:
+  pull_request:
+    paths:
+      - "catalogs/duck-native-system-tools.v1.json"
+      - "schemas/duck-native-system-tools.v1.schema.json"
+      - "docs/DUCK_SYSKIT_45_V1.md"
+      - "tools/validate_duck_syskit_catalog.py"
+      - "tests/test_duck_syskit_catalog.py"
+      - ".github/workflows/duck-syskit-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "catalogs/duck-native-system-tools.v1.json"
+      - "schemas/duck-native-system-tools.v1.schema.json"
+      - "docs/DUCK_SYSKIT_45_V1.md"
+      - "tools/validate_duck_syskit_catalog.py"
+      - "tests/test_duck_syskit_catalog.py"
+      - ".github/workflows/duck-syskit-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duck-syskit-contract-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate 45-tool catalogue and source mapping
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out the exact Pytyliki source revision
+        uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Pytyliki
+          ref: ccdd80ca3afea33c35a231964601d5a464f690de
+          path: _pytyliki_source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check --no-input "jsonschema==4.23.0"
+
+      - name: Validate catalogue, schema and source map
+        run: python tools/validate_duck_syskit_catalog.py .
+
+      - name: Run positive and safety regression tests
+        run: python -m unittest discover -s tests -p "test_duck_syskit_catalog.py" -v
