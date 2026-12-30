@@ -229,8 +229,8 @@ QString trustedSystemExecutable(const QString &name)
         }
 
         const QFile::Permissions permissions = executable.permissions();
-        if (permissions.testFlag(QFile::GroupWrite)
-            || permissions.testFlag(QFile::OtherWrite)) {
+        if (permissions.testFlag(QFile::WriteGroup)
+            || permissions.testFlag(QFile::WriteOther)) {
             continue;
         }
 
