@@ -32,7 +32,6 @@ export craft usable_region_contains(regions, physical_address, physical_limit) {
         yield false
     }
     each region in regions {
-        # Region shape is [base, length, type, flags]; type 1 is usable.
         when size(region) == 4 and region[2] == 1 and
             region[0] >= 0 and region[1] >= 4096 and
             region[0] <= 9223372036854775807 - region[1] {
@@ -40,6 +39,32 @@ export craft usable_region_contains(regions, physical_address, physical_limit) {
             when physical_address >= region[0] and
                 physical_address <= region_end - 4096 {
                 yield true
+            }
+        }
+    }
+    yield false
+}
+
+export craft usable_range_contains(regions, physical_address, page_count, physical_limit) {
+    when page_count <= 0 or page_count > 2251799813685247 {
+        yield false
+    }
+    when not frame_address_valid(physical_address, physical_limit) {
+        yield false
+    }
+    make requested_bytes := page_count * 4096
+    when requested_bytes > physical_limit - physical_address {
+        yield false
+    }
+    each region in regions {
+        when size(region) == 4 and region[2] == 1 and
+            region[0] >= 0 and region[1] >= 4096 and
+            region[0] <= 9223372036854775807 - region[1] {
+            make region_end := region[0] + region[1]
+            when physical_address >= region[0] and physical_address <= region_end {
+                when requested_bytes <= region_end - physical_address {
+                    yield true
+                }
             }
         }
     }
@@ -56,11 +81,8 @@ export craft frame_allocation_decision(descriptor, requested_pages, candidate_pa
     when descriptor[2] < requested_pages {
         yield "deny-out-of-physical-memory"
     }
-    when not usable_region_contains(regions, candidate_page, physical_limit) {
-        yield "deny-frame-not-in-usable-memory"
-    }
-    when requested_pages > (physical_limit - candidate_page) // 4096 {
-        yield "deny-frame-range-overflow"
+    when not usable_range_contains(regions, candidate_page, requested_pages, physical_limit) {
+        yield "deny-frame-range-not-fully-usable"
     }
     yield "admit-frame-allocation-policy-only"
 }
