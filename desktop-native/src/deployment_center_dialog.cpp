@@ -23,7 +23,6 @@
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QTimer>
-#include <QTimer>
 #include <QTabWidget>
 #include <QVBoxLayout>
 #include <QGraphicsDropShadowEffect>
