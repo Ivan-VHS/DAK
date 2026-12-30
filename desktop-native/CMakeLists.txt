@@ -212,7 +212,7 @@ add_library(dak-onecore-catalog STATIC
 )
 target_link_libraries(dak-onecore-catalog PUBLIC Qt6::Core)
 target_include_directories(dak-onecore-catalog PUBLIC
-    "\${CMAKE_CURRENT_SOURCE_DIR}/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
 )
 if(MSVC)
     target_compile_options(dak-onecore-catalog PRIVATE /W4 /permissive- /EHsc)
@@ -292,7 +292,7 @@ if(BUILD_TESTING)
     )
     target_link_libraries(dak-onecore-catalog-tests PRIVATE dak-onecore-catalog Qt6::Core)
     target_compile_definitions(dak-onecore-catalog-tests PRIVATE
-        DAK_SOURCE_ROOT="\${CMAKE_CURRENT_SOURCE_DIR}/.."
+        DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-onecore-catalog-federation COMMAND dak-onecore-catalog-tests)
 
