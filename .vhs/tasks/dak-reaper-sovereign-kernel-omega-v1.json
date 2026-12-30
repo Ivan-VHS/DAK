@@ -32,10 +32,12 @@
     "tests/reaper/sovereign_kernel_omega_tests.rpr",
     "CMakeLists.txt",
     "docs/DAK_REAPER_SOVEREIGN_KERNEL_OMEGA_V1.md",
-    ".vhs/tasks/dak-reaper-sovereign-kernel-omega-v1.json"
+    ".vhs/tasks/dak-reaper-sovereign-kernel-omega-v1.json",
+    "DAK/kernel/dabi64.rpr",
+    "DAK/system/onecore.rpr"
   ],
   "verification": {
-    "reaper_contract_test": "Registered with CTest; exact-branch execution pending.",
+    "reaper_contract_test": "Registered with CTest; includes OneCore and composition-root integration; exact-branch execution pending.",
     "native_kernel_build": "Not claimed by this policy-only integration.",
     "ring0_boot": "Not qualified; requires native Reaper DABI64 lowering, freestanding linking, loader/privilege checks and QEMU/hardware evidence.",
     "existing_native_anchors": "Retained as implementation boundaries; no privileged native mechanism was replaced by a Reaper policy function."
