@@ -1,0 +1,32 @@
+%% nexus 1
+
+%% cell id=native_seed lang=c11 deps=-
+#include <stdio.h>
+
+int main(void) {
+    puts("{\"samples\": 7, \"rate\": 48000}");
+    return 0;
+}
+%% end
+
+%% cell id=analysis lang=python3 deps=native_seed
+import json
+import os
+
+inputs = json.loads(os.environ["NEXUS_INPUTS_JSON"])
+source = inputs["native_seed"]
+print(json.dumps({
+    "frames": source["samples"] * 256,
+    "sample_rate": source["rate"]
+}))
+%% end
+
+%% cell id=summary lang=javascript deps=analysis
+const inputs = JSON.parse(process.env.NEXUS_INPUTS_JSON);
+const analysis = inputs.analysis;
+console.log(JSON.stringify({
+  status: "ready",
+  frames: analysis.frames,
+  sample_rate: analysis.sample_rate
+}));
+%% end
