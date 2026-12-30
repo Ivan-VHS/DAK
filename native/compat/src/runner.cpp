@@ -1,5 +1,6 @@
 #include "duckos/compat/runner.hpp"
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
