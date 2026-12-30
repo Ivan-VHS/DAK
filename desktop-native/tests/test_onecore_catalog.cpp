@@ -127,7 +127,7 @@ int main(int argc, char *argv[])
     catalogues = firstGroup.value(QStringLiteral("catalogues")).toArray();
     QJsonObject duplicateCatalogue = catalogues.at(0).toObject();
     duplicateCatalogue.insert(QStringLiteral("id"), catalogues.at(1).toObject()
-        .toObject().value(QStringLiteral("id")).toString());
+        .value(QStringLiteral("id")).toString());
     catalogues.replace(0, duplicateCatalogue);
     firstGroup.insert(QStringLiteral("catalogues"), catalogues);
     groups.replace(0, firstGroup);
