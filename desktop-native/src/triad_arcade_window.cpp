@@ -516,7 +516,8 @@ void TriadArcadeWindow::drawWorld(QPainter &painter) const
     }
     const std::array<QString, 3> names{
         orbitLabel,
-        QStringLiteral("ROAD  /  %1 KM/H  ·  NITRO %2%").arg(displaySpeed).arg(state_.nitroCharge),
+        QStringLiteral("ROAD  /  %1 KM/H  ·  %2 KM  ·  NITRO %3%")
+            .arg(displaySpeed).arg(state_.distance / 1000).arg(state_.nitroCharge),
         QStringLiteral("CIRCUS  /  GRAVITY %1").arg(state_.gravity < 0 ? QStringLiteral("UP") : QStringLiteral("DOWN"))};
     const std::array<std::uint8_t, 3> masks{
         dak::games::triad::kOrbitMask, dak::games::triad::kRoadMask,
