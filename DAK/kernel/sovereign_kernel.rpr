@@ -377,7 +377,7 @@ export craft contract_probes() {
 
 export craft contracts_valid() {
     make probes := contract_probes()
-    when size(probes) != 25 {
+    when size(probes) != 26 {
         yield false
     }
     each probe in probes {
