@@ -316,7 +316,11 @@ def compile_graph(
         info = inspector(source)
     except Exception as error:
         raise IllidiaFabricError(f"executable inspection failed: {error}") from error
-    if int(info.get("file_size_bytes", source_stat.st_size)) != source_stat.st_size:
+    if not isinstance(info, dict):
+        raise IllidiaFabricError("executable inspector must return a metadata object")
+    if not isinstance(info.get("file_size_bytes", source_stat.st_size), int):
+        raise IllidiaFabricError("executable inspector returned an invalid file size")
+    if info.get("file_size_bytes", source_stat.st_size) != source_stat.st_size:
         raise IllidiaFabricError("executable changed while its IGG metadata was being collected")
     executable_sha256 = _sha256_file(source)
     after_hash = source.stat()
@@ -452,6 +456,8 @@ def inspect_graph(value: str | Path) -> dict[str, Any]:
     try:
         with graph_path.open("rb") as stream:
             with mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as mapped:
+                if len(mapped) < _HEADER.size:
+                    raise IllidiaFabricError("IGG graph changed or became truncated while opening")
                 header = _HEADER.unpack(mapped[:_HEADER.size])
                 (magic, version, node_count, edge_count, node_offset,
                  edge_offset, strings_offset, pact_offset, expected_digest) = header
