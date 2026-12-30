@@ -23,7 +23,7 @@ from tools.compat.dak.compat.bridge import (
     build_launch_plan as build_bridge_launch_plan,
     detect_runtimes as detect_bridge_runtimes,
 )
-from dak.illidia_fabric import (
+from .illidia_fabric import (
     compile_graph as compile_igg,
     inspect_graph as inspect_igg,
 )
