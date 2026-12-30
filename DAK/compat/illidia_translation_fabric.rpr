@@ -17,6 +17,7 @@ import "DAK/compat/game_launch_policy.rpr" as launch
 import "DAK/security/capabilities.rpr" as capabilities
 
 export make ILLIDIA_FABRIC_SCHEMA := "dak.illidia-translation-fabric.v1"
+export make ILLIDIA_TARGET_CONSTRAINT := ["DAK OS", ">=", "2027.1"]
 export make IGG_SCHEMA := "dak.illidia-igg.v1"
 export make PACT_SCHEMA := "dak.illidia-behavioral-pact.v1"
 export make PROVIDER_ABI := "dak.illidia-provider.v1"
@@ -474,7 +475,7 @@ export craft provider_decision(providers, target_format, source_arch, host_arch,
     each provider in providers {
         when provider[0] == forced_provider {
             when provider_eligible(provider, target_format, source_arch, host_arch, required_capabilities) {
-                yield ["selected", provider[0], "forced-and-eligible"]
+                yield ["selected", provider[0], "forced-with-score-warning-required"]
             }
             yield ["deny", "forced-provider-failed-capability-or-maturity-check", provider[0]]
         }
@@ -592,6 +593,9 @@ export craft provider_extension_decision(provider, signature_verified, sandbox_r
     }
     when sandbox_ready != true or provider[9] != true {
         yield ["deny", "provider-sandbox-required"]
+    }
+    when not unique_text_list(granted_capabilities, MAX_CAPABILITIES, 96) {
+        yield ["deny", "invalid-host-capability-grants"]
     }
     when not capabilities["child_is_subset"](granted_capabilities, provider[7]) {
         yield ["deny", "provider-capability-escalation"]
