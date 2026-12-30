@@ -14,7 +14,8 @@ Duck 面向本地原生执行。启动固件、工具链、设备支持和部分
 
 ## BAV — 统一安全产品
 
-BAV（Beelzebub AntiVirus）是 DAK 的统一安全产品，协调终端扫描、防火墙策略、原生安全事件、仓库审计和应用防护策略。终端扫描器仍运行在用户空间；Stage 1 freestanding 内核现在会链接并在启动时初始化受限的 IPv4 防火墙策略核心，原生 C11 事件/风险引擎也会启动，但目前仅提供 advisory 评估。通过 NIC 的实时流量过滤、TCP/IPv6、文件打开/执行拦截、BAV 到内核的认证 IPC 桥以及签名 `.bav` 包激活尚未完成。统一产品不意味着合并权限边界或证据类型。参见 [BAV 发布状态](docs/BAV_UNIFIED_RELEASE.md) 和 [内核集成说明](docs/BAV_KERNEL_INTEGRATION_V1.md)。
+BAV（Beelzebub AntiVirus）是 DAK 的统一安全产品，覆盖终端扫描、防火墙策略、原生安全事件、仓库审计和应用防护。Freestanding 内核链接了 IPv4/IPv6 无状态策略和 E1000 RX/TX 防火墙门控，但在合格 DMA/IOMMU provider 与 RX 轮询 worker 完成前，物理网卡仍保持 fail-closed。启动 VFS 已连接 open/write 检查和有界文件事件日志；DABI64 ELF 执行门控已单独编译，但尚未成为 Stage 1 的活动进程入口。进程级 broker 校验 PID/generation，并在调度器结束进程时撤销授权；BAV/Mora 的认证 IPC 尚未接通。.bav 验证接口在没有真实签名 provider、发布者信任库、解析字段与签名原文一致性验证以及持久 anti-rollback 状态时会 fail-closed。权限边界和证据类型仍保持区分。参见 [BAV 发布状态](docs/BAV_UNIFIED_RELEASE.md) 和 [内核集成说明](docs/BAV_KERNEL_INTEGRATION_V1.md)。
+
 
 ## 3. 🩸 血契规范
 
