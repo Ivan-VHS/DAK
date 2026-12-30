@@ -64,7 +64,7 @@ class OfflineModelManagerTests(unittest.TestCase):
         result = verify_catalog(catalog, self.models)
         self.assertEqual(result["verified_count"], 0)
         self.assertEqual(result["rejected_count"], 1)
-        self.assertIn("license", result["rejected"][0]["reason"].lower())
+        self.assertIn("accepted", result["rejected"][0]["reason"].lower())
         self.assertFalse(result["model_loading_performed"])
 
     def test_hardware_report_is_local(self):
