@@ -740,6 +740,13 @@ _Noreturn void kmain(void)
     native_services_context.pci_driver_count = pci_runtime.driver_registry.count;
     native_services_context.pci_scan_truncated =
         pci_runtime.truncated != 0u ? 1u : 0u;
+    dak_net_firewall *bav_firewall = dak_net_firewall_system_get();
+    if (bav_firewall != NULL &&
+        duck_e1000_runtime_attach_firewall(&pci_runtime.e1000, bav_firewall)) {
+        serial_write("[BAV] e1000 RX/TX firewall gates attached; DMA qualification determines hardware binding\\n");
+    } else {
+        serial_write("[BAV] e1000 firewall attachment failed; network path remains closed\\n");
+    }
     native_services_context.xhci_controller_count = pci_runtime.xhci.count;
     native_services_context.xhci_halted_count = 0u;
     for (size_t xhci_index = 0u; xhci_index < DUCK_XHCI_MAX_CONTROLLERS; ++xhci_index) {
