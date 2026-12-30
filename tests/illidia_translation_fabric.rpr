@@ -28,13 +28,13 @@ assert(potreby["POTREBY_BEHAVIOR_PACT"][3] == false, "Potreby network egress rem
 
 make provider := [
     "test-provider", "1.0", fabric["PROVIDER_ABI"], "integrated",
-    ["pe32+"], ["x86_64"], ["x86_64"], [],
+    ["pe32+"], ["x86_64"], ["x86_64"], ["GPU_RENDER", "AUDIO_OUTPUT"],
     true, true, true
 ]
 make providers := [provider]
 assert(fabric["provider_table_valid"](providers), "provider registry is bounded and unique")
 assert(
-    fabric["provider_decision"](providers, "pe32+", "x86_64", "x86_64", [], "")[0] == "selected",
+    fabric["provider_decision"](providers, "pe32+", "x86_64", "x86_64", ["GPU_RENDER"], "")[0] == "selected",
     "only integrated, available, sandboxed and signed providers are selected"
 )
 make unsigned_provider := [
