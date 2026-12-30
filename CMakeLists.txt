@@ -2010,3 +2010,45 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
     )
 endif()
+
+
+# Raw Limine map contract shared by the freestanding kernel and host regression suite.
+add_library(dak_limine_map_contract STATIC
+    native/kernel/src/limine_map_contract.c
+    native/kernel/src/limine_map_contract.h
+)
+target_include_directories(dak_limine_map_contract PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/src
+)
+set_target_properties(dak_limine_map_contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_limine_map_contract PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_limine_map_contract PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(dak_limine_map_contract_tests
+        native/kernel/tests/test_limine_map_contract.c
+    )
+    target_link_libraries(dak_limine_map_contract_tests PRIVATE dak_limine_map_contract)
+    set_target_properties(dak_limine_map_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_limine_map_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_limine_map_contract_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-limine-map-contract COMMAND dak_limine_map_contract_tests)
+endif()

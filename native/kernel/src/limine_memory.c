@@ -28,7 +28,8 @@ int duckos_memory_init_limine(const struct limine_memmap_response *map,
                               uint64_t hhdm_offset) {
     uint64_t index;
     if (map == NULL || map->entries == NULL || map->entry_count == 0u ||
-        hhdm_offset == 0u) return 0;
+        hhdm_offset == 0u ||
+        duckos_limine_map_validate(map) != DUCKOS_LIMINE_MAP_OK) return 0;
     for (index = 0u; index < DUCKOS_BITMAP_BYTES; ++index) {
         managed_bitmap[index] = 0u;
         free_bitmap[index] = 0u;
