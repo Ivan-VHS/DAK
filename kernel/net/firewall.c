@@ -11,7 +11,21 @@ static int direction_valid(uint8_t direction) {
 static int protocol_valid(uint8_t protocol) {
     return protocol == (uint8_t)DAK_NET_TRANSPORT_TCP ||
            protocol == (uint8_t)DAK_NET_TRANSPORT_UDP ||
-           protocol == (uint8_t)DAK_NET_TRANSPORT_ICMP;
+           protocol == (uint8_t)DAK_NET_TRANSPORT_ICMP ||
+           protocol == (uint8_t)DAK_NET_TRANSPORT_ICMPV6;
+}
+
+static int bytes_all_zero(const uint8_t *bytes, size_t length) {
+    uint8_t combined = 0u;
+    for (size_t index = 0u; index < length; ++index) combined |= bytes[index];
+    return combined == 0u;
+}
+
+static int bytes_equal(const uint8_t *left, const uint8_t *right, size_t length) {
+    uint8_t difference = 0u;
+    for (size_t index = 0u; index < length; ++index)
+        difference |= (uint8_t)(left[index] ^ right[index]);
+    return difference == 0u;
 }
 
 static int rule_valid(const dak_net_firewall_rule_v1 *rule) {
@@ -28,6 +42,15 @@ static int rule_valid(const dak_net_firewall_rule_v1 *rule) {
             first_octet == 0u || first_octet == 127u ||
             (first_octet >= 224u && first_octet <= 255u)) return 0;
     } else if (rule->remote_ipv4 != 0u) {
+        return 0;
+    }
+
+    if ((rule->match_flags & DAK_NET_FIREWALL_MATCH_REMOTE_IPV6) != 0u) {
+        if ((rule->match_flags & DAK_NET_FIREWALL_MATCH_REMOTE_IPV4) != 0u ||
+            bytes_all_zero(rule->remote_ipv6, sizeof(rule->remote_ipv6)) ||
+            rule->remote_ipv6[0] == 0xffu)
+            return 0;
+    } else if (!bytes_all_zero(rule->remote_ipv6, sizeof(rule->remote_ipv6))) {
         return 0;
     }
 
@@ -54,7 +77,9 @@ static int rule_equal(const dak_net_firewall_rule_v1 *left,
            left->destination_port == right->destination_port &&
            left->direction == right->direction &&
            left->match_flags == right->match_flags &&
-           left->protocol == right->protocol;
+           left->protocol == right->protocol &&
+           bytes_equal(left->remote_ipv6, right->remote_ipv6,
+                       sizeof(left->remote_ipv6));
 }
 
 static void increment_saturating(uint64_t *value) {
@@ -97,6 +122,8 @@ dak_net_firewall_status dak_net_firewall_init(
         storage[index].reserved[0] = 0u;
         storage[index].reserved[1] = 0u;
         storage[index].reserved[2] = 0u;
+        for (size_t byte = 0u; byte < sizeof(storage[index].remote_ipv6); ++byte)
+            storage[index].remote_ipv6[byte] = 0u;
     }
     return DAK_NET_FIREWALL_OK;
 }
@@ -146,6 +173,9 @@ dak_net_firewall_status dak_net_firewall_remove(
             firewall->rules[firewall->count].reserved[0] = 0u;
             firewall->rules[firewall->count].reserved[1] = 0u;
             firewall->rules[firewall->count].reserved[2] = 0u;
+            for (size_t byte = 0u;
+                 byte < sizeof(firewall->rules[firewall->count].remote_ipv6); ++byte)
+                firewall->rules[firewall->count].remote_ipv6[byte] = 0u;
             return DAK_NET_FIREWALL_OK;
         }
     }
@@ -176,9 +206,18 @@ dak_net_firewall_decision dak_net_firewall_evaluate(
         if (rule->direction != (uint8_t)DAK_NET_FIREWALL_BOTH &&
             rule->direction != (uint8_t)direction) continue;
         if ((rule->match_flags & DAK_NET_FIREWALL_MATCH_REMOTE_IPV4) != 0u) {
+            if (packet->address_family != 0u && packet->address_family != 4u)
+                continue;
             remote_ipv4 = direction == DAK_NET_FIREWALL_INGRESS ?
                 packet->source_ipv4 : packet->destination_ipv4;
             if (remote_ipv4 != rule->remote_ipv4) continue;
+        }
+        if ((rule->match_flags & DAK_NET_FIREWALL_MATCH_REMOTE_IPV6) != 0u) {
+            const uint8_t *remote_ipv6 = direction == DAK_NET_FIREWALL_INGRESS
+                ? packet->source_ipv6 : packet->destination_ipv6;
+            if (packet->address_family != 6u ||
+                !bytes_equal(remote_ipv6, rule->remote_ipv6,
+                             sizeof(rule->remote_ipv6))) continue;
         }
         if ((rule->match_flags & DAK_NET_FIREWALL_MATCH_PROTOCOL) != 0u &&
             packet->protocol != rule->protocol) continue;
@@ -200,7 +239,7 @@ dak_net_firewall_decision dak_net_firewall_filter_frame(
     size_t *matched_rule_index,
     dak_net_error *parse_error) {
     dak_net_packet packet;
-    dak_net_status parse_status = dak_net_parse_ethernet_ipv4(
+    dak_net_status parse_status = dak_net_parse_ethernet(
         frame, frame_bytes, &packet, parse_error);
     if (parse_status != DAK_NET_OK) {
         if (matched_rule_index != NULL) *matched_rule_index = SIZE_MAX;
