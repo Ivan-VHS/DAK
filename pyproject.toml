@@ -21,7 +21,7 @@ deploy-security = ["cryptography>=41"]
 
 [project.scripts]
 dak-download = "dak.delivery_cli:main"
-duck-system = "dak.system_programs.cli:main"
+dak-moontreach = "dak.moontreach:main"
 dak = "dak.cli:main"
 dak-deploy = "dak.deploy.cli:main"
 # Transitional CLI alias for existing scripts.

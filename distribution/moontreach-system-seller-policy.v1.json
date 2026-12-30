@@ -1,0 +1,294 @@
+{
+  "schema": "dak.moontreach.policy.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "base_branch": "main",
+  "required_checks": [
+    "DAK CI",
+    "DAK Verify (Contracts & QEMU Stage 1)",
+    "DAK Native Static Analysis",
+    "Repository completeness gate",
+    "Workflow Static Analysis"
+  ],
+  "required_reviewers": [
+    "copilot-pull-request-reviewer[bot]"
+  ],
+  "max_parallel_merges": 3,
+  "baseline_tests": [
+    "tests/test_manifest.py"
+  ],
+  "full_suite_tests": [
+    "python -m compileall -q python/dak",
+    "python -m unittest discover -s tests -v",
+    "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release",
+    "cmake --build build --parallel 2",
+    "ctest --test-dir build --output-on-failure",
+    "DAK Verify (Contracts & QEMU Stage 1)"
+  ],
+  "trusted_workflow_identity": "Publish DAK delivery channel",
+  "release_requirements": {
+    "signature_verified": true,
+    "provenance_verified": true,
+    "target_profile_verified": true,
+    "qemu_boot_passed": true,
+    "rollback_test_passed": true
+  },
+  "components": [
+    {
+      "id": "boot",
+      "paths": [
+        "boot/**",
+        "dakboot/**",
+        "rootfs/**",
+        "duckboot/**"
+      ],
+      "criticality": 5,
+      "priority": 10,
+      "depends_on": [],
+      "tests": [
+        "tests/test_installer_safety.c"
+      ],
+      "full_suite": true
+    },
+    {
+      "id": "kernel",
+      "paths": [
+        "kernel/**",
+        "native/kernel/**",
+        "include/dak/kernel/**",
+        "src/*kernel*"
+      ],
+      "criticality": 5,
+      "priority": 10,
+      "depends_on": [
+        "boot",
+        "abi",
+        "memory"
+      ],
+      "tests": [
+        "tests/test_kernel_invariants.c",
+        "tests/test_page_table.c",
+        "tests/test_processor_scheduler.c"
+      ],
+      "full_suite": true
+    },
+    {
+      "id": "abi",
+      "paths": [
+        "include/**",
+        "contracts/**",
+        "schemas/**",
+        "bindings/**"
+      ],
+      "criticality": 5,
+      "priority": 9,
+      "depends_on": [],
+      "tests": [
+        "tests/test_layer_matrix.c",
+        "tests/test_language_matrix_consistency.c"
+      ],
+      "full_suite": true
+    },
+    {
+      "id": "memory",
+      "paths": [
+        "memory/**",
+        "mm/**",
+        "native/memory/**",
+        "src/*memory*"
+      ],
+      "criticality": 5,
+      "priority": 9,
+      "depends_on": [
+        "boot",
+        "abi"
+      ],
+      "tests": [
+        "tests/test_page_table.c",
+        "tests/test_frame_allocator.c",
+        "tests/test_kernel_heap_math.c"
+      ],
+      "full_suite": true
+    },
+    {
+      "id": "security",
+      "paths": [
+        "security/**",
+        "policy/**",
+        "bav/**",
+        "python/dak/security/**"
+      ],
+      "criticality": 5,
+      "priority": 10,
+      "depends_on": [
+        "abi",
+        "runtime"
+      ],
+      "tests": [
+        "tests/test_security.py",
+        "tests/test_security_foundation.c",
+        "tests/test_syscall_policy.c"
+      ],
+      "full_suite": true
+    },
+    {
+      "id": "drivers",
+      "paths": [
+        "drivers/**",
+        "devices/**",
+        "native/drivers/**",
+        "include/dak/drivers/**"
+      ],
+      "criticality": 4,
+      "priority": 8,
+      "depends_on": [
+        "kernel",
+        "abi",
+        "memory"
+      ],
+      "tests": [
+        "tests/test_xhci_ring.c",
+        "tests/test_pci_core.c",
+        "tests/test_hw_resources.c"
+      ],
+      "full_suite": true
+    },
+    {
+      "id": "storage",
+      "paths": [
+        "storage/**",
+        "fs/**",
+        "native/storage/**",
+        "python/dak/storage/**"
+      ],
+      "criticality": 4,
+      "priority": 7,
+      "depends_on": [
+        "kernel",
+        "drivers"
+      ],
+      "tests": [
+        "tests/test_installer_safety.c"
+      ],
+      "full_suite": true
+    },
+    {
+      "id": "network",
+      "paths": [
+        "network/**",
+        "net/**",
+        "native/network/**",
+        "python/dak/network/**"
+      ],
+      "criticality": 4,
+      "priority": 7,
+      "depends_on": [
+        "kernel",
+        "drivers",
+        "abi"
+      ],
+      "tests": [
+        "tests/test_kernel_net_firewall.c"
+      ],
+      "full_suite": false
+    },
+    {
+      "id": "runtime",
+      "paths": [
+        "python/dak/**",
+        "runtime/**",
+        "services/**"
+      ],
+      "criticality": 3,
+      "priority": 6,
+      "depends_on": [
+        "abi"
+      ],
+      "tests": [
+        "tests/test_runtime.py",
+        "tests/test_service_profiles.py"
+      ],
+      "full_suite": false
+    },
+    {
+      "id": "desktop",
+      "paths": [
+        "desktop/**",
+        "desktop-native/**",
+        "mora/**",
+        "apps/**"
+      ],
+      "criticality": 3,
+      "priority": 5,
+      "depends_on": [
+        "runtime",
+        "drivers"
+      ],
+      "tests": [
+        "tests/test_mora.py",
+        "tests/test_graphical_session.py",
+        "tests/test_native_apps.py"
+      ],
+      "full_suite": false
+    },
+    {
+      "id": "toolchain",
+      "paths": [
+        "reaper/**",
+        "python/reaper/**",
+        "tools/reaper/**",
+        "CMakeLists.txt",
+        "pyproject.toml"
+      ],
+      "criticality": 4,
+      "priority": 8,
+      "depends_on": [
+        "abi",
+        "runtime"
+      ],
+      "tests": [
+        "tests/test_reaper_integration.py",
+        "tests/test_reaper_target.py",
+        "tests/toolchain-conformance.test.mjs"
+      ],
+      "full_suite": true
+    },
+    {
+      "id": "delivery",
+      "paths": [
+        "distribution/**",
+        "packaging/**",
+        "dak/**",
+        "python/dak/delivery.py",
+        "systemd/**"
+      ],
+      "criticality": 4,
+      "priority": 9,
+      "depends_on": [
+        "security",
+        "runtime",
+        "storage"
+      ],
+      "tests": [
+        "tests/test_delivery.py",
+        "tests/test_installer_safety.c"
+      ],
+      "full_suite": true
+    },
+    {
+      "id": "ci",
+      "paths": [
+        ".github/workflows/**",
+        ".github/scripts/**",
+        "tools/build*"
+      ],
+      "criticality": 3,
+      "priority": 6,
+      "depends_on": [],
+      "tests": [
+        "bash .github/scripts/validate_automation_contract.sh"
+      ],
+      "full_suite": false
+    }
+  ]
+}
