@@ -66,12 +66,12 @@
     },
     {
       "id": "mora-browser",
-      "name": "Mora Browser",
+      "name": "Glassinecracks",
       "category": "internet",
-      "description": "Native Chromium browser with private tabs and a custom YouTube Tube workspace.",
+      "description": "Native light-editorial Qt browser with HTTP(S) tabs, local bookmarks, HTTPS-first address resolution and user-selected downloads.",
       "execution_surface": "native-process",
       "native_process_launch": "native_allowlisted_user_confirmed",
-      "maturity": "native_host_optional_qt_webengine"
+      "maturity": "native_qt_webengine_prototype"
     },
     {
       "id": "illidia",
