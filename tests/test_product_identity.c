@@ -50,6 +50,6 @@ int main(void)
 {
     CHECK(test_canonical_identity());
     CHECK(test_rejects_legacy_or_malformed_identity());
-    puts("DAK product identity contract: PASS");
+    puts("Duck product identity contract: PASS");
     return 0;
 }
