@@ -1,0 +1,62 @@
+{
+  "schema": "dak.cursor-integration.v1",
+  "theme": "DAK Signal",
+  "version": 2,
+  "default": true,
+  "scope": [
+    "system-session",
+    "native-applications",
+    "mora-web-applications",
+    "mora-embedded-panels"
+  ],
+  "adapters": {
+    "windows": {
+      "mode": "current-user-system-cursor-scheme",
+      "activation": "mora-install-default",
+      "rollback": "mora-uninstall"
+    },
+    "linux": {
+      "mode": "current-user-xcursor-theme",
+      "backends": [
+        "GNOME",
+        "XFCE",
+        "KDE"
+      ],
+      "activation": "mora-install-default",
+      "rollback": "mora-uninstall"
+    },
+    "qt": {
+      "mode": "inherit-host-cursor-theme",
+      "rule": "Do not install a permanent QApplication override cursor. Preserve Qt semantic cursor shapes."
+    },
+    "web": {
+      "stylesheet": "web/cursors.css",
+      "entrypoint": "../../styles.css",
+      "rule": "CSS cursor inheritance with semantic role selectors for every Mora panel."
+    }
+  },
+  "roles": [
+    "default",
+    "help",
+    "working",
+    "busy",
+    "precision",
+    "text",
+    "handwriting",
+    "unavailable",
+    "resize-vertical",
+    "resize-horizontal",
+    "resize-diag-1",
+    "resize-diag-2",
+    "move",
+    "alt-select",
+    "link-select",
+    "special"
+  ],
+  "settings": {
+    "defaultProfile": "dak-signal",
+    "applyAtInstall": true,
+    "allowOptOut": true,
+    "preservePreviousScheme": true
+  }
+}

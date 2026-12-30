@@ -112,3 +112,36 @@ Both installers are user-scoped and do not require administrator/root privileges
 ## Maturity boundary
 
 The Qt host uses native OS-managed windows on Windows and Linux. Some app panels are still catalogue or read-only surfaces; device control, privileged power operations, a system compositor, global taskbar ownership, and kernel integration are not implemented by this host. The DAK capability broker remains a separate future enforcement layer; the present Reaper policy bridge is an application-level authorization boundary, not a kernel capability grant.
+
+
+## DAK Signal — default system cursor integration
+
+Mora packages DAK Signal from `mora/cursors`: 16 semantic roles, multi-size Windows `.cur` assets, animated Working/Busy `.ani` states, Linux Xcursor files, vector masters, web cursor styles and a versioned integration contract.
+
+Build and validate the generated platform assets:
+
+```sh
+python -m pip install -r mora/cursors/requirements-build.txt
+python mora/cursors/tools/build_theme.py --preview
+python mora/cursors/tools/test_theme.py
+```
+
+The Mora installers activate DAK Signal for the current user by default:
+
+Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\\install_windows.ps1
+```
+
+Linux:
+
+```bash
+bash ./install_linux.sh
+```
+
+Use `-NoCursorApply` on Windows or `--no-cursor-apply` on Linux to opt out. Uninstall restores the previous user cursor scheme from the saved snapshot.
+
+**Application coverage:** all built-in Mora panels share `mora/cursors/web/cursors.css` through the desktop's global stylesheet. It maps links, buttons, text inputs, disabled controls, dragging, resize edges, precision selection and busy states to the 16-role family. Native Qt applications and other desktop applications inherit the current user's OS cursor scheme, including standard Qt cursor shapes; DAK does not install a permanent global Qt override that would erase semantic pointer roles.
+
+Linux activation is automatic on supported GNOME, XFCE and KDE sessions. Other environments receive the installed Xcursor theme and may require selecting **DAK-Signal** in their pointer settings. This is a user-session host integration, not a claim that the current Qt Mora companion is a DAK kernel compositor or that it controls every Wayland surface.

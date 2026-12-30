@@ -1692,6 +1692,44 @@ if(DAK_BUILD_NATIVE_MORA)
                 DESTINATION .
                 COMPONENT Runtime
             )
+
+            # DAK Signal is a required Mora runtime asset, not an optional decoration.
+            set(DAK_CURSOR_THEME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/mora/cursors")
+            find_package(Python3 3.10 COMPONENTS Interpreter REQUIRED)
+            execute_process(
+                COMMAND "${Python3_EXECUTABLE}" -c "import cairosvg; from PIL import Image"
+                RESULT_VARIABLE DAK_CURSOR_PYTHON_DEPS
+                OUTPUT_QUIET
+                ERROR_QUIET
+            )
+            if(NOT DAK_CURSOR_PYTHON_DEPS EQUAL 0)
+                message(FATAL_ERROR
+                    "DAK Signal cursor generation requires Pillow and CairoSVG. "
+                    "Install them with: python -m pip install -r mora/cursors/requirements-build.txt"
+                )
+            endif()
+
+            add_custom_target(dak_cursor_theme_assets ALL
+                COMMAND "${Python3_EXECUTABLE}" "${DAK_CURSOR_THEME_ROOT}/tools/build_theme.py" --preview
+                COMMAND "${Python3_EXECUTABLE}" "${DAK_CURSOR_THEME_ROOT}/tools/test_theme.py"
+                WORKING_DIRECTORY "${DAK_CURSOR_THEME_ROOT}"
+                COMMENT "Building and verifying the DAK Signal cursor pack"
+                VERBATIM
+            )
+            add_dependencies(dak_mora_native dak_cursor_theme_assets)
+            if(BUILD_TESTING)
+                add_test(
+                    NAME dak-cursor-theme-assets
+                    COMMAND "${Python3_EXECUTABLE}" "${DAK_CURSOR_THEME_ROOT}/tools/test_theme.py"
+                )
+            endif()
+            install(DIRECTORY "${DAK_CURSOR_THEME_ROOT}/"
+                DESTINATION share/duck/mora/cursors
+                COMPONENT Runtime
+                PATTERN "__pycache__" EXCLUDE
+                PATTERN "*.pyc" EXCLUDE
+            )
+
             if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
                 install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/"
                     DESTINATION share/duck/reaper/reaper

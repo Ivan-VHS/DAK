@@ -69,7 +69,6 @@ The primary Mora desktop surface is a host-native Qt 6 Widgets application. Its 
 The browser implementation remains available as a reference/compatibility preview, not as the native desktop. The Qt host adapter is still distinct from the DAK kernel desktop: Stage 1 does not launch user processes, and a kernel-owned compositor, input service, font stack, accessibility bridge and capability broker remain separate D8 work.
 
 
+## Shared cursor language
 
-## Unified Graphical System v2
-
-The canonical implementation contract is now `design-system/mora/mora-system.v2.json`. The DAK shell palette remains defined in `mora/theme.json`; browser and native renderers consume `design-system/mora/mora-system.css` and `design-system/mora/mora-native.qss`. Older `dak-mora-2027` and `mora-visual-tokens.v1` artifacts are compatibility snapshots, not independent design authorities. All repository applications inherit Mora geometry, typography roles, material depth, focus, accessibility and motion rules while retaining their own product palettes and data-visualization semantics. See `design-system/mora/README.md` for the complete contract.
+DAK Signal is the default pointer language across Mora and the DAK desktop session. The 16-role family is defined in `mora/cursors/integration.v1.json`; SVG masters under `mora/cursors/source/` are the visual source of truth. Mora web surfaces import `mora/cursors/web/cursors.css`, while native applications inherit the current user's operating-system cursor scheme. Controls must keep semantic cursor roles (text, link, help, busy, precision, move and resize) rather than forcing a single pointer shape across the whole application. The Mora installer applies the current-user theme by default and preserves the previous scheme for uninstall rollback.

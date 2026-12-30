@@ -1,69 +1,54 @@
-# DAK Alive — двадцать живых курсоров
+# DAK Signal cursor pack
 
-DAK Alive — системная курсорная тема в языке Mora: глубокий чёрный контур, белый силуэт и точечный жёлтый акцент.
+A 16-role system cursor theme for Mora / DAK, aligned with Signal Modern: graphite black, white and DAK yellow.
 
-## Состав
+1. Default / Указатель
+2. Help / Помощь
+3. Working / Работа в фоне (animated)
+4. Busy / Занят (animated)
+5. Precision / Точный выбор
+6. Text / Текст
+7. Handwriting / Рукопись
+8. Unavailable / Недоступно
+9. Resize vertical / Высота
+10. Resize horizontal / Ширина
+11. Resize diagonal 1
+12. Resize diagonal 2
+13. Move / Перемещение
+14. Alt select / Альтернативный выбор
+15. Link select / Ссылка
+16. Special / Особый
 
-| № | Курсор | Когда используется |
-|---:|---|---|
-| 01 | Стрела | Обычное перемещение указателя |
-| 02 | Ссылка | Наведение на ссылку и интерактивный объект |
-| 03 | Текст | Выделение и ввод текста |
-| 04 | Ожидание | Длительная операция, интерфейс занят |
-| 05 | Загрузка | Ожидание с доступным фоновым взаимодействием |
-| 06 | Прицел | Точное позиционирование |
-| 07 | Перемещение | Перетаскивание окна или объекта |
-| 08 | Захват | Готовность взять объект |
-| 09 | Захвачено | Активное удержание объекта |
-| 10 | Запрещено | Недопустимое действие или drop target |
-| 11 | Копирование | Перетаскивание с копированием |
-| 12 | Справка | Контекстная помощь |
-| 13 | Ширина | Горизонтальный размер |
-| 14 | Высота | Вертикальный размер |
-| 15 | Диагональ ↘ | Размер по оси NW–SE |
-| 16 | Диагональ ↙ | Размер по оси NE–SW |
-| 17 | Колонки | Разделитель колонок |
-| 18 | Строки | Разделитель строк |
-| 19 | Приблизить | Увеличение масштаба |
-| 20 | Отдалить | Уменьшение масштаба |
+Build with Python 3.10+, Pillow and CairoSVG:
 
-Все двадцать состояний имеют четыре кадра, собственную точку активации и отдельный профиль движения.
+    python -m pip install -r requirements-build.txt
+    python tools/build_theme.py --preview
+    python tools/test_theme.py
 
-## Сборка
+Outputs: SVG masters, multi-size Windows CUR files, two animated ANI states, Linux Xcursor aliases and a preview.
 
-На Debian-подобном образе нужны пакеты:
+## Default app integration
 
-~~~sh
-sudo apt install xcursorgen python3-cairosvg
-~~~
+Mora imports `web/cursors.css` into its global desktop stylesheet. Every built-in app panel inherits the same default pointer and receives semantic cursor roles for links, buttons, text inputs, disabled controls, title-bar dragging, resize handles, help and busy states. Native Qt and other desktop applications inherit the host OS cursor scheme; the integration deliberately does not set a permanent QApplication override cursor.
 
-Проверить исходники:
+The Mora installers activate DAK Signal for the current user by default, so supported host desktop sessions share it with native applications. Linux applies it automatically on GNOME, XFCE and KDE; other desktop environments may require selecting DAK-Signal manually. Use `-NoCursorApply` on the Windows Mora installer or `--no-cursor-apply` on Linux to install Mora without changing the host pointer scheme.
 
-~~~sh
-python3 tools/build_mora_cursor_theme.py --check
-~~~
+Linux:
+    bash install-linux.sh
+    bash install-linux.sh --no-apply
+    bash install-linux.sh --uninstall
 
-Собрать системную тему:
+Windows PowerShell:
+    .\\install-windows.ps1
+    .\\install-windows.ps1 -NoApply
+    .\\install-windows.ps1 -Uninstall
 
-~~~sh
-python3 tools/build_mora_cursor_theme.py \
-  --source mora/cursors \
-  --output /usr/share/icons/DAK-Alive
-~~~
+The first command installs and activates the theme for the current user. A rollback snapshot is saved automatically; uninstall restores the previous pointer scheme when that snapshot is available. No administrator rights or system-file replacement are required.
 
-При сборке live-образа генератор вызывается установочным hook автоматически. Сессия Mora экспортирует XCURSOR_THEME=DAK-Alive и XCURSOR_SIZE=32 до запуска оконного менеджера и приложений.
+Mora is currently a host-native Qt desktop companion, not a DAK kernel compositor. The theme is applied through supported host cursor settings and does not claim universal control over every Wayland surface.
 
-## Исходники и воспроизводимость
+## Visual concept — DAK Signal v2
 
-- cursors.svg — оригинальные векторные формы всех двадцати состояний.
-- manifest.json — русские названия, описания, алиасы X11, hotspot и профиль анимации.
-- preview.html — галерея с живым предпросмотром.
-- tools/build_mora_cursor_theme.py — детерминированная генерация PNG-кадров и файлов Xcursor.
+![DAK Signal v2 — 16-role cursor system concept](concept/DAK-Signal-v2-concept.svg)
 
-Анимация — это настоящие Xcursor frames, а не веб-эффект. Для каждого кадра в Xcursor config указываются одинаковые hotspot и задержка. Ресурс генерируется при сборке образа; исходники остаются редактируемыми.
-
-## Граница поддержки
-
-Интеграция относится к текущей host-backed X11-сессии Mora. Приложения X11, использующие стандартный Xcursor, получают выбранную тему автоматически. Это не является доказательством нативного курсорного пути в ядре и не включает ещё не квалифицированную Wayland-сессию. Приложения, рисующие собственный курсор, могут игнорировать системную тему.
-
-При включённом системном prefers-reduced-motion галерея отключает CSS-анимацию; для системной темы в дальнейшем можно добавить отдельный неподвижный профиль.
+The vector poster is the design reference for the Mora cursor settings surface and the full 16-role family. It is included in the installed Mora cursor asset directory as a visual specification; the live cursor binaries remain generated from the SVG role masters under `source/`.
