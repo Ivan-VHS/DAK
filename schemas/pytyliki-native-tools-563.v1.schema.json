@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/Pytyliki/blob/main/system_tools/catalog/system_programs.v1.schema.json",
+  "title": "Pytyliki Duck System Programs v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "suite",
+    "target_os",
+    "owner",
+    "language_track",
+    "catalogue_size",
+    "catalogue_status",
+    "default_execution_policy",
+    "security_policy",
+    "domains",
+    "programs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "pytyliki.duck-system-programs.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "suite": {
+      "type": "string"
+    },
+    "target_os": {
+      "const": "Duck"
+    },
+    "owner": {
+      "const": "Ivan-VHS/Pytyliki"
+    },
+    "language_track": {
+      "type": "object",
+      "required": [
+        "language",
+        "bootstrap_implementation",
+        "status"
+      ],
+      "properties": {
+        "language": {
+          "const": "pytyliki"
+        },
+        "bootstrap_implementation": {
+          "const": "C11"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "catalogue_size": {
+      "const": 563
+    },
+    "catalogue_status": {
+      "type": "string"
+    },
+    "default_execution_policy": {
+      "const": "read_only"
+    },
+    "security_policy": {
+      "type": "object",
+      "required": [
+        "default_permission",
+        "unknown_program",
+        "network_access",
+        "privileged_operations",
+        "file_access",
+        "hardware_access",
+        "kernel_execution"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "default_permission": {
+          "type": "string"
+        },
+        "unknown_program": {
+          "type": "string"
+        },
+        "network_access": {
+          "type": "string"
+        },
+        "privileged_operations": {
+          "type": "string"
+        },
+        "file_access": {
+          "type": "string"
+        },
+        "hardware_access": {
+          "type": "string"
+        },
+        "kernel_execution": {
+          "type": "string"
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "programs": {
+      "type": "array",
+      "minItems": 563,
+      "maxItems": 563,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "domain",
+          "summary",
+          "owner",
+          "execution_layer",
+          "default_effect",
+          "permission",
+          "maturity_status",
+          "implementation",
+          "capabilities"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^PYT-SYS-[0-9]{4}$"
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "owner": {
+            "const": "pytyliki"
+          },
+          "execution_layer": {
+            "const": "userland-tool"
+          },
+          "default_effect": {
+            "const": "read_only"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "maturity_status": {
+            "enum": [
+              "implemented",
+              "specified"
+            ]
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
