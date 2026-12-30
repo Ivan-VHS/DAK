@@ -4,6 +4,7 @@
 #include "blackline_desktop_profiles.h"
 
 #include <QAbstractButton>
+#include <QAbstractItemView>
 #include <QApplication>
 #include <QFont>
 #include <QCheckBox>
@@ -106,7 +107,7 @@ QWidget *BlacklineShellWindow::buildSettingsPage()
         if (ok) font.setPointSize(qBound(8, (10 * percent + 50) / 100, 24));
         setFont(font);
         applyProfile(activeProfileId_, false);
-        postNotification(QStringLiteral("Настройки оболочки сохранены локально."));
+        postNotification(QStringLiteral("Настройки оболочки сохранены локально."), QStringLiteral("Settings"), dak::notifications::Severity::Success);
         status_->setText(QStringLiteral("SETTINGS SAVED · LOCAL PROFILE"));
     });
     optionsLayout->addWidget(save);
@@ -190,7 +191,7 @@ QWidget *BlacklineShellWindow::buildWorkspacesPage()
             settings.sync();
             applyProfile(profile);
             workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
-            postNotification(QStringLiteral("Активирован профиль рабочего пространства %1.").arg(id));
+            postNotification(QStringLiteral("Активирован профиль рабочего пространства %1.").arg(id), QStringLiteral("Workspaces"), dak::notifications::Severity::Success);
         });
         grid->addWidget(card, index / 2, index % 2);
         ++index;
@@ -204,21 +205,83 @@ QWidget *BlacklineShellWindow::buildNotificationsPage()
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(8, 8, 8, 8);
-    layout->addWidget(makeEyebrow(QStringLiteral("09 // LOCAL EVENT JOURNAL"), page));
-    layout->addWidget(makeHeading(QStringLiteral("УВЕДОМЛЕНИЯ / HISTORY"), page));
-    auto *panel = makePanel(QStringLiteral("DAK SHELL EVENTS"), page);
+    layout->addWidget(makeEyebrow(QStringLiteral("09 // ATTENTION & NOTIFICATIONS"), page));
+    layout->addWidget(makeHeading(QStringLiteral("ЦЕНТР УВЕДОМЛЕНИЙ / ATTENTION CENTER"), page));
+
+    auto *panel = makePanel(QStringLiteral("MORA ACTIVITY INBOX"), page);
     auto *panelLayout = qobject_cast<QVBoxLayout *>(panel->layout());
+    auto *scope = new QLabel(
+        QStringLiteral("Локальные события нативной оболочки Mora. Системные события ядра и служб появятся после подключения соответствующих провайдеров."),
+        panel);
+    scope->setWordWrap(true);
+    scope->setObjectName(QStringLiteral("mutedText"));
+    panelLayout->addWidget(scope);
+
+    auto *toolbar = new QHBoxLayout;
+    notificationFilter_ = new QComboBox(panel);
+    notificationFilter_->addItem(QStringLiteral("Все события"), static_cast<int>(dak::notifications::Filter::All));
+    notificationFilter_->addItem(QStringLiteral("Непрочитанные"), static_cast<int>(dak::notifications::Filter::Unread));
+    notificationFilter_->addItem(QStringLiteral("Важные"), static_cast<int>(dak::notifications::Filter::Important));
+    toolbar->addWidget(notificationFilter_, 1);
+
+    auto *markAll = makeAction(QStringLiteral("ОТМЕТИТЬ ВСЁ ПРОЧИТАННЫМ"), panel);
+    toolbar->addWidget(markAll);
+    auto *clear = makeAction(QStringLiteral("ОЧИСТИТЬ ИСТОРИЮ"), panel);
+    toolbar->addWidget(clear);
+    panelLayout->addLayout(toolbar);
+
+    focusMode_ = new QCheckBox(
+        QStringLiteral("Фокус / Не беспокоить — скрывать всплывающие уведомления"),
+        panel);
+    panelLayout->addWidget(focusMode_);
+
     notificationList_ = new QListWidget(panel);
     notificationList_->setObjectName(QStringLiteral("notificationList"));
-    auto *clear = makeAction(QStringLiteral("ОЧИСТИТЬ ИСТОРИЮ"), panel);
-    connect(clear, &QPushButton::clicked, this, [this] {
-        QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
-        settings.remove(QStringLiteral("notifications/history"));
-        refreshNotifications();
-        status_->setText(QStringLiteral("NOTIFICATION HISTORY CLEARED"));
-    });
+    notificationList_->setSelectionMode(QAbstractItemView::SingleSelection);
+    notificationList_->setAlternatingRowColors(true);
     panelLayout->addWidget(notificationList_, 1);
-    panelLayout->addWidget(clear, 0, Qt::AlignRight);
+
+    connect(notificationFilter_, &QComboBox::currentIndexChanged, this, [this](int) {
+        refreshNotifications();
+    });
+    connect(focusMode_, &QCheckBox::toggled, this, [this](bool enabled) {
+        focusModeActive_ = enabled;
+        QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+        settings.setValue(QStringLiteral("notifications/focus_mode"), enabled);
+        settings.sync();
+        if (status_ != nullptr) {
+            status_->setText(enabled
+                ? QStringLiteral("FOCUS MODE · TRAY ALERTS MUTED")
+                : QStringLiteral("FOCUS MODE · OFF"));
+        }
+    });
+    connect(markAll, &QPushButton::clicked, this, [this] {
+        notificationModel_.markAllRead();
+        persistNotifications();
+        refreshNotifications();
+    });
+    connect(clear, &QPushButton::clicked, this, [this] {
+        const auto answer = QMessageBox::question(
+            this,
+            QStringLiteral("Mora Attention Center"),
+            QStringLiteral("Удалить локальную историю уведомлений? Это действие нельзя отменить."),
+            QMessageBox::Yes | QMessageBox::Cancel,
+            QMessageBox::Cancel);
+        if (answer != QMessageBox::Yes) return;
+        notificationModel_.clear();
+        persistNotifications();
+        refreshNotifications();
+        if (status_ != nullptr) status_->setText(QStringLiteral("NOTIFICATION HISTORY CLEARED"));
+    });
+    connect(notificationList_, &QListWidget::itemClicked, this, [this](QListWidgetItem *item) {
+        if (item == nullptr) return;
+        const QString id = item->data(Qt::UserRole).toString();
+        if (notificationModel_.markRead(id)) {
+            persistNotifications();
+            refreshNotifications();
+        }
+    });
+
     layout->addWidget(panel, 1);
     return page;
 }

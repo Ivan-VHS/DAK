@@ -39,6 +39,7 @@
 #include <QStringList>
 #include <QSysInfo>
 #include <QThread>
+#include <QSystemTrayIcon>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -67,6 +68,18 @@ BlacklineShellWindow::BlacklineShellWindow(
     setMinimumSize(960, 640);
     setWindowFlag(Qt::Window, true);
     buildUi();
+
+    if (QSystemTrayIcon::isSystemTrayAvailable()) {
+        trayIcon_ = new QSystemTrayIcon(QApplication::style()->standardIcon(QStyle::SP_ComputerIcon), this);
+        trayIcon_->setToolTip(QStringLiteral("DAK · Mora Attention Center"));
+        trayIcon_->setVisible(true);
+        connect(trayIcon_, &QSystemTrayIcon::activated, this,
+            [this](QSystemTrayIcon::ActivationReason reason) {
+                if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick) {
+                    navigateTo(8);
+                }
+            });
+    }
 
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
     activeWorkspace_ = settings.value(QStringLiteral("workspace/active"), QStringLiteral("DAK")).toString();
@@ -172,6 +185,11 @@ void BlacklineShellWindow::buildUi()
         profileSelector_->addItem(QString::fromUtf8(profile->name), QString::fromUtf8(profile->id));
     }
     topbarLayout->addWidget(profileSelector_);
+    notificationButton_ = makeAction(QStringLiteral("◉ 0"), topbar);
+    notificationButton_->setMinimumWidth(104);
+    notificationButton_->setToolTip(QStringLiteral("Открыть центр уведомлений"));
+    connect(notificationButton_, &QPushButton::clicked, this, [this] { navigateTo(8); });
+    topbarLayout->addWidget(notificationButton_);
     clock_ = new QLabel(topbar);
     clock_->setObjectName(QStringLiteral("clockLabel"));
     clock_->setMinimumWidth(250);
@@ -591,7 +609,7 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
         QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
         settings.setValue(QStringLiteral("appearance/profile"), activeProfileId_);
         settings.sync();
-        postNotification(QStringLiteral("Активирован дизайн-профиль %1.").arg(QString::fromUtf8(profile->name)));
+        postNotification(QStringLiteral("Активирован дизайн-профиль %1.").arg(QString::fromUtf8(profile->name)), QStringLiteral("Appearance"), dak::notifications::Severity::Success);
     }
     if (applicationCategory_ != nullptr) {
         const QString category = profile->layout == DAK_BLACKLINE_LAYOUT_STUDIO

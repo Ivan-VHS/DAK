@@ -3,6 +3,8 @@
 #include "native_apps.hpp"
 
 #include <QDateTime>
+#include <QCheckBox>
+#include <QComboBox>
 #include <QDialog>
 #include <QLabel>
 #include <QListWidget>
@@ -11,6 +13,10 @@
 #include <QProcess>
 #include <QPushButton>
 #include <QSettings>
+#include <QSignalBlocker>
+#include <QSystemTrayIcon>
+#include <QFont>
+#include <QUuid>
 #include <QStorageInfo>
 #include <QSysInfo>
 #include <QThread>
@@ -18,6 +24,7 @@
 #include <QVBoxLayout>
 #include <QScreen>
 #include <QGuiApplication>
+#include <QListWidgetItem>
 
 using namespace blackline_ui;
 
@@ -75,43 +82,163 @@ QString BlacklineShellWindow::storageStatusText() const
 void BlacklineShellWindow::refreshNotifications()
 {
     if (notificationList_ == nullptr) return;
+
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
-    const QStringList history = settings.value(QStringLiteral("notifications/history")).toStringList();
+    const QString snapshot = settings.value(QStringLiteral("notifications/records_v1")).toString();
+
+    if (!snapshot.isEmpty()) {
+        if (!notificationModel_.load(snapshot.toUtf8())) {
+            settings.setValue(QStringLiteral("notifications/invalid_backup"), snapshot.left(32768));
+            notificationModel_.clear();
+            settings.setValue(
+                QStringLiteral("notifications/records_v1"),
+                QString::fromUtf8(notificationModel_.save()));
+            settings.sync();
+        }
+    } else {
+        const QStringList legacy = settings.value(QStringLiteral("notifications/history")).toStringList();
+        if (!legacy.isEmpty()) {
+            notificationModel_.loadLegacy(legacy);
+            settings.setValue(
+                QStringLiteral("notifications/records_v1"),
+                QString::fromUtf8(notificationModel_.save()));
+            settings.remove(QStringLiteral("notifications/history"));
+            settings.sync();
+        }
+    }
+
+    focusModeActive_ = settings.value(QStringLiteral("notifications/focus_mode"), false).toBool();
+    if (focusMode_ != nullptr && focusMode_->isChecked() != focusModeActive_) {
+        const QSignalBlocker blocker(focusMode_);
+        focusMode_->setChecked(focusModeActive_);
+    }
+
     notificationList_->clear();
-    for (const QString &entry : history) notificationList_->addItem(entry);
-    if (history.isEmpty()) notificationList_->addItem(QStringLiteral("Нет локальных событий."));
+    dak::notifications::Filter filter = dak::notifications::Filter::All;
+    if (notificationFilter_ != nullptr) {
+        const int value = notificationFilter_->currentData().toInt();
+        if (value == static_cast<int>(dak::notifications::Filter::Unread)) {
+            filter = dak::notifications::Filter::Unread;
+        } else if (value == static_cast<int>(dak::notifications::Filter::Important)) {
+            filter = dak::notifications::Filter::Important;
+        }
+    }
+
+    const QVector<dak::notifications::Entry> entries = notificationModel_.visible(filter);
+    for (const dak::notifications::Entry &entry : entries) {
+        const QString timestamp = entry.createdAtUtc.toLocalTime().toString(QStringLiteral("dd.MM · HH:mm"));
+        const QString state = entry.read ? QStringLiteral("ПРОЧИТАНО") : QStringLiteral("НОВОЕ");
+        QString label = QStringLiteral("%1  ·  %2\n%3  /  %4  ·  %5")
+            .arg(timestamp,
+                 dak::notifications::Model::severityLabel(entry.severity),
+                 entry.source,
+                 entry.title,
+                 state);
+        if (entry.severity == dak::notifications::Severity::Error) {
+            label.prepend(QStringLiteral("●  "));
+        } else if (entry.severity == dak::notifications::Severity::Warning) {
+            label.prepend(QStringLiteral("▲  "));
+        } else {
+            label.prepend(QStringLiteral("○  "));
+        }
+
+        auto *item = new QListWidgetItem(label, notificationList_);
+        item->setData(Qt::UserRole, entry.id);
+        item->setToolTip(entry.body);
+        QFont font = item->font();
+        font.setBold(!entry.read);
+        item->setFont(font);
+    }
+
+    if (entries.isEmpty()) {
+        auto *empty = new QListWidgetItem(
+            filter == dak::notifications::Filter::Unread
+                ? QStringLiteral("Непрочитанных событий нет.")
+                : filter == dak::notifications::Filter::Important
+                    ? QStringLiteral("Важных событий нет.")
+                    : QStringLiteral("Локальная история пока пуста."),
+            notificationList_);
+        empty->setFlags(Qt::NoItemFlags);
+    }
+
+    if (notificationButton_ != nullptr) {
+        const int unread = notificationModel_.unreadCount();
+        notificationButton_->setText(QStringLiteral("◉  %1").arg(unread));
+        notificationButton_->setToolTip(
+            unread > 0
+                ? QStringLiteral("%1 непрочитанных событий · открыть Attention Center").arg(unread)
+                : QStringLiteral("Все события прочитаны · открыть Attention Center"));
+    }
 }
 
-void BlacklineShellWindow::postNotification(const QString &message)
+void BlacklineShellWindow::persistNotifications()
+{
+    QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
+    settings.setValue(
+        QStringLiteral("notifications/records_v1"),
+        QString::fromUtf8(notificationModel_.save()));
+    settings.sync();
+}
+
+void BlacklineShellWindow::postNotification(
+    const QString &message,
+    const QString &source,
+    dak::notifications::Severity severity)
 {
     const QString clean = message.trimmed().left(240);
     if (clean.isEmpty()) return;
-    QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
-    QStringList history = settings.value(QStringLiteral("notifications/history")).toStringList();
-    history.prepend(QDateTime::currentDateTime().toString(QStringLiteral("dd.MM.yyyy HH:mm:ss"))
-        + QStringLiteral(" · ") + clean);
-    while (history.size() > 100) history.removeLast();
-    settings.setValue(QStringLiteral("notifications/history"), history);
-    settings.sync();
+
+    const QString origin = source.trimmed().isEmpty()
+        ? QStringLiteral("Mora Shell")
+        : source.trimmed().left(64);
+
+    dak::notifications::Entry entry;
+    entry.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    entry.title = origin.left(80);
+    entry.body = clean;
+    entry.source = origin;
+    entry.severity = severity;
+    entry.createdAtUtc = QDateTime::currentDateTimeUtc();
+    entry.read = false;
+
+    if (!notificationModel_.post(entry)) return;
+    persistNotifications();
     refreshNotifications();
+
+    if (!focusModeActive_
+        && trayIcon_ != nullptr
+        && trayIcon_->isVisible()
+        && QSystemTrayIcon::supportsMessages()) {
+        QSystemTrayIcon::MessageIcon icon = QSystemTrayIcon::Information;
+        if (severity == dak::notifications::Severity::Warning) {
+            icon = QSystemTrayIcon::Warning;
+        } else if (severity == dak::notifications::Severity::Error) {
+            icon = QSystemTrayIcon::Critical;
+        }
+        trayIcon_->showMessage(entry.title, entry.body, icon, 4500);
+    }
 }
 
 void BlacklineShellWindow::openApplication(const QString &id)
 {
     const ApplicationInfo *app = catalog_.find(id);
     if (app == nullptr) {
+        postNotification(QStringLiteral("Приложение отсутствует в текущем каталоге."),
+                         QStringLiteral("Application Launcher"), dak::notifications::Severity::Warning);
         QMessageBox::warning(this, QStringLiteral("DAK"), QStringLiteral("Приложение отсутствует в текущем каталоге."));
         return;
     }
     if (!app->nativeAction.isEmpty()) {
         NativeApps::open(app->nativeAction, app->id, app->name, catalog_.rootPath(), this);
-        postNotification(QStringLiteral("Открыто приложение: %1").arg(app->name));
+        postNotification(QStringLiteral("Открыто приложение: %1").arg(app->name), app->name, dak::notifications::Severity::Success);
         return;
     }
     if (app->launchable) {
         launchProcess(*app);
         return;
     }
+    postNotification(QStringLiteral("Нативная реализация приложения пока не подключена."),
+                     app->name, dak::notifications::Severity::Warning);
     QMessageBox::information(this, app->name,
         QStringLiteral("%1\n\nНативная реализация пока не подключена. Запуск браузерного прототипа не подменяет нативное приложение.")
             .arg(app->description));
@@ -122,10 +249,14 @@ void BlacklineShellWindow::launchProcess(const ApplicationInfo &app)
     QString error;
     QProcess *process = launcher_.start(app, &error);
     if (process == nullptr) {
+        postNotification(error.trimmed().isEmpty()
+                ? QStringLiteral("Не удалось запустить приложение.")
+                : error,
+            app.name, dak::notifications::Severity::Error);
         QMessageBox::warning(this, QStringLiteral("DAK · %1").arg(app.name), error);
         return;
     }
-    postNotification(QStringLiteral("Запущен процесс: %1").arg(app.name));
+    postNotification(QStringLiteral("Запущен процесс: %1").arg(app.name), app.name, dak::notifications::Severity::Success);
     auto *dialog = new QDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle(QStringLiteral("%1 · Process output").arg(app.name));
