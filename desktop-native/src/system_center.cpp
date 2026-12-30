@@ -306,6 +306,22 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
                        QStringLiteral("Открыть Pytyliki Workbench"), flowPage);
     addWorkbenchButton(flowLayout, QStringLiteral("oplague-workbench"),
                        QStringLiteral("Открыть OPlague Workbench"), flowPage);
+    addWorkbenchButton(flowLayout, QStringLiteral("kaskad-k3-workbench"),
+                       QStringLiteral("Открыть Kaskad K3 Workbench"), flowPage);
+    addWorkbenchButton(flowLayout, QStringLiteral("kaskad-research-workbench"),
+                       QStringLiteral("Kaskad Research · статус подключения"), flowPage);
+    addWorkbenchButton(flowLayout, QStringLiteral("sam-workbench"),
+                       QStringLiteral("SAM Gatehouse · статус подключения"), flowPage);
+    addWorkbenchButton(flowLayout, QStringLiteral("potreby-workbench"),
+                       QStringLiteral("Открыть Potreby Fighting Game"), flowPage);
+    addWorkbenchButton(flowLayout, QStringLiteral("dind-workbench"),
+                       QStringLiteral("DIND Studio · статус подключения"), flowPage);
+    addWorkbenchButton(flowLayout, QStringLiteral("kungen-workbench"),
+                       QStringLiteral("Kungen Handbook · статус подключения"), flowPage);
+    addWorkbenchButton(flowLayout, QStringLiteral("noi-workbench"),
+                       QStringLiteral("Открыть Noi Workbench"), flowPage);
+    addWorkbenchButton(flowLayout, QStringLiteral("builder-upt-workbench"),
+                       QStringLiteral("Открыть Builder-UPT"), flowPage);
     flowLayout->addStretch(1);
     tabs->addTab(flowPage, QStringLiteral("Flow / Reaper"));
 
