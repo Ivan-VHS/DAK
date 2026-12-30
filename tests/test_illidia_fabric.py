@@ -141,6 +141,17 @@ class IllidiaFabricTests(unittest.TestCase):
                 inspector=self.fake_inspector,
             )
 
+    def test_refuses_to_overwrite_the_source_executable(self) -> None:
+        with patch.object(fabric, "_digest", side_effect=self.deterministic_digest):
+            with self.assertRaisesRegex(fabric.IllidiaFabricError, "must not overwrite"):
+                fabric.compile_graph(
+                    self.executable,
+                    self.executable,
+                    pact_path=self.pact,
+                    inspector=self.fake_inspector,
+                )
+        self.assertEqual(self.executable.read_bytes(), b"ELF-placeholder-for-header-stub")
+
     def test_rejects_empty_or_non_utf8_pact(self) -> None:
         self.pact.write_bytes(b"\xff\xfe")
         with self.assertRaisesRegex(fabric.IllidiaFabricError, "UTF-8"):
