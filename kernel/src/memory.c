@@ -273,7 +273,7 @@ static int split_large_page(uint64_t *directory_entry) {
     flags &= ~(PAGE_LARGE | PAGE_USER);
     for (uint64_t i = 0u; i < 512u; ++i)
         table[i] = (base + i * DUCKOS_PAGE_SIZE) | flags;
-    *directory_entry = ((uint64_t)(uintptr_t)table & PAGE_ADDRESS_MASK) |
+    *directory_entry = (virtual_to_physical(table) & PAGE_ADDRESS_MASK) |
                        PAGE_PRESENT | PAGE_WRITE |
                        ((old & PAGE_USER) != 0u ? PAGE_USER : 0u);
     return 1;
@@ -310,6 +310,7 @@ int duckos_vm_map_page(uint64_t virtual_address, uint64_t physical_address,
     uint16_t pt_index = (uint16_t)((virtual_address >> 12u) & 0x1ffu);
 
     uint64_t *root = (uint64_t *)physical_to_virtual(duckos_read_cr3() & PAGE_ADDRESS_MASK);
+    if (root == NULL) return 0;
     uint64_t *pdpt = next_level(root, pml4_index, user, 0);
     if (pdpt == NULL) return 0;
     uint64_t *pd = next_level(pdpt, pdpt_index, user, 0);
@@ -333,8 +334,8 @@ int duckos_vm_unmap_page(uint64_t virtual_address) {
     uint16_t pdpt_index = (uint16_t)((virtual_address >> 30u) & 0x1ffu);
     uint16_t pd_index = (uint16_t)((virtual_address >> 21u) & 0x1ffu);
     uint16_t pt_index = (uint16_t)((virtual_address >> 12u) & 0x1ffu);
-    uint64_t *root = (uint64_t *)(uintptr_t)(duckos_read_cr3() & PAGE_ADDRESS_MASK);
-    if ((root[pml4_index] & PAGE_PRESENT) == 0u) return 0;
+    uint64_t *root = (uint64_t *)physical_to_virtual(duckos_read_cr3() & PAGE_ADDRESS_MASK);
+    if (root == NULL || (root[pml4_index] & PAGE_PRESENT) == 0u) return 0;
     uint64_t *pdpt = (uint64_t *)physical_to_virtual(root[pml4_index] & PAGE_ADDRESS_MASK);
     if ((pdpt[pdpt_index] & PAGE_PRESENT) == 0u) return 0;
     uint64_t *pd = (uint64_t *)physical_to_virtual(pdpt[pdpt_index] & PAGE_ADDRESS_MASK);
@@ -348,32 +349,28 @@ int duckos_vm_unmap_page(uint64_t virtual_address) {
     return 1;
 }
 
-int duckos_vm_create_address_space(uint64_t *root_physical) {
+int duckos_vm_create_address_space(uint64_t *root_physical)
+{
+    uint64_t *current_root;
+    uint64_t *root;
     if (root_physical == NULL) return 0;
-    uint64_t *root = allocate_table();
-    uint64_t *pdpt = allocate_table();
-    uint64_t *directory = allocate_table();
-    if (root == NULL || pdpt == NULL || directory == NULL) {
-        if (root != NULL) duckos_free_page(root);
-        if (pdpt != NULL) duckos_free_page(pdpt);
-        if (directory != NULL) duckos_free_page(directory);
-        return 0;
-    }
-    (void)pdpt;
-    (void)directory;
-    uint64_t *current_root = (uint64_t *)physical_to_virtual(
+
+    current_root = (uint64_t *)physical_to_virtual(
         duckos_read_cr3() & PAGE_ADDRESS_MASK);
-    if (current_root == NULL) {
-        duckos_free_page(root);
-        duckos_free_page(pdpt);
-        duckos_free_page(directory);
-        return 0;
-    }
+    if (current_root == NULL) return 0;
+
+    root = allocate_table();
+    if (root == NULL) return 0;
+
+    /* Preserve kernel and HHDM mappings; leave lower-half user mappings empty. */
     for (uint32_t index = 256u; index < 512u; ++index)
         root[index] = current_root[index];
+
     *root_physical = virtual_to_physical(root);
-    duckos_free_page(pdpt);
-    duckos_free_page(directory);
+    if (*root_physical == UINT64_MAX) {
+        duckos_free_page(root);
+        return 0;
+    }
     return 1;
 }
 
