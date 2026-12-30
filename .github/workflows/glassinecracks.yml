@@ -1,0 +1,84 @@
+name: Glassinecracks native browser
+
+on:
+  push:
+    branches: [main, "feat/**"]
+    paths:
+      - "desktop-native/src/dak_browser.cpp"
+      - "desktop-native/src/glassine_privacy_interceptor.*"
+      - "desktop-native/CMakeLists.txt"
+      - "desktop-native/GLASSINECRACKS_CONCEPTS_V1.md"
+      - "desktop-native/README.md"
+      - "mora/apps.json"
+      - ".github/workflows/glassinecracks.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop-native/src/dak_browser.cpp"
+      - "desktop-native/src/glassine_privacy_interceptor.*"
+      - "desktop-native/CMakeLists.txt"
+      - "desktop-native/GLASSINECRACKS_CONCEPTS_V1.md"
+      - "desktop-native/README.md"
+      - "mora/apps.json"
+      - ".github/workflows/glassinecracks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: glassinecracks-\${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-webengine:
+    name: Linux Qt WebEngine build and startup smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout DAK
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Qt 6 WebEngine development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            ninja-build \
+            qt6-base-dev \
+            qt6-declarative-dev \
+            qt6-webengine-dev \
+            qt6-webengine-dev-tools
+
+      - name: Configure Glassinecracks and native desktop dependencies
+        run: |
+          cmake -S desktop-native -B build/glassinecracks -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON \
+            -DDAK_BUILD_BROWSER=ON
+
+      - name: Build the actual Qt WebEngine browser target
+        run: cmake --build build/glassinecracks --target dak-browser --parallel 2
+
+      - name: Run the Glassinecracks startup smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QTWEBENGINE_DISABLE_SANDBOX: "1"
+        run: ctest --test-dir build/glassinecracks -R native-glassinecracks-startup --output-on-failure
+
+      - name: Verify the DAK Mora browser registry entry
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          apps = json.loads(Path("mora/apps.json").read_text(encoding="utf-8"))
+          entries = [item for item in apps["built_in_apps"] if item["id"] == "mora-browser"]
+          assert len(entries) == 1, "Mora must expose exactly one browser entry"
+          assert entries[0]["name"] == "Glassinecracks"
+          assert entries[0]["execution_surface"] == "native-process"
+          print("Glassinecracks Mora registry contract: OK")
+          PY
