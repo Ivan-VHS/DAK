@@ -1,55 +1,98 @@
-# Duck OS (DAK)
+# Duck
 
-<p align="center"><strong>Duck OS — a native x86_64 operating-system project with one kernel, one ABI, one service model and the Mora desktop.</strong></p>
-<p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
+<p align="center"><strong>DUCK OS / MORA DESKTOP / NATIVE PLATFORM</strong></p>
+<p align="center">[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)</p>
+<p align="center"><sub>SOVEREIGN EDITION 2027</sub></p>
 
-![Duck — project visual preview](docs/uiux/hero.svg)
-## Repository map
+## 1. 🜏 ONTOLOGICAL CONTRACT
 
-> **Design convergence:** [IVHS Visual Convergence 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PORTFOLIO_DESIGN_CONVERGENCE_2027.md) · [Product naming](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PRODUCT_NAMING_STANDARD.md)
+Duck is the operating-system project in the DAK repository: a native platform whose kernel, system ABI, user-space services, and Mora desktop shell are deliberately separate architectural layers.
 
-> **Shared experience system:** [IVHS Modern Editorial 2027](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVHS_MODERN_EDITORIAL_2027.md).
+## 2. ⚔️ SOVEREIGNTY DECLARATION
 
-> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
+Duck's target is local, native execution. Boot firmware, toolchains, device support, and selected host facilities remain explicit platform dependencies. The repository also federates upstream source trees; that does not make those upstream applications native kernel modules. DAK is the repository identifier; Duck is the OS name.
 
-DAK brings together boot and kernel development, native system interfaces, user-space services, and the Mora desktop experience. Browser and mobile surfaces support the wider platform work.
+## 3. 🩸 BLOOD PACT SPEC
 
-## One application
+- Keep kernel, ABI, user-space services, and desktop shell separated.
+- Privileged operations require an explicit authority boundary.
+- Source federation must preserve upstream identity and license metadata.
+- Emulator evidence is not physical-hardware evidence.
+- Mora remains the unified desktop entry point.
 
-DAK is delivered as one operating-system product with one Mora desktop/application entry point. Every imported repository appears as a workspace inside that environment; modules keep explicit runtime, permission and license boundaries.
+## 4. 🔮 STAGE Ω ROADMAP
 
-## Highlights
+Current: kernel/boot foundations, native platform contracts, and Mora desktop direction. Next: reproducible target images, hardened user-space capability boundaries, and tested device paths. Ω: an independently bootable Duck system with a coherent native application platform; each target requires its own evidence.
 
-- On-demand user-space capability completion with explicit authority checks and rollback.
-- Boot, kernel, memory, and system-service foundations.
-- Native interfaces and versioned platform contracts.
-- Mora desktop shell and application surfaces.
-- Versioned upstream source pins and in-tree user-space workbenches, each kept behind an explicit ownership and runtime boundary.
+## 5. ⚙️ BOOTSTRAP CHAIN
 
-## One Duck OS build
-
-The root CMake graph and Makefile are the canonical product composition points. On a Linux x86_64 host, build and verify the available native contracts, run the host test suites and produce the supported Stage 1 BIOS/UEFI image with:
+The repository uses the toolchain appropriate to each subsystem. Federation is operated by `tools/federate_repositories.py`; kernel and boot builds are target-specific. No single C89 seed or universal one-command production image is claimed.
 
 ~~~sh
 make duck-os
 ~~~
 
-For the separate checks or image target, use `make duck-os-check` and `make duck-os-image`. See [Duck OS monolith build](docs/DUCK_OS_MONOLITH_BUILD.md) for the build graph, maturity boundaries and required completion gates.
+## 6. 🛡️ THREAT MODEL MATRIX
 
-## Upstream source federation
+| Threat surface | Control / response | Limit |
+|---|---|---|
+| Privileged operation abuse | Keep authority checks explicit and operation scope bounded. | Host-side tests do not certify a booted kernel. |
+| Upstream source drift | Record upstream commit and inventory in federation metadata. | Synchronization does not transfer third-party ownership. |
+| Wrong boot target / firmware mode | Record target profile, firmware assumptions, and image revision. | Emulator success is not physical-device certification. |
 
-The v4 federation registry records pinned upstream revisions, licenses, object formats and intended source paths. At the reviewed main baseline, the declared `source-portfolio/` tree was not present in Git, so those registry entries must not be described as already materialized source snapshots. The repository also contains working directories under `projects/`; their exact relationship to upstream pins must be verified by the federation synchronizer and its materialization receipt.
+## 7. 📐 CONFORMANCE VECTORS
 
-See [repository federation](docs/REPOSITORY_FEDERATION.md) for the pin registry, safe export contract and runtime boundaries.
+Use federation sync/status tests and subsystem-specific build/test routes. Validate target architecture, firmware mode, and exact image revision. Do not claim a physical boot unless that target was actually boot-tested.
 
-## Status
+~~~sh
+python tools/federate_repositories.py sync
+python tools/federate_repositories.py status --json
+python -m unittest tests.test_repository_federation -v
+~~~
 
-Duck is under active development. Boot, kernel, desktop, and host-run components have different maturity levels; supported hardware and completed boot paths are documented per target, not implied by the presence of source code. A federated source checkout does not by itself make a workbench a kernel feature or a bootable capability.
+The command path is a verification route, not a blanket pass-rate promise. Current CI evidence belongs to the exact commit.
 
-**Explore:** [Duck OS monolith build](docs/DUCK_OS_MONOLITH_BUILD.md) · [Architecture](ARCHITECTURE.md) · [Repository federation](docs/REPOSITORY_FEDERATION.md) · [Runtime capability completion](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Repository map](docs/REPO_MAP.md) · [DAK dual-boot installer](docs/DUCK_DUALBOOT_INSTALLER_V1.md) · [Documentation](docs/) · [Releases](https://github.com/Ivan-VHS/DAK/releases) · [License](LICENSE) · [Licensing & collaboration](LICENSING_AND_COLLABORATION.md)
+## 8. 🗣️ ERROR DIALECT
 
-## Duck platform-federation contracts
+Preserve the originating subsystem and error context: boot stage, kernel, ABI, service, Mora, or federation tool. No single public cross-kernel numeric error dialect is asserted here.
 
-[reaper-ops/platform_federation.rpr](reaper-ops/platform_federation.rpr) · [Integration contract](reaper-ops/README.md)
+Preserve subsystem, operation, input context, native error details, and recovery steps. Do not invent a unified numeric code registry where one is not published.
 
-Checks subsystem ownership and target maturity; no audio engine or privileged kernel operation is added.
+## 9. 🧬 ABI / TYPE ALGEBRA
+
+Duck exposes native, versioned platform contracts; DABI and subsystem interfaces must be treated as explicit ABI boundaries. Mora consumes user-space/application contracts. Federation manifest `federation/repositories.v4.json` records source identities, not a unified runtime ABI.
+
+## 10. ⏳ TEMPORAL ANCHOR
+
+- **Anchor date:** 2026-12-28
+- **Baseline commit:** `5c09a29fce3d55ebe8611d750870b4ac0832b102`
+- **Git tree object:** `d9f8f284b366ba8bbdb418744e98633703f90cff`
+- **Digest semantics:** native Git object ID; not SHA-3 or a release signature.
+
+Git commit and tree IDs below identify the exact baseline used for this rewrite. They are native Git object identifiers, not a fabricated SHA-3 digest or proof of a signed release.
+
+## 11. 🎭 AESTHETIC ARCHETYPE
+
+Dark Architect / Mora Signal: black, white, and restrained yellow as the product palette; hard grid, low visual noise, direct launch surfaces, and clear privilege state. The Sovereign README is editorial, not a mandate to recolor every application.
+
+## 12. 🔄 ECOSYSTEM SYMBIOSIS
+
+The source portfolio federates Pytyliki, Reaper, OPlague, VentuSample, Kaskad, SAM, Potreby, and DIND as tracked source trees. Kungen is excluded. Reaper and other projects remain user-space applications unless a real native port proves otherwise.
+
+## 13. 🪦 ANTI-PATTERNS GRAVEYARD
+
+No DAK-as-OS naming. No silent privilege escalation. No submodule pointers in the documented source-portfolio model. No assumption that a federated source tree is a kernel feature. No emulator screenshot presented as physical boot evidence.
+
+## 14. 📜 LICENSE AS COVENANT
+
+No general reuse license is granted for original repository content. Rights remain with the relevant rights holders. Third-party components retain their own licenses and notices. Do not copy, modify, publish, or redistribute original content without separate written permission from the rights holder.
+
+## 15. ✍️ AUTHORIAL SIGNATURE
+
+Repository owner / maintainer handle: `Ivan-VHS`. No personal GPG fingerprint is asserted. Verify signed commits through GitHub metadata.
+
+**Maintainer seal:** Ivan-VHS · DAK · Sovereign Edition 2027
+
+---
+
+<p align="center"><sub>Cold clarity. Explicit boundaries. Verifiable claims.</sub></p>
