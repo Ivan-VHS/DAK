@@ -228,6 +228,15 @@ static void refresh_process_snapshot(void)
     }
 }
 
+static void bav_process_exit_revoke(uint64_t process_id, uint64_t generation)
+{
+    const dak_capability_principal principal = {process_id, generation};
+    const dak_bav_broker_status status = dak_bav_broker_revoke_process(
+        &bav_kernel_broker, principal, 2u);
+    if (status == DAK_BAV_BROKER_OK)
+        serial_write("[BAV] process firewall capability revoked on process exit\\n");
+}
+
 static void native_init_process(void *argument)
 {
     static const char path[] = "/init.txt";
@@ -519,7 +528,8 @@ _Noreturn void kmain(void)
         if (ledger_status == DAK_CAPABILITY_OK &&
             dak_bav_broker_init(&bav_kernel_broker, &bav_capability_ledger,
                 bav_authority, 1u) == DAK_BAV_BROKER_OK) {
-            serial_write("[BAV] process-owned firewall capability broker ready; IPC transport pending\n");
+            duckos_process_set_exit_hook(bav_process_exit_revoke);
+            serial_write("[BAV] process-owned firewall capability broker ready; process-exit revocation active; IPC transport pending\n");
         } else {
             serial_write("[BAV] process-owned firewall capability broker unavailable\n");
         }
