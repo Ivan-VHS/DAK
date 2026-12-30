@@ -126,7 +126,7 @@ dak_bav_bundle_status dak_bav_bundle_activate(
         return DAK_BAV_BUNDLE_EXPIRED;
 
     if (candidate->sequence < candidate->rollback_floor ||
-        candidate->sequence < persistent_rollback_floor ||
+        candidate->sequence <= persistent_rollback_floor ||
         (state->active != 0u && candidate->sequence <= state->active_sequence))
         return DAK_BAV_BUNDLE_ROLLBACK;
 
@@ -191,8 +191,10 @@ dak_bav_rule_verdict dak_bav_bundle_match(
 {
     uint8_t digest[DAK_CRYPTO_SHA256_BYTES];
     if (matched_rule_id != NULL) matched_rule_id[0] = '\0';
+    static const uint8_t empty_bytes[1] = {0u};
     if (!dak_bav_bundle_is_active(state, current_epoch) ||
-        (bytes == NULL && length != 0u)) return 0;
+        (bytes == NULL && length != 0u)) return DAK_BAV_RULE_NO_MATCH;
+    if (bytes == NULL) bytes = empty_bytes;
     if (dak_crypto_sha256(bytes, length, digest) != DAK_CRYPTO_OK)
         return 0;
     for (size_t index = 0u; index < state->rule_count; ++index) {
@@ -211,7 +213,7 @@ dak_bav_rule_verdict dak_bav_bundle_match(
             return (dak_bav_rule_verdict)rule->verdict;
         }
     }
-    return 0;
+    return DAK_BAV_RULE_NO_MATCH;
 }
 
 const char *dak_bav_bundle_status_name(dak_bav_bundle_status status)
