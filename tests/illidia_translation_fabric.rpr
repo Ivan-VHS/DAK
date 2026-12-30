@@ -37,9 +37,13 @@ assert(
     fabric["provider_decision"](providers, "pe32+", "x86_64", "x86_64", [], "")[0] == "selected",
     "only integrated, available, sandboxed and signed providers are selected"
 )
-change provider[10] := false
+make unsigned_provider := [
+    "unsigned-provider", "1.0", fabric["PROVIDER_ABI"], "integrated",
+    ["pe32+"], ["x86_64"], ["x86_64"], [],
+    true, true, false
+]
 assert(
-    fabric["provider_decision"]([provider], "pe32+", "x86_64", "x86_64", [], "")[0] == "deny",
+    fabric["provider_decision"]([unsigned_provider], "pe32+", "x86_64", "x86_64", [], "")[0] == "deny",
     "unsigned providers are excluded"
 )
 
