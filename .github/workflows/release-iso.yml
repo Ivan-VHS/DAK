@@ -226,19 +226,18 @@ jobs:
             build/release/mora-http.log
           if-no-files-found: ignore
           retention-days: 90
-      - name: Publish tagged DAK release
-        if: startsWith(github.ref, 'refs/tags/v') && success()
-        uses: softprops/action-gh-release@v2
-        with:
-          name: DAK ${{ github.ref_name }} — x86_64 BIOS/UEFI
-          generate_release_notes: true
-          files: |
-            build/DAK-Release-x86_64.iso
-            build/DAK-Release-x86_64.iso.sha256
-            build/release/qemu/build-manifest.json
-            build/release/qemu/SHA256SUMS.txt
-            build/release/dak.install-bundle.v1.json
-            build/release/dak.install-bundle.v1.json.sha256
-          fail_on_unmatched_files: true
-          make_latest: true
-
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v') && needs.release.result == 'success'
+    needs: release
+    uses: Ivan-VHS/Reaper/.github/workflows/reusable-release-bundle.yml@rebuild/release-bundle-contract-2026-12-31
+    with:
+      artifact_pattern: "DAK-Ecosystem-Release-x86_64"
+      release_title: "Duck x86_64 BIOS/UEFI Ecosystem"
+      draft: false
+      prerelease: false
+      platform: "x86_64-bios-uefi-iso"
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+      attestations: write
