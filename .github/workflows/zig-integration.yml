@@ -33,3 +33,9 @@ jobs:
       - name: Build static library
         working-directory: zig
         run: zig build --summary all
+      - name: Configure Duck host-side kernel checks with Zig enabled
+        run: cmake -S . -B build-zig -DDAK_ENABLE_ZIG_NATIVE_ABI=ON
+      - name: Build page-table adapter and C ABI test
+        run: cmake --build build-zig --target dak_kernel_address_space dak-zig-abi-tests --parallel 2
+      - name: Run Zig physical-range ABI test
+        run: ctest --test-dir build-zig -R duck-zig-physical-range-c-abi --output-on-failure
