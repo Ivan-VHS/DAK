@@ -229,7 +229,7 @@ jobs:
   publish-release:
     if: startsWith(github.ref, 'refs/tags/v') && needs.release.result == 'success'
     needs: release
-    uses: Ivan-VHS/Reaper/.github/workflows/reusable-release-bundle.yml@rebuild/release-bundle-contract-2026-12-31
+    uses: Ivan-VHS/Reaper/.github/workflows/reusable-release-bundle.yml@release/reusable-bundle-v1
     with:
       artifact_pattern: "DAK-Ecosystem-Release-x86_64"
       release_title: "Duck x86_64 BIOS/UEFI Ecosystem"
