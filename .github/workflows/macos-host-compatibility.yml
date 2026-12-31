@@ -64,6 +64,11 @@ jobs:
           actual="$(git -C "$DUCK_WORKSPACE" rev-parse HEAD)"
           test "$actual" = "$EXPECTED_SHA"
           test "$(git -C "$DUCK_WORKSPACE" rev-parse --show-object-format)" = "sha256"
+      - name: Initialize repository submodules
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C "$DUCK_WORKSPACE" submodule update --init --recursive
 
       - uses: actions/setup-python@v5
         with:
