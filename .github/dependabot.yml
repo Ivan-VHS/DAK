@@ -8,21 +8,31 @@ updates:
       time: "06:30"
       timezone: Europe/Kyiv
     open-pull-requests-limit: 3
+    rebase-strategy: auto
     commit-message:
-      prefix: chore(actions)
-    groups:
-      non-breaking:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
-    cooldown:
-      default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 7
-      semver-patch-days: 3
+      prefix: "ci(deps-actions)"
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-npm)"
+  - package-ecosystem: npm
+    directory: /projects/reaper/editors/vscode
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "06:30"
+      timezone: Europe/Kyiv
+    open-pull-requests-limit: 3
+    rebase-strategy: auto
+    commit-message:
+      prefix: "build(deps-npm)"
   - package-ecosystem: pip
     directory: /
     schedule:
@@ -31,21 +41,9 @@ updates:
       time: "06:30"
       timezone: Europe/Kyiv
     open-pull-requests-limit: 3
+    rebase-strategy: auto
     commit-message:
       prefix: "build(deps-python)"
-    groups:
-      non-breaking:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
-    cooldown:
-      default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 7
-      semver-patch-days: 3
   - package-ecosystem: pip
     directory: /projects/reaper
     schedule:
@@ -54,21 +52,9 @@ updates:
       time: "06:30"
       timezone: Europe/Kyiv
     open-pull-requests-limit: 3
+    rebase-strategy: auto
     commit-message:
       prefix: "build(deps-python)"
-    groups:
-      non-breaking:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
-    cooldown:
-      default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 7
-      semver-patch-days: 3
   - package-ecosystem: pip
     directory: /tools
     schedule:
@@ -80,19 +66,6 @@ updates:
     rebase-strategy: auto
     commit-message:
       prefix: "build(deps-python)"
-    groups:
-      non-breaking:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
-    cooldown:
-      default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 7
-      semver-patch-days: 3
   - package-ecosystem: gomod
     directory: /apps/beelzebub-av/bridge
     schedule:
@@ -104,19 +77,6 @@ updates:
     rebase-strategy: auto
     commit-message:
       prefix: "build(deps-go)"
-    groups:
-      non-breaking:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
-    cooldown:
-      default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 7
-      semver-patch-days: 3
   - package-ecosystem: nuget
     directory: /projects/entropy-relay
     schedule:
@@ -128,16 +88,3 @@ updates:
     rebase-strategy: auto
     commit-message:
       prefix: "build(deps-dotnet)"
-    groups:
-      non-breaking:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
-    cooldown:
-      default-days: 7
-      semver-major-days: 30
-      semver-minor-days: 7
-      semver-patch-days: 3
