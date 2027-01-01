@@ -76,51 +76,6 @@ RCC does not turn a button click into permission to run arbitrary code. A candid
 
 RCC v1 is user-space only. It cannot generate or hot-load kernel code, drivers, firmware, boot code, syscall handlers or ABI changes. Those changes remain on the reviewed source/build/sign/release path. See [Runtime Capability Completion v1](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) for the state machine and contracts, and [the headphone implementation addendum](docs/runtime/DUCK_RUNTIME_CAPABILITY_COMPLETION_V1.md) for the first Mora slice. The current DAK branch adds a fixed-template C11 generator, metadata validator, a Reaper admission policy and a Mora child-compiler/shared-library attachment path for profile-only headphone preferences. Broker-enforced capabilities, sandboxed generation, module health registry/rollback, live audio service integration and hardware-backed headphone operations remain separate implementation gates. The standalone [RCC Center v1](docs/runtime/DUCK_RCC_CENTER_V1.md) adds a local behavior journal, evidence-ranked Mora surface recommendations, a 43-row layer/language matrix (18 system layers + 25 graphics/GUI subsystems), toolchain discovery and proposal-only plan generation. It does not replace Cockos/audio surfaces or claim universal compiler, kernel, driver or hardware support.
 
+## Audio ownership
 
-## Implementation map and verification evidence
-
-**Document status:** architecture reference for an experimental operating-system repository. Kernel, native ABI, user-space services and Mora have separate implementation and boot-verification states; no single repository-wide status implies a complete operating system.
-
-| Concern | Implementation | Test or validation source |
-|---|---|---|
-| x86-64 address-space mechanics | [kernel/arch/x86_64/address_space.c](kernel/arch/x86_64/address_space.c), [kernel/src/memory.c](kernel/src/memory.c) | [kernel/vm/tests/test_dak_vm.c](kernel/vm/tests/test_dak_vm.c) |
-| NVMe driver boundary | [kernel/drivers/nvme](kernel/drivers/nvme/) | [kernel/drivers/nvme/tests/test_nvme_controller.c](kernel/drivers/nvme/tests/test_nvme_controller.c) |
-| Mora shell and desktop surface | [desktop-native](desktop-native/) | [desktop-native/tests/test_mora_shell.cpp](desktop-native/tests/test_mora_shell.cpp) |
-| Native build composition | [CMakeLists.txt](CMakeLists.txt), [Makefile](Makefile) | Test targets and platform gates in the native build graph. |
-
-The file paths were verified in the repository tree on 2026-12-30. This documentation edit did not run kernel, emulator, desktop or hardware tests. In particular, a host-side VM test does not prove a successful boot, and a successful native build does not prove that a bootable or installable operating-system image exists.
-
-## Maturity and failure boundaries
-
-| Layer | What counts as evidence | What must not be inferred |
-|---|---|---|
-| Boot handoff | Boot-protocol validation and an observed boot-stage result | Full kernel or userland readiness |
-| Memory/VM | Focused mapping, permission, alignment and lifetime tests | Complete process isolation |
-| DABI64/syscalls | ABI layout and syscall conformance at the stated privilege boundary | A complete user-space runtime |
-| Drivers | Provider-specific probe and error-path evidence | Universal hardware support |
-| Services and Mora | Host/native integration tests for the exact service path | A fully booted kernel session based only on a desktop preview |
-| Release image | Reproducible image build plus emulator and supported-hardware evidence | Production stability on untested machines |
-
-Invalid boot metadata, unmapped or incorrectly permissioned virtual ranges, ABI layout mismatches, missing device providers and failed user-space service startup must remain explicit failures. A failed stage must not be hidden by a host preview or a fallback that changes the execution layer.
-
-The OS is named **Duck**; **DAK** is the repository/project identifier. Preserve that distinction in user-facing and technical documentation. Use the boot/runtime status records and CI evidence for the exact commit when changing any capability from specified or partial to verified.
-
-
-## Boot-to-desktop state flow
-
-```mermaid
-flowchart TD
-    A[Platform handoff] --> B[Validate boot metadata]
-    B -->|invalid| X[Stop boot and retain diagnostic]
-    B -->|valid| C[Initialize architecture and memory]
-    C --> D[Initialize kernel services]
-    D --> E[Expose DABI64 and user-space contracts]
-    E --> F[Start required user-space services]
-    F --> G[Start Mora session]
-    G --> H[Expose applications and system tools]
-    C -->|invariant failure| X
-    D -->|required service unavailable| X
-    E -->|ABI or loader failure| X
-```
-
-A desktop shell preview is not a transition through these kernel boot states. Record the exact stage, platform/emulator and commit for each boot or integration result.
+VentuSample is the sole audio-production, synthesis and DSP owner. DAK has no game-audio mixer or audio-rendering engine; the OS's future PCM/device support belongs to its normal driver and system-service contracts.

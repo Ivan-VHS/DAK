@@ -4,7 +4,9 @@
 
 **English** · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-## Project overview
+> **Signature feature:** [One Native OS Path — boot → kernel → DABI64 → user-space services → Mora](PRODUCT_CORE_V1.md)
+
+> **Shared style canon:** [Ivan-VHS / Infernal Systems](IVAN_VHS_STYLE_MANIFESTO.md) · [AI context](SYSTEM_CONTEXT.prompt)
 
 DAK brings the low-level system foundation and the user-facing desktop into one OS project. The repository contains C11 boot and kernel foundations, memory and subsystem contracts, native services and drivers, application integration, and the Mora desktop shell.
 
@@ -171,7 +173,7 @@ python -m http.server 4173 --bind 127.0.0.1
 - [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
 - [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
 
-## HopeYouRise game-audio runtime
+## Mobile DAK browser preview
 
 ```sh
 python -m http.server 8000
