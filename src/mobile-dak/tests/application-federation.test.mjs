@@ -109,6 +109,9 @@ test("VentuSample remains the single audio/DSP production owner", () => {
   const ventu = findModule("repo:ventusample");
   assert.equal(ventu.suite.id, "ventusample-workstation");
   assert.equal(ventu.module.owner_repository, "Ivan-VHS/VentuSample");
+  assert.equal(findModule("cockos").module.owner_repository, "Ivan-VHS/VentuSample");
+  assert.equal(findModule("concrete-thump").module.owner_repository, "Ivan-VHS/VentuSample");
+  assert.match(findModule("cockos").module.runtime_boundary, /No independent audio\/DSP engine/);
   assert.ok(mobile.runtimeGuarantees.some((rule) => /VentuSample is the exclusive audio\/DSP/i.test(rule)));
 });
 
