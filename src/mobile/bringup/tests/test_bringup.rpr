@@ -44,6 +44,28 @@ craft BringupTests__profile_for_test(self) {
     yield load_profile(self["profiles_path"], self["profile"]["id"], true)
 }
 
+craft BringupTests__test_device_class_and_architecture_are_part_of_profile(self) {
+    make profile := self["profile_for_test"]()
+    make _ := self["assertEqual"](profile["architecture"], "arm64")
+    make _ := self["assertEqual"](profile["device_class"], "smartphone")
+}
+
+craft BringupTests__test_unknown_device_class_and_architecture_are_rejected(self) {
+    make invalid := dict(self["profile"])
+    # py-assign: invalid["architecture"] = "mips64"
+    vary _tmp_assign := "mips64"
+    make _ := self["write_json"](self["profiles_path"], {"schema_version": "1.0", "profiles": [invalid]})
+    # py-with: self.assertRaisesRegex(BringupError, "profile_architecture_unsupported")
+    make _ := load_profile(self["profiles_path"], invalid["id"], true)
+    # py-assign: invalid["architecture"] = "arm64"
+    change _tmp_assign := "arm64"
+    # py-assign: invalid["device_class"] = "desktop_pc"
+    change _tmp_assign := "desktop_pc"
+    make _ := self["write_json"](self["profiles_path"], {"schema_version": "1.0", "profiles": [invalid]})
+    # py-with: self.assertRaisesRegex(BringupError, "profile_device_class_unsupported")
+    make _ := load_profile(self["profiles_path"], invalid["id"], true)
+}
+
 craft BringupTests__test_test_profile_requires_explicit_flag(self) {
     # py-with: self.assertRaisesRegex(BringupError, 'test_only_profile')
     make _ := load_profile(self["profiles_path"], self["profile"]["id"])
