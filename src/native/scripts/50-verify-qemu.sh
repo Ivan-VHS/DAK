@@ -111,7 +111,7 @@ run_case() {
     deadline=$((SECONDS + BOOT_TIMEOUT))
 
     while (( SECONDS < deadline )); do
-        if grep -Fq "[system-layer] validated 23 domains; game-session broker remains dependency-gated" "$log" &&
+        if grep -Fq "[system-layer] validated 23 domains; game-session broker blocked by service-supervisor" "$log" &&
            grep -Fq "[boot] early kernel stage complete" "$log" &&
            grep -Fq "[initramfs] newc archive validated" "$log"; then
             success=1
