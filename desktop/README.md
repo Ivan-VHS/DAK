@@ -30,13 +30,14 @@ The service listens on `127.0.0.1:8765`, reads public RSS/Atom sources and refre
 
 ## Reference-preview interactions
 
-The CPU/GPU/RAM/SSD cards on the home screen remain demonstration values. The
-Newsroom is separate: its source status and publication times come from real
-RSS/Atom responses and are not represented as host telemetry.
+- Ctrl+K — application and command search.
+- Sidebar, dock and search open the newsroom demo.
+- Theme and Reduce Motion are local preview settings.
+- News search, category tabs, unread filter, saved articles, manual refresh and original-publisher links are available inside the demo.
 
 ## Pomni — local tasks and notes
 
-## Shell UX
+## Visual provenance
 
 - Ctrl+K / Cmd+K opens the unified command palette; Ctrl+Space is an alternative.
 - Right-click an app shortcut for contextual actions. Closing an app panel offers a short Undo action.

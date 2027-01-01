@@ -12,7 +12,7 @@ See [IVHS application installation on DAK](../../docs/IVHS_APP_INSTALLER_V1.md).
 
 ## `duckpkg.py` — legacy rootfs package-store prototype
 
-The installer rejects absolute paths, traversal, duplicate entries, links, device nodes and unlisted files. It verifies every file before publishing the staged version directory. There are no package scripts, shell hooks or automatic privilege escalation.
+The installer rejects absolute paths, traversal, duplicate entries, links, device nodes and unlisted files. It verifies every file before publishing the staged version directory. Package scripts, shell hooks and automatic privilege escalation are not part of this prototype.
 
 SHA-256 in its manifest detects file corruption and archive/manifest mismatches but does not authenticate the publisher. Signed repository metadata, key rotation, dependency solving, service activation and system upgrade policy are outside this prototype.
 
@@ -27,4 +27,4 @@ The original `duckpkg.py` remains a compatibility implementation entry point. Th
 
 ## Release limitation
 
-SHA-256 protects against accidental corruption and detects payload/manifest mismatches. It does **not** authenticate who published an archive when an attacker can replace both the archive and its manifest. Signed repository metadata, key rotation, dependency solving, version constraints, rollback policy, service activation and atomic system upgrades are not implemented yet. Do not use this prototype as a privileged production package manager.
+SHA-256 protects against accidental corruption and detects payload/manifest mismatches. It does **not** authenticate the publisher when an attacker can replace both archive and manifest. Signed repository metadata, key rotation, dependency solving, version constraints, rollback policy, service activation and atomic system upgrades are not implemented. Do not use this prototype as a privileged production package manager.

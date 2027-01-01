@@ -1,19 +1,6 @@
 # DAK core services
 
-The core components are implemented as a small Python 3.10+ user-space service
-package. Most services use the Python standard library only. The optional
-**DuckID** identity adapter uses the separate Python 3.11+ DuckID package.
-DuckID now provides both an independent local identity authority for native apps
-and adapters for external OIDC providers such as GitLab, Google, Microsoft Entra
-and self-hosted identity servers.
-
-Install DuckID once on the machine when provider-backed identity is needed:
-
-    # Windows
-    py -3.11 -m pip install ./projects/duckid
-
-    # Linux / macOS
-    python3.11 -m pip install ./projects/duckid
+The current service set is implemented as a small Python 3.10+ user-space package using the Python standard library. The module name `duckos_services` and default `duckos` state directory are historical compatibility identifiers retained by the current source. They do not describe a kernel namespace or change the canonical product name DAK.
 
 Run commands from the repository root:
 
@@ -58,7 +45,9 @@ available; there is no plaintext fallback.
 
 Run tests:
 
-    make -C native services-test
+```sh
+make -C native services-test
+```
 
 The default state directory is ~/.local/state/dak (existing ~/.local/state/duckos is retained as an upgrade fallback); use the global
 --state-dir option to select another directory.
@@ -91,9 +80,7 @@ The default state directory is ~/.local/state/dak (existing ~/.local/state/ducko
   a human user. GitLab, Google, Microsoft and other provider adapters still
   require their own supported integrations.
 
-These services are not linked into the freestanding kernel. They are an
-executable host-side foundation that can later be attached to the native
-session manager and compositor through stable adapters.
+These services are not linked into the freestanding kernel. They are executable host-side components that may later connect to a native session manager and compositor through stable adapters.
 
 ## DAK-KV — Redis/Valkey-compatible local data service
 
@@ -137,8 +124,7 @@ authenticated kernel IPC binding remain future work.
 
 ## Newsroom — «Вечерний курьер»
 
-Newsroom aggregates public RSS/Atom sources through a bounded, loopback-only
-HTTP API. It is a user-space service, not a kernel component.
+Newsroom aggregates public RSS/Atom sources through a bounded, loopback-only HTTP API. It is a host-side service, not a kernel component.
 
     PYTHONPATH=native/services python -m dak_services news status
     PYTHONPATH=native/services python -m dak_services news refresh
