@@ -4,7 +4,9 @@ Lanthem is the adaptive mobile shell and workspace for the DAK Anthem operating 
 
 DAK Anthem is the mobile operating-system product. Lanthem is its user-facing shell, currently delivered as an installable PWA reference surface and a native Android companion built with Jetpack Compose and JNI. It is not yet a DAK mobile ROM, kernel session or privileged Android fork.
 
-The shared experience contract is documented in [Mora + Lanthem Unified Experience v1](../docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md), with machine-readable tokens and surface profiles in [mora-lanthem.v1.json](../design-system/mora-lanthem.v1.json). The installed PWA opens `blackline.html`; both it and `index.html` consume the Lanthem token adapter.\n\n## Run the PWA
+The shared experience contract is documented in [Mora + Lanthem Unified Experience v1](../docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md), with machine-readable tokens and surface profiles in [mora-lanthem.v1.json](../design-system/mora-lanthem.v1.json). The installed PWA opens `blackline.html`; both it and `index.html` consume the Lanthem token adapter.
+
+## Run the PWA
 
 Serve the repository root with a static HTTP server:
 
@@ -87,7 +89,7 @@ See [ROADMAP.md](ROADMAP.md), [mobile architecture](docs/DAK_ANTHEM_MOBILE_ARCHI
 
 ## Lanthem — DAK Anthem mobile shell
 
-The ANTHEM PWA now opens into the Lanthem-branded welcome screen and provides the matching black/yellow home screen, app library, Settings and About pages. Its responsive UI uses the same design tokens as the concept: deep black surfaces, high-contrast white typography, signal-yellow highlights and rounded mobile cards.
+The ANTHEM PWA now opens into the Lanthem-branded welcome screen and provides the matching black/white/signal-yellow home screen, app library, Settings and About pages. Its responsive UI uses the canonical Lanthem tokens: black surfaces, white typography, signal-yellow actions, neutral borders and adaptive mobile/tablet layouts.
 
 The welcome screen is an **in-app PWA entry screen**, not an Android system lock screen. The PWA is not a mobile ROM, firmware, kernel session or privileged device manager. It deliberately shows device, network, storage and kernel values as unavailable until their real native providers are connected. The existing catalogue and Android companion adapters remain intact.
 
