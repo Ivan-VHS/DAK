@@ -14,7 +14,7 @@ clang --target=x86_64-unknown-none-elf -mno-red-zone -mcmodel=kernel \
     -c build/reaper-kernel-policy.S -o build/reaper-kernel-policy.o
 ```
 
-The resulting object is linked into `src/native/kernel/build/kernel.elf` by the existing DAK Limine linker script. The final ELF is checked for the Limine request sections, the DABI64 note section and PT_NOTE segment, the exported `reaper_kernel_stage0` entry and unresolved symbols.
+The resulting object is linked into `src/native/kernel/build/kernel.elf` by the existing DAK Limine linker script. Before link, Reaper's native `reaper-dak-elf-mark-osabi` utility validates the full DABI64 note and marks the ET_REL object with `EI_OSABI=0xD5`; after link it verifies the final ET_EXEC has the corresponding PT_NOTE and applies the same marker to the kernel ELF. The final ELF is checked for the Limine request sections, the DABI64 note section and PT_NOTE segment, the exported `reaper_kernel_stage0` entry and unresolved symbols.
 
 ## Runtime adapter
 
