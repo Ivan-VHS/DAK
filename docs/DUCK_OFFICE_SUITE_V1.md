@@ -17,6 +17,10 @@ The native host slice provides three local workspaces:
 - **Slides:** a simple slide-outline editor with a versioned `mora.office.deck/v1` JSON interchange format.
 - **PDF:** user-selected hand-off to the operating system's PDF viewer. The workbench does not edit the PDF.
 
+The current native host uses user-triggered Qt file dialogs and direct `QFile`/`QSaveFile` operations with extension, size and symlink checks. It does **not yet** route file access through DAK VFS, path-policy, snapshot or capability-provider services. The launcher manifest therefore declares no required DAK provider services for this MVP. DAK VFS and capability integration are release blockers, not completed features.
+
+The manifest's sandbox profile and CPU/memory/queue budgets are declarations only; they are not yet enforced by a process sandbox or host resource broker. Do not treat them as security enforcement until provider-side tests demonstrate it.
+
 All local document reads are user initiated and capped at 4 MiB. Symlinks are rejected; writes use `QSaveFile` with direct-write fallback disabled. CSV input is capped at 10,000 cells and 256 Ki characters per field. Decks are capped at 200 slides and 256 Ki characters. The MVP does not execute macros, plugins, shell commands, network sync or hosted AI.
 
 ## Explicit non-parity boundary
@@ -30,7 +34,7 @@ This branch is a working native workspace foundation, **not a complete Office re
 - Real-time co-authoring, accounts/identity federation, conflict-safe cross-device sync or end-to-end encryption.
 - Macro/plugin execution, AI document actions, cloud storage, telemetry or mobile clients.
 
-Unsupported file types are rejected rather than re-saved with a misleading extension. Existing DAK file, snapshot and capability services remain the canonical route for future integration.
+Unsupported file types are rejected rather than re-saved with a misleading extension. DAK VFS, path policy, snapshots and capability providers are the required integration route for production; this MVP does not claim to use them yet.
 
 ## Build and tests
 
