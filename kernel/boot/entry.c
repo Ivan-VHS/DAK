@@ -748,7 +748,7 @@ static const char *exception_name(uint64_t vector) {
     return vector < DAK_X86_EXCEPTION_COUNT ? names[vector] : "UNKNOWN";
 }
 
-void DAK_x86_exception_dispatch(const DAK_x86_exception_frame *frame) {
+void dakos_x86_exception_dispatch(const dakos_x86_exception_frame *frame) {
     __asm__ volatile ("cli");
     record_fault_observation(
         DAK_FAULT_SOURCE_KERNEL,

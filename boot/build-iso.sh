@@ -150,8 +150,6 @@ compile_kernel_c foundation/event_journal.c event-journal.o
 compile_kernel_c foundation/fault_guard.c fault-guard.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
 compile_kernel_c foundation/page_table.c page-table.o
-compile_kernel_c foundation/dak_address_fabric.c dak-address-fabric.o
-compile_kernel_c kernel/arch/x86_64/address_space.c address-space.o
 compile_kernel_c foundation/idt.c idt.o
 compile_kernel_c foundation/gdt_descriptor.c gdt-descriptor.o
 compile_kernel_c foundation/rule_epoch.c rule-epoch.o
