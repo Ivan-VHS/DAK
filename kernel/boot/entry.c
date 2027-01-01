@@ -39,6 +39,7 @@ enum {
     DAK_BOOT_EVENT_INTEGRITY_READY = 7u,
     DAK_BOOT_EVENT_PAGING_READY = 8u,
     DAK_BOOT_EVENT_STAGE1_READY = 9u,
+    DAK_BOOT_EVENT_PCI_READY = 10u,
     DAK_BOOT_EVENT_FAILURE = 255u
 };
 
@@ -101,6 +102,24 @@ static volatile struct limine_hhdm_request hhdm_request = {
 };
 
 __attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_smbios_request smbios_request = {
+    .id = LIMINE_SMBIOS_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_dtb_request dtb_request = {
+    .id = LIMINE_DTB_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_rsdp_request rsdp_request = {
+    .id = LIMINE_RSDP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
 static volatile struct limine_framebuffer_request framebuffer_request = {
     .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
     .revision = 0
@@ -142,6 +161,11 @@ static dak_cpu_descriptor boot_cpu_descriptor;
 static uint64_t boot_cpu_feature_words[8];
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
+static dak_driver_registry boot_driver_registry;
+static dak_pci_function boot_pci_functions[DAK_PCI_MAX_FUNCTIONS];
+static dak_pci_ecam_allocation boot_pci_ecam_allocations[
+    DAK_ACPI_MCFG_MAX_ALLOCATIONS];
+static dak_fdt_inventory boot_fdt_inventory;
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
 
@@ -1351,6 +1375,16 @@ void _start(void) {
     record_boot_milestone(
         DAK_BOOT_EVENT_SCHEDULER_READY,
         "BSP scheduler state and x86_64 context switch core initialized");
+
+    if (!initialize_pci_discovery()) {
+        boot_failure("PCI configuration-space discovery failed");
+    }
+    if (!append_boot_event(
+            DAK_BOOT_EVENT_PCI_READY,
+            DAK_EVENT_INFO,
+            "PCI configuration-space inventory completed")) {
+        boot_failure("could not record PCI discovery milestone");
+    }
 
     serial_write("firmware=");
     serial_decimal(info.flags);
