@@ -2578,6 +2578,7 @@ if(DAK_BUILD_NATIVE_MORA)
             )
             target_compile_definitions(dak_mora_native PRIVATE
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
+                DAK_MORA_SYSTEM_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/desktop/system-apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
                 DAK_DESKTOP_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_DESKTOP_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"

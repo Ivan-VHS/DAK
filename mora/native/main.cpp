@@ -953,6 +953,15 @@ private:
             if (!dynamicStatusArgument_.isNull()) value = value.arg(dynamicStatusArgument_);
             dynamicStatus_->setText(value);
         }
+        if (seenIds.contains(id)) {
+            if (error) *error = QStringLiteral("Mora catalogue contains duplicate app id: %1").arg(id);
+            return {};
+        }
+        if (mora_app_catalog_validate_entry(idBytes.constData(), panelBytes.constData()) != MORA_APP_CATALOG_OK) {
+            if (error) *error = QStringLiteral("Mora catalogue entry %1 has an unsafe or mismatched panel route.").arg(index);
+            return {};
+        }
+        seenIds.insert(id);
     }
 
     void setDynamicStatus(QLabel* target, const char* messageId, const QString& fallback)
