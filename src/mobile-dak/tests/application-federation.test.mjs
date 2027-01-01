@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SUITE_GROUPS, SUITE_MODULES } from "../../mora/suite-catalog.mjs";
+import { SUITE_GROUPS, SUITE_MODULES, SUITE_LEGACY_ALIASES } from "../../mora/suite-catalog.mjs";
 
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const canonical = readJson("config/catalogs/duck-applications.v1.json");
@@ -51,6 +51,16 @@ test("the consolidated registry has 20 suites, 231 modules and 160 legacy routes
     assert.ok(findModule(route.module_id), "unknown target for " + route.legacy_id);
     assert.ok(route.preserve_storage_key);
   }
+});
+
+
+test("legacy routes preserve the old application address while opening the canonical module", () => {
+  const systemTools = SUITE_LEGACY_ALIASES.find((route) => route.legacy_id === "system-tools");
+  assert.ok(systemTools);
+  assert.equal(systemTools.suite_id, "dak-system");
+  assert.equal(systemTools.module_id, "dak.system-tools");
+  assert.equal(systemTools.preserve_storage_key, "system-tools");
+  assert.equal(SUITE_LEGACY_ALIASES.length, 160);
 });
 
 test("Reaper-generated navigation projection exactly matches the canonical suite registry", () => {
