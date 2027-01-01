@@ -2,7 +2,7 @@
 
 > **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md)
 
-> **Portfolio naming:** [Ivan-VHS Product Naming Standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/PRODUCT_NAMING_STANDARD.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
+[Mobile DAK](mobile-dak/README.md) · [Open Mora](mora/index.html) · [Release edition](docs/RELEASE_EDITION.md) · [Architecture](docs/ARCHITECTURE.md) · [Kernel architecture](docs/DAK_KERNEL_ARCHITECTURE_V2.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Native roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 
 **Главный центр приложения:** [Mora Native Desktop](docs/DAK_DESKTOP.md) · [Карта системы](CONTROL_CENTER.md) · [HTML preview](control-center/).
 
