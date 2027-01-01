@@ -1,0 +1,121 @@
+# DAKFS v1 transactional filesystem policy.
+# Payload writes, barriers, media flushes, metadata updates and replay are executed
+# only by the qualified native block/VFS backend.
+#
+# Superblock: [magic, version, block_bytes, total_blocks, journal_start,
+#              journal_blocks, root_inode, checksum_verified].
+# Extent: [start_block, block_count].
+
+import "journal.rpr" as journal
+import "vfs.rpr" as vfs
+
+export craft superblock_valid(superblock) {
+    when size(superblock) != 8 { yield false }
+    when superblock[0] != "DAKFS" or superblock[1] != 1 { yield false }
+    when superblock[2] != 4096 or superblock[3] < 16 { yield false }
+    when superblock[4] <= 0 or superblock[5] <= 0 or superblock[4] > superblock[3] {
+        yield false
+    }
+    when superblock[5] > superblock[3] - superblock[4] { yield false }
+    when superblock[6] <= 0 { yield false }
+    yield superblock[7] == true
+}
+
+export craft extent_valid(extent, total_blocks) {
+    when size(extent) != 2 or total_blocks <= 0 { yield false }
+    when extent[0] < 1 or extent[1] <= 0 or extent[0] > total_blocks {
+        yield false
+    }
+    yield extent[1] <= total_blocks - extent[0]
+}
+
+export craft extents_valid(extents, total_blocks) {
+    when size(extents) == 0 or size(extents) > 1024 { yield false }
+    vary index := 0
+    loop while index < size(extents) {
+        make current := extents[index]
+        when not extent_valid(current, total_blocks) { yield false }
+        vary previous := 0
+        loop while previous < index {
+            make other := extents[previous]
+            when current[0] < other[0] + other[1] and
+                 other[0] < current[0] + current[1] {
+                yield false
+            }
+            change previous := previous + 1
+        }
+        change index := index + 1
+    }
+    yield true
+}
+
+export craft inode_valid(inode, total_blocks) {
+    # [inode_id, kind, size_bytes, extents, permissions, link_count].
+    when size(inode) != 6 or inode[0] <= 0 or inode[2] < 0 { yield false }
+    when inode[1] != "file" and inode[1] != "directory" and inode[1] != "symlink" {
+        yield false
+    }
+    when inode[4] < 0 or inode[4] > 4095 or inode[5] <= 0 { yield false }
+    when not extents_valid(inode[3], total_blocks) { yield false }
+    yield true
+}
+
+export craft mount_decision(superblock, mount_id, read_only, grants) {
+    when not superblock_valid(superblock) or mount_id <= 0 {
+        yield "deny-invalid-filesystem"
+    }
+    make mount := [mount_id, "dakfs", "/dak", read_only, superblock[6]]
+    when not vfs["mount_valid"](mount) { yield "deny-mount-contract" }
+    vary granted := false
+    each capability in grants {
+        when capability == "fs.mount" { change granted := true }
+    }
+    when not granted { yield "deny-capability" }
+    yield "mount-through-native-vfs"
+}
+
+export craft transaction_transition_valid(current, next) {
+    when current == "created" and next == "payload-written" { yield true }
+    when current == "payload-written" and next == "payload-flushed" { yield true }
+    when current == "payload-flushed" and next == "prepare-record-written" { yield true }
+    when current == "prepare-record-written" and next == "prepare-flushed" { yield true }
+    when current == "prepare-flushed" and next == "commit-marker-written" { yield true }
+    when current == "commit-marker-written" and next == "commit-flushed" { yield true }
+    when current == "commit-flushed" and next == "metadata-applied" { yield true }
+    when current == "metadata-applied" and next == "metadata-flushed" { yield true }
+    when current == "metadata-flushed" and next == "checkpointed" { yield true }
+    yield false
+}
+
+export craft transaction_action(stage, payload_flushed, prepare_flushed,
+                                commit_flushed, metadata_flushed) {
+    when stage == "created" { yield "write-payload" }
+    when stage == "payload-written" and not payload_flushed {
+        yield "flush-payload-before-prepare"
+    }
+    when stage == "payload-flushed" { yield "write-prepare-record" }
+    when stage == "prepare-record-written" and not prepare_flushed {
+        yield "flush-prepare-record"
+    }
+    when stage == "prepare-flushed" { yield "write-commit-marker" }
+    when stage == "commit-marker-written" and not commit_flushed {
+        yield "flush-commit-marker"
+    }
+    when stage == "commit-flushed" { yield "apply-metadata" }
+    when stage == "metadata-applied" and not metadata_flushed {
+        yield "flush-metadata"
+    }
+    when stage == "metadata-flushed" { yield "checkpoint-journal" }
+    when stage == "checkpointed" { yield "complete" }
+    yield "deny-invalid-or-inconsistent-transaction-stage"
+}
+
+export craft recovery_decision(journal_entries, storage_verified) {
+    when not storage_verified { yield "deny-unverified-storage" }
+    when not journal["journal_valid"](journal_entries) {
+        yield "stop-at-first-invalid-record-and-enter-recovery"
+    }
+    make latest_commit := journal["recovery_index"](journal_entries)
+    when latest_commit < 0 { yield "mount-clean-base-without-replay" }
+    yield ["replay-contiguous-committed-prefix", latest_commit]
+}

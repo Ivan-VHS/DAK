@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "id": "dak.sovereign-kernel-reaper.v1",
+  "product": "DAK",
+  "language": "Reaper",
+  "migration_status": "policy_contracts_integrated",
+  "source_specification": "Sovereign Kernel Specification in .RPR, Infernal Microkernel, revision Ω-2027",
+  "boot_protocol": {
+    "selected": "DAK BootInfo v1 via existing Limine bootstrap",
+    "supersedes_draft": "Multiboot2 example in the source note",
+    "native_owner": [
+      "kernel/boot/entry.c",
+      "foundation/boot_info.c"
+    ],
+    "reaper_contracts": [
+      "DAK/kernel/boot.rpr",
+      "DAK/kernel/boot_info.rpr"
+    ]
+  },
+  "domains": [
+    {
+      "id": "boot-hal",
+      "reaper": "DAK/kernel/boot.rpr",
+      "native": "Existing Limine/BootInfo bootstrap and architecture backend",
+      "status": "contract-integrated"
+    },
+    {
+      "id": "cpu-x86_64",
+      "reaper": "DAK/kernel/arch/x86_64.rpr",
+      "native": "kernel/arch/x86_64",
+      "status": "contract-integrated"
+    },
+    {
+      "id": "physical-memory",
+      "reaper": "DAK/kernel/physical.rpr",
+      "native": "Native physical-frame ownership and allocator backend",
+      "status": "admission-policy-integrated"
+    },
+    {
+      "id": "virtual-memory",
+      "reaper": "DAK/kernel/vm.rpr",
+      "native": "kernel/arch/x86_64/address_space.c and kernel/arch/x86_64/paging.c",
+      "status": "admission-policy-integrated"
+    },
+    {
+      "id": "scheduler",
+      "reaper": "DAK/kernel/scheduler.rpr",
+      "native": "Native scheduler and architecture context-switch backend",
+      "status": "admission-policy-integrated"
+    },
+    {
+      "id": "ipc",
+      "reaper": "DAK/kernel/ipc.rpr",
+      "native": "kernel/core/ipc_ring.c and native wait-queue backend",
+      "status": "admission-policy-integrated"
+    },
+    {
+      "id": "filesystem",
+      "reaper": "DAK/storage/dakfs.rpr",
+      "native": "Native block/VFS/journal backend; DAKFS media implementation requires qualification",
+      "status": "transaction-policy-integrated"
+    },
+    {
+      "id": "nvme",
+      "reaper": "DAK/drivers/nvme.rpr",
+      "native": "kernel/drivers/nvme/nvme_controller.c",
+      "status": "driver-admission-integrated"
+    },
+    {
+      "id": "syscalls-dabi64",
+      "reaper": "DAK/kernel/syscall.rpr and DAK/kernel/dabi64.rpr",
+      "native": "kernel/arch/x86_64/dabi64_syscall.S and native syscall dispatcher",
+      "status": "abi-policy-integrated"
+    },
+    {
+      "id": "userland",
+      "reaper": "DAK/kernel/userland.rpr",
+      "native": "Native ELF/DABI64 loader and ring-3 entry",
+      "status": "image-and-service-policy-integrated"
+    },
+    {
+      "id": "build",
+      "reaper": "DAK/system/build.rpr",
+      "native": "Existing host compiler, linker, image builder and Reaper CI workflow",
+      "status": "build-contract-integrated"
+    }
+  ],
+  "integration_entrypoints": [
+    "DAK/kernel/sovereign_kernel_v1.rpr",
+    "kernel/reaper-heritage/dak_sovereign_kernel_v1.rpr"
+  ],
+  "verification": {
+    "reaper_runtime": "tests/reaper/sovereign_kernel_v1_tests.rpr",
+    "engines": [
+      "reference",
+      "vm"
+    ],
+    "workflow": ".github/workflows/reaper-contracts.yml"
+  },
+  "execution_boundary": {
+    "reaper_role": "Typed admission, invariant checks, ownership policy and bounded state transitions",
+    "native_role": "Ring-0 instructions, physical memory mutation, page-table updates, interrupts, context switching, DMA, MMIO, queue execution and durable storage",
+    "runtime_claim": "The new .rpr integration does not by itself prove native execution or boot readiness.",
+    "promotion_gate": "Require a versioned Pytyliki/native adapter, parity tests, kernel build evidence and QEMU/hardware qualification before claiming hardware execution."
+  }
+}

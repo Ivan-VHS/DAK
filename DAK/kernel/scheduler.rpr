@@ -23,3 +23,40 @@ export craft pick_ready(tasks) {
 
     yield selected_id
 }
+
+
+# Scheduler handoff admission. The caller snapshots both address-space IDs
+# before committing task state; the backend saves/restores registers atomically.
+export craft dispatch_decision(current_task, selected_task,
+                               old_address_space, new_address_space) {
+    when size(current_task) != 4 or size(selected_task) != 4 {
+        yield "deny-invalid-task-descriptor"
+    }
+    when current_task[3] != "running" or selected_task[3] != "ready" {
+        yield "deny-invalid-task-state"
+    }
+    when current_task[0] == selected_task[0] {
+        yield ["continue-current-task", old_address_space]
+    }
+    when old_address_space < 4096 or new_address_space < 4096 or
+         old_address_space % 4096 != 0 or new_address_space % 4096 != 0 {
+        yield "deny-invalid-address-space"
+    }
+    when old_address_space == new_address_space {
+        yield ["switch-context-no-address-space-change", old_address_space]
+    }
+    yield ["switch-address-space", old_address_space, new_address_space]
+}
+
+export craft task_transition_valid(current, next) {
+    when current == "ready" and next == "running" { yield true }
+    when current == "running" and
+         (next == "ready" or next == "blocked" or next == "zombie") {
+        yield true
+    }
+    when current == "blocked" and (next == "ready" or next == "zombie") {
+        yield true
+    }
+    when current == "zombie" and next == "dead" { yield true }
+    yield false
+}
