@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Rename the retired Duck product branding to DAK across the tracked DAK repository.
+"""Migrate user-facing DAK OS product labels without rewriting peer snapshots.
 
-The pass is conservative around Reaper's unrelated duck-typing language profile.
+The source portfolio is immutable imported provenance. Technical compatibility
+identifiers and Reaper's unrelated duck-typing language vocabulary are retained.
 """
 from __future__ import annotations
 
@@ -31,62 +32,51 @@ GENERIC_REAPER_CONTENT = GENERIC_REAPER_PATHS | {
     "projects/reaper/docs/SYNTAX_RULES_66_TRACEABILITY.md",
 }
 
-REPLACEMENTS = (
-    ("REAPER_DUCK_", "REAPER_DAK_"),
-    ("ReaperDuck", "ReaperDAK"),
-    ("DuckValue", "DAKValue"),
-    ("DuckCall", "DAKCall"),
-    ("DuckAbi", "DAKAbi"),
-    ("DUCK_ABI", "DAK_ABI"),
-    ("DUCK_STATUS", "DAK_STATUS"),
-    ("DUCK_OS", "DAK_OS"),
-    ("duck_os", "dak_os"),
-    ("DUCKOS", "DAKOS"),
-    ("DuckOS", "DAKOS"),
-    ("duckos", "dakos"),
-    ("DUCKBOOT", "DAKBOOT"),
-    ("DuckBoot", "DAKBoot"),
-    ("duckboot", "dakboot"),
-    ("DUCKID", "DAKID"),
-    ("DuckID", "DAKID"),
-    ("duckid", "dakid"),
-    ("DUCKSTORY", "DAKSTORY"),
-    ("DuckStory", "DAKStory"),
-    ("duckstory", "dakstory"),
-    ("DUCKPKG", "DAKPKG"),
-    ("DuckPkg", "DAKPkg"),
-    ("duckpkg", "dakpkg"),
-    ("duck-sandbox", "dak-sandbox"),
-    ("duck_codegen_fail", "dak_codegen_fail"),
-    ("DUCK_", "DAK_"),
+# Imported source snapshots and published interface contracts are not rewritten.
+PRESERVED_PATH_PREFIXES = (
+    "source-portfolio/",
+    "include/duckos/",
+    "include/duck/",
+    "kernel/include/duckos/",
+    "native/abi/include/duckos/",
+    "federation/",
+    "schemas/",
 )
 
+# Match product labels only. Lowercase "duck" is deliberately not rewritten:
+# it is used by duck typing and other independent technical terminology.
+PRODUCT_LABEL = re.compile(r"(?<![A-Za-z0-9_])(?:Duck\s+OS|DUCK\s+OS|Duck|DUCK)(?![A-Za-z0-9_])")
+
+
+def is_preserved_path(path: str) -> bool:
+    normalized = path.lstrip("./")
+    return any(normalized.startswith(prefix) for prefix in PRESERVED_PATH_PREFIXES)
+
+
 def rewrite(value: str, *, generic_reaper: bool = False) -> str:
-    for old, new in REPLACEMENTS:
-        value = value.replace(old, new)
-    if not generic_reaper:
-        value = re.sub(r"\bDUCK\b", "DAK", value)
-        value = re.sub(r"\bDuck\b", "DAK", value)
-        value = re.sub(r"\bduck\b", "dak", value)
-    for marker, token in preserved.items():
-        value = value.replace(marker, token)
-    return value
+    if generic_reaper:
+        return value
+    return PRODUCT_LABEL.sub(lambda match: "DAK OS" if "OS" in match.group(0) else "DAK", value)
+
 
 def git_ls_files() -> list[str]:
     raw = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
-    return [p for p in raw.decode("utf-8").split("\0") if p]
+    return [path for path in raw.decode("utf-8").split("\0") if path]
+
 
 def main() -> int:
     tracked = git_ls_files()
     renamed: dict[str, str] = {}
-    for old in sorted(tracked, key=lambda p: (p.count("/"), len(p)), reverse=True):
-        if old in GENERIC_REAPER_PATHS or old in {SCRIPT_PATH, WORKFLOW_PATH}:
+
+    for old in sorted(tracked, key=lambda path: (path.count("/"), len(path)), reverse=True):
+        if old in GENERIC_REAPER_PATHS or old in {SCRIPT_PATH, WORKFLOW_PATH} or is_preserved_path(old):
             renamed[old] = old
             continue
         new = rewrite(old)
         if new == old:
             renamed[old] = old
             continue
+
         source = ROOT / old
         target = ROOT / new
         if not source.exists():
@@ -99,7 +89,7 @@ def main() -> int:
 
     edited = 0
     for old, new in renamed.items():
-        if old in {SCRIPT_PATH, WORKFLOW_PATH}:
+        if old in {SCRIPT_PATH, WORKFLOW_PATH} or is_preserved_path(old):
             continue
         path = ROOT / new
         if not path.is_file():
@@ -109,19 +99,15 @@ def main() -> int:
             text = original.decode("utf-8")
         except (UnicodeDecodeError, OSError):
             continue
+
         updated = rewrite(text, generic_reaper=(old in GENERIC_REAPER_CONTENT))
         if updated != text:
             path.write_bytes(updated.encode("utf-8"))
             edited += 1
 
-    legacy = re.compile(
-        r"(?i)(?:REAPER_DUCK_|ReaperDuck|DUCK_(?:BOOT|SOVEREIGN|PALETTE)|"
-        r"\bDuckBoot\b|\bDUCKBOOT\b|\bduckboot\b|"
-        r"duck-sandbox|duck-os|duck\.runtime|duck-host)"
-    )
     leftovers: list[str] = []
     for old, new in renamed.items():
-        if old in {SCRIPT_PATH, WORKFLOW_PATH} or old in GENERIC_REAPER_CONTENT:
+        if old in {SCRIPT_PATH, WORKFLOW_PATH} or is_preserved_path(old):
             continue
         path = ROOT / new
         if not path.is_file():
@@ -130,23 +116,20 @@ def main() -> int:
             data = path.read_bytes().decode("utf-8")
         except (UnicodeDecodeError, OSError):
             continue
-        if legacy.search(data):
+        if PRODUCT_LABEL.search(data) and old not in GENERIC_REAPER_CONTENT:
             leftovers.append(new)
-    for old, new in renamed.items():
-        if old not in GENERIC_REAPER_PATHS and old not in {SCRIPT_PATH, WORKFLOW_PATH}:
-            if re.search(r"(?i)duck(?:os|boot|id|story|pkg)|duck-sandbox", new):
-                leftovers.append(f"path:{new}")
 
     if leftovers:
-        print("Legacy DAK branding remains in:", file=sys.stderr)
+        print("Legacy DAK OS product labels remain in:", file=sys.stderr)
         for item in sorted(set(leftovers))[:100]:
             print(f"  {item}", file=sys.stderr)
         return 2
 
     changed_paths = sum(1 for old, new in renamed.items() if old != new)
-    print(f"DAK branding migration passed: renamed {changed_paths} tracked paths; updated {edited} text files.")
-    print("Reaper duck-typing APIs and fixtures were preserved.")
+    print(f"DAK OS branding migration passed: renamed {changed_paths} tracked paths; updated {edited} text files.")
+    print("Imported source snapshots, compatibility paths and duck-typing terminology were preserved.")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
