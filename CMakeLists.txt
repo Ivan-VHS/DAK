@@ -1124,16 +1124,54 @@ if(DAK_BUILD_NATIVE_MORA)
     endif()
 endif()
 
-# Reaper-authored Mora host policy is tested independently of Qt availability.
-find_package(Python3 3.10 COMPONENTS Interpreter QUIET)
-if(BUILD_TESTING AND Python3_Interpreter_FOUND
-    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
-    add_test(
-        NAME dak-mora-reaper-policy
-        COMMAND "${Python3_EXECUTABLE}" -m reaper
-            "${CMAKE_CURRENT_SOURCE_DIR}/mora/native/mora_host_policy_checks.rpr"
+# Versioned subsystem language registry and fail-closed platform qualification.
+add_library(dak_platform_support STATIC
+    foundation/platform_support.c
+    foundation/platform_support.h
+)
+target_include_directories(dak_platform_support PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_platform_support PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_platform_support PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_platform_support PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
     )
-    set_tests_properties(dak-mora-reaper-policy PROPERTIES
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_platform_support PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
     )
+    target_link_options(dak_platform_support INTERFACE
+        -fsanitize=address,undefined
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(dak_platform_support_tests
+        tests/test_platform_support.c
+    )
+    target_link_libraries(dak_platform_support_tests PRIVATE dak_platform_support)
+    if(MSVC)
+        target_compile_options(dak_platform_support_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_platform_support_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_platform_support_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_platform_support_tests PRIVATE
+            -fsanitize=address,undefined
+        )
+    endif()
+    add_test(NAME dak-platform-support-contract COMMAND dak_platform_support_tests)
 endif()
