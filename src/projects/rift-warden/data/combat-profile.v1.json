@@ -1,0 +1,45 @@
+{
+  "schema": "rift-warden.combat-profile.v1",
+  "tick_rate_hz": 120,
+  "input_buffer_frames": 3,
+  "root_lock": {
+    "enabled": true,
+    "player_meters": [0.0, 0.0, 0.0],
+    "boss_meters": [0.0, 0.0, -4.5],
+    "allow_root_translation": false,
+    "allow_sprint": false,
+    "allow_jump": false,
+    "allow_roll": false,
+    "allow_navigation": false
+  },
+  "body_motion": {
+    "enabled": true,
+    "channels": ["torso_twist", "shoulder_dip", "head_lean", "weight_shift"],
+    "world_root_unchanged": true,
+    "blend_in_ms": 60,
+    "blend_out_ms": 100
+  },
+  "timing_ms": {
+    "perfect_parry": 140,
+    "normal_parry": 220,
+    "perfect_shift": 150,
+    "counter_window_start": 450,
+    "counter_window_end": 650,
+    "strike_startup": 200,
+    "combo_timeout": 420
+  },
+  "actions": {
+    "strike": {"priority": 2, "max_chain_hits": 3, "base_damage": 80},
+    "parry": {"priority": 4, "normal_success_opens_counter": false},
+    "shift": {"priority": 3, "variants": ["slip", "pivot", "rift"]},
+    "counter": {"priority": 5, "requires_perfect_defense": true},
+    "spacing": {"priority": 1, "affects_world_root": false}
+  },
+  "difficulty": {
+    "adaptive_min_permille": 850,
+    "adaptive_max_permille": 1150,
+    "rage_after_consecutive_hits": 5,
+    "rage_windup_speed_permille": 1300,
+    "rage_recovery_extension_permille": 1250
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "rift-warden.arena.v1",
+  "id": "court_of_unfinished_stories",
+  "presentation": "fixed_duel",
+  "platform": {"shape": "circle", "diameter_m": 12.0, "material": "cracked_marble"},
+  "walls": {"type": "broken_stone", "height_m": 1.5},
+  "cathedral_facade": {"width_m": 20.0, "height_m": 15.0, "roof": "collapsed"},
+  "stained_glass": [
+    {"side": "left", "palette": ["sovereign_gold", "crimson"]},
+    {"side": "right", "palette": ["pale_silver", "rift_blue"]}
+  ],
+  "environment": {
+    "trees": "twisted_bare_black",
+    "props": ["fallen_statues", "torn_book_pages", "embedded_swords", "broken_benches"],
+    "candles": {"count": 10, "flame": "cold_blue"},
+    "fog_density": 0.02,
+    "sky": "storm_clouds_with_lightning"
+  },
+  "lighting": {
+    "key_kelvin": 6500,
+    "key_intensity": 1.5,
+    "primary_direction": "moonlight_from_behind_camera",
+    "rift_emissive_palette": ["violet", "plasma_cyan"]
+  },
+  "performance": {
+    "maximum_particles": 500,
+    "effect_texture_max_dimension": 1024,
+    "quality_presets": ["low", "medium", "high", "ultra"]
+  }
+}

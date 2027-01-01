@@ -1,0 +1,47 @@
+name: Rift Warden
+
+on:
+  push:
+    branches:
+      - feat/rift-warden-workstream
+    paths:
+      - "src/projects/rift-warden/**"
+      - ".github/workflows/rift-warden.yml"
+  pull_request:
+    paths:
+      - "src/projects/rift-warden/**"
+      - ".github/workflows/rift-warden.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fixed-duel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout DAK
+        uses: actions/checkout@v4
+      - name: Configure deterministic game core
+        run: cmake -S src/projects/rift-warden -B build/rift-warden-core -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=OFF -DBUILD_TESTING=ON
+      - name: Build deterministic game core
+        run: cmake --build build/rift-warden-core --parallel 2
+      - name: Run fixed-duel regression tests
+        run: ctest --test-dir build/rift-warden-core --output-on-failure -R rift-warden-fixed-duel
+      - name: Validate game data JSON
+        run: |
+          python3 -m json.tool src/projects/rift-warden/data/combat-profile.v1.json >/dev/null
+          python3 -m json.tool src/projects/rift-warden/data/boss-attacks.v1.json >/dev/null
+          python3 -m json.tool src/projects/rift-warden/data/arena.v1.json >/dev/null
+          python3 -m json.tool src/projects/rift-warden/data/input-profile.v1.json >/dev/null
+  hope-you-rise-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout DAK
+        uses: actions/checkout@v4
+      - name: Configure with pinned HopeYouRise engine
+        run: cmake -S src/projects/rift-warden -B build/rift-warden-hyr -DCMAKE_BUILD_TYPE=Debug -DRW_FETCH_HOPE_YOU_RISE=ON -DBUILD_TESTING=ON
+      - name: Build game core and HopeYouRise input adapter tests
+        run: cmake --build build/rift-warden-hyr --target rift_warden_tests rift_warden_hyr_input_tests --parallel 2
+      - name: Run combat and input adapter tests
+        run: ctest --test-dir build/rift-warden-hyr --output-on-failure -R "rift-warden-"
