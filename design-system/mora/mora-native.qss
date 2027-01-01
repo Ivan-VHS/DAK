@@ -8,12 +8,21 @@ QMainWindow, QWidget {
 QFrame#topSystemBar, QFrame#appRail, QFrame#orbitRail,
 QFrame#heroCard, QFrame#recentCard, QFrame#orbitCard,
 QFrame#dockBar {
-    background: {{surface}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{elevated}}, stop:0.52 {{surface}}, stop:1 {{page}});
     color: {{text}};
     border: 1px solid {{border}};
+    border-top-color: {{focus}};
     border-radius: 16px;
 }
-QFrame#heroCard { background: {{elevated}}; }
+QFrame#heroCard {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{elevated}}, stop:1 {{surface}});
+}
+QFrame#dockBar {
+    border-radius: 18px;
+    border-top-color: {{brand}};
+}
 QFrame#dockBar { border-radius: 18px; }
 QLabel#brandMark, QLabel#eyebrow, QLabel#panelKicker { color: {{brand}}; font-weight: 800; }
 QLabel#brandName, QLabel#cardTitle, QLabel#heroTitle, QLabel#panelHeading { color: {{text}}; font-weight: 800; }
@@ -32,12 +41,13 @@ QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QPlainTextEdit:focus {
     border: 2px solid {{focus}};
 }
 QPushButton {
-    background: {{elevated}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{elevated}}, stop:1 {{surface}});
     color: {{text}};
     border: 1px solid {{border}};
     border-radius: 10px;
     padding: 8px 12px;
-    min-height: 28px;
+    min-height: 32px;
     font-weight: 650;
 }
 QPushButton:hover { background: {{surface}}; border-color: {{brand}}; }
@@ -61,11 +71,16 @@ QPushButton#dockButton, QPushButton#shortcutTile {
     border-radius: 12px;
 }
 QFrame#appCard {
-    background: {{elevated}};
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {{elevated}}, stop:1 {{surface}});
     border: 1px solid {{border}};
+    border-top-color: {{focus}};
     border-radius: 14px;
 }
-QFrame#appCard:hover { border-color: {{brand}}; background: {{surface}}; }
+QFrame#appCard:hover {
+    border-color: {{brand}};
+    background: {{elevated}};
+}
 QLabel#appName { color: {{text}}; font-size: 12pt; font-weight: 750; }
 QLabel#appState { color: {{secondary}}; font-size: 9pt; }
 QLabel#appDescription { color: {{muted}}; font-size: 9pt; }
