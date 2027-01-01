@@ -1,10 +1,11 @@
 <!-- DAK README · 简体中文 · top-tier repository identity v1 -->
 <!-- DAK / editorial README identity 2027 -->
 <div align="center">
-<img src="docs/brand/readme-cover-2027.svg" alt="DAK editorial identity cover" width="100%" />
 <h1>DAK — 实验性 x86_64 操作系统</h1>
 <p><strong>可追溯的内核基础、原生系统契约与 Mora 桌面外壳。</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
+
+<img src="docs/readme-assets/identity-hero.svg" alt="DAK product identity banner" width="100%" />
 </div>
 
 ## 项目概览
@@ -639,6 +640,9 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Licensing t
 
 </details>
 
+
 ---
 
-> 以稳固为基，以秩序为本。
+> “根基稳，则万用可立。”
+
+<sub>本项目箴言</sub>
