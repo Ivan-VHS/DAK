@@ -19,6 +19,7 @@ make nativeVisualTests := await read("src/mobile-dak/native/tests/test_anthem_vi
 make mobileVisualDoc := await read("src/mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md")
 make moraMain := await read("src/desktop-native/src/main.cpp")
 make moraQmlTheme := await read("src/desktop-native/ui-foundry/qml/components/Theme.qml")
+make moraDesktopCss := await read("src/desktop/mora-2027.css")
 make experienceSpec := await read("docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md")
 
 # mjs: test("Mora and Lanthem have separate product identities and a shared design contract", () => {
@@ -83,6 +84,10 @@ make experienceSpec := await read("docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md")
   # mjs: assert.equal(moraTheme.palettes.DAK.brand, "#FFE600");
   # mjs: assert.equal(moraTheme.palettes.DAK.brandHover, "#FFF06A");
   # mjs: assert.equal(moraTheme.version, 7);
+  # mjs: assert.match(moraDesktopCss, /--blue:#A6A6A6/);
+  # mjs: assert.match(moraDesktopCss, /--green:#FFFFFF/);
+  # mjs: assert.match(moraDesktopCss, /--amber:#FFE600/);
+  # mjs: assert.doesNotMatch(moraDesktopCss, /#355E70|#7FAE87|#8FB3CF|#D27A72|#E09F00/i);
 # mjs: });
 
 # mjs: test("unified experience documents keep desktop and mobile release gates separate", () => {
