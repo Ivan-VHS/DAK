@@ -8,6 +8,8 @@
 #include <QLabel>
 #include <QLayout>
 #include <QMenu>
+#include <QMap>
+#include <QStringList>
 #include <QPointer>
 #include <QScrollArea>
 #include <QScreen>
@@ -213,7 +215,8 @@ void WindowTaskbarController::refreshNow()
             continue;
         }
         const bool workspaceHidden = window->property("mora.workspace_hidden").toBool();
-        if (!workspaceHidden && !window->isVisible() && !window->isMinimized()) {
+        const bool closed = window->property("mora.closed").toBool();
+        if (closed || (!workspaceHidden && !window->isVisible() && !window->isMinimized())) {
             managedWindows_.removeAt(index);
         }
     }
@@ -533,7 +536,19 @@ bool WindowTaskbarController::eventFilter(QObject *watched, QEvent *event)
     switch (event->type()) {
     case QEvent::Show:
     case QEvent::Hide:
-    case QEvent::Close:
+    case QEvent::Close: {
+        if (auto *window = qobject_cast<QWidget *>(watched);
+            window != nullptr && window->isWindow()) {
+            const QPointer<QWidget> guarded(window);
+            QTimer::singleShot(0, this, [this, guarded] {
+                if (!guarded.isNull() && !guarded->isVisible() && !guarded->isMinimized()) {
+                    guarded->setProperty("mora.closed", true);
+                }
+                refreshNow();
+            });
+        }
+        break;
+    }
     case QEvent::WindowStateChange:
     case QEvent::WindowActivate:
     case QEvent::WindowDeactivate:
