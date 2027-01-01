@@ -1,0 +1,62 @@
+{
+  "schema": "dak.executable.ecosystem.v1",
+  "format": "DAKEXE",
+  "format_version": "1.0",
+  "payload_target": "wasm32-wasip1",
+  "canonical_spec": "docs/DAK_EXECUTABLE_FORMAT_V1.md",
+  "canonical_implementation": "formats/dak-exec/dak_exec.py",
+  "repositories": [
+    {
+      "repository": "Ivan-VHS/DAK",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/Reaper",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/Pytyliki",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/OPlague",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/VentuSample",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/Kaskad",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/SAM",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/Kungen",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/Potreby",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/DIND",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/Noi",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/Builder-UPT",
+      "contract": "dak.integration.json"
+    },
+    {
+      "repository": "Ivan-VHS/HopeYouRise",
+      "contract": "dak.integration.json"
+    }
+  ]
+}
