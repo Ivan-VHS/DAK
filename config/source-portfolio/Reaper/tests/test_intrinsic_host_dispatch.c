@@ -142,7 +142,8 @@ static int security_mock_dispatch(
         (operation != REAPER_SYSTEM_PROCESS_SPAWN_ISOLATED &&
          operation != REAPER_SYSTEM_FS_WATCH_DIRECTORY &&
          operation != REAPER_SYSTEM_FS_INOTIFY_EXEC &&
-         operation != REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES)) {
+         operation != REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES &&
+         operation != REAPER_SYSTEM_FS_ATOMIC_REPLACE)) {
         return -1;
     }
     ++mock->calls;
@@ -289,6 +290,41 @@ static void process_environment_names_uses_inspection_capability_only(void) {
     assert(mock.last_operation == REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES);
 }
 
+
+static void atomic_replace_requires_filesystem_write_authority(void) {
+    MockHost mock = { 0U, REAPER_SYSTEM_OP_INVALID };
+    ReaperSystemHost host = {
+        REAPER_SYSTEM_ABI_VERSION,
+        (uint32_t)sizeof(ReaperSystemHost),
+        0U,
+        &mock,
+        security_mock_dispatch
+    };
+    ReaperIntrinsicRequest request = {
+        "io.atomic_replace", 4U, 0U,
+        REAPER_INTRINSIC_TARGET_HOSTED,
+        REAPER_INTRINSIC_EFFECT_IO | REAPER_INTRINSIC_EFFECT_MEMORY_READ,
+        REAPER_INTRINSIC_CAP_FS_WRITE | REAPER_INTRINSIC_CAP_MEMORY_ACCESS
+    };
+    ReaperIntrinsicError intrinsic_error;
+    ReaperSystemError system_error;
+    uint32_t result = 0U;
+    size_t result_size = 0U;
+
+    assert(reaper_intrinsic_invoke_host(
+        &request, &host, NULL, 0U, &result, sizeof(result), &result_size,
+        &intrinsic_error, &system_error) == REAPER_INTRINSIC_HOST_FAILURE);
+    assert(result_size == 0U);
+    assert(mock.calls == 0U);
+
+    host.granted_capabilities |= REAPER_SYSTEM_CAP_FS_WRITE;
+    assert(reaper_intrinsic_invoke_host(
+        &request, &host, NULL, 0U, &result, sizeof(result), &result_size,
+        &intrinsic_error, &system_error) == REAPER_INTRINSIC_OK);
+    assert(result == (uint32_t)REAPER_SYSTEM_FS_ATOMIC_REPLACE);
+    assert(mock.calls == 1U);
+}
+
 int main(void) {
     authorized_clock_intrinsic_dispatches_once();
     host_capability_is_checked_after_intrinsic_authorization();
@@ -297,6 +333,7 @@ int main(void) {
     watch_directory_checks_watch_capability();
     inotify_exec_checks_watch_and_isolation_capabilities();
     process_environment_names_uses_inspection_capability_only();
-    puts("intrinsic host dispatch: 7 test groups passed");
+    atomic_replace_requires_filesystem_write_authority();
+    puts("intrinsic host dispatch: 8 test groups passed");
     return 0;
 }
