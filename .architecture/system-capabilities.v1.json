@@ -70,7 +70,7 @@
       "evidence": [
         "docs/IMPLEMENTATION_STATUS.md",
         "docs/FOUNDATION_ARCHITECTURE.md",
-        "DAK/security/capabilities.rpr"
+        "policy/specs/security/capabilities.rpr"
       ],
       "verification": [
         "tests/test_capability_ledger.c",
@@ -106,7 +106,7 @@
       "assessment": "Deterministic component bundles and deployment plans exist; a bootable installer, physical-disk deployment and complete A/B boot rollback are not claimed.",
       "evidence": [
         "docs/DEPLOYMENT.md",
-        "DAK/deployment.py"
+        "tools/compat/duckos/deployment.py"
       ],
       "verification": [
         "tests/test_deployment.py",
