@@ -1,0 +1,81 @@
+name: DAK system layer and Potreby session contract
+on:
+  push:
+    paths:
+      - "src/system_layer.c"
+      - "src/projects/potreby/**"
+      - "src/include/dak/system_layer.h"
+      - "src/system-layer/**"
+      - "src/native/CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
+      - "src/kernel/sovereign_system_layer.rpr"
+      - "src/DAK/gaming/potreby_session.rpr"
+      - "config/catalogs/dak-sovereign-system-layer.v1.json"
+      - "tests/test_system_layer.c"
+      - "tests/reaper/sovereign_system_layer_tests.rpr"
+      - "tests/reaper/potreby_game_session_tests.rpr"
+      - ".github/workflows/dak-system-layer-broker.yml"
+  pull_request:
+    paths:
+      - "src/system_layer.c"
+      - "src/include/dak/system_layer.h"
+      - "src/system-layer/**"
+      - "src/native/CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
+      - "src/kernel/sovereign_system_layer.rpr"
+      - "src/DAK/gaming/potreby_session.rpr"
+      - "config/catalogs/dak-sovereign-system-layer.v1.json"
+      - "tests/test_system_layer.c"
+      - "tests/reaper/potreby_game_session_tests.rpr"
+      - ".github/workflows/dak-system-layer-broker.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-c11:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Configure system-layer contract
+        run: cmake -S src/system-layer -B build/system-layer -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/system-layer --parallel 2
+      - name: Run tests
+        run: ctest --test-dir build/system-layer --output-on-failure
+      - name: Configure standalone Potreby lease consumer
+        run: cmake -S src/projects/potreby/session-contract -B build/potreby-session -DBUILD_TESTING=ON
+      - name: Build C17 lease consumer and tests
+        run: cmake --build build/potreby-session --parallel 2
+      - name: Run C17 lease consumer tests
+        run: ctest --test-dir build/potreby-session --output-on-failure
+  schema-and-policy-wiring:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Validate game-session schema
+        run: |
+          jq -e '.properties.schema.const == "dak.game-session-lease.v1" and .properties.abiMajor.const == 1 and .properties.tickRateHz.const == 60' src/projects/potreby/schemas/dak-session.v1.schema.json
+          jq -e '.policy.game_session_broker.schema == "dak.game-session-lease.v1" and (any(.layers[]; .[0] == 23 and .[1] == "game-session-broker"))' config/catalogs/dak-sovereign-system-layer.v1.json
+      - name: Verify policy wiring and fail-closed supervisor gate
+        run: |
+          grep -q 'game_session.session_lease_valid' src/kernel/sovereign_system_layer.rpr
+          grep -q 'DAK_LAYER_GAME_SESSION_BROKER = 23' src/include/dak/system_layer.h
+          grep -q 'DAK_CAP_GAME_SESSION' src/include/dak/system_layer.h
+          grep -q 'service-supervisor' config/catalogs/dak-sovereign-system-layer.v1.json
+
+  native-cmake-graph:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Configure the DAK native host graph
+        run: cmake -S src/native -B build/native-system-layer -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build the native system-layer target
+        run: cmake --build build/native-system-layer --target dak_sovereign_system_layer_tests --parallel 2
+      - name: Run the native system-layer contract
+        run: ctest --test-dir build/native-system-layer --output-on-failure -R '^dak-sovereign-system-layer-c11$'

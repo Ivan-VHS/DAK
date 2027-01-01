@@ -3,7 +3,7 @@
   "version": 1,
   "product": "DAK OS",
   "release_line": "Sovereign Edition 2027",
-  "layer_count": 22,
+  "layer_count": 23,
   "pillars": [
     {
       "id": "boot-firmware",
@@ -39,7 +39,8 @@
       "layers": [
         7,
         8,
-        13
+        13,
+        23
       ]
     },
     {
@@ -82,7 +83,27 @@
     "disk_default": "read-only-plan",
     "partitioning": "add-only-reviewed-free-extent",
     "secure_boot": "blocked until signed loader, key custody and firmware tests are verified",
-    "release_signature_distinct_from_checksum": true
+    "release_signature_distinct_from_checksum": true,
+    "game_session_broker": {
+      "schema": "dak.game-session-lease.v1",
+      "default_capabilities": [
+        "clock.read",
+        "input.read",
+        "surface.present"
+      ],
+      "optional_capabilities": [
+        "user-data.read",
+        "user-data.write"
+      ],
+      "forbidden_capabilities": [
+        "network.access",
+        "audio.device",
+        "kernel.driver",
+        "raw.device.io"
+      ],
+      "dependency_gate": "service-supervisor must be policy-implemented or higher",
+      "provider_status": "contract-and-consumer-guard-integrated; privileged native provider not yet qualified"
+    }
   },
   "layers": [
     [
@@ -456,6 +477,29 @@
       ],
       "Kernel/initramfs/ISO build, checksum publication and evidence capture",
       "Checksum publication is not signing; signed release is a separate promotion gate."
+    ],
+    [
+      23,
+      "game-session-broker",
+      "service-storage",
+      1,
+      [
+        3,
+        7,
+        8,
+        9,
+        10,
+        12
+      ],
+      "DAK Game Services",
+      [
+        "process.isolate",
+        "service.control",
+        "display.present",
+        "game.session"
+      ],
+      "Generation-bound game lifecycle, scoped capabilities, fixed-tick input, surface leases and resource budgets",
+      "Privileged process, GPU and device effects still require trusted native providers."
     ]
   ]
 }

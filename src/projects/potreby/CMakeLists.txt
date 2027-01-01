@@ -269,3 +269,59 @@ install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.jso
 install(DIRECTORY assets/audio/ DESTINATION ${CMAKE_INSTALL_DATADIR}/potreby/audio)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
     DESTINATION share/potreby/third_party/hope_you_rise)
+
+ 
+# DAK game-session lease consumer: lifecycle, input, presentation and quota checks.
+add_library(dak_potreby_session STATIC
+    src/dak_session.c
+    include/potreby/dak_session.h
+)
+target_include_directories(dak_potreby_session PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_potreby_session PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_potreby_session PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_potreby_session PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_potreby_session PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(dak_potreby_session INTERFACE -fsanitize=address,undefined)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(dak_potreby_session_tests tests/test_dak_session.c)
+    target_link_libraries(dak_potreby_session_tests PRIVATE dak_potreby_session)
+    set_target_properties(dak_potreby_session_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_potreby_session_tests PRIVATE /W4 /sdl /UNDEBUG)
+    else()
+        target_compile_options(dak_potreby_session_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -UNDEBUG
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_potreby_session_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer
+        )
+        target_link_options(dak_potreby_session_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-potreby-dak-session COMMAND dak_potreby_session_tests)
+endif()
+
+install(TARGETS dak_potreby_session ARCHIVE DESTINATION lib)
+install(FILES schemas/dak-session.v1.schema.json DESTINATION share/potreby/schemas)

@@ -1,7 +1,7 @@
 CC = clang
 LD = ld.lld
 BUILD_DIR := build
-INCLUDES := -Iinclude -I../../foundation -I../../kernel/core -I../../kernel/include -I../../kernel/net -I../../kernel/drivers -I../../native/kernel/include
+INCLUDES := -Iinclude -I../../include -I../../foundation -I../../kernel/core -I../../kernel/include -I../../kernel/net -I../../kernel/drivers -I../../native/kernel/include
 CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
 	-ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie \
 	-fno-asynchronous-unwind-tables -fno-unwind-tables \
@@ -28,7 +28,7 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/bav-bundle.o $(BUILD_DIR)/bav-file-guard.o \
 	$(BUILD_DIR)/bav-file-events.o $(BUILD_DIR)/duckos-memory.o $(BUILD_DIR)/duckos-heap.o \
 	$(BUILD_DIR)/duckos-process.o $(BUILD_DIR)/duckos-vfs.o $(BUILD_DIR)/duckos-serial.o \
-	$(BUILD_DIR)/page-ownership.o
+	$(BUILD_DIR)/page-ownership.o $(BUILD_DIR)/system-layer.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
@@ -40,6 +40,9 @@ $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/cycle-sentinel.o: ../../kernel/core/cycle_sentinel.c ../../kernel/core/cycle_sentinel.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/system-layer.o: ../../system_layer.c ../../include/dak/system_layer.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/page-ownership.o: ../../kernel/core/page_ownership.c ../../kernel/core/page_ownership.h | $(BUILD_DIR)

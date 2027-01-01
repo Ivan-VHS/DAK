@@ -202,3 +202,39 @@ if(BUILD_TESTING)
     add_test(NAME duckos-initramfs-reader-contracts
         COMMAND duckos_initramfs_reader_tests)
 endif()
+
+
+# DAK sovereign system-layer catalogue and deny-by-default admission tests.
+# This host target exercises the same catalogue used by the Reaper kernel policy.
+add_library(dak_sovereign_system_layer STATIC
+    ../system_layer.c
+    ../include/dak/system_layer.h
+)
+target_include_directories(dak_sovereign_system_layer PUBLIC ../include)
+set_target_properties(dak_sovereign_system_layer PROPERTIES
+    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_sovereign_system_layer PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_sovereign_system_layer PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+if(BUILD_TESTING)
+    add_executable(dak_sovereign_system_layer_tests ../../tests/test_system_layer.c)
+    target_link_libraries(dak_sovereign_system_layer_tests PRIVATE dak_sovereign_system_layer)
+    set_target_properties(dak_sovereign_system_layer_tests PROPERTIES
+        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_sovereign_system_layer_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_sovereign_system_layer_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-sovereign-system-layer-c11
+        COMMAND dak_sovereign_system_layer_tests)
+endif()

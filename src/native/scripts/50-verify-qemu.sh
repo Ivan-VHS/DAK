@@ -111,13 +111,18 @@ run_case() {
     deadline=$((SECONDS + BOOT_TIMEOUT))
 
     while (( SECONDS < deadline )); do
-        if grep -Fq "[boot] early kernel stage complete" "$log" &&
+        if grep -Fq "[system-layer] validated 23 domains; game-session broker blocked by service-supervisor" "$log" &&
+           grep -Fq "[boot] early kernel stage complete" "$log" &&
            grep -Fq "[initramfs] newc archive validated" "$log"; then
             success=1
             break
         fi
 
         if grep -Eiq 'kernel panic|unsupported Limine base revision|first module is not a valid newc archive|no boot modules supplied' "$log"; then
+            break
+        fi
+
+        if grep -Fq "[system-layer] catalogue validation failed" "$log"; then
             break
         fi
 
@@ -145,7 +150,7 @@ run_case() {
     fi
 
     printf 'verify-qemu: %s boot passed\n' "$mode"
-    grep -E 'DuckOS kernel bring-up|\[boot\]|\[initramfs\]' "$log" || true
+    grep -E 'DuckOS kernel bring-up|\[system-layer\]|\[boot\]|\[initramfs\]' "$log" || true
 }
 
 run_case bios

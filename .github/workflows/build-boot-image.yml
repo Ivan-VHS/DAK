@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "src/native/**"
+      - "src/system_layer.c"
+      - "src/include/dak/system_layer.h"
       - ".github/workflows/build-boot-image.yml"
   push:
     branches: [main]
@@ -32,6 +34,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
           persist-credentials: false
           submodules: false
 

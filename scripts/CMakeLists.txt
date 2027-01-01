@@ -1383,7 +1383,7 @@ endif()
 # This host-testable contract is part of the root DAK build and CTest graph.
 add_subdirectory(native/process)
 
-add_subdirectory(projects/potreby)
+add_subdirectory(../src/projects/potreby projects/potreby)
 
 # Double-Hyper composes the checked GPU runtime with a bounded
 # two-adapter planner. Physical submission stays with trusted providers.
@@ -3056,11 +3056,11 @@ add_subdirectory(src/dak_upgrade)
 # DAK Sovereign System Layer: shared catalogue/admission contract.
 # The same allocation-free core is linked into the bootable Stage 1 image.
 add_library(dak_sovereign_system_layer STATIC
-    foundation/system_layer.c
-    include/dak/system_layer.h
+    ../src/system_layer.c
+    ../src/include/dak/system_layer.h
 )
 target_include_directories(dak_sovereign_system_layer PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../src/include
 )
 set_target_properties(dak_sovereign_system_layer PROPERTIES
     C_STANDARD 11
@@ -3077,7 +3077,7 @@ endif()
 
 if(BUILD_TESTING)
     add_executable(dak_sovereign_system_layer_tests
-        tests/test_system_layer.c
+        ../tests/test_system_layer.c
     )
     target_link_libraries(dak_sovereign_system_layer_tests PRIVATE
         dak_sovereign_system_layer
@@ -3096,20 +3096,20 @@ if(BUILD_TESTING)
 endif()
 
 install(FILES
-    kernel/sovereign_system_layer.rpr
-    catalogs/dak-sovereign-system-layer.v1.json
+    ../src/kernel/sovereign_system_layer.rpr
+    ../config/catalogs/dak-sovereign-system-layer.v1.json
     DESTINATION share/dak/system
 )
 
 if(BUILD_TESTING AND Python3_Interpreter_FOUND
-    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
+    AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../src/projects/reaper/reaper/__main__.py")
     add_test(
         NAME dak-sovereign-system-layer-reaper
         COMMAND "${Python3_EXECUTABLE}" -m reaper
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/reaper/sovereign_system_layer_tests.rpr"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../tests/reaper/sovereign_system_layer_tests.rpr"
     )
     set_tests_properties(dak-sovereign-system-layer-reaper PROPERTIES
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../src/projects/reaper"
     )
     add_test(
         NAME dak-sovereign-kernel-omega-reaper
