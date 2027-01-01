@@ -1,30 +1,30 @@
 # DAK Reaper Native System Platform contracts.
 # Run this file with Reaper's tree-walk engine and VM; no privileged device is touched.
 
-import "policy/specs/kernel/atomic.rpr" as atomic
-import "policy/specs/kernel/syscall.rpr" as syscall
-import "policy/specs/kernel/handles.rpr" as handles
-import "policy/specs/kernel/threads.rpr" as threads
-import "policy/specs/kernel/synchronization.rpr" as synchronization
-import "policy/specs/kernel/arch/x86_64.rpr" as x86
-import "policy/specs/kernel/arch/aarch64.rpr" as aarch64
-import "policy/specs/drivers/mmio.rpr" as mmio
-import "policy/specs/drivers/dma.rpr" as dma
-import "policy/specs/network/ipv4.rpr" as ipv4
-import "policy/specs/network/udp.rpr" as udp
-import "policy/specs/network/tcp.rpr" as tcp
-import "policy/specs/network/dns.rpr" as dns
-import "policy/specs/storage/path.rpr" as path
-import "policy/specs/storage/journal.rpr" as journal
-import "policy/specs/runtime/foundation.rpr" as foundation
-import "policy/specs/runtime/data.rpr" as data
-import "policy/specs/runtime/clock.rpr" as clock
-import "policy/specs/services/dispatch.rpr" as dispatch
-import "policy/specs/system/installer.rpr" as installer
-import "policy/specs/system/package_manager.rpr" as packages
-import "policy/specs/system/updater.rpr" as updater
-import "policy/specs/system/build.rpr" as build
-import "policy/specs/system/utilities.rpr" as utilities
+import "../specs/kernel/atomic.rpr" as atomic
+import "../specs/kernel/syscall.rpr" as syscall
+import "../specs/kernel/handles.rpr" as handles
+import "../specs/kernel/threads.rpr" as threads
+import "../specs/kernel/synchronization.rpr" as synchronization
+import "../specs/kernel/arch/x86_64.rpr" as x86
+import "../specs/kernel/arch/aarch64.rpr" as aarch64
+import "../specs/drivers/mmio.rpr" as mmio
+import "../specs/drivers/dma.rpr" as dma
+import "../specs/network/ipv4.rpr" as ipv4
+import "../specs/network/udp.rpr" as udp
+import "../specs/network/tcp.rpr" as tcp
+import "../specs/network/dns.rpr" as dns
+import "../specs/storage/path.rpr" as path
+import "../specs/storage/journal.rpr" as journal
+import "../specs/runtime/foundation.rpr" as foundation
+import "../specs/runtime/data.rpr" as data
+import "../specs/runtime/clock.rpr" as clock
+import "../specs/services/dispatch.rpr" as dispatch
+import "../specs/system/installer.rpr" as installer
+import "../specs/system/package_manager.rpr" as packages
+import "../specs/system/updater.rpr" as updater
+import "../specs/system/build.rpr" as build
+import "../specs/system/utilities.rpr" as utilities
 
 # Atomics: invalid order pairs and unsupported 16-byte operations fail closed.
 assert(atomic["load_order_valid"]("acquire"), "acquire is a valid load order")
