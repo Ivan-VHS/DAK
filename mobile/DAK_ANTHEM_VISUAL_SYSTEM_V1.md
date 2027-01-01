@@ -1,6 +1,6 @@
 # DAK ANTHEM Mobile — BLACKLINE visual system v1.1
 
-**Product boundary:** this profile is exclusively for the DAK ANTHEM mobile operating-system experience. It does not restyle the DAK / MORA desktop shell, kernel UI contracts or unrelated Ivan-VHS products.
+**Product boundary:** DAK ANTHEM is the mobile product of the Ivan-VHS ecosystem and uses the unified **MORA** design language. Its phone-first composition, input ergonomics and mobile-specific components are platform adaptations—not a separate visual identity. MORA also governs desktop and tablet shells. Kernel UI and native service contracts remain separate from visual styling.
 
 ## Design thesis
 
@@ -25,15 +25,7 @@ The supplied BLACKLINE reference is the visual target: dense but legible modules
 | muted text | `#999791` | tertiary labels |
 | border | `#414245` | structural separation |
 
-Use Volt sparingly: one active command, selected tab, title slash or primary action at a time. Black and white carry the structure; neutral greys are secondary. Never use color as the only status cue. Light appearance is a paper / graphite alternative; it preserves the same semantic red, olive and amber roles.
-
-## Geometry and typography
-
-- Use a near-black, lightly textured chassis around an opaque charcoal screen.
-- Prefer square-cornered panels, thin neutral borders, horizontal rules and occasional red corner ticks. Avoid oversized rounded cards and large-area glass effects.
-- Use a condensed heavy display face for module titles; use a neutral UI sans for paragraphs; reserve monospaced type for timestamps, IDs, status labels, resource values and terminal text.
-- Establish hierarchy with scale, weight, alignment and spacing rather than shadows or gradients.
-- Use CSS-only low-opacity grain / grid texture. It must not interfere with legibility, increase scrolling cost or animate continuously.
+The DAK ANTHEM mobile profile uses MORA Dark with the Tactical visual profile by default. Spectre cyan is the focused brand signal; amber means attention, orange is reserved for explicit critical confirmation, red means failure/destructive action, olive is secondary field metadata and green means success. These are semantic roles inside MORA—not a competing palette identity. Large-area surfaces stay restrained. Never use color as the only status cue.
 
 ## Screen anatomy
 
@@ -50,6 +42,12 @@ Use Volt sparingly: one active command, selected tab, title slash or primary act
 - **Archive:** projects, development, media, documents, knowledge and archive are categories only until a file provider is connected. Do not invent file counts, sizes, sync state or storage occupancy.
 - **Evidence:** show source, timestamp, integrity and provenance for attached records. An empty source set is an empty state, not a fabricated case timeline.
 - **Terminal:** diagnostic output may be illustrative, but it must be visibly labelled SIMULATION / PREVIEW. No arbitrary command execution, host shell access or implied kernel console is available from the PWA.
+
+## MORA shell-control integration
+
+DAK ANTHEM consumes the shared MORA shell-control contract (`mora.shell-control.v1`). It supports Auto, Hybrid and Manual control modes and the same fourteen independently selectable layers as desktop: theme, layout, density, navigation, windowing, material, motion, wallpaper, icons, typography, window chrome, dock position, dock size and input mode. The mobile default is MORA Dark + Tactical, touch input, bottom command bar and compact information density with touch targets preserved at 44 × 44 CSS px or larger. A user may change any layer or lock it in Hybrid mode; the phone layout must not override a locked preference except where an accessibility or platform safety constraint applies.
+
+Classic XP is available as a MORA visual profile, not a separate theme brand. It can bring the familiar blue window chrome, friendly surfaces and dimensional controls into selected app panels while the OS-level Today surface remains mobile-first.
 
 ## Components and interaction contracts
 
@@ -82,6 +80,17 @@ The BLACKLINE page and the main PWA index are host-side visual shells. They do n
 
 ## Shared implementation
 
-- Semantic palette and base components: `anthem.tokens.css`
-- PWA theme overrides: `mobile-dak/blackline-theme.css`
-- Installed PWA entry point: `mobile-dak/blackline.html`
+## Reference concept
+
+![DAK ANTHEM mobile Today screen concept — no live system metrics](anthem-shell-concept.svg)
+
+The drawing is a concept illustration. Resource pressure and recent activity are shown as unavailable rather than represented with fabricated telemetry.
+
+
+## Retro-Future Luxury interaction skin
+
+The MORA-native material extension is available from `mobile/anthem.tokens.css`. Mobile components can use `anthem-system-rail`, `anthem-today-hero`, `anthem-commandbar`, `anthem-softkey` and `anthem-module-tab` as reusable class contracts. They map to MORA theme/profile tokens and keep mobile geometry independent from desktop window geometry.
+
+The command bar has a 48 px minimum height, explicit left/right command affordances and a separate central launcher/pen affordance. Safe-area insets are included. The title band and Today card can use restrained metal edges and a single specular highlight, while evidence/data panels stay opaque.
+
+The S60 / Pocket PC softkey idiom is an additional fast interaction path; it is never the only way to activate a command. Android/iPhone touch, keyboard, accessibility and system-back paths remain first-class. The mobile adapter shares color semantics with MORA; it does not claim to implement the native mobile compositor or OS services.

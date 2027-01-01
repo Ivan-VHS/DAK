@@ -440,27 +440,37 @@ function applyThemeDocument(themeDocument) {
   };
   const bounded = (value, min, max, fallback) =>
     Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
-  for (const [token, key] of Object.entries({
-    "--mora-canvas":"canvas", "--mora-page":"page", "--mora-surface":"surface",
-    "--mora-elevated":"elevated", "--mora-text":"text", "--mora-secondary":"secondary",
-    "--mora-muted":"muted", "--mora-brand":"brand", "--mora-brand-hover":"brandHover",
-    "--mora-on-brand":"onBrand", "--mora-secondary-accent":"secondaryAccent",
-    "--mora-border":"border", "--mora-selection":"selection",
-    "--mora-selection-text":"selectionText", "--mora-focus":"focus",
-    "--mora-success":"success", "--mora-warning":"warning",
-    "--mora-danger":"danger", "--mora-info":"info", "--line":"border",
-    "--ink":"text", "--muted":"muted", "--panel":"panel"
-  })) set(token, palette[key] || (key === "secondaryAccent" ? palette.brand : ""));
-  set("--mora-radius-window", bounded(themeDocument.shape.windowRadius, 8, 24, 16) + "px");
-  set("--mora-radius-card", bounded(themeDocument.shape.cardRadius, 6, 20, 12) + "px");
-  set("--mora-radius-control", bounded(themeDocument.shape.controlRadius, 4, 16, 8) + "px");
-  set("--motion-fast", bounded(themeDocument.motion.fastMs, 0, 240, 120) + "ms");
-  set("--motion-standard", bounded(themeDocument.motion.standardMs, 0, 320, 180) + "ms");
-  set("--motion-spatial", bounded(themeDocument.motion.spatialMs, 0, 400, 240) + "ms");
-  const blur = preferences.appearance.reducedTransparency ? 0 :
-    bounded(themeDocument.materials?.backdropBlurPx, 0, 28, 16);
-  set("--mora-backdrop-blur", blur + "px");
-  return true;
+  const materialColor = (material, fallback) => {
+    const color = typeof material?.fill === "string" ? material.fill : fallback;
+    const alpha = bounded(material?.opacity, 0, 1, 0.9);
+    const match = /^#([0-9a-f]{6})$/i.exec(color);
+    if (!match) return color;
+    const value = Number.parseInt(match[1], 16);
+    return "rgba(" + ((value >> 16) & 255) + "," + ((value >> 8) & 255) + "," + (value & 255) + "," + alpha + ")";
+  };
+  // Shell theme/profile owns semantic colors through the MORA token cascade.
+  // The legacy theme document may still tune material response, shape and motion,
+  // but must not write inline palette values that would defeat MORA Light/Dark
+  // or the user's selected Classic/Tactical/Explorer/Sovereign profile.
+  void palette;
+  set("--mora-glass-background", materialColor(materials.backgroundGlass, "rgba(7,7,7,.88)"));
+  set("--mora-glass-content", materialColor(materials.contentGlass, "rgba(17,17,17,.88)"));
+  set("--mora-glass-modal", materialColor(materials.modalGlass, "rgba(17,17,17,.94)"));
+  set("--mora-background-blur", bounded(materials.backgroundGlass.blurPx, 0, 36, 28) + "px");
+  set("--mora-content-blur", bounded(materials.contentGlass.blurPx, 0, 36, 18) + "px");
+  set("--mora-modal-blur", bounded(materials.modalGlass.blurPx, 0, 36, 32) + "px");
+  set("--mora-grain-opacity", String(bounded(materials.modalGlass.grainOpacity, 0, 0.05, 0.03)));
+  set("--mora-specular-opacity", String(bounded(materials.modalGlass.specularOpacity, 0, 0.25, 0.12)));
+  set("--mora-radius-window", bounded(shape.windowRadius, 4, 8, 6) + "px");
+  set("--mora-radius-card", bounded(shape.cardRadius, 4, 8, 6) + "px");
+  set("--mora-radius-control", bounded(shape.controlRadius, 4, 8, 4) + "px");
+  set("--motion-fast", bounded(motion.fastMs, 0, 300, 120) + "ms");
+  set("--motion-standard", bounded(motion.standardMs, 0, 300, 180) + "ms");
+  set("--motion-spatial", bounded(motion.spatialMs, 0, 300, 220) + "ms");
+  set("--motion-emphasis", bounded(motion.emphasisMs, 0, 300, 280) + "ms");
+  set("--ease-spring", motion.easing.spring);
+  set("--ease-snappy", motion.easing.snappy);
+  set("--ease-strict", motion.easing.strict);
 }
 
 async function loadThemeDocument() {

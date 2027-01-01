@@ -1,4 +1,4 @@
-const CACHE = "mora-shell-v11-aether-win03";
+const CACHE = "mora-shell-v11-shell-control";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,8 +9,9 @@ const ASSETS = [
   "../../design-system/future-luminous-shell-v1.css",
   "./app.js",
   "./commons-catalog.js",
-  "./continuity-panel.js",
-  "./mora-v3-system-apps.js",
+  "./jora.js",
+  "./core.js",
+  "./shell-control.js",
   "./local-store.js",
   "./apps.json",
   "./system-policy.json",
