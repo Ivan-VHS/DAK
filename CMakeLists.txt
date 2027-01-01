@@ -49,25 +49,19 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
-add_library(dak_kernel_subsystem_registry STATIC
-    kernel/subsystems/registry.c
-    kernel/subsystems/registry.h
+# Bounded kernel capability ledger: quota reservation, delegation and revocation.
+add_library(dak_capability_ledger STATIC
+    kernel/core/capability_ledger.c
+    kernel/core/capability_ledger.h
 )
-target_include_directories(dak_kernel_subsystem_registry PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/subsystems
+target_include_directories(dak_capability_ledger PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
-set_target_properties(dak_kernel_subsystem_registry PROPERTIES
+set_target_properties(dak_capability_ledger PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
-if(MSVC)
-    target_compile_options(dak_kernel_subsystem_registry PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_kernel_subsystem_registry PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
-endif()
 
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
@@ -165,6 +159,7 @@ foreach(target
     dak_product_identity
     dak_device_target_profile
     dak_kernel_invariants
+    dak_capability_ledger
     dak_frame_allocator
     dak_idt
     dak_gdt_descriptor
@@ -209,6 +204,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_product_identity
             dak_device_target_profile
             dak_kernel_invariants
+            dak_capability_ledger
             dak_frame_allocator
             dak_idt
             dak_gdt_descriptor
@@ -240,6 +236,24 @@ if(BUILD_TESTING)
         target_compile_options(DAK_boot_info_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME DAK-boot-info-contract COMMAND DAK_boot_info_tests)
+
+    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
+    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
+    set_target_properties(dak_capability_ledger_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kernel-capability-ledger-v1 COMMAND dak_capability_ledger_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)

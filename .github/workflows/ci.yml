@@ -103,3 +103,34 @@ jobs:
           else
             echo "::notice::No native C/C++ source tree or build target exists in this DAK repository revision; native compilation is not applicable yet."
           fi
+
+  reaper-boot-contract:
+    name: Reaper / DuckOS boot-contract parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Initialize the pinned Reaper source checkout
+        run: git submodule update --init projects/reaper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Configure native contract and Reaper cross-language tests
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DDUCKOS_REAPER_SOURCE_DIR="$GITHUB_WORKSPACE/projects/reaper"
+          -DDUCKOS_ENABLE_REAPER_CONTRACT_TESTS=ON
+      - name: Build the DuckOS C contract and conformance runner
+        run: cmake --build build --parallel
+      - name: Run C, Reaper reference and Reaper native parity tests
+        run: ctest --test-dir build --output-on-failure
+
+  capability-ledger-c11:
+    name: Kernel capability ledger C11 contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the bounded kernel capability ledger and regression suite
+        run: cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -Ikernel/core kernel/core/capability_ledger.c tests/test_capability_ledger.c -o "$RUNNER_TEMP/capability-ledger-tests"
+      - name: Run delegation, quota, reservation, replay, expiry and revocation tests
+        run: "$RUNNER_TEMP/capability-ledger-tests"
