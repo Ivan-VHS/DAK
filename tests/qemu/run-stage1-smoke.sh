@@ -35,6 +35,18 @@ stop_qemu() {
     wait "$pid" 2>/dev/null || true
 }
 
+validate_kernel_boot_stages() {
+    local serial_log="$1"
+    if ! grep -Fq "buddy=bounded-binary-split-coalesce pool_pages=256 free_pages=256 selftest=pass" "$serial_log"; then
+        echo "FAIL: missing DAK buddy allocator boot self-test evidence" >&2
+        return 1
+    fi
+    if ! grep -Fq "scheduler=core-initialized cpu0=online context=x86_64 preemption=disabled timer=not-armed" "$serial_log"; then
+        echo "FAIL: missing DAK bootstrap scheduler initialization evidence" >&2
+        return 1
+    fi
+}
+
 cleanup() {
     if [[ -n "$QEMU_PID" ]] && kill -0 "$QEMU_PID" 2>/dev/null; then
         kill -TERM "$QEMU_PID" 2>/dev/null || true
@@ -172,15 +184,16 @@ run_mode() {
             return 1
         fi
 
-        if [[ "$assert_status" -eq 0 ]]; then
-            stop_qemu "$QEMU_PID"
-            QEMU_PID=""
-            if ! grep -Fq -- "$BOOT_REQUIRED_MARKER" "$serial_log"; then
-                echo "FAIL [$mode]: missing required boot payload marker '$BOOT_REQUIRED_MARKER'" >&2
+        if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
+            if ! validate_kernel_boot_stages "$serial_log"; then
+                stop_qemu "$QEMU_PID"
+                QEMU_PID=""
                 print_logs "$serial_log" "$qemu_log" "$stderr_log"
                 return 1
             fi
-            echo "PASS [$mode]: found boot payload and success markers"
+            stop_qemu "$QEMU_PID"
+            QEMU_PID=""
+            echo "PASS [$mode]: found success marker '$SUCCESS_MARKER' and kernel subsystem evidence"
             return 0
         fi
 
@@ -194,12 +207,11 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                if ! grep -Fq -- "$BOOT_REQUIRED_MARKER" "$serial_log"; then
-                    echo "FAIL [$mode]: missing required boot payload marker '$BOOT_REQUIRED_MARKER'" >&2
+                if ! validate_kernel_boot_stages "$serial_log"; then
                     print_logs "$serial_log" "$qemu_log" "$stderr_log"
                     return 1
                 fi
-                echo "PASS [$mode]: found boot payload and success markers"
+                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER' and kernel subsystem evidence"
                 return 0
             fi
 
