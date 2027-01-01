@@ -223,7 +223,7 @@ else()
 endif()
 
 if(BUILD_TESTING)
-    add_executable(dak_sovereign_system_layer_tests ../tests/test_system_layer.c)
+    add_executable(dak_sovereign_system_layer_tests ../../tests/test_system_layer.c)
     target_link_libraries(dak_sovereign_system_layer_tests PRIVATE dak_sovereign_system_layer)
     set_target_properties(dak_sovereign_system_layer_tests PROPERTIES
         C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
