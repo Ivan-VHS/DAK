@@ -1289,3 +1289,7 @@ button,
     animation: none !important;
   }
 }
+
+
+/* Direct navigation link to the local Affect Studio workspace. */
+.main-nav a.nav-item { text-decoration: none; }
