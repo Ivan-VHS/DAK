@@ -29,7 +29,7 @@ The native orchestrator preserves the existing three-core gate. Platform Core ow
 
 ## Integration points
 
-- `DAK/system/onecore.rpr` is the single Reaper application entrypoint and policy-composition surface; the former parallel `core55_registry.rpr` table is retired.
+- `DAK/system/onecore.rpr` is the single Reaper application entrypoint and policy-composition surface; the former parallel Reaper descriptor table is retired.
 - `.architecture/kernel-subsystems.v1.json` is the sole per-subsystem ownership, dependency and maturity map.
 - `kernel/subsystems/system.c` exposes `dak_kernel_system_product_snapshot_get`, the native multiplicative readiness evaluator.
 - `kernel/subsystems/registry.c` remains the sole owner of the 55 runtime subsystem states.
