@@ -232,6 +232,15 @@
       "category": "application_catalogue",
       "panel": "mora/app.js#mora-commons",
       "maturity": "implemented_local_catalog"
+    },
+    {
+      "id": "system-tools",
+      "name": "Duck System Tools",
+      "category": "system",
+      "panel": "mora/app.js#system-tools",
+      "maturity": "three_reaper_programs_with_native_evidence",
+      "data_policy": "local_catalog_and_source_evidence",
+      "native_execution": "disabled_until_DABI64_dispatch_is_registered"
     }
   ],
   "widgets": [

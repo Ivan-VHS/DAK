@@ -1,5 +1,6 @@
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 import { readLocalDocument, writeLocalDocument } from "./local-store.js";
+import {filterDuckSystemTools,summarizeDuckSystemTools,duckSystemToolEvidence,duckSystemToolMaturityLabel} from "./system-tools.js";
 
 import {
   RECOVERY_KEY,
@@ -41,6 +42,7 @@ const appDefinitions = {
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
   workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
+  "system-tools": { name: "Duck System Tools", subtitle: "3 системные программы · зрелость", color: DAK_ACCENT, glyph: "⌘" },
   provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
   "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
   desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
@@ -608,6 +610,53 @@ function federatedProjectPanel(projectId) {
     '<p class="window-copy">Внешнее выполнение отключено. Запускать host-программы следует вручную после проверки целевой платформы и разрешений.</p>';
 }
 
+async function initializeSystemToolsPanel(appWindow){
+ const summary=appWindow.querySelector("[data-system-tools-summary]"),notice=appWindow.querySelector("[data-system-tools-notice]");
+ const search=appWindow.querySelector("[data-system-tools-search]"),domain=appWindow.querySelector("[data-system-tools-domain]");
+ const count=appWindow.querySelector("[data-system-tools-count]"),list=appWindow.querySelector("[data-system-tools-list]");
+ const providersNode=appWindow.querySelector("[data-system-tools-providers]");
+ if(!summary||!notice||!search||!domain||!list)return;
+ try{
+  const [cr,er]=await Promise.all([fetch("../catalogs/duck-system-programs-3.v1.json",{cache:"no-store"}),fetch("../catalogs/duck-system-tools-native-evidence.v1.json",{cache:"no-store"})]);
+  if(!cr.ok||!er.ok)throw new Error("Каталог или native evidence недоступен.");
+  const catalog=await cr.json(),evidence=await er.json(),programs=Array.isArray(catalog.programs)?catalog.programs:[];
+  const stats=summarizeDuckSystemTools(catalog,evidence);summary.replaceChildren();
+  for(const [value,caption] of [[stats.total,"в каталоге"],[stats.liveToolCount,"live DABI64"],[stats.providerEvidenceCount,"native evidence"]]){
+   const cell=document.createElement("div"),strong=document.createElement("strong"),span=document.createElement("span");
+   strong.textContent=String(value);span.textContent=caption;cell.append(strong,span);summary.append(cell);
+  }
+  notice.textContent="DABI64 dispatcher: не подключён. Все 3 записи остаются policy-catalogued; Mora не отправляет привилегированные команды.";
+  notice.classList.add("system-tools-warning");
+  for(const p of programs)if(!Array.from(domain.options).some(o=>o.value===p.domain)){const option=document.createElement("option");option.value=p.domain;option.textContent=p.domain;domain.append(option);}
+  const render=()=>{
+   const matches=filterDuckSystemTools(programs,{query:search.value,domain:domain.value});
+   count.textContent="Найдено: "+matches.length+" из "+programs.length;list.replaceChildren();
+   if(!matches.length){const empty=document.createElement("p");empty.className="window-copy";empty.textContent="Инструменты по запросу не найдены.";list.append(empty);return;}
+   const fragment=document.createDocumentFragment();
+   for(const p of matches){
+    const provider=duckSystemToolEvidence(evidence,p.id),row=document.createElement("article");row.className="system-tool-row";
+    const head=document.createElement("div");head.className="system-tool-head";
+    const id=document.createElement("strong"),name=document.createElement("span");id.textContent=p.id;name.textContent=p.name;head.append(id,name);
+    const meta=document.createElement("p");meta.textContent=p.domain+" · "+p.capability+" · "+p.effect;
+    const maturity=document.createElement("small");maturity.textContent="Каталог: "+duckSystemToolMaturityLabel(p.maturity)+" · "+p.execution;
+    const providerLine=document.createElement("small");providerLine.textContent=provider?"Evidence: "+provider.title+" · "+duckSystemToolMaturityLabel(provider.maturity):"Native provider evidence: не привязано";
+    row.append(head,meta,maturity,providerLine);fragment.append(row);
+   }
+   list.append(fragment);
+  };
+  search.addEventListener("input",render);domain.addEventListener("change",render);render();
+  if(providersNode){
+   providersNode.replaceChildren();const title=document.createElement("h3");title.textContent="Проверяемые native foundations";providersNode.append(title);
+   for(const p of evidence.providers??[]){
+    const card=document.createElement("article");card.className="system-tool-provider";
+    const heading=document.createElement("strong"),status=document.createElement("small"),details=document.createElement("p");
+    heading.textContent=p.title;status.textContent=duckSystemToolMaturityLabel(p.maturity);details.textContent=p.execution_boundary;
+    card.append(heading,status,details);providersNode.append(card);
+   }
+  }
+ }catch(error){notice.textContent=error instanceof Error?error.message:"Не удалось прочитать каталог.";notice.classList.add("system-tools-warning");if(count)count.textContent="Сведения о зрелости недоступны.";}
+}
+
 function panelMarkup(appId) {
   switch (appId) {
     case "cockos":
@@ -694,6 +743,17 @@ function panelMarkup(appId) {
         '<div class="approval-actions"><button class="action-button" data-action="approve-intent">Подтвердить план</button>' +
         '<button class="subtle-button" data-action="deny-intent">Отклонить</button></div></div>' +
         '<p class="window-copy">Подтверждение обязательно. Агент не исполняет shell-команды, не меняет системные файлы и не отправляет запросы в сеть.</p>';
+    case "system-tools":
+      return '<p class="window-kicker">DUCK KERNEL · SYSTEM TOOL CATALOG</p>' +
+        '<h2 class="window-heading">3 системные программы Duck</h2>' +
+        '<p class="window-copy">Единый каталог Reaper с доказательствами нативной зрелости. Просмотр доступен; выполнение команд из браузерной оболочки отключено.</p>' +
+        '<div class="system-tools-summary" data-system-tools-summary><div><strong>3</strong><span>в каталоге</span></div><div><strong>0</strong><span>live DABI64</span></div><div><strong>—</strong><span>native evidence</span></div></div>' +
+        '<div class="system-tools-notice" data-system-tools-notice>Загрузка каталога и evidence…</div>' +
+        '<div class="system-tools-filters"><input type="search" data-system-tools-search maxlength="120" placeholder="Поиск по ID, имени, capability…"><select data-system-tools-domain aria-label="Фильтр домена"><option value="all">Все домены</option></select></div>' +
+        '<div class="system-tools-count" data-system-tools-count>Ожидание реестра…</div>' +
+        '<div class="system-tools-list" data-system-tools-list aria-live="polite"></div>' +
+        '<div class="system-tools-provider-list" data-system-tools-providers></div>' +
+        '<p class="window-copy">CTest target настроен — это описание конфигурации теста, а не заявление о его успешном прохождении. Исполнение включается только после регистрации kernel-owned DABI64 handler.</p>';
     case "security":
       return '<p class="window-kicker">SENTINEL · МОДЕЛЬ ДОВЕРИЯ</p><h2 class="window-heading">Доступы и изоляция</h2>' +
         '<div class="security-summary"><strong>По умолчанию — запрет</strong><span>Каждое право должно быть запрошено отдельно.</span></div>' +
@@ -860,6 +920,7 @@ function openApp(appId) {
   windowLayer.appendChild(appWindow);
   renderExtensionEntries(appWindow);
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
+  if (appId === "system-tools") initializeSystemToolsPanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
