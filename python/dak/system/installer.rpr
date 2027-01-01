@@ -4,6 +4,7 @@
 import "../kernel/memory.rpr" as memory
 import "../platform/targets.rpr" as targets
 import "./installer_frontends.rpr" as frontends
+import "./dualboot_installer.rpr" as dualboot
 
 # Target: [disk_id, architecture, disk_bytes, logical_sector_bytes, firmware_mode, consent].
 export craft target_valid(target) {
@@ -244,4 +245,27 @@ export craft frontend_destructive_admission(target_id, typed_confirmation,
 
 export craft frontend_transaction_transition(current, next) {
     yield frontends["transaction_transition"](current, next)
+}
+
+
+# Add-only dual-boot policy. This path permits the current system disk only
+# when the selected free extent is separate and has been independently scanned.
+export craft dualboot_extent_valid(target, extent, reserved_ranges) {
+    yield dualboot["dualboot_extent_valid"](target, extent, reserved_ranges)
+}
+
+export craft dualboot_admission(target, extent, reserved_ranges,
+    installer_source_id, backup_destination_id, existing_os_count,
+    source_verified, partition_map_backup_verified, bootloader_backup_verified,
+    layout_reviewed, explicit_consent, typed_confirmation) {
+    yield dualboot["dualboot_commit_admission"](
+        target, extent, reserved_ranges, installer_source_id,
+        backup_destination_id, existing_os_count, source_verified,
+        partition_map_backup_verified, bootloader_backup_verified,
+        layout_reviewed, explicit_consent, typed_confirmation
+    )
+}
+
+export craft dualboot_operation_allowed(operation) {
+    yield dualboot["dualboot_operation_allowed"](operation)
 }
