@@ -492,6 +492,14 @@ if(BUILD_TESTING)
     )
 endif()
 
+if(UNIX AND NOT APPLE AND DAK_ENABLE_ONNXRUNTIME)
+    get_filename_component(_dak_onnxruntime_library_dir "${ONNXRUNTIME_LIBRARY}" DIRECTORY)
+    set_property(TARGET duckos-desktop APPEND PROPERTY BUILD_RPATH "${_dak_onnxruntime_library_dir}")
+    if(TARGET duckos-native-hardware-tests)
+        set_property(TARGET duckos-native-hardware-tests APPEND PROPERTY BUILD_RPATH "${_dak_onnxruntime_library_dir}")
+    endif()
+endif()
+
 if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     if(ONNXRUNTIME_DLL)
         add_custom_command(TARGET dak-desktop POST_BUILD

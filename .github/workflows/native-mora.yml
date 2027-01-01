@@ -66,7 +66,7 @@ jobs:
           target: desktop
           arch: win64_msvc2022_64
           cache: true
-      - name: Install ONNX Runtime DirectML C++ SDK
+      - name: Install ONNX Runtime CPU headers and DirectML runtime
         shell: pwsh
         run: |
           $version = '1.24.4'
@@ -80,7 +80,7 @@ jobs:
           if (!(Test-Path $include) -or !(Test-Path $library) -or !(Test-Path $runtime)) { throw 'DirectML NuGet package is missing a required native SDK file.' }
           "ORT_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "ORT_DLL=$runtime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          "ORT_PROVIDER_DIR=$(Join-Path $root 'runtimes/win-x64/native')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ORT_PROVIDER_DIR=$(Join-Path $dmlRoot 'runtimes/win-x64/native')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Configure
         run: cmake -S desktop-native -B build/native-desktop -A x64 -DBUILD_TESTING=ON -DDAK_ENABLE_ONNXRUNTIME=ON -DDAK_ENABLE_ONNXRUNTIME_DML=ON -DDAK_ENABLE_ORT_PLUGIN_EP=ON -DONNXRUNTIME_ROOT=${{ env.ORT_ROOT }} -DONNXRUNTIME_DLL=${{ env.ORT_DLL }} -DONNXRUNTIME_PROVIDER_DIR=${{ env.ORT_PROVIDER_DIR }}
       - name: Build
