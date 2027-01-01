@@ -1,3 +1,15 @@
+## DAK Anthem mobile OS — product baseline · 2027-01-01
+
+**Identity:** DAK Anthem is a complete, standalone mobile operating system for smartphones, tablets, foldables and other mobile device classes. It is not an audio player or media product.
+
+**Current evidence boundary:** this entry records the product definition and architecture direction only. It does not certify a bootable Anthem image, released phone/tablet build, working modem/radio stack, qualified drivers or universal device compatibility. The current DAK implementation status below remains scoped to the implementation and test evidence named by each entry.
+
+**Initial mobile UI surfaces:** `src/web-surfaces/mobile-dak-index.rpr` (home/app surface), `mobile-dak-blackline.rpr` (Control Center) and `mobile-dak-downloads.rpr` (device setup/update center) are semantic native-UI scene definitions. They are not proof of a running mobile OS.
+
+See [DAK Anthem Mobile OS v1](DAK_ANTHEM_MOBILE_OS_V1.md) for architecture, device-profile rules, security invariants and roadmap.
+
+---
+
 ## Mora first-party native apps v1 — 2026-12-30
 
 - [x] Replace the generic native catalogue fallback for Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify with seven dedicated Qt surfaces.
