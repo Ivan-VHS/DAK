@@ -1,12 +1,12 @@
 # DAK ANTHEM Mobile Bring-Up
 
-This folder is the compatibility and image-verification layer for DAK ANTHEM. It is deliberately **not** a universal phone flasher.
+This folder is the compatibility and image-verification layer for **DAK Anthem, the full mobile operating system**. The OS is intended to scale across phones, tablets, foldables, rugged handhelds and other mobile devices. This bring-up tool is deliberately **not** a universal phone flasher: system architecture is broad, but installation support is admitted only for individually qualified device profiles.
 
 ## Current support status
 
 The production compatibility registry in device_profiles.json is intentionally empty. No physical handset is marked supported until its exact model, codename, board revision, SoC revision, boot chain, partition map, drivers and recovery path have been verified on hardware.
 
-A device must match one complete profile. Vendor or model wildcards, family-level claims such as "all Android phones", and an iPhone-wide profile are rejected. Unsupported or ambiguous devices fail closed.
+A device must match one complete profile that identifies its mobile device class and CPU architecture as well as its exact hardware revision. Profiles may represent smartphones, tablets, foldables, rugged handhelds or mobile PCs. Vendor/model wildcards, family-level claims such as "all Android phones", and an iPhone-wide profile are rejected. Unsupported or ambiguous devices fail closed. The product's broad device ambition must never be turned into an unverified compatibility claim.
 
 The current implementation performs:
 - strict JSON parsing, including duplicate-key and non-finite-number rejection;
