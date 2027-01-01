@@ -163,6 +163,9 @@ typedef struct vhs_polyglot_registry_v2 {
     vhs_polyglot_host_policy_v2 policy;
 } vhs_polyglot_registry_v2;
 
+/* Identifier membership only; this does not grant execution or kernel privilege. */
+VHS_POLYGLOT_API int32_t vhs_polyglot_v2_language_supported(
+    const char *language_id, uint32_t language_id_bytes);
 VHS_POLYGLOT_API uint32_t vhs_polyglot_v2_abi_major(void);
 VHS_POLYGLOT_API uint32_t vhs_polyglot_v2_abi_minor(void);
 VHS_POLYGLOT_API vhs_polyglot_v2_status vhs_polyglot_v2_validate_and_negotiate(

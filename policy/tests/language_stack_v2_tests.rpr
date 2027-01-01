@@ -29,6 +29,24 @@ assert(stack["route"]("python", "host_tooling", true)[0] == "ALLOW", "Python rem
 assert(stack["route"]("csharp", "legacy_host_interop", false)[0] == "BLOCKED", "legacy managed interop is explicit")
 assert(stack["route"]("csharp", "kernel", true)[0] == "DENY", "managed code never becomes kernel code")
 assert(stack["route"]("unknown", "kernel", true)[0] == "ERR", "unknown languages fail closed")
+
+assert(stack["language_role"]("typescript")[1]["role"] == "host_ui_glue", "TypeScript is host UI glue")
+assert(stack["language_role"]("qml")[1]["role"] == "declarative_ui", "QML is declarative UI")
+assert(stack["language_role"]("lua")[1]["role"] == "sandboxed_gui_script", "Lua is sandboxed scripting")
+assert(stack["language_role"]("odin")[1]["role"] == "qualified_native_userland", "Odin is target-qualified userland")
+assert(stack["language_role"]("dart")[1]["role"] == "animation_userland", "Dart is an animation adapter")
+assert(stack["language_role"]("glsl")[1]["role"] == "shader_artifact", "GLSL is a shader artifact")
+assert(stack["route"]("typescript", "desktop_shell_ui_glue", false)[0] == "BLOCKED", "TypeScript needs host binding qualification")
+assert(stack["route"]("typescript", "desktop_shell_ui_glue", true)[0] == "ALLOW", "qualified TypeScript UI glue may bind")
+assert(stack["route"]("qml", "qt_quick_declarative_view", false)[0] == "BLOCKED", "QML needs a qualified host")
+assert(stack["route"]("qml", "qt_quick_declarative_view", true)[0] == "ALLOW", "qualified QML may bind")
+assert(stack["route"]("lua", "gui_extension_script", false)[0] == "BLOCKED", "Lua requires sandbox qualification")
+assert(stack["route"]("lua", "gui_extension_script", true)[0] == "ALLOW", "qualified Lua sandbox may bind")
+assert(stack["route"]("odin", "graphics_or_game_runtime_adapter", false)[0] == "BLOCKED", "Odin requires target qualification")
+assert(stack["route"]("dart", "animation_or_tooling_adapter", true)[0] == "ALLOW", "qualified Dart adapter may bind")
+assert(stack["route"]("glsl", "compiled_shader_artifact", false)[0] == "BLOCKED", "GLSL requires GPU profile validation")
+assert(stack["route"]("glsl", "kernel", true)[0] == "DENY", "GLSL shader source cannot become kernel code")
+
 assert(stack["may_issue_kernel_privilege"]("pytyliki", true) == false, "language identity never grants kernel authority")
 
 emit "DUCK_LANGUAGE_STACK_V2:PASS"

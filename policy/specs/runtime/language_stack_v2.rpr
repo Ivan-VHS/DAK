@@ -37,6 +37,24 @@ export craft language_role(language) {
     when language == "csharp" {
         yield ["OK", { role: "legacy_host_interop", privilege: "host_only", target: "explicit_versioned_pinvoke_adapter" }]
     }
+    when language == "typescript" {
+        yield ["OK", { role: "host_ui_glue", privilege: "host_only", target: "desktop_shell_ui_glue" }]
+    }
+    when language == "qml" {
+        yield ["OK", { role: "declarative_ui", privilege: "user_mode", target: "qt_quick_declarative_view" }]
+    }
+    when language == "lua" {
+        yield ["OK", { role: "sandboxed_gui_script", privilege: "sandboxed_user_mode", target: "gui_extension_script" }]
+    }
+    when language == "odin" {
+        yield ["OK", { role: "qualified_native_userland", privilege: "none_by_default", target: "graphics_or_game_runtime_adapter" }]
+    }
+    when language == "dart" {
+        yield ["OK", { role: "animation_userland", privilege: "user_mode", target: "animation_or_tooling_adapter" }]
+    }
+    when language == "glsl" {
+        yield ["OK", { role: "shader_artifact", privilege: "gpu_resource_scoped", target: "compiled_shader_artifact" }]
+    }
     yield ["ERR", "unknown_language"]
 }
 
@@ -85,6 +103,31 @@ export craft route(language, target, adapter_qualified) {
     when language == "csharp" and target == "legacy_host_interop" {
         when adapter_qualified == true { yield ["ALLOW", role[1]] }
         yield ["BLOCKED", "managed_interop_requires_explicit_versioned_host_adapter"]
+    }
+
+    when language == "typescript" and target == "desktop_shell_ui_glue" {
+        when adapter_qualified == true { yield ["ALLOW", role[1]] }
+        yield ["BLOCKED", "typescript_ui_binding_requires_host_contract_conformance"]
+    }
+    when language == "qml" and target == "qt_quick_declarative_view" {
+        when adapter_qualified == true { yield ["ALLOW", role[1]] }
+        yield ["BLOCKED", "qml_requires_a_qualified_qt_quick_host"]
+    }
+    when language == "lua" and target == "gui_extension_script" {
+        when adapter_qualified == true { yield ["ALLOW", role[1]] }
+        yield ["BLOCKED", "lua_requires_sandbox_and_explicit_capability_limits"]
+    }
+    when language == "odin" and target == "graphics_or_game_runtime_adapter" {
+        when adapter_qualified == true { yield ["ALLOW", role[1]] }
+        yield ["BLOCKED", "odin_requires_target_abi_and_runtime_qualification"]
+    }
+    when language == "dart" and target == "animation_or_tooling_adapter" {
+        when adapter_qualified == true { yield ["ALLOW", role[1]] }
+        yield ["BLOCKED", "dart_requires_a_supported_user_space_host"]
+    }
+    when language == "glsl" and target == "compiled_shader_artifact" {
+        when adapter_qualified == true { yield ["ALLOW", role[1]] }
+        yield ["BLOCKED", "glsl_requires_compiler_and_gpu_profile_validation"]
     }
 
     yield ["DENY", "language_target_pair_is_outside_the_duck_ownership_contract"]
