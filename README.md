@@ -288,9 +288,8 @@ Specify state transitions, idempotency, concurrency, cancellation and recovery. 
 
 </details>
 
-
 ---
 
 > “根基稳，则万用可立。”
-
-<sub>本项目箴言</sub>
+>
+> When the foundation is sound, every capability can stand.
