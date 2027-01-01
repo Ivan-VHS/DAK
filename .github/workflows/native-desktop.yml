@@ -2,11 +2,11 @@ name: DuckOS native desktop
 
 on:
   pull_request:
-    paths: [ "desktop-native/**", "packaging/live-build/**", "tests/test_dak_browser_live_contract.py", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.py", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "packaging/live-build/**", "tests/test_dak_browser_live_contract.rpr", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.rpr", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
   push:
     branches: [main]
     tags: ["v*"]
-    paths: [ "desktop-native/**", "packaging/live-build/**", "tests/test_dak_browser_live_contract.py", "virtualization/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "docs/VIRTUALIZATION_LAB_V1.md", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "packaging/live-build/**", "tests/test_dak_browser_live_contract.rpr", "virtualization/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "docs/VIRTUALIZATION_LAB_V1.md", ".github/workflows/native-desktop.yml" ]
   workflow_dispatch:
 
 permissions:
@@ -99,10 +99,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Set up Python for OPlague and its tests
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Install Rust toolchain for OPlague native desktop
         uses: dtolnay/rust-toolchain@stable
@@ -123,7 +121,7 @@ jobs:
           Pop-Location
 
       - name: Verify DAK Browser Live image contract
-        run: python tests/test_dak_browser_live_contract.py
+        run: reaper-c tests/test_dak_browser_live_contract.rpr
 
       - name: Build Reaper native C17 CLI
         shell: pwsh
@@ -172,8 +170,8 @@ jobs:
           Copy-Item "federation\mora-workbenches.v1.json" "$package\federation\mora-workbenches.v1.json"
           Copy-Item "scripts\run-dak-desktop.ps1" "$package\scripts\run-dak-desktop.ps1"
           Copy-Item "docs\NATIVE_DESKTOP.md" "$package\NATIVE_DESKTOP.md"
-          Copy-Item "native\pkg\duckpkg.py" "$package\native\pkg\duckpkg.py"
-          Copy-Item "native\security\dak-sandbox.py" "$package\native\security\dak-sandbox.py"
+          Copy-Item "native\pkg\duckpkg.rpr" "$package\native\pkg\duckpkg.rpr"
+          Copy-Item "native\security\dak-sandbox.rpr" "$package\native\security\dak-sandbox.rpr"
           Copy-Item "system\system-center\manifest.v1.json" "$package\system\system-center\manifest.v1.json"
           Copy-Item "docs\DAK_SYSTEM_CENTER_V1.md" "$package\docs\DAK_SYSTEM_CENTER_V1.md"
           $windeployqt = Join-Path $env:QT_ROOT_DIR "bin\windeployqt.exe"
@@ -226,9 +224,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Download Windows desktop bundle
         uses: actions/download-artifact@v4
         with:
@@ -236,7 +233,7 @@ jobs:
           path: release-assets
       - name: Create IVHS release index and checksums
         shell: bash
-        run: python scripts/ivhs_release.py finalize --asset-dir release-assets --repository Ivan-VHS/DAK --version "$GITHUB_REF_NAME" --commit "$GITHUB_SHA"
+        run: reaper-c scripts/ivhs_release.rpr finalize --asset-dir release-assets --repository Ivan-VHS/DAK --version "$GITHUB_REF_NAME" --commit "$GITHUB_SHA"
       - name: Publish versioned release
         uses: softprops/action-gh-release@v2
         with:

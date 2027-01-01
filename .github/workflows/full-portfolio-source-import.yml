@@ -6,10 +6,10 @@ on:
       - ".gitmodules"
       - "federation/repositories.v1.json"
       - "federation/full-portfolio-import.v1.json"
-      - "tools/federate_repositories.py"
-      - "tools/sync_portfolio_sources.py"
-      - "tests/test_repository_federation.py"
-      - "tests/test_portfolio_sources.py"
+      - "tools/federate_repositories.rpr"
+      - "tools/sync_portfolio_sources.rpr"
+      - "tests/test_repository_federation.rpr"
+      - "tests/test_portfolio_sources.rpr"
       - ".github/workflows/full-portfolio-source-import.yml"
   push:
     branches: [main]
@@ -17,10 +17,10 @@ on:
       - ".gitmodules"
       - "federation/repositories.v1.json"
       - "federation/full-portfolio-import.v1.json"
-      - "tools/federate_repositories.py"
-      - "tools/sync_portfolio_sources.py"
-      - "tests/test_repository_federation.py"
-      - "tests/test_portfolio_sources.py"
+      - "tools/federate_repositories.rpr"
+      - "tools/sync_portfolio_sources.rpr"
+      - "tests/test_repository_federation.rpr"
+      - "tests/test_portfolio_sources.rpr"
       - ".github/workflows/full-portfolio-source-import.yml"
   workflow_dispatch:
 
@@ -43,22 +43,20 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Compile source synchronization utilities
-        run: python -m py_compile tools/federate_repositories.py tools/sync_portfolio_sources.py
+        run: python -m py_compile tools/federate_repositories.reaper-c tools/sync_portfolio_sources.rpr
 
       - name: Validate pinned submodule registry and Git links
-        run: python tools/federate_repositories.py validate --json
+        run: reaper-c tools/federate_repositories.rpr validate --json
 
       - name: Test submodule manifest and pin rejection
-        run: python -m unittest discover -s tests -p "test_repository_federation.py" -v
+        run: python -m unittest discover -s tests -p "test_repository_federation.rpr" -v
 
       - name: Validate all eight portfolio sources and SHA formats
-        run: python tools/sync_portfolio_sources.py validate --json
+        run: reaper-c tools/sync_portfolio_sources.rpr validate --json
 
       - name: Test portfolio source coverage and safety policy
-        run: python -m unittest discover -s tests -p "test_portfolio_sources.py" -v
+        run: python -m unittest discover -s tests -p "test_portfolio_sources.rpr" -v

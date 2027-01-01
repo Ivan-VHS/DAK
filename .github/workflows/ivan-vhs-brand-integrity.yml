@@ -19,4 +19,4 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
       - name: Verify portfolio identity and public surfaces
-        run: python scripts/verify_ivhs_brand.py
+        run: reaper-c scripts/verify_ivhs_brand.rpr

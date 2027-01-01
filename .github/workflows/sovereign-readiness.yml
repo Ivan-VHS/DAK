@@ -26,26 +26,26 @@ jobs:
           persist-credentials: false
 
       - name: Audit repository identity and sovereignty manifest
-        run: python3 tools/ivhs_sovereign.py audit
+        run: reaper-c tools/ivhs_sovereign.rpr audit
 
       - name: Test mirror guards, remote identity and offline snapshots
-        run: python3 -m unittest discover -s tests -p "test_ivhs_sovereign.py" -v
+        run: python3 -m unittest discover -s tests -p "test_ivhs_sovereign.rpr" -v
 
       - name: Create and verify a complete offline Git bundle
-        run: python3 tools/ivhs_sovereign.py bundle --output "$RUNNER_TEMP/sovereign.bundle"
+        run: reaper-c tools/ivhs_sovereign.rpr bundle --output "$RUNNER_TEMP/sovereign.bundle"
 
       - name: Verify bundle checksum independently
         working-directory: ${{ runner.temp }}
         run: sha256sum --check sovereign.bundle.sha256
 
       - name: Compile DAK infrastructure validators
-        run: python3 -m py_compile tools/ivhs_sovereign.py ops/sovereign-git/scripts/*.py tests/test_sovereign_git_config.py
+        run: python3 -m py_compile tools/ivhs_sovereign.reaper-c ops/sovereign-git/scripts/*.rpr tests/test_sovereign_git_config.rpr
 
       - name: Validate DAK infrastructure shell scripts
         run: bash -n ops/sovereign-git/scripts/*.sh ops/sovereign-git/runner/*.sh
 
       - name: Test DAK deployment configuration guards
-        run: python3 -m unittest discover -s tests -p "test_sovereign_git_config.py" -v
+        run: python3 -m unittest discover -s tests -p "test_sovereign_git_config.rpr" -v
 
       - name: Validate DAK Forgejo host Compose model
         run: docker compose --env-file ops/sovereign-git/.env.example -f ops/sovereign-git/compose.yaml config --quiet

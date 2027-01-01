@@ -5,12 +5,12 @@ on:
     paths:
       - "catalogs/duck-system-programs.v1.json"
       - "schemas/duck-system-programs.v1.schema.json"
-      - "tools/validate_duck_system_programs.py"
+      - "tools/validate_duck_system_programs.rpr"
   pull_request:
     paths:
       - "catalogs/duck-system-programs.v1.json"
       - "schemas/duck-system-programs.v1.schema.json"
-      - "tools/validate_duck_system_programs.py"
+      - "tools/validate_duck_system_programs.rpr"
   workflow_dispatch:
 
 permissions:
@@ -21,11 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Install JSON Schema validator
         run: python -m pip install --disable-pip-version-check jsonschema
       - name: Validate 563 system-program records
-        run: python3 tools/validate_duck_system_programs.py
+        run: reaper-c tools/validate_duck_system_programs.rpr

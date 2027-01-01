@@ -32,10 +32,8 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set up Python for Reaper policy contracts
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Check Reaper provider policy and execute both engines
         shell: bash

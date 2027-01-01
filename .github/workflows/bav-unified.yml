@@ -13,8 +13,8 @@ on:
       - "security/bav/**"
       - "security/beelzebul.v1.json"
       - "schemas/bav-components.v1.schema.json"
-      - "tests/test_beelzebul.py"
-      - "tools/beelzebul.py"
+      - "tests/test_beelzebul.rpr"
+      - "tools/beelzebul.rpr"
       - "docs/BAV_UNIFIED_RELEASE.md"
       - ".github/workflows/bav-unified.yml"
       - "native/kernel/**"
@@ -53,8 +53,8 @@ on:
       - "security/bav/**"
       - "security/beelzebul.v1.json"
       - "schemas/bav-components.v1.schema.json"
-      - "tests/test_beelzebul.py"
-      - "tools/beelzebul.py"
+      - "tests/test_beelzebul.rpr"
+      - "tools/beelzebul.rpr"
       - "docs/BAV_UNIFIED_RELEASE.md"
       - ".github/workflows/bav-unified.yml"
       - "native/kernel/**"
@@ -135,11 +135,11 @@ jobs:
           PY
 
       - name: Run Beelzebul repository assurance regressions
-        run: python3 -m unittest discover -s tests -p "test_beelzebul.py" -v
+        run: python3 -m unittest discover -s tests -p "test_beelzebul.rpr" -v
 
       - name: Run read-only Beelzebul repository assurance scan
         run: |
-          python3 tools/beelzebul.py --json --output "$RUNNER_TEMP/beelzebul-report.json"
+          reaper-c tools/beelzebul.rpr --json --output "$RUNNER_TEMP/beelzebul-report.json"
           python3 - <<'PY'
           import json
           import os

@@ -7,9 +7,9 @@ on:
       - "policy/tests/download_center_tests.rpr"
       - "include/dak/download_center.h"
       - "native/download_center/**"
-      - "tools/dak_setup.py"
+      - "tools/dak_setup.rpr"
       - "tools/build_download_portal.mjs"
-      - "tests/test_dak_setup.py"
+      - "tests/test_dak_setup.rpr"
       - "portal/downloads/**"
       - "mobile-dak/**"
       - "mobile/anthem.tokens.css"
@@ -23,9 +23,9 @@ on:
       - "policy/tests/download_center_tests.rpr"
       - "include/dak/download_center.h"
       - "native/download_center/**"
-      - "tools/dak_setup.py"
+      - "tools/dak_setup.rpr"
       - "tools/build_download_portal.mjs"
-      - "tests/test_dak_setup.py"
+      - "tests/test_dak_setup.rpr"
       - "portal/downloads/**"
       - "mobile-dak/**"
       - "mobile/anthem.tokens.css"
@@ -49,9 +49,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -61,7 +60,7 @@ jobs:
           cmake --build build/download-center --parallel 2
           ctest --test-dir build/download-center --output-on-failure
       - name: Test the Python release downloader
-        run: python -m unittest discover -s tests -p "test_dak_setup.py" -v
+        run: python -m unittest discover -s tests -p "test_dak_setup.rpr" -v
       - name: Check JavaScript syntax and assemble portal PWA
         run: |
           node --check portal/downloads/app.js

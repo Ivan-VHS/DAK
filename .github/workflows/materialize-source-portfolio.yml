@@ -7,8 +7,8 @@ on:
       - integration/direct-source-files-20261226
     paths:
       - 'federation/repositories.v4.json'
-      - 'tools/federate_repositories.py'
-      - 'tests/test_repository_federation.py'
+      - 'tools/federate_repositories.rpr'
+      - 'tests/test_repository_federation.rpr'
       - '.github/workflows/materialize-source-portfolio.yml'
   workflow_dispatch:
 
@@ -32,10 +32,10 @@ jobs:
           fetch-depth: 0
 
       - name: Validate pinned source registry
-        run: python3 tools/federate_repositories.py validate --json
+        run: reaper-c tools/federate_repositories.rpr validate --json
 
       - name: Export all pinned upstream source trees
-        run: python3 tools/federate_repositories.py sync --json
+        run: reaper-c tools/federate_repositories.rpr sync --json
 
       - name: Validate materialized source inventories
         run: |

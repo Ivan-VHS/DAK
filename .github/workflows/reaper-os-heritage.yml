@@ -41,15 +41,13 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate every imported DAK Reaper source module
         shell: bash
         run: |
           set -euo pipefail
-          test -f ecosystem/Reaper/reaper/__main__.py
+          test -f ecosystem/Reaper/reaper/__main__.rpr
           count=0
           while IFS= read -r -d '' source; do
             PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$source"

@@ -61,9 +61,9 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          python3 tools/federate_repositories.py validate --json
-          python3 tools/federate_repositories.py sync --json
-          python3 tools/federate_repositories.py status --json
+          reaper-c tools/federate_repositories.rpr validate --json
+          reaper-c tools/federate_repositories.rpr sync --json
+          reaper-c tools/federate_repositories.rpr status --json
           npm test
 
       - name: Run installer, storage and GUI host contracts
@@ -78,7 +78,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=ON
           cmake --build build/installer --parallel 2
           ctest --test-dir build/installer --output-on-failure
-          sudo xvfb-run -a python3 tools/installer/duck_installer_gui.py --smoke-test
+          sudo xvfb-run -a reaper-c tools/installer/duck_installer_gui.rpr --smoke-test
 
       - name: Capture all DAK refs and mirror every federated repository
         shell: bash

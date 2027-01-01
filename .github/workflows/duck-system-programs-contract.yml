@@ -5,8 +5,8 @@ on:
     paths:
       - "catalogs/duck-system-programs-563.v1.json"
       - "schemas/duck-system-programs-563.v1.schema.json"
-      - "tools/validate_duck_system_programs.py"
-      - "tests/test_duck_system_programs.py"
+      - "tools/validate_duck_system_programs.rpr"
+      - "tests/test_duck_system_programs.rpr"
       - "integrations/pytyliki/duck-system-tools.v1.json"
       - "DAK/system/pytyliki_tools.rpr"
       - "system_platform_tests.rpr"
@@ -15,8 +15,8 @@ on:
     paths:
       - "catalogs/duck-system-programs-563.v1.json"
       - "schemas/duck-system-programs-563.v1.schema.json"
-      - "tools/validate_duck_system_programs.py"
-      - "tests/test_duck_system_programs.py"
+      - "tools/validate_duck_system_programs.rpr"
+      - "tests/test_duck_system_programs.rpr"
       - "integrations/pytyliki/duck-system-tools.v1.json"
       - "DAK/system/pytyliki_tools.rpr"
       - "system_platform_tests.rpr"
@@ -30,10 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate canonical 563-entry DKSYS catalogue
-        run: python tools/validate_duck_system_programs.py --self-test
+        run: reaper-c tools/validate_duck_system_programs.rpr --self-test
       - name: Run catalogue regression tests
-        run: python -m unittest discover -s tests -p test_duck_system_programs.py -v
+        run: python -m unittest discover -s tests -p test_duck_system_programs.rpr -v

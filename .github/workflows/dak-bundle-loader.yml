@@ -8,8 +8,8 @@ on:
       - "include/dak/installer/bundle_loader.h"
       - "native/installer/bundle_loader.c"
       - "native/installer/tests/test_bundle_loader.c"
-      - "tools/dak_bundle_loader.py"
-      - "tests/test_dak_bundle_loader.py"
+      - "tools/dak_bundle_loader.rpr"
+      - "tests/test_dak_bundle_loader.rpr"
       - "schemas/dak.install-bundle.v1.schema.json"
       - "manifests/dak.install-bundle.example.json"
       - ".github/workflows/dak-bundle-loader.yml"
@@ -21,8 +21,8 @@ on:
       - "include/dak/installer/bundle_loader.h"
       - "native/installer/bundle_loader.c"
       - "native/installer/tests/test_bundle_loader.c"
-      - "tools/dak_bundle_loader.py"
-      - "tests/test_dak_bundle_loader.py"
+      - "tools/dak_bundle_loader.rpr"
+      - "tests/test_dak_bundle_loader.rpr"
       - "schemas/dak.install-bundle.v1.schema.json"
       - "manifests/dak.install-bundle.example.json"
       - ".github/workflows/dak-bundle-loader.yml"
@@ -43,13 +43,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate Python CLI and manifest contracts
         run: |
           python -m compileall -q tools
-          python -m unittest discover -s tests -p 'test_dak_bundle_loader.py' -v
+          python -m unittest discover -s tests -p 'test_dak_bundle_loader.rpr' -v
           python -m json.tool schemas/dak.install-bundle.v1.schema.json >/dev/null
           python -m json.tool manifests/dak.install-bundle.example.json >/dev/null
           bash -n tools/dak-bundle-loader

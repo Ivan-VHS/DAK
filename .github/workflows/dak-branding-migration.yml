@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
 
       - name: Rename retired product branding to DAK
-        run: python scripts/rename_os_branding_to_dak.py
+        run: reaper-c scripts/rename_os_branding_to_dak.rpr
 
       - name: Commit migration
         run: |

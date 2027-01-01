@@ -7,9 +7,9 @@ on:
       - "kernel/**"
       - "foundation/**"
       - "tools/boot/**"
-      - "scripts/write_boot_manifest.py"
+      - "scripts/write_boot_manifest.rpr"
       - "tests/qemu/**"
-      - "tests/test_boot_manifest.py"
+      - "tests/test_boot_manifest.rpr"
       - "mora/**"
       - "federation/**"
       - "projects/**"
@@ -22,7 +22,7 @@ on:
       - "include/dak/installer/bundle_loader.h"
       - "native/installer/bundle_loader.c"
       - "native/installer/tests/test_bundle_loader.c"
-      - "tools/dak_bundle_loader.py"
+      - "tools/dak_bundle_loader.rpr"
       - "schemas/dak.install-bundle.v1.schema.json"
       - "docs/DAK_UNIVERSAL_BUNDLE_LOADER_V1.md"
       - ".github/workflows/dak-bundle-loader.yml"
@@ -34,9 +34,9 @@ on:
       - "kernel/**"
       - "foundation/**"
       - "tools/boot/**"
-      - "scripts/write_boot_manifest.py"
+      - "scripts/write_boot_manifest.rpr"
       - "tests/qemu/**"
-      - "tests/test_boot_manifest.py"
+      - "tests/test_boot_manifest.rpr"
       - "mora/**"
       - "federation/**"
       - "projects/**"
@@ -49,7 +49,7 @@ on:
       - "include/dak/installer/bundle_loader.h"
       - "native/installer/bundle_loader.c"
       - "native/installer/tests/test_bundle_loader.c"
-      - "tools/dak_bundle_loader.py"
+      - "tools/dak_bundle_loader.rpr"
       - "schemas/dak.install-bundle.v1.schema.json"
       - "docs/DAK_UNIVERSAL_BUNDLE_LOADER_V1.md"
       - ".github/workflows/dak-bundle-loader.yml"
@@ -101,14 +101,14 @@ jobs:
 
       - name: Validate pinned repository graph
         run: |
-          python3 tools/federate_repositories.py validate --json
-          python3 tools/federate_repositories.py status --json
+          reaper-c tools/federate_repositories.rpr validate --json
+          reaper-c tools/federate_repositories.rpr status --json
 
       - name: Test Mora shell contracts
         run: npm test
 
       - name: Test deterministic boot manifest validation
-        run: python3 -m unittest tests/test_boot_manifest.py -v
+        run: python3 -m unittest tests/test_boot_manifest.rpr -v
 
       - name: Build native projects, run tests and package the ISO
         run: |
@@ -150,7 +150,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/write_boot_manifest.py \
+          reaper-c scripts/write_boot_manifest.rpr \
             --repo "$GITHUB_REPOSITORY" \
             --commit "$GITHUB_SHA" \
             --ref "$GITHUB_REF" \
@@ -172,7 +172,7 @@ jobs:
         run: |
           set -euo pipefail
           version="${GITHUB_REF_NAME#v}"
-          python3 tools/dak_bundle_loader.py create-manifest \
+          reaper-c tools/dak_bundle_loader.rpr create-manifest \
             --product DAK \
             --version "$version" \
             --tag "$GITHUB_REF_NAME" \
@@ -181,7 +181,7 @@ jobs:
             --base-url "https://github.com/Ivan-VHS/DAK/releases/download/$GITHUB_REF_NAME/" \
             --artifact iso:pc:x86_64:build/DAK-Release-x86_64.iso \
             --output build/release/dak.install-bundle.v1.json
-          python3 tools/dak_bundle_loader.py validate \
+          reaper-c tools/dak_bundle_loader.rpr validate \
             --manifest build/release/dak.install-bundle.v1.json
 
       - name: Attest DAK ISO and bundle manifest

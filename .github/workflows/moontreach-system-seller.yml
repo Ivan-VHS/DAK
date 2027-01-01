@@ -4,8 +4,8 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "python/dak/moontreach.py"
-      - "tests/test_moontreach.py"
+      - "python/dak/moontreach.rpr"
+      - "tests/test_moontreach.rpr"
       - "distribution/moontreach-system-seller-policy.v1.json"
       - "docs/MOONTREACH_SYSTEM_SELLER_V1.md"
       - "pyproject.toml"
@@ -13,8 +13,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "python/dak/moontreach.py"
-      - "tests/test_moontreach.py"
+      - "python/dak/moontreach.rpr"
+      - "tests/test_moontreach.rpr"
       - "distribution/moontreach-system-seller-policy.v1.json"
       - "docs/MOONTREACH_SYSTEM_SELLER_V1.md"
       - "pyproject.toml"
@@ -38,13 +38,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Compile MoonTreach
-        run: PYTHONPATH=python python -m py_compile python/dak/moontreach.py
+        run: PYTHONPATH=python python -m py_compile python/dak/moontreach.rpr
       - name: Run MoonTreach tests
-        run: PYTHONPATH=python python -m unittest discover -s tests -p 'test_moontreach.py' -v
+        run: PYTHONPATH=python python -m unittest discover -s tests -p 'test_moontreach.rpr' -v
       - name: Validate MoonTreach policy
         run: python -m json.tool distribution/moontreach-system-seller-policy.v1.json > /dev/null
       - name: Install DAK package and CLI

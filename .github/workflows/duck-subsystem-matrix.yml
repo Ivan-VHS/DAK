@@ -5,13 +5,13 @@ on:
     paths:
       - "catalogs/duck-subsystem-matrix.v1.json"
       - "schemas/duck-subsystem-matrix.v1.schema.json"
-      - "tools/generate_duck_subsystem_catalog.py"
-      - "tools/validate_duck_subsystem_matrix.py"
+      - "tools/generate_duck_subsystem_catalog.rpr"
+      - "tools/validate_duck_subsystem_matrix.rpr"
       - "native/platform/**"
-      - "tests/test_duck_subsystem_matrix.py"
-      - "tests/test_ui_automation.py"
+      - "tests/test_duck_subsystem_matrix.rpr"
+      - "tests/test_ui_automation.rpr"
       - "tests/lua/**"
-      - "python/dak/ui_automation.py"
+      - "python/dak/ui_automation.rpr"
       - "lua/duck/**"
       - "docs/DUCK_SUBSYSTEM_MATRIX_V1.md"
       - "CMakeLists.txt"
@@ -21,10 +21,10 @@ on:
     paths:
       - "catalogs/duck-subsystem-matrix.v1.json"
       - "schemas/duck-subsystem-matrix.v1.schema.json"
-      - "tools/generate_duck_subsystem_catalog.py"
-      - "tools/validate_duck_subsystem_matrix.py"
+      - "tools/generate_duck_subsystem_catalog.rpr"
+      - "tools/validate_duck_subsystem_matrix.rpr"
       - "native/platform/**"
-      - "tests/test_duck_subsystem_matrix.py"
+      - "tests/test_duck_subsystem_matrix.rpr"
       - "docs/DUCK_SUBSYSTEM_MATRIX_V1.md"
       - "CMakeLists.txt"
       - ".github/workflows/duck-subsystem-matrix.yml"
@@ -43,15 +43,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate the canonical 44-subsystem matrix and source evidence
-        run: python tools/validate_duck_subsystem_matrix.py
+        run: reaper-c tools/validate_duck_subsystem_matrix.rpr
       - name: Test dependency graph and C registry generation
-        run: python -m unittest discover -s tests -p "test_duck_subsystem_matrix.py" -v
+        run: python -m unittest discover -s tests -p "test_duck_subsystem_matrix.rpr" -v
       - name: Test bounded UI automation
-        run: PYTHONPATH=python python -m unittest discover -s tests -p "test_ui_automation.py" -v
+        run: PYTHONPATH=python python -m unittest discover -s tests -p "test_ui_automation.rpr" -v
       - name: Install the Lua 5.4 test runtime
         run: |
           sudo apt-get update

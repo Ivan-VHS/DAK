@@ -6,7 +6,7 @@ on:
     paths:
       - "apps/glassinecracks/**"
       - "mora/apps.json"
-      - "mora_host.py"
+      - "mora_host.rpr"
       - "applications/runtime.rpr"
       - "applications/domain_contracts.rpr"
       - "catalogs/duck-applications.v1.json"
@@ -15,7 +15,7 @@ on:
     paths:
       - "apps/glassinecracks/**"
       - "mora/apps.json"
-      - "mora_host.py"
+      - "mora_host.rpr"
       - "applications/runtime.rpr"
       - "applications/domain_contracts.rpr"
       - "catalogs/duck-applications.v1.json"

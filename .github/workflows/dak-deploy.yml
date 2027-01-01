@@ -34,13 +34,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Compile deployment package
         run: python -m compileall -q dak/deploy
       - name: Run deployment policy tests
-        run: PYTHONPATH=. python -m unittest discover -s tests -p 'test_deploy_cli.py' -v
+        run: PYTHONPATH=. python -m unittest discover -s tests -p 'test_deploy_cli.rpr' -v
       - name: Validate built-in catalogs
         run: PYTHONPATH=. python -m dak.deploy.cli selftest
 

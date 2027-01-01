@@ -53,7 +53,7 @@ jobs:
           cmake --build build/installer --parallel 2
           ctest --test-dir build/installer --output-on-failure
       - name: Start the white graphical installer under Xvfb
-        run: sudo xvfb-run -a python3 tools/installer/duck_installer_gui.py --smoke-test
+        run: sudo xvfb-run -a reaper-c tools/installer/duck_installer_gui.rpr --smoke-test
 
   qemu-install-recovery:
     name: Build Live ISO and test BIOS / UEFI install and rollback

@@ -29,10 +29,8 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set up the temporary Reaper bootstrap host
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Check the Hyper-Kinetic Reaper source and regression suite
         shell: bash

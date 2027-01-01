@@ -47,7 +47,7 @@ jobs:
           has_reaper=false
 
           [[ -s CMakeLists.txt ]] && has_cmake=true
-          if [[ -s reaper/cli.py && -s reaper/__init__.py ]]; then
+          if [[ -s reaper/cli.rpr && -s reaper/__init__.rpr ]]; then
             has_reaper=true
           fi
           {
@@ -70,14 +70,12 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate every tracked Markdown document and local anchor
-        run: python tools/validate_markdown_inventory.py
+        run: reaper-c tools/validate_markdown_inventory.rpr
       - name: Test Markdown integrity validator
-        run: python -m unittest discover -s tests -p "test_markdown_inventory.py" -v
+        run: python -m unittest discover -s tests -p "test_markdown_inventory.rpr" -v
 
       - name: Test Mora and ecosystem cloud contracts
         run: node --test tests/mora-*.test.mjs
@@ -92,9 +90,9 @@ jobs:
             ".architecture/system-capabilities.v1.json"
             "engineering-evolution.v1.json"
             "schemas/engineering-evolution.v1.schema.json"
-            "tools/validate_engineering_evolution.py"
-            "tools/validate_system_capability_profile.py"
-            "tests/test_engineering_evolution.py"
+            "tools/validate_engineering_evolution.rpr"
+            "tools/validate_system_capability_profile.rpr"
+            "tests/test_engineering_evolution.rpr"
             "policy/README.md"
             "policy/POLICY_STATUS.md"
             "docs/REPOSITORY_ZONING.md"
@@ -119,7 +117,7 @@ jobs:
           fi
 
           build_contract=false
-          for path in CMakeLists.txt pyproject.toml package.json setup.py setup.cfg requirements.txt Makefile Cargo.toml go.mod; do
+          for path in CMakeLists.txt pyproject.toml package.json setup.rpr setup.cfg requirements.txt Makefile Cargo.toml go.mod; do
             if [[ -f "$path" ]]; then
               build_contract=true
               break
@@ -127,7 +125,7 @@ jobs:
           done
 
           # OPlague is intentionally a Python application without a package/build manifest.
-          if [[ -f oplague_app.py || -f oplage_app.py ]]; then
+          if [[ -f oplague_app.rpr || -f oplage_app.rpr ]]; then
             build_contract=true
           fi
 
@@ -136,7 +134,7 @@ jobs:
             exit 1
           fi
 
-          if [[ -f project-contract.json && ! -f tools/validate_project_contract.py ]]; then
+          if [[ -f project-contract.json && ! -f tools/validate_project_contract.rpr ]]; then
             echo "::error::project-contract.json exists but its validator is missing."
             exit 1
           fi
@@ -246,10 +244,10 @@ jobs:
 
       - name: Validate engineering evolution and system capability contracts
         run: |
-          python tools/validate_engineering_evolution.py
-          python -m unittest discover -s tests -p "test_engineering_evolution.py" -v
-          python tools/validate_system_capability_profile.py
-          python tools/validate_system_capability_profile.py --self-test
+          reaper-c tools/validate_engineering_evolution.rpr
+          python -m unittest discover -s tests -p "test_engineering_evolution.rpr" -v
+          reaper-c tools/validate_system_capability_profile.rpr
+          reaper-c tools/validate_system_capability_profile.rpr --self-test
 
       - name: Validate project-specific contracts
         shell: bash
@@ -257,27 +255,27 @@ jobs:
           set -euo pipefail
 
           if [[ -f project-contract.json ]]; then
-            python tools/validate_project_contract.py
+            reaper-c tools/validate_project_contract.rpr
           else
             echo "::notice::No project-contract.json is declared; the shared engineering and system capability contracts remain mandatory."
           fi
 
-          if [[ -f tools/validate_app_catalog.py ]]; then
+          if [[ -f tools/validate_app_catalog.rpr ]]; then
             python -m pip install --disable-pip-version-check jsonschema PyYAML
-            python tools/validate_app_catalog.py
+            reaper-c tools/validate_app_catalog.rpr
           fi
 
-          if [[ -f tools/validate_octa_pyramid.py ]]; then
-            python tools/validate_octa_pyramid.py
+          if [[ -f tools/validate_octa_pyramid.rpr ]]; then
+            reaper-c tools/validate_octa_pyramid.rpr
           fi
 
-          if [[ -f tools/validate_plugin_federation.py ]]; then
-            python tools/validate_plugin_federation.py
+          if [[ -f tools/validate_plugin_federation.rpr ]]; then
+            reaper-c tools/validate_plugin_federation.rpr
           fi
 
           # Exercise only the OPlague CLI contract that exists in this source tree.
           # These commands are local and read-only; they do not inspect or modify devices.
-          if [[ -f oplague/__main__.py ]]; then
+          if [[ -f oplague/__main__.rpr ]]; then
             python -m oplague --catalog --verify
             python -m oplague --catalog >/dev/null
             python -m oplague --rank acoustic >/dev/null
@@ -295,21 +293,19 @@ jobs:
           fetch-depth: 0
           submodules: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Install dependencies required by repository validators
         shell: bash
         run: |
           set -euo pipefail
 
-          if [[ -f tools/validate_app_catalog.py ]]; then
+          if [[ -f tools/validate_app_catalog.rpr ]]; then
             python -m pip install --disable-pip-version-check jsonschema PyYAML
           fi
 
-          if [[ -f oplague_app.py || -f oplage_app.py ]]; then
+          if [[ -f oplague_app.rpr || -f oplage_app.rpr ]]; then
             python -m pip install --disable-pip-version-check pyinstaller
           fi
 
@@ -337,10 +333,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Python for CTest-integrated checks
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Configure using the repository's declared language standards
         shell: bash
@@ -394,10 +388,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Validate real Reaper source examples
         run: |
@@ -405,10 +397,10 @@ jobs:
           python -m reaper --check examples/device_audit.rpr
 
       - name: Verify Python IR/VM parity
-        run: python -m unittest discover -s tests -p "test_engine_parity.py" -v
+        run: python -m unittest discover -s tests -p "test_engine_parity.rpr" -v
 
       - name: Verify source Span and LSP coordinate behavior
-        run: python -m unittest discover -s tests -p "test_language_service.py" -v
+        run: python -m unittest discover -s tests -p "test_language_service.rpr" -v
 
   secrets:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}

@@ -9,8 +9,8 @@ on:
       - ".architecture/monolith-registry.v1.json"
       - ".architecture/monolith-binding.v1.json"
       - "control-center/system-atlas.v1.json"
-      - "tools/build_system_atlas.py"
-      - "tests/test_system_atlas.py"
+      - "tools/build_system_atlas.rpr"
+      - "tests/test_system_atlas.rpr"
       - "desktop-native/src/blackline_shell_modules.cpp"
       - "desktop-native/src/blackline_shell.cpp"
       - "desktop-native/src/blackline_shell.hpp"
@@ -24,8 +24,8 @@ on:
       - ".architecture/monolith-registry.v1.json"
       - ".architecture/monolith-binding.v1.json"
       - "control-center/system-atlas.v1.json"
-      - "tools/build_system_atlas.py"
-      - "tests/test_system_atlas.py"
+      - "tools/build_system_atlas.rpr"
+      - "tests/test_system_atlas.rpr"
       - "desktop-native/src/blackline_shell_modules.cpp"
       - "desktop-native/src/blackline_shell.cpp"
       - "desktop-native/src/blackline_shell.hpp"
@@ -43,10 +43,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Verify generated snapshot
-        run: python tools/build_system_atlas.py --check
+        run: reaper-c tools/build_system_atlas.rpr --check
       - name: Run Atlas contract tests
-        run: python -m unittest discover -s tests -p "test_system_atlas.py" -v
+        run: python -m unittest discover -s tests -p "test_system_atlas.rpr" -v

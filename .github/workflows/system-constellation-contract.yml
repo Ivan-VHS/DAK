@@ -7,7 +7,7 @@ on:
       - "federation/system-constellation.v1.json"
       - "federation/repositories.v4.json"
       - "control-center/catalog.json"
-      - "control-center/validate.py"
+      - "control-center/validate.rpr"
       - "desktop-native/src/system_constellation_panel.*"
       - "desktop-native/src/blackline_shell_modules.cpp"
       - "desktop-native/CMakeLists.txt"
@@ -16,7 +16,7 @@ on:
       - "federation/system-constellation.v1.json"
       - "federation/repositories.v4.json"
       - "control-center/catalog.json"
-      - "control-center/validate.py"
+      - "control-center/validate.rpr"
       - "desktop-native/src/system_constellation_panel.*"
       - "desktop-native/src/blackline_shell_modules.cpp"
       - "desktop-native/CMakeLists.txt"
@@ -33,9 +33,7 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate catalogue and system constellation
-        run: python control-center/validate.py
+        run: reaper-c control-center/validate.rpr

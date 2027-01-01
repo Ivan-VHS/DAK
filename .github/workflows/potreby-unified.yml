@@ -29,9 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
@@ -47,15 +46,15 @@ jobs:
       - name: Run Potreby data, asset, browser and integration contracts
         run: |
           python -m pytest -q \
-            tests/test_potreby_arsenal.py \
-            tests/test_potreby_roster.py \
-            tests/test_potreby_sprite_assets.py \
-            tests/test_potreby_playable_arena.py \
-            tests/test_potreby_playable_arena_browser.py \
-            tests/test_potreby_host_release_contract.py \
-            tests/test_potreby_runtime_contract.py \
-            tests/test_potreby_native_fullbody_art.py \
-            tests/test_potreby_library_audit.py
+            tests/test_potreby_arsenal.rpr \
+            tests/test_potreby_roster.rpr \
+            tests/test_potreby_sprite_assets.rpr \
+            tests/test_potreby_playable_arena.rpr \
+            tests/test_potreby_playable_arena_browser.rpr \
+            tests/test_potreby_host_release_contract.rpr \
+            tests/test_potreby_runtime_contract.rpr \
+            tests/test_potreby_native_fullbody_art.rpr \
+            tests/test_potreby_library_audit.rpr
 
   native-host:
     runs-on: ubuntu-latest

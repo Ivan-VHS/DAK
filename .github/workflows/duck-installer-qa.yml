@@ -55,15 +55,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Run safe image installer tests and C11 storage/VFS tests
         run: make -C native/installer test
       - name: Check installer CLI
         run: |
-          python3 native/installer/duck_installer.py --help
-          python3 native/installer/duck_installer.py plan --image /tmp/duck-test.img --size-mib 4096
+          reaper-c native/installer/duck_installer.rpr --help
+          reaper-c native/installer/duck_installer.rpr plan --image /tmp/duck-test.img --size-mib 4096
       - name: Check shell entry scripts
         run: |
           sh -n native/initramfs/root/init

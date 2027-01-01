@@ -59,4 +59,4 @@ jobs:
         run: make -C native/kernel kernel
 
       - name: Validate Duck platform manifest
-        run: python3 tools/validate_duck_platform.py
+        run: reaper-c tools/validate_duck_platform.rpr

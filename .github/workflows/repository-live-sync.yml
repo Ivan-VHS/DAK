@@ -3,8 +3,8 @@ name: DAK repository live sync
 on:
   pull_request:
     paths:
-      - "python/dak/repository_sync.py"
-      - "tests/test_repository_sync.py"
+      - "python/dak/repository_sync.rpr"
+      - "tests/test_repository_sync.rpr"
       - "distribution/repository-sync-policy.v1.json"
       - "distribution/REPOSITORY_LIVE_SYNC_V1.md"
       - "systemd/dak-repository-sync.*"
@@ -13,8 +13,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "python/dak/repository_sync.py"
-      - "tests/test_repository_sync.py"
+      - "python/dak/repository_sync.rpr"
+      - "tests/test_repository_sync.rpr"
       - "distribution/repository-sync-policy.v1.json"
       - "distribution/REPOSITORY_LIVE_SYNC_V1.md"
       - "systemd/dak-repository-sync.*"
@@ -31,13 +31,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Compile the synchronizer
-        run: PYTHONPATH=python python -m py_compile python/dak/repository_sync.py
+        run: PYTHONPATH=python python -m py_compile python/dak/repository_sync.rpr
       - name: Run repository sync tests
-        run: PYTHONPATH=python python -m unittest discover -s tests -p 'test_repository_sync.py' -v
+        run: PYTHONPATH=python python -m unittest discover -s tests -p 'test_repository_sync.rpr' -v
       - name: Verify policy JSON
         run: python -m json.tool distribution/repository-sync-policy.v1.json > /dev/null
       - name: Verify service files are present

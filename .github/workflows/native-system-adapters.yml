@@ -10,7 +10,7 @@ on:
       - "DAK/system/composition_root.rpr"
       - "catalogs/system-programs-563.v2.json"
       - "schemas/system-programs-563.v2.schema.json"
-      - "tools/validate_system_programs_563.py"
+      - "tools/validate_system_programs_563.rpr"
       - "CMakeLists.txt"
       - ".github/workflows/native-system-adapters.yml"
   pull_request:
@@ -22,7 +22,7 @@ on:
       - "DAK/system/composition_root.rpr"
       - "catalogs/system-programs-563.v2.json"
       - "schemas/system-programs-563.v2.schema.json"
-      - "tools/validate_system_programs_563.py"
+      - "tools/validate_system_programs_563.rpr"
       - "CMakeLists.txt"
       - ".github/workflows/native-system-adapters.yml"
   workflow_dispatch:
@@ -42,4 +42,4 @@ jobs:
       - name: Run native adapter tests
         run: ctest --test-dir build/native-system-adapters --output-on-failure
       - name: Validate Reaper catalogue and adapter allowlist
-        run: python tools/validate_system_programs_563.py
+        run: reaper-c tools/validate_system_programs_563.rpr

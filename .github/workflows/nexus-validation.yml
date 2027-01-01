@@ -4,14 +4,14 @@ on:
   push:
     paths:
       - "ecosystem/nexus.v1.json"
-      - "tools/validate_nexus.py"
-      - "tests/test_nexus_manifest.py"
+      - "tools/validate_nexus.rpr"
+      - "tests/test_nexus_manifest.rpr"
       - ".github/workflows/nexus-validation.yml"
   pull_request:
     paths:
       - "ecosystem/nexus.v1.json"
-      - "tools/validate_nexus.py"
-      - "tests/test_nexus_manifest.py"
+      - "tools/validate_nexus.rpr"
+      - "tests/test_nexus_manifest.rpr"
       - ".github/workflows/nexus-validation.yml"
   workflow_dispatch:
 
@@ -23,10 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Use Reaper toolchain (Python retired)
+        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate federation manifest
-        run: python tools/validate_nexus.py
+        run: reaper-c tools/validate_nexus.rpr
       - name: Run manifest regression tests
-        run: python -m unittest discover -s tests -p test_nexus_manifest.py -v
+        run: python -m unittest discover -s tests -p test_nexus_manifest.rpr -v
