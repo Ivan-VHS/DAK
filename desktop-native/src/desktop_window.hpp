@@ -4,18 +4,22 @@
 #include "application_launcher.hpp"
 
 #include <dak/continuum_state.h>
+#include <QDateTime>
+#include <cstdint>
 #include <QMainWindow>
 #include <QString>
 #include <cstdint>
 
 class QComboBox;
 class QGridLayout;
+class QHBoxLayout;
 class QLabel;
 class QLineEdit;
 class QResizeEvent;
 class QScrollArea;
 class QSpacerItem;
 class QWidget;
+class QResizeEvent;
 
 class DesktopWindow final : public QMainWindow {
     Q_OBJECT
@@ -49,6 +53,22 @@ private:
     void showApplicationInfo(const ApplicationInfo &application);
     QString statusText(const ApplicationInfo &application) const;
     QString workspaceName() const;
+
+    void showStartMenu();
+    void showQuickSettings();
+    void showNotifications();
+    void showCalendar();
+    void showSystemOverview();
+    void switchWorkspace(int workspace);
+    void arrangeManagedWindows(bool cascade);
+    void minimizeManagedWindows();
+    void restoreManagedWindows();
+    void pushNotification(const QString &title, const QString &body);
+    void persistNotifications();
+    void placeAndShowPanel(QDialog *panel, QWidget *anchor, int durationMs);
+    void animateWindowGeometry(QWidget *window, const QRect &target, int durationMs);
+    void closePanel(QPointer<QDialog> &panel);
+    void updateWorkspaceButtons();
 
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;

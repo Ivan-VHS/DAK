@@ -23,8 +23,9 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFileInfo>
+#include <QFont>
+#include <QLabel>
 #include <QMessageBox>
-#include <QTimer>
 #include <QTextStream>
 #include <QMainWindow>
 #include <memory>
@@ -41,7 +42,7 @@ namespace {
 QString discoverRoot(const QString &executablePath)
 {
     QString envRoot = qEnvironmentVariable("DAK_ROOT");
-    if (envRoot.isEmpty()) envRoot = qEnvironmentVariable("DUCKOS_ROOT");
+    if (envRoot.isEmpty()) envRoot = qEnvironmentVariable("DUCKOS_ROOT"); // Compatibility with existing launch scripts.
     if (!envRoot.isEmpty() && QFileInfo(QDir(envRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
         return QFileInfo(envRoot).canonicalFilePath();
 
