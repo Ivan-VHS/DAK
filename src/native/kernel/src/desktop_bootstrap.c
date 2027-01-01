@@ -294,13 +294,21 @@ int dak_desktop_bootstrap_render(
     uint32_t accent;
     uint32_t rail_x;
     uint32_t dock_y;
+    uint64_t mapped_bytes;
     DakDesktopStatus status;
 
     if (framebuffer == NULL || framebuffer->pixels == NULL ||
         framebuffer->width < 320u || framebuffer->width > 16384u ||
         framebuffer->height < 200u || framebuffer->height > 16384u ||
         framebuffer->pitch_bytes < framebuffer->width * 4u ||
-        (framebuffer->pitch_bytes & 3u) != 0u ||
+        (framebuffer->pitch_bytes & 3u) != 0u) {
+        return 0;
+    }
+    mapped_bytes = (uint64_t)framebuffer->pitch_bytes * framebuffer->height;
+    if (mapped_bytes > UINT64_C(134217728)) {
+        return 0;
+    }
+    if (
         framebuffer->red_mask_size == 0u ||
         framebuffer->green_mask_size == 0u ||
         framebuffer->blue_mask_size == 0u) {
