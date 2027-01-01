@@ -1,3 +1,17 @@
+## Mora Unified Desktop 2027 — 2027-01-01
+
+- [x] Consolidated the Industrial Mora, minimal desktop and system-rich directions into one top-panel / bottom-dock interaction standard.
+- [x] Added a native Qt running-window switcher to the bottom dock for Mora-owned top-level windows, including active/minimized states, context actions, minimize-all, restore-all, cascade, tile and Ctrl+Alt+Tab cycling.
+- [x] Added persistent top-panel entry points for DAK launcher, search, notifications and quick settings; removed the invalid dock route to a nonexistent page.
+- [x] Added a contract test for taskbar inventory, window restoration, arrangement and removal after close.
+- [ ] Run strict Qt 6 CMake build, offscreen CTest, interactive host smoke test and Windows/Linux packaging on this branch.
+- [ ] Connect the taskbar to DAK-owned process/session identities rather than only Mora-process Qt windows.
+- [ ] Integrate a DAK-owned compositor/window manager for workspace-isolated surfaces, real pointer/keyboard focus, output management and process-backed windows.
+
+**Maturity:** the source now provides a native host-shell window taskbar and panel actions. It manages only windows owned by the Mora Qt process; it is not a kernel-owned DAK compositor and does not yet manage arbitrary system processes. The top-panel quick-settings action currently opens the existing control-center surface; individual device changes remain provider-gated.
+
+See [Mora Unified Desktop 2027](desktop/MORA_DESKTOP_2027_UNIFIED_EXPERIENCE.md).
+
 ## Mora first-party native apps v1 — 2026-12-30
 
 - [x] Replace the generic native catalogue fallback for Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify with seven dedicated Qt surfaces.
