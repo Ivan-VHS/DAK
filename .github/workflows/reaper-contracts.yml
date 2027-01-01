@@ -209,19 +209,25 @@ jobs:
       - name: Run system contract suite with VM engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
 
-      - name: Check and execute the DAK OneCore 55-subsystem application
+      - name: Check and execute Duck OneCore system application
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
           app="$GITHUB_WORKSPACE/Dak/DAK/system/onecore.rpr"
           tests="$GITHUB_WORKSPACE/Dak/DAK/system/onecore_tests.rpr"
+          integration="$GITHUB_WORKSPACE/Dak/tests/reaper/onecore_integration_tests.rpr"
           python -m reaper --check "$app"
           python -m reaper --check "$tests"
-          python -m reaper "$tests" | tee dak-onecore-reference.txt
-          grep -qx "DAK_ONECORE_55_SUBSYSTEM_APPLICATION:PASS" dak-onecore-reference.txt
-          python -m reaper --engine vm "$tests" | tee dak-onecore-vm.txt
-          grep -qx "DAK_ONECORE_55_SUBSYSTEM_APPLICATION:PASS" dak-onecore-vm.txt
+          python -m reaper --check "$integration"
+          python -m reaper "$tests" | tee duck-onecore-reference.txt
+          grep -qx "DUCK_ONECORE_APPLICATION:PASS" duck-onecore-reference.txt
+          python -m reaper --engine vm "$tests" | tee duck-onecore-vm.txt
+          grep -qx "DUCK_ONECORE_APPLICATION:PASS" duck-onecore-vm.txt
+          python -m reaper "$integration" | tee duck-onecore-integration-reference.txt
+          grep -qx "DUCK_ONECORE_INTEGRATION:PASS" duck-onecore-integration-reference.txt
+          python -m reaper --engine vm "$integration" | tee duck-onecore-integration-vm.txt
+          grep -qx "DUCK_ONECORE_INTEGRATION:PASS" duck-onecore-integration-vm.txt
 
       - name: Run core MVP contract suite with VM engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/core_mvp_tests.rpr"
