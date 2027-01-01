@@ -79,15 +79,8 @@ add_library(dak-desktop-core STATIC
     src/application_launcher.hpp
     src/native_hardware.cpp
     src/native_hardware.hpp
-    src/host_telemetry.cpp
-    src/host_telemetry.hpp
     src/device_change_policy.c
-    ../foundation/desktop_preferences.c
-)
-target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-live-activity-model)
-target_include_directories(dak-desktop-core PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-os/native/include"
+    src/device_change_policy.h
 )
 if(WIN32)
     target_link_libraries(dak-desktop-core PUBLIC
@@ -295,9 +288,13 @@ if(BUILD_TESTING)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
     add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
 
-    add_executable(dak-notification-center-tests tests/test_notification_center.cpp)
-    target_link_libraries(dak-notification-center-tests PRIVATE dak-notification-center Qt6::Core)
-    add_test(NAME native-notification-center-model COMMAND dak-notification-center-tests)
+    add_executable(dak-device-change-policy-tests tests/test_device_change_policy.c)
+    target_link_libraries(dak-device-change-policy-tests PRIVATE duckos-desktop-core)
+    add_test(NAME native-device-change-admission COMMAND dak-device-change-policy-tests)
+
+    add_executable(duckos-native-hardware-tests tests/test_native_hardware.cpp)
+    target_link_libraries(duckos-native-hardware-tests PRIVATE duckos-desktop-core)
+    add_test(NAME native-hardware-adapters COMMAND duckos-native-hardware-tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/models/add_float32.onnx")
 
     add_executable(dak-native-hardware-tests tests/test_native_hardware.cpp)
     target_link_libraries(dak-native-hardware-tests PRIVATE dak-desktop-core)
