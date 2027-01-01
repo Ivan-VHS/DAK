@@ -1,10 +1,8 @@
 # Duck — Experimental x86_64 Operating System
 
-> A research-stage operating-system project bringing together an experimental native kernel, versioned system contracts, user-space foundations, and the Mora desktop experience.
-
 ![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
 
-**IVAN-VHS / IMPERIAL NOIR & GLASS.** This repository is part of an evidence-led engineering portfolio. The shared parent layer unifies contrast and typography; DAK's kernel, boot, native-system and MORA boundaries remain authoritative. [Portfolio brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** This repository is part of an evidence-led engineering portfolio. The shared parent layer unifies contrast, typography and a restrained gold signal; the product's own identity, technical scope and maturity remain authoritative. [Portfolio brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
 
 
 ## Repository handbook
