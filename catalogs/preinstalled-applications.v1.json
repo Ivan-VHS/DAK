@@ -306,12 +306,7 @@
         "Not an antivirus, publisher-signature validator or EXE runtime",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "setupup",
@@ -464,12 +459,7 @@
         "Entries remain in the current browser profile",
         "No OS scheduler, account sync or shared collaboration"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "abriganza",
@@ -485,12 +475,7 @@
         "Reads selected file metadata only",
         "Does not extract archives, execute embedded files or scan for malware"
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "olaab",
@@ -553,12 +538,7 @@
         "Does not encrypt, authenticate recipients or enforce OS permissions",
         "The application must provide persistent write workflows for its own records, preferences, annotations or generated artifacts; read-only inspection applies only to the inspected input."
       ],
-      "naming_review": "not_assessed",
-      "prototype_status": "partial",
-      "prototype_evidence": [
-        "mora/index.html",
-        "mora/app.js"
-      ]
+      "naming_review": "not_assessed"
     },
     {
       "id": "love-il",

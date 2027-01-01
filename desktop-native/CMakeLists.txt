@@ -474,6 +474,9 @@ if(BUILD_TESTING)
         TIMEOUT 15
     )
 
+    add_test(NAME mora-native-catalog-smoke COMMAND mora-native --self-test)
+    set_tests_properties(mora-native-catalog-smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 10)
+
     add_test(NAME native-desktop-smoke
         COMMAND dak-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
     set_tests_properties(native-desktop-smoke PROPERTIES
