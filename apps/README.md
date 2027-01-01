@@ -29,3 +29,21 @@ Every deck uses the same three-region contract: left Capability Index, center Co
 - Archived payloads are not executed during indexing; Digital Necropolis must wait for trusted storage, digest, signature, journal and IPC adapters before claiming durable archive operations.
 - Beelzebub AV remains a user-space scanner; findings are evidence, not a malware-prevention guarantee.
 - Mobile artwork and view models are design artifacts until a native mobile implementation is built and tested.
+
+
+## Glassinecracks — native alarm clock
+
+[Glassinecracks](glassinecracks/README.md) is the native alarm-clock implementation of the existing `dak.clock` application. It uses Qt 6 Widgets and Qt Multimedia, with local alarm persistence, one-shot schedules, weekday recurrence, snooze/dismiss controls and optional system-tray residency. It does not create a second clock application.
+
+Build and test:
+
+~~~sh
+cmake -S apps/glassinecracks -B build/glassinecracks -DCMAKE_BUILD_TYPE=Release
+cmake --build build/glassinecracks --parallel
+ctest --test-dir build/glassinecracks --output-on-failure
+~~~
+
+The separate `dak.browser` contract remains the Web Browser application. Glassinecracks does not contain a browser engine or request network permissions.
+
+System wake and powered-off wake are not implemented. The process must remain running, and the DAK `dak.clock.v1` / `dak.notifications.v1` providers still need native integration before release.
+

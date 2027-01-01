@@ -71,7 +71,7 @@ applications:
     services: [dak.clock.v1, dak.notifications.v1, dak.sync.v1]
 
   - id: dak.clock
-    name: Clock
+    name: Glassinecracks
     entry: app://dak.clock/main
     category: system
     permissions: [alarms.manage, notifications.schedule]
