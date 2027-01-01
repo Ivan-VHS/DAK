@@ -1,0 +1,63 @@
+{
+  "schema": "ivan-vhs.reaper-participant.v1",
+  "version": 1,
+  "repository": "Ivan-VHS/DAK",
+  "repository_id": "dak",
+  "coordinator": "Ivan-VHS/Reaper",
+  "coordinator_entrypoint": "reaper/portfolio_gateway.rpr",
+  "portfolio_registry": "ecosystem/portfolio.v1.json",
+  "protocol": "ivan-vhs.reaper-peer.v1",
+  "adapter_entrypoint": "integrations/reaper/adapter.rpr",
+  "conformance_entrypoint": "integrations/reaper/tests/adapter_conformance.rpr",
+  "role": "Operating-system kernel, services, DABI64 and Mora desktop platform",
+  "domain_authority": "This repository remains the authoritative owner of its domain implementation and data.",
+  "state": "contract-only",
+  "discovery_mode": "metadata-only",
+  "execution_enabled": false,
+  "default_effects": "deny",
+  "capabilities": [
+    {
+      "operation": "os.inventory.read",
+      "summary": "Read platform, service and capability inventory.",
+      "provider": "dak-native",
+      "required_effects": [
+        "os.read"
+      ]
+    },
+    {
+      "operation": "os.package.plan",
+      "summary": "Resolve and validate a package operation plan.",
+      "provider": "dak-native",
+      "required_effects": [
+        "filesystem.read"
+      ]
+    },
+    {
+      "operation": "os.service.manage",
+      "summary": "Manage a service through the authorized DAK service manager.",
+      "provider": "dak-native",
+      "required_effects": [
+        "service.control",
+        "operator.approval"
+      ]
+    },
+    {
+      "operation": "os.kernel.build",
+      "summary": "Build a qualified DAK target and retain build evidence.",
+      "provider": "dak-native",
+      "required_effects": [
+        "process.execute",
+        "artifact.write"
+      ]
+    },
+    {
+      "operation": "os.desktop.launch",
+      "summary": "Launch an application through Mora/DAK host services.",
+      "provider": "dak-native",
+      "required_effects": [
+        "process.execute",
+        "desktop.control"
+      ]
+    }
+  ]
+}

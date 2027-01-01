@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-reaper-unified-portfolio-entry",
+  "repository": "Ivan-VHS/DAK",
+  "contribution": "Add a Reaper v1 peer endpoint for operating-system kernel, services, dabi64 and mora desktop platform; publish the exact local capability contract, deny-by-default admission logic and repository-local conformance fixture without moving domain ownership out of DAK.",
+  "deliverables": [
+    "integrations/reaper/participant.v1.json",
+    "integrations/reaper/adapter.rpr",
+    "integrations/reaper/tests/adapter_conformance.rpr",
+    ".portfolio/task.json"
+  ],
+  "evidence": "The peer contract, fail-closed Reaper adapter and local conformance fixture are committed on feat/reaper-unified-portfolio-entry-2027-01-01. Runtime/provider invocation is intentionally disabled (contract-only) until DAK's real backend is bound and its owning-repository tests and receipt reconciliation pass. No runtime test result is claimed.",
+  "status": "implemented"
+}
