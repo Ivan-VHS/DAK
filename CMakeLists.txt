@@ -246,6 +246,20 @@ set_target_properties(dak_app_session PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Reaper-governed kernel desktop state core (bounded, allocation-free C11).
+add_library(dak_desktop_core STATIC
+    kernel/core/desktop_core.c
+    kernel/core/desktop_core.h
+)
+target_include_directories(dak_desktop_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+set_target_properties(dak_desktop_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -309,7 +323,7 @@ target_link_libraries(DAK_boot_contract INTERFACE
     dak_interrupt_tables
     dak_event_journal
     dak_capability_ledger
-    dak_app_session
+    dak_desktop_core
     dak_mora_theme_contract
 )
 
@@ -329,7 +343,7 @@ foreach(target
     dak_gdt_descriptor
     dak_event_journal
     dak_capability_ledger
-    dak_app_session
+    dak_desktop_core
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -393,7 +407,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_gdt_descriptor
             dak_event_journal
             dak_capability_ledger
-            dak_app_session
+            dak_desktop_core
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -1423,6 +1437,20 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-framebuffer-compositor-fallback COMMAND dak_framebuffer_compositor_tests)
+
+    add_executable(dak_desktop_core_tests tests/test_desktop_core.c)
+    target_link_libraries(dak_desktop_core_tests PRIVATE dak_desktop_core)
+    set_target_properties(dak_desktop_core_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_desktop_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_desktop_core_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-desktop-core COMMAND dak_desktop_core_tests)
 
     add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
