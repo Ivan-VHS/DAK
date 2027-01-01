@@ -142,3 +142,9 @@ export craft policy_probe() {
         ["sovereign-kernel", kernel_ok]
     ]
 }
+
+# Canonical OneCore access to the Reaper-native sovereign kernel contract.
+# This validates policy composition only; it does not execute privileged work.
+export craft sovereign_kernel_contracts_valid() {
+    yield sovereign_kernel["contracts_valid"]()
+}
