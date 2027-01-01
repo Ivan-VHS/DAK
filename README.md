@@ -64,3 +64,7 @@ The native boot path is an experimental Stage 1 foundation. A successful host bu
 [ Ivan-VHS ](https://github.com/Ivan-VHS) · [License](LICENSE)
 
 <img src="design-system/native-views-2027/dak-application-atlas.svg" alt="Duck application atlas — scalable vector artwork" width="100%" />
+
+## Visual asset upscaling
+
+This repository includes the optional [VHS Upscale Fabric workflow](upscaling/README.md) for bounded, offline image enlargement. Install its isolated dependency with `python -m pip install -r tools/requirements-upscale.txt`, then run `python tools/upscale_assets.py path/to/image.png --scale 2`. The repository profile and its schema are in `upscaling/`; original source assets are never overwritten.
