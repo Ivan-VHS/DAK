@@ -17,18 +17,18 @@ Potreby использует общий animation ABI DAK вместо собс�
 
 Каталог кадров и кэш остаются во владении игрового хоста: движок не ограничивает число клипов статической таблицей и не загружает весь архив в RAM. Предсказатель prefetch возвращает IDs следующих кадров в ограниченный буфер; асинхронная загрузка, eviction и GPU upload выполняет host asset service.
 
-Для C++20-хоста добавлен адаптер в `integration/potreby_dak_animation_bridge.hpp`. Он принимает authoritative simulation ticks от Reaper/Potreby, а hitstop передаёт как нулевой world-time scale. Боевые решения и hitbox data остаются на стороне Reaper, не выводятся из визуального кадра.
+Для C++20-хоста добавлен адаптер в `integration/potreby_dak_animation_bridge.hpp`. Он принимает authoritative simulation ticks от Reaper/Potreby, а hitstop передаёт как нулевой world-time scale. Адаптер раскрывает составную animation pose в draw records и предоставляет `validateRenderCatalog`, которую host вызывает один раз при загрузке/смене версии атласного каталога. Боевые решения и hitbox data остаются на стороне Reaper, не выводятся из визуального кадра.
 
 Сборка и проверки общего runtime:
 ```sh
 cmake -S . -B build/game -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build build/game --target dak_game_engine_tests dak_game_animation_tests --parallel
-ctest --test-dir build/game --output-on-failure -R 'dak-game-engine-core|dak-game-animation-stream'
+cmake --build build/game --target dak_game_engine_tests dak_game_animation_tests dak_game_render_tests potreby_animation_render_bridge_tests --parallel
+ctest --test-dir build/game --output-on-failure -R 'dak-game-engine-core|dak-game-animation-stream|dak-game-live-sprite-rendering|potreby-animation-render-bridge'
 ```
 
 В renderer-контуре добавлен backend-neutral API `dak/game/render.h`: оно раскрывает animation pose в draw records, разрешает atlas frame/page IDs, готовит GPU instance records, сохраняет layer order, группирует texture-array layers в batches, выбирает nearest для pixel art и PMA для прозрачных кадров, а при отсутствии резидентной страницы использует fallback asset. Полный каталог проверяется при загрузке/смене версии, а не в каждом кадре; runtime буферы принадлежат host и не требуют аллокаций в frame loop.
 
-C++20 bridge умеет преобразовать pose в draw records, а C17 tests покрывают пакетирование, порядок слоёв, UV-границы, alpha/sampler contract и streaming fallback. Но это пока packet builder, а не оконченное рисование: финальное подключение к render loop упакованного X11 host, GPU context/shaders/texture uploads, асинхронный streamer, реальные fighter sheets и GPU screenshot/performance gates остаются отдельной работой. Наличие API и тестов не выдаётся за завершённый GPU backend.
+C++20 bridge умеет преобразовать pose в draw records, а C17 tests покрывают пакетирование, порядок слоёв, UV-границы, alpha/sampler contract и streaming fallback. Добавлены `advanceAndPrepareRenderFrame` и `prepareRenderFrame`: они соединяют authoritative ticks, animation pose, catalog resolution и GPU-ready instance/batch buffers. При `DAK_GAME_BUFFER_TOO_SMALL` хост может повторить подготовку текущего pose после увеличения буферов без повторного продвижения симуляции. Для прозрачных спрайтов действует far-to-near сортировка с устойчивым authored order внутри слоя; texture-set batching не переставляет прозрачные изображения. Но это пока packet builder, а не оконченное рисование: финальное подключение к render loop упакованного X11 host, GPU context/shaders/texture uploads, асинхронный streamer, реальные fighter sheets и GPU screenshot/performance gates остаются отдельной работой. Наличие API и тестов не выдаётся за завершённый GPU backend.
 
 ## Editable source tree
 

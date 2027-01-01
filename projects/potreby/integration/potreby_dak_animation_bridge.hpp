@@ -30,6 +30,12 @@ public:
                                       DakGameRenderSprite *sprites,
                                       std::size_t sprite_capacity,
                                       std::size_t &required_count_out) const noexcept;
+    DakGameStatus validateRenderCatalog(const DakGameRenderCatalog &catalog) const noexcept;
+    /*
+     * Convert one immutable animation pose into a complete CPU draw packet.
+     * All output and sort buffers are caller-owned and may be grown outside
+     * the frame loop when DAK_GAME_BUFFER_TOO_SMALL is returned.
+     */
     DakGameStatus prepareRenderFrame(
         const DakGameAnimationPose &pose,
         const DakGameRenderSprite &actor,
@@ -48,10 +54,10 @@ public:
         DakGameRenderReport &report_out) const noexcept;
 
     /*
-     * Advances presentation by authoritative simulation ticks, then creates
-     * CPU-side draw packets. If a caller-owned buffer is too small, the pose
-     * and player state are still returned/advanced; retry prepareRenderFrame
-     * with larger buffers without advancing the same ticks a second time.
+     * Advances presentation from authoritative simulation ticks and builds
+     * its packet. If a destination buffer is too small, pose_out and player
+     * state are still current; retry prepareRenderFrame after resizing buffers
+     * rather than advancing the same simulation ticks again.
      */
     DakGameStatus advanceAndPrepareRenderFrame(
         const DakGameAnimationClip &clip,

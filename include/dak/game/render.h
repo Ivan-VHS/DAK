@@ -28,6 +28,11 @@ typedef enum DakGameRenderSampler {
     DAK_RENDER_LINEAR_MIPMAP = 2
 } DakGameRenderSampler;
 
+typedef enum DakGameRenderPixelFormat {
+    DAK_RENDER_PIXEL_RGBA8 = 0,
+    DAK_RENDER_PIXEL_INDEX8 = 1
+} DakGameRenderPixelFormat;
+
 typedef enum DakGameRenderAlpha {
     DAK_RENDER_ALPHA_OPAQUE = 0,
     DAK_RENDER_ALPHA_PREMULTIPLIED = 1
@@ -55,6 +60,7 @@ typedef struct DakGameRenderPage {
     uint32_t height;
     uint16_t mip_levels;
     uint16_t alpha_mode;
+    uint16_t pixel_format;
     uint32_t resident;
 } DakGameRenderPage;
 

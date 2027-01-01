@@ -44,70 +44,60 @@ int main() {
     assert(render_sprites[0].asset_id == 102U);
     assert(render_sprites[0].layer == 0);
 
-    assert(bridge.start(clip) == DAK_GAME_OK);
+    DakGameRenderFrame render_frames[1]{};
+    render_frames[0].asset_id = 102U;
+    render_frames[0].page_id = 1U;
+    render_frames[0].width = 16U;
+    render_frames[0].height = 16U;
+    render_frames[0].pivot_x_q16 = 8 * DAK_GAME_RENDER_Q16_ONE;
+    render_frames[0].pivot_y_q16 = 16 * DAK_GAME_RENDER_Q16_ONE;
+    DakGameRenderPage render_pages[1]{};
+    render_pages[0].page_id = 1U;
+    render_pages[0].texture_set_id = 1U;
+    render_pages[0].width = 32U;
+    render_pages[0].height = 32U;
+    render_pages[0].mip_levels = 1U;
+    render_pages[0].alpha_mode = DAK_RENDER_ALPHA_OPAQUE;
+    render_pages[0].resident = 1U;
+    const DakGameRenderCatalog render_catalog{
+        render_frames, 1U, render_pages, 1U, 102U
+    };
+    assert(bridge.validateRenderCatalog(render_catalog) == DAK_GAME_OK);
 
-    /* A frame-level call must connect authoritative animation to actual draw packets. */
-    DakGameRenderPage page{};
-    page.page_id = 1U;
-    page.texture_set_id = 1U;
-    page.texture_layer = 0U;
-    page.width = 256U;
-    page.height = 256U;
-    page.mip_levels = 1U;
-    page.alpha_mode = DAK_RENDER_ALPHA_OPAQUE;
-    page.resident = 1U;
-
-    DakGameRenderFrame atlas_frames[3]{};
-    atlas_frames[0].asset_id = 101U;
-    atlas_frames[0].page_id = 1U;
-    atlas_frames[0].width = 16U;
-    atlas_frames[0].height = 16U;
-    atlas_frames[1] = atlas_frames[0];
-    atlas_frames[1].asset_id = 102U;
-    atlas_frames[1].x = 16U;
-    atlas_frames[2] = atlas_frames[0];
-    atlas_frames[2].asset_id = 999U;
-    atlas_frames[2].x = 32U;
-
-    DakGameRenderCatalog catalog{atlas_frames, 3U, &page, 1U, 999U};
     DakGameRenderConfig render_config{};
     render_config.struct_size = static_cast<std::uint32_t>(sizeof(render_config));
     render_config.abi_major = DAK_GAME_RENDER_ABI_MAJOR;
     render_config.abi_minor = DAK_GAME_RENDER_ABI_MINOR;
-    assert(dak_game_render_catalog_validate(&catalog) == DAK_GAME_OK);
 
-    actor.layer = 3;
-    actor.blend_mode = DAK_RENDER_OPAQUE;
-    actor.sampler = DAK_RENDER_NEAREST;
-
-    DakGameRenderSprite frame_sprites[2]{};
-    DakGameRenderSortKey sort_keys[2]{};
-    DakGameRenderSortKey sort_scratch[2]{};
-    DakGameSpriteInstance instances[2]{};
-    DakGameRenderBatch batches[2]{};
+    DakGameRenderSortKey sort_keys[1]{};
+    DakGameRenderSortKey sort_scratch[1]{};
+    DakGameSpriteInstance instances[1]{};
+    DakGameRenderBatch batches[1]{};
     DakGameRenderReport report{};
 
-    /* A too-small host buffer reports the required count, but still returns the pose. */
+    /* Rewind so the next authoritative tick selects the active frame. */
+    assert(bridge.start(clip) == DAK_GAME_OK);
     assert(bridge.advanceAndPrepareRenderFrame(
-        clip, 1U, DAK_GAME_ANIMATION_Q16_ONE, actor, catalog, render_config,
-        pose, nullptr, 0U, sort_keys, 2U, sort_scratch, 2U,
-        instances, 2U, batches, 2U, report) == DAK_GAME_BUFFER_TOO_SMALL);
+        clip, 1U, DAK_GAME_ANIMATION_Q16_ONE, actor, render_catalog, render_config,
+        pose, nullptr, 0U, sort_keys, 1U, sort_scratch, 1U,
+        instances, 1U, batches, 1U, report) == DAK_GAME_BUFFER_TOO_SMALL);
     assert(pose.asset_id == 102U);
+
+    /* A too-small sprite buffer can be retried without advancing simulation twice. */
     assert(bridge.prepareRenderFrame(
-        pose, actor, catalog, render_config, frame_sprites, 2U,
-        sort_keys, 2U, sort_scratch, 2U, instances, 2U, batches, 2U,
-        report) == DAK_GAME_OK);
-    assert(report.instance_count == 1U);
-    assert(report.batch_count == 1U);
+        pose, actor, render_catalog, render_config,
+        render_sprites, 1U, sort_keys, 1U, sort_scratch, 1U,
+        instances, 1U, batches, 1U, report) == DAK_GAME_OK);
+    assert(report.instance_count == 1U && report.batch_count == 1U);
     assert(instances[0].asset_id == 102U);
     assert(instances[0].resolved_asset_id == 102U);
 
-    /* Hitstop freezes animation presentation while the authoritative sim may tick. */
+    /* Hitstop freezes presentation animation while combat ticks remain authoritative. */
     const std::uint64_t frozen_frame = pose.frame_index;
     assert(bridge.advanceAndPrepareRenderFrame(
-        clip, 4U, 0U, actor, catalog, render_config,
-        pose, frame_sprites, 2U, sort_keys, 2U, sort_scratch, 2U,
-        instances, 2U, batches, 2U, report) == DAK_GAME_OK);
+        clip, 4U, 0U, actor, render_catalog, render_config,
+        pose, render_sprites, 1U, sort_keys, 1U, sort_scratch, 1U,
+        instances, 1U, batches, 1U, report) == DAK_GAME_OK);
     assert(pose.frame_index == frozen_frame);
     assert(instances[0].resolved_asset_id == 102U);
     return 0;

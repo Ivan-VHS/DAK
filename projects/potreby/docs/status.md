@@ -33,3 +33,11 @@ This document records intended v0.5.0 checks. Build/test results are published o
 - The release bundle remains the verified v0.5.0 baseline.
 - The Potreby CI job expands the checksum-verified bundle to `unpacked-source-v0.5.0/` after the package build, test and self-test gates.
 - Subsequent implementation work should modify the editable source tree and roll changes into a new versioned package only after repeatable build evidence exists.
+
+## CPU-side render bridge increment
+
+- The C++20 adapter now has a single frame entry point from authoritative ticks to animation pose to sprite draw records and renderer batches.
+- A too-small caller-owned buffer returns the required state without advancing simulation twice; the host retries packet preparation for the returned pose after growing buffers.
+- Premultiplied transparent sprites sort far-to-near within an authored layer and preserve stable submission order at equal depth. Texture-set batching is used only when it cannot change transparent composition order.
+- Regression tests cover equal-depth texture-set conflicts, depth ordering, authored-layer precedence, hitstop and the animation-to-instance path.
+- GitHub Actions verification for the exact branch head is pending; this status does not claim a green build or a completed GPU/X11 render loop.

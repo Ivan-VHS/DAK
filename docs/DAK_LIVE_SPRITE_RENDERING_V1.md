@@ -24,9 +24,17 @@ All runtime buffers are caller-owned. The hot path does not allocate or lock. On
 
 ## Ordering and instancing
 
-The packet builder produces opaque, regular premultiplied-translucency and additive passes. All passes preserve authored layer order before state sorting. Within an opaque/additive layer, records are grouped by texture array, blend mode and sampler. Translucent records preserve layer order and are sorted far-to-near within a layer. Distinct layers of one texture array do not split a batch. Stable authored order and original input index are deterministic tie-breakers.
+The packet builder produces opaque, regular premultiplied-translucency and additive passes. All passes preserve authored layer order before state sorting. Within an opaque/additive layer, records are grouped by texture array, blend mode and sampler. Translucent records preserve layer order, are sorted far-to-near within a layer and retain their authored order at equal depth. Texture-set IDs must not reorder equal-depth translucent sprites: doing so changes source-over composition and produces visible colour/halo artifacts. Opaque/additive records may still optimize texture state. Distinct layers of one texture array do not split a batch. Stable authored order and original input index are deterministic tie-breakers.
 
 A backend consumes a canonical quad plus `DakGameSpriteInstance` attributes: array layer, UV rectangle, size, transform, pivot/support anchor, tint, palette, blend, sampler and flags. The camera/view-projection matrix is supplied by the platform backend. For the depth-tested path, the backend maps layer/depth to monotonic clip-space depth, enables depth test/write for opaque, then depth test without writes for premultiplied transparency.
+
+## Potreby host frame adapter
+
+`DakAnimationBridge::advanceAndPrepareRenderFrame` is the C++20 composition entry point for a game frame. It advances the presentation pose by the authoritative simulation tick count and time scale (zero freezes presentation during hitstop), expands the current pose into draw records, resolves atlas IDs, and produces sorted GPU instance and batch arrays. The adapter accepts only caller-owned buffers.
+
+If a buffer is too small, the advance call still returns the current pose and reports `DAK_GAME_BUFFER_TOO_SMALL`. The host should allocate/resize outside the frame loop and call `prepareRenderFrame` again with that returned pose. It must not submit the same simulation ticks a second time.
+
+`validateRenderCatalog` remains a load/refresh boundary; it should not run per frame.
 
 ## Boundaries and qualification
 

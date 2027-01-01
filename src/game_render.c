@@ -56,14 +56,14 @@ DakGameStatus dak_game_render_catalog_validate(const DakGameRenderCatalog *catal
         const DakGameRenderPage *p = &catalog->pages[i];
         if (p->page_id == 0U || p->texture_set_id == 0U || p->width == 0U || p->height == 0U ||
             p->mip_levels == 0U || p->alpha_mode > (uint16_t)DAK_RENDER_ALPHA_PREMULTIPLIED ||
-            p->resident > 1U || (i != 0U && catalog->pages[i - 1U].page_id >= p->page_id))
+            p->pixel_format > (uint16_t)DAK_RENDER_PIXEL_INDEX8 || p->resident > 1U || (i != 0U && catalog->pages[i - 1U].page_id >= p->page_id))
             return DAK_GAME_INVALID_ARGUMENT;
         for (j = 0U; j < i; ++j) {
             const DakGameRenderPage *q = &catalog->pages[j];
             if (q->texture_set_id == p->texture_set_id &&
                 (q->width != p->width || q->height != p->height ||
                  q->mip_levels != p->mip_levels || q->alpha_mode != p->alpha_mode ||
-                 q->texture_layer == p->texture_layer)) return DAK_GAME_INVALID_ARGUMENT;
+                 q->pixel_format != p->pixel_format || q->texture_layer == p->texture_layer)) return DAK_GAME_INVALID_ARGUMENT;
         }
     }
 
@@ -212,7 +212,9 @@ static DakGameStatus resolve_sprite(const DakGameRenderCatalog *catalog,
     }
 
     if ((sprite->flags & DAK_RENDER_SPRITE_PIXEL_ART) != 0U ||
-        (f->flags & DAK_RENDER_FRAME_PIXEL_ART) != 0U) sampler = (uint16_t)DAK_RENDER_NEAREST;
+        (f->flags & DAK_RENDER_FRAME_PIXEL_ART) != 0U ||
+        p->pixel_format == (uint16_t)DAK_RENDER_PIXEL_INDEX8)
+        sampler = (uint16_t)DAK_RENDER_NEAREST;
     if (sampler == (uint16_t)DAK_RENDER_LINEAR_MIPMAP &&
         (p->mip_levels <= 1U || (f->flags & DAK_RENDER_FRAME_MIP_SAFE) == 0U))
         return DAK_GAME_INVALID_ARGUMENT;
