@@ -739,6 +739,20 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     qobject_cast<QVBoxLayout *>(security->layout())->addWidget(openDefender);
     layout->addWidget(security);
 
+    auto *security = makePanel(QStringLiteral("SECURITY / LOCAL DEFENCE"), page);
+    auto *securityLayout = qobject_cast<QVBoxLayout *>(security->layout());
+    auto *securityNote = new QLabel(
+        QStringLiteral("Beelzebub выполняет проверку по запросу пользователя. Это не on-access защита: "
+                       "системное перехватывание файлов и блокировка запуска пока не подключены."),
+        security);
+    securityNote->setWordWrap(true);
+    securityNote->setObjectName(QStringLiteral("mutedText"));
+    auto *openDefender = makeAction(QStringLiteral("OPEN BEELZEBUB SECURITY CENTER"), security, true);
+    connect(openDefender, &QPushButton::clicked, this, [this] { openApplication(QStringLiteral("security")); });
+    securityLayout->addWidget(securityNote);
+    securityLayout->addWidget(openDefender);
+    layout->addWidget(security);
+
     auto *actions = new QHBoxLayout;
     const QList<QPair<QString, QString>> panels = {
         {QStringLiteral("GPU / NPU MONITOR"), QStringLiteral("hardware-monitor")},

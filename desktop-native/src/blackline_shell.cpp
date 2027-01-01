@@ -181,7 +181,7 @@ void BlacklineShellWindow::buildUi()
     sidebarLayout->addWidget(workspaceStatus_);
     auto *power = makeAction(QStringLiteral("ЗАВЕРШИТЬ ОБОЛОЧКУ"), sidebar);
     connect(power, &QPushButton::clicked, this, [this] {
-        const auto answer = QMessageBox::question(this, QStringLiteral("DAK BLACKLINE"),
+        const auto answer = QMessageBox::question(this, QStringLiteral("DUCK BLACKLINE"),
             QStringLiteral("Закрыть только окно нативной оболочки DAK? Системное питание компьютера не будет изменено."),
             QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
         if (answer == QMessageBox::Yes) close();
@@ -493,6 +493,29 @@ void BlacklineShellWindow::openCommandPalette()
         }
     } else if (kind == QStringLiteral("app")) {
         openApplication(id);
+    }
+}
+
+bool BlacklineShellWindow::shellContractSatisfied() const
+{
+    return pages_ != nullptr
+        && pages_->count() == 10
+        && navigation_ != nullptr
+        && navigation_->buttons().size() == 10
+        && profileSelector_ != nullptr
+        && profileSelector_->count() > 0
+        && catalog_.find(QStringLiteral("files")) != nullptr
+        && catalog_.find(QStringLiteral("security")) != nullptr;
+}
+
+void BlacklineShellWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    const int availableWidth = event->size().width();
+    const int nextColumns = availableWidth < 1120 ? 2 : (availableWidth < 1500 ? 3 : 4);
+    if (nextColumns != applicationColumns_) {
+        applicationColumns_ = nextColumns;
+        rebuildApplicationCards();
     }
 }
 
