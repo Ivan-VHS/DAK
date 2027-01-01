@@ -17,7 +17,7 @@ add_subdirectory(
 
 add_library(dak_anthem_native SHARED
     continuum_state_jni.cpp
-    memento_pocket_jni.cpp
+    mobile_capability_jni.cpp
 )
 target_include_directories(dak_anthem_native PRIVATE
     "${DAK_MOBILE_ROOT}/native/include"
@@ -27,11 +27,7 @@ find_library(ANDROID_LOG_LIBRARY log REQUIRED)
 target_link_libraries(dak_anthem_native PRIVATE
     dak_continuum_state
     dak_ventusample_adapter
-    dak_memento_rift
-    dak_mobile_policy
-    dak_anthem_core
-    dak_anthem_runtime
-    dak_anthem_bus
+    dak_mobile_capability
     ${ANDROID_LOG_LIBRARY}
 )
 target_compile_options(dak_anthem_native PRIVATE

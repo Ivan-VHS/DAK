@@ -16,8 +16,8 @@ Gradle wrapper and checksum; dependency locking/verification; clean-runner CI; d
 ## M2 · native shell quality (open)
 Navigation/back stack, deep links, adaptive layouts, accessible semantics, lifecycle/process restoration, error/offline states and consent-based persistence.
 
-## M3 · trusted host and identity (open)
-Authenticated host identity, explicit capability grants, session epoch/revocation, quotas, provenance and audit. Connect DuckID only through its supported public contract. No arbitrary shell execution.
+## M3 · host security
+**Foundation implemented in this branch:** native C11 fixed-capacity capability allowlist, epoch checks, expiry, call quotas, 16 KiB payload bound, revocation and a 32-event audit ring with host tests. The primitive is linked into the Android native target and a serialized Kotlin/JNI session facade is present. Still required before claiming a connected trusted host: authenticated app/host identity, user-consent UX, binding the facade to actual request dispatch, lifecycle/revocation integration and end-to-end broker tests. No arbitrary shell.
 
 ## M4 · repository-native services (partially implemented)
 - Reaper, Pytyliki, Kaskad and VentuSample: current bounded native adapters.
