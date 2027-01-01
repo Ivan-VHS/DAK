@@ -1,0 +1,53 @@
+{
+  "schema": "dak.design-tokens.v1",
+  "product": "VANTA",
+  "version": 1,
+  "mode": "light",
+  "palette": {
+    "canvas": "#F4F2EC",
+    "surface": "rgba(255,255,255,0.72)",
+    "surface_strong": "rgba(255,255,255,0.88)",
+    "ink": "#161819",
+    "muted": "#747B80",
+    "line": "rgba(36,43,46,0.12)",
+    "signal_yellow": "#F4C928",
+    "coral": "#EE806C",
+    "ice_blue": "#B9D9E8",
+    "success": "#4B8F78",
+    "danger": "#D75E52"
+  },
+  "surface": {
+    "radius_card": 22,
+    "radius_control": 14,
+    "glass_blur_px": 24,
+    "glass_border": "1px solid rgba(255,255,255,0.78)",
+    "shadow": "0 18px 54px rgba(33,39,42,0.10)",
+    "reflection": "subtle_top_edge_highlight",
+    "grain": "very_low",
+    "scanlines": "optional_very_low"
+  },
+  "typography": {
+    "display": "Segoe UI Variable",
+    "body": "Segoe UI",
+    "technical": "Cascadia Mono",
+    "display_weight": 760
+  },
+  "motion": {
+    "duration_ms": 160,
+    "easing": "ease-out",
+    "respect_reduced_motion": true
+  },
+  "layout": {
+    "sidebar": "vertical",
+    "tab_navigation": "vertical_first",
+    "content": "adaptive",
+    "density": "comfortable",
+    "focus_mode": "chrome_minimal"
+  },
+  "accessibility": {
+    "minimum_contrast": "WCAG_AA_target",
+    "visible_focus": true,
+    "keyboard_navigation": true,
+    "reduced_motion": true
+  }
+}
