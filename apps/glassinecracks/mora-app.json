@@ -1,0 +1,16 @@
+{
+  "schema": "mora.application.v1",
+  "id": "dak.clock",
+  "name": "Glassinecracks",
+  "summary": "Нативные будильники и локальные часы",
+  "description": "Разовые сигналы, повтор по дням недели, несколько расписаний, snooze и звуковое срабатывание.",
+  "category": "clock",
+  "capabilities": [
+    "clock.read",
+    "alarms.manage",
+    "notifications.schedule"
+  ],
+  "accent": "#FFE600",
+  "runtime": "native-process",
+  "maturity": "native_qt_alarm_clock_prototype"
+}

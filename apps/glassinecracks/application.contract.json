@@ -1,0 +1,50 @@
+{
+  "schema": "ivan-vhs.application-contract.v1",
+  "version": 1,
+  "id": "dak.clock",
+  "display_name": "Glassinecracks",
+  "owner": "DAK OS / Mora",
+  "kind": "native-desktop-alarm-clock",
+  "runtime": {
+    "language": "C++20",
+    "framework": "Qt 6 Widgets",
+    "audio": "Qt 6 Multimedia",
+    "standalone_cmake_project": true
+  },
+  "capabilities": [
+    "local-clock-display",
+    "multiple-alarms",
+    "one-shot-schedules",
+    "weekly-recurrence",
+    "enable-disable",
+    "snooze-dismiss",
+    "local-audio-alert",
+    "system-tray-residency"
+  ],
+  "permissions": {
+    "declared": [
+      "clock.read",
+      "alarms.manage",
+      "notifications.schedule"
+    ],
+    "storage": "application-data-only",
+    "network": "none"
+  },
+  "services": {
+    "registered": [
+      "dak.clock.v1",
+      "dak.notifications.v1"
+    ],
+    "connected": false
+  },
+  "maturity": {
+    "application": "native-prototype",
+    "rtc_wake": "not-implemented",
+    "background_provider": "not-connected",
+    "tray": "platform-available-only"
+  },
+  "aliases": [
+    "glassinecracks",
+    "clocks-timers"
+  ]
+}

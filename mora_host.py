@@ -25,6 +25,18 @@ DEFAULT_PORT = 43860
 
 APP_SPECS: tuple[dict[str, Any], ...] = (
     {
+        "id": "dak.clock",
+        "repo": "DAK",
+        "fallback": {
+            "name": "Glassinecracks",
+            "summary": "Нативные будильники и часы",
+            "description": "Несколько будильников, повтор по дням недели, локальное расписание, snooze и звуковое срабатывание.",
+            "category": "clock",
+            "capabilities": ["Будильники", "Повтор по дням", "Snooze", "Системный трей"],
+            "accent": "#FFE600",
+        },
+    },
+    {
         "id": "reaper",
         "repo": "Reaper",
         "fallback": {
@@ -180,6 +192,15 @@ def app_manifest(repo: Path | None, spec: dict[str, Any]) -> dict[str, Any]:
 
 def launch_target(app_id: str, repo: Path) -> list[str] | None:
     """Resolve only known project entry points; manifest text is never executable."""
+    if app_id in {"dak.clock", "glassinecracks"}:
+        candidates = (
+            repo / "build" / "glassinecracks" / "Glassinecracks.exe",
+            repo / "build" / "glassinecracks" / "Glassinecracks",
+            repo / "apps" / "glassinecracks" / "build" / "Glassinecracks.exe",
+            repo / "apps" / "glassinecracks" / "build" / "Glassinecracks",
+        )
+        target = next((item for item in candidates if item.is_file()), None)
+        return [str(target)] if target else None
     if app_id == "reaper":
         entry = repo / "reaper_desktop.py"
         return [sys.executable, str(entry)] if entry.is_file() else None

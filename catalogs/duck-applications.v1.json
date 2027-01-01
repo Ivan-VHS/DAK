@@ -1,7 +1,7 @@
 {
   "schema": "duck.application-catalog.v1",
   "version": 1,
-  "operating_system": "Duck",
+  "operating_system": "DAK OS",
   "desktop": "Mora",
   "total_applications": 51,
   "identity_policy": "Every product has one canonical ID. Existing catalog IDs are retained as aliases or projections; aliases do not create additional applications.",
@@ -350,6 +350,16 @@
       "alias": "term-sysmon",
       "target": "dak.system-tools",
       "source": "catalogs/system-applications.v1.json"
+    },
+    {
+      "alias": "mora-browser",
+      "target": "dak.browser",
+      "source": "mora/apps.json#built_in_apps"
+    },
+    {
+      "alias": "glassinecracks",
+      "target": "dak.clock",
+      "source": "apps/glassinecracks/application.contract.json"
     }
   ],
   "system_utility_aliases": [
@@ -722,7 +732,7 @@
     },
     {
       "id": "dak.clock",
-      "name": "Clock",
+      "name": "Glassinecracks",
       "version": "1.0.0",
       "api_version": "duck.app.v1",
       "source_language": "Reaper policy + user-space adapters",
@@ -760,12 +770,16 @@
       ],
       "surfaces": [
         "dak-base-suite",
-        "system-utility-alias"
+        "system-utility-alias",
+        "mora-native-host"
       ],
       "distribution": "base-suite",
-      "release_state": "specified",
-      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
-      "legacy_names": [],
+      "release_state": "partial-native-prototype",
+      "implementation_summary": "A standalone native Qt 6 / C++20 alarm-clock prototype exists with local persistence, one-shot and weekday schedules, snooze/dismiss controls and optional system-tray residency. DAK clock/notification provider and RTC wake integration are not yet qualified.",
+      "legacy_names": [
+        "Clock",
+        "Часы и таймеры"
+      ],
       "evidence": [
         "applications/runtime.rpr",
         "applications/domain_contracts.rpr",
@@ -773,9 +787,9 @@
         "catalogs/system-applications.v1.json"
       ],
       "release_blockers": [
-        "Implement the native frontend and domain services for the declared product scope.",
-        "Connect the required Duck providers through the capability broker and durable storage.",
-        "Build, sign, install and verify a target package before distribution."
+        "Connect alarm CRUD and notification delivery to dak.clock.v1 and dak.notifications.v1 providers through the application capability broker.",
+        "Implement a durable background alarm service and RTC wake integration for suspend and shutdown scenarios.",
+        "Build, sign, install and verify target packages on supported hosts."
       ]
     },
     {
@@ -963,6 +977,8 @@
       "operations": [
         "read",
         "navigate",
+        "bookmark",
+        "close",
         "download",
         "update"
       ],
@@ -991,8 +1007,10 @@
       ],
       "distribution": "base-suite",
       "release_state": "specified",
-      "implementation_summary": "A versioned application contract and capability/payload policy are registered; native product implementation is not yet qualified.",
-      "legacy_names": [],
+      "implementation_summary": "A versioned browser application contract and capability/payload policy are registered; a native product implementation is not currently qualified.",
+      "legacy_names": [
+        "Mora Browser"
+      ],
       "evidence": [
         "applications/runtime.rpr",
         "applications/domain_contracts.rpr",
@@ -1000,8 +1018,8 @@
         "catalogs/system-applications.v1.json"
       ],
       "release_blockers": [
-        "Implement the native frontend and domain services for the declared product scope.",
-        "Connect the required Duck providers through the capability broker and durable storage.",
+        "Implement the native browser frontend and domain services for the declared browser scope.",
+        "Connect network, site permission and selected-download actions to the DAK capability broker and policy providers.",
         "Build, sign, install and verify a target package before distribution."
       ]
     },

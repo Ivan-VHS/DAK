@@ -1,0 +1,65 @@
+{
+  "schema": "ivan-vhs.glassinecracks-tokens.v2",
+  "version": 2,
+  "brand": "Ivan-VHS",
+  "product": "Glassinecracks",
+  "product_id": "dak.clock",
+  "appearance": "light",
+  "surfaces": {
+    "canvas": "#F6F5EF",
+    "paper": "#FFFFFF",
+    "glass": "rgba(255,255,255,0.93)",
+    "raised": "#FAF9F5",
+    "ink": "#171715",
+    "secondary": "#59584F",
+    "muted": "#77756B",
+    "border": "#E4E1D5",
+    "signal": "#FFE600",
+    "signalInk": "#111111",
+    "focus": "#D9B900",
+    "alarm": "#A83B2F"
+  },
+  "materials": {
+    "glassOpacity": 0.93,
+    "borderWidthPx": 1,
+    "radiusPx": {
+      "window": 20,
+      "panel": 18,
+      "control": 11
+    },
+    "blur": "native chrome and non-content overlays only"
+  },
+  "geometry": {
+    "spacingPx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32
+    ],
+    "minimumWindow": {
+      "width": 900,
+      "height": 660
+    },
+    "minimumHitTargetPx": 40,
+    "clockDisplay": "dominant"
+  },
+  "motionMs": {
+    "micro": [
+      80,
+      140
+    ],
+    "panel": [
+      160,
+      240
+    ]
+  },
+  "constraints": [
+    "Use signal yellow for the primary add-alarm action and keyboard focus.",
+    "Alarm firing and overdue state must have a text label, not color alone.",
+    "Keep the local clock, alarm list and active alarm controls immediately readable.",
+    "No web runtime, browser chrome, network access or site content is part of this application.",
+    "System wake-from-sleep is not implemented until a DAK clock provider is connected."
+  ]
+}
