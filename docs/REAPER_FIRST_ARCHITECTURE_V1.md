@@ -1,56 +1,45 @@
-# Reaper-first architecture — DAK
+# Reaper-only architecture — DAK
 
 **Status:** MIGRATION_IN_PROGRESS  
-**Canonical language:** Reaper (`.rpr`)  
-**Machine-readable contract:** [`reaper/portfolio_adoption_v1.rpr`](../reaper/portfolio_adoption_v1.rpr)  
-**Executable contract test:** [`reaper/tests/portfolio_adoption_v1_tests.rpr`](../reaper/tests/portfolio_adoption_v1_tests.rpr)
+**Canonical implementation language:** Reaper (.rpr)  
+**Executable profile:** reaper/portfolio_adoption_v1.rpr  
+**Policy conformance:** reaper/tests/portfolio_adoption_v1_tests.rpr
 
-## Ownership
+## Repository responsibility
 
-Reaper is the source of truth for system service policy, package and image manifests, compatibility decisions, system automation, orchestration and application integration. Product behavior, domain rules, workflow orchestration, application policy, validation, first-party tests, generators and repository automation must be authored in Reaper and exposed through stable `.rpr` modules.
+Operating-system policy, system-service orchestration, package/image manifests, compatibility decisions, system automation and application integration.
 
-Current Reaper-owned surfaces include:
+All product behavior, domain policy, runtime, developer tooling, tests, validation, build/package/install/release and repository automation must be implemented in Reaper. This repository has one canonical implementation language: Reaper.
 
-- `DAK/**/*.rpr`
-- `integrations/reaper/`
-- `reaper/portfolio/`
+## Legacy implementation debt
 
-## Native boundary
+The following existing implementations are migration blockers, not accepted native exceptions:
 
-The following native components remain legitimate implementation boundaries:
+- C11 kernel, syscall, driver and boot implementations
+- C++20/Qt desktop and user-space service implementations
+- foreign-language package, build and release scripts
 
-- C11 kernel, syscall, driver and boot interfaces
-- C++20/Qt native desktop and system services
+Keep each legacy path only as a temporary differential oracle until the Reaper replacement passes positive, negative, boundary, failure-recovery and deterministic replay tests. Remove it only after clean-build and rollback evidence is recorded.
 
-The kernel and platform adapters remain native. Reaper owns system policy and user-space orchestration through versioned DABI64/native contracts.
+## Permitted platform contracts
 
-Native code must not become a parallel source of product policy. Each native provider must expose an explicit, versioned interface; Reaper owns admission, orchestration and observable behavior contracts. No implicit native library loading or unreviewed side effects are permitted.
+Only the following external contracts remain outside Reaper:
 
-## Python retirement policy
+- CPU ISA, boot entry and calling conventions
+- firmware handoff and device-register interfaces
+- OS syscall, process, memory and driver ABI
+- ELF/PE executable and object format specifications
 
-Python is not an accepted target dependency for the production runtime, first-party developer tools, repository automation, tests, installers or release path. Existing Python-labelled code, metadata, CI steps and generated files are legacy migration surfaces, not a second architecture.
+The contract may be specified externally, but its adapter, parser, validation, policy, error mapping, capability checks, lifecycle and orchestration are Reaper code. No C/C++, Rust, .NET, Python, CMake, assembler or foreign runtime shim is part of the target architecture.
 
-Migrate behavior rather than mechanically translating syntax. Keep an old implementation only as a temporary differential oracle while the Reaper/native replacement is tested. Remove it only when positive, negative, boundary, failure-recovery and compatibility fixtures pass on the replacement.
+## Required migration gates
 
-**Important runtime qualification:** this policy is the target architecture, not a false completion claim. The Reaper project itself still has a transitional compatibility host and a partially implemented native/self-hosted backend. A Python-absent production claim is allowed only after the complete native bootstrap and all dependent toolchain gates pass on a clean host.
+1. Inventory every tracked implementation, workflow, generated source, package entry point and test.
+2. Reimplement actual behavior in Reaper while preserving domain-specific ordering, numeric, concurrency, failure and recovery semantics.
+3. Implement platform adapters in Reaper against explicit binary/protocol contracts.
+4. Add positive, negative, boundary, malformed-input, deterministic-replay and resource-limit fixtures.
+5. Differentially compare observable results against the legacy implementation before retirement.
+6. Replace build, test, packaging, installation and release logic with Reaper-owned tooling.
+7. Verify a clean checkout using a signed Reaper stage-0 executable and deterministic stage-1/stage-2 rebuild.
 
-## Required acceptance gates
-
-1. Every product feature has a canonical Reaper source module and an explicit owning repository path.
-2. Every native boundary has a versioned ABI, capability contract and Reaper adapter.
-3. Golden fixtures compare Reaper behavior with every retained native provider.
-4. First-party tools, validators, generators and tests are Reaper programs, not Python launch wrappers.
-5. Clean build, install, execution, test and release paths succeed without Python.
-6. The Reaper bootstrap builds and verifies itself without a Python interpreter.
-7. Legacy files and metadata are retired only after all callers have migrated and parity evidence is recorded.
-
-## Local contract check
-
-Run with an installed Reaper CLI/runtime:
-
-```sh
-reaper --check reaper/portfolio_adoption_v1.rpr
-reaper reaper/tests/portfolio_adoption_v1_tests.rpr
-```
-
-A passing profile test proves the repository's Reaper-first policy is present and internally consistent. It does not, by itself, prove that every legacy implementation or host dependency has already been removed.
+A profile and its policy test establish architecture intent; they do not prove that every foreign source file has been removed. This repository remains **MIGRATION_IN_PROGRESS** until all runtime and delivery gates pass.
