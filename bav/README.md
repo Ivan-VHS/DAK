@@ -1,10 +1,6 @@
 # BAV context-review module
 
-The bounded Java 17 context classifier is now consolidated into the Beelzebub AV application at:
-
-`apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/context/ContextClassifier.java`
-
-The BAV package includes a copy of the versioned UTF-8 taxonomy at `apps/beelzebub-av/src/main/resources/defense-context.v1.tsv`; CI checks that this packaged copy remains byte-identical to the canonical `security/defense-context.v1.tsv`.
+This Java 17 module is the first limited BAV implementation increment for DAK. It reads the versioned local catalog at `security/defense-context.v1.tsv`, normalizes text with Unicode NFKC and returns whole-phrase context matches in three categories.
 
 ## Scope
 
@@ -20,7 +16,7 @@ BAV exposes this as a separate **Context Review** workbench page. It is not a ma
 
 ## Build and self-test
 
-From the repository root, with JDK 17 or newer:
+From the DAK repository root, with JDK 17 or newer:
 
 ```sh
 ./apps/beelzebub-av/test.sh

@@ -1,8 +1,6 @@
 # DAK browser reference desktop
 
-The browser shell contains built-in application windows for **«Вечерний курьер»** and **Pomni**.
-The newspaper interface is bundled at newsroom/ and reads only from the local
-DuckOS Newsroom API; it never calls publisher domains directly from the browser.
+**Status:** legacy browser preview. This directory is not the newer Qt 6 host-native Mora application, not a kernel compositor and not a desktop session launched by the current Stage 1 kernel.
 
 The browser preview contains a demonstration application window for **«Вечерний курьер»**. The bundled newspaper UI under `newsroom/` reads from the local DAK Newsroom API; the browser does not call publisher domains directly.
 
@@ -30,35 +28,13 @@ The service listens on `127.0.0.1:8765`, reads public RSS/Atom sources and refre
 
 ## Reference-preview interactions
 
-The CPU/GPU/RAM/SSD cards on the home screen remain demonstration values. The
-Newsroom is separate: its source status and publication times come from real
-RSS/Atom responses and are not represented as host telemetry.
+- Ctrl+K — application and command search.
+- Sidebar, dock and search open the newsroom demo.
+- Theme and Reduce Motion are local preview settings.
+- News search, category tabs, unread filter, saved articles, manual refresh and original-publisher links are available inside the demo.
 
-## Pomni — local tasks and notes
+CPU/GPU/RAM/SSD cards in this browser preview are illustrative values, not host telemetry. News source status and publication timestamps come from RSS/Atom responses and are separate from device measurements.
 
-## Shell UX
+## Visual provenance
 
-- Ctrl+K / Cmd+K opens the unified command palette; Ctrl+Space is an alternative.
-- Right-click an app shortcut for contextual actions. Closing an app panel offers a short Undo action.
-- The quick-control strip exposes local appearance, focus, motion, zoom, dock and workspace-preview settings.
-- Modal sheets announce dialog semantics, contain Tab/Shift+Tab focus and restore focus to the launch control when closed.
-- In the command palette, ArrowDown enters results; ArrowUp/ArrowDown, Home and End move through actions; Escape returns to search, then closes the palette.
-- The browser shell respects the operating system's `prefers-reduced-motion` setting and keeps a visible keyboard focus indicator.
-- The mobile service and native kernel APIs are not implied by this browser preview. See docs/DAK_SHELL_UX_STANDARD_V1.md for the 55-item feature ledger and native gates.
-
-
-## MORA cinematic desktop
-
-The browser preview now opens in the MORA cinematic workspace: a local SVG scene,
-desktop shortcuts, categorized launcher, app dock, Kyiv clock, local task list,
-calendar and a thirteen-scene wallpaper collection. Existing app IDs, the file
-workbench, newsroom and command palette remain the host integration points.
-
-For art direction, run the local server from the repository root and open
-/tools/mora-art/. The artboard offers wallpaper previews, aspect-ratio framing,
-safe-area/grid overlays, overlay lighting controls and browser print/export.
-Run node tools/mora-art/validate.mjs to validate the local wallpaper pack and
-shared design tokens.
-
-This remains a browser preview. The native Qt application is the host desktop
-and kernel compositor support remains a separate implementation boundary.
+The repository's `assets/readme/duckos-*.webp` captures document this previous browser preview. They must not be presented as screenshots of the newer Qt 6 native Mora shell. A current native-shell capture belongs in the native Mora documentation only after it is produced from the actual application.

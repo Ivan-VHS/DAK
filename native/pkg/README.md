@@ -1,6 +1,6 @@
-# DAK Package Manager (`dakpkg`)
+# DAK package-store prototype
 
-`dakpkg.py` is the dependency-free package-store entry point for DAK. New immutable package versions are stored below `/opt/dak/packages`; the canonical installed-file registry is `/var/lib/dakpkg/installed.json`. Existing `/opt/duckos` payloads and `/var/lib/duckpkg` registries remain readable during migration and are not deleted when the registry is copied.
+`duckpkg.py` is the historical command name for the first dependency-free package-store implementation. It stores immutable package versions below the legacy `/opt/duckos/packages` directory and records installed files in `/var/lib/duckpkg/installed.json`. These paths and identifiers remain for compatibility; they are not a project-wide DAK naming recommendation.
 
 ## Archive format
 
@@ -22,7 +22,7 @@ Example manifest:
 }
 ```
 
-The installer rejects absolute paths, traversal, duplicate entries, links, device nodes and unlisted files. It verifies every file before publishing the staged version directory. There are no package scripts, shell hooks or automatic privilege escalation.
+The installer rejects absolute paths, traversal, duplicate entries, links, device nodes and unlisted files. It verifies every file before publishing the staged version directory. Package scripts, shell hooks and automatic privilege escalation are not part of this prototype.
 
 ## Commands
 
@@ -37,4 +37,4 @@ The original `duckpkg.py` remains a compatibility implementation entry point. Th
 
 ## Release limitation
 
-SHA-256 protects against accidental corruption and detects payload/manifest mismatches. It does **not** authenticate who published an archive when an attacker can replace both the archive and its manifest. Signed repository metadata, key rotation, dependency solving, version constraints, rollback policy, service activation and atomic system upgrades are not implemented yet. Do not use this prototype as a privileged production package manager.
+SHA-256 protects against accidental corruption and detects payload/manifest mismatches. It does **not** authenticate the publisher when an attacker can replace both archive and manifest. Signed repository metadata, key rotation, dependency solving, version constraints, rollback policy, service activation and atomic system upgrades are not implemented. Do not use this prototype as a privileged production package manager.

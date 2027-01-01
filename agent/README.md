@@ -1,12 +1,16 @@
-# DAK Host Agents
+# DAK Host Hardware Inventory Agent
 
-## Offline GGUF inference host
+Python 3 standard library only. The script retains its historical `duckos_hardware_agent.py` filename; the product name is DAK. Start with a read-only report:
 
 `offline_ai_host.py` serves one local GGUF model over numeric loopback. It does not download weights or packages, accept API keys, call cloud endpoints or execute model-generated tools.
 
 See [DAK Offline AI Fabric v1](../docs/OFFLINE_AI_FABRIC_V1.md) for the model catalog, offline setup, local API and isolation boundary.
 
-Quick check and test:
+\`\`\`powershell
+python agent/duckos_hardware_agent.py export-drivers --output D:\\DAKDriverBackup
+python agent/duckos_hardware_agent.py scan-driver-updates --output driver-offers.json
+python agent/duckos_hardware_agent.py install-driver-update --update-id <GUID> --backup-dir D:\\DAKDriverBackup
+\`\`\`
 
 ~~~sh
 python agent/offline_ai_host.py doctor --catalog agent/models/catalog.local.json
