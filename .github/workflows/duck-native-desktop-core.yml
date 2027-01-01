@@ -1,0 +1,58 @@
+name: Duck native desktop core
+
+on:
+  pull_request:
+    paths:
+      - "include/dak/desktop/**"
+      - "include/dak/storage/**"
+      - "include/dak/drivers/**"
+      - "include/dak/platform/**"
+      - "include/dak/process/**"
+      - "include/dak/ipc/**"
+      - "native/desktop/**"
+      - "native/storage/**"
+      - "native/drivers/**"
+      - "native/process/**"
+      - "native/ipc/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-native-desktop-core.yml"
+  push:
+    paths:
+      - "include/dak/desktop/**"
+      - "include/dak/storage/**"
+      - "include/dak/drivers/**"
+      - "include/dak/platform/**"
+      - "include/dak/process/**"
+      - "native/desktop/**"
+      - "native/storage/**"
+      - "native/drivers/**"
+      - "native/process/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/duck-native-desktop-core.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-core:
+    name: Build and test desktop core (C11)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build/desktop-core -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DBUILD_TESTING=ON
+          -DDAK_BUILD_NATIVE_MORA=OFF
+          -DPOTREBY_BUILD_NATIVE=OFF
+
+      - name: Build desktop core tests
+        run: cmake --build build/desktop-core --target dak_desktop_core_tests dak_application_launcher_tests dak_system_monitor_tests dak_input_manager_tests dak_font_engine_tests dak_touchscreen_manager_tests dak_vfs_mem_tests dak_pci_inventory_tests dak_acpi_madt_tests dak_elf64_loader_tests dak_ipc_bus_tests --parallel 2
+
+      - name: Run desktop core tests
+        run: ctest --test-dir build/desktop-core -R "^(dak-native-desktop-core|dak-application-launcher|dak-system-monitor|dak-input-manager|dak-font-engine|dak-touchscreen-manager|dak-bounded-vfs|dak-pci-inventory|dak-acpi-madt|dak-elf64-loader|dak-bounded-ipc)$" --output-on-failure
