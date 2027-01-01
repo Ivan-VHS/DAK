@@ -110,6 +110,8 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/graphics"
     -I "$ROOT/kernel/console"
     -I "$ROOT/third_party/limine-protocol"
+    -I "$ROOT/native/processor_control/include"
+    -I "$ROOT/kernel/processor"
 )
 
 compile_kernel_c() {
@@ -148,11 +150,9 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
-compile_kernel_c foundation/dak_address_fabric.c dak-address-fabric.o
-compile_kernel_c kernel/arch/x86_64/address_space.c address-space.o
-compile_kernel_c dakboot/core/elf64.c dakboot-elf64.o
-compile_kernel_c kernel/process/dabi64_frame.c dabi64-frame.o
-compile_kernel_c kernel/process/user_process.c user-process.o
+compile_kernel_c native/processor_control/processor_control.c processor-control.o
+compile_kernel_c native/processor_control/power_runtime.c processor-power-runtime.o
+compile_kernel_c kernel/processor/x86_64_power_discovery.c x86-power-discovery.o
 
 # Build a separate ELF64 Ring 3 smoke image and embed it as read-only kernel data.
 gcc -m64 -ffreestanding -fno-pic -fno-pie -mno-red-zone -c "$ROOT/boot/user/dabi64_smoke.S" -o "$WORK_DIR/objects/dabi64-smoke.o"
@@ -235,14 +235,9 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
-    "$WORK_DIR/objects/dak-address-fabric.o" \
-    "$WORK_DIR/objects/address-space.o" \
-    "$WORK_DIR/objects/dakboot-elf64.o" \
-    "$WORK_DIR/objects/dabi64-frame.o" \
-    "$WORK_DIR/objects/user-process.o" \
-    "$WORK_DIR/objects/dabi64-syscall.o" \
-    "$WORK_DIR/objects/user-entry.o" \
-    "$WORK_DIR/objects/dabi64-smoke-embedded.o" \
+    "$WORK_DIR/objects/processor-control.o" \
+    "$WORK_DIR/objects/processor-power-runtime.o" \
+    "$WORK_DIR/objects/x86-power-discovery.o" \
     "$WORK_DIR/objects/exceptions.o" \
     -o "$WORK_DIR/DAK.elf"
 
