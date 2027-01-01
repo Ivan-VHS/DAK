@@ -1,8 +1,8 @@
-# Duck subsystem matrix v1
+# DAK subsystem matrix v1
 
 ## Purpose
 
-This is the canonical language-ownership and dependency matrix for the two subsystem tables supplied for Duck. It contains 44 stable subsystem IDs. The JSON catalog is the source of truth; a build-time generator emits the C11 descriptor table consumed by the Duck subsystem registry.
+This is the canonical language-ownership and dependency matrix for the two subsystem tables supplied for DAK. It contains 44 stable subsystem IDs. The JSON catalog is the source of truth; a build-time generator emits the C11 descriptor table consumed by the DAK subsystem registry.
 
 The language columns are implementation guidance, not a requirement to write every subsystem in every listed language. The owning layer and versioned ABI determine which language may cross a boundary. Reaper remains the canonical system-language/compiler contract; native C11, Rust and C++ code must use explicit interfaces instead of duplicating runtime ownership.
 
@@ -17,7 +17,7 @@ Maturity levels are:
 | `specified` | Ownership, dependencies and acceptance gates are declared. |
 | `implemented` | The subsystem's required implementation scope exists. |
 | `tested` | The declared subsystem tests pass at the stated evidence level. |
-| `integrated` | It is wired into the canonical Duck boot/session and its end-to-end tests pass. |
+| `integrated` | It is wired into the canonical DAK boot/session and its end-to-end tests pass. |
 | `release_verified` | A named release artifact passes its release and target qualification matrix. |
 
 Evidence levels are `none`, `source`, `host_tests`, `qemu`, `hardware` and `release`. A component cannot advance to `tested` without host-test evidence, to `integrated` without QEMU evidence, or to `release_verified` without release evidence.
