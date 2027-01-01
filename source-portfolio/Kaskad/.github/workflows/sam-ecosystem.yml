@@ -30,7 +30,7 @@ jobs:
       workflow_files: ${{ steps.filter.outputs.workflow_files }}
     steps:
       - name: Filter workflow and control-plane changes
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
