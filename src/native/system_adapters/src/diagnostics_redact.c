@@ -67,7 +67,7 @@ static DakDiagnosticsRedactStatus inspect_environment(
             if (!key_rest(record[i])) return DAK_DIAGNOSTICS_REDACT_MALFORMED_INPUT;
         }
 
-        line_bytes = key_bytes + sizeof("=[REDACTED]\\n") - 1U;
+        line_bytes = key_bytes + sizeof("=[REDACTED]\n") - 1U;
         if (required > SIZE_MAX - line_bytes) {
             return DAK_DIAGNOSTICS_REDACT_INPUT_LIMIT;
         }
@@ -85,7 +85,7 @@ DakDiagnosticsRedactStatus dak_diagnostics_redact_environment_v1(
     size_t output_capacity,
     size_t *output_bytes
 ) {
-    static const char redacted[] = "=[REDACTED]\\n";
+    static const char redacted[] = "=[REDACTED]\n";
     const unsigned char *input = (const unsigned char *)environment;
     size_t required = 0U;
     size_t cursor = 0U;
@@ -100,12 +100,12 @@ DakDiagnosticsRedactStatus dak_diagnostics_redact_environment_v1(
 
     status = inspect_environment(input, environment_bytes, &required);
     if (status != DAK_DIAGNOSTICS_REDACT_OK) {
-        if (output != NULL && output_capacity != 0U) output[0] = '\\0';
+        if (output != NULL && output_capacity != 0U) output[0] = '\0';
         return status;
     }
     *output_bytes = required;
     if (required == SIZE_MAX || output_capacity < required + 1U) {
-        if (output != NULL && output_capacity != 0U) output[0] = '\\0';
+        if (output != NULL && output_capacity != 0U) output[0] = '\0';
         return DAK_DIAGNOSTICS_REDACT_OUTPUT_TOO_SMALL;
     }
 
@@ -125,7 +125,7 @@ DakDiagnosticsRedactStatus dak_diagnostics_redact_environment_v1(
         written += sizeof(redacted) - 1U;
         cursor += record_bytes + 1U;
     }
-    output[written] = '\\0';
+    output[written] = '\0';
     *output_bytes = written;
     return DAK_DIAGNOSTICS_REDACT_OK;
 }
