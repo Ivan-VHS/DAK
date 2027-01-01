@@ -16,6 +16,7 @@ endif()
 
 add_library(dak_native_system_adapter STATIC
     src/system_adapter_posix.c
+    src/diagnostics_redact.c
 )
 target_include_directories(dak_native_system_adapter PUBLIC
     include
