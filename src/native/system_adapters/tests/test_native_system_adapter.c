@@ -161,6 +161,11 @@ static void test_environment_redaction(void) {
         malformed, sizeof(malformed) - 1U, output, sizeof(output),
         &output_bytes) == DAK_DIAGNOSTICS_REDACT_MALFORMED_INPUT);
     assert(output[0] == '\0');
+
+    char overlapping[] = "PRIVATE_VALUE=secret\0";
+    assert(dak_diagnostics_redact_environment_v1(
+        overlapping, sizeof(overlapping), overlapping, sizeof(overlapping),
+        &output_bytes) == DAK_DIAGNOSTICS_REDACT_INVALID_ARGUMENT);
 }
 
 int main(void) {
