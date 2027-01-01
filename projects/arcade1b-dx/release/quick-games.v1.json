@@ -1,12 +1,16 @@
 {
-  "schema": "dak.arcade1b.quick-games.v1",
-  "version": "1.0.0",
+  "schema": "dak.arcade1b.quick-games.v2",
+  "version": "2.0.0",
   "core": {
     "language": "C11",
-    "source": "src/arcade1b.c",
+    "source": "src/arcade1b_fusion.c",
+    "header": "include/dak/arcade1b/fusion.h",
+    "abi_version": 1,
     "tick_rate_hz": 60,
     "deterministic": true,
-    "snapshot_version": 1
+    "input_model": "one action; press edge and held state",
+    "shared_simulation": true,
+    "seeded_state_digest": "FNV-1a-64"
   },
   "build": {
     "target_platform": "windows-x64",
@@ -14,52 +18,77 @@
     "cxx_standard": "C++17",
     "self_contained_runtime": "Qt runtime deployed beside each executable",
     "no_network": true,
-    "no_account": true
+    "no_account": true,
+    "compatibility": {
+      "legacy_core": "src/arcade1b.c",
+      "legacy_abi_preserved": true,
+      "legacy_executables_retired": true
+    }
   },
   "games": [
     {
-      "id": "pendulum-latch",
-      "title": "Pendulum Latch",
+      "id": "aether-relay",
+      "title": "Aether Relay",
       "game_kind": 1,
-      "target": "pendulum_latch",
-      "binary": "pendulum_latch.exe",
-      "primary_input": "Space",
-      "loop": "Charge the pendulum, then tap as the weight crosses the timing gate.",
-      "win_condition": "12 successful timing gates",
-      "self_test": "pendulum_latch --self-test"
+      "target": "aether_relay",
+      "binary": "aether_relay.exe",
+      "primary_input": "Space / left mouse",
+      "loop": "Charge tether torque while orbiting; release to convert stored energy into a slingshot. A beat-perfect tap shifts phase, grows the pulse chain and strengthens the same orbit. Intersect a phase-matched cargo lane, then carry the cargo through a pulse-synchronized moving extraction gate.",
+      "win_condition": "Deliver three cargo units before hull failure.",
+      "fused_sources": [
+        "Pendulum Latch DX",
+        "Phase Shift DX",
+        "Pulse Vault DX",
+        "ORBITAL BREACH"
+      ],
+      "self_test": "aether_relay --self-test"
     },
     {
-      "id": "phase-shift",
-      "title": "Phase Shift",
+      "id": "rift-warden",
+      "title": "Rift Warden",
       "game_kind": 2,
-      "target": "phase_shift",
-      "binary": "phase_shift.exe",
-      "primary_input": "Space",
-      "loop": "Switch between two lanes to pass alternating phase gates; a short hold activates ghost phase.",
-      "win_condition": "12 phase gates cleared",
-      "self_test": "phase_shift --self-test"
-    },
-    {
-      "id": "pulse-vault",
-      "title": "Pulse Vault",
-      "game_kind": 3,
-      "target": "pulse_vault",
-      "binary": "pulse_vault.exe",
-      "primary_input": "Space",
-      "loop": "Tap inside the beat window to collect four consecutive pulse latches.",
-      "win_condition": "Three seals opened / 12 clean beats",
-      "self_test": "pulse_vault --self-test"
+      "target": "rift_warden",
+      "binary": "rift_warden.exe",
+      "primary_input": "Space / left mouse",
+      "loop": "Build tether charge to bend the orbital strike path; a release slingshots the player. A beat-perfect tap toggles phase and arms a resonant shield. Only a strike aligned to both the Warden's current phase and orbital angle damages it; the same orbit must evade its timed attacks.",
+      "win_condition": "Land six phase-locked pulse strikes before hull failure.",
+      "fused_sources": [
+        "Pendulum Latch DX",
+        "Phase Shift DX",
+        "Pulse Vault DX",
+        "ORBITAL BREACH"
+      ],
+      "self_test": "rift_warden --self-test"
     }
   ],
-  "verification": {
-    "core_test": "dak-arcade1b-dx-core",
-    "native_smoke_tests": [
-      "pendulum_latch-smoke",
-      "phase_shift-smoke",
-      "pulse_vault-smoke"
+  "migration": {
+    "excluded": [
+      "Potreby"
     ],
-    "offscreen_smoke": true,
-    "sha256_sidecars": true
+    "external_not_built_in": [
+      "Ponble"
+    ],
+    "removed_catalog_entries": [
+      "pendulum-latch-dx",
+      "phase-shift-dx",
+      "pulse-vault-dx",
+      "orbital-breach"
+    ],
+    "old_mechanics_are_not_separate_modes": true
+  },
+  "verification": {
+    "core_test": "dak-arcade1b-fused-core",
+    "native_smoke_tests": [
+      "aether_relay-smoke",
+      "rift_warden-smoke"
+    ],
+    "sanitizer_support": [
+      "AddressSanitizer",
+      "UndefinedBehaviorSanitizer"
+    ],
+    "screenshot_regression": "pending",
+    "illidia_launch_qualification": "pending",
+    "hardware_frame_pacing": "pending"
   },
   "rights": {
     "dak_source_license": "No public reuse license granted; preserve repository notice.",

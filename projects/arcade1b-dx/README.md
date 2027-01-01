@@ -1,56 +1,70 @@
-# ARCADE1B-DX · Quick Play
+# DAK Arcade Fusion · two native games
 
-Three small standalone arcade games built on the existing DAK C11 Arcade1B deterministic core. Each game has one primary action: Space or left mouse click. The three games are separate native applications, not modes hidden behind a launcher.
+Arcade Fusion replaces three separate one-button games and a standalone orbital prototype with two games on one deterministic C11 simulation. This is not a menu containing the old modes: inertia, phase and rhythm now control one orbital system and affect the same evolving state.
 
-## Games
+## The games
 
-| Executable | Core mode | One-button loop |
+| Game | Integrated gameplay loop | Win condition |
 |---|---|---|
-| `pendulum_latch.exe` | Pendulum Latch | Hold Space briefly to build momentum, then make a short tap and release as the weight crosses the timing gate. |
-| `phase_shift.exe` | Phase Shift | Tap to switch lanes before the incoming barrier; holding briefly activates a phase ghost. |
-| `pulse_vault.exe` | Pulse Vault | Tap on the beat; four clean latches open each seal, and three seals open the vault. |
+| **Aether Relay** | Holding winds tether torque. Releasing converts stored charge into an orbital slingshot. A beat-perfect pulse shifts Solid/Echo phase, strengthens that same trajectory and creates a short shield. Intercept cargo on its matching phase, then carry it through a moving synchronized extraction gate. | Deliver three cargo units without losing the hull. |
+| **Rift Warden** | Tether charge shapes the attack path. Releasing slingshots the player around the arena; a beat-perfect tap changes phase and binds the pulse to a resonant shield. The Warden takes damage only when beat, phase and orbital angle align. The same trajectory also determines how to evade its attacks. | Land six phase-locked pulse strikes before the hull is destroyed. |
 
-All games use the same deterministic 60 Hz C11 core in `src/arcade1b.c`. Each executable owns only its presentation, input edge collection and mode-specific hazard clock. Score, timing state, phases, combo, lockout, seeded state and snapshot validation remain in the C core.
+## One fused mechanic, not three adjacent mechanics
+
+- **Pendulum inertia becomes orbital physics.** Tether charge stores energy; release changes orbital speed and radius. It no longer launches a separate pendulum mini-game.
+- **Phase shifting becomes a world-interaction rule.** Solid/Echo determines which cargo, gates and vulnerabilities are available. A brief phase slip consumes heat budget and has a cooldown.
+- **Rhythm becomes a simulation control signal.** A successful pulse changes phase, extends the chain, strengthens the same orbital slingshot and extends resonant protection. A miss breaks the chain and adds heat.
+- **Orbital movement becomes the shared decision space.** Position, speed and radius jointly determine cargo pickup, extraction, evasion and boss hits.
+
+One physical input changes coupled variables in a single simulation instead of switching between legacy rule sets.
 
 ## Controls
 
-- **Space / left mouse click** — the game action.
-- **P** — pause and resume.
-- **R** — restart the run.
-- The first Space press starts the run; it is not consumed as a gameplay move.
+- **Space / left mouse button** — one action: press, hold and release.
+- **P** — pause / resume.
+- **R** — restart.
 
-The games need no account, internet connection, external game assets or runtime services. Personal best scores are stored locally through Qt settings in the current user profile.
+A short tap inside the beat window emits a phase pulse. Holding accumulates tether charge; release converts it into orbital velocity. A sustained hold also triggers a brief phase slip and increases heat. Reaching the heat limit damages the hull and breaks the chain.
 
-## Build
+## Architecture
+
+- src/arcade1b_fusion.c — one deterministic 60 Hz simulation using integer angle units, bounded resources and state validation.
+- include/dak/arcade1b/fusion.h — versioned C ABI for both game scenarios.
+- projects/arcade1b-dx/native/fused_game_host.cpp — shared native Qt 6 host with two visual configurations.
+- tests/test_arcade1b_fusion.c — determinism, coupled-input, range and invalid-input regression tests.
+
+The previous src/arcade1b.c and its public ABI remain available for compatibility. The three old standalone executables are no longer built as user-facing games. The C#/.NET ORBITAL BREACH copy is not claimed as part of the new runtime: its ideas and gameplay loop are being migrated into the native simulation, while the original project remains available as a historical source until separate migration parity is proven.
+
+## Build and test
 
 Requirements: CMake 3.21+, C11/C++17 compilers and Qt 6.4+ Widgets.
 
-```sh
-cmake -S projects/arcade1b-dx/native -B build/arcade1b -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/arcade1b --config Release --parallel
-ctest --test-dir build/arcade1b -C Release --output-on-failure
-```
+~~~sh
+cmake -S projects/arcade1b-dx/native -B build/arcade-fusion -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/arcade-fusion --config Release --parallel
+ctest --test-dir build/arcade-fusion -C Release --output-on-failure
+~~~
 
-Standalone targets:
+Core-only verification without Qt:
 
-```sh
-cmake --build build/arcade1b --config Release --target pendulum_latch
-cmake --build build/arcade1b --config Release --target phase_shift
-cmake --build build/arcade1b --config Release --target pulse_vault
-```
+~~~sh
+cmake -S projects/arcade1b-dx/native -B build/arcade-fusion-core -DDAK_ARCADE1B_BUILD_APPS=OFF -DBUILD_TESTING=ON -DDAK_ARCADE1B_ENABLE_SANITIZERS=ON
+cmake --build build/arcade-fusion-core --parallel
+ctest --test-dir build/arcade-fusion-core --output-on-failure
+~~~
 
-Each executable supports `--self-test`. The tests cover the shared C core, deterministic snapshot/digest behavior and a headless startup smoke test for all three native apps.
+Targets: aether_relay and rift_warden. Each host supports --self-test; the common simulation has its own test target.
 
-## Windows release bundles
+## Migration scope
 
-The `Arcade1B Quick Games` GitHub Actions workflow builds three separate Windows x64 folders and deploys their Qt runtime dependencies with `windeployqt`. The downloadable artifacts are named:
+**Potreby is fully excluded:** its catalogue entry, roster, rules, host and gameplay loop are outside this consolidation and remain untouched.
 
-- `Pendulum-Latch-Windows-x64`
-- `Phase-Shift-Windows-x64`
-- `Pulse-Vault-Windows-x64`
+**Ponble is not considered a built-in DAK game:** its project and external host profile remain separate; there is no verified Illidia launch path. The built-in game library contains exactly two new games plus the excluded Potreby entry.
 
-Each bundle includes its executable, required Qt runtime files, controls and SHA-256 checksum. No Qt SDK is required on the target machine.
+## Qualification status
 
-## Licensing and third-party boundaries
+Source addition and passing core tests do not establish release readiness. Windows host build, Qt runtime packaging, screenshot regression, real Illidia launch, target-hardware performance and failure recovery require separate gates. Until those gates pass, both games remain in_review and launchable: false.
 
-The DAK repository currently states that no public reuse license has been granted for its original content. These build instructions do not change that status or grant redistribution rights. Qt remains subject to its own license and notice requirements; the applications dynamically use Qt rather than statically linking it. See `THIRD_PARTY_NOTICES.md` in each release bundle.
+## Rights and third-party components
+
+No public reuse license is granted for original DAK content. Preserve repository notices. Qt is dynamically linked and remains subject to its own license and applicable notices.
