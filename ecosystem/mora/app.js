@@ -1,5 +1,6 @@
 import { initializeContinuityPanel, continuityPanelMarkup } from "./continuity-panel.js";
 import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
+import { createAetherWin03Markup, initializeAetherWin03Panel } from "./aether-win03.js";
 import { COMPONENTS as JORA_COMPONENTS, composeJoraRequest } from "./jora.js";
 import { MORA_V3_APP_DEFINITIONS, moraV3PanelMarkup, initializeMoraV3Panel, disposeMoraV3Panel } from "./mora-v3-system-apps.js";
 
@@ -30,43 +31,42 @@ import {
 const DUCK_ACCENT = "#FFD700";
 
 const appDefinitions = {
-  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DAK_ACCENT, glyph: "∿" },
-  kavun: { name: "Kavun", subtitle: "Фотографии", color: DAK_ACCENT, glyph: "◒" },
-  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DAK_ACCENT, glyph: "₴" },
-  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DAK_ACCENT, glyph: "ϟ" },
-  po: { name: "Po", subtitle: "Компас", color: DAK_ACCENT, glyph: "⌖" },
-  illidia: { name: "Illidia", subtitle: "Игры", color: DAK_ACCENT, glyph: "⌘" },
-  unify: { name: "Unify", subtitle: "Устройства", color: DAK_ACCENT, glyph: "∞" },
-  sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
-  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
-  orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DAK_ACCENT, glyph: "▦" },
-  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DAK_ACCENT, glyph: "▤" },
-  olaab: { name: "Olaab", subtitle: "Медиатека", color: DAK_ACCENT, glyph: "◈" },
-  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DAK_ACCENT, glyph: "♫" },
-  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: DAK_ACCENT, glyph: "◇" },
-  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: DAK_ACCENT, glyph: "♡" },
-  poi: { name: "Poi", subtitle: "Быстрые заметки", color: DAK_ACCENT, glyph: "⌖" },
-  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: DAK_ACCENT, glyph: "▧" },
-  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DAK_ACCENT, glyph: "➤" },
-  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DAK_ACCENT, glyph: "▣" },
-  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
-  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
-  security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
-  updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
-  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
-  workspace: { name: "Control", subtitle: "Среда и питание", color: DAK_ACCENT, glyph: "⌘" },
-  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DAK_ACCENT, glyph: "⌁" },
-  continuity: { name: "Continuity", subtitle: "LCO · Архив · Evidence", color: DAK_ACCENT, glyph: "◉" },
-  "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DAK_ACCENT, glyph: "⚡" },
-  desktop: { name: "DAK Desktop", subtitle: "Оптимизация рабочего пространства", color: DAK_ACCENT, glyph: "▦" },
-  "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DAK_ACCENT, glyph: "雀" },
-  "mora-commons": { name: "Duck Commons", subtitle: "Единый центр приложений", color: DAK_ACCENT, glyph: "✣" },
-  "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DAK_ACCENT, glyph: "R" },
-  "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DAK_ACCENT, glyph: "P" },
-  "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DAK_ACCENT, glyph: "O" },
-  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DAK_ACCENT, glyph: "V" },
-  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DAK_ACCENT, glyph: "K" },
-  ...MORA_V3_APP_DEFINITIONS
+  cockos: { name: "Cockos", subtitle: "Звук и запись", color: DUCK_ACCENT, glyph: "∿" },
+  kavun: { name: "Kavun", subtitle: "Фотографии", color: DUCK_ACCENT, glyph: "◒" },
+  kabon: { name: "Ka-bon", subtitle: "Финансы", color: DUCK_ACCENT, glyph: "₴" },
+  gloverty: { name: "Gloverty", subtitle: "Сценарии", color: DUCK_ACCENT, glyph: "ϟ" },
+  po: { name: "Po", subtitle: "Компас", color: DUCK_ACCENT, glyph: "⌖" },
+  illidia: { name: "Illidia", subtitle: "Игры", color: DUCK_ACCENT, glyph: "⌘" },
+  unify: { name: "Unify", subtitle: "Устройства", color: DUCK_ACCENT, glyph: "∞" },
+  sestem: { name: "Sestem", subtitle: "Статус системы", color: DUCK_ACCENT, glyph: "♟" },
+  setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DUCK_ACCENT, glyph: "✳" },
+  orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DUCK_ACCENT, glyph: "▦" },
+  abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DUCK_ACCENT, glyph: "▤" },
+  olaab: { name: "Olaab", subtitle: "Медиатека", color: DUCK_ACCENT, glyph: "◈" },
+  "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DUCK_ACCENT, glyph: "♫" },
+  "seu-beu": { name: "Seu-Beu", subtitle: "Проверка обмена", color: DUCK_ACCENT, glyph: "◇" },
+  "love-il": { name: "Love-IL", subtitle: "Личный дневник", color: DUCK_ACCENT, glyph: "♡" },
+  poi: { name: "Poi", subtitle: "Быстрые заметки", color: DUCK_ACCENT, glyph: "⌖" },
+  "poi-2": { name: "Poi-2", subtitle: "База знаний", color: DUCK_ACCENT, glyph: "▧" },
+  "po-2": { name: "Po-2", subtitle: "Маршруты и точки", color: DUCK_ACCENT, glyph: "➤" },
+  "aether-win03": { name: "AETHER-WIN03", subtitle: "Трекер задач и маршрутов", color: DUCK_ACCENT, glyph: "◈" },
+  gamecharager: { name: "GameCharager", subtitle: "Игровая библиотека", color: DUCK_ACCENT, glyph: "▣" },
+  exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DUCK_ACCENT, glyph: "E" },
+  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DUCK_ACCENT, glyph: "✦" },
+  security: { name: "Sentinel", subtitle: "Права и доверие", color: DUCK_ACCENT, glyph: "◇" },
+  updates: { name: "Restore", subtitle: "Обновления и откат", color: DUCK_ACCENT, glyph: "↶" },
+  runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DUCK_ACCENT, glyph: "⇄" },
+  workspace: { name: "Control", subtitle: "Среда и питание", color: DUCK_ACCENT, glyph: "⌘" },
+  provenance: { name: "Proof", subtitle: "Файлы и SHA-256", color: DUCK_ACCENT, glyph: "⌁" },
+  "mora-boost": { name: "DAK Boost", subtitle: "Игровая производительность", color: DUCK_ACCENT, glyph: "⚡" },
+  desktop: { name: "Duck Desktop", subtitle: "Оптимизация рабочего пространства", color: DUCK_ACCENT, glyph: "▦" },
+  "red-sparrow": { name: "赤雀 · Red Sparrow", subtitle: "Wuxia · постановочная лаборатория", color: DUCK_ACCENT, glyph: "雀" },
+  "mora-commons": { name: "DAK Commons", subtitle: "Единый центр приложений", color: DUCK_ACCENT, glyph: "✣" },
+  "reaper-workbench": { name: "Reaper", subtitle: "Язык и toolchain", color: DUCK_ACCENT, glyph: "R" },
+  "pytyliki-workbench": { name: "Pytyliki", subtitle: "Вычисления и диагностика", color: DUCK_ACCENT, glyph: "P" },
+  "oplague-workbench": { name: "OPlague", subtitle: "Инспекция устройств", color: DUCK_ACCENT, glyph: "O" },
+  "ventusample-workbench": { name: "VentuSample", subtitle: "Аудио и DSP", color: DUCK_ACCENT, glyph: "V" },
+  "kaskad-k3-workbench": { name: "Kaskad K3", subtitle: "Точная radix-1000 арифметика", color: DUCK_ACCENT, glyph: "K" }
 };
 const APP_ICON_SPRITE = new URL("./artwork/app-icons.svg", import.meta.url).href;
 function appIconSvgMarkup(iconId) {
@@ -341,8 +341,8 @@ const BLADE_CHANNELS = Object.freeze({
     appIds: ["cockos", "kavun", "gloverty", "olaab", "concrete-thump", "orriganize", "seamvault", "poi", "poi-2", "love-il"]
   },
   games: { label: "Игры", appIds: ["illidia", "gamecharager", "mora-boost"] },
-  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos", "vhs-planet"] },
-  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "expedition", "seu-beu", "po-2", "exedotexe", "dak-store"] },
+  media: { label: "Медиа", appIds: ["kavun", "olaab", "cockos"] },
+  tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe", "aether-win03"] },
   system: {
     label: "Система",
     appIds: ["sestem", "system-monitor", "setupup", "dak-settings", "reaper-terminal", "workspaces", "dak-cloud", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons", "dak-store", "expedition"]
@@ -1918,8 +1918,7 @@ function openApp(appId) {
   if (appId === "mora-commons") initializeCommonsPanel(appWindow);
   if (definition.embedded) initializeEmbeddedPagePanel(appWindow);
   if (appId === "red-sparrow") initRedSparrowPanel(appWindow);
-  if (appId === "continuity") initializeContinuityPanel(appWindow);
-  if (appId === "seamvault") initializeSeamvaultPanel(appWindow);
+  if (appId === "aether-win03") initializeAetherWin03Panel(appWindow);
 
   const left = Math.max(16, Math.round((window.innerWidth - appWindow.offsetWidth) / 2));
   const top = Math.max(16, Math.round((window.innerHeight - appWindow.offsetHeight) / 2) - 14);
