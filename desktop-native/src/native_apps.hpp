@@ -21,6 +21,4 @@ private:
     static void showSecurityCenter(const QString &repositoryRoot, QWidget *parent);
     static void showRhythmProfile(QWidget *parent);
     static void showApplicationForge(QWidget *parent);
-    static void showGamingCenter(const QString &rootPath, const QString &appId, QWidget *parent);
-    static void showVirtualMachineCenter(QWidget *parent);
 };
