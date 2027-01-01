@@ -7,7 +7,9 @@
 # Request vectors are stable ABI inputs:
 #   fs.atomic_replace: ["fs.atomic_replace", path, text, mode, fsync_file, fsync_parent]
 #   process.spawn_isolated: ["process.spawn_isolated", executable, argv, workspace, policy]
-#   fs.watch_directory: ["fs.watch_directory", directory, event_mask, suffixes, limits]
+#   fs.watch_directory: ["fs.watch_directory", directory, event_mask, suffixes, rate_limit]
+#   fs.inotify_exec: ["fs.inotify_exec", directory, name, suffixes, executable, argv, ...limits]
+#   process.environment_names: ["process.environment_names", pid, names_only=true]
 
 export craft path_is_safe_absolute(path) {
     when kind(path) != "text" or size(path) < 2 or size(path) > 4096 {
