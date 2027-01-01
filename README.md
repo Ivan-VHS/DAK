@@ -20,6 +20,10 @@ Duck brings together boot and kernel development, native system interfaces, user
 - Mora desktop shell and application surfaces.
 - Eight complete upstream source trees materialized as ordinary tracked files directly in DAK, including hidden tracked modules, CI workflows, tests, documentation and assets.
 
+## System Core 55
+
+The 55 core OS subsystem contracts are mapped to their existing Reaper and native owners, with explicit dependencies and maturity gates. See [DAK System Core 55 v1](docs/DAK_SYSTEM_CORE_55_V1.md), [the Reaper registry](DAK/system/core55_registry.rpr) and [its regression tests](tests/reaper/system_core_55_tests.rpr).
+
 ## Full source portfolio
 
 The eight source repositories are stored under source-portfolio/ as ordinary files rather than Git submodule pointers:
