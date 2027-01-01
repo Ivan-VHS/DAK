@@ -13,7 +13,16 @@
   # mjs: assert.equal(detectLocale("en", "uk-UA"), "en");
   # mjs: assert.equal(detectLocale(null, "uk-UA"), "uk");
   # mjs: assert.equal(detectLocale(null, "en-US"), "en");
-  # mjs: assert.equal(detectLocale(null, "fr-FR"), "ru");
+  # mjs: assert.equal(detectLocale(null, "fr-FR"), "fr");
+# mjs: });
+
+
+# mjs: test("the locale selector recognizes all fifteen bundled language packs", () => {
+  # mjs: for (const tag of ["en", "uk", "ru", "zh-Hans", "es", "fr", "de", "pt-BR", "ja", "ko", "ar", "hi", "tr", "it", "pl"]) {
+    # mjs: assert.equal(detectLocale(null, tag), tag);
+  # mjs: }
+  # mjs: assert.equal(translateText("Desktop", "es"), "Escritorio");
+  # mjs: assert.equal(translateText("Settings", "ja"), "設定");
 # mjs: });
 
 # mjs: test("the same interface phrase can switch RU -> EN -> UK -> RU", () => {
