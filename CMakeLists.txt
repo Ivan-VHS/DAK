@@ -1878,6 +1878,24 @@ dak_add_native_test("dak_processor_control_tests" "dak-processor-control-contrac
     add_test(NAME dak-runtime-capability-contracts COMMAND dak_runtime_capability_tests)
 
 
+    add_executable(dak_installer_safety_tests tests/test_installer_safety.c)
+    target_link_libraries(dak_installer_safety_tests PRIVATE dak_installer_safety)
+    set_target_properties(dak_installer_safety_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_installer_safety_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_installer_safety_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_installer_safety_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_installer_safety_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-installer-safety-contracts COMMAND dak_installer_safety_tests)
+
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
     target_link_libraries(dak_kavun_vision_search_tests PRIVATE dak_kavun_vision_search)
     set_target_properties(dak_kavun_vision_search_tests PROPERTIES
