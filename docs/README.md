@@ -134,8 +134,9 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [DAK Cross-Platform Shell Policy v1](DAK_CROSS_PLATFORM_SHELL_POLICY_V1.md) — DAK-owned desktop/mobile shell contracts, shared MORA adaptation, bounded input/surface/portal rules and reference-runtime verification.
 - [DAK native integration](MORA_INTEGRATION.md) — host-native Qt 6 application, top-level windows and native-service boundary.
 - [DAK Commons](MORA_COMMONS.md) — local app-discovery hub and catalogue responsibilities.
-- [Mora Amber reference](MORA_AMBER_DESIGN_SYSTEM.md) — earlier warm material language; the consolidated MORA specification defines the current visual target.
-- [Browser reference preview](../desktop/index.html) — retained browser prototype, not a native compositor.
+- [DAK design system](../MORA_DESIGN_SYSTEM.md) — versioned interface tokens and visual language.
+- [Visual asset and screenshot audit (2026-12)](VISUAL_ASSET_AUDIT_2026-12.md) — asset inventory, runtime blockers and the evidence-gated capture plan.
+- [Browser reference preview](../mora/index.html) — retained browser prototype, not a native compositor.
 
 ## Learning and family experience
 
