@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-all-repositories-zero-na-rollout",
+  "repository": "Ivan-VHS/DAK",
+  "contribution": "Translate each portfolio task into an OS/platform contribution such as a versioned system contract, native service integration, desktop/shell behavior, driver boundary, ABI fixture or host-side system verification without inventing kernel capabilities.",
+  "deliverables": [
+    "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
+    "SYSTEM_CONTEXT.prompt",
+    ".portfolio/task.json",
+    ".github/workflows/portfolio-task.yml"
+  ],
+  "evidence": "GitHub Contents API write/read verification; the local GitHub Action validates the task record, role-fit contribution and referenced deliverable paths on every pull request and push.",
+  "status": "implemented"
+}
