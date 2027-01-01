@@ -6,6 +6,7 @@ on:
       - "design-system/dak-shell.tokens.v1.json"
       - "tools/dak-shell/**"
       - "docs/platform-shells/**"
+      - "docs/testing/**"
       - "src/desktop-native/**"
       - ".github/workflows/dak-shell-cross-platform.yml"
   push:
@@ -189,9 +190,10 @@ jobs:
 
   publish-preview:
     name: Publish verified preview assets to GitHub Releases
-    if: startsWith(github.ref, 'refs/tags/dak-shell-v')
+    if: startsWith(github.ref, 'refs/tags/dak-shell-v') && vars.DAK_SHELL_RELEASE_QA_COMPLETE == 'true'
     needs: [tokens, linux, windows, macos, android]
     runs-on: ubuntu-24.04
+    environment: dak-shell-release
     permissions:
       contents: write
     steps:
