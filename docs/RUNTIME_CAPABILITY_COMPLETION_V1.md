@@ -1,6 +1,6 @@
 # Runtime Capability Completion (RCC) v1
 
-**Status:** architecture and Reaper policy are specified; a fixed-template C11 generator, descriptor validator, and Mora user-space build/load path are now present in source. This is a first vertical slice, not the complete broker-backed, sandboxed, hardware-enabled RCC runtime.
+**Status:** specified architecture + executable Reaper decision policy and reference tests. The runtime code generator, isolated compiler, module loader, live service integration and headphone driver controls are not implemented by this change.
 
 ## Purpose
 
@@ -130,7 +130,7 @@ When the user presses **Advanced headphone settings**, Mora submits:
 
 The audio service and Device Fabric must first report the endpoint's actual capabilities. The panel may expose equalizer bands, channel balance, spatial modes, microphone monitoring, sidetone or other options only when the selected device/driver advertises and implements them. The exact list is device-specific; the example fixture is illustrative, not a hardware compatibility claim.
 
-If an advertised control has no complete user-space settings implementation, RCC may complete its panel/policy adapter using the existing audio ABI. The result remains limited to the selected endpoint generation and its granted capabilities. Unsupported hardware operations stay unavailable; they are never simulated as working. The current Mora slice is explicitly a profile-preference editor, not an endpoint capability UI: the six generated controls save desired preferences and name the provider capability required for future actuation. No audio endpoint is modified by this slice.
+If an advertised control has no complete user-space settings implementation, RCC may complete its panel/policy adapter using the existing audio ABI. The result remains limited to the selected endpoint generation and its granted capabilities. Unsupported controls stay unavailable; they are never simulated as working.
 
 **Current hardware boundary:** `docs/AUDIO_SUBSYSTEM.md` describes the initial PCM registry and buffer contract. The repository currently documents no concrete HDA, AC'97 or USB Audio driver. Therefore this change cannot make advanced physical headphone controls work on a booted machine by itself. Driver discovery, supported-control reporting and a real audio service/driver path are prerequisites for hardware-backed controls.
 
@@ -168,11 +168,11 @@ The request schema deliberately fixes `target_layer` to `userland`. `contract_ev
 
 | Slice | Deliverable | Status |
 |---|---|---|
-| P1 | Reaper policy for gap classification, admission and layer-specific activation rules | Implemented as a reference policy module and imported by Duck Core; Reaper smoke/CI evidence is pending |
-| P2 | Native C11 bounded task store, generation-safe request IDs, audit receipt and broker-backed admission | Not implemented. The C11 generator and extension metadata validator are implemented, but they are not the full task store or broker integration |
-| P3 | Isolated compiler/runner, provenance verifier, module registry, health check and atomic rollback | Partial: Mora starts a fixed compiler executable with an argument list, builds the reviewed generated template, loads the extension and validates its ABI/metadata. A sandbox, provenance/digest admission, registry generations, health checks and rollback are not implemented |
-| P4 | Mora Action Router/progress UI and service IPC integration | Partial: the native audio panel exposes one RCC button, build status and dynamic profile controls. General Action Router, broker IPC and service lifecycle integration are not implemented |
-| P5 | Audio endpoint capability discovery, real HDA/USB Audio driver support and hardware-backed headphone adapter | Not implemented. The current panel saves profile preferences only; it does not apply EQ, ANC, spatial audio, sidetone, output limits or sample-rate changes to a device |
+| P1 | Reaper policy for gap classification, evidence-based contract synthesis, device-control support, admission and legal task transitions; fixture tests | Included in this change; reference-policy only |
+| P2 | Native C11 bounded task store, generation-safe request IDs, audit receipt and broker-backed admission | Not implemented |
+| P3 | Isolated user-space compiler/runner, artifact verifier, module registry, health check and atomic rollback | Not implemented |
+| P4 | Mora Action Router/progress UI and service IPC integration | Not implemented |
+| P5 | Audio endpoint control discovery, real HDA/USB Audio driver support and headphone adapter | Not implemented |
 
 The existing C11 Capability Broker is a host-tested authorization primitive, but the repository's [Capability Broker boundary](CAPABILITY_BROKER.md) states that syscall/IPC dispatch does not yet enforce it in the booted kernel. Likewise, the audio subsystem currently lacks concrete hardware drivers. RCC must not be marked runtime-integrated until these dependencies are wired and tested on the exact target.
 
@@ -189,32 +189,3 @@ The existing C11 Capability Broker is a host-tested authorization primitive, but
 9. Candidate activation is generation-based and reversible; a failed health check restores the last good generation.
 10. UI and real-time audio paths remain responsive while work runs asynchronously.
 11. A passing reference-policy test is not reported as proof of a live module loader, running generator, physical headphone support or booted-kernel enforcement.
-
-## Native RCC implementation increment
-
-The native runtime target lives in `native/runtime_capability/` and is linked into the root build and native Mora build. Its C11 core owns bounded task, device and module-generation tables with idempotent request IDs, compare-and-transition task state, inventory revision/generation checks, and fixed-capacity event-journal integration. State mutation fails closed when the audit journal is full. The journal is currently in-memory, not a durable crash-safe disk audit store.
-
-The userland module ABI passes only a feature/generation context and bounded byte buffers. A Linux worker loads the C module in a separate process. The sandbox compiler uses bubblewrap, a cleared environment, read-only system/toolchain/SDK paths, a private network namespace and CPU/memory/time/output limits. It rejects unsafe workspace paths, symlinks and non-ELF output, and returns a source/artifact digest receipt. This backend is Linux-only and fails closed if bubblewrap/user namespaces are unavailable.
-
-The deterministic generator accepts a strict capability manifest and emits a descriptor-only C11 module listing exactly the operations already provided by hardware inventory. It rejects unknown fields, wildcards, duplicate operations and privileged kernel/driver/firmware/ABI namespaces. Unknown runtime requests return blocked; no hardware side effects are generated. The build command returns `activation=not-requested`.
-
-The user-space module supervisor binds a trusted receipt to module ID, feature ID, generation and artifact digest, performs a worker health check, atomically updates the current-session manifest, retains the previous generation while leases remain, and supports rollback. The production receipt verifier must connect to real cryptographic provenance, tests and Capability Broker/Ledger grants. Modules are not automatically reloaded after reboot.
-
-Mora's System page now shows the generation-pinned inventory and an Advanced Headphone Settings action. Existing host providers contribute audio, gamepads, GPU telemetry, manageable driver devices, network interfaces, volumes, displays and CPU; Linux additionally gets read-only sysfs metadata for PCI, USB, input, DRM, sound, Bluetooth, block, power and hwmon. This is host inventory, not proof of native Duck kernel Device Fabric binding or control support.
-
-The headphone action creates a native RCC task. Current audio inventory reports inspect/PCM but not `audio.endpoint.configure`; the request is blocked, and no equalizer, spatial, sidetone or ANC control is invented. Even when a future provider advertises a control, the current Mora adapter blocks activation until a live broker grant and trusted verifier are connected.
-
-| Component | Status |
-|---|---|
-| C11 task manager, generation transitions and in-memory journal | Implemented in host/user-space source; CTest added |
-| Device inventory revision and advertised-operation check | Implemented; host providers + Linux sysfs metadata only |
-| Manifest-driven descriptor generator | Implemented; descriptor-only, not a general AI function generator |
-| Linux isolated compiler and worker | Implemented as Linux backend source; requires bubblewrap; Windows backend absent |
-| Module generation supervisor | Implemented as user-space source with receipt callback, health check, lease retention and rollback |
-| Mora RCC page | Integrated in source; host inventory and task creation, not live kernel service |
-| Live Capability Broker enforcement | Not yet wired to the kernel syscall/IPC path |
-| Native Duck Device Fabric across all buses/OSes | Not implemented |
-| Physical headphone effects (EQ/spatial/ANC) | Not implemented; needs real driver/service API |
-| Persistent crash-safe RCC journal | Not implemented; current journal is bounded memory |
-
-The root `native/runtime_capability` CMake target builds the C11 core, native tests and Linux worker. The Mora CMake project includes the same RCC core. The native heritage workflow builds/tests RCC targets. CI must still complete successfully before build integration can be claimed as verified.
