@@ -10,7 +10,8 @@ on:
     - cron: "17 * * * *"
   pull_request:
     branches: [main]
-    types: [opened, reopened]
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 # This workflow updates only same-repository, non-draft PR branches.
