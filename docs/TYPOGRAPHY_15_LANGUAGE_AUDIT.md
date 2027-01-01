@@ -119,9 +119,9 @@ All 11 consumer repositories on `main` now have:
 - a machine-readable 15-language package descriptor,
 - a workflow to download the canonical DAK release,
 - archive extraction and SHA/license verification,
-- a step to commit the actual native and WOFF2 assets under `assets/fonts/unified-15`.
+- a step to open a reviewable pull request containing the native and WOFF2 assets under `assets/fonts/unified-15`.
 
-The workflows safely skip without copying anything while the canonical release URL is not yet available. Their initial GitHub Actions runs were accepted and queued; asset commits have not yet been observed.
+The workflows safely skip without copying anything while the canonical release URL is not yet available. Their first runs were accepted and queued; binary-asset PRs have not yet been opened.
 
 On `main`: Pytyliki, OPlague, VentuSample, Kaskad, SAM, Kungen, Potreby, DIND, Noi, Builder-UPT and HopeYouRise.
 
