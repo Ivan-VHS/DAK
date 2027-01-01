@@ -42,3 +42,10 @@ From the DAK repository root, configure CMake with BUILD_TESTING=ON, build targe
 Implemented: bounded host-adapter state machine, versioned callback table, input ordering/validation, capability callback gates, monotonic frame limits, surface bounds checks, fail-closed session state and host-independent C11 conformance tests.
 
 Still required: actual Duck process/session provider, controller/input source, capability-ledger call sites, native window/surface provider, compositor present path, package/launcher integration and a Reaper/HYR build pinned into Duck's workbench graph. The current change does not claim those systems are complete.
+
+
+## Canonical engine source versus current integration snapshot
+
+The standalone reusable engine's canonical source is `Ivan-VHS/HopeYouRise/engine/hyr`. The Reaper `hyr/` tree is an existing integration snapshot used by current contracts and must not be silently assumed byte-for-byte or ABI-identical to the canonical source. Keep the active source pin explicit until the public animation/render surface and CMake integration are reconciled.
+
+A future host-adapter refresh must pin one HopeYouRise commit and attach CMake/CTest plus Zig 0.17.1 build/test evidence from that exact SHA. The minimal consumer smoke test proves only the public runtime API path; Duck still owns the clock, input, session capabilities, surfaces and presentation. DAK does not gain authority over game-domain rules when integrating the canonical engine.
