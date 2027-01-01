@@ -103,8 +103,19 @@ private fun DakShellHome(apps: List<LauncherEntry>) {
                 }
                 Spacer(Modifier.height(20.dp * scale))
                 Box(modifier = Modifier.fillMaxWidth().background(panel, RoundedCornerShape(8.dp)).border(1.dp, Color(0xFF303039), RoundedCornerShape(8.dp)).padding(horizontal = 14.dp, vertical = 13.dp)) {
-                    if (query.isEmpty()) Text("Search applications", color = secondary, fontSize = (14f * scale).sp)
-                    BasicTextField(value = query, onValueChange = { query = it }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = primary, fontSize = (14f * scale).sp), modifier = Modifier.fillMaxWidth())
+                    BasicTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(color = primary, fontSize = (14f * scale).sp),
+                        modifier = Modifier.fillMaxWidth(),
+                        decorationBox = { innerTextField ->
+                            Box {
+                                if (query.isEmpty()) Text("Search applications", color = secondary, fontSize = (14f * scale).sp)
+                                innerTextField()
+                            }
+                        }
+                    )
                 }
                 Spacer(Modifier.height(18.dp * scale))
                 Row(verticalAlignment = Alignment.CenterVertically) {
