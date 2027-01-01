@@ -157,8 +157,8 @@ static int test_boss_telegraph_and_lane_attacks(void)
           "outer sweep hits a player exposed on the outer lane");
     CHECK(state.boss_attack_active_ticks == 10U,
           "attack impact is represented in simulation state");
-    CHECK(state.boss_vulnerable_ticks == 60U,
-          "surviving the strike opens a 60-tick counter window");
+    CHECK(state.boss_vulnerable_ticks == 0U,
+          "taking the outer sweep does not grant a counter window");
 
     CHECK(dak_fusion_state_init(
         &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
@@ -172,6 +172,22 @@ static int test_boss_telegraph_and_lane_attacks(void)
           "inward dodge resolves");
     CHECK(state.hull == 1000U,
           "compressing the orbit avoids the outer sweep");
+    CHECK(state.boss_vulnerable_ticks == 60U,
+          "a clean lane dodge opens the counter window");
+
+    CHECK(dak_fusion_state_init(
+        &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+        "shield defence initialization");
+    state.tick_index = 143U;
+    state.orbit_radius_q16 = 52000;
+    state.shield_ticks = 8U;
+    target = expected_boss_attack_angle(seed, 144U, 0U);
+    state.orbit_angle_q16 = (int32_t)((target + DAK_FUSION_FULL_TURN - 145U) %
+                                      DAK_FUSION_FULL_TURN);
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "resonant shield defence resolves");
+    CHECK(state.hull == 1000U && state.boss_vulnerable_ticks == 60U,
+          "a live resonant shield blocks the strike and permits a counter");
     return 0;
 }
 
@@ -198,8 +214,8 @@ static int test_boss_stage_escalation(void)
                                       DAK_FUSION_FULL_TURN);
     CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
           "inner rupture impact resolves");
-    CHECK(state.hull == 918U,
-          "inside orbit movement is punished by the inner rupture");
+    CHECK(state.hull == 918U && state.boss_vulnerable_ticks == 0U,
+          "taking the inner rupture does not open a counter window");
 
     CHECK(dak_fusion_state_init(
         &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
@@ -218,8 +234,8 @@ static int test_boss_stage_escalation(void)
                                       DAK_FUSION_FULL_TURN);
     CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
           "phase hunt impact resolves");
-    CHECK(state.hull == 905U,
-          "phase hunt punishes a player on the matching phase");
+    CHECK(state.hull == 905U && state.boss_vulnerable_ticks == 0U,
+          "phase hunt punishes the matching phase without opening a counter window");
     return 0;
 }
 

@@ -359,7 +359,7 @@ static void update_rift_warden(DakFusionState *state)
         int attack_lands = 0;
 
         state->boss_attack_active_ticks = FUSION_BOSS_ATTACK_FLASH_TICKS;
-        state->boss_vulnerable_ticks = FUSION_BOSS_VULNERABILITY_TICKS;
+        state->boss_vulnerable_ticks = 0U;
 
         if (next_stage == (uint32_t)DAK_FUSION_BOSS_STAGE_GRAVITY) {
             /* Gravitic Sweep cuts the outside lane: compress the orbit inward. */
@@ -381,6 +381,9 @@ static void update_rift_warden(DakFusionState *state)
             state->ghost_ticks == 0U &&
             state->tick_index - state->last_hit_tick >= 18U) {
             apply_damage(state, damage);
+        } else {
+            /* Only a clean lane/phase dodge or a live defensive effect opens a counter. */
+            state->boss_vulnerable_ticks = FUSION_BOSS_VULNERABILITY_TICKS;
         }
     }
 
