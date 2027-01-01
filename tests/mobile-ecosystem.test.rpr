@@ -41,5 +41,5 @@ make read := async p => readFile(new URL(p, root), "utf8")
   make bringup := await read("src/mobile/bringup/README.md")
   # mjs: assert.match(status, /does not certify a bootable Anthem image/i);
   # mjs: assert.match(bringup, /production compatibility registry.*empty/i);
-  # mjs: assert.match(bringup, /not a universal phone flasher/i);
+  # mjs: assert.match(bringup, /not\\*\\* a universal phone flasher/i);
 # mjs: });
