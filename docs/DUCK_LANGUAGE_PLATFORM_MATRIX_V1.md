@@ -1,8 +1,8 @@
-# Duck Language Platform Matrix v1
+# DAK Language Platform Matrix v1
 
-Product: Duck OS; desktop: Mora. Status: architecture_mapping_only. Policy language: Reaper. Native mechanism owner: Pytyliki. Implementation anchor: C11/C.
+Product: DAK OS; desktop: Mora. Status: architecture_mapping_only. Policy language: Reaper. Native mechanism owner: Pytyliki. Implementation anchor: C11/C.
 
-This matrix records the requested preferred language composition for 44 OS and desktop subsystems. It does not declare that every compiler, runtime, driver, ABI bridge or device is integrated. Repository ownership remains: Reaper owns OS policy and service orchestration; Pytyliki owns bounded hardware-facing mechanisms; Duck owns OS integration, contracts and enforcement.
+This matrix records the requested preferred language composition for 44 OS and desktop subsystems. It does not declare that every compiler, runtime, driver, ABI bridge or device is integrated. Repository ownership remains: Reaper owns OS policy and service orchestration; Pytyliki owns bounded hardware-facing mechanisms; DAK owns OS integration, contracts and enforcement.
 
 ## System layers
 

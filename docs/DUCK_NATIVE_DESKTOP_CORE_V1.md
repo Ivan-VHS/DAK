@@ -1,7 +1,7 @@
-# Duck Native Desktop Core v1
+# DAK Native Desktop Core v1
 
 **Status:** executable host-testable C11 subsystem slice.  
-**Owner:** Duck OS repository.  
+**Owner:** DAK OS repository.  
 **Build target:** `dak_desktop_core`.  
 **Test:** `dak-native-desktop-core`.
 
@@ -63,9 +63,9 @@ The desktop tests exercise clipping, alpha composition, depth ordering, owner de
 2. Connect the display callback to the active GOP/framebuffer and later to supported vendor display drivers.
 3. Bind window/process ownership to the live kernel process table and DABI64 grants.
 4. Connect compositor surfaces to the actual Mora C++/Reaper shell and input queue.
-5. Connect settings and file operations to a persistent Duck VFS service rather than the in-memory reference store.
+5. Connect settings and file operations to a persistent DAK VFS service rather than the in-memory reference store.
 6. Add Unicode shaping, font file parsing, clipboard, IME, multi-display lifecycle, accessibility actions and per-seat input semantics.
 7. Bind system-monitor providers to read-only kernel/device telemetry, preserve per-source validity and test counter resets under hotplug.
 8. Run the root CMake/CTest suite, BIOS/UEFI QEMU boot and target hardware matrix before promoting any module beyond host-tested.
 
-This slice gives real implementations to multiple desktop/graphics responsibilities, but does not mark all 44 Duck subsystems complete.
+This slice gives real implementations to multiple desktop/graphics responsibilities, but does not mark all 44 DAK subsystems complete.

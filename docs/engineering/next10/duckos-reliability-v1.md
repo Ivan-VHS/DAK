@@ -1,4 +1,4 @@
-# DuckOS reliability v1 — NEXT-10 execution horizon
+# DAKOS reliability v1 — NEXT-10 execution horizon
 
 **Task:** `duckos-reliability-v1`  
 **Branch:** `feat/duckos-reliability-v1`  

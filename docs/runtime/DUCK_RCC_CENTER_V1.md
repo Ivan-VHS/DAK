@@ -1,4 +1,4 @@
-# Duck RCC Center v1 — behavior-driven capability completion
+# DAK RCC Center v1 — behavior-driven capability completion
 
 **Date:** 2026-12-26  
 **Repository:** Ivan-VHS/DAK  
@@ -8,7 +8,7 @@
 
 ## Purpose
 
-The Runtime Capability Completion Center (RCC Center) is a standalone Mora application. It is intentionally not embedded in the audio panel, Settings Center or a normal application action. Audio remains an audio application; RCC is a system workbench that watches for missing or incomplete capabilities, explains why a completion may help, selects the language ownership profile for the affected Duck layer, discovers the real toolchains and prepares an evidence-backed plan.
+The Runtime Capability Completion Center (RCC Center) is a standalone Mora application. It is intentionally not embedded in the audio panel, Settings Center or a normal application action. Audio remains an audio application; RCC is a system workbench that watches for missing or incomplete capabilities, explains why a completion may help, selects the language ownership profile for the affected DAK layer, discovers the real toolchains and prepares an evidence-backed plan.
 
 RCC Center is a recommendation and controlled-build surface, not an autonomous privilege escalation path. It may automatically collect bounded local application-surface events and refresh recommendations. It does not silently rewrite the kernel, install drivers, change firmware or invoke arbitrary code because a user opened an application.
 
@@ -101,7 +101,7 @@ The matrix is checked by `tools/validate_rcc_language_matrix.py` and its unit te
 When the user selects a recommendation and presses **Сформировать план достройки**, RCC Center:
 
 1. resolves the surface against the current Mora application catalogue;
-2. maps the affected area to the closest owned Duck layer;
+2. maps the affected area to the closest owned DAK layer;
 3. looks up primary and additional languages in the language matrix;
 4. inspects the corresponding compiler/tool names without executing a build;
 5. records the aggregate evidence that caused the recommendation;
@@ -151,7 +151,7 @@ Not yet verified or not implemented:
 - full implementations and toolchains for all 43 layer/subsystem rows;
 - hardware-backed headphone effects or universal Audio Routing behavior on all targets.
 
-The local environment used for this change did not have Qt6Widgets, so the native Mora target could not be compiled or launched locally. The repository's Qt-enabled CI is the next evidence gate. A green matrix-validator test or C11 test is not a substitute for a Qt build, booted Duck session or real device verification.
+The local environment used for this change did not have Qt6Widgets, so the native Mora target could not be compiled or launched locally. The repository's Qt-enabled CI is the next evidence gate. A green matrix-validator test or C11 test is not a substitute for a Qt build, booted DAK session or real device verification.
 
 ## Acceptance criteria
 

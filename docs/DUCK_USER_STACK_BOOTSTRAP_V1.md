@@ -1,4 +1,4 @@
-# Duck initial user stack builder v1
+# DAK initial user stack builder v1
 
 **Target:** `dak_user_stack`  
 **ABI:** `include/dak/process/user_stack.h`  

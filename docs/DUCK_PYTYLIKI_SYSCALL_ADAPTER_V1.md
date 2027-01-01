@@ -1,4 +1,4 @@
-# Duck / Pytyliki syscall adapter contract v1
+# DAK / Pytyliki syscall adapter contract v1
 
 **Status:** contract-only; no Pytyliki syscall adapter is connected.  
 **Owner:** DAK kernel and capability enforcement.  
@@ -6,7 +6,7 @@
 
 ## Keep the three boundaries separate
 
-1. **DABI64 function-call ABI:** native compiled functions enter with `R10 = DuckCallFrame*`, `R11 = DuckCallResult*`, return `DuckAbiStatus` in `RAX`, and use the typed 48-byte frame described in [DABI64 v1](DABI64_V1.md).
+1. **DABI64 function-call ABI:** native compiled functions enter with `R10 = DAKCallFrame*`, `R11 = DAKCallResult*`, return `DAKAbiStatus` in `RAX`, and use the typed 48-byte frame described in [DABI64 v1](DABI64_V1.md).
 2. **Generic kernel syscall registry:** the C path in `kernel/src/syscall.c` currently uses `int 0x80`, syscall number in `RAX`, arguments in `RDI, RSI, RDX, R10, R8, R9`, and result in `RAX`. Its registry is described below.
 3. **Early DABI64 Ring-3 smoke process:** `kernel/arch/x86_64/dabi64_syscall.S` and `kernel/process/user_process.c` contain a separate single-shot supervised user process path. Its `int 0x80` contract currently supports `console.write` (number 1; RDI=stream 1, RSI=buffer, RDX=byte count up to 512) and `process.exit` (number 2; RDI=exit status). This path is not interchangeable with the generic registry's meaning for numbers 1 and 2.
 

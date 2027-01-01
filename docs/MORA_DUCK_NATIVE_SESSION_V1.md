@@ -1,4 +1,4 @@
-# Mora ↔ Duck Native Graphics Session v1
+# Mora ↔ DAK Native Graphics Session v1
 
 **Status:** session contract and Qt Wayland entry path implemented; DAK-kernel display/input providers and a kernel-owned interactive session are not yet implemented.  
 **Owner:** DAK / Mora  
@@ -6,14 +6,14 @@
 
 ## Goal
 
-Mora remains the single desktop shell, but its presentation must not be coupled to the host operating system's window manager. In the Duck-native session, Mora is a Wayland client of the DAK compositor and opens as the full-screen desktop surface. The compositor owns output, seat, focus and surface composition. The host-preview adapter remains an explicitly separate development path.
+Mora remains the single desktop shell, but its presentation must not be coupled to the host operating system's window manager. In the DAK-native session, Mora is a Wayland client of the DAK compositor and opens as the full-screen desktop surface. The compositor owns output, seat, focus and surface composition. The host-preview adapter remains an explicitly separate development path.
 
 The application catalogue, workspace model, Mora UI and application semantics stay above this boundary. They must not depend on X11, Win32 HWND management, the host's desktop shell or host screen enumeration.
 
 ## Runtime graph
 
 ```text
-Duck kernel
+DAK kernel
   ├── native display provider ── buffers / modes / presentation
   ├── native input provider ──── keyboard / pointer / seat events
   ├── memory + synchronization + IPC + process services
@@ -35,7 +35,7 @@ The host preview graph is deliberately different:
 Host OS / host display server → Qt host adapter → Mora preview
 ```
 
-A host preview is not evidence that the Duck kernel owns the screen, input devices or session lifecycle.
+A host preview is not evidence that the DAK kernel owns the screen, input devices or session lifecycle.
 
 ## Session handoff
 
@@ -43,9 +43,9 @@ The session supervisor creates a private per-user runtime directory and starts t
 
 | Variable | Required value | Owner / purpose |
 |---|---|---|
-| `DAK_SESSION_MODE` | `duck-native` | Selects the strict Duck session path. |
-| `DAK_DISPLAY_OWNER` | `duck` | Attests that the active output provider belongs to Duck. |
-| `DAK_INPUT_OWNER` | `duck` | Attests that the active seat/input provider belongs to Duck. |
+| `DAK_SESSION_MODE` | `duck-native` | Selects the strict DAK session path. |
+| `DAK_DISPLAY_OWNER` | `duck` | Attests that the active output provider belongs to DAK. |
+| `DAK_INPUT_OWNER` | `duck` | Attests that the active seat/input provider belongs to DAK. |
 | `DAK_COMPOSITOR_OWNER` | `duck` | Attests that the Wayland compositor is the DAK session compositor. |
 | `XDG_RUNTIME_DIR` | Absolute private session directory | Location of the session socket. |
 | `WAYLAND_DISPLAY` | `wayland-duck-0` (or another safe socket basename) | Compositor socket name, relative to `XDG_RUNTIME_DIR`. |
@@ -61,7 +61,7 @@ Mora is started with:
 dak-desktop --duck-native-session --root /system
 ```
 
-Before constructing `QApplication`, Mora validates the versioned C11 session contract, rejects any visible host `DISPLAY`, requires Duck ownership of display/input/compositor providers and forces Qt's Wayland QPA plugin. After Qt initializes, Mora verifies that the selected platform is actually `wayland`. A missing Wayland plugin or server is a hard startup error, never a request to fall back to the host window system. The shell opens full-screen in this mode.
+Before constructing `QApplication`, Mora validates the versioned C11 session contract, rejects any visible host `DISPLAY`, requires DAK ownership of display/input/compositor providers and forces Qt's Wayland QPA plugin. After Qt initializes, Mora verifies that the selected platform is actually `wayland`. A missing Wayland plugin or server is a hard startup error, never a request to fall back to the host window system. The shell opens full-screen in this mode.
 
 ## C contract
 
@@ -69,7 +69,7 @@ Before constructing `QApplication`, Mora validates the versioned C11 session con
 
 - ABI version and exact structure size;
 - absolute runtime directory and a safe Wayland socket basename;
-- Duck ownership of display, input and compositor providers;
+- DAK ownership of display, input and compositor providers;
 - absence of a host display and prohibition of host fallback.
 
 Host preview uses the separate `DAK_NATIVE_SESSION_MODE_HOST_PREVIEW` mode and may use host-owned providers. The contract is deliberately a launch/configuration contract, not a security credential. Provider ownership must be supplied by the trusted session supervisor and enforced by the native capability broker; process environment variables alone do not grant device access.
@@ -78,7 +78,7 @@ Host preview uses the separate `DAK_NATIVE_SESSION_MODE_HOST_PREVIEW` mode and m
 
 The current `native/desktop/compositor` is a wlroots 0.19 Wayland compositor with an EGL/GLES rendering path, scene/output handling and an input seat. Its current backend is selected through wlroots' Linux backend discovery. It is useful for the host-native and direct-DRM bring-up stages, but it is **not** a DAK-kernel graphics driver and cannot run on the current Stage 1 kernel as-is.
 
-The Duck-native provider boundary must supply, before the session is promoted:
+The DAK-native provider boundary must supply, before the session is promoted:
 
 1. output discovery, mode negotiation and hotplug lifecycle;
 2. bounded buffer allocation/import, format/modifier negotiation and presentation completion;
@@ -88,17 +88,17 @@ The Duck-native provider boundary must supply, before the session is promoted:
 6. explicit display/input capabilities enforced by the kernel and Capability Broker;
 7. service supervision, compositor health, crash recovery and session restart.
 
-The compositor must consume those providers through a DAK-owned backend adapter. It must not silently select the host X11 or Wayland backend in Duck-native mode. A Linux DRM backend is a useful hardware bring-up adapter, but it is not the final Duck kernel ABI.
+The compositor must consume those providers through a DAK-owned backend adapter. It must not silently select the host X11 or Wayland backend in DAK-native mode. A Linux DRM backend is a useful hardware bring-up adapter, but it is not the final DAK kernel ABI.
 
 ## Ownership rules
 
-- Duck kernel owns hardware, memory safety, interrupts, process and capability enforcement.
+- DAK kernel owns hardware, memory safety, interrupts, process and capability enforcement.
 - Native display/input providers own device lifecycle and report only validated state.
 - DAK compositor owns surfaces, focus, output composition and Wayland socket lifetime.
 - Mora owns desktop navigation, launcher, workspaces, shell chrome and system presentation.
 - Applications own their domain logic and present surfaces through the compositor.
 - The session supervisor owns startup order, environment handoff, health and shutdown.
-- The host adapter is development/compatibility infrastructure only. It is never a dependency of the Duck-native runtime path.
+- The host adapter is development/compatibility infrastructure only. It is never a dependency of the DAK-native runtime path.
 
 ## Promotion gates
 
@@ -109,6 +109,6 @@ The compositor must consume those providers through a DAK-owned backend adapter.
 | Explicit compositor socket | Configurable Wayland socket basename | Implemented in source; needs compositor build/runtime test |
 | DAK-owned compositor lifecycle | Session Yard starts/stops compositor without host systemd | Specified |
 | Native output/input providers | DAK device/driver ABI, KMS-equivalent output and seat events | Not implemented |
-| Duck-kernel user session | Process/syscall/VFS/memory/IPC/capability path plus interactive QEMU/hardware session | Not implemented |
+| DAK-kernel user session | Process/syscall/VFS/memory/IPC/capability path plus interactive QEMU/hardware session | Not implemented |
 
-Do not mark the desktop as a kernel-owned Duck session until the last three gates have reproducible target-specific evidence.
+Do not mark the desktop as a kernel-owned DAK session until the last three gates have reproducible target-specific evidence.

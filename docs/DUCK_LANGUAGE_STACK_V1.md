@@ -1,16 +1,16 @@
-# Duck language stack and layer integration contract v1
+# DAK language stack and layer integration contract v1
 
 **Status:** versioned C11 catalogue covers 19 OS layers and 25 graphics/desktop subsystems (44 total); host tests verify IDs, language masks and evidence gates. This remains an integration contract, not a claim that every listed language backend or hardware driver is complete.
 
 ## Purpose
 
-This contract makes language ownership machine-checkable across the 19 core Duck layers and 25 graphics/desktop subsystems. It prevents a language being named in a design table from being mistaken for a compiler, runtime, driver or boot-tested implementation.
+This contract makes language ownership machine-checkable across the 19 core DAK layers and 25 graphics/desktop subsystems. It prevents a language being named in a design table from being mistaken for a compiler, runtime, driver or boot-tested implementation.
 
 The C API is in `include/dak/platform/language_stack.h`; both immutable catalogues live in `native/platform/language_stack/language_stack.c`, with regression tests in `native/platform/language_stack/tests/test_language_stack.c`. The original 19-entry API and IDs remain stable. The 25 additional entries use IDs 20-44 and the duck_desktop_stack_* API. The root CTest target `dak-language-catalogue-parity` compares its primary/supporting language masks with `foundation/layer_matrix.c` for all 19 layer IDs, preventing the evidence matrix and public catalogue from drifting apart.
 
 ## Language ownership
 
-| Duck layer | Primary language(s) | Additional language(s) |
+| DAK layer | Primary language(s) | Additional language(s) |
 |---|---|---|
 | Bootloader | Assembly | C |
 | CPU modes and context switching | Assembly | Reaper |
@@ -102,13 +102,13 @@ The expanded language mask registers TypeScript, QML, C#, Zig, Odin, Dart, Lua a
 
 ## Integration rules
 
-1. **Reaper owns source semantics.** It is the canonical systems/application language and the policy/orchestration surface for Duck. The kernel may still use C11 and Assembly for mechanisms where a bounded, auditable ABI is required. A Reaper policy function is not a substitute for interrupt, paging, context-switch or syscall entry code.
+1. **Reaper owns source semantics.** It is the canonical systems/application language and the policy/orchestration surface for DAK. The kernel may still use C11 and Assembly for mechanisms where a bounded, auditable ABI is required. A Reaper policy function is not a substitute for interrupt, paging, context-switch or syscall entry code.
 2. **C11 owns narrow native mechanisms.** Boot structures, fixed-capacity registries, early memory primitives, ABI validators and freestanding code must remain bounded and testable without a hosted runtime.
 3. **Rust is an explicit component boundary.** Rust code is not admitted by language label alone. Each Rust object must define its target, panic strategy, allocator assumptions, unwind policy, C ABI, ownership rules and build/test target.
 4. **C++ belongs in user-space desktop and application layers.** It must not leak exceptions, RTTI assumptions or hosted-library dependencies into freestanding kernel targets. The current root native desktop target uses C++ only when explicitly enabled.
 5. **Assembly is a minimal ABI mechanism.** Keep it limited to boot entry, interrupt/syscall stubs, CPU state transitions and measured architecture-specific primitives. Every entry must have a C/Reaper-facing contract and emulator tests.
 6. **Pytyliki is a tooling/workbench layer.** It supplies host characterization and developer utilities; it is not a new kernel runtime. Python orchestrates builds/tests and stays outside privileged execution.
-7. **No duplicate ownership.** Reaper owns the language/compiler semantics; Duck owns kernel and OS policy; Pytyliki owns host inspection; device backends own hardware-specific operations. Share versioned contracts, not private source trees or duplicate runtimes.
+7. **No duplicate ownership.** Reaper owns the language/compiler semantics; DAK owns kernel and OS policy; Pytyliki owns host inspection; device backends own hardware-specific operations. Share versioned contracts, not private source trees or duplicate runtimes.
 
 ## Current evidence and boundaries
 
@@ -164,8 +164,8 @@ A missing compiler, driver, firmware capability or device must result in a typed
 
 ## Catalogue extension and ABI stability
 
-The original 19 layer IDs remain unchanged. The 25 graphics/Mora IDs are appended as IDs 20–44; the `DuckLayerDescriptorV1` memory layout and ABI version remain unchanged. The language-mask enum is extended additively with eight identifiers (Zig, Odin, GLSL, Dart, TypeScript, QML, C# and Lua). Consumers must continue to reject unknown mask bits.
+The original 19 layer IDs remain unchanged. The 25 graphics/Mora IDs are appended as IDs 20–44; the `DAKLayerDescriptorV1` memory layout and ABI version remain unchanged. The language-mask enum is extended additively with eight identifiers (Zig, Odin, GLSL, Dart, TypeScript, QML, C# and Lua). Consumers must continue to reject unknown mask bits.
 
-All 25 newly added graphics/Mora entries start at `specified`. Existing sources for a host-side desktop, browser preview, design token or GPU runtime are not automatically proof of a native Duck session. Promote each entry only when its own source, tests, integration and target evidence satisfy the gates recorded in the C catalogue.
+All 25 newly added graphics/Mora entries start at `specified`. Existing sources for a host-side desktop, browser preview, design token or GPU runtime are not automatically proof of a native DAK session. Promote each entry only when its own source, tests, integration and target evidence satisfy the gates recorded in the C catalogue.
 
 The catalogue is a language and ownership contract, not an implementation generator. It does not create toolchains, make foreign code executable, supply drivers, switch the kernel architecture or guarantee compatibility with arbitrary hardware.

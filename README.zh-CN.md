@@ -1,7 +1,7 @@
 <div align="center">
-<img src="assets/readme/DAK-overview.svg" alt="Duck operating system overview — vector artwork" width="100%" />
+<img src="assets/readme/DAK-overview.svg" alt="DAK operating system overview — vector artwork" width="100%" />
 
-# Duck — 实验性 x86_64 操作系统
+# DAK — 实验性 x86_64 操作系统
 
 **可追踪的内核基础、原生系统契约与 Mora 桌面环境。**
 
@@ -11,7 +11,7 @@
 </div>
 
 
-Duck 是一项操作系统工程，围绕实验性 x86_64 引导路径、C11 内核基础、版本化原生接口、分阶段用户态服务、系统工具以及 **Mora** 桌面环境构建。DAK 仓库是这些组件的主集成树。
+DAK 是一项操作系统工程，围绕实验性 x86_64 引导路径、C11 内核基础、版本化原生接口、分阶段用户态服务、系统工具以及 **Mora** 桌面环境构建。DAK 仓库是这些组件的主集成树。
 
 ## 系统组件
 
@@ -24,9 +24,9 @@ Duck 是一项操作系统工程，围绕实验性 x86_64 引导路径、C11 内
 
 ## 架构概览
 
-BIOS / UEFI → Limine → 已验证的引导交接 → Duck 内核 → DABI64 → 用户态服务 → Mora 与应用
+BIOS / UEFI → Limine → 已验证的引导交接 → DAK 内核 → DABI64 → 用户态服务 → Mora 与应用
 
-<img src="assets/readme/dak-overview.svg" alt="Duck 内核与服务架构动画" width="100%" />
+<img src="assets/readme/dak-overview.svg" alt="DAK 内核与服务架构动画" width="100%" />
 
 ## 构建与验证
 
@@ -63,4 +63,4 @@ CMake 目标要求 CMake 3.21+ 和支持 C11 的编译器。内核目标使用�
 
 [ Ivan-VHS ](https://github.com/Ivan-VHS) · [许可证](LICENSE)
 
-<img src="design-system/native-views-2027/dak-application-atlas.svg" alt="Duck 应用图谱 — 可缩放矢量图" width="100%" />
+<img src="design-system/native-views-2027/dak-application-atlas.svg" alt="DAK 应用图谱 — 可缩放矢量图" width="100%" />

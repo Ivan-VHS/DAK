@@ -1,4 +1,4 @@
-# Duck Bounded IPC Broker v1
+# DAK Bounded IPC Broker v1
 
 **Target:** `dak_ipc_bus`  
 **ABI:** `include/dak/ipc/ipc_bus.h`  
@@ -16,7 +16,7 @@
 
 ## Authority boundary
 
-This is a bounded C11 service-side reference broker. In a production Duck session, process IDs passed to this API must be derived from authenticated DABI64 syscall frames. Applications must not be able to assert arbitrary sender or receiver IDs. The current implementation is synchronously called and is not internally locked; the embedding IPC service must serialize operations or add a reviewed synchronization layer. It does not implement blocking receive, timeout/cancellation, shared-memory grants, kernel endpoint capabilities, cross-address-space copying or interrupt-safe posting.
+This is a bounded C11 service-side reference broker. In a production DAK session, process IDs passed to this API must be derived from authenticated DABI64 syscall frames. Applications must not be able to assert arbitrary sender or receiver IDs. The current implementation is synchronously called and is not internally locked; the embedding IPC service must serialize operations or add a reviewed synchronization layer. It does not implement blocking receive, timeout/cancellation, shared-memory grants, kernel endpoint capabilities, cross-address-space copying or interrupt-safe posting.
 
 Revoking a sender denies subsequent sends. Messages already accepted into the queue remain available to the endpoint owner and are not retroactively erased.
 

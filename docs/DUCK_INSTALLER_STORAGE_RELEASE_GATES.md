@@ -1,4 +1,4 @@
-# Duck boot/install release gates
+# DAK boot/install release gates
 
 ## Evidence labels
 

@@ -1,14 +1,14 @@
-# Duck Failure Pre-emption and Containment Guard v1
+# DAK Failure Pre-emption and Containment Guard v1
 
 **Status:** native C11 policy core and host regression tests are implemented. The x86-64 Stage 1 boot path reports boot failures and CPU exceptions through the guard. The UEFI loader, full runtime service manager, production storage stack, hardware drivers and persistent crash store are not thereby made complete.
 
 ## Purpose
 
-Duck receives failure signals from several unrelated operating-system families. A hexadecimal value is not meaningful without its namespace: `0x0000000A` as a Windows bugcheck is not POSIX `EACCES`, and a `0xC000...` NTSTATUS is not a Linux errno. A list of names alone cannot safely determine a repair.
+DAK receives failure signals from several unrelated operating-system families. A hexadecimal value is not meaningful without its namespace: `0x0000000A` as a Windows bugcheck is not POSIX `EACCES`, and a `0xC000...` NTSTATUS is not a Linux errno. A list of names alone cannot safely determine a repair.
 
 Each observation is normalized into a code namespace, owning source, failure domain, severity, raw code, stable subject ID, monotonic timestamp and explicitly measured warning flags. The raw source code is preserved unchanged. Numeric codes are never compared across namespaces.
 
-Namespaces include Windows bugcheck, HRESULT, NTSTATUS and Setup; POSIX errno and signal; Linux/macOS/BSD kernel; firmware; network protocol; HTTP; runtime; and Duck-native diagnostics.
+Namespaces include Windows bugcheck, HRESULT, NTSTATUS and Setup; POSIX errno and signal; Linux/macOS/BSD kernel; firmware; network protocol; HTTP; runtime; and DAK-native diagnostics.
 
 ## Pre-emption inputs
 
@@ -84,4 +84,4 @@ Focused native tests cover early warnings, capped backoff, repeated service quar
 4. Add hardware/QEMU fault injection for PCI, NVMe/SATA, USB/HID, GPU/audio, network and firmware paths.
 5. Qualify recovery on each supported device and boot target before marking a repair automatic.
 
-Until those providers and tests exist, the corresponding action is a policy recommendation, not a claim that Duck can already repair every listed hardware or firmware fault.
+Until those providers and tests exist, the corresponding action is a policy recommendation, not a claim that DAK can already repair every listed hardware or firmware fault.

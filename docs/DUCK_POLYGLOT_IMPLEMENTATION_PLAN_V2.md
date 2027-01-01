@@ -1,8 +1,8 @@
-# Duck Polyglot Platform SDK v2 — implementation and support gates
+# DAK Polyglot Platform SDK v2 — implementation and support gates
 
 **Status:** additive SDK foundation, not a claim of completed OS or device support.  
 **Canonical owner:** Ivan-VHS/DAK/polyglot  
-**ABI:** VHS Polyglot ABI v1 remains compatible; Duck Platform ABI v2 is additive.
+**ABI:** VHS Polyglot ABI v1 remains compatible; DAK Platform ABI v2 is additive.
 
 ## What this increment implements
 
@@ -10,9 +10,9 @@
 2. Capability attenuation: required capabilities must already be granted; optional capabilities are enabled only by intersecting with the granted mask.
 3. Native C++ convenience wrapper and a Rust FFI crate. C# P/Invoke, Python ctypes, TypeScript wire types and Lua wire validation are supplied for host-side integration.
 4. C and C++ ABI regression tests, Python native ABI tests, 44-row language ownership matrix and a strict matrix validator.
-5. An opt-in root CMake target so this SDK can be composed with the canonical Duck build without being forced into unrelated host-only or freestanding build profiles.
+5. An opt-in root CMake target so this SDK can be composed with the canonical DAK build without being forced into unrelated host-only or freestanding build profiles.
 
-This increment does not add a general plugin loader, sandbox, kernel extension mechanism, device driver, bootloader, CPU context switch, scheduler, syscall entry, filesystem driver, network interface driver, native GPU backend or universal compiler. A binding being present does not imply that the corresponding language has a freestanding Duck target.
+This increment does not add a general plugin loader, sandbox, kernel extension mechanism, device driver, bootloader, CPU context switch, scheduler, syscall entry, filesystem driver, network interface driver, native GPU backend or universal compiler. A binding being present does not imply that the corresponding language has a freestanding DAK target.
 
 ## Language ownership and execution boundary
 
@@ -25,7 +25,7 @@ The stable boundary is a versioned C ABI for compatible hosted modules and nativ
 - Rust and C# use FFI/P/Invoke at explicitly hosted boundaries; their kernel use requires separately qualified no-std/freestanding or NativeAOT targets.
 - Python and Pytyliki remain host tooling/build/test surfaces, not kernel execution languages.
 - TypeScript and Lua are user-space wire-contract/scripting surfaces; neither is a privilege boundary.
-- Reaper retains language/compiler semantics and Duck policy ownership. A real native Reaper binding is gated on the Reaper compiler's supported DABI64 call interface and differential ABI tests.
+- Reaper retains language/compiler semantics and DAK policy ownership. A real native Reaper binding is gated on the Reaper compiler's supported DABI64 call interface and differential ABI tests.
 - Assembly remains architecture-specific boot/CPU glue. GLSL is shader input to a verified graphics backend; it is not a host ABI peer. Odin, Zig, Dart and QML require their own pinned toolchain and adapter evidence before a row may advance.
 
 ## Promotion rules
@@ -36,7 +36,7 @@ The stable boundary is a versioned C ABI for compatible hosted modules and nativ
 | specified | Versioned contract, owner, failure behavior and limits exist. |
 | implemented | Executable implementation exists in its declared runtime. |
 | tested | Positive, negative, boundary and failure tests pass on named targets. |
-| integrated | The implementation is linked into the owning Duck product path and an end-to-end test exercises it. |
+| integrated | The implementation is linked into the owning DAK product path and an end-to-end test exercises it. |
 | release_verified | Reproducible release evidence exists for named hardware/emulator and software versions. |
 
 A directory, language name in a manifest, successful host build, mocked backend or GUI preview cannot promote a hardware feature to implemented, integrated or release_verified.

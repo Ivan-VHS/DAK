@@ -1,14 +1,14 @@
-# Duck — Polyglot System Layer Matrix v1
+# DAK — Polyglot System Layer Matrix v1
 
 **Date:** 2026-12-26  
 **Machine contract:** `.architecture/duck-polyglot-layer-matrix.v1.json`  
 **C11 evidence gate:** `foundation/duck_layer_matrix.c`
 
-This contract fixes the requested language ownership across Duck's 19 layers. It does not claim that all subsystems or hardware devices are already supported.
+This contract fixes the requested language ownership across DAK's 19 layers. It does not claim that all subsystems or hardware devices are already supported.
 
 ## Language ownership
 
-| Duck layer | Primary language | Additional language |
+| DAK layer | Primary language | Additional language |
 |---|---|---|
 | Bootloader | Assembly | C |
 | CPU modes and context switching | Assembly | Reaper |
@@ -32,7 +32,7 @@ This contract fixes the requested language ownership across Duck's 19 layers. It
 
 ## Architecture constraints
 
-Duck remains one modular-monolithic operating-system product. “Microkernel components” means isolated IPC, capability and service components; it does not relabel the kernel as a true microkernel. Kernel privilege, user-space services, driver execution, host tools and applications remain separate trust boundaries.
+DAK remains one modular-monolithic operating-system product. “Microkernel components” means isolated IPC, capability and service components; it does not relabel the kernel as a true microkernel. Kernel privilege, user-space services, driver execution, host tools and applications remain separate trust boundaries.
 
 Reaper owns language semantics and typed OS policy/contracts. A Reaper contract can validate a scheduling, memory, syscall or device decision, but a native backend must enforce it. Assembly is limited to small architecture-specific entry/exit primitives. C11 owns freestanding hardware-facing mechanisms. Rust is admitted only after the target ABI, allocator, panic strategy and toolchain are qualified. C++ owns desktop and game/runtime application layers; hosted runtime features must not leak into freestanding kernel code. Pytyliki and Python remain utility, build, test and host-orchestration layers.
 
@@ -45,7 +45,7 @@ The C11 registry has five cumulative levels. A release decision is recomputed fr
 | `specified` | Layer ownership and contract are defined. |
 | `implemented` | Source exists and a reproducible target build passes. |
 | `tested` | Implementation/build evidence exists and focused tests pass. |
-| `integrated` | Tests pass and the layer is connected to its owning Duck execution path. |
+| `integrated` | Tests pass and the layer is connected to its owning DAK execution path. |
 | `release-verified` | All prior evidence exists and the exact release target is qualified. |
 
 Evidence flags are cumulative: source (1), build (2), tests (4), integration (8), target qualification (16). Out-of-order evidence never promotes maturity. `duck_layer_matrix_release_ready()` succeeds only when all 19 correctly ordered records are release-verified. The function checks evidence supplied by the build/release pipeline; it does not manufacture evidence. Before admitting release, the C gate recomputes every record from its evidence mask and compares all derived fields; caller-edited maturity, order or missing-bit fields cannot be used as a shortcut.

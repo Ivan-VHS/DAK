@@ -1,0 +1,31 @@
+name: DAK system-program catalogue
+on:
+  push:
+    branches: [main]
+    paths:
+      - "catalogs/dak-system-programs.v1.json"
+      - "schemas/dak-system-programs.v1.schema.json"
+      - "tools/validate_dak_system_programs.py"
+  pull_request:
+    paths:
+      - "catalogs/dak-system-programs.v1.json"
+      - "schemas/dak-system-programs.v1.schema.json"
+      - "tools/validate_dak_system_programs.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema
+      - name: Validate 563 system-program records
+        run: python3 tools/validate_dak_system_programs.py

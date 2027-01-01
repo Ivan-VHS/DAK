@@ -1,4 +1,4 @@
-# NEXT-10: DuckOS rootfs, systemd and graphical session
+# NEXT-10: DAKOS rootfs, systemd and graphical session
 
 ## Outcome
 

@@ -1,4 +1,4 @@
-# Duck PCI Inventory v1
+# DAK PCI Inventory v1
 
 **Target:** `dak_pci_inventory`  
 **ABI:** `include/dak/drivers/pci_inventory.h`  

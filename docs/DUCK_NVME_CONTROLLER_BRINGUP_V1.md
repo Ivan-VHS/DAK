@@ -1,4 +1,4 @@
-# Duck NVMe controller bring-up contract v1
+# DAK NVMe controller bring-up contract v1
 
 **Maturity:** host-tested controller-register contract. This is not an operational NVMe storage driver and does not qualify any SSD or PCIe platform.
 

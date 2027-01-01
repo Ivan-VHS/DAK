@@ -1,4 +1,4 @@
-# Duck Bounded VFS v1
+# DAK Bounded VFS v1
 
 **Target:** `dak_vfs_mem`  
 **ABI:** `include/dak/storage/vfs.h`  
@@ -22,7 +22,7 @@ The implementation never allocates memory. Each created file is backed by a call
 
 ## Security and execution boundaries
 
-- The VFS trusts `caller_process` only as an integration parameter in this host-testable implementation. Production Duck must pass a process identity derived from the kernel's syscall frame, not from UI input.
+- The VFS trusts `caller_process` only as an integration parameter in this host-testable implementation. Production DAK must pass a process identity derived from the kernel's syscall frame, not from UI input.
 - Process ID 1 is the reference root service identity. The production service broker must bind that identity to a kernel-owned capability and must not expose it as an ordinary application choice.
 - Mode bits cover owner and other permissions; there is no group model, ACL database, mount namespace or credential database yet.
 - File content persists only while the caller-owned memory remains alive. There is no block driver, journaling, crash consistency, filesystem image, fsck or reboot persistence.
@@ -42,4 +42,4 @@ The focused test exercises permission denial, file ownership, directory enumerat
 
 ## Remaining integration gates
 
-Persistent Duck storage still needs a kernel-owned VFS/syscall provider, a selected on-disk filesystem, block-device discovery, DMA/IRQ-safe driver integration, write ordering, flush/barrier semantics, journaling or copy-on-write recovery, mount lifecycle, quotas, per-user ACLs and crash/power-loss qualification.
+Persistent DAK storage still needs a kernel-owned VFS/syscall provider, a selected on-disk filesystem, block-device discovery, DMA/IRQ-safe driver integration, write ordering, flush/barrier semantics, journaling or copy-on-write recovery, mount lifecycle, quotas, per-user ACLs and crash/power-loss qualification.

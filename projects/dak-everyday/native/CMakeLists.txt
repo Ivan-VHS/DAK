@@ -1,0 +1,25 @@
+cmake_minimum_required(VERSION 3.16)
+project(dak_everyday_native C)
+
+include(CTest)
+
+add_library(dak_everyday_money STATIC money_core.c)
+target_include_directories(dak_everyday_money PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_features(dak_everyday_money PUBLIC c_std_11)
+
+if(MSVC)
+  target_compile_options(dak_everyday_money PRIVATE /W4 /WX)
+else()
+  target_compile_options(dak_everyday_money PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+if(BUILD_TESTING)
+  add_executable(dak_everyday_money_tests test_money_core.c)
+  target_link_libraries(dak_everyday_money_tests PRIVATE dak_everyday_money)
+  if(MSVC)
+    target_compile_options(dak_everyday_money_tests PRIVATE /W4 /WX)
+  else()
+    target_compile_options(dak_everyday_money_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  add_test(NAME dak_everyday_money_tests COMMAND dak_everyday_money_tests)
+endif()

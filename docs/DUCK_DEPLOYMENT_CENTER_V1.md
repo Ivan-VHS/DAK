@@ -1,4 +1,4 @@
-# Duck Deployment Center v1
+# DAK Deployment Center v1
 
 **Owner:** DAK repository  
 **Surface:** Mora native Qt 6 / C++20  
@@ -77,7 +77,7 @@ The next complete vertical slices should land in this order, retaining the repos
 4. **Interactive hardware path:** qualify framebuffer/DRM or the chosen display ABI, input devices, storage, USB, networking, audio and power controls on the supported hardware profile.
 5. **Kernel-owned desktop:** authenticated desktop IPC, session manager, compositor/window management, input/focus policy and a native Mora process. The desktop must run as a user process and recover cleanly if it exits.
 6. **System package service:** implement the signed package format, dependency resolver and journaled target-root transaction described above; connect Mora's package page to that service only after it exists.
-7. **Installer/recovery qualification:** connect the Live installer to the actual release rootfs and boot artifacts; retain existing OS entries, verify backup/rollback, create and validate the Duck EFI entry, and test interrupted power/write cases in disposable virtual disks.
+7. **Installer/recovery qualification:** connect the Live installer to the actual release rootfs and boot artifacts; retain existing OS entries, verify backup/rollback, create and validate the DAK EFI entry, and test interrupted power/write cases in disposable virtual disks.
 8. **Release evidence:** build the reproducible ISO, verify hashes, run BIOS and UEFI QEMU paths, inject malformed initramfs and failed-install cases, then qualify physical UEFI hardware and USB media separately.
 
 ## Build and tests
@@ -96,7 +96,7 @@ The tests use synthetic firmware output and metadata. They do not write to EFI v
 
 On a disposable Linux UEFI test machine with efibootmgr and pkexec installed:
 
-1. Open Mora → Duck Deployment Center → Startup.
+1. Open Mora → DAK Deployment Center → Startup.
 2. Refresh the inventory and compare it with sudo efibootmgr -v.
 3. Select a known non-destructive test entry and confirm the exact entry ID and label.
 4. Verify that only BootNext changed; BootOrder and all other entries must remain unchanged.

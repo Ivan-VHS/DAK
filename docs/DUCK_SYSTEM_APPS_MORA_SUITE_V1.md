@@ -1,8 +1,8 @@
-# Duck System App Suite for Mora
+# DAK System App Suite for Mora
 
 Version: 1.0.0
 Status: integrated user-space implementation
-Visual language: Duck black / white / yellow; green diagnostics; red emergency recovery.
+Visual language: DAK black / white / yellow; green diagnostics; red emergency recovery.
 
 ## Included applications
 
@@ -11,8 +11,8 @@ Visual language: Duck black / white / yellow; green diagnostics; red emergency r
 | settings | Настройки | Existing 13-domain Settings Center and profile import/export | Existing native preference dialog |
 | general-settings | Общие настройки | Host-visible platform, CPU hint, memory estimate and display summary | QSysInfo and root-volume overview |
 | accounts | Пользовательские логины | Local Mora profile creation, switching and deletion | Local profile list in QSettings |
-| rescue-scan | Duck Rescue Scan | Read-only checks of Mora app manifest, wallpaper manifest and local preference storage | Read-only package file presence and host volume status |
-| emergency | Duck Emergency | Mora appearance safe mode, validated JSON export/import and shell reload | Appearance safe-mode preferences and atomic JSON backup export |
+| rescue-scan | DAK Rescue Scan | Read-only checks of Mora app manifest, wallpaper manifest and local preference storage | Read-only package file presence and host volume status |
+| emergency | DAK Emergency | Mora appearance safe mode, validated JSON export/import and shell reload | Appearance safe-mode preferences and atomic JSON backup export |
 | live-wallpapers | Динамические обои | Picker and immediate application of 13 original SVG wallpapers | Wallpaper choice saved as a native host preference |
 | personalization | Персонализация | Dark/light theme, scale, density, reduced motion and contrast | Theme, scale and accessibility preferences saved to QSettings |
 
@@ -43,9 +43,9 @@ Native profile labels are stored in the user's QSettings namespace. They are not
 
 These panels do not edit partitions, format disks, remove Windows or modify user files; rewrite a bootloader; repair kernel files; install drivers; restart privileged services; change hardware power state; create OS users, passwords or credentials; or claim animated GPU wallpaper playback where no wallpaper engine is connected.
 
-Duck Rescue Scan is intentionally read-only. It checks only the Mora manifests, suite preference document and browser storage availability. A damaged suite preference document can be reset after explicit confirmation; no other files are modified.
+DAK Rescue Scan is intentionally read-only. It checks only the Mora manifests, suite preference document and browser storage availability. A damaged suite preference document can be reset after explicit confirmation; no other files are modified.
 
-Duck Emergency is a Mora profile recovery workspace, not a bootable offline recovery environment. A future native Diagnostics Service, OS account provider, wallpaper compositor provider and boot recovery service can extend these UI contracts without changing app IDs.
+DAK Emergency is a Mora profile recovery workspace, not a bootable offline recovery environment. A future native Diagnostics Service, OS account provider, wallpaper compositor provider and boot recovery service can extend these UI contracts without changing app IDs.
 
 ## Verification
 

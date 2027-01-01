@@ -1,10 +1,10 @@
-# Duck OS / Mora 2027 UI refresh
+# DAK OS / Mora 2027 UI refresh
 
 ## Scope
 
 This is a presentation-layer refresh of the existing browser reference shell in `desktop/index.html`. It preserves app IDs, the catalog, file workbench, command palette, local preferences, snapshots, undo journal, and accessibility helpers.
 
-The visible product label is **Duck OS**. The repository name and historical internal service identifiers remain unchanged for compatibility.
+The visible product label is **DAK OS**. The repository name and historical internal service identifiers remain unchanged for compatibility.
 
 ## Visual direction
 
