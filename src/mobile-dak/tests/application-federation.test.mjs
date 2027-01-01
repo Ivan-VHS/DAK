@@ -77,7 +77,7 @@ test("VentuSample is the exclusive audio/DSP production owner", () => {
 });
 
 test("mobile catalogue entries never grant privilege or start applications", () => {
-  assert.ok(shellCatalog.runtimeGuarantees.some((rule) => /never grants capabilities and never starts a process/i.test(rule)));
+  assert.ok(shellCatalog.runtimeGuarantees.some((rule) => /never grants capabilities or starts a process/i.test(rule)));
   assert.ok(shellCatalog.runtimeGuarantees.some((rule) => /explicit user confirmation/i.test(rule)));
   assert.ok(shellCatalog.repositoryPortfolio.every((repo) => repo.automaticExecution === false));
 });
