@@ -15,7 +15,7 @@ typedef struct test_context {
     unsigned arms;
     unsigned restores;
     unsigned marks;
-    unsigned fail_persist_at;
+    unsigned fail_persist_from_call;
     bool signature_ok;
     bool write_ok;
     bool slot_ok;
