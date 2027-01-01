@@ -1,22 +1,6 @@
 #include "netstack.h"
-
-static void zero_bytes(void *destination, size_t byte_count) {
-    uint8_t *output = (uint8_t *)destination;
-    size_t index;
-    for (index = 0u; index < byte_count; ++index) output[index] = 0u;
-}
-
-static void copy_message(char *destination, size_t capacity, const char *source) {
-    size_t index = 0u;
-    if (destination == NULL || capacity == 0u) return;
-    if (source != NULL) {
-        while (index + 1u < capacity && source[index] != '\0') {
-            destination[index] = source[index];
-            ++index;
-        }
-    }
-    destination[index] = '\0';
-}
+#include <stdio.h>
+#include <string.h>
 #define ETHERTYPE_IPV4 0x0800u
 #define ETHERTYPE_VLAN 0x8100u
 #define ETHERTYPE_QINQ 0x88a8u
@@ -39,7 +23,7 @@ static dak_net_status fail(dak_net_error *error, dak_net_status status,
     if (error != NULL) {
         error->status = status;
         error->offset = offset;
-        copy_message(error->message, sizeof error->message, message);
+        (void)snprintf(error->message, sizeof error->message, "%s", message);
     }
     return status;
 }
@@ -94,8 +78,8 @@ dak_net_status dak_net_parse_ethernet_ipv4(
     uint8_t protocol;
     size_t l4_offset, l4_bytes;
     const uint8_t *l4;
-    if (error != NULL) zero_bytes(error, sizeof(*error));
-    if (packet != NULL) zero_bytes(packet, sizeof(*packet));
+    if (error != NULL) memset(error, 0, sizeof(*error));
+    if (packet != NULL) memset(packet, 0, sizeof(*packet));
     if (frame == NULL || packet == NULL)
         return fail(error, DAK_NET_INVALID_ARGUMENT, 0u, "frame and packet are required");
     if (!range_ok(frame_bytes, 0u, DAK_NET_ETHERNET_HEADER_BYTES))
