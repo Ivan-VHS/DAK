@@ -2,12 +2,18 @@
 #define DAK_REAPER_HOST_V1_H
 
 #include <stdint.h>
-#include "reaper/dabi64.h"
+#include "reaper/dabi64_runtime.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+/*
+ * Legacy Reaper DABI host shim kept for source compatibility.
+ * DAK_SYS_* values below are private adapter operation IDs, not the kernel's
+ * DuckSyscallNumber ABI. New platform calls must use
+ * dak/reaper/platform_adapter.h and DakSystemHost.
+ */
 typedef struct {
     uint32_t abi_version;
     uint32_t struct_size;
