@@ -52,7 +52,7 @@ jobs:
       - name: Run focused regressions
         run: >-
           ctest --test-dir build/potreby-hyr --output-on-failure
-          -R "^(dak-potreby-combat|dak-potreby-hyr-presentation|dak-potreby-round-director)$"
+          -R "^(dak-potreby-combat|dak-potreby-hyr-presentation|dak-potreby-round-director|dak-potreby-dak-session)$"
 
       - name: Verify packaged renderer and manifest
         run: |
