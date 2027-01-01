@@ -1,4 +1,4 @@
-# Duck Static ELF64 Loader v1
+# DAK Static ELF64 Loader v1
 
 **Target:** `dak_elf64_loader`  
 **ABI:** `include/dak/process/elf64_loader.h`  
