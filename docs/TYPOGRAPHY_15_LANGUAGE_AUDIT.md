@@ -54,3 +54,14 @@ To finish binary embedding:
 4. Run FontTools validation and HarfBuzz shaping for Arabic, Devanagari, Japanese, Korean and Chinese.
 5. Generate native and web specimens at small UI sizes and high DPI.
 6. Vendor the verified assets centrally, then propagate the package to repository-specific build/install paths.
+
+## Delivery status — verified 2027-01-01
+
+The canonical registry, stylesheet, audit report, README, validation script, unit tests and reserved asset-layout note are committed to `Ivan-VHS/DAK` on `main`.
+
+The 15-locale integration descriptor was created and re-fetched successfully for all 13 accessible repositories:
+- On `main`: DAK, Pytyliki, OPlague, VentuSample, Kaskad, SAM, Kungen, Potreby, DIND, Noi, Builder-UPT and HopeYouRise.
+- Reaper: descriptor is on `feat/typography-15-language-integration` in [PR #1510](https://github.com/Ivan-VHS/Reaper/pull/1510). Direct writes to `main` are blocked by repository policy; merge requires the `reaper-8-gates` check. The PR has not been merged.
+
+All 13 descriptors declare the same 15 locale tags and point to the DAK canonical registry and stylesheet. They explicitly say that custom font binaries are not embedded. This is a verified integration-contract rollout, not a completed font-binary distribution.
+
