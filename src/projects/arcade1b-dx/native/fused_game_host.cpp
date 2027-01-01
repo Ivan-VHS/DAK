@@ -198,6 +198,9 @@ private:
                              x + archWidth * 0.38, skyline.bottom() - archHeight * 0.18);
         }
 
+        const bool hogfather = state_.boss_hp > 4U;
+        const bool swamp = state_.boss_hp > 2U && !hogfather;
+
         if (hogfather) {
             // Snowbound village roofs and warm windows: the folk-horror arena.
             for (int house = 0; house < 2; ++house) {
@@ -312,8 +315,6 @@ private:
         }
 
         // The three Warden masks tint the same arena without changing combat rules.
-        const bool hogfather = state_.boss_hp > 4U;
-        const bool swamp = state_.boss_hp > 2U && !hogfather;
         const QColor mistColor = hogfather ? QColor(107, 75, 61, 52)
             : (swamp ? QColor(65, 106, 75, 74) : QColor(92, 66, 107, 58));
         for (int layer = 0; layer < 3; ++layer) {
