@@ -218,7 +218,7 @@ xorriso -as mkisofs \
     -R -r -J -V "$VOLUME_ID" \
     -b boot/limine-bios-cd.bin \
     -no-emul-boot -boot-load-size 4 -boot-info-table \
-    --efi-boot boot/duckboot-esp.img \
+    --efi-boot boot/limine-uefi-cd.bin \
     -efi-boot-part --efi-boot-image --protective-msdos-label \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"

@@ -306,7 +306,7 @@ jobs:
         run: |
           chmod +x tests/qemu/run-stage1-smoke.sh
           ./tests/qemu/run-stage1-smoke.sh \
-            "build/dak-stage1/DuckOS-Stage1-x86_64.iso" \
+            "build/dak-stage1/DAK-Stage1-x86_64.iso" \
             "build/qemu-smoke"
 
       - name: Upload QEMU and CTest diagnostics on failure
@@ -317,8 +317,8 @@ jobs:
           path: |
             build/qemu-smoke/*.log
             build/dak-stage1/ctest-results.xml
-            build/dak-stage1/DuckOS-Stage1-x86_64.iso
-            build/dak-stage1/DuckOS-Stage1-x86_64.iso.sha256
+            build/dak-stage1/DAK-Stage1-x86_64.iso
+            build/dak-stage1/DAK-Stage1-x86_64.iso.sha256
           if-no-files-found: ignore
           retention-days: 14
 
@@ -330,7 +330,7 @@ jobs:
           path: |
             build/qemu-smoke/*.log
             build/dak-stage1/ctest-results.xml
-            build/dak-stage1/DuckOS-Stage1-x86_64.iso
-            build/dak-stage1/DuckOS-Stage1-x86_64.iso.sha256
+            build/dak-stage1/DAK-Stage1-x86_64.iso
+            build/dak-stage1/DAK-Stage1-x86_64.iso.sha256
           if-no-files-found: error
           retention-days: 30

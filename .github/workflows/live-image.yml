@@ -42,13 +42,18 @@ jobs:
           DAK_INSTALLER_SIGNING_KEY: ${{ secrets.DAK_INSTALLER_SIGNING_KEY }}
         shell: bash
         run: |
-          if [[ -n "$DAK_INSTALLER_SIGNING_KEY" ]]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-            printf '%s' "$DAK_INSTALLER_SIGNING_KEY" > "$RUNNER_TEMP/dak-installer-signing.pem"
-            chmod 600 "$RUNNER_TEMP/dak-installer-signing.pem"
+          set -euo pipefail
+          if [[ "${{ inputs.include_reaper }}" == "true" ]]; then
+            sudo env \
+              DUCKOS_LIVE_WORKDIR="$RUNNER_TEMP/duckos-live" \
+              PYTYLIKI_SOURCE_DIR="$GITHUB_WORKSPACE/Pytyliki" \
+              REAPER_SOURCE_DIR="$GITHUB_WORKSPACE/Reaper" \
+              "$GITHUB_WORKSPACE/tools/build-live-image.sh"
           else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "DAK_INSTALLER_SIGNING_KEY is not configured; live ISO will build without an installable signed rootfs bundle."
+            sudo env \
+              DUCKOS_LIVE_WORKDIR="$RUNNER_TEMP/duckos-live" \
+              PYTYLIKI_SOURCE_DIR="$GITHUB_WORKSPACE/Pytyliki" \
+              "$GITHUB_WORKSPACE/tools/build-live-image.sh"
           fi
       - name: Build the bootable Linux-based DAK userspace image
         shell: bash
