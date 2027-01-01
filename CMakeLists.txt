@@ -1609,6 +1609,7 @@ if(DAK_BUILD_NATIVE_MORA)
             set(DAK_DUCK_FOUNDRY_FONT_DIR
                 "${CMAKE_CURRENT_SOURCE_DIR}/design-system/type-foundry/duck-foundry-150/fonts"
             )
+            target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_mora_theme_contract)
             target_compile_definitions(dak_mora_native PRIVATE
                 DAK_MORA_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"

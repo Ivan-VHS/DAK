@@ -1,3 +1,4 @@
+
 :root {
   color-scheme: dark;
   --bg: #0B0A09;
@@ -1278,18 +1279,3 @@ button,
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-duck,
-  .orb-ring,
-  .orb-core,
-  .dock-app,
-  .primary-button {
-    transform: none !important;
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-
-/* Direct navigation link to the local Affect Studio workspace. */
-.main-nav a.nav-item { text-decoration: none; }

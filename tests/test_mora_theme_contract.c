@@ -40,7 +40,18 @@ static const dak_mora_theme_palette warm_dark = {
 
 int main(void)
 {
+    const dak_mora_theme_palette *mora_dark = dak_mora_theme_2027_dark_palette();
+    const dak_mora_theme_palette *mora_light = dak_mora_theme_2027_light_palette();
     dak_mora_theme_palette invalid = warm_light;
+
+    assert(mora_dark != NULL);
+    assert(mora_light != NULL);
+    assert(dak_mora_theme_validate_palette(mora_dark) == DAK_MORA_THEME_ISSUE_NONE);
+    assert(dak_mora_theme_validate_palette(mora_light) == DAK_MORA_THEME_ISSUE_NONE);
+    assert(mora_dark->brand == UINT32_C(0xCCA000));
+    assert(mora_light->brand == UINT32_C(0xCCA000));
+    assert(mora_dark->minimum_target_px == 44U);
+    assert(mora_light->minimum_target_px == 44U);
 
     assert(fabs(dak_mora_theme_contrast_ratio(
         UINT32_C(0x000000), UINT32_C(0xFFFFFF)) - 21.0) < 0.001);
