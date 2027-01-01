@@ -197,11 +197,20 @@ static uint16_t scaled_ticks(uint16_t base, int16_t scale_permille)
 
 static void begin_boss_attack(RwState *state)
 {
+    const uint32_t cursor = state->attack_cursor++;
     const RwBossAttack attack = (RwBossAttack)attack_for_phase(
-        (RwPhase)state->phase, state->attack_cursor++);
-    const RwAttackDef def = attack_definition(attack);
-    uint16_t windup = scaled_ticks(def.windup_ticks, state->adaptive_scale_permille);
-    if (state->rage_active != 0u) windup = scaled_ticks(windup, 1300);
+        (RwPhase)state->phase, cursor);
+    RwAttackDef def = attack_definition(attack);
+    uint16_t windup;
+
+    if (attack == RW_ATTACK_BROKEN_CROWN)
+        def.windup_ticks = RW_MS_TICKS(500u + (cursor % 5u) * 100u);
+
+    windup = scaled_ticks(def.windup_ticks, state->adaptive_scale_permille);
+    if (state->phase == RW_PHASE_LAST_WARDEN)
+        windup = scaled_ticks(windup, 1250);
+    if (state->rage_active != 0u)
+        windup = scaled_ticks(windup, 1300);
     state->boss_attack = (uint8_t)attack;
     state->boss_attack_shape = def.shape;
     state->sequence_length = def.sequence_length;
@@ -285,6 +294,8 @@ static void resolve_defense(RwState *state)
     const uint8_t matching_shift =
         (state->boss_attack_shape == RW_ATTACK_SHAPE_HIGH && state->armed_shift_kind == RW_SHIFT_SLIP) ||
         (state->boss_attack_shape == RW_ATTACK_SHAPE_SWEEP && state->armed_shift_kind == RW_SHIFT_PIVOT) ||
+        (state->boss_attack_shape == RW_ATTACK_SHAPE_THRUST &&
+         (state->armed_shift_kind == RW_SHIFT_SLIP || state->armed_shift_kind == RW_SHIFT_PIVOT)) ||
         ((state->boss_attack_shape == RW_ATTACK_SHAPE_PROJECTILE ||
           state->boss_attack_shape == RW_ATTACK_SHAPE_UNBLOCKABLE) &&
           state->armed_shift_kind == RW_SHIFT_RIFT);
@@ -333,7 +344,14 @@ static void start_sequence_member(RwState *state)
 {
     const RwAttackDef def = attack_definition((RwBossAttack)state->boss_attack);
     uint16_t windup = scaled_ticks(def.windup_ticks, state->adaptive_scale_permille);
-    if (state->rage_active != 0u) windup = scaled_ticks(windup, 1300);
+    if (state->boss_attack == RW_ATTACK_DOUBLE_RUIN && state->sequence_step > 0u)
+        windup = RW_MS_TICKS(250u);
+    if (state->boss_attack == RW_ATTACK_RIFT_ECHO && state->sequence_step > 0u)
+        windup = RW_MS_TICKS(150u);
+    if (state->phase == RW_PHASE_LAST_WARDEN)
+        windup = scaled_ticks(windup, 1250);
+    if (state->rage_active != 0u)
+        windup = scaled_ticks(windup, 1300);
     state->telegraph_remaining = windup;
     state->active_remaining = 0u;
     state->recovery_remaining = 0u;
@@ -625,6 +643,16 @@ RwStatus rw_step(RwState *state, const RwConfig *config_in)
             def = attack_definition((RwBossAttack)state->boss_attack);
             state->boss_mode = RW_BOSS_RECOVERY;
             state->recovery_remaining = scaled_ticks(def.recovery_ticks, state->adaptive_scale_permille);
+            if ((state->boss_attack == RW_ATTACK_DOUBLE_RUIN ||
+                 state->boss_attack == RW_ATTACK_RIFT_ECHO) &&
+                state->sequence_step == 0u) {
+                state->recovery_remaining = 1u;
+            } else if (state->phase == RW_PHASE_EXAMINATION &&
+                       state->attack_cursor != 0u && state->attack_cursor % 3u == 0u) {
+                state->recovery_remaining = (uint16_t)RW_MIN_U32(
+                    UINT16_MAX,
+                    (uint32_t)state->recovery_remaining + RW_MS_TICKS(500u));
+            }
             if (state->rage_active != 0u)
                 state->recovery_remaining = (uint16_t)RW_MIN_U32(
                     UINT16_MAX, ((uint32_t)state->recovery_remaining * 1250u) / 1000u);
@@ -691,6 +719,12 @@ static uint64_t hash_byte(uint64_t hash, uint8_t value)
     return (hash ^ (uint64_t)value) * UINT64_C(1099511628211);
 }
 
+static uint64_t hash_u16(uint64_t hash, uint16_t value)
+{
+    hash = hash_byte(hash, (uint8_t)value);
+    return hash_byte(hash, (uint8_t)(value >> 8u));
+}
+
 static uint64_t hash_u32(uint64_t hash, uint32_t value)
 {
     unsigned shift;
@@ -710,32 +744,73 @@ static uint64_t hash_u64(uint64_t hash, uint64_t value)
 uint64_t rw_state_hash(const RwState *state)
 {
     uint64_t hash = UINT64_C(1469598103934665603);
-    uint32_t values[] = {
-        state != NULL ? state->player_health : 0u,
-        state != NULL ? state->boss_health : 0u,
-        state != NULL ? state->phase : 0u,
-        state != NULL ? state->boss_mode : 0u,
-        state != NULL ? state->boss_attack : 0u,
-        state != NULL ? state->telegraph_remaining : 0u,
-        state != NULL ? state->active_remaining : 0u,
-        state != NULL ? state->recovery_remaining : 0u,
-        state != NULL ? state->combo_timeout_ticks : 0u,
-        state != NULL ? state->player_combo_count : 0u,
-        state != NULL ? state->consecutive_hits : 0u,
-        state != NULL ? state->adaptive_scale_permille : 0u,
-        state != NULL ? state->rage_active : 0u,
-        state != NULL ? state->counter_available : 0u
-    };
     size_t index;
     if (state == NULL) return 0u;
+
     hash = hash_u64(hash, state->tick);
     hash = hash_u64(hash, state->next_input_sequence);
-    for (index = 0u; index < sizeof(values) / sizeof(values[0]); ++index)
-        hash = hash_u32(hash, values[index]);
+    hash = hash_u32(hash, state->player_health);
+    hash = hash_u32(hash, state->player_max_health);
+    hash = hash_u32(hash, state->boss_health);
+    hash = hash_u32(hash, state->boss_max_health);
+    hash = hash_u32(hash, state->attack_cursor);
+    hash = hash_u32(hash, state->boss_stagger_ticks);
+    hash = hash_u32(hash, state->counter_elapsed_ticks);
+    hash = hash_u32(hash, state->player_strike_ticks);
+    hash = hash_u32(hash, state->combo_timeout_ticks);
+    hash = hash_u32(hash, state->consecutive_hits);
+    hash = hash_u32(hash, state->parries_attempted);
+    hash = hash_u32(hash, state->parries_successful);
+    hash = hash_u32(hash, state->shifts_attempted);
+    hash = hash_u32(hash, state->shifts_successful);
+    hash = hash_u32(hash, state->counters_landed);
+    hash = hash_u32(hash, state->event_mask);
+
+    for (index = 0u; index < 3u; ++index) {
+        hash = hash_u32(hash, (uint32_t)state->player_root_q16[index]);
+        hash = hash_u32(hash, (uint32_t)state->boss_root_q16[index]);
+    }
+    hash = hash_u16(hash, (uint16_t)state->torso_twist_q15);
+    hash = hash_u16(hash, (uint16_t)state->shoulder_dip_q15);
+    hash = hash_u16(hash, (uint16_t)state->head_lean_q15);
+    hash = hash_u16(hash, (uint16_t)state->weight_shift_q15);
+    hash = hash_u16(hash, (uint16_t)state->stance_bias_x_q15);
+    hash = hash_u16(hash, (uint16_t)state->stance_bias_z_q15);
+    hash = hash_u16(hash, (uint16_t)state->adaptive_scale_permille);
+    hash = hash_u16(hash, state->telegraph_remaining);
+    hash = hash_u16(hash, state->active_remaining);
+    hash = hash_u16(hash, state->recovery_remaining);
+    hash = hash_u16(hash, state->sequence_gap_remaining);
+    hash = hash_u16(hash, state->sequence_step);
+    hash = hash_u16(hash, state->sequence_length);
+    hash = hash_u16(hash, state->parry_quality);
+    hash = hash_u16(hash, state->invulnerability_ticks);
+    hash = hash_u16(hash, state->player_combo_count);
+    hash = hash_u16(hash, state->player_combo_multiplier_permille);
+
+    hash = hash_byte(hash, state->phase);
+    hash = hash_byte(hash, state->boss_mode);
+    hash = hash_byte(hash, state->boss_attack);
+    hash = hash_byte(hash, state->boss_attack_shape);
+    hash = hash_byte(hash, state->parry_armed);
+    hash = hash_byte(hash, state->shift_armed);
+    hash = hash_byte(hash, state->armed_shift_kind);
+    hash = hash_byte(hash, state->counter_available);
+    hash = hash_byte(hash, state->rage_active);
+    hash = hash_byte(hash, state->echo_afterimage);
+    hash = hash_byte(hash, state->empty_guard_active);
+    hash = hash_byte(hash, state->defeated);
+    hash = hash_byte(hash, state->strike_pending);
+    hash = hash_byte(hash, state->input_count);
+
     for (index = 0u; index < state->input_count; ++index) {
-        hash = hash_u64(hash, state->input_queue[index].sequence);
-        hash = hash_u32(hash, state->input_queue[index].action);
-        hash = hash_u32(hash, state->input_queue[index].shift_kind);
+        const RwInput *input = &state->input_queue[index];
+        hash = hash_u64(hash, input->sequence);
+        hash = hash_u64(hash, input->submitted_tick);
+        hash = hash_byte(hash, input->action);
+        hash = hash_byte(hash, input->shift_kind);
+        hash = hash_byte(hash, input->pressed);
+        hash = hash_byte(hash, input->reserved);
     }
     return hash;
 }
