@@ -2,6 +2,7 @@ CC = clang
 LD = ld.lld
 BUILD_DIR := build
 REAPER_C ?=
+REAPER_OSABI_TOOL ?=
 REAPER_SOURCE ?= ../../../projects/reaper/targets/dak/freestanding_stage0.rpr
 REAPER_ASM := $(BUILD_DIR)/reaper-kernel-policy.S
 REAPER_OBJECT := $(BUILD_DIR)/reaper-kernel-policy.o
@@ -50,7 +51,9 @@ $(REAPER_ASM): $(REAPER_SOURCE) | $(BUILD_DIR)
 	"$(REAPER_C)" --emit-asm --target reaper-freestanding-x86_64-v1 "$<" -o "$@"
 
 $(REAPER_OBJECT): $(REAPER_ASM) | $(BUILD_DIR)
+	@test -n "$(REAPER_OSABI_TOOL)" && test -x "$(REAPER_OSABI_TOOL)" || { echo "REAPER_OSABI_TOOL must point to the native Reaper DAK ELF marker" >&2; exit 1; }
 	$(CC) --target=x86_64-unknown-none-elf -mno-red-zone -mcmodel=kernel -c "$<" -o "$@"
+	"$(REAPER_OSABI_TOOL)" "$@"
 
 $(BUILD_DIR)/cycle-sentinel.o: ../../kernel/core/cycle_sentinel.c ../../kernel/core/cycle_sentinel.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
