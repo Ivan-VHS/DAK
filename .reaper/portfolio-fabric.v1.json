@@ -1,0 +1,47 @@
+{
+  "schema": "ivan-vhs.reaper-portfolio-peer.v1",
+  "version": "1.0.0",
+  "repository": {
+    "id": "dak",
+    "full_name": "Ivan-VHS/DAK"
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "fabric_schema": "ivan-vhs.reaper-portfolio-fabric.v1",
+    "registry_revision": "81f9a3b8688e337fe5cdfa9fec817692ab048cd4"
+  },
+  "role": "x86_64 operating system, kernel, user-space services, native ABI, packages and Mora desktop shell.",
+  "authority": "DAK owns OS, kernel, driver, service and privileged-host implementation; Reaper owns portable policy, target contracts and declared user-space orchestration.",
+  "exports": [
+    "dak.target-profile.v1",
+    "dak.service-contract.v1"
+  ],
+  "imports": [
+    "reaper.project-context.v1",
+    "reaper.build-intent.v1",
+    "pytyliki.hardware-profile.v1",
+    "oplage.device-evidence.v1"
+  ],
+  "routes": [
+    "hub-context-dak",
+    "hub-export-dak-service-contract",
+    "hub-export-dak-target-profile",
+    "hub-special-dak-build-intent",
+    "peer-dak-oplague-service-contract",
+    "peer-dak-pytyliki-target-profile",
+    "peer-oplague-dak-device-evidence",
+    "peer-pytyliki-dak-hardware-profile"
+  ],
+  "guardrails": [
+    "Reaper cannot grant itself kernel or device privileges.",
+    "DAK entry DABI64 and Reaper module C ABI remain distinct until an explicit adapter validates layout and calling convention.",
+    "Kernel and driver implementation stays in DAK."
+  ],
+  "verification": {
+    "files": [
+      "README.md"
+    ],
+    "validator": "scripts/validate_portfolio_fabric.py",
+    "mode": "contract-only"
+  }
+}
