@@ -26,7 +26,7 @@ DAK — проєкт розробки операційної системи з �
 
 BIOS / UEFI → Limine → перевірене передавання керування → ядро DAK → DABI64 → користувацькі служби → Mora та програми
 
-<img src="assets/readme/dak-architecture-loop.gif" alt="Анімація архітектури ядра та служб DAK" width="100%" />
+<img src="assets/readme/dak-overview.svg" alt="Анімація архітектури ядра та служб DAK" width="100%" />
 
 ## Збирання та перевірка
 
