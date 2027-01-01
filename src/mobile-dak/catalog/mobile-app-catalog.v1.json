@@ -23,7 +23,7 @@
     "repositoryPortfolio": "repositoryPortfolio",
     "rule": "Each repository owns its domain implementation; DAK ANTHEM owns mobile presentation, capability grants, lifecycle admission and release qualification.",
     "applicationSuiteCatalog": "src/mora/application-suites.v1.json",
-    "launcherPolicy": "20 suite-level launchers; all app/provider/service/project entries are nested modules via stable routes",
+    "launcherPolicy": "20 suite launchers; legacy IDs resolve through the Reaper-generated route table",
     "applicationSuitePolicy": "Ivan-VHS/Reaper/applications/suite_consolidation/suites.v1.json",
     "applicationSuiteProjection": "src/mora/application-suites.v1.json"
   },
@@ -6843,7 +6843,7 @@
     {
       "legacy_id": "system-tools",
       "suite_id": "dak-system",
-      "module_id": "system-tools",
+      "module_id": "dak.system-tools",
       "kind": "mora-legacy-application",
       "source": "src/mora/apps.json#built_in_apps",
       "preserve_storage_key": "system-tools",
