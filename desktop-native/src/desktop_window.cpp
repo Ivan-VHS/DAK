@@ -25,11 +25,13 @@
 #include <QGridLayout>
 #include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QInputDevice>
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QResizeEvent>
 #include <QScreen>
@@ -1348,7 +1350,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
     if (guiProcess) {
         status_->setText(QStringLiteral("%1 запущено в отдельном окне.").arg(application.name));
         connect(process, &QProcess::finished, this, [this, name = application.name](int, QProcess::ExitStatus) {
-            status_->setText(QStringLiteral("%1 закрыто.").arg(name));
+            if (status_ != nullptr) status_->setText(QStringLiteral("%1 закрыто.").arg(name));
         });
         connect(process, &QProcess::errorOccurred, this,
             [this, process, name = application.name](QProcess::ProcessError) {
@@ -1388,6 +1390,13 @@ void DesktopWindow::showProcessOutput(const ApplicationInfo &application, QProce
     });
     connect(close, &QPushButton::clicked, dialog, &QDialog::close);
     dialog->show();
+}
+
+QString DesktopWindow::statusText(const ApplicationInfo &application) const
+{
+    if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенная панель");
+    if (application.launchable) return QStringLiteral("READY · отдельный процесс");
+    return QStringLiteral("NOT PORTED · спецификация / прототип");
 }
 
 void DesktopWindow::showApplicationInfo(const ApplicationInfo &application)
