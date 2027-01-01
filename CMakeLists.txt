@@ -396,6 +396,22 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # DAK-owned deterministic game engine core (host/user-space library; no device privileges).
+add_library(dak_retro_runtime STATIC
+    native/retro/runtime.c
+    include/dak/retro/runtime.h
+)
+target_include_directories(dak_retro_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_retro_runtime PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_retro_runtime PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_retro_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_library(dak_game_engine STATIC
     src/game_engine.c
     include/dak/game/engine.h
@@ -525,6 +541,38 @@ if(BUILD_TESTING)
         target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
+
+    add_executable(dak_kavun_photo_search_tests tests/test_kavun_photo_search.c)
+    target_link_libraries(dak_kavun_photo_search_tests PRIVATE dak_kavun_photo_search)
+    set_target_properties(dak_kavun_photo_search_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kavun_photo_search_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kavun_photo_search_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kavun_photo_search_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kavun_photo_search_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kavun-photo-search-contracts COMMAND dak_kavun_photo_search_tests)
+
+    add_executable(dak_retro_runtime_tests tests/test_retro_runtime.c)
+    target_link_libraries(dak_retro_runtime_tests PRIVATE dak_retro_runtime)
+    set_target_properties(dak_retro_runtime_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_retro_runtime_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_retro_runtime_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-retro-runtime-contracts COMMAND dak_retro_runtime_tests)
 
     add_executable(dak_game_engine_tests tests/test_game_engine.c)
     target_link_libraries(dak_game_engine_tests PRIVATE dak_game_engine)

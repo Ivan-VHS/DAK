@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.6.0",
+  "schema_version": "1.5.0",
   "shell": {
     "id": "ivan-vhs.DAK.mora",
     "name": "Mora",
@@ -78,15 +78,14 @@
       "name": "Illidia",
       "category": "games",
       "panel": "mora/app.js#illidia",
-      "execution_surface": "mora-panel"
-    },
-    {
-      "id": "potreby",
-      "name": "Potreby",
-      "category": "games",
-      "panel": "ecosystem/mora/app.js#potreby",
-      "execution_surface": "ecosystem-panel",
-      "native_process_launch": "not-implemented"
+      "execution_surface": "mora-panel",
+      "native_process_launch": "not-implemented",
+      "retro_runtime": {
+        "contract": "docs/DAK_RETRO_RUNTIME_V1.md",
+        "core_manifest_schema": "schemas/retro/dak.retro-core.v1.schema.json",
+        "native_abi": "dak_retro_runtime",
+        "maturity": "native_contract_v1_core_execution_pending"
+      }
     },
     {
       "id": "unify",
@@ -398,14 +397,9 @@
       "scope": "authenticated read-only observations and evidence listing; explicit local CORS origins; no remote ingress or device actuation"
     },
     {
-      "id": "settings-center",
-      "maturity": "partial_native_local_profile",
-      "scope": "13-domain Qt settings dialog, QSettings persistence, local import/export and snapshots; C11 scope resolution; no privileged host/kernel/driver/hardware writes"
-    },
-    {
-      "id": "semantic-runtime",
-      "maturity": "source-integrated-host-test-target",
-      "scope": "487 individually callable Reaper semantic functions; 35 active typed programmer operation IDs across runtime/compiler/memory/scheduler/events/security/storage/testing; deterministic plans only"
+      "id": "retro-runtime",
+      "maturity": "native_contract_v1",
+      "scope": "C17 core descriptor validation, session lifecycle, input/frame/audio bounds; no emulator cores or Mora launch bridge yet"
     }
   ],
   "ecosystem_workbenches": [
