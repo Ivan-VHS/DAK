@@ -9,7 +9,8 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
-#include "resource_governor.h"
+#include "device_registry.h"
+#include "boot_trace.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -55,18 +56,8 @@ static volatile struct limine_module_request module_request = {
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
-static dak_cycle_sentinel cycle_sentinel;
-static uint64_t cycle_sentinel_logical_tick;
-static duck_boot_trace boot_trace;
 static duck_device_registry device_registry;
-static DakDesktopCore desktop_core;
-static DakDesktopRegistry desktop_services;
-static DuckNativeServiceContext native_services_context;
-static DuckNativeProcessSnapshot native_process_snapshot[DUCK_NATIVE_PROCESS_SNAPSHOT_CAPACITY];
-static duck_service_registry kernel_service_registry;
-static duck_native_pci_runtime pci_runtime;
-static duck_native_firmware_runtime firmware_runtime;
-static duck_native_hw_resource_runtime hardware_resources;
+static duck_boot_trace boot_trace;
 
 static void record_boot(
     const char *stage,
@@ -76,12 +67,12 @@ static void record_boot(
     const char *detail
 )
 {
-    const duck_boot_code status = duck_boot_trace_record(
+    const duck_boot_code code = duck_boot_trace_record(
         &boot_trace, stage, state, level, timestamp, detail
     );
-    if (status != DUCK_BOOT_OK) {
-        serial_write("[boot-trace] event rejected: ");
-        serial_write(duck_boot_code_name(status));
+    if (code != DUCK_BOOT_OK) {
+        serial_write("[boot-trace] rejected event: ");
+        serial_write(duck_boot_code_name(code));
         serial_write("\n");
     }
 }
@@ -249,41 +240,30 @@ static void initialize_resource_governor(uint64_t usable_memory_bytes)
 _Noreturn void kmain(void)
 {
     uint64_t trace_time = 1u;
-    uint64_t usable_memory_bytes;
     serial_init();
-    report_cpu_identity();
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
-    duck_service_registry_init(&kernel_service_registry);
-    native_services_context.boot_trace = &boot_trace;
-    native_services_context.devices = &device_registry;
-    native_services_context.cpu_online_count = 1u;
-    native_services_context.cpu_topology_complete = 0u;
-    native_services_context.uptime_ticks_valid = 0u;
-    if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
-        serial_write("[desktop] native feature registry initialization failed\n");
-        halt_forever();
-    }
-    if (!duck_native_service_catalog_valid()) {
-        serial_write("[native-services] 563-entry kernel service catalog is invalid\n");
-        halt_forever();
-    }
-    serial_write("[native-services] stable kernel service IDs: ");
-    serial_write_dec(duck_native_service_count());
-    serial_write("; built-in query handlers: ");
-    serial_write_dec(duck_native_service_implemented_count());
-    serial_write("\n");
     record_boot("kernel", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "early kernel entry reached");
 
     duckos_kernel_security_init();
-    serial_write("\nDAK x86-64 kernel bring-up\n");
-    serial_write("[security] native BAV event/risk core initialized; sensor hooks pending\n");
+    record_boot("security", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "security subsystem initialization started");
+    record_boot("security", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "security subsystem initialized");
+
+    serial_write("\nDuck kernel bring-up\n");
+    serial_write("[security] native BAV event/risk core initialized\n");
     serial_write("----------------------\n");
 
+    record_boot("limine", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "checking Limine base protocol revision");
     if (!LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision)) {
         serial_write("[boot] unsupported Limine base revision\n");
-        cycle_sentinel_record(1u, DAK_CYCLE_EVENT_INTEGRITY_FAILURE, 1000u);
+        record_boot("limine", DUCK_BOOT_FAILED, DUCK_BOOT_FATAL, trace_time++,
+                    "unsupported base revision");
+        record_boot("kernel", DUCK_BOOT_FAILED, DUCK_BOOT_FATAL, trace_time++,
+                    "boot halted before platform initialization");
         halt_forever();
     }
     serial_write("[boot] Limine protocol revision accepted\n");
@@ -311,43 +291,16 @@ _Noreturn void kmain(void)
                     "bootloader did not supply an HHDM response");
     }
 
-    const uint64_t usable_memory_bytes = report_memory_map();
-    initialize_resource_governor(usable_memory_bytes);
-
-    record_boot("acpi-firmware", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
-                "checking Limine RSDP and parsing ACPI tables read-only");
-    void *rsdp_address = rsdp_request.response != NULL
-        ? rsdp_request.response->address : NULL;
-    if (duck_native_firmware_discover(
-            rsdp_address, memmap_request.response,
-            hhdm_request.response->offset, &firmware_runtime)) {
-        native_services_context.acpi_rsdp_valid = firmware_runtime.rsdp_valid;
-        native_services_context.acpi_madt_valid = firmware_runtime.madt_valid;
-        native_services_context.acpi_mcfg_valid = firmware_runtime.mcfg_valid;
-        native_services_context.acpi_local_apic_address =
-            firmware_runtime.madt.local_apic_address;
-        native_services_context.acpi_mcfg_allocation_count =
-            firmware_runtime.mcfg_count;
-        native_services_context.acpi_processor_count =
-            firmware_runtime.madt.processor_count;
-        native_services_context.acpi_ioapic_count =
-            firmware_runtime.madt.ioapic_count;
-        native_services_context.acpi_interrupt_override_count =
-            firmware_runtime.madt.override_count;
-        serial_write("[acpi] RSDP ok; MADT=");
-        serial_write(firmware_runtime.madt_valid ? "ok" : "unavailable");
-        serial_write(", MCFG allocations=");
-        serial_write_dec(firmware_runtime.mcfg_count);
-        serial_write(", processors=");
-        serial_write_dec(firmware_runtime.madt.processor_count);
-        serial_write(", IOAPICs=");
-        serial_write_dec(firmware_runtime.madt.ioapic_count);
-        serial_write("\n");
-        record_boot("acpi-firmware", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
-                    trace_time++, "validated RSDP and parsed ACPI inventory");
+    record_boot("memory-map", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "reading physical memory map");
+    report_memory_map();
+    if (memmap_request.response != NULL &&
+        memmap_request.response->entries != NULL) {
+        record_boot("memory-map", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                    "memory map inspected");
     } else {
-        record_boot("acpi-firmware", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
-                    trace_time++, "no safely mapped ACPI RSDP supplied");
+        record_boot("memory-map", DUCK_BOOT_FAILED, DUCK_BOOT_ERROR, trace_time++,
+                    "memory map unavailable");
     }
 
     record_boot("initramfs", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
@@ -361,21 +314,18 @@ _Noreturn void kmain(void)
         if (modules->module_count > 0U && modules->modules != NULL &&
             modules->modules[0] != NULL) {
             const struct limine_file *archive = modules->modules[0];
-            uint64_t entry_count = 0U;
+            uint64_t entry_count = 0u;
             if (archive->address != NULL &&
                 initramfs_validate(archive->address, archive->size, &entry_count)) {
                 serial_write("[initramfs] newc archive validated; entries: ");
                 serial_write_dec(entry_count);
                 serial_write("\n");
-                native_services_context.initramfs_validated = 1u;
-                native_services_context.initramfs_entries = entry_count;
-                native_services_context.initramfs_archive = archive->address;
-                native_services_context.initramfs_archive_size = archive->size;
                 record_boot("initramfs", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
                             trace_time++, "newc archive validated");
             } else {
                 serial_write("[initramfs] first module is not a valid newc archive\n");
-                cycle_sentinel_record(1u, DAK_CYCLE_EVENT_INTEGRITY_FAILURE, 1000u);
+                record_boot("initramfs", DUCK_BOOT_FAILED, DUCK_BOOT_ERROR,
+                            trace_time++, "first boot module failed archive validation");
             }
         } else {
             serial_write("[initramfs] module list is empty\n");
@@ -388,7 +338,26 @@ _Noreturn void kmain(void)
                     trace_time++, "no initramfs module supplied");
     }
 
-    draw_boot_screen();
+    record_boot("framebuffer", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "initializing early display");
+    if (framebuffer_request.response != NULL &&
+        framebuffer_request.response->framebuffer_count > 0u) {
+        draw_boot_screen();
+        record_boot("framebuffer", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
+                    trace_time++, "framebuffer painting routine completed");
+    } else {
+        draw_boot_screen();
+        record_boot("framebuffer", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
+                    trace_time++, "no framebuffer supplied");
+    }
+
+    record_boot("device-registry", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
+                "fixed-capacity device registry initialized");
+    record_boot("device-registry", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "device registry ready for platform enumeration");
+
+    record_boot("early-kernel", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
+                "early kernel stage complete");
     serial_write("[boot] early kernel stage complete; scheduler and userspace are not implemented yet\n");
     halt_forever();
 }
