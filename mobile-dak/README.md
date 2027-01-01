@@ -8,9 +8,9 @@ DAK ANTHEM is DAK's touch-first mobile application shell with two delivery surfa
 
 Serve the repository root with a static HTTP server:
 
-```sh
+\`\`\`sh
 python -m http.server 8000
-```
+\`\`\`
 
 Open `http://<your-host>:8000/mobile-dak/`; HTTPS or localhost is required for service-worker installation. Use the browser's **Add to Home Screen** action to install it.
 
