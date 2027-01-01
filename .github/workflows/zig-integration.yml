@@ -1,22 +1,22 @@
-name: Zig integration
+name: Zig src/integration
 
 on:
   pull_request:
     paths:
-      - "zig/**"
+      - "src/zig/**"
       - ".github/workflows/zig-integration.yml"
   push:
     branches: [main]
     paths:
-      - "zig/**"
+      - "src/zig/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  zig:
-    name: Zig 0.17.1 / format, tests, archive
+  src/zig:
+    name: Zig 0.17.1 / format, tests, config/archive
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,15 +24,15 @@ jobs:
         with:
           version: 0.17.1
       - name: Format
-        working-directory: zig
-        run: zig fmt --check build.zig src/root.zig
+        working-directory: src/zig
+        run: src/zig fmt --check build.zig src/root.zig
       - name: Unit tests
-        working-directory: zig
-        run: zig build test --summary all
+        working-directory: src/zig
+        run: src/zig build test --summary all
       - name: Build static library
-        working-directory: zig
-        run: zig build --summary all
-      - name: Configure Duck host-side kernel checks with Zig enabled
+        working-directory: src/zig
+        run: src/zig build --summary all
+      - name: Configure Duck host-side src/kernel checks with Zig enabled
         run: cmake -S . -B build-zig -DDAK_ENABLE_ZIG_NATIVE_ABI=ON
       - name: Build page-table adapter and C ABI test
         run: cmake --build build-zig --target dak_kernel_address_space dak-zig-abi-tests --parallel 2

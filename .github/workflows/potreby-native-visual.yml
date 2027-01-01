@@ -1,14 +1,14 @@
-name: Potreby native arcade presentation
+name: Potreby src/native arcade presentation
 
 on:
   pull_request:
     paths:
-      - "projects/potreby/unpacked-source-v0.5.0/**"
+      - "src/projects/potreby/unpacked-source-v0.5.0/**"
       - ".github/workflows/potreby-native-visual.yml"
   push:
     branches: [main]
     paths:
-      - "projects/potreby/unpacked-source-v0.5.0/**"
+      - "src/projects/potreby/unpacked-source-v0.5.0/**"
       - ".github/workflows/potreby-native-visual.yml"
 
 permissions:
@@ -22,23 +22,23 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install native dependencies
+      - name: Install src/native dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake g++ libx11-dev libpng-dev
 
-      - name: Configure Potreby native runtime
+      - name: Configure Potreby src/native src/runtime_alt2
         run: >
-          cmake -S projects/potreby/unpacked-source-v0.5.0
+          cmake -S src/projects/potreby/unpacked-source-v0.5.0
           -B build/potreby-native
           -DCMAKE_BUILD_TYPE=Release
           -DBUILD_TESTING=ON
 
-      - name: Build native game
+      - name: Build src/native game
         run: cmake --build build/potreby-native --parallel 2
 
       - name: Run CLI and deterministic combat regression tests
         run: ctest --test-dir build/potreby-native --output-on-failure
 
       - name: Run standalone gameplay self-test
-        run: projects/potreby/unpacked-source-v0.5.0/release/bin/potreby --self-test
+        run: src/projects/potreby/unpacked-source-v0.5.0/release/bin/potreby --self-test

@@ -41,7 +41,7 @@ jobs:
               echo "Permanent branch is protected: ${HEAD_BRANCH}"
               exit 0
               ;;
-            backup/*|archive/*|release/*|maintenance/*|support/*|hotfix/*)
+            backup/*|config/archive/*|release/*|maintenance/*|support/*|hotfix/*)
               echo "Historical or operational branch is protected: ${HEAD_BRANCH}"
               exit 0
               ;;

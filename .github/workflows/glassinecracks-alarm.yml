@@ -4,21 +4,21 @@ on:
   push:
     branches: [main, "feat/**"]
     paths:
-      - "apps/glassinecracks/**"
-      - "mora/apps.json"
-      - "mora_host.rpr"
-      - "applications/runtime.rpr"
-      - "applications/domain_contracts.rpr"
-      - "catalogs/duck-applications.v1.json"
+      - "src/apps/glassinecracks/**"
+      - "src/mora/apps.json"
+      - "scripts/mora_host.rpr"
+      - "src/applications/runtime.rpr"
+      - "src/applications/domain_contracts.rpr"
+      - "config/catalogs/duck-applications.v1.json"
       - ".github/workflows/glassinecracks-alarm.yml"
   pull_request:
     paths:
-      - "apps/glassinecracks/**"
-      - "mora/apps.json"
-      - "mora_host.rpr"
-      - "applications/runtime.rpr"
-      - "applications/domain_contracts.rpr"
-      - "catalogs/duck-applications.v1.json"
+      - "src/apps/glassinecracks/**"
+      - "src/mora/apps.json"
+      - "scripts/mora_host.rpr"
+      - "src/applications/runtime.rpr"
+      - "src/applications/domain_contracts.rpr"
+      - "config/catalogs/duck-applications.v1.json"
       - ".github/workflows/glassinecracks-alarm.yml"
   workflow_dispatch:
 
@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
+        src/include:
           - os: ubuntu-24.04
             qt_host: linux
             qt_arch: linux_gcc_64
@@ -45,7 +45,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
-      - name: Check out DAK
+      - name: Check out src/DAK
         uses: actions/checkout@v7
 
       - name: Install Linux audio and graphics dependencies
@@ -58,23 +58,23 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
-          host: ${{ matrix.qt_host }}
-          target: desktop
+          src/host: ${{ matrix.qt_host }}
+          target: src/desktop
           arch: ${{ matrix.qt_arch }}
-          modules: qtmultimedia
+          src/modules: qtmultimedia
           cache: true
 
       - name: Configure Linux build
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          cmake -S apps/glassinecracks -B build/glassinecracks -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
+          cmake -S src/apps/glassinecracks -B build/glassinecracks -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
 
       - name: Configure Windows build
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          cmake -S apps/glassinecracks -B build/glassinecracks -A x64 -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
+          cmake -S src/apps/glassinecracks -B build/glassinecracks -A x64 -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
 
       - name: Build Glassinecracks
         run: cmake --build build/glassinecracks --config Release --parallel 2

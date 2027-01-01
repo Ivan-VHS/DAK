@@ -1,45 +1,45 @@
-name: Native system adapters
+name: Native src/system_alt2 adapters
 on:
   push:
     branches: [main]
     paths:
-      - "native/system_adapters/**"
-      - "native/reaper/include/dak/reaper/system.h"
-      - "native/reaper/src/system.c"
-      - "DAK/system/programs_563.rpr"
-      - "DAK/system/composition_root.rpr"
-      - "catalogs/system-programs-563.v2.json"
-      - "schemas/system-programs-563.v2.schema.json"
-      - "tools/validate_system_programs_563.rpr"
-      - "CMakeLists.txt"
+      - "src/native/system_adapters/**"
+      - "src/native/reaper/include/dak/reaper/system.h"
+      - "src/native/reaper/src/system.c"
+      - "src/DAK/system/programs_563.rpr"
+      - "src/DAK/system/composition_root.rpr"
+      - "config/catalogs/system-programs-563.v2.json"
+      - "config/schemas/system-programs-563.v2.schema.json"
+      - "scripts/tools/validate_system_programs_563.rpr"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/native-system-adapters.yml"
   pull_request:
     paths:
-      - "native/system_adapters/**"
-      - "native/reaper/include/dak/reaper/system.h"
-      - "native/reaper/src/system.c"
-      - "DAK/system/programs_563.rpr"
-      - "DAK/system/composition_root.rpr"
-      - "catalogs/system-programs-563.v2.json"
-      - "schemas/system-programs-563.v2.schema.json"
-      - "tools/validate_system_programs_563.rpr"
-      - "CMakeLists.txt"
+      - "src/native/system_adapters/**"
+      - "src/native/reaper/include/dak/reaper/system.h"
+      - "src/native/reaper/src/system.c"
+      - "src/DAK/system/programs_563.rpr"
+      - "src/DAK/system/composition_root.rpr"
+      - "config/catalogs/system-programs-563.v2.json"
+      - "config/schemas/system-programs-563.v2.schema.json"
+      - "scripts/tools/validate_system_programs_563.rpr"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/native-system-adapters.yml"
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   posix-hosted:
-    name: Build and test POSIX native adapters
+    name: Build and test POSIX src/native adapters
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
       - name: Configure adapter
-        run: cmake -S native/system_adapters -B build/native-system-adapters -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S src/native/system_adapters -B build/native-system-adapters -DCMAKE_BUILD_TYPE=Release
       - name: Build adapter and tests
         run: cmake --build build/native-system-adapters --parallel 2
-      - name: Run native adapter tests
+      - name: Run src/native adapter tests
         run: ctest --test-dir build/native-system-adapters --output-on-failure
       - name: Validate Reaper catalogue and adapter allowlist
-        run: reaper-c tools/validate_system_programs_563.rpr
+        run: reaper-c scripts/tools/validate_system_programs_563.rpr

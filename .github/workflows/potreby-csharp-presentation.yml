@@ -1,14 +1,14 @@
-name: Potreby C# presentation runtime
+name: Potreby src/C# presentation src/runtime_alt2
 
 on:
   push:
     branches: [main, "feat/**"]
     paths:
-      - "projects/potreby/csharp/**"
+      - "src/projects/potreby/csharp/**"
       - ".github/workflows/potreby-csharp-presentation.yml"
   pull_request:
     paths:
-      - "projects/potreby/csharp/**"
+      - "src/projects/potreby/csharp/**"
       - ".github/workflows/potreby-csharp-presentation.yml"
   workflow_dispatch:
 
@@ -27,15 +27,15 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - name: Verify and unpack managed source archive
+      - name: Verify and unpack managed source config/archive
         shell: bash
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/potreby-csharp-presentation-v1.tar.gz"
-          base64 --decode projects/potreby/csharp/potreby-csharp-presentation-v1.tar.gz.b64 > "$archive"
-          printf '%s  %s\n' 'f0dfd7a366b33d1ab5f9ae3ffef223b63a57d31f219f61e76c6978e9ae7aed2b' "$archive" | sha256sum --check
-          tar -xzf "$archive" -C projects/potreby/csharp
-      - name: Build managed presentation runtime
-        run: dotnet build projects/potreby/csharp/Potreby.Presentation.csproj --configuration Release
+          base64 --decode src/projects/potreby/csharp/potreby-csharp-presentation-v1.tar.gz.b64 > "$config/archive"
+          printf '%s  %s\n' 'f0dfd7a366b33d1ab5f9ae3ffef223b63a57d31f219f61e76c6978e9ae7aed2b' "$config/archive" | sha256sum --check
+          tar -xzf "$config/archive" -C src/projects/potreby/csharp
+      - name: Build managed presentation src/runtime_alt2
+        run: dotnet build src/projects/potreby/csharp/Potreby.Presentation.csproj --configuration Release
       - name: Run contract smoke tests
-        run: dotnet run --project projects/potreby/csharp/tests/Potreby.Presentation.Tests.csproj --configuration Release
+        run: dotnet run --project src/projects/potreby/csharp/tests/Potreby.Presentation.Tests.csproj --configuration Release

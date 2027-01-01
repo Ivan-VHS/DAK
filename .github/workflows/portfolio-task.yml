@@ -20,8 +20,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           git diff --name-only "$BASE_SHA" "$HEAD_SHA" > changed-files.txt
-          if ! grep -Fxq '.portfolio/task.json' changed-files.txt; then
-            echo "PORTFOLIO GATE FAILED: every task pull request must update .portfolio/task.json."
+          if ! grep -Fxq 'config/.portfolio/task.json' changed-files.txt; then
+            echo "PORTFOLIO GATE FAILED: every task pull request must update config/.portfolio/task.json."
             exit 1
           fi
       - name: Validate task record and deliverable paths
@@ -30,14 +30,14 @@ jobs:
           import json, os, sys
           from pathlib import Path
 
-          path = Path(".portfolio/task.json")
+          path = Path("config/.portfolio/task.json")
           if not path.is_file():
-              sys.exit("PORTFOLIO GATE FAILED: .portfolio/task.json is required.")
+              sys.exit("PORTFOLIO GATE FAILED: config/.portfolio/task.json is required.")
           try:
               record = json.loads(path.read_text(encoding="utf-8"))
           except (OSError, json.JSONDecodeError) as exc:
               sys.exit(f"PORTFOLIO GATE FAILED: invalid task record: {exc}")
-          required = ("schema_version", "task_id", "repository", "contribution", "deliverables", "evidence", "status")
+          required = ("schema_version", "task_id", "repository", "contribution", "deliverables", "tests/evidence", "status")
           missing = [key for key in required if key not in record]
           if missing:
               sys.exit("PORTFOLIO GATE FAILED: missing fields: " + ", ".join(missing))
@@ -53,10 +53,10 @@ jobs:
               sys.exit("PORTFOLIO GATE FAILED: status must be implemented or verified.")
           if not isinstance(record["deliverables"], list) or not record["deliverables"]:
               sys.exit("PORTFOLIO GATE FAILED: at least one deliverable path is required.")
-          if not isinstance(record["evidence"], str) or len(record["evidence"].strip()) < 24:
+          if not isinstance(record["tests/evidence"], str) or len(record["tests/evidence"].strip()) < 24:
               sys.exit("PORTFOLIO GATE FAILED: provide verifiable evidence.")
           forbidden = ("n/a", "not applicable", "неприменимо", "не применимо", "skip", "skipped", "no change", "reviewed only")
-          values = [contribution, record["evidence"]] + [str(item) for item in record["deliverables"]]
+          values = [contribution, record["tests/evidence"]] + [str(item) for item in record["deliverables"]]
           if any(token in value.casefold() for value in values for token in forbidden):
               sys.exit("PORTFOLIO GATE FAILED: omission markers are forbidden.")
           for item in record["deliverables"]:

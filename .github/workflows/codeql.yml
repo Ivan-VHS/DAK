@@ -2,7 +2,7 @@ name: CodeQL
 
 on:
   push:
-    branches: [main, "security/**"]
+    branches: [main, "config/security/**"]
   pull_request:
     branches: [main]
   schedule:
@@ -39,11 +39,11 @@ jobs:
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           persist-credentials: false
-          languages: c-cpp, javascript-typescript, python
+          languages: c-cpp, javascript-typescript, src/python
           build-mode: manual
           queries: security-and-quality
 
-      - name: Build declared native C targets
+      - name: Build declared src/native C targets
         uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
       - name: Analyze and upload results

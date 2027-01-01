@@ -1,22 +1,22 @@
-name: Reaper native Host API
+name: Reaper src/native Host API
 
 on:
   push:
     branches: ["**"]
     paths:
-      - "projects/reaper/CMakeLists.txt"
-      - "projects/reaper/include/reaper/host.h"
-      - "projects/reaper/src/host.c"
-      - "projects/reaper/src/main.c"
-      - "projects/reaper/tests/test_host.c"
+      - "src/projects/reaper/CMakeLists.txt"
+      - "src/projects/reaper/include/reaper/host.h"
+      - "src/projects/reaper/src/host.c"
+      - "src/projects/reaper/src/main.c"
+      - "src/projects/reaper/tests/test_host.c"
       - ".github/workflows/reaper-native-host.yml"
   pull_request:
     paths:
-      - "projects/reaper/CMakeLists.txt"
-      - "projects/reaper/include/reaper/host.h"
-      - "projects/reaper/src/host.c"
-      - "projects/reaper/src/main.c"
-      - "projects/reaper/tests/test_host.c"
+      - "src/projects/reaper/CMakeLists.txt"
+      - "src/projects/reaper/include/reaper/host.h"
+      - "src/projects/reaper/src/host.c"
+      - "src/projects/reaper/src/main.c"
+      - "src/projects/reaper/tests/test_host.c"
       - ".github/workflows/reaper-native-host.yml"
   workflow_dispatch:
 
@@ -35,13 +35,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Configure native C17 build
-        run: cmake -S projects/reaper -B build/reaper -DREAPER_BUILD_TESTS=ON
-      - name: Build native runtime and Host API tests
+      - name: Configure src/native C17 build
+        run: cmake -S src/projects/reaper -B build/reaper -DREAPER_BUILD_TESTS=ON
+      - name: Build src/native src/runtime_alt2 and Host API tests
         run: cmake --build build/reaper --config Release --target reaper-c reaper-host-tests
-      - name: Run native Host API conformance test
+      - name: Run src/native Host API conformance test
         run: ctest --test-dir build/reaper -C Release --output-on-failure -R "^native-host-api-v1$"
-      - name: Verify native Host API CLI
+      - name: Verify src/native Host API CLI
         shell: bash
         run: |
           set -euo pipefail
@@ -50,7 +50,7 @@ jobs:
             binary="build/reaper/Release/reaper-c.exe"
           fi
           "$binary" --host-api-version
-          "$binary" --path-info projects/reaper/CMakeLists.txt
-          "$binary" --sha256 projects/reaper/CMakeLists.txt
+          "$binary" --path-info src/projects/reaper/CMakeLists.txt
+          "$binary" --sha256 src/projects/reaper/CMakeLists.txt
           "$binary" --find-program cmake
           "$binary" --inspect-executable "$binary"

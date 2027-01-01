@@ -1,4 +1,4 @@
-name: DAK Reaper OS heritage
+name: src/DAK Reaper OS heritage
 
 on:
   push:
@@ -13,14 +13,14 @@ jobs:
   native-heritage:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out DAK and pinned ecosystem dependencies
+      - name: Check out src/DAK and pinned src/ecosystem dependencies
         uses: actions/checkout@v7
         with:
           submodules: recursive
           persist-credentials: false
-      - name: Configure DAK native heritage targets
+      - name: Configure src/DAK src/native heritage targets
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
-      - name: Build migrated DAK ABI and system-runtime targets
+      - name: Build migrated src/DAK ABI and system-runtime targets
         run: >
           cmake --build build --parallel
           --target dak_reaper_system_abi dak_system_runtime dak_reaper_affect
@@ -28,7 +28,7 @@ jobs:
           dak_reaper_dabi64_desktop_tests dak_reaper_dabi64_process_tests
           dak_system_runtime_tests dak_reaper_dabi64_program_tests
           dak_reaper_codegen_tests dak_processor_control_tests dak_rcc_core dak_rcc_native_tests dak_rcc_module_worker dak_limine_map_contract_tests
-      - name: Run migrated contract and runtime tests
+      - name: Run migrated contract and src/runtime_alt2 tests
         run: >
           ctest --test-dir build --output-on-failure
           -R "dak-limine-map-contract|dak-reaper-dabi64|dak-system-runtime|dak-processor-control|dak-rcc-"
@@ -36,90 +36,90 @@ jobs:
   reaper-language-source:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out DAK and pinned Reaper toolchain
+      - name: Check out src/DAK and pinned Reaper toolchain
         uses: actions/checkout@v7
         with:
           submodules: recursive
           persist-credentials: false
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Validate every imported DAK Reaper source module
+      - name: Validate every imported src/DAK Reaper source module
         shell: bash
         run: |
           set -euo pipefail
-          test -f ecosystem/Reaper/reaper/__main__.rpr
+          test -f src/ecosystem/Reaper/reaper/__main__.rpr
           count=0
           while IFS= read -r -d '' source; do
-            PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$source"
+            PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check "$source"
             count=$((count + 1))
-          done < <(find kernel/reaper-heritage kernel/processor policy/reaper-heritage policy/specs/os examples/reaper-heritage -type f -name '*.rpr' -print0)
+          done < <(find src/kernel/reaper-heritage src/kernel/processor config/policy/reaper-heritage config/policy/specs/os config/examples/reaper-heritage -type f -name '*.rpr' -print0)
           test "$count" -gt 0
           echo "Validated $count DAK-owned .rpr files"
-          python -m pip install --disable-pip-version-check jsonschema
-          python -m jsonschema -i contracts/targets/dak-kernel.v1.json contracts/targets/dak-system-target.v1.schema.json
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check examples/processor-control.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check examples/processor-reliability.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper examples/processor-control.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper examples/processor-reliability.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/specs/kernel/elf64_exec.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/specs/kernel/user_exec.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/specs/kernel/extended_core.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check policy/tests/extended_kernel_core_tests.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper policy/tests/extended_kernel_core_tests.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm policy/tests/extended_kernel_core_tests.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$GITHUB_WORKSPACE/kernel/system_manager.rpr"
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$GITHUB_WORKSPACE/examples/system-manager.rpr"
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper "$GITHUB_WORKSPACE/examples/system-manager.rpr"
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/examples/system-manager.rpr"
+          src/python -m pip install --disable-pip-version-check jsonschema
+          src/python -m jsonschema -i config/contracts/targets/dak-kernel.v1.json config/contracts/targets/dak-system-target.v1.schema.json
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check config/examples/processor-control.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check config/examples/processor-reliability.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper config/examples/processor-control.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper config/examples/processor-reliability.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check config/policy/specs/kernel/elf64_exec.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check config/policy/specs/kernel/user_exec.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check config/policy/specs/kernel/extended_core.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check config/policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper config/policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --engine vm config/policy/tests/extended_kernel_core_tests.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check "$GITHUB_WORKSPACE/kernel/system_manager.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check "$GITHUB_WORKSPACE/examples/system-manager.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper "$GITHUB_WORKSPACE/examples/system-manager.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --engine vm "$GITHUB_WORKSPACE/examples/system-manager.rpr"
 
-      - name: Check and execute the three Duck system programs in both Reaper engines
+      - name: Check and execute the three Duck src/system_alt2 programs in both Reaper engines
         shell: bash
         run: |
           set -euo pipefail
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check system/programs/reaper/system_programs_3.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check tests/reaper/system_programs_3.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper tests/reaper/system_programs_3.rpr | tee duck-system-programs-3.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check src/system_alt2/programs/reaper/system_programs_3.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check tests/reaper/system_programs_3.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper tests/reaper/system_programs_3.rpr | tee duck-system-programs-3.txt
           grep -qx "DUCK_SYSTEM_PROGRAMS_3:PASS" duck-system-programs-3.txt
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm tests/reaper/system_programs_3.rpr | tee duck-system-programs-3-vm.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --engine vm tests/reaper/system_programs_3.rpr | tee duck-system-programs-3-vm.txt
           grep -qx "DUCK_SYSTEM_PROGRAMS_3:PASS" duck-system-programs-3-vm.txt
 
-      - name: Check and execute Duck platform foundations contracts in both Reaper engines
+      - name: Check and execute Duck src/platform foundations config/contracts in both Reaper engines
         shell: bash
         run: |
           set -euo pipefail
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check kernel/reaper-heritage/duck_platform_registry.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check kernel/reaper-heritage/duck_platform_snapshots.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check tests/reaper/duck_platform_foundations.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check examples/reaper-heritage/duck_platform_audit.rpr
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper tests/reaper/duck_platform_foundations.rpr | tee duck-platform-foundations.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check src/kernel/reaper-heritage/duck_platform_registry.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check src/kernel/reaper-heritage/duck_platform_snapshots.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check tests/reaper/duck_platform_foundations.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check config/examples/reaper-heritage/duck_platform_audit.rpr
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper tests/reaper/duck_platform_foundations.rpr | tee duck-platform-foundations.txt
           grep -qx "DUCK_PLATFORM_FOUNDATIONS:PASS" duck-platform-foundations.txt
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm tests/reaper/duck_platform_foundations.rpr | tee duck-platform-foundations-vm.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --engine vm tests/reaper/duck_platform_foundations.rpr | tee duck-platform-foundations-vm.txt
           grep -qx "DUCK_PLATFORM_FOUNDATIONS:PASS" duck-platform-foundations-vm.txt
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper examples/reaper-heritage/duck_platform_audit.rpr | tee duck-platform-audit.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper config/examples/reaper-heritage/duck_platform_audit.rpr | tee duck-platform-audit.txt
           grep -qx "DUCK_PLATFORM_AUDIT:PASS" duck-platform-audit.txt
 
 
-      - name: Check and execute the DAK Sovereign Kernel Reaper suite
+      - name: Check and execute the src/DAK Sovereign Kernel Reaper suite
         shell: bash
         run: |
           set -euo pipefail
           for source in \
-            DAK/kernel/boot_info.rpr \
-            DAK/kernel/sovereign_kernel.rpr \
-            DAK/storage/dakfs.rpr \
-            DAK/drivers/nvme.rpr \
-            DAK/userland/standard_runtime.rpr \
+            src/DAK/kernel/boot_info.rpr \
+            src/DAK/kernel/sovereign_kernel.rpr \
+            src/DAK/storage/dakfs.rpr \
+            src/DAK/drivers/nvme.rpr \
+            src/DAK/userland/standard_runtime.rpr \
             tests/reaper/sovereign_kernel_tests.rpr \
-            DAK/system/onecore.rpr \
-            DAK/system/composition_root.rpr
+            src/DAK/system/onecore.rpr \
+            src/DAK/system/composition_root.rpr
           do
-            PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$source"
+            PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --check "$source"
           done
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper tests/reaper/sovereign_kernel_tests.rpr | tee dak-sovereign-kernel-reference.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper tests/reaper/sovereign_kernel_tests.rpr | tee dak-sovereign-kernel-reference.txt
           grep -qx "DAK_SOVEREIGN_REAPER_KERNEL_OMEGA_1:PASS" dak-sovereign-kernel-reference.txt
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --engine vm tests/reaper/sovereign_kernel_tests.rpr | tee dak-sovereign-kernel-vm.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper --engine vm tests/reaper/sovereign_kernel_tests.rpr | tee dak-sovereign-kernel-vm.txt
           grep -qx "DAK_SOVEREIGN_REAPER_KERNEL_OMEGA_1:PASS" dak-sovereign-kernel-vm.txt
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper DAK/system/onecore_tests.rpr | tee dak-onecore-sovereign.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper src/DAK/system/onecore_tests.rpr | tee dak-onecore-sovereign.txt
           grep -qx "DAK_ONECORE_55_SUBSYSTEM_APPLICATION:PASS" dak-onecore-sovereign.txt
-          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper DAK/system/composition_root_tests.rpr | tee dak-composition-sovereign.txt
+          PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" src/python -m src/reaper src/DAK/system/composition_root_tests.rpr | tee dak-composition-sovereign.txt
           grep -qx "DAK_SOVEREIGN_KERNEL_COMPOSITION_V1:PASS" dak-composition-sovereign.txt

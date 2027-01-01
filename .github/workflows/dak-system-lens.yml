@@ -1,31 +1,31 @@
-name: DAK System Lens
+name: src/DAK System Lens
 
 on:
   push:
     branches: [main]
     paths:
-      - "ARCHITECTURE.md"
-      - "CMakeLists.txt"
+      - "docs/ARCHITECTURE_2.md"
+      - "scripts/CMakeLists.txt"
       - "README.md"
       - "docs/**"
-      - "federation/**"
-      - "project-atlas/**"
-      - "source-portfolio/**"
-      - "tools/dak_system_lens.rpr"
-      - "tools/federate_repositories.rpr"
+      - "config/federation/**"
+      - "docs/project-atlas/**"
+      - "config/source-portfolio/**"
+      - "scripts/tools/dak_system_lens.rpr"
+      - "scripts/tools/federate_repositories.rpr"
       - "tests/test_dak_system_lens.rpr"
       - ".github/workflows/dak-system-lens.yml"
   pull_request:
     paths:
-      - "ARCHITECTURE.md"
-      - "CMakeLists.txt"
+      - "docs/ARCHITECTURE_2.md"
+      - "scripts/CMakeLists.txt"
       - "README.md"
       - "docs/**"
-      - "federation/**"
-      - "project-atlas/**"
-      - "source-portfolio/**"
-      - "tools/dak_system_lens.rpr"
-      - "tools/federate_repositories.rpr"
+      - "config/federation/**"
+      - "docs/project-atlas/**"
+      - "config/source-portfolio/**"
+      - "scripts/tools/dak_system_lens.rpr"
+      - "scripts/tools/federate_repositories.rpr"
       - "tests/test_dak_system_lens.rpr"
       - ".github/workflows/dak-system-lens.yml"
   workflow_dispatch:
@@ -45,10 +45,10 @@ jobs:
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
       - name: Validate Project Atlas
-        run: reaper-c tools/project_atlas.rpr validate
+        run: reaper-c scripts/tools/project_atlas.rpr validate
 
-      - name: Validate system graph
-        run: reaper-c tools/dak_system_lens.rpr --strict
+      - name: Validate src/system_alt2 graph
+        run: reaper-c scripts/tools/dak_system_lens.rpr --strict
 
       - name: Run focused contract tests
-        run: python -m unittest tests.test_dak_system_lens tests.test_repository_federation -v
+        run: src/python -m unittest tests.test_dak_system_lens tests.test_repository_federation -v

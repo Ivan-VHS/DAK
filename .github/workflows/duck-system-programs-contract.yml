@@ -3,23 +3,23 @@ name: Duck system-program catalogue contract
 on:
   push:
     paths:
-      - "catalogs/duck-system-programs-563.v1.json"
-      - "schemas/duck-system-programs-563.v1.schema.json"
-      - "tools/validate_duck_system_programs.rpr"
+      - "config/catalogs/duck-system-programs-563.v1.json"
+      - "config/schemas/duck-system-programs-563.v1.schema.json"
+      - "scripts/tools/validate_duck_system_programs.rpr"
       - "tests/test_duck_system_programs.rpr"
-      - "integrations/pytyliki/duck-system-tools.v1.json"
-      - "DAK/system/pytyliki_tools.rpr"
-      - "system_platform_tests.rpr"
+      - "src/integrations/pytyliki/duck-system-tools.v1.json"
+      - "src/DAK/system/pytyliki_tools.rpr"
+      - "scripts/system_platform_tests.rpr"
       - ".github/workflows/duck-system-programs-contract.yml"
   pull_request:
     paths:
-      - "catalogs/duck-system-programs-563.v1.json"
-      - "schemas/duck-system-programs-563.v1.schema.json"
-      - "tools/validate_duck_system_programs.rpr"
+      - "config/catalogs/duck-system-programs-563.v1.json"
+      - "config/schemas/duck-system-programs-563.v1.schema.json"
+      - "scripts/tools/validate_duck_system_programs.rpr"
       - "tests/test_duck_system_programs.rpr"
-      - "integrations/pytyliki/duck-system-tools.v1.json"
-      - "DAK/system/pytyliki_tools.rpr"
-      - "system_platform_tests.rpr"
+      - "src/integrations/pytyliki/duck-system-tools.v1.json"
+      - "src/DAK/system/pytyliki_tools.rpr"
+      - "scripts/system_platform_tests.rpr"
       - ".github/workflows/duck-system-programs-contract.yml"
 
 permissions:
@@ -33,6 +33,6 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate canonical 563-entry DKSYS catalogue
-        run: reaper-c tools/validate_duck_system_programs.rpr --self-test
+        run: reaper-c scripts/tools/validate_duck_system_programs.rpr --self-test
       - name: Run catalogue regression tests
-        run: python -m unittest discover -s tests -p test_duck_system_programs.rpr -v
+        run: src/python -m unittest discover -s tests -p test_duck_system_programs.rpr -v

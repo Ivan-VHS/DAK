@@ -1,15 +1,15 @@
-name: DAK System Atlas contract
+name: src/DAK System Atlas contract
 
 on:
   push:
     branches: ["**"]
     paths:
-      - "control-center/system-atlas.*"
+      - "docs/control-center/system-atlas.*"
       - "tests/system-atlas.test.mjs"
       - ".github/workflows/system-atlas.yml"
   pull_request:
     paths:
-      - "control-center/system-atlas.*"
+      - "docs/control-center/system-atlas.*"
       - "tests/system-atlas.test.mjs"
       - ".github/workflows/system-atlas.yml"
 

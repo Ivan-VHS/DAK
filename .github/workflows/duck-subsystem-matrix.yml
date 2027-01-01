@@ -3,30 +3,30 @@ name: Duck subsystem registry
 on:
   pull_request:
     paths:
-      - "catalogs/duck-subsystem-matrix.v1.json"
-      - "schemas/duck-subsystem-matrix.v1.schema.json"
-      - "tools/generate_duck_subsystem_catalog.rpr"
-      - "tools/validate_duck_subsystem_matrix.rpr"
-      - "native/platform/**"
+      - "config/catalogs/duck-subsystem-matrix.v1.json"
+      - "config/schemas/duck-subsystem-matrix.v1.schema.json"
+      - "scripts/tools/generate_duck_subsystem_catalog.rpr"
+      - "scripts/tools/validate_duck_subsystem_matrix.rpr"
+      - "src/native/platform/**"
       - "tests/test_duck_subsystem_matrix.rpr"
       - "tests/test_ui_automation.rpr"
       - "tests/lua/**"
-      - "python/dak/ui_automation.rpr"
-      - "lua/duck/**"
+      - "src/python/dak/ui_automation.rpr"
+      - "src/lua/duck/**"
       - "docs/DUCK_SUBSYSTEM_MATRIX_V1.md"
-      - "CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/duck-subsystem-matrix.yml"
   push:
     branches: [main]
     paths:
-      - "catalogs/duck-subsystem-matrix.v1.json"
-      - "schemas/duck-subsystem-matrix.v1.schema.json"
-      - "tools/generate_duck_subsystem_catalog.rpr"
-      - "tools/validate_duck_subsystem_matrix.rpr"
-      - "native/platform/**"
+      - "config/catalogs/duck-subsystem-matrix.v1.json"
+      - "config/schemas/duck-subsystem-matrix.v1.schema.json"
+      - "scripts/tools/generate_duck_subsystem_catalog.rpr"
+      - "scripts/tools/validate_duck_subsystem_matrix.rpr"
+      - "src/native/platform/**"
       - "tests/test_duck_subsystem_matrix.rpr"
       - "docs/DUCK_SUBSYSTEM_MATRIX_V1.md"
-      - "CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/duck-subsystem-matrix.yml"
   workflow_dispatch:
 
@@ -45,19 +45,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Validate the canonical 44-subsystem matrix and source evidence
-        run: reaper-c tools/validate_duck_subsystem_matrix.rpr
+      - name: Validate the canonical 44-subsystem matrix and source tests/evidence
+        run: reaper-c scripts/tools/validate_duck_subsystem_matrix.rpr
       - name: Test dependency graph and C registry generation
-        run: python -m unittest discover -s tests -p "test_duck_subsystem_matrix.rpr" -v
-      - name: Test bounded UI automation
-        run: PYTHONPATH=python python -m unittest discover -s tests -p "test_ui_automation.rpr" -v
-      - name: Install the Lua 5.4 test runtime
+        run: src/python -m unittest discover -s tests -p "test_duck_subsystem_matrix.rpr" -v
+      - name: Test bounded UI scripts/automation
+        run: PYTHONPATH=src/python src/python -m unittest discover -s tests -p "test_ui_automation.rpr" -v
+      - name: Install the Lua 5.4 test src/runtime_alt2
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.4
       - name: Test the Lua GUI sandbox
         run: lua5.4 tests/lua/test_gui_scripting.lua
-      - name: Configure the integrated DAK build graph
+      - name: Configure the integrated src/DAK build graph
         run: cmake -S . -B build/subsystem-matrix -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
       - name: Build the C11 registry and its tests
         run: cmake --build build/subsystem-matrix --target dak_subsystem_registry_tests dak_nvme_queue_tests dak_font_engine_tests dak_system_monitor_tests dak_soft3d_tests --parallel 2

@@ -1,28 +1,28 @@
-name: Duck system programs 563
+name: Duck src/system_alt2 programs 563
 on:
   push:
     branches: [main]
     paths:
-      - "DAK/system/programs_563.rpr"
-      - "DAK/system/composition_root.rpr"
-      - "catalogs/system-programs-563.v1.json"
-      - "schemas/system-programs-563.v1.schema.json"
-      - "tools/validate_system_programs_563.rpr"
+      - "src/DAK/system/programs_563.rpr"
+      - "src/DAK/system/composition_root.rpr"
+      - "config/catalogs/system-programs-563.v1.json"
+      - "config/schemas/system-programs-563.v1.schema.json"
+      - "scripts/tools/validate_system_programs_563.rpr"
       - ".github/workflows/system-programs-563.yml"
   pull_request:
     paths:
-      - "DAK/system/programs_563.rpr"
-      - "DAK/system/composition_root.rpr"
-      - "catalogs/system-programs-563.v1.json"
-      - "schemas/system-programs-563.v1.schema.json"
-      - "tools/validate_system_programs_563.rpr"
+      - "src/DAK/system/programs_563.rpr"
+      - "src/DAK/system/composition_root.rpr"
+      - "config/catalogs/system-programs-563.v1.json"
+      - "config/schemas/system-programs-563.v1.schema.json"
+      - "scripts/tools/validate_system_programs_563.rpr"
       - ".github/workflows/system-programs-563.yml"
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   validate:
-    name: Validate 563 Reaper system programs
+    name: Validate 563 Reaper src/system_alt2 programs
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -30,4 +30,4 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate catalogue and Reaper entrypoints
-        run: reaper-c tools/validate_system_programs_563.rpr
+        run: reaper-c scripts/tools/validate_system_programs_563.rpr

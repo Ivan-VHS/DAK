@@ -1,36 +1,36 @@
-name: DAK Download Center contracts
+name: src/DAK Download Center config/contracts
 
 on:
   pull_request:
     paths:
-      - "policy/specs/system/download_center.rpr"
-      - "policy/tests/download_center_tests.rpr"
-      - "include/dak/download_center.h"
-      - "native/download_center/**"
-      - "tools/dak_setup.rpr"
-      - "tools/build_download_portal.mjs"
+      - "config/policy/specs/system/download_center.rpr"
+      - "config/policy/tests/download_center_tests.rpr"
+      - "src/include/dak/download_center.h"
+      - "src/native/download_center/**"
+      - "scripts/tools/dak_setup.rpr"
+      - "scripts/tools/build_download_portal.mjs"
       - "tests/test_dak_setup.rpr"
-      - "portal/downloads/**"
-      - "mobile-dak/**"
-      - "mobile/anthem.tokens.css"
-      - "design-system/ivhs-concept-2027.css"
-      - "vercel.json"
+      - "src/portal/downloads/**"
+      - "src/mobile-dak/**"
+      - "src/mobile/anthem.tokens.css"
+      - "docs/design-system/ivhs-concept-2027.css"
+      - "scripts/vercel.json"
       - ".github/workflows/download-center.yml"
   push:
     branches: [main, "feat/**"]
     paths:
-      - "policy/specs/system/download_center.rpr"
-      - "policy/tests/download_center_tests.rpr"
-      - "include/dak/download_center.h"
-      - "native/download_center/**"
-      - "tools/dak_setup.rpr"
-      - "tools/build_download_portal.mjs"
+      - "config/policy/specs/system/download_center.rpr"
+      - "config/policy/tests/download_center_tests.rpr"
+      - "src/include/dak/download_center.h"
+      - "src/native/download_center/**"
+      - "scripts/tools/dak_setup.rpr"
+      - "scripts/tools/build_download_portal.mjs"
       - "tests/test_dak_setup.rpr"
-      - "portal/downloads/**"
-      - "mobile-dak/**"
-      - "mobile/anthem.tokens.css"
-      - "design-system/ivhs-concept-2027.css"
-      - "vercel.json"
+      - "src/portal/downloads/**"
+      - "src/mobile-dak/**"
+      - "src/mobile/anthem.tokens.css"
+      - "docs/design-system/ivhs-concept-2027.css"
+      - "scripts/vercel.json"
       - ".github/workflows/download-center.yml"
   workflow_dispatch:
 
@@ -42,7 +42,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  contracts:
+  config/contracts:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -54,24 +54,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Build and test the C11 policy gate
+      - name: Build and test the C11 config/policy gate
         run: |
-          cmake -S native/download_center -B build/download-center -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+          cmake -S src/native/download_center -B build/download-center -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
           cmake --build build/download-center --parallel 2
           ctest --test-dir build/download-center --output-on-failure
       - name: Test the Python release downloader
-        run: python -m unittest discover -s tests -p "test_dak_setup.rpr" -v
-      - name: Check JavaScript syntax and assemble portal PWA
+        run: src/python -m unittest discover -s tests -p "test_dak_setup.rpr" -v
+      - name: Check JavaScript syntax and assemble src/portal PWA
         run: |
-          node --check portal/downloads/app.js
-          node --check tools/build_download_portal.mjs
-          node tools/build_download_portal.mjs
-          test -f portal/anthem/index.html
-          test -f portal/anthem/sw.js
-          test -f portal/anthem/manifest.webmanifest
-      - name: Check Reaper policy and execute conformance vectors
+          node --check src/portal/downloads/app.js
+          node --check scripts/tools/build_download_portal.mjs
+          node scripts/tools/build_download_portal.mjs
+          test -f src/portal/anthem/index.html
+          test -f src/portal/anthem/sw.js
+          test -f src/portal/anthem/manifest.webmanifest
+      - name: Check Reaper config/policy and execute conformance vectors
         env:
-          PYTHONPATH: projects/reaper
+          PYTHONPATH: src/projects/reaper
         run: |
-          python -m reaper --check policy/specs/system/download_center.rpr
-          python -m reaper policy/tests/download_center_tests.rpr
+          src/python -m src/reaper --check config/policy/specs/system/download_center.rpr
+          src/python -m src/reaper config/policy/tests/download_center_tests.rpr

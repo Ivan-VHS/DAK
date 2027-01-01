@@ -10,13 +10,13 @@ permissions:
   contents: read
 
 jobs:
-  contracts:
+  config/contracts:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out Dak and pinned specialist projects
+      - name: Check out Dak and pinned specialist src/projects
         uses: actions/checkout@v7
         with:
-          path: DAK
+          path: src/DAK
           submodules: recursive
 
       - name: Use Reaper toolchain (Python retired)
@@ -27,22 +27,22 @@ jobs:
         run: |
           set -euo pipefail
           while IFS= read -r -d '' source; do
-            PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --check "$source"
+            PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" src/python -m src/reaper --check "$source"
           done < <(find "$GITHUB_WORKSPACE/DAK/DAK" -type f -name '*.rpr' -print0)
 
-      - name: Check and execute DAK delivery policy contracts
+      - name: Check and execute src/DAK delivery config/policy config/contracts
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
-          python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/delivery.rpr"
+          src/python -m src/reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/delivery.rpr"
           source="$GITHUB_WORKSPACE/Dak/tests/delivery_policy.rpr"
-          python -m reaper "$source" | tee dak-delivery-reference.txt
-          grep -qx "DAK Delivery Reaper contracts passed." dak-delivery-reference.txt
-          python -m reaper --engine vm "$source" | tee dak-delivery-vm.txt
-          grep -qx "DAK Delivery Reaper contracts passed." dak-delivery-vm.txt
+          src/python -m src/reaper "$source" | tee dak-delivery-reference.txt
+          grep -qx "src/DAK Delivery Reaper config/contracts passed." dak-delivery-reference.txt
+          src/python -m src/reaper --engine vm "$source" | tee dak-delivery-vm.txt
+          grep -qx "src/DAK Delivery Reaper config/contracts passed." dak-delivery-vm.txt
 
-      - name: Check and execute boot-media, hardware and network-security contracts
+      - name: Check and execute boot-media, hardware and network-security config/contracts
         shell: bash
         run: |
           set -euo pipefail
@@ -69,38 +69,38 @@ jobs:
             "$GITHUB_WORKSPACE/Dak/tests/reaper/kernel_av_tests.rpr"
           )
           for source in "${sources[@]}"; do
-            python -m reaper --check "$source"
+            src/python -m src/reaper --check "$source"
           done
           for test in "${tests[@]}"; do
-            python -m reaper --check "$test"
-            python -m reaper "$test"
-            python -m reaper --engine vm "$test"
+            src/python -m src/reaper --check "$test"
+            src/python -m src/reaper "$test"
+            src/python -m src/reaper --engine vm "$test"
           done
 
-      - name: Check DAK boot-console Reaper policy module
-        run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/kernel/boot_console.rpr"
+      - name: Check src/DAK boot-console Reaper config/policy module
+        run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" src/python -m src/reaper --check "$GITHUB_WORKSPACE/Dak/dak/kernel/boot_console.rpr"
 
-      - name: Execute DABI64, capability and bounded IPC contracts
+      - name: Execute DABI64, capability and bounded IPC config/contracts
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
-          python -m reaper "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/dabi64.rpr"
-          python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/security/capability_broker.rpr"
-          python -m reaper "$GITHUB_WORKSPACE/Dak/policy/specs/services/ipc_contract.rpr"
+          src/python -m src/reaper "$GITHUB_WORKSPACE/Dak/kernel/reaper-heritage/dabi64.rpr"
+          src/python -m src/reaper "$GITHUB_WORKSPACE/Dak/policy/specs/security/capability_broker.rpr"
+          src/python -m src/reaper "$GITHUB_WORKSPACE/Dak/policy/specs/services/ipc_contract.rpr"
 
-      - name: Run composed DAK x86-64 and Reaper native-stack contracts
+      - name: Run composed src/DAK x86-64 and Reaper native-stack config/contracts
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
           source="$GITHUB_WORKSPACE/Dak/DAK/kernel/native_stack_contract_tests.rpr"
-          python -m reaper --check "$source"
-          python -m reaper "$source" | tee dak-native-stack-reference.txt
+          src/python -m src/reaper --check "$source"
+          src/python -m src/reaper "$source" | tee dak-native-stack-reference.txt
           grep -qx "DAK_REAPER_NATIVE_STACK_CONTRACTS:PASS" dak-native-stack-reference.txt
-          python -m reaper --engine vm "$source" | tee dak-native-stack-vm.txt
+          src/python -m src/reaper --engine vm "$source" | tee dak-native-stack-vm.txt
           grep -qx "DAK_REAPER_NATIVE_STACK_CONTRACTS:PASS" dak-native-stack-vm.txt
 
-      - name: Build the canonical native kernel and DABI64 boundary tests
+      - name: Build the canonical src/native src/kernel and DABI64 boundary tests
         shell: bash
         run: |
           set -euo pipefail
@@ -120,22 +120,22 @@ jobs:
           ctest --test-dir "$RUNNER_TEMP/dak-native-stack" --output-on-failure \
             -R '^(dak-reaper-dabi64-process-abi|dak-kernel-dabi64-frame-admission|dak-page-table-pml4-pml5|dak-x86-address-space-pml4-pml5|dakos-frame-allocator|dakos-idt-contract|dakos-x86-64-gdt-tss)$'
 
-      - name: Check and execute Runtime Capability Completion policy on both Reaper engines
+      - name: Check and execute Runtime Capability Completion config/policy on both Reaper engines
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
           policy="$GITHUB_WORKSPACE/Dak/policy/specs/services/runtime_capability_completion.rpr"
           tests="$GITHUB_WORKSPACE/Dak/tests/reaper/runtime_capability_completion_tests.rpr"
-          python -m reaper --check "$policy"
-          python -m reaper --check "$tests"
-          python -m reaper "$tests" | tee rcc-reference.txt
+          src/python -m src/reaper --check "$config/policy"
+          src/python -m src/reaper --check "$tests"
+          src/python -m src/reaper "$tests" | tee rcc-reference.txt
           grep -qx "DAK_RUNTIME_CAPABILITY_COMPLETION_V1:PASS" rcc-reference.txt
-          python -m reaper --engine vm "$tests" | tee rcc-vm.txt
+          src/python -m src/reaper --engine vm "$tests" | tee rcc-vm.txt
           grep -qx "DAK_RUNTIME_CAPABILITY_COMPLETION_V1:PASS" rcc-vm.txt
-          python -m pip install --disable-pip-version-check jsonschema
-          python -m jsonschema -i "$GITHUB_WORKSPACE/Dak/tests/fixtures/runtime-capability-completion.request.v1.json" "$GITHUB_WORKSPACE/Dak/schemas/runtime-capability-completion.v1.schema.json"
-      - name: Check Digital Necropolis Reaper source modules
+          src/python -m pip install --disable-pip-version-check jsonschema
+          src/python -m jsonschema -i "$GITHUB_WORKSPACE/Dak/tests/fixtures/runtime-capability-completion.request.v1.json" "$GITHUB_WORKSPACE/Dak/schemas/runtime-capability-completion.v1.schema.json"
+      - name: Check Digital Necropolis Reaper source src/modules
         shell: bash
         run: |
           set -euo pipefail
@@ -148,66 +148,66 @@ jobs:
             "$GITHUB_WORKSPACE/DAK/policy/specs/ui/digital_necropolis.rpr" \
             "$GITHUB_WORKSPACE/DAK/policy/specs/services/digital_necropolis.rpr" \
             "$GITHUB_WORKSPACE/DAK/policy/specs/security/capability_broker.rpr"; do
-            python -m reaper --check "$source"
+            src/python -m src/reaper --check "$source"
           done
 
-      - name: Execute Digital Necropolis contracts on reference runtime and VM
+      - name: Execute Digital Necropolis config/contracts on reference src/runtime_alt2 and VM
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
-          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_tests.rpr"
-          python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_tests.rpr"
-          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
-          python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
+          src/python -m src/reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_tests.rpr"
+          src/python -m src/reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_tests.rpr"
+          src/python -m src/reaper "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
+          src/python -m src/reaper --engine vm "$GITHUB_WORKSPACE/Dak/tests/reaper/digital_necropolis_nexus_tests.rpr"
 
-      - name: Check Potreby Reaper director contracts
+      - name: Check Potreby Reaper director config/contracts
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
-          python -m reaper --check "$GITHUB_WORKSPACE/Dak/projects/potreby/simulation/round_director.rpr"
-          python -m reaper --check "$GITHUB_WORKSPACE/Dak/projects/potreby/tests/round_director_tests.rpr"
+          src/python -m src/reaper --check "$GITHUB_WORKSPACE/Dak/projects/potreby/simulation/round_director.rpr"
+          src/python -m src/reaper --check "$GITHUB_WORKSPACE/Dak/projects/potreby/tests/round_director_tests.rpr"
 
-      - name: Execute Potreby director contracts on reference runtime and VM
+      - name: Execute Potreby director config/contracts on reference src/runtime_alt2 and VM
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
           source="$GITHUB_WORKSPACE/Dak/projects/potreby/tests/round_director_tests.rpr"
-          python -m reaper "$source" | tee potreby-director-reference.txt
-          grep -qx "Potreby Reaper round director contracts passed." potreby-director-reference.txt
-          python -m reaper --engine vm "$source" | tee potreby-director-vm.txt
-          grep -qx "Potreby Reaper round director contracts passed." potreby-director-vm.txt
+          src/python -m src/reaper "$source" | tee potreby-director-reference.txt
+          grep -qx "Potreby Reaper round director config/contracts passed." potreby-director-reference.txt
+          src/python -m src/reaper --engine vm "$source" | tee potreby-director-vm.txt
+          grep -qx "Potreby Reaper round director config/contracts passed." potreby-director-vm.txt
 
-      - name: Check and execute DAK installer policy contracts
+      - name: Check and execute src/DAK scripts/installer config/policy config/contracts
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
-          python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/installer_frontends.rpr"
-          python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/installer.rpr"
-          python -m reaper --check "$GITHUB_WORKSPACE/Dak/tests/installer_frontends.rpr"
-          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/installer_frontends.rpr"
+          src/python -m src/reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/installer_frontends.rpr"
+          src/python -m src/reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/installer.rpr"
+          src/python -m src/reaper --check "$GITHUB_WORKSPACE/Dak/tests/installer_frontends.rpr"
+          src/python -m src/reaper "$GITHUB_WORKSPACE/Dak/tests/installer_frontends.rpr"
 
-      - name: Run system contract suite with tree-walk engine
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
+      - name: Run src/system_alt2 contract suite with tree-walk engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" src/python -m src/reaper "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
 
       - name: Run core MVP contract suite with tree-walk engine
         run: |
-          PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --check "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
-          PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" src/python -m src/reaper --check "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
+          PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" src/python -m src/reaper "$GITHUB_WORKSPACE/DAK/core_mvp_tests.rpr"
 
       - name: Run early-math pack invariants with Reaper
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/DAK/DAK/education/early_math_contract.rpr"
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" src/python -m src/reaper "$GITHUB_WORKSPACE/DAK/DAK/education/early_math_contract.rpr"
 
       - name: Run Reaper boot-info v1 contract with VM engine
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/DAK/kernel/boot_info_contract.rpr"
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" src/python -m src/reaper --engine vm "$GITHUB_WORKSPACE/DAK/DAK/kernel/boot_info_contract.rpr"
 
-      - name: Run system contract suite with VM engine
-        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
+      - name: Run src/system_alt2 contract suite with VM engine
+        run: PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper" src/python -m src/reaper --engine vm "$GITHUB_WORKSPACE/DAK/contract_tests.rpr"
 
-      - name: Check and execute Duck OneCore system application
+      - name: Check and execute Duck OneCore src/system_alt2 application
         shell: bash
         run: |
           set -euo pipefail
@@ -215,36 +215,36 @@ jobs:
           app="$GITHUB_WORKSPACE/DAK/DAK/system/onecore.rpr"
           tests="$GITHUB_WORKSPACE/DAK/DAK/system/onecore_tests.rpr"
           integration="$GITHUB_WORKSPACE/DAK/tests/reaper/onecore_integration_tests.rpr"
-          python -m reaper --check "$app"
-          python -m reaper --check "$tests"
-          python -m reaper --check "$integration"
-          python -m reaper "$tests" | tee duck-onecore-reference.txt
+          src/python -m src/reaper --check "$app"
+          src/python -m src/reaper --check "$tests"
+          src/python -m src/reaper --check "$src/integration"
+          src/python -m src/reaper "$tests" | tee duck-onecore-reference.txt
           grep -qx "DUCK_ONECORE_APPLICATION:PASS" duck-onecore-reference.txt
-          python -m reaper --engine vm "$tests" | tee duck-onecore-vm.txt
+          src/python -m src/reaper --engine vm "$tests" | tee duck-onecore-vm.txt
           grep -qx "DUCK_ONECORE_APPLICATION:PASS" duck-onecore-vm.txt
-          python -m reaper "$integration" | tee duck-onecore-integration-reference.txt
+          src/python -m src/reaper "$src/integration" | tee duck-onecore-integration-reference.txt
           grep -qx "DUCK_ONECORE_INTEGRATION:PASS" duck-onecore-integration-reference.txt
-          python -m reaper --engine vm "$integration" | tee duck-onecore-integration-vm.txt
+          src/python -m src/reaper --engine vm "$src/integration" | tee duck-onecore-integration-vm.txt
           grep -qx "DUCK_ONECORE_INTEGRATION:PASS" duck-onecore-integration-vm.txt
 
       - name: Run core MVP contract suite with VM engine
-        run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper --engine vm "$GITHUB_WORKSPACE/Dak/core_mvp_tests.rpr"
+        run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" src/python -m src/reaper --engine vm "$GITHUB_WORKSPACE/Dak/core_mvp_tests.rpr"
 
-      - name: Check and execute Reaper device delivery policy
+      - name: Check and execute Reaper device delivery config/policy
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
           policy="$GITHUB_WORKSPACE/Dak/mobile-os/contracts/device-delivery-policy.v1.rpr"
           tests="$GITHUB_WORKSPACE/Dak/mobile-os/contracts/device-delivery-policy-tests.v1.rpr"
-          python -m reaper --check "$policy"
-          python -m reaper --check "$tests"
-          python -m reaper "$tests" | tee device-delivery-reference.txt
+          src/python -m src/reaper --check "$config/policy"
+          src/python -m src/reaper --check "$tests"
+          src/python -m src/reaper "$tests" | tee device-delivery-reference.txt
           grep -qx "DAK_DEVICE_DELIVERY_POLICY_V1:PASS" device-delivery-reference.txt
-          python -m reaper --engine vm "$tests" | tee device-delivery-vm.txt
+          src/python -m src/reaper --engine vm "$tests" | tee device-delivery-vm.txt
           grep -qx "DAK_DEVICE_DELIVERY_POLICY_V1:PASS" device-delivery-vm.txt
 
-      - name: Check and execute Illidia Stage Omega Reaper contracts
+      - name: Check and execute Illidia Stage Omega Reaper config/contracts
         shell: bash
         run: |
           set -euo pipefail
@@ -252,10 +252,10 @@ jobs:
           policy="$GITHUB_WORKSPACE/Dak/DAK/compat/illidia_translation_fabric.rpr"
           pact="$GITHUB_WORKSPACE/Dak/apps/potreby/illidia-compatibility-pact.rpr"
           test_source="$GITHUB_WORKSPACE/Dak/tests/illidia_translation_fabric.rpr"
-          python -m reaper --check "$policy"
-          python -m reaper --check "$pact"
-          python -m reaper --check "$test_source"
-          python -m reaper "$test_source" | tee illidia-fabric-reference.txt
-          grep -qx "Illidia Stage Omega Reaper contracts passed." illidia-fabric-reference.txt
-          python -m reaper --engine vm "$test_source" | tee illidia-fabric-vm.txt
-          grep -qx "Illidia Stage Omega Reaper contracts passed." illidia-fabric-vm.txt
+          src/python -m src/reaper --check "$config/policy"
+          src/python -m src/reaper --check "$pact"
+          src/python -m src/reaper --check "$test_source"
+          src/python -m src/reaper "$test_source" | tee illidia-fabric-reference.txt
+          grep -qx "Illidia Stage Omega Reaper config/contracts passed." illidia-fabric-reference.txt
+          src/python -m src/reaper --engine vm "$test_source" | tee illidia-fabric-vm.txt
+          grep -qx "Illidia Stage Omega Reaper config/contracts passed." illidia-fabric-vm.txt

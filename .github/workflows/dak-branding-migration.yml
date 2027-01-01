@@ -1,4 +1,4 @@
-name: DAK branding migration
+name: src/DAK branding migration
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Rename retired product branding to DAK
+      - name: Rename retired product branding to src/DAK
         run: reaper-c scripts/rename_os_branding_to_dak.rpr
 
       - name: Commit migration
@@ -33,5 +33,5 @@ jobs:
             echo "No migration changes to commit."
             exit 0
           fi
-          git commit -m "Rename legacy Duck branding to DAK across the repository"
+          git commit -m "Rename legacy Duck branding to src/DAK across the repository"
           git push origin HEAD:chore/dak-branding-migration-2026-12-30

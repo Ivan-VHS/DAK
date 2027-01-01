@@ -1,4 +1,4 @@
-name: DAK Live 8 GiB Zstandard release
+name: src/DAK Live 8 GiB Zstandard release
 
 on:
   push:
@@ -6,13 +6,13 @@ on:
       - release/dak-live-8gib-zstd-20261226
     paths:
       - .github/workflows/dak-live-8gib-zstd.yml
-      - packaging/live-build/**
-      - tools/installer/**
-      - native/installer/**
-      - federation/**
+      - scripts/packaging/live-build/**
+      - scripts/tools/installer/**
+      - src/native/installer/**
+      - config/federation/**
       - .gitmodules
-      - DAK/**
-      - mora/**
+      - src/DAK/**
+      - src/mora/**
   workflow_dispatch:
 
 permissions:
@@ -24,11 +24,11 @@ concurrency:
 
 jobs:
   build-test-publish:
-    name: Build, qualify and publish DAK Live x86_64
+    name: Build, qualify and publish src/DAK Live x86_64
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
-      - name: Checkout DAK with complete reachable history
+      - name: Checkout src/DAK with complete reachable history
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -36,7 +36,7 @@ jobs:
           submodules: false
           persist-credentials: true
 
-      - name: Install Live-build, native, installer and compression toolchains
+      - name: Install Live-build, src/native, scripts/installer and compression toolchains
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -61,26 +61,26 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          reaper-c tools/federate_repositories.rpr validate --json
-          reaper-c tools/federate_repositories.rpr sync --json
-          reaper-c tools/federate_repositories.rpr status --json
+          reaper-c scripts/tools/federate_repositories.rpr validate --json
+          reaper-c scripts/tools/federate_repositories.rpr sync --json
+          reaper-c scripts/tools/federate_repositories.rpr status --json
           npm test
 
-      - name: Run installer, storage and GUI host contracts
+      - name: Run scripts/installer, storage and GUI src/host config/contracts
         shell: bash
         run: |
           set -Eeuo pipefail
-          python3 -m compileall -q tools/installer
-          bash -n tools/installer/build_duck_live_iso.sh
-          bash -n tools/installer/test_duck_dualboot_qemu.sh
-          python3 -m unittest discover -s tools/installer/tests -v
-          cmake -S native/installer -B build/installer \
+          python3 -m compileall -q scripts/tools/installer
+          bash -n scripts/tools/installer/build_duck_live_iso.sh
+          bash -n scripts/tools/installer/test_duck_dualboot_qemu.sh
+          python3 -m unittest discover -s scripts/tools/installer/tests -v
+          cmake -S src/native/installer -B build/installer \
             -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DDAK_ENABLE_SANITIZERS=ON
           cmake --build build/installer --parallel 2
           ctest --test-dir build/installer --output-on-failure
-          sudo xvfb-run -a reaper-c tools/installer/duck_installer_gui.rpr --smoke-test
+          sudo xvfb-run -a reaper-c scripts/tools/installer/duck_installer_gui.rpr --smoke-test
 
-      - name: Capture all DAK refs and mirror every federated repository
+      - name: Capture all src/DAK refs and mirror every federated repository
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -89,7 +89,7 @@ jobs:
           REFS="$STAGE/federated-refs"
           mkdir -p "$MIRRORS" "$REFS" "$GITHUB_WORKSPACE/.release-history"
 
-          # fetch-depth: 0 retains reachable history for all fetched DAK branches and tags.
+          # fetch-depth: 0 retains reachable history for all fetched src/DAK branches and tags.
           git update-ref refs/dak/release-source "$GITHUB_SHA"
           git bundle create "$STAGE/DAK-all-refs.bundle" --all
           git bundle verify "$STAGE/DAK-all-refs.bundle"
@@ -111,7 +111,7 @@ jobs:
           stage = root / ".release-history" / "staging"
           mirrors = stage / "federated-mirrors"
           refs_dir = stage / "federated-refs"
-          manifest = json.loads((root / "federation" / "repositories.v3.json").read_text())
+          manifest = json.loads((root / "config/federation" / "repositories.v3.json").read_text())
           records = []
 
           def git(args):
@@ -185,11 +185,11 @@ jobs:
               }, indent=2) + "\n"
           )
           (stage / "HISTORY-README.txt").write_text(
-              "DAK complete source history archive\n"
-              "DAK-all-refs.bundle preserves the DAK repository's fetched branches, tags and reachable history.\n"
-              "federated-mirrors contains full bare mirrors of all eight repositories in the DAK federation registry.\n"
+              "src/DAK complete source history archive\n"
+              "DAK-all-refs.bundle preserves the src/DAK repository's fetched branches, tags and reachable history.\n"
+              "federated-mirrors contains full bare mirrors of all eight repositories in the src/DAK config/federation registry.\n"
               "SHA-1 and SHA-256 object formats are preserved independently; repositories are not merged together.\n"
-              "Use git clone DAK-all-refs.bundle DAK-history to inspect the DAK history.\n"
+              "Use git clone DAK-all-refs.bundle DAK-history to inspect the src/DAK history.\n"
               "Use git clone --mirror federated-mirrors/<id>.git <destination> for a peer mirror.\n"
               "Only Git-advertised refs and commits reachable from them are included.\n"
           )
@@ -204,30 +204,30 @@ jobs:
           rm -rf "$STAGE" "$RUNNER_TEMP/DAK-complete-source-history.tar"
 
           cat > "$GITHUB_WORKSPACE/.release-history/README.txt" <<EOF
-          Full Git history archive for DAK release $GITHUB_SHA.
-          The archive contains the DAK all-ref bundle plus separate full mirrors for all eight repositories in the DAK federation registry.
+          Full Git history config/archive for src/DAK release $GITHUB_SHA.
+          The config/archive contains the src/DAK all-ref bundle plus separate full mirrors for all eight repositories in the src/DAK config/federation registry.
           Git object formats, branch refs and tags are preserved; repositories are not flattened or merged.
           Git only exposes commits reachable from advertised refs. Uncommitted/untracked files are not part of Git history.
           EOF
           du -h "$GITHUB_WORKSPACE/.release-history/DAK-complete-source-history.tar.zst"
 
-      - name: Add release identity and installer capability notes to the Live source payload
+      - name: Add release identity and scripts/installer capability notes to the Live source payload
         shell: bash
         run: |
           set -Eeuo pipefail
           cat > DAK-LIVE-RELEASE-INFO.txt <<EOF
-          DAK LIVE x86_64 — 2026-12-26
+          src/DAK LIVE x86_64 — 2026-12-26
           Source branch: $GITHUB_REF_NAME
           Source commit: $GITHUB_SHA
           Image: Debian Live hybrid ISO, x86_64
-          Desktop: graphical DAK installer session
+          Desktop: graphical src/DAK scripts/installer session
           Installer: add-only dual-boot flow for an existing GPT disk with reviewed unallocated space
           Firmware paths: UEFI+GPT and Legacy BIOS+GPT (QEMU qualification required)
           Required free extent: at least 8 GiB
-          Existing partitions: not resized, moved, deleted or formatted by the add-only installer
+          Existing partitions: not resized, moved, deleted or formatted by the add-only scripts/installer
           Backup: separate mounted backup device required
           Not supported: MBR, Secure Boot installation, automatic filesystem shrinking
-          Native kernel: experimental Stage 1; this Live installer boots Debian kernel/userspace
+          Native src/kernel: experimental Stage 1; this Live scripts/installer boots Debian src/kernel/userspace
           Hardware qualification: QEMU virtio test matrix; physical hardware requires separate qualification
           Full Git history: .release-history/DAK-complete-source-history.tar.zst
           EOF
@@ -236,7 +236,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          sudo tools/installer/build_duck_live_iso.sh \
+          sudo scripts/tools/installer/build_duck_live_iso.sh \
             --qemu-test \
             --work-dir "$GITHUB_WORKSPACE/build/duck-live-qemu" \
             --output "$GITHUB_WORKSPACE/build/DAK-QEMU-Test-x86_64.iso"
@@ -259,21 +259,21 @@ jobs:
           echo "OVMF_CODE_PATH=$code" >> "$GITHUB_ENV"
           echo "OVMF_VARS_PATH=$vars" >> "$GITHUB_ENV"
 
-      - name: Qualify BIOS and UEFI install, first boot and rollback in QEMU
+      - name: Qualify BIOS and UEFI install, first src/boot and rollback in QEMU
         shell: bash
         run: |
           set -Eeuo pipefail
-          sudo tools/installer/test_duck_dualboot_qemu.sh \
+          sudo scripts/tools/installer/test_duck_dualboot_qemu.sh \
             --iso "$GITHUB_WORKSPACE/build/DAK-QEMU-Test-x86_64.iso" \
             --ovmf-code "$OVMF_CODE_PATH" \
             --ovmf-vars "$OVMF_VARS_PATH" \
             --work-dir "$GITHUB_WORKSPACE/build/duck-qemu"
 
-      - name: Build the production DAK Live installer ISO
+      - name: Build the production src/DAK Live scripts/installer ISO
         shell: bash
         run: |
           set -Eeuo pipefail
-          sudo tools/installer/build_duck_live_iso.sh \
+          sudo scripts/tools/installer/build_duck_live_iso.sh \
             --work-dir "$GITHUB_WORKSPACE/build/duck-live-release" \
             --output "$GITHUB_WORKSPACE/dist/DAK-Live-x86_64.iso"
 
@@ -289,7 +289,7 @@ jobs:
           ISO_BYTES="$(stat -c '%s' "$ISO")"
           MAX_BYTES=$((8 * 1024 * 1024 * 1024))
           if (( ISO_BYTES > MAX_BYTES )); then
-            echo "DAK Live ISO is larger than the 8 GiB release ceiling: $ISO_BYTES bytes" >&2
+            echo "src/DAK Live ISO is larger than the 8 GiB release ceiling: $ISO_BYTES bytes" >&2
             exit 1
           fi
 
@@ -311,22 +311,22 @@ jobs:
             > "$GITHUB_WORKSPACE/dist/DAK-complete-source-history.tar.zst.sha256"
 
           cat > "$GITHUB_WORKSPACE/dist/RELEASE-MANIFEST.txt" <<EOF
-          Product: DAK Live x86_64
+          Product: src/DAK Live x86_64
           Release date: 2026-12-26
           Source branch: $GITHUB_REF_NAME
           Source commit: $GITHUB_SHA
-          Image format: hybrid Debian Live ISO (BIOS/UEFI media)
+          Image format: hybrid Debian Live ISO (BIOS/UEFI config/media)
           ISO decompressed size: $ISO_BYTES bytes
           ISO size ceiling: $MAX_BYTES bytes (8 GiB)
           Zstandard asset size: $ZST_BYTES bytes
           Compression: Zstandard level 6
           ISO SHA-256: $SOURCE_SHA
           Zstandard SHA-256: $(awk '{print $1}' "$ZST.sha256")
-          Source history: DAK plus eight separately mirrored federated Git repositories
+          Source history: src/DAK plus eight separately mirrored federated Git repositories
           Installation: add-only GPT dual-boot using reviewed unallocated space; separate backup drive required
           Firmware scope: BIOS+GPT and UEFI+GPT; QEMU test matrix must pass before publication
           Important: no zero-padding was added to inflate the ISO to the ceiling.
-          Important: Live installer uses Debian kernel/userspace; DAK native kernel remains experimental Stage 1.
+          Important: Live scripts/installer uses Debian src/kernel/userspace; src/DAK src/native src/kernel remains experimental Stage 1.
           Important: Secure Boot, MBR, automatic partition shrinking and universal physical hardware support are not claimed.
           EOF
           rm -f "$ISO"
@@ -335,36 +335,36 @@ jobs:
         shell: bash
         run: |
           cat > dist/RELEASE-NOTES.md <<'EOF'
-          # DAK Live x86_64 — 2026-12-26
+          # src/DAK Live x86_64 — 2026-12-26
 
-          This preview is a bootable Debian Live hybrid ISO with the graphical DAK dual-boot installer. It includes the DAK source tree and an offline Zstandard archive containing the DAK repository history plus separate full Git mirrors of all eight repositories in the DAK federation registry.
+          This preview is a bootable Debian Live hybrid ISO with the graphical src/DAK dual-boot installer. It includes the src/DAK source tree and an offline Zstandard config/archive containing the src/DAK repository history plus separate full Git mirrors of all eight repositories in the src/DAK config/federation registry.
 
           ## Installer safety and scope
 
-          The add-only installer requires GPT and an already-unallocated extent of at least 8 GiB, plus a separate mounted backup device. It adds one new DAK partition and preserves existing partitions; it does not resize, move, delete or format existing operating-system partitions. The QEMU workflow tests BIOS and UEFI install, first boot and rollback paths.
+          The add-only scripts/installer requires GPT and an already-unallocated extent of at least 8 GiB, plus a separate mounted backup device. It adds one new src/DAK partition and preserves existing partitions; it does not resize, move, delete or format existing operating-system partitions. The QEMU workflow tests BIOS and UEFI install, first src/boot and rollback paths.
 
           MBR, Secure Boot installation and automatic filesystem shrinking are not supported. QEMU virtio coverage is not universal physical-hardware qualification.
 
           ## Kernel maturity
 
-          The Live installer boots Debian kernel/userspace. DAK's own native kernel remains an experimental Stage 1 and is not represented as a complete native desktop OS in this release.
+          The Live scripts/installer boots Debian src/kernel/userspace. src/DAK's own src/native src/kernel remains an experimental Stage 1 and is not represented as a complete src/native src/desktop OS in this release.
 
           ## Image size and checksums
 
           The decompressed ISO is capped at 8 GiB. It is not padded with empty bytes; the actual byte count is recorded in RELEASE-MANIFEST.txt. The .iso.zst asset is verified by decompressing it and comparing both the byte count and SHA-256 with the original ISO.
 
-          ## History archive
+          ## History config/archive
 
-          DAK-complete-source-history.tar.zst contains a DAK all-ref Git bundle and separate bare mirrors of all eight repositories in federation/repositories.v3.json. SHA-1 and SHA-256 object formats remain separate. The archive includes advertised refs and commits reachable from them; it does not claim to contain unreferenced server-side objects or uncommitted files.
+          DAK-complete-source-history.tar.zst contains a src/DAK all-ref Git bundle and separate bare mirrors of all eight repositories in config/federation/repositories.v3.json. SHA-1 and SHA-256 object formats remain separate. The config/archive includes advertised refs and commits reachable from them; it does not claim to contain unreferenced server-side objects or uncommitted files.
           EOF
 
-      - name: Publish prerelease assets
+      - name: Publish prerelease config/assets
         if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: dak-live-8gib-2026-12-26
           target_commitish: ${{ github.sha }}
-          name: DAK Live x86_64 — 8 GiB ceiling — 2026-12-26
+          name: src/DAK Live x86_64 — 8 GiB ceiling — 2026-12-26
           body_path: dist/RELEASE-NOTES.md
           prerelease: true
           draft: false
@@ -378,7 +378,7 @@ jobs:
             dist/RELEASE-MANIFEST.txt
           fail_on_unmatched_files: true
 
-      - name: Keep compressed release and QEMU verification evidence
+      - name: Keep compressed release and QEMU verification tests/evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:

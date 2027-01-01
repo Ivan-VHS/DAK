@@ -2,13 +2,13 @@ name: Mobile backend transport
 
 on:
   push:
-    branches: [main, "feat/**", "fix/**", "integration/**"]
+    branches: [main, "feat/**", "fix/**", "src/integration/**"]
     paths:
-      - "mobile/backend/**"
+      - "src/mobile/backend/**"
       - ".github/workflows/mobile-backend.yml"
   pull_request:
     paths:
-      - "mobile/backend/**"
+      - "src/mobile/backend/**"
       - ".github/workflows/mobile-backend.yml"
   workflow_dispatch:
 
@@ -17,16 +17,16 @@ permissions:
 
 jobs:
   local-backend-contract:
-    name: Local-only backend security and contract tests
+    name: Local-only backend config/security and contract tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Compile backend modules
-        run: python -m compileall -q mobile/backend
+      - name: Compile backend src/modules
+        run: src/python -m compileall -q src/mobile/backend
       - name: Run bounded request, path and loopback tests
         env:
-          PYTHONPATH: mobile/backend
-        run: python -m unittest discover -s mobile/backend -p "test_*.py" -v
+          PYTHONPATH: src/mobile/backend
+        run: src/python -m unittest discover -s src/mobile/backend -p "test_*.py" -v

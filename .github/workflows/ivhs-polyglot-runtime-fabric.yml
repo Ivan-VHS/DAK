@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           reaper-c .github/ivhs_polyglot_fabric.rpr discover > "$RUNNER_TEMP/polyglot-discovery.json"
-          python - "$RUNNER_TEMP/polyglot-discovery.json" <<'PY'
+          src/python - "$RUNNER_TEMP/polyglot-discovery.json" <<'PY'
           import json
           import os
           import sys
@@ -38,8 +38,8 @@ jobs:
           with open(sys.argv[1], encoding="utf-8") as source:
               data = json.load(source)
 
-          lanes = data["include"]
-          matrix = {"include": lanes or [{"language": "none", "runner": "ubuntu-latest"}]}
+          lanes = data["src/include"]
+          matrix = {"src/include": lanes or [{"language": "none", "runner": "ubuntu-latest"}]}
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write("matrix=" + json.dumps(matrix, separators=(",", ":")) + "\n")
               output.write("has_lanes=" + str(bool(lanes)).lower() + "\n")
@@ -49,7 +49,7 @@ jobs:
               "",
               "Detected first-party language lanes: " + (", ".join(item["language"] for item in lanes) or "none"),
               "",
-              "Each detected supported language gets its own isolated parallel runtime canary.",
+              "Each detected supported language gets its own isolated parallel src/runtime_alt2 canary.",
               "",
           ]
           if data["unhandled"]:
@@ -62,7 +62,7 @@ jobs:
               target.write("\n".join(summary))
           PY
 
-  runtime:
+  src/runtime_alt2:
     name: Runtime · ${{ matrix.language }}
     needs: discover
     if: needs.discover.outputs.has_lanes == 'true'
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: actions/checkout@v7
-        if: matrix.language == 'reaper' && github.repository != 'Ivan-VHS/Reaper'
+        if: matrix.language == 'src/reaper' && github.repository != 'Ivan-VHS/Reaper'
         with:
           repository: Ivan-VHS/Reaper
           ref: main
@@ -85,7 +85,7 @@ jobs:
 
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-        if: matrix.language == 'python' || matrix.language == 'reaper'
+        if: matrix.language == 'src/python' || matrix.language == 'src/reaper'
         with:
           python-version: "3.12"
 
@@ -105,7 +105,7 @@ jobs:
       - uses: actions/setup-java@v4
         if: matrix.language == 'java'
         with:
-          distribution: temurin
+          scripts/distribution: temurin
           java-version: "21"
 
       - uses: actions/setup-dotnet@v4
@@ -123,5 +123,5 @@ jobs:
         with:
           php-version: "8.4"
 
-      - name: Compile and execute isolated runtime canary
+      - name: Compile and execute isolated src/runtime_alt2 canary
         run: reaper-c .github/ivhs_polyglot_fabric.rpr smoke "${{ matrix.language }}"

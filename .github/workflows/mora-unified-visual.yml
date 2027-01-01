@@ -3,23 +3,23 @@ name: Mora Unified Visual System
 on:
   push:
     paths:
-      - "mora/theme.json"
-      - "design-system/mora/**"
-      - "integrations/mora/**"
-      - "desktop/index.html"
-      - "desktop-native/src/mora_theme.hpp"
-      - "desktop-native/ui-foundry/qml/components/Theme.qml"
-      - "tools/validate_mora_visual_system.rpr"
+      - "src/mora/theme.json"
+      - "docs/design-system/mora/**"
+      - "src/integrations/mora/**"
+      - "src/desktop/index.html"
+      - "src/desktop-native/src/mora_theme.hpp"
+      - "src/desktop-native/ui-foundry/qml/components/Theme.qml"
+      - "scripts/tools/validate_mora_visual_system.rpr"
       - ".github/workflows/mora-unified-visual.yml"
   pull_request:
     paths:
-      - "mora/theme.json"
-      - "design-system/mora/**"
-      - "integrations/mora/**"
-      - "desktop/index.html"
-      - "desktop-native/src/mora_theme.hpp"
-      - "desktop-native/ui-foundry/qml/components/Theme.qml"
-      - "tools/validate_mora_visual_system.rpr"
+      - "src/mora/theme.json"
+      - "docs/design-system/mora/**"
+      - "src/integrations/mora/**"
+      - "src/desktop/index.html"
+      - "src/desktop-native/src/mora_theme.hpp"
+      - "src/desktop-native/ui-foundry/qml/components/Theme.qml"
+      - "scripts/tools/validate_mora_visual_system.rpr"
       - ".github/workflows/mora-unified-visual.yml"
 
 permissions:
@@ -33,4 +33,4 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate Mora token and renderer consistency
-        run: reaper-c tools/validate_mora_visual_system.rpr
+        run: reaper-c scripts/tools/validate_mora_visual_system.rpr

@@ -1,19 +1,19 @@
-name: Hyper-Kinetic Reaper-only contracts
+name: Hyper-Kinetic Reaper-only config/contracts
 
 on:
   push:
     branches: ["**"]
     paths:
-      - "DAK/**"
+      - "src/DAK/**"
       - "tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr"
       - ".github/workflows/reaper-hyper-kinetic.yml"
-      - "projects/reaper"
+      - "src/projects/reaper"
   pull_request:
     paths:
-      - "DAK/**"
+      - "src/DAK/**"
       - "tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr"
       - ".github/workflows/reaper-hyper-kinetic.yml"
-      - "projects/reaper"
+      - "src/projects/reaper"
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check out DAK and its pinned Reaper reference runtime
+      - name: Check out src/DAK and its pinned Reaper reference src/runtime_alt2
         uses: actions/checkout@v7
         with:
           submodules: recursive
@@ -38,28 +38,28 @@ jobs:
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
           sources=(
-            "DAK/graphics/surface.rpr"
-            "DAK/graphics/frame_pipeline.rpr"
-            "DAK/kernel/graphics_ipc.rpr"
-            "DAK/input/focus.rpr"
-            "DAK/security/secure_session.rpr"
-            "DAK/ui/workspace_isolation.rpr"
-            "DAK/services/application_catalog.rpr"
-            "DAK/services/sam_telemetry.rpr"
-            "DAK/services/mora_supervisor.rpr"
-            "DAK/system/hyper_kinetic_registry.rpr"
+            "src/DAK/graphics/surface.rpr"
+            "src/DAK/graphics/frame_pipeline.rpr"
+            "src/DAK/kernel/graphics_ipc.rpr"
+            "src/DAK/input/focus.rpr"
+            "src/DAK/security/secure_session.rpr"
+            "src/DAK/ui/workspace_isolation.rpr"
+            "src/DAK/services/application_catalog.rpr"
+            "src/DAK/services/sam_telemetry.rpr"
+            "src/DAK/services/mora_supervisor.rpr"
+            "src/DAK/system/hyper_kinetic_registry.rpr"
             "tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr"
           )
           for source in "${sources[@]}"; do
-            python -m reaper --check "$source"
+            src/python -m src/reaper --check "$source"
           done
-          python -m reaper tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr | tee hyper-kinetic-reference.txt
+          src/python -m src/reaper tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr | tee hyper-kinetic-reference.txt
           grep -qx "DAK_HYPER_KINETIC_REAPER_ONLY_V1:PASS" hyper-kinetic-reference.txt
-          python -m reaper --engine vm tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr | tee hyper-kinetic-vm.txt
+          src/python -m src/reaper --engine vm tests/reaper/hyper_kinetic_reaper_only_v1_tests.rpr | tee hyper-kinetic-vm.txt
           grep -qx "DAK_HYPER_KINETIC_REAPER_ONLY_V1:PASS" hyper-kinetic-vm.txt
-          python -m reaper --check projects/reaper/selfhost/dabi64_backend_v1.rpr
-          python -m reaper --check projects/reaper/selfhost/dabi64_backend_v1_tests.rpr
-          python -m reaper projects/reaper/selfhost/dabi64_backend_v1_tests.rpr | tee dabi64-dak-reference.txt
+          src/python -m src/reaper --check src/projects/reaper/selfhost/dabi64_backend_v1.rpr
+          src/python -m src/reaper --check src/projects/reaper/selfhost/dabi64_backend_v1_tests.rpr
+          src/python -m src/reaper src/projects/reaper/selfhost/dabi64_backend_v1_tests.rpr | tee dabi64-dak-reference.txt
           grep -qx "REAPER_DABI64_NATIVE_BACKEND_V1:PASS" dabi64-dak-reference.txt
-          python -m reaper --engine vm projects/reaper/selfhost/dabi64_backend_v1_tests.rpr | tee dabi64-dak-vm.txt
+          src/python -m src/reaper --engine vm src/projects/reaper/selfhost/dabi64_backend_v1_tests.rpr | tee dabi64-dak-vm.txt
           grep -qx "REAPER_DABI64_NATIVE_BACKEND_V1:PASS" dabi64-dak-vm.txt

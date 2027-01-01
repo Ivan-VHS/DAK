@@ -4,33 +4,33 @@ on:
   push:
     branches: [main]
     paths:
-      - ".architecture/module-boundaries.v1.json"
-      - ".architecture/repository-systems.v1.json"
-      - ".architecture/monolith-registry.v1.json"
-      - ".architecture/monolith-binding.v1.json"
-      - "control-center/system-atlas.v1.json"
-      - "tools/build_system_atlas.rpr"
+      - "config/.architecture/module-boundaries.v1.json"
+      - "config/.architecture/repository-systems.v1.json"
+      - "config/.architecture/monolith-registry.v1.json"
+      - "config/.architecture/monolith-binding.v1.json"
+      - "docs/control-center/system-atlas.v1.json"
+      - "scripts/tools/build_system_atlas.rpr"
       - "tests/test_system_atlas.rpr"
-      - "desktop-native/src/blackline_shell_modules.cpp"
-      - "desktop-native/src/blackline_shell.cpp"
-      - "desktop-native/src/blackline_shell.hpp"
-      - "control-center/preview.js"
-      - "control-center/preview.css"
+      - "src/desktop-native/src/blackline_shell_modules.cpp"
+      - "src/desktop-native/src/blackline_shell.cpp"
+      - "src/desktop-native/src/blackline_shell.hpp"
+      - "docs/control-center/preview.js"
+      - "docs/control-center/preview.css"
       - ".github/workflows/system-atlas-contract.yml"
   pull_request:
     paths:
-      - ".architecture/module-boundaries.v1.json"
-      - ".architecture/repository-systems.v1.json"
-      - ".architecture/monolith-registry.v1.json"
-      - ".architecture/monolith-binding.v1.json"
-      - "control-center/system-atlas.v1.json"
-      - "tools/build_system_atlas.rpr"
+      - "config/.architecture/module-boundaries.v1.json"
+      - "config/.architecture/repository-systems.v1.json"
+      - "config/.architecture/monolith-registry.v1.json"
+      - "config/.architecture/monolith-binding.v1.json"
+      - "docs/control-center/system-atlas.v1.json"
+      - "scripts/tools/build_system_atlas.rpr"
       - "tests/test_system_atlas.rpr"
-      - "desktop-native/src/blackline_shell_modules.cpp"
-      - "desktop-native/src/blackline_shell.cpp"
-      - "desktop-native/src/blackline_shell.hpp"
-      - "control-center/preview.js"
-      - "control-center/preview.css"
+      - "src/desktop-native/src/blackline_shell_modules.cpp"
+      - "src/desktop-native/src/blackline_shell.cpp"
+      - "src/desktop-native/src/blackline_shell.hpp"
+      - "docs/control-center/preview.js"
+      - "docs/control-center/preview.css"
       - ".github/workflows/system-atlas-contract.yml"
 
 permissions:
@@ -46,6 +46,6 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Verify generated snapshot
-        run: reaper-c tools/build_system_atlas.rpr --check
+        run: reaper-c scripts/tools/build_system_atlas.rpr --check
       - name: Run Atlas contract tests
-        run: python -m unittest discover -s tests -p "test_system_atlas.rpr" -v
+        run: src/python -m unittest discover -s tests -p "test_system_atlas.rpr" -v

@@ -1,30 +1,30 @@
-name: DAK Bundle Loader Contracts
+name: src/DAK Bundle Loader Contracts
 
 on:
   pull_request:
     paths:
       - "dak/system/bundle_loader.rpr"
       - "tests/bundle_loader.rpr"
-      - "include/dak/installer/bundle_loader.h"
-      - "native/installer/bundle_loader.c"
-      - "native/installer/tests/test_bundle_loader.c"
-      - "tools/dak_bundle_loader.rpr"
+      - "src/include/dak/installer/bundle_loader.h"
+      - "src/native/installer/bundle_loader.c"
+      - "src/native/installer/tests/test_bundle_loader.c"
+      - "scripts/tools/dak_bundle_loader.rpr"
       - "tests/test_dak_bundle_loader.rpr"
-      - "schemas/dak.install-bundle.v1.schema.json"
-      - "manifests/dak.install-bundle.example.json"
+      - "config/schemas/dak.install-bundle.v1.schema.json"
+      - "config/manifests/dak.install-bundle.example.json"
       - ".github/workflows/dak-bundle-loader.yml"
   push:
     branches: ["main", "feat/**"]
     paths:
       - "dak/system/bundle_loader.rpr"
       - "tests/bundle_loader.rpr"
-      - "include/dak/installer/bundle_loader.h"
-      - "native/installer/bundle_loader.c"
-      - "native/installer/tests/test_bundle_loader.c"
-      - "tools/dak_bundle_loader.rpr"
+      - "src/include/dak/installer/bundle_loader.h"
+      - "src/native/installer/bundle_loader.c"
+      - "src/native/installer/tests/test_bundle_loader.c"
+      - "scripts/tools/dak_bundle_loader.rpr"
       - "tests/test_dak_bundle_loader.rpr"
-      - "schemas/dak.install-bundle.v1.schema.json"
-      - "manifests/dak.install-bundle.example.json"
+      - "config/schemas/dak.install-bundle.v1.schema.json"
+      - "config/manifests/dak.install-bundle.example.json"
       - ".github/workflows/dak-bundle-loader.yml"
   workflow_dispatch:
 
@@ -45,24 +45,24 @@ jobs:
           submodules: recursive
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Validate Python CLI and manifest contracts
+      - name: Validate Python CLI and manifest config/contracts
         run: |
-          python -m compileall -q tools
-          python -m unittest discover -s tests -p 'test_dak_bundle_loader.rpr' -v
-          python -m json.tool schemas/dak.install-bundle.v1.schema.json >/dev/null
-          python -m json.tool manifests/dak.install-bundle.example.json >/dev/null
-          bash -n tools/dak-bundle-loader
-      - name: Build and run native C11 contracts
+          src/python -m compileall -q scripts/tools
+          src/python -m unittest discover -s tests -p 'test_dak_bundle_loader.rpr' -v
+          src/python -m json.tool config/schemas/dak.install-bundle.v1.schema.json >/dev/null
+          src/python -m json.tool config/manifests/dak.install-bundle.example.json >/dev/null
+          bash -n scripts/tools/dak-bundle-loader
+      - name: Build and run src/native C11 config/contracts
         run: |
           cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
-            -Iinclude native/installer/bundle_loader.c \
-            native/installer/tests/test_bundle_loader.c \
+            -Iinclude src/native/installer/bundle_loader.c \
+            src/native/installer/tests/test_bundle_loader.c \
             -o "$RUNNER_TEMP/dak-bundle-loader-tests"
           "$RUNNER_TEMP/dak-bundle-loader-tests"
-      - name: Check and execute Reaper policy contracts
+      - name: Check and execute Reaper config/policy config/contracts
         env:
-          PYTHONPATH: projects/reaper
+          PYTHONPATH: src/projects/reaper
         run: |
-          python -m reaper --check dak/system/bundle_loader.rpr
-          python -m reaper tests/bundle_loader.rpr
-          python -m reaper --engine vm tests/bundle_loader.rpr
+          src/python -m src/reaper --check dak/system/bundle_loader.rpr
+          src/python -m src/reaper tests/bundle_loader.rpr
+          src/python -m src/reaper --engine vm tests/bundle_loader.rpr

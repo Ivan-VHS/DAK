@@ -2,7 +2,7 @@ name: Agent harness and language coverage
 
 on:
   push:
-    branches: [main, "feat/**", "integration/**"]
+    branches: [main, "feat/**", "src/integration/**"]
     paths:
       - ".github/language-engineering.v1.json"
       - ".github/instructions/**"
@@ -47,7 +47,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Verify agent instructions cover source languages
+    name: Verify src/agent instructions cover source languages
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -59,5 +59,5 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
-      - name: Validate language ownership and evidence requirements
+      - name: Validate language ownership and tests/evidence requirements
         run: reaper-c .github/scripts/validate_language_harness.rpr

@@ -3,14 +3,14 @@ name: Mora Nexus Contract
 on:
   push:
     paths:
-      - "ecosystem/nexus.v1.json"
-      - "tools/validate_nexus.rpr"
+      - "src/ecosystem/nexus.v1.json"
+      - "scripts/tools/validate_nexus.rpr"
       - "tests/test_nexus_manifest.rpr"
       - ".github/workflows/nexus-validation.yml"
   pull_request:
     paths:
-      - "ecosystem/nexus.v1.json"
-      - "tools/validate_nexus.rpr"
+      - "src/ecosystem/nexus.v1.json"
+      - "scripts/tools/validate_nexus.rpr"
       - "tests/test_nexus_manifest.rpr"
       - ".github/workflows/nexus-validation.yml"
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Validate federation manifest
-        run: reaper-c tools/validate_nexus.rpr
+      - name: Validate config/federation manifest
+        run: reaper-c scripts/tools/validate_nexus.rpr
       - name: Run manifest regression tests
-        run: python -m unittest discover -s tests -p test_nexus_manifest.rpr -v
+        run: src/python -m unittest discover -s tests -p test_nexus_manifest.rpr -v

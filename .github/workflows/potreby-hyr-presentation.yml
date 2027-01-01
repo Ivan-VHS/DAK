@@ -3,13 +3,13 @@ name: Potreby / HopeYouRise presentation bridge
 on:
   push:
     paths:
-      - "CMakeLists.txt"
-      - "projects/potreby/**"
+      - "scripts/CMakeLists.txt"
+      - "src/projects/potreby/**"
       - ".github/workflows/potreby-hyr-presentation.yml"
   pull_request:
     paths:
-      - "CMakeLists.txt"
-      - "projects/potreby/**"
+      - "scripts/CMakeLists.txt"
+      - "src/projects/potreby/**"
       - ".github/workflows/potreby-hyr-presentation.yml"
   workflow_dispatch:
 
@@ -27,12 +27,12 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install native build tools
+      - name: Install src/native build scripts/tools
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build build-essential
 
-      - name: Configure DAK and Potreby
+      - name: Configure src/DAK and Potreby
         run: >-
           cmake -S . -B build/potreby-hyr -G Ninja
           -DCMAKE_BUILD_TYPE=Debug

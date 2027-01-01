@@ -4,14 +4,14 @@ on:
   push:
     branches: [main]
     paths:
-      - "desktop-native/repository-workspace/**"
-      - "design-system/native-application-2026.tokens.json"
+      - "src/desktop-native/repository-workspace/**"
+      - "docs/design-system/native-application-2026.tokens.json"
       - ".github/workflows/repository-workspace.yml"
   pull_request:
     branches: [main]
     paths:
-      - "desktop-native/repository-workspace/**"
-      - "design-system/native-application-2026.tokens.json"
+      - "src/desktop-native/repository-workspace/**"
+      - "docs/design-system/native-application-2026.tokens.json"
       - ".github/workflows/repository-workspace.yml"
   workflow_dispatch:
 
@@ -28,14 +28,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build g++ qt6-base-dev
-      - name: Configure native workspace
+      - name: Configure src/native workspace
         run: >-
-          cmake -S desktop-native/repository-workspace
+          cmake -S src/desktop-native/repository-workspace
           -B build/repository-workspace
           -G Ninja
           -DBUILD_TESTING=ON
           -DCMAKE_BUILD_TYPE=Release
-      - name: Build native application and tests
+      - name: Build src/native application and tests
         run: cmake --build build/repository-workspace --parallel 2
       - name: Run catalog contract tests
         run: ctest --test-dir build/repository-workspace --output-on-failure

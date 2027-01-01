@@ -1,4 +1,4 @@
-name: DAK OS Readiness Audit
+name: src/DAK OS Readiness Audit
 
 on:
   push:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  audit:
+  tests/audit:
     name: Validate OS readiness ledger
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -25,17 +25,17 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
-      - name: Run readiness audit and write reports
+      - name: Run readiness tests/audit and write reports
         run: |
           set -euo pipefail
-          reaper-c tools/os_readiness.rpr \
+          reaper-c scripts/tools/os_readiness.rpr \
             --json-out build/os-readiness/report.json \
             --markdown-out build/os-readiness/report.md
 
       - name: Run readiness regression tests
-        run: python -m unittest discover -s tests -p "test_os_readiness.rpr" -v
+        run: src/python -m unittest discover -s tests -p "test_os_readiness.rpr" -v
 
-      - name: Publish audit reports
+      - name: Publish tests/audit reports
         uses: actions/upload-artifact@v4
         with:
           name: dak-os-readiness-report

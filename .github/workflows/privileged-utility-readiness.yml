@@ -4,32 +4,32 @@ on:
   push:
     branches: ["**"]
     paths:
-      - "catalogs/duck-system-programs-563.v1.json"
-      - "catalogs/duck-native-utility-readiness.v1.json"
-      - "schemas/duck-native-utility-readiness.v1.schema.json"
-      - "tools/validate_privileged_utility_readiness.rpr"
+      - "config/catalogs/duck-system-programs-563.v1.json"
+      - "config/catalogs/duck-native-utility-readiness.v1.json"
+      - "config/schemas/duck-native-utility-readiness.v1.schema.json"
+      - "scripts/tools/validate_privileged_utility_readiness.rpr"
       - "tests/test_privileged_utility_readiness.rpr"
       - "docs/PRIVILEGED_UTILITY_ARCHITECTURE.md"
       - ".github/workflows/privileged-utility-readiness.yml"
-      - "kernel/**"
-      - "native/kernel/**"
-      - "native/services/**"
-      - "kernel/drivers/**"
-      - "kernel/security/**"
+      - "src/kernel/**"
+      - "src/native/kernel/**"
+      - "src/native/services/**"
+      - "src/kernel/drivers/**"
+      - "src/kernel/security/**"
   pull_request:
     paths:
-      - "catalogs/duck-system-programs-563.v1.json"
-      - "catalogs/duck-native-utility-readiness.v1.json"
-      - "schemas/duck-native-utility-readiness.v1.schema.json"
-      - "tools/validate_privileged_utility_readiness.rpr"
+      - "config/catalogs/duck-system-programs-563.v1.json"
+      - "config/catalogs/duck-native-utility-readiness.v1.json"
+      - "config/schemas/duck-native-utility-readiness.v1.schema.json"
+      - "scripts/tools/validate_privileged_utility_readiness.rpr"
       - "tests/test_privileged_utility_readiness.rpr"
       - "docs/PRIVILEGED_UTILITY_ARCHITECTURE.md"
       - ".github/workflows/privileged-utility-readiness.yml"
-      - "kernel/**"
-      - "native/kernel/**"
-      - "native/services/**"
-      - "kernel/drivers/**"
-      - "kernel/security/**"
+      - "src/kernel/**"
+      - "src/native/kernel/**"
+      - "src/native/services/**"
+      - "src/kernel/drivers/**"
+      - "src/kernel/security/**"
   workflow_dispatch:
 
 permissions:
@@ -43,23 +43,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Validate all 563 utility contracts and native evidence
-        run: reaper-c tools/validate_privileged_utility_readiness.rpr --self-test
+      - name: Validate all 563 utility config/contracts and src/native tests/evidence
+        run: reaper-c scripts/tools/validate_privileged_utility_readiness.rpr --self-test
       - name: Run readiness regression tests
-        run: python -m unittest discover -s tests -p "test_privileged_utility_readiness.rpr" -v
+        run: src/python -m unittest discover -s tests -p "test_privileged_utility_readiness.rpr" -v
 
   native-device-registry:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Compile and run native device-registry contract tests
+      - name: Compile and run src/native device-registry contract tests
         run: |
           set -euo pipefail
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
-            -I native/kernel/src \
-            native/kernel/src/device_registry.c \
-            native/kernel/tests/test_device_registry.c \
+            -I src/native/kernel/src \
+            src/native/kernel/src/device_registry.c \
+            src/native/kernel/tests/test_device_registry.c \
             -o /tmp/duck-device-registry-tests
           /tmp/duck-device-registry-tests
 
@@ -68,12 +68,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Compile and run kernel capability-ledger contract tests
+      - name: Compile and run src/kernel capability-ledger contract tests
         run: |
           set -euo pipefail
           cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror \
-            -I kernel/core \
-            kernel/core/capability_ledger.c \
+            -I src/kernel/core \
+            src/kernel/core/capability_ledger.c \
             tests/test_capability_ledger.c \
             -o /tmp/duck-capability-ledger-tests
           /tmp/duck-capability-ledger-tests

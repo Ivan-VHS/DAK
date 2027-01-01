@@ -1,24 +1,24 @@
-name: DAK repository live sync
+name: src/DAK repository live sync
 
 on:
   pull_request:
     paths:
-      - "python/dak/repository_sync.rpr"
+      - "src/python/dak/repository_sync.rpr"
       - "tests/test_repository_sync.rpr"
-      - "distribution/repository-sync-policy.v1.json"
-      - "distribution/REPOSITORY_LIVE_SYNC_V1.md"
-      - "systemd/dak-repository-sync.*"
-      - "pyproject.toml"
+      - "scripts/distribution/repository-sync-policy.v1.json"
+      - "scripts/distribution/REPOSITORY_LIVE_SYNC_V1.md"
+      - "scripts/systemd/dak-repository-sync.*"
+      - "scripts/pyproject.toml"
       - ".github/workflows/repository-live-sync.yml"
   push:
     branches: [main]
     paths:
-      - "python/dak/repository_sync.rpr"
+      - "src/python/dak/repository_sync.rpr"
       - "tests/test_repository_sync.rpr"
-      - "distribution/repository-sync-policy.v1.json"
-      - "distribution/REPOSITORY_LIVE_SYNC_V1.md"
-      - "systemd/dak-repository-sync.*"
-      - "pyproject.toml"
+      - "scripts/distribution/repository-sync-policy.v1.json"
+      - "scripts/distribution/REPOSITORY_LIVE_SYNC_V1.md"
+      - "scripts/systemd/dak-repository-sync.*"
+      - "scripts/pyproject.toml"
   workflow_dispatch:
 
 permissions:
@@ -34,10 +34,10 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Compile the synchronizer
-        run: PYTHONPATH=python python -m py_compile python/dak/repository_sync.rpr
+        run: PYTHONPATH=src/python src/python -m py_compile src/python/dak/repository_sync.rpr
       - name: Run repository sync tests
-        run: PYTHONPATH=python python -m unittest discover -s tests -p 'test_repository_sync.rpr' -v
-      - name: Verify policy JSON
-        run: python -m json.tool distribution/repository-sync-policy.v1.json > /dev/null
+        run: PYTHONPATH=src/python src/python -m unittest discover -s tests -p 'test_repository_sync.rpr' -v
+      - name: Verify config/policy JSON
+        run: src/python -m json.tool scripts/distribution/repository-sync-policy.v1.json > /dev/null
       - name: Verify service files are present
-        run: test -s systemd/dak-repository-sync.service && test -s systemd/dak-repository-sync.timer
+        run: test -s scripts/systemd/dak-repository-sync.service && test -s scripts/systemd/dak-repository-sync.timer

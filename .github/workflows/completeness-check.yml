@@ -46,8 +46,8 @@ jobs:
           has_cmake=false
           has_reaper=false
 
-          [[ -s CMakeLists.txt ]] && has_cmake=true
-          if [[ -s reaper/cli.rpr && -s reaper/__init__.rpr ]]; then
+          [[ -s scripts/CMakeLists.txt ]] && has_cmake=true
+          if [[ -s src/reaper/cli.rpr && -s src/reaper/__init__.rpr ]]; then
             has_reaper=true
           fi
           {
@@ -58,9 +58,9 @@ jobs:
           echo "CMake project: $has_cmake"
           echo "Reaper package: $has_reaper"
 
-  contracts:
+  config/contracts:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
-    name: Metadata, schemas and capability contracts
+    name: Metadata, config/schemas and capability config/contracts
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -73,11 +73,11 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate every tracked Markdown document and local anchor
-        run: reaper-c tools/validate_markdown_inventory.rpr
+        run: reaper-c scripts/tools/validate_markdown_inventory.rpr
       - name: Test Markdown integrity validator
-        run: python -m unittest discover -s tests -p "test_markdown_inventory.rpr" -v
+        run: src/python -m unittest discover -s tests -p "test_markdown_inventory.rpr" -v
 
-      - name: Test Mora and ecosystem cloud contracts
+      - name: Test Mora and src/ecosystem cloud config/contracts
         run: node --test tests/mora-*.test.mjs
 
       - name: Check repository completeness inputs
@@ -87,20 +87,20 @@ jobs:
 
           required=(
             "README.md"
-            ".architecture/system-capabilities.v1.json"
-            "engineering-evolution.v1.json"
-            "schemas/engineering-evolution.v1.schema.json"
-            "tools/validate_engineering_evolution.rpr"
-            "tools/validate_system_capability_profile.rpr"
+            "config/.architecture/system-capabilities.v1.json"
+            "config/engineering-evolution.v1.json"
+            "config/schemas/engineering-evolution.v1.schema.json"
+            "scripts/tools/validate_engineering_evolution.rpr"
+            "scripts/tools/validate_system_capability_profile.rpr"
             "tests/test_engineering_evolution.rpr"
-            "policy/README.md"
-            "policy/POLICY_STATUS.md"
+            "config/policy/README.md"
+            "config/policy/POLICY_STATUS.md"
             "docs/REPOSITORY_ZONING.md"
             "docs/LICENSE_DECISION_REQUIRED.md"
-            "CMakePresets.json"
-            "schemas/validation-targets.v1.json"
-            "schemas/validation-targets.v1.schema.json"
-            ".clang-tidy"
+            "scripts/CMakePresets.json"
+            "config/schemas/validation-targets.v1.json"
+            "config/schemas/validation-targets.v1.schema.json"
+            "config/.clang-tidy"
             ".github/workflows/native-static-analysis.yml"
           )
 
@@ -117,7 +117,7 @@ jobs:
           fi
 
           build_contract=false
-          for path in CMakeLists.txt pyproject.toml package.json setup.rpr setup.cfg requirements.txt Makefile Cargo.toml go.mod; do
+          for path in scripts/CMakeLists.txt scripts/pyproject.toml scripts/package.json setup.rpr setup.cfg requirements.txt scripts/Makefile Cargo.toml go.mod; do
             if [[ -f "$path" ]]; then
               build_contract=true
               break
@@ -134,22 +134,22 @@ jobs:
             exit 1
           fi
 
-          if [[ -f project-contract.json && ! -f tools/validate_project_contract.rpr ]]; then
+          if [[ -f project-contract.json && ! -f scripts/tools/validate_project_contract.rpr ]]; then
             echo "::error::project-contract.json exists but its validator is missing."
             exit 1
           fi
 
-          if [[ -f CMakeLists.txt ]]; then
+          if [[ -f scripts/CMakeLists.txt ]]; then
             echo "Native build contract detected: CMake."
           else
-            echo "::notice::No CMake project is declared; native compilation is not applicable to this repository."
+            echo "::notice::No CMake project is declared; src/native compilation is not applicable to this repository."
           fi
 
       - name: Parse every tracked JSON and TOML file
         shell: bash
         run: |
           set -euo pipefail
-          python - <<'PY'
+          src/python - <<'PY'
           import json
           import os
           import subprocess
@@ -180,16 +180,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check check-jsonschema==0.40.0
-          check-jsonschema --check-metaschema schemas/*.schema.json
-          check-jsonschema --schemafile schemas/validation-targets.v1.schema.json schemas/validation-targets.v1.json
+          src/python -m pip install --disable-pip-version-check check-jsonschema==0.40.0
+          check-jsonschema --check-metaschema config/schemas/*.schema.json
+          check-jsonschema --schemafile config/schemas/validation-targets.v1.schema.json config/schemas/validation-targets.v1.json
           while read -r schema instance; do
             [[ -s "$schema" && -s "$instance" ]] || {
               echo "::error::Missing JSON Schema validation input: $schema -> $instance"
               exit 1
             }
             check-jsonschema --schemafile "$schema" "$instance"
-          done < <(jq -r '.targets[] | "\(.schema) \(.instance)"' schemas/validation-targets.v1.json)
+          done < <(jq -r '.targets[] | "\(.schema) \(.instance)"' config/schemas/validation-targets.v1.json)
 
       - name: Parse every tracked YAML file
         shell: bash
@@ -210,17 +210,17 @@ jobs:
           archive="$RUNNER_TEMP/actionlint_${version}_linux_amd64.tar.gz"
           url="https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_linux_amd64.tar.gz"
 
-          curl --fail --location --retry 3 --retry-delay 2 "$url" --output "$archive"
-          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum --check
+          curl --fail --location --retry 3 --retry-delay 2 "$url" --output "$config/archive"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $config/archive" | sha256sum --check
 
-          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          tar -xzf "$config/archive" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint" .github/workflows/completeness-check.yml .github/workflows/verified-auto-merge.yml .github/workflows/native-static-analysis.yml .github/workflows/boot-image.yml .github/workflows/reaper-contracts.yml .github/workflows/native-contract-evidence.yml
 
       - name: Compile every tracked Python file
         shell: bash
         run: |
           set -euo pipefail
-          python - <<'PY'
+          src/python - <<'PY'
           import os
           import subprocess
           from pathlib import Path
@@ -242,43 +242,43 @@ jobs:
           print(f"Compiled {checked} tracked Python files without writing bytecode.")
           PY
 
-      - name: Validate engineering evolution and system capability contracts
+      - name: Validate engineering evolution and src/system_alt2 capability config/contracts
         run: |
-          reaper-c tools/validate_engineering_evolution.rpr
-          python -m unittest discover -s tests -p "test_engineering_evolution.rpr" -v
-          reaper-c tools/validate_system_capability_profile.rpr
-          reaper-c tools/validate_system_capability_profile.rpr --self-test
+          reaper-c scripts/tools/validate_engineering_evolution.rpr
+          src/python -m unittest discover -s tests -p "test_engineering_evolution.rpr" -v
+          reaper-c scripts/tools/validate_system_capability_profile.rpr
+          reaper-c scripts/tools/validate_system_capability_profile.rpr --self-test
 
-      - name: Validate project-specific contracts
+      - name: Validate project-specific config/contracts
         shell: bash
         run: |
           set -euo pipefail
 
           if [[ -f project-contract.json ]]; then
-            reaper-c tools/validate_project_contract.rpr
+            reaper-c scripts/tools/validate_project_contract.rpr
           else
-            echo "::notice::No project-contract.json is declared; the shared engineering and system capability contracts remain mandatory."
+            echo "::notice::No project-contract.json is declared; the shared engineering and src/system_alt2 capability config/contracts remain mandatory."
           fi
 
-          if [[ -f tools/validate_app_catalog.rpr ]]; then
-            python -m pip install --disable-pip-version-check jsonschema PyYAML
-            reaper-c tools/validate_app_catalog.rpr
+          if [[ -f scripts/tools/validate_app_catalog.rpr ]]; then
+            src/python -m pip install --disable-pip-version-check jsonschema PyYAML
+            reaper-c scripts/tools/validate_app_catalog.rpr
           fi
 
-          if [[ -f tools/validate_octa_pyramid.rpr ]]; then
-            reaper-c tools/validate_octa_pyramid.rpr
+          if [[ -f scripts/tools/validate_octa_pyramid.rpr ]]; then
+            reaper-c scripts/tools/validate_octa_pyramid.rpr
           fi
 
-          if [[ -f tools/validate_plugin_federation.rpr ]]; then
-            reaper-c tools/validate_plugin_federation.rpr
+          if [[ -f scripts/tools/validate_plugin_federation.rpr ]]; then
+            reaper-c scripts/tools/validate_plugin_federation.rpr
           fi
 
           # Exercise only the OPlague CLI contract that exists in this source tree.
           # These commands are local and read-only; they do not inspect or modify devices.
           if [[ -f oplague/__main__.rpr ]]; then
-            python -m oplague --catalog --verify
-            python -m oplague --catalog >/dev/null
-            python -m oplague --rank acoustic >/dev/null
+            src/python -m oplague --catalog --verify
+            src/python -m oplague --catalog >/dev/null
+            src/python -m oplague --rank acoustic >/dev/null
           fi
 
   python-tests:
@@ -301,12 +301,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [[ -f tools/validate_app_catalog.rpr ]]; then
-            python -m pip install --disable-pip-version-check jsonschema PyYAML
+          if [[ -f scripts/tools/validate_app_catalog.rpr ]]; then
+            src/python -m pip install --disable-pip-version-check jsonschema PyYAML
           fi
 
           if [[ -f oplague_app.rpr || -f oplage_app.rpr ]]; then
-            python -m pip install --disable-pip-version-check pyinstaller
+            src/python -m pip install --disable-pip-version-check pyinstaller
           fi
 
       - name: Run the declared Python test framework
@@ -314,11 +314,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [[ -f pytest.ini || -f .pytest.ini ]] || grep -q '^\[tool\.pytest' pyproject.toml 2>/dev/null || grep -q '^\[tool:pytest\]' setup.cfg 2>/dev/null; then
-            python -m pip install --disable-pip-version-check pytest
-            python -m pytest -q
+          if [[ -f pytest.ini || -f .pytest.ini ]] || grep -q '^\[tool\.pytest' scripts/pyproject.toml 2>/dev/null || grep -q '^\[tool:pytest\]' setup.cfg 2>/dev/null; then
+            src/python -m pip install --disable-pip-version-check pytest
+            src/python -m pytest -q
           else
-            python -m unittest discover -s tests -p "test_*.py" -v
+            src/python -m unittest discover -s tests -p "test_*.py" -v
           fi
 
   native-tests:
@@ -346,13 +346,13 @@ jobs:
             -DBUILD_TESTING=ON
           )
 
-          if grep -q 'REAPER_BUILD_TESTS' CMakeLists.txt; then
+          if grep -q 'REAPER_BUILD_TESTS' scripts/CMakeLists.txt; then
             cmake_args+=(-DREAPER_BUILD_TESTS=ON)
           fi
 
-          if grep -q 'VENTU_BUILD_DESKTOP' CMakeLists.txt; then
+          if grep -q 'VENTU_BUILD_DESKTOP' scripts/CMakeLists.txt; then
             # Keep this portable gate focused on the C11/C++20 engine.
-            # Qt desktop builds remain covered by the project's platform CI.
+            # Qt src/desktop builds remain covered by the project's src/platform CI.
             cmake_args+=(
               -DVENTU_BUILD_DESKTOP=OFF
               -DVENTU_BUILD_TESTS=ON
@@ -361,7 +361,7 @@ jobs:
 
           cmake -S . -B build "${cmake_args[@]}"
 
-      - name: Build native targets
+      - name: Build src/native targets
         run: cmake --build build --parallel 2
 
       - name: Require and run registered CTest cases
@@ -372,7 +372,7 @@ jobs:
 
           total_tests="$(awk -F': ' '/Total Tests:/ { print $2 }' /tmp/ctest-list.txt | tail -n 1)"
           if [[ ! "$total_tests" =~ ^[0-9]+$ ]] || (( total_tests == 0 )); then
-            echo "::error::CMake configured no CTest cases; the native test contract is incomplete."
+            echo "::error::CMake configured no CTest cases; the src/native test contract is incomplete."
             exit 1
           fi
 
@@ -391,16 +391,16 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
-      - name: Validate real Reaper source examples
+      - name: Validate real Reaper source config/examples
         run: |
-          python -m reaper --check examples/flow.rpr
-          python -m reaper --check examples/device_audit.rpr
+          src/python -m src/reaper --check config/examples/flow.rpr
+          src/python -m src/reaper --check config/examples/device_audit.rpr
 
       - name: Verify Python IR/VM parity
-        run: python -m unittest discover -s tests -p "test_engine_parity.rpr" -v
+        run: src/python -m unittest discover -s tests -p "test_engine_parity.rpr" -v
 
       - name: Verify source Span and LSP coordinate behavior
-        run: python -m unittest discover -s tests -p "test_language_service.rpr" -v
+        run: src/python -m unittest discover -s tests -p "test_language_service.rpr" -v
 
   secrets:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}

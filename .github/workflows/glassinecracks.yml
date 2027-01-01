@@ -1,25 +1,25 @@
-name: Glassinecracks native browser
+name: Glassinecracks src/native browser
 
 on:
   push:
     branches: [main, "feat/**"]
     paths:
-      - "desktop-native/src/dak_browser.cpp"
-      - "desktop-native/src/glassine_privacy_interceptor.*"
-      - "desktop-native/CMakeLists.txt"
-      - "desktop-native/GLASSINECRACKS_CONCEPTS_V1.md"
-      - "desktop-native/README.md"
-      - "mora/apps.json"
+      - "src/desktop-native/src/dak_browser.cpp"
+      - "src/desktop-native/src/glassine_privacy_interceptor.*"
+      - "src/desktop-native/CMakeLists.txt"
+      - "src/desktop-native/GLASSINECRACKS_CONCEPTS_V1.md"
+      - "src/desktop-native/README.md"
+      - "src/mora/apps.json"
       - ".github/workflows/glassinecracks.yml"
   pull_request:
     branches: [main]
     paths:
-      - "desktop-native/src/dak_browser.cpp"
-      - "desktop-native/src/glassine_privacy_interceptor.*"
-      - "desktop-native/CMakeLists.txt"
-      - "desktop-native/GLASSINECRACKS_CONCEPTS_V1.md"
-      - "desktop-native/README.md"
-      - "mora/apps.json"
+      - "src/desktop-native/src/dak_browser.cpp"
+      - "src/desktop-native/src/glassine_privacy_interceptor.*"
+      - "src/desktop-native/CMakeLists.txt"
+      - "src/desktop-native/GLASSINECRACKS_CONCEPTS_V1.md"
+      - "src/desktop-native/README.md"
+      - "src/mora/apps.json"
       - ".github/workflows/glassinecracks.yml"
   workflow_dispatch:
 
@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - name: Checkout DAK
+      - name: Checkout src/DAK
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -57,9 +57,9 @@ jobs:
             libxkbcommon-x11-0 \
             libxcb-cursor0
 
-      - name: Configure Glassinecracks and native desktop dependencies
+      - name: Configure Glassinecracks and src/native src/desktop dependencies
         run: |
-          cmake -S desktop-native -B build/glassinecracks -G Ninja \
+          cmake -S src/desktop-native -B build/glassinecracks -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_TESTING=ON \
             -DDAK_BUILD_BROWSER=ON
@@ -73,13 +73,13 @@ jobs:
           QTWEBENGINE_DISABLE_SANDBOX: "1"
         run: ctest --test-dir build/glassinecracks -R native-glassinecracks-startup --output-on-failure
 
-      - name: Verify the DAK Mora browser registry entry
+      - name: Verify the src/DAK Mora browser registry entry
         run: |
           python3 - <<'PY'
           import json
           from pathlib import Path
 
-          apps = json.loads(Path("mora/apps.json").read_text(encoding="utf-8"))
+          src/apps = json.loads(Path("src/mora/apps.json").read_text(encoding="utf-8"))
           entries = [item for item in apps["built_in_apps"] if item["id"] == "mora-browser"]
           assert len(entries) == 1, "Mora must expose exactly one browser entry"
           assert entries[0]["name"] == "Glassinecracks"

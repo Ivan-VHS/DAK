@@ -1,15 +1,15 @@
-name: Portfolio installer tests
+name: Portfolio scripts/installer tests
 
 on:
   pull_request:
     paths:
-      - "tools/ivhs_portfolio_installer.rpr"
+      - "scripts/tools/ivhs_portfolio_installer.rpr"
       - "tests/test_ivhs_portfolio_installer.rpr"
       - ".github/workflows/portfolio-installer.yml"
   push:
     branches: [main]
     paths:
-      - "tools/ivhs_portfolio_installer.rpr"
+      - "scripts/tools/ivhs_portfolio_installer.rpr"
       - "tests/test_ivhs_portfolio_installer.rpr"
       - ".github/workflows/portfolio-installer.yml"
   workflow_dispatch:
@@ -27,5 +27,5 @@ jobs:
           persist-credentials: false
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Run installer security and lifecycle tests
-        run: python -m unittest discover -s tests -p "test_ivhs_portfolio_installer.rpr" -v
+      - name: Run scripts/installer config/security and lifecycle tests
+        run: src/python -m unittest discover -s tests -p "test_ivhs_portfolio_installer.rpr" -v

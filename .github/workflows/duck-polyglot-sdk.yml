@@ -3,14 +3,14 @@ name: Duck Polyglot SDK
 on:
   push:
     paths:
-      - "polyglot/**"
-      - "CMakeLists.txt"
+      - "src/polyglot/**"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/duck-polyglot-sdk.yml"
       - "docs/DUCK_POLYGLOT_IMPLEMENTATION_PLAN_V2.md"
   pull_request:
     paths:
-      - "polyglot/**"
-      - "CMakeLists.txt"
+      - "src/polyglot/**"
+      - "scripts/CMakeLists.txt"
       - ".github/workflows/duck-polyglot-sdk.yml"
       - "docs/DUCK_POLYGLOT_IMPLEMENTATION_PLAN_V2.md"
 
@@ -31,10 +31,10 @@ jobs:
       - name: Install Lua
         run: sudo apt-get update && sudo apt-get install -y lua5.4
       - name: Configure
-        run: cmake -S polyglot -B build/polyglot -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S src/polyglot -B build/polyglot -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build build/polyglot --parallel 2
-      - name: Test ABI, Python, Lua, Rust and .NET contracts
+      - name: Test ABI, Python, Lua, Rust and .NET config/contracts
         run: ctest --test-dir build/polyglot --output-on-failure
       - name: TypeScript source sanity
-        run: npx --yes --package typescript tsc --noEmit --strict --target ES2020 polyglot/typescript/duck-platform.ts
+        run: npx --yes --package typescript tsc --noEmit --strict --target ES2020 src/polyglot/typescript/duck-platform.ts

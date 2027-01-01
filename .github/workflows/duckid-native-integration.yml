@@ -4,14 +4,14 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "projects/duckid/**"
-      - "native/services/**"
+      - "src/projects/duckid/**"
+      - "src/native/services/**"
       - ".github/workflows/duckid-native-integration.yml"
   push:
     branches: [main, "feat/**"]
     paths:
-      - "projects/duckid/**"
-      - "native/services/**"
+      - "src/projects/duckid/**"
+      - "src/native/services/**"
       - ".github/workflows/duckid-native-integration.yml"
 
 permissions:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   native-services:
-    name: DuckOS services with DuckID adapter
+    name: DuckOS src/services with DuckID adapter
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,16 +29,16 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Install DuckID and its secure-store / JWT dependencies
-        run: python -m pip install ./projects/duckid
+        run: src/python -m pip install src/projects/duckid
       - name: Compile DuckOS service package
-        run: python -m compileall -q native/services/duckos_services
-      - name: Run DuckOS service and DuckID integration tests
+        run: src/python -m compileall -q src/native/services/duckos_services
+      - name: Run DuckOS service and DuckID src/integration tests
         env:
-          PYTHONPATH: native/services
-        run: python -m unittest discover -s native/services/tests -v
+          PYTHONPATH: src/native/services
+        run: src/python -m unittest discover -s src/native/services/tests -v
       - name: Verify service and identity command entry points
         env:
-          PYTHONPATH: native/services
+          PYTHONPATH: src/native/services
         run: |
-          python -m duckos_services --help
-          python -m duckos_services identity --help
+          src/python -m duckos_services --help
+          src/python -m duckos_services identity --help

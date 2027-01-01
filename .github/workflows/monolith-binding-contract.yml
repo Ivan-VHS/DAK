@@ -2,7 +2,7 @@ name: Portfolio Monolith Contract
 
 on:
   push:
-    branches: [main, "feat/**", "integration/**", "chore/**"]
+    branches: [main, "feat/**", "src/integration/**", "chore/**"]
   pull_request:
   workflow_dispatch:
 
@@ -25,13 +25,13 @@ jobs:
 
       - name: Validate architecture ownership and migration gates
         run: |
-          python - <<'PY'
+          src/python - <<'PY'
           import json
           import os
           import sys
           from pathlib import Path
 
-          path = Path(".architecture/monolith-binding.v1.json")
+          path = Path("config/.architecture/monolith-binding.v1.json")
           errors = []
 
           if not path.is_file():
@@ -68,7 +68,7 @@ jobs:
           require(standard.get("repository") == "Ivan-VHS/DAK",
                   "the canonical portfolio standard must remain owned by Ivan-VHS/DAK")
           require(standard.get("path") == "docs/IVHS_MONOLITHIC_PLATFORM_STANDARD_V1.md",
-                  "standard.path must point to the canonical monolithic platform standard")
+                  "standard.path must point to the canonical monolithic src/platform standard")
           require(nonempty_string(standard.get("version")),
                   "standard.version must be set")
 
@@ -101,16 +101,16 @@ jobs:
                   and all(nonempty_string(item) for item in boundaries),
                   "runtime_boundaries must be explicit")
 
-          contracts = binding.get("integration_contracts")
-          require(isinstance(contracts, list)
+          config/contracts = binding.get("integration_contracts")
+          require(isinstance(config/contracts, list)
                   and all(isinstance(item, dict)
                           and nonempty_string(item.get("peer"))
                           and nonempty_string(item.get("purpose"))
                           and nonempty_string(item.get("boundary"))
-                          for item in contracts),
+                          for item in config/contracts),
                   "integration_contracts must contain peer, purpose and boundary")
-          if isinstance(contracts, list):
-              peers = [item.get("peer") for item in contracts if isinstance(item, dict)]
+          if isinstance(config/contracts, list):
+              peers = [item.get("peer") for item in config/contracts if isinstance(item, dict)]
               require(len(peers) == len(set(peers)),
                       "integration_contracts must not list a peer more than once")
 
@@ -125,7 +125,7 @@ jobs:
           }
           gates = binding.get("migration_gates")
           require(isinstance(gates, list) and required_gates.issubset(set(gates)),
-                  "migration_gates must include all seven portfolio migration gates")
+                  "migration_gates must src/include all seven portfolio migration gates")
 
           status = binding.get("status", "")
           require(nonempty_string(status)
@@ -138,5 +138,5 @@ jobs:
               sys.exit(1)
 
           print(f"Validated {expected_repository}: modular-monolith ownership, boundaries, "
-                "integration contracts and migration gates are present.")
+                "src/integration config/contracts and migration gates are present.")
           PY

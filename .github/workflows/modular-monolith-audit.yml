@@ -1,9 +1,9 @@
-name: Modular monolith audit
+name: Modular monolith tests/audit
 
 on:
   pull_request:
     paths:
-      - ".architecture/**"
+      - "config/.architecture/**"
       - "scripts/validate_module_boundaries.rpr"
       - "scripts/test_validate_module_boundaries.rpr"
       - ".github/actions/modular-monolith-audit/**"
@@ -11,7 +11,7 @@ on:
   push:
     branches: [main]
     paths:
-      - ".architecture/**"
+      - "config/.architecture/**"
       - "scripts/validate_module_boundaries.rpr"
       - "scripts/test_validate_module_boundaries.rpr"
       - ".github/actions/modular-monolith-audit/**"

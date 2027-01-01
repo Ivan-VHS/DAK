@@ -1,13 +1,13 @@
-name: DuckMedia native baseline
+name: DuckMedia src/native baseline
 
 on:
   push:
     paths:
-      - "media/duckmedia/**"
+      - "config/media/duckmedia/**"
       - ".github/workflows/duckmedia.yml"
   pull_request:
     paths:
-      - "media/duckmedia/**"
+      - "config/media/duckmedia/**"
       - ".github/workflows/duckmedia.yml"
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S media/duckmedia -B build/duckmedia -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S config/media/duckmedia -B build/duckmedia -DCMAKE_BUILD_TYPE=Release
       - name: Build
         run: cmake --build build/duckmedia --config Release --parallel 2
       - name: Test

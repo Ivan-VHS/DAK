@@ -25,4 +25,4 @@ jobs:
       - name: Run shared portfolio spine action
         uses: ./.github/actions/portfolio-spine
         with:
-          manifest: .architecture/portfolio-spine.v1.json
+          manifest: config/.architecture/portfolio-spine.v1.json

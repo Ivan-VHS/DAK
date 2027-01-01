@@ -1,4 +1,4 @@
-name: Arcade Fusion · two native games
+name: Arcade Fusion · two src/native games
 
 on:
   push:
@@ -6,19 +6,19 @@ on:
     paths:
       - "src/arcade1b.c"
       - "src/arcade1b_fusion.c"
-      - "include/dak/arcade1b/**"
+      - "src/include/dak/arcade1b/**"
       - "tests/test_arcade1b.c"
       - "tests/test_arcade1b_fusion.c"
-      - "projects/arcade1b-dx/**"
+      - "src/projects/arcade1b-dx/**"
       - ".github/workflows/arcade1b-quickgames.yml"
   pull_request:
     paths:
       - "src/arcade1b.c"
       - "src/arcade1b_fusion.c"
-      - "include/dak/arcade1b/**"
+      - "src/include/dak/arcade1b/**"
       - "tests/test_arcade1b.c"
       - "tests/test_arcade1b_fusion.c"
-      - "projects/arcade1b-dx/**"
+      - "src/projects/arcade1b-dx/**"
       - ".github/workflows/arcade1b-quickgames.yml"
   workflow_dispatch:
 
@@ -27,11 +27,11 @@ permissions:
 
 jobs:
   windows-x64:
-    name: Windows x64 · two fused native games
+    name: Windows x64 · two fused src/native games
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
-      - name: Check out DAK
+      - name: Check out src/DAK
         uses: actions/checkout@v7
 
       - name: Set up Visual Studio 2022
@@ -41,23 +41,23 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
-          host: windows
-          target: desktop
+          src/host: windows
+          target: src/desktop
           arch: win64_msvc2022_64
           cache: true
 
       - name: Configure Arcade Fusion
         run: >
-          cmake -S projects/arcade1b-dx/native -B build/arcade1b
+          cmake -S src/projects/arcade1b-dx/native -B build/arcade1b
           -G "Visual Studio 17 2022" -A x64
           -DDAK_ARCADE1B_BUILD_APPS=ON
           -DBUILD_TESTING=ON
           -DCMAKE_CONFIGURATION_TYPES=Release
 
-      - name: Build C11 simulation and two native games
+      - name: Build C11 simulation and two src/native games
         run: cmake --build build/arcade1b --config Release --parallel
 
-      - name: Run deterministic core and native smoke tests
+      - name: Run deterministic core and src/native smoke tests
         shell: pwsh
         run: |
           ctest --test-dir build/arcade1b -C Release --output-on-failure
@@ -71,12 +71,12 @@ jobs:
           $dist = Join-Path $PWD "dist\arcade-fusion"
           New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
-          $apps = @(
+          $src/apps = @(
             @{ Name = "Aether-Relay-Windows-x64"; Exe = "aether_relay.exe"; Title = "Aether Relay" },
             @{ Name = "Rift-Warden-Windows-x64"; Exe = "rift_warden.exe"; Title = "Rift Warden" }
           )
 
-          foreach ($app in $apps) {
+          foreach ($app in $src/apps) {
             $source = Join-Path $PWD ("build\arcade1b\Release\" + $app.Exe)
             if (-not (Test-Path $source)) {
               throw "Missing game executable: $source"
@@ -92,10 +92,10 @@ jobs:
               throw "windeployqt failed for $($app.Title)."
             }
 
-            Copy-Item projects/arcade1b-dx/README.md $folder
-            Copy-Item projects/arcade1b-dx/README.ru.md $folder
-            Copy-Item projects/arcade1b-dx/THIRD_PARTY_NOTICES.md $folder
-            Copy-Item projects/arcade1b-dx/release/quick-games.v1.json (Join-Path $folder "quick-games.v1.json")
+            Copy-Item src/projects/arcade1b-dx/README.md $folder
+            Copy-Item src/projects/arcade1b-dx/README.ru.md $folder
+            Copy-Item src/projects/arcade1b-dx/THIRD_PARTY_NOTICES.md $folder
+            Copy-Item src/projects/arcade1b-dx/release/quick-games.v1.json (Join-Path $folder "quick-games.v1.json")
 
             $zip = Join-Path $dist ($app.Name + ".zip")
             Compress-Archive -Path (Join-Path $folder "*") -DestinationPath $zip -CompressionLevel Optimal

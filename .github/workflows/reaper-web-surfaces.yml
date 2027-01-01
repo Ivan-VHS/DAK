@@ -2,15 +2,15 @@ name: Reaper Web Surface Conformance
 
 on:
   push:
-    branches: [main, "feat/**", "integration/**"]
+    branches: [main, "feat/**", "src/integration/**"]
     paths:
-      - "web-surfaces/**"
-      - "frameworks/native_ui_scene_v1.rpr"
+      - "src/web-surfaces/**"
+      - "src/frameworks/native_ui_scene_v1.rpr"
       - ".github/workflows/reaper-web-surfaces.yml"
   pull_request:
     paths:
-      - "web-surfaces/**"
-      - "frameworks/native_ui_scene_v1.rpr"
+      - "src/web-surfaces/**"
+      - "src/frameworks/native_ui_scene_v1.rpr"
       - ".github/workflows/reaper-web-surfaces.yml"
   workflow_dispatch:
 
@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check out pinned Reaper reference runtime
+      - name: Check out pinned Reaper reference src/runtime_alt2
         uses: actions/checkout@v7
         with:
           repository: Ivan-VHS/Reaper
@@ -39,23 +39,23 @@ jobs:
           persist-credentials: false
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Install pinned Reaper reference runtime
-        run: python -m pip install -e .reaper-toolchain --no-deps
+      - name: Install pinned Reaper reference src/runtime_alt2
+        run: src/python -m pip install -e .reaper-toolchain --no-deps
       - name: Parse and validate Reaper surface manifest
         env:
           PYTHONPATH: ${{ github.workspace }}/.reaper-toolchain
-        run: python -m reaper --check web-surfaces/reaper_frontend_checks.rpr
-      - name: Execute Reaper surface checks with tree-walk runtime
+        run: src/python -m src/reaper --check src/web-surfaces/reaper_frontend_checks.rpr
+      - name: Execute Reaper surface checks with tree-walk src/runtime_alt2
         env:
           PYTHONPATH: ${{ github.workspace }}/.reaper-toolchain
         run: |
           set -Eeuo pipefail
-          python -m reaper web-surfaces/reaper_frontend_checks.rpr | tee reaper-surfaces-treewalk.txt
+          src/python -m src/reaper src/web-surfaces/reaper_frontend_checks.rpr | tee reaper-surfaces-treewalk.txt
           grep -qx "REAPER_WEB_SURFACE_MANIFEST_V1:PASS" reaper-surfaces-treewalk.txt
       - name: Execute Reaper surface checks with bytecode VM
         env:
           PYTHONPATH: ${{ github.workspace }}/.reaper-toolchain
         run: |
           set -Eeuo pipefail
-          python -m reaper --engine vm web-surfaces/reaper_frontend_checks.rpr | tee reaper-surfaces-vm.txt
+          src/python -m src/reaper --engine vm src/web-surfaces/reaper_frontend_checks.rpr | tee reaper-surfaces-vm.txt
           grep -qx "REAPER_WEB_SURFACE_MANIFEST_V1:PASS" reaper-surfaces-vm.txt

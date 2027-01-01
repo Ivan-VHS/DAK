@@ -1,14 +1,14 @@
-name: Duck runtime contracts
+name: Duck src/runtime_alt2 config/contracts
 
 on:
   pull_request:
     paths:
-      - "CMakeLists.txt"
-      - "native/**"
-      - "kernel/**"
-      - "foundation/**"
-      - "include/dak/ai/**"
-      - "platform/duck/**"
+      - "scripts/CMakeLists.txt"
+      - "src/native/**"
+      - "src/kernel/**"
+      - "config/foundation/**"
+      - "src/include/dak/ai/**"
+      - "src/platform/duck/**"
       - "tests/test_duck_*.c"
       - ".github/workflows/duck-runtime-contracts.yml"
   push:
@@ -32,10 +32,10 @@ jobs:
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Configure native targets
+      - name: Configure src/native targets
         run: cmake -S . -B build/duck-runtime -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 
-      - name: Build native contracts and optional C++ hosts
+      - name: Build src/native config/contracts and optional C++ hosts
         run: |
           cmake --build build/duck-runtime --parallel 2 --target \
             dak_platform_hardware_tests \
@@ -50,13 +50,13 @@ jobs:
             mora-session \
             dak_x86_64_context_switch
 
-      - name: Run host contract tests
+      - name: Run src/host contract tests
         run: |
           ctest --test-dir build/duck-runtime --output-on-failure \
             -R "dak-platform-hardware|dak-platform-services|dak-kernel-runtime|dak-io-controller-runtime|dak-vfs-contracts|dak-service-yard|dak-component-runtime|dak-ai-cpu-runtime|mora-native-session"
 
-      - name: Build freestanding x86_64 kernel
-        run: make -C native/kernel kernel
+      - name: Build freestanding x86_64 src/kernel
+        run: make -C src/native/kernel src/kernel
 
-      - name: Validate Duck platform manifest
-        run: reaper-c tools/validate_duck_platform.rpr
+      - name: Validate Duck src/platform manifest
+        run: reaper-c scripts/tools/validate_duck_platform.rpr

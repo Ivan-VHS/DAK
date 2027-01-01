@@ -1,22 +1,22 @@
-name: Potreby unified integration
+name: Potreby unified src/integration
 
 on:
   pull_request:
     paths:
-      - "apps/potreby/**"
-      - "ecosystem/mora/app.js"
-      - "mora/apps.json"
-      - "projects/potreby/**"
+      - "src/apps/potreby/**"
+      - "src/ecosystem/mora/app.js"
+      - "src/mora/apps.json"
+      - "src/projects/potreby/**"
       - "tests/test_potreby_*.py"
       - "potreby-sw.js"
       - ".github/workflows/potreby-unified.yml"
   push:
     branches: [main]
     paths:
-      - "apps/potreby/**"
-      - "ecosystem/mora/app.js"
-      - "mora/apps.json"
-      - "projects/potreby/**"
+      - "src/apps/potreby/**"
+      - "src/ecosystem/mora/app.js"
+      - "src/mora/apps.json"
+      - "src/projects/potreby/**"
       - "tests/test_potreby_*.py"
       - "potreby-sw.js"
       - ".github/workflows/potreby-unified.yml"
@@ -33,19 +33,19 @@ jobs:
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Install test dependencies
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install pytest jsonschema playwright pillow cairosvg
-          python -m playwright install --with-deps chromium
-      - name: Verify Reaper offline-session policy in both engines
+          src/python -m pip install --upgrade pip
+          src/python -m pip install pytest jsonschema playwright pillow cairosvg
+          src/python -m playwright install --with-deps chromium
+      - name: Verify Reaper offline-session config/policy in both engines
         run: |
-          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/offline_profile.rpr
-          PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/offline_profile_tests.rpr
-          PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/offline_profile_tests.rpr
-          PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/offline_profile_tests.rpr
+          PYTHONPATH=src/projects/reaper src/python -m src/reaper --check src/projects/potreby/policy/offline_profile.rpr
+          PYTHONPATH=src/projects/reaper src/python -m src/reaper --check src/projects/potreby/policy/offline_profile_tests.rpr
+          PYTHONPATH=src/projects/reaper src/python -m src/reaper src/projects/potreby/policy/offline_profile_tests.rpr
+          PYTHONPATH=src/projects/reaper src/python -m src/reaper --engine vm src/projects/potreby/policy/offline_profile_tests.rpr
 
-      - name: Run Potreby data, asset, browser and integration contracts
+      - name: Run Potreby data, asset, browser and src/integration config/contracts
         run: |
-          python -m pytest -q \
+          src/python -m pytest -q \
             tests/test_potreby_arsenal.rpr \
             tests/test_potreby_roster.rpr \
             tests/test_potreby_sprite_assets.rpr \
@@ -60,19 +60,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install native build dependencies
+      - name: Install src/native build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake g++ libx11-dev libpng-dev
-      - name: Configure native host
+      - name: Configure src/native src/host
         run: |
-          cmake -S projects/potreby/unpacked-source-v0.5.0 \
+          cmake -S src/projects/potreby/unpacked-source-v0.5.0 \
             -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
       - name: Build
         run: cmake --build build/potreby --parallel 2
       - name: Test
         run: ctest --test-dir build/potreby --output-on-failure
-      - name: Verify CLI and package assets
+      - name: Verify CLI and package config/assets
         run: |
           build/potreby/bin/potreby --version
           build/potreby/bin/potreby --asset-audit

@@ -3,20 +3,20 @@ name: Duck Pytyliki Native System Provider
 on:
   pull_request:
     paths:
-      - 'integrations/pytyliki/duck-pytyliki-system-tools-provider.v1.json'
-      - 'schemas/duck-pytyliki-system-tools-provider.v1.schema.json'
-      - 'system/programs/reaper/pytyliki_host_provider_v1.rpr'
+      - 'src/integrations/pytyliki/duck-pytyliki-system-tools-provider.v1.json'
+      - 'config/schemas/duck-pytyliki-system-tools-provider.v1.schema.json'
+      - 'src/system_alt2/programs/reaper/pytyliki_host_provider_v1.rpr'
       - 'tests/reaper/pytyliki_host_provider_v1_tests.rpr'
-      - 'ecosystem/Pytyliki'
+      - 'src/ecosystem/Pytyliki'
       - '.github/workflows/duck-pytyliki-native-provider.yml'
   push:
     branches: [main]
     paths:
-      - 'integrations/pytyliki/duck-pytyliki-system-tools-provider.v1.json'
-      - 'schemas/duck-pytyliki-system-tools-provider.v1.schema.json'
-      - 'system/programs/reaper/pytyliki_host_provider_v1.rpr'
+      - 'src/integrations/pytyliki/duck-pytyliki-system-tools-provider.v1.json'
+      - 'config/schemas/duck-pytyliki-system-tools-provider.v1.schema.json'
+      - 'src/system_alt2/programs/reaper/pytyliki_host_provider_v1.rpr'
       - 'tests/reaper/pytyliki_host_provider_v1_tests.rpr'
-      - 'ecosystem/Pytyliki'
+      - 'src/ecosystem/Pytyliki'
       - '.github/workflows/duck-pytyliki-native-provider.yml'
   workflow_dispatch:
 
@@ -35,36 +35,36 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
-      - name: Check Reaper provider policy and execute both engines
+      - name: Check Reaper provider config/policy and execute both engines
         shell: bash
         run: |
           set -euo pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/projects/reaper"
           policy="$GITHUB_WORKSPACE/system/programs/reaper/pytyliki_host_provider_v1.rpr"
           tests="$GITHUB_WORKSPACE/tests/reaper/pytyliki_host_provider_v1_tests.rpr"
-          python -m reaper --check "$policy"
-          python -m reaper --check "$tests"
-          python -m reaper "$tests" | tee provider-reference.txt
+          src/python -m src/reaper --check "$config/policy"
+          src/python -m src/reaper --check "$tests"
+          src/python -m src/reaper "$tests" | tee provider-reference.txt
           grep -qx 'DAK_PYTYLIKI_HOST_PROVIDER_V1:PASS' provider-reference.txt
-          python -m reaper --engine vm "$tests" | tee provider-vm.txt
+          src/python -m src/reaper --engine vm "$tests" | tee provider-vm.txt
           grep -qx 'DAK_PYTYLIKI_HOST_PROVIDER_V1:PASS' provider-vm.txt
 
       - name: Configure Pytyliki bootstrap module
-        run: cmake -S ecosystem/Pytyliki -B build/duck-pytyliki-provider -DBUILD_TESTING=ON
+        run: cmake -S src/ecosystem/Pytyliki -B build/duck-pytyliki-provider -DBUILD_TESTING=ON
 
-      - name: Build the native provider, CLI and contract tests
+      - name: Build the src/native provider, CLI and contract tests
         run: >-
           cmake --build build/duck-pytyliki-provider --parallel 2
           --target pytyliki_duck_system_tools_bootstrap
           pytyliki-duck-system-tools-bootstrap
           test_pytyliki_duck_system_tools_bootstrap
 
-      - name: Run Pytyliki bootstrap CTest contracts
+      - name: Run Pytyliki bootstrap CTest config/contracts
         run: >-
           ctest --test-dir build/duck-pytyliki-provider
           -R pytyliki_duck_system_tools_bootstrap --output-on-failure
 
-      - name: Smoke-test all 14 read-only host probes and JSONL results
+      - name: Smoke-test all 14 read-only src/host probes and JSONL results
         shell: bash
         run: |
           set -euo pipefail
@@ -80,7 +80,7 @@ jobs:
             DKSYS-0531 DKSYS-0533; do
             "$binary" --run "$id" >> provider-smoke.jsonl
           done
-          python - <<'PY'
+          src/python - <<'PY'
           import json
           from pathlib import Path
           rows = [json.loads(line) for line in Path('provider-smoke.jsonl').read_text().splitlines()]

@@ -98,7 +98,7 @@ jobs:
                 owner, repo, head_sha: pr.head.sha, per_page: 100
               });
               // These two workflows only orchestrate legacy review/merge policy.
-              // Product workflow and individual check-run evidence remains mandatory.
+              // Product workflow and individual check-run tests/evidence remains mandatory.
               const relatedRuns = workflowRuns.filter((run) =>
                 !policyWorkflows.has(run.name) &&
                 run.name !== "VHS Fast Lane" &&
@@ -130,7 +130,7 @@ jobs:
                 { id: latestPr.node_id, method: "SQUASH" }
               );
 
-              const labelName = fastLane.label || "vhs:auto-merge";
+              const labelName = fastLane.label || "src/vhs:auto-merge";
               try {
                 await github.rest.issues.getLabel({ owner, repo, name: labelName });
               } catch {

@@ -1,4 +1,4 @@
-name: DAK DABI64 ABI
+name: src/DAK DABI64 ABI
 
 on:
   push:
@@ -16,9 +16,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Configure DABI64 runtime
+      - name: Configure DABI64 src/runtime_alt2
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
-      - name: Build DABI64 runtime
+      - name: Build DABI64 src/runtime_alt2
         run: cmake --build build --parallel
       - name: Run DABI64 ABI tests
         run: ctest --test-dir build --output-on-failure

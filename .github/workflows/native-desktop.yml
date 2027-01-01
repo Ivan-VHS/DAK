@@ -1,12 +1,12 @@
-name: DuckOS native desktop
+name: DuckOS src/native src/desktop
 
 on:
   pull_request:
-    paths: [ "desktop-native/**", "packaging/live-build/**", "tests/test_dak_browser_live_contract.rpr", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.rpr", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
+    paths: [ "src/desktop-native/**", "scripts/packaging/live-build/**", "tests/test_dak_browser_live_contract.rpr", "config/catalogs/**", "config/federation/**", "src/mora/apps.json", "src/projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "src/system_alt2/system-center/**", "src/native/security/**", "src/native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.rpr", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
   push:
     branches: [main]
     tags: ["v*"]
-    paths: [ "desktop-native/**", "packaging/live-build/**", "tests/test_dak_browser_live_contract.rpr", "virtualization/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "docs/VIRTUALIZATION_LAB_V1.md", ".github/workflows/native-desktop.yml" ]
+    paths: [ "src/desktop-native/**", "scripts/packaging/live-build/**", "tests/test_dak_browser_live_contract.rpr", "src/virtualization/**", "config/catalogs/**", "config/federation/**", "src/mora/apps.json", "src/projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "src/system_alt2/system-center/**", "src/native/security/**", "docs/VIRTUALIZATION_LAB_V1.md", ".github/workflows/native-desktop.yml" ]
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   linux:
-    name: Linux native desktop build and UI smoke test
+    name: Linux src/native src/desktop build and UI smoke test
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,21 +26,21 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Install native Qt toolchain
+      - name: Install src/native Qt toolchain
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-qpa-plugins qt6-webengine-dev qt6-webengine-dev-tools
-      - name: Configure native desktop and Glassinecracks
+      - name: Configure src/native src/desktop and Glassinecracks
         run: |
-          cmake -S desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_BROWSER=ON
+          cmake -S src/desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_BROWSER=ON
       - name: Build Glassinecracks WebEngine target explicitly
         run: cmake --build build/desktop --target dak-browser --parallel 2
-      - name: Build and test native desktop
+      - name: Build and test src/native src/desktop
         run: |
           cmake --build build/desktop --parallel 2
           QT_QPA_PLATFORM=offscreen QTWEBENGINE_DISABLE_SANDBOX=1 ctest --test-dir build/desktop --output-on-failure
           QT_QPA_PLATFORM=offscreen build/desktop/dak-desktop --validate-catalog --root "$PWD"
-      - name: Publish Linux native desktop
+      - name: Publish Linux src/native src/desktop
         uses: actions/upload-artifact@v7
         with:
           name: DAK-Native-Desktop-Linux-x64
@@ -52,7 +52,7 @@ jobs:
           retention-days: 90
 
   macos:
-    name: macOS arm64 DAK native desktop and MORA package registry
+    name: macOS arm64 src/DAK src/native src/desktop and MORA package registry
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -60,30 +60,30 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
-      - name: Install Qt 6 and native build tools
+      - name: Install Qt 6 and src/native build scripts/tools
         run: brew install qt@6 cmake ninja
-      - name: Configure, build and test MORA native desktop
+      - name: Configure, build and test MORA src/native src/desktop
         run: |
           export CMAKE_PREFIX_PATH="$(brew --prefix qt@6)"
-          cmake -S desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake -S src/desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build/desktop --parallel 2
           QT_QPA_PLATFORM=offscreen ctest --test-dir build/desktop --output-on-failure
           QT_QPA_PLATFORM=offscreen build/desktop/dak-desktop.app/Contents/MacOS/dak-desktop --validate-catalog --root "$PWD"
-      - name: Deploy Qt frameworks and smoke-test MORA bundle
+      - name: Deploy Qt src/frameworks and smoke-test MORA bundle
         run: |
           "$(brew --prefix qt@6)/bin/macdeployqt" build/desktop/dak-desktop.app
           open -n build/desktop/dak-desktop.app
           sleep 8
           pgrep -f 'dak-desktop.app/Contents/MacOS/dak-desktop' >/dev/null
           pkill -f 'dak-desktop.app/Contents/MacOS/dak-desktop' || true
-      - name: Build and test DAK C11 app-install admission library
+      - name: Build and test src/DAK C11 app-install admission library
         run: |
-          cmake -S native/pkg -B build/app-policy -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake -S src/native/pkg -B build/app-policy -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build/app-policy --parallel 2
           ctest --test-dir build/app-policy --output-on-failure
-      - name: Package native DAK desktop bundle
+      - name: Package src/native src/DAK src/desktop bundle
         run: ditto -c -k --sequesterRsrc --keepParent build/desktop/dak-desktop.app DAK-Native-Desktop-macos-arm64.zip
-      - name: Publish macOS native desktop artifact
+      - name: Publish macOS src/native src/desktop artifact
         uses: actions/upload-artifact@v7
         with:
           name: DAK-Native-Desktop-macos-arm64
@@ -91,7 +91,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
   windows:
-    name: Windows 11 native desktop bundle
+    name: Windows 11 src/native src/desktop bundle
     runs-on: windows-2022
     timeout-minutes: 75
     steps:
@@ -102,55 +102,55 @@ jobs:
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
 
-      - name: Install Rust toolchain for OPlague native desktop
+      - name: Install Rust toolchain for OPlague src/native src/desktop
         uses: dtolnay/rust-toolchain@stable
       - name: Install Qt 6 for MSVC 2022
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
-          host: windows
-          target: desktop
+          src/host: windows
+          target: src/desktop
           arch: win64_msvc2022_64
-          modules: qtwebengine
-      - name: Test OPlague read-only workbench
+          src/modules: qtwebengine
+      - name: Test OPlague read-only src/workbench
         shell: pwsh
         run: |
-          Push-Location projects/oplague
-          python -m compileall -q .
-          python -m unittest discover -s tests -v
+          Push-Location src/projects/oplague
+          src/python -m compileall -q .
+          src/python -m unittest discover -s tests -v
           Pop-Location
 
-      - name: Verify DAK Browser Live image contract
+      - name: Verify src/DAK Browser Live image contract
         run: reaper-c tests/test_dak_browser_live_contract.rpr
 
-      - name: Build Reaper native C17 CLI
+      - name: Build Reaper src/native C17 CLI
         shell: pwsh
         run: |
-          cmake -S projects/reaper -B build/reaper -A x64 -DREAPER_BUILD_TESTS=OFF
+          cmake -S src/projects/reaper -B build/reaper -A x64 -DREAPER_BUILD_TESTS=OFF
           cmake --build build/reaper --config Release --target reaper-c --parallel 2
       - name: Build Pytyliki C11 CLI and Win32 GUI
         shell: pwsh
         run: |
-          cmake -S projects/pytyliki -B build/pytyliki -A x64 -DBUILD_TESTING=OFF
+          cmake -S src/projects/pytyliki -B build/pytyliki -A x64 -DBUILD_TESTING=OFF
           cmake --build build/pytyliki --config Release --target pytyliki pytyliki-gui --parallel 2
-      - name: Build VentuSample C++20 and Qt desktop
+      - name: Build VentuSample C++20 and Qt src/desktop
         shell: pwsh
         run: |
-          cmake -S projects/ventusample -B build/ventusample -A x64 -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=OFF -DREAPER_SOURCE_DIR="$PWD/projects/reaper"
+          cmake -S src/projects/ventusample -B build/ventusample -A x64 -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=OFF -DREAPER_SOURCE_DIR="$PWD/projects/reaper"
           cmake --build build/ventusample --config Release --target VentuSample --parallel 2
-      - name: Build DuckOS native desktop
+      - name: Build DuckOS src/native src/desktop
         shell: pwsh
         run: |
-          cmake -S desktop-native -B build/desktop -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DBUILD_TESTING=ON
+          cmake -S src/desktop-native -B build/desktop -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DBUILD_TESTING=ON
           cmake --build build/desktop --config Release --parallel 2
-          if (-not (Test-Path "release\bin\dak-browser.exe")) { throw "Qt WebEngine was not installed or DAK Browser did not build." }
+          if (-not (Test-Path "release\bin\dak-browser.exe")) { throw "Qt WebEngine was not installed or src/DAK Browser did not build." }
           build/desktop/Release/dak-desktop.exe --validate-catalog --root "$PWD"
-      - name: Assemble portable DAK native desktop tree
+      - name: Assemble portable src/DAK src/native src/desktop tree
         shell: pwsh
         run: |
           $package = Join-Path $PWD "dist\DuckOS"
           $bin = Join-Path $package "release\bin"
-          New-Item -ItemType Directory -Force -Path $bin, "$package\projects\reaper", "$package\projects\pytyliki", "$package\projects\oplague", "$package\projects\ventusample", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts", "$package\native\pkg", "$package\native\security", "$package\system\system-center", "$package\docs" | Out-Null
+          New-Item -ItemType Directory -Force -Path $bin, "$package\projects\src/reaper", "$package\projects\pytyliki", "$package\projects\oplague", "$package\projects\ventusample", "$package\src/mora", "$package\config/catalogs", "$package\config/federation", "$package\scripts", "$package\native\pkg", "$package\native\config/security", "$package\system\system-center", "$package\docs" | Out-Null
           Copy-Item "build\desktop\Release\dak-desktop.exe" "$bin\dak-desktop.exe"
           Copy-Item "build\desktop\Release\dak-vmctl.exe" "$bin\dak-vmctl.exe"
           Copy-Item "release\bin\dak-browser.exe" "$bin\dak-browser.exe"
@@ -158,7 +158,7 @@ jobs:
           Copy-Item "build\pytyliki\Release\pytyliki.exe" "$bin\pytyliki.exe"
           Copy-Item "build\pytyliki\Release\pytyliki-gui.exe" "$bin\pytyliki-gui.exe"
           Copy-Item "build\ventusample\Release\VentuSample.exe" "$bin\VentuSample.exe"
-          foreach ($project in @("reaper", "pytyliki", "oplague", "ventusample")) {
+          foreach ($project in @("src/reaper", "pytyliki", "oplague", "ventusample")) {
             $source = "projects\$project"
             $destination = "$package\projects\$project"
             if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "Missing project source directory: $source" }
@@ -183,7 +183,7 @@ jobs:
           $webEngineResources = Get-ChildItem -Path $bin -Filter "qtwebengine_resources.pak" -Recurse -File | Select-Object -First 1
           $webEngineLocales = Get-ChildItem -Path $bin -Directory -Recurse | Where-Object { $_.Name -eq "qtwebengine_locales" } | Select-Object -First 1
           if (-not $webEngineProcess -or -not $webEngineResources -or -not $webEngineLocales) {
-            throw "The DAK Browser package is missing Qt WebEngine process/resources/locales."
+            throw "The src/DAK Browser package is missing Qt WebEngine process/resources/locales."
           }
           $requiredFiles = @(
             "$bin\dak-desktop.exe",
@@ -191,7 +191,7 @@ jobs:
             "$bin\reaper-c.exe",
             "$bin\pytyliki-gui.exe",
             "$bin\VentuSample.exe",
-            "$package\projects\reaper",
+            "$package\projects\src/reaper",
             "$package\projects\pytyliki",
             "$package\projects\oplague",
             "$package\projects\ventusample"
@@ -204,10 +204,10 @@ jobs:
           $catalogText = ($catalogReport | Out-String)
           Write-Output $catalogText
           if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
-          "DAK Native Desktop includes one Mora System Center app with ten system domains. Run scripts\run-duck-desktop.ps1. Python 3.10-3.12 with Tcl/Tk is required for Reaper Studio and OPlague. Host-native desktop build; not a DAK ring-3 executable. Missing providers stay disabled." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
+          "src/DAK Native Desktop includes one Mora System Center app with ten src/system_alt2 domains. Run scripts\run-duck-desktop.ps1. Python 3.10-3.12 with Tcl/Tk is required for Reaper Studio and OPlague. Host-native src/desktop build; not a src/DAK ring-3 executable. Missing providers stay disabled." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path "$package\*" -DestinationPath "dist\DuckOS-Native-Desktop-Windows-x64.zip" -Force
-      - name: Publish portable Windows desktop bundle
+      - name: Publish portable Windows src/desktop bundle
         uses: actions/upload-artifact@v7
         with:
           name: ivhs-dak-native-desktop-windows-x64
@@ -216,7 +216,7 @@ jobs:
           retention-days: 90
 
   publish-release:
-    name: Publish DAK native desktop release
+    name: Publish src/DAK src/native src/desktop release
     if: startsWith(github.ref, 'refs/tags/')
     needs: windows
     runs-on: ubuntu-24.04
@@ -226,7 +226,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Download Windows desktop bundle
+      - name: Download Windows src/desktop bundle
         uses: actions/download-artifact@v4
         with:
           name: ivhs-dak-native-desktop-windows-x64

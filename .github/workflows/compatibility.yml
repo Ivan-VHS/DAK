@@ -1,4 +1,4 @@
-name: DAK compatibility checks
+name: src/DAK compatibility checks
 
 on:
   pull_request:
@@ -16,31 +16,31 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - name: Configure native compatibility workbench
-        run: cmake -S native/compat -B build/native-compat -DCMAKE_BUILD_TYPE=Debug -DDUCKOS_COMPAT_BUILD_TESTS=ON
-      - name: Build native compatibility workbench
+      - name: Configure src/native compatibility src/workbench
+        run: cmake -S src/native/compat -B build/native-compat -DCMAKE_BUILD_TYPE=Debug -DDUCKOS_COMPAT_BUILD_TESTS=ON
+      - name: Build src/native compatibility src/workbench
         run: cmake --build build/native-compat --parallel 2
       - name: Run PE parser and Win32 intent contract tests
         run: ctest --test-dir build/native-compat --output-on-failure
 
-  python:
-    name: Python runtime and CLI
+  src/python:
+    name: Python src/runtime_alt2 and CLI
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Install test and package dependencies
-        run: python -m pip install --upgrade pip setuptools jsonschema && python -m pip install -e .
+        run: src/python -m pip install --upgrade pip setuptools jsonschema && src/python -m pip install -e .
       - name: Run Python test suite
-        run: python -m unittest discover -s tests -v
-      - name: Compile backend modules
-        run: python -m compileall -q dak
+        run: src/python -m unittest discover -s tests -v
+      - name: Compile backend src/modules
+        run: src/python -m compileall -q dak
       - name: Smoke-test compatibility CLI
-        run: python -m dak.cli compatibility status && python -m dak.cli compatibility prefixes
+        run: src/python -m dak.cli compatibility status && src/python -m dak.cli compatibility prefixes
 
-  mora:
-    name: Mora browser and syntax contracts
+  src/mora:
+    name: Mora browser and syntax config/contracts
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -50,4 +50,4 @@ jobs:
       - name: Run browser contract tests
         run: npm test
       - name: Check application module syntax
-        run: node --check mora/app.js && node --check mora/compatibility.js
+        run: node --check src/mora/app.js && node --check src/mora/compatibility.js

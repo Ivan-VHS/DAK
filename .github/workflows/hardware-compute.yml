@@ -3,16 +3,16 @@ name: Duck hardware compute backends
 on:
   pull_request:
     paths:
-      - "CMakeLists.txt"
-      - "include/dak/graphics/hardware_backend.h"
-      - "native/graphics/hardware/**"
+      - "scripts/CMakeLists.txt"
+      - "src/include/dak/graphics/hardware_backend.h"
+      - "src/native/graphics/hardware/**"
       - ".github/workflows/hardware-compute.yml"
   push:
     branches: [main]
     paths:
-      - "CMakeLists.txt"
-      - "include/dak/graphics/hardware_backend.h"
-      - "native/graphics/hardware/**"
+      - "scripts/CMakeLists.txt"
+      - "src/include/dak/graphics/hardware_backend.h"
+      - "src/native/graphics/hardware/**"
       - ".github/workflows/hardware-compute.yml"
   workflow_dispatch:
 
@@ -42,7 +42,7 @@ jobs:
         run: |
           cmake --build build-hardware --parallel 2 --target dak_hardware_backend dak-gpu-bench dak-hardware-backend-contract-tests
 
-      - name: Test hardware backend contracts
+      - name: Test hardware backend config/contracts
         run: |
           ctest --test-dir build-hardware --output-on-failure -R "dak-hardware-backend-(contracts|enumeration)"
 
@@ -73,7 +73,7 @@ jobs:
       - name: Build hardware backend, benchmark CLI and ABI tests
         run: cmake --build build-hardware --config Release --target dak_hardware_backend dak-gpu-bench dak-hardware-backend-contract-tests
 
-      - name: Test hardware backend contracts
+      - name: Test hardware backend config/contracts
         run: ctest --test-dir build-hardware -C Release --output-on-failure -R "dak-hardware-backend-(contracts|enumeration)"
 
       - name: Enumerate Direct3D 12 adapters

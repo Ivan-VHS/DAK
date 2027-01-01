@@ -1,24 +1,24 @@
-name: DAK Semantic Runtime
+name: src/DAK Semantic Runtime
 # Semantic Domains v2 — 487 symbols / 35 active operation IDs.
 
 on:
   pull_request:
     paths:
-      - "CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - "src/semantic_runtime.c"
-      - "include/dak/semantic/**"
+      - "src/include/dak/semantic/**"
       - "tests/test_semantic_runtime.c"
-      - "catalogs/semantic-runtime.v2.json"
+      - "config/catalogs/semantic-runtime.v2.json"
       - ".github/workflows/dak-semantic-runtime.yml"
   push:
     branches:
       - main
     paths:
-      - "CMakeLists.txt"
+      - "scripts/CMakeLists.txt"
       - "src/semantic_runtime.c"
-      - "include/dak/semantic/**"
+      - "src/include/dak/semantic/**"
       - "tests/test_semantic_runtime.c"
-      - "catalogs/semantic-runtime.v2.json"
+      - "config/catalogs/semantic-runtime.v2.json"
 
 permissions:
   contents: read
@@ -27,9 +27,9 @@ jobs:
   host-contract:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out DAK
+      - name: Check out src/DAK
         uses: actions/checkout@v4
-      - name: Configure host C11 build
+      - name: Configure src/host C11 build
         run: cmake -S . -B build -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=OFF
       - name: Build Semantic Runtime contract tests
         run: cmake --build build --target dak_semantic_runtime_tests --parallel 2

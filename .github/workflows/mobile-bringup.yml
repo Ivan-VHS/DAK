@@ -1,15 +1,15 @@
-name: DAK ANTHEM Mobile Bring-Up
+name: src/DAK ANTHEM Mobile Bring-Up
 
 on:
   pull_request:
     branches: [main]
     paths:
-      - "mobile/bringup/**"
+      - "src/mobile/bringup/**"
       - ".github/workflows/mobile-bringup.yml"
   push:
     branches: [main]
     paths:
-      - "mobile/bringup/**"
+      - "src/mobile/bringup/**"
       - ".github/workflows/mobile-bringup.yml"
   workflow_dispatch:
 
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify mobile compatibility and dry-run safety
+    name: Verify src/mobile compatibility and dry-run safety
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -34,15 +34,15 @@ jobs:
           persist-credentials: false
           submodules: false
 
-      - name: Check Python runtime
+      - name: Check Python src/runtime_alt2
         run: python3 --version
 
       - name: Compile bring-up verifier
-        run: python3 -m compileall -q mobile/bringup
+        run: python3 -m compileall -q src/mobile/bringup
 
       - name: Run unit and safety tests
-        working-directory: mobile/bringup
+        working-directory: src/mobile/bringup
         run: python3 -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Verify CLI entry point
-        run: reaper-c mobile/bringup/bringup.rpr --help
+        run: reaper-c src/mobile/bringup/bringup.rpr --help

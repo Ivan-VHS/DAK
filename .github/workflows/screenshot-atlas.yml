@@ -3,22 +3,22 @@ name: Screenshot Atlas
 on:
   pull_request:
     paths:
-      - "desktop/**"
-      - "mobile-dak/**"
-      - "control-center/**"
-      - "design-system/functional-shell.css"
+      - "src/desktop/**"
+      - "src/mobile-dak/**"
+      - "docs/control-center/**"
+      - "docs/design-system/functional-shell.css"
       - "docs/screenshot-atlas/**"
-      - "tools/screenshot-atlas/**"
+      - "scripts/tools/screenshot-atlas/**"
       - ".github/workflows/screenshot-atlas.yml"
   push:
     branches: [main]
     paths:
-      - "desktop/**"
-      - "mobile-dak/**"
-      - "control-center/**"
-      - "design-system/functional-shell.css"
+      - "src/desktop/**"
+      - "src/mobile-dak/**"
+      - "docs/control-center/**"
+      - "docs/design-system/functional-shell.css"
       - "docs/screenshot-atlas/**"
-      - "tools/screenshot-atlas/**"
+      - "scripts/tools/screenshot-atlas/**"
       - ".github/workflows/screenshot-atlas.yml"
   workflow_dispatch:
 
@@ -52,8 +52,8 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Capture desktop, mobile and control center
-        run: node tools/screenshot-atlas/capture.mjs
+      - name: Capture src/desktop, src/mobile and control center
+        run: node scripts/tools/screenshot-atlas/capture.mjs
 
       - name: Upload reviewable capture set
         uses: actions/upload-artifact@v4

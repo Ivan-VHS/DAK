@@ -1,4 +1,4 @@
-name: DAK cross-device delivery checks
+name: src/DAK cross-device delivery checks
 
 on:
   pull_request:
@@ -7,13 +7,13 @@ on:
       - "dak/delivery_cli.rpr"
       - "dak/download-catalog.v1.json"
       - "dak/system/delivery.rpr"
-      - "distribution/download-catalog.v1.json"
-      - "native/delivery/**"
+      - "scripts/distribution/download-catalog.v1.json"
+      - "src/native/delivery/**"
       - "tests/test_delivery.rpr"
       - "tests/delivery_policy.rpr"
-      - "mobile-dak/downloads.*"
-      - "mobile-dak/sw.js"
-      - "pyproject.toml"
+      - "src/mobile-dak/downloads.*"
+      - "src/mobile-dak/sw.js"
+      - "scripts/pyproject.toml"
       - ".github/workflows/dak-delivery-downloader.yml"
   push:
     branches: [main]
@@ -22,13 +22,13 @@ on:
       - "dak/delivery_cli.rpr"
       - "dak/download-catalog.v1.json"
       - "dak/system/delivery.rpr"
-      - "distribution/download-catalog.v1.json"
-      - "native/delivery/**"
+      - "scripts/distribution/download-catalog.v1.json"
+      - "src/native/delivery/**"
       - "tests/test_delivery.rpr"
       - "tests/delivery_policy.rpr"
-      - "mobile-dak/downloads.*"
-      - "mobile-dak/sw.js"
-      - "pyproject.toml"
+      - "src/mobile-dak/downloads.*"
+      - "src/mobile-dak/sw.js"
+      - "scripts/pyproject.toml"
       - ".github/workflows/dak-delivery-downloader.yml"
   workflow_dispatch:
 
@@ -49,20 +49,20 @@ jobs:
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
       - name: Validate Python source and package metadata
         run: |
-          python -m py_compile dak/delivery.reaper-c dak/delivery_cli.rpr
-          python -m unittest discover -s tests -p "test_delivery.rpr" -v
-          python -m dak.delivery_cli --help
-          python - <<'PY'
+          src/python -m py_compile dak/delivery.reaper-c dak/delivery_cli.rpr
+          src/python -m unittest discover -s tests -p "test_delivery.rpr" -v
+          src/python -m dak.delivery_cli --help
+          src/python - <<'PY'
           import json
           from pathlib import Path
-          assert Path("dak/download-catalog.v1.json").read_bytes() == Path("distribution/download-catalog.v1.json").read_bytes()
-          catalog = json.loads(Path("distribution/download-catalog.v1.json").read_text())
+          assert Path("dak/download-catalog.v1.json").read_bytes() == Path("scripts/distribution/download-catalog.v1.json").read_bytes()
+          catalog = json.loads(Path("scripts/distribution/download-catalog.v1.json").read_text())
           assert catalog["schema"] == "dak.download-catalog.v1"
           PY
-      - name: Build and test portable C11 device policy
+      - name: Build and test portable C11 device config/policy
         run: |
-          cmake -S native/delivery -B build/dak-delivery -DCMAKE_BUILD_TYPE=Release
+          cmake -S src/native/delivery -B build/dak-delivery -DCMAKE_BUILD_TYPE=Release
           cmake --build build/dak-delivery --parallel
           ctest --test-dir build/dak-delivery --output-on-failure
       - name: Validate browser download page JavaScript
-        run: node --check mobile-dak/downloads.js
+        run: node --check src/mobile-dak/downloads.js

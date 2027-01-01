@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   reaper-reference-fixtures:
-    name: Reaper reference runtime fixtures (Python 3.12)
+    name: Reaper reference src/runtime_alt2 fixtures (Python 3.12)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,38 +27,38 @@ jobs:
           persist-credentials: false
       - name: Use Reaper toolchain (Python retired)
         run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
-      - name: Install Reaper reference runtime
-        run: python -m pip install --editable ./.reaper-runtime
+      - name: Install Reaper reference src/runtime_alt2
+        run: src/python -m pip install --editable ./.reaper-runtime
       - name: Check and execute Reaper migration fixtures
         shell: bash
         run: |
           set -euo pipefail
           echo "Checking tests/reaper_gaming_transition_policy_tests.rpr"
-          python -m reaper --check "tests/reaper_gaming_transition_policy_tests.rpr"
-          python -m reaper "tests/reaper_gaming_transition_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-0.log"
+          src/python -m src/reaper --check "tests/reaper_gaming_transition_policy_tests.rpr"
+          src/python -m src/reaper "tests/reaper_gaming_transition_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-0.log"
           grep -Fxq "DAK_REAPER_GAMING_TRANSITION_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-0.log"
           echo "Checking tests/reaper_install_plan_policy_tests.rpr"
-          python -m reaper --check "tests/reaper_install_plan_policy_tests.rpr"
-          python -m reaper "tests/reaper_install_plan_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-1.log"
+          src/python -m src/reaper --check "tests/reaper_install_plan_policy_tests.rpr"
+          src/python -m src/reaper "tests/reaper_install_plan_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-1.log"
           grep -Fxq "DAK_REAPER_INSTALL_PLAN_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-1.log"
           echo "Checking tests/reaper_manifest_policy_tests.rpr"
-          python -m reaper --check "tests/reaper_manifest_policy_tests.rpr"
-          python -m reaper "tests/reaper_manifest_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-2.log"
+          src/python -m src/reaper --check "tests/reaper_manifest_policy_tests.rpr"
+          src/python -m src/reaper "tests/reaper_manifest_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-2.log"
           grep -Fxq "DAK_REAPER_MANIFEST_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-2.log"
           echo "Checking tests/reaper_game_detection_policy_tests.rpr"
-          python -m reaper --check "tests/reaper_game_detection_policy_tests.rpr"
-          python -m reaper "tests/reaper_game_detection_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-3.log"
+          src/python -m src/reaper --check "tests/reaper_game_detection_policy_tests.rpr"
+          src/python -m src/reaper "tests/reaper_game_detection_policy_tests.rpr" | tee "$RUNNER_TEMP/reaper-fixture-3.log"
           grep -Fxq "DAK_REAPER_GAME_DETECTION_POLICY_V1:PASS" "$RUNNER_TEMP/reaper-fixture-3.log"
 
-          echo "Checking DAK/kernel/sam_accounting_tests.rpr"
-          python -m reaper --check "DAK/kernel/sam_accounting_tests.rpr"
-          python -m reaper "DAK/kernel/sam_accounting_tests.rpr" | tee "$RUNNER_TEMP/sam-accounting.log"
+          echo "Checking src/DAK/kernel/sam_accounting_tests.rpr"
+          src/python -m src/reaper --check "src/DAK/kernel/sam_accounting_tests.rpr"
+          src/python -m src/reaper "src/DAK/kernel/sam_accounting_tests.rpr" | tee "$RUNNER_TEMP/sam-accounting.log"
           grep -Fxq "DAK_SAM_BIT_BYTE_ACCOUNTING_V1:PASS" "$RUNNER_TEMP/sam-accounting.log"
-          echo "Checking DAK/system/onecore_tests.rpr"
-          python -m reaper --check "DAK/system/onecore_tests.rpr"
-          python -m reaper "DAK/system/onecore_tests.rpr" | tee "$RUNNER_TEMP/sam-onecore.log"
+          echo "Checking src/DAK/system/onecore_tests.rpr"
+          src/python -m src/reaper --check "src/DAK/system/onecore_tests.rpr"
+          src/python -m src/reaper "src/DAK/system/onecore_tests.rpr" | tee "$RUNNER_TEMP/sam-onecore.log"
           grep -Fxq "DAK_ONECORE_55_SUBSYSTEM_APPLICATION:PASS" "$RUNNER_TEMP/sam-onecore.log"
-          echo "Checking DAK/system/composition_root_tests.rpr"
-          python -m reaper --check "DAK/system/composition_root_tests.rpr"
-          python -m reaper "DAK/system/composition_root_tests.rpr" | tee "$RUNNER_TEMP/sam-composition.log"
+          echo "Checking src/DAK/system/composition_root_tests.rpr"
+          src/python -m src/reaper --check "src/DAK/system/composition_root_tests.rpr"
+          src/python -m src/reaper "src/DAK/system/composition_root_tests.rpr" | tee "$RUNNER_TEMP/sam-composition.log"
           grep -Fxq "DAK_SAM_COMPOSITION_V1:PASS" "$RUNNER_TEMP/sam-composition.log"
