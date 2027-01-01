@@ -458,6 +458,7 @@ bool BlacklineShellWindow::shellContractSatisfied() const
         && navigation_->buttons().size() == 10
         && profileSelector_ != nullptr
         && profileSelector_->count() > 0
+        && profileSelector_->findData(QStringLiteral("mora-signal-glass")) >= 0
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr;
 }
