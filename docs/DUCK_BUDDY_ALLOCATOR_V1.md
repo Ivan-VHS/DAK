@@ -1,4 +1,4 @@
-# Duck buddy allocator v1
+# DAK buddy allocator v1
 
 **Status:** existing bounded allocator; host CMake/CTest contract; not linked into the current Stage 1 image.  
 **Implementation:** `foundation/buddy_allocator.c`, `foundation/buddy_allocator.h`  
