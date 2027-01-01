@@ -1,6 +1,9 @@
 # Mobile DAK
 
-Mobile DAK is the first touch-first, installable shell surface in the DAK repository. It is intentionally shipped as a dependency-free PWA foundation so the UX can be exercised on real phone browsers while the native mobile host and kernel session integration are designed and implemented.
+> **Unified project index:** [DAK ANTHEM Mobile Integration Master](DAK_ANTHEM_INTEGRATION_MASTER.md) consolidates the prior mobile concepts, architecture, source ownership, UI, install/build tracks and roadmap. This README remains the runnable-shell entry point.
+
+
+DAK ANTHEM is the first touch-first, installable shell surface in the DAK repository. It is intentionally shipped as a dependency-free PWA foundation so the UX can be exercised on real phone browsers while the native mobile host and kernel session integration are designed and implemented.
 
 DAK ANTHEM is DAK's touch-first mobile application shell with two delivery surfaces: an installable dependency-free PWA and a native Android companion built with Jetpack Compose and JNI. It is not yet a DAK mobile ROM, kernel session or privileged Android fork.
 
