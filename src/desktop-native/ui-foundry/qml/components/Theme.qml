@@ -6,13 +6,13 @@ QtObject {
     readonly property color surfaceRaised: "#1F1F1F"
     readonly property color surfaceActive: "#2E2E2E"
     readonly property color text: "#FFFFFF"
-    readonly property color textSecondary: "#F5EED6"
-    readonly property color textMuted: "#D4D4D4"
+    readonly property color textSecondary: "#D8D8D8"
+    readonly property color textMuted: "#A6A6A6"
     readonly property color border: "#4A4A4A"
     readonly property color accent: "#FFE600"
-    readonly property color accentHover: "#E09F00"
-    readonly property color signalColor: "#F7FF00"
-    readonly property color warning: "#FFC400"
+    readonly property color accentHover: "#FFF06A"
+    readonly property color signalColor: "#FFE600"
+    readonly property color warning: "#FFE600"
     readonly property real spacingUnit: 4
     readonly property real minimumHitTarget: 44
     readonly property real focusRingWidth: 2
