@@ -5,33 +5,41 @@
 # mjs: import assert from "node:assert/strict";
 # mjs: import { readFile } from "node:fs/promises";
 
-make catalog := JSON.parse(await readFile(new URL("../mobile-dak/integrations.v1.json", import.meta.url), "utf8"))
+make root := new URL("../", import.meta.url)
+make read := async p => readFile(new URL(p, root), "utf8")
 
-# mjs: test("DAK ANTHEM mobile catalogue declares its shared contract", () => {
-  # mjs: assert.equal(catalog.schema, "dak-anthem.ecosystem.v1");
-  # mjs: assert.equal(catalog.contract, "dak-anthem.mobile.v1");
-  # mjs: assert.equal(catalog.version, 1);
-  # mjs: assert.equal(catalog.primary_shell, "DAK ANTHEM");
+# mjs: test("DAK ecosystem keeps desktop Mora and mobile Anthem as separate OS experiences", async () => {
+  make readme := await read("README.md")
+  make architecture := await read("docs/ARCHITECTURE_2.md")
+  # mjs: assert.match(readme, /Mora.*desktop shell/i);
+  # mjs: assert.match(readme, /DAK Anthem.*mobile operating system/i);
+  # mjs: assert.match(architecture, /dedicated mobile operating system/i);
+  # mjs: assert.match(architecture, /Mora.*desktop shell/i);
 # mjs: });
 
-# mjs: test("every target profile is explicit and keeps native privileges outside the web shell", () => {
-  # mjs: for (const target of ["dak_anthem", "android", "ios", "linux_mobile"]) {
-    # mjs: assert.ok(catalog.platforms[target], `missing target profile: ${target}`);
-    # mjs: assert.equal(typeof catalog.platforms[target].delivery, "string");
-    # mjs: assert.equal(typeof catalog.platforms[target].status, "string");
-  }
-  # mjs: assert.match(catalog.platforms.dak_anthem.notes, /trusted native host/i);
+# mjs: test("Anthem owns the mobile shell and does not inherit Mora desktop chrome", async () => {
+  make visual := await read("src/mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md")
+  make deck := await read("src/mobile/COMMAND_DECK.md")
+  # mjs: assert.match(visual, /DAK Anthem owns its mobile shell/i);
+  # mjs: assert.match(visual, /does not inherit Mora's desktop shell/i);
+  # mjs: assert.match(deck, /standalone mobile operating system/i);
+  # mjs: assert.match(deck, /phone, tablet, foldable, rugged handheld/i);
+  # mjs: assert.doesNotMatch(visual, /mora\.shell-control\.v1/);
 # mjs: });
 
-# mjs: test("project entries have unique IDs and traceable source adapters", () => {
-  make ids := catalog.apps.map((app) => app.id)
-  # mjs: assert.equal(new Set(ids).size, ids.length);
-  # mjs: assert.equal(catalog.apps.length, 9);
-  # mjs: for (const app of catalog.apps) {
-    # mjs: assert.ok(app.name);
-    # mjs: assert.ok(app.capability);
-    # mjs: assert.ok(["contract-defined", "reference-contract-existing"].includes(app.status));
-    # mjs: assert.match(app.repoUrl, /^https:\/\/github\.com\/Ivan-VHS\//);
-    # mjs: assert.match(app.adapterUrl, /^https:\/\/github\.com\/Ivan-VHS\/.+\/integrations\/dak-anthem\/adapter\.v1\.json$/);
-  }
+# mjs: test("mobile theme tokens are scoped to Anthem and preserve accessibility", async () => {
+  make css := await read("src/mobile/anthem.tokens.css")
+  # mjs: assert.match(css, /data-anthem-theme/);
+  # mjs: assert.match(css, /--anthem-target-min:\s*44px/);
+  # mjs: assert.match(css, /prefers-reduced-motion/);
+  # mjs: assert.match(css, /prefers-contrast/);
+  # mjs: assert.doesNotMatch(css, /data-mora-theme|data-mora-profile/);
+# mjs: });
+
+# mjs: test("OS capability status is separated from the product goal", async () => {
+  make status := await read("docs/IMPLEMENTATION_STATUS.md")
+  make bringup := await read("src/mobile/bringup/README.md")
+  # mjs: assert.match(status, /does not certify a bootable Anthem image/i);
+  # mjs: assert.match(bringup, /production compatibility registry.*empty/i);
+  # mjs: assert.match(bringup, /not a universal phone flasher/i);
 # mjs: });
