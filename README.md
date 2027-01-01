@@ -61,6 +61,10 @@ Kernel and platform adapters remain native. Reaper owns system policy and user-s
 
 - [Architecture](docs/ARCHITECTURE_2.md)
 - [DAK Anthem mobile OS architecture](docs/DAK_ANTHEM_MOBILE_OS_V1.md)
+- [Mora + Lanthem unified shell](docs/DAK_MORA_LANTHEM_UNIFIED_SHELL_V1.md)
+- [Mora Everyday desktop shell](docs/MORA_EVERYDAY_DESKTOP_V1.md)
+- [Lanthem mobile shell](docs/LANTHEM_MOBILE_SHELL_V1.md)
+- [Canonical Mora/Lanthem experience contract](design-system/mora-lanthem.v1.json)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
 - [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md)
