@@ -52,7 +52,7 @@ export craft cirkus_tick(state, button_down) {
 
     when edge and lives > 0 {
         change gravity := -gravity
-        change vy := -gravity * 24
+        change vy := gravity * 24
     }
 
     change vy := arcade["arcade_clamp"](vy + gravity * CIRKUS_GRAVITY, -128, 128)
