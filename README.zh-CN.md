@@ -61,6 +61,14 @@ make -C native compat-test
 
 内核和平台适配器保持原生实现。Reaper 通过版本化 DABI64 与原生契约负责系统策略和用户空间服务编排。Mora 是桌面外壳，不能替代经过验证的内核或服务实现。
 
+## DAK Mora — 跨平台主题与桌面
+
+- **[下载经过验证的 DAK Appearance Suite 预览版](https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0)** — 只有 Windows、Linux、macOS、Web 和 Android 检查全部通过后才会发布平台包。
+- **[下载源代码包](distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz)** — 自适应离线 PWA、Windows/Linux/macOS 适配器、Mora Qt 资源、Android HOME 启动器项目及测试。
+- [源代码与安装指南](distribution/appearance-suite/README.md) · [构建与发布工作流](.github/workflows/dak-appearance-suite.yml)。
+
+Android APK 是用户级 DAK Mora Home 启动器预览版，不是 DAK Anthem ROM。Windows/Linux/macOS 包仅应用受支持的外观设置，不会替换各平台的原生系统外壳。
+
 ## 文档
 
 - [Architecture](docs/ARCHITECTURE_2.md)
