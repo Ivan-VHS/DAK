@@ -2001,6 +2001,19 @@ if(BUILD_TESTING)
         target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
+    add_executable(dak_mora_layout_contract_tests tests/test_mora_layout_contract.c)
+    target_link_libraries(dak_mora_layout_contract_tests PRIVATE dak_mora_layout_contract)
+    set_target_properties(dak_mora_layout_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_mora_layout_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mora_layout_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-mora-layout-contract COMMAND dak_mora_layout_contract_tests)
 
     add_executable(dak_cursor_profile_tests tests/test_dak_cursor_profile.c)
     target_link_libraries(dak_cursor_profile_tests PRIVATE dak_cursor_profile)
