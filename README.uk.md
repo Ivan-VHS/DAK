@@ -1,8 +1,8 @@
 <!-- DAK README · Українська · top-tier repository identity v1 -->
 <div align="center">
-<img src="assets/readme/DAK-overview.svg" alt="DAK operating system overview — vector artwork" width="100%" />
-<img src="assets/readme/dak-overview.svg" alt="DAK kernel and service architecture overview" width="100%" />
-<img src="design-system/native-views-2027/dak-application-atlas.svg" alt="DAK application atlas" width="100%" />
+<img src="config/assets/readme/DAK-overview.svg" alt="DAK operating system overview — vector artwork" width="100%" />
+<img src="config/assets/readme/dak-overview.svg" alt="DAK kernel and service architecture overview" width="100%" />
+<img src="docs/design-system/native-views-2027/dak-application-atlas.svg" alt="DAK application atlas" width="100%" />
 
 # DAK — експериментальна операційна система x86_64
 
@@ -57,7 +57,7 @@ make -C native compat-test
 
 ## Документація
 
-- [Architecture](ARCHITECTURE.md)
+- [Architecture](docs/ARCHITECTURE_2.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
 - [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md)
@@ -71,7 +71,7 @@ Host tests and native freestanding targets are separate verification lanes. Pass
 
 ## Участь і ліцензія
 
-Contributions should follow [CONTRIBUTING.md](CONTRIBUTING.md). Licensing terms are in [LICENSE](LICENSE).
+Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Licensing terms are in [LICENSE](LICENSE).
 
 ---
 
