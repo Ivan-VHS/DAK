@@ -73,22 +73,15 @@ export const SETTINGS_DOMAINS = Object.freeze([
   {
     id: "input",
     title: "Ввод и периферия",
-    description: "Клавиатура, мышь, указатель, раскладки и сенсорный ввод.",
+    description: "Клавиатура, раскладки, указатель, сенсорный ввод и шины.",
     icon: "⌨",
-    keywords: "мышь mouse указатель курсор wheel scroll прокрутка кнопки",
     settings: [
       { id: "input.keyboardLayout", title: "Основная раскладка", description: "Предпочитаемая раскладка ввода.", type: "select", options: ["Українська", "Русская", "English (US)", "Автоматически"], default: "Українська", scope: "user", impact: "Не меняет системный input method." },
       { id: "input.switchShortcut", title: "Переключение раскладки", description: "Предпочитаемое сочетание клавиш.", type: "select", options: ["Alt + Shift", "Ctrl + Shift", "Win + Space"], default: "Win + Space", scope: "user", impact: "Глобальные горячие клавиши не перехватываются оболочкой." },
       { id: "input.repeatDelay", title: "Задержка повтора клавиш", description: "Интервал до начала автоповтора.", type: "range", min: 150, max: 1000, step: 50, unit: "мс", default: 500, scope: "user", impact: "Требует системного input provider." },
       { id: "input.repeatRate", title: "Скорость повтора клавиш", description: "Количество повторов в секунду.", type: "range", min: 2, max: 40, step: 1, unit: "симв./с", default: 25, scope: "user", impact: "Требует системного input provider." },
-      { id: "input.pointerSpeed", title: "Скорость указателя", description: "Желаемая скорость перемещения мыши.", type: "range", min: 1, max: 20, step: 1, unit: "ур.", default: 10, scope: "user", impact: "Сохраняется в профиле; для изменения скорости host pointer нужен native input provider." },
-      { id: "input.pointerAcceleration", title: "Ускорение мыши", description: "Предпочитаемый профиль ускорения указателя.", type: "select", options: ["Выключено", "Адаптивное", "Высокое"], default: "Адаптивное", scope: "user", impact: "Сохраняется в профиле; системный фильтр ускорения пока не подключён." },
-      { id: "input.mousePrimaryButton", title: "Основная кнопка мыши", description: "Выбор ведущей кнопки для основного действия.", type: "select", options: ["Левая", "Правая"], default: "Левая", scope: "user", impact: "Сохраняется в профиле; глобальное переназначение кнопок требует native input provider." },
-      { id: "input.scrollSpeed", title: "Скорость прокрутки", description: "Желаемая чувствительность колеса мыши.", type: "range", min: 1, max: 10, step: 1, unit: "ур.", default: 5, scope: "user", impact: "Сохраняется в профиле; глобальная скорость колеса пока не меняется." },
-      { id: "input.doubleClickInterval", title: "Интервал двойного щелчка", description: "Максимальная пауза между двумя нажатиями.", type: "range", min: 200, max: 900, step: 50, unit: "мс", default: 400, scope: "user", impact: "Сохраняется в профиле; системный double-click provider не подключён." },
-      { id: "input.pointerSize", title: "Размер указателя", description: "Желаемый размер курсора мыши.", type: "range", min: 16, max: 64, step: 2, unit: "px", default: 24, scope: "user", impact: "Нативная Mora применяет размер к своим окнам; системный compositor требует отдельный input provider." },
-      { id: "input.pointerTheme", title: "Тема курсора", description: "Один из 16 визуальных пресетов DAK Nexus.", type: "select", options: ["Nexus", "Noir", "VHS", "Dipset", "Matrix", "Neon", "Philly", "Soviet", "Elbrus", "Minimal", "Cinema", "Kung-Fu", "Grime", "Drill", "Ukraine", "DAK Gold"], default: "Nexus", scope: "user", impact: "Сохраняется в профиле и применяется в нативной Mora; для всех процессов DAK нужен compositor/input provider." },
-      { id: "input.naturalScroll", title: "Естественная прокрутка", description: "Предпочитать обратное направление прокрутки.", type: "toggle", default: false, scope: "user", impact: "Сохраняется в профиле; глобальный input driver не подключён." },
+      { id: "input.pointerSpeed", title: "Скорость указателя", description: "Предпочитаемая скорость мыши.", type: "range", min: 1, max: 20, step: 1, unit: "ур.", default: 10, scope: "user", impact: "Браузерная оболочка не меняет скорость host pointer." },
+      { id: "input.naturalScroll", title: "Естественная прокрутка", description: "Предпочитать обратное направление прокрутки.", type: "toggle", default: false, scope: "user", impact: "Значение хранится в профиле; глобальный input driver не подключён." },
       { id: "input.touchpadGestures", title: "Жесты тачпада", description: "Предпочитать много-пальцевые жесты.", type: "toggle", default: true, scope: "user", impact: "Системный обработчик жестов не подключён." },
       { id: "input.bluetoothVisibility", title: "Видимость Bluetooth", description: "Предпочитаемое состояние обнаружения устройства.", type: "select", options: ["Скрыто", "Видимо 2 минуты", "Всегда видимо"], default: "Скрыто", scope: "system", impact: "Не включает радио и не выполняет pairing." },
       { id: "input.removableAction", title: "Действие при подключении носителя", description: "Что предложить при появлении внешнего накопителя.", type: "select", options: ["Спрашивать", "Открывать файловый менеджер", "Ничего не делать"], default: "Спрашивать", scope: "user", impact: "Автозапуск внешних программ запрещён." }
@@ -116,9 +109,8 @@ export const SETTINGS_DOMAINS = Object.freeze([
   {
     id: "storage",
     title: "Хранилище и резервные копии",
-    description: "Папки, файлы, диски, очистка и резервные копии.",
+    description: "Диски, файловые системы, очистка, шифрование и snapshots.",
     icon: "▤",
-    keywords: "папка папки каталог каталогах проводник файлы скрытые сортировка file manager explorer",
     settings: [
       { id: "storage.cleanup", title: "Автоматическая очистка", description: "Периодичность удаления безопасных временных данных.", type: "select", options: ["Выключено", "Раз в неделю", "Раз в месяц"], default: "Выключено", scope: "user", impact: "Автоматическая очистка файлов не подключена." },
       { id: "storage.trashLimit", title: "Лимит корзины", description: "Предпочитаемый максимальный размер корзины.", type: "range", min: 1, max: 100, step: 1, unit: "GiB", default: 10, scope: "user", impact: "Не удаляет и не перемещает файлы." },
@@ -126,11 +118,7 @@ export const SETTINGS_DOMAINS = Object.freeze([
       { id: "storage.compression", title: "Сжатие файлов", description: "Предпочитать сжатие поддерживаемых каталогов.", type: "toggle", default: false, scope: "system", impact: "Не изменяет атрибуты файловой системы." },
       { id: "storage.encryption", title: "Шифрование томов", description: "Желаемое состояние шифрования нового тома.", type: "select", options: ["Не менять", "Требовать шифрование", "Не требовать"], default: "Не менять", scope: "system", impact: "Ключи, TPM и шифрование диска не создаются и не меняются." },
       { id: "storage.backupSchedule", title: "Резервное копирование", description: "Желаемая частота резервного копирования.", type: "select", options: ["Вручную", "Ежедневно", "Еженедельно"], default: "Вручную", scope: "user", impact: "Backup scheduler and destination are not connected." },
-      { id: "storage.snapshotRetention", title: "Хранение снимков", description: "Желаемое число версий для будущего snapshot service.", type: "range", min: 1, max: 100, step: 1, unit: "шт.", default: 10, scope: "user", impact: "Не создаёт файловые или блочные snapshots." },
-      { id: "storage.folderView", title: "Вид папок", description: "Выбор компактного списка или подробной таблицы файлов.", type: "select", options: ["Список", "Подробности"], default: "Подробности", scope: "user", impact: "Применяется к таблице Mora Files после сохранения профиля." },
-      { id: "storage.folderSort", title: "Сортировка папок", description: "Поле сортировки элементов файлового рабочего стола.", type: "select", options: ["Имя", "Дата изменения", "Размер", "Тип"], default: "Имя", scope: "user", impact: "Применяется к списку Mora Files после сохранения профиля." },
-      { id: "storage.folderSortDirection", title: "Порядок сортировки", description: "Направление сортировки файлов.", type: "select", options: ["По возрастанию", "По убыванию"], default: "По возрастанию", scope: "user", impact: "Применяется к списку Mora Files после сохранения профиля." },
-      { id: "storage.showHiddenFiles", title: "Показывать скрытые файлы", description: "Включать скрытые элементы в локальный список файлов.", type: "toggle", default: false, scope: "user", impact: "Применяется к инвентаризации Mora Files; не меняет права доступа." }
+      { id: "storage.snapshotRetention", title: "Хранение снимков", description: "Желаемое число версий для будущего snapshot service.", type: "range", min: 1, max: 100, step: 1, unit: "шт.", default: 10, scope: "user", impact: "Не создаёт файловые или блочные snapshots." }
     ]
   },
   {

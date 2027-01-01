@@ -30,26 +30,6 @@ test("catalog contains all 13 specified settings domains and unique stable param
   assert.ok(catalog.every((item) => item.scope && item.title && item.description && item.impact));
 });
 
-test("folder and mouse controls are present in the 13-domain settings catalog", () => {
-  const catalog = getSettingsCatalog();
-  const byId = new Map(catalog.map((item) => [item.id, item]));
-  const required = [
-    "storage.folderView", "storage.folderSort", "storage.folderSortDirection", "storage.showHiddenFiles",
-    "input.pointerSpeed", "input.pointerAcceleration", "input.mousePrimaryButton",
-    "input.scrollSpeed", "input.doubleClickInterval", "input.pointerSize", "input.pointerTheme", "input.naturalScroll"
-  ];
-  for (const id of required) assert.ok(byId.has(id), id + " must be configurable");
-  assert.equal(byId.get("storage.folderView").default, "Подробности");
-  assert.equal(byId.get("storage.showHiddenFiles").default, false);
-  assert.equal(byId.get("input.pointerSpeed").default, 10);
-  assert.equal(byId.get("input.pointerSize").default, 24);
-  assert.equal(byId.get("input.pointerTheme").default, "Nexus");
-  assert.equal(byId.get("input.pointerTheme").options.length, 16);
-  assert.deepEqual(byId.get("input.pointerTheme").options.slice(0, 4), ["Nexus", "Noir", "VHS", "Dipset"]);
-  assert.ok(searchSettings("скрытые файлы").some((item) => item.id === "storage.showHiddenFiles"));
-  assert.ok(searchSettings("ускорение мыши").some((item) => item.id === "input.pointerAcceleration"));
-});
-
 test("default settings document contains bounded named workload profiles and valid parameters", () => {
   const document = createDefaultSettingsDocument();
   assert.equal(validateSettingsDocument(document), true);

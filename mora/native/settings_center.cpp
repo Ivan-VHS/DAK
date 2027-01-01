@@ -1,16 +1,11 @@
 #include "settings_center.h"
 
 #include "settings_contract.h"
-#include "cursor_theme.h"
 
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDateTime>
-#include <QDir>
 #include <QFile>
-#include <QProcess>
-#include <QSaveFile>
-#include <QStandardPaths>
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QGroupBox>
@@ -40,13 +35,6 @@
 
 #include <algorithm>
 #include <utility>
-
-#if defined(Q_OS_LINUX)
-#include <signal.h>
-#include <limits>
-#include <sys/types.h>
-#include <unistd.h>
-#endif
 
 namespace {
 
@@ -87,127 +75,6 @@ SettingSpec choice(QString id, QString title, QString description, QStringList o
 {
     return { std::move(id), std::move(title), std::move(description), std::move(scope),
              std::move(impact), ValueKind::Choice, value, std::move(options), 0, 0, 1, locked };
-}
-
-
-QString cursorThemeId(const QString &displayName)
-{
-    static const QPair<QString, QString> themes[] = {
-        { "Nexus", "nexus" }, { "Noir", "noir" }, { "VHS", "vhs" },
-        { "Dipset", "dipset" }, { "Matrix", "matrix" }, { "Neon", "neon" },
-        { "Philly", "philly" }, { "Soviet", "soviet" }, { "Elbrus", "elbrus" },
-        { "Minimal", "minimal" }, { "Cinema", "cinema" }, { "Kung-Fu", "kung-fu" },
-        { "Grime", "grime" }, { "Drill", "drill" }, { "Ukraine", "ukraine" },
-        { "DAK Gold", "dak-gold" }
-    };
-    for (const auto &theme : themes) {
-        if (displayName == theme.first) return theme.second;
-    }
-    return QStringLiteral("nexus");
-}
-
-QString cursorThemeDirectory(const QString &themeId)
-{
-    static const QHash<QString, QString> directories{
-        { "nexus", "DAK-Nexus" }, { "noir", "DAK-Noir" }, { "vhs", "DAK-VHS" },
-        { "dipset", "DAK-Dipset" }, { "matrix", "DAK-Matrix" }, { "neon", "DAK-Neon" },
-        { "philly", "DAK-Philly" }, { "soviet", "DAK-Soviet" }, { "elbrus", "DAK-Elbrus" },
-        { "minimal", "DAK-Minimal" }, { "cinema", "DAK-Cinema" }, { "kung-fu", "DAK-Kung-Fu" },
-        { "grime", "DAK-Grime" }, { "drill", "DAK-Drill" }, { "ukraine", "DAK-Ukraine" },
-        { "dak-gold", "DAK-Gold" }
-    };
-    return directories.value(themeId, QStringLiteral("DAK-Nexus"));
-}
-
-bool writeCursorPreferenceFile(const QString &path, const QByteArray &contents)
-{
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly)) return false;
-    if (file.write(contents) != contents.size()) {
-        file.cancelWriting();
-        return false;
-    }
-    return file.commit();
-}
-
-void signalCursorCompositors()
-{
-#if defined(Q_OS_LINUX)
-    const QString runtimeDirectory = qEnvironmentVariable("XDG_RUNTIME_DIR");
-    if (runtimeDirectory.isEmpty()) return;
-
-    const QStringList pidFiles{
-        QDir(runtimeDirectory).filePath(QStringLiteral("dak-mora-x11.pid")),
-        QDir(runtimeDirectory).filePath(QStringLiteral("dak-wayland-compositor.pid"))
-    };
-    for (const QString &path : pidFiles) {
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly)) continue;
-        bool validPid = false;
-        const qlonglong value = QString::fromUtf8(file.readAll()).trimmed().toLongLong(&validPid);
-        if (!validPid || value <= 1 || value > std::numeric_limits<int>::max() ||
-            value == static_cast<qlonglong>(getpid())) {
-            continue;
-        }
-        QFile processCommand(QDir(QStringLiteral("/proc"))
-            .filePath(QString::number(value) + QStringLiteral("/cmdline")));
-        if (!processCommand.open(QIODevice::ReadOnly)) continue;
-        const QByteArray command = processCommand.readAll();
-        if (!command.contains("duckos-mora-x11") && !command.contains("dak-compositor")) {
-            continue;
-        }
-        (void)kill(static_cast<pid_t>(value), SIGHUP);
-    }
-#endif
-}
-
-void publishCursorSettings(const QVariant &themeValue, const QVariant &sizeValue)
-{
-    const QString themeId = cursorThemeId(themeValue.toString());
-    const QString themeDirectory = cursorThemeDirectory(themeId);
-    const int size = std::clamp(sizeValue.toInt(), 16, 64);
-
-    const QString configRoot =
-        QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    const QString configDirectory = QDir(configRoot).filePath(QStringLiteral("dak"));
-    const QString homeDirectory =
-        QStandardPaths::writableLocation(QStandardPaths::HomeLocation);
-    const QString serviceDirectory =
-        QDir(homeDirectory).filePath(QStringLiteral(".config/dak"));
-    if (!QDir().mkpath(configDirectory) || !QDir().mkpath(serviceDirectory)) return;
-
-    const QByteArray homeIcons =
-        QDir(homeDirectory).filePath(QStringLiteral(".icons")).toUtf8();
-    const QByteArray cursorPath = homeIcons + ":/usr/share/icons:/usr/share/pixmaps";
-    const QByteArray settingsContents =
-        QStringLiteral("theme=%1\nsize=%2\n").arg(themeId).arg(size).toUtf8();
-    const QByteArray environmentContents =
-        QStringLiteral("XCURSOR_THEME=%1\nXCURSOR_SIZE=%2\nXCURSOR_PATH=%3\n")
-            .arg(themeDirectory).arg(size).arg(QString::fromUtf8(cursorPath)).toUtf8();
-
-    const bool configSaved = writeCursorPreferenceFile(
-        QDir(configDirectory).filePath(QStringLiteral("cursor.conf")), settingsContents);
-    const bool environmentSaved = writeCursorPreferenceFile(
-        QDir(serviceDirectory).filePath(QStringLiteral("cursor.env")), environmentContents);
-    if (!configSaved) return;
-
-    const QByteArray themeBytes = themeDirectory.toUtf8();
-    const QByteArray sizeBytes = QByteArray::number(size);
-    (void)qputenv("XCURSOR_THEME", themeBytes);
-    (void)qputenv("XCURSOR_SIZE", sizeBytes);
-    (void)qputenv("XCURSOR_PATH", cursorPath);
-
-#if defined(Q_OS_LINUX)
-    (void)QProcess::startDetached(QStringLiteral("systemctl"),
-        { QStringLiteral("--user"), QStringLiteral("set-environment"),
-          QStringLiteral("XCURSOR_THEME=") + themeDirectory,
-          QStringLiteral("XCURSOR_SIZE=") + QString::number(size),
-          QStringLiteral("XCURSOR_PATH=") + QString::fromUtf8(cursorPath) });
-
-    if (environmentSaved) signalCursorCompositors();
-#else
-    Q_UNUSED(environmentSaved);
-#endif
 }
 
 SettingSpec integer(QString id, QString title, QString description, int value,
@@ -287,26 +154,8 @@ QList<DomainSpec> makeSettingsCatalog()
             choice("input.switchShortcut", "Переключение раскладки", "Желаемое сочетание клавиш.", { "Alt + Shift", "Ctrl + Shift", "Win + Space" }, "Win + Space", "user", "Глобальные клавиши не перехватываются."),
             integer("input.repeatDelay", "Задержка повтора клавиш", "Интервал перед автоповтором.", 500, 150, 1000, 50, "мс", "user", "Нужен input provider."),
             integer("input.repeatRate", "Скорость повтора", "Количество повторов в секунду.", 25, 2, 40, 1, "симв./с", "user", "Нужен input provider."),
-            integer("input.pointerSpeed", "Скорость указателя", "Желаемая скорость перемещения мыши.", 10, 1, 20, 1, "ур.", "user", "Нужен native input provider для изменения host pointer."),
-            choice("input.pointerAcceleration", "Ускорение мыши", "Предпочитаемый профиль ускорения указателя.", { "Выключено", "Адаптивное", "Высокое" }, "Адаптивное", "user", "Системный фильтр ускорения не подключён."),
-            choice("input.mousePrimaryButton", "Основная кнопка мыши", "Выбор ведущей кнопки для основного действия.", { "Левая", "Правая" }, "Левая", "user", "Глобальное переназначение требует native input provider."),
-            integer("input.scrollSpeed", "Скорость прокрутки", "Желаемая чувствительность колеса мыши.", 5, 1, 10, 1, "ур.", "user", "Глобальная скорость колеса пока не меняется."),
-            integer("input.doubleClickInterval", "Интервал двойного щелчка", "Максимальная пауза между двумя нажатиями.", 400, 200, 900, 50, "мс", "user", "System double-click provider не подключён."),
-            integer("input.pointerSize", "Размер указателя", "Единый размер курсора Mora/DAK в логических пикселях.", 32, 16, 96, 2, "px", "user", "Хранится в общем профиле cursor.sizePx; реальное применение требует compositor adapter."),
-            choice("input.pointerTheme", "Тема курсора", "Единый идентификатор темы курсора для Mora и системных настроек DAK.", {
-                "mono-signal", "citrus-pulse", "carbon-glass", "neon-circuit", "vapor-wave",
-                "frostline", "solar-edge", "chrome-dot", "pixel-pilot", "soft-outline",
-                "orbit", "kinetic-dash", "paper-ink", "cyber-lime", "scarlet-vector",
-                "deep-violet", "aqua-motion", "amber-core", "minimal-ghost", "aurora-grid"
-            }, "mono-signal", "user", "Хранится в общем профиле cursor.themeId; native cursor provider пока не подключён."),
-            choice("cursor.scaleMode", "Масштаб курсора", "Системный DPI/scale factor или фиксированный размер.", { "system", "fixed" }, "system", "user", "Общее поле cursor.scaleMode; требует compositor adapter."),
-            toggle("cursor.animationEnabled", "Анимация курсора", "Разрешить короткие анимации состояния курсора.", true, "user", "Профильное предпочтение; compositor adapter пока не подключён."),
-            integer("cursor.animationSpeedPercent", "Скорость анимации курсора", "Множитель скорости анимации темы.", 100, 25, 200, 5, "%", "user", "Значение 100 соответствует базовой скорости."),
-            toggle("cursor.reducedMotion", "Уменьшить движение курсора", "Отключает анимации и след курсора.", false, "user", "Объединяется с системным reduced-motion."),
-            toggle("cursor.highContrast", "Высокая контрастность курсора", "Усилить различимость курсора на сложном фоне.", true, "user", "Требует native cursor renderer."),
-            toggle("cursor.outlineEnabled", "Контур курсора", "Сохранять контрастную обводку указателя.", true, "user", "Требует native cursor renderer."),
-            toggle("cursor.trailEnabled", "След курсора", "Необязательный визуальный след; выключен по умолчанию.", false, "user", "Эффект должен отключаться при reduced-motion."),
-            toggle("input.naturalScroll", "Естественная прокрутка", "Предпочитать обратное направление прокрутки.", false, "user", "Глобальный input driver не подключён."),
+            integer("input.pointerSpeed", "Скорость указателя", "Предпочитаемая скорость мыши.", 10, 1, 20, 1, "ур.", "user", "Host pointer не меняется."),
+            toggle("input.naturalScroll", "Естественная прокрутка", "Предпочитать обратное направление прокрутки.", false, "user", "Значение хранится в профиле."),
             toggle("input.touchpadGestures", "Жесты тачпада", "Предпочитать много-пальцевые жесты.", true, "user", "Глобальный gesture service отсутствует.")
         }),
         domain("network", "Сеть и удалённый доступ",
@@ -325,18 +174,14 @@ QList<DomainSpec> makeSettingsCatalog()
         }),
         domain("storage", "Хранилище и резервные копии",
             "Диски, файловые системы, очистка, шифрование и snapshots.",
-            { "папка", "папки", "каталог", "проводник", "файлы", "диск", "ssd", "backup", "snapshot", "шифрование" }, {
+            { "диск", "ssd", "backup", "snapshot", "шифрование" }, {
             choice("storage.cleanup", "Автоматическая очистка", "Периодичность безопасной очистки временных данных.", { "Выключено", "Раз в неделю", "Раз в месяц" }, "Выключено", "user", "Фоновая очистка не подключена."),
             integer("storage.trashLimit", "Лимит корзины", "Желаемый предел объёма корзины.", 10, 1, 100, 1, "GiB", "user", "Файлы не удаляются автоматически."),
             choice("storage.indexing", "Индексация файлов", "Предпочитаемое поведение поиска содержимого.", { "По запросу", "Индексировать выбранные папки", "Отключено" }, "По запросу", "user", "Индексатор не подключён."),
             toggle("storage.compression", "Сжатие файлов", "Предпочитать сжатие поддерживаемых каталогов.", false, "system", "Файловая система не перенастраивается."),
             choice("storage.encryption", "Шифрование тома", "Желаемое требование для новых томов.", { "Не менять", "Требовать шифрование", "Не требовать" }, "Не менять", "system", "Ключи, TPM и шифрование не создаются."),
             choice("storage.backupSchedule", "Расписание резервного копирования", "Желаемая частота backup.", { "Вручную", "Ежедневно", "Еженедельно" }, "Вручную", "user", "Backup service не подключён."),
-            integer("storage.snapshotRetention", "Хранение снимков", "Желаемое число версий.", 10, 1, 100, 1, "шт.", "user", "Filesystem snapshots не создаются."),
-            choice("storage.folderView", "Вид папок", "Выбор компактного списка или подробной таблицы файлов.", { "Список", "Подробности" }, "Подробности", "user", "Применяется к Mora Files после сохранения профиля."),
-            choice("storage.folderSort", "Сортировка папок", "Поле сортировки элементов файлового рабочего стола.", { "Имя", "Дата изменения", "Размер", "Тип" }, "Имя", "user", "Применяется к Mora Files после сохранения профиля."),
-            choice("storage.folderSortDirection", "Порядок сортировки", "Направление сортировки файлов.", { "По возрастанию", "По убыванию" }, "По возрастанию", "user", "Применяется к Mora Files после сохранения профиля."),
-            toggle("storage.showHiddenFiles", "Показывать скрытые файлы", "Включать скрытые элементы в локальный список файлов.", false, "user", "Применяется к инвентаризации Mora Files; не меняет права доступа.")
+            integer("storage.snapshotRetention", "Хранение снимков", "Желаемое число версий.", 10, 1, 100, 1, "шт.", "user", "Filesystem snapshots не создаются.")
         }),
         domain("accounts", "Учётные записи и профили",
             "Роли, вход, блокировка, синхронизация и рабочие пространства.",
@@ -726,12 +571,6 @@ struct SettingsCenterDialog::Impl {
         }
         settings.setValue(QStringLiteral("SettingsCenter/activeProfile"), activeProfile);
         settings.sync();
-        publishCursorSettings(
-            draftValues.value(QStringLiteral("input.pointerTheme")),
-            draftValues.value(QStringLiteral("input.pointerSize")));
-        dak::mora::applyCursorTheme(
-            draftValues.value(QStringLiteral("input.pointerTheme")).toString(),
-            draftValues.value(QStringLiteral("input.pointerSize")).toInt());
     }
 
     bool matchesSearch(const DomainSpec &domainSpec, const SettingSpec *spec = nullptr) const
@@ -999,14 +838,8 @@ struct SettingsCenterDialog::Impl {
             return false;
         }
         savedValues = draftValues;
-        publishCursorSettings(
-            draftValues.value(QStringLiteral("input.pointerTheme")),
-            draftValues.value(QStringLiteral("input.pointerSize")));
-        dak::mora::applyCursorTheme(
-            draftValues.value(QStringLiteral("input.pointerTheme")).toString(),
-            draftValues.value(QStringLiteral("input.pointerSize")).toInt());
         renderDomain();
-        status->setText(QStringLiteral("Профиль сохранён. Тема и размер курсора применены внутри нативной Mora; системные драйверы и compositor не изменялись."));
+        status->setText(QStringLiteral("Профиль сохранён. Параметры host OS, ядра, драйверов и оборудования не изменялись."));
         return true;
     }
 
