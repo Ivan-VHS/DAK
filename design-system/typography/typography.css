@@ -1,49 +1,292 @@
-/* Canonical typography contract for the Ivan-VHS ecosystem.
- * Font binaries are not yet vendored. These stacks intentionally retain
- * platform fallbacks until the audited font release archives are restored.
+/* VHS Unified 15-Language Foundry — canonical DAK entry point.
+ * Font payload: assets/fonts/unified-15/
+ * This stylesheet lives in design-system/typography/, so URLs traverse
+ * back to the repository root before entering the packaged WOFF2 tree.
  */
 :root {
-  --vhs-font-ui: "VHS Type Foundry UI", "TGO Mora Core", "Noto Sans", "Segoe UI", Arial, sans-serif;
-  --vhs-font-display: "TGO Dipset Display", "VHS Display", "Noto Sans", "Segoe UI", sans-serif;
-  --vhs-font-code: "TGO BoomGrid Mono", "Noto Sans Mono", "Cascadia Mono", Consolas, monospace;
-  --vhs-font-arabic: "Noto Naskh Arabic", "Noto Sans Arabic", Arial, serif;
-  --vhs-font-devanagari: "Noto Sans Devanagari", "Nirmala UI", sans-serif;
-  --vhs-font-cjk-sc: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
-  --vhs-font-cjk-jp: "Noto Sans CJK JP", "Yu Gothic", "Meiryo", sans-serif;
-  --vhs-font-cjk-kr: "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --vhs-font-ui: system-ui, sans-serif;
+  --vhs-font-display: inherit;
+  --vhs-font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
+\n@font-face {
+  font-family: "VHS English Sans";
+  src: url("../../assets/fonts/unified-15/woff2/en/en-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS English Sans";
+  src: url("../../assets/fonts/unified-15/woff2/en/en-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS English Sans";
+  src: url("../../assets/fonts/unified-15/woff2/en/en-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS English Sans";
+  src: url("../../assets/fonts/unified-15/woff2/en/en-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Ukrainian Sans";
+  src: url("../../assets/fonts/unified-15/woff2/uk/uk-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Ukrainian Sans";
+  src: url("../../assets/fonts/unified-15/woff2/uk/uk-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Ukrainian Sans";
+  src: url("../../assets/fonts/unified-15/woff2/uk/uk-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Ukrainian Sans";
+  src: url("../../assets/fonts/unified-15/woff2/uk/uk-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Russian Text";
+  src: url("../../assets/fonts/unified-15/woff2/ru/ru-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Russian Text";
+  src: url("../../assets/fonts/unified-15/woff2/ru/ru-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Russian Text";
+  src: url("../../assets/fonts/unified-15/woff2/ru/ru-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Russian Text";
+  src: url("../../assets/fonts/unified-15/woff2/ru/ru-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Español Humanist";
+  src: url("../../assets/fonts/unified-15/woff2/es/es-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Español Humanist";
+  src: url("../../assets/fonts/unified-15/woff2/es/es-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Español Humanist";
+  src: url("../../assets/fonts/unified-15/woff2/es/es-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Español Humanist";
+  src: url("../../assets/fonts/unified-15/woff2/es/es-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Français Editorial";
+  src: url("../../assets/fonts/unified-15/woff2/fr/fr-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Français Editorial";
+  src: url("../../assets/fonts/unified-15/woff2/fr/fr-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Français Editorial";
+  src: url("../../assets/fonts/unified-15/woff2/fr/fr-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Français Editorial";
+  src: url("../../assets/fonts/unified-15/woff2/fr/fr-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Deutsch Precision";
+  src: url("../../assets/fonts/unified-15/woff2/de/de-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Deutsch Precision";
+  src: url("../../assets/fonts/unified-15/woff2/de/de-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Deutsch Precision";
+  src: url("../../assets/fonts/unified-15/woff2/de/de-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Deutsch Precision";
+  src: url("../../assets/fonts/unified-15/woff2/de/de-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Polski Clear";
+  src: url("../../assets/fonts/unified-15/woff2/pl/pl-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Polski Clear";
+  src: url("../../assets/fonts/unified-15/woff2/pl/pl-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Polski Clear";
+  src: url("../../assets/fonts/unified-15/woff2/pl/pl-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Polski Clear";
+  src: url("../../assets/fonts/unified-15/woff2/pl/pl-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Português Serif";
+  src: url("../../assets/fonts/unified-15/woff2/pt/pt-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Português Serif";
+  src: url("../../assets/fonts/unified-15/woff2/pt/pt-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Português Serif";
+  src: url("../../assets/fonts/unified-15/woff2/pt/pt-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Português Serif";
+  src: url("../../assets/fonts/unified-15/woff2/pt/pt-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Türkçe Open";
+  src: url("../../assets/fonts/unified-15/woff2/tr/tr-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Türkçe Open";
+  src: url("../../assets/fonts/unified-15/woff2/tr/tr-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Türkçe Open";
+  src: url("../../assets/fonts/unified-15/woff2/tr/tr-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Türkçe Open";
+  src: url("../../assets/fonts/unified-15/woff2/tr/tr-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Italiano Humanist";
+  src: url("../../assets/fonts/unified-15/woff2/it/it-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Italiano Humanist";
+  src: url("../../assets/fonts/unified-15/woff2/it/it-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Italiano Humanist";
+  src: url("../../assets/fonts/unified-15/woff2/it/it-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Italiano Humanist";
+  src: url("../../assets/fonts/unified-15/woff2/it/it-bold-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Arabic Naskh";
+  src: url("../../assets/fonts/unified-15/woff2/ar/ar-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Arabic Naskh";
+  src: url("../../assets/fonts/unified-15/woff2/ar/ar-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Hindi Devanagari";
+  src: url("../../assets/fonts/unified-15/woff2/hi/hi-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}\n\n@font-face {
+  font-family: "VHS Hindi Devanagari";
+  src: url("../../assets/fonts/unified-15/woff2/hi/hi-bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}\n:lang(en) { font-family: "VHS English Sans", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(uk) { font-family: "VHS Ukrainian Sans", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(ru) { font-family: "VHS Russian Text", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(es) { font-family: "VHS Español Humanist", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(fr) { font-family: "VHS Français Editorial", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(de) { font-family: "VHS Deutsch Precision", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(pl) { font-family: "VHS Polski Clear", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(pt) { font-family: "VHS Português Serif", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(tr) { font-family: "VHS Türkçe Open", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(it) { font-family: "VHS Italiano Humanist", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(ar) { font-family: "VHS Arabic Naskh", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n:lang(hi) { font-family: "VHS Hindi Devanagari", system-ui, sans-serif; font-synthesis: none; font-kerning: normal; }\n
+/* Native package TTC collections provide full regional forms for these scripts.
+   Web surfaces continue to use installed platform CJK families. */
+:lang(zh-Hans) { font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+:lang(ja) { font-family: "Noto Sans CJK JP", "Yu Gothic", "Meiryo", sans-serif; }
+:lang(ko) { font-family: "Noto Sans CJK KR", "Malgun Gothic", sans-serif; }
 
-html, body { font-family: var(--vhs-font-ui); }
-:lang(en), :lang(uk), :lang(ru), :lang(es), :lang(fr), :lang(de),
-:lang(pl), :lang(pt), :lang(tr), :lang(it) {
-  font-family: var(--vhs-font-ui);
-  font-kerning: normal;
-  font-feature-settings: "kern" 1, "liga" 1;
-}
-:lang(ar) {
-  direction: rtl;
-  text-align: start;
-  font-family: var(--vhs-font-arabic);
-  font-kerning: normal;
-  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
-}
-:lang(hi) {
-  font-family: var(--vhs-font-devanagari);
-  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
-}
-:lang(zh-Hans) { font-family: var(--vhs-font-cjk-sc); }
-:lang(ja) { font-family: var(--vhs-font-cjk-jp); }
-:lang(ko) { font-family: var(--vhs-font-cjk-kr); }
-
-code, pre, kbd, samp {
+.vhs-ui { font-family: var(--vhs-font-ui); }
+.vhs-display { font-family: inherit; font-weight: 700; font-synthesis: none; }
+.vhs-code, code, pre, kbd, samp {
   font-family: var(--vhs-font-code);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1, "kern" 1;
 }
-.display, h1, h2, h3 {
-  font-family: var(--vhs-font-display);
-  font-synthesis: none;
-}
+:lang(ar) { direction: rtl; text-align: start; }
 [dir="rtl"] { direction: rtl; }
