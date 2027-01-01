@@ -65,8 +65,7 @@ int main(int argc, char **argv)
     }
 #else
     assert(!compute.supported);
-    assert(!compute.nvidia_nvml_available);
-    assert(compute.nvidia_gpus.empty());
+    assert(!compute.nvml_available);
     assert(dak::hardware::read_gamepads().empty());
     const auto wave_path = std::filesystem::temp_directory_path() /
         "dak-native-hardware-contract-test.wav";

@@ -6,8 +6,8 @@ This v1 document described an earlier host-desktop milestone. Its product-wide i
 
 | Service | Native provider | Implemented behavior | Boundary |
 |---|---|---|---|
-| Compute telemetry | DXGI + PDH + optional NVIDIA NVML on Windows | DXGI per-process local/shared video-memory usage and OS budget; PDH GPU/NPU engine utilization; optional system-wide NVIDIA GPU utilization, VRAM, temperature, power and graphics clock | NVML is loaded only from Windows System32 or NVIDIA NVSMI installation paths; GeForce/RTX sensor exposure depends on driver support. NPU counters remain unknown when not published; unavailable is never treated as 0% |
-| Driver/device control | SetupAPI + Configuration Manager + Newdev | Present device inventory for audio, Bluetooth, imaging and recognized controller classes; enable/disable selected devices; stage a local INF, match its compatible driver entry and install it for the selected device; roll back to Windows' previous driver backup | Requires an elevated token and explicit confirmation. Windows applies its package-signature policy; DAK does not force a downgrade, disable signing enforcement, or remove packages on demand. Keyboard, display, storage, system and network classes are excluded |
+| Compute telemetry | DXGI + PDH + optional NVIDIA NVML on Windows | DXGI per-process local/shared video-memory usage and OS budget; PDH GPU/NPU engine counters; dynamically loaded NVML GPU/memory utilization, temperature, power draw, graphics/memory clocks and total VRAM when supported | NVIDIA telemetry is read-only and loaded from the installed driver (System32 or NVIDIA NVSMI directory); GeForce sensor support varies by driver/GPU. Missing NVML or unsupported sensors remain Unknown, never 0 |
+| Driver/device control | SetupAPI + Configuration Manager | Present device inventory for external USB audio, external USB cameras and recognized game controllers; enable/disable eligible peripherals in the current hardware profile | Requires an elevated token and explicit confirmation. It does not install, update, or remove driver packages. Keyboard, display, storage, system and network classes are excluded |
 | Gamepads | XInput + DirectInput 8 | Up to four XInput slots plus DirectInput game controllers with a two-second hotplug refresh; live buttons, axes and triggers | Vibration is supported for XInput only. DirectInput devices are read-only in v1 |
 | Audio route | RIFF/WAVE parser + MMDevice + WASAPI | Enumerates active render endpoints; parses bounded PCM/IEEE-float WAV files (8/16/24/32-bit PCM or 32-bit float, 1–8 channels, 8–192 kHz, <=10 seconds) and routes to a selected endpoint; includes a 440 Hz route test | Applies only to DAK-owned streams. Does not change the Windows default device or reroute unrelated applications |
 | AI inference | ONNX Runtime C++ | Local ONNX model inspection (input/output names, element types and static/dynamic shapes), bounded typed input tensors, tensor outputs and CPU inference; the panel can inspect a signature and generate editable zero-valued sample tensors | Optional dependency; build with `DAK_ENABLE_ONNXRUNTIME=ON` and provide the ONNX Runtime SDK/library |
@@ -41,14 +41,14 @@ If ONNX Runtime is not linked, the inference panel remains available and reports
 
 1. Enumeration and telemetry are read-only.
 2. Device-state changes validate the device instance ID against a fresh SetupAPI enumeration, restrict the device class, require an elevated process token and require operator confirmation.
-3. Driver installation accepts only a local regular non-symlink INF file (1–16 MiB), stages it through SetupCopyOEMInf, then asks Windows to install only the selected device's compatible driver via DiInstallDevice. The operation never sets a force-install flag; Windows remains responsible for signature validation and trust prompts.
-4. Driver rollback is only offered for the selected safe-class device and delegates to Windows' one-level backup mechanism; the OS reports if a reboot is required. DAK does not delete Driver Store packages directly.
-5. Gamepad rumble is opt-in and limited to a short pulse; DirectInput device polling does not issue output reports.
-6. Audio endpoint selection is DAK-local; stream creation is session-scoped and does not change the system default endpoint.
-7. PCM blocks are bounded to ten seconds, eight channels and 8–192 kHz; non-finite samples are rejected.
-8. ONNX models are bounded to 512 MiB; input tensors are bounded to one million elements, dimensions must be static positive integers, tensor types must match model signatures, and integer conversions reject truncation/overflow.
-9. Vendor EP libraries are executable native modules. They are user-selected, explicitly confirmed and never fetched or executed by shell command.
-10. Missing GPU/NPU performance counters are shown as unknown, not as zero.
+3. No device driver package is installed, replaced or uninstalled by v1.
+4. Gamepad rumble is opt-in and limited to a short pulse; DirectInput device polling does not issue output reports.
+5. Audio endpoint selection is DAK-local; stream creation is session-scoped and does not change the system default endpoint.
+6. PCM blocks are bounded to ten seconds, eight channels and 8–192 kHz; non-finite samples are rejected.
+7. ONNX models are bounded to 512 MiB; input tensors are bounded to one million elements, dimensions must be static positive integers, tensor types must match model signatures, and integer conversions reject truncation/overflow.
+8. Vendor EP libraries are executable native modules. They are user-selected, explicitly confirmed and never fetched or executed by shell command.
+9. Missing GPU/NPU performance counters and vendor sensors are shown as unknown, not as zero.
+10. NVML is loaded dynamically from the installed NVIDIA driver when available. DAK only calls NVML query functions; it never calls control APIs that can change clocks, power limits, fan policy, ECC mode or persistence.
 
 ## Verification
 
@@ -73,7 +73,7 @@ The next kernel gates are:
 Until those gates pass, the Qt desktop remains a host application, and its hardware actions remain host-OS operations.
 ## Inference runtime requirements
 
-The native inference adapter uses ONNX Runtime C++ and supports CPU inference whenever the SDK is linked. It inspects ONNX input/output signatures before execution, exposes dynamic dimensions, and allows the panel to create editable sample inputs. DirectML is an optional Windows provider; ONNX Runtime documents it as sustained engineering and recommends WinML for new Windows applications. Microsoft currently marks the newer Windows ML Runtime API experimental and not production-supported, so DAK retains the ONNX Runtime C++ execution path rather than depending on that experimental API. Plugin execution providers require ONNX Runtime 1.24 or newer and a separately installed, trusted vendor provider library. NPU availability is therefore device/provider-dependent and is never inferred from the presence of an NPU device alone.
+The native inference adapter uses ONNX Runtime C++ and supports CPU inference whenever the SDK is linked. DirectML is an optional Windows provider; current ONNX Runtime documentation describes DirectML as being in sustained engineering and recommends WinML for new Windows applications. Plugin execution providers require ONNX Runtime 1.24 or newer and a separately installed, trusted vendor provider library. NPU availability is therefore device/provider-dependent and is never inferred from the presence of an NPU device alone.
 
 CMake accepts an ONNX Runtime SDK/package through `ONNXRUNTIME_ROOT`, copies the runtime library through `ONNXRUNTIME_DLL`, and can copy provider DLL dependencies from `ONNXRUNTIME_PROVIDER_DIR`. The runtime is disabled by default for minimal builds; CI's Windows matrix enables CPU + DirectML + plugin-EP compilation using Microsoft's DirectML NuGet package.
 ## Capability mapping
