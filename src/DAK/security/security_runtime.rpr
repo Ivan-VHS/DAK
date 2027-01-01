@@ -229,7 +229,7 @@ export craft sandbox_launch_request(executable, argv, workspace, policy,
     when capability_granted != true {
         yield ["denied", "process-sandbox-capability-missing"]
     }
-    yield ["process.sandbox_launch", executable, argv, workspace, policy]
+    yield ["process.spawn_isolated", executable, argv, workspace, policy]
 }
 
 export craft inotify_config_valid(config) {
@@ -328,7 +328,7 @@ export craft inotify_event_request(config, event) {
     when not inotify_event_allowed(event) {
         yield ["denied", "inotify-event-not-admitted"]
     }
-    yield ["inotify.process_staged_input", config[0], event[1],
+    yield ["fs.inotify_exec", config[0], event[1],
            config[1], config[2], config[3], config[4], config[5],
            config[6], config[7], config[8], config[9]]
 }
@@ -360,8 +360,8 @@ export craft atomic_write_plan(target, contents, parent_owned,
 export craft native_capability_request(operation, capability_present,
                                        host_provider_ready) {
     when operation != "fs.atomic_replace" and
-         operation != "process.sandbox_launch" and
-         operation != "inotify.process_staged_input" {
+         operation != "process.spawn_isolated" and
+         operation != "fs.inotify_exec" {
         yield ["denied", "unknown-security-operation"]
     }
     when capability_present != true {
