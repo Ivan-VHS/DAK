@@ -45,6 +45,7 @@ const appDefinitions = {
   sestem: { name: "Sestem", subtitle: "Статус системы", color: DAK_ACCENT, glyph: "♟" },
   setupup: { name: "SetupUP", subtitle: "Первичная настройка", color: DAK_ACCENT, glyph: "✳" },
   orriganize: { name: "ORGze", subtitle: "Задачи и проекты", color: DAK_ACCENT, glyph: "▦" },
+  seamvault: { name: "Seamvault", subtitle: "Запечатанные обязательства", color: DAK_ACCENT, glyph: "⟐" },
   abriganza: { name: "Abriganza", subtitle: "Архивы и файлы", color: DAK_ACCENT, glyph: "▤" },
   olaab: { name: "Olaab", subtitle: "Медиатека", color: DAK_ACCENT, glyph: "◈" },
   "concrete-thump": { name: "Concrete Thump", subtitle: "Ритм и темп", color: DAK_ACCENT, glyph: "♫" },
