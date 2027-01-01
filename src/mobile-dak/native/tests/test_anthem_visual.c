@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static void test_dark_palette_matches_blackline_tokens(void)
+static void test_dark_palette_matches_lanthem_tokens(void)
 {
     dak_anthem_visual_palette_v1 palette;
     uint32_t contrast_milli = 0u;
@@ -16,21 +16,21 @@ static void test_dark_palette_matches_blackline_tokens(void)
         &palette) == DAK_ANTHEM_VISUAL_OK);
     assert(palette.struct_size == (uint32_t)sizeof(palette));
     assert(palette.abi_version == DAK_ANTHEM_VISUAL_ABI_VERSION);
-    assert(palette.minimum_touch_target_dp == 44u);
+    assert(palette.minimum_touch_target_dp == 48u);
     assert(palette.minimum_text_contrast_milli == 4500u);
-    assert(palette.chassis_rgb == UINT32_C(0x08090A));
-    assert(palette.screen_rgb == UINT32_C(0x101112));
-    assert(palette.panel_rgb == UINT32_C(0x191A1B));
-    assert(palette.text_rgb == UINT32_C(0xF0ECE4));
-    assert(palette.red_rgb == UINT32_C(0xE12C28));
-    assert(palette.olive_rgb == UINT32_C(0xA0A672));
+    assert(palette.chassis_rgb == UINT32_C(0x080808));
+    assert(palette.screen_rgb == UINT32_C(0x101010));
+    assert(palette.panel_rgb == UINT32_C(0x151515));
+    assert(palette.text_rgb == UINT32_C(0xFFFFFF));
+    assert(palette.red_rgb == DAK_ANTHEM_LANTHEM_DARK_SIGNAL_RGB);
+    assert(palette.olive_rgb == DAK_ANTHEM_LANTHEM_DARK_NEUTRAL_RGB);
     assert(dak_anthem_visual_validate_palette(&palette) == DAK_ANTHEM_VISUAL_OK);
     assert(dak_anthem_visual_contrast_milli(
         palette.text_rgb, palette.screen_rgb, &contrast_milli) == DAK_ANTHEM_VISUAL_OK);
     assert(contrast_milli >= 4500u);
 }
 
-static void test_light_palette_and_accessible_contrast(void)
+static void test_light_lanthem_palette_and_accessible_contrast(void)
 {
     dak_anthem_visual_palette_v1 palette;
     uint32_t contrast_milli = 0u;
@@ -38,11 +38,11 @@ static void test_light_palette_and_accessible_contrast(void)
     assert(dak_anthem_visual_get_palette(
         (uint32_t)DAK_ANTHEM_VISUAL_THEME_BLACKLINE_LIGHT,
         &palette) == DAK_ANTHEM_VISUAL_OK);
-    assert(palette.screen_rgb == UINT32_C(0xF0EEE8));
-    assert(palette.panel_rgb == UINT32_C(0xFBFAF6));
-    assert(palette.text_rgb == UINT32_C(0x202124));
-    assert(palette.red_rgb == UINT32_C(0xC92521));
-    assert(palette.olive_rgb == UINT32_C(0x626B3F));
+    assert(palette.screen_rgb == UINT32_C(0xFFFFFF));
+    assert(palette.panel_rgb == UINT32_C(0xF5F5F2));
+    assert(palette.text_rgb == UINT32_C(0x101010));
+    assert(palette.red_rgb == DAK_ANTHEM_LANTHEM_LIGHT_SIGNAL_RGB);
+    assert(palette.olive_rgb == DAK_ANTHEM_LANTHEM_LIGHT_NEUTRAL_RGB);
     assert(dak_anthem_visual_validate_palette(&palette) == DAK_ANTHEM_VISUAL_OK);
     assert(dak_anthem_visual_contrast_milli(
         palette.muted_rgb, palette.screen_rgb, &contrast_milli) == DAK_ANTHEM_VISUAL_OK);
@@ -59,7 +59,7 @@ static void test_rejects_invalid_contracts_without_mutation(void)
         &palette) == DAK_ANTHEM_VISUAL_OK);
     original = palette;
 
-    palette.minimum_touch_target_dp = 43u;
+    palette.minimum_touch_target_dp = 47u;
     assert(dak_anthem_visual_validate_palette(&palette) == DAK_ANTHEM_VISUAL_TARGET_TOO_SMALL);
     palette = original;
 
@@ -73,7 +73,7 @@ static void test_rejects_invalid_contracts_without_mutation(void)
 
     palette.abi_version += 1u;
     assert(dak_anthem_visual_validate_palette(&palette) == DAK_ANTHEM_VISUAL_ABI_MISMATCH);
-    assert(original.text_rgb == DAK_ANTHEM_BLACKLINE_DARK_TEXT_RGB);
+    assert(original.text_rgb == UINT32_C(0xFFFFFF));
 }
 
 static void test_rejects_missing_or_unsupported_inputs(void)
@@ -98,6 +98,6 @@ int main(void)
     test_light_palette_and_accessible_contrast();
     test_rejects_invalid_contracts_without_mutation();
     test_rejects_missing_or_unsupported_inputs();
-    (void)puts("DAK ANTHEM BLACKLINE Visual Contract v1: all tests passed");
+    (void)puts("DAK Anthem Lanthem Visual Contract v1: all tests passed");
     return 0;
 }

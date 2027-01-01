@@ -44,7 +44,7 @@ inline QString nativeSurfaceStyleSheet()
         QGroupBox { margin-top: 12px; padding: 12px 10px 10px; }
         QGroupBox::title { color: #FFE600; subcontrol-origin: margin; left: 12px; padding: 0 5px; }
         QPushButton {
-            min-height: 38px;
+            min-height: 44px;
             padding: 6px 14px;
             color: #FFFFFF;
             background: #202020;
@@ -68,7 +68,7 @@ inline QString nativeSurfaceStyleSheet()
             border-color: #FFF06A;
         }
         QLineEdit, QComboBox, QPlainTextEdit, QTextEdit {
-            min-height: 34px;
+            min-height: 44px;
             padding: 5px 9px;
             color: #FFFFFF;
             background: #151515;

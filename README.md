@@ -17,6 +17,7 @@ DAK is the canonical systems foundation and integration repository for the DAK p
 - **DAK core / DAK OS:** shared kernel engineering, native contracts, services and system integration; the current documented boot target is experimental x86_64.
 - **Mora:** desktop shell and desktop session centre for DAK OS.
 - **DAK Anthem:** a separate, touch-first mobile operating system for phones, tablets, foldables and other mobile devices, with adaptive UI, device services, power management, security, app lifecycle, signed updates and recovery as core system domains.
+- **Lanthem:** the adaptive home, launcher and system-navigation shell for DAK Anthem phones, tablets, foldables and supported handhelds; it is a shell, not a third operating system.
 
 The DAK Anthem architecture and roadmap are defined in [DAK Anthem Mobile OS v1](docs/DAK_ANTHEM_MOBILE_OS_V1.md). This product definition does not imply universal device support or a completed mobile release.
 
@@ -27,7 +28,7 @@ The DAK Anthem architecture and roadmap are defined in [DAK Anthem Mobile OS v1]
 - Three kernel ownership domains: Platform Core, Execution & Trust Core, and Device & I/O Fabric.
 - Staged user-space service startup, supervision, IPC, telemetry, recovery and update interfaces.
 - Mora desktop shell built with Qt 6 / C++20, including an application catalogue, workspaces, status surfaces and dock.
-- DAK Anthem mobile OS product architecture and existing semantic mobile UI surfaces for home, Control Center, device setup and updates; native hardware bring-up remains a separately qualified implementation task.
+- DAK Anthem mobile OS architecture with Lanthem home, launcher and adaptive system surfaces; native hardware bring-up remains a separately qualified implementation task.
 - Reaper `.rpr` application layer for system policy, package/image manifests, compatibility decisions and cross-repository workflows.
 
 ## Boot and service architecture
@@ -37,7 +38,7 @@ DESKTOP TARGET (experimental x86_64):
 BIOS / UEFI → Limine → DAK kernel → DABI64 → system services → Mora desktop shell.
 
 MOBILE TARGET (profile-qualified per device):
-Device firmware → architecture-specific boot / HAL → DAK Anthem kernel and mobile services → touch-first Anthem shell and apps.
+Device firmware → architecture-specific boot / HAL → DAK Anthem kernel and mobile services → Lanthem touch-first shell and apps.
 ```
 
 ## Quick start and verification
@@ -59,9 +60,15 @@ The native boot path is an experimental Stage 1 foundation. A successful host bu
 
 ## Architecture ownership
 
-Kernel and platform adapters remain native. Reaper owns system policy and user-space orchestration through versioned DABI64 and native contracts. Mora is the desktop shell, not a substitute for a qualified kernel or service implementation.
+Kernel and platform adapters remain native. Reaper owns system policy and user-space orchestration through versioned DABI64 and native contracts. Mora is the DAK desktop shell; Lanthem is the DAK Anthem mobile shell. Neither substitutes for a qualified kernel, service implementation or device profile.
 
 ## Documentation
+
+- [Unified Mora + Lanthem shell architecture](docs/DAK_MORA_LANTHEM_UNIFIED_SHELL_V1.md)
+- [Mora Everyday desktop shell](docs/MORA_EVERYDAY_DESKTOP_V1.md)
+- [Lanthem mobile shell](docs/LANTHEM_MOBILE_SHELL_V1.md)
+- [Mora + Lanthem experience and implementation synthesis](docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md)
+- [Canonical Mora/Lanthem machine-readable contract](design-system/mora-lanthem.v1.json)
 
 - [Architecture](docs/ARCHITECTURE_2.md)
 - [DAK Anthem mobile OS architecture](docs/DAK_ANTHEM_MOBILE_OS_V1.md)

@@ -1,8 +1,10 @@
 # DAK ANTHEM
 
-DAK ANTHEM is the touch-first phone shell of the unified DAK platform. Its native JNI layer and the PC's Qt Mora frontend consume the same portable C11 system libraries from `mobile-os/native/` via `mobile-dak/native/`. The phone APK remains a platform shell, not a DAK ROM. See [Unified Desktop and Mobile Platform v1](../docs/UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md) for source ownership and real release gates.
+Lanthem is the adaptive mobile shell and workspace for the DAK Anthem operating system. Its native JNI layer and the PC's Qt Mora frontend consume the same portable C11 system libraries from `mobile-os/native/` via `mobile-dak/native/`. The phone APK remains a platform shell, not a DAK ROM. See [Unified Desktop and Mobile Platform v1](../docs/UNIFIED_DESKTOP_MOBILE_PLATFORM_V1.md) for source ownership and real release gates.
 
-DAK ANTHEM is DAK's touch-first mobile application shell with two delivery surfaces: an installable dependency-free PWA and a native Android companion built with Jetpack Compose and JNI. It is not yet a DAK mobile ROM, kernel session or privileged Android fork.
+DAK Anthem is the mobile operating-system product. Lanthem is its user-facing shell, currently delivered as an installable PWA reference surface and a native Android companion built with Jetpack Compose and JNI. It is not yet a DAK mobile ROM, kernel session or privileged Android fork.
+
+The shared experience contract is documented in [Mora + Lanthem Unified Experience v1](../docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md), with machine-readable tokens and surface profiles in [mora-lanthem.v1.json](../design-system/mora-lanthem.v1.json). The installed PWA opens `blackline.html`; both it and `index.html` consume the Lanthem token adapter.
 
 ## Run the PWA
 
@@ -44,7 +46,7 @@ ANTHEM vendors the upstream RIFT C11 library under Apache-2.0 with a pinned sour
 
 ## Internal DAK projects
 
-Potreby is tracked through [open PR #659](https://github.com/Ivan-VHS/DAK/pull/659); the current X11/C++20 host is not an Android port. Entropy Relay is a separate C#/.NET 9 console game. Both are discoverable in ANTHEM with an explicit **Android port required** state; neither is presented as runnable on the phone. Klipot and DuckID are also catalogued as host services that still need a mobile-native trust boundary.
+Potreby is tracked through [open PR #659](https://github.com/Ivan-VHS/DAK/pull/659); the current X11/C++20 host is not an Android port. Entropy Relay is a separate C#/.NET 9 console game. Both are discoverable in ANTHEM with an explicit **Android port required** state; neither is presented as runnable on the phone. Klipot and DAK ID are also catalogued as host services that still need a mobile-native trust boundary.
 
 ## Unified catalogue
 
@@ -85,9 +87,9 @@ See [ROADMAP.md](ROADMAP.md), [mobile architecture](docs/DAK_ANTHEM_MOBILE_ARCHI
 
 `mora/apps.json` remains the canonical first-party registry. `mobile-dak/contracts/repository-adapters.v1.json` records adapter status and capability boundaries for all nine peer repositories. The generated JSON is bundled in PWA and Android assets.
 
-## Duck Anthem — yellow mobile shell
+## Lanthem — DAK Anthem mobile shell
 
-The ANTHEM PWA now opens into a Duck-branded welcome screen and provides the matching black/yellow home screen, app library, Settings and About pages. Its responsive UI uses the same design tokens as the concept: deep black surfaces, high-contrast white typography, diagonal yellow highlights and rounded mobile cards.
+The ANTHEM PWA now opens into the Lanthem-branded welcome screen and provides the matching black/white/signal-yellow home screen, app library, Settings and About pages. Its responsive UI uses the canonical Lanthem tokens: black surfaces, white typography, signal-yellow actions, neutral borders and adaptive mobile/tablet layouts.
 
 The welcome screen is an **in-app PWA entry screen**, not an Android system lock screen. The PWA is not a mobile ROM, firmware, kernel session or privileged device manager. It deliberately shows device, network, storage and kernel values as unavailable until their real native providers are connected. The existing catalogue and Android companion adapters remain intact.
 

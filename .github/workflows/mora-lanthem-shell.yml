@@ -1,0 +1,61 @@
+name: Mora and Lanthem Shell Contracts
+
+on:
+  push:
+    branches: [main, "feat/**", "fix/**"]
+    paths:
+      - "docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md"
+      - "design-system/mora-lanthem.v1.json"
+      - "src/mora/theme.json"
+      - "src/desktop-native/src/main.cpp"
+      - "src/desktop-native/ui-foundry/qml/components/Theme.qml"
+      - "src/mobile-dak/**"
+      - "src/mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md"
+      - "tests/dak-mora-lanthem-shell.test.rpr"
+      - "tests/dak-anthem-blackline.test.rpr"
+      - ".github/workflows/mora-lanthem-shell.yml"
+  pull_request:
+    paths:
+      - "docs/MORA_LANTHEM_UNIFIED_EXPERIENCE_V1.md"
+      - "design-system/mora-lanthem.v1.json"
+      - "src/mora/theme.json"
+      - "src/desktop-native/src/main.cpp"
+      - "src/desktop-native/ui-foundry/qml/components/Theme.qml"
+      - "src/mobile-dak/**"
+      - "src/mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md"
+      - "tests/dak-mora-lanthem-shell.test.rpr"
+      - "tests/dak-anthem-blackline.test.rpr"
+      - ".github/workflows/mora-lanthem-shell.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-visual-contract:
+    name: Lanthem native visual ABI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run the C visual contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Wpedantic -Werror \
+            -I src/mobile-dak/native/include \
+            src/mobile-dak/native/src/anthem_visual.c \
+            src/mobile-dak/native/tests/test_anthem_visual.c \
+            -lm -o "$RUNNER_TEMP/lanthem-visual-tests"
+          "$RUNNER_TEMP/lanthem-visual-tests"
+
+  shell-source-contract:
+    name: Mora and Lanthem source contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Reaper toolchain
+        run: echo 'Shell regression suite is authored in Reaper (.rpr).'
+      - name: Validate and run unified shell regression source
+        run: reaper-c tests/dak-mora-lanthem-shell.test.rpr

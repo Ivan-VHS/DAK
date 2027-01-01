@@ -1,20 +1,20 @@
 {
   "schema": "mora.theme.v1",
   "name": "DAK Mora — Signal Modern",
-  "version": 6,
+  "version": 7,
   "palettes": {
     "DAK": {
-      "page": "#080A0C",
-      "surface": "#11161A",
-      "elevated": "#1B2226",
-      "text": "#F4F6F3",
-      "secondary": "#D8DFDA",
-      "muted": "#A2ABA4",
-      "brand": "#FFD84D",
-      "brandHover": "#FFE78A",
-      "onBrand": "#080A0C",
-      "secondaryAccent": "#2A2B21",
-      "onSecondaryAccent": "#F4F6F3"
+      "page": "#080808",
+      "surface": "#111111",
+      "elevated": "#202020",
+      "text": "#FFFFFF",
+      "secondary": "#D8D8D8",
+      "muted": "#A6A6A6",
+      "brand": "#FFE600",
+      "brandHover": "#FFF06A",
+      "onBrand": "#080808",
+      "secondaryAccent": "#202020",
+      "onSecondaryAccent": "#FFFFFF"
     }
   },
   "shape": {
@@ -52,6 +52,6 @@
   "appearance": {
     "id": "signal-modern",
     "name": "Signal Modern",
-    "description": "Unified graphite workspace with signal-yellow accents, studio depth, a fine engineering grid and restrained waveform detail."
+    "description": "Black and white desktop workspace with signal-yellow accents, studio depth and a restrained engineering grid."
   }
 }

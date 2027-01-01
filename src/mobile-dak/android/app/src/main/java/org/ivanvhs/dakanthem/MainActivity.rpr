@@ -49,8 +49,8 @@
 
 # kt: private data class Module(val title: String, val status: String, val detail: String, val url: String? = null)
 # kt: private val modules = listOf(
-    # kt: Module("НАСТРОЙКИ", "ЛОКАЛЬНЫЕ ПАРАМЕТРЫ", "Персонализация мобильной оболочки Duck Anthem. Сетевые переключатели, аккаунты и аппаратные действия остаются закрыты до подключения нативного host-провайдера."),
-    # kt: Module("О СИСТЕМЕ", "DAK ANTHEM 0.3.0 PREVIEW", "Нативный Android companion для Duck. Это не Android ROM и не мобильная kernel session. Устройство и батарея публикуются только через Android API; архитектура Duck kernel здесь не подменяется сведениями о телефоне."),
+    # kt: Module("НАСТРОЙКИ", "ЛОКАЛЬНЫЕ ПАРАМЕТРЫ", "Персонализация мобильной оболочки Lanthem для DAK Anthem. Сетевые переключатели, аккаунты и аппаратные действия остаются закрыты до подключения нативного host-провайдера."),
+    # kt: Module("О СИСТЕМЕ", "DAK ANTHEM 0.3.0 PREVIEW", "DAK Anthem 0.3.0 PREVIEW. Lanthem — мобильная оболочка DAK Anthem. Это не Android ROM и не мобильная kernel session. Устройство и батарея публикуются только через Android API; архитектура DAK kernel здесь не подменяется сведениями о телефоне."),
     # kt: Module("COMMAND", "HOST DISCONNECTED", "Command routing is unavailable until the trusted DAK host is installed and grants a scoped capability. No shell is exposed by this preview."),
     # kt: Module("ARCHIVE", "LOCAL SHELL", "Archive navigation is prepared. File access will use Android's user-selected document picker and scoped URI permissions."),
     # kt: Module("SIGNAL", "NO SERVICE", "Radio, network and messaging telemetry are not exposed by this preview. No sensor or radio state is fabricated."),
@@ -327,11 +327,11 @@
                 # kt: .windowInsetsPadding(WindowInsets.safeDrawing)
                 # kt: .padding(horizontal = 20.dp, vertical = 24.dp)
         # kt: ) {
-            # kt: Text("🦆  DUCK ANTHEM", color = Signal, fontSize = 13.sp, fontWeight = FontWeight.Black)
+            # kt: Text("🦆  LANTHEM / DAK ANTHEM", color = Signal, fontSize = 13.sp, fontWeight = FontWeight.Black)
             # kt: Spacer(Modifier.height(18.dp))
-            # kt: Text(selected?.title ?: "DUCK ANTHEM", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
+            # kt: Text(selected?.title ?: "LANTHEM", color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Black)
             # kt: Text(
-                # kt: "MOBILE COMPANION · ${snapshot.layoutLabel()} · ABI v1",
+                # kt: "DAK ANTHEM · LANTHEM MOBILE SHELL · ${snapshot.layoutLabel()} · ABI v1",
                 # kt: color = Muted,
                 # kt: fontSize = 10.sp
             # kt: )
@@ -819,7 +819,7 @@
                 }
             }
             # kt: Spacer(Modifier.height(12.dp))
-            # kt: Text("DAK ANTHEM / NATIVE CONTINUUM PREVIEW", color = Muted, fontSize = 9.sp)
+            # kt: Text("LANTHEM / DAK ANTHEM NATIVE COMPANION PREVIEW", color = Muted, fontSize = 9.sp)
         }
         }
     }
