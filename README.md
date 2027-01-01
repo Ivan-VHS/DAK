@@ -9,7 +9,7 @@
 
 ![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
 
-**IVAN-VHS / IMPERIAL NOIR & GLASS.** This repository is part of an evidence-led engineering portfolio. The shared parent layer unifies contrast and typography; DAK's kernel, boot, native-system and MORA boundaries remain authoritative. [Portfolio brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
+**Visual atlas:** [Identity Profile](docs/visual-atlas/IDENTITY.md) · [Repository Atlas (SVG)](docs/visual-atlas/atlas.svg) · [Tooling Map (SVG)](docs/visual-atlas/TOOLING.svg) · [Screenshot Atlas](docs/screenshot-atlas/) — browser captures, repository snapshots and concepts with evidence labels.
 
 
 **An experimental x86_64 operating-system foundation with separate desktop and mobile shells.**

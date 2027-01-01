@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "status": "awaiting-first-automated-capture",
+  "capturedAt": null,
+  "commit": null,
+  "browser": null,
+  "captureSource": null,
+  "screenshots": [],
+  "note": "Свежие browser-shell PNG создаются tools/screenshot-atlas/capture.mjs и workflow Screenshot Atlas. Native-window захваты учитываются отдельно."
+}
