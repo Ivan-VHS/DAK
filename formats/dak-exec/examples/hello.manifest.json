@@ -1,0 +1,10 @@
+{
+  "schema": "dak.manifest.v1",
+  "name": "dak-smoke",
+  "version": "1.0.0",
+  "target": "wasm32-wasip1",
+  "abi": "dak-wasi-v1",
+  "entrypoint": "_start",
+  "capabilities": [],
+  "minimum_runtime": "wasmtime-52.0.1-or-compatible"
+}
