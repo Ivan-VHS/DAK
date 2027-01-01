@@ -1,11 +1,12 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-replay-zig-foundation",
+  "task_id": "2027-01-01-potreby-voicebank-workstream",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Specify Duck user-space provider interfaces for the expanded HYR renderer/frame graph, clock, ordered input and surfaces, with explicit capability and device-generation failure behavior.",
+  "contribution": "Specify an application-private media resource bundle contract for Potreby's optional voice assets, including relative resource roots, checksum checks, safe path rules and no system-wide codec registration.",
   "deliverables": [
-    "contracts/hyr-runtime-provider.v1.json"
+    "docs/integrations/MEDIA_RESOURCE_BUNDLE_CONTRACT.md",
+    "contracts/media-resource-bundle.v1.json"
   ],
-  "evidence": "Artifact commit f4d85382179993514b662a540a4752acc3359fed adds docs/HYR_REPLAY_DUCK_HOST_FILE_PROVIDER_V1.md on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
+  "evidence": "Branch feature/potreby-voicebank-support-2027-01-01 adds the DAK package boundary and versioned contract. No DAK audio engine or codec registration is introduced; platform installer conformance remains pending.",
   "status": "implemented"
 }
