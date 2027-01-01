@@ -208,12 +208,12 @@ jobs:
           python -m reaper duckos/security/capability_broker.rpr
           python -m reaper duckos/ai/neural_service.rpr | tee neural-service.txt
           grep -Fqx "DAK_REAPER_NEURAL_SERVICE:PASS" neural-service.txt
-          python -m reaper duckos/services/ipc_contract.rpr
-          python -m reaper duckos/kernel/boot_info_contract.rpr
+          python -m reaper policy/specs/services/ipc_contract.rpr
+          python -m reaper policy/specs/kernel/boot_info_contract.rpr
           python -m reaper contract_tests.rpr
           python -m reaper --check core_mvp_tests.rpr
           python -m reaper core_mvp_tests.rpr
-          python -m reaper duckos/education/early_math_contract.rpr
+          python -m reaper policy/specs/education/early_math_contract.rpr
 
       - name: Run contract suites with the Reaper VM
         shell: bash
@@ -297,7 +297,7 @@ jobs:
       - name: Verify the Stage 1 ISO checksum
         run: |
           cd build/dak-stage1
-          sha256sum --check DuckOS-Stage1-x86_64.iso.sha256
+          sha256sum --check DAK-Stage1-x86_64.iso.sha256
 
       - name: Run BIOS and UEFI QEMU smoke tests
         env:

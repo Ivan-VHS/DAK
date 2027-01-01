@@ -1,7 +1,5 @@
-"""DAK user-space services."""
+"""DAK canonical import namespace for native user-space services."""
 
-from pathlib import Path
+from duckos_services import __version__
 
-from dak_services import __version__
-
-__path__ = [str(Path(__file__).resolve().parent.parent / "dak_services")]
+__all__ = ["__version__"]

@@ -9,31 +9,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 
-add_library(dak-virtualization-core STATIC
-    ../virtualization/src/vm_manager.c
-    ../virtualization/include/dak/virtualization/vm_manager.h
-)
-target_include_directories(dak-virtualization-core PUBLIC ../virtualization/include)
-set_target_properties(dak-virtualization-core PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-add_executable(dak-vmctl ../virtualization/src/vmctl.c)
-target_link_libraries(dak-vmctl PRIVATE dak-virtualization-core)
-set_target_properties(dak-vmctl PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak-virtualization-core PRIVATE /W4 /sdl)
-    target_compile_options(dak-vmctl PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak-virtualization-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    target_compile_options(dak-vmctl PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Concurrent)
 
 set(DAK_CONTINUUM_BUILD_TESTS OFF CACHE BOOL "Desktop consumes the shared continuum core" FORCE)
@@ -41,16 +16,6 @@ add_subdirectory(
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native"
     "${CMAKE_CURRENT_BINARY_DIR}/dak-continuum"
 )
-
-add_library(dak-blackline-profiles STATIC
-    ../foundation/blackline_desktop_profiles.c
-)
-target_include_directories(dak-blackline-profiles PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
-)
-if(NOT MSVC)
-    target_link_libraries(dak-blackline-profiles PUBLIC m)
-endif()
 
 add_library(reaper-dabi64-host-abi STATIC
     ../native/reaper/src/system.c
@@ -63,70 +28,26 @@ target_include_directories(reaper-dabi64-host-abi PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../native/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
-
-add_library(dak-desktop-motion STATIC
-    ../foundation/dak_desktop_motion.c
-    ../foundation/dak_desktop_motion.h
-)
-target_include_directories(dak-desktop-motion PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../foundation")
-if(MSVC)
-    target_compile_options(dak-desktop-motion PRIVATE /W4)
-else()
-    target_compile_options(dak-desktop-motion PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
 if(MSVC)
     target_compile_options(reaper-dabi64-host-abi PRIVATE /W4)
 else()
     target_compile_options(reaper-dabi64-host-abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-mora-theme-contract STATIC
-    ../foundation/mora_theme_contract.c
-    ../foundation/mora_theme_contract.h
-)
-target_include_directories(dak-mora-theme-contract PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../foundation")
-if(UNIX)
-    target_link_libraries(dak-mora-theme-contract PUBLIC m)
-endif()
-set_target_properties(dak-mora-theme-contract PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-
-add_library(duckos-desktop-core STATIC
+add_library(dak-desktop-core STATIC
     src/application_catalog.cpp
     src/application_catalog.hpp
-    src/game_catalog.cpp
-    src/game_catalog.hpp
     src/application_launcher.cpp
     src/application_launcher.hpp
-    src/shell_layout.c
-    src/shell_layout.h
     src/native_hardware.cpp
     src/native_hardware.hpp
-    src/device_change_policy.c
-    src/device_change_policy.h
 )
-target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-game-catalog-contract)
-target_include_directories(duckos-desktop-core PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/../include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
-)
-target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-mora-theme-contract)
-target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
+target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
+target_include_directories(dak-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
 if(WIN32)
-    target_link_libraries(duckos-desktop-core PUBLIC
-        setupapi cfgmgr32 newdev advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
+    target_link_libraries(dak-desktop-core PUBLIC
+        setupapi cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
     )
-endif()
-
-add_library(dak-native-ui-contract STATIC src/native_ui_contract.c)
-target_include_directories(dak-native-ui-contract PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-if(MSVC)
-    target_compile_options(dak-native-ui-contract PRIVATE /W4)
-else()
-    target_compile_options(dak-native-ui-contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 option(DAK_ENABLE_ONNXRUNTIME "Enable local ONNX Runtime inference" OFF)
@@ -161,7 +82,10 @@ if(DAK_ENABLE_ONNXRUNTIME)
         if(NOT WIN32)
             message(FATAL_ERROR "DAK_ENABLE_ONNXRUNTIME_DML is Windows-only.")
         endif()
-        target_compile_definitions(duckos-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME_DML=1)
+        if(NOT EXISTS "${ONNXRUNTIME_INCLUDE_DIR}/onnxruntime/core/providers/dml/dml_provider_factory.h")
+            message(FATAL_ERROR "The ONNX Runtime SDK does not contain the DirectML provider factory header.")
+        endif()
+        target_compile_definitions(dak-desktop-core PUBLIC DAK_HAS_ONNXRUNTIME_DML=1)
     endif()
 
     if(DAK_ENABLE_ORT_PLUGIN_EP)
@@ -188,33 +112,6 @@ else()
     target_compile_options(dak-desktop-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-calculator-engine STATIC
-    src/calculator_engine.cpp
-    src/calculator_engine.hpp
-)
-target_include_directories(dak-calculator-engine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-if(UNIX AND NOT APPLE)
-    target_link_libraries(dak-calculator-engine PUBLIC m)
-endif()
-if(MSVC)
-    target_compile_options(dak-calculator-engine PRIVATE /W4 /permissive- /EHsc)
-else()
-    target_compile_options(dak-calculator-engine PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
-add_library(dak-repository-path-policy STATIC
-    ../foundation/repository_path_policy.c
-    ../foundation/repository_path_policy.h
-)
-target_include_directories(dak-repository-path-policy PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
-)
-if(MSVC)
-    target_compile_options(dak-repository-path-policy PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak-repository-path-policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
 add_library(dak-file-workbench STATIC
     src/file_workbench.cpp
     src/file_workbench.hpp
@@ -227,39 +124,22 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-set(DAK_DESKTOP_SOURCES
+add_executable(dak-desktop WIN32
     src/main.cpp
     src/desktop_palette.c
     src/desktop_palette.h
     src/desktop_window.cpp
     src/desktop_window.hpp
-    src/innovation_hub.cpp
-    src/innovation_hub.hpp
-    src/chrono_vault.hpp
     src/native_apps.cpp
     src/native_apps.hpp
-    src/mora_v3_panels.cpp
-    src/mora_v3_panels.hpp
     src/native_hardware_panels.cpp
     src/native_hardware_panels.hpp
-    src/virtualization_lab.cpp
-    src/virtualization_lab.hpp
 )
-if(APPLE)
-    add_executable(duckos-desktop MACOSX_BUNDLE ${DAK_DESKTOP_SOURCES})
-    set_target_properties(duckos-desktop PROPERTIES
-        MACOSX_BUNDLE_BUNDLE_NAME "DAK Desktop"
-        MACOSX_BUNDLE_BUNDLE_IDENTIFIER "com.ivan-vhs.dak.desktop"
-        OUTPUT_NAME "duckos-desktop"
-    )
-else()
-    add_executable(duckos-desktop WIN32 ${DAK_DESKTOP_SOURCES})
-endif()
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
-target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(duckos-desktop PRIVATE
-    DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
-    DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench Qt6::Widgets Qt6::Concurrent)
+target_include_directories(dak-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_definitions(dak-desktop PRIVATE
+    DAK_DESKTOP_VERSION="${PROJECT_VERSION}"
+    DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
 )
 
 if(MSVC)
@@ -268,48 +148,8 @@ else()
     target_compile_options(dak-desktop PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-option(DAK_BUILD_BROWSER "Build the standalone Mora Browser when Qt WebEngine is available" ON)
-if(DAK_BUILD_BROWSER)
-    find_package(Qt6 6.4 QUIET COMPONENTS WebEngineWidgets)
-    if(TARGET Qt6::WebEngineWidgets)
-        add_executable(dak-browser src/dak_browser.cpp)
-        target_link_libraries(dak-browser PRIVATE Qt6::Widgets Qt6::WebEngineWidgets)
-        if(WIN32)
-            set_target_properties(dak-browser PROPERTIES WIN32_EXECUTABLE TRUE)
-        endif()
-        if(MSVC)
-            target_compile_options(dak-browser PRIVATE /W4 /permissive- /EHsc)
-        else()
-            target_compile_options(dak-browser PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-        endif()
-        message(STATUS "Mora Browser enabled (Qt WebEngine found).")
-    else()
-        message(STATUS "Mora Browser skipped: install Qt6 WebEngineWidgets to build dak-browser.")
-    endif()
-endif()
-
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-mora-innovation-core-tests tests/test_mora_innovation_core.c)
-    target_link_libraries(dak-mora-innovation-core-tests PRIVATE dak-mora-innovation-core)
-    if(MSVC)
-        target_compile_options(dak-mora-innovation-core-tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak-mora-innovation-core-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME mora-innovation-core COMMAND dak-mora-innovation-core-tests)
-
-    add_executable(dak-chrono-vault-tests tests/test_chrono_vault.cpp)
-    target_link_libraries(dak-chrono-vault-tests PRIVATE dak-mora-chrono-vault Qt6::Core)
-    add_test(NAME mora-chrono-vault COMMAND dak-chrono-vault-tests)
-
-    add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
-    target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
-    target_compile_definitions(duckos-desktop-catalog-tests PRIVATE
-        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
-    )
-    add_test(NAME native-game-catalog-contract COMMAND dak-desktop-game-catalog-tests)
-
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)
     target_compile_definitions(dak-desktop-catalog-tests PRIVATE
@@ -317,32 +157,9 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-desktop-catalog COMMAND dak-desktop-catalog-tests)
 
-    add_executable(dak-calculator-engine-tests tests/test_calculator_engine.cpp)
-    target_link_libraries(dak-calculator-engine-tests PRIVATE dak-calculator-engine)
-    add_test(NAME native-engineering-calculator COMMAND dak-calculator-engine-tests)
-
-    add_executable(duckos-game-catalog-tests tests/test_game_catalog.cpp)
-    target_link_libraries(duckos-game-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
-    target_compile_definitions(duckos-game-catalog-tests PRIVATE
-        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
-    )
-    add_test(NAME native-game-catalog COMMAND duckos-game-catalog-tests)
-
-    add_executable(duckos-game-catalog-contract-tests ../tests/test_game_catalog_contract.c)
-    target_link_libraries(duckos-game-catalog-contract-tests PRIVATE dak-game-catalog-contract)
-    add_test(NAME native-game-catalog-contract COMMAND duckos-game-catalog-contract-tests)
-
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
     add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
-
-    add_executable(dak-device-change-policy-tests tests/test_device_change_policy.c)
-    target_link_libraries(dak-device-change-policy-tests PRIVATE duckos-desktop-core)
-    add_test(NAME native-device-change-admission COMMAND dak-device-change-policy-tests)
-
-    add_executable(duckos-native-hardware-tests tests/test_native_hardware.cpp)
-    target_link_libraries(duckos-native-hardware-tests PRIVATE duckos-desktop-core)
-    add_test(NAME native-hardware-adapters COMMAND duckos-native-hardware-tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/models/add_float32.onnx")
 
     add_executable(dak-native-hardware-tests tests/test_native_hardware.cpp)
     target_link_libraries(dak-native-hardware-tests PRIVATE dak-desktop-core)
@@ -351,24 +168,6 @@ if(BUILD_TESTING)
     add_executable(dak-dabi64-hardware-tests tests/test_dabi64_hardware_ops.c)
     target_link_libraries(dak-dabi64-hardware-tests PRIVATE reaper-dabi64-host-abi)
     add_test(NAME native-dabi64-hardware-contract COMMAND dak-dabi64-hardware-tests)
-
-    add_executable(dak-blackline-profile-tests
-        tests/test_blackline_desktop_profiles.c
-        ../foundation/blackline_desktop_profiles.c
-    )
-    target_include_directories(dak-blackline-profile-tests PRIVATE ../foundation)
-    if(UNIX AND NOT APPLE)
-        target_link_libraries(dak-blackline-profile-tests PRIVATE m)
-    endif()
-    add_test(NAME native-blackline-design-profiles COMMAND dak-blackline-profile-tests)
-
-    add_executable(dak-mora-pulse-tests tests/test_mora_pulse.cpp)
-    target_link_libraries(dak-mora-pulse-tests PRIVATE dak-mora-pulse Qt6::Widgets)
-    add_test(NAME native-mora-pulse COMMAND dak-mora-pulse-tests)
-    set_tests_properties(native-mora-pulse PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 10
-    )
 
     if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
         if(ONNXRUNTIME_DLL)
@@ -388,27 +187,18 @@ if(BUILD_TESTING)
         endif()
     endif()
 
-    add_executable(dak-virtualization-tests ../virtualization/tests/test_vm_manager.c)
-    target_link_libraries(dak-virtualization-tests PRIVATE dak-virtualization-core)
-    add_test(NAME dak-virtualization-contracts COMMAND dak-virtualization-tests)
-    add_test(NAME dak-vmctl-help COMMAND dak-vmctl --help)
-    add_test(NAME dak-vmctl-invalid-guest
-        COMMAND dak-vmctl launch --guest invalid --iso missing.iso)
-    set_tests_properties(dak-vmctl-invalid-guest PROPERTIES WILL_FAIL TRUE)
-
-    add_executable(duckos-desktop-ipc-tests ../tests/test_desktop_ipc.c)
-    target_link_libraries(duckos-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-ipc-queue COMMAND duckos-desktop-ipc-tests)
-    add_executable(duckos-desktop-capability-tests ../tests/test_desktop_capability.c)
-    target_link_libraries(duckos-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
-    add_test(NAME native-desktop-capability-grants COMMAND duckos-desktop-capability-tests)
-
-    add_test(NAME native-desktop-control-center-smoke
-        COMMAND duckos-desktop --control-center-smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
-    set_tests_properties(native-desktop-control-center-smoke PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 15
-    )
+    # These cross-component regression sources are optional while their
+    # canonical test implementations are maintained outside this repository.
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_ipc.c")
+        add_executable(dak-desktop-ipc-tests ../tests/test_desktop_ipc.c)
+        target_link_libraries(dak-desktop-ipc-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-ipc-queue COMMAND dak-desktop-ipc-tests)
+    endif()
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../tests/test_desktop_capability.c")
+        add_executable(dak-desktop-capability-tests ../tests/test_desktop_capability.c)
+        target_link_libraries(dak-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
+        add_test(NAME native-desktop-capability-grants COMMAND dak-desktop-capability-tests)
+    endif()
 
     add_test(NAME native-desktop-smoke
         COMMAND dak-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
@@ -416,21 +206,6 @@ if(BUILD_TESTING)
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 15
     )
-
-    add_test(NAME native-desktop-layout
-        COMMAND duckos-desktop --verify-shell --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
-    set_tests_properties(native-desktop-layout PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
-        TIMEOUT 15
-    )
-endif()
-
-if(UNIX AND NOT APPLE AND DAK_ENABLE_ONNXRUNTIME)
-    get_filename_component(_dak_onnxruntime_library_dir "${ONNXRUNTIME_LIBRARY}" DIRECTORY)
-    set_property(TARGET duckos-desktop APPEND PROPERTY BUILD_RPATH "${_dak_onnxruntime_library_dir}")
-    if(TARGET duckos-native-hardware-tests)
-        set_property(TARGET duckos-native-hardware-tests APPEND PROPERTY BUILD_RPATH "${_dak_onnxruntime_library_dir}")
-    endif()
 endif()
 
 if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
@@ -451,4 +226,4 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS duckos-desktop dak-vmctl RUNTIME DESTINATION release/bin)
+install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)

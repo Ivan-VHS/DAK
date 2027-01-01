@@ -13,7 +13,7 @@ typedef struct dak_product_identity_v1 {
     char product_id[4];
 } dak_product_identity_v1;
 
-/* Stable v1 machine identifier embedded in every first-party Duck boot image. */
+/* Canonical identity embedded in every first-party DAK boot image. */
 const dak_product_identity_v1 *dak_product_identity_current(void);
 
 /* Validate the complete fixed-width identity record before displaying/using it. */
