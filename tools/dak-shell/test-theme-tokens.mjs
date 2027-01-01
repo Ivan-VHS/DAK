@@ -22,7 +22,7 @@ try {
   assert.ok(qtCrimson.includes("#FF3D3D"), "Crimson Alert Qt stylesheet must use the critical accent");
   assert.ok(qtCrimson.includes("border-radius: 4px"), "Qt buttons must use the button radius token");
   assert.ok(qtCrimson.includes("border-radius: 8px"), "Qt cards must use the card radius token");
-  assert.ok(qtCrimson.endsWith("\\n"), "Qt stylesheet must end with a newline");
+  assert.ok(qtCrimson.endsWith("\n"), "Qt stylesheet must end with a newline");
   assert.ok(!qtCrimson.includes("{{"), "Qt stylesheet must not contain unresolved placeholders");
   assert.match(crimson, /--dak-accent: #FF3D3D/);
   assert.match(crimson, /--dak-ui-scale: 1\.15/);
