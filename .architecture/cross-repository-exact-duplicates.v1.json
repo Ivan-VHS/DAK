@@ -3,60 +3,60 @@
   "version": "1.0.0",
   "generated_at": "2026-12-21",
   "source_ref": "main",
-  "method": "Exact comparison of Git blob SHA from complete non-truncated recursive Git trees. A shared SHA proves byte-identical content; it does not prove safe removal or equivalent runtime role.",
+  "method": "Complete, non-truncated recursive Git tree snapshots; exact Git blob SHA comparison.",
   "repository_count": 10,
-  "file_count": 17234,
-  "total_file_bytes": 121102484,
+  "file_count": 17209,
+  "total_file_bytes": 121104275,
   "tree_snapshots": [
     {
       "repository": "Ivan-VHS/DAK",
-      "tree_sha": "497043867272eef5b2a4cbbfde56faeb6ef778f7",
-      "file_count": 5051
+      "tree_sha": "a7005142f81a878a7535490d738b39ee790672a6",
+      "file_count": 5049
     },
     {
       "repository": "Ivan-VHS/Reaper",
-      "tree_sha": "9f97603879728e29943bef1f053732c0191da8e2",
-      "file_count": 4892
+      "tree_sha": "c4b77a16bc9d66a4fdafe8e21b9f90009ff72827",
+      "file_count": 4888
     },
     {
       "repository": "Ivan-VHS/VentuSample",
-      "tree_sha": "89fdcc9ba917e058de6eaffb19123f7939ee6f4a",
-      "file_count": 1344
+      "tree_sha": "ea0cf03559057e751e8a1338b5c01637b62efe66",
+      "file_count": 1342
     },
     {
       "repository": "Ivan-VHS/Pytyliki",
-      "tree_sha": "1ec5460638cad0c995ca30db378e898fcfbf3927",
-      "file_count": 1711
+      "tree_sha": "6224687414d8c67d1c7b7682b4f5976f1cdda7d2",
+      "file_count": 1709
     },
     {
       "repository": "Ivan-VHS/OPlague",
-      "tree_sha": "d134fc35fa70866bb5a884317498dd918c311550",
-      "file_count": 1207
+      "tree_sha": "443a6c7b42c6fc99df51ebd69de4e667b7244043",
+      "file_count": 1205
     },
     {
       "repository": "Ivan-VHS/SAM",
-      "tree_sha": "e630e7c16b1f02997825f8dbb1ac9adb105681538205b1d7019ac61bee24483b",
-      "file_count": 511
+      "tree_sha": "037528a7735b1b90886a5c892a463f9b22c737b3f46819b7985fa70b7f45cc93",
+      "file_count": 506
     },
     {
       "repository": "Ivan-VHS/MEMENTO",
-      "tree_sha": "5b6595bcbe3bfec792b977dcd67516f0afba001185154fb9ec1dfacbc9853798",
-      "file_count": 458
+      "tree_sha": "3efc2af1d71df0d6aba0b57c211eb1e154b53dbf6b2398410984d5e37b9964df",
+      "file_count": 456
     },
     {
       "repository": "Ivan-VHS/Kaskad",
-      "tree_sha": "2acdcaa6eab38811ed8532fdd9c771b083fedb18",
-      "file_count": 954
+      "tree_sha": "1c1849888218cc75d79ff94379c35bef9c57e274",
+      "file_count": 952
     },
     {
       "repository": "Ivan-VHS/Ynifed",
-      "tree_sha": "f9299a80bd729326aa24545321bf26ff91557d68512b533f080f65730bd64005",
-      "file_count": 572
+      "tree_sha": "e5aeeeda48ba120df1ffd40c73234f81d0fa0ef63e6593204382f54db92e8031",
+      "file_count": 570
     },
     {
       "repository": "Ivan-VHS/Kungen",
-      "tree_sha": "c29edbf8a1ee6a06ba591a223e16299b2d3bd7037a72a809bbda0749ef61fadc",
-      "file_count": 534
+      "tree_sha": "196388f5d532198bde201d8f1fa3ee97dc9e93c670d92beca06ddb386e85698c",
+      "file_count": 532
     }
   ],
   "exact_duplicate_groups_within_all_repositories": 1219,
@@ -68,7 +68,7 @@
     "governance-and-automation": 118,
     "shared-design-assets": 40
   },
-  "disposition": "candidate-only; no file deleted or rewritten on the basis of hash equality alone",
+  "disposition": "candidate-only; no content is removed from source repositories by this audit",
   "groups": [
     {
       "git_blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
