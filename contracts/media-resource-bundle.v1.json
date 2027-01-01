@@ -1,0 +1,30 @@
+{
+  "schema": "ivhs.dak.application-media-resource-bundle.v1",
+  "bundle_id": "potreby.voicebank.v1",
+  "application": "Potreby",
+  "resource_root": "assets/audio/voices/",
+  "resource_owner": "application",
+  "files": {
+    "manifest": "voice_manifest.json",
+    "checksum_list": "SHA256SUMS.txt",
+    "media_glob": "lines/**/*.ogg"
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "verify_before_install": true
+  },
+  "path_policy": {
+    "relative_only": true,
+    "reject_parent_segments": true,
+    "reject_symlinks": true,
+    "required_prefix": "src/02-Current-Source/v0.4.0/assets/audio/voices/"
+  },
+  "install_policy": {
+    "scope": "application_private_directory",
+    "preserve_bytes": true,
+    "system_codec_registration": false,
+    "system_media_association": false
+  },
+  "optional_resource": true,
+  "missing_resource_behavior": "leave_application_operational_and_allow_consumer_specific_silent_fallback"
+}
