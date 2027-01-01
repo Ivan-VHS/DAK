@@ -2,6 +2,8 @@
 
 #include "desktop_core.h"
 
+#include <stddef.h>
+
 static DakDesktopCore desktop_core;
 static uint64_t mora_window_id;
 
@@ -14,6 +16,17 @@ static const DakDesktopPrincipal shell_principal = {
     DAK_DESKTOP_RIGHT_WORKSPACE_CONTROL |
     DAK_DESKTOP_RIGHT_OBSERVE
 };
+
+static int copy_title(char *destination, size_t capacity, const char *source) {
+    size_t index;
+    if (destination == NULL || source == NULL || capacity == 0u) return 0;
+    for (index = 0u; index < capacity; ++index) {
+        destination[index] = source[index];
+        if (source[index] == '\\0') return 1;
+    }
+    destination[capacity - 1u] = '\\0';
+    return 0;
+}
 
 static const uint8_t font5x7[36][7] = {
     {14,17,17,31,17,17,17}, /* A */
@@ -118,7 +131,7 @@ static void fill_rect(
 
     for (row = 0u; row < height; ++row) {
         volatile uint32_t *line = framebuffer->pixels +
-            (uint64_t)(y + row) * stride + x;
+            (size_t)((uint64_t)(y + row) * stride + x);
         for (uint32_t column = 0u; column < width; ++column) {
             line[column] = color;
         }
@@ -246,7 +259,7 @@ int duck_desktop_bootstrap_init(uint32_t width, uint32_t height)
     if (margin_x > 96u) margin_x = 96u;
     title_y = height / 8u;
     if (title_y < 48u) title_y = 48u;
-    height_margin = title_y + 52u;
+    height_margin = title_y + 28u;
 
     spec.workspace = 0u;
     spec.mode = DAK_DESKTOP_WINDOW_FLOATING;
@@ -257,7 +270,9 @@ int duck_desktop_bootstrap_init(uint32_t width, uint32_t height)
     spec.width = width - margin_x * 2u;
     spec.height = height > height_margin ?
         height - height_margin : height - 52u;
-    (void)snprintf(spec.title, sizeof spec.title, "Mora Workspace");
+    if (!copy_title(spec.title, sizeof spec.title, "Mora Workspace")) {
+        return 0;
+    }
 
     status = dak_desktop_window_create(
         &desktop_core, &shell_principal, &spec, &mora_window_id
@@ -282,7 +297,8 @@ int duck_desktop_bootstrap_render(
     DakDesktopStatus status;
 
     if (framebuffer == NULL || framebuffer->pixels == NULL ||
-        framebuffer->width < 320u || framebuffer->height < 200u ||
+        framebuffer->width < 320u || framebuffer->width > 16384u ||
+        framebuffer->height < 200u || framebuffer->height > 16384u ||
         framebuffer->pitch_bytes < framebuffer->width * 4u ||
         (framebuffer->pitch_bytes & 3u) != 0u ||
         framebuffer->red_mask_size == 0u ||
