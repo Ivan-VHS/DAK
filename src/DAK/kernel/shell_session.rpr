@@ -1,0 +1,58 @@
+# DAK shell ownership and session admission policy v1.
+# Reaper validates bounded requests. Native kernel/session services must
+# independently authenticate the caller, check live capabilities and execute
+# the actual compositor/session operation.
+
+export craft shell_id_valid(shell_id) {
+    yield shell_id == "mora.desktop" or shell_id == "anthem.mobile"
+}
+
+export craft form_factor_valid(form_factor) {
+    yield contains(["desktop", "phone", "tablet", "foldable", "rugged-handheld"], form_factor)
+}
+
+export craft shell_target_valid(shell_id, form_factor) {
+    when not shell_id_valid(shell_id) or not form_factor_valid(form_factor) { yield false }
+    when shell_id == "mora.desktop" and form_factor != "desktop" { yield false }
+    when shell_id == "anthem.mobile" and form_factor == "desktop" { yield false }
+    yield true
+}
+
+export craft request_valid(request) {
+    when kind(request) != "map" { yield false }
+    when request["schema"] != "dak.shell-session.v1" { yield false }
+    when not shell_target_valid(request["shell_id"], request["form_factor"]) { yield false }
+    when kind(request["viewport_width_px"]) != "number" or
+         kind(request["viewport_height_px"]) != "number" or
+         kind(request["density_dpi"]) != "number" { yield false }
+    when request["viewport_width_px"] % 1 != 0 or
+         request["viewport_height_px"] % 1 != 0 or
+         request["density_dpi"] % 1 != 0 { yield false }
+    when request["viewport_width_px"] < 320 or request["viewport_width_px"] > 16384 { yield false }
+    when request["viewport_height_px"] < 320 or request["viewport_height_px"] > 16384 { yield false }
+    when request["density_dpi"] < 80 or request["density_dpi"] > 640 { yield false }
+    when kind(request["session_epoch"]) != "number" or request["session_epoch"] < 1 { yield false }
+    when kind(request["required_capabilities"]) != "list" or size(request["required_capabilities"]) > 16 { yield false }
+    yield true
+}
+
+export craft shell_admission(request, caller_authenticated, session_epoch, granted_capabilities) {
+    when not request_valid(request) { yield "deny-invalid-request" }
+    when caller_authenticated != true { yield "deny-unauthenticated-caller" }
+    when request["session_epoch"] != session_epoch { yield "deny-stale-session-epoch" }
+    when kind(granted_capabilities) != "list" { yield "deny-invalid-capability-evidence" }
+    each capability in request["required_capabilities"] {
+        when not contains(granted_capabilities, capability) { yield "deny-missing-capability" }
+    }
+    yield "allow-native-service-revalidation-required"
+}
+
+export craft required_capabilities(shell_id) {
+    when shell_id == "mora.desktop" {
+        yield ["display.read", "input.read", "session.join", "compositor.surface", "window.manage"]
+    }
+    when shell_id == "anthem.mobile" {
+        yield ["display.read", "input.read", "session.join", "compositor.surface", "touch.route", "accessibility.read"]
+    }
+    yield []
+}
