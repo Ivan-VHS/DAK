@@ -16,7 +16,12 @@ try {
   assert.match(crimson, /--dak-accent: var\(--dak-critical-crimson\)/);
   assert.match(crimson, /--dak-ui-scale: 1\.15/);
   assert.match(crimson, /--dak-motion-fast: 0ms/);
+  assert.match(crimson, /--dak-shadow-low:/);
+  assert.match(crimson, /--dak-font-display-min: 32px/);
   const android = fs.readFileSync(path.join(output, "android/plasma-night.xml"), "utf8");
-  assert.match(android, /dak_accent/);
+  assert.match(android, /dak_plasma_night_accent/);
+  assert.match(android, /dak_plasma_night_display_font_min/);
+  assert.match(android, /dak_plasma_night_space_1/);
+  assert.match(android, /dak_plasma_night_shadow_low/);
   console.log("DAK Shell theme token contract: PASS");
 } finally { fs.rmSync(output, { recursive: true, force: true }); }
