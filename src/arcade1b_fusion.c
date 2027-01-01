@@ -15,18 +15,13 @@
 #define FUSION_BASE_RADIUS 47000
 #define FUSION_MAX_SPEED 4096
 #define FUSION_ACTION_MASK 1U
-#define FUSION_BOSS_TELEGRAPH_TICKS 24U
-#define FUSION_BOSS_ATTACK_FLASH_TICKS 10U
-#define FUSION_BOSS_VULNERABILITY_TICKS 60U
-#define FUSION_BOSS_ANGLE_WINDOW 2600U
 
 static int state_valid(const DakFusionState *state)
 {
     return state != NULL &&
         state->struct_size == (uint32_t)sizeof(*state) &&
         state->abi_version == DAK_FUSION_ABI_VERSION &&
-        (state->game_kind == (uint32_t)DAK_FUSION_AETHER_RELAY ||
-         state->game_kind == (uint32_t)DAK_FUSION_RIFT_WARDEN) &&
+        state->game_kind == (uint32_t)DAK_FUSION_AETHER_RELAY &&
         state->outcome <= (uint32_t)DAK_FUSION_LOST &&
         state->hull <= FUSION_HULL_MAX &&
         state->heat <= FUSION_HEAT_MAX &&
@@ -41,20 +36,6 @@ static int state_valid(const DakFusionState *state)
         state->cargo_delivered <= 3U &&
         state->boss_hp <= FUSION_BOSS_HP &&
         state->boss_phase <= 1U &&
-        state->boss_stage <= (uint32_t)DAK_FUSION_BOSS_STAGE_PHASE_HUNT &&
-        state->boss_attack_kind <= (uint32_t)DAK_FUSION_BOSS_ATTACK_PHASE_HUNT &&
-        state->boss_telegraph_ticks <= FUSION_BOSS_TELEGRAPH_TICKS &&
-        state->boss_attack_active_ticks <= FUSION_BOSS_ATTACK_FLASH_TICKS &&
-        state->boss_vulnerable_ticks <= FUSION_BOSS_VULNERABILITY_TICKS &&
-        state->boss_attack_angle_q16 < DAK_FUSION_FULL_TURN &&
-        (state->game_kind != (uint32_t)DAK_FUSION_RIFT_WARDEN ||
-         state->boss_attack_kind == state->boss_stage + 1U) &&
-        (state->game_kind != (uint32_t)DAK_FUSION_AETHER_RELAY ||
-         (state->boss_stage == 0U && state->boss_attack_kind == 0U &&
-          state->boss_telegraph_ticks == 0U &&
-          state->boss_attack_active_ticks == 0U &&
-          state->boss_vulnerable_ticks == 0U &&
-          state->boss_attack_angle_q16 == 0U)) &&
         state->reserved == 0U &&
         state->orbit_angle_q16 >= 0 &&
         (uint32_t)state->orbit_angle_q16 < DAK_FUSION_FULL_TURN &&
@@ -105,43 +86,6 @@ static uint32_t seeded_angle(uint64_t seed, uint64_t tick, uint32_t rate,
     const uint32_t tick_part = (uint32_t)(
         (tick % DAK_FUSION_FULL_TURN) * (uint64_t)(rate % DAK_FUSION_FULL_TURN));
     return (seed_part + tick_part) % DAK_FUSION_FULL_TURN;
-}
-
-static uint32_t rift_boss_stage(uint32_t boss_hp)
-{
-    if (boss_hp > 4U) return (uint32_t)DAK_FUSION_BOSS_STAGE_GRAVITY;
-    if (boss_hp > 2U) return (uint32_t)DAK_FUSION_BOSS_STAGE_RUPTURE;
-    return (uint32_t)DAK_FUSION_BOSS_STAGE_PHASE_HUNT;
-}
-
-static uint32_t rift_boss_period(uint32_t stage)
-{
-    static const uint32_t periods[] = {144U, 120U, 96U};
-    return periods[stage <= 2U ? stage : 2U];
-}
-
-static uint32_t rift_boss_attack_angle(
-    const DakFusionState *state,
-    uint32_t stage,
-    uint64_t strike_tick)
-{
-    static const uint32_t rates[] = {127U, 151U, 179U};
-    static const uint32_t salts[] = {23U, 29U, 37U};
-    const uint32_t period = rift_boss_period(stage);
-    const uint64_t serial = strike_tick / period;
-    const uint64_t stage_salt = (uint64_t)stage << 48U;
-    const uint64_t strike_salt = serial * UINT64_C(0x9E3779B97F4A7C15);
-    const uint64_t pattern_seed = state->seed ^ UINT64_C(0xF1E1D5) ^
-        stage_salt ^ strike_salt;
-    return seeded_angle(pattern_seed, strike_tick, rates[stage], salts[stage]);
-}
-
-static uint64_t rift_next_strike_tick(uint64_t tick, uint32_t period)
-{
-    const uint64_t remainder = tick % period;
-    const uint64_t delta = (remainder == 0U && tick > 0U)
-        ? 0U : (uint64_t)period - remainder;
-    return UINT64_MAX - tick < delta ? UINT64_MAX : tick + delta;
 }
 
 static void add_score(DakFusionState *state, uint64_t points)
@@ -203,24 +147,7 @@ static void process_action(DakFusionState *state)
         state->heat = clamp_u32(state->heat + 28U, FUSION_HEAT_MAX);
     }
 
-    if (state->game_kind == (uint32_t)DAK_FUSION_RIFT_WARDEN &&
-        beat && state->boss_vulnerable_ticks > 0U &&
-        state->phase_layer == state->boss_phase && state->boss_hp > 0U) {
-        const uint32_t boss_angle = seeded_angle(
-            state->seed ^ UINT64_C(0xA11CE5EED),
-            state->tick_index, 71U, 19U);
-        if (angular_distance((uint32_t)state->orbit_angle_q16,
-                             boss_angle) <= FUSION_BOSS_ANGLE_WINDOW) {
-            --state->boss_hp;
-            state->boss_vulnerable_ticks = 0U;
-            add_score(state, 600U + 150U * (uint64_t)state->pulse_chain +
-                       100U * (uint64_t)state->boss_stage);
-            state->shield_ticks = clamp_u32(state->shield_ticks + 8U, 32U);
-            if (state->boss_hp == 0U) {
-                state->outcome = (uint32_t)DAK_FUSION_WON;
-            }
-        }
-    }
+
 }
 
 static void update_hold(DakFusionState *state, uint32_t held)
@@ -327,71 +254,6 @@ static void update_aether_relay(DakFusionState *state)
     }
 }
 
-static void update_rift_warden(DakFusionState *state)
-{
-    const uint32_t angle = (uint32_t)state->orbit_angle_q16;
-    const uint32_t next_stage = rift_boss_stage(state->boss_hp);
-    const int stage_changed = next_stage != state->boss_stage;
-    const uint32_t period = rift_boss_period(next_stage);
-    const uint64_t strike_tick = rift_next_strike_tick(state->tick_index, period);
-    const uint64_t ticks_until_strike = strike_tick - state->tick_index;
-
-    state->boss_stage = next_stage;
-    state->boss_attack_kind = next_stage + 1U;
-    state->boss_attack_angle_q16 = rift_boss_attack_angle(
-        state, next_stage, strike_tick);
-    state->boss_telegraph_ticks =
-        (ticks_until_strike > 0U &&
-         ticks_until_strike <= FUSION_BOSS_TELEGRAPH_TICKS)
-            ? (uint32_t)ticks_until_strike : 0U;
-
-    if (state->boss_attack_active_ticks > 0U) {
-        --state->boss_attack_active_ticks;
-    }
-    if (state->boss_vulnerable_ticks > 0U) {
-        --state->boss_vulnerable_ticks;
-    }
-
-    /* A stage transition starts a fresh warning cycle; it never surprises the player. */
-    if (!stage_changed && state->tick_index > 0U &&
-        state->tick_index % period == 0U) {
-        uint32_t damage = 70U;
-        int attack_lands = 0;
-
-        state->boss_attack_active_ticks = FUSION_BOSS_ATTACK_FLASH_TICKS;
-        state->boss_vulnerable_ticks = 0U;
-
-        if (next_stage == (uint32_t)DAK_FUSION_BOSS_STAGE_GRAVITY) {
-            /* Gravitic Sweep cuts the outside lane: compress the orbit inward. */
-            attack_lands = state->orbit_radius_q16 >= 50000 &&
-                angular_distance(angle, state->boss_attack_angle_q16) <= 2300U;
-        } else if (next_stage == (uint32_t)DAK_FUSION_BOSS_STAGE_RUPTURE) {
-            /* Rift Core Rupture catches the inside lane: ride the outer orbit. */
-            damage = 82U;
-            attack_lands = state->orbit_radius_q16 <= 40000 &&
-                angular_distance(angle, state->boss_attack_angle_q16) <= 2300U;
-        } else {
-            /* Phase Hunt follows the matching layer; slipping phases avoids it. */
-            damage = 95U;
-            attack_lands = state->phase_layer == state->boss_phase &&
-                angular_distance(angle, state->boss_attack_angle_q16) <= 2300U;
-        }
-
-        if (attack_lands && state->shield_ticks == 0U &&
-            state->ghost_ticks == 0U &&
-            state->tick_index - state->last_hit_tick >= 18U) {
-            apply_damage(state, damage);
-        } else {
-            /* Only a clean lane/phase dodge or a live defensive effect opens a counter. */
-            state->boss_vulnerable_ticks = FUSION_BOSS_VULNERABILITY_TICKS;
-        }
-    }
-
-    if (state->boss_hp == 0U) {
-        state->outcome = (uint32_t)DAK_FUSION_WON;
-        state->boss_vulnerable_ticks = 0U;
-    }
-}
 
 const char *dak_fusion_result_name(DakFusionResult result)
 {
@@ -411,8 +273,7 @@ DakFusionResult dak_fusion_state_init(
     uint64_t seed)
 {
     if (state == NULL) return DAK_FUSION_INVALID_ARGUMENT;
-    if (game_kind != DAK_FUSION_AETHER_RELAY &&
-        game_kind != DAK_FUSION_RIFT_WARDEN) {
+    if (game_kind != DAK_FUSION_AETHER_RELAY) {
         return DAK_FUSION_INVALID_ARGUMENT;
     }
 
@@ -423,17 +284,9 @@ DakFusionResult dak_fusion_state_init(
     state->outcome = (uint32_t)DAK_FUSION_RUNNING;
     state->seed = seed == 0U ? UINT64_C(0xDA4F0510) : seed;
     state->hull = FUSION_HULL_MAX;
-    state->boss_hp = FUSION_BOSS_HP;
     state->orbit_angle_q16 = (int32_t)wrap_angle((int64_t)(uint32_t)state->seed);
     state->orbit_speed_q16 = 145;
     state->orbit_radius_q16 = FUSION_BASE_RADIUS;
-    state->boss_phase = (uint32_t)((state->seed >> 5U) & 1U);
-    if (game_kind == DAK_FUSION_RIFT_WARDEN) {
-        state->boss_stage = (uint32_t)DAK_FUSION_BOSS_STAGE_GRAVITY;
-        state->boss_attack_kind = (uint32_t)DAK_FUSION_BOSS_ATTACK_OUTER_SWEEP;
-        state->boss_attack_angle_q16 = rift_boss_attack_angle(
-            state, state->boss_stage, rift_boss_period(state->boss_stage));
-    }
     return DAK_FUSION_OK;
 }
 
@@ -459,10 +312,6 @@ DakFusionResult dak_fusion_step(
     ++state->tick_index;
     held = input->held;
 
-    if (state->game_kind == (uint32_t)DAK_FUSION_RIFT_WARDEN) {
-        state->boss_phase =
-            (uint32_t)((state->tick_index / 96U + (state->seed >> 5U)) & 1U);
-    }
     if (input->pressed != 0U) process_action(state);
     if (state->outcome == (uint32_t)DAK_FUSION_RUNNING) {
         update_hold(state, held);
@@ -470,11 +319,7 @@ DakFusionResult dak_fusion_step(
         update_common_timers(state);
 
         if (state->outcome == (uint32_t)DAK_FUSION_RUNNING) {
-            if (state->game_kind == (uint32_t)DAK_FUSION_AETHER_RELAY) {
-                update_aether_relay(state);
-            } else {
-                update_rift_warden(state);
-            }
+            update_aether_relay(state);
         }
     }
 
@@ -530,12 +375,6 @@ DakFusionResult dak_fusion_state_digest(
     hash = hash_mix(hash, (uint32_t)state->orbit_speed_q16);
     hash = hash_mix(hash, (uint32_t)state->orbit_radius_q16);
     hash = hash_mix(hash, state->last_hit_tick);
-    hash = hash_mix(hash, state->boss_stage);
-    hash = hash_mix(hash, state->boss_attack_kind);
-    hash = hash_mix(hash, state->boss_telegraph_ticks);
-    hash = hash_mix(hash, state->boss_attack_active_ticks);
-    hash = hash_mix(hash, state->boss_vulnerable_ticks);
-    hash = hash_mix(hash, state->boss_attack_angle_q16);
     *digest_out = hash;
     return DAK_FUSION_OK;
 }
