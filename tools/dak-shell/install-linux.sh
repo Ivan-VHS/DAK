@@ -6,7 +6,7 @@ BIN_DIR="$HOME/.local/bin"
 APP_DIR="$DATA_HOME/dak-shell"
 APPLICATIONS_DIR="$DATA_HOME/applications"
 
-for required in dak-desktop mora/apps.json catalogs/native-launchers.v1.json federation/mora-workbenches.v1.json design-system/mora/mora-native.qss; do
+for required in dak-desktop mora/apps.json catalogs/native-launchers.v1.json federation/mora-workbenches.v1.json design-system/mora/mora-native.qss design-system/dak-shell/qt/sovereign-dark.qss design-system/dak-shell/qt/plasma-night.qss design-system/dak-shell/qt/crimson-alert.qss; do
   if [ ! -e "$HERE/$required" ]; then
     printf "DAK Shell package is incomplete: %s\n" "$required" >&2
     exit 2
