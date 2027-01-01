@@ -99,6 +99,8 @@ DAK includes a bounded Java 21 `ContextClassifier` and self-test, now consolidat
 
 DAK may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native DAK service or use a context-tag result as a privileged decision.
 
+The selected-directory WatchService is advisory event monitoring, not a complete on-access enforcement mechanism. Events may be coalesced, overflowed or missed; an event loss or unavailable watcher must be shown as degraded coverage. It does not block process execution.
+
 ### 4.2 Scan worker trust boundary
 
 The scanner MUST not execute a file to inspect it. Parsers for executable formats and archives must be memory-safe where possible, bounded, fuzzed and isolated. Unsupported or truncated formats produce an explicit unsupported/incomplete result.
