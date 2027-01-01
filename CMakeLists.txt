@@ -276,23 +276,94 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-kernel-capability-ledger-v1 COMMAND dak_capability_ledger_tests)
 
-    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
-    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
-    set_target_properties(dak_capability_ledger_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_capability_ledger_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-    add_test(NAME dak-kernel-capability-ledger-v1 COMMAND dak_capability_ledger_tests)
+
+
+# DAK-owned Kavun visual web-search core. The host supplies HTTP and credentials.
+add_library(dak_kavun_photo_search STATIC
+    src/kavun_photo_search.c
+    include/dak/kavun/photo_search.h
+)
+target_include_directories(dak_kavun_photo_search PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_kavun_photo_search PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kavun_photo_search PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kavun_photo_search PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kavun_photo_search PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kavun_photo_search INTERFACE -fsanitize=address,undefined)
+endif()
+
+# DAK-owned deterministic game engine core (host/user-space library; no device privileges).
+add_library(dak_game_engine STATIC
+    src/game_engine.c
+    include/dak/game/engine.h
+)
+target_include_directories(dak_game_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set_target_properties(dak_game_engine PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_game_engine PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_game_engine PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_game_engine PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
+endif()
+
+# DAK-owned processor control plane migrated from Reaper.
+add_library(dak_processor_control STATIC
+    native/processor_control/processor_control.c
+    native/processor_control/power_policy.c
+)
+target_include_directories(dak_processor_control PUBLIC native/processor_control/include)
+set_target_properties(dak_processor_control PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_processor_control PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+# Kavun similar-image search policy and remote-candidate validation core.
+add_library(dak_kavun_vision_search STATIC
+    native/kavun/vision_search.c
+    include/dak/kavun/vision_search.h
+)
+target_include_directories(dak_kavun_vision_search PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_kavun_vision_search PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kavun_vision_search PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kavun_vision_search PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_kavun_vision_search PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_kavun_vision_search INTERFACE -fsanitize=address,undefined)
+endif()
+
+include(CTest)
+
+# Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
+add_subdirectory(aur)
+
+if(BUILD_TESTING)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
@@ -325,6 +396,24 @@ if(BUILD_TESTING)
     add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
     target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
     add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+
+    add_executable(dak_power_policy_tests native/processor_control/tests/test_power_policy.c)
+    target_link_libraries(dak_power_policy_tests PRIVATE dak_processor_control)
+    set_target_properties(dak_power_policy_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_power_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_power_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_power_policy_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_power_policy_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-aether2x-power-policy COMMAND dak_power_policy_tests)
 
 
     add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
