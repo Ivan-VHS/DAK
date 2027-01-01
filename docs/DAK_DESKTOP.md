@@ -4,11 +4,9 @@
 **Desktop shell:** MORA  
 **Native host UI:** Qt 6 Widgets / C++20  
 **Implementation:** `desktop-native/`  
-**Status:** working host-native shell; kernel-owned desktop session remains a separate milestone.
+**Status:** implemented Qt host-preview shell plus strict Duck-owned Wayland session entry; DAK-kernel display/input providers and a kernel-owned interactive session remain pending.
 
-**Current default:** the active entry point is `BlacklineShellWindow` with eleven native sections. The earlier `DesktopWindow` composition below is retained as the optional `--classic-desktop` layout. See [Mora Signal Glass Desktop v1](desktop/MORA_SIGNAL_GLASS_DESKTOP_V1.md) for the current default home surface and visual system.
-
-MORA is the native desktop shell for DAK. It owns the host desktop presentation, the application catalogue, workspace selection and the launch hand-off to bounded native panels and allowlisted application processes.
+MORA is the single desktop shell for Duck. Its host-preview build presents through the host OS; its Duck-native mode connects as a Qt Wayland client to the DAK compositor, opens full-screen and rejects X11/host-window fallback. The application catalogue, workspace selection and launch hand-off remain shell-owned in both modes. See [Mora ↔ Duck Native Graphics Session v1](MORA_DUCK_NATIVE_SESSION_V1.md) for the handoff contract and kernel promotion gates.
 
 ## Composition
 
@@ -129,3 +127,12 @@ hardware telemetry capabilities from browser-only state.
 
 The implementation details for the refreshed high-DPI, 16:9-first Qt desktop
 are maintained in [DAK Native Workspace UI v1](DAK_NATIVE_WORKSPACE_UI_V1.md).
+
+
+## Duck-native graphics session
+
+The Qt shell accepts `--duck-native-session` only when a trusted session supervisor supplies a valid `dak.native-session.v1` handoff. The entry path forces `QT_QPA_PLATFORM=wayland`, requires the named private Wayland socket and Duck-owned display/input/compositor providers, and rejects any inherited X11 display or host-fallback flag. The shell opens as a full-screen Wayland surface; it does not ask the host window manager to position, decorate or maximize it.
+
+Use `--duck-session-check` to validate the session handoff without creating a GUI. The older X11 session supervisor remains a host-preview compatibility path and is not the Duck-native session manager.
+
+This is an integration boundary, not a claim that Stage 1 already has an interactive session. The current compositor uses wlroots/Linux backends; DAK-native output/input drivers, process services and the final Duck backend remain implementation gates.

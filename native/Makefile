@@ -9,7 +9,7 @@ X11_MODULES := x11 xcomposite xdamage xrender xfixes xext
 X11_CFLAGS := $(shell pkg-config --cflags $(X11_MODULES) 2>/dev/null)
 X11_LIBS := $(shell pkg-config --libs $(X11_MODULES) 2>/dev/null)
 
-.PHONY: all kernel initramfs compositor shell iso test security-test readiness-build readiness-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test visual-profile-test readiness-build readiness-test native-session-contract-test clean
 all: kernel initramfs
 
 # First-party Reaper-governed cloud service host (C11 + SQLite).
@@ -49,14 +49,16 @@ shell:
 	fi
 	meson compile -C desktop/shell/build
 
-# The live desktop currently uses the tested X11 backend. The wlroots path
-# remains a separate bring-up target until DuckOS supplies DRM/KMS and seat I/O.
+# Legacy Linux/X11 preview only. Duck-native Mora uses the DAK Wayland compositor
+# socket and strict session handoff; the final Duck kernel still needs native output/input providers.
 x11-compositor:
 	@test -n "$(X11_LIBS)" || { echo "x11-compositor: install pkg-config and X11 Composite/Damage/Render/Fixes development packages" >&2; exit 1; }
 	mkdir -p $(BUILD)
 	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow $(X11_CFLAGS) \
 		native/mora-x11.c foundation/mora_window_constraints.c -o $(BUILD)/duckos-mora-x11 $(X11_LIBS)
 
+# Legacy host-preview supervisor: requires DISPLAY, X11, systemd --user and a browser.
+# It is not the Duck-native session manager.
 session:
 	mkdir -p $(BUILD)
 	$(CC) $(SESSION_CFLAGS) -Idesktop/session \
@@ -70,10 +72,19 @@ session-test:
 		-o $(BUILD)/duckos-session-test
 	$(BUILD)/duckos-session-test
 
+# Versioned Mora handoff contract: validates a Duck-owned Wayland session
+# independently of X11, systemd and the host window manager.
+native-session-contract-test:
+	mkdir -p $(BUILD)
+	$(CC) $(SESSION_CFLAGS) -Idesktop/session \
+		tests/test_native_session_contract.c desktop/session/native_session_contract.c \
+		-o $(BUILD)/duckos-native-session-contract-test
+	$(BUILD)/duckos-native-session-contract-test
+
 iso:
 	bash scripts/build-iso.sh
 
-test: security-test readiness-test
+test: security-test readiness-test visual-profile-test native-session-contract-test
 	$(PYTHON) -m unittest discover -s tests -v
 
 services-test:
