@@ -1746,6 +1746,16 @@ if(BUILD_TESTING)
     target_link_libraries(dak_kernel_dabi64_frame_tests PRIVATE dak_kernel_dabi64_frame)
     add_test(NAME dak-kernel-dabi64-frame-contracts COMMAND dak_kernel_dabi64_frame_tests)
 
+    add_executable(dak_mesh4_tests tests/test_mesh4.c)
+    target_link_libraries(dak_mesh4_tests PRIVATE dak_mesh4)
+    set_target_properties(dak_mesh4_tests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_mesh4_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mesh4_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-repository-mesh-a4 COMMAND dak_mesh4_tests)
+
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
     set_target_properties(dak_mora_theme_contract_tests PROPERTIES
