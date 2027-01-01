@@ -1,5 +1,5 @@
 <div align="center">
-<img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop hero artwork" width="100%" />
+<img src="assets/readme/DAK-overview.svg" alt="Duck operating system overview — vector artwork" width="100%" />
 
 # Duck — экспериментальная операционная система x86_64
 
@@ -26,7 +26,7 @@ Duck — проект разработки операционной систем
 
 BIOS / UEFI → Limine → проверенная передача управления → ядро Duck → DABI64 → пользовательские службы → Mora и приложения
 
-<img src="assets/readme/pipeline.svg" alt="Конвейер загрузки и служб Duck" width="100%" />
+<img src="assets/readme/dak-architecture-loop.gif" alt="Анимация архитектуры ядра и служб Duck" width="100%" />
 
 ## Сборка и проверка
 
@@ -63,4 +63,4 @@ make -C native compat-test
 
 [ Ivan-VHS ](https://github.com/Ivan-VHS) · [Лицензия](LICENSE)
 
-<img src="assets/readme/screenshots/ecosystem-overview.svg" alt="Обзор экосистемы Duck" width="100%" />
+<img src="design-system/native-views-2027/dak-application-atlas.svg" alt="Атлас приложений Duck — масштабируемая векторная графика" width="100%" />
