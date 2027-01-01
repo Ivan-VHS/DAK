@@ -41,6 +41,8 @@ static void test_operation_catalog(void)
         dak_system_operation_find(DAK_SYSTEM_FS_WATCH_DIRECTORY);
     const DakSystemOperationInfo *inotify =
         dak_system_operation_find(DAK_SYSTEM_FS_INOTIFY_EXEC);
+    const DakSystemOperationInfo *environment =
+        dak_system_operation_find(DAK_SYSTEM_PROCESS_ENVIRONMENT_NAMES);
 
     assert(isolated != NULL);
     assert(strcmp(isolated->name, "process.spawn_isolated") == 0);
@@ -51,6 +53,10 @@ static void test_operation_catalog(void)
     assert(strcmp(watch->name, "fs.watch_directory") == 0);
     assert(watch->required_capabilities ==
            (DAK_SYSTEM_CAP_FS_HANDLE | DAK_SYSTEM_CAP_FS_WATCH));
+
+    assert(environment != NULL);
+    assert(strcmp(environment->name, "process.environment_names") == 0);
+    assert(environment->required_capabilities == DAK_SYSTEM_CAP_PROCESS_INSPECT);
 
     assert(inotify != NULL);
     assert(strcmp(inotify->name, "fs.inotify_exec") == 0);
