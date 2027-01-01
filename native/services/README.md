@@ -111,4 +111,12 @@ PYTHONPATH=native/services python -m duckos_services news refresh
 PYTHONPATH=native/services python -m duckos_services news serve
 ```
 
-The API uses trusted HTTPS feeds, host allow-lists, bounded request/response sizes, a five-minute refresh schedule and an atomic cache under the historical `duckos` state directory. It does not fetch client-supplied URLs, expose a generic proxy or execute shell commands. See [NEWSROOM.md](NEWSROOM.md) for source attribution and API details.
+The API uses trusted HTTPS feeds, host allow-lists, bounded request/response
+sizes, a five-minute refresh schedule, and an atomic cache under the DuckOS state
+directory. It does not fetch client-supplied URLs, expose a generic proxy, or
+execute shell commands. Read docs/NEWSROOM.md for source attribution and API
+details.
+
+## IVHS Cloud Core
+
+The internal cloud service foundation is under [`ivhs_cloud/`](ivhs_cloud/). It uses Reaper for policy/effect contracts and C11 for the native host. Build and run its contract tests from this directory's parent with `make -C native cloud-core-test`. The current adapter is SQLite-backed (not PostgreSQL-wire-compatible); native edge modules are trusted in-process code, not a sandbox.
