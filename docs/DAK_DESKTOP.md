@@ -121,3 +121,9 @@ The MORA canvas is a presentation layer over the existing browser app shell.
 It must continue to route app launches through the established application
 catalog and must not infer kernel compositor, virtual desktop, process, or
 hardware telemetry capabilities from browser-only state.
+
+
+### Native workspace UI addendum
+
+The implementation details for the refreshed high-DPI, 16:9-first Qt desktop
+are maintained in [DAK Native Workspace UI v1](DAK_NATIVE_WORKSPACE_UI_V1.md).
