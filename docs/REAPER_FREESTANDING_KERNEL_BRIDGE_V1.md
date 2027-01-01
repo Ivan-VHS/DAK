@@ -22,15 +22,28 @@ The compiler emits a SysV-callable `reaper_kernel_stage0()` wrapper. It creates 
 
 The current source fixture `targets/dak/freestanding_stage0.rpr` is intentionally a scalar, allocation-free stage-zero module. It has no libc, Python, heap, filesystem, device or interrupt dependencies. The kernel calls it from `kmain` after serial initialization and halts if the result is not successful.
 
+The kernel desktop bootstrap now initializes a real bounded `DakDesktopCore`
+window model, creates and focuses the `Mora Workspace` window, and draws a
+kernel-resident Mora shell directly into the validated Limine framebuffer.
+The renderer uses a static 5x7 glyph table, clipped framebuffer operations and
+the DAK window snapshot API; it allocates no memory and imports no hosted
+runtime. The present shell is a first renderable desktop surface, not yet an
+interactive compositor or a user process.
+
 A successful QEMU run must contain:
 
 ```text
 [reaper] freestanding stage-zero module executed; status=passed
+[mora] kernel framebuffer shell rendered; input=pending userspace=pending
 [initramfs] newc archive validated
 [boot] early kernel stage complete
 ```
 
-The BIOS and OVMF UEFI verifier both require these markers. This proves that a Reaper-produced freestanding object was linked into and executed by the DAK kernel under the emulated firmware route.
+The BIOS and OVMF UEFI verifier both require these markers. This proves that a
+Reaper-produced freestanding object executed inside the DAK kernel and that
+the kernel created its Mora window model and rendered a first framebuffer
+shell under the emulated firmware route. It does not prove interactive input,
+window event routing, a compositor service, PID 1 or a user desktop session.
 
 ## Scope boundary
 
