@@ -137,10 +137,7 @@ int dak_usb_parse_configuration(
         if (descriptor_length < 2u ||
             (size_t)descriptor_length > total_length - offset) return 0;
 
-        if (descriptor_type == 1u || descriptor_type == 2u) {
-            /* Device descriptors cannot occur inside a config; config is unique. */
-            return 0;
-        }
+        if (descriptor_type == 1u || descriptor_type == 2u) return 0;
 
         if (current_alternate != SIZE_MAX &&
             alternates[current_alternate].observed_endpoints !=
@@ -179,9 +176,11 @@ int dak_usb_parse_configuration(
                 interfaces[interface_index].has_default_alternate = 0u;
                 ++interface_count;
             }
-            if (alternate_count >= DAK_USB_MAX_ALTERNATES) return 0;
+            if (alternate_count >= DAK_USB_MAX_ALTERNATES ||
+                bytes[offset + 4u] > DAK_USB_MAX_ENDPOINTS_PER_ALTERNATE) {
+                return 0;
+            }
 
-            if (bytes[offset + 4u] > DAK_USB_MAX_ENDPOINTS_PER_ALTERNATE) return 0;
             alternates[alternate_count].interface_number = interface_number;
             alternates[alternate_count].alternate_setting = alternate_setting;
             alternates[alternate_count].expected_endpoints = bytes[offset + 4u];
@@ -192,7 +191,7 @@ int dak_usb_parse_configuration(
             current_alternate = alternate_count;
             ++alternate_count;
 
-            /* Count each interface exactly once, using its mandatory alt-setting 0. */
+            /* Count each interface exactly once, using its mandatory alternate zero. */
             if (alternate_setting == 0u) {
                 if (interfaces[interface_index].has_default_alternate != 0u) return 0;
                 interfaces[interface_index].has_default_alternate = 1u;
@@ -213,7 +212,7 @@ int dak_usb_parse_configuration(
             uint32_t endpoint_bit;
             dak_usb_alternate_state *alternate;
 
-            /* Do not inspect any endpoint field until its complete fixed header exists. */
+            /* Validate the fixed record before reading any endpoint field. */
             if (descriptor_length < 7u || current_alternate == SIZE_MAX) return 0;
             alternate = &alternates[current_alternate];
 

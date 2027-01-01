@@ -661,6 +661,9 @@ else()
     )
 endif()
 
+# Evidence-backed language/layer contracts and policy preflight tests.
+add_subdirectory(native/language_contract)
+
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
 
