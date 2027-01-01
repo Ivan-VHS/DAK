@@ -15,7 +15,7 @@
 static uint32_t pixels[TEST_WIDTH * TEST_HEIGHT];
 
 static void renderer_paints_the_mora_shell(void) {
-    const DuckDesktopFramebuffer framebuffer = {
+    const DakDesktopFramebuffer framebuffer = {
         pixels,
         TEST_WIDTH,
         TEST_HEIGHT,
@@ -26,8 +26,8 @@ static void renderer_paints_the_mora_shell(void) {
     };
 
     memset(pixels, 0, sizeof pixels);
-    assert(duck_desktop_bootstrap_init(TEST_WIDTH, TEST_HEIGHT) == 1);
-    assert(duck_desktop_bootstrap_render(&framebuffer) == 1);
+    assert(dak_desktop_bootstrap_init(TEST_WIDTH, TEST_HEIGHT) == 1);
+    assert(dak_desktop_bootstrap_render(&framebuffer) == 1);
 
     /* RGB 12/12/12 panel and #FFD400 Mora accent stripe. */
     assert(pixels[0] == UINT32_C(0x000c0c0c));
@@ -39,21 +39,21 @@ static void renderer_paints_the_mora_shell(void) {
 }
 
 static void rejects_invalid_framebuffer_descriptors(void) {
-    DuckDesktopFramebuffer framebuffer = {
+    DakDesktopFramebuffer framebuffer = {
         pixels, TEST_WIDTH, TEST_HEIGHT, TEST_WIDTH * 4u,
         8u, 16u, 8u, 8u, 8u, 0u
     };
 
     framebuffer.pitch_bytes = TEST_WIDTH * 2u;
-    assert(duck_desktop_bootstrap_render(&framebuffer) == 0);
+    assert(dak_desktop_bootstrap_render(&framebuffer) == 0);
 
     framebuffer.pitch_bytes = TEST_WIDTH * 4u;
     framebuffer.width = 319u;
-    assert(duck_desktop_bootstrap_render(&framebuffer) == 0);
+    assert(dak_desktop_bootstrap_render(&framebuffer) == 0);
 
     framebuffer.width = TEST_WIDTH;
     framebuffer.green_mask_size = 0u;
-    assert(duck_desktop_bootstrap_render(&framebuffer) == 0);
+    assert(dak_desktop_bootstrap_render(&framebuffer) == 0);
 }
 
 int main(void) {
