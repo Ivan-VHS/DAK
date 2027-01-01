@@ -50,7 +50,7 @@ Different targets have different requirements. Use the appropriate verification 
 
 ```sh
 npm test
-```
+~~~
 
 **Native contracts and C11 targets** — CMake 3.21+ and a C11 compiler:
 

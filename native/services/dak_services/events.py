@@ -1,4 +1,4 @@
-"""In-process event bus shared by DAK user-space services."""
+"""In-process event bus shared by DuckOS user-space services."""
 
 from __future__ import annotations
 

@@ -242,17 +242,17 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/pic-irq.o" \
     "$WORK_DIR/objects/segments.o" \
-    -o "$WORK_DIR/dak.elf"
+    -o "$WORK_DIR/dakos.elf"
 
-readelf -h "$WORK_DIR/dak.elf" | grep -q 'Class:.*ELF64'
-readelf -h "$WORK_DIR/dak.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -S "$WORK_DIR/dak.elf" | grep -q '\.limine_requests'
-readelf -l "$WORK_DIR/dak.elf" | grep -q 'LOAD'
+readelf -h "$WORK_DIR/dakos.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/dakos.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -S "$WORK_DIR/dakos.elf" | grep -q '\.limine_requests'
+readelf -l "$WORK_DIR/dakos.elf" | grep -q 'LOAD'
 
 iso_root="$WORK_DIR/iso-root"
 rm -rf "$iso_root"
 mkdir -p "$iso_root/boot" "$iso_root/EFI/BOOT" "$iso_root/third_party"
-cp "$WORK_DIR/dak.elf" "$iso_root/boot/dak.elf"
+cp "$WORK_DIR/dakos.elf" "$iso_root/boot/dakos.elf"
 cp "$ROOT/boot/limine.conf" "$iso_root/limine.conf"
 if ((${#LOADER_MENU_ARGS[@]} > 0)); then
     bash "$ROOT/boot/render-loader-menu.sh" --output "$iso_root/limine.conf" "${LOADER_MENU_ARGS[@]}"
@@ -275,8 +275,8 @@ curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
 if [[ -n "$PAYLOAD_DIR" ]]; then
-    mkdir -p "$iso_root/dak"
-    cp -a "$PAYLOAD_DIR"/. "$iso_root/dak/"
+    mkdir -p "$iso_root/dakos"
+    cp -a "$PAYLOAD_DIR"/. "$iso_root/dakos/"
 fi
 
 rm -f "$OUTPUT"
@@ -290,6 +290,6 @@ xorriso -as mkisofs \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
-echo "DAK ISO ready ($VOLUME_ID): $OUTPUT"
-echo "Kernel ELF: $WORK_DIR/dak.elf"
+echo "Dak ISO ready ($VOLUME_ID): $OUTPUT"
+echo "Kernel ELF: $WORK_DIR/dakos.elf"
 cat "$OUTPUT.sha256"
