@@ -668,6 +668,55 @@ endif()
 
 include(CTest)
 
+# Host-testable PCI, USB, HID and xHCI descriptor policy.
+add_library(dak_kernel_device_classes STATIC
+    kernel/drivers/device_classes.c
+    kernel/drivers/device_classes.h
+    kernel/drivers/device.h
+)
+target_include_directories(dak_kernel_device_classes PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_kernel_device_classes PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_device_classes PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_device_classes PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+# Evidence-backed language/layer contracts and policy preflight tests.
+add_subdirectory(native/language_contract)
+
+# Native GPU HAL/RHI and bounded fault-recovery policy.
+add_subdirectory(native/graphics)
+
+# Native, host-testable desktop services and software rendering fallback.
+add_subdirectory(native/desktop)
+
+# Bounded VFS core backed by caller-owned memory until persistent drivers are qualified.
+add_subdirectory(native/storage)
+
+# Device discovery contracts with injected PCI configuration-space providers.
+add_subdirectory(native/drivers)
+
+# Bounded static ELF64 program validation/loading boundary.
+add_subdirectory(native/process)
+
+# Bounded user-space service IPC endpoint broker.
+add_subdirectory(native/ipc)
+
+# Versioned Duck layer/language ownership contract and host conformance tests.
+add_subdirectory(native/platform/language_stack)
+
+# Bounded C11 health aggregation contract for the Mora System Monitor.
+add_subdirectory(native/system/pulse)
+
 # Shared native installer core and add-only second-OS installer.
 add_subdirectory(native/installer)
 
