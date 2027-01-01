@@ -274,7 +274,8 @@ static void test_input_queue_is_bounded_and_monotonic(void) {
     input = make_input(1U, 101U);
     assert(dak_game_input_push(&fixture.world, &input) == DAK_GAME_STALE_SEQUENCE);
     input = make_input(2U, 99U);
-    assert(dak_game_input_push(&fixture.world, &input) == DAK_GAME_STALE_HANDLE);
+    /* A timestamp regression is reported through the stale-sequence contract. */
+    assert(dak_game_input_push(&fixture.world, &input) == DAK_GAME_STALE_SEQUENCE);
     input = make_input(2U, 101U);
     assert(dak_game_input_push(&fixture.world, &input) == DAK_GAME_OK);
 }
