@@ -1,31 +1,39 @@
-# Illidia Arcade 2027
+# TRI//SHIFT
 
-Three deterministic, local-first, one-button games for DAK OS / Illidia.
+**One game. Three equal mechanics. One simultaneous pulse.**
 
-| Game | Core loop | One-button action |
+TRI//SHIFT is not a rotation of three separate modes. It is one fused survival arena in which **Orbit, Overdrive and Circus remain active together on every 120-tick gate** (2 seconds at 60 Hz).
+
+One rising-edge PULSE performs all three original actions at once:
+
+| World | Preserved mechanic | What every pulse does |
 |---|---|---|
-| ORBITAL RAGE | Circular space survival shooter | Fire a radial pulse from the auto-orbiting ship |
-| NEON OVERDRIVE | Endless three-lane racing | Move one lane clockwise; speed is automatic |
-| CIRKUS ZERO | Circus gravity platformer | Invert gravity to cross ropes and avoid alternating hazards |
+| ORBIT | Auto-orbiting ship, radial weapon, meteor targets and three-hit boss cores | Fires the radial shot and damages the current core |
+| OVERDRIVE | Endless three-lane highway, traffic gates, drift timing and automatic forward motion | Moves the car one lane clockwise and opens a short drift window |
+| CIRKUS | Circus canopy, aerial hoops, high/low gates and gravity physics | Reverses gravity and launches the acrobat |
 
-## Source layout
+All three hazards spawn together. At each shared gate the game evaluates the orbit target, road lane and circus altitude independently. Each clean system contributes to the same score and tri-combo; any missed system resets the combo and costs one shared life, with at most one life lost per checkpoint. Boss cores appear on every fifth gate and require three radial hits. Clean road gates charge automatic nitro; the racer accelerates every five seconds and records distance. Perfect three-system gates grant a shared shield that can absorb one failed checkpoint.
 
-- `arcade_common.rpr` — fixed-step, input-edge and semantic scene helpers.
-- `orbital_rage.rpr` — radial shooter state machine and scene.
-- `neon_overdrive.rpr` — endless racer state machine and scene.
-- `cirkus_zero.rpr` — gravity platformer state machine and scene.
-- `illidia_arcade.rpr` — three-game catalogue and runtime report.
+The player has one shared score, one combo, three lives and one locally saved best. There are no mode-select screens, no separate level transitions and no loadouts. The highway, orbit ring and circus stage are drawn together as one panoramic arena for the full run.
 
-## Run checks
+## Controls
 
-From the DAK repository root, after installing the Reaper reference runtime:
+- **Mouse click / Space / Enter:** one PULSE = radial fire + lane shift + gravity flip.
+- **Escape:** pause or resume.
+- Holding the control does not repeat the pulse; a new press edge is required.
 
-```sh
-python -m reaper --check applications/illidia/games/illidia_arcade.rpr
-python -m reaper tests/illidia_arcade_trio.rpr
-python -m reaper --engine vm tests/illidia_arcade_trio.rpr
-```
+## Architecture
 
-Gameplay rules, state transitions, fixed 60 Hz ticks and semantic scene construction are authored in `.rpr`. Scenes use Reaper's `ui/2027/frameworks/graphics_minimums.rpr` contract. `gm_scene_packet` intentionally reports `native_host_adapter_required`: a native Illidia host must still provide the window/surface, fixed-tick scheduler, one-button input dispatch, asset loading and renderer. A semantic scene packet is not itself a rendered frame, and this source pack does not claim that a GPU backend is already qualified.
+- `../../../desktop-native/src/triad_arcade_rules.cpp` — deterministic native host implementation of the Reaper-authored rules.
+- `triad_shift.rpr` — source-level canonical rule contract, state validator and Graphics Minimums scene contract.
+- `../../../desktop-native/src/triad_arcade_window.cpp` — Qt 6 native presentation, input and fixed-tick host.
+- `../../../catalogs/games.v1.json` — built-in Illidia catalogue entry.
+- `../../../desktop-native/src/native_apps.cpp` — explicit, built-in-only launch route from DAK Gaming Center.
 
-The renderer target is 1600×900 logical pixels (16:9) with semantic glass, graphite, white and DAK yellow roles. Native host presentation must preserve DPI scaling, keyboard activation, visible focus, accessibility metadata and reduced-motion settings.
+No browser surface, HTML/CSS/JavaScript runtime, network service or third-party executable is introduced. Best score stays in the local DAK desktop settings. The game does not collect telemetry or change host performance settings.
+
+## Build and verify
+
+The DAK desktop CMake target includes the native host and a deterministic rules test. Build the desktop as documented in `desktop-native/CMakeLists.txt`, then run CTest. Reaper reference runtime checks are also supplied in `tests/triad_shift_game.rpr`.
+
+The current graphics are drawn procedurally by the native Qt painter. They are not pre-rendered screenshots or GPU shader claims. The native Qt host is the execution path; Reaper remains the source-language rules contract.

@@ -1,5 +1,6 @@
 #include <QAbstractItemView>
 #include "native_apps.hpp"
+#include "triad_arcade_window.hpp"
 #include "game_catalog.hpp"
 #include "sovereign_apps.hpp"
 #include "desktop_preferences.h"
@@ -1413,7 +1414,7 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
         int launchableCount = 0;
         int index = 0;
         for (const GameCatalogEntry &entry : gameCatalog.games()) {
-            if (entry.launchable) ++launchableCount;
+            if (entry.launchable || entry.id == QStringLiteral("triad-shift")) ++launchableCount;
 
             auto *card = new QFrame(gameGridHost);
             card->setObjectName(QStringLiteral("gameCard"));
@@ -1450,10 +1451,26 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
             cardLayout->addWidget(summary, 1);
 
             auto *actions = new QHBoxLayout;
-            auto *launch = new QPushButton(QStringLiteral("Запуск не подключён"), card);
-            launch->setObjectName(QStringLiteral("gameLaunchDisabled"));
-            launch->setEnabled(false);
-            launch->setToolTip(QStringLiteral("Для этой игры ещё нет подтверждённого установленного пакета и host-launch adapter."));
+            auto *launch = new QPushButton(card);
+            if (entry.id == QStringLiteral("triad-shift")) {
+                launch->setText(QStringLiteral("ИГРАТЬ  /  PULSE"));
+                launch->setObjectName(QStringLiteral("gameLaunchBuiltIn"));
+                launch->setEnabled(true);
+                launch->setToolTip(QStringLiteral("Встроенная игра DAK: открыть нативный TRI//SHIFT. Один жест, три равных мира."));
+                launch->setStyleSheet(QStringLiteral(
+                    "QPushButton#gameLaunchBuiltIn{background:#ffd400;color:#080808;"
+                    "border:1px solid #fff0a0;border-radius:9px;padding:9px 16px;font-weight:900;}"
+                    "QPushButton#gameLaunchBuiltIn:hover{background:#ffe76a;}"));
+                QObject::connect(launch, &QPushButton::clicked, dialog, [dialog] {
+                    TriadArcadeWindow game(dialog);
+                    game.exec();
+                });
+            } else {
+                launch->setText(QStringLiteral("Запуск не подключён"));
+                launch->setObjectName(QStringLiteral("gameLaunchDisabled"));
+                launch->setEnabled(false);
+                launch->setToolTip(QStringLiteral("Для этой игры ещё нет подтверждённого установленного пакета и host-launch adapter."));
+            }
             actions->addWidget(launch);
 
             const auto addExternalLink = [dialog, card, actions](
