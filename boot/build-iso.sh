@@ -149,6 +149,7 @@ compile_kernel_c kernel/arch/x86_64/paging.c paging.o
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/pic_irq.S" -o "$WORK_DIR/objects/pic-irq.o"\ngcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
 
 ld -nostdlib -static -z max-page-size=0x1000 \
@@ -176,6 +177,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
     "$WORK_DIR/objects/exceptions.o" \
+    "$WORK_DIR/objects/pic-irq.o" \
     "$WORK_DIR/objects/segments.o" \
     -o "$WORK_DIR/dak.elf"
 

@@ -8,27 +8,12 @@ extern "C" {
 #endif
 
 typedef struct DAK_x86_exception_frame {
-    uint64_t r15;
-    uint64_t r14;
-    uint64_t r13;
-    uint64_t r12;
-    uint64_t r11;
-    uint64_t r10;
-    uint64_t r9;
-    uint64_t r8;
-    uint64_t rdi;
-    uint64_t rsi;
-    uint64_t rbp;
-    uint64_t rdx;
-    uint64_t rcx;
-    uint64_t rbx;
-    uint64_t rax;
-    uint64_t vector;
-    uint64_t error_code;
-    uint64_t rip;
-    uint64_t cs;
-    uint64_t rflags;
+    uint64_t r15, r14, r13, r12, r11, r10, r9, r8;
+    uint64_t rdi, rsi, rbp, rdx, rcx, rbx, rax;
+    uint64_t vector, error_code, rip, cs, rflags;
 } DAK_x86_exception_frame;
+
+typedef void (*DAK_x86_irq_handler)(void *context);
 
 /* Pure bootstrap routing policy: #DF=IST1, NMI=IST2, #PF=IST3. */
 static inline uint8_t DAK_x86_exception_ist(uint32_t vector) {
@@ -40,14 +25,14 @@ static inline uint8_t DAK_x86_exception_ist(uint32_t vector) {
     }
 }
 
-/* Installs exception gates 0..31. CPU maskable interrupts remain disabled. */
+/* Installs CPU exception gates, legacy PIC IRQ gates 0x20..0x2f and int 0x80. */
 int DAK_x86_interrupts_init(void);
-
+int DAK_x86_irq_register(uint8_t irq, DAK_x86_irq_handler handler, void *context);
+int DAK_x86_irq_unregister(uint8_t irq, DAK_x86_irq_handler handler, void *context);
+void DAK_x86_irq_dispatch(uint64_t vector);
 void DAK_x86_exception_dispatch(const DAK_x86_exception_frame *frame);
 
 #ifdef __cplusplus
 }
 #endif
-
-
 #endif

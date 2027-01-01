@@ -15,7 +15,11 @@ typedef enum {
     DAK_INPUT_POINTER_BUTTON = 3,
     DAK_INPUT_SCROLL = 4,
     DAK_INPUT_TOUCH = 5,
-    DAK_INPUT_DISPLAY_CHANGED = 6
+    DAK_INPUT_DISPLAY_CHANGED = 6,
+    DAK_INPUT_GAMEPAD_BUTTON = 7,
+    DAK_INPUT_GAMEPAD_AXIS = 8,
+    DAK_INPUT_DEVICE_ADDED = 9,
+    DAK_INPUT_DEVICE_REMOVED = 10
 } dak_input_event_type;
 
 typedef struct {
@@ -64,5 +68,4 @@ const char *dak_input_status_name(dak_input_status status);
 #ifdef __cplusplus
 }
 #endif
-
 #endif

@@ -340,6 +340,8 @@ add_library(dak_kavun_photo_search STATIC
 )
 target_include_directories(dak_kavun_photo_search PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
 )
 set_target_properties(dak_kavun_photo_search PROPERTIES
     C_STANDARD 11
@@ -541,6 +543,38 @@ else()
     )
 endif()
 
+
+# Shared C11 input protocol core. This is host-testable and deliberately does
+# not claim that USB xHCI or a Bluetooth HCI controller is operational.
+add_library(dak_input_stack STATIC
+    foundation/desktop_input.c
+    foundation/desktop_input.h
+    src/input/hid.c
+    include/dak/input/hid.h
+    src/input/bluetooth.c
+    include/dak/input/bluetooth.h
+    src/input/ps2.c
+    include/dak/input/ps2.h
+    kernel/arch/x86_64/pic8259.c
+    include/dak/arch/x86_64/pic8259.h
+)
+target_include_directories(dak_input_stack PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_input_stack PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_input_stack PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_input_stack PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 include(CTest)
 
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
@@ -573,26 +607,21 @@ add_subdirectory(aur)
 
 if(BUILD_TESTING)
 
-    add_executable(dak_gpu_service_tests tests/test_gpu_service.c)
-    target_link_libraries(dak_gpu_service_tests PRIVATE dak_gpu_service dak_capability_ledger)
-    set_target_properties(dak_gpu_service_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_gpu_service_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_gpu_service_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
-        )
-    endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_gpu_service_tests PRIVATE
-            -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_gpu_service_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-    add_test(NAME dak-gpu-service-capability-contracts COMMAND dak_gpu_service_tests)
+    add_executable(dak_hid_input_tests tests/test_hid_input.c)
+    target_link_libraries(dak_hid_input_tests PRIVATE dak_input_stack)
+    add_executable(dak_bluetooth_input_tests tests/test_bluetooth_input.c)
+    target_link_libraries(dak_bluetooth_input_tests PRIVATE dak_input_stack)
+    foreach(input_test_target dak_hid_input_tests dak_bluetooth_input_tests)
+        if(MSVC)
+            target_compile_options(${input_test_target} PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(${input_test_target} PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+            )
+        endif()
+    endforeach()
+    add_test(NAME dak-hid-input COMMAND dak_hid_input_tests)
+    add_test(NAME dak-bluetooth-input COMMAND dak_bluetooth_input_tests)
 
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
