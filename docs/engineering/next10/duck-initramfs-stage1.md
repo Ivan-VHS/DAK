@@ -1,4 +1,4 @@
-# NEXT-10 — Duck initramfs handoff in the primary Stage 1 image
+# NEXT-10 — DAK initramfs handoff in the primary Stage 1 image
 
 **Task:** `duck-initramfs-stage1`  
 **Branch:** `feat/duck-initramfs-stage1`  
