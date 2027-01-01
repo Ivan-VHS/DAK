@@ -432,7 +432,7 @@ static void test_replay_round_trip_and_digest_verification(void) {
     uint8_t bytes[POTREBY_REPLAY_HEADER_BYTES + 160U * POTREBY_REPLAY_EVENT_BYTES + POTREBY_REPLAY_TRAILER_BYTES];
     size_t written = 0U;
     uint64_t sequence[POTREBY_FIGHTER_COUNT] = {0U, 0U};
-    assert(potreby_match_init_seeded(&live, "ivan", "mora", 960U, 99U, UINT64_C(0xC0FFEE)) == POTREBY_OK);
+    assert(potreby_match_init_seeded(&live, "kurt", "shcherbaty", 960U, 99U, UINT64_C(0xC0FFEE)) == POTREBY_OK);
     assert(potreby_replay_init(&replay, events, 160U, &live) == POTREBY_REPLAY_OK);
     for (uint32_t frame = 0U; frame < 20U; ++frame) {
         const uint16_t p1 = frame == 1U ? (uint16_t)POTREBY_BUTTON_LIGHT :
