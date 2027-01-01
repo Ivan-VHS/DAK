@@ -3,7 +3,7 @@ name: DAK Shell cross-platform companions
 on:
   pull_request:
     paths:
-      - "design-system/dak-shell/**"
+      - "design-system/dak-shell.tokens.v1.json"
       - "tools/dak-shell/**"
       - "docs/platform-shells/**"
       - "src/desktop-native/**"
@@ -125,8 +125,8 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent build/dak-shell/dak-desktop.app dak-shell-macos.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: dak-shell-macos-arm64
-          path: dak-shell-macos-arm64.zip
+          name: dak-shell-macos
+          path: dak-shell-macos.zip
           if-no-files-found: error
 
   android:
@@ -134,6 +134,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -186,7 +189,7 @@ jobs:
           files: |
             dist/dak-shell-windows-x64.zip
             dist/dak-shell-linux-x64.tar.gz
-            dist/dak-shell-macos-arm64.zip
+            dist/dak-shell-macos.zip
             dist/dak-shell-android-universal-debug.apk
             dist/SHA256SUMS
         env:
