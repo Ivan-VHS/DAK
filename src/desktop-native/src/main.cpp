@@ -42,7 +42,6 @@ namespace {
 QString discoverRoot(const QString &executablePath)
 {
     QString envRoot = qEnvironmentVariable("DAK_ROOT");
-    if (envRoot.isEmpty()) envRoot = qEnvironmentVariable("DUCKOS_ROOT"); // Compatibility with existing launch scripts.
     if (!envRoot.isEmpty() && QFileInfo(QDir(envRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
         return QFileInfo(envRoot).canonicalFilePath();
 
@@ -70,7 +69,7 @@ bool hasArgument(int argc, char *argv[], const char *expected)
 uint32_t providerOwner(const char *environmentName)
 {
     const char *value = std::getenv(environmentName);
-    if (value != nullptr && (std::strcmp(value, "dak") == 0 || std::strcmp(value, "duck") == 0))
+    if (value != nullptr && (std::strcmp(value, "dak") == 0))
         return static_cast<uint32_t>(DAK_SESSION_PROVIDER_DAK);
     if (value != nullptr && std::strcmp(value, "host") == 0)
         return static_cast<uint32_t>(DAK_SESSION_PROVIDER_HOST);
@@ -80,8 +79,7 @@ uint32_t providerOwner(const char *environmentName)
 dak_native_session_status validateDakSessionHandoff()
 {
     const char *mode = std::getenv("DAK_SESSION_MODE");
-    /* "duck-native" remains accepted as the legacy v1 session wire spelling. */
-    if (mode == nullptr || (std::strcmp(mode, "dak-native") != 0 && std::strcmp(mode, "duck-native") != 0))
+    if (mode == nullptr || (std::strcmp(mode, "dak-native") != 0))
         return DAK_NATIVE_SESSION_BAD_MODE;
 
     uint32_t flags = 0U;
@@ -94,7 +92,7 @@ dak_native_session_status validateDakSessionHandoff()
     dak_native_session_config config = {
         static_cast<uint32_t>(sizeof(dak_native_session_config)),
         DAK_NATIVE_SESSION_ABI_VERSION,
-        DAK_NATIVE_SESSION_MODE_DUCK_NATIVE,
+        DAK_NATIVE_SESSION_MODE_DAK_NATIVE,
         providerOwner("DAK_DISPLAY_OWNER"),
         providerOwner("DAK_INPUT_OWNER"),
         providerOwner("DAK_COMPOSITOR_OWNER"),
@@ -123,9 +121,9 @@ bool configureDakSessionQtPlatform()
 int main(int argc, char *argv[])
 {
     const bool dakNativeSession = hasArgument(argc, argv, "--dak-native-session")
-        || hasArgument(argc, argv, "--duck-native-session");
+;
     const bool dakSessionCheck = hasArgument(argc, argv, "--dak-session-check")
-        || hasArgument(argc, argv, "--duck-session-check");
+;
 
     if (dakNativeSession || dakSessionCheck) {
         const dak_native_session_status status = validateDakSessionHandoff();
@@ -165,7 +163,7 @@ int main(int argc, char *argv[])
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral(
-        "Mora desktop shell for DAK. --dak-native-session joins the DAK-owned Wayland session; the Duck spelling remains a compatibility alias."));
+        "Mora desktop shell for DAK. --dak-native-session joins the DAK-owned Wayland session."));
     parser.addHelpOption();
     parser.addVersionOption();
     QCommandLineOption rootOption({QStringLiteral("r"), QStringLiteral("root")},
@@ -179,10 +177,10 @@ int main(int argc, char *argv[])
         QStringLiteral("Open the desktop full-screen."));
     QCommandLineOption classicOption(QStringLiteral("classic-desktop"),
         QStringLiteral("Open the compact Mora profile instead of the current Mora profile."));
-    QCommandLineOption dakNativeOption({QStringLiteral("dak-native-session"), QStringLiteral("duck-native-session")},
-        QStringLiteral("Join the DAK-owned Wayland session; the Duck spelling remains a compatibility alias."));
-    QCommandLineOption dakSessionCheckOption({QStringLiteral("dak-session-check"), QStringLiteral("duck-session-check")},
-        QStringLiteral("Validate the DAK native session handoff; the Duck spelling remains a compatibility alias."));
+    QCommandLineOption dakNativeOption(QStringLiteral("dak-native-session"),
+        QStringLiteral("Join the DAK-owned Wayland session."));
+    QCommandLineOption dakSessionCheckOption(QStringLiteral("dak-session-check"),
+        QStringLiteral("Validate the DAK native session handoff."));
     parser.addOption(rootOption);
     parser.addOption(validateOption);
     parser.addOption(smokeOption);
