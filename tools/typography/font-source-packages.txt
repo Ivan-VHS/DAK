@@ -1,0 +1,14 @@
+fontconfig
+fonts-inter
+fonts-dejavu-core
+fonts-noto-core
+fonts-lato
+fonts-clear-sans
+fonts-roboto-unhinted
+fonts-crosextra-carlito
+fonts-sil-andika
+fonts-sil-charis
+fonts-sil-gentiumplus
+fonts-noto-cjk
+libharfbuzz0b
+python3-venv
