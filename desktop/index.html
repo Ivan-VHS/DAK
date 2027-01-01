@@ -7,7 +7,8 @@
   <meta name="description" content="DAK — рабочая оболочка и системная среда Ivan-VHS">
   <title>DAK · Desktop</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="technical-atlas.css">
+  <link rel="stylesheet" href="shell-ux.css">
+  <link rel="stylesheet" href="mora-catalog.css">
 </head>
 <body data-sovereign-product="dak">
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -213,12 +214,12 @@
     <section class="mora-catalog-panel" id="moraCatalogPanel" aria-labelledby="moraCatalogTitle">
       <div class="mora-catalog-head">
         <div class="mora-catalog-copy">
-          <span class="mora-kicker">DUCK / MORA / ECOSYSTEM</span>
+          <span class="mora-kicker">DAK / MORA / ECOSYSTEM</span>
           <h2 id="moraCatalogTitle">Приложения и системные модули</h2>
-          <p>Каталог маршрутов из текущих контрактов Reaper и Duck. Встроенные панели, нативные службы и рабочие среды показаны отдельно.</p>
+          <p>Каталог маршрутов из текущих контрактов Reaper и DAK. Встроенные панели, нативные службы и рабочие среды показаны отдельно.</p>
         </div>
         <div class="mora-catalog-counts" aria-label="Размер каталога">
-          <span><b>30</b> приложения</span><span><b>4</b> служб</span><span><b>5</b> workbench</span>
+          <span><b>33</b> приложения</span><span><b>5</b> служб</span><span><b>5</b> workbench</span>
         </div>
       </div>
       <div class="mora-shell-tools" aria-label="Инструменты рабочего стола Mora">
@@ -252,10 +253,10 @@
         <label class="mora-catalog-search"><span>⌕</span><input type="search" id="moraCatalogSearch" placeholder="Найти приложение, службу или маршрут…" autocomplete="off"><kbd>⌘ K</kbd></label>
         <span class="mora-results-count" id="moraResultsCount" aria-live="polite">43 маршрута</span>
       </div>
-      <div class="mora-app-grid" id="moraCatalogGrid" aria-label="Каталог приложений Duck"></div>
+      <div class="mora-app-grid" id="moraCatalogGrid" aria-label="Каталог приложений DAK"></div>
       <div class="mora-catalog-foot">
         <span><i></i> HTML PREVIEW · 11 DEC 2026</span>
-        <span>Нативный запуск, драйверы и системные действия требуют Duck host adapter.</span>
+        <span>Нативный запуск, драйверы и системные действия требуют DAK host adapter.</span>
       </div>
     </section>
 
@@ -300,7 +301,7 @@
           <div class="quick-controls">
             <button class="quick-control selected" data-toggle="wifi" aria-pressed="true"><span class="quick-symbol">⌁</span><span><strong>Wi-Fi</strong><small>Подключён</small></span><i></i></button>
             <button class="quick-control selected" data-toggle="bluetooth" aria-pressed="true"><span class="quick-symbol">ᛒ</span><span><strong>Bluetooth</strong><small>Включён</small></span><i></i></button>
-            <button class="quick-control selected" data-toggle="dark" aria-pressed="true"><span class="quick-symbol">◐</span><span><strong>Тёмная тема</strong><small>Duck Noir · preview</small></span><i></i></button>
+            <button class="quick-control selected" data-toggle="dark" aria-pressed="true"><span class="quick-symbol">◐</span><span><strong>Тёмная тема</strong><small>DAK Noir · preview</small></span><i></i></button>
             <button class="quick-control" data-toggle="motion" aria-pressed="false"><span class="quick-symbol">◌</span><span><strong>Reduce Motion</strong><small>Уменьшить анимацию</small></span><i></i></button>
           </div>
           <div class="brightness-row"><span>☼</span><input id="brightness" type="range" min="20" max="100" value="82" aria-label="Декоративная яркость интерфейса"><output id="brightnessValue">82%</output></div>
@@ -331,7 +332,7 @@
         <button class="dock-app" id="dockSearch" aria-label="Поиск">⌕</button>
       </div>
 
-      <footer class="workspace-footer"><span>Duck <b>0.1.0-RC.1</b></span><span><i></i> MORA HTML · HOST NOT CONNECTED</span><time id="clock">22:04</time></footer>
+      <footer class="workspace-footer"><span>DAK <b>0.1.0-RC.1</b></span><span><i></i> MORA HTML · HOST NOT CONNECTED</span><time id="clock">22:04</time></footer>
     </main>
   </div>
 
@@ -408,6 +409,8 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js"></script>
+  <script src="app.js" defer></script>
+  <script src="shell-ux.js" defer></script>
+  <script src="mora-catalog.js" defer></script>
 </body>
 </html>
