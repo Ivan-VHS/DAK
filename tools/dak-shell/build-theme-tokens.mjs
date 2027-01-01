@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../..");
 const sourcePath = path.join(repoRoot, "design-system/dak-shell.tokens.v1.json");
-const kebab = (value) => value.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase());
+const kebab = (value) => value.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const titleCase = (value) => value[0].toUpperCase() + value.slice(1);
 
 export function validateTokens(tokens) {
@@ -23,8 +23,12 @@ export function validateTokens(tokens) {
 }
 
 function cssFor(tokens, themeName, theme) {
-  const lines = [':root[data-dak-theme="' + kebab(themeName.replaceAll(" ", "-")) + '"] {'];
+  const lines = [':root[data-dak-theme="' + kebab(themeName) + '"] {'];
   for (const [name, value] of Object.entries(tokens.base.colors)) lines.push("  --dak-" + kebab(name) + ": " + value + ";");
+  for (const [kind, typography] of Object.entries(tokens.base.typography)) {
+    lines.push("  --dak-font-" + kind + ": " + typography.families.map((family) => JSON.stringify(family)).join(", ") + ";");
+    lines.push("  --dak-font-" + kind + "-min: " + typography.minPx + "px;", "  --dak-font-" + kind + "-max: " + typography.maxPx + "px;");
+  }
   lines.push("  --dak-accent: var(--dak-" + kebab(theme.accent) + ");");
   for (const step of tokens.base.spacing.scale) lines.push("  --dak-space-" + step + ": " + (step * tokens.base.spacing.unitPx) + "px;");
   for (const [name, value] of Object.entries(tokens.base.radiiPx)) lines.push("  --dak-radius-" + name + ": " + value + "px;");
@@ -35,8 +39,14 @@ function cssFor(tokens, themeName, theme) {
 
 function xamlFor(tokens, theme) {
   const colors = { ...tokens.base.colors, accent: tokens.base.colors[theme.accent] };
-  const lines = ['<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">'];
-  for (const [name, value] of Object.entries(colors)) lines.push("  <Color x:Key=\"Dak" + titleCase(name) + "\">" + value + "</Color>");
+  const lines = ['<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=mscorlib">'];
+  for (const [name, value] of Object.entries(colors)) lines.push('  <Color x:Key="Dak' + titleCase(name) + '">#FF' + value.slice(1) + "</Color>");
+  for (const [kind, typography] of Object.entries(tokens.base.typography)) {
+    lines.push('  <FontFamily x:Key="Dak' + titleCase(kind) + 'FontFamily">' + typography.families.join(", ") + "</FontFamily>");
+    lines.push('  <sys:Double x:Key="Dak' + titleCase(kind) + 'FontMin">' + typography.minPx + "</sys:Double>");
+    lines.push('  <sys:Double x:Key="Dak' + titleCase(kind) + 'FontMax">' + typography.maxPx + "</sys:Double>");
+  }
+  for (const [name, value] of Object.entries(tokens.base.radiiPx)) lines.push('  <sys:Double x:Key="DakRadius' + titleCase(name) + '">' + value + "</sys:Double>");
   lines.push("</ResourceDictionary>");
   return lines.join("\n") + "\n";
 }
@@ -48,14 +58,24 @@ function swiftFor(tokens, theme) {
     const rgb = value.slice(1).match(/.{2}/g).map((part) => Number.parseInt(part, 16) / 255);
     lines.push("    static let dak" + titleCase(name) + " = Color(red: " + rgb[0].toFixed(6) + ", green: " + rgb[1].toFixed(6) + ", blue: " + rgb[2].toFixed(6) + ")");
   }
-  lines.push("}");
+  lines.push("}", "", "extension Font {",
+    '    static func dakDisplay(_ size: CGFloat = 48) -> Font { .custom("Monument Extended", size: size, relativeTo: .largeTitle) }',
+    '    static func dakBody(_ size: CGFloat = 16) -> Font { .custom("Inter", size: size, relativeTo: .body) }',
+    '    static func dakCode(_ size: CGFloat = 14) -> Font { .custom("JetBrains Mono", size: size, relativeTo: .body) }',
+    "}");
   return lines.join("\n") + "\n";
 }
 
 function androidFor(tokens, theme) {
   const colors = { ...tokens.base.colors, accent: tokens.base.colors[theme.accent] };
   const lines = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>"];
-  for (const [name, value] of Object.entries(colors)) lines.push("  <color name=\"dak_" + kebab(name).replaceAll("-", "_") + "\">" + value + "</color>");
+  for (const [name, value] of Object.entries(colors)) lines.push('  <color name="dak_' + kebab(name).replaceAll("-", "_") + '">' + value + "</color>");
+  for (const [kind, typography] of Object.entries(tokens.base.typography)) {
+    lines.push('  <string name="dak_' + kind + '_font_family">' + typography.families.join(", ") + "</string>");
+    lines.push('  <dimen name="dak_' + kind + '_font_min">' + typography.minPx + "sp</dimen>");
+    lines.push('  <dimen name="dak_' + kind + '_font_max">' + typography.maxPx + "sp</dimen>");
+  }
+  for (const [name, value] of Object.entries(tokens.base.radiiPx)) lines.push('  <dimen name="dak_radius_' + name + '">' + value + "dp</dimen>");
   lines.push("</resources>");
   return lines.join("\n") + "\n";
 }
@@ -65,7 +85,7 @@ export function compileThemeTokens(tokens, outputRoot) {
   fs.mkdirSync(outputRoot, { recursive: true });
   const generated = [];
   for (const [themeName, theme] of Object.entries(tokens.themes)) {
-    const slug = kebab(themeName.replaceAll(" ", "-"));
+    const slug = kebab(themeName);
     const outputs = [
       ["css/" + slug + ".css", cssFor(tokens, themeName, theme)],
       ["windows/" + slug + ".xaml", xamlFor(tokens, theme)],
