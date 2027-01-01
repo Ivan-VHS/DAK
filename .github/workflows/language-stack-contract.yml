@@ -1,0 +1,35 @@
+name: Duck language-stack contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "include/dak/platform/language_stack.h"
+      - "native/platform/language_stack/**"
+      - "docs/DUCK_LANGUAGE_STACK_V1.md"
+      - ".github/workflows/language-stack-contract.yml"
+  pull_request:
+    paths:
+      - "include/dak/platform/language_stack.h"
+      - "native/platform/language_stack/**"
+      - "docs/DUCK_LANGUAGE_STACK_V1.md"
+      - ".github/workflows/language-stack-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  language-stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the C11 catalogue and host contracts
+        run: |
+          mkdir -p build/language-stack
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -I include \
+            native/platform/language_stack/language_stack.c \
+            native/platform/language_stack/tests/test_language_stack.c \
+            -o build/language-stack/language-stack-tests
+      - name: Verify all 44 stable entries
+        run: build/language-stack/language-stack-tests
