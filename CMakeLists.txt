@@ -732,7 +732,6 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
     target_link_libraries(dak_reaper_system_abi PUBLIC reaper_platform_runtime)
 
     add_library(dak_reaper_dabi64_codegen STATIC
-        native/reaper/src/dabi64_program.c
         native/reaper/src/codegen_dak_dabi64.c
     )
     target_include_directories(dak_reaper_dabi64_codegen PUBLIC
@@ -790,13 +789,9 @@ set_target_properties(dak_kavun_photo_search PROPERTIES
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF)
 if(MSVC)
-    target_compile_options(dak_kavun_photo_search PRIVATE /W4 /sdl)
+    target_compile_options(dak_anthem_runtime PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_kavun_photo_search PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_kavun_photo_search PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_kavun_photo_search INTERFACE -fsanitize=address,undefined)
+    target_compile_options(dak_anthem_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 # DAK-owned deterministic game engine core (host/user-space library; no device privileges).
