@@ -398,7 +398,7 @@ static void initialize_desktop_state(void)
     serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
 }
 
-static void report_memory_map(void)
+static uint64_t report_memory_map(void)
 {
     if (memmap_request.response == NULL ||
         memmap_request.response->entries == NULL) {
