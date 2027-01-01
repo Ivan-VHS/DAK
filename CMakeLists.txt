@@ -112,6 +112,80 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_arch_hal INTERFACE -fsanitize=address,undefined)
 endif()
 
+# Compile the existing x86-64 dispatcher against the shared policy module.
+# The kernel image owns final linking of the VFS and process symbols.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT MSVC)
+    add_library(dak_syscall_dispatch STATIC kernel/src/syscall.c)
+    target_include_directories(dak_syscall_dispatch PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    )
+    target_link_libraries(dak_syscall_dispatch PUBLIC dak_syscall_policy)
+    set_target_properties(dak_syscall_dispatch PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+        target_compile_options(dak_syscall_dispatch PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+endif()
+
+# Host-testable native systems platform: executable inspection, IPv4 protocol
+# validation, kernel driver lifecycle, GPU resource/queue mediation and VM policy.
+add_library(dak_systems_platform STATIC
+    native/abi/executable_image.c
+    kernel/net/netstack.c
+    kernel/net/udp_sockets.c
+    kernel/drivers/pci_config.c
+    kernel/drivers/driver_registry.c
+    kernel/gpu/gpu_core.c
+    kernel/virt/hypervisor.c
+)
+target_include_directories(dak_systems_platform PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/abi/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/gpu
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/virt
+)
+set_target_properties(dak_systems_platform PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+if(MSVC)
+    target_compile_options(dak_systems_platform PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_systems_platform PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
+# Existing CPU compositor is made a first-class build/test target; it remains
+# the deterministic fallback until a vendor GPU backend is qualified.
+add_library(dak_framebuffer_compositor STATIC
+    kernel/graphics/framebuffer_compositor.c
+)
+target_include_directories(dak_framebuffer_compositor PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/graphics
+)
+set_target_properties(dak_framebuffer_compositor PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_framebuffer_compositor PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_framebuffer_compositor PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
+endif()
+
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
     foundation/frame_allocator.h
