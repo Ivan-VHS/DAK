@@ -1409,6 +1409,10 @@ QString DesktopWindow::statusText(const ApplicationInfo &application) const
 
 void DesktopWindow::openApplication(const QString &id)
 {
+    if (id == QStringLiteral("mora-innovation-hub")) {
+        openInnovationHub();
+        return;
+    }
     const ApplicationInfo *application = catalog_.find(id);
     if (application == nullptr) {
         status_->setText(QStringLiteral("Приложение не найдено в каталоге."));
@@ -1428,6 +1432,14 @@ void DesktopWindow::openApplication(const QString &id)
         return;
     }
     showApplicationInfo(*application);
+}
+
+void DesktopWindow::openInnovationHub()
+{
+    if (!innovationHub_) innovationHub_ = new MoraInnovationHub(this);
+    innovationHub_->showNormal();
+    innovationHub_->raise();
+    innovationHub_->activateWindow();
 }
 
 void DesktopWindow::launchProcess(const ApplicationInfo &application)

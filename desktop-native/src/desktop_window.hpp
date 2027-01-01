@@ -33,6 +33,7 @@ protected:
 
 private:
     void buildUi();
+    void openInnovationHub();
     void rebuildGrid();
     void rebuildPinnedApps();
     void updateGridColumns();
