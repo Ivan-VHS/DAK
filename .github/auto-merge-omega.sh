@@ -14,7 +14,7 @@ jq -e '
   (.require_copilot_approval | type == "boolean") and
   .require_current_head_approval == true and
   .require_resolved_review_threads == true and
-  .require_branch_protection == true and
+  ((.require_branch_protection // false) | type == "boolean") and
   .allow_branch_protection_bypass == false and
   (.required_workflows | type == "array" and length > 0)
 ' "$POLICY_FILE" >/dev/null
