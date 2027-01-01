@@ -14,6 +14,21 @@ static int key_rest(unsigned char value) {
            (value >= (unsigned char)'0' && value <= (unsigned char)'9');
 }
 
+static int ranges_overlap(const void *left, size_t left_bytes,
+                          const void *right, size_t right_bytes) {
+    uintptr_t left_start = (uintptr_t)left;
+    uintptr_t right_start = (uintptr_t)right;
+    uintptr_t left_end;
+    uintptr_t right_end;
+
+    if (left_bytes == 0U || right_bytes == 0U) return 0;
+    if (left_bytes > (size_t)(UINTPTR_MAX - left_start) ||
+        right_bytes > (size_t)(UINTPTR_MAX - right_start)) return 1;
+    left_end = left_start + (uintptr_t)left_bytes;
+    right_end = right_start + (uintptr_t)right_bytes;
+    return left_start < right_end && right_start < left_end;
+}
+
 static DakDiagnosticsRedactStatus inspect_environment(
     const unsigned char *environment,
     size_t environment_bytes,
@@ -95,6 +110,9 @@ DakDiagnosticsRedactStatus dak_diagnostics_redact_environment_v1(
     if (output_bytes == NULL) return DAK_DIAGNOSTICS_REDACT_INVALID_ARGUMENT;
     *output_bytes = 0U;
     if (output_capacity != 0U && output == NULL) {
+        return DAK_DIAGNOSTICS_REDACT_INVALID_ARGUMENT;
+    }
+    if (ranges_overlap(environment, environment_bytes, output, output_capacity)) {
         return DAK_DIAGNOSTICS_REDACT_INVALID_ARGUMENT;
     }
 
