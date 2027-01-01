@@ -4,10 +4,10 @@ set -Eeuo pipefail
 ROOT="$(cd -- "$(dirname -- "$BASH_SOURCE")/.." && pwd)"
 source "$ROOT/boot/limine-toolchain.lock"
 
-WORK_DIR="/tmp/dakos-boot-build"
+WORK_DIR="/tmp/dak-boot-build"
 TMP_ROOT="$(printenv TMPDIR || true)"
-if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dakos-boot-build"; fi
-OUTPUT="$ROOT/dist/Dak-Stage1-x86_64.iso"
+if [[ -n "$TMP_ROOT" ]]; then WORK_DIR="$TMP_ROOT/dak-boot-build"; fi
+OUTPUT="$ROOT/dist/DAK-Stage1-x86_64.iso"
 PAYLOAD_DIR=""
 VOLUME_ID="DAK_STAGE1"
 
@@ -38,12 +38,12 @@ require_tool() {
         exit 1
     }
 }
-for tool in cmake ninja readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
+for tool in gcc ld objcopy cmake ninja readelf curl tar sha256sum xorriso find make; do require_tool "$tool"; done
 
 target="$(gcc -dumpmachine)"
 case "$target" in
     x86_64-*|amd64-*) ;;
-    *) echo "Dak stage-1 targets x86_64; compiler target is: $target" >&2; exit 1 ;;
+    *) echo "DAK stage-1 targets x86_64; compiler target is: $target" >&2; exit 1 ;;
 esac
 
 [[ "$VOLUME_ID" =~ ^[A-Z0-9_]{1,32}$ ]] || { echo "volume id must use 1-32 uppercase letters, digits or underscores" >&2; exit 2; }
@@ -105,6 +105,9 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/kernel/core"
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/graphics"
+    -I "$ROOT/kernel/process"
+    -I "$ROOT/dakboot/include"
+    -I "$ROOT/native/reaper/include"
     -I "$ROOT/third_party/limine-protocol"
 )
 
@@ -114,9 +117,29 @@ compile_kernel_c() {
     gcc "${KERNEL_C_FLAGS[@]}" -c "$ROOT/$source" -o "$WORK_DIR/objects/$object"
 }
 
+# Build one freestanding, static DABI64 user executable and embed it read-only.
+gcc -m64 -march=x86-64 -mno-red-zone -ffreestanding -fno-pic -fno-pie \
+    -fno-stack-protector -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -c "$ROOT/boot/user/dabi64_smoke.S" \
+    -o "$WORK_DIR/objects/dabi64-smoke-user.o"
+ld -m elf_x86_64 -nostdlib -static -z max-page-size=0x1000 \
+    -T "$ROOT/boot/user/dabi64_smoke.ld" \
+    "$WORK_DIR/objects/dabi64-smoke-user.o" \
+    -o "$WORK_DIR/dabi64-smoke.elf"
+readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Type:.*EXEC'
+readelf -l "$WORK_DIR/dabi64-smoke.elf" | grep -q 'LOAD'
+(
+    cd "$WORK_DIR"
+    ld -r -b binary dabi64-smoke.elf -o objects/dabi64-smoke-blob.o
+)
+objcopy --rename-section .data=.rodata,alloc,load,readonly,data,contents \
+    "$WORK_DIR/objects/dabi64-smoke-blob.o"
+
 # The boot image has one explicit freestanding source graph. Keep this list
 # aligned with the CMake-owned kernel target and never substitute host libraries.
-compile_kernel_c kernel/boot/entry.c dakos-entry.o
+compile_kernel_c kernel/boot/entry.c dak-entry.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
@@ -125,6 +148,8 @@ compile_kernel_c foundation/event_journal.c event-journal.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
 compile_kernel_c native/kernel/src/memory.c freestanding-memory.o
 compile_kernel_c foundation/page_table.c page-table.o
+compile_kernel_c foundation/dak_address_fabric.c dak-address-fabric.o
+compile_kernel_c kernel/arch/x86_64/address_space.c address-space.o
 compile_kernel_c foundation/idt.c idt.o
 compile_kernel_c foundation/gdt_descriptor.c gdt-descriptor.o
 compile_kernel_c foundation/rule_epoch.c rule-epoch.o
@@ -132,20 +157,35 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c dakboot/core/elf64.c dakboot-elf64.o
+compile_kernel_c kernel/process/dabi64_frame.c dabi64-frame.o
+compile_kernel_c kernel/process/user_process.c user-process.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/dabi64_syscall.S" -o "$WORK_DIR/objects/dabi64-syscall.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/user_entry.S" -o "$WORK_DIR/objects/user-entry.o"
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
-    "$WORK_DIR/objects/dakos-entry.o" \
+    "$WORK_DIR/objects/dak-entry.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/freestanding-memory.o" \
     "$WORK_DIR/objects/page-table.o" \
+    "$WORK_DIR/objects/dak-address-fabric.o" \
+    "$WORK_DIR/objects/address-space.o" \
+    "$WORK_DIR/objects/dakboot-elf64.o" \
+    "$WORK_DIR/objects/dabi64-frame.o" \
+    "$WORK_DIR/objects/user-process.o" \
+    "$WORK_DIR/objects/dabi64-syscall.o" \
+    "$WORK_DIR/objects/user-entry.o" \
+    "$WORK_DIR/objects/dabi64-smoke-blob.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/capability-ledger.o" \
     "$WORK_DIR/objects/event-journal.o" \
@@ -158,17 +198,17 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/paging.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/segments.o" \
-    -o "$WORK_DIR/dakos.elf"
+    -o "$WORK_DIR/dak.elf"
 
-readelf -h "$WORK_DIR/dakos.elf" | grep -q 'Class:.*ELF64'
-readelf -h "$WORK_DIR/dakos.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -S "$WORK_DIR/dakos.elf" | grep -q '\.limine_requests'
-readelf -l "$WORK_DIR/dakos.elf" | grep -q 'LOAD'
+readelf -h "$WORK_DIR/dak.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/dak.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -S "$WORK_DIR/dak.elf" | grep -q '\.limine_requests'
+readelf -l "$WORK_DIR/dak.elf" | grep -q 'LOAD'
 
 iso_root="$WORK_DIR/iso-root"
 rm -rf "$iso_root"
 mkdir -p "$iso_root/boot" "$iso_root/EFI/BOOT" "$iso_root/third_party"
-cp "$WORK_DIR/dakos.elf" "$iso_root/boot/dakos.elf"
+cp "$WORK_DIR/dak.elf" "$iso_root/boot/dak.elf"
 cp "$ROOT/boot/limine.conf" "$iso_root/limine.conf"
 if ((${#LOADER_MENU_ARGS[@]} > 0)); then
     bash "$ROOT/boot/render-loader-menu.sh" --output "$iso_root/limine.conf" "${LOADER_MENU_ARGS[@]}"
@@ -179,8 +219,8 @@ curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
 if [[ -n "$PAYLOAD_DIR" ]]; then
-    mkdir -p "$iso_root/dakos"
-    cp -a "$PAYLOAD_DIR"/. "$iso_root/dakos/"
+    mkdir -p "$iso_root/dak"
+    cp -a "$PAYLOAD_DIR"/. "$iso_root/dak/"
 fi
 
 rm -f "$OUTPUT"
@@ -194,6 +234,6 @@ xorriso -as mkisofs \
     "$iso_root" -o "$OUTPUT"
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
-echo "Dak ISO ready ($VOLUME_ID): $OUTPUT"
-echo "Kernel ELF: $WORK_DIR/dakos.elf"
+echo "DAK ISO ready ($VOLUME_ID): $OUTPUT"
+echo "Kernel ELF: $WORK_DIR/dak.elf"
 cat "$OUTPUT.sha256"

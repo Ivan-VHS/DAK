@@ -1,4 +1,4 @@
-"""DAK native user-space services."""
+"""DAK user-space services."""
 
 from pathlib import Path
 

@@ -1,34 +1,135 @@
 {
   "schema": "ivan-vhs.project-ladder.v1",
   "version": 1,
-  "project": "DAK",
+  "project": "Duck",
   "repository": "Ivan-VHS/DAK",
-  "current_stage": 3,
   "current_name": "Evolution",
   "assessment": "provisional",
-  "assessment_date": "2026-11-25",
-  "assessment_basis": "Static review of the repository README and linked feature, architecture or roadmap documentation. Source-level deep audit and CI/test rerun were not performed for this adoption.",
-  "evidence": [
+  "assessment_date": "2026-12-19",
+  "assessment_basis": "Repository source, build entry points and workflow definitions were reviewed on 2026-12-19. The Limine Stage 1 source includes boot handoff validation, early frame allocation, owned GDT/TSS/IST and exception IDT, page-table takeover and live map/protect/unmap checks. This update does not certify a fresh QEMU run and does not claim a Ring 3 process, DABI64 kernel dispatcher, Mora kernel session or native system-app launch.",
+  "stages": [
     {
       "path": "docs/IMPLEMENTATION_STATUS.md",
       "claim": "Experimental x86_64 Stage 1 boot and Reaper policy contracts are distinguished from missing process, syscall, driver, storage and compositor services.",
       "verification": "documentation_only"
     },
     {
-      "path": "docs/IMPLEMENTATION_ROADMAP.md",
-      "claim": "The native implementation sequence records delivered, partial and planned boundaries with boot/CI evidence links.",
-      "verification": "documentation_only"
+      "number": 2,
+      "name": "Foundation",
+      "status": "met",
+      "evidence": [
+        {
+          "kind": "architecture",
+          "path": "docs/ARCHITECTURE.md",
+          "claim": "Documents the system architecture, separation of kernel, policy and host-native shell.",
+          "verification": "documentation_only"
+        },
+        {
+          "kind": "policy",
+          "path": "README.md",
+          "claim": "States safety, privilege and host-versus-kernel execution boundaries.",
+          "verification": "documentation_only"
+        },
+        {
+          "kind": "build",
+          "path": "boot/build-release-iso.sh",
+          "claim": "Provides the reproducible release-image build and source synchronization entry point.",
+          "verification": "documentation_only"
+        },
+        {
+          "kind": "ci",
+          "path": ".github/workflows/ci.yml",
+          "claim": "Defines baseline repository checks, host tests and native build checks.",
+          "verification": "documentation_only"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "name": "Evolution",
+      "status": "met",
+      "evidence": [
+        {
+          "kind": "source",
+          "path": "kernel/boot/entry.c",
+          "claim": "Limine Stage 1 validates the handoff, initializes early memory and owned paging, verifies kernel mappings and halts after the boot milestone.",
+          "verification": "source_reviewed"
+        },
+        {
+          "kind": "tests",
+          "path": "tests/test_boot_info.c",
+          "claim": "Host regression tests cover the validated firmware boot information contract.",
+          "verification": "source_reviewed"
+        },
+        {
+          "kind": "tests",
+          "path": "tests/test_frame_allocator.c",
+          "claim": "Host regression tests cover bounded physical frame allocation and ownership invariants.",
+          "verification": "source_reviewed"
+        },
+        {
+          "kind": "runtime",
+          "path": "boot/test-qemu.sh",
+          "claim": "The shared QEMU harness checks BIOS and UEFI Stage 1 boot markers, capability-ledger startup and the boot smoke path.",
+          "verification": "source_reviewed"
+        },
+        {
+          "kind": "ci",
+          "path": ".github/workflows/boot-image.yml",
+          "claim": "The workflow builds the Stage 1 ISO and invokes the BIOS/UEFI QEMU boot harness on the declared target.",
+          "verification": "documentation_only"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "name": "Ascension",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "number": 5,
+      "name": "Vanguard",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "number": 6,
+      "name": "Frontier",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "number": 7,
+      "name": "Dominion",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "number": 8,
+      "name": "Apex",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "number": 9,
+      "name": "Zenith",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "number": 10,
+      "name": "Singularity",
+      "status": "pending",
+      "evidence": []
     }
   ],
   "limitations": [
-    "The experimental Stage 1 kernel is not a usable process/service OS session.",
-    "No test or CI workflow was re-run during ladder adoption."
+    "The experimental x86-64 Stage 1 kernel validates boot state, initializes early memory, GDT/TSS/IST, exception IDT and owned page-table mappings, then halts; it is not a usable process/service OS session.",
+    "The kernel/src cooperative scheduler and int 0x80 prototype are separate from the Limine Stage 1 image and do not establish Ring 3 isolation or a native DABI64 syscall dispatcher.",
+    "The DABI64 process-frame validator and program interpreter are host/native contract surfaces; neither is connected to a kernel ELF loader or user-mode transition.",
+    "Mora currently runs as a browser surface or a host-native Qt application; it is not a kernel-owned Duck desktop session.",
+    "No native Duck system application has yet been launched through a DABI64 process from a Mora session."
   ],
-  "next_rung": 4,
-  "next_gate": [
-    "Deliver and test additional native kernel/runtime primitives beyond the Stage 1 boot slice.",
-    "Define and test a versioned native Reaper-to-kernel boundary; reference-runtime policy is not kernel enforcement.",
-    "Update implementation status with exact source, test and CI evidence."
-  ],
-  "semver_independent": true
+  "current_stage": 3
 }

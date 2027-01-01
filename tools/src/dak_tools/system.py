@@ -331,7 +331,7 @@ def sysinfo_snapshot(output: str | None = None) -> None:
     except RuntimeError:
         pass
     snapshot: dict[str, Any] = {
-        "schema": "dak.sysinfo.v1",
+        "schema": "duckos.sysinfo.v1",
         "captured_at": datetime.now(timezone.utc).isoformat(),
         "host": {
             "hostname": os.uname().nodename if hasattr(os, "uname") else os.environ.get("COMPUTERNAME", "unknown"),

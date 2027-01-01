@@ -1,6 +1,5 @@
-"""Module entry point for the DAK native user-space service CLI."""
+"""Compatibility entry point for the pre-migration service command."""
 
-from .cli import main
+from dak_services.cli import main
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+raise SystemExit(main())

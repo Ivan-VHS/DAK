@@ -200,7 +200,7 @@
       "maturity": "host_only",
       "current_boundary": "Mora has browser and host-native Qt surfaces, but no kernel-launched compositor, native Duck user session or DABI64 application launcher.",
       "current_evidence": [
-        "mora/hardware/index.html",
+        "ecosystem/mora/index.html",
         "docs/MORA_INTEGRATION.md",
         "policy/specs/ui/desktop.rpr",
         "policy/specs/graphics/compositor.rpr"
@@ -259,7 +259,7 @@
       "current_boundary": "Package/catalogue, PE/ELF inspection, compatibility planning and BAV declarative contracts exist as host/policy foundations; no kernel-enforced package sandbox or endpoint scanner is claimed.",
       "current_evidence": [
         "tools/compat/duckos/manifest.py",
-        "tools/compat/duckos/compat/bridge.py",
+        "tools/compat/duckos/compat/runtime.py",
         "docs/BAV_SECURITY_BUNDLE_V1.md",
         "catalogs/preinstalled-applications.v1.json"
       ],

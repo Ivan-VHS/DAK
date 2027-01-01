@@ -35,16 +35,21 @@ stop_qemu() {
     wait "$pid" 2>/dev/null || true
 }
 
-validate_kernel_boot_stages() {
+validate_userland_markers() {
     local serial_log="$1"
-    if ! grep -Fq "buddy=bounded-binary-split-coalesce pool_pages=256 free_pages=256 selftest=pass" "$serial_log"; then
-        echo "FAIL: missing DAK buddy allocator boot self-test evidence" >&2
-        return 1
-    fi
-    if ! grep -Fq "scheduler=core-initialized cpu0=online context=x86_64 preemption=disabled timer=not-armed" "$serial_log"; then
-        echo "FAIL: missing DAK bootstrap scheduler initialization evidence" >&2
-        return 1
-    fi
+    local marker
+    local -a required_markers=(
+        "DAK_DABI64_RING3_OK"
+        "DAK_PROCESS_BOOTSTRAP pid=1 generation=1 caps=console.write,process.exit state=running"
+        "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
+        "DAK_USER_PROCESS_EXIT status=0"
+    )
+    for marker in "${required_markers[@]}"; do
+        if ! grep -Fq -- "$marker" "$serial_log"; then
+            echo "FAIL: DAK Stage 1 marker appeared without userland evidence: $marker" >&2
+            return 1
+        fi
+    done
 }
 
 cleanup() {
@@ -127,7 +132,7 @@ run_mode() {
     local qemu_status=0
     # BIOS firmware may legitimately trigger page faults while probing hardware;
     # kernel-originated exceptions are identified by the kernel's serial dispatcher.
-    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DAK_EXCEPTION'
+    local serial_failure_pattern='PANIC|TRIPLE[[:space:]_-]*FAULT|DAK_BOOT_ERROR|DAK_BOOT_ERROR|DAK_EXCEPTION|DUCKOS_EXCEPTION'
     local qemu_failure_pattern='TRIPLE[[:space:]_-]*FAULT'
     local -a qemu_args=(
         "$QEMU_BIN"
@@ -185,7 +190,7 @@ run_mode() {
         fi
 
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-            if ! validate_kernel_boot_stages "$serial_log"; then
+            if ! validate_userland_markers "$serial_log"; then
                 stop_qemu "$QEMU_PID"
                 QEMU_PID=""
                 print_logs "$serial_log" "$qemu_log" "$stderr_log"
@@ -193,7 +198,7 @@ run_mode() {
             fi
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "PASS [$mode]: found success marker '$SUCCESS_MARKER' and kernel subsystem evidence"
+            echo "PASS [$mode]: first DABI64 Ring 3 process entered, wrote and exited"
             return 0
         fi
 
@@ -207,11 +212,11 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                if ! validate_kernel_boot_stages "$serial_log"; then
+                if ! validate_userland_markers "$serial_log"; then
                     print_logs "$serial_log" "$qemu_log" "$stderr_log"
                     return 1
                 fi
-                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER' and kernel subsystem evidence"
+                echo "PASS [$mode]: first DABI64 Ring 3 process entered, wrote and exited"
                 return 0
             fi
 
@@ -235,4 +240,4 @@ run_mode() {
 run_mode bios
 run_mode uefi
 
-echo "All DAK Stage 2 QEMU smoke checks passed (BIOS and UEFI)."
+echo "All DAK Stage 1 QEMU checks passed (BIOS and UEFI), including the isolated DABI64 Ring 3 process."

@@ -13,21 +13,42 @@
 
 # DAK implementation status
 
-## Helix Kernel Foundation v1 — 2026-12-10
+> **Latest native userland implementation — 2026-12-19:** a first-process Ring 3 path is source-integrated into the active Limine kernel. Host contracts and source integration are present; exact BIOS/UEFI QEMU execution is pending. See [Duck DABI64 Ring 3 bootstrap v1](DUCK_DABI64_RING3_BOOTSTRAP_V1.md) and [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md).
 
-- [x] Added a bounded physical buddy allocator with order-based splitting, sibling coalescing, exact-base free validation and accounting checks.
-- [x] Added host tests for split/merge, aligned extents, exhaustion, invalid/double free and direct-map translation.
-- [x] Added a boot-owned 256-page buddy arena from the physical frame allocator and a self-test gate in the x86_64 Stage 1 entry path.
-- [x] Linked the existing fixed-capacity x86_64 scheduler and context-switch assembly into the freestanding Stage 1 ELF; initialized the bootstrap CPU as online without enabling interrupts.
-- [x] Registered host CTest targets for the buddy allocator, scheduler policy and x86_64 context switch.
-- [ ] Obtain passing host CTest, freestanding ELF/ISO build, and BIOS/UEFI QEMU smoke evidence for this branch.
-- [ ] Add local APIC/IOAPIC and a calibrated timer before enabling preemption; add AP startup only after per-CPU GDT/TSS/IDT and stacks are allocated.
-- [ ] Implement ring-3 entry/return, syscall stack switching, generation-bound process handles and kernel-enforced capabilities before executing user programs.
-- [ ] Complete per-process VM, page-fault recovery, TLB shootdowns, VFS/storage/device discovery, DMA and driver isolation before describing DAK as a complete operating system.
+## First DABI64 Ring 3 process — source integration pending target evidence
 
-**Maturity:** native x86_64 Stage 1 source integration. The buddy pool and scheduler core are included in the ISO source graph, but the kernel still halts after initialization. Timer preemption, SMP execution, user mode, syscall services, filesystem drivers and general hardware drivers remain unavailable.
+- [x] Transferred the PR #612 address-space backend into the active Limine source graph: private PML4 roots, shared supervisor kernel mappings, private user pages, W^X checks, CR3 activation and active-root INVLPG.
+- [x] Added CTest targets for the logical address fabric, x86 page-table ownership, per-process address-space isolation and ELF64 PT_LOAD inspection.
+- [x] Added a DPL3 IDT gate at vector 0x80, a register-saving assembly entry stub and conversion from the CPU hardware trap frame to the shared Reaper DABI64 v1 process-frame.
+- [x] Split the pure frame validator into `kernel/process/dabi64_frame.c` and added CTest coverage for ABI frame, selectors, RFLAGS and user-range admission.
+- [x] Added a bounded kernel dispatcher for `console.write` and `process.exit`, gated by kernel-owned capability bits and a checked user-memory copy through HHDM.
+- [x] Added a static ELF64 ET_EXEC smoke image, embedded read-only in the kernel ELF, mapped into one private address space with one RW user stack page, and entered through `iretq`.
+- [x] Added `duck-init` PID 1/generation 1 with only `console.write` and `process.exit`; it writes a DABI64 marker and exits with status 0.
+- [x] Added QEMU success assertions for user-process markers and a canonical CMake `dak-boot-iso` target.
+- [ ] Pass exact-head CTest, freestanding link, BIOS QEMU and UEFI QEMU. Source additions are not runtime evidence.
+- [ ] Extend beyond the single-process smoke subset: scheduler, process lifecycle/reaping, argv/envp, generic ELF segments and syscall negative/fuzz tests.
+- [ ] Connect the real capability ledger and process bootstrap record to a generation-bound process table.
+- [ ] Implement a user-mode display/input service, compositor, Mora session and a packaged system application launched from Mora.
 
-See [DAK Helix Kernel Foundation v1](DAK_HELIX_KERNEL_V1.md) for the architecture, implemented boundaries and verification commands.
+**Maturity:** first isolated user-process source path is integrated; native Ring 3 execution remains unverified until the exact image passes BIOS and UEFI QEMU. Mora remains host-only and does not start this process. The smoke process is launched directly by the kernel, deliberately isolating the kernel process/ABI gate from the later desktop/session gate.
+
+
+> **Current vertical-slice baseline — 2026-12-19:** this section supersedes older snapshots below where they describe the active boot/kernel path. The current Limine entry is `kernel/boot/entry.c`; the current staged readiness contract is [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md).
+
+## Duck Boot → Kernel → DABI64 → user process → Mora → system app
+
+- [x] The active Limine Stage 1 path validates Boot Info, initializes early boot security/audit, installs the owned bootstrap GDT/TSS/IST and exception IDT, initializes the early frame allocator, takes ownership of page tables, protects kernel sections and checks live map/protect/unmap behavior.
+- [x] The BIOS/UEFI build and QEMU harness are maintained in `boot/build-iso.sh`, `boot/test-qemu.sh` and `.github/workflows/boot-image.yml`. The current CI gate requires the Stage 1 marker and boot security marker.
+- [x] C11 host contract tests cover the Boot Info, frame allocator, GDT/TSS, IDT and DABI64 process/program helper contracts.
+- [ ] The active Limine path still halts after the Stage 1 boot handoff; there is no per-process address-space lifecycle, user-mode entry/return, APIC/timer preemptive scheduler or native Ring 3 process.
+- [ ] `native/reaper/src/dabi64_process.c` validates DABI64 frame structure in a host/native library. `native/reaper/src/dabi64_program.c` is a bounded reference interpreter. Neither is connected to an active kernel syscall dispatcher.
+- [ ] `kernel/src/process.c` and `kernel/src/syscall.c` are a separate cooperative kernel prototype, not the Limine Stage 1 process path and not Ring 3 isolation.
+- [ ] `duckboot/core/elf64.c` inspects ELF64 metadata; it does not load ELF segments, create a user address space or transfer to user mode.
+- [ ] Mora is a host-native Qt application and a browser shell. No kernel-owned Duck desktop session, native compositor or session supervisor is launched by the Stage 1 kernel.
+- [ ] `mora/apps.json` and the application-manifest schema provide catalogue/contract surfaces; no first-party system app has yet launched as a DABI64 process from a Duck Mora session.
+
+**Maturity:** Stage 1 boot and selected kernel bootstrap mechanisms are partially implemented and have dedicated target/host test paths. DABI64 is currently a host contract, Ring 3/ELF loading is not implemented, Mora remains host-only, and native system-app launch is not implemented. A policy fixture, schema, host test or successful ELF inspection must not be represented as completion of the userland vertical slice.
+
 
 ## Kavun Visual Web Search v1 — 2026-12-07
 
@@ -38,7 +59,34 @@ See [DAK Helix Kernel Foundation v1](DAK_HELIX_KERNEL_V1.md) for the architectur
 - [ ] Reaper policy tests and VM/CI results are pending for this revision. A policy plan is not evidence that a real system restore point has been written.
 - [ ] Illidia remains a user-session settings snapshot service and is not a system image or migration recovery provider.
 
-See [DAK System Restore Points and Capsule Migration v1](DAK_RESTORE_POINTS_V1.md).
+**Maturity:** partial host-side contract. No user-visible photo-search overlay, live network request or credential integration is shipped by this change.
+
+## DAK Gaming Experience 133 — 2026-12-05
+
+- [x] Added the exactly numbered 133-function gaming catalogue, architecture boundaries, maturity tags and phased acceptance plan in [DAK Gaming Experience 133](DAK_GAMING_EXPERIENCE_133.md).
+- [x] Added the DAK gaming-profile v1 JSON Schema and a safe default profile; telemetry and overlay are disabled and provider-driven system effects are schema-forbidden.
+- [x] Added pure Reaper contracts for profile bounds, FPS/frame-time, telemetry provenance, thermal recommendations, background-work admission, compatibility disclosure, controller/audio/capture profiles, update admission and bounded recovery.
+- [x] Added Reaper policy tests for the tree-walk and VM CI lanes plus a Python test for the 133-item catalogue and profile schema.
+- [x] Added a native MORA Gaming Center panel behind the Mora Boost entry. It saves current-user preferences only and explicitly reports that hardware/kernel effects are unavailable.
+- [ ] Confirm the new gaming policy/schema workflow and native Qt build/smoke tests pass on this branch before merge.
+- [ ] Implement the missing DAK process/session, graphics, input, audio, package, update, verified-boot and recovery providers before promoting their GATE items.
+
+**Maturity:** P0 contracts and a bounded host-native preference surface are submitted for validation. This is not a 133-function native gaming OS release; all system effects remain gated by their real providers.
+
+## Reaper Mesh Sync Protocol v1 — 2026-12-05
+
+- [x] Added the DAK-owned RMSP v1 specification for authenticated Desktop/Mobile session synchronization over QUIC/TLS.
+- [x] Added a strict decoded-frame JSON Schema for HELLO, STATE_DIGEST, DeltaBatch, ACK/NACK and snapshot/control payloads; deterministic CBOR remains the specified wire representation.
+- [x] Added a Reaper policy mirror for generation-bound vector-clock causality, frame/batch validation, operation-version checks, sequence repair, durable-ACK eligibility, concurrent scalar conflict selection, idempotent PN-Counter component merge, mobile outbox decisions and immutable snapshot seals.
+- [x] Added an RMSP federation adapter that composes Tier 13 `global_hive.rpr` peer admission rather than duplicating trust, freshness, consent, resource and capability policy; adapter tests cover those gates and authenticated replica binding.
+- [x] Added focused Reaper policy and JSON Schema conformance cases.
+- [ ] Execute and verify RMSP core, RMSP federation adapter and reused Global Hive policy cases with both Reaper tree-walk and VM engines in CI; source addition is not test evidence.
+- [ ] Select and qualify the production QUIC v1/TLS 1.3 provider and authenticated DAK device-identity/key provider.
+- [ ] Connect the service to the DAK network path, capability broker, authenticated IPC and process bootstrap record.
+- [ ] Implement crash-safe desktop/mobile operation journals, atomic state commits, BLAKE3/canonical-CBOR codecs and type-specific CRDTs.
+- [ ] Verify reconnect/path migration, packet loss, duplicate/replay, sequence gaps, malformed payloads, power loss, low-battery scheduling, quota/backpressure and multi-device conflict cases.
+
+**Maturity:** SPECIFIED ONLY. The DAK network stack and native service lifecycle are not complete; no running QUIC/mesh service or production Desktop ↔ Mobile replication is claimed.
 
 
 Updated: 2026-11-25
@@ -127,7 +175,7 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 - [x] Added an explicitly visual-only VentuSample waveform panel that states audio playback and DSP integration are unavailable.
 - [x] Added a CMake target, headless native-window/navigation smoke test and dedicated Qt 6 CI workflow.
 - [ ] Obtain a passing Qt 6 build and smoke-test run before marking the host-native shell build gate verified.
-- [ ] Launch Mora inside a DAK user session after the process model, syscall ABI, filesystem, service supervisor, native input path and compositor exist.
+- [ ] Launch Mora inside a Dak user session after the process model, syscall ABI, filesystem, process bootstrap record, native input path and compositor exist.
 
 The Qt application is native to the host OS. It is not a kernel-owned DAK compositor, window manager, system service or process launcher. The bootable Stage 1 image still halts before a user session.
 ## Implemented in Reaper source
@@ -167,7 +215,7 @@ The Qt application is native to the host OS. It is not a kernel-owned DAK compos
 - [ ] BLAKE3 hashing, persistent semantic graph, structural sharing and general CRDT synchronization.
 - [ ] GPU command submission and accelerated compositor.
 - [ ] Freestanding native Reaper compiler/backend and self-hosted compiler.
-- [ ] Production boot chain and usable kernel remain incomplete: no reusable memory manager, interrupts, process model, syscall layer, driver runtime, filesystem, service supervisor or compositor is present.
+- [ ] Production boot chain and usable kernel remain incomplete: no virtual-memory manager, external interrupt controller/timer path, process model, syscall layer, driver runtime, filesystem, process bootstrap record or compositor is present.
 - [ ] Process model, syscall ABI and kernel-enforced capabilities.
 - [ ] Package manager, init process tree, filesystem and installer.
 - [ ] Audio engine, Wayland-compatible compositor and native settings applications.

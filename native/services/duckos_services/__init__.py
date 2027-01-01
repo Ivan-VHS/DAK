@@ -1,3 +1,7 @@
-"""DuckOS native user-space services."""
+"""Legacy import compatibility. New applications should import dak_services."""
 
-__version__ = "0.2.0"
+from pathlib import Path
+
+from dak_services import __version__
+
+__path__ = [str(Path(__file__).resolve().parent.parent / "dak_services")]

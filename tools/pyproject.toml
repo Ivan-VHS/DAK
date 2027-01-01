@@ -13,6 +13,7 @@ dependencies = []
 
 [project.scripts]
 dak-tools = "dak_tools.cli:main"
+duckos = "duckos_tools.cli:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

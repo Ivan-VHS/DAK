@@ -1,7 +1,7 @@
 """Po: a searchable, permission-aware command registry.
 
 Po never evaluates strings as shell commands. Every executable action must be
-registered by a trusted DuckOS service and destructive actions require a
+registered by a trusted DAK service and destructive actions require a
 separate confirmation at the call site.
 """
 

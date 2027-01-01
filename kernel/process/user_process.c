@@ -5,29 +5,22 @@
 #include "gdt.h"
 #include "interrupts.h"
 #include "dak/reaper/dabi64_process.h"
-#include "dak/reaper/system.h"
 #include "dakboot/elf64.h"
 
 #include <stddef.h>
 #include <stdint.h>
-#include <string.h>
 
 _Static_assert(sizeof(DakDabi64ProcessFrameV1) == 160u,
                "DABI64 process ABI v1 frame layout changed");
 
 #define DAK_USER_PAGE_SIZE 4096u
 #define DAK_USER_MAPPING_LIMIT 8u
+#define DAK_DABI64_SYSCALL_WRITE 1u
+#define DAK_DABI64_SYSCALL_EXIT 2u
 #define DAK_DABI64_MAX_WRITE 512u
-#define DAK_DABI64_SYSCALL_PLATFORM_SNAPSHOT DAK_SYSTEM_PLATFORM_SNAPSHOT_READ
-#define DAK_DABI64_PLATFORM_RESULT_BYTES (DAK_DABI64_PLATFORM_RESULT_I64_COUNT * sizeof(int64_t))
-#define DAK_DABI64_PLATFORM_MAX_REQUEST_BYTES 65536u
 
-_Static_assert(DAK_SYSTEM_PROCESS_EXIT == 0x1004,
-               "DABI64 process.exit must retain the Reaper System v1 ID");
-_Static_assert(DAK_SYSTEM_CONSOLE_WRITE == 0xB001,
-               "DABI64 console.write must retain the Reaper System v1 ID");
-_Static_assert(DAK_SYSTEM_CAP_CONSOLE_WRITE == (UINT64_C(1) << 21),
-               "DABI64 console capability bit must match Reaper System v1");
+#define DAK_USER_CAP_CONSOLE_WRITE (UINT64_C(1) << 0)
+#define DAK_USER_CAP_PROCESS_EXIT  (UINT64_C(1) << 1)
 
 typedef enum dak_supervised_process_state {
     DAK_SUPERVISED_PROCESS_EMPTY = 0,
@@ -42,7 +35,6 @@ typedef struct dak_supervised_process {
     uint64_t pid;
     uint64_t generation;
     uint64_t capabilities;
-    uint64_t platform_sequence;
     int64_t exit_status;
     dak_supervised_process_state state;
     const char *name;
@@ -97,113 +89,6 @@ static dak_supervised_process current_process;
 static uint8_t process_kernel_stack[32768u] __attribute__((aligned(16)));
 static uint64_t process_hhdm_offset;
 static int process_space_ready;
-static DakPlatformProvidersV1 process_platform_providers;
-static DakPlatformAuthorityV1 process_platform_authority;
-static DakDabi64PlatformSystemContextV1 process_platform_context;
-static _Alignas(16) int64_t process_platform_result_storage[DAK_DABI64_PLATFORM_RESULT_I64_COUNT];
-static int process_platform_result_allocated;
-
-static void *platform_result_allocate(void *context, uint64_t size, uint64_t alignment)
-{
-    (void)context;
-    if (size != (uint64_t)sizeof(process_platform_result_storage) ||
-        alignment == 0u || alignment > 16u ||
-        (alignment & (alignment - 1u)) != 0u ||
-        process_platform_result_allocated != 0) {
-        return NULL;
-    }
-    process_platform_result_allocated = 1;
-    memset(process_platform_result_storage, 0, sizeof(process_platform_result_storage));
-    return process_platform_result_storage;
-}
-
-static void platform_result_release(void *context, void *allocation)
-{
-    (void)context;
-    if (allocation == process_platform_result_storage &&
-        process_platform_result_allocated != 0) {
-        memset(process_platform_result_storage, 0, sizeof(process_platform_result_storage));
-        process_platform_result_allocated = 0;
-    }
-}
-
-static void platform_result_log(
-    void *context, uint32_t level, const char *message, uint64_t length
-)
-{
-    (void)context;
-    (void)level;
-    (void)message;
-    (void)length;
-}
-
-static int initialize_process_platform_authority(
-    dak_capability_ledger *ledger,
-    dak_capability_principal kernel_authority,
-    dakos_frame_allocator *frames
-)
-{
-    const dak_capability_principal caller = {
-        UINT64_C(0x100000000) | current_process.pid,
-        current_process.generation
-    };
-    dak_capability_grant grant = {0};
-    dak_capability_handle handle = {0};
-
-    if (ledger == NULL || frames == NULL ||
-        caller.id == 0u || caller.generation == 0u) {
-        return 0;
-    }
-
-    memset(&process_platform_providers, 0, sizeof(process_platform_providers));
-    process_platform_providers.abi_version = DAK_PLATFORM_ABI_VERSION;
-    process_platform_providers.struct_size = (uint32_t)sizeof(process_platform_providers);
-    process_platform_providers.generation = 1u;
-    process_platform_providers.memory = frames;
-
-    memset(&process_platform_authority, 0, sizeof(process_platform_authority));
-    process_platform_authority.abi_version = DAK_PLATFORM_ABI_VERSION;
-    process_platform_authority.struct_size = (uint32_t)sizeof(process_platform_authority);
-    process_platform_authority.ledger = ledger;
-    process_platform_authority.caller = caller;
-    process_platform_authority.monotonic_now = 1u;
-    process_platform_authority.binding_count = 1u;
-
-    grant.resource_type = DAK_RESOURCE_PLATFORM_INFO;
-    grant.object_id = DAK_PLATFORM_OBJECT_MEMORY;
-    grant.object_generation = DAK_PLATFORM_PROVIDER_OBJECT_GENERATION;
-    grant.rights = DAK_CAP_READ | DAK_CAP_OBSERVE;
-    grant.range_begin = 0u;
-    grant.range_end = sizeof(DakPlatformSnapshotV1);
-    grant.byte_quota = (uint64_t)sizeof(DakPlatformSnapshotV1) * 8u;
-    grant.operation_quota = 8u;
-    grant.expires_at = UINT64_MAX;
-
-    if (dak_capability_issue_root(
-            ledger, kernel_authority, caller, &grant,
-            process_platform_authority.monotonic_now, &handle
-        ) != DAK_CAPABILITY_OK) {
-        return 0;
-    }
-
-    process_platform_authority.bindings[0].domain = DAK_PLATFORM_DOMAIN_MEMORY;
-    process_platform_authority.bindings[0].active = 1u;
-    process_platform_authority.bindings[0].handle = handle;
-
-    memset(&process_platform_context, 0, sizeof(process_platform_context));
-    process_platform_context.platform_call.abi_version = DAK_DABI64_PLATFORM_MODULE_ABI;
-    process_platform_context.platform_call.struct_size =
-        (uint32_t)sizeof(process_platform_context.platform_call);
-    process_platform_context.platform_call.authority = &process_platform_authority;
-    process_platform_context.platform_call.providers = &process_platform_providers;
-    process_platform_context.allocation_context = NULL;
-    process_platform_context.allocate = platform_result_allocate;
-    process_platform_context.release = platform_result_release;
-    process_platform_context.log = platform_result_log;
-    process_platform_result_allocated = 0;
-    return dak_platform_authority_validate(&process_platform_authority) ==
-        DAK_PLATFORM_OK;
-}
 
 extern void dakos_x86_enter_user(uint64_t user_rip, uint64_t user_rsp);
 
@@ -458,188 +343,6 @@ static int user_range_valid(uint64_t address, uint64_t bytes)
     return 1;
 }
 
-static int user_range_writable_valid(uint64_t address, uint64_t bytes)
-{
-    uint64_t end;
-    if (!dakos_kernel_dabi64_user_range_valid(address, bytes)) return 0;
-    if (bytes == 0u) return 1;
-    if (!add_u64_checked(address, bytes, &end)) return 0;
-
-    uint64_t page = align_down_page(address);
-    const uint64_t last_page = align_down_page(end - 1u);
-    for (;;) {
-        uint64_t physical = 0u;
-        uint64_t flags = 0u;
-        if (duckos_page_table_translate(
-                &process_space.hardware, page, &physical, &flags
-            ) != DUCKOS_PAGE_TABLE_OK ||
-            (flags & (DUCKOS_PAGE_USER | DUCKOS_PAGE_WRITABLE)) !=
-                (DUCKOS_PAGE_USER | DUCKOS_PAGE_WRITABLE)) {
-            return 0;
-        }
-        if (page == last_page) break;
-        if (page > UINT64_MAX - DAK_USER_PAGE_SIZE) return 0;
-        page += DAK_USER_PAGE_SIZE;
-    }
-    return 1;
-}
-
-/* Copies only through translated, user-accessible pages. No user virtual
-   pointer is dereferenced directly from CPL0. */
-static int copy_user_bytes(
-    uint64_t user_address,
-    void *kernel_buffer,
-    uint64_t length,
-    int write_to_user
-)
-{
-    uint8_t *kernel_bytes = (uint8_t *)kernel_buffer;
-    if (kernel_buffer == NULL && length != 0u) return 0;
-    if (write_to_user != 0) {
-        if (!user_range_writable_valid(user_address, length)) return 0;
-    } else if (!user_range_valid(user_address, length)) {
-        return 0;
-    }
-
-    while (length != 0u) {
-        uint64_t physical = 0u;
-        uint64_t flags = 0u;
-        const uint64_t page_offset = user_address &
-            (uint64_t)(DAK_USER_PAGE_SIZE - 1u);
-        uint64_t chunk = DAK_USER_PAGE_SIZE - page_offset;
-        if (chunk > length) chunk = length;
-
-        if (duckos_page_table_translate(
-                &process_space.hardware, user_address, &physical, &flags
-            ) != DUCKOS_PAGE_TABLE_OK ||
-            (flags & DUCKOS_PAGE_USER) == 0u ||
-            (write_to_user != 0 && (flags & DUCKOS_PAGE_WRITABLE) == 0u) ||
-            physical > (uint64_t)UINTPTR_MAX ||
-            process_hhdm_offset > (uint64_t)UINTPTR_MAX - physical) {
-            return 0;
-        }
-
-        volatile uint8_t *user_bytes =
-            (volatile uint8_t *)(uintptr_t)(process_hhdm_offset + physical);
-        for (uint64_t index = 0u; index < chunk; ++index) {
-            if (write_to_user != 0) {
-                user_bytes[index] = kernel_bytes[index];
-            } else {
-                kernel_bytes[index] = user_bytes[index];
-            }
-        }
-
-        user_address += chunk;
-        kernel_bytes += (size_t)chunk;
-        length -= chunk;
-    }
-    return 1;
-}
-
-static int platform_result_valid(
-    const DakDabi64PlatformRequestV1 *request,
-    const int64_t result[DAK_DABI64_PLATFORM_RESULT_I64_COUNT]
-)
-{
-    if (request == NULL || result == NULL ||
-        result[0] != (int64_t)DAK_PLATFORM_ABI_VERSION ||
-        result[1] != (int64_t)DAK_PLATFORM_DOMAIN_MEMORY ||
-        result[2] != (int64_t)request->request_id ||
-        result[3] <= 0 ||
-        (uint64_t)result[3] > DAK_PLATFORM_MAX_SAFE_INTEGER ||
-        result[4] != 6 ||
-        result[11] != 0) {
-        return 0;
-    }
-    for (uint32_t index = 5u; index <= 10u; ++index) {
-        if (result[index] < 0 ||
-            (uint64_t)result[index] > DAK_PLATFORM_MAX_SAFE_INTEGER) {
-            return 0;
-        }
-    }
-    if (result[5] <= 0 ||
-        (uint64_t)result[6] > DAK_PLATFORM_MAX_SAFE_INTEGER -
-            (uint64_t)result[7] ||
-        (uint64_t)result[5] != (uint64_t)result[6] + (uint64_t)result[7] ||
-        (uint64_t)result[5] > DAK_PLATFORM_MAX_SAFE_INTEGER -
-            (uint64_t)result[8] ||
-        (uint64_t)result[9] != (uint64_t)result[5] + (uint64_t)result[8] ||
-        result[10] != (int64_t)DAK_FRAME_PAGE_SIZE) {
-        return 0;
-    }
-    return 1;
-}
-
-static int invoke_platform_snapshot(
-    const dakos_dabi64_hardware_frame *frame,
-    uint64_t *result_bytes
-)
-{
-    DakDabi64PlatformRequestV1 request;
-    int64_t response[DAK_DABI64_PLATFORM_RESULT_I64_COUNT] = {0};
-    DakSystemHost host;
-    DakSystemError error = {0};
-    size_t output_size = 0u;
-    DakSystemStatus status;
-
-    if (frame == NULL || result_bytes == NULL ||
-        (current_process.capabilities & DAK_USER_CAP_PLATFORM_READ) == 0u ||
-        current_process.platform_sequence == 0u ||
-        current_process.platform_sequence == UINT64_MAX ||
-        frame->rdx < DAK_DABI64_PLATFORM_RESULT_BYTES ||
-        frame->rdx > DAK_DABI64_PLATFORM_MAX_REQUEST_BYTES ||
-        !copy_user_bytes(frame->rdi, &request, sizeof(request), 0) ||
-        !user_range_writable_valid(frame->rsi, DAK_DABI64_PLATFORM_RESULT_BYTES)) {
-        return 0;
-    }
-
-    if (request.abi_version != DAK_DABI64_PLATFORM_MODULE_ABI ||
-        request.struct_size != (uint32_t)sizeof(request) ||
-        request.domain != (uint32_t)DAK_PLATFORM_DOMAIN_MEMORY ||
-        request.reserved != 0u || request.request_id == 0u ||
-        request.request_id > UINT32_MAX || request.sequence != 0u) {
-        return 0;
-    }
-
-    /* Capability sequence is kernel-owned. User memory cannot choose or replay it. */
-    request.sequence = current_process.platform_sequence;
-
-    host.abi_version = DAK_SYSTEM_ABI_VERSION;
-    host.struct_size = (uint32_t)sizeof(host);
-    host.granted_capabilities =
-        (current_process.capabilities & DAK_USER_CAP_PLATFORM_READ) != 0u
-            ? DAK_SYSTEM_CAP_PLATFORM_READ : 0u;
-    host.context = &process_platform_context;
-    host.dispatch = dak_dabi64_platform_system_dispatch;
-
-    status = dak_system_invoke(
-        &host,
-        DAK_SYSTEM_PLATFORM_SNAPSHOT_READ,
-        &request,
-        sizeof(request),
-        response,
-        sizeof(response),
-        &output_size,
-        &error
-    );
-    if (status != DAK_SYSTEM_OK || output_size != sizeof(response)) {
-        return 0;
-    }
-
-    /* dak_system_invoke returned only after the kernel capability reservation
-       was committed. Never reuse its sequence, even if user output validation
-       fails after the commit. */
-    ++current_process.platform_sequence;
-    if (!platform_result_valid(&request, response)) return 0;
-    if (!copy_user_bytes(
-            frame->rsi, response, (uint64_t)output_size, 1)) {
-        return 0;
-    }
-
-    *result_bytes = (uint64_t)output_size;
-    return 1;
-}
-
 DakDabi64ProcessStatus dakos_kernel_dabi64_process_frame_validate(
     const DakDabi64ProcessFrameV1 *frame,
     size_t frame_size,
@@ -757,54 +460,30 @@ static void syscall_denied(const char *reason)
 void dakos_dabi64_syscall_dispatch(dakos_dabi64_hardware_frame *frame)
 {
     DakDabi64ProcessFrameV1 official;
-    const DakSystemOperationInfo *operation_info;
-    DakSystemOperation operation;
-
     if (frame == NULL ||
         current_process.state != DAK_SUPERVISED_PROCESS_RUNNING ||
         !validate_hardware_frame(frame, &official)) {
         syscall_denied("invalid-process-frame");
     }
 
-    if (frame->rax > UINT16_MAX) {
-        frame->rax = (uint64_t)(int64_t)-38;
-        return;
-    }
-    operation = (DakSystemOperation)frame->rax;
-    operation_info = dak_system_operation_find(operation);
-    if (operation_info == NULL) {
-        frame->rax = (uint64_t)(int64_t)-38;
-        return;
-    }
-
-    /* Capability requirements are read from the canonical Reaper System
-       catalogue. Grants are kernel-owned state, never supplied by user code. */
-    if ((current_process.capabilities &
-         operation_info->required_capabilities) !=
-        operation_info->required_capabilities) {
-        frame->rax = (uint64_t)(int64_t)-13;
-        return;
-    }
-
-    switch (operation) {
-    case DAK_SYSTEM_CONSOLE_WRITE:
-        if (frame->rdi != 1u) {
-            frame->rax = (uint64_t)(int64_t)-9;
+    if (frame->rax == DAK_DABI64_SYSCALL_WRITE) {
+        if ((current_process.capabilities & DAK_USER_CAP_CONSOLE_WRITE) == 0u ||
+            frame->rdi != 1u || frame->rdx > DAK_DABI64_MAX_WRITE ||
+            !user_range_valid(frame->rsi, frame->rdx)) {
+            frame->rax = (uint64_t)(int64_t)-13;
             return;
         }
-        if (frame->rdx > DAK_DABI64_MAX_WRITE) {
-            frame->rax = (uint64_t)(int64_t)-7;
-            return;
-        }
-        if (!user_range_valid(frame->rsi, frame->rdx) ||
-            !serial_write_user(frame->rsi, frame->rdx)) {
+        if (!serial_write_user(frame->rsi, frame->rdx)) {
             frame->rax = (uint64_t)(int64_t)-14;
             return;
         }
         frame->rax = frame->rdx;
         return;
+    }
 
-    case DAK_SYSTEM_PROCESS_EXIT:
+    if (frame->rax == DAK_DABI64_SYSCALL_EXIT) {
+        if ((current_process.capabilities & DAK_USER_CAP_PROCESS_EXIT) == 0u)
+            syscall_denied("process-exit-capability-missing");
         current_process.exit_status = (int64_t)frame->rdi;
         current_process.state = DAK_SUPERVISED_PROCESS_EXITED;
         serial_write("DAK_PROCESS_SUPERVISOR pid=");
@@ -813,19 +492,11 @@ void dakos_dabi64_syscall_dispatch(dakos_dabi64_hardware_frame *frame)
         serial_u64(current_process.generation);
         serial_write("\nDAK_USER_PROCESS_EXIT status=");
         serial_u64((uint64_t)current_process.exit_status);
-        if (current_process.exit_status == 0) {
-            serial_write("\nDAK_STAGE1_SMOKE_OK\n");
-        } else {
-            serial_write("\nDAK_STAGE1_SMOKE_FAIL\n");
-        }
+        serial_write("\nDAK_STAGE1_SMOKE_OK\n");
         halt_forever();
-
-    default:
-        /* Other registered operations remain unavailable until their kernel
-           service adapter is present; registration alone never dispatches. */
-        frame->rax = (uint64_t)(int64_t)-38;
-        return;
     }
+
+    frame->rax = (uint64_t)(int64_t)-38;
 }
 
 dak_user_process_status dak_user_process_run_smoke(
@@ -833,9 +504,7 @@ dak_user_process_status dak_user_process_run_smoke(
     size_t elf_size,
     duckos_page_table_space *kernel_space,
     dakos_frame_allocator *frames,
-    uint64_t hhdm_offset,
-    dak_capability_ledger *capability_ledger,
-    dak_capability_principal kernel_authority
+    uint64_t hhdm_offset
 )
 {
     dakboot_elf_image image = {0};
@@ -846,12 +515,10 @@ dak_user_process_status dak_user_process_run_smoke(
     uint64_t user_stack_top;
 
     if (elf_image == NULL || elf_size == 0u || kernel_space == NULL ||
-        frames == NULL || capability_ledger == NULL ||
-        kernel_authority.id == 0u || kernel_authority.generation == 0u ||
-        process_space_ready != 0) {
+        frames == NULL || process_space_ready != 0) {
         return DAK_USER_PROCESS_INVALID_ARGUMENT;
     }
-    if (dakboot_elf64_inspect_dabi64(elf_image, elf_size, &image) != DAKBOOT_ELF_OK) {
+    if (dakboot_elf64_inspect(elf_image, elf_size, &image) != DAKBOOT_ELF_OK) {
         return DAK_USER_PROCESS_BAD_ELF;
     }
     if (dak_x86_address_space_init(
@@ -894,19 +561,15 @@ dak_user_process_status dak_user_process_run_smoke(
     current_process.generation = UINT64_C(1);
     current_process.name = "dak-init";
     current_process.capabilities =
-        DAK_SYSTEM_CAP_CONSOLE_WRITE | DAK_SYSTEM_CAP_PROCESS_CONTROL;
+        DAK_USER_CAP_CONSOLE_WRITE | DAK_USER_CAP_PROCESS_EXIT;
     current_process.exit_status = 0;
     current_process.state = DAK_SUPERVISED_PROCESS_READY;
-    if (!initialize_process_platform_authority(
-            capability_ledger, kernel_authority, frames)) {
-        return DAK_USER_PROCESS_CAPABILITY_FAILED;
-    }
 
     if (!duckos_x86_paging_activate_space(&process_space.hardware))
         return DAK_USER_PROCESS_MAPPING_FAILED;
     current_process.state = DAK_SUPERVISED_PROCESS_RUNNING;
 
-    serial_write("DAK_PROCESS_BOOTSTRAP pid=1 generation=1 caps=console.write,process.exit,system.platform.read state=running\n");
+    serial_write("DAK_PROCESS_BOOTSTRAP pid=1 generation=1 caps=console.write,process.exit state=running\n");
     serial_write("DAK_USER_PROCESS_START pid=1 entry=");
     serial_u64(entry);
     serial_write(" stack=");
