@@ -1,4 +1,11 @@
-const CACHE = "mora-shell-v12-seamvault";
+import {
+  decidePwaRequest,
+  normalizeNooLanProfile
+} from "./noo-lan-policy.js";
+
+const CACHE = "mora-shell-v12-noo-lan";
+const POLICY_CACHE = "mora-noo-lan-policy-v1";
+const POLICY_URL = new URL("./__noo_lan_policy_v1__", self.location.href).href;
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,14 +14,12 @@ const ASSETS = [
   "./aether-win03.js",
   "./styles.css",
   "./app.js",
-  "./seamvault.js",
   "./commons-catalog.js",
-  "./core.js",
-  "./settings-center.js",
   "./continuity-panel.js",
+  "./core.js",
   "./local-store.js",
+  "./apps.json",
   "./system-policy.json",
-  "./contracts/oplague-gaming.v1.schema.json",
   "./manifest.webmanifest",
   "./icon.svg",
   "./noo-lan.js",
@@ -22,6 +27,26 @@ const ASSETS = [
 ];
 const SCOPE_PATH = new URL("./", self.location.href).pathname;
 const MATERIAL_STYLESHEET = new URL("../../design-system/future-luminous-shell-v1.css", self.location.href).pathname;
+
+function offlineMiss(message, status = 503) {
+  return new Response(message, {
+    status,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+async function readNooLanProfile() {
+  try {
+    const cache = await caches.open(POLICY_CACHE);
+    const response = await cache.match(POLICY_URL);
+    return normalizeNooLanProfile(response ? await response.json() : null);
+  } catch {
+    return normalizeNooLanProfile(null);
+  }
+}
 
 function offlineMiss(message, status = 503) {
   return new Response(message, {
@@ -60,11 +85,8 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
-self.addEventListener("fetch", (event) => {
-  const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin ||
-      (!url.pathname.startsWith(SCOPE_PATH) && url.pathname !== MATERIAL_STYLESHEET)) return;
+self.addEventListener("message", (event) => {
+  if (!event.data || event.data.type !== "DAK_NOO_LAN_SET_V1") return;
 
   event.waitUntil((async () => {
     const profile = normalizeNooLanProfile(event.data.profile);
