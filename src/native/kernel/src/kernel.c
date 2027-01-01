@@ -433,10 +433,10 @@ _Noreturn void kmain(void)
     serial_init();
     const int reaper_stage0_status = reaper_kernel_stage0();
     if (reaper_stage0_status != 0) {
-        serial_write("[reaper] freestanding stage-zero module failed\\n");
+        serial_write("[reaper] freestanding stage-zero module failed\n");
         halt_forever();
     }
-    serial_write("[reaper] freestanding stage-zero module executed; status=passed\\n");
+    serial_write("[reaper] freestanding stage-zero module executed; status=passed\n");
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
     if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
