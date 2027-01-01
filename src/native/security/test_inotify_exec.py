@@ -33,7 +33,8 @@ class SandboxPolicyTests(unittest.TestCase):
             self.assertIn("--unshare-all", command)
             self.assertIn("--clearenv", command)
             self.assertIn("--ro-bind", command)
-            self.assertNotIn("--bind", command[command.index("--dir", command.index("/home")) + 1:])
+            workspace_index = command.index(str(workspace))
+            self.assertEqual(command[workspace_index - 1], "--ro-bind")
 
     def test_symlink_workspace_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
