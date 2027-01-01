@@ -120,6 +120,7 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/dakboot/include"
     -I "$ROOT/native/reaper/include"
     -I "$ROOT/third_party/limine-protocol"
+    -I "$ROOT/native/kernel/src"
 )
 
 compile_kernel_c() {
