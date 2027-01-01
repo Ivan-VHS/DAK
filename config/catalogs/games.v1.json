@@ -49,6 +49,18 @@
       "source_url": "https://github.com/Ivan-VHS/DAK/tree/feat/dual-native-game-fusion/projects/arcade1b-dx",
       "tracking_url": null,
       "launchable": false
+    },
+    {
+      "id": "crown-four",
+      "name": "CROWN//FOUR",
+      "genre": "8-bit шахматная мини-головоломка · мат за 4 хода",
+      "collection": "Illidia · DAK Originals",
+      "status": "in_review",
+      "status_label": "Native Qt 6 · 5×5 puzzle · локальный 8-bit soundtrack · CI qualification pending",
+      "summary": "Миниатюрная пиксельная шахматная дуэль: поле 5×5, только король и две башни, автоматические ответы соперника и ровно четыре хода игрока до мата. Обучение встроено в партию; подсказка, перезапуск, локальная процедурная чиптюн-музыка и короткие звуковые сигналы. Вымышленный соперник Kairo не использует персональные фото или идентификаторы. Игра работает локально через нативный Illidia host.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/tree/feat/illidia-crown-four-2027-01/src/applications/illidia/games",
+      "tracking_url": null,
+      "launchable": false
     }
   ]
 }

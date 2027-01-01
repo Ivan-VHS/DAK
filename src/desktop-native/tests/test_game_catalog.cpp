@@ -55,11 +55,13 @@ int main(int argc, char *argv[])
     const QString root = QString::fromUtf8(DUCKOS_SOURCE_ROOT);
     GameCatalog catalogue;
     QString error;
-    if (!GameCatalog::load(root + QStringLiteral("/catalogs/games.v1.json"), &catalogue, &error)) {
+    if (!GameCatalog::load(root + QStringLiteral("/../config/catalogs/games.v1.json"), &catalogue, &error)) {
         std::cerr << error.toStdString() << '\n';
         return 1;
     }
-    if (catalogue.games().size() != 3
+    if (catalogue.games().size() != 5
+        || catalogue.find(QStringLiteral("crown-four")) == nullptr
+        || catalogue.find(QStringLiteral("triad-shift")) == nullptr
         || catalogue.find(QStringLiteral("potreby")) == nullptr
         || catalogue.find(QStringLiteral("aether-relay")) == nullptr
         || catalogue.find(QStringLiteral("rift-warden")) == nullptr
