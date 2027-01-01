@@ -41,8 +41,8 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
-          src/host: windows
-          target: src/desktop
+          host: windows
+          target: desktop
           arch: win64_msvc2022_64
           cache: true
 
@@ -71,12 +71,12 @@ jobs:
           $dist = Join-Path $PWD "dist\arcade-fusion"
           New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
-          $src/apps = @(
+          $apps = @(
             @{ Name = "Aether-Relay-Windows-x64"; Exe = "aether_relay.exe"; Title = "Aether Relay" },
             @{ Name = "Rift-Warden-Windows-x64"; Exe = "rift_warden.exe"; Title = "Rift Warden" }
           )
 
-          foreach ($app in $src/apps) {
+          foreach ($app in $apps) {
             $source = Join-Path $PWD ("build\arcade1b\Release\" + $app.Exe)
             if (-not (Test-Path $source)) {
               throw "Missing game executable: $source"
