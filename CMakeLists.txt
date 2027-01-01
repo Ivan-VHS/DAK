@@ -696,29 +696,8 @@ add_subdirectory(native/language_contract)
 # Native GPU HAL/RHI and bounded fault-recovery policy.
 add_subdirectory(native/graphics)
 
-# Native, host-testable desktop services and software rendering fallback.
-add_subdirectory(native/desktop)
-
-# Bounded VFS core backed by caller-owned memory until persistent drivers are qualified.
-add_subdirectory(native/storage)
-
-# Device discovery contracts with injected PCI configuration-space providers.
-add_subdirectory(native/drivers)
-
-# Bounded static ELF64 program validation/loading boundary.
-add_subdirectory(native/process)
-
-# Bounded user-space service IPC endpoint broker.
-add_subdirectory(native/ipc)
-
 # Versioned Duck layer/language ownership contract and host conformance tests.
 add_subdirectory(native/platform/language_stack)
-
-# Bounded C11 health aggregation and trend history for Mora System Monitor.
-add_subdirectory(native/system/pulse)
-
-# Bounded, read-only C11 system health snapshot for Mora/System Monitor.
-add_subdirectory(native/system_pulse)
 
 # Shared native installer core and add-only second-OS installer.
 add_subdirectory(native/installer)

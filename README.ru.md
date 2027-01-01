@@ -29,4 +29,4 @@ python -m http.server 4173 --bind 127.0.0.1
 
 Duck OS активно разрабатывается. Зрелость загрузки, ядра, рабочего стола и host-компонентов различается; поддержка оборудования и проверенные пути загрузки указываются отдельно для каждой цели.
 
-**Подробнее:** [Архитектура](ARCHITECTURE.md) · [Достраивание функций во время работы](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Карта репозитория](docs/REPO_MAP.md) · [Документация](docs/) · [Релизы](https://github.com/Ivan-VHS/DAK/releases) · [Лицензия](LICENSE)
+**Подробнее:** [Архитектура](ARCHITECTURE.md) · [Языковой стек Duck](docs/DUCK_LANGUAGE_STACK_V1.md) · [Достраивание функций во время работы](docs/RUNTIME_CAPABILITY_COMPLETION_V1.md) · [Карта репозитория](docs/REPO_MAP.md) · [Документация](docs/) · [Релизы](https://github.com/Ivan-VHS/DAK/releases) · [Лицензия](LICENSE)
