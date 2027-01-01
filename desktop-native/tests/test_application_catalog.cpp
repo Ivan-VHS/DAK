@@ -4,10 +4,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QSet>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <iostream>
 
@@ -45,39 +42,27 @@ int main(int argc, char *argv[])
                               QStringLiteral("orriganize"), QStringLiteral("red-sparrow"),
                               QStringLiteral("mora-ai"), QStringLiteral("reaper-workbench"),
                               QStringLiteral("pytyliki-workbench"), QStringLiteral("oplague-workbench"),
-                              QStringLiteral("ventusample-workbench"), QStringLiteral("application-forge"), QStringLiteral("files"),
-                              QStringLiteral("notes"), QStringLiteral("calculator")}) {
+                              QStringLiteral("ventusample-workbench"), QStringLiteral("files"),
+                              QStringLiteral("notes"), QStringLiteral("calculator"),
+                              QStringLiteral("duck-everyday")}) {
         if (!catalog.find(id)) {
             std::cerr << "Missing app registry entry: " << id.toStdString() << '\n';
             return 3;
         }
     }
-    const ApplicationInfo *browser = catalog.find(QStringLiteral("mora-browser"));
-    if (!browser) {
-        std::cerr << "Mora Browser is missing from the application catalogue.\n";
+    const ApplicationInfo *everyday = catalog.find(QStringLiteral("duck-everyday"));
+    if (!everyday || !everyday->launchable
+        || everyday->launchKind != QStringLiteral("browser-pwa")
+        || everyday->target != QStringLiteral("projects/duck-everyday/index.html")
+        || !everyday->nativeAction.isEmpty()
+        || !QFileInfo(QDir(root).filePath(everyday->target)).isFile()) {
+        std::cerr << "Duck Everyday must resolve as a package-contained, user-launched browser PWA.\n";
         return 12;
     }
-#ifdef Q_OS_WIN
-    const QString browserPath = QDir(root).filePath(QStringLiteral("release/bin/dak-browser.exe"));
-#else
-    const QString browserPath = QDir(root).filePath(QStringLiteral("release/bin/dak-browser"));
-#endif
-    const QFileInfo browserInfo(browserPath);
-#ifdef Q_OS_WIN
-    const bool browserReady = browserInfo.isFile();
-#else
-    const bool browserReady = browserInfo.isFile() && browserInfo.isExecutable();
-#endif
-    if (browserReady && (!browser->launchable || browser->nativeAction != QStringLiteral("browser"))) {
-        std::cerr << "Built Mora Browser must be a launchable native application.\n";
+    if (catalog.browserPwaCount() != 1 || catalog.launchableCount() != 4) {
+        std::cerr << "Browser PWA count must stay separate from the four process launchers.\n";
         return 13;
     }
-    if (!browserReady && (browser->launchable || !browser->nativeAction.isEmpty()
-        || browser->state != QStringLiteral("needs-build"))) {
-        std::cerr << "Unbuilt Mora Browser must remain visibly unavailable.\n";
-        return 14;
-    }
-
     if (catalog.nativeCount() < 30) {
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;

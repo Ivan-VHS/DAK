@@ -8,7 +8,9 @@
 #include <QApplication>
 #include <algorithm>
 #include <QComboBox>
-#include <QDate>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFileInfo>
 #include <QDateTime>
 #include <QEnterEvent>
 #include <QDialog>
@@ -42,9 +44,7 @@
 #include <QStringList>
 #include <QTextCursor>
 #include <QTimer>
-#include <QVariantList>
-#include <QVariantMap>
-#include <QToolButton>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <QScrollBar>
 #include <QWidget>
@@ -829,18 +829,15 @@ void DesktopWindow::rebuildGrid()
         desktopGrid_->addWidget(button, visible / columns, visible % columns, Qt::AlignTop | Qt::AlignLeft);
         ++visible;
     }
-
-    for (int column = 0; column < columns; ++column) desktopGrid_->setColumnStretch(column, 0);
-    desktopGrid_->setColumnStretch(columns, 1);
-    desktopGridHost_->setMinimumWidth(columns * cellWidth + (columns - 1) * desktopGrid_->horizontalSpacing());
-    status_->setText(QStringLiteral("%1 приложений  ·  %2 нативных модулей  ·  %3 подключённых запусков  ·  рабочая область %4")
-        .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount()).arg(currentWorkspace_ + 1));
+    status_->setText(QStringLiteral("%1 приложений · %2 нативных модулей · %3 процессов · %4 browser PWA · %5 columns")
+        .arg(visible).arg(catalog_.nativeCount()).arg(catalog_.launchableCount())
+        .arg(catalog_.browserPwaCount()).arg(gridColumns_));
 }
 
 QString DesktopWindow::statusText(const ApplicationInfo &application) const
 {
-    if (application.state == QStringLiteral("panel-only"))
-        return QStringLiteral("PANEL ONLY · не активирован");
+    if (application.launchKind == QStringLiteral("browser-pwa"))
+        return application.launchable ? QStringLiteral("BROWSER PWA · USER SPACE") : QStringLiteral("PWA · ENTRY POINT MISSING");
     if (!application.nativeAction.isEmpty()) return QStringLiteral("NATIVE · встроенный модуль");
     if (application.installedPackage) return QStringLiteral("INSTALLED · VERIFIED · %1").arg(application.packageVersion);
     if (application.launchable) return QStringLiteral("READY · отдельный процесс");
@@ -854,13 +851,30 @@ void DesktopWindow::openApplication(const QString &id)
         return;
     }
     const ApplicationInfo *application = catalog_.find(id);
-    if (application == nullptr) {
-        status_->setText(QStringLiteral("Приложение не найдено в каталоге."));
-        return;
-    }
-    status_->setText(QStringLiteral("Открывается: %1").arg(application->name));
-    if (application->nativeAction == QStringLiteral("dak-system-center")) {
-        showSystemCenter();
+    if (!application) return;
+    if (application->launchKind == QStringLiteral("browser-pwa")) {
+        const QString canonicalRoot = QFileInfo(catalog_.rootPath()).canonicalFilePath();
+        const QFileInfo targetInfo(QDir(catalog_.rootPath()).filePath(application->target));
+        const QString canonicalTarget = targetInfo.canonicalFilePath();
+        const QString relative = QDir::fromNativeSeparators(
+            QDir::cleanPath(QDir(canonicalRoot).relativeFilePath(canonicalTarget)));
+        const bool insideRoot = !canonicalRoot.isEmpty() && !canonicalTarget.isEmpty()
+            && (relative == QStringLiteral(".")
+                || (relative != QStringLiteral("..")
+                    && !relative.startsWith(QStringLiteral("../"))
+                    && !QDir::isAbsolutePath(relative)));
+        if (!targetInfo.isFile() || !insideRoot
+            || targetInfo.suffix().compare(QStringLiteral("html"), Qt::CaseInsensitive) != 0) {
+            QMessageBox::warning(this, application->name,
+                QStringLiteral("The local PWA entry point is missing or resolves outside the DAK package."));
+            return;
+        }
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(canonicalTarget))) {
+            QMessageBox::warning(this, application->name,
+                QStringLiteral("The host browser could not open the local Duck Everyday workspace."));
+            return;
+        }
+        status_->setText(QStringLiteral("%1 opened in the host browser · local user-space PWA.").arg(application->name));
         return;
     }
     if (!application->nativeAction.isEmpty()) {

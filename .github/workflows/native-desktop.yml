@@ -152,12 +152,7 @@ jobs:
           Copy-Item "build\pytyliki\Release\pytyliki.exe" "$bin\pytyliki.exe"
           Copy-Item "build\pytyliki\Release\pytyliki-gui.exe" "$bin\pytyliki-gui.exe"
           Copy-Item "build\ventusample\Release\VentuSample.exe" "$bin\VentuSample.exe"
-          foreach ($project in @("reaper", "pytyliki", "oplague", "ventusample")) {
-            $source = "projects\$project"
-            $destination = "$package\projects\$project"
-            if (-not (Test-Path -LiteralPath $source -PathType Container)) { throw "Missing project source directory: $source" }
-            Copy-Item -Path "$source\*" -Destination $destination -Recurse -Force
-          }
+          foreach ($project in @("reaper", "pytyliki", "oplague", "ventusample", "duck-everyday")) { Copy-Item "projects\$project" "$package\projects\$project" -Recurse -Force }
           Copy-Item "mora\apps.json" "$package\mora\apps.json"
           Copy-Item "catalogs\preinstalled-applications.v1.json" "$package\catalogs\preinstalled-applications.v1.json"
           Copy-Item "catalogs\native-launchers.v1.json" "$package\catalogs\native-launchers.v1.json"
