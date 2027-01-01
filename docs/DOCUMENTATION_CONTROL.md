@@ -1,6 +1,6 @@
 # Documentation control
 
-**Scope:** DAK repository documentation, Markdown entry points, machine-readable contracts and cross-links.
+**Scope:** documentation in the DAK repository for the Duck operating-system product, its technical contracts and cross-links.
 
 This policy governs information quality; it does not define product behavior. Implementation claims must be supported by current source, schemas, tests or reproducible CI evidence.
 
