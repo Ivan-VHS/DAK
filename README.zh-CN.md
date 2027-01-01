@@ -26,7 +26,7 @@ Duck 是一项操作系统工程，围绕实验性 x86_64 引导路径、C11 内
 
 BIOS / UEFI → Limine → 已验证的引导交接 → Duck 内核 → DABI64 → 用户态服务 → Mora 与应用
 
-<img src="assets/readme/dak-architecture-loop.gif" alt="Duck 内核与服务架构动画" width="100%" />
+<img src="assets/readme/dak-overview.svg" alt="Duck 内核与服务架构动画" width="100%" />
 
 ## 构建与验证
 
