@@ -140,9 +140,8 @@ jobs:
         run: |
           $package = Join-Path $PWD "dist\DAK"
           $bin = Join-Path $package "release\bin"
-          New-Item -ItemType Directory -Force -Path $bin, "$package\projects\reaper", "$package\projects\pytyliki", "$package\projects\oplague", "$package\projects\ventusample", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts", "$package\native\pkg", "$package\native\security", "$package\system\system-center", "$package\docs" | Out-Null
-          Copy-Item "build\desktop\Release\dak-desktop.exe" "$bin\dak-desktop.exe"
-          Copy-Item "build\desktop\Release\dak-vmctl.exe" "$bin\dak-vmctl.exe"
+          New-Item -ItemType Directory -Force -Path $bin, "$package\projects\reaper", "$package\projects\pytyliki", "$package\projects\oplague", "$package\projects\ventusample", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts" | Out-Null
+          Copy-Item "build\desktop\Release\duckos-desktop.exe" "$bin\duckos-desktop.exe"
           Copy-Item "build\reaper\Release\reaper-c.exe" "$bin\reaper-c.exe"
           Copy-Item "build\pytyliki\Release\pytyliki.exe" "$bin\pytyliki.exe"
           Copy-Item "build\pytyliki\Release\pytyliki-gui.exe" "$bin\pytyliki-gui.exe"
@@ -159,10 +158,6 @@ jobs:
           Copy-Item "federation\mora-workbenches.v1.json" "$package\federation\mora-workbenches.v1.json"
           Copy-Item "scripts\run-dak-desktop.ps1" "$package\scripts\run-dak-desktop.ps1"
           Copy-Item "docs\NATIVE_DESKTOP.md" "$package\NATIVE_DESKTOP.md"
-          Copy-Item "native\pkg\duckpkg.py" "$package\native\pkg\duckpkg.py"
-          Copy-Item "native\security\dak-sandbox.py" "$package\native\security\dak-sandbox.py"
-          Copy-Item "system\system-center\manifest.v1.json" "$package\system\system-center\manifest.v1.json"
-          Copy-Item "docs\DAK_SYSTEM_CENTER_V1.md" "$package\docs\DAK_SYSTEM_CENTER_V1.md"
           $windeployqt = Join-Path $env:QT_ROOT_DIR "bin\windeployqt.exe"
           if (-not (Test-Path -LiteralPath $windeployqt -PathType Leaf)) { throw "windeployqt.exe was not found under QT_ROOT_DIR: $env:QT_ROOT_DIR" }
           & $windeployqt --release --no-translations "$bin\duckos-desktop.exe"
@@ -184,8 +179,9 @@ jobs:
           $catalogExitCode = $LASTEXITCODE
           $catalogText = ($catalogReport | Out-String)
           Write-Output $catalogText
-          if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
-          "DAK Native Desktop includes one Mora System Center app with ten system domains. Run scripts\run-duck-desktop.ps1. Python 3.10-3.12 with Tcl/Tk is required for Reaper Studio and OPlague. Host-native desktop build; not a DAK ring-3 executable. Missing providers stay disabled." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
+          if ($catalogExitCode -ne 0) { throw "Packaged catalog validator exited with code $catalogExitCode. $catalogText" }
+          if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches. $catalogText" }
+          "DAK Native Desktop. Run scripts\run-duck-desktop.ps1. Python 3 with Tcl/Tk is required for OPlague." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Compress-Archive -Path "$package\*" -DestinationPath "dist\DAK-Native-Desktop-Windows-x64.zip" -Force
       - name: Publish portable Windows desktop bundle
