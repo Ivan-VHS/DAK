@@ -278,7 +278,6 @@ target_include_directories(dak-office-suite PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/
 target_link_libraries(dak-office-suite PUBLIC Qt6::Widgets)
 
 add_executable(dak-desktop WIN32 MACOSX_BUNDLE
-    ../i18n_locale.c
     src/main.cpp
     src/desktop_palette.c
     src/desktop_palette.h
@@ -316,7 +315,6 @@ if(UNIX AND NOT APPLE)
 endif()
 target_include_directories(dak-desktop PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../native/desktop/session"
 )
 target_compile_definitions(dak-desktop PRIVATE
