@@ -268,12 +268,16 @@ else()
     target_compile_options(dak-desktop PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-option(DAK_BUILD_BROWSER "Build the standalone Mora Browser when Qt WebEngine is available" ON)
+option(DAK_BUILD_BROWSER "Build Glassinecracks when Qt WebEngine is available" ON)
 if(DAK_BUILD_BROWSER)
-    find_package(Qt6 6.4 QUIET COMPONENTS WebEngineWidgets)
+    find_package(Qt6 6.4 QUIET COMPONENTS WebEngineCore WebEngineWidgets)
     if(TARGET Qt6::WebEngineWidgets)
-        add_executable(dak-browser src/dak_browser.cpp)
-        target_link_libraries(dak-browser PRIVATE Qt6::Widgets Qt6::WebEngineWidgets)
+        add_executable(dak-browser
+            src/dak_browser.cpp
+            src/glassine_privacy_interceptor.cpp
+            src/glassine_privacy_interceptor.hpp
+        )
+        target_link_libraries(dak-browser PRIVATE Qt6::Widgets Qt6::WebEngineWidgets Qt6::WebEngineCore)
         if(WIN32)
             set_target_properties(dak-browser PROPERTIES WIN32_EXECUTABLE TRUE)
         endif()
@@ -282,14 +286,23 @@ if(DAK_BUILD_BROWSER)
         else()
             target_compile_options(dak-browser PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
         endif()
-        message(STATUS "Mora Browser enabled (Qt WebEngine found).")
+        install(TARGETS dak-browser RUNTIME DESTINATION release/bin)
+        message(STATUS "Glassinecracks enabled (Qt WebEngine found).")
     else()
-        message(STATUS "Mora Browser skipped: install Qt6 WebEngineWidgets to build dak-browser.")
+        message(STATUS "Glassinecracks skipped: install Qt6 WebEngineWidgets to build dak-browser.")
     endif()
 endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    if(TARGET dak-browser)
+        add_test(NAME native-glassinecracks-startup COMMAND dak-browser --smoke-test)
+        set_tests_properties(native-glassinecracks-startup PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QTWEBENGINE_DISABLE_SANDBOX=1"
+            TIMEOUT 20
+        )
+    endif()
+
     add_executable(dak-desktop-game-catalog-tests tests/test_game_catalog.cpp)
     target_link_libraries(dak-desktop-game-catalog-tests PRIVATE dak-game-catalog Qt6::Core)
     target_compile_definitions(dak-desktop-game-catalog-tests PRIVATE
