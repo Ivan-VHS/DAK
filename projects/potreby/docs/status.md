@@ -1,7 +1,7 @@
 # Potreby status — 0.5.0
 
 - Ростер открыт: 15 playable fighters; 14 портретов из Library `/Potreby/Character Art` + Щербатый/GAPJACK из уже существующей ветки проекта.
-- Все 14 library fighter IDs 1–14 сохранены без перестановки; Shcherbaty — ID 15 и получает процедурную графику, не подменяющую чужой портрет.
+- Все 14 library fighter IDs 1–14 сохранены без перестановки; Rask — ID 15 и получает процедурную графику, не подменяющую чужой портрет.
 - Select/Gallery: раскладка 5×3; вертикальный шаг выбора равен пяти; title/training/HUD тексты обновлены.
 - Reaper fighter data и Arcade opponent rotation используют 15 именованных бойцов.
 - Щербатый: Row Ledger, Pickpocket Guard (12 reflect, range 270), Lost Fruit guard-break, +12% damage, Reaper meter theft до 8.

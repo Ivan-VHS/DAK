@@ -302,7 +302,7 @@ protected:
         painter.drawText(QRectF(24.0, static_cast<qreal>(height()) - 44.0,
                                 static_cast<qreal>(width()) - 48.0, 24.0),
                          Qt::AlignCenter,
-                         QStringLiteral("IVAN  A / D · F attack · G block        MORA  ← / → · K attack · ↓ block        R reset"));
+                         QStringLiteral("KADE  A / D · F attack · G block        NYRA  ← / → · K attack · ↓ block        R reset"));
 
         if (match_.winner >= 0) {
             const QString winner_name = fighters_[static_cast<size_t>(match_.winner)].display_name;

@@ -15,9 +15,21 @@ Three short impact variants are bundled in `assets/audio/effect-bank.v1.json`:
 
 | Asset | Variant | Source |
 |---:|---|---|
-| 2001 | Classic arcade impact | `hit_heavy_classic_arcade.wav` |
-| 2002 | Neo-digital impact | `hit_heavy_neo_digital.wav` |
-| 2003 | Heavyweight cinematic impact | `hit_heavy_heavyweight_cinematic.wav` |
+| 01 | Kade | `potreby.audio.ivan` |
+| 02 | Nyra | `potreby.audio.mora` |
+| 03 | Blaise | `potreby.audio.kurt` |
+| 04 | Vexa | `potreby.audio.vita` |
+| 05 | Axiom | `potreby.audio.r01` |
+| 06 | Bront | `potreby.audio.blop` |
+| 07 | Nox | `potreby.audio.shadow` |
+| 08 | Cipher | `potreby.audio.skech` |
+| 09 | Sable | `potreby.audio.vera` |
+| 10 | Lynx | `potreby.audio.leya` |
+| 11 | Rhea | `potreby.audio.marta` |
+| 12 | Kestrel | `potreby.audio.nika` |
+| 13 | Grom | `potreby.audio.boris` |
+| 14 | Jett | `potreby.audio.max` |
+| 15 | Rask | `potreby.audio.shcherbaty` |
 
 ## Playback rules
 

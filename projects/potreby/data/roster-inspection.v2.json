@@ -6,7 +6,7 @@
     {
       "fighter_id": 16,
       "id": "kairo",
-      "name": "Kairo",
+      "name": "Aren",
       "alias": "THE QUIET CURRENT",
       "archetype": "technical / stance-switch counter",
       "signature": "FLOW BREAK",
@@ -18,7 +18,7 @@
     {
       "fighter_id": 17,
       "id": "suri",
-      "name": "Suri",
+      "name": "Sena",
       "alias": "THE OPEN PALM",
       "archetype": "parry / redirection defender",
       "signature": "OPEN HORIZON",
@@ -30,7 +30,7 @@
     {
       "fighter_id": 18,
       "id": "riff",
-      "name": "Riff",
+      "name": "Koda",
       "alias": "THE STATIC KID",
       "archetype": "rushdown / tempo chain",
       "signature": "OFFBEAT OVERDRIVE",
@@ -42,7 +42,7 @@
     {
       "fighter_id": 19,
       "id": "brakka",
-      "name": "Brakka",
+      "name": "Vargo",
       "alias": "THE RED WILDFIRE",
       "archetype": "berserker / close-range grappler",
       "signature": "EMBER LOCK",
@@ -54,7 +54,7 @@
     {
       "fighter_id": 20,
       "id": "masterro",
-      "name": "Master Ro",
+      "name": "Renzo",
       "alias": "THE STILL MOUNTAIN",
       "archetype": "traditional / disciplined counter",
       "signature": "STILL WATER",
@@ -66,7 +66,7 @@
     {
       "fighter_id": 21,
       "id": "vesper",
-      "name": "Vesper",
+      "name": "Veyl",
       "alias": "THE DARK TIDE",
       "archetype": "evasive / shadow counter",
       "signature": "DARK TIDE",
@@ -78,7 +78,7 @@
     {
       "fighter_id": 22,
       "id": "riot",
-      "name": "Riot",
+      "name": "Glitch",
       "alias": "THE COLOUR RIOT",
       "archetype": "mix-up / feint rushdown",
       "signature": "STATIC RIOT",
@@ -90,7 +90,7 @@
     {
       "fighter_id": 23,
       "id": "quill",
-      "name": "Quill",
+      "name": "Oryn",
       "alias": "THE SILENT CALCULUS",
       "archetype": "trap / tactical range control",
       "signature": "INK VECTOR",
@@ -102,7 +102,7 @@
     {
       "fighter_id": 24,
       "id": "renji",
-      "name": "Renji",
+      "name": "Takeshi",
       "alias": "THE LAST FORM",
       "archetype": "traditional / multi-hit striker",
       "signature": "FIVE CUTS",
@@ -114,7 +114,7 @@
     {
       "fighter_id": 25,
       "id": "titan",
-      "name": "Titan",
+      "name": "Atlas",
       "alias": "THE IRON MONOLITH",
       "archetype": "armoured / heavy anchor",
       "signature": "LOAD BEARING",
@@ -126,7 +126,7 @@
     {
       "fighter_id": 26,
       "id": "zuri",
-      "name": "Zuri",
+      "name": "Asha",
       "alias": "THE DANCING EDGE",
       "archetype": "agile / evasive angle-breaker",
       "signature": "CROSSWIND",
@@ -138,7 +138,7 @@
     {
       "fighter_id": 27,
       "id": "voss",
-      "name": "Voss",
+      "name": "Vale",
       "alias": "THE GLASS CAPTAIN",
       "archetype": "precision / tempo-control tactician",
       "signature": "COLD READ",
@@ -150,7 +150,7 @@
     {
       "fighter_id": 28,
       "id": "pip",
-      "name": "Pip",
+      "name": "Pico",
       "alias": "THE SMALL GIANT",
       "archetype": "low-profile / whiff punisher",
       "signature": "BUTTON BREAK",
@@ -162,7 +162,7 @@
     {
       "fighter_id": 29,
       "id": "sefu",
-      "name": "Sefu",
+      "name": "Omari",
       "alias": "THE QUIET TEMPLE",
       "archetype": "focus / meter-economy defender",
       "signature": "CALM BREATH",
@@ -174,7 +174,7 @@
     {
       "fighter_id": 30,
       "id": "raze",
-      "name": "Raze",
+      "name": "Kross",
       "alias": "THE CHAIN BREAKER",
       "archetype": "anti-guard / pressure disruptor",
       "signature": "LOCK CRACK",
@@ -185,27 +185,27 @@
     }
   ],
   "overlap_review": [
-    "Kairo/Vera: long-input tactical reads versus just-guard punish.",
-    "Suri/Vita: redirective parry versus stable defensive guard.",
-    "Riff/Max: tempo strings versus chase mix-ups.",
-    "Brakka/Blop: critical-health grappler versus knockback brawler.",
-    "Master Ro/Vera: meter guard economy versus just-guard timing.",
-    "Vesper/Shadow: signature reposition versus guard-to-strike ambush.",
-    "Riot/Riff: feint conversion versus string pressure.",
-    "Quill/Skech: extended low-line trap versus short-range interruption.",
-    "Renji/Marta: long-string scaling versus meter-building multi-hit pressure.",
+    "Aren/Sable: long-input tactical reads versus just-guard punish.",
+    "Sena/Vexa: redirective parry versus stable defensive guard.",
+    "Koda/Jett: tempo strings versus chase mix-ups.",
+    "Vargo/Bront: critical-health grappler versus knockback brawler.",
+    "Renzo/Sable: meter guard economy versus just-guard timing.",
+    "Veyl/Nox: signature reposition versus guard-to-strike ambush.",
+    "Glitch/Koda: feint conversion versus string pressure.",
+    "Oryn/Cipher: extended low-line trap versus short-range interruption.",
+    "Takeshi/Rhea: long-string scaling versus meter-building multi-hit pressure.",
     "Titan/R-01/Boris: armoured anchor versus zoner versus endurance punisher.",
-    "Zuri/Leya/Max: post-evade counter versus angle mobility versus rushdown.",
-    "Voss/Nika: late-cell read versus sidestep whiff-punish.",
-    "Pip/Shadow: low-profile reach versus ambush evasion.",
-    "Sefu/Master Ro: guard-to-meter conversion versus early-cell guard timing.",
-    "Raze/Shcherbaty: blockable guard tax versus guard-break and initiative theft."
+    "Asha/Lynx/Jett: post-evade counter versus angle mobility versus rushdown.",
+    "Vale/Kestrel: late-cell read versus sidestep whiff-punish.",
+    "Pico/Nox: low-profile reach versus ambush evasion.",
+    "Omari/Renzo: guard-to-meter conversion versus early-cell guard timing.",
+    "Kross/Rask: blockable guard tax versus guard-break and initiative theft."
   ],
   "balance_watchlist": [
-    "Shcherbaty remains the highest-risk passive stack; isolate and stack-test Row Ledger, Pickpocket Guard and Lost Fruit.",
-    "Titan, R-01 and Boris share heavy durability territory; verify different counterplay.",
+    "Rask remains the highest-risk passive stack; isolate and stack-test Row Ledger, Pickpocket Guard and Lost Fruit.",
+    "Atlas, Axiom and Grom share heavy durability territory; verify different counterplay.",
     "Pip remains fragile; no reduced hitbox is claimed by this data increment.",
-    "Raze's signature remains blockable and never inherits Shcherbaty's unblockable effect.",
+    "Kross's signature remains blockable and never inherits Rask's unblockable effect.",
     "Thirty full-body pose sprites do not equal thirty complete animation clips; frame sequences and per-move recovery tuning remain qualification gates."
   ]
 }

@@ -9,20 +9,18 @@
   "fighters": [
     {
       "id": "ivan",
-      "internal_name": "Ivan",
-      "public_callsign": "AXIS-7",
-      "creature_profile": "data/creature-identities.v1.json#ivan",
-      "asset_state": "vector-source-ready-atlas-not-built",
+      "internal_name": "Kade",
+      "fighter_id": 1,
+      "asset_state": "production-art-pending",
       "sprite_atlas": null,
       "portrait": null,
       "sprite_svg": "art/ivan-axis-7.svg"
     },
     {
       "id": "mora",
-      "internal_name": "Mora",
-      "public_callsign": "LOOM-3",
-      "creature_profile": "data/creature-identities.v1.json#mora",
-      "asset_state": "vector-source-ready-atlas-not-built",
+      "internal_name": "Nyra",
+      "fighter_id": 2,
+      "asset_state": "production-art-pending",
       "sprite_atlas": null,
       "portrait": null,
       "sprite_svg": "art/mora-loom-3.svg"
