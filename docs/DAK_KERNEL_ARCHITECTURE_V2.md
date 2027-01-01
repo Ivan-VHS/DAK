@@ -186,7 +186,7 @@ DAK now has an incremental Reaper policy slice for the VFS / ELF64 / userspace /
 New DAK-owned files:
 
 - `policy/specs/kernel/elf64_exec.rpr` — bounded static x86_64 ELF64 `ET_EXEC` descriptor validation; `ET_DYN`, interpreters, dynamic tables and relocations remain rejected.
-- `policy/specs/kernel/user_exec.rpr` — process-exec descriptor, user-range, `rw` stack and syscall-buffer admission policy; does not enter Ring 3 or modify page tables.
+- `policy/specs/kernel/user_exec.rpr` — process-exec descriptor, user-range, stack and syscall-buffer admission policy; does not enter Ring 3 or modify page tables.
 - `policy/specs/kernel/extended_core.rpr` — composes these rules with the existing VFS, IPv4, TCP, UDP, DNS, endpoint and framebuffer policies.
 - `policy/tests/extended_kernel_core_tests.rpr` — positive, negative and boundary policy fixtures.
 
