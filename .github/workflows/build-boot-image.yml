@@ -152,7 +152,119 @@ jobs:
         run: |
           set -Eeuo pipefail
           ctest --test-dir build/reaper --output-on-failure \
-            -R '^(native-elf64-linker|native-elf64-limine-linker|native-reaper-freestanding-backend|native-dak-kernel-(artifact|image-help|image-roundtrip))$'
+            -R '^(native-elf64-linker|native-elf64-limine-linker|native-reaper-freestanding-backend|native-dak-kernel-(artifact|image-help|image-roundtrip))
+
+      - name: Preflight
+        shell: bash
+        run: bash src/native/scripts/00-preflight.sh
+
+      - name: Build hybrid BIOS and UEFI ISO with Reaper kernel module
+        shell: bash
+        env:
+          REAPER_C: ${{ github.workspace }}/build/reaper/reaper-c
+        run: make -C src/native iso
+
+      - name: Verify ISO under BIOS and UEFI in QEMU
+        shell: bash
+        env:
+          BOOT_TIMEOUT: "90"
+          OVMF_CODE: /usr/share/OVMF/OVMF_CODE_4M.fd
+          OVMF_VARS: /usr/share/OVMF/OVMF_VARS_4M.fd
+        run: bash src/native/scripts/50-verify-qemu.sh build/native/DuckOS-x86_64.iso
+
+      - name: Prepare checksums and build config/manifests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dist
+          install -m 0644 build/native/DuckOS-x86_64.iso dist/DuckOS-x86_64.iso
+          (
+            cd dist
+            sha256sum DuckOS-x86_64.iso > SHA256SUMS
+          )
+
+          {
+            echo "product=Duck"
+            echo "architecture=x86_64"
+            echo "image_format=hybrid-iso9660-bios-uefi"
+            echo "bootloader=Limine ${LIMINE_VERSION}"
+            echo "source_commit=${GITHUB_SHA}"
+            echo "source_date_epoch=${SOURCE_DATE_EPOCH}"
+            echo "reaper_compiler_commit=${REAPER_COMPILER_COMMIT}"
+            echo "workflow=${GITHUB_WORKFLOW}"
+            echo "workflow_run_id=${GITHUB_RUN_ID}"
+            echo "kernel_artifact=freestanding-elf"
+            echo "initramfs_format=newc-cpio"
+            echo "qemu_checks=legacy-bios,ovmf-uefi"
+            echo "userspace_status=not-yet-implemented"
+          } > dist/BUILD-MANIFEST.txt
+
+          dpkg-query -W -f='${binary:Package}=${Version}\n' \
+            | LC_ALL=C sort > dist/TOOLCHAIN-PACKAGES.txt
+
+          test -s dist/DuckOS-x86_64.iso
+          test -s dist/SHA256SUMS
+          test -s dist/BUILD-MANIFEST.txt
+          test -s dist/TOOLCHAIN-PACKAGES.txt
+
+      - name: Upload src/boot image and verification metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: DuckOS-boot-image-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish:
+    name: Attest and publish tagged image
+    if: startsWith(github.ref, 'refs/tags/duck-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+    steps:
+      - name: Download verified build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: DuckOS-boot-image-${{ github.sha }}
+          path: dist
+
+      - name: Generate signed build provenance
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/DuckOS-x86_64.iso
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          gh release create "$GITHUB_REF_NAME" \
+            dist/DuckOS-x86_64.iso \
+            dist/SHA256SUMS \
+            dist/BUILD-MANIFEST.txt \
+            dist/TOOLCHAIN-PACKAGES.txt \
+            --verify-tag \
+            --title "Duck src/boot image $GITHUB_REF_NAME" \
+            --generate-notes
+
+
+      - name: Host-test the Mora kernel framebuffer shell
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          clang -std=c11 -O2 -Wall -Wextra -Werror \
+            -Isrc/native/kernel/src -Isrc/kernel/core \
+            src/native/kernel/tests/test_desktop_bootstrap.c \
+            src/native/kernel/src/desktop_bootstrap.c \
+            src/kernel/core/desktop_core.c \
+            -o build/mora-kernel-shell-tests
+          build/mora-kernel-shell-tests
 
       - name: Preflight
         shell: bash
