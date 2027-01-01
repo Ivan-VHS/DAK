@@ -59,14 +59,16 @@ int main(int argc, char *argv[])
         std::cerr << error.toStdString() << '\n';
         return 1;
     }
-    if (catalogue.games().size() != 6
+    if (catalogue.games().size() != 3
         || catalogue.find(QStringLiteral("potreby")) == nullptr
-        || catalogue.find(QStringLiteral("pendulum-latch-dx")) == nullptr
-        || catalogue.find(QStringLiteral("phase-shift-dx")) == nullptr
-        || catalogue.find(QStringLiteral("pulse-vault-dx")) == nullptr
-        || catalogue.find(QStringLiteral("ponble")) == nullptr
-        || catalogue.find(QStringLiteral("orbital-breach")) == nullptr) {
-        std::cerr << "Expected all six known game entries.\n";
+        || catalogue.find(QStringLiteral("aether-relay")) == nullptr
+        || catalogue.find(QStringLiteral("rift-warden")) == nullptr
+        || catalogue.find(QStringLiteral("pendulum-latch-dx")) != nullptr
+        || catalogue.find(QStringLiteral("phase-shift-dx")) != nullptr
+        || catalogue.find(QStringLiteral("pulse-vault-dx")) != nullptr
+        || catalogue.find(QStringLiteral("orbital-breach")) != nullptr
+        || catalogue.find(QStringLiteral("ponble")) != nullptr) {
+        std::cerr << "Expected Potreby plus exactly two fused built-in games.\\n";
         return 2;
     }
     for (const GameCatalogEntry &entry : catalogue.games()) {

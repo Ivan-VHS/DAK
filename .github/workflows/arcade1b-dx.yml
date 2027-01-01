@@ -5,7 +5,9 @@ on:
     paths:
       - "include/dak/arcade1b/**"
       - "src/arcade1b.c"
+      - "src/arcade1b_fusion.c"
       - "tests/test_arcade1b.c"
+      - "tests/test_arcade1b_fusion.c"
       - "projects/arcade1b-dx/**"
       - "CMakeLists.txt"
       - ".github/workflows/arcade1b-dx.yml"
@@ -14,7 +16,9 @@ on:
     paths:
       - "include/dak/arcade1b/**"
       - "src/arcade1b.c"
+      - "src/arcade1b_fusion.c"
       - "tests/test_arcade1b.c"
+      - "tests/test_arcade1b_fusion.c"
       - "projects/arcade1b-dx/**"
       - "CMakeLists.txt"
       - ".github/workflows/arcade1b-dx.yml"
@@ -43,10 +47,12 @@ jobs:
           if [[ "${RUNNER_OS}" == "Linux" ]]; then
             cmake -S projects/arcade1b-dx/native -B build \
               -DDAK_ARCADE1B_ENABLE_SANITIZERS=ON \
+              -DDAK_ARCADE1B_BUILD_APPS=OFF \
               -DCMAKE_BUILD_TYPE=Debug
           else
             cmake -S projects/arcade1b-dx/native -B build \
-              -DDAK_ARCADE1B_ENABLE_SANITIZERS=OFF
+              -DDAK_ARCADE1B_ENABLE_SANITIZERS=OFF \
+              -DDAK_ARCADE1B_BUILD_APPS=OFF
           fi
 
       - name: Build native tests

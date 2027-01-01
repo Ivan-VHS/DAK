@@ -1,19 +1,23 @@
-name: Arcade1B Quick Games
+name: Arcade Fusion · two native games
 
 on:
   push:
     branches: [main]
     paths:
       - "src/arcade1b.c"
+      - "src/arcade1b_fusion.c"
       - "include/dak/arcade1b/**"
       - "tests/test_arcade1b.c"
+      - "tests/test_arcade1b_fusion.c"
       - "projects/arcade1b-dx/**"
       - ".github/workflows/arcade1b-quickgames.yml"
   pull_request:
     paths:
       - "src/arcade1b.c"
+      - "src/arcade1b_fusion.c"
       - "include/dak/arcade1b/**"
       - "tests/test_arcade1b.c"
+      - "tests/test_arcade1b_fusion.c"
       - "projects/arcade1b-dx/**"
       - ".github/workflows/arcade1b-quickgames.yml"
   workflow_dispatch:
@@ -23,7 +27,7 @@ permissions:
 
 jobs:
   windows-x64:
-    name: Windows x64 · three standalone one-button games
+    name: Windows x64 · two fused native games
     runs-on: windows-2022
     timeout-minutes: 30
     steps:
@@ -42,7 +46,7 @@ jobs:
           arch: win64_msvc2022_64
           cache: true
 
-      - name: Configure Arcade1B-DX
+      - name: Configure Arcade Fusion
         run: >
           cmake -S projects/arcade1b-dx/native -B build/arcade1b
           -G "Visual Studio 17 2022" -A x64
@@ -50,27 +54,26 @@ jobs:
           -DBUILD_TESTING=ON
           -DCMAKE_CONFIGURATION_TYPES=Release
 
-      - name: Build C11 core and all three games
+      - name: Build C11 simulation and two native games
         run: cmake --build build/arcade1b --config Release --parallel
 
       - name: Run deterministic core and native smoke tests
         shell: pwsh
         run: |
           ctest --test-dir build/arcade1b -C Release --output-on-failure
-          if ($LASTEXITCODE -ne 0) { throw "Arcade1B-DX tests failed." }
+          if ($LASTEXITCODE -ne 0) { throw "Arcade Fusion tests failed." }
 
       - name: Assemble self-contained Windows bundles
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $deploy = (Get-Command windeployqt -ErrorAction Stop).Source
-          $dist = Join-Path $PWD "dist\arcade1b-quick-games"
+          $dist = Join-Path $PWD "dist\arcade-fusion"
           New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
           $apps = @(
-            @{ Name = "Pendulum-Latch-Windows-x64"; Exe = "pendulum_latch.exe"; Title = "Pendulum Latch" },
-            @{ Name = "Phase-Shift-Windows-x64"; Exe = "phase_shift.exe"; Title = "Phase Shift" },
-            @{ Name = "Pulse-Vault-Windows-x64"; Exe = "pulse_vault.exe"; Title = "Pulse Vault" }
+            @{ Name = "Aether-Relay-Windows-x64"; Exe = "aether_relay.exe"; Title = "Aether Relay" },
+            @{ Name = "Rift-Warden-Windows-x64"; Exe = "rift_warden.exe"; Title = "Rift Warden" }
           )
 
           foreach ($app in $apps) {
@@ -101,32 +104,22 @@ jobs:
             Write-Host ($app.Title + " SHA-256: " + $hash)
           }
 
-      - name: Upload Pendulum Latch build
+      - name: Upload Aether Relay
         uses: actions/upload-artifact@v7
         with:
-          name: Pendulum-Latch-Windows-x64
+          name: Aether-Relay-Windows-x64
           path: |
-            dist/arcade1b-quick-games/Pendulum-Latch-Windows-x64.zip
-            dist/arcade1b-quick-games/Pendulum-Latch-Windows-x64.zip.sha256
+            dist/arcade-fusion/Aether-Relay-Windows-x64.zip
+            dist/arcade-fusion/Aether-Relay-Windows-x64.zip.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload Phase Shift build
+      - name: Upload Rift Warden
         uses: actions/upload-artifact@v7
         with:
-          name: Phase-Shift-Windows-x64
+          name: Rift-Warden-Windows-x64
           path: |
-            dist/arcade1b-quick-games/Phase-Shift-Windows-x64.zip
-            dist/arcade1b-quick-games/Phase-Shift-Windows-x64.zip.sha256
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload Pulse Vault build
-        uses: actions/upload-artifact@v7
-        with:
-          name: Pulse-Vault-Windows-x64
-          path: |
-            dist/arcade1b-quick-games/Pulse-Vault-Windows-x64.zip
-            dist/arcade1b-quick-games/Pulse-Vault-Windows-x64.zip.sha256
+            dist/arcade-fusion/Rift-Warden-Windows-x64.zip
+            dist/arcade-fusion/Rift-Warden-Windows-x64.zip.sha256
           if-no-files-found: error
           retention-days: 30
