@@ -351,5 +351,15 @@
     "state": "BLOCKED",
     "explanation": "The inspected 131 MB cross-repository Library import ZIP contains 13,324 entries and zero TTF/OTF/WOFF/WOFF2 font files. The available catalogs and checksums do not replace the missing binary assets.",
     "next_required_input": "Restore the original font release archives or upload the source font binaries and matching license files before marking the 15-language package as embedded."
+  },
+  "validation": {
+    "workflow": ".github/workflows/typography-validation.yml",
+    "workflow_state": "active",
+    "commands": [
+      "python scripts/validate_typography.py",
+      "python -m unittest discover -s tests -p test_typography_registry.py -v"
+    ],
+    "strict_release_gate": "python scripts/validate_typography.py --strict-assets",
+    "strict_release_gate_state": "expected_to_fail_until_verified_font_binaries_are_restored"
   }
 }
