@@ -58,3 +58,38 @@ AMP не подходит как обязательный слой для ОС, 
 5. Ежемесячно оценивать успешные build/test, вклад сообщества и затраты поддержки.
 
 **Основное целевое действие:** A systems developer follows the documented foundation build, verifies a specific subsystem contract and reports a reproducible result.
+
+
+## 2027 market positioning, enterprise offer and competitive plan
+
+### Market position
+The public operating-system product name is **Duck**; DAK remains the repository slug. Position Duck as an **experimental x86_64 operating-system foundation with explicit native contracts and the Mora desktop experience**. The near-term audience is OS developers, systems engineers, hardware enthusiasts and technical contributors—not general-purpose enterprise desktop buyers.
+
+The core story is integration with hard boundaries: boot and kernel, DABI64 contracts, system services, host-native Mora and application surfaces are parts of one traceable platform, but they do not share privilege or maturity by assumption. Make the experimental kernel status prominent.
+
+### Competitive frame
+The reference set includes established Linux distributions and immutable/atomic desktop approaches such as Fedora Atomic Desktops and NixOS, plus research operating systems such as Haiku and SerenityOS. Duck should not claim broad device support, application compatibility, security equivalence or daily-driver reliability. Its wedge is the explicitly versioned architecture, ABI/contracts and unified product roadmap from native kernel to Mora. References: [Fedora Atomic Desktops](https://fedoraproject.org/atomic-desktops/), [NixOS](https://nixos.org/), [Haiku](https://www.haiku-os.org/), [SerenityOS](https://serenityos.org/).
+
+### Enterprise and commercial packaging
+- **Developer Preview:** source, host-side contract builds, architecture maps, reproducible test instructions and boot evidence.
+- **Platform Partner Preview (future):** pinned platform snapshots, hardware qualification sessions, integration workshops and engineering support.
+- **Enterprise/Device OEM (gated):** long-term-support branches, signed boot/update chain, qualified hardware matrix, security response, SBOM/provenance, recovery process and contractual support.
+
+No enterprise OS distribution, certified hardware platform or production security commitment should be marketed until the boot path, kernel services, update trust chain and supported hardware are qualified on real target devices.
+
+### SaaS fit and revenue model
+Duck is **not a SaaS product**. Keep the operating system local and independently bootable. Plausible commercial models are engineering support, OEM/platform integration, qualified device bundles and long-term-support agreements after maturity gates. A hosted developer portal may distribute builds, signatures, test evidence and issue status, but it must not become a required runtime dependency.
+
+### SEO and conversion architecture
+Build the primary page around experimental x86_64 operating system development, then supporting pages for native kernel architecture, Limine boot handoff, DABI64 ABI contracts, memory-management foundation, Mora desktop shell and current hardware-support matrix. Target phrases: experimental x86_64 OS, open-source operating system kernel, native OS ABI, x86_64 kernel development, custom desktop shell. Publish exact build commands, tested commit IDs, target hardware, serial/framebuffer evidence and known blockers. Conversion action: clone/build → run a named contract test → reproduce a boot/host test → submit evidence or contribute.
+
+### Market activity: first 90 days
+1. **Days 1–30:** publish a clear system-status matrix and a short real boot/host-test video with commit, target and test conditions visible.
+2. **Days 31–60:** publish one deep technical article each for DABI64, boot handoff and Mora's host/kernel boundary; invite OSDev and low-level systems feedback.
+3. **Days 61–90:** run a public developer-preview milestone, publish a hardware compatibility log and recruit a small group of repeat testers. Keep preview builds explicitly non-production.
+
+### Growth scorecard
+Track reproducible builds, successful host-contract checks, successful boots by hardware target, repeat testers, qualified external contributions, issue reproduction time, blocker closure time and documented hardware coverage. Stars and page views are not evidence of a working OS installation base.
+
+### Proof gates
+Separate host tests, emulator boots, real-hardware boots, kernel service integration and user-space desktop execution. Every platform claim must name the tested commit, machine/firmware, boot method, test result and known limitations.
