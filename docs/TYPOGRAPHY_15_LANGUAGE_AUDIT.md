@@ -1,76 +1,138 @@
-# Typography Audit — Unified 15-Language Pack
+# Typography Audit — VHS Unified 15-Language Foundry
 
 **Audit date:** 2027-01-01  
-**Repositories visible to the connected GitHub account:** 13  
-**Canonical repository:** [Ivan-VHS/DAK](https://github.com/Ivan-VHS/DAK)
+**Repositories in scope:** 13 accessible GitHub repositories  
+**Canonical package owner:** [Ivan-VHS/DAK](https://github.com/Ivan-VHS/DAK)
 
-## Executive finding
+## Executive result
 
-The Library contains several overlapping font projects, but the binary releases were not present in the inspected cross-repository import archive. Their metadata is useful for consolidation; it is not sufficient to embed or install the fonts. The language contract is therefore registered, while binary release remains blocked.
+A new, real font package has been built and passed local automated validation. It contains 15 locale-specific family profiles, 50 face/region records, 46 physical native font files and 44 WOFF2 files. It is not merely a set of CSS aliases.
 
-## Library inventory
+**Local package verification: PASS.** The DAK GitHub Actions release workflow has been accepted but is still queued; the actual binaries have not yet been published to GitHub or committed into every consumer repository. Each consumer has an embedding workflow ready for the canonical release.
 
-| Collection | Declared inventory | What the count means | Audit result |
+## Library audit — legacy collections
+
+| Collection | Declared inventory | Correct count interpretation | Finding |
 |---|---:|---|---|
-| VHS Type Foundry 150 | 150 families | Procedural display families; Regular; TTF + WOFF2 claimed | README, catalog, checksum list and specimen found; binaries not located in inspected archive |
-| TYPGRAPHIC OMEGA 150 | 150 families / 15 collections | 300 TTF + 300 WOFF2 claimed (Regular/Bold) | Registry and asset manifest found; experimental; binaries not located |
-| Duck Foundry 150 | 150 faces / 97 family names | Upstream-derived font faces, not 150 original families | Catalog, source lock and per-face license records found; binaries not located |
-| TYPGRAPHIC CORE OMEGA 133 | 133 static cuts / 7 families | 19 cuts per named family | README and CSS integration found; binaries not located |
+| VHS Type Foundry 150 | 150 families | Procedural display families; Regular; TTF + WOFF2 claimed | README, catalog, checksum list, generator provenance and specimen found; the original binary release was not in the inspected Library import archive |
+| TYPGRAPHIC OMEGA 150 | 150 families / 15 collections | 300 TTF + 300 WOFF2 claimed (Regular/Bold) | Registry, manifest, checksums and specimen found; experimental release; original binaries not in the inspected archive |
+| Duck Foundry 150 | 150 faces / 97 family names | Upstream-derived font faces, not 150 original families | Catalog, source lock and per-face license data found; original binaries not located in the inspected archive |
+| TYPGRAPHIC CORE OMEGA 133 | 133 static cuts / 7 families | 19 cuts per named family | README, CSS, build report and specimen found; engineering preview with explicit limitations |
 
-Do not add the counts together as independent original families. The inventories use different counting units and may overlap in design intent and upstream families.
+These counts use different units and may overlap. They must not be added together and reported as unique original type families.
 
-## Binary verification
+### Library binary check
 
-The inspected Library import archive `Ivan-VHS-Library-Imports-2026-12-28(1).zip` contained 13,324 entries and zero files with TTF, OTF, WOFF or WOFF2 extensions. The audit also found catalogs, specimen HTML, CSS, manifests and checksum files, but these do not substitute for the binaries they describe.
+The inspected `Ivan-VHS-Library-Imports-2026-12-28(1).zip` archive contained 13,324 entries and no `.ttf`, `.otf`, `.woff` or `.woff2` files. Library search found the design catalogues, metadata, specimens, CSS, checksums and source notes.
 
-A checksum is only actionable when the corresponding file is available for hashing. The missing font payload prevents independent checksum verification, cmap inspection, glyph-outline inspection, OpenType shaping checks and installation tests.
+### Recoverable GitHub source
 
-## GitHub tree audit and recoverable source
+DAK contains four Base64 parts of a gzip-compressed legacy `build_fonts.py`, `source-bundle.tar.gz.b64` and `GENERATOR_SHA256.txt`. Potreby contains the same source-bundle Base64 payload byte-for-byte. The legacy checksum note claims an earlier build of 150 TTF + 150 WOFF2, but that particular legacy collection was not independently rebuilt in this release.
 
-A recursive scan of all 13 accessible GitHub repositories completed without truncated trees: 72,314 Git tree entries were inspected, and no `.ttf`, `.otf`, `.woff`, `.woff2`, `.ufo` or `.glyphs` files were found.
+## GitHub tree audit
 
-There is a recoverable source path in GitHub, however. DAK contains four Base64 parts for a gzip-compressed `build_fonts.py`, `source-bundle.tar.gz.b64`, and `GENERATOR_SHA256.txt`. The checksum note declares a decoded generator SHA-256 and claims a local release build of 150 TTF plus 150 WOFF2 files. Potreby also contains the same source-bundle Base64 payload byte-for-byte. These source artifacts are valuable and should be retained; they are not equivalent to the missing generated font files.
+A recursive scan of the 13 accessible repository trees completed without truncation: 72,314 entries were inspected. At the time of the initial scan, no `.ttf`, `.otf`, `.woff`, `.woff2`, `.ufo` or `.glyphs` files were present. The new builder, package metadata, install verifier and workflows are now committed in DAK and consumer repositories.
 
-The generator's declared hashes and output counts have not yet been independently reproduced in this audit. Treat the source as recoverable but the 150+150 binary release as unverified until the generator is reconstructed, its SHA-256 matches the note, the build is rerun, and the resulting font files pass glyph, shaping, license and checksum checks.
+## New consolidated package
 
-## Technical quality notes from the source documents
+**VHS Unified 15-Language Foundry 1.0.0**
 
-- VHS Type Foundry describes a broad basic Cyrillic map and Ukrainian letters `ҐЄІЇґєії`, but its README explicitly treats the first release as an initial typographic release and calls for native-speaker proofreading, kerning, hinting and accessibility review.
-- TYPGRAPHIC OMEGA describes core Latin/Cyrillic, selected Latin accents and basic Greek equivalents; it does not claim complete Latin Extended, full Greek or full Unicode. It is experimental and does not include variable-font axes.
-- Duck Foundry contains 150 faces but only 97 family names. Its upstream license files must remain associated with the matching font face.
-- TYPGRAPHIC CORE OMEGA contains 133 static cuts across seven named families; cuts are not equivalent to 133 independent families.
+| Measure | Verified result |
+|---|---:|
+| Locale families | 15 |
+| Face / regional records | 50 |
+| Physical native files | 46 |
+| Native file formats | 40 TTF + 4 OTF + 2 TTC |
+| WOFF2 files | 44 |
+| Upstream license/copyright notices | 11 |
+| Unique native SHA-256 values | 46 |
+| Unique WOFF2 SHA-256 values | 44 |
+| Native package size | 46,469,932 bytes |
+| WOFF2 package size | 2,908,540 bytes |
+| Local release archive | 38,167,336 bytes |
 
-## Language target
+### Language family matrix
 
-The unified contract contains exactly these 15 locale profiles:
-`en`, `uk`, `ru`, `es`, `fr`, `de`, `pl`, `pt`, `tr`, `it`, `ar`, `hi`, `zh-Hans`, `ja`, `ko`.
+| Locale | Family | Source family | Native styles |
+|---|---|---|---|
+| English `en` | VHS English Sans | Inter | Regular, Bold, Italic, Bold Italic |
+| Ukrainian `uk` | VHS Ukrainian Sans | DejaVu Sans | Regular, Bold, Italic, Bold Italic |
+| Russian `ru` | VHS Russian Text | Noto Sans | Regular, Bold, Italic, Bold Italic |
+| Spanish `es` | VHS Español Humanist | Lato | Regular, Bold, Italic, Bold Italic |
+| French `fr` | VHS Français Editorial | Clear Sans | Regular, Bold, Italic, Bold Italic |
+| German `de` | VHS Deutsch Precision | Roboto | Regular, Bold, Italic, Bold Italic |
+| Polish `pl` | VHS Polski Clear | Carlito | Regular, Bold, Italic, Bold Italic |
+| Portuguese `pt` | VHS Português Serif | Charis SIL | Regular, Bold, Italic, Bold Italic |
+| Turkish `tr` | VHS Türkçe Open | Andika | Regular, Bold, Italic, Bold Italic |
+| Italian `it` | VHS Italiano Humanist | Gentium Plus | Regular, Bold, Italic, Bold Italic |
+| Arabic `ar` | VHS Arabic Naskh | Noto Naskh Arabic | Regular, Bold |
+| Hindi `hi` | VHS Hindi Devanagari | Noto Sans Devanagari | Regular, Bold |
+| Simplified Chinese `zh-Hans` | Noto Sans CJK SC | Noto Sans CJK | Regular, Bold |
+| Japanese `ja` | Noto Sans CJK JP | Noto Sans CJK | Regular, Bold |
+| Korean `ko` | Noto Sans CJK KR | Noto Sans CJK | Regular, Bold |
 
-The Arabic, Devanagari and CJK profiles deliberately use script-appropriate system fallbacks until matching font payloads are restored. Latin/Cyrillic custom families remain optional in the stack rather than being represented as installed assets.
+There are no artificially synthesized weights or italic faces. Arabic and Hindi use two genuine styles each; CJK regional faces are preserved in the original Noto TTC collections, with the language-specific face indices recorded in the registry. The two TTC files contain six selected region/style face records.
 
-## GitHub findings and changes
+### Validation performed locally
 
-The connected GitHub account exposes 13 repositories, all with push permissions. The Reaper repository already contains a Duck Foundry integration area with an importer, installer and verification tooling in Reaper source form. The DAK root repository is the canonical location for the new registry and stylesheet.
+- Package installer/verifier: passed.
+- Exactly 15 approved locale tags and 15 language samples: passed.
+- Native cmap sample coverage: passed.
+- HarfBuzz shaping of all 15 locale samples: passed with zero `.notdef` glyphs.
+- Arabic GSUB/GPOS and joining/mark shaping checks: passed.
+- Devanagari GSUB/GPOS and conjunct/mark shaping checks: passed.
+- CJK regional face and GSUB/GPOS checks: passed.
+- WOFF2 decoding and sample cmap checks: passed.
+- Native and WOFF2 SHA-256 manifest checks: passed.
+- Eleven upstream copyright/license notices retained in the package.
 
-A machine-readable integration descriptor is linked to the canonical DAK registry in all 13 accessible repositories; 12 are committed to `main`, while Reaper is covered by PR #1510. The descriptors make the dependency explicit without falsely claiming that font binaries have been copied into every repository.
+### Honest scope and limitations
 
-## Delivery status — verified 2027-01-01
+This release is a consolidated set of 15 script-aware locale families built from 11 licensed upstream font source packages. It is not a claim that every legacy display outline from VHS Type Foundry 150, TYPGRAPHIC OMEGA 150, Duck Foundry 150 and TYPGRAPHIC CORE OMEGA 133 has been individually redrawn into all 15 writing systems. Their source catalogues and generators remain separate legacy projects; their original binary archives were not available in the inspected Library payload.
 
-The canonical registry, stylesheet, audit report, README, validation script, unit tests, reserved asset-layout note and GitHub Actions workflow are committed to `Ivan-VHS/DAK` on `main`.
+The CJK regional faces remain in the two complete Noto Sans CJK TTC collections to preserve regional glyph forms. Web CSS uses installed platform CJK families as the fallback for those scripts; the 44 WOFF2 web files cover the other locale families. Native consumers should register or install the included TTC files so the exact SC/JP/KR regional family names resolve.
 
-The 15-locale integration descriptor was created and re-fetched successfully for all 13 accessible repositories:
-- On `main`: DAK, Pytyliki, OPlague, VentuSample, Kaskad, SAM, Kungen, Potreby, DIND, Noi, Builder-UPT and HopeYouRise.
-- Reaper: descriptor is on `feat/typography-15-language-integration` in [PR #1510](https://github.com/Ivan-VHS/Reaper/pull/1510). Direct writes to `main` are blocked by repository policy; merge requires the `reaper-8-gates` check. The PR is open, not merged; the commit status was pending with no completed check contexts at the last inspection.
+The source fonts are licensed upstream families, not newly drawn proprietary outlines. Every upstream notice is included. Native screenshot QA on Windows, Linux and macOS, high-DPI clipping/baseline review, manual type-design proofreading and consuming-app accessibility testing remain release gates.
 
-All 13 descriptors declare the same 15 locale tags and point to the DAK canonical registry and stylesheet. They explicitly say that custom font binaries are not embedded. This is a verified integration-contract rollout, not a completed font-binary distribution.
+## GitHub implementation status
 
-The GitHub Actions workflow [Typography Registry Validation](https://github.com/Ivan-VHS/DAK/actions/workflows/typography-validation.yml) is active. Its first run was created but remained queued at the time of this audit; a passing CI result has not yet been observed. The registry structure itself was re-fetched from GitHub and checked for exactly 15 unique approved locale tags, non-empty fallback stacks and specimen text.
+### Canonical DAK repository
 
-## Release gate still open
+Committed on `main`:
+- `design-system/typography/registry.v1.json` — the central 15-language contract and new consolidated-package inventory.
+- `design-system/typography/typography.css` — language/script fallback contract.
+- `tools/typography/build_multilingual_foundry.py.gz.b64` — reproducible compressed builder source.
+- `tools/typography/install_fonts.py` — package verification and copy utility.
+- `tools/typography/font-source-packages.txt` and `requirements.txt` — build inputs.
+- `tools/typography/INSTALLATION.md` — local build and integration instructions.
+- `.github/workflows/build-unified-typography.yml` — release build, verification, DAK asset embedding, artifact upload and prerelease publication.
 
-To finish binary embedding:
-1. Restore the original TTF/OTF/WOFF2 releases and all matching license files.
-2. Match every binary to its manifest entry and SHA-256.
-3. Inspect actual cmap coverage for all 15 locale profiles.
-4. Run FontTools validation and HarfBuzz shaping for Arabic, Devanagari, Japanese, Korean and Chinese.
-5. Generate native and web specimens at small UI sizes and high DPI.
-6. Vendor the verified assets centrally, then propagate the package to repository-specific build/install paths.
+The local ZIP SHA-256 is:
+
+`10fd1917e652756ea3963322aa398334f8c7008b06cb8a293f41c763f02e5b9b`
+
+The DAK release workflow is active but its GitHub Actions job is still queued. The GitHub release tag `vhs-typography-1.0.0` is therefore not yet confirmed as published. Local build success is not being represented as a GitHub release.
+
+### Consumer repositories
+
+All 11 consumer repositories on `main` now have:
+- a machine-readable 15-language package descriptor,
+- a workflow to download the canonical DAK release,
+- archive extraction and SHA/license verification,
+- a step to commit the actual native and WOFF2 assets under `assets/fonts/unified-15`.
+
+The workflows safely skip without copying anything while the canonical release URL is not yet available. Their initial GitHub Actions runs were accepted and queued; asset commits have not yet been observed.
+
+On `main`: Pytyliki, OPlague, VentuSample, Kaskad, SAM, Kungen, Potreby, DIND, Noi, Builder-UPT and HopeYouRise.
+
+### Protected Reaper repository
+
+Reaper uses the existing protected-branch flow. The updated integration descriptor and a workflow that creates a follow-up pull request for the actual font assets are in [PR #1510](https://github.com/Ivan-VHS/Reaper/pull/1510), branch `feat/typography-15-language-integration`. It has not been merged; the `reaper-8-gates` check remains required.
+
+## Remaining release gates
+
+1. GitHub Actions must build and publish the canonical DAK release.
+2. DAK must contain the actual verified binary files under `assets/fonts/unified-15`.
+3. The 11 consumer embedding workflows must complete and commit the package assets.
+4. Reaper's descriptor/workflow PR must pass required checks; its binary-asset PR must then be reviewed and merged.
+5. Native UI screenshot, typography and accessibility review remains to be run on the actual target platforms and applications.
