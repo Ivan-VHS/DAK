@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak-os.dev/schemas/game-session-lease.v1.schema.json",
+  "title": "DAK Game Session Lease v1",
+  "description": "A generation-bound, capability-limited lease supplied by the trusted DAK game-session host to an unprivileged game process.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "abiMajor", "abiMinor", "sessionId", "sessionGeneration", "authorityEpoch", "state", "capabilities", "tickRateHz", "limits", "surface", "replayWatermark"],
+  "properties": {
+    "schema": {"const": "dak.game-session-lease.v1"},
+    "abiMajor": {"const": 1},
+    "abiMinor": {"const": 0},
+    "sessionId": {"type": "integer", "minimum": 1},
+    "sessionGeneration": {"type": "integer", "minimum": 1},
+    "authorityEpoch": {"type": "integer", "minimum": 1},
+    "state": {"enum": ["active", "background", "suspended", "stopping", "revoked"]},
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 5,
+      "items": {"enum": ["clock.read", "input.read", "surface.present", "user-data.read", "user-data.write"]}
+    },
+    "tickRateHz": {"const": 60},
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxInputEventsPerTick", "maxRenderCommands", "maxFrameTimeUs", "maxMemoryBytes", "maxCpuTimeUsPerTick", "maxSurfaceBytes", "maxWorkers"],
+      "properties": {
+        "maxInputEventsPerTick": {"type": "integer", "minimum": 1, "maximum": 128},
+        "maxRenderCommands": {"type": "integer", "minimum": 1, "maximum": 65536},
+        "maxFrameTimeUs": {"type": "integer", "minimum": 1, "maximum": 33333},
+        "maxMemoryBytes": {"type": "integer", "minimum": 1, "maximum": 1073741824},
+        "maxCpuTimeUsPerTick": {"type": "integer", "minimum": 1, "maximum": 16666},
+        "maxSurfaceBytes": {"type": "integer", "minimum": 1, "maximum": 134217728},
+        "maxWorkers": {"type": "integer", "minimum": 1, "maximum": 16}
+      }
+    },
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surfaceId", "surfaceGeneration", "width", "height", "pitchBytes", "bufferBytes", "pixelFormat"],
+      "properties": {
+        "surfaceId": {"type": "integer", "minimum": 1},
+        "surfaceGeneration": {"type": "integer", "minimum": 1},
+        "width": {"type": "integer", "minimum": 1, "maximum": 8192},
+        "height": {"type": "integer", "minimum": 1, "maximum": 8192},
+        "pitchBytes": {"type": "integer", "minimum": 4},
+        "bufferBytes": {"type": "integer", "minimum": 1, "maximum": 134217728},
+        "pixelFormat": {"const": "argb8888"}
+      }
+    },
+    "replayWatermark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputSequence", "tickId"],
+      "properties": {
+        "inputSequence": {"type": "integer", "minimum": 0},
+        "tickId": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"state": {"const": "active"}}},
+      "then": {"properties": {"capabilities": {"allOf": [
+        {"contains": {"const": "clock.read"}},
+        {"contains": {"const": "input.read"}},
+        {"contains": {"const": "surface.present"}}
+      ]}}
+    }
+  ]
+}
