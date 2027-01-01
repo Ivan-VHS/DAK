@@ -1,8 +1,8 @@
-# Duck Platform Layer Qualification v1
+# DAK Platform Layer Qualification v1
 
 ## Purpose
 
-This change adds an auditable map for the 19 core/system rows and 25 graphics/desktop rows requested for Duck. The map preserves the requested primary/supporting language choices as a **target architecture**, while separately recording what source, contracts and tests are actually present in `Ivan-VHS/DAK`.
+This change adds an auditable map for the 19 core/system rows and 25 graphics/desktop rows requested for DAK. The map preserves the requested primary/supporting language choices as a **target architecture**, while separately recording what source, contracts and tests are actually present in `Ivan-VHS/DAK`.
 
 The map does not claim universal CPU, GPU, USB, NVMe, display or touchscreen compatibility. A language name, source file, UI surface, mock backend or catalogue record is not hardware support.
 
