@@ -213,10 +213,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
-          app="$GITHUB_WORKSPACE/Dak/DAK/system/onecore.rpr"
-          tests="$GITHUB_WORKSPACE/Dak/DAK/system/onecore_tests.rpr"
-          integration="$GITHUB_WORKSPACE/Dak/tests/reaper/onecore_integration_tests.rpr"
+          export PYTHONPATH="$GITHUB_WORKSPACE/DAK/projects/reaper"
+          app="$GITHUB_WORKSPACE/DAK/DAK/system/onecore.rpr"
+          tests="$GITHUB_WORKSPACE/DAK/DAK/system/onecore_tests.rpr"
+          integration="$GITHUB_WORKSPACE/DAK/tests/reaper/onecore_integration_tests.rpr"
           python -m reaper --check "$app"
           python -m reaper --check "$tests"
           python -m reaper --check "$integration"
