@@ -148,7 +148,8 @@ def _inotify_open() -> int:
 
 
 def _copy_stable_input(directory: Path, filename: str, suffixes: tuple[str, ...],
-                       max_bytes: int, staging: Path) -> str | None:
+                       max_bytes: int, staging: Path,
+                       expected_identity: tuple[int, int] | None = None) -> str | None:
     if not filename or filename in (".", "..") or "/" in filename or "\\" in filename:
         return None
     suffix = Path(filename).suffix
@@ -165,6 +166,8 @@ def _copy_stable_input(directory: Path, filename: str, suffixes: tuple[str, ...]
     try:
         before = os.fstat(source_fd)
         if not stat.S_ISREG(before.st_mode) or before.st_uid != os.geteuid():
+            return None
+        if expected_identity is not None and (before.st_dev, before.st_ino) != expected_identity:
             return None
         if before.st_size < 0 or before.st_size > max_bytes:
             return None
@@ -206,11 +209,7 @@ def _copy_stable_input(directory: Path, filename: str, suffixes: tuple[str, ...]
         os.close(source_fd)
 
 
-def _run_sandbox(staging: Path, command: list[str], limits: dict[str, int]) -> int:
-    command_argv = [
-        item.replace("{file}", "/workspace/input" + Path(item.replace("{file}", "input")).suffix)
-        for item in command
-    ]
+def _run_sandbox(staging: Path, command_argv: list[str], limits: dict[str, int]) -> int:
     invocation = [
         sys.executable, str(_SANDBOX),
         "--workspace", str(staging),
@@ -241,12 +240,14 @@ def _run_sandbox(staging: Path, command: list[str], limits: dict[str, int]) -> i
 
 
 def process_file(directory: Path, filename: str, suffixes: tuple[str, ...],
-                 command: list[str], limits: dict[str, int]) -> int | None:
+                 command: list[str], limits: dict[str, int],
+                 expected_identity: tuple[int, int] | None = None) -> int | None:
     with tempfile.TemporaryDirectory(prefix="dak-inotify-job-") as temporary:
         staging = Path(temporary)
         os.chmod(staging, 0o700)
         staged_name = _copy_stable_input(
-            directory, filename, suffixes, limits["max_file_bytes"], staging
+            directory, filename, suffixes, limits["max_file_bytes"], staging,
+            expected_identity
         )
         if staged_name is None:
             return None
@@ -266,7 +267,7 @@ def watch(config: dict[str, Any], once: bool = False) -> int:
         libc.inotify_add_watch.restype = ctypes.c_int
         watch_descriptor = libc.inotify_add_watch(
             fd, os.fsencode(directory), IN_CLOSE_WRITE | IN_MOVED_TO |
-            IN_Q_OVERFLOW | IN_DELETE_SELF | IN_MOVE_SELF
+            IN_DELETE_SELF | IN_MOVE_SELF
         )
         if watch_descriptor < 0:
             error = ctypes.get_errno()
@@ -327,7 +328,10 @@ def watch(config: dict[str, Any], once: bool = False) -> int:
                     continue
                 run_times.append(now)
 
-                result = process_file(directory, name, suffixes, command, limits)
+                result = process_file(
+                    directory, name, suffixes, command, limits,
+                    (file_stat.st_dev, file_stat.st_ino)
+                )
                 if result is not None:
                     print(f"[inotify-exec] sandbox_exit={result}", file=sys.stderr)
                     if once:
