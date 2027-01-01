@@ -6,7 +6,7 @@
 #include "native_hardware_panels.hpp"
 #include "system_center.hpp"
 #include "file_workbench.hpp"
-#include "virtualization_lab.hpp"
+#include "desktop_preferences.h"
 
 #include <QCheckBox>
 #include <QComboBox>

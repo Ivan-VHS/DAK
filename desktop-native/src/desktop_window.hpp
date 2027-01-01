@@ -48,15 +48,8 @@ private:
     void buildUi();
     void openInnovationHub();
     void rebuildGrid();
-    void rebuildPinnedApps();
-    void updateGridColumns();
-    void refreshHostContext();
-    void showLauncher(const QString &initialQuery = QString());
-    void showQuickSettings();
-    void showNotifications();
-    void showSystemCenter();
-    void setWorkspace(const QString &workspaceId);
-    void updateGreeting();
+    void showCommandPalette();
+    void refreshContinuumContext();
     void openApplication(const QString &id);
     void launchProcess(const ApplicationInfo &application);
     void showProcessOutput(const ApplicationInfo &application, class QProcess *process);
@@ -79,6 +72,7 @@ private:
     MoraInnovationHub *innovationHub_ = nullptr; // Owned by this QMainWindow.
     uint32_t gridColumns_ = 4u;
     QString layoutLabel_ = QStringLiteral("DESKTOP");
+    QString accentColor_ = QStringLiteral("#ffd400");
     QLineEdit *search_ = nullptr;
     QComboBox *category_ = nullptr;
     QGridLayout *grid_ = nullptr;

@@ -26,12 +26,13 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
+#include <QDialogButtonBox>
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QResizeEvent>
-#include <QScreen>
+#include <QSettings>
 #include <QScrollArea>
 #include <QSettings>
 #include <QShortcut>
@@ -46,263 +47,46 @@
 #include <utility>
 
 namespace {
-#ifndef DUCKOS_SOURCE_ROOT
-#define DUCKOS_SOURCE_ROOT "."
-#endif
-
-struct MoraPalette {
-    QString canvas;
-    QString page;
-    QString surface;
-    QString elevated;
-    QString text;
-    QString secondary;
-    QString muted;
-    QString border;
-    QString accent;
-    QString accentStrong;
-};
-
-MoraPalette loadMoraPalette()
+QString configuredAccent()
 {
-    MoraPalette palette{
-        QStringLiteral("#090A0D"), QStringLiteral("#111317"), QStringLiteral("#191C21"),
-        QStringLiteral("#242830"), QStringLiteral("#F6F2E8"), QStringLiteral("#D4D0C5"),
-        QStringLiteral("#AAA79F"), QStringLiteral("#4A4D52"), QStringLiteral("#E3B72F"),
-        QStringLiteral("#FFE36C")
+    QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+    const QString stored = settings.value(QStringLiteral("appearance/accent"), QStringLiteral("#ffd400")).toString();
+    static const QStringList allowed{
+        QStringLiteral("#ffd400"),
+        QStringLiteral("#e7bd26"),
+        QStringLiteral("#f3f3f3")
     };
-
-    const QString tokenPath = QDir(QString::fromUtf8(DUCKOS_SOURCE_ROOT))
-        .filePath(QStringLiteral("design-system/mora-visual-tokens.v1.json"));
-    QFile tokenFile(tokenPath);
-    if (!tokenFile.open(QIODevice::ReadOnly)) return palette;
-
-    const QJsonDocument document = QJsonDocument::fromJson(tokenFile.readAll());
-    if (!document.isObject()) return palette;
-    const QJsonObject palettes = document.object().value(QStringLiteral("palettes")).toObject();
-    const QJsonObject dark = palettes.value(QStringLiteral("dark")).toObject();
-    if (dark.isEmpty()) return palette;
-
-    const auto token = [&dark](const QString &name, const QString &fallback) {
-        const QString value = dark.value(name).toString();
-        return value.startsWith(QLatin1Char('#')) && value.size() == 7 ? value : fallback;
-    };
-    palette.canvas = token(QStringLiteral("canvas"), palette.canvas);
-    palette.page = token(QStringLiteral("page"), palette.page);
-    palette.surface = token(QStringLiteral("surface"), palette.surface);
-    palette.elevated = token(QStringLiteral("elevated"), palette.elevated);
-    palette.text = token(QStringLiteral("text"), palette.text);
-    palette.secondary = token(QStringLiteral("secondary"), palette.secondary);
-    palette.muted = token(QStringLiteral("muted"), palette.muted);
-    palette.border = token(QStringLiteral("border"), palette.border);
-    palette.accent = token(QStringLiteral("accent"), palette.accent);
-    palette.accentStrong = token(QStringLiteral("accentStrong"), palette.accentStrong);
-    return palette;
+    for (const QString &candidate : allowed) {
+        if (stored.compare(candidate, Qt::CaseInsensitive) == 0) return candidate;
+    }
+    return QStringLiteral("#ffd400");
 }
 
-const MoraPalette &moraPalette()
-{
-    static const MoraPalette palette = loadMoraPalette();
-    return palette;
-}
-
-QString desktopStyleSheet()
+QString cardStyle(const QString &accent)
 {
     const MoraPalette &p = moraPalette();
     return QStringLiteral(
-        "QMainWindow, QWidget { color:%1; font-family:'Segoe UI'; font-size:9pt; }"
-        "QWidget#moraDesktopRoot { background:%2; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:%3; color:%1; border:1px solid %4; border-radius:10px; padding:9px 11px; selection-background-color:%5; }"
-        "QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus { border:1px solid %5; }"
-        "QPushButton { background:%6; color:%1; border:1px solid %4; border-radius:10px; padding:9px 13px; }"
-        "QPushButton:hover { border-color:%5; background:%7; }"
-        "QPushButton:pressed { background:%5; color:%2; }"
-        "QScrollArea { border:0; background:transparent; }"
-        "QScrollArea QWidget#qt_scrollarea_viewport { background:%2; }"
-        "QScrollBar:vertical { width:8px; margin:2px; background:transparent; }"
-        "QScrollBar::handle:vertical { min-height:30px; border-radius:4px; background:%4; }"
-        "QScrollBar::handle:vertical:hover { background:%5; }"
-        "QFrame#moraHeroPanel { border:1px solid %4; border-radius:20px; background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 %7,stop:.58 %3,stop:1 %2); }"
-        "QLabel#heroEyebrow { color:%8; font-size:8px; font-weight:800; letter-spacing:2px; }"
-        "QLabel#heroTitle { color:%1; font-size:25px; font-weight:800; }"
-        "QLabel#heroText { color:%8; font-size:9px; }"
-        "QLabel#heroSeal { color:%5; background:rgba(227,183,47,24); border:1px solid %4; border-radius:15px; font-size:14px; font-weight:800; padding:16px; }"
-        "QLabel#appCount { color:%8; font-size:8px; }"
-        "QFrame#appCard { background:%3; border:1px solid %4; border-radius:15px; }"
-        "QFrame#appCard:hover { border:1px solid %5; background:%7; }"
-        "QLabel#appName { color:%1; font-size:14px; font-weight:750; }"
-        "QLabel#appState { color:%5; font-size:8px; font-weight:700; }"
-        "QPushButton#launchButton { background:%5; color:%2; border:1px solid %9; border-radius:9px; padding:9px 14px; font-weight:800; }"
-        "QPushButton#launchButton:hover { background:%10; border-color:%10; }"
-    ).arg(p.text).arg(p.canvas).arg(p.surface).arg(p.border).arg(p.accent)
-     .arg(p.elevated).arg(p.page).arg(p.secondary).arg(p.accentStrong).arg(p.accentStrong);
-}
-
-QString cardStyle()
-{
-    const MoraPalette &p = moraPalette();
-    return QStringLiteral(
-        "QFrame#appCard { background:#102B3D; border:1px solid #3F6172; border-radius:4px; }"
-        "QFrame#appCard:hover { border:1px solid #7EB9D1; background:#17384B; }"
-        "QLabel#appName { color:#EDF4F7; font-size:15px; font-weight:700; }"
-        "QLabel#appState { color:#C6D5DE; font-size:11px; }"
-        "QPushButton#launchButton { background:#7EB9D1; color:#080808; border:0; border-radius:3px; padding:8px 14px; font-weight:700; }");
+        "QFrame#appCard { background:#111111; border:1px solid #383838; border-radius:12px; }"
+        "QFrame#appCard:hover { border:1px solid %1; background:#181818; }"
+        "QLabel#appName { color:#f3f3f3; font-size:15px; font-weight:700; }"
+        "QLabel#appState { color:#b7b7b7; font-size:11px; }"
+        "QPushButton#launchButton { background:%1; color:#080808; border:0; border-radius:8px; padding:8px 14px; font-weight:700; }")
+        .arg(accent);
 }
 }
 
 QString desktopStyle()
 {
-    QString style = QStringLiteral(R"(
-        QWidget#desktopRoot, QDialog {
-            background: @DAK_PAGE@;
-            color: @DAK_TEXT@;
-            font-family: "Segoe UI", "Noto Sans", sans-serif;
-            font-size: 10pt;
-        }
-        QFrame#topSystemBar, QFrame#leftAppRail, QFrame#rightOrbitRail,
-        QFrame#heroPanel, QFrame#infoPanel, QFrame#dockBar,
-        QFrame#appCard, QFrame#orbitCard {
-            background: @DAK_SURFACE@;
-            border: 1px solid @DAK_BORDER@;
-            border-radius: 15px;
-        }
-        QFrame#heroPanel { background: @DAK_RAISED@; border-color: @DAK_BORDER@; }
-        QFrame#dockBar { background: @DAK_SURFACE@; border-color: @DAK_BORDER@; }
-        QFrame#appCard:hover { background: @DAK_RAISED@; border-color: @DAK_ACCENT@; }
-        QLabel#brandMark {
-            background: @DAK_ACCENT@; color: @DAK_PAGE@; border-radius: 9px;
-            font-size: 15pt; font-weight: 900; min-width: 36px; min-height: 36px;
-        }
-        QLabel#brandName { color: @DAK_TEXT@; font-size: 11pt; font-weight: 900; letter-spacing: 2px; }
-        QLabel#eyebrow { color: @DAK_ACCENT@; font-size: 8pt; font-weight: 800; letter-spacing: 1.3px; }
-        QLabel#heroTitle { color: @DAK_TEXT@; font-size: 23pt; font-weight: 800; }
-        QLabel#sectionTitle { color: @DAK_TEXT@; font-size: 12pt; font-weight: 800; }
-        QLabel#appName { color: @DAK_TEXT@; font-size: 11pt; font-weight: 750; }
-        QLabel#mutedText { color: @DAK_MUTED@; }
-        QLabel#softText { color: @DAK_SECONDARY@; }
-        QLabel#statusText { color: @DAK_ACCENT@; font-size: 9pt; font-weight: 700; }
-        QLabel#clockLabel { color: @DAK_TEXT@; font-size: 10pt; font-weight: 800; }
-        QLabel#hostContext { color: @DAK_MUTED@; font-size: 8pt; }
-        QLineEdit, QComboBox {
-            background: @DAK_RAISED@; color: @DAK_TEXT@; border: 1px solid @DAK_BORDER@;
-            border-radius: 10px; padding: 10px 12px; min-height: 22px;
-            selection-background-color: @DAK_ACCENT@; selection-color: @DAK_PAGE@;
-        }
-        QLineEdit:focus, QComboBox:focus { border: 1px solid @DAK_ACCENT@; }
-        QComboBox QAbstractItemView {
-            background: @DAK_SURFACE@; color: @DAK_TEXT@; selection-background-color: @DAK_SELECTION@;
-            border: 1px solid @DAK_BORDER@; outline: 0; padding: 4px;
-        }
-        QLineEdit:focus, QComboBox:focus { border: 2px solid #FFE6A3; }
-        QPushButton {
-            background: @DAK_RAISED@; color: @DAK_TEXT@; border: 1px solid @DAK_BORDER@;
-            border-radius: 10px; padding: 9px 13px; min-height: 34px; font-weight: 700;
-        }
-        QPushButton:hover { background: @DAK_SELECTION@; border-color: @DAK_ACCENT@; }
-        QPushButton:pressed { background: @DAK_BORDER@; }
-        QPushButton:focus { border: 2px solid @DAK_ACCENT@; }
-        QPushButton#primaryButton, QPushButton#startButton {
-            background: @DAK_ACCENT@; color: @DAK_PAGE@; border: 1px solid @DAK_ACCENT@; font-weight: 850;
-        }
-        QPushButton#primaryButton:hover, QPushButton#startButton:hover {
-            background: @DAK_ACCENT_HOVER@; border-color: @DAK_ACCENT_HOVER@;
-        }
-        QPushButton#quietButton { background: transparent; border-color: transparent; color: @DAK_SECONDARY@; }
-        QPushButton#quietButton:hover { background: @DAK_RAISED@; border-color: @DAK_BORDER@; }
-        QPushButton#shortcutTile {
-            background: @DAK_RAISED@; border: 1px solid @DAK_BORDER@; border-radius: 12px;
-            min-height: 62px; padding: 8px 5px; font-size: 9pt; font-weight: 750;
-        }
-        QPushButton#dockApp { background: transparent; border-color: transparent; padding: 7px 12px; }
-        QPushButton#dockApp:hover { background: @DAK_SELECTION@; border-color: @DAK_BORDER@; }
-        QPushButton#launchButton {
-            background: @DAK_ACCENT@; color: @DAK_PAGE@; border: 0; border-radius: 8px;
-            min-height: 34px; padding: 7px 13px; font-weight: 850;
-        }
-        QPushButton#launchButton:hover { background: @DAK_ACCENT_HOVER@; }
-        QScrollArea { border: 0; background: transparent; }
-        QScrollArea QWidget { background: transparent; }
-        QPlainTextEdit { background: @DAK_SURFACE@; color: @DAK_TEXT@; border: 1px solid @DAK_BORDER@; border-radius: 10px; }
-        QToolTip { background: @DAK_SURFACE@; color: @DAK_TEXT@; border: 1px solid @DAK_ACCENT@; padding: 6px 8px; }
-    )");
-    const dak_desktop_palette *palette = dak_desktop_default_palette();
-    if (palette == nullptr) return style;
-    style.replace(QStringLiteral("@DAK_PAGE@"), QString::fromLatin1(palette->window_background));
-    style.replace(QStringLiteral("@DAK_TEXT@"), QString::fromLatin1(palette->foreground));
-    style.replace(QStringLiteral("@DAK_SURFACE@"), QString::fromLatin1(palette->panel_background));
-    style.replace(QStringLiteral("@DAK_RAISED@"), QString::fromLatin1(palette->raised_background));
-    style.replace(QStringLiteral("@DAK_BORDER@"), QString::fromLatin1(palette->border));
-    style.replace(QStringLiteral("@DAK_ACCENT@"), QString::fromLatin1(palette->accent));
-    style.replace(QStringLiteral("@DAK_ACCENT_HOVER@"), QString::fromLatin1(palette->accent_hover));
-    style.replace(QStringLiteral("@DAK_MUTED@"), QString::fromLatin1(palette->muted_foreground));
-    style.replace(QStringLiteral("@DAK_SECONDARY@"), QString::fromLatin1(palette->secondary_foreground));
-    style.replace(QStringLiteral("@DAK_SELECTION@"), QString::fromLatin1(palette->selection));
-    return style;
-}
-
-QFrame *makeCard(QWidget *parent, const QString &objectName)
-{
-    auto *frame = new QFrame(parent);
-    frame->setObjectName(objectName);
-    frame->setFrameShape(QFrame::NoFrame);
-    auto *shadow = new QGraphicsDropShadowEffect(frame);
-    shadow->setBlurRadius(22.0);
-    shadow->setOffset(0.0, 5.0);
-    shadow->setColor(QColor(0, 0, 0, 48));
-    frame->setGraphicsEffect(shadow);
-    auto *layout = new QVBoxLayout(frame);
-    layout->setContentsMargins(16, 14, 16, 14);
-    layout->setSpacing(9);
-    return frame;
-}
-
-QLabel *makeEyebrow(const QString &text, QWidget *parent)
-{
-    auto *label = new QLabel(text, parent);
-    label->setObjectName(QStringLiteral("eyebrow"));
-    return label;
-}
-
-QString glyphForCategory(const QString &category)
-{
-    const QString value = category.toCaseFolded();
-    if (value.contains(QStringLiteral("system"))) return QStringLiteral("◈");
-    if (value.contains(QStringLiteral("file"))) return QStringLiteral("▤");
-    if (value.contains(QStringLiteral("game"))) return QStringLiteral("◇");
-    if (value.contains(QStringLiteral("audio")) || value.contains(QStringLiteral("music"))) return QStringLiteral("♫");
-    if (value.contains(QStringLiteral("photo")) || value.contains(QStringLiteral("image"))) return QStringLiteral("▧");
-    if (value.contains(QStringLiteral("develop")) || value.contains(QStringLiteral("code"))) return QStringLiteral("</>");
-    if (value.contains(QStringLiteral("note"))) return QStringLiteral("✎");
-    return QStringLiteral("●");
-}
-
-QStringList workspaceIds()
-{
-    return {QStringLiteral("home"), QStringLiteral("studio"),
-            QStringLiteral("play"), QStringLiteral("system")};
-}
-} // namespace
-
-DesktopWindow::DesktopWindow(
-    ApplicationCatalog catalog,
-    dak_global_state_store *continuumStore,
-    QWidget *parent)
-    : QMainWindow(parent),
-      catalog_(std::move(catalog)),
-      launcher_(catalog_.rootPath(), this),
-      continuumStore_(continuumStore)
-{
-    Q_UNUSED(continuumStore_);
-    setWindowTitle(QStringLiteral("DAK · Mora Desktop"));
-    setObjectName(QStringLiteral("moraDesktopWindow"));
+    accentColor_ = configuredAccent();
+    setWindowTitle(QStringLiteral("Mora · DAK Native Desktop"));
     resize(1440, 900);
     setMinimumSize(960, 640);
     setStyleSheet(QStringLiteral(
-        "QMainWindow, QWidget { background:#081B29; color:#EDF4F7; }"
-        "QLineEdit, QComboBox, QPlainTextEdit { background:#102B3D; color:#EDF4F7; border:1px solid #3F6172; border-radius:3px; padding:8px; }"
-        "QPushButton { background:#17384B; color:#EDF4F7; border:1px solid #3F6172; border-radius:3px; padding:8px 12px; }"
-        "QPushButton:hover { border-color:#7EB9D1; }"
-        "QScrollArea { border:0; }"));
+        "QMainWindow, QWidget { background:#070707; color:#f3f3f3; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#151515; color:#f3f3f3; border:1px solid #454545; border-radius:8px; padding:8px; }"
+        "QPushButton { background:#242424; color:#f3f3f3; border:1px solid #444444; border-radius:8px; padding:8px 12px; }"
+        "QPushButton:hover { border-color:%1; }"
+        "QScrollArea { border:0; }").arg(accentColor_));
     buildUi();
 }
 
@@ -328,8 +112,10 @@ void DesktopWindow::buildUi()
     layout->setSpacing(13);
 
     auto *top = new QHBoxLayout;
-    auto *brand = new QLabel(QStringLiteral("DUCKOS  /  MORA NATIVE"), root);
-    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#7EB9D1;"));
+    auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
+    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:%1;").arg(accentColor_));
+    continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
+    continuumStatus_->setStyleSheet(QStringLiteral("font-size:11px; color:#b7b7b7;"));
     clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#C6D5DE;"));
@@ -388,6 +174,9 @@ void DesktopWindow::buildUi()
     category_->addItems(categories);
     toolbar->addWidget(search_, 1);
     toolbar->addWidget(category_);
+    auto *commands = new QPushButton(QStringLiteral("Команды  Ctrl+K"), root);
+    connect(commands, &QPushButton::clicked, this, &DesktopWindow::showCommandPalette);
+    toolbar->addWidget(commands);
     layout->addLayout(toolbar);
 
     auto *contextActions = new QHBoxLayout;
@@ -416,7 +205,7 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#7EB9D1;"));
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:%1;").arg(accentColor_));
     status_ = new QLabel(root);
     status_->setStyleSheet(QStringLiteral("color:#A1B6C1;"));
     catalogHeading->addWidget(catalogLabel);
@@ -772,17 +561,11 @@ void DesktopWindow::buildUi()
     auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this);
     connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
     auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    connect(commandPalette, &QShortcut::activated, this, focusSearch);
-    auto *innovationHub = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M), this);
-    connect(innovationHub, &QShortcut::activated, this, &DesktopWindow::openInnovationHub);
+    connect(commandPalette, &QShortcut::activated, this, &DesktopWindow::showCommandPalette);
     auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
-    connect(commandPaletteSpace, &QShortcut::activated, this, [this] { showLauncher(); });
-    for (int index = 0; index < 4; ++index) {
-        auto *shortcut = new QShortcut(QKeySequence(Qt::ALT | (Qt::Key_1 + index)), this);
-        connect(shortcut, &QShortcut::activated, this, [this, index] {
-            setWorkspace(workspaceIds().at(index));
-        });
-    }
+    connect(commandPaletteSpace, &QShortcut::activated, this, focusSearch);
+    auto *commandPaletteMeta = new QShortcut(QKeySequence(Qt::META | Qt::Key_K), this);
+    connect(commandPaletteMeta, &QShortcut::activated, this, &DesktopWindow::showCommandPalette);
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
@@ -907,152 +690,86 @@ void DesktopWindow::rebuildPinnedApps()
 }
 
 
-DesktopWindow::DesktopViewState DesktopWindow::currentViewState() const
+void DesktopWindow::showCommandPalette()
 {
-    return {
-        search_ != nullptr ? search_->text() : QString(),
-        category_ != nullptr ? category_->currentText() : QString()
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("DAK · Command Palette"));
+    dialog.setMinimumSize(620, 480);
+    dialog.setModal(true);
+
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *search = new QLineEdit(&dialog);
+    search->setPlaceholderText(QStringLiteral("Приложение, функция или категория…"));
+    auto *results = new QListWidget(&dialog);
+    results->setSelectionMode(QAbstractItemView::SingleSelection);
+    auto *hint = new QLabel(&dialog);
+    hint->setWordWrap(true);
+    auto *buttons = new QDialogButtonBox(
+        QDialogButtonBox::Open | QDialogButtonBox::Close, &dialog);
+
+    layout->addWidget(search);
+    layout->addWidget(results, 1);
+    layout->addWidget(hint);
+    layout->addWidget(buttons);
+
+    const auto refresh = [this, search, results, hint] {
+        const QString query = search->text().trimmed().toCaseFolded();
+        results->clear();
+
+        for (const ApplicationInfo &application : catalog_.applications()) {
+            const QString searchable = application.name + QLatin1Char(' ')
+                + application.id + QLatin1Char(' ') + application.category
+                + QLatin1Char(' ') + application.description;
+            if (!query.isEmpty() && !searchable.toCaseFolded().contains(query)) {
+                continue;
+            }
+
+            const QString availability = !application.nativeAction.isEmpty()
+                ? QStringLiteral("NATIVE")
+                : application.launchable
+                    ? QStringLiteral("READY")
+                    : QStringLiteral("NOT PORTED");
+            auto *item = new QListWidgetItem(
+                QStringLiteral("%1    [%2]    %3")
+                    .arg(application.name, availability, application.category),
+                results);
+            item->setData(Qt::UserRole, application.id);
+            item->setToolTip(application.description);
+        }
+
+        if (results->count() > 0) {
+            results->setCurrentRow(0);
+            hint->setText(QStringLiteral(
+                "Enter или «Открыть» запускает только встроенное нативное действие "
+                "или фиксированную запись из каталога. NOT PORTED остаётся информационной записью."));
+        } else {
+            hint->setText(QStringLiteral("Совпадений нет. Проверьте запрос или откройте полный каталог."));
+        }
     };
-}
 
-void DesktopWindow::refreshViewActions()
-{
-    if (undoViewButton_ != nullptr) undoViewButton_->setEnabled(!undoViewStates_.empty());
-    if (redoViewButton_ != nullptr) redoViewButton_->setEnabled(!redoViewStates_.empty());
-    if (restoreViewButton_ != nullptr) restoreViewButton_->setEnabled(savedViewSnapshot_.has_value());
-}
-
-void DesktopWindow::commitViewState()
-{
-    if (!viewStateInitialized_ || applyingViewState_) return;
-    const DesktopViewState current = currentViewState();
-    if (current == lastViewState_) return;
-    constexpr std::size_t historyLimit = 64u;
-    if (undoViewStates_.size() >= historyLimit) undoViewStates_.erase(undoViewStates_.begin());
-    undoViewStates_.push_back(lastViewState_);
-    redoViewStates_.clear();
-    lastViewState_ = current;
-    refreshViewActions();
-}
-
-void DesktopWindow::applyViewState(const DesktopViewState &state)
-{
-    if (search_ == nullptr || category_ == nullptr) return;
-    applyingViewState_ = true;
-    search_->setText(state.searchText);
-    const int categoryIndex = category_->findText(state.category, Qt::MatchFixedString);
-    if (categoryIndex >= 0) category_->setCurrentIndex(categoryIndex);
-    applyingViewState_ = false;
-    lastViewState_ = currentViewState();
-    rebuildGrid();
-    refreshViewActions();
-}
-
-void DesktopWindow::undoViewChange()
-{
-    commitViewState();
-    if (undoViewStates_.empty()) return;
-    constexpr std::size_t historyLimit = 64u;
-    if (redoViewStates_.size() >= historyLimit) redoViewStates_.erase(redoViewStates_.begin());
-    redoViewStates_.push_back(currentViewState());
-    const DesktopViewState previous = undoViewStates_.back();
-    undoViewStates_.pop_back();
-    applyViewState(previous);
-}
-
-void DesktopWindow::redoViewChange()
-{
-    commitViewState();
-    if (redoViewStates_.empty()) return;
-    constexpr std::size_t historyLimit = 64u;
-    if (undoViewStates_.size() >= historyLimit) undoViewStates_.erase(undoViewStates_.begin());
-    undoViewStates_.push_back(currentViewState());
-    const DesktopViewState next = redoViewStates_.back();
-    redoViewStates_.pop_back();
-    applyViewState(next);
-}
-
-void DesktopWindow::saveViewSnapshot()
-{
-    commitViewState();
-    savedViewSnapshot_ = currentViewState();
-    refreshViewActions();
-    QMessageBox::information(
-        this,
-        QStringLiteral("DAK · Снимок представления"),
-        QStringLiteral("Сохранены поисковый запрос и выбранная категория.\n"
-                       "Системные настройки, файлы и данные других приложений не включены.\n"
-                       "Снимок действует в текущем процессе оболочки."));
-}
-
-void DesktopWindow::restoreViewSnapshot()
-{
-    if (!savedViewSnapshot_) return;
-    commitViewState();
-    constexpr std::size_t historyLimit = 64u;
-    if (undoViewStates_.size() >= historyLimit) undoViewStates_.erase(undoViewStates_.begin());
-    undoViewStates_.push_back(currentViewState());
-    redoViewStates_.clear();
-    applyViewState(*savedViewSnapshot_);
-}
-
-void DesktopWindow::previewIntent()
-{
-    const QStringList choices{
-        QStringLiteral("Показать все приложения"),
-        QStringLiteral("Показать системные приложения"),
-        QStringLiteral("Показать инструменты разработчика"),
-        QStringLiteral("Показать мультимедиа")
+    const auto acceptSelection = [&dialog, results] {
+        if (results->currentItem() != nullptr) {
+            dialog.accept();
+        }
     };
-    bool accepted = false;
-    const QString selected = QInputDialog::getItem(
-        this,
-        QStringLiteral("DAK · План намерения"),
-        QStringLiteral("Выберите поддерживаемое намерение:"),
-        choices,
-        0,
-        false,
-        &accepted);
-    if (!accepted || selected.isEmpty()) return;
 
-    QString targetCategory = QStringLiteral("Все приложения");
-    if (selected == QStringLiteral("Показать системные приложения"))
-        targetCategory = QStringLiteral("System");
-    else if (selected == QStringLiteral("Показать инструменты разработчика"))
-        targetCategory = QStringLiteral("Developer Tools");
-    else if (selected == QStringLiteral("Показать мультимедиа"))
-        targetCategory = QStringLiteral("Multimedia");
+    connect(search, &QLineEdit::textChanged, &dialog, refresh);
+    connect(search, &QLineEdit::returnPressed, &dialog, acceptSelection);
+    connect(results, &QListWidget::itemActivated, &dialog,
+        [&dialog](QListWidgetItem *) { dialog.accept(); });
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, acceptSelection);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
-    const QString preview = QStringLiteral(
-        "План: очистить поисковую строку и установить категорию «%1».\n"
-        "Будет изменён только вид каталога приложений. Запуск процессов и системные операции не выполняются.\n\n"
-        "Применить этот план?")
-        .arg(targetCategory);
-    if (QMessageBox::question(
-            this,
-            QStringLiteral("Предпросмотр действия"),
-            preview,
-            QMessageBox::Yes | QMessageBox::No,
-            QMessageBox::No) != QMessageBox::Yes) return;
+    refresh();
+    search->setFocus(Qt::OtherFocusReason);
+    if (dialog.exec() != QDialog::Accepted || results->currentItem() == nullptr) {
+        return;
+    }
 
-    commitViewState();
-    applyViewState({QString(), targetCategory});
-    if (status_ != nullptr)
-        status_->setText(QStringLiteral("Применён подтверждённый план: %1").arg(selected));
-}
-
-void DesktopWindow::showPrivacyDeclarations()
-{
-    QMessageBox::information(
-        this,
-        QStringLiteral("DAK · Потоки данных"),
-        QStringLiteral(
-            "Заявленные потоки этого desktop host:\n"
-            "• Каталог приложений → локальные карточки интерфейса.\n"
-            "• Запуск процесса → только после явного нажатия пользователем.\n"
-            "• Микрофон, камера и буфер обмена этим окном не читаются.\n"
-            "• Сетевой аудит и системный мониторинг пакетов не подключены.\n\n"
-            "Это декларация возможностей текущего host, а не live-аудит всех процессов ОС."));
+    const QString selectedId = results->currentItem()->data(Qt::UserRole).toString();
+    if (!selectedId.isEmpty()) {
+        openApplication(selectedId);
+    }
 }
 
 void DesktopWindow::rebuildGrid()
@@ -1063,22 +780,12 @@ void DesktopWindow::rebuildGrid()
         delete item;
     }
 
-    const QString query = search_->text().trimmed().toCaseFolded();
-    QString selectedCategory = category_->currentText();
-    if (selectedCategory == QStringLiteral("Все приложения"))
-        selectedCategory.clear();
-    int visible = 0;
-    for (const ApplicationInfo &entry : catalog_.desktopApplications()) {
-        if (!selectedCategory.isEmpty() && entry.category != selectedCategory) continue;
-        if (!query.isEmpty() && !entry.name.toCaseFolded().contains(query)
-            && !entry.id.toCaseFolded().contains(query)
-            && !entry.description.toCaseFolded().contains(query)) continue;
-
-        auto *card = makeCard(gridHost_, QStringLiteral("appCard"));
-        auto *layout = qobject_cast<QVBoxLayout *>(card->layout());
-        auto *icon = new QLabel(glyphForCategory(entry.category), card);
-        icon->setObjectName(QStringLiteral("eyebrow"));
-        auto *name = new QLabel(entry.name, card);
+        auto *card = new QFrame(gridHost_);
+        card->setObjectName(QStringLiteral("appCard"));
+        card->setStyleSheet(cardStyle(accentColor_));
+        auto *cardLayout = new QVBoxLayout(card);
+        cardLayout->setContentsMargins(14, 12, 14, 12);
+        auto *name = new QLabel(application.name, card);
         name->setObjectName(QStringLiteral("appName"));
         name->setWordWrap(true);
         auto *state = new QLabel(statusText(entry), card);

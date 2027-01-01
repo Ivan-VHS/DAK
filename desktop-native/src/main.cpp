@@ -25,8 +25,7 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QTextStream>
-#include <QMainWindow>
-#include <memory>
+#include <QSettings>
 
 #ifndef DAK_SOURCE_ROOT
 #define DAK_SOURCE_ROOT "."
@@ -67,7 +66,16 @@ int main(int argc, char *argv[])
 #endif
 
     QApplication app(argc, argv);
-    dak::ui::applyNativeSurfaceTheme(app);
+    QFont interfaceFont = app.font();
+    interfaceFont.setPointSize(10);
+    app.setFont(interfaceFont);
+    QSettings desktopSettings(QStringLiteral("Ivan-VHS"), QStringLiteral("DuckOS Native Desktop"));
+    const bool reducedMotion = desktopSettings.value(
+        QStringLiteral("appearance/reduced-motion"), false).toBool();
+    QApplication::setEffectEnabled(Qt::UI_AnimateMenu, !reducedMotion);
+    QApplication::setEffectEnabled(Qt::UI_AnimateCombo, !reducedMotion);
+    QApplication::setEffectEnabled(Qt::UI_AnimateTooltip, !reducedMotion);
+    QApplication::setEffectEnabled(Qt::UI_FadeTooltip, !reducedMotion);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QApplication::setApplicationName(QStringLiteral("DAK System"));
     QApplication::setApplicationDisplayName(QStringLiteral("DAK · Mora Native Desktop"));
