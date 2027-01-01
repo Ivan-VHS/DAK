@@ -409,6 +409,7 @@ foreach(target
     dak_event_journal
     dak_fault_guard
     dak_capability_ledger
+    dak_agent_task_queue
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -2093,6 +2094,15 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
         target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dak-capability-ledger COMMAND dak_capability_ledger_tests)
+
+    add_executable(dak_agent_task_queue_tests tests/test_agent_task_queue.c)
+    target_link_libraries(dak_agent_task_queue_tests PRIVATE dak_agent_task_queue)
+    if(MSVC)
+        target_compile_options(dak_agent_task_queue_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_agent_task_queue_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dak-agent-task-queue COMMAND dak_agent_task_queue_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
