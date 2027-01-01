@@ -1,32 +1,287 @@
 "use strict";
-const shellApps=[
-{id:"files",name:"Files",category:"Workspace",glyph:"▤",summary:"DAK workspace entry point. File operations require a scoped native provider."},
-{id:"control",name:"Control",category:"Settings",glyph:"◈",summary:"Shell preferences. System controls require an explicit native capability."},
-{id:"proof",name:"Proof",category:"Diagnostics",glyph:"⌁",summary:"Build and runtime evidence. Live kernel telemetry is not connected."},
-{id:"poi",name:"Poi",category:"Notes",glyph:"✎",summary:"Local note workspace. This preview does not sync private notes."},
-{id:"mora",name:"Mora",category:"Shell",glyph:"◫",summary:"DAK shell experience adapted for compact touch displays."},
-{id:"sentinel",name:"Sentinel",category:"Security",glyph:"◇",summary:"Security overview; no scanning or privileged remediation is performed."},
-{id:"restore",name:"Restore",category:"Recovery",glyph:"↺",summary:"Recovery planning; no disk or boot changes are available."},
-{id:"bridge",name:"Bridge",category:"Compatibility",glyph:"⇄",summary:"Compatibility overview without connected system services."}
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const screens = $$(".screen");
+const navItems = $$(".nav-item[data-screen]");
+const lockScreen = $("#lock");
+const bottomNav = $("#bottom-nav");
+const homeApps = $("#home-apps");
+const library = $("#library");
+const panelContent = $("#panel-content");
+const toast = $("#toast");
+
+const STORAGE_KEY = "dak.anthem.mobile-shell.v1";
+const defaultPreferences = { theme: "dark", reduceMotion: false, highContrast: false };
+let preferences = { ...defaultPreferences };
+let apps = [];
+let toastTimer = 0;
+let returnScreen = "apps";
+
+const shortcuts = [
+  { id: "abriganza", lookup: "Abriganza", name: "Файлы", glyph: "▤", category: "Файлы", summary: "Обзор файлов и архивов. Реальный доступ к файловой системе требует Android-провайдера и выбранных пользователем URI." },
+  { id: "kavun", lookup: "Kavun", name: "Галерея", glyph: "▧", category: "Фото", summary: "Каталог фото и изображений. Доступ к оригиналам и импорт требуют отдельного разрешения и нативного провайдера." },
+  { id: "camera", lookup: "Camera", name: "Камера", glyph: "◉", category: "Медиа", summary: "Мобильная карточка камеры. Эта PWA не запрашивает доступ к камере и не обещает съёмку без нативного адаптера.", statusLabel: "ПРОВАЙДЕР НЕ ПОДКЛЮЧЁН" },
+  { id: "repo-ventusample", lookup: "VentuSample", name: "VentuSample", glyph: "〽", category: "Аудио", summary: "Единственный владелец аудио/DSP в экосистеме Duck. Android companion поддерживает ограниченный офлайн PCM preview; PWA не воспроизводит аудио." },
+  { id: "duckmarket", lookup: "DuckMarket", name: "DuckMarket", glyph: "▣", category: "Магазин", summary: "Концепт каталога приложений. Установка пакетов и проверка подписей требуют будущего системного сервиса.", statusLabel: "КАТАЛОГ · УСТАНОВКА НЕ ДОСТУПНА" },
+  { id: "settings", lookup: "Settings", name: "Настройки", glyph: "⚙", category: "Система", summary: "Настройки мобильной оболочки Duck Anthem." },
+  { id: "security", lookup: "Security", name: "Безопасность", glyph: "⬡", category: "Защита", summary: "Карточка состояния безопасности. Реальное сканирование, карантин и исправление требуют подключённого нативного провайдера.", statusLabel: "СКАНЕР НЕ ПОДКЛЮЧЁН" },
+  { id: "illidia", lookup: "Illidia", name: "Illidia", glyph: "⌘", category: "Игры", summary: "Каталог игр и совместимости. Эта PWA не запускает бинарные файлы или игровые процессы." },
+  { id: "repo-reaper", lookup: "Reaper", name: "Reaper IDE", glyph: "R", category: "Разработка", summary: "Мобильная карточка Reaper. Полная среда разработки остаётся в собственном проекте и не подменяется браузерным макетом." },
+  { id: "repo-pytyliki", lookup: "Pytyliki", name: "Pytyliki", glyph: "010", category: "Инструменты", summary: "Мобильная карточка Pytyliki. Нативный companion ограничен read-only снимком CPU topology и памяти." },
+  { id: "jora", lookup: "Jora", name: "Jora", glyph: "J", category: "Приложения", summary: "Точка входа Jora в мобильной библиотеке. Запуск отдельного приложения требует подключённого mobile target.", statusLabel: "MOBILE PORT REQUIRED" },
+  { id: "mora", lookup: "Mora", name: "Mora", glyph: "◫", category: "Оболочка", summary: "Mora остаётся центральной desktop/session оболочкой Duck. Здесь показана мобильная companion-поверхность." }
 ];
-const screens=[...document.querySelectorAll(".screen")],nav=[...document.querySelectorAll(".nav-item")],library=document.querySelector("#library"),toast=document.querySelector("#toast"),panelContent=document.querySelector("#panel-content");
-let apps=[...shellApps],toastTimer;
-function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2200)}
-function screen(id){screens.forEach(item=>item.classList.toggle("hidden",item.id!==id));nav.forEach(item=>item.classList.toggle("active",item.dataset.screen===id));window.scrollTo({top:0,behavior:"smooth"})}
-function textNode(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;node.textContent=String(value??"");return node}
-function searchable(app){return [app.name,app.category,app.domain,app.summary,app.statusLabel,...(app.mobileFeatures||[]),...(app.limitations||[])].filter(Boolean).join(" ").toLowerCase()}
-function appTile(app){const b=document.createElement("button");b.type="button";b.className="app-tile";b.dataset.app=app.id;const glyph=textNode("span","app-icon "+(app.tone||"icon-control"),app.glyph||"◈");b.append(glyph,textNode("span","",app.name),textNode("small","",app.category||"Application"));b.addEventListener("click",()=>openApp(app.id));return b}
-function renderApps(query=""){library.replaceChildren();const q=query.trim().toLowerCase(),found=apps.filter(app=>searchable(app).includes(q));found.forEach(app=>library.append(appTile(app)));if(!found.length)library.append(textNode("p","footnote","No apps match this search."))}
-function addList(parent,label,items){if(!Array.isArray(items)||!items.length)return;parent.append(textNode("h3","panel-subheading",label));const ul=document.createElement("ul");ul.className="panel-list";items.forEach(item=>ul.append(textNode("li","",item)));parent.append(ul)}
-function openApp(id){const app=apps.find(item=>item.id===id);if(!app){showToast("App is not available");return}panelContent.replaceChildren();const card=document.createElement("div");card.className="panel-card";card.append(textNode("span","eyebrow",(app.category||"APPLICATION").toUpperCase()+" / MOBILE DAK"),textNode("h2","",app.name),textNode("p","",app.summary||"Application details are unavailable."));if(app.statusLabel)card.append(textNode("div","panel-state",app.statusLabel));addList(card,"AVAILABLE ON MOBILE",app.mobileFeatures);addList(card,"CURRENT LIMITS",app.limitations);if(app.repository){const link=document.createElement("a");link.href=app.sourceUrl||"https://github.com/"+app.repository;link.target="_blank";link.rel="noopener noreferrer";link.className="panel-source";link.textContent="Source repository: "+app.repository;card.append(link)}panelContent.append(card);screen("panel")}
-async function loadMobileCatalogue(){try{const response=await fetch("./catalog/mobile-app-catalog.v1.json",{cache:"no-cache"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();if(data.contract!=="dak-anthem.mobile-catalog.v1")throw Error("Unsupported contract");const first=(data.builtInApps||[]).map(a=>({id:a.id,name:a.name,category:a.category,domain:a.domain,summary:a.summary,statusLabel:a.mobileStatusLabel,limitations:a.limitations,repository:a.source?.repository||"Ivan-VHS/DAK",sourceUrl:a.source?.url,glyph:"◈"}));const peers=(data.repositoryWorkbenches||[]).map(a=>({id:a.id,name:a.name,category:a.domain,domain:a.domain,summary:a.summary,statusLabel:a.mobileStatusLabel,mobileFeatures:a.mobileFeatures,limitations:[...(a.limitations||[]),...(a.adapterStatuses||[]).map(x=>"Adapter "+x.id+": "+x.status)],repository:a.repository,sourceUrl:a.sourceUrl,glyph:"⌘"}));const internal=(data.internalProjects||[]).map(a=>({id:a.id,name:a.name,category:a.domain,domain:a.domain,summary:a.summary,statusLabel:a.mobileStatusLabel,mobileFeatures:a.mobileFeatures,limitations:[...(a.limitations||[]),...(a.integrationPlan||[]).map(v=>"PORT PLAN: "+v)],repository:a.repository,sourceUrl:a.sourceUrl,glyph:"⚔"}));const platform=(data.platformModules||[]).map(a=>({id:"platform-"+a.id,name:a.name,category:"DAK platform",summary:a.detail,statusLabel:a.status,repository:"Ivan-VHS/DAK",sourceUrl:"https://github.com/Ivan-VHS/DAK",glyph:"⌬"}));apps=[...shellApps,...first,...peers,...internal,...platform];renderApps(document.querySelector("#app-search").value);showToast(first.length+" Mora apps · "+peers.length+" repositories indexed")}catch(error){renderApps(document.querySelector("#app-search").value);showToast("Offline catalogue unavailable · local shortcuts shown")}}
-nav.forEach(n=>n.addEventListener("click",()=>screen(n.dataset.screen)));
-document.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.app)));
-document.querySelector("#all-apps").addEventListener("click",()=>screen("apps"));
-document.querySelector("#back").addEventListener("click",()=>screen("apps"));
-document.querySelector("#app-search").addEventListener("input",event=>renderApps(event.target.value));
-document.querySelector("#profile").addEventListener("click",()=>showToast("DAK ANTHEM · local preview"));
-document.querySelector("#theme-toggle").addEventListener("click",e=>{const b=e.currentTarget,light=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(light));document.documentElement.dataset.theme=light?"light":"dark";showToast(light?"Light appearance enabled":"Noir appearance enabled")});
-function updateClock(){document.querySelector("#clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
-renderApps();updateClock();setInterval(updateClock,30000);loadMobileCatalogue();
-if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
+
+function showToast(message) {
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function showScreen(id) {
+  if (id === "lock") {
+    lockScreen.hidden = false;
+    bottomNav.hidden = true;
+  } else {
+    lockScreen.hidden = true;
+    bottomNav.hidden = false;
+  }
+  screens.forEach(screen => screen.classList.toggle("hidden", screen.id !== id));
+  navItems.forEach(item => item.classList.toggle("active", item.dataset.screen === id));
+  if (id !== "panel") returnScreen = id === "about" ? "settings" : "apps";
+  window.scrollTo({ top: 0, behavior: preferences.reduceMotion ? "auto" : "smooth" });
+}
+
+function updateClock() {
+  const now = new Date();
+  const time = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  const date = now.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
+  $("#status-clock").textContent = time;
+  $("#lock-clock").textContent = time;
+  $("#lock-date").textContent = date.charAt(0).toLocaleUpperCase("ru-RU") + date.slice(1);
+}
+
+async function updateBattery() {
+  const target = $("#battery-state");
+  if (!target) return;
+  try {
+    if (typeof navigator.getBattery !== "function") throw new Error("unsupported");
+    const battery = await navigator.getBattery();
+    const render = () => { target.textContent = "BATTERY " + Math.round(battery.level * 100) + "%"; };
+    render();
+    battery.addEventListener("levelchange", render);
+  } catch (_) {
+    target.textContent = "BATTERY —";
+  }
+}
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = String(value);
+  return node;
+}
+
+function normalizeCatalogue(catalogue) {
+  const normalize = item => ({
+    id: item.id,
+    name: item.name || item.id,
+    category: item.category || item.domain || "Приложение",
+    summary: item.summary || item.detail || "Описание для этого модуля пока не указано.",
+    statusLabel: item.mobileStatusLabel || item.status || "CATALOGUE ENTRY",
+    mobileFeatures: Array.isArray(item.mobileFeatures) ? item.mobileFeatures : [],
+    limitations: Array.isArray(item.limitations) ? item.limitations : [],
+    repository: item.repository || item.source?.repository || null,
+    sourceUrl: item.sourceUrl || item.source?.url || null,
+    glyph: "◈"
+  });
+  return [
+    ...(catalogue.builtInApps || []).map(normalize),
+    ...(catalogue.repositoryWorkbenches || []).map(normalize),
+    ...(catalogue.internalProjects || []).map(normalize),
+    ...(catalogue.platformModules || []).map(normalize)
+  ];
+}
+
+function findShortcut(shortcut) {
+  return apps.find(app => app.id === shortcut.id) ||
+    apps.find(app => app.name.toLocaleLowerCase() === shortcut.lookup.toLocaleLowerCase()) ||
+    { ...shortcut, statusLabel: shortcut.statusLabel || "МОБИЛЬНАЯ ПОВЕРХНОСТЬ" };
+}
+
+function makeAppTile(app, label = null) {
+  const button = element("button", "app-tile");
+  button.type = "button";
+  button.dataset.app = app.id;
+  const icon = element("span", "app-icon", app.glyph || "◈");
+  icon.setAttribute("aria-hidden", "true");
+  button.append(icon, element("span", "", label || app.name), element("small", "", app.category || "APP"));
+  button.addEventListener("click", () => openApp(app));
+  return button;
+}
+
+function renderHome() {
+  homeApps.replaceChildren();
+  shortcuts.forEach(shortcut => {
+    const app = findShortcut(shortcut);
+    homeApps.append(makeAppTile(app, shortcut.name));
+  });
+}
+
+function searchable(app) {
+  return [app.name, app.category, app.summary, app.statusLabel, ...(app.mobileFeatures || []), ...(app.limitations || [])]
+    .filter(Boolean).join(" ").toLocaleLowerCase();
+}
+
+function renderApps(query = "") {
+  library.replaceChildren();
+  const term = query.trim().toLocaleLowerCase();
+  const found = apps.filter(app => searchable(app).includes(term));
+  if (!found.length) {
+    library.append(element("p", "empty-state", "По запросу ничего не найдено."));
+  } else {
+    found.forEach(app => library.append(makeAppTile(app)));
+  }
+  $("#catalog-count").textContent = found.length + " / " + apps.length;
+}
+
+function appendList(parent, heading, items) {
+  if (!Array.isArray(items) || !items.length) return;
+  parent.append(element("h3", "panel-subheading", heading));
+  const list = element("ul", "panel-list");
+  items.forEach(item => list.append(element("li", "", item)));
+  parent.append(list);
+}
+
+function openApp(appOrId) {
+  const app = typeof appOrId === "string"
+    ? apps.find(item => item.id === appOrId) || shortcuts.map(findShortcut).find(item => item.id === appOrId)
+    : appOrId;
+  if (!app) {
+    showToast("Карточка приложения недоступна");
+    return;
+  }
+  panelContent.replaceChildren();
+  const card = element("article", "panel-card");
+  card.append(
+    element("div", "eyebrow", (app.category || "APP").toLocaleUpperCase() + " / DUCK ANTHEM"),
+    element("h2", "", app.name),
+    element("p", "", app.summary || "Описание этого приложения отсутствует.")
+  );
+  if (app.statusLabel) card.append(element("div", "panel-state", app.statusLabel));
+  appendList(card, "ДОСТУПНО В МОБИЛЬНОЙ ВЕРСИИ", app.mobileFeatures);
+  appendList(card, "ТЕКУЩИЕ ОГРАНИЧЕНИЯ", app.limitations);
+  if (app.repository) {
+    const link = element("a", "panel-source", "Исходный проект: " + app.repository);
+    link.href = app.sourceUrl || ("https://github.com/" + app.repository);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    card.append(link);
+  }
+  if (app.id === "settings") {
+    const button = element("button", "unlock-button", "Открыть настройки");
+    button.type = "button";
+    button.addEventListener("click", () => showScreen("settings"));
+    card.append(button);
+  }
+  panelContent.append(card);
+  showScreen("panel");
+}
+
+function applyPreferences() {
+  document.documentElement.dataset.theme = preferences.theme;
+  document.documentElement.dataset.reduceMotion = String(preferences.reduceMotion);
+  document.documentElement.dataset.highContrast = String(preferences.highContrast);
+  $("#theme-toggle")?.setAttribute("aria-pressed", String(preferences.theme === "light"));
+  $("#motion-toggle")?.setAttribute("aria-pressed", String(preferences.reduceMotion));
+}
+
+function loadPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && saved.version === 1) preferences = { ...defaultPreferences, ...saved };
+  } catch (_) {
+    preferences = { ...defaultPreferences };
+  }
+  applyPreferences();
+}
+
+function savePreferences() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, ...preferences }));
+  } catch (_) {
+    showToast("Браузер не разрешил сохранить настройку");
+  }
+}
+
+function togglePreference(key) {
+  preferences[key] = !preferences[key];
+  applyPreferences();
+  savePreferences();
+  showToast("Настройка оболочки сохранена");
+}
+
+function settingsAction(key) {
+  if (key === "apps") {
+    showScreen("apps");
+    return;
+  }
+  if (key === "about") {
+    showScreen("about");
+    return;
+  }
+  const messages = {
+    network: "Сетевой провайдер Android не подключён. Радиомодули не изменялись.",
+    devices: "Провайдер Bluetooth/NFC не подключён. Состояние устройств не запрашивалось.",
+    security: "Сканер и сервис исправления не подключены. Проверка не запускалась.",
+    accounts: "DuckID не подключён к этой PWA. Вход и синхронизация не выполнялись."
+  };
+  showToast(messages[key] || "Для этого раздела нужен нативный системный сервис");
+}
+
+async function loadMobileCatalogue() {
+  try {
+    const response = await fetch("./catalog/mobile-app-catalog.v1.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const catalogue = await response.json();
+    if (catalogue.contract !== "dak-anthem.mobile-catalog.v1") throw new Error("Unsupported catalogue contract");
+    apps = normalizeCatalogue(catalogue);
+    renderHome();
+    renderApps($("#app-search").value);
+  } catch (_) {
+    apps = shortcuts.map(shortcut => ({ ...shortcut, statusLabel: shortcut.statusLabel || "ЛОКАЛЬНАЯ КАРТОЧКА" }));
+    renderHome();
+    renderApps($("#app-search").value);
+    showToast("Каталог недоступен · показаны локальные карточки");
+  }
+}
+
+$("#unlock-button").addEventListener("click", () => showScreen("home"));
+let swipeStart = null;
+lockScreen.addEventListener("pointerdown", event => { swipeStart = event.clientY; }, { passive: true });
+lockScreen.addEventListener("pointerup", event => {
+  if (swipeStart !== null && swipeStart - event.clientY > 55) showScreen("home");
+  swipeStart = null;
+}, { passive: true });
+navItems.forEach(item => item.addEventListener("click", () => showScreen(item.dataset.screen)));
+$("#view-all").addEventListener("click", () => showScreen("apps"));
+$("#back-to-apps").addEventListener("click", () => showScreen("apps"));
+$("#profile").addEventListener("click", () => showScreen("about"));
+$("#app-search").addEventListener("input", event => renderApps(event.target.value));
+$("#theme-toggle").addEventListener("click", () => togglePreference("theme"));
+$("#motion-toggle").addEventListener("click", () => togglePreference("reduceMotion"));
+$$("[data-setting]").forEach(button => button.addEventListener("click", () => settingsAction(button.dataset.setting)));
+$$("[data-back]").forEach(button => button.addEventListener("click", () => showScreen(button.dataset.back)));
+
+updateClock();
+updateBattery();
+loadPreferences();
+loadMobileCatalogue();
+window.setInterval(updateClock, 15000);
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("./sw.js").catch(() => showToast("Offline cache пока недоступен"));
+}

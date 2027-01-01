@@ -1,15 +1,15 @@
 {
   "id": "./",
-  "name": "DAK ANTHEM",
-  "short_name": "ANTHEM",
-  "description": "DAK ANTHEM touch-first mobile shell",
-  "start_url": "./blackline.html",
+  "name": "Duck Anthem",
+  "short_name": "Anthem",
+  "description": "Duck OS mobile shell — black and yellow edition",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#08090A",
-  "theme_color": "#08090A",
+  "background_color": "#050505",
+  "theme_color": "#050505",
   "icons": [
-    {"src":"./assets/dak-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    { "src": "./assets/anthem-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
