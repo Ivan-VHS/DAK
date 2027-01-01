@@ -1,0 +1,355 @@
+{
+  "schema_version": "1.0.0",
+  "name": "Ivan-VHS Unified Typography",
+  "release": "0.1.0-audit",
+  "canonical_repository": "Ivan-VHS/DAK",
+  "canonical_paths": {
+    "registry": "design-system/typography/registry.v1.json",
+    "stylesheet": "design-system/typography/typography.css",
+    "asset_root": "assets/fonts/unified-15/"
+  },
+  "language_profile_count": 15,
+  "status": "INTEGRATION_CONTRACT_READY_FONT_BINARIES_BLOCKED",
+  "policy": {
+    "profile_count_exact": 15,
+    "profile_means": "locale-specific selection and fallback profile; not an assertion that each profile already has a separately vendored font binary",
+    "custom_font_preference": [
+      "VHS Type Foundry UI",
+      "TGO Mora Core",
+      "TGO Dipset Display",
+      "TGO BoomGrid Mono"
+    ],
+    "system_fallback_required": true,
+    "preserve_original_family_names": true,
+    "no_synthetic_weights": true,
+    "complex_script_shaping_required": true,
+    "required_validation": [
+      "fontTools cmap/name/head/hhea/OS2 validation",
+      "HarfBuzz shaping for Arabic/Indic/complex scripts",
+      "language specimen rendering",
+      "license and attribution audit",
+      "SHA-256 verification"
+    ]
+  },
+  "source_collections": [
+    {
+      "id": "vhs-type-foundry-150",
+      "name": "VHS Type Foundry 150",
+      "declared_families": 150,
+      "declared_formats": [
+        "TTF",
+        "WOFF2"
+      ],
+      "declared_styles": [
+        "Regular"
+      ],
+      "declared_coverage": [
+        "Latin Basic",
+        "core Cyrillic",
+        "Ukrainian ҐЄІЇ"
+      ],
+      "evidence": [
+        "README",
+        "catalog.json",
+        "SHA256SUMS",
+        "specimen.html"
+      ],
+      "binary_files_located_in_audited_library_archive": 0,
+      "assessment": "Original procedural display collection; declaration is catalog-backed but binary delivery was not found in the inspected Library archive."
+    },
+    {
+      "id": "typgraphic-omega-150",
+      "name": "TYPGRAPHIC OMEGA 150",
+      "declared_families": 150,
+      "collections": 15,
+      "declared_styles": [
+        "Regular",
+        "Bold"
+      ],
+      "declared_ttf": 300,
+      "declared_woff2": 300,
+      "declared_coverage": [
+        "Latin Basic",
+        "core Cyrillic incl. Ukrainian",
+        "selected Latin accents",
+        "basic Greek equivalents"
+      ],
+      "evidence": [
+        "README",
+        "registry.json",
+        "font-assets-manifest",
+        "SHA256SUMS",
+        "index.html"
+      ],
+      "binary_files_located_in_audited_library_archive": 0,
+      "assessment": "Experimental generated collection; registry reports 300 TTF and 300 WOFF2 assets, but these binaries were not present in the inspected import archive."
+    },
+    {
+      "id": "duck-foundry-150",
+      "name": "Duck Foundry 150",
+      "declared_faces": 150,
+      "distinct_family_names": 97,
+      "declared_formats": [
+        "TTF",
+        "OTF"
+      ],
+      "declared_coverage": [
+        "Latin",
+        "Russian Cyrillic",
+        "Ukrainian"
+      ],
+      "evidence": [
+        "FONT_INDEX.md",
+        "font-catalog.v1.json",
+        "font-sources.lock.json",
+        "per-face license files"
+      ],
+      "binary_files_located_in_audited_library_archive": 0,
+      "assessment": "Upstream-derived library collection, not 150 original families; preserve per-font upstream licenses and source notices."
+    },
+    {
+      "id": "typgraphic-core-omega-133",
+      "name": "TYPGRAPHIC CORE OMEGA 133",
+      "declared_faces": 133,
+      "declared_families": 7,
+      "declared_formats": [
+        "TTF",
+        "WOFF2"
+      ],
+      "evidence": [
+        "README",
+        "DAK_INTEGRATION.css"
+      ],
+      "binary_files_located_in_audited_library_archive": 0,
+      "assessment": "133 static cuts across seven named families, not 133 independent type families; its CSS references assets not found in the inspected archive."
+    }
+  ],
+  "languages": [
+    {
+      "locale": "en",
+      "name": "English",
+      "script": "Latn",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Segoe UI",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "The quick brown fox jumps over the lazy dog.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "uk",
+      "name": "Українська",
+      "script": "Cyrl",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Segoe UI",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "Ґанок, їжак, єнот, Іван.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "ru",
+      "name": "Русский",
+      "script": "Cyrl",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Segoe UI",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "Съешь ещё этих мягких французских булок, да выпей чаю.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "es",
+      "name": "Español",
+      "script": "Latn",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "El veloz murciélago hindú comía feliz cardillo y kiwi.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "fr",
+      "name": "Français",
+      "script": "Latn",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "Portez ce vieux whisky au juge blond qui fume.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "de",
+      "name": "Deutsch",
+      "script": "Latn",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "Falsches Üben von Xylophonmusik quält jeden größeren Zwerg.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "pl",
+      "name": "Polski",
+      "script": "Latn",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "Pchnąć w tę łódź jeża lub ośm skrzyń fig.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "pt",
+      "name": "Português",
+      "script": "Latn",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "A rápida raposa marrom salta sobre o cão preguiçoso.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "tr",
+      "name": "Türkçe",
+      "script": "Latn",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "Pijamalı hasta yağız şoföre çabucak güvendi.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "it",
+      "name": "Italiano",
+      "script": "Latn",
+      "direction": "ltr",
+      "font_stack": [
+        "VHS Type Foundry UI",
+        "TGO Mora Core",
+        "Noto Sans",
+        "Arial",
+        "sans-serif"
+      ],
+      "sample": "Quel vituperabile xenofobo zelante assaggia whisky ed acquavite.",
+      "asset_state": "missing"
+    },
+    {
+      "locale": "ar",
+      "name": "العربية",
+      "script": "Arab",
+      "direction": "rtl",
+      "font_stack": [
+        "Noto Naskh Arabic",
+        "Noto Sans Arabic",
+        "Arial",
+        "serif"
+      ],
+      "sample": "نص حكيم له سر قاطع وذو شأن عظيم مكتوب على ثوب أخضر.",
+      "asset_state": "system-fallback"
+    },
+    {
+      "locale": "hi",
+      "name": "हिन्दी",
+      "script": "Deva",
+      "direction": "ltr",
+      "font_stack": [
+        "Noto Sans Devanagari",
+        "Nirmala UI",
+        "sans-serif"
+      ],
+      "sample": "किताब पढ़ने वाला विद्यार्थी प्रतिदिन विद्यालय जाता है।",
+      "asset_state": "system-fallback"
+    },
+    {
+      "locale": "zh-Hans",
+      "name": "简体中文",
+      "script": "Hans",
+      "direction": "ltr",
+      "font_stack": [
+        "Noto Sans CJK SC",
+        "Microsoft YaHei",
+        "sans-serif"
+      ],
+      "sample": "天地玄黄，宇宙洪荒，日月盈昃，辰宿列张。",
+      "asset_state": "system-fallback"
+    },
+    {
+      "locale": "ja",
+      "name": "日本語",
+      "script": "Jpan",
+      "direction": "ltr",
+      "font_stack": [
+        "Noto Sans CJK JP",
+        "Yu Gothic",
+        "Meiryo",
+        "sans-serif"
+      ],
+      "sample": "いろはにほへと ちりぬるを わかよたれそ つねならむ。",
+      "asset_state": "system-fallback"
+    },
+    {
+      "locale": "ko",
+      "name": "한국어",
+      "script": "Kore",
+      "direction": "ltr",
+      "font_stack": [
+        "Noto Sans CJK KR",
+        "Malgun Gothic",
+        "sans-serif"
+      ],
+      "sample": "키스의 고유조건은 입술끼리 만나야 하고 특별한 기술은 필요치 않다.",
+      "asset_state": "system-fallback"
+    }
+  ],
+  "binary_delivery": {
+    "located_font_files": 0,
+    "state": "BLOCKED",
+    "explanation": "The inspected 131 MB cross-repository Library import ZIP contains 13,324 entries and zero TTF/OTF/WOFF/WOFF2 font files. The available catalogs and checksums do not replace the missing binary assets.",
+    "next_required_input": "Restore the original font release archives or upload the source font binaries and matching license files before marking the 15-language package as embedded."
+  }
+}
