@@ -1,4 +1,4 @@
-name: Portfolio validation entry
+name: DAK portfolio validation entry
 
 on:
   workflow_call:
@@ -9,5 +9,5 @@ permissions:
 
 jobs:
   product-ci:
-    name: Canonical product CI
+    name: DAK native, host and contract CI
     uses: ./.github/workflows/ci.yml

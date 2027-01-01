@@ -3,15 +3,15 @@
   "version": "1.0.0",
   "generated_at": "2026-12-21",
   "source_ref": "main",
-  "method": "Complete, non-truncated recursive Git tree snapshots; exact Git blob SHA comparison.",
+  "method": "Complete non-truncated recursive Git trees and exact Git blob SHA equality.",
   "repository_count": 10,
-  "file_count": 17209,
-  "total_file_bytes": 121104275,
+  "file_count": 17210,
+  "total_file_bytes": 121127236,
   "tree_snapshots": [
     {
       "repository": "Ivan-VHS/DAK",
-      "tree_sha": "a7005142f81a878a7535490d738b39ee790672a6",
-      "file_count": 5049
+      "tree_sha": "f2ac87f75968e957d80143e11716c8890b755022",
+      "file_count": 5050
     },
     {
       "repository": "Ivan-VHS/Reaper",
@@ -68,7 +68,7 @@
     "governance-and-automation": 118,
     "shared-design-assets": 40
   },
-  "disposition": "candidate-only; no content is removed from source repositories by this audit",
+  "disposition": "candidate-only; no duplicate was deleted or moved by this scan",
   "groups": [
     {
       "git_blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
