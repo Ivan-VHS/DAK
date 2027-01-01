@@ -5,9 +5,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "perf_policy.h"
-
-#define DUCKOS_PROCESSOR_MAX_CPUS 64U
+/* Matches the v1 hardware-topology record bound; CPU IDs remain sparse. */
+#define DUCKOS_PROCESSOR_MAX_CPUS 1024U
+#define DUCKOS_PROCESSOR_MAX_LOGICAL_ID 65535U
+#define DUCKOS_SCHEDULER_AFFINITY_WORD_BITS 64U
+#define DUCKOS_SCHEDULER_AFFINITY_WORDS \
+    ((DUCKOS_PROCESSOR_MAX_CPUS + DUCKOS_SCHEDULER_AFFINITY_WORD_BITS - 1U) / \
+     DUCKOS_SCHEDULER_AFFINITY_WORD_BITS)
 #define DUCKOS_SCHEDULER_MAX_THREADS 256U
 
 typedef enum {
@@ -136,13 +140,17 @@ duckos_sched_status duckos_scheduler_init(
     uint32_t generation, const duckos_sched_platform *platform
 );
 
-duckos_sched_status duckos_scheduler_set_tuning_mode(
-    duckos_scheduler *scheduler, dakos_perf_mode mode
+/* Initialize with sparse provider logical IDs in stable slot order. */
+duckos_sched_status duckos_scheduler_init_topology(
+    duckos_scheduler *scheduler, const uint32_t *logical_ids,
+    uint32_t cpu_count, uint32_t generation,
+    const duckos_sched_platform *platform
 );
 
-duckos_sched_status duckos_scheduler_set_thread_workload(
-    duckos_scheduler *scheduler, uint64_t tid,
-    duckos_sched_workload workload, int32_t nice_value
+/* Add a raw logical CPU ID to a thread's scheduler-slot affinity set. */
+duckos_sched_status duckos_scheduler_affinity_add_cpu(
+    const duckos_scheduler *scheduler, duckos_sched_thread *thread,
+    uint32_t logical_id
 );
 
 duckos_sched_status duckos_scheduler_bootstrap_cpu(
