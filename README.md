@@ -136,3 +136,10 @@ This repository follows the [IVHS Triad 22 color system](design-system/IVHS_COLO
 ## Governance: approvals, amounts and language choice
 
 See [the approval, amounts and language policy](docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md) and [its machine-readable profile](governance/approval-policy.v1.json). C, C++ and C# are accepted by module ownership and target constraints; no blanket migration is required. Non-zero spending remains blocked until currency, budget and approval bands are configured. Policy files do not replace verified GitHub Rulesets or CI enforcement.
+
+- [Getting started](GETTING_STARTED.md) — build, run, and verify the first supported workflow.
+- [FAQ](FAQ.md) — answers to common beginner questions and project boundaries.
+
+## Compute and accelerator fabric
+
+- [DAK Compute Fabric v1](docs/DAK_COMPUTE_FABRIC_V1.md) — provider registry, capability admission, dispatch ABI, DMA gates and workload-policy contracts.
