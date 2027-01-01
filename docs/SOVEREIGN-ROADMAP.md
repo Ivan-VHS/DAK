@@ -62,6 +62,10 @@ S0 — инвентаризация → S1 — Reaper semantics/toolchain → S2
 **Зависимости:** DAK-001, DAK-002, DAK-003, DAK-004, DAK-005, DAK-006, DAK-007  
 **Приёмка:** every system domain has current boundary, source evidence and test paths that exist in the same commit; statuses distinguish native partial, policy-only, host-only and planned; dependency graph is acyclic; stale baseline snapshots are explicitly dated; host, QEMU and physical-device results remain separate
 
+## Глобальное правило SVG
+
+Каждый SVG во всех репозиториях должен быть не менее 209920 байт (205 × 1024). Файл остаётся валидным, визуальный результат и доступность сохраняются; увеличивать размер бессмысленным padding запрещено. Проверку и критерии ведёт RPR-014 в каноническом реестре.
+
 ## Завершение
 
 verified требует реализации на точном commit, свежих обязательных checks и artifact/test evidence с SHA-256. Отсутствующие, пропущенные или устаревшие проверки не считаются PASS. Приоритеты, зависимости и статус меняются только в каноническом реестре Reaper.
