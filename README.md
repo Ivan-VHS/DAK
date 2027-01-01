@@ -1,5 +1,5 @@
 <div align="center">
-<img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop hero artwork" width="100%" />
+<img src="assets/readme/DAK-overview.svg" alt="Duck operating system overview — vector artwork" width="100%" />
 
 # Duck — Experimental x86_64 Operating System
 
@@ -26,7 +26,7 @@ Duck is an operating-system engineering project built around an experimental x86
 
 BIOS / UEFI → Limine → validated handoff → Duck kernel → DABI64 → user-space services → Mora and applications
 
-<img src="assets/readme/pipeline.svg" alt="Duck system boot and service pipeline" width="100%" />
+<img src="assets/readme/dak-architecture-loop.gif" alt="Duck kernel and service architecture animation" width="100%" />
 
 ## Build and verify
 
@@ -63,4 +63,4 @@ The native boot path is an experimental Stage 1 foundation. A successful host bu
 
 [ Ivan-VHS ](https://github.com/Ivan-VHS) · [License](LICENSE)
 
-<img src="assets/readme/screenshots/ecosystem-overview.svg" alt="Duck ecosystem overview" width="100%" />
+<img src="design-system/native-views-2027/dak-application-atlas.svg" alt="Duck application atlas — scalable vector artwork" width="100%" />
