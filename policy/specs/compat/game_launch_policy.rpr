@@ -49,7 +49,7 @@ export craft profile_valid(profile) {
     when kind(profile) != "list" or size(profile) != 10 {
         yield false
     }
-    when profile[0] != "duckos.game-launch-profile.v1" {
+    when profile[0] != "DAK.game-launch-profile.v1" {
         yield false
     }
     when not text_valid(profile[1], 128) or not text_valid(profile[2], 128) {

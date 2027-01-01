@@ -1,4 +1,4 @@
-# CPU topology and admission policy for DuckOS.
+# CPU topology and admission policy for DAK.
 # CPU descriptor: [logical_id, architecture, vendor, core_id, state, features, capacity, queued_cost].
 # This contract selects an eligible CPU; it does not program APIC/ACPI or migrate execution.
 

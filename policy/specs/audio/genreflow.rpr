@@ -1,4 +1,4 @@
-# GENREFLOW MIDI admission policy for Duck OS.
+# GENREFLOW MIDI admission policy for DAK.
 # This is an executable request policy, not a MIDI decoder or audio driver.
 # Records are supplied by a bounded parser such as VentuSample.
 

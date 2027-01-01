@@ -1,4 +1,4 @@
-"""Tk-based native user-space maintenance window for Duck Desktop."""
+"""Tk-based native user-space maintenance window for DAK Desktop."""
 from __future__ import annotations
 
 import os
@@ -116,7 +116,7 @@ class DesktopWindow:
     def _build(self) -> None:
         header = ttk.Frame(self.root, padding=(22, 18, 22, 12))
         header.pack(fill="x")
-        ttk.Label(header, text="DUCK DESKTOP", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(header, text="DAK DESKTOP", style="Title.TLabel").pack(anchor="w")
         ttk.Label(header, text="Нативное обслуживание рабочего пространства · только пользовательские данные", style="Muted.TLabel").pack(anchor="w", pady=(4, 0))
 
         tabs = ttk.Notebook(self.root)

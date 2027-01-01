@@ -649,8 +649,8 @@ duckos_frame_allocator_status duckos_frame_allocator_release(
     return dakos_frame_allocator_release(allocator, physical_address, page_count);
 }
 
-duckos_frame_allocator_status duckos_frame_allocator_allocate(
-    duckos_frame_allocator *allocator,
+DAK_frame_allocator_status DAK_frame_allocator_allocate(
+    DAK_frame_allocator *allocator,
     uint64_t *physical_address
 ) {
     return dakos_frame_allocator_allocate(allocator, physical_address);
