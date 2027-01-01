@@ -49,6 +49,18 @@ The current kernel is intentionally small. It validates the Limine base revision
 
 Not implemented: GDT/IDT ownership, APIC and interrupt routing, physical/virtual page allocators, SMP startup, scheduler, syscall boundary, process loader, VFS, filesystem drivers, PCI enumeration, USB, storage, networking, power management, module loader, IOMMU and firmware services. The BAV core does not yet have kernel event sources, filesystem pre-operation journaling, process termination/isolation, hardware memory isolation or driver quarantine. These are explicit future milestones, not hidden behind placeholder APIs.
 
+## AI compute primitives
+
+The host-side `dak_neuro_runtime` library provides bounded F32 matrix multiplication,
+stable row-wise softmax, layer normalization, single-query scaled dot-product attention,
+valid 1D convolution and max pooling. It is built and tested with the root CMake/CTest
+targets. Reaper's `stdlib/ai_primitives.rpr` source is mirrored at
+`native/reaper/stdlib/ai_primitives.rpr`.
+
+This library is not linked into the freestanding kernel and does not imply an NPU,
+GPU, DMA, ONNX loader, model scheduler or syscall service. See
+`docs/DAK_NEURO_RUNTIME_V1.md` for ABI, limits and the complete boundary.
+
 ## Security and release rules
 
 - No package archive is executed during installation.
