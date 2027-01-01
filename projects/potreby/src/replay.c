@@ -3,7 +3,7 @@
 #include <string.h>
 
 static const uint8_t replay_magic_bytes[8] = {'P', 'O', 'T', 'R', 'P', 'L', 'Y', '1'};
-#define POTREBY_REPLAY_BUTTON_MASK UINT16_C(127)
+#define POTREBY_REPLAY_BUTTON_MASK UINT16_C(63)
 
 static int match_compatible(const PotrebyReplay *replay, const PotrebyMatch *match) {
     return replay != NULL && match != NULL && match->magic == POTREBY_MATCH_MAGIC &&
@@ -16,7 +16,7 @@ static int match_compatible(const PotrebyReplay *replay, const PotrebyMatch *mat
 }
 
 static int supported_fighter(const char *id) {
-    return id != NULL && potreby_fighter_find(id) != NULL;
+    return id != NULL && (strcmp(id, "ivan") == 0 || strcmp(id, "mora") == 0);
 }
 
 static uint32_t crc32_bytes(const uint8_t *bytes, size_t length) {

@@ -1,116 +1,232 @@
 #ifndef POTREBY_COMBAT_H
 #define POTREBY_COMBAT_H
 
+#include <stddef.h>
 #include <stdint.h>
+
+#include "dak/game/engine.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define POTREBY_ABI_MAJOR 1U
-#define POTREBY_ABI_MINOR 0U
-#define POTREBY_PLAYER_COUNT 2U
-#define POTREBY_MAX_MOVES 8U
-#define POTREBY_FIGHTER_ID_CAPACITY 16U
-#define POTREBY_TICK_RATE_HZ 60U
-#define POTREBY_Q16_ONE INT32_C(65536)
+#define POTREBY_ABI_MINOR 1U
+#define POTREBY_FRAME_RATE_HZ 60U
+#define POTREBY_INPUT_BUFFER_CAPACITY 16U
+#define POTREBY_INPUT_BUFFER_WINDOW_FRAMES 12U
+#define POTREBY_MAX_ARENA_WIDTH_PX 16384U
+#define POTREBY_MIN_ARENA_WIDTH_PX 256U
+#define POTREBY_DEFAULT_ROUND_SECONDS 99U
+#define POTREBY_MAX_ROUND_SECONDS 999U
+#define POTREBY_MAX_HEALTH 10000U
+#define POTREBY_MAX_STUN_FRAMES 600U
+#define POTREBY_FIGHTER_COUNT 2U
+#define POTREBY_MOVE_COUNT 3U
+#define POTREBY_MATCH_MAGIC UINT32_C(0x50545259)
+#define POTREBY_INTERPOLATION_ONE UINT32_C(65536)
+#define POTREBY_DEFAULT_SEED UINT64_C(0x504F545245425931)
 
 typedef enum PotrebyStatus {
     POTREBY_OK = 0,
     POTREBY_INVALID_ARGUMENT,
-    POTREBY_ABI_MISMATCH,
-    POTREBY_ROSTER_MISMATCH,
-    POTREBY_MATCH_NOT_INITIALIZED,
-    POTREBY_MATCH_OVER,
-    POTREBY_NUMERIC_OVERFLOW
+    POTREBY_INVALID_DEFINITION,
+    POTREBY_STALE_SEQUENCE,
+    POTREBY_INPUT_BUFFER_FULL,
+    POTREBY_MATCH_FINISHED,
+    POTREBY_ROUND_NOT_FINISHED,
+    POTREBY_RENDER_SYNC_FAILED
 } PotrebyStatus;
 
 typedef enum PotrebyButton {
-    POTREBY_BUTTON_LEFT   = UINT32_C(1) << 0,
-    POTREBY_BUTTON_RIGHT  = UINT32_C(1) << 1,
-    POTREBY_BUTTON_ATTACK = UINT32_C(1) << 2,
-    POTREBY_BUTTON_BLOCK  = UINT32_C(1) << 3
+    POTREBY_BUTTON_LEFT = UINT32_C(1) << 0,
+    POTREBY_BUTTON_RIGHT = UINT32_C(1) << 1,
+    POTREBY_BUTTON_LIGHT = UINT32_C(1) << 2,
+    POTREBY_BUTTON_HEAVY = UINT32_C(1) << 3,
+    POTREBY_BUTTON_SPECIAL = UINT32_C(1) << 4,
+    POTREBY_BUTTON_GUARD = UINT32_C(1) << 5
 } PotrebyButton;
 
-typedef enum PotrebyAction {
-    POTREBY_ACTION_IDLE = 0,
-    POTREBY_ACTION_ATTACK,
-    POTREBY_ACTION_HITSTUN,
-    POTREBY_ACTION_BLOCK
-} PotrebyAction;
+typedef enum PotrebyMoveKind {
+    POTREBY_MOVE_LIGHT = 0,
+    POTREBY_MOVE_HEAVY = 1,
+    POTREBY_MOVE_SPECIAL = 2
+} PotrebyMoveKind;
 
-typedef struct PotrebyMoveDef {
-    uint32_t move_id;
-    uint32_t startup_frames;
-    uint32_t active_frames;
-    uint32_t recovery_frames;
-    uint32_t damage;
-    int32_t hitbox_offset_x_q16;
-    int32_t hitbox_offset_y_q16;
-    int32_t hitbox_width_q16;
-    int32_t hitbox_height_q16;
-} PotrebyMoveDef;
-
-typedef struct PotrebyFighterDef {
-    char id[POTREBY_FIGHTER_ID_CAPACITY];
-    uint32_t max_health;
-    uint32_t hitstun_frames;
-    int32_t walk_speed_q16;
-    int32_t body_width_q16;
-    int32_t body_height_q16;
-    uint32_t move_count;
-    PotrebyMoveDef moves[POTREBY_MAX_MOVES];
-} PotrebyFighterDef;
-
-typedef struct PotrebyFighterState {
-    int32_t x_q16;
-    int32_t y_q16;
-    uint32_t health;
-    int8_t facing;
-    uint8_t action;
-    uint16_t reserved;
-    uint32_t action_frame;
-    uint32_t current_move_index;
-    uint32_t hit_registered;
-    uint32_t input_mask;
+typedef enum PotrebyFighterState {
+    POTREBY_STATE_IDLE = 0,
+    POTREBY_STATE_STARTUP,
+    POTREBY_STATE_ACTIVE,
+    POTREBY_STATE_RECOVERY,
+    POTREBY_STATE_HITSTUN,
+    POTREBY_STATE_BLOCKSTUN,
+    POTREBY_STATE_KO
 } PotrebyFighterState;
 
+typedef enum PotrebyRoundState {
+    POTREBY_ROUND_FIGHTING = 0,
+    POTREBY_ROUND_OVER,
+    POTREBY_MATCH_OVER
+} PotrebyRoundState;
+
+typedef enum PotrebyRoundResult {
+    POTREBY_RESULT_NONE = 0,
+    POTREBY_RESULT_PLAYER_ONE,
+    POTREBY_RESULT_PLAYER_TWO,
+    POTREBY_RESULT_DRAW
+} PotrebyRoundResult;
+
+typedef struct PotrebyRect {
+    int16_t x;
+    int16_t y;
+    int16_t width;
+    int16_t height;
+} PotrebyRect;
+
+typedef struct PotrebyMoveDefinition {
+    uint16_t startup_frames;
+    uint16_t active_frames;
+    uint16_t recovery_frames;
+    uint16_t damage;
+    uint16_t hitstun_frames;
+    uint16_t blockstun_frames;
+    uint16_t hitstop_frames;
+    uint8_t chip_percent;
+    uint8_t reserved;
+    int16_t pushback_px;
+    PotrebyRect hitbox;
+} PotrebyMoveDefinition;
+
+typedef struct PotrebyFighterDefinition {
+    const char *id;
+    const char *display_name;
+    uint16_t max_health;
+    uint16_t walk_speed_px_per_frame;
+    uint32_t accent_argb;
+    PotrebyRect hurtbox;
+    PotrebyRect pushbox;
+    PotrebyMoveDefinition moves[POTREBY_MOVE_COUNT];
+} PotrebyFighterDefinition;
+
+typedef struct PotrebyBufferedMove {
+    uint64_t frame_index;
+    uint64_t sequence;
+    uint8_t move_kind;
+    uint8_t reserved[7];
+} PotrebyBufferedMove;
+
+typedef struct PotrebyFighter {
+    const PotrebyFighterDefinition *definition;
+    int32_t x_px;
+    int32_t previous_x_px;
+    int16_t facing;
+    uint16_t health;
+    PotrebyFighterState state;
+    uint16_t state_frames;
+    uint16_t stun_frames;
+    uint16_t current_move;
+    uint8_t has_hit;
+    uint8_t just_entered_state;
+    uint16_t held_buttons;
+    uint16_t previous_buttons;
+    uint64_t last_input_sequence;
+    uint16_t combo_hits;
+    uint16_t combo_timer_frames;
+    PotrebyBufferedMove input_buffer[POTREBY_INPUT_BUFFER_CAPACITY];
+    uint8_t input_head;
+    uint8_t input_count;
+} PotrebyFighter;
+
 typedef struct PotrebyMatch {
-    uint32_t abi_major;
-    uint32_t abi_minor;
-    uint32_t initialized;
-    uint32_t reserved;
-    int32_t stage_width_q16;
-    uint64_t tick_index;
-    int8_t winner;
-    uint8_t reserved_state[7];
-    PotrebyFighterDef definitions[POTREBY_PLAYER_COUNT];
-    PotrebyFighterState fighters[POTREBY_PLAYER_COUNT];
+    uint32_t magic;
+    uint64_t frame_index;
+    uint64_t step_index;
+    uint64_t seed;
+    uint64_t rng_state;
+    uint32_t round_frame;
+    uint32_t round_duration_frames;
+    uint32_t timer_frames;
+    uint16_t round_index;
+    uint16_t arena_width_px;
+    uint8_t rounds_to_win;
+    uint8_t round_wins[POTREBY_FIGHTER_COUNT];
+    uint8_t hitstop_remaining;
+    PotrebyRoundState state;
+    PotrebyRoundResult result;
+    PotrebyFighter fighters[POTREBY_FIGHTER_COUNT];
 } PotrebyMatch;
 
-/* Caller owns the match storage. The runtime allocates no memory and uses integer math only. */
+typedef struct PotrebyFighterSnapshot {
+    const char *fighter_id;
+    const char *display_name;
+    int32_t x_px;
+    int32_t previous_x_px;
+    int16_t facing;
+    uint16_t health;
+    uint16_t max_health;
+    PotrebyFighterState state;
+    uint16_t state_frames;
+    uint16_t combo_hits;
+    PotrebyRect hurtbox;
+    PotrebyRect pushbox;
+    PotrebyRect hitbox;
+    uint8_t has_active_hitbox;
+} PotrebyFighterSnapshot;
+
+typedef struct PotrebyMatchSnapshot {
+    uint64_t frame_index;
+    uint32_t round_frame;
+    uint32_t round_duration_frames;
+    uint32_t timer_frames;
+    uint16_t round_index;
+    uint8_t round_wins[POTREBY_FIGHTER_COUNT];
+    PotrebyRoundState state;
+    PotrebyRoundResult result;
+    PotrebyFighterSnapshot fighters[POTREBY_FIGHTER_COUNT];
+} PotrebyMatchSnapshot;
+
+const PotrebyFighterDefinition *potreby_fighter_find(const char *fighter_id);
+PotrebyStatus potreby_fighter_definition_validate(const PotrebyFighterDefinition *definition);
 PotrebyStatus potreby_match_init(
     PotrebyMatch *match,
-    const PotrebyFighterDef definitions[POTREBY_PLAYER_COUNT],
-    uint32_t stage_width_px
+    const char *player_one_fighter_id,
+    const char *player_two_fighter_id,
+    uint16_t arena_width_px,
+    uint16_t round_seconds
 );
-
-PotrebyStatus potreby_match_set_input(
+PotrebyStatus potreby_match_init_seeded(
     PotrebyMatch *match,
-    uint32_t player_index,
-    uint32_t button_mask
+    const char *player_one_fighter_id,
+    const char *player_two_fighter_id,
+    uint16_t arena_width_px,
+    uint16_t round_seconds,
+    uint64_t seed
 );
-
-/* Advance exactly one simulation tick. The fixed rate is always 60 Hz. */
+uint32_t potreby_match_random_u32(PotrebyMatch *match);
+PotrebyStatus potreby_match_submit_input(
+    PotrebyMatch *match,
+    uint8_t player_index,
+    uint64_t sequence,
+    uint16_t buttons
+);
 PotrebyStatus potreby_match_step(PotrebyMatch *match);
-
-const PotrebyFighterState *potreby_match_fighter(
+PotrebyStatus potreby_match_next_round(PotrebyMatch *match);
+PotrebyStatus potreby_match_snapshot(const PotrebyMatch *match, PotrebyMatchSnapshot *snapshot_out);
+PotrebyStatus potreby_match_publish_render_snapshot(
     const PotrebyMatch *match,
-    uint32_t player_index
+    DakGameWorld *render_world,
+    const DakGameEntity render_entities[POTREBY_FIGHTER_COUNT],
+    const uint64_t sprite_asset_ids[POTREBY_FIGHTER_COUNT]
 );
-
-PotrebyStatus potreby_match_digest(const PotrebyMatch *match, uint64_t *digest_out);
+PotrebyStatus potreby_match_interpolated_x_q16(
+    const PotrebyMatchSnapshot *snapshot,
+    uint8_t fighter_index,
+    uint32_t alpha_q16,
+    int32_t *x_q16_out
+);
+uint64_t potreby_match_state_digest(const PotrebyMatch *match);
 const char *potreby_status_name(PotrebyStatus status);
+const char *potreby_fighter_state_name(PotrebyFighterState state);
 
 #ifdef __cplusplus
 }
