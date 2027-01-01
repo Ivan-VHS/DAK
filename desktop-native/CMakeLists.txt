@@ -83,6 +83,11 @@ if(MSVC)
 else()
     target_compile_options(dak-live-activity-model PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
 endif()
+set_target_properties(dak-mora-theme-contract PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
 
 add_library(dak-desktop-core STATIC
     src/deployment_center_model.cpp
@@ -106,6 +111,8 @@ target_include_directories(dak-desktop-core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-os/native/include"
 )
+target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-mora-theme-contract)
+target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
 if(WIN32)
     target_link_libraries(dak-desktop-core PUBLIC
         setupapi newdev cfgmgr32 advapi32 pdh dxgi dinput8 dxguid ole32 uuid propsys
