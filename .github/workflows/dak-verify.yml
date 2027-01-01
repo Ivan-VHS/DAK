@@ -22,6 +22,8 @@ on:
       - "**/*.json"
       - "**/*.rpr"
       - "tests/**"
+      - "tools/boot/**"
+      - "scripts/write_boot_manifest.py"
       - "projects/reaper"
       - "projects/reaper/**"
       - ".github/workflows/**"
@@ -70,6 +72,7 @@ jobs:
           python tools/validate_system_capability_profile.py --self-test
           python -m unittest discover -s tests -p 'test_deployment_schema.py' -v
           python -m unittest discover -s tests -p 'test_manifest.py' -v
+          python3 -m unittest tests/test_boot_manifest.py -v
 
       - name: Set up Node.js for repository contract validators
         uses: actions/setup-node@v4

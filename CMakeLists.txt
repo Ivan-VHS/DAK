@@ -1935,6 +1935,22 @@ if(BUILD_TESTING)
         add_test(NAME dak-approval-cpp-adapter COMMAND dak_approval_cpp_tests)
     endif()
 
+    add_executable(dak_boot_log_assert_tests tests/test_boot_log_assert.c)
+    target_link_libraries(dak_boot_log_assert_tests PRIVATE dak_boot_log_assert_core)
+    set_target_properties(dak_boot_log_assert_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_boot_log_assert_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_boot_log_assert_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-boot-log-assert-contracts COMMAND dak_boot_log_assert_tests)
+
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
     set_target_properties(dak_mora_theme_contract_tests PROPERTIES

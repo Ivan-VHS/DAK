@@ -505,7 +505,7 @@ dakos_frame_allocator_status dakos_frame_allocator_init_with_page_size(
         uint64_t pages;
 
         if (region->type < (uint32_t)DAK_MEMORY_USABLE ||
-            region->type > (uint32_t)DAK_MEMORY_BAD ||
+            region->type > (uint32_t)DAK_MEMORY_RESERVED_MAPPED ||
             !region_end(region, &end) ||
             (index != 0u && region->base < previous_end)) {
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;
