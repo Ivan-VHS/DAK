@@ -13,7 +13,7 @@ extern "C" {
 
 typedef enum dak_native_session_mode {
     DAK_NATIVE_SESSION_MODE_HOST_PREVIEW = 1,
-    DAK_NATIVE_SESSION_MODE_DUCK_NATIVE = 2
+    DAK_NATIVE_SESSION_MODE_DAK_NATIVE = 2
 } dak_native_session_mode;
 
 typedef enum dak_session_provider_owner {
