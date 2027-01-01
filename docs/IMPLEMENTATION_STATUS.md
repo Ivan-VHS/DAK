@@ -143,7 +143,7 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 - [x] Added an explicitly visual-only VentuSample waveform panel that states audio playback and DSP integration are unavailable.
 - [x] Added a CMake target, headless native-window/navigation smoke test and dedicated Qt 6 CI workflow.
 - [ ] Obtain a passing Qt 6 build and smoke-test run before marking the host-native shell build gate verified.
-- [ ] Launch Mora inside a DAK user session after the process model, syscall ABI, filesystem, service supervisor, native input path and compositor exist.
+- [ ] Launch Mora inside a Dak user session after the process model, syscall ABI, filesystem, process bootstrap record, native input path and compositor exist.
 
 The Qt application is native to the host OS. It is not a kernel-owned DAK compositor, window manager, system service or process launcher. The bootable Stage 1 image still halts before a user session.
 ## Implemented in Reaper source

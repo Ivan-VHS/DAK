@@ -58,6 +58,9 @@ extern const unsigned char dak_dabi64_smoke_end[];
 extern const unsigned char dak_dabi64_smoke_start[];
 extern const unsigned char dak_dabi64_smoke_end[];
 
+extern const unsigned char _binary_dabi64_smoke_elf_start[];
+extern const unsigned char _binary_dabi64_smoke_elf_end[];
+
 __attribute__((used, section(".limine_requests_start"), aligned(8)))
 static volatile uint64_t requests_start[4] = LIMINE_REQUESTS_START_MARKER;
 
@@ -945,6 +948,10 @@ void _start(void) {
     if (!verify_live_page_mapping()) {
         boot_failure("live page-table map/protect/unmap smoke test failed");
     }
+    if (!verify_128_level_process_address_spaces()) {
+        boot_failure("128-level logical address-space isolation verification failed");
+    }
+    serial_write("[vm] logical-depth=128 private-user-roots=2 shared-kernel-supervisor=verified\n");
 
     serial_write("paging=owned-cr3 root=");
     serial_hex(kernel_page_tables.root_physical);

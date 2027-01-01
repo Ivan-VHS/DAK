@@ -7,6 +7,15 @@ on:
       - "boot/**"
       - "kernel/**"
       - "foundation/**"
+      - "duckboot/**"
+      - "native/reaper/**"
+      - "policy/**"
+      - "ecosystem/**"
+      - "tools/compat/duckos/**"
+      - "mora/**"
+      - "desktop-native/**"
+      - ".architecture/**"
+      - "docs/**"
       - "third_party/limine-protocol/**"
       - "schemas/**"
       - "**/*.schema.json"
@@ -299,10 +308,7 @@ jobs:
           cd build/dak-stage1
           sha256sum --check DAK-Stage1-x86_64.iso.sha256
 
-      - name: Run BIOS and UEFI QEMU smoke tests
-        env:
-          TIMEOUT_SEC: "30"
-          SUCCESS_MARKER: "DAK_STAGE1_SMOKE_OK"
+      - name: Locate OVMF firmware
         run: |
           chmod +x tests/qemu/run-stage1-smoke.sh
           ./tests/qemu/run-stage1-smoke.sh \

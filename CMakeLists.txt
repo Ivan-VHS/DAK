@@ -389,6 +389,11 @@ target_link_libraries(dak_boot_contract INTERFACE
     dak_boot_info
     dak_product_identity
     dak_frame_allocator
+    dak_address_fabric
+    dak_page_table
+    dak_x86_address_space
+    dakboot_elf64
+    dak_kernel_dabi64_frame
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
@@ -404,6 +409,12 @@ foreach(target
     dak_device_target_profile
     dak_kernel_invariants
     dak_frame_allocator
+    dak_address_fabric
+    dak_page_table
+    dak_x86_address_space
+    dakboot_elf64
+    dak_kernel_dabi64_frame
+    dak_freestanding_memory
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
@@ -447,6 +458,12 @@ if(DAK_ENABLE_SANITIZERS)
             dak_device_target_profile
             dak_kernel_invariants
             dak_frame_allocator
+            dak_address_fabric
+            dak_page_table
+            dak_x86_address_space
+            dakboot_elf64
+            dak_kernel_dabi64_frame
+            dak_freestanding_memory
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
@@ -1664,6 +1681,65 @@ if(BUILD_TESTING)
         target_compile_options(dak_device_target_profile_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-device-target-profile-contract COMMAND dak_device_target_profile_tests)
+
+    add_executable(dak_freestanding_memory_tests tests/test_freestanding_memory.c)
+    target_link_libraries(dak_freestanding_memory_tests PRIVATE dak_freestanding_memory)
+    set_target_properties(dak_freestanding_memory_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_freestanding_memory_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_freestanding_memory_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-freestanding-memory-runtime COMMAND dak_freestanding_memory_tests)
+
+    add_executable(dak_address_fabric_tests tests/test_dak_address_fabric.c)
+    target_link_libraries(dak_address_fabric_tests PRIVATE dak_address_fabric)
+    add_test(NAME dak-address-fabric-128-level COMMAND dak_address_fabric_tests)
+
+    add_executable(dak_page_table_tests tests/test_page_table.c)
+    target_link_libraries(dak_page_table_tests PRIVATE dak_page_table)
+    add_test(NAME dak-x86-page-table-contracts COMMAND dak_page_table_tests)
+
+    add_executable(dak_x86_address_space_tests tests/test_x86_address_space.c)
+    target_link_libraries(dak_x86_address_space_tests PRIVATE dak_x86_address_space)
+    add_test(NAME dak-x86-process-address-space-isolation COMMAND dak_x86_address_space_tests)
+
+    add_executable(dakboot_elf64_tests tests/test_elf64.c)
+    target_link_libraries(dakboot_elf64_tests PRIVATE dakboot_elf64)
+    add_test(NAME dakboot-elf64-pt-load-contracts COMMAND dakboot_elf64_tests)
+
+    add_executable(dakboot_core_tests
+        tests/test_dakboot_core.c
+        dakboot/core/arena.c
+        dakboot/core/config.c
+    )
+    target_link_libraries(dakboot_core_tests PRIVATE dakboot_elf64)
+    target_include_directories(dakboot_core_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/dakboot/include
+    )
+    set_target_properties(dakboot_core_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dakboot_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakboot_core_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dakboot-core-contracts COMMAND dakboot_core_tests)
+
+    add_executable(dak_kernel_dabi64_frame_tests tests/test_dabi64_frame.c)
+    target_link_libraries(dak_kernel_dabi64_frame_tests PRIVATE dak_kernel_dabi64_frame)
+    add_test(NAME dak-kernel-dabi64-frame-contracts COMMAND dak_kernel_dabi64_frame_tests)
 
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)

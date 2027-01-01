@@ -150,6 +150,8 @@ compile_kernel_c foundation/event_journal.c event-journal.o
 compile_kernel_c foundation/fault_guard.c fault-guard.o
 compile_kernel_c foundation/frame_allocator.c frame-allocator.o
 compile_kernel_c foundation/page_table.c page-table.o
+compile_kernel_c foundation/dak_address_fabric.c dak-address-fabric.o
+compile_kernel_c kernel/arch/x86_64/address_space.c address-space.o
 compile_kernel_c foundation/idt.c idt.o
 compile_kernel_c foundation/gdt_descriptor.c gdt-descriptor.o
 compile_kernel_c foundation/rule_epoch.c rule-epoch.o
@@ -188,6 +190,10 @@ gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/pic_irq.S" -o "$WORK_DIR/objects/pic-irq.o"\ngcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/segments.S" -o "$WORK_DIR/objects/segments.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/dabi64_syscall.S" -o "$WORK_DIR/objects/dabi64-syscall.o"
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/user_entry.S" -o "$WORK_DIR/objects/user-entry.o"
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
