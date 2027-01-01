@@ -730,101 +730,101 @@
         {
           "id": "cockos",
           "name": "Cockos",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "legacy-panel",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [
             "audio.input.selected",
             "audio.output.manage",
             "recording.user-consent"
           ],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "concrete-thump",
           "name": "Concrete Thump",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "legacy-panel",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [
             "audio.profiles.read",
             "audio.profiles.write"
           ],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "audio-routing",
           "name": "audio-routing",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "audio",
           "name": "audio",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "dak.media",
           "name": "Audio and Video Player",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "legacy-panel",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [
             "files.read.selected",
             "network.stream.request",
             "audio.output.manage"
           ],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "tone-lab",
           "name": "tone-lab",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "chop-desk",
           "name": "chop-desk",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "pocket-engine",
           "name": "pocket-engine",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "crate",
           "name": "crate",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "route-graph",
           "name": "route-graph",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "print-meter-receipt",
           "name": "print-meter-receipt",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "repo:ventusample",
@@ -3070,101 +3070,101 @@
         {
           "id": "cockos",
           "name": "Cockos",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "legacy-panel",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [
             "audio.input.selected",
             "audio.output.manage",
             "recording.user-consent"
           ],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "concrete-thump",
           "name": "Concrete Thump",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "legacy-panel",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [
             "audio.profiles.read",
             "audio.profiles.write"
           ],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "audio-routing",
           "name": "audio-routing",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "audio",
           "name": "audio",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "dak.media",
           "name": "Audio and Video Player",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "legacy-panel",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [
             "files.read.selected",
             "network.stream.request",
             "audio.output.manage"
           ],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "tone-lab",
           "name": "tone-lab",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "chop-desk",
           "name": "chop-desk",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "pocket-engine",
           "name": "pocket-engine",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "crate",
           "name": "crate",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "route-graph",
           "name": "route-graph",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "print-meter-receipt",
           "name": "print-meter-receipt",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "module-provider-required",
+          "owner_repository": "Ivan-VHS/VentuSample",
+          "status": "ventusample-backed-module",
           "capabilities": [],
-          "runtime_boundary": ""
+          "runtime_boundary": "No independent audio/DSP engine is shipped in the DAK shell. Audio production, synthesis and rendering must use the VentuSample implementation."
         },
         {
           "id": "repo:ventusample",
@@ -4509,7 +4509,9 @@
       "kind": "canonical-application",
       "source": "config/catalogs/duck-applications.v1.json",
       "preserve_storage_key": "dak.media",
-      "launchable_alias": true
+      "launchable_alias": true,
+      "owner_repository": "Ivan-VHS/VentuSample",
+      "domain_owner_note": "VentuSample is the sole audio/DSP source owner."
     },
     {
       "legacy_id": "dak.editor",
@@ -4545,7 +4547,9 @@
       "kind": "canonical-application",
       "source": "config/catalogs/duck-applications.v1.json",
       "preserve_storage_key": "cockos",
-      "launchable_alias": true
+      "launchable_alias": true,
+      "owner_repository": "Ivan-VHS/VentuSample",
+      "domain_owner_note": "VentuSample is the sole audio/DSP source owner."
     },
     {
       "legacy_id": "kavun",
@@ -4653,7 +4657,9 @@
       "kind": "canonical-application",
       "source": "config/catalogs/duck-applications.v1.json",
       "preserve_storage_key": "concrete-thump",
-      "launchable_alias": true
+      "launchable_alias": true,
+      "owner_repository": "Ivan-VHS/VentuSample",
+      "domain_owner_note": "VentuSample is the sole audio/DSP source owner."
     },
     {
       "legacy_id": "seu-beu",
