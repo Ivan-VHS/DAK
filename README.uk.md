@@ -286,9 +286,8 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Licensing t
 
 </details>
 
-
 ---
 
 > “根基稳，则万用可立。”
-
-<sub>本项目箴言</sub>
+>
+> Коли фундамент міцний, на ньому може постати кожна можливість.
