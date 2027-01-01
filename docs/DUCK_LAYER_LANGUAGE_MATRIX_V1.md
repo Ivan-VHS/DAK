@@ -1,4 +1,4 @@
-# Duck Layer Language Matrix v1
+# DAK Layer Language Matrix v1
 
 **Contract:** `duck.layer-language-matrix/v1`  
 **Status:** language allocation and evidence-gate implementation  
@@ -7,7 +7,7 @@
 
 ## Purpose
 
-This contract records the requested language allocation for all 44 Duck system, graphics and Mora
+This contract records the requested language allocation for all 44 DAK system, graphics and Mora
 subsystems and provides a small, allocation-free C11 evidence classifier. It does
 not claim that all listed languages already compile every subsystem, that all
 listed source files exist, or that every device is supported.
@@ -26,7 +26,7 @@ working OS subsystem.
 
 ## Intended language allocation
 
-| Duck layer | Primary language(s) | Supporting language(s) |
+| DAK layer | Primary language(s) | Supporting language(s) |
 |---|---|---|
 | Bootloader | Assembly | C |
 | CPU modes and context switching | Assembly | Reaper |
@@ -92,7 +92,7 @@ The full fixed catalogue contains 44 IDs: the original 19 core layers plus these
 - GPU abstraction, display, renderers, compositor, input and visual effects are user-space/device-boundary modules. Actual command submission, DMA, display modesetting and interrupts require native device implementations and per-device qualification.
 - Window management, Mora shell, themes, widgets, notifications, settings and launcher are user-space components. Reaper remains the owner of session and system policy; C++/Rust modules do not create competing desktop sessions.
 - Font, file manager, accessibility, animation and widgets are user-space libraries/services; they cannot claim kernel or hardware support merely because the module is registered.
-- GUI scripting is Lua hosted by the controlled user-space app runtime. UI automation and Python remain host-tooling/automation paths unless a separately reviewed and bounded Duck user-space runtime is introduced. Python is not part of the freestanding kernel.
+- GUI scripting is Lua hosted by the controlled user-space app runtime. UI automation and Python remain host-tooling/automation paths unless a separately reviewed and bounded DAK user-space runtime is introduced. Python is not part of the freestanding kernel.
 - The 3D renderer, visual effects and 3D desktop may use GPU-specific paths, but each accelerated feature must have a working software fallback or be marked unavailable when the required device feature is absent.
 
 ## Repository ownership and execution boundaries
@@ -187,7 +187,7 @@ all 44 subsystems. Full support still requires, at minimum:
 4. Native VFS/filesystem backends, a complete TCP/IP implementation and
    process/service lifecycle wired to the kernel's real mechanisms rather
    than policy-only Reaper modules.
-5. A native compositor and Mora session running on Duck, not merely under a
+5. A native compositor and Mora session running on DAK, not merely under a
    host desktop or browser preview.
 6. Versioned and tested C/Reaper/Rust/C++/Pytyliki/Python interop adapters,
    deterministic builds, target-specific conformance and hardware qualification.
