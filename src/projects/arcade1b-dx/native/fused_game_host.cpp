@@ -129,7 +129,10 @@ private:
             drawOverlay(painter, arena, QStringLiteral("PAUSED"),
                         QStringLiteral("P to resume  ·  R to restart"));
         } else if (state_.outcome == static_cast<uint32_t>(DAK_FUSION_WON)) {
-            drawOverlay(painter, arena, QStringLiteral("SECTOR CLEARED"),
+            drawOverlay(painter, arena,
+                        GameKind == DAK_FUSION_RIFT_WARDEN
+                            ? QStringLiteral("WARDEN DEFEATED")
+                            : QStringLiteral("SECTOR CLEARED"),
                         QStringLiteral("R to run the sector again"));
         } else if (state_.outcome == static_cast<uint32_t>(DAK_FUSION_LOST)) {
             drawOverlay(painter, arena, QStringLiteral("HULL BREACHED"),
@@ -185,7 +188,7 @@ private:
         painter.setFont(QFont(QStringLiteral("Segoe UI"), 9));
         const QString description = GameKind == DAK_FUSION_AETHER_RELAY
             ? QStringLiteral("ORBITAL EXTRACTION  /  TETHER PHYSICS  /  PHASE-PULSE FLIGHT")
-            : QStringLiteral("ORBITAL DUEL  /  RESONANT TETHER  /  PHASE-LOCKED STRIKES");
+            : QStringLiteral("ARENA BOSS FIGHT  /  ORBITAL DODGE  /  SIX PHASE-LOCKED COUNTERS");
         painter.drawText(QRectF(area.left() + 25.0, area.top() + 47.0, 570.0, 20.0),
                          Qt::AlignLeft | Qt::AlignVCenter, description);
 
@@ -246,15 +249,17 @@ private:
         painter.drawArc(circle.adjusted(-10.0, -10.0, 10.0, 10.0),
                         90 * 16, -static_cast<int>(beatPhase * 360.0 * 16.0));
 
-        const uint32_t hazardAngle = movingAngle(
-            state_.seed ^ UINT64_C(0xBADC0FFEE), state_.tick_index, 173U, 37U);
-        const QPointF hazard = orbitPoint(center, radius * 1.15, hazardAngle);
-        painter.setPen(QPen(QColor(255, 112, 127, 160), 2.0));
-        painter.setBrush(QColor(255, 88, 115, 58));
-        painter.drawEllipse(hazard, 13.0, 13.0);
-
-        if (GameKind == DAK_FUSION_AETHER_RELAY) drawAetherTargets(painter, center, radius);
-        else drawBoss(painter, center, radius);
+        if (GameKind == DAK_FUSION_AETHER_RELAY) {
+            const uint32_t hazardAngle = movingAngle(
+                state_.seed ^ UINT64_C(0xBADC0FFEE), state_.tick_index, 173U, 37U);
+            const QPointF hazard = orbitPoint(center, radius * 1.15, hazardAngle);
+            painter.setPen(QPen(QColor(255, 112, 127, 160), 2.0));
+            painter.setBrush(QColor(255, 88, 115, 58));
+            painter.drawEllipse(hazard, 13.0, 13.0);
+            drawAetherTargets(painter, center, radius);
+        } else {
+            drawBoss(painter, center, radius);
+        }
 
         painter.setPen(QPen(QColor(accent.red(), accent.green(), accent.blue(), 180), 2.0));
         painter.setBrush(QColor(accent.red(), accent.green(), accent.blue(), 30));
@@ -315,17 +320,106 @@ private:
             state_.seed ^ UINT64_C(0xA11CE5EED),
             state_.tick_index, 71U, 19U);
         const QPointF boss = orbitPoint(center, radius * 1.06, bossAngle);
-        const QColor bossColor = state_.boss_phase == 0U
+        const QColor phaseColor = state_.boss_phase == 0U
             ? QColor(115, 185, 255) : QColor(217, 145, 255);
-        painter.setPen(QPen(bossColor, 3.0));
-        painter.setBrush(QColor(bossColor.red(), bossColor.green(), bossColor.blue(), 48));
-        painter.drawEllipse(boss, 22.0, 22.0);
-        painter.drawEllipse(boss, 12.0, 12.0);
-        painter.setPen(QColor(211, 222, 240));
-        painter.setFont(QFont(QStringLiteral("Segoe UI"), 9, QFont::DemiBold));
-        painter.drawText(QRectF(boss.x() + 28.0, boss.y() - 12.0, 100.0, 22.0),
-                         Qt::AlignLeft | Qt::AlignVCenter,
-                         QStringLiteral("WARDEN  %1").arg(state_.boss_hp));
+        const QColor bossColor = state_.boss_vulnerable_ticks > 0U
+            ? QColor(255, 222, 126) : phaseColor;
+
+        if (state_.boss_telegraph_ticks > 0U) {
+            const QPointF strike = orbitPoint(
+                center, radius * 1.06, state_.boss_attack_angle_q16);
+            const QColor warning(255, 94, 112, 220);
+            const QRectF outerBand = circleFor(center, radius * 1.23);
+            const QRectF innerBand = circleFor(center, radius * 0.77);
+            const QRectF targetBand =
+                state_.boss_attack_kind == DAK_FUSION_BOSS_ATTACK_OUTER_SWEEP
+                    ? outerBand
+                    : state_.boss_attack_kind == DAK_FUSION_BOSS_ATTACK_INNER_RUPTURE
+                        ? innerBand : circleFor(center, radius);
+            const int startAngle = static_cast<int>(
+                (static_cast<uint64_t>(state_.boss_attack_angle_q16) * 360U) /
+                DAK_FUSION_FULL_TURN) * 16;
+            painter.setPen(QPen(warning, 5.0, Qt::DashLine));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawArc(targetBand, startAngle + 24 * 16, -48 * 16);
+            painter.setPen(QPen(warning, 2.0));
+            painter.drawLine(center, strike);
+            painter.setBrush(QColor(255, 86, 108, 72));
+            painter.drawEllipse(strike, 15.0, 15.0);
+        }
+
+        if (state_.boss_attack_active_ticks > 0U) {
+            painter.setPen(QPen(QColor(255, 87, 105, 210), 4.0));
+            painter.setBrush(Qt::NoBrush);
+            painter.drawEllipse(center, radius * 1.20, radius * 1.20);
+        }
+
+        painter.setPen(QPen(bossColor, state_.boss_vulnerable_ticks > 0U ? 5.0 : 3.0));
+        painter.setBrush(QColor(bossColor.red(), bossColor.green(), bossColor.blue(), 55));
+        painter.drawEllipse(boss, 24.0, 24.0);
+        painter.drawEllipse(boss, 13.0, 13.0);
+        painter.setPen(QPen(QColor(242, 246, 255, 180), 1.5));
+        painter.drawLine(boss + QPointF(-10.0, 0.0), boss + QPointF(10.0, 0.0));
+        painter.drawLine(boss + QPointF(0.0, -10.0), boss + QPointF(0.0, 10.0));
+
+        const QRectF healthTrack(center.x() - 84.0, center.y() - radius * 1.34,
+                                 168.0, 10.0);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(QColor(26, 37, 55, 230));
+        painter.drawRoundedRect(healthTrack, 5.0, 5.0);
+        const double segmentGap = 3.0;
+        const double segmentWidth = (healthTrack.width() - 5.0 * segmentGap) / 6.0;
+        for (uint32_t index = 0U; index < 6U; ++index) {
+            const QRectF segment(healthTrack.left() +
+                                     static_cast<double>(index) * (segmentWidth + segmentGap),
+                                 healthTrack.top(), segmentWidth, healthTrack.height());
+            painter.setBrush(index < state_.boss_hp
+                ? bossColor : QColor(54, 67, 87, 170));
+            painter.drawRoundedRect(segment, 3.0, 3.0);
+        }
+
+        QString stageName = QStringLiteral("GRAVITIC SWEEP");
+        if (state_.boss_stage == DAK_FUSION_BOSS_STAGE_RUPTURE)
+            stageName = QStringLiteral("RIFT CORE RUPTURE");
+        else if (state_.boss_stage == DAK_FUSION_BOSS_STAGE_PHASE_HUNT)
+            stageName = QStringLiteral("PHASE HUNT");
+        painter.setPen(QColor(221, 231, 245));
+        painter.setFont(QFont(QStringLiteral("Segoe UI"), 8, QFont::DemiBold));
+        painter.drawText(QRectF(healthTrack.left(), healthTrack.top() - 22.0,
+                                healthTrack.width(), 18.0),
+                         Qt::AlignCenter,
+                         QStringLiteral("WARDEN  ·  %1  ·  %2/6")
+                             .arg(stageName).arg(state_.boss_hp));
+
+        if (state_.boss_telegraph_ticks > 0U) {
+            const QString attackName =
+                state_.boss_attack_kind == DAK_FUSION_BOSS_ATTACK_OUTER_SWEEP
+                    ? QStringLiteral("OUTER SWEEP")
+                    : state_.boss_attack_kind == DAK_FUSION_BOSS_ATTACK_INNER_RUPTURE
+                        ? QStringLiteral("INNER RUPTURE")
+                        : QStringLiteral("PHASE HUNT");
+            painter.setPen(QColor(255, 132, 146));
+            painter.setFont(QFont(QStringLiteral("Segoe UI"), 10, QFont::Bold));
+            painter.drawText(QRectF(center.x() - 150.0, center.y() + radius * 0.90,
+                                    300.0, 22.0),
+                             Qt::AlignCenter,
+                             QStringLiteral("%1  IN %2")
+                                 .arg(attackName)
+                                 .arg(state_.boss_telegraph_ticks));
+        } else if (state_.boss_vulnerable_ticks > 0U) {
+            painter.setPen(QColor(255, 225, 143));
+            painter.setFont(QFont(QStringLiteral("Segoe UI"), 10, QFont::Bold));
+            painter.drawText(QRectF(center.x() - 150.0, center.y() + radius * 0.90,
+                                    300.0, 22.0),
+                             Qt::AlignCenter,
+                             QStringLiteral("CORE EXPOSED  ·  BEAT + PHASE + ANGLE"));
+        }
+    }
+
+    QRectF circleFor(const QPointF &center, double radius) const
+    {
+        return QRectF(center.x() - radius, center.y() - radius,
+                      radius * 2.0, radius * 2.0);
     }
 
     void drawMeters(QPainter &painter, const QRectF &area) const
@@ -362,7 +456,7 @@ private:
         painter.setFont(QFont(QStringLiteral("Segoe UI"), 10, QFont::DemiBold));
         const QString instruction = GameKind == DAK_FUSION_AETHER_RELAY
             ? QStringLiteral("HOLD  build tether torque  ·  RELEASE  sling across the orbit  ·  TAP ON BEAT  shift phase + pulse")
-            : QStringLiteral("HOLD  wind the tether  ·  RELEASE  slingshot into the Warden  ·  TAP ON BEAT  phase-lock the strike");
+            : QStringLiteral("READ THE RED TELEGRAPH  ·  DODGE THE ATTACK LANE  ·  COUNTER WHEN THE CORE OPENS ON BEAT");
         painter.drawText(QRectF(area.left() + 22.0, area.top() + 8.0,
                                 area.width() - 44.0, 23.0),
                          Qt::AlignCenter, instruction);

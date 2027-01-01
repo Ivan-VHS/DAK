@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-#define DAK_FUSION_ABI_VERSION 1U
+#define DAK_FUSION_ABI_VERSION 2U
 #define DAK_FUSION_TICK_HZ 60U
 #define DAK_FUSION_FULL_TURN 65536U
 #define DAK_FUSION_MAX_PULSE_CHAIN 8U
@@ -23,6 +23,19 @@ typedef enum DakFusionOutcome {
     DAK_FUSION_LOST = 2
 } DakFusionOutcome;
 
+typedef enum DakFusionBossStage {
+    DAK_FUSION_BOSS_STAGE_GRAVITY = 0,
+    DAK_FUSION_BOSS_STAGE_RUPTURE = 1,
+    DAK_FUSION_BOSS_STAGE_PHASE_HUNT = 2
+} DakFusionBossStage;
+
+typedef enum DakFusionBossAttack {
+    DAK_FUSION_BOSS_ATTACK_NONE = 0,
+    DAK_FUSION_BOSS_ATTACK_OUTER_SWEEP = 1,
+    DAK_FUSION_BOSS_ATTACK_INNER_RUPTURE = 2,
+    DAK_FUSION_BOSS_ATTACK_PHASE_HUNT = 3
+} DakFusionBossAttack;
+
 typedef enum DakFusionResult {
     DAK_FUSION_OK = 0,
     DAK_FUSION_INVALID_ARGUMENT = 1,
@@ -35,6 +48,10 @@ typedef enum DakFusionResult {
  * One physical action drives the entire simulation. A press is an edge;
  * held remains set while the key or primary pointer button stays down.
  * dt_ticks must be exactly one: wall-clock accumulation belongs to the host.
+ *
+ * RIFT WARDEN exposes deterministic boss-stage, attack-kind, warning-countdown,
+ * impact-flash, exposed-core and target-sector state. The presentation host
+ * renders these values but never schedules attacks or decides hit outcomes.
  */
 typedef struct DakFusionInput {
     uint32_t pressed;
@@ -74,6 +91,13 @@ typedef struct DakFusionState {
     int32_t orbit_speed_q16;
     int32_t orbit_radius_q16;
     uint64_t last_hit_tick;
+    /* Deterministic RIFT WARDEN arena-boss encounter state (ABI v2). */
+    uint32_t boss_stage;
+    uint32_t boss_attack_kind;
+    uint32_t boss_telegraph_ticks;
+    uint32_t boss_attack_active_ticks;
+    uint32_t boss_vulnerable_ticks;
+    uint32_t boss_attack_angle_q16;
 } DakFusionState;
 
 const char *dak_fusion_result_name(DakFusionResult result);

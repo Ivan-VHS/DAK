@@ -7,7 +7,7 @@ Arcade Fusion replaces three separate one-button games and a standalone orbital 
 | Game | Integrated gameplay loop | Win condition |
 |---|---|---|
 | **Aether Relay** | Holding winds tether torque. Releasing converts stored charge into an orbital slingshot. A beat-perfect pulse shifts Solid/Echo phase, strengthens that same trajectory and creates a short shield. Intercept cargo on its matching phase, then carry it through a moving synchronized extraction gate. | Deliver three cargo units without losing the hull. |
-| **Rift Warden** | Tether charge shapes the attack path. Releasing slingshots the player around the arena; a beat-perfect tap changes phase and binds the pulse to a resonant shield. The Warden takes damage only when beat, phase and orbital angle align. The same trajectory also determines how to evade its attacks. | Land six phase-locked pulse strikes before the hull is destroyed. |
+| **Rift Warden** | A dedicated arena boss fight. Tether charge shapes the attack path; release slingshots the player around the circular arena. Read the Warden's red telegraph, dodge the active lane, then counter during its exposed-core window with a beat-perfect, phase-matched orbital intercept. The boss escalates through Gravitic Sweep, Rift Core Rupture and Phase Hunt as its health falls. | Land six phase-locked counter-strikes before the hull is destroyed. |
 
 ## One fused mechanic, not three adjacent mechanics
 
@@ -25,6 +25,8 @@ One physical input changes coupled variables in a single simulation instead of s
 - **R** — restart.
 
 A short tap inside the beat window emits a phase pulse. Holding accumulates tether charge; release converts it into orbital velocity. A sustained hold also triggers a brief phase slip and increases heat. Reaching the heat limit damages the hull and breaks the chain.
+
+Rift Warden is an arena encounter with a 60 Hz deterministic attack schedule. Each boss strike is preceded by a 24-tick warning. Stage 1 cuts the outer orbit, stage 2 ruptures the inner lane, and stage 3 hunts the matching phase. A clean dodge opens a 60-tick counter window; a hit still requires beat timing, the Warden's current phase and a close orbital intercept. The encounter state, telegraph and counter window are simulation-owned, so host frame rate cannot change boss timing.
 
 ## Architecture
 
@@ -53,7 +55,7 @@ cmake --build build/arcade-fusion-core --parallel
 ctest --test-dir build/arcade-fusion-core --output-on-failure
 ~~~
 
-Targets: aether_relay and rift_warden. Each host supports --self-test; the common simulation has its own test target.
+Targets: aether_relay and rift_warden. Each host supports --self-test; the common simulation has its own test target. The RIFT WARDEN state ABI is version 2 and includes the boss stage, incoming attack sector, telegraph countdown, active impact and exposed-core window.
 
 ## Migration scope
 

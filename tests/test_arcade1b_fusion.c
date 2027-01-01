@@ -104,40 +104,171 @@ static uint32_t expected_boss_angle(uint64_t seed, uint64_t tick)
     return (seed_part + tick_part) % DAK_FUSION_FULL_TURN;
 }
 
-static int test_boss_phase_lock(void)
+static uint32_t expected_boss_attack_angle(uint64_t seed,
+                                                uint64_t strike_tick,
+                                                uint32_t stage)
+{
+    static const uint32_t periods[] = {144U, 120U, 96U};
+    static const uint32_t rates[] = {127U, 151U, 179U};
+    static const uint32_t salts[] = {23U, 29U, 37U};
+    const uint64_t serial = strike_tick / periods[stage];
+    const uint64_t pattern_seed = seed ^ UINT64_C(0xF1E1D5) ^
+        ((uint64_t)stage << 48U) ^
+        (serial * UINT64_C(0x9E3779B97F4A7C15));
+    const uint32_t seed_part = (uint32_t)(pattern_seed >> salts[stage]);
+    const uint32_t tick_part = (uint32_t)(
+        (strike_tick % DAK_FUSION_FULL_TURN) * (uint64_t)rates[stage]);
+    return (seed_part + tick_part) % DAK_FUSION_FULL_TURN;
+}
+
+static int test_boss_telegraph_and_lane_attacks(void)
+{
+    const uint64_t seed = UINT64_C(0xA11CE);
+    DakFusionState state;
+    DakFusionInput input = {0U, 0U, 1U, 0U};
+    uint32_t target;
+
+    CHECK(dak_fusion_state_init(
+        &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+        "boss telegraph state initialization");
+    state.tick_index = 119U;
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "first attack enters warning window");
+    CHECK(state.boss_attack_kind == DAK_FUSION_BOSS_ATTACK_OUTER_SWEEP,
+          "first boss stage is the outer sweep");
+    CHECK(state.boss_telegraph_ticks == 24U,
+          "outer sweep is telegraphed 24 ticks before impact");
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "warning countdown advances deterministically");
+    CHECK(state.boss_telegraph_ticks == 23U,
+          "telegraph countdown loses exactly one simulation tick");
+
+    CHECK(dak_fusion_state_init(
+        &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+        "outer sweep hit-test initialization");
+    state.tick_index = 143U;
+    state.orbit_radius_q16 = 52000;
+    target = expected_boss_attack_angle(seed, 144U, 0U);
+    state.orbit_angle_q16 = (int32_t)((target + DAK_FUSION_FULL_TURN - 145U) %
+                                      DAK_FUSION_FULL_TURN);
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "outer sweep impact resolves");
+    CHECK(state.hull == 930U,
+          "outer sweep hits a player exposed on the outer lane");
+    CHECK(state.boss_attack_active_ticks == 10U,
+          "attack impact is represented in simulation state");
+    CHECK(state.boss_vulnerable_ticks == 60U,
+          "surviving the strike opens a 60-tick counter window");
+
+    CHECK(dak_fusion_state_init(
+        &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+        "outer lane dodge initialization");
+    state.tick_index = 143U;
+    state.orbit_radius_q16 = 38000;
+    target = expected_boss_attack_angle(seed, 144U, 0U);
+    state.orbit_angle_q16 = (int32_t)((target + DAK_FUSION_FULL_TURN - 145U) %
+                                      DAK_FUSION_FULL_TURN);
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "inward dodge resolves");
+    CHECK(state.hull == 1000U,
+          "compressing the orbit avoids the outer sweep");
+    return 0;
+}
+
+static int test_boss_stage_escalation(void)
+{
+    const uint64_t seed = UINT64_C(0x515EED);
+    DakFusionState state;
+    DakFusionInput input = {0U, 0U, 1U, 0U};
+    uint32_t target;
+
+    CHECK(dak_fusion_state_init(
+        &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+        "stage-two state initialization");
+    state.boss_hp = 4U;
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "damage threshold advances Warden to stage two");
+    CHECK(state.boss_stage == DAK_FUSION_BOSS_STAGE_RUPTURE &&
+          state.boss_attack_kind == DAK_FUSION_BOSS_ATTACK_INNER_RUPTURE,
+          "stage two selects the inner-lane rupture");
+    state.tick_index = 119U;
+    state.orbit_radius_q16 = 38000;
+    target = expected_boss_attack_angle(seed, 120U, 1U);
+    state.orbit_angle_q16 = (int32_t)((target + DAK_FUSION_FULL_TURN - 145U) %
+                                      DAK_FUSION_FULL_TURN);
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "inner rupture impact resolves");
+    CHECK(state.hull == 918U,
+          "inside orbit movement is punished by the inner rupture");
+
+    CHECK(dak_fusion_state_init(
+        &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+        "stage-three state initialization");
+    state.boss_hp = 2U;
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "second damage threshold advances Warden to stage three");
+    CHECK(state.boss_stage == DAK_FUSION_BOSS_STAGE_PHASE_HUNT &&
+          state.boss_attack_kind == DAK_FUSION_BOSS_ATTACK_PHASE_HUNT,
+          "stage three selects the phase hunt");
+    state.tick_index = 95U;
+    state.phase_layer = (uint32_t)((96U / 96U + (seed >> 5U)) & 1U);
+    state.orbit_radius_q16 = 47000;
+    target = expected_boss_attack_angle(seed, 96U, 2U);
+    state.orbit_angle_q16 = (int32_t)((target + DAK_FUSION_FULL_TURN - 145U) %
+                                      DAK_FUSION_FULL_TURN);
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "phase hunt impact resolves");
+    CHECK(state.hull == 905U,
+          "phase hunt punishes a player on the matching phase");
+    return 0;
+}
+
+static int test_boss_counter_window_and_phase_lock(void)
 {
     const uint64_t seed = UINT64_C(1);
     DakFusionState state;
     DakFusionInput input = {1U, 0U, 1U, 0U};
-    const uint32_t boss_angle = expected_boss_angle(seed, 48U);
+    const uint32_t strike_angle = expected_boss_angle(seed, 192U);
+    const uint32_t boss_phase = (uint32_t)((192U / 96U + (seed >> 5U)) & 1U);
+    const int32_t aligned_orbit = (int32_t)(
+        (strike_angle + DAK_FUSION_FULL_TURN - 145U) % DAK_FUSION_FULL_TURN);
 
     CHECK(dak_fusion_state_init(
         &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
-        "phase-lock state initialization");
-    state.tick_index = 47U;
-    state.orbit_angle_q16 = (int32_t)boss_angle;
-    state.phase_layer = 1U;
-    state.boss_phase = 0U;
+        "counter-window state initialization");
+    state.tick_index = 191U;
+    state.boss_vulnerable_ticks = 30U;
+    state.orbit_angle_q16 = aligned_orbit;
+    state.phase_layer = boss_phase ^ 1U;
     CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
-          "phase-locked boss strike step");
-    CHECK(state.phase_layer == 0U,
-          "beat pulse must shift into the Warden's vulnerable phase");
+          "beat-perfect counter during exposed core window");
+    CHECK(state.phase_layer == boss_phase,
+          "beat pulse shifts the player into the Warden's current phase");
     CHECK(state.boss_hp == 5U,
-          "matching phase and orbital intercept must damage the Warden");
+          "beat, phase, angle and exposed-core window are all required");
 
     CHECK(dak_fusion_state_init(
         &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
-        "phase-mismatch state initialization");
-    state.tick_index = 47U;
-    state.orbit_angle_q16 = (int32_t)boss_angle;
-    state.phase_layer = 0U;
-    state.boss_phase = 0U;
+        "closed-core state initialization");
+    state.tick_index = 191U;
+    state.orbit_angle_q16 = aligned_orbit;
+    state.phase_layer = boss_phase ^ 1U;
     CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
-          "phase-mismatch boss strike step");
-    CHECK(state.phase_layer == 1U,
-          "beat pulse must still shift the player phase");
+          "phase-locked pulse while Warden core is closed");
     CHECK(state.boss_hp == 6U,
-          "wrong post-pulse phase must not damage the Warden");
+          "correct phase and angle cannot damage a closed boss core");
+
+    CHECK(dak_fusion_state_init(
+        &state, DAK_FUSION_RIFT_WARDEN, seed) == DAK_FUSION_OK,
+        "wrong-phase counter state initialization");
+    state.tick_index = 191U;
+    state.boss_vulnerable_ticks = 30U;
+    state.orbit_angle_q16 = aligned_orbit;
+    state.phase_layer = boss_phase;
+    CHECK(dak_fusion_step(&state, &input) == DAK_FUSION_OK,
+          "wrong-phase counter pulse");
+    CHECK(state.boss_hp == 6U,
+          "open core still rejects a pulse from the wrong phase");
     return 0;
 }
 
@@ -170,15 +301,20 @@ static int test_rejects_invalid_input(void)
 int main(void)
 {
     CHECK(sizeof(DakFusionInput) == 16U, "stable input structure layout");
-    CHECK(sizeof(DakFusionState) == 136U, "stable fusion state ABI layout");
+    CHECK(sizeof(DakFusionState) == 160U, "stable fusion state ABI v2 layout");
     CHECK(run_determinism_case(DAK_FUSION_AETHER_RELAY) == 0,
           "Aether Relay deterministic regression");
     CHECK(run_determinism_case(DAK_FUSION_RIFT_WARDEN) == 0,
           "Rift Warden deterministic regression");
     CHECK(test_integrated_controls() == 0, "cross-coupled controls regression");
-    CHECK(test_boss_phase_lock() == 0, "phase-locked boss combat regression");
+    CHECK(test_boss_telegraph_and_lane_attacks() == 0,
+          "Rift Warden telegraph and lane-dodge regression");
+    CHECK(test_boss_stage_escalation() == 0,
+          "Rift Warden three-stage escalation regression");
+    CHECK(test_boss_counter_window_and_phase_lock() == 0,
+          "Rift Warden exposed-core counter regression");
     CHECK(test_rejects_invalid_input() == 0, "input-boundary regression");
 
-    puts("DAK fused game core passed: determinism, integrated controls and input bounds.");
+    puts("DAK fused game core passed: determinism, boss telegraphs, three stages, counter windows and input bounds.");
     return 0;
 }
