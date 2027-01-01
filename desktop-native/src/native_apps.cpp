@@ -1856,3 +1856,4 @@ void NativeApps::showVirtualMachineCenter(QWidget *parent)
     invoke({QStringLiteral("doctor")});
     dialog->show();
 }
+
