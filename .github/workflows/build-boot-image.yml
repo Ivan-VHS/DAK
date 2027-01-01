@@ -131,7 +131,7 @@ jobs:
           set -Eeuo pipefail
           cmake --build build/reaper --parallel 2 --target \
             reaper-c reaper-elf64-linker-tests reaper-elf64-limine-linker-tests \
-            reaper-dak-kernel-artifact-tests reaper-dak-kernel-image
+            reaper-dak-kernel-artifact-tests reaper-dak-kernel-image reaper-dak-elf-mark-osabi
 
       - name: Run Reaper ELF and freestanding acceptance tests
         shell: bash
@@ -160,6 +160,7 @@ jobs:
         shell: bash
         env:
           REAPER_C: ${{ github.workspace }}/build/reaper/reaper-c
+          REAPER_OSABI_TOOL: ${{ github.workspace }}/build/reaper/reaper-dak-elf-mark-osabi
         run: make -C src/native iso
 
       - name: Verify ISO under BIOS and UEFI in QEMU
