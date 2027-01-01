@@ -321,6 +321,14 @@ export craft inotify_event_allowed(event) {
     yield true
 }
 
+export craft inotify_watch_request(config) {
+    when not inotify_config_valid(config) {
+        yield ["denied", "invalid-or-untrusted-inotify-config"]
+    }
+    yield ["fs.watch_directory", config[0], ["close-write", "moved-to"],
+           config[1], config[9]]
+}
+
 export craft inotify_event_request(config, event) {
     when not inotify_config_valid(config) {
         yield ["denied", "invalid-or-untrusted-inotify-config"]
@@ -361,6 +369,7 @@ export craft native_capability_request(operation, capability_present,
                                        host_provider_ready) {
     when operation != "fs.atomic_replace" and
          operation != "process.spawn_isolated" and
+         operation != "fs.watch_directory" and
          operation != "fs.inotify_exec" {
         yield ["denied", "unknown-security-operation"]
     }
