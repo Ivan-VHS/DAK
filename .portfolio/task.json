@@ -1,14 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-all-repositories-zero-na-rollout",
+  "task_id": "2027-01-01-hyr-engine-consolidation",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Translate each portfolio task into an OS/platform contribution such as a versioned system contract, native service integration, desktop/shell behavior, driver boundary, ABI fixture or host-side system verification without inventing kernel capabilities.",
+  "contribution": "Reconcile the Duck user-space host transaction for HYR clock, ordered input, session authority, validated surface and presentation; preserve DAK source licensing and avoid kernel coupling.",
   "deliverables": [
-    "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
-    "SYSTEM_CONTEXT.prompt",
-    ".portfolio/task.json",
-    ".github/workflows/portfolio-task.yml"
+    "docs/HYR_HOST_INTEGRATION_RECONCILIATION_V1.md"
   ],
-  "evidence": "GitHub Contents API write/read verification; the local GitHub Action validates the task record, role-fit contribution and referenced deliverable paths on every pull request and push.",
+  "evidence": "GitHub artifact commit 7c00e0d9afe5062b2539b1cd5ac885d13e13b8b8 created docs/HYR_HOST_INTEGRATION_RECONCILIATION_V1.md on the repository default branch; task manifest is updated separately. Local task CI and the global portfolio gate have not yet been observed.",
   "status": "implemented"
 }
