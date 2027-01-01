@@ -1402,11 +1402,46 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
     gameScroll->setWidget(gameGridHost);
     gamesLayout->addWidget(gameScroll, 1);
 
+    const auto resolveBundledGame = [](const QString &targetName) {
+        QString executableName = targetName;
+#ifdef Q_OS_WIN
+        executableName += QStringLiteral(".exe");
+#endif
+        const QString applicationDirectory = QCoreApplication::applicationDirPath();
+        const QStringList searchDirectories{
+            applicationDirectory,
+            QDir(applicationDirectory).filePath(QStringLiteral("../.."))
+        };
+        for (const QString &directory : searchDirectories) {
+            const QFileInfo candidate(QDir(directory).filePath(executableName));
+            if (candidate.isFile() && candidate.isExecutable()) {
+                const QString canonical = candidate.canonicalFilePath();
+                if (!canonical.isEmpty()) return canonical;
+            }
+        }
+        return QString();
+    };
+    const QString riftWardenExecutable = resolveBundledGame(QStringLiteral("rift_warden"));
+    const QString aetherRelayExecutable = resolveBundledGame(QStringLiteral("aether_relay"));
+
+    const QStringList catalogueCandidates{
+        QDir(rootPath).filePath(QStringLiteral("../config/catalogs/games.v1.json")),
+        QDir(rootPath).filePath(QStringLiteral("config/catalogs/games.v1.json")),
+        QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json"))
+    };
+    QString cataloguePath;
+    for (const QString &candidate : catalogueCandidates) {
+        if (QFileInfo(candidate).isFile()) {
+            cataloguePath = QFileInfo(candidate).canonicalFilePath();
+            if (!cataloguePath.isEmpty()) break;
+        }
+    }
+    if (cataloguePath.isEmpty()) cataloguePath = catalogueCandidates.first();
+
     GameCatalog gameCatalog;
     QString catalogueError;
     QVector<QFrame *> gameCards;
-    if (!GameCatalog::load(QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json")),
-                           &gameCatalog, &catalogueError)) {
+    if (!GameCatalog::load(cataloguePath, &gameCatalog, &catalogueError)) {
         catalogStatus->setText(QStringLiteral("КАТАЛОГ НЕДОСТУПЕН"));
         auto *problem = new QLabel(
             QStringLiteral("Список игр не загружен. Каталог не подменён пустыми или выдуманными данными.\n%1")
@@ -1419,7 +1454,13 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
         int launchableCount = 0;
         int index = 0;
         for (const GameCatalogEntry &entry : gameCatalog.games()) {
-            if (entry.launchable || entry.id == QStringLiteral("triad-shift")) ++launchableCount;
+            const bool bundledGameAvailable =
+                (entry.id == QStringLiteral("rift-warden") && !riftWardenExecutable.isEmpty()) ||
+                (entry.id == QStringLiteral("aether-relay") && !aetherRelayExecutable.isEmpty());
+            if (entry.launchable || entry.id == QStringLiteral("triad-shift") ||
+                bundledGameAvailable) {
+                ++launchableCount;
+            }
 
             auto *card = new QFrame(gameGridHost);
             card->setObjectName(QStringLiteral("gameCard"));
