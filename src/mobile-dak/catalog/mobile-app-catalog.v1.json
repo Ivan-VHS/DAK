@@ -5,7 +5,9 @@
   "generatedFrom": [
     "config/catalogs/duck-applications.v1.json",
     "config/federation/repositories.v5.json",
-    "mobile-dak/contracts/repository-adapters.v1.json"
+    "mobile-dak/contracts/repository-adapters.v1.json",
+    "src/mora/application-suites.v1.json",
+    "Ivan-VHS/Reaper/applications/suite_consolidation/suites.v1.json"
   ],
   "sourceOfTruth": {
     "applicationCatalogue": "config/catalogs/duck-applications.v1.json",
@@ -14,7 +16,9 @@
     "repositoryPortfolio": "repositoryPortfolio",
     "rule": "Each repository owns its domain implementation; DAK ANTHEM owns mobile presentation, capability grants, lifecycle admission and release qualification.",
     "applicationSuiteCatalog": "src/mora/application-suites.v1.json",
-    "launcherPolicy": "suite-level launcher entries; legacy identifiers route to internal modules"
+    "launcherPolicy": "20 suite-level launchers; legacy identifiers route to nested modules",
+    "applicationSuitePolicy": "Ivan-VHS/Reaper/applications/suite_consolidation/suites.v1.json",
+    "applicationSuiteProjection": "src/mora/application-suites.v1.json"
   },
   "builtInApps": [
     {
@@ -33,7 +37,8 @@
           "capabilities": [
             "system.settings.read",
             "system.settings.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.clock",
@@ -44,7 +49,8 @@
             "clock.read",
             "alarms.manage",
             "notifications.schedule"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "sestem",
@@ -54,7 +60,8 @@
           "capabilities": [
             "system.status.read",
             "system.logs.read"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "setupup",
@@ -64,7 +71,8 @@
           "capabilities": [
             "system.settings.read",
             "system.settings.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "updates",
@@ -74,7 +82,8 @@
           "capabilities": [
             "recovery.snapshots.read",
             "recovery.restore.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "workspace",
@@ -84,7 +93,8 @@
           "capabilities": [
             "workspace.read",
             "workspace.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "desktop",
@@ -95,7 +105,8 @@
             "desktop.audit.read",
             "desktop.items.move.request",
             "startup.entries.manage.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "provenance",
@@ -105,7 +116,8 @@
           "capabilities": [
             "provenance.hash.read",
             "provenance.hash.compute"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "mora-commons",
@@ -115,7 +127,8 @@
           "capabilities": [
             "catalog.read",
             "packages.install.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.system-tools",
@@ -127,7 +140,8 @@
             "processes.read",
             "processes.signal.own",
             "system.logs.read"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.software-center",
@@ -139,21 +153,24 @@
             "packages.install.request",
             "packages.remove.request",
             "system.updates.manage"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "settings",
           "name": "settings",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "dak-system",
           "name": "dak-system",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "dak.calculator",
@@ -162,7 +179,8 @@
           "status": "legacy-panel",
           "capabilities": [
             "calculator.use"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "runtime",
@@ -172,7 +190,16 @@
           "capabilities": [
             "compat.inspect",
             "compat.prefix.create.request"
-          ]
+          ],
+          "runtime_boundary": null
+        },
+        {
+          "id": "repo:dak",
+          "name": "DAK",
+          "owner_repository": "Ivan-VHS/DAK",
+          "status": "operating-system-owner",
+          "capabilities": [],
+          "runtime_boundary": "Mobile OS kernel, capability broker, system services and shell ownership; not an ordinary app"
         }
       ],
       "legacyIds": [
@@ -190,7 +217,8 @@
         "desktop",
         "mora-commons",
         "settings",
-        "system-tools"
+        "system-tools",
+        "repo:dak"
       ]
     },
     {
@@ -210,7 +238,8 @@
             "files.read.user",
             "files.write.user",
             "volumes.enumerate"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "abriganza",
@@ -220,7 +249,8 @@
           "capabilities": [
             "files.read.selected",
             "archive.metadata.read"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "exedotexe",
@@ -230,42 +260,48 @@
           "capabilities": [
             "files.read.selected",
             "executable.inspect"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "pepe",
           "name": "pepe",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "files",
           "name": "files",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "downloads",
           "name": "downloads",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "disk",
           "name": "disk",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "trash",
           "name": "trash",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -291,7 +327,8 @@
             "calendar.read",
             "calendar.write",
             "notifications.schedule"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.notes",
@@ -301,7 +338,8 @@
           "capabilities": [
             "notes.read",
             "notes.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.tasks",
@@ -312,7 +350,8 @@
             "tasks.read",
             "tasks.write",
             "notifications.schedule"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.contacts",
@@ -322,7 +361,8 @@
           "capabilities": [
             "contacts.read",
             "contacts.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.editor",
@@ -334,7 +374,8 @@
             "files.write.selected",
             "documents.render",
             "documents.export"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "orriganize",
@@ -344,7 +385,8 @@
           "capabilities": [
             "workspace.items.read",
             "workspace.items.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "love-il",
@@ -354,7 +396,8 @@
           "capabilities": [
             "journal.entries.read",
             "journal.entries.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "poi",
@@ -364,7 +407,8 @@
           "capabilities": [
             "capture.entries.read",
             "capture.entries.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "poi-2",
@@ -374,7 +418,8 @@
           "capabilities": [
             "knowledge.cards.read",
             "knowledge.cards.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "seamvault",
@@ -386,7 +431,8 @@
             "seamvault.pacts.write",
             "files.read.selected",
             "files.write.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "mora-office",
@@ -397,42 +443,48 @@
             "files.read.selected",
             "files.write.selected",
             "documents.export"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "pomni",
           "name": "pomni",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "memento",
           "name": "memento",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "projects",
           "name": "projects",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "documents",
           "name": "documents",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "mora-workspaces",
           "name": "mora-workspaces",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -465,7 +517,8 @@
             "network.access",
             "sites.permissions.request",
             "files.download.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.mail",
@@ -478,7 +531,8 @@
             "files.attach.selected",
             "notifications.publish",
             "secrets.use.mail"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.news",
@@ -489,7 +543,8 @@
             "network.access",
             "news.sources.read",
             "news.bookmarks.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "gloverty",
@@ -500,7 +555,8 @@
             "automation.rules.read",
             "automation.rules.write",
             "automation.actions.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "unify",
@@ -511,7 +567,8 @@
             "device.pair.request",
             "device.transfer.selected",
             "device.preferences.sync"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "seu-beu",
@@ -521,21 +578,24 @@
           "capabilities": [
             "sharing.review.read",
             "sharing.review.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "news",
           "name": "news",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "git",
           "name": "git",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -564,7 +624,8 @@
             "network.access",
             "browser.permissions",
             "browser.private-session"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "po-2",
@@ -574,14 +635,16 @@
           "capabilities": [
             "routes.read",
             "routes.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "expedition",
           "name": "expedition",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -605,7 +668,8 @@
           "capabilities": [
             "media.read.selected",
             "media.collections.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.gallery",
@@ -616,14 +680,16 @@
             "files.read.user",
             "files.write.selected",
             "media.decode"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "media-studio",
           "name": "media-studio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "olaab",
@@ -633,14 +699,16 @@
           "capabilities": [
             "media.collections.read",
             "media.collections.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "vhs-visual-studio",
           "name": "vhs-visual-studio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -667,7 +735,8 @@
             "audio.input.selected",
             "audio.output.manage",
             "recording.user-consent"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "concrete-thump",
@@ -677,21 +746,24 @@
           "capabilities": [
             "audio.profiles.read",
             "audio.profiles.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "audio-routing",
           "name": "audio-routing",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "audio",
           "name": "audio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "dak.media",
@@ -702,56 +774,64 @@
             "files.read.selected",
             "network.stream.request",
             "audio.output.manage"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "tone-lab",
           "name": "tone-lab",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "chop-desk",
           "name": "chop-desk",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "pocket-engine",
           "name": "pocket-engine",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "crate",
           "name": "crate",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "route-graph",
           "name": "route-graph",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "print-meter-receipt",
           "name": "print-meter-receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:ventusample",
           "name": "VentuSample",
           "owner_repository": "Ivan-VHS/VentuSample",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -778,7 +858,8 @@
             "games.library.read",
             "games.library.write",
             "screen.capture.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "gamecharager",
@@ -789,7 +870,8 @@
             "games.library.read",
             "games.library.write",
             "files.read.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "mora-boost",
@@ -799,7 +881,8 @@
           "capabilities": [
             "performance.profiles.read",
             "performance.profiles.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "potreby",
@@ -811,44 +894,48 @@
             "games.library.write",
             "files.read.selected",
             "game.session.local"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "duckbridge",
           "name": "duckbridge",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "hope-you-rise",
           "name": "hope-you-rise",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:potreby",
           "name": "Potreby",
           "owner_repository": "Ivan-VHS/Potreby",
           "status": "android-port-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
-          "id": "internal:potreby",
-          "name": "Potreby",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "mobile-port-required",
-          "summary": "Potreby is a 15-fighter, 9-arena fighting game. Its current source is in open PR #659; the native C++20/X11 host and Reaper 60 Hz ruleset are separate execution paths.",
-          "capabilities": []
+          "id": "repo:hope-you-rise",
+          "name": "HopeYouRise",
+          "owner_repository": "Ivan-VHS/HopeYouRise",
+          "status": "engine-contract-only",
+          "capabilities": [],
+          "runtime_boundary": "Reusable game engine host bridge; no direct kernel, device-driver or permission authority"
         },
         {
           "id": "internal:entropy-relay",
           "name": "ENTROPY RELAY",
           "owner_repository": "Ivan-VHS/DAK",
-          "status": "mobile-port-required",
-          "summary": "An independent C#/.NET 9 game with five linked phases: PULSE, ORBIT, GARDEN, SIGNAL and MEMORY. Its current host is console-oriented and its runtime is deliberately isolated.",
-          "capabilities": []
+          "status": "android-port-required",
+          "capabilities": [],
+          "runtime_boundary": "Standalone C#/.NET console game; mobile touch renderer and lifecycle adapter are not connected."
         }
       ],
       "legacyIds": [
@@ -856,7 +943,8 @@
         "gamecharager",
         "mora-boost",
         "potreby",
-        "repo:potreby"
+        "repo:potreby",
+        "repo:hope-you-rise"
       ]
     },
     {
@@ -875,7 +963,8 @@
           "capabilities": [
             "security.findings.read",
             "security.actions.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "beelzebub-av",
@@ -886,35 +975,40 @@
             "files.read.selected",
             "security.scan.request",
             "security.quarantine.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "klipot",
           "name": "klipot",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "secret-patrol",
           "name": "secret-patrol",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "text-shield",
           "name": "text-shield",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "driver-manager",
           "name": "driver-manager",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -939,49 +1033,56 @@
             "creative.projects.read",
             "creative.projects.write",
             "files.read.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dind",
           "name": "dind",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "noi",
           "name": "noi",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "frameforge-studio",
           "name": "frameforge-studio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "motion-studio",
           "name": "motion-studio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:dind",
           "name": "DIND",
           "owner_repository": "Ivan-VHS/DIND",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:noi",
           "name": "Noi",
           "owner_repository": "Ivan-VHS/Noi",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1007,7 +1108,8 @@
             "assistant.local.use",
             "assistant.data.read",
             "assistant.data.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "jora",
@@ -1018,28 +1120,32 @@
             "packages.read",
             "packages.create.request",
             "files.write.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "ai-inference",
           "name": "ai-inference",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "content-foundry",
           "name": "content-foundry",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "application-forge",
           "name": "application-forge",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1064,21 +1170,24 @@
             "finance.ledger.read",
             "finance.ledger.write",
             "finance.reminders.schedule"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "ledger-reconcile",
           "name": "ledger-reconcile",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "finance",
           "name": "finance",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1098,7 +1207,8 @@
           "name": "moi",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "belle:wardrobe",
@@ -1108,7 +1218,8 @@
           "capabilities": [
             "add_and_remove_clothing_records",
             "categorize_by_type_and_color"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:beauty",
@@ -1118,7 +1229,8 @@
           "capabilities": [
             "record_opened_date",
             "calculate_user_selected_pao_date"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:fit",
@@ -1127,7 +1239,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "generate_outfit_guidance_from_context_choices"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:shopping",
@@ -1137,7 +1250,8 @@
           "capabilities": [
             "create_waiting_list",
             "calculate_remaining_wait_hours"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:routine",
@@ -1147,7 +1261,8 @@
           "capabilities": [
             "manual_humidity_uv_and_water_inputs",
             "show_general_non_medical_notes"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:cycle",
@@ -1157,7 +1272,8 @@
           "capabilities": [
             "session_only_cycle_phase_note",
             "session_only_energy_note"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:reset",
@@ -1167,7 +1283,8 @@
           "capabilities": [
             "session_only_overload_checkin",
             "suggest_one_small_recovery_step"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:move",
@@ -1176,7 +1293,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "build_short_general_activity_ideas"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:checkups",
@@ -1186,7 +1304,8 @@
           "capabilities": [
             "store_visit_name_and_date",
             "list_and_remove_visit_records"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:chores",
@@ -1195,7 +1314,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "create_assign_and_remove_household_tasks"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:packing",
@@ -1204,7 +1324,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "generate_packing_checklist_from_trip_type_duration_and_manual_weather"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:places",
@@ -1213,7 +1334,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "save_user_curated_place_notes"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:circles",
@@ -1222,7 +1344,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "save_private_interest_and_meetup_ideas"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:career",
@@ -1231,7 +1354,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "record_achievements_metrics_and_evidence_notes"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:projects",
@@ -1241,7 +1365,8 @@
           "capabilities": [
             "create_project_next_step_and_target_date",
             "track_progress_percent"
-          ]
+          ],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1276,161 +1401,184 @@
           "name": "reaper-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "omni",
           "name": "omni",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:telemetry_guard",
           "name": "Telemetry Guard",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:log_sieve",
           "name": "Log Sieve",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:game_tuner",
           "name": "Game Tuner",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:table_cleaner",
           "name": "Table Cleaner",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:api_gateway",
           "name": "API Gateway",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:secret_patrol",
           "name": "Secret Patrol",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:latency_probe",
           "name": "Latency Probe",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:dag_runner",
           "name": "DAG Runner",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:span_indexer",
           "name": "Span Indexer",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:ledger_reconcile",
           "name": "Ledger Reconcile",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:driver_manifest",
           "name": "Driver Manifest",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:most_build",
           "name": "MOST Build",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:text_shield",
           "name": "Text Shield",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:physics_bench",
           "name": "Physics Bench",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:bf_vm",
           "name": "Brainfuck VM",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:content_foundry",
           "name": "Content Foundry",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:application_forge",
           "name": "Application Forge",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:workspace_apply",
           "name": "Workspace Apply",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:workspace_verify",
           "name": "Workspace Verify",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:motion_studio",
           "name": "Motion Studio",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:reaper",
           "name": "Reaper",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1470,56 +1618,64 @@
           "name": "pytyliki-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "host-atlas",
           "name": "host-atlas",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "probe",
           "name": "probe",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "gauge",
           "name": "gauge",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "runbook",
           "name": "runbook",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "receipt",
           "name": "receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "compare",
           "name": "compare",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:pytyliki",
           "name": "Pytyliki",
           "owner_repository": "Ivan-VHS/Pytyliki",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1539,56 +1695,64 @@
           "name": "oplague-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "device-graph",
           "name": "device-graph",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "package-lens",
           "name": "package-lens",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "match-desk",
           "name": "match-desk",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "driver-plan",
           "name": "driver-plan",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "privilege-broker",
           "name": "privilege-broker",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "recovery-receipt",
           "name": "recovery-receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:oplague",
           "name": "OPlague",
           "owner_repository": "Ivan-VHS/OPlague",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1608,63 +1772,72 @@
           "name": "kaskad-k3-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "kaskad-research-workbench",
           "name": "kaskad-research-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "foundation-book",
           "name": "foundation-book",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "claim-ledger",
           "name": "claim-ledger",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "proof-desk",
           "name": "proof-desk",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "finite-lab",
           "name": "finite-lab",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "counterexample-atlas",
           "name": "counterexample-atlas",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "publication-press",
           "name": "publication-press",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:kaskad",
           "name": "Kaskad",
           "owner_repository": "Ivan-VHS/Kaskad",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1684,56 +1857,64 @@
           "name": "sam-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "intake",
           "name": "intake",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "merge-gate",
           "name": "merge-gate",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "change-graph",
           "name": "change-graph",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "queue-planner",
           "name": "queue-planner",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "github-actuator",
           "name": "github-actuator",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "decision-receipt",
           "name": "decision-receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:sam",
           "name": "SAM",
           "owner_repository": "Ivan-VHS/SAM",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1753,56 +1934,64 @@
           "name": "kungen-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "kihon-atlas",
           "name": "kihon-atlas",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "kata-library",
           "name": "kata-library",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "bunkai-study",
           "name": "bunkai-study",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "renkei-grammar",
           "name": "renkei-grammar",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "practice-safety",
           "name": "practice-safety",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "shinsa-governance",
           "name": "shinsa-governance",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:kungen",
           "name": "Kungen",
           "owner_repository": "Ivan-VHS/Kungen",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -1822,42 +2011,48 @@
           "name": "builder-upt-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "manifest-inspector",
           "name": "manifest-inspector",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "build-plan",
           "name": "build-plan",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "dependency-report",
           "name": "dependency-report",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "package-receipt",
           "name": "package-receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:builder-upt",
           "name": "Builder-UPT",
           "owner_repository": "Ivan-VHS/Builder-UPT",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -2147,20 +2342,21 @@
   ],
   "applicationRegistrySummary": {
     "canonicalApplicationCount": 51,
-    "mobileCatalogueEntries": 52,
-    "internalApplicationIds": [
-      "potreby"
-    ],
-    "appEntrySemantics": "discoverability-only; a catalogue card is not an installed package or working native app",
-    "canonicalRegistry": "config/catalogs/duck-applications.v1.json"
+    "mobileCatalogueEntries": 20,
+    "suiteModuleCount": 184,
+    "stableLegacyRouteCount": 102,
+    "appEntrySemantics": "suite cards are launch containers; individual modules retain legacy routing and require a verified native/PWA provider before execution",
+    "canonicalRegistry": "config/catalogs/duck-applications.v1.json",
+    "suiteRegistry": "src/mora/application-suites.v1.json"
   },
   "audioDspOwner": "Ivan-VHS/VentuSample",
   "runtimeGuarantees": [
-    "Listing an application never grants capabilities or starts a process.",
-    "Every app launch requires explicit user confirmation and a session-scoped capability grant.",
-    "Unknown providers and unsupported hardware remain unavailable rather than simulated.",
-    "No mobile app receives arbitrary shell or process-execution authority.",
+    "Suite discovery never grants capabilities and never starts a process.",
+    "Legacy application IDs open a nested module route and preserve existing storage keys.",
+    "Every privileged action requires explicit user confirmation and a session-scoped capability grant.",
+    "Unknown providers, missing hardware and unsupported operations remain unavailable rather than simulated.",
     "HopeYouRise is a reusable game engine, not a standalone game.",
+    "Potreby and ENTROPY RELAY remain separate games consuming their respective engines/runtime contracts.",
     "VentuSample is the exclusive audio/DSP production owner."
   ],
   "applicationSuites": [
@@ -2180,7 +2376,8 @@
           "capabilities": [
             "system.settings.read",
             "system.settings.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.clock",
@@ -2191,7 +2388,8 @@
             "clock.read",
             "alarms.manage",
             "notifications.schedule"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "sestem",
@@ -2201,7 +2399,8 @@
           "capabilities": [
             "system.status.read",
             "system.logs.read"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "setupup",
@@ -2211,7 +2410,8 @@
           "capabilities": [
             "system.settings.read",
             "system.settings.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "updates",
@@ -2221,7 +2421,8 @@
           "capabilities": [
             "recovery.snapshots.read",
             "recovery.restore.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "workspace",
@@ -2231,7 +2432,8 @@
           "capabilities": [
             "workspace.read",
             "workspace.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "desktop",
@@ -2242,7 +2444,8 @@
             "desktop.audit.read",
             "desktop.items.move.request",
             "startup.entries.manage.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "provenance",
@@ -2252,7 +2455,8 @@
           "capabilities": [
             "provenance.hash.read",
             "provenance.hash.compute"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "mora-commons",
@@ -2262,7 +2466,8 @@
           "capabilities": [
             "catalog.read",
             "packages.install.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.system-tools",
@@ -2274,7 +2479,8 @@
             "processes.read",
             "processes.signal.own",
             "system.logs.read"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.software-center",
@@ -2286,21 +2492,24 @@
             "packages.install.request",
             "packages.remove.request",
             "system.updates.manage"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "settings",
           "name": "settings",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "dak-system",
           "name": "dak-system",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "dak.calculator",
@@ -2309,7 +2518,8 @@
           "status": "legacy-panel",
           "capabilities": [
             "calculator.use"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "runtime",
@@ -2319,7 +2529,16 @@
           "capabilities": [
             "compat.inspect",
             "compat.prefix.create.request"
-          ]
+          ],
+          "runtime_boundary": null
+        },
+        {
+          "id": "repo:dak",
+          "name": "DAK",
+          "owner_repository": "Ivan-VHS/DAK",
+          "status": "operating-system-owner",
+          "capabilities": [],
+          "runtime_boundary": "Mobile OS kernel, capability broker, system services and shell ownership; not an ordinary app"
         }
       ],
       "legacyIds": [
@@ -2337,7 +2556,8 @@
         "desktop",
         "mora-commons",
         "settings",
-        "system-tools"
+        "system-tools",
+        "repo:dak"
       ]
     },
     {
@@ -2357,7 +2577,8 @@
             "files.read.user",
             "files.write.user",
             "volumes.enumerate"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "abriganza",
@@ -2367,7 +2588,8 @@
           "capabilities": [
             "files.read.selected",
             "archive.metadata.read"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "exedotexe",
@@ -2377,42 +2599,48 @@
           "capabilities": [
             "files.read.selected",
             "executable.inspect"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "pepe",
           "name": "pepe",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "files",
           "name": "files",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "downloads",
           "name": "downloads",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "disk",
           "name": "disk",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "trash",
           "name": "trash",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -2438,7 +2666,8 @@
             "calendar.read",
             "calendar.write",
             "notifications.schedule"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.notes",
@@ -2448,7 +2677,8 @@
           "capabilities": [
             "notes.read",
             "notes.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.tasks",
@@ -2459,7 +2689,8 @@
             "tasks.read",
             "tasks.write",
             "notifications.schedule"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.contacts",
@@ -2469,7 +2700,8 @@
           "capabilities": [
             "contacts.read",
             "contacts.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.editor",
@@ -2481,7 +2713,8 @@
             "files.write.selected",
             "documents.render",
             "documents.export"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "orriganize",
@@ -2491,7 +2724,8 @@
           "capabilities": [
             "workspace.items.read",
             "workspace.items.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "love-il",
@@ -2501,7 +2735,8 @@
           "capabilities": [
             "journal.entries.read",
             "journal.entries.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "poi",
@@ -2511,7 +2746,8 @@
           "capabilities": [
             "capture.entries.read",
             "capture.entries.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "poi-2",
@@ -2521,7 +2757,8 @@
           "capabilities": [
             "knowledge.cards.read",
             "knowledge.cards.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "seamvault",
@@ -2533,7 +2770,8 @@
             "seamvault.pacts.write",
             "files.read.selected",
             "files.write.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "mora-office",
@@ -2544,42 +2782,48 @@
             "files.read.selected",
             "files.write.selected",
             "documents.export"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "pomni",
           "name": "pomni",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "memento",
           "name": "memento",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "projects",
           "name": "projects",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "documents",
           "name": "documents",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "mora-workspaces",
           "name": "mora-workspaces",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -2612,7 +2856,8 @@
             "network.access",
             "sites.permissions.request",
             "files.download.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.mail",
@@ -2625,7 +2870,8 @@
             "files.attach.selected",
             "notifications.publish",
             "secrets.use.mail"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.news",
@@ -2636,7 +2882,8 @@
             "network.access",
             "news.sources.read",
             "news.bookmarks.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "gloverty",
@@ -2647,7 +2894,8 @@
             "automation.rules.read",
             "automation.rules.write",
             "automation.actions.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "unify",
@@ -2658,7 +2906,8 @@
             "device.pair.request",
             "device.transfer.selected",
             "device.preferences.sync"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "seu-beu",
@@ -2668,21 +2917,24 @@
           "capabilities": [
             "sharing.review.read",
             "sharing.review.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "news",
           "name": "news",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "git",
           "name": "git",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -2711,7 +2963,8 @@
             "network.access",
             "browser.permissions",
             "browser.private-session"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "po-2",
@@ -2721,14 +2974,16 @@
           "capabilities": [
             "routes.read",
             "routes.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "expedition",
           "name": "expedition",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -2752,7 +3007,8 @@
           "capabilities": [
             "media.read.selected",
             "media.collections.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dak.gallery",
@@ -2763,14 +3019,16 @@
             "files.read.user",
             "files.write.selected",
             "media.decode"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "media-studio",
           "name": "media-studio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "olaab",
@@ -2780,14 +3038,16 @@
           "capabilities": [
             "media.collections.read",
             "media.collections.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "vhs-visual-studio",
           "name": "vhs-visual-studio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -2814,7 +3074,8 @@
             "audio.input.selected",
             "audio.output.manage",
             "recording.user-consent"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "concrete-thump",
@@ -2824,21 +3085,24 @@
           "capabilities": [
             "audio.profiles.read",
             "audio.profiles.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "audio-routing",
           "name": "audio-routing",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "audio",
           "name": "audio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "dak.media",
@@ -2849,56 +3113,64 @@
             "files.read.selected",
             "network.stream.request",
             "audio.output.manage"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "tone-lab",
           "name": "tone-lab",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "chop-desk",
           "name": "chop-desk",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "pocket-engine",
           "name": "pocket-engine",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "crate",
           "name": "crate",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "route-graph",
           "name": "route-graph",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "print-meter-receipt",
           "name": "print-meter-receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:ventusample",
           "name": "VentuSample",
           "owner_repository": "Ivan-VHS/VentuSample",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -2925,7 +3197,8 @@
             "games.library.read",
             "games.library.write",
             "screen.capture.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "gamecharager",
@@ -2936,7 +3209,8 @@
             "games.library.read",
             "games.library.write",
             "files.read.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "mora-boost",
@@ -2946,7 +3220,8 @@
           "capabilities": [
             "performance.profiles.read",
             "performance.profiles.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "potreby",
@@ -2958,44 +3233,48 @@
             "games.library.write",
             "files.read.selected",
             "game.session.local"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "duckbridge",
           "name": "duckbridge",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "hope-you-rise",
           "name": "hope-you-rise",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:potreby",
           "name": "Potreby",
           "owner_repository": "Ivan-VHS/Potreby",
           "status": "android-port-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
-          "id": "internal:potreby",
-          "name": "Potreby",
-          "owner_repository": "Ivan-VHS/DAK",
-          "status": "mobile-port-required",
-          "summary": "Potreby is a 15-fighter, 9-arena fighting game. Its current source is in open PR #659; the native C++20/X11 host and Reaper 60 Hz ruleset are separate execution paths.",
-          "capabilities": []
+          "id": "repo:hope-you-rise",
+          "name": "HopeYouRise",
+          "owner_repository": "Ivan-VHS/HopeYouRise",
+          "status": "engine-contract-only",
+          "capabilities": [],
+          "runtime_boundary": "Reusable game engine host bridge; no direct kernel, device-driver or permission authority"
         },
         {
           "id": "internal:entropy-relay",
           "name": "ENTROPY RELAY",
           "owner_repository": "Ivan-VHS/DAK",
-          "status": "mobile-port-required",
-          "summary": "An independent C#/.NET 9 game with five linked phases: PULSE, ORBIT, GARDEN, SIGNAL and MEMORY. Its current host is console-oriented and its runtime is deliberately isolated.",
-          "capabilities": []
+          "status": "android-port-required",
+          "capabilities": [],
+          "runtime_boundary": "Standalone C#/.NET console game; mobile touch renderer and lifecycle adapter are not connected."
         }
       ],
       "legacyIds": [
@@ -3003,7 +3282,8 @@
         "gamecharager",
         "mora-boost",
         "potreby",
-        "repo:potreby"
+        "repo:potreby",
+        "repo:hope-you-rise"
       ]
     },
     {
@@ -3022,7 +3302,8 @@
           "capabilities": [
             "security.findings.read",
             "security.actions.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "beelzebub-av",
@@ -3033,35 +3314,40 @@
             "files.read.selected",
             "security.scan.request",
             "security.quarantine.request"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "klipot",
           "name": "klipot",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "secret-patrol",
           "name": "secret-patrol",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "text-shield",
           "name": "text-shield",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "driver-manager",
           "name": "driver-manager",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3086,49 +3372,56 @@
             "creative.projects.read",
             "creative.projects.write",
             "files.read.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "dind",
           "name": "dind",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "noi",
           "name": "noi",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "frameforge-studio",
           "name": "frameforge-studio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "motion-studio",
           "name": "motion-studio",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:dind",
           "name": "DIND",
           "owner_repository": "Ivan-VHS/DIND",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:noi",
           "name": "Noi",
           "owner_repository": "Ivan-VHS/Noi",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3154,7 +3447,8 @@
             "assistant.local.use",
             "assistant.data.read",
             "assistant.data.write"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "jora",
@@ -3165,28 +3459,32 @@
             "packages.read",
             "packages.create.request",
             "files.write.selected"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "ai-inference",
           "name": "ai-inference",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "content-foundry",
           "name": "content-foundry",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "application-forge",
           "name": "application-forge",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3211,21 +3509,24 @@
             "finance.ledger.read",
             "finance.ledger.write",
             "finance.reminders.schedule"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "ledger-reconcile",
           "name": "ledger-reconcile",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "finance",
           "name": "finance",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3245,7 +3546,8 @@
           "name": "moi",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "belle:wardrobe",
@@ -3255,7 +3557,8 @@
           "capabilities": [
             "add_and_remove_clothing_records",
             "categorize_by_type_and_color"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:beauty",
@@ -3265,7 +3568,8 @@
           "capabilities": [
             "record_opened_date",
             "calculate_user_selected_pao_date"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:fit",
@@ -3274,7 +3578,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "generate_outfit_guidance_from_context_choices"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:shopping",
@@ -3284,7 +3589,8 @@
           "capabilities": [
             "create_waiting_list",
             "calculate_remaining_wait_hours"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:routine",
@@ -3294,7 +3600,8 @@
           "capabilities": [
             "manual_humidity_uv_and_water_inputs",
             "show_general_non_medical_notes"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:cycle",
@@ -3304,7 +3611,8 @@
           "capabilities": [
             "session_only_cycle_phase_note",
             "session_only_energy_note"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:reset",
@@ -3314,7 +3622,8 @@
           "capabilities": [
             "session_only_overload_checkin",
             "suggest_one_small_recovery_step"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:move",
@@ -3323,7 +3632,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "build_short_general_activity_ideas"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:checkups",
@@ -3333,7 +3643,8 @@
           "capabilities": [
             "store_visit_name_and_date",
             "list_and_remove_visit_records"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:chores",
@@ -3342,7 +3653,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "create_assign_and_remove_household_tasks"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:packing",
@@ -3351,7 +3663,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "generate_packing_checklist_from_trip_type_duration_and_manual_weather"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:places",
@@ -3360,7 +3673,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "save_user_curated_place_notes"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:circles",
@@ -3369,7 +3683,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "save_private_interest_and_meetup_ideas"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:career",
@@ -3378,7 +3693,8 @@
           "status": "mora-belle-module",
           "capabilities": [
             "record_achievements_metrics_and_evidence_notes"
-          ]
+          ],
+          "runtime_boundary": null
         },
         {
           "id": "belle:projects",
@@ -3388,7 +3704,8 @@
           "capabilities": [
             "create_project_next_step_and_target_date",
             "track_progress_percent"
-          ]
+          ],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3423,161 +3740,184 @@
           "name": "reaper-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "omni",
           "name": "omni",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:telemetry_guard",
           "name": "Telemetry Guard",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:log_sieve",
           "name": "Log Sieve",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:game_tuner",
           "name": "Game Tuner",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:table_cleaner",
           "name": "Table Cleaner",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:api_gateway",
           "name": "API Gateway",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:secret_patrol",
           "name": "Secret Patrol",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:latency_probe",
           "name": "Latency Probe",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:dag_runner",
           "name": "DAG Runner",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:span_indexer",
           "name": "Span Indexer",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:ledger_reconcile",
           "name": "Ledger Reconcile",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:driver_manifest",
           "name": "Driver Manifest",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:most_build",
           "name": "MOST Build",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:text_shield",
           "name": "Text Shield",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:physics_bench",
           "name": "Physics Bench",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:bf_vm",
           "name": "Brainfuck VM",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:content_foundry",
           "name": "Content Foundry",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:application_forge",
           "name": "Application Forge",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:workspace_apply",
           "name": "Workspace Apply",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:workspace_verify",
           "name": "Workspace Verify",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "reaper:motion_studio",
           "name": "Motion Studio",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "reaper-tool-module",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:reaper",
           "name": "Reaper",
           "owner_repository": "Ivan-VHS/Reaper",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3617,56 +3957,64 @@
           "name": "pytyliki-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "host-atlas",
           "name": "host-atlas",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "probe",
           "name": "probe",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "gauge",
           "name": "gauge",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "runbook",
           "name": "runbook",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "receipt",
           "name": "receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "compare",
           "name": "compare",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:pytyliki",
           "name": "Pytyliki",
           "owner_repository": "Ivan-VHS/Pytyliki",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3686,56 +4034,64 @@
           "name": "oplague-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "device-graph",
           "name": "device-graph",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "package-lens",
           "name": "package-lens",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "match-desk",
           "name": "match-desk",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "driver-plan",
           "name": "driver-plan",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "privilege-broker",
           "name": "privilege-broker",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "recovery-receipt",
           "name": "recovery-receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:oplague",
           "name": "OPlague",
           "owner_repository": "Ivan-VHS/OPlague",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3755,63 +4111,72 @@
           "name": "kaskad-k3-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "kaskad-research-workbench",
           "name": "kaskad-research-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "foundation-book",
           "name": "foundation-book",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "claim-ledger",
           "name": "claim-ledger",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "proof-desk",
           "name": "proof-desk",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "finite-lab",
           "name": "finite-lab",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "counterexample-atlas",
           "name": "counterexample-atlas",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "publication-press",
           "name": "publication-press",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:kaskad",
           "name": "Kaskad",
           "owner_repository": "Ivan-VHS/Kaskad",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3831,56 +4196,64 @@
           "name": "sam-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "intake",
           "name": "intake",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "merge-gate",
           "name": "merge-gate",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "change-graph",
           "name": "change-graph",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "queue-planner",
           "name": "queue-planner",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "github-actuator",
           "name": "github-actuator",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "decision-receipt",
           "name": "decision-receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:sam",
           "name": "SAM",
           "owner_repository": "Ivan-VHS/SAM",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3900,56 +4273,64 @@
           "name": "kungen-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "kihon-atlas",
           "name": "kihon-atlas",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "kata-library",
           "name": "kata-library",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "bunkai-study",
           "name": "bunkai-study",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "renkei-grammar",
           "name": "renkei-grammar",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "practice-safety",
           "name": "practice-safety",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "shinsa-governance",
           "name": "shinsa-governance",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:kungen",
           "name": "Kungen",
           "owner_repository": "Ivan-VHS/Kungen",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -3969,42 +4350,48 @@
           "name": "builder-upt-workbench",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "manifest-inspector",
           "name": "manifest-inspector",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "build-plan",
           "name": "build-plan",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "dependency-report",
           "name": "dependency-report",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "package-receipt",
           "name": "package-receipt",
           "owner_repository": "Ivan-VHS/DAK",
           "status": "module-provider-required",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         },
         {
           "id": "repo:builder-upt",
           "name": "Builder-UPT",
           "owner_repository": "Ivan-VHS/Builder-UPT",
           "status": "workbench-boundary",
-          "capabilities": []
+          "capabilities": [],
+          "runtime_boundary": null
         }
       ],
       "legacyIds": [
@@ -4912,6 +5299,28 @@
       "source": "Ivan-VHS/Builder-UPT",
       "preserve_storage_key": "repo:builder-upt",
       "launchable_alias": true
+    },
+    {
+      "legacy_id": "repo:dak",
+      "suite_id": "dak-system",
+      "module_id": "repo:dak",
+      "kind": "repository-workbench",
+      "source": "Ivan-VHS/DAK",
+      "source_revision": "dadc4d0411353619b3a8781ffff28a0014d485d9",
+      "preserve_storage_key": "repo:dak",
+      "launchable_alias": false,
+      "owner_repository": "Ivan-VHS/DAK"
+    },
+    {
+      "legacy_id": "repo:hope-you-rise",
+      "suite_id": "dak-play",
+      "module_id": "repo:hope-you-rise",
+      "kind": "repository-workbench",
+      "source": "Ivan-VHS/HopeYouRise",
+      "source_revision": "3a66ce6fe97b7a393c1bc4d063dd30db9b7eb17caa0ca326ea5c68cd053174c0",
+      "preserve_storage_key": "repo:hope-you-rise",
+      "launchable_alias": false,
+      "owner_repository": "Ivan-VHS/HopeYouRise"
     }
   ]
 }
