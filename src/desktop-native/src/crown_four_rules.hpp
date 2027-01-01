@@ -38,14 +38,14 @@ struct State final {
 [[nodiscard]] State newGame() noexcept;
 [[nodiscard]] bool stateValid(const State &state) noexcept;
 [[nodiscard]] bool inCheck(const State &state, Side side) noexcept;
-[[nodiscard]] bool isCheckmate(const State &state, Side side) noexcept;
+[[nodiscard]] bool isCheckmate(const State &state, Side side);
 [[nodiscard]] std::vector<Move> legalMoves(const State &state, Side side);
 [[nodiscard]] Move hintFor(std::uint8_t completedPlayerMoves) noexcept;
 [[nodiscard]] Move opponentReplyFor(std::uint8_t completedPlayerMoves) noexcept;
 
 /* A legal move outside the puzzle line fails the attempt without corrupting the board. */
-[[nodiscard]] bool applyPlayerMove(State &state, Move move) noexcept;
-[[nodiscard]] bool applyOpponentReply(State &state) noexcept;
+[[nodiscard]] bool applyPlayerMove(State &state, Move move);
+[[nodiscard]] bool applyOpponentReply(State &state);
 [[nodiscard]] bool squareName(std::uint8_t square, char *output, std::uint32_t capacity) noexcept;
 
 } // namespace dak::games::crown_four

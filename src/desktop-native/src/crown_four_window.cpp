@@ -95,6 +95,7 @@ void CrownFourWindow::restart()
 
 void CrownFourWindow::applyHint()
 {
+    if (state_.checkmate || state_.failed) return;
     hintVisible_ = true;
     audio_.cue(CrownFourAudio::Cue::Move);
     update();
@@ -119,7 +120,8 @@ void CrownFourWindow::handleSquare(std::uint8_t square)
         if (state_.checkmate) {
             audio_.cue(CrownFourAudio::Cue::Mate);
         } else {
-            audio_.cue(CrownFourAudio::Cue::Move);
+            audio_.cue(dak::games::crown_four::inCheck(state_, Side::Dark)
+                ? CrownFourAudio::Cue::Check : CrownFourAudio::Cue::Move);
             opponentThinking_ = true;
             update();
             QTimer::singleShot(420, this, [this] {

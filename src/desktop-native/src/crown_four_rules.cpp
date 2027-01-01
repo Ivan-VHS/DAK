@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdlib>
 
 namespace dak::games::crown_four {
 namespace {
@@ -181,7 +182,7 @@ bool stateValid(const State &state) noexcept
             if (piece.side != Side::None) return false;
             continue;
         }
-        if (piece.side == Side::None) return false;
+        if (piece.side != Side::Light && piece.side != Side::Dark) return false;
         if (piece.kind == Kind::King) {
             if (piece.side == Side::Light) ++lightKings;
             else if (piece.side == Side::Dark) ++darkKings;
@@ -220,7 +221,7 @@ std::vector<Move> legalMoves(const State &state, Side side)
     return legal;
 }
 
-bool isCheckmate(const State &state, Side side) noexcept
+bool isCheckmate(const State &state, Side side)
 {
     return stateValid(state) && side != Side::None && inCheck(state, side)
         && legalMoves(state, side).empty();
@@ -238,7 +239,7 @@ Move opponentReplyFor(std::uint8_t completedPlayerMoves) noexcept
         ? kDarkReplies[completedPlayerMoves - 1U] : Move{};
 }
 
-bool applyPlayerMove(State &state, Move move) noexcept
+bool applyPlayerMove(State &state, Move move)
 {
     if (!stateValid(state) || state.failed || state.checkmate
         || state.playerMoves >= kMovesToMate) return false;
@@ -261,7 +262,7 @@ bool applyPlayerMove(State &state, Move move) noexcept
     return true;
 }
 
-bool applyOpponentReply(State &state) noexcept
+bool applyOpponentReply(State &state)
 {
     if (!stateValid(state) || state.failed || state.checkmate
         || state.playerMoves == 0U || state.playerMoves >= kMovesToMate) return false;

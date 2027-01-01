@@ -30,6 +30,7 @@ int main()
         assert(hintFor(static_cast<std::uint8_t>(index)) == line[index]);
         assert(applyPlayerMove(state, line[index]));
         assert(stateValid(state));
+        if (index == 2U) assert(inCheck(state, Side::Dark));
         assert(state.playerMoves == index + 1U);
 
         if (index + 1U < line.size()) {
