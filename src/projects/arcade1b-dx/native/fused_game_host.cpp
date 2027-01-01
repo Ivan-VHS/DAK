@@ -198,6 +198,7 @@ private:
                              x + archWidth * 0.38, skyline.bottom() - archHeight * 0.18);
         }
 
+        const qreal floorTop = bounds.top() + bounds.height() * 0.70;
         const bool hogfather = state_.boss_hp > 4U;
         const bool swamp = state_.boss_hp > 2U && !hogfather;
 
@@ -331,7 +332,6 @@ private:
         }
 
         // Wet flagstones: broken perspective seams and irregular joints.
-        const qreal floorTop = bounds.top() + bounds.height() * 0.70;
         painter.setPen(QPen(QColor(118, 94, 75, 72), 1.0));
         for (int row = 0; row < 5; ++row) {
             const qreal y = floorTop + static_cast<qreal>(row) * 17.0;
