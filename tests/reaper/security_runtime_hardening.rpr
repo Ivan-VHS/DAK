@@ -38,7 +38,7 @@ assert(security["path_is_safe_absolute"]("/home/user/work"), "normal absolute pa
 assert(not security["path_is_safe_absolute"]("/home/user/../secret"), "parent traversal must fail")
 make argv := ["--input", "{file}"]
 make launch := security["sandbox_launch_request"]("/usr/bin/processor", argv, "/home/user/work", isolated_policy, true, true, true, true)
-assert(launch[0] == "process.sandbox_launch", "admitted sandbox must produce a host request")
+assert(launch[0] == "process.spawn_isolated", "admitted sandbox must produce an isolated-spawn ABI request")
 make no_provider := security["sandbox_launch_request"]("/usr/bin/processor", argv, "/home/user/work", isolated_policy, true, true, false, true)
 assert(no_provider == ["denied", "namespace-provider-unavailable"], "unavailable isolation provider must not fall back to direct execution")
 make no_grant := security["sandbox_launch_request"]("/usr/bin/processor", argv, "/home/user/work", isolated_policy, true, true, true, false)
@@ -62,7 +62,7 @@ assert(not security["inotify_event_allowed"](overflow_event), "oversized input m
 make exhausted_event := ["moved-to", "payload.task", [".task"], true, false, true, true, 512, 1024, 10, 10]
 assert(not security["inotify_event_allowed"](exhausted_event), "rate-limited watcher must reject further events")
 make inotify_request := security["inotify_event_request"](watch_config, admitted_event)
-assert(inotify_request[0] == "inotify.process_staged_input", "admitted input must create a staged-input host request")
+assert(inotify_request[0] == "fs.inotify_exec", "admitted input must create a bounded filesystem security request")
 assert(security["inotify_event_request"](watch_config, symlink_event)[0] == "denied", "rejected events must never be dispatched")
 
 # Atomic replacement: target is explicit and all parent components are checked.
