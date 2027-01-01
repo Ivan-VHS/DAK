@@ -1,12 +1,7 @@
-# DAK — Operating-System Engineering Project
+# DAK — Operating System Project
+<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS engineering portfolio — DAK" width="100%"></p>
 
-**A verifiable x86-64 operating-system foundation, with MORA as its user-facing desktop environment.**
-
-## DAK ANTHEM — Mobile OS
-
-DAK ANTHEM is the canonical mobile product in DAK. Its consolidated source map, architecture boundaries, install/build tracks, integration milestones and truthful implementation status are maintained in the [DAK ANTHEM Mobile Integration Master](mobile-dak/DAK_ANTHEM_INTEGRATION_MASTER.md). The [mobile shell](mobile-dak/README.md) is a PWA/native scaffold—not a bootable mobile firmware. The mobile-specific [visual system](mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md) and assets remain separate from the Mora desktop profile.
-
-<p align="center"><img src="assets/ivan-vhs-brand.svg" alt="Ivan-VHS — DAK" width="100%"></p>
+[Ivan-VHS brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_BRAND_STANDARD_V1.md)
 
 **A new operating system, built from first principles—and one verifiable layer at a time.**
 

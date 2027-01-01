@@ -1,10 +1,10 @@
 # Ivan-VHS Brand, Naming and Market Communication Standard v1
 
 **Status:** operational standard for the eight-repository portfolio  
-**Scope:** DAK operating system, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, MEMENTO and Ynifed  
-**Canonical owner label:** Ivan-VHS  
-**Version:** 1.0.0  
-**Date:** 2026-12-02
+**Scope:** DAK, Reaper, Pytyliki, OPlague, VentuSample, Kaskad, MEMENTO and Ynifed  
+**Canonical parent-brand wordmark:** Ivan-VHS  
+**Version:** 1.1.0  
+**Date:** 2026-12-08
 
 ## 1. Purpose and limits
 
@@ -18,14 +18,14 @@ The portfolio is a **federation of distinct product and research brands**, not o
 
 | Public-facing brand | Repository | Category and primary role | Naming boundary |
 |---|---|---|---|
-| **DAK** | DAK | Experimental x86_64 operating-system foundation and desktop architecture | DAK is both the repository and operating-system brand |
+| **DAK** | DAK | Experimental x86_64 operating-system foundation and desktop architecture | DAK is the repository name; the operating-system brand is **DAK** |
 | **Reaper** | Reaper | Systems programming language and local developer toolchain | Use “Reaper programming language” when category clarity matters |
 | **Pytyliki** | Pytyliki | Native processor-systems workstation and bounded local diagnostics | Preserve the exact spelling **Pytyliki** |
 | **OPlague** | OPlague | Read-only device and driver-evidence workbench | Preserve **OPlague**; never imply driver installation or remediation |
 | **VentuSample** | VentuSample | Offline procedural audio and sample-pack workstation | Preserve the exact compound spelling **VentuSample** |
 | **Kaskad** | Kaskad | Mathematical research corpus, formal records and computational evidence | Describe it as a research corpus; do not market conjectures as established results |
-| **MEMENTO** | MEMENTO | Local-first attention workspace and RIFT contract system | Preserve MEMENTO's distinct name, user-controlled local-first boundary and record contracts |
-| **Ynifed** | Ynifed | Decision-context archive and temporal decision history | Preserve Ynifed's identity as a decision archive, not a general-purpose programming language |
+| **MEMENTO** | MEMENTO | Local-first attention workspace and RIFT contract archive | Present deterministic local workflows and their explicit data boundaries |
+| **Ynifed** | Ynifed | Decision-context archive and engineering rationale ledger | Distinguish recorded rationale from proof of correctness or automatic governance |
 
 Use “from Ivan-VHS” as an optional publisher/maintainer endorsement where it helps users understand provenance. Do not present Ivan-VHS as a registered company, certification body or institutional publisher unless that status is independently established. Do not prepend Ivan-VHS to every product name.
 
