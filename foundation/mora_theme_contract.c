@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include <stddef.h>
+#include <ctype.h>
 
 static int color_is_valid(uint32_t color)
 {
@@ -128,5 +129,58 @@ uint32_t dak_mora_theme_validate_palette(const dak_mora_theme_palette *palette)
         issues |= DAK_MORA_THEME_ISSUE_STATUS_COLLISION;
     }
 
+    return issues;
+}
+
+
+static int has_accessible_name(const char *text)
+{
+    const unsigned char *cursor = (const unsigned char *)text;
+
+    if (cursor == NULL) {
+        return 0;
+    }
+    while (*cursor != '\0') {
+        if (isspace(*cursor) == 0) {
+            return 1;
+        }
+        ++cursor;
+    }
+    return 0;
+}
+
+uint32_t dak_mora_theme_validate_control(const char *accessible_name,
+                                         double width_px, double height_px,
+                                         int interactive, int visible_focus)
+{
+    uint32_t issues = DAK_MORA_CONTROL_ISSUE_NONE;
+
+    if ((interactive != 0 && interactive != 1)
+        || (visible_focus != 0 && visible_focus != 1)) {
+        issues |= DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT;
+        return issues;
+    }
+    if (!isfinite(width_px) || !isfinite(height_px)
+        || width_px < 0.0 || height_px < 0.0
+        || width_px > 16384.0 || height_px > 16384.0) {
+        issues |= DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT;
+        return issues;
+    }
+    if (interactive == 0) {
+        if (visible_focus != 0) {
+            issues |= DAK_MORA_CONTROL_ISSUE_INVALID_ARGUMENT;
+        }
+        return issues;
+    }
+    if (!has_accessible_name(accessible_name)) {
+        issues |= DAK_MORA_CONTROL_ISSUE_ACCESSIBLE_NAME;
+    }
+    if (width_px < (double)DAK_MORA_THEME_MIN_TARGET_PX
+        || height_px < (double)DAK_MORA_THEME_MIN_TARGET_PX) {
+        issues |= DAK_MORA_CONTROL_ISSUE_TARGET_SIZE;
+    }
+    if (visible_focus == 0) {
+        issues |= DAK_MORA_CONTROL_ISSUE_VISIBLE_FOCUS;
+    }
     return issues;
 }
