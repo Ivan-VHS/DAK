@@ -1,0 +1,57 @@
+{
+  "schema": "vhs.local-provider.v1",
+  "provider_id": "dak",
+  "repository": "Ivan-VHS/DAK",
+  "adapter_abi": "reaper-polyglot-adapter.v1",
+  "adapter_source": "src/reaper/provider_adapter_v1.rpr",
+  "transport": "reaper-provider-framed-json.v1",
+  "transport_abi": 1,
+  "operations": [
+    {
+      "id": "process.request-envelope",
+      "function_id": "process_request_envelope",
+      "argument_count": 2,
+      "effect": "process.admit",
+      "capability": "process.policy"
+    },
+    {
+      "id": "memory.map-envelope",
+      "function_id": "memory_map_request_envelope",
+      "argument_count": 7,
+      "effect": "memory.map.admit",
+      "capability": "memory.policy"
+    },
+    {
+      "id": "process.admission",
+      "function_id": "process_admission",
+      "argument_count": 2,
+      "effect": "process.admit",
+      "capability": "process.policy"
+    },
+    {
+      "id": "scheduler.select-ready",
+      "function_id": "task_selection",
+      "argument_count": 1,
+      "effect": "scheduler.inspect",
+      "capability": "scheduler.read"
+    },
+    {
+      "id": "atomic.order-admission",
+      "function_id": "atomic_order_admission",
+      "argument_count": 2,
+      "effect": "sync.validate",
+      "capability": "sync.policy"
+    }
+  ],
+  "qualification": {
+    "status": "pending_native_execution",
+    "qualified_operations": [],
+    "required_evidence": [
+      "native Reaper runtime test",
+      "provider operation result receipt",
+      "host permission and resource-limit test",
+      "CI run for this repository"
+    ],
+    "reason": "Adapter is registered and maps existing Reaper-domain functions; native host/provider execution evidence has not yet been collected."
+  }
+}

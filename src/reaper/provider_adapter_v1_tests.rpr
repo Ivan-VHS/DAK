@@ -1,0 +1,13 @@
+import "provider_adapter_v1.rpr" as adapter
+make envelope := adapter["provider_call"]("process.request-envelope", [1, 7])
+assert(envelope[0] == "DAK_REAPER_APP_REQUEST_V1")
+assert(envelope[3] == 1)
+assert(envelope[4] == 7)
+assert(adapter["provider_call"]("unknown.operation", []) == ["ERR", "DAK_PROVIDER_UNKNOWN_OPERATION"])
+# Every registered operation must be recognized and reject wrong arity before invoking project code.
+assert(adapter["provider_call"]("process.request-envelope", [null, null, null]) == ["ERR", "DAK_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("memory.map-envelope", [null, null, null, null, null, null, null, null]) == ["ERR", "DAK_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("process.admission", [null, null, null]) == ["ERR", "DAK_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("scheduler.select-ready", [null, null]) == ["ERR", "DAK_PROVIDER_ARGUMENT_COUNT"])
+assert(adapter["provider_call"]("atomic.order-admission", [null, null, null]) == ["ERR", "DAK_PROVIDER_ARGUMENT_COUNT"])
+emit "DAK Reaper provider adapter tests: PASS"
