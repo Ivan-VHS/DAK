@@ -133,6 +133,6 @@ Reaper uses the existing protected-branch flow. The updated integration descript
 
 1. GitHub Actions must build and publish the canonical DAK release.
 2. DAK must contain the actual verified binary files under `assets/fonts/unified-15`.
-3. The 11 consumer embedding workflows must complete and commit the package assets.
+3. The 11 consumer embedding workflows must complete and open reviewable asset PRs; those PRs must then pass repository checks and be merged.
 4. Reaper's descriptor/workflow PR must pass required checks; its binary-asset PR must then be reviewed and merged.
 5. Native UI screenshot, typography and accessibility review remains to be run on the actual target platforms and applications.
