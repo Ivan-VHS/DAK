@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-reaper-portfolio-federation-v1",
+  "title": "Add reciprocal Reaper portfolio gateway for DAK",
+  "state": "in_progress",
+  "repository": "Ivan-VHS/DAK",
+  "branch": "feat/reaper-portfolio-federation-2027-01-01",
+  "role": "operating_system_services_and_kernel",
+  "contribution": "Expose the repository's own versioned gateway profile, bounded operation catalogue, local authority paths, native boundaries and denied effects to Reaper's canonical portfolio ingress. Added missing Git submodule metadata for src/ecosystem/Reaper and src/projects/kaskad; pinned commit identities remain unchanged.",
+  "deliverables": [
+    "src/reaper/portfolio_gateway_v1.rpr",
+    "src/reaper/tests/portfolio_gateway_v1_tests.rpr",
+    ".portfolio/task.json",
+    ".gitmodules",
+    ".github/workflows/os-readiness.yml"
+  ],
+  "verification": {
+    "state": "pending",
+    "tests": [
+      "src/reaper/tests/portfolio_gateway_v1_tests.rpr"
+    ],
+    "note": "Files are committed on the task branch; Reaper runtime/CI execution has not yet been observed."
+  },
+  "integration": {
+    "central_contract": "reaper.portfolio-gateway/v1",
+    "maturity": "reference_runtime_contract",
+    "execution_claim": "No peer operation is claimed as executed by Reaper; native/provider work stays with the local owner."
+  },
+  "status": "implemented",
+  "evidence": "The reciprocal Reaper gateway module and its focused conformance test are committed on feat/reaper-portfolio-federation-2027-01-01. The local operation catalogue preserves DAK's domain ownership and explicitly denies unsupported effects. Runtime/CI test execution remains pending. CI checkout blocker from gitlink(s) without .gitmodules metadata was repaired on this task branch; validation rerun is pending. Additional CI/build infrastructure defects were repaired in .github/workflows/os-readiness.yml; reruns are pending."
+}

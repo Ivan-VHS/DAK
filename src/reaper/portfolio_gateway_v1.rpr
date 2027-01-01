@@ -1,0 +1,73 @@
+# Reciprocal Reaper portfolio gateway for Ivan-VHS/DAK.
+# Domain implementation and authority remain in this repository.
+
+export make PORTFOLIO_GATEWAY_SCHEMA := "reaper.peer-portfolio-gateway/v1"
+export make REPOSITORY_ID := "dak"
+export make REPOSITORY_FULL_NAME := "Ivan-VHS/DAK"
+
+export craft portfolio_gateway_operations_v1() {
+    yield [
+        ["service.contract.validate", "pure", "none", "reference_runtime_contract", "src/reaper/portfolio/boot"],
+        ["capability.request.plan", "capability_request", "system.capability.request", "native_adapter_required", "src/reaper/portfolio/security"],
+        ["kernel.operation.dispatch", "privileged", "os.kernel.dispatch", "native_adapter_required", "src/abi.c"]
+    ]
+}
+
+export craft portfolio_gateway_profile_v1() {
+    yield {
+        "schema": PORTFOLIO_GATEWAY_SCHEMA,
+        "repository_id": REPOSITORY_ID,
+        "repository": REPOSITORY_FULL_NAME,
+        "reaper_ingress": "reaper.portfolio-gateway/v1",
+        "reaper_owner": "Ivan-VHS/Reaper",
+        "domain_owner": REPOSITORY_FULL_NAME,
+        "integration_maturity": "reference_runtime_contract",
+        "local_authority": ["src/reaper/portfolio/boot", "src/reaper/portfolio/security", "src/reaper/portfolio/storage", "src/reaper/portfolio/syscall", "src/abi.c"],
+        "native_boundaries": ["C11 kernel, boot, driver and syscall layers", "C++20/Qt desktop and services", "OS-issued capabilities are mandatory for privileged operations"],
+        "operations": portfolio_gateway_operations_v1(),
+        "denied_operations": ["kernel.operation.dispatch_without_capability", "driver.install_without_policy", "mmio.write_without_os_grant", "syscall.dispatch_from_untrusted_source"],
+        "completion_rule": "A Reaper plan is not an execution receipt; peer-owned adapters must return and reconcile authoritative evidence."
+    }
+}
+
+export craft operation_is_registered_v1(operation_id) {
+    each operation in portfolio_gateway_operations_v1() {
+        when operation[0] == operation_id {
+            yield true
+        }
+    }
+    yield false
+}
+
+export craft validate_portfolio_gateway_v1() {
+    make profile := portfolio_gateway_profile_v1()
+    make operations := portfolio_gateway_operations_v1()
+    when profile["schema"] != PORTFOLIO_GATEWAY_SCHEMA {
+        yield [false, "PGW-E0001", 0]
+    }
+    when profile["repository_id"] != REPOSITORY_ID or profile["repository"] != REPOSITORY_FULL_NAME {
+        yield [false, "PGW-E0002", 0]
+    }
+    when profile["reaper_ingress"] != "reaper.portfolio-gateway/v1" or profile["reaper_owner"] != "Ivan-VHS/Reaper" {
+        yield [false, "PGW-E0003", 0]
+    }
+    when size(operations) == 0 {
+        yield [false, "PGW-E0004", 0]
+    }
+    vary ids := []
+    each operation in operations {
+        when kind(operation) != "list" or size(operation) != 5 {
+            yield [false, "PGW-E0005", size(ids)]
+        }
+        when operation[0] == "" or operation[1] == "" or operation[3] == "" or operation[4] == "" {
+            yield [false, "PGW-E0005", size(ids)]
+        }
+        change ids := push(ids, operation[0])
+    }
+    when size(unique(ids)) != size(ids) {
+        yield [false, "PGW-E0006", size(ids)]
+    }
+    yield [true, "PASS", size(operations)]
+}
+
+emit "REAPER_PEER_GATEWAY:dak:LOADED"

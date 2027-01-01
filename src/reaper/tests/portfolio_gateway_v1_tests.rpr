@@ -1,0 +1,17 @@
+# Reciprocal Reaper portfolio gateway tests for Ivan-VHS/DAK.
+import "../portfolio_gateway_v1.rpr" as gateway
+
+make profile := gateway["portfolio_gateway_profile_v1"]()
+assert(profile["schema"] == "reaper.peer-portfolio-gateway/v1", "peer gateway schema")
+assert(profile["repository_id"] == "dak", "stable peer identity")
+assert(profile["repository"] == "Ivan-VHS/DAK", "full repository identity")
+assert(profile["reaper_ingress"] == "reaper.portfolio-gateway/v1", "central Reaper ingress")
+assert(profile["domain_owner"] == "Ivan-VHS/DAK", "domain ownership stays local")
+assert(gateway["validate_portfolio_gateway_v1"]()[0], "peer operation catalogue validates")
+assert(gateway["operation_is_registered_v1"]("service.contract.validate"), "registered operation service.contract.validate")
+assert(gateway["operation_is_registered_v1"]("capability.request.plan"), "registered operation capability.request.plan")
+assert(gateway["operation_is_registered_v1"]("kernel.operation.dispatch"), "registered operation kernel.operation.dispatch")
+assert(not gateway["operation_is_registered_v1"]("host.shell.execute"), "unknown host effects are not exposed")
+assert(size(profile["native_boundaries"]) > 0, "native and domain boundaries remain explicit")
+assert(size(profile["denied_operations"]) > 0, "unsafe or provider-owned effects are explicitly denied")
+emit "REAPER_PEER_GATEWAY_DAK_V1:PASS"
