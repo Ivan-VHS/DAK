@@ -1514,11 +1514,44 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
                     TriadArcadeWindow game(dialog);
                     game.exec();
                 });
+            } else if (entry.id == QStringLiteral("rift-warden") ||
+                       entry.id == QStringLiteral("aether-relay")) {
+                const QString executable = entry.id == QStringLiteral("rift-warden")
+                    ? riftWardenExecutable : aetherRelayExecutable;
+                if (!executable.isEmpty()) {
+                    launch->setText(entry.id == QStringLiteral("rift-warden")
+                        ? QStringLiteral("ИГРАТЬ  /  RIFT WARDEN")
+                        : QStringLiteral("ИГРАТЬ  /  AETHER RELAY"));
+                    launch->setObjectName(QStringLiteral("gameLaunchBuiltIn"));
+                    launch->setEnabled(true);
+                    launch->setStyleSheet(QStringLiteral(
+                        "QPushButton#gameLaunchBuiltIn{background:#b77a39;color:#170f0b;"
+                        "border:1px solid #e0b76e;border-radius:9px;padding:9px 16px;font-weight:900;}"
+                        "QPushButton#gameLaunchBuiltIn:hover{background:#e0ac58;}"));
+                    launch->setToolTip(QStringLiteral("Запустить установленный нативный Qt host из пакета DAK."));
+                    QObject::connect(launch, &QPushButton::clicked, dialog, [dialog, executable] {
+                        const QFileInfo executableInfo(executable);
+                        const bool executableStillValid = executableInfo.isFile() && executableInfo.isExecutable();
+                        if (!executableStillValid || !QProcess::startDetached(
+                                executable, QStringList(), executableInfo.absolutePath())) {
+                            QMessageBox::warning(dialog, QStringLiteral("DAK Gaming Center"),
+                                QStringLiteral("Не удалось запустить проверенный игровой host. "
+                                               "Проверьте пакет и повторите сборку."));
+                        }
+                    });
+                } else {
+                    launch->setText(QStringLiteral("ИГРОВОЙ HOST НЕ СОБРАН"));
+                    launch->setObjectName(QStringLiteral("gameLaunchDisabled"));
+                    launch->setEnabled(false);
+                    launch->setToolTip(QStringLiteral(
+                        "Для запуска требуется собрать и установить нативный host вместе с DAK Desktop."));
+                }
             } else {
                 launch->setText(QStringLiteral("Запуск не подключён"));
                 launch->setObjectName(QStringLiteral("gameLaunchDisabled"));
                 launch->setEnabled(false);
-                launch->setToolTip(QStringLiteral("Для этой игры ещё нет подтверждённого установленного пакета и host-launch adapter."));
+                launch->setToolTip(QStringLiteral(
+                    "Для этой игры ещё нет подтверждённого установленного пакета и host-launch adapter."));
             }
             actions->addWidget(launch);
 
