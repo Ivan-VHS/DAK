@@ -829,11 +829,8 @@ endif()
 
 include(CTest)
 
-# Gaming placement and energy measurement primitives (C11).
-add_subdirectory(native/gaming)
-
-# Kernel scheduler with topology-sized CPU sets and sparse logical-ID mapping.
-add_subdirectory(kernel/processor)
+# Potreby owns its deterministic local-versus fighting-game core.
+add_subdirectory(projects/potreby)
 
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
