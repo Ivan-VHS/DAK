@@ -1,0 +1,48 @@
+name: DAK system layer and Potreby session contract
+on:
+  push:
+    paths:
+      - "src/system_layer.c"
+      - "src/include/dak/system_layer.h"
+      - "src/system-layer/**"
+      - "src/kernel/sovereign_system_layer.rpr"
+      - "src/DAK/gaming/potreby_session.rpr"
+      - "config/catalogs/dak-sovereign-system-layer.v1.json"
+      - "tests/test_system_layer.c"
+      - "tests/reaper/potreby_game_session_tests.rpr"
+      - ".github/workflows/dak-system-layer-broker.yml"
+  pull_request:
+    paths:
+      - "src/system_layer.c"
+      - "src/include/dak/system_layer.h"
+      - "src/system-layer/**"
+      - "src/kernel/sovereign_system_layer.rpr"
+      - "src/DAK/gaming/potreby_session.rpr"
+      - "config/catalogs/dak-sovereign-system-layer.v1.json"
+      - "tests/test_system_layer.c"
+      - "tests/reaper/potreby_game_session_tests.rpr"
+      - ".github/workflows/dak-system-layer-broker.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-c11:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure system-layer contract
+        run: cmake -S src/system-layer -B build/system-layer -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/system-layer --parallel 2
+      - name: Run tests
+        run: ctest --test-dir build/system-layer --output-on-failure
+  reaper-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check policy and tests
+        run: |
+          PYTHONPATH=src/projects/reaper python3 -m reaper --check src/DAK/gaming/potreby_session.rpr
+          PYTHONPATH=src/projects/reaper python3 -m reaper --check tests/reaper/potreby_game_session_tests.rpr
+          PYTHONPATH=src/projects/reaper python3 -m reaper tests/reaper/potreby_game_session_tests.rpr
+          PYTHONPATH=src/projects/reaper python3 -m reaper --engine vm tests/reaper/potreby_game_session_tests.rpr
