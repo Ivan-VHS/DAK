@@ -3,7 +3,8 @@
 - [x] Consolidated the Industrial Mora, minimal desktop and system-rich directions into one top-panel / bottom-dock interaction standard.
 - [x] Added a native Qt running-window switcher to the bottom dock for Mora-owned top-level windows, including active/minimized states, context actions, minimize-all, restore-all, cascade, tile and Ctrl+Alt+Tab cycling.
 - [x] Added persistent top-panel entry points for DAK launcher, search, notifications and quick settings; removed the invalid dock route to a nonexistent page.
-- [x] Added a contract test for taskbar inventory, window restoration, arrangement and removal after close.
+- [x] Added session-scoped DAK / DEV / AUDIO / GAMES window ownership, hide/restore on workspace changes and a context-menu move action.
+- [x] Added a contract test for taskbar inventory, minimize/restore, arrangement, workspace isolation, window moves and non-resurrection after close.
 - [ ] Run strict Qt 6 CMake build, offscreen CTest, interactive host smoke test and Windows/Linux packaging on this branch.
 - [ ] Connect the taskbar to DAK-owned process/session identities rather than only Mora-process Qt windows.
 - [ ] Integrate a DAK-owned compositor/window manager for workspace-isolated surfaces, real pointer/keyboard focus, output management and process-backed windows.
