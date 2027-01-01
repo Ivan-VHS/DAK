@@ -6,32 +6,19 @@ import "kernel/reaper-heritage/desktop_service_runtime.rpr" as kernel_runtime
 import "DAK/services/init.rpr" as init_service
 import "DAK/services/dispatch.rpr" as dispatch_service
 import "DAK/services/supervisor.rpr" as supervisor_service
-import "DAK/system/sovereign_fabric.rpr" as sovereign_fabric
-import "DAK/kernel/sam_accounting.rpr" as sam_accounting
 import "applications/runtime.rpr" as application_runtime
 import "applications/workflows.rpr" as application_workflows
-import "DAK/userland/system_programs.rpr" as system_programs
 
 export craft composition_plan() {
     yield [
         ["platform.boot", "platform", []],
         ["kernel.admission", "kernel", ["platform.boot"]],
-        ["kernel.sam-accounting", "kernel", ["kernel.admission"]],
-        ["services.supervisor", "services", ["kernel.admission", "kernel.sam-accounting"]],
+        ["services.supervisor", "services", ["kernel.admission"]],
         ["services.dispatch", "services", ["services.supervisor"]],
-        ["services.system-programs", "services", ["services.dispatch"]],
-        ["applications.registry", "applications", ["services.dispatch", "services.system-programs"]],
+        ["applications.registry", "applications", ["services.dispatch"]],
         ["applications.workflows", "applications", ["applications.registry"]],
         ["session.mora", "session", ["applications.registry", "applications.workflows"]]
     ]
-}
-
-export craft system_program_count() {
-    yield system_programs["program_count"]()
-}
-
-export craft system_program_catalog_valid() {
-    yield system_program_count() == 563 and system_programs["catalog_valid"]()
 }
 
 export craft phase_rank(phase) {
@@ -44,7 +31,7 @@ export craft phase_rank(phase) {
 }
 
 export craft composition_plan_valid(plan) {
-    when kind(plan) != "list" or size(plan) != 9 { yield false }
+    when kind(plan) != "list" or size(plan) != 7 { yield false }
     vary completed := []
     vary previous_rank := -1
     each component in plan {
@@ -70,7 +57,6 @@ export craft composition_plan_valid(plan) {
 }
 
 export craft owned_contracts_valid() {
-    when not sam_accounting["contracts_valid"]() { yield false }
     make sample_unit := ["mora", "session", "desktop", 0, 1000]
     make sample_job := ["mora-start", 2, 100, 128, "desktop.session", "pending"]
     when not init_service["unit_valid"](sample_unit) { yield false }
@@ -79,8 +65,6 @@ export craft owned_contracts_valid() {
     when not kernel_runtime["service_state_valid"]("ready") { yield false }
     when size(application_runtime["app_catalog"]()) == 0 { yield false }
     when not application_workflows["workflow_catalog_valid"]() { yield false }
-    when system_programs["count"]() != 563 { yield false }
-    when not system_programs["catalog_valid"]() { yield false }
     yield true
 }
 
