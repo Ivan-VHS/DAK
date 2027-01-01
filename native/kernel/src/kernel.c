@@ -550,6 +550,13 @@ _Noreturn void kmain(void)
         serial_write("[cycle-sentinel] initialization failed; no policy decisions available\n");
     }
     serial_write("\nDAK kernel bring-up\n");
+    if (dak_cycle_sentinel_init(&cycle_sentinel) == DAK_CYCLE_STATUS_OK) {
+        cycle_sentinel_record(0u, DAK_CYCLE_EVENT_BOOT, 0u);
+        serial_write("[cycle-sentinel] passive bounded journal initialized\n");
+    } else {
+        serial_write("[cycle-sentinel] initialization failed; no policy decisions available\n");
+    }
+    serial_write("\nDuckOS kernel bring-up\n");
     serial_write("[security] native BAV event/risk core initialised; sensor hooks pending\n");
     serial_write("----------------------\n");
 

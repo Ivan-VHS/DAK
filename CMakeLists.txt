@@ -54,6 +54,8 @@ set_target_properties(dak_device_target_profile PROPERTIES
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
+    kernel/core/cycle_sentinel.c
+    kernel/core/cycle_sentinel.h
 )
 target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
