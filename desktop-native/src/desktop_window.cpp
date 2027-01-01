@@ -75,6 +75,7 @@ namespace {
 
 QString shellStyle()
 {
+    const MoraPalette &p = moraPalette();
     return QStringLiteral(
         "QFrame#appCard { background:#101010; border:1px solid #3B3B3A; border-radius:16px; }"
         "QFrame#appCard:hover { border:1px solid #FFD700; background:#171717; }"
