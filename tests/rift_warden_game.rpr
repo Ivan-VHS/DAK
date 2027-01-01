@@ -38,6 +38,16 @@ assert(shifted_without_charge[8] == initial[8] and shifted_without_charge[15] ==
 assert(rift["rift_warden_advance"](initial, [5, 0]) == [], "unknown action is rejected")
 assert(rift["rift_warden_advance"](initial, [1, 1]) == [], "unexpected reaction timing is rejected")
 
+make input_buffer := [[4, 0, 19], [3, 110, 20]]
+assert(rift["rift_warden_input_buffer_valid"](input_buffer, 22),
+    "three-frame input buffer admits ordered fresh actions")
+assert(rift["rift_warden_buffer_head"](input_buffer, 22) == [4, 0, 19],
+    "oldest buffered action is selected deterministically")
+assert(not rift["rift_warden_input_buffer_valid"](input_buffer, 23),
+    "expired buffered action is rejected")
+assert(not rift["rift_warden_input_buffer_valid"]([[4, 0, 19], [3, 110, 20], [1, 0, 21], [0, 0, 22]], 22),
+    "buffer depth cannot exceed three frames")
+
 # Build a deterministic exposed state and resolve one phase-matched Pulse Vault.
 make ready_for_strike := [
     rift["RIFT_WARDEN_SCHEMA"], 20, 0, 1000, 1200, 0,
