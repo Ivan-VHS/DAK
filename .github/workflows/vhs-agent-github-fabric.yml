@@ -1,0 +1,41 @@
+name: VHS Agent x GitHub Fabric - DAK
+on:
+  push:
+    paths:
+      - ".github/workflows/vhs-agent-github-fabric.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
+  workflow_run:
+    workflows:
+      - "Fast Feedback Quality Gate"
+      - "Repository Security Assurance"
+      - "SAM Ecosystem Gate"
+    types: [completed]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: read
+jobs:
+  skip-filtered-events:
+    if: ${{ github.event_name == 'push' || (github.event_name == 'issue_comment' && !(startsWith(github.event.comment.body, '/vhs-agent') || startsWith(github.event.comment.body, '/ai'))) || (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.name, 'VHS Agent x GitHub Fabric')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark intentionally filtered event as successful
+        run: echo "This event is intentionally filtered to avoid unrequested comments and recursive workflow runs."
+
+  assistant:
+    if: ${{ github.event_name != 'push' && (github.event_name != 'issue_comment' || (startsWith(github.event.comment.body, '/vhs-agent') || startsWith(github.event.comment.body, '/ai'))) && (github.event_name != 'workflow_run' || !startsWith(github.event.workflow_run.name, 'VHS Agent x GitHub Fabric')) }}
+    uses: Ivan-VHS/Reaper/.github/workflows/vhs-agent-github-fabric.yml@main
+    with:
+      profile_path: integrations/vhs-agent-github/profile.v1.json
+      model: ${{ vars.OPENAI_MODEL || 'gpt-6.2-sol' }}
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
