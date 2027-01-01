@@ -80,7 +80,7 @@ Lanthem consolidates the existing touch-first PWA, BLACKLINE visual system, Sapp
 
 ## 3. Shared shell foundation
 
-The machine-readable contract is `src/design-system/dak-shell-experience.v1.json`; its schema is beside it.
+The machine-readable contract is `design-system/mora-lanthem.v1.json`; its schema is beside it.
 
 Shared contracts define meaning, not layout:
 - application IDs, display names, categories, launchability and maturity;
@@ -178,7 +178,7 @@ Use color as a second cue, never the only cue. Normal text contrast target is at
 
 | Responsibility | Canonical path |
 |---|---|
-| Unified shell contract | `src/design-system/dak-shell-experience.v1.json` |
+| Unified shell contract | `design-system/mora-lanthem.v1.json` |
 | Mora visual palette | `src/mora/theme.json` |
 | Mora native host | `src/desktop-native/` |
 | Mora browser/reference shell | `src/mora/` and existing desktop preview surfaces |
