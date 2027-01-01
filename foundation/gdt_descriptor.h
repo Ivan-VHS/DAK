@@ -16,7 +16,12 @@ extern "C" {
 #define DAK_GDT_TSS_SELECTOR UINT16_C(0x28)
 #define DAK_GDT_TSS_LIMIT_MAX UINT32_C(0x000fffff)
 
-typedef struct __attribute__((packed)) DAK_tss64 {
+#if defined(_MSC_VER)
+#pragma pack(push, 1)
+typedef struct dakos_tss64 {
+#else
+typedef struct __attribute__((packed)) dakos_tss64 {
+#endif
     uint32_t reserved0;
     uint64_t rsp0;
     uint64_t rsp1;
@@ -32,7 +37,10 @@ typedef struct __attribute__((packed)) DAK_tss64 {
     uint64_t reserved2;
     uint16_t reserved3;
     uint16_t iomap_base;
-} DAK_tss64;
+} dakos_tss64;
+#if defined(_MSC_VER)
+#pragma pack(pop)
+#endif
 
 typedef enum DAK_gdt_status {
     DAK_GDT_OK = 0,

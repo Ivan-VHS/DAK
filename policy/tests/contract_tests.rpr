@@ -2,6 +2,7 @@
 # Run with Reaper's tree-walk engine and VM.
 
 import "policy/specs/kernel/boot.rpr" as boot
+import "policy/specs/kernel/boot_info.rpr" as boot_info
 import "policy/specs/kernel/memory.rpr" as memory
 import "policy/specs/kernel/arena.rpr" as arena
 import "policy/specs/kernel/scheduler.rpr" as scheduler
