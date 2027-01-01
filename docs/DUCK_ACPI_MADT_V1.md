@@ -1,4 +1,4 @@
-# Duck ACPI MADT Parser v1
+# DAK ACPI MADT Parser v1
 
 **Target:** `dak_pci_inventory`  
 **ABI:** `include/dak/platform/acpi_madt.h`  
