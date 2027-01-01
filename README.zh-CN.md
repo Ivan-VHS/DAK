@@ -1,18 +1,10 @@
 <!-- DAK README · 简体中文 · top-tier repository identity v1 -->
+<!-- DAK / editorial README identity 2027 -->
 <div align="center">
-<img src="config/assets/readme/DAK-overview.svg" alt="DAK operating system overview — vector artwork" width="100%" />
-<img src="config/assets/readme/dak-overview.svg" alt="DAK kernel and service architecture overview" width="100%" />
-<img src="docs/design-system/native-views-2027/dak-application-atlas.svg" alt="DAK application atlas" width="100%" />
-
-# DAK — 实验性 x86_64 操作系统
-
-**可追溯的内核基础、原生系统契约与 Mora 桌面外壳。**
-
-[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<img src="https://img.shields.io/badge/Architecture-x86__64-171717?style=for-the-badge" alt="x86_64 architecture" />
-<img src="https://img.shields.io/badge/Kernel-C11-d4af37?style=for-the-badge" alt="C11 kernel foundation" />
-<img src="https://img.shields.io/badge/Desktop-Mora-171717?style=for-the-badge" alt="Mora desktop shell" />
+<img src="docs/brand/readme-cover-2027.svg" alt="DAK editorial identity cover" width="100%" />
+<h1>DAK — 实验性 x86_64 操作系统</h1>
+<p><strong>可追溯的内核基础、原生系统契约与 Mora 桌面外壳。</strong></p>
+<p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 </div>
 
 ## 项目概览
@@ -76,3 +68,11 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Licensing t
 ---
 
 <sub>Maintained by [Ivan-VHS](https://github.com/Ivan-VHS). DAK maturity claims are limited to documented and tested implementation slices.</sub>
+
+## 视觉识别与证据
+
+封面是排版式品牌素材，并非正在运行的 DAK 截图。现有应用图集和架构图在与可执行构建的采集画面绑定之前，只能视为概念图或系统示意图。真实桌面截图必须注明启动镜像或构建清单、提交、机器配置、图形后端和采集会话。内核启动成功、主机测试通过和桌面会话可用是不同的事实，不能合并成一个徽章。
+
+---
+
+> 以稳固为基，以秩序为本。
