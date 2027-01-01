@@ -2,9 +2,8 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-WORKDIR=${DUCK_LIVE_WORKDIR:-${DUCKOS_LIVE_WORKDIR:-"$ROOT/build/live-image"}}
+WORKDIR=${DUCKOS_LIVE_WORKDIR:-"$ROOT/build/live-image"}
 REAPER_SOURCE=${REAPER_SOURCE_DIR:-}
-PYTYLIKI_SOURCE=${PYTYLIKI_SOURCE_DIR:-}
 
 if [ "$(id -u)" -ne 0 ]; then
     echo "Run this build as root (for example: sudo tools/build-live-image.sh)." >&2
@@ -19,7 +18,7 @@ done
 
 mkdir -p "$WORKDIR"
 cd "$WORKDIR"
-mkdir -p config/includes.chroot/usr/share/dak/source
+mkdir -p config/includes.chroot/usr/share/duckos/source
 
 SIGNING_KEY=${DAK_INSTALLER_SIGNING_KEY_FILE:-}
 if [ -n "$SIGNING_KEY" ]; then
@@ -34,20 +33,20 @@ if [ -n "$SIGNING_KEY" ]; then
     chmod 0644 config/includes.chroot/usr/share/dak/keys/installer-release.pem
 fi
 rsync -a --delete --exclude .git --exclude build --exclude .venv --exclude Reaper "$ROOT/" \
-    config/includes.chroot/usr/share/dak/source/
+    config/includes.chroot/usr/share/duckos/source/
 if [ -n "$REAPER_SOURCE" ]; then
     if [ ! -d "$REAPER_SOURCE/reaper" ] || [ ! -f "$REAPER_SOURCE/pyproject.toml" ]; then
         echo "REAPER_SOURCE_DIR must point to a Reaper checkout." >&2
         exit 1
     fi
-    mkdir -p config/includes.chroot/usr/share/dak/Reaper
+    mkdir -p config/includes.chroot/usr/share/duckos/Reaper
     rsync -a --delete --exclude .git "$REAPER_SOURCE/" \
-        config/includes.chroot/usr/share/dak/Reaper/
+        config/includes.chroot/usr/share/duckos/Reaper/
 fi
 mkdir -p config/package-lists config/hooks/live
-cp "$ROOT/packaging/live-build/dak.list.chroot" config/package-lists/dak.list.chroot
-install -m 0755 "$ROOT/packaging/live-build/0500-install-dak.hook.chroot" \
-    config/hooks/live/0500-install-dak.hook.chroot
+cp "$ROOT/packaging/live-build/duckos.list.chroot" config/package-lists/duckos.list.chroot
+install -m 0755 "$ROOT/packaging/live-build/0500-install-duckos.hook.chroot" \
+    config/hooks/live/0500-install-duckos.hook.chroot
 
 lb config \
     --distribution stable \
@@ -56,7 +55,7 @@ lb config \
     --debian-installer live \
     --archive-areas "main contrib non-free non-free-firmware" \
     --apt-recommends true \
-    --bootappend-live "boot=live components hostname=duck username=duck"
+    --bootappend-live "boot=live components hostname=duckos username=duckos"
 lb build
 
 if [ -n "$SIGNING_KEY" ]; then

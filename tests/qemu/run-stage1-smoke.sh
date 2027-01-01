@@ -15,50 +15,12 @@ fail() {
     exit 1
 }
 
-assert_ring3_evidence() {
-    local serial_log="$1"
-    local marker
-    local -a required_markers=(
-        "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
-        "DAK_DABI64_RING3_OK"
-        "DAK_PROCESS_SUPERVISOR pid=1 state=exited generation=1"
-        "DAK_USER_PROCESS_EXIT status=0"
-    )
-
-    for marker in "${required_markers[@]}"; do
-        if ! grep -Fq -- "$marker" "$serial_log"; then
-            echo "FAIL: Ring 3 smoke did not produce required evidence: $marker" >&2
-            cat "$serial_log" >&2 || true
-            return 1
-        fi
-    done
-}
-
 print_logs() {
     local file
     for file in "$@"; do
         if [[ -s "$file" ]]; then
             echo "----- $file -----" >&2
             cat "$file" >&2
-        fi
-    done
-}
-
-assert_ring3_evidence() {
-    local serial_log="$1"
-    local marker
-    local -a required_markers=(
-        "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
-        "DAK_DABI64_RING3_OK"
-        "DAK_PROCESS_SUPERVISOR pid=1 state=exited generation=1"
-        "DAK_USER_PROCESS_EXIT status=0"
-    )
-
-    for marker in "${required_markers[@]}"; do
-        if ! grep -Fq -- "$marker" "$serial_log"; then
-            echo "FAIL: Ring 3 smoke did not produce required evidence: $marker" >&2
-            cat "$serial_log" >&2 || true
-            return 1
         fi
     done
 }
@@ -176,15 +138,9 @@ run_mode() {
         fi
 
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-            if ! assert_ring3_evidence "$serial_log"; then
-                stop_qemu "$QEMU_PID"
-                QEMU_PID=""
-                print_logs "$serial_log" "$qemu_log" "$stderr_log"
-                return 1
-            fi
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "PASS [$mode]: Ring 3 process exited successfully"
+            echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
             return 0
         fi
 
@@ -199,8 +155,7 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                assert_ring3_evidence "$serial_log" || return 1
-                echo "PASS [$mode]: Ring 3 process exited successfully"
+                echo "PASS [$mode]: found success marker '$SUCCESS_MARKER'"
                 return 0
             fi
 

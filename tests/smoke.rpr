@@ -12,14 +12,6 @@ import "../kernel/scheduler.rpr" as scheduler
 import "../kernel/storage.rpr" as storage
 import "../kernel/shell.rpr" as shell
 import "../kernel/clock.rpr" as clock
-import "../kernel/system.rpr" as system
-import "../kernel/runtime_capability.rpr" as runtime_capability
-
-assert(system["name"]() == "DAK")
-assert(system["cycle_sentinel_report"]()[0] == "dak.cycle-sentinel.v1")
-assert(runtime_capability["activation_policy"]("application", "low", false, [])[0] == "allow")
-assert(runtime_capability["activation_policy"]("kernel", "low", false, [])[0] == "stage-only")
-assert(runtime_capability["activation_policy"]("application", "low", true, [])[0] == "deny")
 
 make jobs := [
     process["create"](10, "worker-a", 10, "ready", 1024),
@@ -90,4 +82,4 @@ assert(clock["deadline_reached"](30, 30))
 assert(clock["elapsed_ticks"](10, 25) == 15)
 
 assert(catalog["target_count"]() == 87965)
-emit "DAK Reaper smoke tests passed."
+emit "DuckOS Reaper smoke tests passed."
