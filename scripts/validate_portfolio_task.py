@@ -10,8 +10,8 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 EXPECTED_REPOSITORY = "Ivan-VHS/DAK"
-TASK_ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]{7,79}\\Z")
-COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}\\Z")
+TASK_ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]{7,79}\Z")
+COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}\Z")
 OMISSION_MARKERS = (
     "n/a",
     "not applicable",
@@ -44,9 +44,9 @@ def _validate_deliverable(root: Path, value: Any, index: int, errors: list[str])
         errors.append(f"{field}: expected a non-empty repository-relative path")
         return None
 
-    normalized = value.replace("\\\\", "/")
+    normalized = value.replace("\\", "/")
     path = PurePosixPath(normalized)
-    if path.is_absolute() or ".." in path.parts or "\\x00" in normalized:
+    if path.is_absolute() or ".." in path.parts or "\x00" in normalized:
         errors.append(f"{field}: path escapes the repository: {value!r}")
         return None
 
