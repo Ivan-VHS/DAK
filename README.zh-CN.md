@@ -6,6 +6,9 @@
 
 [English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
 
+<p align="center"><img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop project banner" width="100%"></p>
+<p align="center"><sub>Project identity artwork. See the implementation status and build lanes below for the current kernel maturity.</sub></p>
+
 Duck 以可追踪的系统架构为目标，而不是把互不相关的工具简单堆在一起。名为 `DAK` 的仓库是实验性 x86_64 启动路径、内核基础、原生接口、分阶段服务、系统工具以及 **Mora** 桌面外壳的统一集成树。
 
 ## 项目内容
