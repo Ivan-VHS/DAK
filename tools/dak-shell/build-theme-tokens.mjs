@@ -101,6 +101,38 @@ function androidFor(tokens, themeName, theme) {
   return lines.join("\n") + "\n";
 }
 
+function qtFor(tokens, theme) {
+  const colors = tokens.base.colors;
+  const accent = colors[theme.accent];
+  const elevated = "#" + rgb(colors.carbonSurface).map((part) => Math.min(255, part + 18).toString(16).padStart(2, "0")).join("");
+  const brandHover = "#" + rgb(accent).map((part) => Math.min(255, Math.round(part + (255 - part) * 0.16)).toString(16).padStart(2, "0")).join("");
+  const border = rgba(colors.secondaryText, 0.24);
+  const selection = rgba(accent, 0.22);
+  const lines = [
+    "/* Generated from design-system/dak-shell.tokens.v1.json. Do not edit by hand. */",
+    "QWidget { background: " + colors.voidBlack + "; color: " + colors.primaryText + "; font-family: \\"Inter\\", \\"Satoshi\\", sans-serif; font-size: 10pt; }",
+    "QMainWindow, QDialog { background: " + colors.voidBlack + "; }",
+    "QFrame, QGroupBox { background: " + colors.carbonSurface + "; color: " + colors.primaryText + "; border: 1px solid " + border + "; border-radius: " + tokens.base.radiiPx.card + "px; }",
+    "QDialog { border-radius: " + tokens.base.radiiPx.modal + "px; }",
+    "QPushButton { background: " + elevated + "; color: " + colors.primaryText + "; border: 1px solid " + border + "; border-radius: " + tokens.base.radiiPx.button + "px; padding: 8px 12px; min-height: 32px; font-weight: 650; }",
+    "QPushButton:hover { background: " + colors.carbonSurface + "; border-color: " + accent + "; }",
+    "QPushButton:pressed { background: " + selection + "; }",
+    "QPushButton:focus, QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus { border: 2px solid " + accent + "; }",
+    "QPushButton[primary=\\"true\\"], QPushButton#primaryButton, QPushButton#launchButton { background: " + accent + "; color: " + colors.voidBlack + "; border-color: " + accent + "; font-weight: 800; }",
+    "QPushButton[primary=\\"true\\"]:hover, QPushButton#primaryButton:hover, QPushButton#launchButton:hover { background: " + brandHover + "; border-color: " + brandHover + "; }",
+    "QLineEdit, QComboBox, QSpinBox, QPlainTextEdit, QTextEdit { background: " + elevated + "; color: " + colors.primaryText + "; border: 1px solid " + border + "; border-radius: " + tokens.base.radiiPx.button + "px; padding: 8px 10px; min-height: 28px; selection-background-color: " + accent + "; selection-color: " + colors.voidBlack + "; }",
+    "QLabel#brandMark, QLabel#eyebrow, QLabel#panelKicker { color: " + accent + "; font-weight: 800; }",
+    "QLabel#mutedText, QLabel#heroCopy, QLabel#muted { color: " + colors.secondaryText + "; }",
+    "QProgressBar { background: " + elevated + "; color: " + colors.primaryText + "; border: 1px solid " + border + "; border-radius: " + tokens.base.radiiPx.button + "px; min-height: 12px; }",
+    "QProgressBar::chunk { background: " + accent + "; border-radius: " + tokens.base.radiiPx.button + "px; }",
+    "QHeaderView::section { color: " + colors.primaryText + "; background: " + elevated + "; border: 0; border-bottom: 1px solid " + border + "; padding: 8px 10px; font-weight: 700; }",
+    "QToolTip { color: " + colors.primaryText + "; background: " + elevated + "; border: 1px solid " + accent + "; padding: 6px 8px; }",
+    "QScrollArea { border: 0; background: transparent; }",
+    "QScrollArea QWidget { background: transparent; }"
+  ];
+  return lines.join("\\n") + "\\n";
+}
+
 export function compileThemeTokens(tokens, outputRoot) {
   validateTokens(tokens);
   fs.mkdirSync(outputRoot, { recursive: true });
@@ -109,6 +141,7 @@ export function compileThemeTokens(tokens, outputRoot) {
     const slug = kebab(themeName);
     const outputs = [
       ["css/" + slug + ".css", cssFor(tokens, themeName, theme)],
+      ["qt/" + slug + ".qss", qtFor(tokens, theme)],
       ["windows/" + slug + ".xaml", xamlFor(tokens, themeName, theme)],
       ["macos/" + slug + ".swift", swiftFor(tokens, theme)],
       ["android/" + slug + ".xml", androidFor(tokens, themeName, theme)]
