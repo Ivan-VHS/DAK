@@ -236,33 +236,9 @@ The peer projects remain separate repositories with independent ownership, licen
 
 The implementation-status ledger, bootable-image guide and project evolution ladder are the authoritative records for delivered and pending system layers.
 
-## License and legal status
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before changing boot contracts, native ownership, desktop boundaries or release evidence. DAK is distributed under the license in [LICENSE](LICENSE); third-party components retain their own notices.
 
-No LICENSE file or license declaration is present at the repository root. Do not assume MIT, Apache-2.0 or redistribution rights. A license must be selected and approved by the rights holder before distribution.
 
-Do not redistribute bundled or third-party materials outside the applicable license grants. A Git submodule pin records a source revision; it does not change ownership or license terms.
+## Native boot evidence inspector
 
-## Licensing and attribution
-
-The federated workbenches remain independently licensed. Their declared license identifiers and pinned source revisions are recorded in [the repository federation manifest](federation/repositories.v1.json). Preserve each upstream repository's `LICENSE` file and applicable notices with its source; federation does not relicense or transfer ownership of those components.
-
-The DAK root repository currently has no root-level `LICENSE` file, so this README does not claim a single project-wide license for DAK-owned files or for the federated source. A root-project license remains an explicit governance decision and should be published before a common license grant is claimed.
-
-## Engineering rule
-
-Describe behavior from source, tests, schemas, build output and CI evidence. A catalogue or roadmap is not proof of implementation. Browser preferences are not kernel enforcement; PE inspection is not process execution; a checksum is not proof of authorship.
-
-## DAK ANTHEM — mobile product
-
-**DAK ANTHEM** is the canonical mobile product name; **BLACKLINE** is its visual design language. The current feature branch contains a PWA shell and native Android companion scaffold, with capability-safe preview states and versioned ecosystem adapter contracts.
-
-- Mobile source: [mobile-dak](mobile-dak/)
-- Native Android scaffold: [mobile-dak/android](mobile-dak/android/)
-- Architecture and integration: [mobile architecture](mobile-dak/docs/DAK_ANTHEM_MOBILE_ARCHITECTURE_V1.md), [ecosystem integration](docs/DAK_ANTHEM_ECOSYSTEM_INTEGRATION_V1.md)
-- Security/release: [threat model](mobile-dak/docs/DAK_ANTHEM_THREAT_MODEL_V1.md), [release gates](mobile-dak/docs/DAK_ANTHEM_RELEASE_GATES.md), [signing setup](mobile-dak/docs/DAK_ANTHEM_SIGNING_SETUP.md)
-- Status: preview scaffold; not yet a signed public APK, connected native service suite, bootable OS image or verified device release.
-## Mora across the Ivan-VHS repositories
-
-DAK hosts Mora. The cross-repository registry now covers the four existing native workbench contracts plus panel-only contracts for Kaskad, Ynifed and MEMENTO. The three new entries are specified integration surfaces, not activated native launchers. Kaskad Research Atlas is distinct from the Kaskad K3 calculator panel associated with Pytyliki.
-
-See the [Mora ecosystem workbench map](docs/MORA_ECOSYSTEM_WORKBENCHES_V1.md), [external workbench registry](federation/mora-external-workbenches.v1.json) and [shared descriptor schema](schemas/mora-workbench.v1.schema.json).
+[`native-boot-evidence/`](native-boot-evidence/README.md) adds a host-side C11/Swift 6 reader for captured serial logs. It recognizes only the exact implemented `DAK_BOOT_OK stage=1` marker and flags duplicates or malformed stage claims. It is not linked into the freestanding kernel and does not infer later boot success. Run `swift test --package-path native-boot-evidence`.
