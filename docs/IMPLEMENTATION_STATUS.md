@@ -1,19 +1,17 @@
-## AETHER-2X Power Policy Core v1 — 2026-12-09
+# DAK-KV RESP2 storage service v1 — 2026-12-09
 
-- [x] Added a C17 telemetry policy core beside DAK's processor-control subsystem.
-- [x] Validated sample age, monotonic sample ordering/replay, metric bitmasks, reserved bytes and normalized pressure/battery ranges.
-- [x] Bound each decision to its source sample age and rechecked freshness immediately before the platform callback.
-- [x] Added thermal and battery hysteresis, normal-profile dwell, baseline profile restoration and urgent thermal/critical-battery/user-override priorities.
-- [x] Added deterministic background-work budgets and maintenance cadence hints for existing processor profiles.
-- [x] Routed profile application through the existing capability-gated DakProcessorPlatformOps callback.
-- [x] Added regression tests for missing/stale/future/replayed data, malformed values, hysteresis, resource pressure, dwell, Quiet-preference restoration, decision expiry and adapter denial/failure.
-- [x] Registered the implementation and dedicated CTest target in the root CMake project.
-- [x] Strict GCC/Clang C17 builds and a minimal Release CMake/CTest fixture passed.
-- [ ] Implement platform telemetry providers and vendor/OS power-profile adapters.
-- [ ] Connect advisory worker budgets to a live kernel scheduler/service; the current early kernel does not yet enforce them.
-- [ ] Run complete repository CMake/CTest and physical-device power/latency measurements.
+- [x] Added a host user-space RESP2 daemon under the existing native services package; default endpoint is loopback 127.0.0.1:6379.
+- [x] Implemented String, Hash, List, Set and ZSet value types with a bounded command surface, lazy/active TTL expiration and sampled maxmemory eviction policies.
+- [x] Added CRC32-framed write-ahead logging, snapshot checksums, atomic snapshot replacement and recovery that truncates incomplete/corrupt WAL tails.
+- [x] Added bounded RESP request/response sizes, connection count and idle timeout; non-loopback binding requires a shared password from an environment variable.
+- [x] Registered kv serve, kv status, and kv save in the native service CLI and exposed DAK-KV metadata through the Unify service registry.
+- [x] Added focused tests for data types, TTL, memory limits, WAL recovery, snapshots and RESP2 framing.
+- [ ] Run make -C native services-test and the complete native/root CI lanes on this branch; source addition is not passing test evidence.
+- [ ] Add native TLS/mTLS, per-user ACLs, RESP3, Streams/consumer groups, replication backlog, quorum failover and split-brain fencing.
+- [ ] Replace the Python reference runtime with a qualified C11 shared-nothing/sharded event-loop backend before making low-latency or high-throughput claims.
+- [ ] Connect process supervision and authenticated IPC after the DAK process, syscall and service lifecycle providers are implemented.
 
-**Maturity:** native, host-testable policy subsystem. It does not constitute a complete kernel power manager and does not claim measured energy savings or hardware execution on a physical device.
+**Maturity:** integrated host user-space service, not a kernel service and not a complete Redis/Valkey replacement. Replication, cluster management, Lua, Pub/Sub delivery guarantees and the omitted commands are not claimed.
 
 # DAK implementation status
 

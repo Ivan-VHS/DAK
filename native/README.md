@@ -17,15 +17,16 @@ The kernel uses Clang/LLD. The Windows compatibility tool requires CMake 3.20+ a
 
 | Subsystem | State | Boundary |
 |---|---|---|
-| Kernel | Early bring-up | Freestanding x86-64 ELF, Limine handoff, serial output, memory-map summary, framebuffer pattern and linked C11 BAV core; no complete process model or enforcement broker |
-| Bootloader | External dependency integrated | Limine config and ISO staging; Limine is not a DAK-owned fork |
-| initramfs | Builder implemented | Deterministic newc CPIO generator and early init script; kernel does not yet unpack it or launch PID 1 |
-| Wayland compositor | Prototype | wlroots renderer/output path and xdg-shell globals; input seat, focus and desktop policy remain unfinished |
-| Package manager | Local prototype | SHA-256 checked, traversal-safe staged package store; no kernel-backed package authority |
-| Driver ABI | Contract only | Versioned C header; no kernel module loader or completed device model |
-| GPU acceleration | Host integration only | Host-side Mesa/EGL path; no GPU driver or DRM subsystem in the DAK kernel |
-| AI sandbox | Linux host wrapper | Bubblewrap namespaces and resource limits; not a DAK kernel security boundary |
-| Installer image | Build pipeline | Hybrid BIOS/UEFI ISO staging; it does not install a complete desktop OS |
+| Kernel | Early bring-up with security foundation | Freestanding x86-64 ELF, Limine base revision 6 requests, COM1 logging, memory-map summary, framebuffer test pattern and linked C11 BAV event/risk/authorization core initialized at boot; no live event hooks or enforcement |
+| Bootloader | Integrated external project | Limine config and ISO staging; Limine itself is not forked or modified |
+| initramfs | Builder implemented | Deterministic newc CPIO generator and an early init script; kernel does not yet unpack it or launch PID 1 |
+| Wayland compositor | Preview bring-up | wlroots backend, renderer, output frame path, compositor and xdg-shell globals; input seat/focus and desktop policy remain unfinished |
+| Package manager | Local prototype | SHA-256 verified, traversal-safe, staged package store with list/verify/remove |
+| DAK-KV | Host user-space service | RESP2 subset, typed in-memory values, TTL, bounded eviction, CRC32 WAL and atomic snapshots; not a kernel service |
+| Driver ABI | Contract only | Versioned C header; security admission policy exists in Reaper branch, but no kernel module loader or device model exists yet |
+| GPU acceleration | Host integration only | wlroots/Mesa EGL-GLES renderer path; no GPU driver or DRM subsystem in the DuckOS kernel |
+| AI sandbox | Linux host wrapper | Bubblewrap namespaces, network isolation, reduced filesystem view and resource limits; not a kernel security boundary |
+| Installer image | Builder integrated | Hybrid BIOS/UEFI ISO staging; it currently boots the bring-up kernel, not a complete desktop installation |
 
 ## Kernel boundary
 
