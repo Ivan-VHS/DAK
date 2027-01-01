@@ -1,6 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
-#include "desktop_palette.h"
+#include "ui_layout_policy.h"
 
 #include <QApplication>
 #include <QDir>
@@ -994,7 +994,7 @@ void DesktopWindow::refreshContinuumContext()
     }
 
     const dak_global_state_v1 *snapshot = view.snapshot;
-    const uint32_t columns = snapshot->layout.grid_columns;
+    const uint32_t requestedColumns = snapshot->layout.grid_columns;
     QString nextLayout = QStringLiteral("UNKNOWN");
     switch (static_cast<dak_form_factor>(snapshot->layout.form_factor)) {
     case DAK_FORM_FACTOR_PHONE: nextLayout = QStringLiteral("PHONE"); break;
