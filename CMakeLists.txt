@@ -2462,6 +2462,20 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
         COMMAND dak_language_matrix_consistency_tests
     )
 
+    add_executable(dak_desktop_core_tests tests/test_desktop_core.c)
+    target_link_libraries(dak_desktop_core_tests PRIVATE dak_desktop_core)
+    set_target_properties(dak_desktop_core_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_desktop_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_desktop_core_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-desktop-core COMMAND dak_desktop_core_tests)
+
     add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
     if(MSVC)
