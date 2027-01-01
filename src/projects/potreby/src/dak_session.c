@@ -90,6 +90,40 @@ static int same_authority(
         lease->authority_epoch == epoch;
 }
 
+
+static int session_transition_allowed(uint32_t old_state, uint32_t new_state)
+{
+    if (old_state == new_state) return 1;
+    switch (old_state) {
+        case POTREBY_DAK_SESSION_ACTIVE:
+        case POTREBY_DAK_SESSION_BACKGROUND:
+        case POTREBY_DAK_SESSION_SUSPENDED:
+            return new_state == POTREBY_DAK_SESSION_ACTIVE ||
+                new_state == POTREBY_DAK_SESSION_BACKGROUND ||
+                new_state == POTREBY_DAK_SESSION_SUSPENDED ||
+                new_state == POTREBY_DAK_SESSION_STOPPING ||
+                new_state == POTREBY_DAK_SESSION_REVOKED;
+        case POTREBY_DAK_SESSION_STOPPING:
+            return new_state == POTREBY_DAK_SESSION_REVOKED;
+        case POTREBY_DAK_SESSION_REVOKED:
+        default:
+            return 0;
+    }
+}
+
+static int surface_descriptor_changed(
+    const PotrebyDakSessionLease *old_lease,
+    const PotrebyDakSessionLease *new_lease
+)
+{
+    return old_lease->surface_id != new_lease->surface_id ||
+        old_lease->surface_width != new_lease->surface_width ||
+        old_lease->surface_height != new_lease->surface_height ||
+        old_lease->surface_pitch_bytes != new_lease->surface_pitch_bytes ||
+        old_lease->pixel_format != new_lease->pixel_format ||
+        old_lease->surface_buffer_bytes != new_lease->surface_buffer_bytes;
+}
+
 PotrebyDakSessionStatus potreby_dak_session_guard_init(
     PotrebyDakSessionGuard *guard,
     const PotrebyDakSessionLease *lease
@@ -120,16 +154,26 @@ PotrebyDakSessionStatus potreby_dak_session_guard_refresh(
     previous_epoch = guard->lease.authority_epoch;
     if (lease->session_id != guard->lease.session_id ||
         lease->session_generation != guard->lease.session_generation ||
-        lease->authority_epoch < guard->lease.authority_epoch ||
+        lease->authority_epoch < previous_epoch ||
         lease->surface_generation < guard->lease.surface_generation ||
         lease->input_sequence_floor < guard->last_input_sequence ||
-        lease->tick_id_floor < guard->last_tick_id) {
+        lease->tick_id_floor < guard->last_tick_id ||
+        !session_transition_allowed(guard->lease.state, lease->state) ||
+        (lease->authority_epoch == previous_epoch &&
+         lease->capabilities != guard->lease.capabilities) ||
+        (surface_descriptor_changed(&guard->lease, lease) &&
+         lease->surface_generation <= guard->lease.surface_generation)) {
         return POTREBY_DAK_SESSION_STALE_LEASE;
     }
     guard->lease = *lease;
     if (lease->authority_epoch > previous_epoch) {
         guard->last_input_sequence = lease->input_sequence_floor;
         guard->last_tick_id = lease->tick_id_floor;
+    } else {
+        if (lease->input_sequence_floor > guard->last_input_sequence)
+            guard->last_input_sequence = lease->input_sequence_floor;
+        if (lease->tick_id_floor > guard->last_tick_id)
+            guard->last_tick_id = lease->tick_id_floor;
     }
     return POTREBY_DAK_SESSION_OK;
 }
