@@ -20,6 +20,10 @@ DAK is the canonical systems foundation and integration repository for the DAK p
 
 The DAK Anthem architecture and roadmap are defined in [DAK Anthem Mobile OS v1](docs/DAK_ANTHEM_MOBILE_OS_V1.md). This product definition does not imply universal device support or a completed mobile release.
 
+## Parallel product workspace
+
+This monorepo develops two independent operating-system products in parallel: [DAK OS](products/dak-os/README.md) for desktop computers and [DAK Anthem](products/dak-anthem/README.md) for smartphones and tablets. The [product workspace index](products/README.md) defines source ownership, the shared-component boundary and separate build, test and release lanes.
+
 ## System capabilities
 
 - Experimental boot foundation with Limine handoff validation, machine-state setup, memory-map checks, early frame allocation, paging groundwork and serial/framebuffer diagnostics.

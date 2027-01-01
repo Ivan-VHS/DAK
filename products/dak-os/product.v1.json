@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "product_id": "dak-os",
+  "display_name": "DAK OS",
+  "product_kind": "desktop-operating-system",
+  "release_tag_prefix": "dak-os-v",
+  "target": {
+    "device_classes": ["desktop", "laptop", "workstation"],
+    "primary_architecture": "x86_64",
+    "desktop_shell": "Mora"
+  },
+  "source_ownership": {
+    "owned_roots": [
+      "src/kernel",
+      "src/DAK",
+      "src/native/desktop",
+      "src/desktop-native"
+    ],
+    "shared_contracts": [
+      "products/shared/contracts/product-boundary.v1.json"
+    ],
+    "forbidden_product_roots": [
+      "src/mobile-dak",
+      "src/mobile-os",
+      "src/mobile"
+    ]
+  },
+  "verification": {
+    "kernel_host_contracts": "cmake -S src/kernel/core -B build/dak-os-kernel-contracts -DBUILD_TESTING=ON",
+    "desktop_native": "cmake -S src/desktop-native -B build/dak-os-desktop -DBUILD_TESTING=ON",
+    "desktop_workflow": ".github/workflows/native-desktop.yml",
+    "boot_evidence_required": true,
+    "hardware_qualification_required": true
+  },
+  "maturity": {
+    "bootable_on_all_desktops": false,
+    "complete_interactive_kernel_desktop": false,
+    "claims_require_revision_specific_evidence": true
+  }
+}
