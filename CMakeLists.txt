@@ -1818,8 +1818,11 @@ if(DAK_BUILD_NATIVE_MORA)
 
         find_package(Qt6 6.4 COMPONENTS Widgets QUIET)
         if(Qt6_FOUND)
+            find_package(Qt6 6.4 COMPONENTS Multimedia QUIET)
             add_executable(dak_mora_native
                 mora/native/main.cpp
+                mora/native/app_surfaces.cpp
+                mora/native/app_surfaces.h
                 mora/native/cursor_pack.cpp
                 mora/native/cursor_pack.h
                 mora/native/reaper_policy.cpp
@@ -1835,6 +1838,10 @@ if(DAK_BUILD_NATIVE_MORA)
                 "${CMAKE_CURRENT_SOURCE_DIR}/foundation"
             )
             target_link_libraries(dak_mora_native PRIVATE Qt6::Widgets dak_runtime_capability)
+            if(TARGET Qt6::Multimedia)
+                target_link_libraries(dak_mora_native PRIVATE Qt6::Multimedia)
+                target_compile_definitions(dak_mora_native PRIVATE DAK_HAS_QT_MULTIMEDIA=1)
+            endif()
             set(DAK_DUCK_FOUNDRY_FONT_DIR
                 "${CMAKE_CURRENT_SOURCE_DIR}/design-system/type-foundry/duck-foundry-150/fonts"
             )
@@ -1946,6 +1953,26 @@ if(DAK_BUILD_NATIVE_MORA)
                     COMMAND dak_mora_cursor_theme_tests
                 )
                 set_tests_properties(dak-mora-cursor-theme PROPERTIES
+                    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+                )
+
+                add_executable(dak_mora_app_surfaces_tests
+                    tests/test_mora_app_surfaces.cpp
+                    mora/native/app_surfaces.cpp
+                    mora/native/app_surfaces.h
+                    mora/native/reaper_policy.cpp
+                    mora/native/reaper_policy.h
+                )
+                target_include_directories(dak_mora_app_surfaces_tests PRIVATE
+                    "${CMAKE_CURRENT_SOURCE_DIR}/mora/native"
+                )
+                target_link_libraries(dak_mora_app_surfaces_tests PRIVATE Qt6::Widgets)
+                if(TARGET Qt6::Multimedia)
+                    target_link_libraries(dak_mora_app_surfaces_tests PRIVATE Qt6::Multimedia)
+                    target_compile_definitions(dak_mora_app_surfaces_tests PRIVATE DAK_HAS_QT_MULTIMEDIA=1)
+                endif()
+                add_test(NAME dak-mora-app-surfaces COMMAND dak_mora_app_surfaces_tests)
+                set_tests_properties(dak-mora-app-surfaces PROPERTIES
                     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
                 )
             endif()

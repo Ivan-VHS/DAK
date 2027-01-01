@@ -11,6 +11,7 @@
 #include <QDesktopServices>
 #include <QUrl>
 #include <QFileInfo>
+#include <QFrame>
 #include <QFontDatabase>
 #include <QDirIterator>
 #include <QSet>
@@ -60,6 +61,7 @@
 #include <QAction>
 #include <QSystemTrayIcon>
 #include "reaper_policy.h"
+#include "app_surfaces.h"
 #include "cursor_pack.h"
 
 #include <algorithm>
@@ -697,9 +699,11 @@ protected:
 
 class AppWindow final : public QMainWindow {
 public:
-    explicit AppWindow(const AppInfo& app, const QJsonObject& localeCatalogs,
-                       const QString& localeTag, QWidget* owner = nullptr)
-        : QMainWindow(owner), app_(app), localeCatalogs_(localeCatalogs), localeTag_(localeTag)
+    explicit AppWindow(const AppInfo& app, ReaperPolicyBridge* policy,
+                       const QJsonObject& localeCatalogs, const QString& localeTag,
+                       QWidget* owner = nullptr)
+        : QMainWindow(owner), app_(app), policy_(policy),
+          localeCatalogs_(localeCatalogs), localeTag_(localeTag)
     {
         setWindowFlag(Qt::Window, true);
         setAttribute(Qt::WA_DeleteOnClose, true);
@@ -708,6 +712,9 @@ public:
         if (app_.id == "dak-system") {
             setMinimumSize(900, 600);
             resize(1180, 780);
+        } else if (DakAppSurfaces::supports(app_.id)) {
+            setMinimumSize(760, 540);
+            resize(1000, 720);
         } else {
             setMinimumSize(480, 340);
             resize(720, 470);
@@ -730,6 +737,7 @@ public:
 
 private:
     AppInfo app_;
+    ReaperPolicyBridge* policy_ = nullptr;
     QJsonObject localeCatalogs_;
     QString localeTag_ = "ru";
     QHash<QString, QPointer<QLabel>> localizedLabels_;
@@ -851,6 +859,8 @@ private:
 
         if (app_.id == "dak-system") {
             buildSystemCenter(layout);
+        } else if (DakAppSurfaces::supports(app_.id)) {
+            DakAppSurfaces::build(app_.id, layout, this, policy_);
         } else if (app_.id == "poi") {
             buildNotes(layout);
         } else if (app_.id == "abriganza") {
@@ -863,7 +873,12 @@ private:
             buildCataloguePanel(layout);
         }
 
-        setCentralWidget(root);
+        auto* scroll = new QScrollArea(this);
+        scroll->setObjectName(QStringLiteral("dak-app-content-scroll"));
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidget(root);
+        setCentralWidget(scroll);
     }
 
     void buildSystemCenter(QVBoxLayout* layout)
@@ -1599,6 +1614,24 @@ public:
             : nullptr;
         if (!systemModules || systemModules->topLevelItemCount() != 22) {
             return fail("The single DAK System application did not load all 22 sections.");
+        }
+        const QStringList nativeApplications{
+            "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"
+        };
+        for (const QString& id : nativeApplications) {
+            if (!DakAppSurfaces::supports(id)) {
+                return fail("A first-party application is missing from the native surface registry: " + id);
+            }
+            openAppWindow(id);
+            QApplication::processEvents();
+            const QPointer<AppWindow> appWindow = windows_.value(id);
+            if (!appWindow || !appWindow->findChild<QWidget*>(
+                    QStringLiteral("dak-app-surface-") + id)) {
+                return fail("A first-party native application surface did not build: " + id);
+            }
+        }
+        if (DakAppSurfaces::supports("untrusted-app")) {
+            return fail("The native application surface registry accepts an unknown identifier.");
         }
         int nativeWindows = 0;
         for (QWidget* widget : QApplication::topLevelWidgets()) {
@@ -2444,7 +2477,7 @@ private:
             return;
         }
 
-        auto* window = new AppWindow(app, &policy_, this);
+        auto* window = new AppWindow(app, &policy_, nativeLocaleCatalogs_, currentLocaleTag_, this);
         QSettings cursorSettings("Ivan-VHS", "DAK Desktop");
         DakCursorPack::applyToWidget(
             window,
