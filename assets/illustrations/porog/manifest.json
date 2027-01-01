@@ -80,6 +80,13 @@
       "caption": "A clear path through a complicated language"
     },
     {
+      "index": 9,
+      "name": "Pytyliki Workbench",
+      "category": "HARDWARE DIAGNOSTICS",
+      "file": "artworks/09-pytyliki-workbench.svg",
+      "caption": "Measure first. Understand what the machine says."
+    },
+    {
       "index": 10,
       "name": "OPlague Workbench",
       "category": "DEVICE & DRIVER INVENTORY",

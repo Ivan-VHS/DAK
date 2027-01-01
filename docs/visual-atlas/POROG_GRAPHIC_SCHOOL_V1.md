@@ -58,6 +58,6 @@
 
 ## Первая серия
 
-Mora, Potreby, Klipot, Illidia, Kavun, Ka-bon, Gloverty, Reaper Studio, OPlague Workbench, VentuSample и MEMENTO Desktop.
+Mora, Potreby, Klipot, Illidia, Kavun, Ka-bon, Gloverty, Reaper Studio, Pytyliki Workbench, OPlague Workbench, VentuSample и MEMENTO Desktop.
 
 Иллюстрации находятся в `assets/illustrations/porog/artworks/`.
