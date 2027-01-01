@@ -2192,6 +2192,9 @@ private:
                 if (match_.state != POTREBY_ROUND_FIGHTING) screen_ = FrontendScreen::Results;
                 break;
             }
+#ifdef POTREBY_HAS_MULTIMEDIA
+            audio_output_.emit_match_transitions(previous_fighters, match_, match_.step_index);
+#endif
             if (match_.state != POTREBY_ROUND_FIGHTING) {
                 timer_.stop();
                 screen_ = FrontendScreen::Results;

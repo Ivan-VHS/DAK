@@ -140,6 +140,20 @@ if(POTREBY_BUILD_NATIVE)
         POTREBY_AUDIO_BUILD_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/audio\"
         POTREBY_AUDIO_INSTALL_DIR=\"${CMAKE_INSTALL_FULL_DATADIR}/potreby/audio\"
     )
+    if(TARGET Qt6::Multimedia)
+        target_sources(potreby_native PRIVATE
+            host/qt/potreby_audio_output.cpp
+            host/qt/potreby_audio_output.hpp
+        )
+        target_include_directories(potreby_native PRIVATE ${PROJECT_SOURCE_DIR}/include)
+        target_link_libraries(potreby_native PRIVATE dak_game_audio Qt6::Multimedia)
+        target_compile_definitions(potreby_native PRIVATE
+            POTREBY_HAS_MULTIMEDIA=1
+            POTREBY_AUDIO_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/audio"
+        )
+    else()
+        message(STATUS "Qt 6 Multimedia not found; Potreby remains playable without audio output.")
+    endif()
     target_compile_features(potreby_native PRIVATE cxx_std_17)
     target_compile_definitions(potreby_native PRIVATE
         POTREBY_AUDIO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voices")
@@ -312,6 +326,9 @@ add_custom_target(potreby-package
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
         -DHYR_ADAPTER_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-adapter.v1.json
         -DHYR_ADAPTER_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/hope-you-rise-adapter.v1.schema.json
+        -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
+        -DVOICE_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
+        -DEFFECT_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/effect-bank.v1.json
         -DHYR_LICENSE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/LICENSE
         -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
         -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/audio-runtime.v1.json
@@ -332,6 +349,7 @@ install(DIRECTORY vendor/hope_you_rise/include/reaper DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
     data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json
     data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
+    data/audio.v1.json
     DESTINATION share/potreby)
 install(DIRECTORY assets/audio/ DESTINATION ${CMAKE_INSTALL_DATADIR}/potreby/audio)
 install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
