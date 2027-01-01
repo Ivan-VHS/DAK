@@ -61,6 +61,8 @@ make overflow_event := ["close-write", "payload.task", [".task"], true, false, t
 assert(not security["inotify_event_allowed"](overflow_event), "oversized input must fail")
 make exhausted_event := ["moved-to", "payload.task", [".task"], true, false, true, true, 512, 1024, 10, 10]
 assert(not security["inotify_event_allowed"](exhausted_event), "rate-limited watcher must reject further events")
+make watch_request := security["inotify_watch_request"](watch_config)
+assert(watch_request[0] == "fs.watch_directory", "trusted configuration must create a directory watch request")
 make inotify_request := security["inotify_event_request"](watch_config, admitted_event)
 assert(inotify_request[0] == "fs.inotify_exec", "admitted input must create a bounded filesystem security request")
 assert(security["inotify_event_request"](watch_config, symlink_event)[0] == "denied", "rejected events must never be dispatched")
