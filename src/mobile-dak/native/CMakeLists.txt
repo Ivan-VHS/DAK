@@ -125,9 +125,11 @@ add_library(dak_continuum_state STATIC
     src/continuum_state.c
     src/repository_adapters.c
     src/anthem_visual.c
+    src/shell_session.c
     include/dak/continuum_state.h
     include/dak/repository_adapters.h
     include/dak/anthem_visual.h
+    include/dak/shell_session.h
 )
 target_include_directories(dak_continuum_state
     PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
@@ -213,6 +215,19 @@ if(DAK_CONTINUUM_BUILD_TESTS AND NOT ANDROID)
         )
     endif()
     add_test(NAME dak-anthem-blackline-visual-contract COMMAND dak_anthem_visual_tests)
+
+    add_executable(dak_shell_session_tests
+        tests/test_shell_session.c
+    )
+    target_link_libraries(dak_shell_session_tests PRIVATE dak_continuum_state)
+    if(MSVC)
+        target_compile_options(dak_shell_session_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_shell_session_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-shell-session-contract COMMAND dak_shell_session_tests)
 
     add_executable(dak_ventusample_adapter_tests
         tests/test_ventusample_adapter.cpp
