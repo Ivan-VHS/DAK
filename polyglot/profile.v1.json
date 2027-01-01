@@ -1,13 +1,67 @@
 {
   "schema": "vhs.polyglot-profile.v1",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "repository": "Ivan-VHS/DAK",
   "module_id_prefix": "ivan-vhs.dak",
-  "contract": "VHS Polyglot ABI v1",
-  "languages": {
-    "c": "C11 / C ABI v1",
-    "cpp": "C++17+ behind C ABI v1",
-    "csharp": ".NET 8+ P/Invoke or verified NativeAOT"
+  "contract": "VHS Polyglot ABI v1 compatibility plus v2 admission",
+  "abi_versions": {
+    "v1": {
+      "status": "compatibility",
+      "purpose": "existing C11, C++17 and C# host interop",
+      "execution_authority": false
+    },
+    "v2": {
+      "status": "implemented_source_ci_pending",
+      "purpose": "bounded user-mode descriptor admission and static registry",
+      "execution_authority": false,
+      "max_registry_entries": 64,
+      "uses_dynamic_allocation": false,
+      "supported_languages": [
+        "c11",
+        "cpp17",
+        "rust",
+        "reaper",
+        "pytyliki",
+        "x86_64-asm",
+        "python",
+        "csharp",
+        "typescript",
+        "qml",
+        "lua",
+        "zig",
+        "odin",
+        "dart",
+        "glsl",
+        "ada",
+        "spark"
+      ],
+      "language_membership": "canonical metadata identifier admission only; compiler/runtime/backend support is qualified independently"
+    }
+  },
+  "language_ownership": {
+    "c11": "canonical native ABI implementation and low-level compatibility anchor",
+    "cpp17": "Mora host UI and host applications behind the C ABI",
+    "rust": "optional no_std user-space or driver adapter; target qualification required",
+    "reaper": "system policy, service contracts and orchestration",
+    "pytyliki": "qualified hardware-facing mechanisms and bounded native operations",
+    "x86_64-asm": "architecture entry, interrupt, context and CPU primitives",
+    "zig": "experimental freestanding backend candidate; qualification pending",
+    "ada": "safety contract adapter candidate; qualification pending",
+    "spark": "formal verification adapter candidate; proof evidence pending",
+    "python": "host build, test and diagnostics tooling",
+    "csharp": "existing versioned host-only P/Invoke adapter",
+    "typescript": "browser/host UI glue; not a kernel language",
+    "qml": "declarative Qt Quick views and widgets",
+    "lua": "sandboxed GUI/application scripting with explicit limits",
+    "odin": "optional target-qualified graphics and game-runtime adapter",
+    "dart": "user-space animation and UI tooling adapter",
+    "glsl": "GPU shader source compiled against a named device/API profile"
+  },
+  "authority": {
+    "privileged_operations": "Duck kernel Capability Ledger",
+    "language_identity_grants_privilege": false,
+    "polyglot_admission_executes_modules": false,
+    "dabi64_is_separate": true
   },
   "compatibility": {
     "existing_language_ownership": "preserved",
@@ -19,9 +73,14 @@
   },
   "conformance": {
     "smoke_tests": [
-      "c",
-      "cpp",
-      "csharp"
+      "c-abi-v1",
+      "cpp-abi-v1-and-v2-layout-and-registry-facade",
+      "c-abi-v2-admission-and-registry",
+      "rust-no-std-native-abi-v2-integration-tests",
+      "csharp-net8-abi-v1",
+      "canonical-language-identifier-membership",
+      "44-subsystem-language-surface-matrix",
+      "Reaper-language-routing-for-user-table-IDs"
     ],
     "platforms": [
       "windows",
@@ -29,5 +88,19 @@
       "macos"
     ],
     "evidence_required": true
+  },
+  "maturity": {
+    "abi_v1": "existing-source",
+    "abi_v2_c": "implemented-source-ci-pending",
+    "cpp_v2_facade": "implemented-source-ci-pending",
+    "rust_facade": "implemented-source-linked-integration-tests-ci-pending",
+    "reaper_language_policy": "implemented-source-ci-pending",
+    "zig_adapter": "recognized-but-blocked-until-qualified",
+    "ada_adapter": "recognized-but-blocked-until-qualified",
+    "spark_adapter": "recognized-but-blocked-until-proof-qualified",
+    "native_rust_module_loader": "not-implemented",
+    "native_foreign_module_execution": "not-implemented",
+    "language_surface_matrix": "implemented-source-ci-pending",
+    "foreign_compiler_and_runtime_coverage": "independently_qualified_per_toolchain_and_target"
   }
 }
