@@ -1,0 +1,179 @@
+{
+  "schema": "reaper.portfolio-peer-bridge.v1",
+  "version": "1.0.0",
+  "peer": {
+    "id": "dak",
+    "repository": "Ivan-VHS/DAK",
+    "role": "Operating-system foundation, kernel, boot, services, DABI64 and native desktop/userland.",
+    "language_surfaces": [
+      "C kernel",
+      "C++/Qt host desktop",
+      "Reaper user-space policy"
+    ]
+  },
+  "reaper": {
+    "repository": "Ivan-VHS/Reaper",
+    "entrypoint_header": "include/reaper/ecosystem_provider.h",
+    "entrypoint_symbol": "rpr_ecosystem_invoke",
+    "capability_dispatch_symbol": "rpr_ecosystem_invoke_capability",
+    "abi_version": 1,
+    "module_host_header": "include/reaper/ecosystem_module_host.h",
+    "module_load_symbol": "rpr_ecosystem_provider_module_load_v1",
+    "module_release_symbol": "rpr_ecosystem_module_host_release_v1",
+    "module_integrity": "absolute module path plus SHA-256 pin; pin is not publisher authentication or sandboxing",
+    "initializer_signature": "ReaperEcosystemStatus(void *host_context, ReaperEcosystemProviderDescriptorV1 *out_descriptor)"
+  },
+  "provider": {
+    "primary_capability": "dak.system",
+    "registration_symbol_required": "rpr_dak_provider_v1",
+    "registration": "explicit-startup-after-hash-and-owner-validation",
+    "status": "contract-only",
+    "runtime_registered": false,
+    "exports": [
+      {
+        "id": "system.target.inspect",
+        "summary": "Inspect an explicitly supplied target profile.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "system.service.plan",
+        "summary": "Validate a declarative service plan.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "system.package.policy",
+        "summary": "Evaluate package and system policy.",
+        "maturity": "contract-to-implement"
+      },
+      {
+        "id": "system.audit.read",
+        "summary": "Read bounded system and boot evidence.",
+        "maturity": "contract-to-implement"
+      }
+    ],
+    "allowed_effects": [
+      "filesystem.read",
+      "device"
+    ],
+    "module_initializer": "rpr_dak_provider_v1",
+    "sdk_header": "include/reaper/ecosystem_provider.h",
+    "required_owner_check": true,
+    "required_capability_ownership": true
+  },
+  "imports_through_reaper": [
+    {
+      "dependency": "Reaper backend/target contracts and provider ABI",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    },
+    {
+      "dependency": "Pytyliki hardware characterization",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    },
+    {
+      "dependency": "OPlague read-only device evidence",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    },
+    {
+      "dependency": "Builder-UPT reviewed build plans",
+      "route": "Reaper provider registry",
+      "availability": "requires-provider-registration"
+    }
+  ],
+  "peer_routes": [
+    {
+      "repository_id": "pytyliki",
+      "capability": "pytyliki.profile",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "oplague",
+      "capability": "oplague.inspect",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "ventusample",
+      "capability": "ventusample.audio",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "kaskad",
+      "capability": "kaskad.research",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "sam",
+      "capability": "sam.delivery",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "kungen",
+      "capability": "kungen.knowledge",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "potreby",
+      "capability": "potreby.game",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "dind",
+      "capability": "dind.production",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "noi",
+      "capability": "noi.media",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "builder-upt",
+      "capability": "builder.build",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    },
+    {
+      "repository_id": "hope-you-rise",
+      "capability": "hope-you-rise.engine",
+      "route": "Reaper:rpr_ecosystem_invoke",
+      "required_state": "registered-or-verified",
+      "required_by_default": false
+    }
+  ],
+  "ownership_boundary": "DAK owns kernel, boot, drivers, syscalls, OS policy and desktop services. A provider callback is not permission to mutate kernel or device state.",
+  "security": {
+    "default_effect_grants": [],
+    "effects_are_per_invocation": true,
+    "unregistered_provider": "deny",
+    "unknown_abi": "deny",
+    "native_provider_isolation": "in-process trusted code; this ABI is not a sandbox"
+  },
+  "promotion_gates": [
+    "implement the exported provider callback against Reaper ABI v1",
+    "add owner-side positive, negative and malformed-input tests",
+    "enforce declared effects and bounded request/response sizes",
+    "verify target ABI and deterministic behavior",
+    "pass pair-level Reaper-to-provider runtime CI before setting maturity to verified"
+  ]
+}
