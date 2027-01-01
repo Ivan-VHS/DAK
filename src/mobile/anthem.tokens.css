@@ -5,7 +5,7 @@
 @layer reset, tokens, base, components, utilities;
 
 @layer tokens {
-  :root, [data-theme="dark"], :root[data-mora-theme="dark"] {
+  :root, [data-theme="dark"], :root[data-anthem-theme="dark"] {
     color-scheme: dark;
     --anthem-chassis: #08090A;
     --anthem-screen: #101112;
@@ -42,7 +42,7 @@
     --anthem-motion-context: 260ms;
   }
 
-  [data-theme="light"], :root[data-mora-theme="light"] {
+  [data-theme="light"], :root[data-anthem-theme="light"] {
     color-scheme: light;
     --anthem-chassis: #C9C6BE;
     --anthem-screen: #F0EEE8;
@@ -68,10 +68,10 @@
     --anthem-bevel-bottom: rgba(32,33,36,.18);
   }
 
-  :root[data-mora-profile="classic"] { --mora-brand:#2675BC; --mora-brand-hover:#76BDED; }
-  :root[data-mora-profile="tactical"] { --mora-brand:#00B8D4; --mora-brand-hover:#69D8EB; }
-  :root[data-mora-profile="explorer"] { --mora-brand:#668E5E; --mora-brand-hover:#A8C69C; }
-  :root[data-mora-profile="sovereign"] { --mora-brand:#B9575B; --mora-brand-hover:#E39B9D; }
+  :root[data-anthem-profile="classic"] { --anthem-brand:#2675BC; --anthem-brand-hover:#76BDED; }
+  :root[data-anthem-profile="tactical"] { --anthem-brand:#00B8D4; --anthem-brand-hover:#69D8EB; }
+  :root[data-anthem-profile="explorer"] { --anthem-brand:#668E5E; --anthem-brand-hover:#A8C69C; }
+  :root[data-anthem-profile="sovereign"] { --anthem-brand:#B9575B; --anthem-brand-hover:#E39B9D; }
 }
 
 @layer base {
@@ -141,7 +141,7 @@
 }
 
 
-/* MORA retro-future mobile material and command grammar. */
+/* DAK Anthem retro-future mobile material and command grammar. */
 @layer tokens {
   :root {
     --anthem-metal: #263541;
@@ -150,7 +150,7 @@
     --anthem-chrome: linear-gradient(180deg,#233541,#17232C);
     --anthem-command-surface: #13212B;
     --anthem-command-hover: #253946;
-    --anthem-command-active: color-mix(in srgb,var(--mora-brand) 22%,var(--anthem-panel));
+    --anthem-command-active: color-mix(in srgb,var(--anthem-brand) 22%,var(--anthem-panel));
     --anthem-softkey-height: 48px;
     --anthem-today-gap: 12px;
     --anthem-title-tracking: .09em;
@@ -158,7 +158,7 @@
     --anthem-bevel-highlight: rgba(255,255,255,.12);
     --anthem-bevel-shadow: rgba(0,0,0,.55);
   }
-  [data-theme="light"], :root[data-mora-theme="light"] {
+  [data-theme="light"], :root[data-anthem-theme="light"] {
     --anthem-metal: #D2DDE4;
     --anthem-metal-edge: #9DAFBB;
     --anthem-specular: rgba(255,255,255,.9);
