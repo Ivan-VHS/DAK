@@ -15,7 +15,7 @@
     "federation_allowlist_owner": "Ivan-VHS/SAM",
     "federation_allowlist_path": ".github/federation-repos.json",
     "merge_method": "squash",
-    "repositories_count": 11,
+    "repositories_count": 10,
     "note": "Inventory and allow-list membership do not prove runtime integration or current green CI."
   },
   "maturity_states": [
@@ -297,7 +297,8 @@
         "ventusample",
         "kaskad",
         "ynifed",
-        "memento"
+        "memento",
+        "kungen"
       ],
       "constraints": [
         "Only the GitHub adapter has remote mutation authority.",
@@ -307,60 +308,30 @@
       "maturity": "implemented"
     },
     {
-      "id": "potreby",
-      "repository": "Ivan-VHS/Potreby",
-      "domain": "Native fighting-game product, combat contracts and source assets.",
+      "id": "kungen",
+      "repository": "Ivan-VHS/Kungen",
+      "domain": "Independent Karate handbook and learning system",
       "ownership": [
-        "Fighting-game source and game-domain state",
-        "Fighter roster and combat data",
-        "Sprite/animation manifests and asset provenance"
+        "curriculum and methodology",
+        "practice/safety guidance",
+        "research and publication",
+        "repository-specific learning UX"
       ],
       "canonical_sources": [
         "README.md",
         "ARCHITECTURE.md",
-        "02-Current-Source/v0.4.0/"
+        "docs/reference/repository-map.md",
+        "docs/governance/governance-charter.md"
       ],
       "integrates_with": [
-        "duck",
-        "dind"
+        "sam"
       ],
       "constraints": [
-        "Unprivileged user-space game only; launch admission remains Illidia-controlled.",
-        "The root source license is Apache-2.0, but historical/user-provided media require per-file provenance review before distribution.",
-        "No automatic build, launch or install."
+        "Independent product and content ownership.",
+        "No Duck runtime dependency.",
+        "Historical/source and safeguarding boundaries remain local to the project."
       ],
-      "maturity": "specified"
-    },
-    {
-      "id": "dind",
-      "repository": "Ivan-VHS/DIND",
-      "domain": "Reaper-native AI animation, anime and film production orchestration.",
-      "ownership": [
-        "Director/shot/story work orders",
-        "Character/style/environment bibles and continuity contracts",
-        "Generation job graphs, QC, compositing and delivery manifests"
-      ],
-      "canonical_sources": [
-        "README.md",
-        "ARCHITECTURE.md",
-        "dind_studio.rpr",
-        "src/dind_studio.rpr",
-        "tests/test_dind_studio.rpr"
-      ],
-      "integrates_with": [
-        "duck",
-        "reaper",
-        "ventusample",
-        "sam",
-        "kaskad",
-        "potreby"
-      ],
-      "constraints": [
-        "Reaper work-order generation is distinct from provider inference and actual rendering.",
-        "Actual media production requires a separately installed and permissioned DIND Host Adapter.",
-        "Every provider action requires explicit approval; incomplete jobs are not completed masters."
-      ],
-      "maturity": "specified"
+      "maturity": "implemented"
     }
   ],
   "integration_edges": [
@@ -470,25 +441,11 @@
       "direction": "repository-control-plane"
     },
     {
-      "from": "potreby",
-      "to": "duck",
-      "contract": "Pinned SHA-256 source reference, Illidia game manifest and explicit unprivileged launch admission",
-      "status": "specified",
-      "direction": "user-space-game-workbench"
-    },
-    {
-      "from": "dind",
-      "to": "duck",
-      "contract": "Pinned SHA-256 source reference, Mora panel descriptor and Reaper-mediated work orders",
-      "status": "specified",
-      "direction": "user-space-production-workbench"
-    },
-    {
-      "from": "kaskad",
-      "to": "duck",
-      "contract": "Pinned mathematical reference artifacts and research evidence",
-      "status": "specified",
-      "direction": "read-only-research-reference"
+      "from": "sam",
+      "to": "kungen",
+      "contract": "GitHub PR eligibility, queue and auto-merge request",
+      "status": "implemented",
+      "direction": "repository-control-plane"
     }
   ],
   "system_layers": [
