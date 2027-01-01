@@ -1,18 +1,18 @@
-# Duck system and Ivan-VHS ecosystem blueprint v1
+# DAK system and Ivan-VHS ecosystem blueprint v1
 
 **Status:** normative integration blueprint; implementation and release qualification remain staged  
-**Product:** Duck  
+**Product:** DAK  
 **GitHub source repository:** `Ivan-VHS/DAK`  
 **Inventory observation:** 2026-12-19  
-**Owners:** subsystem owners listed below; Duck integration authority remains this repository
+**Owners:** subsystem owners listed below; DAK integration authority remains this repository
 
-> This blueprint consolidates existing architecture and contracts. It does not replace subsystem specifications, promote planned capabilities to implemented status, or make every repository a runtime dependency of Duck.
+> This blueprint consolidates existing architecture and contracts. It does not replace subsystem specifications, promote planned capabilities to implemented status, or make every repository a runtime dependency of DAK.
 
 ## 1. Purpose and scope
 
 This is the top-level map for the complete engineering path: repositories, GitHub governance, game engine, boot and kernel, runtime and ABI, uptime and health, intermediate representation, system services, system applications, launchable applications, builds, releases, websites and staged updates.
 
-The canonical product name is **Duck**. `DAK` is the GitHub repository name and remains in historical/API identifiers where changing it would break compatibility. New user-facing OS references use Duck, not alternative spellings.
+The canonical product name is **DAK**. `DAK` is the GitHub repository name and remains in historical/API identifiers where changing it would break compatibility. New user-facing OS references use DAK, not alternative spellings.
 
 The system is built as cooperating repositories with explicit contracts. A repository contributes only the capability it owns. Shared source trees, implicit peer imports, hidden network access and duplicated domain engines are not integration mechanisms.
 
@@ -22,28 +22,28 @@ The live federation allow-list is `SAM/.github/federation-repos.json`. At this o
 
 | Repository | Canonical domain | Contribution to the wider system | Boundary |
 |---|---|---|---|
-| [DAK](https://github.com/Ivan-VHS/DAK) | Duck OS, kernel, public OS contracts, Mora, system applications, game-runtime integration | Owns OS architecture, boot/kernel implementation, DABI64 contracts, manifests, service boundaries and system integration | A host desktop, browser preview or policy document is not a kernel capability |
-| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language, compiler, semantic model, IR and policy | Owns source semantics, FlowIR, VHS-IR, compiler, target code generation and declarative OS/game policy | Does not own Duck kernel mechanisms or grant host/kernel privileges |
+| [DAK](https://github.com/Ivan-VHS/DAK) | DAK OS, kernel, public OS contracts, Mora, system applications, game-runtime integration | Owns OS architecture, boot/kernel implementation, DABI64 contracts, manifests, service boundaries and system integration | A host desktop, browser preview or policy document is not a kernel capability |
+| [Reaper](https://github.com/Ivan-VHS/Reaper) | Programming language, compiler, semantic model, IR and policy | Owns source semantics, FlowIR, VHS-IR, compiler, target code generation and declarative OS/game policy | Does not own DAK kernel mechanisms or grant host/kernel privileges |
 | [Pytyliki](https://github.com/Ivan-VHS/Pytyliki) | Native processor/hardware evidence and bounded native mechanisms | Supplies read-only hardware profiles, measurement evidence and qualified low-level adapters | A reported CPU feature or simulated MMIO/DMA fixture is not executed hardware support |
 | [OPlague](https://github.com/Ivan-VHS/OPlague) | Read-only device and driver-package inspection | Supplies local device facts, package metadata and provenance-aware inspection evidence | Does not install/load drivers, flash firmware or declare an inspected package safe |
-| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Audio generation and DSP | Sole owner of audio-domain implementation, offline rendering, DSP and audio project formats | No duplicate audio engine in Duck, Reaper, Pytyliki or other repositories; real-time device support requires separate evidence |
+| [VentuSample](https://github.com/Ivan-VHS/VentuSample) | Audio generation and DSP | Sole owner of audio-domain implementation, offline rendering, DSP and audio project formats | No duplicate audio engine in DAK, Reaper, Pytyliki or other repositories; real-time device support requires separate evidence |
 | [Kaskad](https://github.com/Ivan-VHS/Kaskad) | Mathematical research and K3 computational evidence | Supplies explicitly versioned mathematical definitions, reference vectors and finite computational evidence | Tests and finite computations are not proofs; Kaskad owns its axioms, claims and proof state |
 | [Ynifed](https://github.com/Ivan-VHS/Ynifed) | Decision archive, YNI federation language, .ynq data language and Nexus application/query layer | Provides typed decision references, declared federation graphs and domain query artifacts | YNI, .ynq and Reaper/Nexus are distinct languages and execution models |
 | [MEMENTO](https://github.com/Ivan-VHS/MEMENTO) | Local-first RIFT state, reminders and recovery | Provides typed task/context records, deterministic projections and recovery/outbox receipts | Data exchange does not authorize task execution, hidden polling or implicit synchronization |
 | [SAM](https://github.com/Ivan-VHS/SAM) | GitHub merge policy and queue orchestration | Owns cross-repository merge eligibility, queue planning and the GitHub auto-merge request adapter | Requests auto-merge only after gates; it does not bypass reviews, checks or repository rules |
-| [Kungen](https://github.com/Ivan-VHS/Kungen) | Independent Karate handbook and learning system | Participates in publisher-level GitHub governance and shared build/documentation conventions | Remains a separate product; no Duck kernel, runtime or game-engine dependency |
+| [Kungen](https://github.com/Ivan-VHS/Kungen) | Independent Karate handbook and learning system | Participates in publisher-level GitHub governance and shared build/documentation conventions | Remains a separate product; no DAK kernel, runtime or game-engine dependency |
 
 ### 2.1 Integration edges
 
-- **Reaper → Duck:** versioned OS/game policy and the Duck target backend through DABI64. Reaper source is not privileged execution.
-- **Pytyliki → Duck:** hardware evidence and explicit native mechanisms through C ABI / DABI64-compatible contracts. Hardware claims require target evidence.
-- **OPlague → Duck / MEMENTO:** user-selected read-only device findings may be represented as evidence or attention records; no automatic driver action.
-- **VentuSample → Duck / Mora:** user-initiated app/session handoff to the one audio product. DSP and audio state stay owned by VentuSample.
+- **Reaper → DAK:** versioned OS/game policy and the DAK target backend through DABI64. Reaper source is not privileged execution.
+- **Pytyliki → DAK:** hardware evidence and explicit native mechanisms through C ABI / DABI64-compatible contracts. Hardware claims require target evidence.
+- **OPlague → DAK / MEMENTO:** user-selected read-only device findings may be represented as evidence or attention records; no automatic driver action.
+- **VentuSample → DAK / Mora:** user-initiated app/session handoff to the one audio product. DSP and audio state stay owned by VentuSample.
 - **MEMENTO ↔ Mora:** user-selected RIFT records and recovery receipts through versioned adapters; no silent state mutation.
 - **Kaskad → other repositories:** cited, versioned research artifacts or reference vectors only where a concrete algorithm requires them. The Kaskad claim registry remains authoritative.
 - **Ynifed ↔ ecosystem:** typed repository/decision references through explicit contracts. Its data-language and archive semantics are not imported as kernel runtime.
 - **SAM → all allow-listed repositories:** read metadata and request auto-merge according to the policy gate; it is not a product runtime dependency.
-- **Kungen:** separate repository lifecycle. Its inclusion in the GitHub fleet does not imply runtime coupling to Duck.
+- **Kungen:** separate repository lifecycle. Its inclusion in the GitHub fleet does not imply runtime coupling to DAK.
 
 A peer integration is operational only when the owner-side export and consumer-side adapter exist, both validate the same schema, exact revisions are pinned, and positive, negative, boundary and unknown/null cases pass. A map entry or a declared mesh edge alone is **specified**, not **runtime-certified**.
 
@@ -52,13 +52,13 @@ A peer integration is operational only when the owner-side export and consumer-s
 The intended execution path is:
 
 ```text
-Firmware / Limine / DuckBoot
+Firmware / Limine / DAKBoot
         |
         v
 Boot contract validation and early platform setup
         |
         v
-Duck kernel (freestanding native mechanisms)
+DAK kernel (freestanding native mechanisms)
   CPU + interrupts + memory + scheduler + process authority
   DABI64 syscall boundary + capability/resource ledger
         |
@@ -81,7 +81,7 @@ The stack is a dependency order, not a status claim. The existing full-system ro
 
 ### 3.1 Boot and kernel
 
-Duck kernel implementation belongs in the DAK repository's freestanding kernel/foundation tree. Native privileged mechanisms are implemented in C11 and x86-64 assembly; C17 game/runtime libraries remain user-space/host libraries unless explicitly qualified for another target.
+DAK kernel implementation belongs in the DAK repository's freestanding kernel/foundation tree. Native privileged mechanisms are implemented in C11 and x86-64 assembly; C17 game/runtime libraries remain user-space/host libraries unless explicitly qualified for another target.
 
 Kernel responsibility includes:
 - firmware/boot handoff validation and early platform ownership;
@@ -95,7 +95,7 @@ Kernel responsibility includes:
 
 The kernel remains game-agnostic. It offers generic CPU, memory, timing, process, device, IPC and graphics/audio service mechanisms; game policy does not become a kernel-specific scheduler or device privilege.
 
-**Current maturity:** Duck has a Stage-1 experimental x86-64 boot path, early memory/boot structures, a capability-ledger foundation and other partially tested native contracts. The current README and `.architecture/full-system-roadmap.v1.json` explicitly do not claim a complete process kernel, full page-table lifecycle, user-mode syscall dispatcher, persistent VFS, complete device enumeration, network stack, driver loader or complete graphics stack. A host-side Mora desktop is not a kernel desktop session.
+**Current maturity:** DAK has a Stage-1 experimental x86-64 boot path, early memory/boot structures, a capability-ledger foundation and other partially tested native contracts. The current README and `.architecture/full-system-roadmap.v1.json` explicitly do not claim a complete process kernel, full page-table lifecycle, user-mode syscall dispatcher, persistent VFS, complete device enumeration, network stack, driver loader or complete graphics stack. A host-side Mora desktop is not a kernel desktop session.
 
 ### 3.2 ABI, process runtime and services
 
@@ -107,7 +107,7 @@ The runtime is split by trust boundary:
 3. supervised system services;
 4. application frameworks and product applications.
 
-Reaper owns the language and the Duck code-generation target. A Reaper-built program is launchable only if the selected backend, ELF/object format, relocation model, DABI64 ABI, runtime profile and capabilities are all supported by the exact target. Reference-runtime execution does not imply freestanding Duck execution.
+Reaper owns the language and the DAK code-generation target. A Reaper-built program is launchable only if the selected backend, ELF/object format, relocation model, DABI64 ABI, runtime profile and capabilities are all supported by the exact target. Reference-runtime execution does not imply freestanding DAK execution.
 
 System services have explicit lifecycle states: `declared`, `starting`, `ready`, `degraded`, `stopping`, `stopped`, `failed`. Readiness is a service contract, not merely a running PID. Restarts advance a generation and invalidate old endpoints/handles. Dependency cycles, restart budgets, queue limits and shutdown behavior are explicit.
 
@@ -150,16 +150,16 @@ Rules:
 - Parsing, schema validation, verification, interpretation, code generation, linking and successful execution are separate maturity states.
 - Legacy `vhs.ir.v1`, `reaper.ir.v1`, Python VM bytecode, SemanticIR, Typed IR and backend IR keep their current meanings until an explicit, tested adapter replaces each use.
 
-For Duck, the target tuple includes architecture, object format, data layout, DABI64 version, runtime ABI, syscall set, capability model and required kernel/service generation. IR validity alone does not prove that a Duck executable can launch.
+For DAK, the target tuple includes architecture, object format, data layout, DABI64 version, runtime ABI, syscall set, capability model and required kernel/service generation. IR validity alone does not prove that a DAK executable can launch.
 
 ## 5. Game engine and launch architecture
 
 ### 5.1 Ownership
 
-- **DAK/Duck owns** the public game-engine command contracts, bounded world model, deterministic simulation host core, game session/service integration and Mora-facing library/launch surfaces.
+- **DAK/DAK owns** the public game-engine command contracts, bounded world model, deterministic simulation host core, game session/service integration and Mora-facing library/launch surfaces.
 - **Reaper owns** game/application policy, command validation and source-language/game tooling. It cannot mutate processes, GPU/audio devices or kernel state directly.
 - **Pytyliki owns** hardware/privileged native mechanisms: scheduling primitives, memory pinning, DMA/IOMMU, interrupt/device adapters and performance evidence.
-- **VentuSample owns all audio/DSP implementation.** Duck game code emits versioned audio intents or calls a qualified audio service; it does not embed a second audio engine.
+- **VentuSample owns all audio/DSP implementation.** DAK game code emits versioned audio intents or calls a qualified audio service; it does not embed a second audio engine.
 - **Mora owns** game discovery, user controls, sessions and launch presentation; it does not own simulation or privileged execution.
 
 ### 5.2 Current engine slice
@@ -197,7 +197,7 @@ These are open PRs, not proof of mainline integration. The current Potreby accep
 
 ## 6. System applications, Mora and launchable applications
 
-Mora is Duck's single primary desktop/session shell. It owns workspace presentation, navigation, windows, settings, application discovery, notifications and user-facing health. It does not own kernel mechanisms or duplicate product functionality.
+Mora is DAK's single primary desktop/session shell. It owns workspace presentation, navigation, windows, settings, application discovery, notifications and user-facing health. It does not own kernel mechanisms or duplicate product functionality.
 
 First-party system apps are separate user-space clients of system services:
 - Files and storage browser;
@@ -224,13 +224,13 @@ user action -> signed/validated package and app manifest
  -> exit/crash receipt and recovery policy
 ```
 
-The app catalogue may contain web, host-native, Duck-native, game and workbench entries, but their execution kinds must be explicit. A website link is not a native launcher. A host executable is not a Duck-native executable. A manifest/catalogue entry is not proof that the target exists.
+The app catalogue may contain web, host-native, DAK-native, game and workbench entries, but their execution kinds must be explicit. A website link is not a native launcher. A host executable is not a DAK-native executable. A manifest/catalogue entry is not proof that the target exists.
 
 ## 7. Websites, workbenches and published surfaces
 
 Websites are product/documentation delivery surfaces, generally static or separately hosted. Each site has an owning repository, source directory, build workflow, output artifact, URL/domain policy and publication check. The website may explain or control a product, but it cannot imply a kernel feature or local executable launch unless an authenticated, explicit host bridge exists.
 
-Workbench and desktop executables are separate delivery targets. A release must say whether it runs on Windows/Linux/macOS host, inside a browser, or natively under Duck. Preserve the existing owners' build stacks and project-specific release rules; do not convert every project into a Duck kernel component.
+Workbench and desktop executables are separate delivery targets. A release must say whether it runs on Windows/Linux/macOS host, inside a browser, or natively under DAK. Preserve the existing owners' build stacks and project-specific release rules; do not convert every project into a DAK kernel component.
 
 ## 8. Build, artifact and release chain
 
@@ -292,7 +292,7 @@ Every feature/adapter/release records one of these states:
 
 A later status implies the earlier evidence exists. A README statement, diagram, mockup, empty workflow, schema or passing schema-only test cannot promote runtime maturity.
 
-The Duck system is accepted as a usable native OS only after a clean, repeatable boot enters a supervised user session, launches a real user-mode app through DABI64, uses persistent storage, exercises device/graphics/input paths, reports trustworthy uptime/health and completes an interrupted update/rollback test. Each component must still meet its own security, compatibility and reliability gates.
+The DAK system is accepted as a usable native OS only after a clean, repeatable boot enters a supervised user session, launches a real user-mode app through DABI64, uses persistent storage, exercises device/graphics/input paths, reports trustworthy uptime/health and completes an interrupted update/rollback test. Each component must still meet its own security, compatibility and reliability gates.
 
 ## 12. Canonical implementation sources
 
