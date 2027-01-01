@@ -28,6 +28,9 @@ jobs:
       - name: Audit repository identity and sovereignty manifest
         run: reaper-c scripts/tools/ivhs_sovereign.rpr tests/audit
 
+      - name: Validate DAK system evidence register using Reaper
+        run: reaper-c scripts/tools/validate_system_evidence_register.rpr
+
       - name: Test mirror guards, remote identity and offline snapshots
         run: python3 -m unittest discover -s tests -p "test_ivhs_sovereign.rpr" -v
 
