@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/formats/dak-exec/dak.manifest.v1.schema.json",
+  "title": "DAK executable manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "name",
+    "version",
+    "target",
+    "abi",
+    "entrypoint",
+    "capabilities"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dak.manifest.v1"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "target": {
+      "const": "wasm32-wasip1"
+    },
+    "abi": {
+      "const": "dak-wasi-v1"
+    },
+    "entrypoint": {
+      "const": "_start"
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "minimum_runtime": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
