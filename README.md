@@ -2,7 +2,7 @@
 <!-- DAK / editorial README identity 2027 -->
 <div align="center">
 <h1>DAK — Experimental x86_64 Operating System</h1>
-<p><strong>A traceable kernel foundation, native system contracts and the Mora desktop shell.</strong></p>
+<p><strong>A traceable systems foundation for DAK desktop and DAK Anthem mobile operating systems.</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
 <img src="docs/readme-assets/identity-hero.svg" alt="DAK product identity banner" width="100%" />
@@ -10,7 +10,15 @@
 
 ## Overview
 
-DAK is an operating-system engineering project organized around an experimental x86_64 boot path, a C11 kernel foundation, versioned native interfaces, staged user-space services, system utilities and Mora, its desktop shell. This repository is the canonical integration tree for those components.
+DAK is the canonical systems foundation and integration repository for the DAK product family. The currently documented desktop target is an experimental x86_64 operating system with the Mora desktop shell. **DAK Anthem is the dedicated mobile operating system in the DAK family**, designed for smartphones, tablets, foldables, rugged handhelds and other mobile computing devices. Anthem is a complete OS product—not a music player or media app. Broad device compatibility is the product goal; each device still requires a qualified hardware profile, boot path and driver set.
+
+## Product family
+
+- **DAK core / DAK OS:** shared kernel engineering, native contracts, services and system integration; the current documented boot target is experimental x86_64.
+- **Mora:** desktop shell and desktop session centre for DAK OS.
+- **DAK Anthem:** a separate, touch-first mobile operating system for phones, tablets, foldables and other mobile devices, with adaptive UI, device services, power management, security, app lifecycle, signed updates and recovery as core system domains.
+
+The DAK Anthem architecture and roadmap are defined in [DAK Anthem Mobile OS v1](docs/DAK_ANTHEM_MOBILE_OS_V1.md). This product definition does not imply universal device support or a completed mobile release.
 
 ## System capabilities
 
@@ -19,6 +27,7 @@ DAK is an operating-system engineering project organized around an experimental 
 - Three kernel ownership domains: Platform Core, Execution & Trust Core, and Device & I/O Fabric.
 - Staged user-space service startup, supervision, IPC, telemetry, recovery and update interfaces.
 - Mora desktop shell built with Qt 6 / C++20, including an application catalogue, workspaces, status surfaces and dock.
+- DAK Anthem mobile OS product architecture and existing semantic mobile UI surfaces for home, Control Center, device setup and updates; native hardware bring-up remains a separately qualified implementation task.
 - Reaper `.rpr` application layer for system policy, package/image manifests, compatibility decisions and cross-repository workflows.
 
 ## Boot and service architecture
@@ -51,6 +60,7 @@ Kernel and platform adapters remain native. Reaper owns system policy and user-s
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE_2.md)
+- [DAK Anthem mobile OS architecture](docs/DAK_ANTHEM_MOBILE_OS_V1.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
 - [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md)
