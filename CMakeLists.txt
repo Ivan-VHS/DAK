@@ -465,6 +465,13 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
     set(REAPER_BUILD_TESTS OFF CACHE BOOL "Do not duplicate the Reaper test suite inside DAK" FORCE)
     add_subdirectory(ecosystem/Reaper reaper-toolchain-build EXCLUDE_FROM_ALL)
 
+    # Compose the existing Reaper platform handle/capability runtime with
+    # DAK's existing operation/capability-checked system host ABI.
+    target_sources(dak_reaper_system_abi PRIVATE
+        native/reaper/src/platform_adapter.c
+    )
+    target_link_libraries(dak_reaper_system_abi PUBLIC reaper_platform_runtime)
+
     add_library(dak_reaper_dabi64_codegen STATIC
         native/reaper/src/dabi64_program.c
         native/reaper/src/codegen_dak_dabi64.c
@@ -1399,9 +1406,58 @@ dak_add_native_test("dak_reaper_codegen_tests" "dak-reaper-dabi64-codegen" "nati
 
 
     # Test the imported DAK-owned Reaper ABI and system-service implementation.
-dak_add_native_test("dak_reaper_dabi64_tests" "dak-reaper-dabi64-runtime" "native/reaper/tests/test_dabi64.c" LINK_LIBRARIES "dak_reaper_system_abi")
-dak_add_native_test("dak_system_catalog_tests" "dak-system-operation-catalog" "tests/test_system_catalog.c" LINK_LIBRARIES "dak_reaper_system_abi")
-dak_add_native_test("dak_system_program_tests" "dak-system-programs-owner-routing" "native/reaper/tests/test_system_programs.c" LINK_LIBRARIES "dak_reaper_system_abi")
+    if(TARGET reaper_platform_runtime)
+        # Compile the legacy include path only: it must forward to the one DAK
+        # implementation and must not reintroduce a second host adapter.
+        add_library(dak_reaper_host_legacy_header_check OBJECT
+            tests/test_reaper_host.c
+        )
+        target_include_directories(dak_reaper_host_legacy_header_check PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_link_libraries(dak_reaper_host_legacy_header_check PRIVATE
+            reaper_platform_runtime
+        )
+        set_target_properties(dak_reaper_host_legacy_header_check PROPERTIES
+            C_STANDARD 17
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+
+        add_executable(dak_reaper_platform_adapter_tests
+            native/reaper/tests/test_platform_adapter.c
+        )
+        target_link_libraries(dak_reaper_platform_adapter_tests PRIVATE
+            dak_reaper_system_abi
+        )
+        set_target_properties(dak_reaper_platform_adapter_tests PROPERTIES
+            C_STANDARD 17
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(dak_reaper_platform_adapter_tests PRIVATE /W4 /UNDEBUG /sdl)
+        else()
+            target_compile_options(dak_reaper_platform_adapter_tests PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -UNDEBUG
+            )
+        endif()
+        add_test(NAME dak-reaper-platform-system-bridge-v1
+            COMMAND dak_reaper_platform_adapter_tests
+        )
+    endif()
+
+    add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
+    target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
+
+    add_executable(dak_system_catalog_tests tests/test_system_catalog.c)
+    target_link_libraries(dak_system_catalog_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-system-operation-catalog COMMAND dak_system_catalog_tests)
+
+    add_executable(dak_system_program_tests native/reaper/tests/test_system_programs.c)
+    target_link_libraries(dak_system_program_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-system-programs-owner-routing COMMAND dak_system_program_tests)
 
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_Interpreter_FOUND)
