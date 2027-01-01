@@ -57,6 +57,27 @@ else()
     target_compile_options(ventusample_pytyliki_dsp PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+
+# Offline binaural spatial DSP. Device routing stays in the DAK host adapter.
+add_library(ventusample_spatial_audio STATIC
+    src/native_dsp/spatial_audio.c
+    src/native_dsp/spatial_audio.h
+)
+target_include_directories(ventusample_spatial_audio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/native_dsp)
+set_target_properties(ventusample_spatial_audio PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(UNIX)
+    target_link_libraries(ventusample_spatial_audio PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(ventusample_spatial_audio PRIVATE /W4 /sdl)
+else()
+    target_compile_options(ventusample_spatial_audio PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_library(ventusample_core STATIC
     src/generator.cpp
     src/generator.hpp
@@ -82,7 +103,7 @@ add_library(ventusample_core STATIC
     src/octa8.hpp
 )
 target_include_directories(ventusample_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(ventusample_core PUBLIC ventusample_pytyliki_dsp)
+target_link_libraries(ventusample_core PUBLIC ventusample_pytyliki_dsp ventusample_spatial_audio)
 target_compile_features(ventusample_core PUBLIC cxx_std_20)
 if(REAPER_SOURCE_DIR)
     target_link_libraries(ventusample_core PUBLIC reaper_ffi)
@@ -169,6 +190,9 @@ if(VENTU_BUILD_TESTS)
         add_test(NAME ventusample-ui-motion COMMAND ventusample_ui_motion_tests)
         add_test(NAME ventusample-ui-ux-40026 COMMAND ventusample_ui_ux_tests)
     endif()
+    add_executable(ventusample_spatial_audio_tests tests/test_spatial_audio.c)
+    target_link_libraries(ventusample_spatial_audio_tests PRIVATE ventusample_spatial_audio)
+    add_test(NAME ventusample-spatial-audio COMMAND ventusample_spatial_audio_tests)
     add_executable(ventusample_pytyliki_wav_boundary_tests tests/compat/test_pytyliki_wav_boundaries.c)
     target_link_libraries(ventusample_pytyliki_wav_boundary_tests PRIVATE ventusample_pytyliki_dsp)
     add_test(NAME ventusample-pytyliki-wav-boundaries COMMAND ventusample_pytyliki_wav_boundary_tests)

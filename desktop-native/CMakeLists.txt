@@ -176,35 +176,52 @@ else()
     target_compile_options(dak-file-workbench PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-game-catalog STATIC
-    ../src/game_catalog_contract.c
-    ../include/dak/game/catalog_contract.h
+
+# Shared, bounded C11 policy core for Mora's experimental innovation panels.
+add_library(dak-mora-innovation-core STATIC
+    ../native/mora/innovation_core.c
+    ../native/mora/innovation_core.h
 )
-target_link_libraries(dak-game-catalog PUBLIC Qt6::Core)
-target_include_directories(dak-game-catalog PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../include"
-)
-set_target_properties(dak-game-catalog PROPERTIES
+target_include_directories(dak-mora-innovation-core PUBLIC ../native/mora)
+set_target_properties(dak-mora-innovation-core PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
-    CXX_STANDARD 20
-    CXX_STANDARD_REQUIRED ON
-    CXX_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak-game-catalog PRIVATE /W4 /permissive- /EHsc)
+    target_compile_options(dak-mora-innovation-core PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak-game-catalog PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-mora-innovation-core PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_executable(dak-desktop WIN32 MACOSX_BUNDLE
+add_library(dak-mora-chrono-vault STATIC
+    src/chrono_vault.cpp
+    src/chrono_vault.hpp
+)
+target_include_directories(dak-mora-chrono-vault PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(dak-mora-chrono-vault PUBLIC dak-mora-innovation-core Qt6::Core)
+
+add_library(dak-mora-swarm STATIC
+    src/swarm_peer_service.cpp
+    src/swarm_peer_service.hpp
+)
+target_include_directories(dak-mora-swarm PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(dak-mora-swarm PUBLIC Qt6::Core Qt6::Network)
+if(MSVC)
+    target_compile_options(dak-mora-swarm PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-mora-swarm PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
+add_executable(duckos-desktop WIN32
     src/main.cpp
     src/desktop_palette.c
     src/desktop_palette.h
     src/desktop_window.cpp
     src/desktop_window.hpp
+    src/innovation_hub.cpp
+    src/innovation_hub.hpp
+    src/chrono_vault.hpp
     src/native_apps.cpp
     src/native_apps.hpp
     src/system_center.cpp
@@ -228,14 +245,11 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog Qt6::Widgets Qt6::Concurrent)
-if(UNIX AND NOT APPLE)
-    target_link_libraries(dak-desktop PRIVATE m)
-endif()
-target_include_directories(dak-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(dak-desktop PRIVATE
-    DAK_DESKTOP_VERSION="${PROJECT_VERSION}"
-    DAK_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-mora-innovation-core dak-mora-chrono-vault dak-mora-swarm Qt6::Widgets Qt6::Concurrent Qt6::Network)
+target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_definitions(duckos-desktop PRIVATE
+    DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
+    DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
 )
 
 if(MSVC)
@@ -266,9 +280,53 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-desktop-game-catalog-tests tests/test_game_catalog.cpp)
-    target_link_libraries(dak-desktop-game-catalog-tests PRIVATE dak-game-catalog Qt6::Core)
-    target_compile_definitions(dak-desktop-game-catalog-tests PRIVATE
+    add_executable(dak-mora-innovation-core-tests tests/test_mora_innovation_core.c)
+    target_link_libraries(dak-mora-innovation-core-tests PRIVATE dak-mora-innovation-core)
+    if(MSVC)
+        target_compile_options(dak-mora-innovation-core-tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak-mora-innovation-core-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME mora-innovation-core COMMAND dak-mora-innovation-core-tests)
+
+    add_executable(dak-chrono-vault-tests tests/test_chrono_vault.cpp)
+    target_link_libraries(dak-chrono-vault-tests PRIVATE dak-mora-chrono-vault Qt6::Core)
+    add_test(NAME mora-chrono-vault COMMAND dak-chrono-vault-tests)
+
+    add_executable(dak-mora-swarm-tests tests/test_swarm_peer_service.cpp)
+    target_link_libraries(dak-mora-swarm-tests PRIVATE dak-mora-swarm Qt6::Core Qt6::Network)
+    add_test(NAME mora-swarm-message-policy COMMAND dak-mora-swarm-tests)
+
+    add_executable(dak-mora-ai-core-tests
+        ../native/desktop/compositor/mora_ai.c
+        ../native/desktop/compositor/mora_ai_tests.c
+    )
+    target_include_directories(dak-mora-ai-core-tests PRIVATE ../native/desktop/compositor)
+    if(UNIX)
+        target_link_libraries(dak-mora-ai-core-tests PRIVATE m)
+    endif()
+    if(MSVC)
+        target_compile_options(dak-mora-ai-core-tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak-mora-ai-core-tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME mora-local-ai-model COMMAND dak-mora-ai-core-tests)
+
+    add_executable(dak-mora-spatial-dsp-tests ../projects/ventusample/tests/test_spatial_audio.c)
+    target_link_libraries(dak-mora-spatial-dsp-tests PRIVATE ventusample_spatial_audio)
+    add_test(NAME mora-spatial-binaural-dsp COMMAND dak-mora-spatial-dsp-tests)
+
+    add_executable(dak-ventusample-spatial-adapter-tests
+        ../mobile-dak/native/tests/test_ventusample_adapter.cpp
+    )
+    target_link_libraries(dak-ventusample-spatial-adapter-tests PRIVATE
+        dak_ventusample_adapter dak_continuum_state
+    )
+    add_test(NAME mora-spatial-audio-continuum-adapter COMMAND dak-ventusample-spatial-adapter-tests)
+
+    add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
+    target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
+    target_compile_definitions(duckos-desktop-catalog-tests PRIVATE
         DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
     add_test(NAME native-game-catalog-contract COMMAND dak-desktop-game-catalog-tests)

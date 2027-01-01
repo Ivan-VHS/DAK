@@ -16,6 +16,7 @@ class QResizeEvent;
 class QScrollArea;
 class QSpacerItem;
 class QWidget;
+class MoraInnovationHub;
 
 class DesktopWindow final : public QMainWindow {
     Q_OBJECT
@@ -32,6 +33,7 @@ protected:
 
 private:
     void buildUi();
+    void openInnovationHub();
     void rebuildGrid();
     void rebuildPinnedApps();
     void updateGridColumns();
@@ -52,10 +54,9 @@ private:
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
     dak_global_state_store *continuumStore_ = nullptr;
-    QString activeWorkspace_ = QStringLiteral("home");
-    int gridColumns_ = 3;
-
-    QComboBox *workspaceSelector_ = nullptr;
+    MoraInnovationHub *innovationHub_ = nullptr; // Owned by this QMainWindow.
+    uint32_t gridColumns_ = 4u;
+    QString layoutLabel_ = QStringLiteral("DESKTOP");
     QLineEdit *search_ = nullptr;
     QComboBox *category_ = nullptr;
     QGridLayout *grid_ = nullptr;

@@ -1,6 +1,6 @@
 #include "desktop_window.hpp"
 #include "native_apps.hpp"
-#include "desktop_palette.h"
+#include "innovation_hub.hpp"
 
 #include <QApplication>
 #include <QDir>
@@ -422,24 +422,19 @@ void DesktopWindow::buildUi()
         {QStringLiteral("OPlague"), QStringLiteral("oplague-workbench")},
         {QStringLiteral("VentuSample"), QStringLiteral("ventusample-workbench")}
     };
-    for (const auto &entry : navigation) {
-        if (catalog_.find(entry.second) == nullptr) continue;
-        auto *button = new QPushButton(entry.first, leftRail);
-        button->setObjectName(QStringLiteral("railLink"));
-        button->setMinimumHeight(40);
-        button->setAccessibleName(QStringLiteral("Открыть %1").arg(entry.first));
-        const QString id = entry.second;
-        connect(button, &QPushButton::clicked, this, [this, id] { openApplication(id); });
-        leftLayout->addWidget(button);
-    }
-    leftLayout->addWidget(makeEyebrow(QStringLiteral("ЗАКРЕПЛЁННОЕ"), leftRail));
-    auto *pinnedHost = new QWidget(leftRail);
-    pinnedHost->setObjectName(QStringLiteral("pinnedAppsHost"));
-    pinnedGrid_ = new QGridLayout(pinnedHost);
-    pinnedGrid_->setContentsMargins(0, 0, 0, 0);
-    pinnedGrid_->setHorizontalSpacing(5);
-    pinnedGrid_->setVerticalSpacing(5);
-    leftLayout->addWidget(pinnedHost);
+    addDockButton(QStringLiteral("Files"), QStringLiteral("files"));
+    addDockButton(QStringLiteral("Notes"), QStringLiteral("notes"));
+    addDockButton(QStringLiteral("Calculator"), QStringLiteral("calculator"));
+    addDockButton(QStringLiteral("Settings"), QStringLiteral("setupup"));
+    addDockButton(QStringLiteral("Sestem"), QStringLiteral("sestem"));
+    addDockButton(QStringLiteral("GPU / NPU"), QStringLiteral("hardware-monitor"));
+    addDockButton(QStringLiteral("Drivers"), QStringLiteral("driver-manager"));
+    addDockButton(QStringLiteral("Gamepad"), QStringLiteral("gamepad-hardware"));
+    addDockButton(QStringLiteral("Audio"), QStringLiteral("audio-routing"));
+    addDockButton(QStringLiteral("Local AI"), QStringLiteral("ai-inference"));
+    addDockButton(QStringLiteral("Mora Lab"), QStringLiteral("mora-innovation-hub"));
+    dock->addStretch();
+    layout->addLayout(dock);
 
     leftLayout->addItem(new QSpacerItem(1, 1, QSizePolicy::Minimum, QSizePolicy::Expanding));
     auto *railFootnote = new QLabel(QStringLiteral("LOCAL SESSION\nQt 6 · HOST NATIVE"), leftRail);
@@ -738,9 +733,9 @@ void DesktopWindow::buildUi()
     auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), qApp);
     connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
     auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    connect(commandPalette, &QShortcut::activated, this, [this] {
-        showLauncher(search_ != nullptr ? search_->text() : QString());
-    });
+    connect(commandPalette, &QShortcut::activated, this, focusSearch);
+    auto *innovationHub = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M), this);
+    connect(innovationHub, &QShortcut::activated, this, &DesktopWindow::openInnovationHub);
     auto *commandPaletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
     connect(commandPaletteSpace, &QShortcut::activated, this, [this] { showLauncher(); });
     for (int index = 0; index < 4; ++index) {
@@ -1256,6 +1251,10 @@ QString DesktopWindow::statusText(const ApplicationInfo &application) const
 
 void DesktopWindow::openApplication(const QString &id)
 {
+    if (id == QStringLiteral("mora-innovation-hub")) {
+        openInnovationHub();
+        return;
+    }
     const ApplicationInfo *application = catalog_.find(id);
     if (application == nullptr) {
         status_->setText(QStringLiteral("Приложение не найдено в каталоге."));
@@ -1275,6 +1274,14 @@ void DesktopWindow::openApplication(const QString &id)
         return;
     }
     showApplicationInfo(*application);
+}
+
+void DesktopWindow::openInnovationHub()
+{
+    if (!innovationHub_) innovationHub_ = new MoraInnovationHub(this, continuumStore_, catalog_.rootPath());
+    innovationHub_->showNormal();
+    innovationHub_->raise();
+    innovationHub_->activateWindow();
 }
 
 void DesktopWindow::launchProcess(const ApplicationInfo &application)

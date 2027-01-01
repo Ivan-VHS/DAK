@@ -13,8 +13,25 @@ import tempfile
 from pathlib import Path
 
 
+SANDBOX_LIMITS = {
+    "wall_seconds": 3600,
+    "cpu_seconds": 600,
+    "memory_mib": 16384,
+    "file_size_mib": 4096,
+    "process_count": 256,
+}
+
+
+def validate_limits(args: argparse.Namespace) -> str | None:
+    for name, maximum in SANDBOX_LIMITS.items():
+        value = getattr(args, name)
+        if value <= 0 or value > maximum:
+            return f"--{name.replace('_', '-')} must be between 1 and {maximum}"
+    return None
+
+
 def _set_limits(cpu_seconds: int, memory_mib: int, file_size_mib: int,
-                process_count: int) -> None:
+                process_count: int) -> None
     resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 1))
     resource.setrlimit(resource.RLIMIT_FSIZE, (file_size_mib * 1024 * 1024,) * 2)
     resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
@@ -102,15 +119,9 @@ def main(argv: list[str] | None = None) -> int:
         print("duck-sandbox: refusing to run as root; use an unprivileged account", file=sys.stderr)
         return 2
 
-    for value, label in (
-        (args.wall_seconds, "wall-seconds"),
-        (args.cpu_seconds, "cpu-seconds"),
-        (args.memory_mib, "memory-mib"),
-        (args.file_size_mib, "file-size-mib"),
-        (args.process_count, "process-count"),
-    ):
-        if value <= 0:
-            parser.error(f"--{label} must be positive")
+    limit_error = validate_limits(args)
+    if limit_error is not None:
+        parser.error(limit_error)
 
     bwrap = shutil.which(args.bwrap)
     if bwrap is None:
