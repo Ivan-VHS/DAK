@@ -305,7 +305,6 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/native_apps.hpp
     src/triad_arcade_window.cpp
     src/triad_arcade_window.hpp
-    src/crown_four_rules.cpp
     src/crown_four_rules.hpp
     src/crown_four_window.cpp
     src/crown_four_window.hpp
