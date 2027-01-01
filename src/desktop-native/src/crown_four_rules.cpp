@@ -194,9 +194,10 @@ bool stateValid(const State &state) noexcept
         }
     }
     return lightKings == 1U && darkKings == 1U
-        && lightTowers <= 2U && darkTowers == 0U
+        && lightTowers == 2U && darkTowers == 0U
         && state.playerMoves <= kMovesToMate
-        && !(state.checkmate && state.failed);
+        && !(state.checkmate && state.failed)
+        && (!state.checkmate || state.playerMoves == kMovesToMate);
 }
 
 bool inCheck(const State &state, Side side) noexcept

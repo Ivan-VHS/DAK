@@ -10,12 +10,11 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iterator>
 
 namespace {
-using dak::games::crown_four::Kind;
 using dak::games::crown_four::Move;
 using dak::games::crown_four::Side;
-using dak::games::crown_four::State;
 
 constexpr qreal kWidth = 1200.0;
 constexpr qreal kHeight = 760.0;
@@ -327,9 +326,6 @@ void CrownFourWindow::drawBoard(QPainter &painter) const
     painter.setBrush(px(20, 17, 20));
     painter.drawRect(QRectF(kBoardX - 10, kBoardY - 10, kBoardExtent + 20, kBoardExtent + 20));
 
-    const std::array<Move, 4U> line{{
-        {7U, 9U}, {17U, 7U}, {7U, 5U}, {9U, 6U}
-    }};
     const Move hint = dak::games::crown_four::hintFor(state_.playerMoves);
     for (std::uint8_t square = 0U; square < dak::games::crown_four::kSquareCount; ++square) {
         const int row = static_cast<int>(square / 5U);
@@ -386,7 +382,6 @@ void CrownFourWindow::drawBoard(QPainter &painter) const
         blockText(painter, QRectF(350, kBoardY + static_cast<qreal>(row) * kCell + 30, 24, 26),
                   QString::number(5 - row), 12, px(255, 224, 94));
     }
-    Q_UNUSED(line);
 }
 
 void CrownFourWindow::drawOverlay(QPainter &painter) const

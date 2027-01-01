@@ -4,6 +4,7 @@
 #include "crown_four_rules.hpp"
 
 #include <QDialog>
+#include <QPointF>
 #include <QRectF>
 
 class QKeyEvent;
