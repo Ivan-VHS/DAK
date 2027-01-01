@@ -56,7 +56,7 @@ Default workspace profiles:
 3. **Медиа** — Kavun and creative applications; audio production remains owned by VentuSample.
 4. **Игры** — Illidia and supported game launchers.
 
-Workspace switching must not terminate applications. Window placement and the active workspace are persisted separately from open document contents. Until a DAK compositor/session provider is active, workspace profiles in the host shell remain local organization state and must be labelled accordingly.
+Workspace switching must not terminate applications. Window placement and the active workspace should be persisted separately from open document contents. The current taskbar window-to-workspace assignments are session-scoped and are not yet restored after Mora restarts. Until a DAK compositor/session provider is active, workspace profiles in the host shell remain local organization state and must be labelled accordingly.
 
 ## Core OS surfaces
 
