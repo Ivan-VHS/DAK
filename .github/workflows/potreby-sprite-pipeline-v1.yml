@@ -1,0 +1,77 @@
+name: Potreby sprite pipeline v1
+
+on:
+  pull_request:
+    paths:
+      - "apps/potreby/visual/sprite-source.v1.json"
+      - "apps/potreby/visual/profile.v1.json"
+      - "apps/potreby/tools/**"
+      - "apps/potreby/visual/SPRITE_PIPELINE_V1.md"
+      - "schemas/potreby.sprite-source.v1.schema.json"
+      - ".github/workflows/potreby-sprite-pipeline-v1.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "apps/potreby/visual/sprite-source.v1.json"
+      - "apps/potreby/visual/profile.v1.json"
+      - "apps/potreby/tools/**"
+      - "apps/potreby/visual/SPRITE_PIPELINE_V1.md"
+      - "schemas/potreby.sprite-source.v1.schema.json"
+      - ".github/workflows/potreby-sprite-pipeline-v1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-contract-and-release-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install sprite and schema tooling
+        run: python -m pip install --disable-pip-version-check -r apps/potreby/tools/requirements-sprites.txt jsonschema==4.23.0
+      - name: Validate source manifest schema and live roster
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import validate
+
+          schema = json.loads(Path("schemas/potreby.sprite-source.v1.schema.json").read_text())
+          manifest = json.loads(Path("apps/potreby/visual/sprite-source.v1.json").read_text())
+          roster = json.loads(Path("apps/potreby/data/roster.v1.json").read_text())
+          profile = json.loads(Path("apps/potreby/visual/profile.v1.json").read_text())
+          validate(manifest, schema)
+          assert [(f["id"], f["fighter_id"]) for f in manifest["fighter_roster"]] == [
+              (f["id"], f["fighter_id"]) for f in roster["fighters"]
+          ]
+          assert manifest["pivot_policy"] == profile["fighter"]["pivot"]
+          assert manifest["atlas"]["padding_px"] == profile["fighter"]["atlas_padding_px"]
+          assert manifest["atlas"]["integer_scale"] == profile["integer_scale"]
+          assert manifest["required_animation_states"] == [
+              "idle", "walk", "punch", "kick", "block", "hit", "fall", "special"
+          ]
+          assert manifest["source"] is None
+          print("PASS: active two-fighter roster and visual profile contract")
+          print("BLOCKED: approved source art has not been registered")
+          PY
+      - name: Run importer and atlas-builder contract tests
+        run: |
+          python -m unittest tests.test_potreby_sprite_pipeline -v
+          python apps/potreby/tools/build_sprite_assets.py --output build/potreby-sprite-pipeline
+      - name: Assert strict release gate blocks incomplete art
+        run: |
+          set +e
+          python apps/potreby/tools/build_sprite_assets.py --output build/potreby-sprite-pipeline --strict-release
+          status=$?
+          set -e
+          test "$status" -eq 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: potreby-sprite-pipeline-report
+          path: build/potreby-sprite-pipeline/pipeline-report.v1.json
+          if-no-files-found: error
