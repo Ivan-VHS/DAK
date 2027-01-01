@@ -1,0 +1,39 @@
+# DAK Reaper provider operation router.
+# It calls DAK's existing policy modules and returns request envelopes.
+# Native app_request.c remains the final pure validator before OS-side dispatch.
+import "os_application_layer.rpr" as app
+
+export make PROVIDER_ID := "dak.local"
+export make PROVIDER_RESULT_SCHEMA := "reaper.provider-result.v1"
+export make PROVIDER_ADAPTER_STATE := "partial"
+
+export craft provider_dispatch(operation, arguments) {
+    when kind(operation) != "text" or size(operation) == 0 or kind(arguments) != "list" {
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, "invalid", "error", "invalid-request"]
+    }
+    when operation == "os.process_admission" {
+        when size(arguments) != 2 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", app["process_admission"](arguments[0], arguments[1])]
+    }
+    when operation == "os.memory_mapping_admission" {
+        when size(arguments) != 5 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", app["memory_mapping_admission"](arguments[0], arguments[1], arguments[2], arguments[3], arguments[4])]
+    }
+    when operation == "os.task_selection" {
+        when size(arguments) != 1 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", app["task_selection"](arguments[0])]
+    }
+    when operation == "os.atomic_order_admission" {
+        when size(arguments) != 2 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", app["atomic_order_admission"](arguments[0], arguments[1])]
+    }
+    when operation == "os.process_request_envelope" {
+        when size(arguments) != 2 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", app["process_request_envelope"](arguments[0], arguments[1])]
+    }
+    when operation == "os.memory_map_request_envelope" {
+        when size(arguments) != 7 { yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "invalid-arity"] }
+        yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "ok", app["memory_map_request_envelope"](arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5], arguments[6])]
+    }
+    yield [PROVIDER_RESULT_SCHEMA, PROVIDER_ID, operation, "error", "unknown-operation"]
+}

@@ -1,0 +1,32 @@
+import "../../src/integrations/reaper/provider_dispatch.rpr" as provider
+
+make process := [1, 0, 100, 1048576, 80, "running", ["fs.read"]]
+make process_result := provider["provider_dispatch"]("os.process_admission", [process, true])
+assert(process_result[3] == "ok" and process_result[4] == "admit-reaper-application-policy-only", "valid DAK process descriptor was not admitted")
+make invalid_process := provider["provider_dispatch"]("os.process_admission", [[], true])
+assert(invalid_process[4] == "deny-invalid-process-descriptor", "invalid process descriptor must fail")
+make missing_capability := provider["provider_dispatch"]("os.process_admission", [process, false])
+assert(missing_capability[4] == "deny-missing-capability", "missing capability must fail")
+
+make memory_result := provider["provider_dispatch"]("os.memory_mapping_admission", [4096, 8192, 4096, 3, true])
+assert(memory_result[4] == "admit-dak-memory-request-only", "valid aligned mapping policy rejected")
+make wx_result := provider["provider_dispatch"]("os.memory_mapping_admission", [4096, 8192, 4096, 7, true])
+assert(wx_result[4] == "deny-invalid-or-writable-executable-permissions", "W+X mapping must fail")
+
+make selected := provider["provider_dispatch"]("os.task_selection", [[["worker-a", 4, 10, "ready"], ["worker-b", 5, 11, "ready"]]])
+assert(selected[4] == "worker-b", "DAK scheduler policy was not called")
+make atomic_ok := provider["provider_dispatch"]("os.atomic_order_admission", ["seq_cst", "acquire"])
+assert(atomic_ok[4] == "admit-dak-atomic-contract-only", "valid atomic ordering rejected")
+make atomic_bad := provider["provider_dispatch"]("os.atomic_order_admission", ["release", "acquire"])
+assert(atomic_bad[4] == "deny-invalid-atomic-order", "invalid compare-exchange order accepted")
+
+make process_envelope := provider["provider_dispatch"]("os.process_request_envelope", [101, 7])
+assert(process_envelope[4][0] == "DAK_REAPER_APP_REQUEST_V1", "process envelope schema mismatch")
+make map_envelope := provider["provider_dispatch"]("os.memory_map_request_envelope", [102, 7, 4096, 8192, 4096, 4096, 3])
+assert(map_envelope[4][0] == "DAK_REAPER_APP_REQUEST_V1", "memory-map envelope schema mismatch")
+
+make bad_arity := provider["provider_dispatch"]("os.process_admission", [])
+assert(bad_arity[3] == "error" and bad_arity[4] == "invalid-arity", "operation arity must be validated")
+make unknown := provider["provider_dispatch"]("unknown.operation", [])
+assert(unknown[4] == "unknown-operation", "unknown operations must fail closed")
+emit "DAK_REAPER_PROVIDER_DISPATCH_V1:PASS"

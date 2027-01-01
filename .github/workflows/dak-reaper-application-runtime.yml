@@ -7,6 +7,9 @@ on:
       - "src/DAK/system/app_runtime.rpr"
       - "src/DAK/security/desktop_sandbox.rpr"
       - "src/DAK/platform/targets.rpr"
+      - "src/integrations/reaper/**"
+      - "tests/reaper/provider_dispatch_test.rpr"
+      - "tests/reaper/app_request_transport_tests.c"
       - "tests/reaper/app_runtime_tests.rpr"
       - "docs/DAK_REAPER_APPLICATION_RUNTIME_V1.md"
       - ".github/workflows/dak-reaper-application-runtime.yml"
@@ -48,6 +51,27 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/projects/reaper
         run: src/python -m src/reaper tests/reaper/app_runtime_tests.rpr
+
+
+      - name: Check the DAK Reaper provider dispatcher
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: src/python -m src/reaper --check src/integrations/reaper/provider_dispatch.rpr
+
+      - name: Execute DAK Reaper provider dispatch conformance
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          src/python -m src/reaper tests/reaper/provider_dispatch_test.rpr
+
+      - name: Build and run native DAK app-request validation
+        run: |
+          cc -std=c17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Isrc/integrations/reaper \
+            src/integrations/reaper/app_request.c \
+            tests/reaper/app_request_transport_tests.c \
+            -o /tmp/dak-reaper-app-request-tests
+          /tmp/dak-reaper-app-request-tests
 
       - name: Run VM tests
         env:
