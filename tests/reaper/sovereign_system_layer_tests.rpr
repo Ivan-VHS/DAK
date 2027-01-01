@@ -8,7 +8,7 @@ make audit := sovereign["validate_system_layer_catalog"]()
 
 assert(size(records) == 23, "all 23 domains are represented in one layer")
 assert(audit["status"] == true, "catalogue IDs, owners and dependency references are valid")
-assert(audit["unique_ids"] == 22, "every layer ID is unique")
+assert(audit["unique_ids"] == 23, "every layer ID is unique")
 
 make bootstrap := sovereign["find_system_layer"](2)
 assert(bootstrap[1] == "bootstrap", "firmware-to-kernel entry keeps a stable identity")
