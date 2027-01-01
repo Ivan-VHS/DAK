@@ -73,6 +73,8 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 ## Engineering system
 
+- [Duck Polyglot Platform Profile v1](DUCK_POLYGLOT_PLATFORM_PROFILE_V1.md) — component language ownership, privilege domains and fail-closed support evidence.
+
 - [Engineering governance v1](ENGINEERING_GOVERNANCE_V1.md) — documentation SSOT, build ownership, file hygiene and release evidence.
 - [DAK Component Fabric v1](DAK_COMPONENT_FABRIC_V1.md) — unified catalogue for frameworks, subsystems, services, applications and external integrations, with dependency validation and composition planning.
 - [Mora System Atlas v1](DAK_SYSTEM_ATLAS_V1.md) — read-only, navigable system map of component layers, dependencies, maturity and integration order.
