@@ -128,14 +128,6 @@ The 8K profile intentionally caps the centered working surface rather than stret
 Touch-first devices keep their primary controls at or above 44 CSS pixels. When seven dock shortcuts cannot fit in a narrow viewport, the dock scrolls horizontally instead of shrinking the hit areas.
 
 
-## MORA Shell Control v1 — adaptive presentation profiles
+## MORA Future Dirty Swag & Uptown Bounce 2026
 
-The shell is still one identity: **MORA**. The browser shell now supports MORA Light and MORA Dark as themes, plus the Classic XP, Tactical, Explorer and Sovereign visual presets. These presets select one accent/material character inside MORA; they are not separate product brands or independent component libraries.
-
-The previous single-palette/no-theme-switching statement describes the original fixed DAK palette and is superseded for the browser shell by the versioned adaptive shell-control contract. The semantic status roles remain fixed: success, warning, danger and information are not repurposed as decorative accent colours.
-
-The control engine is `ecosystem/mora/shell-control.js`. It resolves independent shell layers (theme, responsive layout, density, navigation, windowing, material and motion) in Auto, Hybrid and Manual modes. Hybrid mode supports a per-layer lock. System reduced-motion and reduced-transparency preferences take precedence over visual presets.
-
-The detailed user-facing and native-boundary specification is in `docs/MORA_SHELL_CONTROL.md`; the machine-readable configuration is `schemas/mora-shell-control.v1.schema.json`.
-
-The browser implementation changes only MORA's own presentation. It does not switch the host OS session, control the DAK kernel compositor, install services or alter drivers and hardware. Native shell replacement remains gated by DAK session, compositor, input/display, accessibility and capability services.
+The shared versioned palette, geometry, type and motion contract is mirrored at `mora/fds-uptown-bounce.tokens.v1.json` and specified in `docs/MORA_FUTURE_DIRTY_SWAG_UPTOWN_BOUNCE_2026.md`. The desktop shell remains on its established fixed dark operating profile in this increment; MORA Light is available as a semantic theme contract for product surfaces and DAK ANTHEM retains its separate mobile token profile. The browser shell loads `future-dirty-swag.css` after the compatibility stylesheet so the native/DuckOS runtime is not replaced by a browser skin.
