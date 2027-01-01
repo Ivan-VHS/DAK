@@ -133,7 +133,6 @@ WindowTaskbarController::WindowTaskbarController(QWidget *shellWindow, QWidget *
     if (shellWindow != nullptr) {
         auto *cycle = new QShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+Tab")), shellWindow);
         cycle->setContext(Qt::ApplicationShortcut);
-        cycle->setToolTip(QStringLiteral("Переключить открытые окна"));
         connect(cycle, &QShortcut::activated, this, [this] { activateNext(); });
     }
 
@@ -142,20 +141,24 @@ WindowTaskbarController::WindowTaskbarController(QWidget *shellWindow, QWidget *
 
 QWidget *WindowTaskbarController::widget() const noexcept
 {
-    return widget_;
+    return widget_.data();
 }
 
 int WindowTaskbarController::windowCount() const noexcept
 {
-    return windows_.size();
+    return static_cast<int>(windows_.size());
 }
 
 QVector<QPointer<QWidget>> WindowTaskbarController::visibleWindows() const
 {
     QVector<QPointer<QWidget>> result;
+    constexpr qsizetype maximumManagedWindows = 64;
     for (QWidget *window : QApplication::topLevelWidgets()) {
         if (isTaskbarWindow(window, shellWindow_)) {
             result.push_back(QPointer<QWidget>(window));
+            if (result.size() >= maximumManagedWindows) {
+                break;
+            }
         }
     }
     return result;
@@ -347,7 +350,7 @@ void WindowTaskbarController::arrangeTiled()
     }
 
     const QRect area = screen->availableGeometry();
-    const int count = targets.size();
+    const int count = static_cast<int>(targets.size());
     const int columns = static_cast<int>(std::ceil(std::sqrt(static_cast<double>(count))));
     const int rows = (count + columns - 1) / columns;
     const int cellWidth = qMax(1, area.width() / columns);
@@ -377,14 +380,15 @@ void WindowTaskbarController::activateNext()
     }
 
     int activeIndex = -1;
-    for (int index = 0; index < windows_.size(); ++index) {
+    qsizetype activeIndex = -1;
+    for (qsizetype index = 0; index < windows_.size(); ++index) {
         if (!windows_.at(index).isNull() && windows_.at(index)->isActiveWindow()) {
             activeIndex = index;
             break;
         }
     }
 
-    const int nextIndex = (activeIndex + 1) % windows_.size();
+    const qsizetype nextIndex = (activeIndex + 1) % windows_.size();
     if (!windows_.at(nextIndex).isNull()) {
         activate(windows_.at(nextIndex));
     }
