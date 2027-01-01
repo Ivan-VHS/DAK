@@ -392,6 +392,15 @@ if(BUILD_TESTING)
     target_link_libraries(dak-calculator-engine-tests PRIVATE dak-calculator-engine)
     add_test(NAME native-engineering-calculator COMMAND dak-calculator-engine-tests)
 
+    add_executable(duckos-desktop-preferences-tests
+        tests/test_desktop_preferences.c
+        ../foundation/desktop_preferences.c
+    )
+    target_include_directories(duckos-desktop-preferences-tests PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+    )
+    add_test(NAME native-desktop-preferences-contract COMMAND duckos-desktop-preferences-tests)
+
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
     add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
