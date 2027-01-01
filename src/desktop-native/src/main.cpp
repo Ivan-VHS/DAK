@@ -42,7 +42,6 @@ namespace {
 QString discoverRoot(const QString &executablePath)
 {
     QString envRoot = qEnvironmentVariable("DAK_ROOT");
-    if (envRoot.isEmpty()) envRoot = qEnvironmentVariable("DUCKOS_ROOT"); // Compatibility with existing launch scripts.
     if (!envRoot.isEmpty() && QFileInfo(QDir(envRoot).filePath(QStringLiteral("mora/apps.json"))).isFile())
         return QFileInfo(envRoot).canonicalFilePath();
 
@@ -70,17 +69,17 @@ bool hasArgument(int argc, char *argv[], const char *expected)
 uint32_t providerOwner(const char *environmentName)
 {
     const char *value = std::getenv(environmentName);
-    if (value != nullptr && std::strcmp(value, "duck") == 0)
+    if (value != nullptr && (std::strcmp(value, "dak") == 0))
         return static_cast<uint32_t>(DAK_SESSION_PROVIDER_DAK);
     if (value != nullptr && std::strcmp(value, "host") == 0)
         return static_cast<uint32_t>(DAK_SESSION_PROVIDER_HOST);
     return static_cast<uint32_t>(DAK_SESSION_PROVIDER_UNSPECIFIED);
 }
 
-dak_native_session_status validateDuckSessionHandoff()
+dak_native_session_status validateDakSessionHandoff()
 {
     const char *mode = std::getenv("DAK_SESSION_MODE");
-    if (mode == nullptr || std::strcmp(mode, "duck-native") != 0)
+    if (mode == nullptr || (std::strcmp(mode, "dak-native") != 0))
         return DAK_NATIVE_SESSION_BAD_MODE;
 
     uint32_t flags = 0U;
@@ -93,7 +92,7 @@ dak_native_session_status validateDuckSessionHandoff()
     dak_native_session_config config = {
         static_cast<uint32_t>(sizeof(dak_native_session_config)),
         DAK_NATIVE_SESSION_ABI_VERSION,
-        DAK_NATIVE_SESSION_MODE_DUCK_NATIVE,
+        DAK_NATIVE_SESSION_MODE_DAK_NATIVE,
         providerOwner("DAK_DISPLAY_OWNER"),
         providerOwner("DAK_INPUT_OWNER"),
         providerOwner("DAK_COMPOSITOR_OWNER"),
@@ -104,7 +103,7 @@ dak_native_session_status validateDuckSessionHandoff()
     return dak_native_session_validate(&config);
 }
 
-bool configureDuckSessionQtPlatform()
+bool configureDakSessionQtPlatform()
 {
     if (!qputenv("QT_QPA_PLATFORM", QByteArrayLiteral("wayland"))) {
         std::fprintf(stderr, "Mora: could not select the required Qt Wayland platform plugin.\n");
@@ -112,7 +111,7 @@ bool configureDuckSessionQtPlatform()
     }
     if (!qputenv("QT_WAYLAND_DISABLE_WINDOWDECORATION", QByteArrayLiteral("1")) ||
         !qputenv("XDG_SESSION_TYPE", QByteArrayLiteral("wayland"))) {
-        std::fprintf(stderr, "Mora: could not configure the Duck Wayland session environment.\n");
+        std::fprintf(stderr, "Mora: could not configure the DAK Wayland session environment.\n");
         return false;
     }
     return true;
@@ -121,21 +120,21 @@ bool configureDuckSessionQtPlatform()
 
 int main(int argc, char *argv[])
 {
-    const bool duckNativeSession = hasArgument(argc, argv, "--duck-native-session");
-    const bool duckSessionCheck = hasArgument(argc, argv, "--duck-session-check");
+    const bool dakNativeSession = hasArgument(argc, argv, "--dak-native-session");
+    const bool dakSessionCheck = hasArgument(argc, argv, "--dak-session-check");
 
-    if (duckNativeSession || duckSessionCheck) {
-        const dak_native_session_status status = validateDuckSessionHandoff();
+    if (dakNativeSession || dakSessionCheck) {
+        const dak_native_session_status status = validateDakSessionHandoff();
         if (status != DAK_NATIVE_SESSION_OK) {
-            std::fprintf(stderr, "Mora Duck session handoff rejected (%s).\n",
+            std::fprintf(stderr, "Mora DAK session handoff rejected (%s).\n",
                          dak_native_session_status_name(status));
             return 11;
         }
-        if (duckSessionCheck) {
-            std::puts("Mora Duck native session handoff is valid.");
+        if (dakSessionCheck) {
+            std::puts("Mora DAK native session handoff is valid.");
             return 0;
         }
-        if (!configureDuckSessionQtPlatform()) return 12;
+        if (!configureDakSessionQtPlatform()) return 12;
     }
 
 #ifdef _WIN32
@@ -149,24 +148,24 @@ int main(int argc, char *argv[])
 #endif
 
     QApplication app(argc, argv);
-    if (duckNativeSession && QApplication::platformName() != QStringLiteral("wayland")) {
+    if (dakNativeSession && QApplication::platformName() != QStringLiteral("wayland")) {
         std::fprintf(stderr,
-                     "Mora: Duck native session requires Qt's Wayland platform; host fallback is disabled.\n");
+                     "Mora: DAK native session requires Qt's Wayland platform; host fallback is disabled.\n");
         return 13;
     }
 
     dak::ui::applyNativeSurfaceTheme(app);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QApplication::setApplicationName(QStringLiteral("Mora"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Mora · Duck Native Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Desktop"));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral(
-        "Mora desktop shell. --duck-native-session connects to the Duck-owned Wayland session."));
+        "Mora desktop shell for DAK. --dak-native-session joins the DAK-owned Wayland session."));
     parser.addHelpOption();
     parser.addVersionOption();
     QCommandLineOption rootOption({QStringLiteral("r"), QStringLiteral("root")},
-        QStringLiteral("Duck package root containing mora/, catalogs/ and federation."),
+        QStringLiteral("DAK package root containing mora/, catalogs/ and federation."),
         QStringLiteral("path"));
     QCommandLineOption validateOption(QStringLiteral("validate-catalog"),
         QStringLiteral("Load and validate the native app catalog, then exit."));
@@ -175,19 +174,19 @@ int main(int argc, char *argv[])
     QCommandLineOption fullscreenOption(QStringLiteral("fullscreen"),
         QStringLiteral("Open the desktop full-screen."));
     QCommandLineOption classicOption(QStringLiteral("classic-desktop"),
-        QStringLiteral("Open the earlier compact Mora desktop instead of the Blackline shell."));
-    QCommandLineOption duckNativeOption(QStringLiteral("duck-native-session"),
-        QStringLiteral("Join the Duck-owned Wayland session; never fall back to the host window system."));
-    QCommandLineOption duckSessionCheckOption(QStringLiteral("duck-session-check"),
-        QStringLiteral("Validate the Duck native session handoff and exit."));
+        QStringLiteral("Open the compact Mora profile instead of the current Mora profile."));
+    QCommandLineOption dakNativeOption(QStringLiteral("dak-native-session"),
+        QStringLiteral("Join the DAK-owned Wayland session."));
+    QCommandLineOption dakSessionCheckOption(QStringLiteral("dak-session-check"),
+        QStringLiteral("Validate the DAK native session handoff."));
     parser.addOption(rootOption);
     parser.addOption(validateOption);
     parser.addOption(smokeOption);
     parser.addOption(controlCenterSmokeOption);
     parser.addOption(fullscreenOption);
     parser.addOption(classicOption);
-    parser.addOption(duckNativeOption);
-    parser.addOption(duckSessionCheckOption);
+    parser.addOption(dakNativeOption);
+    parser.addOption(dakSessionCheckOption);
     parser.process(app);
 
     const QString root = parser.isSet(rootOption)
@@ -209,7 +208,7 @@ int main(int argc, char *argv[])
     }
     if (parser.isSet(validateOption)) {
         QTextStream output(stdout);
-        output << QStringLiteral("Duck native catalog: %1 apps, %2 built-in modules, %3 external launchers.")
+        output << QStringLiteral("DAK native catalog: %1 apps, %2 built-in modules, %3 external launchers.")
             .arg(catalog.applications().size()).arg(catalog.nativeCount()).arg(catalog.launchableCount()) << Qt::endl;
         for (const ApplicationInfo &entry : catalog.applications()) {
             if (entry.launchKind == QStringLiteral("process") || entry.launchKind == QStringLiteral("python-script")) {
@@ -222,7 +221,7 @@ int main(int argc, char *argv[])
 
     dak_global_state_store *continuum = dak_global_state_create(1u);
     if (continuum == nullptr) {
-        QMessageBox::critical(nullptr, QStringLiteral("DAK BLACKLINE"), QStringLiteral("Не удалось создать нативное пространство состояния."));
+        QMessageBox::critical(nullptr, QStringLiteral("DAK / Mora"), QStringLiteral("Не удалось создать нативное пространство состояния."));
         return 3;
     }
 
@@ -241,7 +240,7 @@ int main(int argc, char *argv[])
         dak_global_state_destroy(continuum);
         return 4;
     }
-    if (duckNativeSession) {
+    if (dakNativeSession) {
         window->setWindowTitle(QStringLiteral("Mora"));
         window->showFullScreen();
     } else {

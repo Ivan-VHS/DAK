@@ -1,0 +1,124 @@
+# Converted from JavaScript Module: tests/mora-lanthem-shell.test.mjs
+# Target language: Reaper (.rpr)
+
+# mjs: import test from "node:test";
+# mjs: import assert from "node:assert/strict";
+# mjs: import { readFile } from "node:fs/promises";
+
+make root := new URL("../", import.meta.url)
+make read := (path) => readFile(new URL(path, root), "utf8")
+make contract := JSON.parse(await read("design-system/mora-lanthem.v1.json"))
+make schema := JSON.parse(await read("design-system/mora-lanthem.v1.schema.json"))
+make moraTheme := JSON.parse(await read("src/mora/theme.json"))
+make anthemTokens := await read("src/mobile/anthem.tokens.css")
+make anthemOfflineTokens := await read("src/mobile-dak/anthem.tokens.css")
+make lanthemTokens := await read("src/mobile-dak/lanthem.tokens.css")
+
+# mjs: test("Mora and Lanthem remain two shells for two distinct operating systems", () => {
+  # mjs: assert.equal(contract.schema, "dak.mora-lanthem.experience.v1");
+  # mjs: assert.equal(contract.products.desktop.name, "DAK");
+  # mjs: assert.equal(contract.products.desktop.shell.name, "Mora");
+  # mjs: assert.equal(contract.products.mobile.name, "DAK Anthem");
+  # mjs: assert.equal(contract.products.mobile.shell.name, "Lanthem");
+  # mjs: assert.equal(contract.mora.conceptProfiles.length, 15);
+  # mjs: assert.equal(new Set(contract.mora.conceptProfiles).size, 15);
+  # mjs: assert.deepEqual(contract.mora.workspaces, ["home", "studio", "play", "system"]);
+  # mjs: for (const boundary of ["shared-kernel", "shared-process-abi", "shared-device-abi", "shared-compositor", "shared-window-manager"]) assert.ok(contract.shared.forbiddenSharedRuntimeAssumptions.includes(boundary));
+  # mjs: assert.ok(contract.lanthem.formFactors.includes("phone"));
+  # mjs: assert.ok(contract.lanthem.formFactors.includes("tablet"));
+  # mjs: assert.ok(contract.lanthem.formFactors.includes("foldable"));
+  # mjs: assert.equal(contract.lanthem.minimumTouchTargetDp, 48);
+# mjs: });
+
+# mjs: test("the consolidated contract and schema preserve accessible, truthful status semantics", () => {
+  # mjs: assert.equal(schema.properties.schema.const, contract.schema);
+  # mjs: assert.equal(contract.shared.accessibility.minimumTargetLogicalPx, 44);
+  # mjs: assert.equal(contract.shared.accessibility.normalTextContrastMinimum, 4.5);
+  # mjs: assert.equal(contract.shared.truth.unknownIsNotZero, true);
+  # mjs: assert.equal(contract.shared.truth.metricsRequireProvider, true);
+  # mjs: assert.equal(contract.shared.truth.previewMustBeLabelled, true);
+  # mjs: assert.equal(contract.boundaries.separateBuilds, true);
+  # mjs: assert.equal(contract.boundaries.separateReleaseProcesses, true);
+  # mjs: assert.equal(contract.boundaries.pwaOrCompanionIsNotOsImage, true);
+  # mjs: assert.equal(moraTheme.interaction.minimumTargetPx, 44);
+  # mjs: assert.ok(anthemTokens.includes("--anthem-target-min: 44px"));
+# mjs: });
+
+# mjs: test("the offline Lanthem token mirror stays byte-identical to the canonical Anthem token source", () => {
+  # mjs: assert.equal(anthemOfflineTokens, anthemTokens);
+  # mjs: assert.ok(lanthemTokens.includes("design-system/mora-lanthem.v1.json"));
+  # mjs: assert.ok(lanthemTokens.includes("--lanthem-hit-target: 48px"));
+  # mjs: assert.match(lanthemTokens, /@media \(min-width: 720px\)/);
+  # mjs: assert.match(lanthemTokens, /prefers-reduced-motion/);
+  # mjs: assert.match(lanthemTokens, /prefers-contrast/);
+# mjs: });
+
+# mjs: test("both mobile HTML entry points identify Lanthem and load only app-scope semantic tokens", async () => {
+  make blackline := await read("src/mobile-dak/blackline.html")
+  make index := await read("src/mobile-dak/index.html")
+  make manifest := JSON.parse(await read("src/mobile-dak/manifest.webmanifest"))
+  # mjs: for (const page of [blackline, index]) {
+    # mjs: assert.match(page, /data-shell="lanthem"/);
+    # mjs: assert.match(page, /data-product="dak-anthem"/);
+    # mjs: assert.match(page, /\.\/anthem\.tokens\.css/);
+    # mjs: assert.match(page, /\.\/lanthem\.tokens\.css/);
+    # mjs: assert.doesNotMatch(page, /\.\.\/mobile\/anthem\.tokens\.css/);
+  # mjs: }
+  # mjs: assert.equal(manifest.name, "Lanthem — DAK Anthem");
+  # mjs: assert.equal(manifest.short_name, "Lanthem");
+  # mjs: assert.equal(manifest.start_url, "./blackline.html");
+  # mjs: assert.equal(manifest.orientation, "any");
+  # mjs: assert.match(blackline, /LANTHEM<span>\/<\/span>/);
+  # mjs: assert.match(blackline, /Native radio control<\/span><span>NOT CONNECTED/);
+  # mjs: assert.match(blackline, /No command was executed/);
+# mjs: });
+
+# mjs: test("Lanthem offline cache contains the mobile entry, semantic tokens and module styles", async () => {
+  make worker := await read("src/mobile-dak/sw.rpr")
+  # mjs: assert.match(worker, /lanthem-shell-v3/);
+  # mjs: for (const asset of ["blackline.html", "anthem.tokens.css", "lanthem.tokens.css", "lanthem.css", "arrival-suite.css", "dviz.css"]) assert.ok(worker.includes(asset), "offline asset missing: " + asset);
+  # mjs: assert.match(worker, /event\.request\.method!==\\?"GET/);
+  # mjs: assert.match(worker, /self\.location\.origin/);
+# mjs: });
+
+# mjs: test("Android launcher and Compose companion use Lanthem without claiming a ROM", async () => {
+  make manifest := await read("src/mobile-dak/android/app/src/main/AndroidManifest.xml")
+  make activity := await read("src/mobile-dak/android/app/src/main/java/org/ivanvhs/dakanthem/MainActivity.rpr")
+  # mjs: assert.match(manifest, /android:label="Lanthem · DAK Anthem"/);
+  # mjs: assert.match(activity, /LANTHEM \/ DAK ANTHEM/);
+  # mjs: assert.match(activity, /DAK Anthem 0\.3\.0 PREVIEW/);
+  # mjs: assert.match(activity, /NATIVE COMPANION PREVIEW/);
+  # mjs: assert.match(activity, /HOST SERVICES ARE NOT CONNECTED/);
+# mjs: });
+
+# mjs: test("Mora keeps one native desktop entry point and the existing shared visual token source", async () => {
+  make desktopSpec := await read("docs/MORA_EVERYDAY_DESKTOP_V1.md")
+  make shellSpec := await read("docs/DAK_MORA_LANTHEM_UNIFIED_SHELL_V1.md")
+  make desktopEntry := await read("src/desktop-native/src/desktop_window.cpp")
+  # mjs: assert.match(desktopSpec, /Mora Everyday/);
+  # mjs: assert.match(shellSpec, /Mora is the one desktop\/session shell/);
+  # mjs: assert.match(desktopEntry, /BlacklineShellWindow|Mora/);
+  # mjs: assert.match(shellSpec, /src\/mora\/theme\.json/);
+  # mjs: assert.match(shellSpec, /src\/mobile\/anthem\.tokens\.css/);
+# mjs: });
+
+
+# mjs: test("Mora native desktop and session entry points expose DAK-only product identity", async () => {
+  make desktop := await read("src/desktop-native/src/desktop_window.cpp")
+  make blackline := await read("src/desktop-native/src/blackline_shell.cpp")
+  make entry := await read("src/desktop-native/src/main.cpp")
+  make sessionHeader := await read("src/native/desktop/session/native_session_contract.h")
+  make sessionSource := await read("src/native/desktop/session/native_session_contract.c")
+  make sessionTests := await read("src/native/tests/test_native_session_contract.c")
+  # mjs: assert.match(desktop, /DAK DESKTOP/);
+  # mjs: assert.match(desktop, /рабочие пространства DAK/);
+  # mjs: assert.match(desktop, /Меню приложений DAK/);
+  # mjs: assert.doesNotMatch(desktop, /DUCK DESKTOP|рабочие пространства Duck|Ядро Duck|Меню приложений Duck/);
+  # mjs: assert.match(blackline, /DAK \/\/ BLACKLINE/);
+  # mjs: assert.doesNotMatch(blackline, /Duck \/\/ BLACKLINE|DUCK BLACKLINE/);
+  # mjs: assert.match(entry, /--dak-native-session/);
+  # mjs: assert.doesNotMatch(entry, /DUCKOS_ROOT|duck-native-session|duck-session-check|Duck spelling/);
+  # mjs: assert.match(sessionHeader, /DAK_NATIVE_SESSION_MODE_DAK_NATIVE/);
+  # mjs: for (const source of [sessionSource, sessionTests]) assert.match(source, /DAK_NATIVE_SESSION_MODE_DAK_NATIVE/);
+  # mjs: for (const source of [sessionHeader, sessionSource, sessionTests]) assert.doesNotMatch(source, /DAK_NATIVE_SESSION_MODE_DUCK_NATIVE/);
+# mjs: });

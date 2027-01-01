@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Duck ANTHEM",
-  "short_name": "Duck",
-  "description": "Duck ANTHEM touch-first mobile shell",
+  "name": "Lanthem — DAK Anthem",
+  "short_name": "Lanthem",
+  "description": "Lanthem is the touch-first mobile shell for the DAK Anthem operating system.",
   "start_url": "./blackline.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "orientation": "any",
+  "background_color": "#080808",
+  "theme_color": "#080808",
   "icons": [
     {
       "src": "./assets/dak-mark.svg",

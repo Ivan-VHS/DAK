@@ -1,3 +1,23 @@
+# Mora + Lanthem unified shell — 2027-01-01
+
+- [x] Consolidate the 15 desktop directions into one Mora profile contract, with named layout/task profiles rather than parallel desktop shells.
+- [x] Define Mora as the DAK desktop/session shell and Lanthem as the DAK Anthem phone/tablet/foldable shell.
+- [x] Add the canonical `design-system/mora-lanthem.v1.json` contract and JSON Schema, including shared semantic/accessibility/truth states and explicit platform boundaries.
+- [x] Document Mora Everyday desktop layout, workspaces, windows, command deck, Orbit rail, dock, responsive rules and acceptance criteria.
+- [x] Document Lanthem phone/tablet/foldable layouts, Today surface, launcher, quick controls, notification shade, multitasking, accessibility and mobile platform gates.
+- [x] Set the PWA title/manifest and Android launcher label to Lanthem while retaining DAK Anthem as the mobile OS product identity.
+- [x] Add the Lanthem theme adapter and an app-scope token copy so installed PWA assets can be cached offline without importing a sibling path.
+- [x] Add a Reaper-backed shell contract test covering product identity, 15 Mora profiles, mobile layouts, token parity and preview boundaries.
+- [x] Align visible Mora/BLACKLINE labels and public native-session switches with DAK; rename the native-session enum source identifier without changing its numeric value.
+- [ ] Run the repository Reaper/Node shell test workflow on this branch.
+- [ ] Run Qt 6 / C++20 native Mora configure, build, offscreen smoke and CTest.
+- [ ] Run Android Gradle unit/build checks and phone/tablet emulator plus physical-device smoke.
+- [ ] Qualify kernel-owned Mora compositor/session and the DAK Anthem device image separately; neither is certified by a host shell or PWA/companion build.
+
+**Maturity:** architecture, versioned design contract, PWA/Android companion identity and source-level conformance tests are present on the feature branch. The native Qt shell, PWA, Android companion, kernel session and mobile OS image retain separate verification lanes. No result is promoted to `verified` or `release-verified` until the corresponding build/test/device evidence is attached.
+
+---
+
 ## DAK Anthem mobile OS — product baseline · 2027-01-01
 
 **Identity:** DAK Anthem is a complete, standalone mobile operating system for smartphones, tablets, foldables and other mobile device classes. It is not an audio player or media product.

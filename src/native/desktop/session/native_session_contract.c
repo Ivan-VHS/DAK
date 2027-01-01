@@ -76,7 +76,7 @@ dak_native_session_status dak_native_session_validate(
         return DAK_NATIVE_SESSION_UNSUPPORTED_ABI;
     }
     if (config->mode != (uint32_t)DAK_NATIVE_SESSION_MODE_HOST_PREVIEW &&
-        config->mode != (uint32_t)DAK_NATIVE_SESSION_MODE_DUCK_NATIVE) {
+        config->mode != (uint32_t)DAK_NATIVE_SESSION_MODE_DAK_NATIVE) {
         return DAK_NATIVE_SESSION_BAD_MODE;
     }
     if (!is_absolute_runtime_dir(config->runtime_dir)) {
@@ -86,7 +86,7 @@ dak_native_session_status dak_native_session_validate(
         return DAK_NATIVE_SESSION_BAD_WAYLAND_DISPLAY;
     }
 
-    if (config->mode == (uint32_t)DAK_NATIVE_SESSION_MODE_DUCK_NATIVE) {
+    if (config->mode == (uint32_t)DAK_NATIVE_SESSION_MODE_DAK_NATIVE) {
         if ((config->flags & DAK_NATIVE_SESSION_FLAG_HOST_DISPLAY_VISIBLE) != 0U) {
             return DAK_NATIVE_SESSION_HOST_DISPLAY_VISIBLE;
         }
