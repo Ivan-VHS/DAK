@@ -147,6 +147,12 @@
           "path": "native/compat",
           "detail": "Совместимость приложений и игр через отдельные runtime adapters. Следующий шаг: Сделать capability detection, prefix/profile management и explicit runtime selection; не выдавать за завершённую совместимость.",
           "status": "partial"
+        },
+        {
+          "name": "HopeYouRise Game Workbench",
+          "path": "projects/reaper/applications/hope_you_rise/manifest.v1.json",
+          "detail": "HYR standalone engine with Reaper combat/presentation policy and a Duck user-space host-adapter boundary; native launch providers remain pending.",
+          "status": "partial"
         }
       ]
     },
