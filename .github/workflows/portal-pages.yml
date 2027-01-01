@@ -36,8 +36,8 @@ jobs:
             cp -a portal/. _site/portal/
           fi
           test -s _site/index.html
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
   deploy:
