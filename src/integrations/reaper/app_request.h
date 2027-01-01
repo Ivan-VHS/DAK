@@ -4,6 +4,16 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#if defined(_WIN32)
+#  if defined(DAK_REAPER_PROVIDER_BUILD)
+#    define DAK_REAPER_PROVIDER_API __declspec(dllexport)
+#  else
+#    define DAK_REAPER_PROVIDER_API __declspec(dllimport)
+#  endif
+#else
+#  define DAK_REAPER_PROVIDER_API __attribute__((visibility("default")))
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -65,6 +75,19 @@ int dak_reaper_app_request_validate(
     const DakReaperAppRequestV1 *request,
     size_t supplied_size,
     DakReaperAppValidation *validation
+);
+
+
+DAK_REAPER_PROVIDER_API uint32_t dak_reaper_provider_abi_compatible_v1(uint32_t requested_abi);
+DAK_REAPER_PROVIDER_API int32_t dak_reaper_process_admit_v1(uint64_t request_id, uint64_t capability_id);
+DAK_REAPER_PROVIDER_API int32_t dak_reaper_memory_map_validate_v1(
+    uint64_t request_id,
+    uint64_t capability_id,
+    uint64_t virtual_address,
+    uint64_t physical_address,
+    uint64_t length,
+    uint32_t page_size,
+    uint32_t permissions
 );
 
 #ifdef __cplusplus
