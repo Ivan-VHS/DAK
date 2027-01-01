@@ -7,6 +7,7 @@ on:
       - "tests/reaper/security_runtime_hardening.rpr"
       - "src/native/reaper/include/dak/reaper/system.h"
       - "src/native/reaper/src/system_catalog.c"
+      - "src/native/reaper/tests/test_security_operations.c"
       - "src/native/security/README.md"
       - ".github/workflows/native-security-controls.yml"
       - ".github/workflows/reaper-security-runtime.yml"
@@ -63,3 +64,22 @@ jobs:
         run: |
           python -m reaper --engine vm tests/reaper/security_runtime_hardening.rpr | tee reaper-security-vm.txt
           grep -qx "DAK_REAPER_SECURITY_RUNTIME_V1:PASS" reaper-security-vm.txt
+
+
+  native-security-abi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compile Reaper security operation registry with strict warnings
+        run: |
+          cc -std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Isrc/native/reaper/include \
+            src/native/reaper/src/system.c \
+            src/native/reaper/src/system_catalog.c \
+            src/native/reaper/tests/test_security_operations.c \
+            -o "$RUNNER_TEMP/dak-reaper-security-abi-tests"
+      - name: Verify isolated-spawn and inotify capability gates
+        run: "$RUNNER_TEMP/dak-reaper-security-abi-tests"
