@@ -448,6 +448,90 @@ duckos_page_table_status duckos_page_table_clone(
         DUCKOS_PAGE_TABLE_DEFAULT_LEVELS, supports_nx, ops);
 }
 
+duckos_page_table_status duckos_page_table_clone_kernel_shared(
+    duckos_page_table_space *space,
+    uint64_t source_root_physical,
+    uint8_t physical_address_bits,
+    int supports_nx,
+    const duckos_page_table_ops *ops
+) {
+    uint64_t *source_root;
+    uint64_t *target_root;
+    duckos_page_table_status status;
+
+    if (space == NULL || !valid_ops(ops) ||
+        physical_address_bits < 32u || physical_address_bits > 52u ||
+        source_root_physical == 0u ||
+        (source_root_physical & (DUCKOS_PAGE_TABLE_PAGE_SIZE - 1u)) != 0u) {
+        return DUCKOS_PAGE_TABLE_INVALID_ARGUMENT;
+    }
+
+    space->root_physical = 0u;
+    space->physical_address_bits = physical_address_bits;
+    space->physical_address_mask = address_mask(physical_address_bits);
+    space->supports_nx = supports_nx != 0 ? 1u : 0u;
+    space->active = 0u;
+    space->reserved = 0u;
+    for (uint32_t index = 0u; index < DUCKOS_PAGE_TABLE_ENTRIES / 64u; ++index)
+        space->borrowed_root_entries[index] = 0u;
+    space->ops = *ops;
+
+    if ((source_root_physical & ~space->physical_address_mask) != 0u)
+        return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
+    source_root = map_table(space, source_root_physical);
+    if (source_root == NULL) return DUCKOS_PAGE_TABLE_CORRUPT;
+
+    status = allocate_table(space, &space->root_physical);
+    if (status != DUCKOS_PAGE_TABLE_OK) return status;
+    target_root = map_table(space, space->root_physical);
+    if (target_root == NULL) {
+        if (space->ops.release_page != NULL)
+            space->ops.release_page(space->ops.context, space->root_physical);
+        space->root_physical = 0u;
+        return DUCKOS_PAGE_TABLE_CORRUPT;
+    }
+
+    for (uint32_t index = 0u; index < DUCKOS_PAGE_TABLE_ENTRIES; ++index) {
+        const uint64_t entry = source_root[index];
+        if ((entry & DUCKOS_PAGE_PRESENT) == 0u) continue;
+        if ((entry & DUCKOS_PAGE_LARGE) != 0u) {
+            duckos_page_table_destroy(space);
+            return DUCKOS_PAGE_TABLE_CORRUPT;
+        }
+        if ((entry & DUCKOS_PAGE_USER) != 0u) {
+            /*
+             * The kernel template must not contain inherited user mappings.
+             * Copying page-table metadata would still alias the same data
+             * frames, so fail closed rather than share those user pages.
+             */
+            duckos_page_table_destroy(space);
+            return DUCKOS_PAGE_TABLE_UNSUPPORTED;
+        }
+
+        /* Kernel-owned supervisor subtrees are borrowed; child roots cannot mutate them. */
+        target_root[index] = entry;
+        space->borrowed_root_entries[index >> 6u] |=
+            UINT64_C(1) << (index & 63u);
+    }
+
+    return DUCKOS_PAGE_TABLE_OK;
+}
+
+int duckos_page_table_root_slot_available(
+    const duckos_page_table_space *space,
+    uint64_t virtual_address
+) {
+    uint64_t *root;
+    uint32_t index;
+
+    if (space == NULL || space->root_physical == 0u ||
+        !duckos_page_table_is_canonical(virtual_address)) return 0;
+    root = map_table(space, space->root_physical);
+    if (root == NULL) return 0;
+    index = (uint32_t)((virtual_address >> 39u) & UINT64_C(0x1ff));
+    return (root[index] & DUCKOS_PAGE_PRESENT) == 0u;
+}
+
 void duckos_page_table_destroy(duckos_page_table_space *space) {
     uint64_t *root;
 
@@ -774,28 +858,32 @@ duckos_page_table_status duckos_page_table_map_2m(
     uint64_t current_physical = space->root_physical;
     for (uint8_t level = 4u; level > 2u; --level) {
         uint64_t *table = map_table(space, current_physical);
-        if (table == NULL) return DUCKOS_PAGE_TABLE_CORRUPT;
+        if (table == NULL) {
+            status = DUCKOS_PAGE_TABLE_CORRUPT;
+            goto rollback;
+        }
 
         const uint32_t index = (uint32_t)level_index(virtual_address, level);
-        uint64_t entry = table[index];
+        const uint64_t entry = table[index];
         if ((entry & DUCKOS_PAGE_PRESENT) == 0u) {
             uint64_t child_physical = 0u;
             duckos_page_table_status status =
                 allocate_table(space, &child_physical);
             if (status != DUCKOS_PAGE_TABLE_OK) return status;
             table[index] = child_physical | parent_flags(flags);
+            created_parents[created_count] = table;
+            created_indices[created_count] = index;
+            created_physical[created_count] = child_physical;
+            ++created_count;
             current_physical = child_physical;
             continue;
         }
 
+        /* A large entry would have been reported as mapped by translate(). */
         if ((entry & DUCKOS_PAGE_LARGE) != 0u) {
-            if (level == 4u) return DUCKOS_PAGE_TABLE_CORRUPT;
-            duckos_page_table_status status =
-                split_large_entry(space, table, index, level);
-            if (status != DUCKOS_PAGE_TABLE_OK) return status;
-            entry = table[index];
+            status = DUCKOS_PAGE_TABLE_CORRUPT;
+            goto rollback;
         }
-
         if ((entry & DUCKOS_PAGE_NX) != 0u &&
             (flags & DUCKOS_PAGE_NX) == 0u) {
             return DUCKOS_PAGE_TABLE_PERMISSION_CONFLICT;
@@ -805,6 +893,9 @@ duckos_page_table_status duckos_page_table_map_2m(
         if ((flags & DUCKOS_PAGE_WRITABLE) != 0u)
             table[index] |= DUCKOS_PAGE_WRITABLE;
 
+        existing_parents[existing_count] = table;
+        existing_indices[existing_count] = index;
+        ++existing_count;
         current_physical = entry & space->physical_address_mask;
     }
 
@@ -821,6 +912,15 @@ duckos_page_table_status duckos_page_table_map_2m(
     if (space->active != 0u && space->ops.invalidate_page != NULL)
         space->ops.invalidate_page(space->ops.context, virtual_address);
     return DUCKOS_PAGE_TABLE_OK;
+
+rollback:
+    while (created_count != 0u) {
+        const uint32_t i = --created_count;
+        created_parents[i][created_indices[i]] = 0u;
+        if (space->ops.release_page != NULL)
+            space->ops.release_page(space->ops.context, created_physical[i]);
+    }
+    return status;
 }
 
 duckos_page_table_status duckos_page_table_translate(

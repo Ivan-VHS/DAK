@@ -1491,6 +1491,22 @@ if(BUILD_TESTING)
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow
         )
     endif()
+    add_test(NAME dak-x86-page-table-contracts COMMAND dak_page_table_tests)
+
+    add_executable(dak_x86_address_space_tests tests/test_x86_address_space.c)
+    target_link_libraries(dak_x86_address_space_tests PRIVATE dak_x86_address_space)
+    set_target_properties(dak_x86_address_space_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_x86_address_space_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_x86_address_space_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-x86-128-address-space-isolation COMMAND dak_x86_address_space_tests)
+
     if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(dak_gpu_service_tests PRIVATE
             -fsanitize=address,undefined -fno-omit-frame-pointer)
