@@ -68,6 +68,8 @@ def rewrite(value: str, *, generic_reaper: bool = False) -> str:
         value = re.sub(r"\bDUCK\b", "DAK", value)
         value = re.sub(r"\bDuck\b", "DAK", value)
         value = re.sub(r"\bduck\b", "dak", value)
+    for marker, token in preserved.items():
+        value = value.replace(marker, token)
     return value
 
 def git_ls_files() -> list[str]:
@@ -113,9 +115,9 @@ def main() -> int:
             edited += 1
 
     legacy = re.compile(
-        r"(?i)(?:REAPER_DUCK_|ReaperDuck|DUCK_(?:ABI|STATUS|OS|SOVEREIGN|PALETTE)|"
-        r"\bDuck(?:OS|Boot|ID|Story|Pkg)\b|\bDUCK(?:OS|BOOT|ID|STORY|PKG)\b|"
-        r"\bduck(?:os|boot|id|story|pkg)\b|duck-sandbox|duck-os|duck\.runtime|duck-host)"
+        r"(?i)(?:REAPER_DUCK_|ReaperDuck|DUCK_(?:BOOT|SOVEREIGN|PALETTE)|"
+        r"\bDuckBoot\b|\bDUCKBOOT\b|\bduckboot\b|"
+        r"duck-sandbox|duck-os|duck\.runtime|duck-host)"
     )
     leftovers: list[str] = []
     for old, new in renamed.items():

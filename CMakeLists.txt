@@ -1372,8 +1372,5 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(dak_platform_support PRIVATE
         -fsanitize=address,undefined -fno-omit-frame-pointer
     )
-    target_link_options(dak_platform_support INTERFACE
-        -fsanitize=address,undefined
-    )
 endif()
 

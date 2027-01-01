@@ -303,12 +303,12 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
 static bool persist_phase(const dak_aur_ops *ops, dak_aur_record *record,
                           dak_aur_phase phase) {
     dak_aur_record candidate;
-    if (ops == NULL || record == NULL || ops->persist_record == NULL) {
+    if (ops == NULL || record == NULL) {
         return false;
     }
     candidate = *record;
     candidate.phase = phase;
-    if (!ops->persist_record(&candidate, ops->context)) {
+    if (!persist_record_durable(ops, &candidate)) {
         return false;
     }
     *record = candidate;
@@ -397,7 +397,7 @@ dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
     if (record->boot_attempts < record->attempt_limit) {
         ++record->boot_attempts;
     }
-    if (!ops->persist_record(record, ops->context)) {
+    if (!persist_record_durable(ops, record)) {
         record->boot_attempts = previous_attempts;
         return DAK_AUR_PERSIST_FAILED;
     }

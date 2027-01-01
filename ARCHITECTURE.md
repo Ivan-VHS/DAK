@@ -1,11 +1,11 @@
-# Duck — System Core
+# DAK — System Core
 
-**Duck** is an experimental x86_64 operating system. **Mora** is its single desktop shell and session centre. Kernel, native contracts, user-space services and host interfaces are separate execution layers; a browser or host desktop preview is never proof of a native kernel session.
+**DAK** is an experimental x86_64 operating system. **Mora** is its single desktop shell and session centre. Kernel, native contracts, user-space services and host interfaces are separate execution layers; a browser or host desktop preview is never proof of a native kernel session.
 
 ## One system graph
 
 ```text
-Boot / platform → Duck kernel → DABI64 + native contracts
+Boot / platform → DAK kernel → DABI64 + native contracts
                 → user-space services → Mora shell
                                      ↘ first-party apps / utilities
                                      ↘ external workbenches via manifests
@@ -17,11 +17,11 @@ Boot / platform → Duck kernel → DABI64 + native contracts
 - **Services:** IPC, files, settings, network, packages, notifications and system lifecycle.
 - **Mora:** home, catalogue, search, window/session presentation, settings and system overview.
 - **Applications:** focused system apps, diagnostics and separately owned project workbenches.
-- **DuckBridge:** a bounded compatibility/launch boundary for explicitly supported foreign applications and games.
+- **DAKBridge:** a bounded compatibility/launch boundary for explicitly supported foreign applications and games.
 
 ## Compact component doctrine
 
-DuckBoot validates handoff data and establishes early boot state. DuckKernel owns privileged mechanisms. DABI64 defines the stable 64-bit application/syscall boundary. The Capability Ledger grants and revokes explicit authority. Device Fabric owns device discovery and driver-binding contracts. Service Yard owns user-space service lifecycle and IPC. Mora presents only capabilities that are actually implemented. Workbenches are discovered through versioned manifests; they are not imported as private source.
+DAKBoot validates handoff data and establishes early boot state. DAKKernel owns privileged mechanisms. DABI64 defines the stable 64-bit application/syscall boundary. The Capability Ledger grants and revokes explicit authority. Device Fabric owns device discovery and driver-binding contracts. Service Yard owns user-space service lifecycle and IPC. Mora presents only capabilities that are actually implemented. Workbenches are discovered through versioned manifests; they are not imported as private source.
 
 ## Desktop, applications and design
 
@@ -31,17 +31,17 @@ Mora Pulse is the bounded C11 health and trend contract for the System Monitor: 
 
 ## Authority and repository boundaries
 
-Kernel code enforces privilege; services orchestrate; applications request capabilities. Every privileged request validates caller, capability, parameters and resource bounds. Cross-repository exchange uses versioned schemas and IPC, never private source imports. **Reaper** owns language/compiler semantics; **Pytyliki** supplies optional hardware evidence; **OPlague** owns supported host device/driver lifecycle; **VentuSample** owns audio/DSP. Duck owns the OS, kernel policy and integration boundary.
+Kernel code enforces privilege; services orchestrate; applications request capabilities. Every privileged request validates caller, capability, parameters and resource bounds. Cross-repository exchange uses versioned schemas and IPC, never private source imports. **Reaper** owns language/compiler semantics; **Pytyliki** supplies optional hardware evidence; **OPlague** owns supported host device/driver lifecycle; **VentuSample** owns audio/DSP. DAK owns the OS, kernel policy and integration boundary.
 
 ## Language implementation map
 
-The versioned language ownership, current maturity and promotion gates for all 19 platform layers are recorded in [Duck language stack v1](docs/DUCK_LANGUAGE_STACK_V1.md). The native catalogue is exposed through `include/dak/platform/language_stack.h` and validated by the `duck-language-stack-contracts` CTest target. A language assignment is not proof of a complete compiler backend, driver or hardware-qualified subsystem.
+The versioned language ownership, current maturity and promotion gates for all 19 platform layers are recorded in [DAK language stack v1](docs/DUCK_LANGUAGE_STACK_V1.md). The native catalogue is exposed through `include/dak/platform/language_stack.h` and validated by the `duck-language-stack-contracts` CTest target. A language assignment is not proof of a complete compiler backend, driver or hardware-qualified subsystem.
 
 ## Delivery and invariants
 
 Keep boot, ABI, service and host tests separate. The first end-to-end slice is: reproducible QEMU boot → validated handoff → implemented DABI64 entry → one process and service → Mora surface gated by real capabilities. Track maturity explicitly as `specified`, `implemented`, `tested`, `integrated` or `release-verified`.
 
-- OS identity is **Duck**.
+- OS identity is **DAK**.
 - No privileged action without explicit capability enforcement.
 - Early-boot and interrupt paths are bounded and allocation-safe.
 - Host previews are never described as kernel features.
@@ -51,16 +51,16 @@ Keep boot, ABI, service and host tests separate. The first end-to-end slice is: 
 
 ## Modular-monolith realization contract
 
-Duck OS is one operating-system product composed through one canonical system graph. Kernel, DABI64/native contracts, user-space services, Mora and first-party applications form one coherent product; they are not independent OS implementations.
+DAK is one operating-system product composed through one canonical system graph. Kernel, DABI64/native contracts, user-space services, Mora and first-party applications form one coherent product; they are not independent OS implementations.
 
 - Keep one authoritative kernel mechanism per responsibility, one stable DABI64 contract and one canonical user-space service model.
 - Preserve execution and trust boundaries: freestanding kernel code, host tools, user-space services, drivers and compatibility adapters are separate layers even though they compose into one product. Do not flatten privilege boundaries to achieve a superficial monolith.
 - Mora is the single desktop/session shell. Applications and utilities consume shared system services and manifests rather than reimplementing boot, storage, IPC, settings or window/session ownership.
-- Keep foreign-application compatibility behind DuckBridge and explicit capability/ABI boundaries; it must not become a second native application runtime.
+- Keep foreign-application compatibility behind DAKBridge and explicit capability/ABI boundaries; it must not become a second native application runtime.
 - Use the existing root CMake graph as the product composition point. Compile each native mechanism once and prevent bundled Reaper or adapter code from creating duplicate runtime/test ownership.
 - Migrate in verified slices: boot/memory, syscall and ABI, services, compositor/session, then applications. Require boot, ABI, memory-safety, IPC and end-to-end session tests before retiring a legacy path.
 
-A monolithization change is complete only when one Duck OS image and session use the same canonical kernel, service and desktop contracts, while kernel/user-space isolation remains intact.
+A monolithization change is complete only when one DAK image and session use the same canonical kernel, service and desktop contracts, while kernel/user-space isolation remains intact.
 
 
 ## Runtime Capability Completion
