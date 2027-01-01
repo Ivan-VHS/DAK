@@ -992,3 +992,120 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .settings-dependencies { display:grid; gap:5px; margin-bottom:9px; padding:10px 11px; border:1px solid rgba(216,174,62,.36); border-radius:10px; background:rgba(216,174,62,.07); }
 .settings-dependencies strong { color:var(--mora-brand); font-size:10px; }
 .settings-dependencies p { margin:0; color:var(--mora-secondary); font-size:9px; line-height:1.5; }
+
+/* MORA / global application surface layer.
+   All embedded apps inherit the same controls, catalogue, settings and window chrome. */
+:root {
+  --mora-window-radius:18px;
+  --mora-panel-radius:16px;
+  --mora-control-radius:10px;
+  --mora-control-height:44px;
+  --mora-surface-shadow:0 18px 46px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.045);
+  --mora-control-focus:0 0 0 3px rgba(255,215,0,.16);
+}
+.app-window {
+  border-color:var(--mora-border);
+  border-radius:var(--mora-window-radius);
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 38%),var(--mora-panel);
+  box-shadow:0 28px 92px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.08);
+}
+.window-titlebar {
+  min-height:58px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),transparent);
+  border-bottom-color:rgba(255,255,255,.12);
+}
+.window-app-icon {
+  border:1px solid color-mix(in srgb,var(--mora-brand) 35%,transparent);
+  border-radius:10px;
+}
+.window-title { font-size:14px; letter-spacing:-.02em; }
+.window-close {
+  width:32px;height:32px;border-radius:10px;
+  color:var(--mora-text);background:#202020;border-color:#454545;
+}
+.window-close:hover { color:#080808;background:var(--mora-brand);border-color:var(--mora-brand); }
+.window-body { padding:clamp(16px,2.2vw,24px); line-height:1.58; }
+.window-kicker { color:var(--mora-brand); letter-spacing:.18em; }
+.window-heading { font-size:clamp(22px,2.1vw,28px); font-weight:700; letter-spacing:-.055em; line-height:1.08; text-wrap:balance; }
+.window-copy { color:var(--mora-secondary); line-height:1.7; }
+.app-window :is(button,.action-button,.subtle-button,.settings-actions button,.settings-utility button,.commons-launch,.shell-mode-button) {
+  min-height:var(--mora-control-height);
+  padding:9px 13px;
+  border:1px solid var(--mora-border);
+  border-radius:var(--mora-control-radius);
+  color:var(--mora-text);
+  background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.018)),var(--mora-surface);
+  font:inherit;
+  font-weight:650;
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.app-window :is(button,.action-button,.subtle-button,.settings-actions button,.settings-utility button,.commons-launch,.shell-mode-button):hover {
+  border-color:color-mix(in srgb,var(--mora-brand) 55%,var(--mora-border));
+  background:color-mix(in srgb,var(--mora-brand) 9%,var(--mora-surface));
+}
+.app-window :is(button,.action-button,.subtle-button,.settings-actions button,.settings-utility button,.commons-launch,.shell-mode-button):active { transform:translateY(1px); }
+.app-window :is(.primary,.primary-action,[data-primary="true"],.action-button.primary) {
+  color:#080808;background:var(--mora-brand);border-color:var(--mora-brand);font-weight:800;
+  box-shadow:0 8px 22px rgba(255,215,0,.13),inset 0 1px rgba(255,255,255,.34);
+}
+.app-window :is(.primary,.primary-action,[data-primary="true"],.action-button.primary):hover { color:#080808;background:#FFE45C;border-color:#FFE45C; }
+.app-window :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  width:100%;min-width:0;min-height:var(--mora-control-height);padding:9px 11px;
+  color:var(--mora-text);background:#0D0D0D;border:1px solid #424242;border-radius:var(--mora-control-radius);
+  font:inherit;outline:none;
+}
+.app-window textarea { min-height:104px;resize:vertical; }
+.app-window :is(input,select,textarea):focus-visible { border-color:var(--mora-brand);box-shadow:var(--mora-control-focus);outline:none; }
+.app-window input::placeholder,.app-window textarea::placeholder { color:var(--mora-muted);opacity:1; }
+.app-window input[type="checkbox"],.app-window input[type="radio"],.app-window input[type="range"] { accent-color:var(--mora-brand); }
+.app-window :is(.control-row,.settings-item,.settings-history,.extension-entry,.seamvault-node,.commons-card,.commons-detail,.jora-settings,.jora-graph-settings,.embedded-page-panel,.system-notice) {
+  border-color:var(--mora-border);border-radius:var(--mora-panel-radius);
+}
+.app-window :is(.settings-item,.settings-history,.extension-entry,.seamvault-node,.commons-card,.commons-detail,.jora-settings,.jora-graph-settings,.embedded-page-panel) {
+  background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 48%),var(--mora-surface);
+  box-shadow:var(--mora-surface-shadow);
+}
+.app-window :is(.settings-item h3,.settings-content-head h3,.commons-card h3,.seamvault-node h3) { color:var(--mora-text);font-weight:700; }
+.app-window :is(.settings-item-head p,.settings-intro,.settings-profile label,.settings-profile span,.settings-meta,.window-copy) { color:var(--mora-secondary); }
+.app-window .settings-nav-item {
+  min-height:42px;border:1px solid transparent;border-radius:10px;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.app-window .settings-nav-item.active {
+  color:var(--mora-brand);background:rgba(255,215,0,.09);
+  border-color:rgba(255,215,0,.2);box-shadow:inset 3px 0 var(--mora-brand);
+}
+.app-window .settings-item { padding:14px;gap:10px; }
+.app-window .settings-status { min-height:28px;padding:6px 9px;border-radius:8px; }
+.app-window .settings-status[data-status="shell"] { color:var(--mora-brand);border-color:rgba(255,215,0,.42);background:rgba(255,215,0,.06); }
+.app-window .settings-footer { border-top-color:var(--mora-border); }
+.app-window .settings-actions button,.app-window .settings-utility button,.app-window .settings-history-row button { min-height:38px; }
+.app-window .settings-boundary { border-radius:10px;background:rgba(255,255,255,.025); }
+.app-window :is(.commons-card,.extension-entry,.seamvault-node) { padding:14px; }
+.app-window :is(.commons-card,.extension-entry,.seamvault-node):hover { border-color:color-mix(in srgb,var(--mora-brand) 48%,var(--mora-border)); }
+.app-window :is(.commons-count,.settings-count,.settings-status,.pill,.status-pill) { border-radius:8px; }
+.app-window :is(table,.data-table,.catalogue-table) { width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--mora-border);border-radius:12px;overflow:hidden;background:#101010; }
+.app-window :is(thead th,th) { color:var(--mora-brand);background:#1B1B1B;border-bottom:1px solid #454545;font-weight:750; }
+.app-window :is(th,td) { padding:10px 12px; }
+.app-window tbody tr:nth-child(even) { background:rgba(255,255,255,.025); }
+.app-window tbody tr:hover { background:rgba(255,215,0,.055); }
+.app-window :is(ul,ol) { padding-inline-start:22px; }
+.app-window li::marker { color:var(--mora-brand); }
+.app-window :is(.system-notice,.settings-dependencies) { background:rgba(255,255,255,.025);padding:11px 13px; }
+.app-window .system-notice[data-state="error"],.app-window [data-state="error"] { color:var(--mora-danger); }
+.app-window .system-notice[data-state="success"],.app-window [data-state="success"] { color:var(--mora-success); }
+.app-window :is(.empty-state,.settings-empty,.extension-empty,.no-results) {
+  padding:22px;border:1px dashed #484848;border-radius:12px;color:var(--mora-muted);text-align:center;
+}
+.app-window :is(a,button,input,select,textarea,[tabindex]):focus-visible { outline:2px solid var(--mora-brand);outline-offset:3px; }
+.app-window :is(.settings-search,.search-field,.commons-search) { border-radius:11px; }
+@media(max-width:720px) {
+  .window-body { padding:16px; }
+  .app-window .settings-layout { grid-template-columns:minmax(0,1fr); }
+  .app-window .settings-navigation { display:flex;overflow-x:auto;max-height:none; }
+  .app-window .settings-nav-item { flex:0 0 148px; }
+  .app-window :is(table,.data-table,.catalogue-table) { display:block;max-width:100%;overflow-x:auto; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .app-window *, .app-window *::before, .app-window *::after { transition-duration:.01ms!important;animation-duration:.01ms!important; }
+}
