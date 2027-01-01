@@ -45,7 +45,7 @@ jobs:
       - name: Validate game-session schema
         run: |
           jq -e '.properties.schema.const == "dak.game-session-lease.v1" and .properties.abiMajor.const == 1 and .properties.tickRateHz.const == 60' src/projects/potreby/schemas/dak-session.v1.schema.json
-          jq -e '.policy.game_session_broker.schema == "dak.game-session-lease.v1" and (.layers | any(.[0] == 23 and .[1] == "game-session-broker"))' config/catalogs/dak-sovereign-system-layer.v1.json
+          jq -e '.policy.game_session_broker.schema == "dak.game-session-lease.v1" and (any(.layers[]; .[0] == 23 and .[1] == "game-session-broker"))' config/catalogs/dak-sovereign-system-layer.v1.json
       - name: Verify policy wiring and fail-closed supervisor gate
         run: |
           grep -q 'game_session.session_lease_valid' src/kernel/sovereign_system_layer.rpr
