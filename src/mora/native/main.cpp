@@ -57,6 +57,7 @@
 #include <QAction>
 #include <QSystemTrayIcon>
 #include "reaper_policy.h"
+#include <dak/i18n/locale.h>
 #include "app_surfaces.h"
 #include "cursor_pack.h"
 
@@ -83,18 +84,18 @@ struct NativeLocaleLookupContext {
 
 const char* nativeLocaleLookup(void* opaque, const char* locale, const char* messageId)
 {
-    const QString appDirectory = QCoreApplication::applicationDirPath();
-    const QStringList candidates{
-        QDir(appDirectory).filePath(QStringLiteral("../share/duck/mora/") + fileName),
-        QDir(appDirectory).filePath(QStringLiteral("mora/") + fileName),
-        QDir(QDir::currentPath()).filePath(QStringLiteral("mora/") + fileName),
-        configuredPath
-    };
-    for (const QString& candidate : candidates) {
-        const QFileInfo info(candidate);
-        if (info.isFile()) return info.canonicalFilePath();
+    if (opaque == nullptr || locale == nullptr || messageId == nullptr || messageId[0] == '\0') {
+        return nullptr;
     }
-    return configuredPath;
+
+    auto* context = static_cast<NativeLocaleLookupContext*>(opaque);
+    const QJsonObject bundle = context->locales.value(QString::fromUtf8(locale)).toObject();
+    const QJsonObject messages = bundle.value(QStringLiteral("messages")).toObject();
+    const QJsonValue value = messages.value(QString::fromUtf8(messageId));
+    if (!value.isString()) return nullptr;
+
+    context->value = value.toString().toUtf8();
+    return context->value.isEmpty() ? nullptr : context->value.constData();
 }
 
 QColor kPage("#080A0C");
