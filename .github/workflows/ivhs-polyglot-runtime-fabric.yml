@@ -87,9 +87,11 @@ jobs:
           path: _deps/Reaper
           persist-credentials: false
 
-      - name: Use Reaper toolchain (Python retired)
-        run: echo 'Python retired; toolchain bound to Ivan-VHS/Reaper (.rpr)'
+      - name: Set up native Reaper compiler
+        uses: Ivan-VHS/Reaper/.github/actions/setup-reaper@fix/native-reaper-ci-bootstrap-20270101
+      - name: Set up Python
         if: matrix.language == 'src/python' || matrix.language == 'src/reaper'
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
