@@ -25,7 +25,8 @@ public:
         dak_global_state_store *continuumStore,
         QWidget *parent = nullptr);
 
-    bool shellContractSatisfied() const;
+protected:
+    void resizeEvent(QResizeEvent *event) override;
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
