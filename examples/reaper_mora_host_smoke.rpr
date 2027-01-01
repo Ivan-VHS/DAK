@@ -1,0 +1,30 @@
+# DAK Reaper host action conformance.
+import "../reaper-migration/mora_host_contract.v1.rpr" as mora
+
+make settings := mora["normalized_settings"]("dark", true, false, 1.1, "code")
+assert(settings[0] and settings[1][0] == "dak.mora.settings.v2", "Mora preferences validate")
+assert(not mora["normalized_settings"]("neon", false, false, 1, "general")[0], "unrecognized theme rejected")
+assert(not mora["normalized_settings"]("dark", false, false, 9, "general")[0], "unbounded zoom rejected")
+
+make panel := mora["action_request"](
+    "system-app.open", "kavun", "dak.mora.panel.open", true, false, 4
+)
+assert(panel[0], "known local panel action admitted")
+assert(not mora["action_request"]("system-app.open", "kavun", "dak.mora.service.read", true, false, 4)[0], "panel cannot use service capability")
+
+make inspection := mora["action_request"](
+    "service.inspect", "hardware-monitor", "dak.mora.service.read", true, false, 4
+)
+assert(inspection[0], "read-only service inspection admitted")
+assert(not mora["action_request"]("service.inspect", "hardware-monitor", "dak.mora.settings.write", true, true, 4)[0], "service inspection cannot use write privilege")
+
+assert(not mora["action_request"]("settings.snapshot.restore", "backup-1", "dak.mora.settings.write", true, false, 4)[0], "settings restore requires explicit approval")
+make restore := mora["action_request"](
+    "settings.snapshot.restore", "backup-1", "dak.mora.settings.write", true, true, 4
+)
+assert(restore[0], "approved local settings restore plan admitted")
+assert(mora["dispatch_decision"](restore[1], true, 5, true) == "deny-stale-revision", "stale settings action rejected")
+assert(mora["dispatch_decision"](restore[1], true, 4, true) == "dispatch-to-dak-host-revalidation", "DAK host retains final authority")
+assert(not mora["action_request"]("kernel.shell", "root", "dak.mora.settings.write", true, true, 4)[0], "Reaper UI cannot grant kernel shell authority")
+
+emit "DAK Reaper Mora host checks passed"
