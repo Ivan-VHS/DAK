@@ -23,3 +23,10 @@ The main image builder assembles the normalized tree automatically:
 ```sh
 boot/build-iso.sh --work-dir build/duck-boot --output build/Duck-Stage1-x86_64.iso
 ```
+
+
+## Validated file access from the kernel archive
+
+The freestanding C11 validator exposes `initramfs_read_file()` for copying one named regular file into a caller-owned buffer. The function validates the complete archive first, applies the same safe relative-path rules, rejects duplicate names and non-regular entries, checks the destination capacity before copying, and reports the exact byte count. It never follows symlinks or writes to a filesystem.
+
+This is an archive access primitive for the future ELF/PID 1 loader, not an archive extraction or VFS mount. The active Stage 1 path still records archive validation and does not execute `/init`.

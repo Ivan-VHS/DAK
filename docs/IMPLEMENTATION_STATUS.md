@@ -334,3 +334,15 @@ The ledger is a kernel-core authority mechanism, not a cryptographic token syste
 - [ ] Verify with QEMU NVMe emulation, fault injection and physical NVMe hardware before promoting beyond host-tested maturity.
 
 **Maturity:** host-tested controller-register contract only. The new code does not perform SSD discovery or block I/O and does not qualify any physical NVMe device.
+
+
+## Duck Deployment Center and initramfs read primitive — 2026-12-30
+
+- [x] Add a native Qt 6 Duck Deployment Center module inside the existing DAK System composition root, with glass surfaces, one-shot firmware selection and read-only package metadata.
+- [x] Reuse the existing Live installer; do not add a second partition/write implementation.
+- [x] Add the freestanding C11 initramfs_read_file API for copying one unambiguous regular file from a fully validated newc archive into a caller-owned buffer.
+- [x] Reject traversal, duplicate archive names, directory/symlink entries and insufficient buffers without partial writes.
+- [x] Add focused CTest targets for the deployment model and initramfs file reader.
+- [ ] Run and pass strict CMake/CTest, native Mora desktop smoke tests, BIOS/UEFI QEMU checks and disposable Linux UEFI BootNext qualification.
+
+**Maturity:** host-native deployment panel and bounded initramfs archive read primitive. The Stage 1 boot path still does not unpack/mount the archive, execute /init as PID 1 or start a kernel-owned Mora session. The package catalog remains inspection-only; signed packages and durable target-root installation transactions remain future work.

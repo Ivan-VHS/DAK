@@ -180,3 +180,25 @@ else()
     target_compile_options(duckos_firmware_runtime_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 add_test(NAME duckos-acpi-firmware-discovery COMMAND duckos_firmware_runtime_tests)
+
+
+# Focused host contract tests for the bounded, freestanding initramfs reader.
+if(BUILD_TESTING)
+    add_executable(duckos_initramfs_reader_tests
+        tests/test_initramfs_validator.c
+        kernel/src/initramfs.c
+    )
+    target_include_directories(duckos_initramfs_reader_tests PRIVATE kernel/src)
+    set_target_properties(duckos_initramfs_reader_tests PROPERTIES
+        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(duckos_initramfs_reader_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(duckos_initramfs_reader_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME duckos-initramfs-reader-contracts
+        COMMAND duckos_initramfs_reader_tests)
+endif()

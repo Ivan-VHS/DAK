@@ -70,6 +70,8 @@ else()
 endif()
 
 add_library(dak-desktop-core STATIC
+    src/deployment_center_model.cpp
+    src/deployment_center_model.hpp
     src/command_palette_model.cpp
     src/command_palette_model.hpp
     src/application_services.cpp

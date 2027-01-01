@@ -97,6 +97,106 @@ static bool validate_symlink(const uint8_t *target, uint32_t target_size,
     return actual == expected && (!actual || entries == 1);
 }
 
+
+static bool test_initramfs_file_read(void)
+{
+    static const uint8_t init_name[] = "init";
+    static const uint8_t regular_payload[] = {'o', 'k'};
+    static const uint8_t directory_name[] = "etc";
+    static const uint8_t link_name[] = "bin/sh";
+    static const uint8_t link_target[] = "busybox";
+    static const uint8_t empty_name[] = "empty";
+    static const uint8_t duplicate_payload[] = {'x'};
+    uint8_t output[8] = {0u};
+    uint64_t bytes_read = UINT64_MAX;
+
+    used = 0u;
+    if (!append_entry(init_name, sizeof(init_name), 0100755u,
+                      regular_payload, sizeof(regular_payload)) ||
+        !finish_archive()) {
+        return false;
+    }
+    if (!initramfs_read_file(archive, used, "init", output,
+                             sizeof(output), &bytes_read) ||
+        bytes_read != sizeof(regular_payload) ||
+        output[0] != (uint8_t)'o' || output[1] != (uint8_t)'k') {
+        return false;
+    }
+
+    memset(output, 0xA5, sizeof(output));
+    bytes_read = UINT64_MAX;
+    if (initramfs_read_file(archive, used, "init", output, 1u, &bytes_read) ||
+        bytes_read != 0u || output[0] != 0xA5u) {
+        return false;
+    }
+    if (initramfs_read_file(archive, used, "init", NULL,
+                            sizeof(output), &bytes_read) || bytes_read != 0u) {
+        return false;
+    }
+    if (initramfs_read_file(archive, used, "missing", output,
+                            sizeof(output), &bytes_read) || bytes_read != 0u) {
+        return false;
+    }
+    if (initramfs_read_file(archive, used, "../init", output,
+                            sizeof(output), &bytes_read) ||
+        initramfs_read_file(archive, used, "/init", output,
+                            sizeof(output), &bytes_read)) {
+        return false;
+    }
+
+    used = 0u;
+    if (!append_entry(directory_name, sizeof(directory_name), 0040755u,
+                      NULL, 0u) || !finish_archive()) {
+        return false;
+    }
+    if (initramfs_read_file(archive, used, "etc", output,
+                            sizeof(output), &bytes_read)) {
+        return false;
+    }
+
+    used = 0u;
+    if (!append_entry(link_name, sizeof(link_name), 0120777u,
+                      link_target, sizeof(link_target) - 1u) ||
+        !finish_archive()) {
+        return false;
+    }
+    if (initramfs_read_file(archive, used, "bin/sh", output,
+                            sizeof(output), &bytes_read)) {
+        return false;
+    }
+
+    used = 0u;
+    if (!append_entry(init_name, sizeof(init_name), 0100755u,
+                      duplicate_payload, sizeof(duplicate_payload)) ||
+        !append_entry(init_name, sizeof(init_name), 0100755u,
+                      duplicate_payload, sizeof(duplicate_payload)) ||
+        !finish_archive()) {
+        return false;
+    }
+    if (initramfs_read_file(archive, used, "init", output,
+                            sizeof(output), &bytes_read)) {
+        return false;
+    }
+
+    used = 0u;
+    if (!append_entry(empty_name, sizeof(empty_name), 0100644u, NULL, 0u) ||
+        !finish_archive()) {
+        return false;
+    }
+    bytes_read = UINT64_MAX;
+    if (!initramfs_read_file(archive, used, "empty", NULL, 0u, &bytes_read) ||
+        bytes_read != 0u) {
+        return false;
+    }
+
+    bytes_read = UINT64_MAX;
+    if (initramfs_read_file(NULL, 0u, "init", output,
+                            sizeof(output), &bytes_read) || bytes_read != 0u) {
+        return false;
+    }
+    return true;
+}
+
 int main(void)
 {
     static const uint8_t regular_name[] = "init";
@@ -171,6 +271,11 @@ int main(void)
         metadata.mode != 0100755u || metadata.data_offset >= used ||
         initramfs_entry_at(archive, used, 1u, &metadata)) {
         fputs("CPIO metadata enumeration failed\\n", stderr);
+        return 1;
+    }
+
+    if (!test_initramfs_file_read()) {
+        fputs("bounded initramfs file read failed\n", stderr);
         return 1;
     }
 
