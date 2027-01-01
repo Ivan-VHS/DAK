@@ -21,7 +21,7 @@ The catalogue count is a count of registered source descriptors, not a sum of al
 |---|---:|---|
 | Mora innovations | 10 | Native Mora Innovation Hub; concept-level implementation boundaries remain explicit. |
 | Mora desktop M1–M10 | 10 | Delivery roadmap, not ten shipped products. |
-| Core55 | 55 | DAK kernel ownership map; runtime readiness is evaluated by the native lifecycle registry. |
+| Kernel subsystem map | 55 | Canonical kernel ownership and dependency map; runtime readiness is evaluated by the native lifecycle registry. |
 | System Surface | 130 | OS surface inventory; state primitives and providers have separate maturity. |
 | Gaming Policy | 66 | DAK Reaper policy; it validates/plans, it does not silently apply privileged tuning. |
 | Gaming Experience | 133 | Product and acceptance catalogue; not 133 completed runtime features. |
