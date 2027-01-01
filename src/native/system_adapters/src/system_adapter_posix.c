@@ -289,13 +289,15 @@ static DakSystemStatus program_atomic_write(DakNativeSystemAdapterV1 *a,
         struct stat target_before, target_opened;
         int target_fd;
         if (fstatat(a->root_descriptor, request->path, &target_before,
-                    AT_SYMLINK_NOFOLLOW) != 0 || !S_ISREG(target_before.st_mode)) {
+                    AT_SYMLINK_NOFOLLOW) != 0 || !S_ISREG(target_before.st_mode) ||
+            target_before.st_uid != geteuid()) {
             return DAK_SYSTEM_ACCESS_DENIED;
         }
         target_fd = openat(a->root_descriptor, request->path,
                            O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
         if (target_fd < 0) return DAK_SYSTEM_ACCESS_DENIED;
         if (fstat(target_fd, &target_opened) != 0 || !S_ISREG(target_opened.st_mode) ||
+            target_opened.st_uid != geteuid() ||
             target_opened.st_dev != target_before.st_dev ||
             target_opened.st_ino != target_before.st_ino) {
             (void)close(target_fd);
