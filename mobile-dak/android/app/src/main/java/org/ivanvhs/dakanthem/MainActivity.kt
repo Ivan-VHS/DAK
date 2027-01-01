@@ -82,7 +82,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         continuum = NativeContinuumState(sessionEpoch = System.currentTimeMillis().coerceAtLeast(1L))
-        chronoSession = ChronoSynapseSensorSession(applicationContext)
+        val mementoOpen = runCatching { MementoRiftStore(File(filesDir, "memento-capsule.rift")) }
+        mementoStore = mementoOpen.getOrNull()
+        mementoOpenError = mementoOpen.exceptionOrNull()?.message
         publishNativeDeviceContext()
         requireNotNull(continuum).refreshProcessorSnapshot(SystemClock.elapsedRealtimeNanos())
         val state = requireNotNull(continuum)
@@ -93,7 +95,9 @@ class MainActivity : ComponentActivity() {
             if (snapshot != null) {
                 AnthemHome(
                     initialSnapshot = snapshot,
-                    mementoStorePath = getFileStreamPath("memento.rift").absolutePath,
+                    catalogModules = catalogueModules,
+                    mementoStore = mementoStore,
+                    mementoOpenError = mementoOpenError,
                     onK3Evaluate = { word ->
                         val evaluation = state.evaluateK3Integer(word, SystemClock.elapsedRealtimeNanos())
                         evaluation to state.snapshot()
@@ -264,8 +268,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         ventuRenderExecutor.shutdown()
-        chronoSession?.close()
-        chronoSession = null
+        mementoStore?.close()
+        mementoStore = null
         continuum?.close()
         continuum = null
         super.onDestroy()
@@ -275,7 +279,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AnthemHome(
     initialSnapshot: NativeContinuumSnapshot,
-    mementoStorePath: String,
+    catalogModules: List<Module>,
+    mementoStore: MementoRiftStore?,
+    mementoOpenError: String?,
     onK3Evaluate: (String) -> Pair<K3Evaluation, NativeContinuumSnapshot>,
     onReaperEvaluate: (String) -> Pair<Long, NativeContinuumSnapshot>,
     onVentuRender: ((Result<Pair<VentuPreviewInfo, NativeContinuumSnapshot>>) -> Unit) -> Unit,
@@ -295,8 +301,18 @@ private fun AnthemHome(
     var ventuPreview by remember { mutableStateOf<VentuPreviewInfo?>(null) }
     var ventuError by remember { mutableStateOf<String?>(null) }
     var ventuRendering by remember { mutableStateOf(false) }
-    var chronoSnapshot by remember { mutableStateOf(ChronoSynapseSnapshot.inactive()) }
-    var chronoMessage by remember { mutableStateOf("SESSION DISABLED") }
+    var mementoSnapshot by remember(mementoStore) {
+        mutableStateOf(runCatching { mementoStore?.snapshot() }.getOrNull())
+    }
+    var mementoTitle by remember { mutableStateOf("") }
+    var mementoBody by remember { mutableStateOf("") }
+    var mementoType by remember { mutableIntStateOf(MementoRiftRecord.TYPE_TASK) }
+    var mementoPriority by remember { mutableFloatStateOf(3f) }
+    var mementoDueMs by remember { mutableStateOf("") }
+    var mementoQuery by remember { mutableStateOf("") }
+    var mementoNotices by remember { mutableStateOf<List<MementoRiftNotice>>(emptyList()) }
+    var mementoError by remember { mutableStateOf<String?>(null) }
+    var mementoMessage by remember { mutableStateOf<String?>(null) }
     val systemDensity = LocalDensity.current
     val uriHandler = LocalUriHandler.current
     CompositionLocalProvider(
@@ -484,78 +500,240 @@ private fun AnthemHome(
                     }
                     reaperError?.let { Text(it, color = Signal, fontSize = 11.sp) }
                 }
-                if (selected!!.title == "CHRONO-SYNAPSE") {
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        "MOTION METADATA ONLY · FOREGROUND SESSION · 240 HZ REQUEST",
-                        color = Amber,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "Starting is an explicit consent action. Only acceleration and angular-velocity magnitudes are retained in a fixed in-memory ring. No key events, text, touch content, coordinates, network or persistent storage are collected.",
-                        color = Muted,
-                        fontSize = 11.sp,
-                        lineHeight = 16.sp
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Button(
-                        onClick = {
-                            val started = onChronoStart()
-                            chronoSnapshot = onChronoSnapshot()
-                            chronoMessage = if (started) {
-                                "LOCAL SENSOR SESSION ACTIVE"
-                            } else {
-                                "REQUIRED MOTION SENSORS UNAVAILABLE"
+                if (selected!!.title == "MEMENTO") {
+                    val store = mementoStore
+                    if (store == null) {
+                        Column(
+                            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                        Text("RIFT CAPSULE UNAVAILABLE", color = Signal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(mementoOpenError ?: "The native MEMENTO store could not be opened.", color = Muted, fontSize = 11.sp)
+                        Text("Existing files are not reset or overwritten automatically. The rest of DAK ANTHEM remains available.", color = Muted, fontSize = 11.sp)
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                "LOCAL RIFT CAPSULE · REVISION ${mementoSnapshot?.revision ?: 0L} · ANDROID PRIVATE STORAGE",
+                                color = Amber,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Create typed tasks, memos and alerts. Records are validated by MEMENTO's C11 RIFT engine and saved in its versioned Capsule format. No cloud sync or background notification delivery is active.",
+                                color = Muted,
+                                fontSize = 11.sp,
+                                lineHeight = 16.sp
+                            )
+                            OutlinedTextField(
+                                value = mementoTitle,
+                                onValueChange = { mementoTitle = it.take(240); mementoError = null },
+                                label = { Text("Title") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            OutlinedTextField(
+                                value = mementoBody,
+                                onValueChange = { mementoBody = it.take(2048); mementoError = null },
+                                label = { Text("Details") },
+                                minLines = 3,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Text("RECORD TYPE", color = Amber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FilterChip(
+                                    selected = mementoType == MementoRiftRecord.TYPE_TASK,
+                                    onClick = { mementoType = MementoRiftRecord.TYPE_TASK },
+                                    label = { Text("TASK") }
+                                )
+                                FilterChip(
+                                    selected = mementoType == MementoRiftRecord.TYPE_MEMO,
+                                    onClick = { mementoType = MementoRiftRecord.TYPE_MEMO },
+                                    label = { Text("MEMO") }
+                                )
+                                FilterChip(
+                                    selected = mementoType == MementoRiftRecord.TYPE_ALERT,
+                                    onClick = { mementoType = MementoRiftRecord.TYPE_ALERT },
+                                    label = { Text("ALERT") }
+                                )
                             }
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("I AGREE — START LOCAL SESSION")
+                            Text("PRIORITY · ${mementoPriority.toInt()} / 10", color = Muted, fontSize = 10.sp)
+                            Slider(
+                                value = mementoPriority,
+                                onValueChange = { mementoPriority = it },
+                                valueRange = 0f..10f,
+                                steps = 9
+                            )
+                            OutlinedTextField(
+                                value = mementoDueMs,
+                                onValueChange = { mementoDueMs = it.filter(Char::isDigit).take(16) },
+                                label = { Text("Due time · Unix milliseconds · optional") },
+                                supportingText = { Text("Leave empty when the record has no due time.") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                onClick = {
+                                    try {
+                                        val due = if (mementoDueMs.isBlank()) 0L
+                                            else mementoDueMs.toLongOrNull()
+                                                ?: throw IllegalArgumentException("DUE_TIME_INVALID")
+                                        store.add(
+                                            title = mementoTitle,
+                                            body = mementoBody,
+                                            type = mementoType,
+                                            priority = mementoPriority.toInt(),
+                                            dueEpochMs = due,
+                                            createdMs = System.currentTimeMillis()
+                                        )
+                                        mementoTitle = ""
+                                        mementoBody = ""
+                                        mementoDueMs = ""
+                                        mementoSnapshot = store.snapshot(mementoQuery)
+                                        mementoError = null
+                                        mementoMessage = "RECORD VALIDATED AND SAVED TO CAPSULE"
+                                    } catch (failure: Exception) {
+                                        mementoError = failure.message ?: "MEMENTO_SAVE_FAILED"
+                                        mementoMessage = null
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                enabled = mementoTitle.isNotBlank()
+                            ) {
+                                Text("SAVE RIFT RECORD")
+                            }
+                            OutlinedTextField(
+                                value = mementoQuery,
+                                onValueChange = { mementoQuery = it.take(512) },
+                                label = { Text("Search title and details") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(
+                                    onClick = {
+                                        try {
+                                            mementoSnapshot = store.snapshot(mementoQuery)
+                                            mementoError = null
+                                            mementoMessage = "${mementoSnapshot?.records?.size ?: 0} MATCHING RECORDS"
+                                        } catch (failure: Exception) {
+                                            mementoError = failure.message ?: "MEMENTO_SEARCH_FAILED"
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("SEARCH") }
+                                OutlinedButton(
+                                    onClick = {
+                                        try {
+                                            mementoQuery = ""
+                                            mementoSnapshot = store.snapshot()
+                                            mementoNotices = emptyList()
+                                            mementoError = null
+                                        } catch (failure: Exception) {
+                                            mementoError = failure.message ?: "MEMENTO_REFRESH_FAILED"
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text("SHOW ALL") }
+                            }
+                            Button(
+                                onClick = {
+                                    try {
+                                        val now = System.currentTimeMillis()
+                                        mementoNotices = store.projectNotifications(
+                                            now,
+                                            7L * 24L * 60L * 60L * 1000L
+                                        )
+                                        mementoMessage = "DETERMINISTIC SEVEN-DAY PROJECTION · NO OS NOTIFICATIONS SENT"
+                                        mementoError = null
+                                    } catch (failure: Exception) {
+                                        mementoError = failure.message ?: "MEMENTO_PROJECTION_FAILED"
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) { Text("PROJECT DUE RECORDS · 7 DAYS") }
+                            mementoMessage?.let {
+                                Text(it, color = Amber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                            mementoError?.let { Text(it, color = Signal, fontSize = 11.sp) }
+                            if (mementoNotices.isNotEmpty()) {
+                                Text("DUE / OVERDUE", color = Amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                mementoNotices.forEach { notice ->
+                                    Text(
+                                        (if (notice.overdue) "OVERDUE · " else "UPCOMING · ") +
+                                            notice.title + " · " + DateFormat.getDateTimeInstance().format(Date(notice.dueEpochMs)),
+                                        color = if (notice.overdue) Signal else Color.White,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                            }
+                            Text(
+                                "RECORDS · ${mementoSnapshot?.records?.size ?: 0} / 128",
+                                color = Amber,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            (mementoSnapshot?.records ?: emptyList()).forEach { record ->
+                                Card(
+                                    colors = CardDefaults.cardColors(containerColor = Panel),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        Modifier.padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(record.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                        Text(
+                                            "${record.typeLabel()} · ${record.statusLabel()} · PRIORITY ${record.priority}",
+                                            color = Amber,
+                                            fontSize = 9.sp
+                                        )
+                                        if (record.body.isNotBlank()) {
+                                            Text(record.body, color = Muted, fontSize = 11.sp)
+                                        }
+                                        if (record.dueEpochMs > 0L) {
+                                            Text(
+                                                "DUE · " + DateFormat.getDateTimeInstance().format(Date(record.dueEpochMs)),
+                                                color = Muted,
+                                                fontSize = 10.sp
+                                            )
+                                        }
+                                        if (record.status != MementoRiftRecord.STATUS_CRYSTALLIZED) {
+                                            TextButton(
+                                                onClick = {
+                                                    try {
+                                                        val target = if (record.status == MementoRiftRecord.STATUS_ACTIVE) {
+                                                            MementoRiftRecord.STATUS_ARCHIVED
+                                                        } else {
+                                                            MementoRiftRecord.STATUS_ACTIVE
+                                                        }
+                                                        store.transition(
+                                                            record.id,
+                                                            target,
+                                                            maxOf(System.currentTimeMillis(), record.updatedMs)
+                                                        )
+                                                        mementoSnapshot = store.snapshot(mementoQuery)
+                                                        mementoError = null
+                                                        mementoMessage = "LIFECYCLE TRANSITION COMMITTED"
+                                                    } catch (failure: Exception) {
+                                                        mementoError = failure.message ?: "MEMENTO_TRANSITION_FAILED"
+                                                    }
+                                                }
+                                            ) {
+                                                Text(
+                                                    if (record.status == MementoRiftRecord.STATUS_ACTIVE) "ARCHIVE"
+                                                    else "RESTORE"
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
-                    Button(
-                        enabled = chronoSnapshot.active,
-                        onClick = {
-                            onChronoStop()
-                            chronoSnapshot = onChronoSnapshot()
-                            chronoMessage = "SESSION STOPPED · MEMORY CLEARED"
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("STOP AND CLEAR SESSION")
-                    }
-                    OutlinedButton(
-                        onClick = { chronoSnapshot = onChronoSnapshot() },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("REFRESH LOCAL SENSOR SUMMARY")
-                    }
-                    Text(chronoMessage, color = Signal, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text(
-                        "ACCELEROMETER SAMPLES ${chronoSnapshot.accelerometerSamples}",
-                        color = Color.White,
-                        fontSize = 11.sp
-                    )
-                    Text(
-                        "GYROSCOPE SAMPLES ${chronoSnapshot.gyroscopeSamples}",
-                        color = Color.White,
-                        fontSize = 11.sp
-                    )
-                    Text(
-                        "ACCELERATION Q15 ${chronoSnapshot.accelerationMagnitudeQ15} · ANGULAR VELOCITY Q15 ${chronoSnapshot.angularVelocityMagnitudeQ15}",
-                        color = Muted,
-                        fontSize = 10.sp
-                    )
-                    Text(
-                        "LATEST MONOTONIC TIMESTAMP ${chronoSnapshot.latestTimestampNs} NS",
-                        color = Muted,
-                        fontSize = 9.sp
-                    )
-                    Text(
-                        "BACKGROUNDING THE APP STOPS THE SESSION · DATA IS NOT SAVED",
-                        color = Amber,
-                        fontSize = 9.sp
-                    )
                 }
                 if (selected!!.title == "VENTU PREVIEW") {
                     Spacer(Modifier.height(14.dp))
@@ -632,13 +810,7 @@ private fun AnthemHome(
                     }
                     ventuError?.let { Text(it, color = Signal, fontSize = 11.sp) }
                 }
-                if (selected!!.title == "MEMENTO POCKET") {
-                    MementoPocketScreen(
-                        storagePath = mementoStorePath,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                if (selected!!.title != "MEMENTO POCKET") Spacer(Modifier.weight(1f))
+                if (selected!!.title != "MEMENTO") Spacer(Modifier.weight(1f))
                 Button(onClick = { selected = null }, modifier = Modifier.fillMaxWidth()) {
                     Text("RETURN TO MODULES")
                 }
