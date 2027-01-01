@@ -34,7 +34,7 @@
       "status": "in_review",
       "status_label": "Новое C11-ядро и Qt host добавлены · qualification pending",
       "summary": "Объединяет маятниковую инерцию, разгон/торможение тросом, переключение Solid/Echo, фазовую защиту и ритмические импульсы в одной орбитальной траектории. Точный удар одновременно меняет фазу и усиливает импульс; накопленная энергия при отпускании превращается в орбитальный бросок. Цель — подобрать груз и провести его через фазово-синхронизированные ворота, избегая перегрева и угроз.",
-      "source_url": "https://github.com/Ivan-VHS/DAK/tree/feat/dual-native-game-fusion/projects/arcade1b-dx",
+      "source_url": "https://github.com/Ivan-VHS/DAK/tree/main/src/projects/arcade1b-dx",
       "tracking_url": null,
       "launchable": false
     },
@@ -44,9 +44,9 @@
       "genre": "Орбитальный босс-экшен · фазово-ритмический бой",
       "collection": "DAK Native Fusion",
       "status": "in_review",
-      "status_label": "Новое C11-ядро и Qt host добавлены · qualification pending",
-      "summary": "Те же связанные инерция, тросовый заряд, фазовый сдвиг, резонансный щит и ритмическая серия образуют боевую систему: заряд задаёт траекторию атаки, а удар в ритм совпадающей фазы наносит урон движущемуся по орбите Стражу. Противник отвечает атаками по траектории; перегрев обрывает комбо и повреждает корпус. Победа требует шести фазово-точных попаданий.",
-      "source_url": "https://github.com/Ivan-VHS/DAK/tree/feat/dual-native-game-fusion/projects/arcade1b-dx",
+      "status_label": "C11 simulation + native Qt host + Illidia launcher · runtime qualification pending",
+      "summary": "A six-seal orbital boss duel. Tether charge shapes the attack path; releasing the chain slingshots around the arena. A beat-perfect pulse shifts Solid/Echo and forms a resonant shield. The Warden's moving strike can only be broken when rhythm, phase and orbital angle align. Telegraphs expose the next counter-window; failed timing adds heat, interrupts the chain and risks hull damage. The same orbital path governs both attacks and evasions.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/tree/main/src/projects/arcade1b-dx",
       "tracking_url": null,
       "launchable": false
     }
