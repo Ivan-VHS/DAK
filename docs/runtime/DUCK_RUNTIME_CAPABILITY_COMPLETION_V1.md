@@ -15,7 +15,7 @@ This addendum records the first implementation slice for the canonical RCC archi
 4. Mora starts the configured C compiler directly using QProcess and a fixed argument vector; no shell is involved. The compiler has a 60-second time limit.
 5. The resulting shared library is loaded by the Mora process. The host resolves the ABI v1 entry point and validates extension version, descriptor count, bounded strings, identifier syntax, uniqueness, setting types, default values, choice options and integer ranges.
 6. Only after metadata validation does Mora insert the six controls into the existing audio panel.
-7. Preference changes are saved with QSettings. The panel is connected without restarting Mora or rebooting Duck.
+7. Preference changes are saved with QSettings. The panel is connected without restarting Mora or rebooting DAK.
 
 ## Generated settings
 
