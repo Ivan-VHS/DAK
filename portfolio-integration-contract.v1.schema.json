@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/portfolio-integration-contract.v1.schema.json",
+  "title": "DAK system boot and ABI qualification evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repository",
+    "source_revision",
+    "target",
+    "stage",
+    "toolchain",
+    "abi_version",
+    "qualification_level",
+    "tests",
+    "evidence_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "dak.system-qualification/v1"
+    },
+    "repository": {
+      "const": "Ivan-VHS/DAK"
+    },
+    "source_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    },
+    "target": {
+      "enum": [
+        "qemu_x86_64",
+        "physical_x86_64",
+        "host_unit_tests"
+      ]
+    },
+    "stage": {
+      "enum": [
+        "boot_handoff",
+        "memory",
+        "scheduler",
+        "syscall",
+        "service",
+        "storage",
+        "device_provider",
+        "mora"
+      ]
+    },
+    "toolchain": {
+      "type": "object",
+      "required": [
+        "compiler",
+        "version"
+      ],
+      "properties": {
+        "compiler": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "abi_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "qualification_level": {
+      "enum": [
+        "source_only",
+        "compiled",
+        "unit_tested",
+        "qemu_booted",
+        "hardware_booted"
+      ]
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "passed"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "log_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40,64}$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40,64}$"
+    }
+  }
+}
