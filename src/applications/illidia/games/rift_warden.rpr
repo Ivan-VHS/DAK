@@ -176,6 +176,34 @@ export craft rift_warden_input_valid(input) {
     yield true
 }
 
+export make RIFT_WARDEN_INPUT_BUFFER_FRAMES := 3
+
+export craft rift_warden_input_buffer_valid(buffer, current_tick) {
+    when kind(buffer) != "list" or size(buffer) > RIFT_WARDEN_INPUT_BUFFER_FRAMES or
+         not rift_warden_integer_between(current_tick, 0, RIFT_WARDEN_MAX_SAFE_INTEGER) {
+        yield false
+    }
+    vary previous_tick := -1
+    each record in buffer {
+        when kind(record) != "list" or size(record) != 3 or
+             not rift_warden_input_valid([record[0], record[1]]) or
+             not rift_warden_integer_between(record[2], 0, current_tick) or
+             current_tick - record[2] > RIFT_WARDEN_INPUT_BUFFER_FRAMES or
+             record[2] <= previous_tick {
+            yield false
+        }
+        change previous_tick := record[2]
+    }
+    yield true
+}
+
+export craft rift_warden_buffer_head(buffer, current_tick) {
+    when not rift_warden_input_buffer_valid(buffer, current_tick) or size(buffer) == 0 {
+        yield []
+    }
+    yield buffer[0]
+}
+
 export craft rift_warden_advance(state, input) {
     when not rift_warden_state_valid(state) or not rift_warden_input_valid(input) {
         yield []
