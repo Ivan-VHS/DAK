@@ -57,7 +57,8 @@ const appDefinitions = {
   exedotexe: { name: "EXEdotEXE", subtitle: "EXE-инспектор", color: DAK_ACCENT, glyph: "E" },
   jora: { name: "Jora", subtitle: "Синтез приложений", color: DAK_ACCENT, glyph: "J" },
   "beelzebub-av": { name: "Beelzebub AV", subtitle: "Проверка и защита файлов", color: DAK_ACCENT, glyph: "◇" },
-  "mora-ai": { name: "Duck AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
+  klipot: { name: "Klipot", subtitle: "Единый центр защиты", color: DAK_ACCENT, glyph: "⬡" },
+  "mora-ai": { name: "DAK AI", subtitle: "Намерения и планы", color: DAK_ACCENT, glyph: "✦" },
   security: { name: "Sentinel", subtitle: "Права и доверие", color: DAK_ACCENT, glyph: "◇" },
   updates: { name: "Restore", subtitle: "Обновления и откат", color: DAK_ACCENT, glyph: "↶" },
   runtime: { name: "Bridge", subtitle: "Windows compatibility", color: DAK_ACCENT, glyph: "⇄" },
@@ -234,7 +235,7 @@ const BLADE_CHANNELS = Object.freeze({
   tools: { label: "Инструменты", appIds: ["kabon", "po", "unify", "abriganza", "seu-beu", "po-2", "exedotexe", "aether-win03"] },
   system: {
     label: "Система",
-    appIds: ["sestem", "setupup", "mora-ai", "security", "updates", "runtime", "settings", "workspace", "provenance", "desktop", "mora-commons"]
+    appIds: ["sestem", "setupup", "mora-ai", "security", "klipot", "beelzebub-av", "updates", "runtime", "workspace", "provenance", "desktop", "mora-commons"]
   }
 });
 
