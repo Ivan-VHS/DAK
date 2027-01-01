@@ -80,7 +80,7 @@ def build_command(
     for system_path in ("/bin", "/sbin", "/lib", "/lib64"):
         _append_readonly_mount(command, system_path)
 
-    command.extend(["--dir", "/etc"])
+    command.extend(["--dir", "/etc", "--dir", "/etc/ssl"])
     for config_path in (
         "/etc/ld.so.cache",
         "/etc/nsswitch.conf",
