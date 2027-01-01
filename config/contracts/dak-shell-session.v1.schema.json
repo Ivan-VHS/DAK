@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dak.invalid/contracts/dak-shell-session.v1.schema.json",
+  "title": "DAK Shell Session Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "shell_id", "form_factor", "viewport_width_px", "viewport_height_px", "density_dpi", "session_epoch", "required_capabilities"],
+  "properties": {
+    "schema": { "const": "dak.shell-session.v1" },
+    "shell_id": { "enum": ["mora.desktop", "anthem.mobile"] },
+    "form_factor": { "enum": ["desktop", "phone", "tablet", "foldable", "rugged-handheld"] },
+    "viewport_width_px": { "type": "integer", "minimum": 320, "maximum": 16384 },
+    "viewport_height_px": { "type": "integer", "minimum": 320, "maximum": 16384 },
+    "density_dpi": { "type": "integer", "minimum": 80, "maximum": 640 },
+    "session_epoch": { "type": "integer", "minimum": 1 },
+    "required_capabilities": {
+      "type": "array", "minItems": 3, "maxItems": 16, "uniqueItems": true,
+      "items": { "enum": ["display.read", "input.read", "session.join", "compositor.surface", "window.manage", "touch.route", "accessibility.read"] }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "shell_id": { "const": "mora.desktop" } } },
+      "then": { "properties": { "form_factor": { "const": "desktop" } } }
+    },
+    {
+      "if": { "properties": { "shell_id": { "const": "anthem.mobile" } } },
+      "then": { "properties": { "form_factor": { "enum": ["phone", "tablet", "foldable", "rugged-handheld"] } } }
+    }
+  ],
+  "x-dak-trust-boundary": {
+    "policy_owner": "Reaper",
+    "effect_owner": "DAK native session service and kernel",
+    "note": "A valid schema or policy decision never grants runtime capabilities. The kernel must authenticate the caller, recheck capability handles and the active session epoch, then perform the operation."
+  }
+}
