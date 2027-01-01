@@ -1,0 +1,50 @@
+name: DAK executable conformance
+
+on:
+  push:
+    paths:
+      - 'formats/dak-exec/**'
+      - 'docs/DAK_EXECUTABLE_FORMAT_V1.md'
+      - 'dak.integration.json'
+      - 'tools/validate_dak_integrations.py'
+      - '.github/workflows/dak-exec-conformance.yml'
+  pull_request:
+    paths:
+      - 'formats/dak-exec/**'
+      - 'docs/DAK_EXECUTABLE_FORMAT_V1.md'
+      - 'dak.integration.json'
+      - 'tools/validate_dak_integrations.py'
+      - '.github/workflows/dak-exec-conformance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-cli:
+    name: Python reference tests / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run DAKEXE v1 tests
+        working-directory: formats/dak-exec
+        run: python -m unittest discover -s tests -v
+      - name: Verify example container
+        run: python formats/dak-exec/dak_exec.py verify formats/dak-exec/examples/hello.dak
+
+  integration-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate DAK integration contract
+        run: python tools/validate_dak_integrations.py dak.integration.json
