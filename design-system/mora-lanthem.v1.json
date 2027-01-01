@@ -46,6 +46,78 @@
       "no arbitrary shell command execution from UI surfaces",
       "stable app IDs and explicit compatibility/maturity states",
       "audio and DSP implementation remains owned by VentuSample"
+    ],
+    "semanticRoles": [
+      "page",
+      "surface",
+      "surface-raised",
+      "text-primary",
+      "text-secondary",
+      "text-muted",
+      "brand",
+      "on-brand",
+      "border",
+      "selection",
+      "focus",
+      "success",
+      "warning",
+      "danger",
+      "info"
+    ],
+    "availabilityStates": [
+      "unknown",
+      "unavailable",
+      "stale",
+      "pending",
+      "ready",
+      "degraded",
+      "failed"
+    ],
+    "operationStates": [
+      "idle",
+      "queued",
+      "running",
+      "completed",
+      "failed",
+      "cancelled"
+    ],
+    "accessibility": {
+      "minimumTargetLogicalPx": 44,
+      "preferredTouchTargetDp": 48,
+      "normalTextContrastMinimum": 4.5,
+      "largeTextContrastMinimum": 3,
+      "supportsReducedMotion": true,
+      "supportsHighContrast": true,
+      "supportsTextScaling": true,
+      "colorIsNeverSoleStateCue": true
+    },
+    "truth": {
+      "unknownIsNotZero": true,
+      "metricsRequireProvider": true,
+      "metricsRequireTimestamp": true,
+      "metricsRequireUnits": true,
+      "previewMustBeLabelled": true,
+      "catalogueEntryDoesNotImplyLaunchability": true
+    },
+    "sharedContracts": [
+      "application-identity",
+      "application-catalogue",
+      "capability-request",
+      "capability-decision",
+      "notification-record",
+      "portable-preferences",
+      "localization",
+      "authenticated-continuity-envelope"
+    ],
+    "forbiddenSharedRuntimeAssumptions": [
+      "shared-kernel",
+      "shared-process-abi",
+      "shared-device-abi",
+      "shared-compositor",
+      "shared-window-manager",
+      "shared-input-router",
+      "shared-driver-implementation",
+      "shared-power-provider"
     ]
   },
   "mora": {
@@ -70,15 +142,40 @@
       "mora-core",
       "nxe-noir",
       "nxe-white",
-      "work-studio",
+      "workflow-pro",
       "creative-studio",
       "game-zone",
-      "workspace",
+      "developer-core",
       "study-life",
       "home-family",
+      "focus-zen",
+      "media-hub",
+      "minimal-one",
+      "multi-workspace",
       "accessibility",
-      "spatial-cinematic"
-    ]
+      "future-dak"
+    ],
+    "defaultProfile": "mora-core",
+    "surfaces": [
+      "top-system-bar",
+      "left-application-rail",
+      "central-workspace",
+      "right-orbit-rail",
+      "bottom-dock-taskbar",
+      "command-deck",
+      "quick-panel",
+      "notification-center",
+      "window-switcher",
+      "settings",
+      "session-recovery"
+    ],
+    "inputModes": [
+      "keyboard",
+      "pointer",
+      "touch",
+      "assistive"
+    ],
+    "layoutAuthority": "DAK desktop compositor and window manager"
   },
   "lanthem": {
     "formFactors": [
@@ -109,6 +206,40 @@
       "backStack": true,
       "focusRestoration": true,
       "oneHandMode": true
-    }
+    },
+    "defaultProfile": "lanthem-signal",
+    "profiles": [
+      "lanthem-signal",
+      "blackline",
+      "sapphire-white",
+      "quiet",
+      "focus",
+      "accessibility"
+    ],
+    "inputModes": [
+      "touch",
+      "gesture",
+      "keyboard",
+      "pointer",
+      "stylus",
+      "hardware-key",
+      "assistive"
+    ],
+    "layoutAuthority": "DAK Anthem mobile platform and window/session services"
+  },
+  "$schema": "./mora-lanthem.v1.schema.json",
+  "boundaries": {
+    "desktopBuild": "src/desktop-native",
+    "desktopReference": "src/mora",
+    "mobilePreview": "src/mobile-dak",
+    "androidCompanion": "src/mobile-dak/android",
+    "mobilePlatform": "mobile-os",
+    "anthemVisualSystem": "src/mobile",
+    "desktopKernel": "kernel",
+    "sharedPortableCore": "mobile-os/native",
+    "separateBuilds": true,
+    "separateReleaseProcesses": true,
+    "separateDeviceQualification": true,
+    "pwaOrCompanionIsNotOsImage": true
   }
 }
