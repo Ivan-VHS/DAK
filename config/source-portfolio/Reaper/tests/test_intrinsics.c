@@ -133,6 +133,18 @@ static void security_intrinsics_require_dedicated_authority(void) {
                        REAPER_INTRINSIC_CAP_PROCESS_ISOLATE,
                    &plan, &error) == REAPER_INTRINSIC_OK);
     assert(plan.host_operation == REAPER_SYSTEM_FS_INOTIFY_EXEC);
+
+    assert(resolve("process.environment_names", 1U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_PROCESS | REAPER_INTRINSIC_EFFECT_IO,
+                   0U, &plan, &error) == REAPER_INTRINSIC_CAPABILITY_DENIED);
+    assert(resolve("process.environment_names", 1U, 0U,
+                   REAPER_INTRINSIC_TARGET_HOSTED,
+                   REAPER_INTRINSIC_EFFECT_PROCESS | REAPER_INTRINSIC_EFFECT_IO,
+                   REAPER_INTRINSIC_CAP_PROCESS_INSPECT,
+                   &plan, &error) == REAPER_INTRINSIC_OK);
+    assert(plan.host_operation == REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES);
+
     assert(resolve("io.inotify_exec", 4U, 0U,
                    REAPER_INTRINSIC_TARGET_HOSTED,
                    REAPER_INTRINSIC_EFFECT_IO | REAPER_INTRINSIC_EFFECT_PROCESS,
@@ -237,6 +249,6 @@ int main(void) {
     volt15_uses_the_bounded_native_runtime_route();
     security_intrinsics_require_dedicated_authority();
     metadata_and_result_names_are_stable();
-    puts("native intrinsic backend tests: 8 groups passed (54 intrinsics)");
+    puts("native intrinsic backend tests: 8 groups passed (55 intrinsics)");
     return 0;
 }
