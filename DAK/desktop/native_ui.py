@@ -15,9 +15,9 @@ from .service import DesktopService, move_desktop_items_to_inbox
 from .reaper import ReaperIntegrationError, ReaperWorkbench
 
 COLORS = {
-    "background": "#101010", "surface": "#1B1B1B", "raised": "#252525",
-    "text": "#F7F7F7", "muted": "#BDBDBD", "accent": "#FFD400",
-    "accent_text": "#111111", "border": "#454545",
+    "background": "#0B0F12", "surface": "#151C20", "raised": "#202A30",
+    "text": "#F0F3F4", "muted": "#AAB7BC", "accent": "#E8C56F",
+    "accent_text": "#111111", "border": "#3A4A50",
 }
 
 
@@ -32,8 +32,8 @@ class DesktopWindow:
         self._reaper_busy = False
         self._reaper_studio_process: subprocess.Popen[str] | None = None
         root.title("DAK Desktop — обслуживание рабочего пространства")
-        root.geometry("1040x700")
-        root.minsize(820, 560)
+        root.geometry("1120x760")
+        root.minsize(860, 600)
         root.configure(bg=COLORS["background"])
         self._style()
         self._build()
@@ -48,15 +48,38 @@ class DesktopWindow:
         style.configure("TFrame", background=COLORS["background"])
         style.configure("TLabel", background=COLORS["background"], foreground=COLORS["text"], font=("Segoe UI", 10))
         style.configure("Muted.TLabel", foreground=COLORS["muted"])
-        style.configure("Title.TLabel", foreground=COLORS["accent"], font=("Segoe UI Semibold", 20))
-        style.configure("TButton", padding=(12, 8), background=COLORS["raised"], foreground=COLORS["text"], bordercolor=COLORS["border"])
+        style.configure("Title.TLabel", foreground=COLORS["accent"], font=("Segoe UI Semibold", 22))
+        style.configure("TButton", padding=(14, 10), background=COLORS["raised"], foreground=COLORS["text"], bordercolor=COLORS["border"])
         style.map("TButton", background=[("active", COLORS["accent"])], foreground=[("active", COLORS["accent_text"])])
-        style.configure("Accent.TButton", padding=(14, 9), background=COLORS["accent"], foreground=COLORS["accent_text"], font=("Segoe UI Semibold", 10))
+        style.configure("Accent.TButton", padding=(16, 10), background=COLORS["accent"], foreground=COLORS["accent_text"], font=("Segoe UI Semibold", 10))
         style.configure("TNotebook", background=COLORS["background"], borderwidth=0)
-        style.configure("TNotebook.Tab", padding=(16, 9), background=COLORS["raised"], foreground=COLORS["text"])
+        style.configure("TNotebook.Tab", padding=(18, 11), background=COLORS["raised"], foreground=COLORS["text"])
         style.map("TNotebook.Tab", background=[("selected", COLORS["accent"])], foreground=[("selected", COLORS["accent_text"])])
-        style.configure("Treeview", background=COLORS["surface"], fieldbackground=COLORS["surface"], foreground=COLORS["text"], rowheight=28)
+        style.configure("Treeview", background=COLORS["surface"], fieldbackground=COLORS["surface"], foreground=COLORS["text"], rowheight=34)
         style.configure("Treeview.Heading", background=COLORS["raised"], foreground=COLORS["accent"])
+        style.map(
+            "Treeview",
+            background=[("selected", "#34413B")],
+            foreground=[("selected", "#FFF1C9")],
+        )
+        style.configure(
+            "Treeview.Heading",
+            padding=(10, 9),
+            font=("Segoe UI Semibold", 9),
+            relief="flat",
+        )
+        style.configure("TNotebook", tabmargins=(4, 8, 4, 0))
+        style.configure("TNotebook.Tab", font=("Segoe UI Semibold", 10))
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", "#2C352D"), ("active", "#273238")],
+            foreground=[("selected", COLORS["accent"]), ("active", COLORS["text"])],
+        )
+        style.configure("TLabelframe", background=COLORS["background"], bordercolor=COLORS["border"])
+        style.configure("TLabelframe.Label", background=COLORS["background"], foreground=COLORS["accent"], font=("Segoe UI Semibold", 10))
+        style.configure("TSeparator", background=COLORS["border"])
+        style.configure("TScrollbar", background=COLORS["raised"], troughcolor=COLORS["background"], bordercolor=COLORS["background"], arrowsize=12)
+
 
     def _build(self) -> None:
         header = ttk.Frame(self.root, padding=(22, 18, 22, 12))
