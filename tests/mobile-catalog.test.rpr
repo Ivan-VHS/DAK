@@ -46,7 +46,7 @@ make readJson := async p => JSON.parse(await read(p))
 # mjs: test("mobile install path fails closed without exact device qualification", async () => {
   make bringup := await read("src/mobile/bringup/README.md")
   make launch := await read("src/mobile/bringup/mobile_os_launch.rpr")
-  # mjs: assert.match(bringup, /exact.*profile/i);
+  # mjs: assert.match(bringup, /one complete profile/i);
   # mjs: assert.match(launch, /generic_phone_fallback.*false/);
   # mjs: assert.match(launch, /unlisted_target_fallback.*false/);
   # mjs: assert.match(launch, /device_write.*false/);
