@@ -882,9 +882,18 @@ endif()
 
 include(CTest)
 
-# Fixed-capacity DAK kernel subsystem lifecycle registry.
-add_executable(dak_kernel_subsystem_registry_tests
-    tests/test_kernel_subsystem_registry.c
+# Freestanding Mora layout core: host conformance plus the same kernel source.
+add_subdirectory(kernel/graphics)
+
+# DAK Compute Fabric: local provider broker and offline CPU fallback.
+add_subdirectory(native/compute-fabric)
+
+# Native Vulkan and Direct3D 12 providers; each is enabled only when its SDK exists.
+add_subdirectory(native/graphics/hardware)
+
+# Register qualified local GPUs as ordinary Duck Compute Fabric providers.
+add_library(dak_compute_hardware_provider STATIC
+    native/compute-fabric/src/dak_compute_hardware_provider.c
 )
 target_link_libraries(dak_kernel_subsystem_registry_tests PRIVATE
     dak_kernel_subsystem_registry

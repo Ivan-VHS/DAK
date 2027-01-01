@@ -324,7 +324,7 @@ Work is vertical, evidence-driven and does not promote maturity by documentation
 
 Exit: reproducible host build; no host telemetry shown as kernel evidence; policy bridge fails closed; existing tests pass.
 
-### Phase 1 — Freestanding compositor core
+### Phase 1 — Freestanding compositor and widget core
 
 - Reuse `include/dak/desktop/desktop_core.h`, `native/desktop/desktop_core.c` and `kernel/graphics/framebuffer_compositor.c`.
 - Add a strict surface ABI header and conformance tests for overflow, stale generation, format, stride, clipping, duplicate IDs, capacity and owner mismatch.
@@ -445,3 +445,42 @@ Mora is release-ready only when all of the following are demonstrated in the sam
 Until then, use precise maturity labels: `specified`, `implemented`, `tested`, `integrated`, `release-verified`.
 
 **Architecture invariant:** Mora is the single desktop/session centre of Duck OS, but it is not the kernel. The kernel provides mechanisms and enforcement; services provide trusted system state; Mora presents user intent; applications remain isolated clients. This is the shortest route to a desktop that is genuinely native, secure and maintainable.
+
+
+## 12. Phase ledger — 2026-12-30 implementation update
+
+The first Phase 1 widget/layout slice is tracked separately in [#1215](https://github.com/Ivan-VHS/DAK/issues/1215). Its implementation is deliberately narrower than the complete compositor milestone above.
+
+### Fixed-point layout ABI v1
+
+The new `kernel/graphics/mora_native_layout.h` / `.c` contract provides:
+
+- signed 16.16 geometry with a maximum viewport extent of 16,384 logical pixels;
+- a pre-order scene tree capped at 64 nodes, with parent indices strictly earlier than children;
+- Stack, Row and Column flow, Start/Center/End/Stretch alignment;
+- min/preferred/max dimensions, bounded padding and gap, plus weighted growth in a row/column main axis;
+- source-order determinism and transactional output: validation or layout failure leaves the caller's result buffer unchanged;
+- no heap, floating point, recursion, libc or host GUI dependency.
+
+Growth shares clipped by a child's maximum are not redistributed in ABI v1. This is an explicit deterministic rule, not an accidental implementation detail. A later behavior change requires a new ABI version.
+
+### Build and verification wiring
+
+- Root CMake now includes `kernel/graphics/` and registers `dak-mora-native-fixed-layout` under CTest.
+- The layout library is compiled with `-ffreestanding -fno-builtin` in the GCC/Clang host build.
+- `boot/build-iso.sh` compiles and links the same source in the freestanding kernel source graph.
+- The unit suite covers row growth, column placement, stack centering, stretch, malformed parent ordering, contradictory constraints, insufficient inner bounds, capacity, node limits and output atomicity.
+
+The build hooks are present, but no green CI or QEMU result is claimed by this specification. Those results must be recorded against the exact PR head after GitHub Actions completes. The new layout library is not yet wired into a live Mora session and does not implement input, app windows, DABI64 IPC, SAM telemetry, process creation or workspace security.
+
+### Phase-to-issue map
+
+| Phase | Current tracking |
+|---|---|
+| 0 — Host reference and implementation reconciliation | [#1212](https://github.com/Ivan-VHS/DAK/issues/1212) |
+| 1 — Freestanding UI/layout core | [#1215](https://github.com/Ivan-VHS/DAK/issues/1215) |
+| 2 — Framebuffer, surface ABI, compositor/session IPC and SAM source | [#1202](https://github.com/Ivan-VHS/DAK/issues/1202), [#1203](https://github.com/Ivan-VHS/DAK/issues/1203), [#1206](https://github.com/Ivan-VHS/DAK/issues/1206), [#1209](https://github.com/Ivan-VHS/DAK/issues/1209) |
+| 3 — Application launch, workspace enforcement and app ecosystem | [#157](https://github.com/Ivan-VHS/DAK/issues/157); [#1201](https://github.com/Ivan-VHS/DAK/pull/1201) is a draft policy-core proposal, not process-launch evidence |
+| 4 — Accessibility, lock, recovery, watchdog and qualification | [#1210](https://github.com/Ivan-VHS/DAK/issues/1210) and [#157](https://github.com/Ivan-VHS/DAK/issues/157) |
+
+The overarching OS delivery issue remains [#157](https://github.com/Ivan-VHS/DAK/issues/157). Phase tracking does not split the product into multiple desktops or imply that the remaining kernel, storage, process, driver, service, install/update and recovery dependencies are complete.
