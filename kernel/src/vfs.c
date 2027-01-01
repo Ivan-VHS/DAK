@@ -1,4 +1,5 @@
 #include "duckos/kernel.h"
+#include "../security/bav_file_guard.h"
 
 #include <limits.h>
 #include <string.h>
@@ -28,6 +29,7 @@ typedef struct {
 static DuckOsVfsNode nodes[VFS_NODE_COUNT];
 static DuckOsVfsDescriptor descriptors[VFS_FD_COUNT];
 static uint8_t vfs_initialized;
+static dak_bav_file_guard *bav_file_guard;
 
 static int valid_path(const char *path) {
     if (path == NULL || path[0] != '/') return 0;
@@ -87,6 +89,26 @@ static int allocate_descriptor(DuckOsVfsNode *node, uint8_t mode) {
     return -1;
 }
 
+void duckos_vfs_set_bav_file_guard(dak_bav_file_guard *guard)
+{
+    bav_file_guard = guard;
+}
+
+int dak_vfs_bav_admit_execute_bytes(
+    const void *image, size_t image_bytes, uint64_t owner_id)
+{
+    char matched_rule[DAK_BAV_BUNDLE_ID_MAX + 1u];
+    dak_bav_file_guard_verdict verdict;
+    if (bav_file_guard == NULL || owner_id == 0u ||
+        (image == NULL && image_bytes != 0u)) return 0;
+    verdict = dak_bav_file_guard_evaluate(bav_file_guard,
+        DUCK_VFS_SECURITY_EXECUTE, image, image_bytes, matched_rule);
+    if (verdict == DAK_BAV_FILE_GUARD_MALICIOUS ||
+        verdict == DAK_BAV_FILE_GUARD_SUSPICIOUS ||
+        verdict == DAK_BAV_FILE_GUARD_INDETERMINATE) return 0;
+    return 1;
+}
+
 void duckos_vfs_init(void) {
     memset(nodes, 0, sizeof nodes);
     memset(descriptors, 0, sizeof descriptors);
@@ -111,6 +133,11 @@ int64_t duckos_vfs_open(const char *path, uint32_t mode) {
         node = create_node(path);
     }
     if (node == NULL) return -3;
+    if (bav_file_guard != NULL &&
+        dak_bav_file_guard_vfs_admit(bav_file_guard,
+            DUCK_VFS_SECURITY_OPEN, duckos_process_current_id(), path,
+            node->data, node->size) == 0)
+        return -6;
     /* Reserve the descriptor before truncating an existing file. A failed
        open must not destroy data merely because the descriptor table is full. */
     int descriptor = allocate_descriptor(node, (uint8_t)mode);
@@ -119,6 +146,10 @@ int64_t duckos_vfs_open(const char *path, uint32_t mode) {
         node->size = 0u;
         descriptors[(uint32_t)descriptor].position = 0u;
     }
+    if (bav_file_guard != NULL)
+        dak_bav_file_guard_vfs_observe(bav_file_guard,
+            DUCK_VFS_SECURITY_OPEN, duckos_process_current_id(), 0u,
+            path, node->data, node->size);
     return descriptor;
 }
 
@@ -166,10 +197,19 @@ int64_t duckos_vfs_write(int64_t descriptor, const void *buffer, uint64_t length
     if (position > VFS_FILE_CAPACITY) return -4;
     uint64_t available = VFS_FILE_CAPACITY - position;
     uint64_t count = length < available ? length : available;
+    if (bav_file_guard != NULL &&
+        dak_bav_file_guard_vfs_admit(bav_file_guard,
+            DUCK_VFS_SECURITY_WRITE, duckos_process_current_id(),
+            fd->node->path, buffer, (size_t)count) == 0)
+        return -6;
     if (count != 0u)
         memcpy(fd->node->data + position, buffer, (size_t)count);
     fd->position = position + (uint32_t)count;
     if (fd->position > fd->node->size) fd->node->size = fd->position;
+    if (bav_file_guard != NULL)
+        dak_bav_file_guard_vfs_observe(bav_file_guard,
+            DUCK_VFS_SECURITY_WRITE, duckos_process_current_id(), 0u,
+            fd->node->path, fd->node->data, fd->node->size);
     return count == 0u && length != 0u ? -5 : (int64_t)count;
 }
 

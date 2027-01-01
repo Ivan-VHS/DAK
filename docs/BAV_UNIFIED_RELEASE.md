@@ -1,5 +1,9 @@
 # Beelzebub AV — unified Duck security workbench
 
+## Kernel policy-core integration (preview)
+
+The Stage 1 freestanding kernel now links the BAV IPv4 firewall policy/control objects and Capability Ledger implementation, then initializes the boot-owned policy table during early boot. BAV CI builds that kernel image and runs the native firewall regression. This is kernel-resident policy infrastructure, not yet system-wide packet filtering: the NIC RX/TX path, TCP/IPv6, BAV IPC broker and process-owned handles are not connected. File open/execute interception and on-access antivirus are also not implemented. The current release must therefore remain a clearly labelled preview; see [BAV Kernel Integration v1](BAV_KERNEL_INTEGRATION_V1.md).
+
 ## Product shape
 
 BAV is the single endpoint-security workbench for Duck OS. It brings the endpoint scanner, specialist security tools, policy contracts and telemetry into one application while keeping their verdicts separate.

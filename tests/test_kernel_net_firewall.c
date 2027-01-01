@@ -285,10 +285,121 @@ static void test_boot_owned_policy_singleton(void) {
     assert(firewall->count == 0u);
 }
 
+
+static void write_ipv6(uint8_t *bytes, const uint8_t address[16]) {
+    for (size_t index = 0u; index < 16u; ++index) bytes[index] = address[index];
+}
+
+static void make_tcp_ipv6_frame(uint8_t frame[74], const uint8_t destination[16]) {
+    static const uint8_t source[16] = {
+        0x20u,0x01u,0x0du,0xb8u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,1u
+    };
+    uint8_t *ip = frame + DAK_NET_ETHERNET_HEADER_BYTES;
+    uint8_t *tcp = ip + 40u;
+    memset(frame, 0, 74u);
+    frame[12] = 0x86u;
+    frame[13] = 0xddu;
+    ip[0] = 0x60u;
+    write_be16(ip + 4u, 20u);
+    ip[6] = (uint8_t)DAK_NET_TRANSPORT_TCP;
+    ip[7] = 64u;
+    write_ipv6(ip + 8u, source);
+    write_ipv6(ip + 24u, destination);
+    write_be16(tcp, 40000u);
+    write_be16(tcp + 2u, 443u);
+    tcp[12] = 0x50u;
+    tcp[13] = 0x02u;
+    write_be16(tcp + 14u, 65535u);
+    write_be16(tcp + 16u, 0u);
+    write_be16(tcp + 18u, 0u);
+    write_be16(tcp + 16u, dak_net_ipv6_transport_checksum(
+        source, destination, (uint8_t)DAK_NET_TRANSPORT_TCP, tcp, 20u));
+}
+
+static void test_ipv6_tcp_frame_and_firewall(void) {
+    static const uint8_t blocked_address[16] = {
+        0x20u,0x01u,0x0du,0xb8u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,2u
+    };
+    static const uint8_t allowed_address[16] = {
+        0x20u,0x01u,0x0du,0xb8u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,0u,3u
+    };
+    dak_net_firewall firewall;
+    dak_net_firewall_rule_v1 rules[2] = {{0}};
+    dak_net_firewall_rule_v1 rule = {0};
+    dak_net_packet packet;
+    dak_net_error error;
+    uint8_t frame[74];
+    size_t matched = SIZE_MAX;
+
+    assert(dak_net_firewall_init(&firewall, rules, 2u) == DAK_NET_FIREWALL_OK);
+    rule.direction = (uint8_t)DAK_NET_FIREWALL_EGRESS;
+    rule.match_flags = (uint8_t)(DAK_NET_FIREWALL_MATCH_REMOTE_IPV6 |
+        DAK_NET_FIREWALL_MATCH_PROTOCOL | DAK_NET_FIREWALL_MATCH_DESTINATION_PORT);
+    rule.protocol = (uint8_t)DAK_NET_TRANSPORT_TCP;
+    rule.destination_port = 443u;
+    write_ipv6(rule.remote_ipv6, blocked_address);
+    assert(dak_net_firewall_add(&firewall, &rule) == DAK_NET_FIREWALL_OK);
+
+    make_tcp_ipv6_frame(frame, blocked_address);
+    assert(dak_net_parse_ethernet_ipv6(frame, sizeof(frame), &packet, &error) == DAK_NET_OK);
+    assert(packet.address_family == 6u);
+    assert(packet.protocol == (uint8_t)DAK_NET_TRANSPORT_TCP);
+    assert(packet.destination_port == 443u && packet.source_port == 40000u);
+    assert(dak_net_firewall_filter_frame(&firewall, DAK_NET_FIREWALL_EGRESS,
+        frame, sizeof(frame), &matched, &error) == DAK_NET_FIREWALL_DENY);
+    assert(matched == 0u);
+
+    make_tcp_ipv6_frame(frame, allowed_address);
+    assert(dak_net_firewall_filter_frame(&firewall, DAK_NET_FIREWALL_EGRESS,
+        frame, sizeof(frame), &matched, &error) == DAK_NET_FIREWALL_ALLOW);
+    assert(matched == SIZE_MAX);
+}
+
+static void test_ipv6_fragment_is_rejected(void) {
+    uint8_t frame[62] = {0};
+    dak_net_packet packet;
+    dak_net_error error;
+    frame[12] = 0x86u;
+    frame[13] = 0xddu;
+    frame[14] = 0x60u;
+    write_be16(frame + 18u, 8u);
+    frame[20u] = 44u;
+    frame[21u] = 64u;
+    frame[54u] = (uint8_t)DAK_NET_TRANSPORT_TCP;
+    assert(dak_net_parse_ethernet_ipv6(frame, sizeof(frame), &packet, &error) ==
+        DAK_NET_FRAGMENTED);
+}
+
+static void test_bounded_arp_frames_are_admitted_for_neighbor_discovery(void) {
+    uint8_t frame[42] = {0};
+    dak_net_packet packet;
+    dak_net_error error;
+    dak_net_firewall firewall;
+    dak_net_firewall_rule_v1 rules[2] = {{0}};
+    frame[12] = 0x08u;
+    frame[13] = 0x06u;
+    write_be16(frame + 14u, 1u);
+    write_be16(frame + 16u, 0x0800u);
+    frame[18u] = 6u;
+    frame[19u] = 4u;
+    write_be16(frame + 20u, 1u);
+    assert(dak_net_parse_ethernet(frame, sizeof(frame), &packet, &error) == DAK_NET_OK);
+    assert(packet.protocol == (uint8_t)DAK_NET_TRANSPORT_ARP);
+    assert(dak_net_firewall_init(&firewall, rules, 2u) == DAK_NET_FIREWALL_OK);
+    assert(dak_net_firewall_filter_frame(&firewall, DAK_NET_FIREWALL_INGRESS,
+        frame, sizeof(frame), NULL, &error) == DAK_NET_FIREWALL_ALLOW);
+    frame[18u] = 5u;
+    assert(dak_net_parse_ethernet(frame, sizeof(frame), &packet, &error) ==
+        DAK_NET_UNSUPPORTED_PROTOCOL);
+}
+
 int main(void) {
     test_policy_validation_and_limits();
     test_directional_evaluation_and_stats();
     test_raw_ethernet_ipv4_frame_filter();
+    test_ipv6_tcp_frame_and_firewall();
+    test_ipv6_fragment_is_rejected();
+    test_bounded_arp_frames_are_admitted_for_neighbor_discovery();
     test_udp_socket_path_enforces_firewall();
     test_invalid_policy_fails_closed_at_udp_entry();
     test_capability_gated_policy_updates();

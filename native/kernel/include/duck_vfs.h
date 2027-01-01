@@ -47,6 +47,26 @@ typedef struct duck_vfs_handle {
     uint8_t reserved[3];
 } duck_vfs_handle;
 
+typedef enum duck_vfs_security_operation {
+    DUCK_VFS_SECURITY_OPEN = 1u,
+    DUCK_VFS_SECURITY_WRITE = 2u,
+    DUCK_VFS_SECURITY_UNLINK = 3u,
+    DUCK_VFS_SECURITY_EXECUTE = 4u
+} duck_vfs_security_operation;
+
+typedef int (*duck_vfs_security_admit_fn)(
+    void *context, uint32_t operation, uint64_t owner_id,
+    const char *path, const void *bytes, size_t byte_count);
+typedef void (*duck_vfs_security_observe_fn)(
+    void *context, uint32_t operation, uint64_t owner_id,
+    uint64_t inode, const char *path, const void *bytes, size_t byte_count);
+
+typedef struct duck_vfs_security_hooks {
+    void *context;
+    duck_vfs_security_admit_fn admit;
+    duck_vfs_security_observe_fn observe;
+} duck_vfs_security_hooks;
+
 typedef struct duck_vfs {
     uint64_t next_inode;
     uint64_t next_handle;
@@ -57,6 +77,7 @@ typedef struct duck_vfs {
     duck_vfs_node nodes[DUCK_VFS_MAX_NODES];
     duck_vfs_handle handles[DUCK_VFS_MAX_HANDLES];
     uint8_t storage[DUCK_VFS_STORAGE_BYTES];
+    duck_vfs_security_hooks security_hooks;
 } duck_vfs;
 
 typedef struct duck_vfs_stat {
@@ -91,6 +112,10 @@ typedef enum duck_vfs_status {
 } duck_vfs_status;
 
 void duck_vfs_init(duck_vfs *vfs);
+duck_vfs_status duck_vfs_set_security_hooks(
+    duck_vfs *vfs, const duck_vfs_security_hooks *hooks);
+duck_vfs_status duck_vfs_admit_execute(
+    duck_vfs *vfs, const char *path, uint64_t owner_id);
 duck_vfs_status duck_vfs_mkdir(duck_vfs *vfs, const char *path);
 duck_vfs_status duck_vfs_create_file(
     duck_vfs *vfs, const char *path, uint32_t capacity,

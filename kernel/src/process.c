@@ -26,6 +26,15 @@ static uint64_t next_process_id = 1u;
 static size_t process_count;
 static uint64_t *scheduler_stack;
 static uint8_t scheduler_active;
+static DuckOsProcessExitHook process_exit_hook;
+
+extern void duck_x86_64_context_switch(
+    uint64_t **old_stack, uint64_t *new_stack, void *argument);
+
+void duckos_context_switch(uint64_t **old_stack, uint64_t *new_stack)
+{
+    duck_x86_64_context_switch(old_stack, new_stack, NULL);
+}
 
 static void process_bootstrap(void) __attribute__((noreturn));
 
@@ -36,6 +45,12 @@ void duckos_process_init(void) {
     process_count = 0u;
     scheduler_stack = 0u;
     scheduler_active = 0u;
+    process_exit_hook = NULL;
+}
+
+void duckos_process_set_exit_hook(DuckOsProcessExitHook hook)
+{
+    process_exit_hook = hook;
 }
 
 DuckOsProcess *duckos_process_create(const char *name,
@@ -105,6 +120,8 @@ void duckos_process_exit(int64_t exit_code) {
         duckos_cli();
         for (;;) duckos_hlt();
     }
+    if (process_exit_hook != NULL)
+        process_exit_hook(current_process->id, UINT64_C(1));
     current_process->exit_code = exit_code;
     current_process->state = DUCKOS_PROCESS_ZOMBIE;
     duckos_context_switch((uint64_t **)&current_process->saved_stack,

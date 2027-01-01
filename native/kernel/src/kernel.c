@@ -9,6 +9,10 @@
 #include "serial.h"
 #include "initramfs.h"
 #include "security_api.h"
+#include "firewall_system.h"
+#include "bav_kernel_broker.h"
+#include "bav_file_guard.h"
+#include "bav_file_events.h"
 #include "cycle_sentinel.h"
 #include "boot_trace.h"
 #include "device_registry.h"
@@ -73,6 +77,11 @@ __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end[] = LIMINE_REQUESTS_END_MARKER;
 
 static dak_cycle_sentinel cycle_sentinel;
+static dak_capability_ledger bav_capability_ledger;
+static dak_bav_kernel_broker bav_kernel_broker;
+static dak_bav_bundle_state bav_bundle_state;
+static dak_bav_file_guard bav_file_guard;
+static dak_bav_file_event_ring bav_file_event_ring;
 static uint64_t cycle_sentinel_logical_tick;
 static duck_boot_trace boot_trace;
 static duck_device_registry device_registry;
@@ -217,6 +226,15 @@ static void refresh_process_snapshot(void)
             native_process_snapshot[index].name[name_length] = '\0';
         }
     }
+}
+
+static void bav_process_exit_revoke(uint64_t process_id, uint64_t generation)
+{
+    const dak_capability_principal principal = {process_id, generation};
+    const dak_bav_broker_status status = dak_bav_broker_revoke_process(
+        &bav_kernel_broker, principal, 2u);
+    if (status == DAK_BAV_BROKER_OK)
+        serial_write("[BAV] process firewall capability revoked on process exit\\n");
 }
 
 static void native_init_process(void *argument)
@@ -501,6 +519,23 @@ _Noreturn void kmain(void)
                 "early kernel entry reached");
 
     duckos_kernel_security_init();
+    const dak_net_firewall_status bav_firewall_status = dak_net_firewall_system_init();
+    if (bav_firewall_status == DAK_NET_FIREWALL_OK) {
+        const dak_capability_principal bav_authority = {UINT64_MAX, 1u};
+        const dak_capability_status ledger_status = dak_capability_ledger_init(
+            &bav_capability_ledger, 1u, bav_authority, NULL);
+        serial_write("[BAV] kernel IPv4 firewall policy core initialised; live NIC datapath pending\n");
+        if (ledger_status == DAK_CAPABILITY_OK &&
+            dak_bav_broker_init(&bav_kernel_broker, &bav_capability_ledger,
+                bav_authority, 1u) == DAK_BAV_BROKER_OK) {
+            duckos_process_set_exit_hook(bav_process_exit_revoke);
+            serial_write("[BAV] process-owned firewall capability broker ready; process-exit revocation active; IPC transport pending\n");
+        } else {
+            serial_write("[BAV] process-owned firewall capability broker unavailable\n");
+        }
+    } else {
+        serial_write("[BAV] kernel firewall policy initialisation failed; policy unavailable\n");
+    }
     native_services_context.security_ready = (uint32_t)duckos_kernel_security_is_ready();
     native_services_context.security_event_count = duckos_kernel_security_event_count();
     serial_write("\nDAK kernel bring-up\n");
@@ -668,6 +703,17 @@ _Noreturn void kmain(void)
                     trace_time++, "no initramfs module supplied");
     }
 
+    dak_bav_bundle_state_init(&bav_bundle_state);
+    if (dak_bav_file_guard_init(&bav_file_guard, &bav_bundle_state,
+            DAK_BAV_FILE_GUARD_PROTECT, 65536u, 0u) == DAK_BAV_BUNDLE_OK) {
+        dak_bav_file_event_ring_init(&bav_file_event_ring);
+        dak_bav_file_guard_set_event_sink(&bav_file_guard,
+            dak_bav_file_event_record, &bav_file_event_ring);
+        duckos_vfs_set_bav_file_guard(&bav_file_guard);
+        serial_write("[BAV] kernel VFS open/write admission hooks attached; signed bundle unavailable\n");
+    } else {
+        serial_write("[BAV] kernel VFS guard unavailable; execution admission must remain closed\n");
+    }
     duckos_vfs_init();
     DuckOsVfsStats vfs_stats;
     duckos_vfs_get_stats(&vfs_stats);
@@ -733,6 +779,13 @@ _Noreturn void kmain(void)
     native_services_context.pci_driver_count = pci_runtime.driver_registry.count;
     native_services_context.pci_scan_truncated =
         pci_runtime.truncated != 0u ? 1u : 0u;
+    dak_net_firewall *bav_firewall = dak_net_firewall_system_get();
+    if (bav_firewall != NULL &&
+        duck_e1000_runtime_attach_firewall(&pci_runtime.e1000, bav_firewall)) {
+        serial_write("[BAV] e1000 RX/TX firewall gates attached; DMA qualification determines hardware binding\\n");
+    } else {
+        serial_write("[BAV] e1000 firewall attachment failed; network path remains closed\\n");
+    }
     native_services_context.xhci_controller_count = pci_runtime.xhci.count;
     native_services_context.xhci_halted_count = 0u;
     for (size_t xhci_index = 0u; xhci_index < DUCK_XHCI_MAX_CONTROLLERS; ++xhci_index) {

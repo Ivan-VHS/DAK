@@ -872,6 +872,7 @@ target_link_libraries(dak_boot_contract INTERFACE dak_gpu_service)
 # network driver inventory is discovery-only; this target does not imply a NIC.
 add_library(dak_kernel_net STATIC
     kernel/net/netstack.c
+    kernel/net/netstack_ipv6.c
     kernel/net/udp_sockets.c
     kernel/net/firewall.c
     kernel/net/firewall_control.c
@@ -884,6 +885,7 @@ add_library(dak_kernel_net STATIC
 )
 target_include_directories(dak_kernel_net PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
 )
 target_link_libraries(dak_kernel_net PUBLIC dak_capability_ledger)
 set_target_properties(dak_kernel_net PROPERTIES
@@ -895,6 +897,102 @@ if(MSVC)
     target_compile_options(dak_kernel_net PRIVATE /W4 /sdl)
 else()
     target_compile_options(dak_kernel_net PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+# A SHA-256 and detached-signature verification boundary used by BAV. The
+# kernel supplies memory primitives through DAK_CRYPTO_FREESTANDING; an
+# Ed25519-capable trusted provider must still be configured at runtime.
+add_library(dak_crypto_fabric STATIC
+    foundation/crypto_fabric.c
+    foundation/crypto_fabric.h
+)
+target_include_directories(dak_crypto_fabric PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+)
+set_target_properties(dak_crypto_fabric PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_crypto_fabric PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_crypto_fabric PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+# BAV's process-scoped kernel firewall broker keeps raw Capability Ledger
+# handles inside the kernel and binds every mutation to pid + generation.
+add_library(dak_bav_kernel_enforcement STATIC
+    kernel/security/bav_kernel_broker.c
+    kernel/security/bav_kernel_broker.h
+    kernel/security/bav_bundle.c
+    kernel/security/bav_bundle.h
+    kernel/security/bav_file_guard.c
+    kernel/security/bav_file_guard.h
+    kernel/security/bav_file_events.c
+    kernel/security/bav_file_events.h
+)
+target_include_directories(dak_bav_kernel_enforcement PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
+)
+target_link_libraries(dak_bav_kernel_enforcement PUBLIC
+    dak_kernel_net
+    dak_capability_ledger
+    dak_crypto_fabric
+)
+set_target_properties(dak_bav_kernel_enforcement PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_bav_kernel_enforcement PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_bav_kernel_enforcement PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+# The DABI64 loader has a final signed-BAV executable admission point. This
+# target compiles the loader against the same kernel security broker used by
+# the Stage 1 image; it remains a separate bring-up object until process launch
+# is wired into the live scheduler.
+add_library(dak_user_process_loader STATIC
+    kernel/process/user_process.c
+    kernel/process/user_process.h
+)
+target_include_directories(dak_user_process_loader PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/process
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/dakboot/include
+)
+target_link_libraries(dak_user_process_loader PUBLIC
+    dak_kernel_address_space
+    dak_kernel_dabi64_frame
+    dak_bav_kernel_enforcement
+    dak_capability_ledger
+)
+set_target_properties(dak_user_process_loader PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_user_process_loader PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_user_process_loader PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
     )
 endif()
@@ -1296,6 +1394,68 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-kernel-net-firewall COMMAND dak_kernel_net_firewall_tests)
+
+    add_executable(dak_bav_kernel_enforcement_tests
+        tests/test_bav_kernel_broker.c
+    )
+    target_link_libraries(dak_bav_kernel_enforcement_tests PRIVATE
+        dak_bav_kernel_enforcement
+    )
+    if(MSVC)
+        target_compile_options(dak_bav_kernel_enforcement_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_bav_kernel_enforcement_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-bav-kernel-enforcement COMMAND dak_bav_kernel_enforcement_tests)
+
+    add_executable(dak_bav_vfs_hook_tests
+        tests/test_bav_vfs_hooks.c
+        native/kernel/src/duck_vfs.c
+    )
+    target_include_directories(dak_bav_vfs_hook_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
+    )
+    set_target_properties(dak_bav_vfs_hook_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_bav_vfs_hook_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_bav_vfs_hook_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-bav-vfs-hooks COMMAND dak_bav_vfs_hook_tests)
+
+    add_executable(dak_bav_bundle_guard_tests
+        tests/test_bav_bundle_guard.c
+        native/kernel/src/duck_vfs.c
+    )
+    target_include_directories(dak_bav_bundle_guard_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
+        ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+        ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
+    )
+    target_link_libraries(dak_bav_bundle_guard_tests PRIVATE
+        dak_bav_kernel_enforcement
+    )
+    set_target_properties(dak_bav_bundle_guard_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_bav_bundle_guard_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_bav_bundle_guard_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-bav-bundle-guard COMMAND dak_bav_bundle_guard_tests)
 
     add_executable(dak_bundle_loader_tests native/installer/tests/test_bundle_loader.c)
     target_link_libraries(dak_bundle_loader_tests PRIVATE dak_bundle_loader)

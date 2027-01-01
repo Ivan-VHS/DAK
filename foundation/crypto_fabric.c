@@ -1,7 +1,25 @@
 #include "crypto_fabric.h"
 
 #include <limits.h>
+#ifdef DAK_CRYPTO_FREESTANDING
+static void *dak_crypto_memcpy(void *destination, const void *source, size_t length)
+{
+    uint8_t *out = (uint8_t *)destination;
+    const uint8_t *in = (const uint8_t *)source;
+    for (size_t index = 0u; index < length; ++index) out[index] = in[index];
+    return destination;
+}
+static void *dak_crypto_memset(void *destination, int value, size_t length)
+{
+    uint8_t *out = (uint8_t *)destination;
+    for (size_t index = 0u; index < length; ++index) out[index] = (uint8_t)value;
+    return destination;
+}
+#define memcpy dak_crypto_memcpy
+#define memset dak_crypto_memset
+#else
 #include <string.h>
+#endif
 
 typedef struct dak_sha256_context {
     uint32_t state[8];

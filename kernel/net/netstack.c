@@ -152,6 +152,7 @@ dak_net_status dak_net_parse_ethernet_ipv4(
     packet->vlan_id = vlan_id;
     packet->vlan_present = vlan_present;
     packet->protocol = protocol;
+    packet->address_family = 4u;
     packet->ttl = ip[8u];
     packet->transport_header = l4;
     if (protocol == DAK_NET_TRANSPORT_UDP) {
@@ -273,6 +274,8 @@ const char *dak_net_status_name(dak_net_status status) {
         case DAK_NET_ROUTE_FULL: return "route table full";
         case DAK_NET_ROUTE_DUPLICATE: return "duplicate route";
         case DAK_NET_ROUTE_NOT_FOUND: return "route not found";
+        case DAK_NET_BAD_IPV6: return "bad IPv6";
+        case DAK_NET_EXTENSION_LIMIT: return "IPv6 extension limit";
         default: return "unknown network status";
     }
 }

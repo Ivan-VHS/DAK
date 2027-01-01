@@ -33,6 +33,11 @@ Mora Pulse is the bounded C11 aggregation contract behind the System Monitor: re
 
 Kernel code enforces privilege; services orchestrate; applications request capabilities. Every privileged request validates caller, capability, parameters and resource bounds. Cross-repository exchange uses versioned schemas and IPC, never private source imports. **Reaper** owns language/compiler semantics; **Pytyliki** supplies optional hardware evidence; **OPlague** owns supported host device/driver lifecycle; **VentuSample** owns audio/DSP. DAK owns the OS, kernel policy and integration boundary.
 
+## BAV security boundary
+
+BAV is DAK's single security product. The freestanding kernel contains bounded IPv4/IPv6 stateless policy and E1000 RX/TX firewall gates, a PID/generation-bound capability broker with scheduler-exit revocation, boot-VFS open/write admission hooks and a bounded file-event journal. These are not yet production-wide protection: physical NIC binding awaits qualified DMA/IOMMU and an RX poll worker; the DABI64 ELF gate is a separate compiled source target, not the active Stage 1 process-entry path; authenticated BAV/Mora IPC is pending; and .bav activation remains fail-closed until a real signature provider, publisher trust store, signed-payload/parser binding and durable anti-rollback state are provisioned. Endpoint, repository, context and telemetry evidence remain separate. See [BAV Kernel Integration v1](docs/BAV_KERNEL_INTEGRATION_V1.md).
+
+
 ## Language implementation map
 
 The versioned language ownership, current maturity and promotion gates for all 19 platform layers are recorded in [DAK language stack v1](docs/DUCK_LANGUAGE_STACK_V1.md). The native catalogue is exposed through `include/dak/platform/language_stack.h` and validated by the `duck-language-stack-contracts` CTest target. A language assignment is not proof of a complete compiler backend, driver or hardware-qualified subsystem.

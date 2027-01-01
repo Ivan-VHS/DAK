@@ -9,6 +9,9 @@
 #define DUCKOS_MAX_SYSCALL_TRANSFER 65536u
 #define DUCKOS_MAX_PATH_LENGTH 255u
 
+struct dak_bav_file_guard;
+typedef struct dak_bav_file_guard dak_bav_file_guard;
+
 typedef struct {
     uint64_t free_pages;
     uint64_t total_pages;
@@ -75,6 +78,10 @@ void duckos_serial_u64(uint64_t value);
 void duckos_kernel_main(uint32_t multiboot_magic, uint32_t multiboot_info);
 
 int duckos_memory_init(uint64_t multiboot_info);
+struct limine_memmap_response;
+int duckos_memory_init_limine(
+    const struct limine_memmap_response *response,
+    uint64_t hhdm_offset);
 void *duckos_alloc_page(void);
 void duckos_free_page(void *address);
 void *duckos_alloc_pages(uint64_t count);
@@ -92,6 +99,9 @@ void *duckos_kcalloc(size_t count, size_t size);
 DuckOsHeapStats duckos_heap_stats(void);
 
 void duckos_vfs_init(void);
+void duckos_vfs_set_bav_file_guard(dak_bav_file_guard *guard);
+int dak_vfs_bav_admit_execute_bytes(
+    const void *image, size_t image_bytes, uint64_t owner_id);
 int64_t duckos_vfs_open(const char *path, uint32_t mode);
 int64_t duckos_vfs_read(int64_t descriptor, void *buffer, uint64_t capacity);
 int64_t duckos_vfs_write(int64_t descriptor, const void *buffer, uint64_t length);
@@ -106,6 +116,8 @@ int64_t duckos_syscall_invoke(void *context, uint64_t number,
                               uint64_t arg0, uint64_t arg1, uint64_t arg2,
                               uint64_t arg3, uint64_t arg4, uint64_t arg5);
 
+typedef void (*DuckOsProcessExitHook)(uint64_t process_id, uint64_t generation);
+void duckos_process_set_exit_hook(DuckOsProcessExitHook hook);
 void duckos_process_init(void);
 DuckOsProcess *duckos_process_create(const char *name,
                                      DuckOsProcessEntry entry, void *argument);

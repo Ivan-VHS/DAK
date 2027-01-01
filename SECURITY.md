@@ -14,6 +14,11 @@ Security reports are welcome for code and configuration maintained in this repos
 
 Third-party submodules and bootloader inputs retain their own upstream security policies. A report affecting an upstream project should identify the exact pinned commit and affected component.
 
+## BAV security boundary
+
+BAV is DAK's single security product. The kernel now has bounded IPv4/IPv6 policy, E1000 RX/TX firewall gates, a process-bound capability broker with scheduler-exit revocation, boot-VFS open/write admission and a bounded file event journal. This is not yet production-wide protection: hardware NIC binding awaits qualified DMA/IOMMU and an RX poll worker; the DABI64 executable gate is not the active Stage 1 process-entry path; authenticated BAV IPC is pending; and .bav activation remains fail-closed until a real signature provider, publisher trust store, signed-payload/parser binding and durable anti-rollback state exist. Security reports must distinguish implemented code from hardware-qualified enforcement and identify the affected component and revision.
+
+
 ## Private disclosure
 
 **Do not publish suspected vulnerabilities in a public GitHub issue, discussion or pull request.**
