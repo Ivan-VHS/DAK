@@ -51,5 +51,5 @@ ctest --test-dir build/onecore -R dak-kernel-three-core-orchestration --output-o
 PYTHONPATH=projects/reaper python -m reaper --check DAK/system/onecore.rpr
 PYTHONPATH=projects/reaper python -m reaper DAK/system/onecore_tests.rpr
 PYTHONPATH=projects/reaper python -m reaper --engine vm DAK/system/onecore_tests.rpr
-PYTHONPATH=projects/reaper python -m reaper tests/reaper/system_core_55_tests.rpr
+PYTHONPATH=projects/reaper python -m reaper tests/reaper/onecore_integration_tests.rpr
 ```
