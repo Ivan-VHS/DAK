@@ -147,6 +147,48 @@ void NativeApps::open(const QString &action, const QString &appId, const QString
         showLocalCollection(appId, appName, parent);
     } else if (action == QStringLiteral("calculator")) {
         showCalculator(parent);
+    } else if (action == QStringLiteral("browser")) {
+#ifdef Q_OS_WIN
+        const QString browserFileName = QStringLiteral("dak-browser.exe");
+#else
+        const QString browserFileName = QStringLiteral("dak-browser");
+#endif
+        const QStringList browserCandidates{
+            QDir(repositoryRoot).filePath(QStringLiteral("release/bin/") + browserFileName),
+            QDir(repositoryRoot).filePath(QStringLiteral("usr/bin/") + browserFileName)
+        };
+        const QString canonicalRoot = QFileInfo(repositoryRoot).canonicalFilePath();
+        QString canonicalBrowser;
+        for (const QString &candidate : browserCandidates) {
+            const QFileInfo browserInfo(candidate);
+            const QString candidatePath = browserInfo.canonicalFilePath();
+            const QString relativeBrowser = canonicalRoot.isEmpty() || candidatePath.isEmpty()
+                ? QString()
+                : QDir::fromNativeSeparators(QDir(canonicalRoot).relativeFilePath(candidatePath));
+            const bool insideRoot = !relativeBrowser.isEmpty()
+                && relativeBrowser != QStringLiteral("..")
+                && !relativeBrowser.startsWith(QStringLiteral("../"))
+                && !QDir::isAbsolutePath(relativeBrowser);
+#ifdef Q_OS_WIN
+            const bool executableReady = browserInfo.isFile();
+#else
+            const bool executableReady = browserInfo.isFile() && browserInfo.isExecutable();
+#endif
+            if (executableReady && !browserInfo.isSymLink() && insideRoot) {
+                canonicalBrowser = candidatePath;
+                break;
+            }
+        }
+        if (canonicalBrowser.isEmpty()) {
+            QMessageBox::warning(parent, appName,
+                QStringLiteral("DAK Browser ещё не собран или не установлен внутри каталога DAK. "
+                               "Соберите цель dak-browser с Qt WebEngine."));
+            return;
+        }
+        if (!QProcess::startDetached(canonicalBrowser, {}, canonicalRoot)) {
+            QMessageBox::critical(parent, appName,
+                QStringLiteral("Не удалось запустить DAK Browser. Проверьте Qt WebEngine и системные библиотеки."));
+        }
     } else if (action == QStringLiteral("clock")) {
         auto *dialog = makeDialog(QStringLiteral("DAK Clock"), parent);
         auto *layout = new QVBoxLayout(dialog);

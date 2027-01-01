@@ -2,11 +2,11 @@ name: DAK native desktop
 
 on:
   pull_request:
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.py", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "packaging/live-build/**", "tests/test_dak_browser_live_contract.py", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.py", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
   push:
     branches: [main]
     tags: ["v*"]
-    paths: [ "desktop-native/**", "virtualization/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "docs/VIRTUALIZATION_LAB_V1.md", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "packaging/live-build/**", "tests/test_dak_browser_live_contract.py", "virtualization/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "docs/DAK_SYSTEM_CENTER_V1.md", "system/system-center/**", "native/security/**", "docs/VIRTUALIZATION_LAB_V1.md", ".github/workflows/native-desktop.yml" ]
   workflow_dispatch:
 
 permissions:
@@ -45,8 +45,9 @@ jobs:
         with:
           name: DAK-Native-Desktop-Linux-x64
           path: |
-            build/desktop/duckos-desktop
+            build/desktop/dak-desktop
             build/desktop/dak-vmctl
+            release/bin/dak-browser
           if-no-files-found: error
           retention-days: 90
 
@@ -67,21 +68,21 @@ jobs:
           cmake -S desktop-native -B build/desktop -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build/desktop --parallel 2
           QT_QPA_PLATFORM=offscreen ctest --test-dir build/desktop --output-on-failure
-          QT_QPA_PLATFORM=offscreen build/desktop/duckos-desktop.app/Contents/MacOS/duckos-desktop --validate-catalog --root "$PWD"
+          QT_QPA_PLATFORM=offscreen build/desktop/dak-desktop.app/Contents/MacOS/dak-desktop --validate-catalog --root "$PWD"
       - name: Deploy Qt frameworks and smoke-test MORA bundle
         run: |
-          "$(brew --prefix qt@6)/bin/macdeployqt" build/desktop/duckos-desktop.app
-          open -n build/desktop/duckos-desktop.app
+          "$(brew --prefix qt@6)/bin/macdeployqt" build/desktop/dak-desktop.app
+          open -n build/desktop/dak-desktop.app
           sleep 8
-          pgrep -f 'duckos-desktop.app/Contents/MacOS/duckos-desktop' >/dev/null
-          pkill -f 'duckos-desktop.app/Contents/MacOS/duckos-desktop' || true
+          pgrep -f 'dak-desktop.app/Contents/MacOS/dak-desktop' >/dev/null
+          pkill -f 'dak-desktop.app/Contents/MacOS/dak-desktop' || true
       - name: Build and test DAK C11 app-install admission library
         run: |
           cmake -S native/pkg -B build/app-policy -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build/app-policy --parallel 2
           ctest --test-dir build/app-policy --output-on-failure
       - name: Package native DAK desktop bundle
-        run: ditto -c -k --sequesterRsrc --keepParent build/desktop/duckos-desktop.app DAK-Native-Desktop-macos-arm64.zip
+        run: ditto -c -k --sequesterRsrc --keepParent build/desktop/dak-desktop.app DAK-Native-Desktop-macos-arm64.zip
       - name: Publish macOS native desktop artifact
         uses: actions/upload-artifact@v7
         with:
@@ -110,6 +111,7 @@ jobs:
           host: windows
           target: desktop
           arch: win64_msvc2022_64
+          modules: qtwebengine
       - name: Test OPlague read-only workbench
         shell: pwsh
         run: |
@@ -117,6 +119,9 @@ jobs:
           python -m compileall -q .
           python -m unittest discover -s tests -v
           Pop-Location
+
+      - name: Verify DAK Browser Live image contract
+        run: python tests/test_dak_browser_live_contract.py
 
       - name: Build Reaper native C17 CLI
         shell: pwsh
@@ -138,6 +143,7 @@ jobs:
         run: |
           cmake -S desktop-native -B build/desktop -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DBUILD_TESTING=ON
           cmake --build build/desktop --config Release --parallel 2
+          if (-not (Test-Path "release\bin\dak-browser.exe")) { throw "Qt WebEngine was not installed or DAK Browser did not build." }
           build/desktop/Release/dak-desktop.exe --validate-catalog --root "$PWD"
       - name: Assemble portable DAK native desktop tree
         shell: pwsh
@@ -147,6 +153,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $bin, "$package\projects\reaper", "$package\projects\pytyliki", "$package\projects\oplague", "$package\projects\ventusample", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts", "$package\native\pkg", "$package\native\security", "$package\system\system-center", "$package\docs" | Out-Null
           Copy-Item "build\desktop\Release\dak-desktop.exe" "$bin\dak-desktop.exe"
           Copy-Item "build\desktop\Release\dak-vmctl.exe" "$bin\dak-vmctl.exe"
+          Copy-Item "release\bin\dak-browser.exe" "$bin\dak-browser.exe"
           Copy-Item "build\reaper\Release\reaper-c.exe" "$bin\reaper-c.exe"
           Copy-Item "build\pytyliki\Release\pytyliki.exe" "$bin\pytyliki.exe"
           Copy-Item "build\pytyliki\Release\pytyliki-gui.exe" "$bin\pytyliki-gui.exe"
@@ -169,10 +176,18 @@ jobs:
           Copy-Item "docs\DAK_SYSTEM_CENTER_V1.md" "$package\docs\DAK_SYSTEM_CENTER_V1.md"
           $windeployqt = Join-Path $env:QT_ROOT_DIR "bin\windeployqt.exe"
           if (-not (Test-Path -LiteralPath $windeployqt -PathType Leaf)) { throw "windeployqt.exe was not found under QT_ROOT_DIR: $env:QT_ROOT_DIR" }
-          & $windeployqt --release --no-translations "$bin\duckos-desktop.exe"
+          & $windeployqt --release --no-translations "$bin\dak-desktop.exe"
+          & $windeployqt --release --no-translations "$bin\dak-browser.exe"
           & $windeployqt --release --no-translations "$bin\VentuSample.exe"
+          $webEngineProcess = Get-ChildItem -Path $bin -Filter "QtWebEngineProcess.exe" -Recurse -File | Select-Object -First 1
+          $webEngineResources = Get-ChildItem -Path $bin -Filter "qtwebengine_resources.pak" -Recurse -File | Select-Object -First 1
+          $webEngineLocales = Get-ChildItem -Path $bin -Directory -Recurse | Where-Object { $_.Name -eq "qtwebengine_locales" } | Select-Object -First 1
+          if (-not $webEngineProcess -or -not $webEngineResources -or -not $webEngineLocales) {
+            throw "The DAK Browser package is missing Qt WebEngine process/resources/locales."
+          }
           $requiredFiles = @(
-            "$bin\duckos-desktop.exe",
+            "$bin\dak-desktop.exe",
+            "$bin\dak-browser.exe",
             "$bin\reaper-c.exe",
             "$bin\pytyliki-gui.exe",
             "$bin\VentuSample.exe",
@@ -184,7 +199,7 @@ jobs:
           foreach ($requiredPath in $requiredFiles) {
             if (-not (Test-Path -LiteralPath $requiredPath)) { throw "Required packaged component is missing: $requiredPath" }
           }
-          $catalogReport = & "$bin\duckos-desktop.exe" --validate-catalog --root "$package" 2>&1
+          $catalogReport = & "$bin\dak-desktop.exe" --validate-catalog --root "$package" 2>&1
           $catalogExitCode = $LASTEXITCODE
           $catalogText = ($catalogReport | Out-String)
           Write-Output $catalogText
@@ -196,7 +211,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: ivhs-dak-native-desktop-windows-x64
-          path: dist/release-assets/ivhs-dak-native-desktop-windows-x64.zip
+          path: dist/DAK-Native-Desktop-Windows-x64.zip
           if-no-files-found: error
           retention-days: 90
 

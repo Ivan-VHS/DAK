@@ -292,33 +292,44 @@ bool ApplicationCatalog::addBuiltIns(const QJsonObject &mora, const QJsonObject 
 
         if (app.id == QStringLiteral("mora-browser")) {
 #ifdef Q_OS_WIN
-            const QString browserPath = QDir(rootPath_).filePath(QStringLiteral("release/bin/dak-browser.exe"));
+            const QString browserFileName = QStringLiteral("dak-browser.exe");
 #else
-            const QString browserPath = QDir(rootPath_).filePath(QStringLiteral("release/bin/dak-browser"));
+            const QString browserFileName = QStringLiteral("dak-browser");
 #endif
-            const QFileInfo browserInfo(browserPath);
+            const QStringList browserCandidates{
+                QDir(rootPath_).filePath(QStringLiteral("release/bin/") + browserFileName),
+                QDir(rootPath_).filePath(QStringLiteral("usr/bin/") + browserFileName)
+            };
             const QString canonicalRoot = QFileInfo(rootPath_).canonicalFilePath();
-            const QString canonicalBrowser = browserInfo.canonicalFilePath();
-            const QString relativeBrowser = canonicalRoot.isEmpty() || canonicalBrowser.isEmpty()
-                ? QString()
-                : QDir::fromNativeSeparators(QDir(canonicalRoot).relativeFilePath(canonicalBrowser));
-            const bool insideRoot = !relativeBrowser.isEmpty()
-                && relativeBrowser != QStringLiteral("..")
-                && !relativeBrowser.startsWith(QStringLiteral("../"))
-                && !QDir::isAbsolutePath(relativeBrowser);
+            bool browserReady = false;
+            for (const QString &candidate : browserCandidates) {
+                const QFileInfo browserInfo(candidate);
+                const QString canonicalBrowser = browserInfo.canonicalFilePath();
+                const QString relativeBrowser = canonicalRoot.isEmpty() || canonicalBrowser.isEmpty()
+                    ? QString()
+                    : QDir::fromNativeSeparators(QDir(canonicalRoot).relativeFilePath(canonicalBrowser));
+                const bool insideRoot = !relativeBrowser.isEmpty()
+                    && relativeBrowser != QStringLiteral("..")
+                    && !relativeBrowser.startsWith(QStringLiteral("../"))
+                    && !QDir::isAbsolutePath(relativeBrowser);
 #ifdef Q_OS_WIN
-            const bool executableReady = browserInfo.isFile();
+                const bool executableReady = browserInfo.isFile();
 #else
-            const bool executableReady = browserInfo.isFile() && browserInfo.isExecutable();
+                const bool executableReady = browserInfo.isFile() && browserInfo.isExecutable();
 #endif
-            if (executableReady && !browserInfo.isSymLink() && insideRoot) {
+                if (executableReady && !browserInfo.isSymLink() && insideRoot) {
+                    browserReady = true;
+                    break;
+                }
+            }
+            if (browserReady) {
                 app.state = QStringLiteral("native");
                 app.launchable = true;
             } else {
                 app.nativeAction.clear();
                 app.state = QStringLiteral("needs-build");
                 app.launchable = false;
-                app.description += QStringLiteral(" · Build and install the separate Qt WebEngine browser to enable launch.");
+                app.description += QStringLiteral(" · Build and install the native Qt WebEngine browser to enable launch.");
             }
         }
 

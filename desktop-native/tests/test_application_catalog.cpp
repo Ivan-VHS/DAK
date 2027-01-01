@@ -65,16 +65,27 @@ int main(int argc, char *argv[])
         return 12;
     }
 #ifdef Q_OS_WIN
-    const QString browserPath = QDir(root).filePath(QStringLiteral("release/bin/dak-browser.exe"));
+    const QString browserFileName = QStringLiteral("dak-browser.exe");
 #else
-    const QString browserPath = QDir(root).filePath(QStringLiteral("release/bin/dak-browser"));
+    const QString browserFileName = QStringLiteral("dak-browser");
 #endif
-    const QFileInfo browserInfo(browserPath);
+    const QStringList browserPaths{
+        QDir(root).filePath(QStringLiteral("release/bin/") + browserFileName),
+        QDir(root).filePath(QStringLiteral("usr/bin/") + browserFileName)
+    };
+    bool browserReady = false;
+    for (const QString &browserPath : browserPaths) {
+        const QFileInfo browserInfo(browserPath);
 #ifdef Q_OS_WIN
-    const bool browserReady = browserInfo.isFile();
+        const bool executable = browserInfo.isFile();
 #else
-    const bool browserReady = browserInfo.isFile() && browserInfo.isExecutable();
+        const bool executable = browserInfo.isFile() && browserInfo.isExecutable();
 #endif
+        if (executable && !browserInfo.isSymLink()) {
+            browserReady = true;
+            break;
+        }
+    }
     if (browserReady && (!browser->launchable || browser->nativeAction != QStringLiteral("browser"))) {
         std::cerr << "Built Mora Browser must be a launchable native application.\n";
         return 13;

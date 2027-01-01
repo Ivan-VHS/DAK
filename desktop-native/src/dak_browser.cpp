@@ -11,6 +11,7 @@
 #include <QDialog>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QGraphicsDropShadowEffect>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QHash>
@@ -28,6 +29,7 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QStandardPaths>
+#include <QStackedWidget>
 #include <QStatusBar>
 #include <QTabWidget>
 #include <QTimer>
@@ -169,7 +171,11 @@ QUrl youtubeEmbedUrl(const QString &videoId)
     return url;
 }
 
-QString startPageHtml()
+QWidget *createStartPage(
+    QWidget *parent,
+    bool tubeMode,
+    std::function<void(const QString &)> searchAction,
+    std::function<void(const QUrl &)> navigateAction)
 {
     return QStringLiteral(R"HTML(
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
@@ -334,16 +340,13 @@ public:
     void showStartPage()
     {
         startPage_ = true;
-        if (tubeMode_) {
-            view_->setHtml(tubeHomeHtml(), QUrl(QStringLiteral("https://tube.duck.local/")));
-        } else {
-            view_->setHtml(startPageHtml(), QUrl(QStringLiteral("https://start.duck.local/")));
-        }
+        content_->setCurrentWidget(startPageWidget_);
     }
 
     void navigate(const QUrl &url)
     {
         startPage_ = false;
+        content_->setCurrentWidget(view_);
         const QString videoId = tubeMode_ ? youtubeVideoId(url) : QString();
         if (!videoId.isEmpty()) {
             playVideo(videoId);
@@ -357,6 +360,7 @@ public:
         if (query.trimmed().isEmpty())
             return;
         startPage_ = false;
+        content_->setCurrentWidget(view_);
         view_->load(youtubeSearchUrl(query));
     }
 
@@ -365,14 +369,17 @@ public:
         const QString id = youtubeVideoId(url);
         if (!id.isEmpty())
             playVideo(id);
-        else
+        else {
+            content_->setCurrentWidget(view_);
             view_->load(url);
+        }
     }
 
     void playVideo(const QString &videoId)
     {
         if (videoId.isEmpty())
             return;
+        content_->setCurrentWidget(view_);
         currentVideoId_ = videoId;
         if (nowPlaying_)
             nowPlaying_->setText(QStringLiteral("ВИДЕО · %1").arg(videoId));
@@ -394,6 +401,8 @@ public:
 
 private:
     BrowserWindow *owner_ = nullptr;
+    QStackedWidget *content_ = nullptr;
+    QWidget *startPageWidget_ = nullptr;
     QWebEngineView *view_ = nullptr;
     BrowserPage *page_ = nullptr;
     QWebEngineProfile *privateProfile_ = nullptr;
@@ -411,7 +420,7 @@ private:
 class BrowserWindow final : public QMainWindow
 {
 public:
-    explicit BrowserWindow(QWidget *parent = nullptr)
+    explicit BrowserWindow(const QUrl &initialUrl = QUrl(), QWidget *parent = nullptr)
         : QMainWindow(parent)
     {
         setWindowTitle(QStringLiteral("Glassinecracks"));
@@ -531,7 +540,10 @@ private:
         root->setContentsMargins(12, 10, 12, 8);
         root->setSpacing(8);
 
-        auto *toolbar = new QHBoxLayout();
+        auto *toolbarSurface = new QFrame(central);
+        toolbarSurface->setObjectName(QStringLiteral("browserToolbar"));
+        auto *toolbar = new QHBoxLayout(toolbarSurface);
+        toolbar->setContentsMargins(10, 8, 10, 8);
         toolbar->setSpacing(6);
         auto *back = makeButton(QStringLiteral("‹"), QStringLiteral("Назад"));
         auto *forward = makeButton(QStringLiteral("›"), QStringLiteral("Вперёд"));
@@ -1199,6 +1211,23 @@ public:
             tab->searchTube(query);
     }
 
+    void searchWeb(BrowserTab *tab, const QString &query)
+    {
+        if (!tab || query.trimmed().isEmpty())
+            return;
+        QUrl url(QStringLiteral("https://duckduckgo.com/"));
+        QUrlQuery parameters;
+        parameters.addQueryItem(QStringLiteral("q"), query.trimmed());
+        url.setQuery(parameters);
+        tab->navigate(url);
+    }
+
+    void navigateTab(BrowserTab *tab, const QUrl &url)
+    {
+        if (tab && isWebUrl(url))
+            tab->navigate(url);
+    }
+
     void saveWatchLater(const QString &videoId)
     {
         if (!QRegularExpression(QStringLiteral("^[A-Za-z0-9_-]{11}$")).match(videoId).hasMatch())
@@ -1258,7 +1287,7 @@ BrowserTab::BrowserTab(BrowserWindow *owner, QWebEngineProfile *persistentProfil
             owner_->searchTube(this, tubeSearch_->text());
         });
         connect(official, &QPushButton::clicked, this, [this] {
-            view_->load(QUrl(QStringLiteral("https://www.youtube.com/")));
+            navigate(QUrl(QStringLiteral("https://www.youtube.com/")));
         });
     }
 
@@ -1266,8 +1295,24 @@ BrowserTab::BrowserTab(BrowserWindow *owner, QWebEngineProfile *persistentProfil
     body->setContentsMargins(0, 0, 0, 0);
     body->setSpacing(0);
 
+    content_ = new QStackedWidget(this);
+    startPageWidget_ = createStartPage(
+        content_,
+        tubeMode_,
+        [this](const QString &query) {
+            if (tubeMode_)
+                owner_->searchTube(this, query);
+            else
+                owner_->searchWeb(this, query);
+        },
+        [this](const QUrl &url) {
+            owner_->navigateTab(this, url);
+        });
     view_ = new QWebEngineView(this);
-    body->addWidget(view_, 1);
+    content_->addWidget(startPageWidget_);
+    content_->addWidget(view_);
+    content_->setCurrentWidget(startPageWidget_);
+    body->addWidget(content_, 1);
 
     if (tubeMode_) {
         auto *rail = new QFrame(this);
