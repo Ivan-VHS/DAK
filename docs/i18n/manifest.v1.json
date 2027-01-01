@@ -77,9 +77,49 @@
       "file": "zh-Hans",
       "status": "complete"
     },
+    "es": {
+      "file": "es",
+      "status": "partial"
+    },
+    "fr": {
+      "file": "fr",
+      "status": "partial"
+    },
+    "de": {
+      "file": "de",
+      "status": "partial"
+    },
+    "pt-BR": {
+      "file": "pt-BR",
+      "status": "partial"
+    },
+    "ja": {
+      "file": "ja",
+      "status": "partial"
+    },
+    "ko": {
+      "file": "ko",
+      "status": "partial"
+    },
     "ar": {
       "file": "ar",
       "status": "complete"
+    },
+    "hi": {
+      "file": "hi",
+      "status": "partial"
+    },
+    "tr": {
+      "file": "tr",
+      "status": "partial"
+    },
+    "it": {
+      "file": "it",
+      "status": "partial"
+    },
+    "pl": {
+      "file": "pl",
+      "status": "partial"
     }
   },
   "dynamicLanguagePacks": {
@@ -115,7 +155,17 @@
       "ru",
       "uk",
       "zh-Hans",
-      "ar"
+      "es",
+      "fr",
+      "de",
+      "pt-BR",
+      "ja",
+      "ko",
+      "ar",
+      "hi",
+      "tr",
+      "it",
+      "pl"
     ],
     "policy": "Registration enables locale selection and fallback; it does not imply a reviewed or complete translation."
   },
@@ -139,18 +189,38 @@
       "ru",
       "uk",
       "zh-Hans",
-      "ar"
+      "es",
+      "fr",
+      "de",
+      "pt-BR",
+      "ja",
+      "ko",
+      "ar",
+      "hi",
+      "tr",
+      "it",
+      "pl"
     ],
     "status": "partial",
     "completeTranslation": false,
-    "policy": "The 118-key native catalog is fully keyed for its declared five core locales and covers the listed Mora surfaces. Its overall status remains partial because many native apps, settings, installation/recovery flows, device/service UI, diagnostics and other shipped surfaces are not yet catalog-backed.",
+    "policy": "The native catalog has aligned keys across 15 locales. The five legacy packs retain prior reviewed coverage; ten added locale packs translate core workspace, navigation and home messages and use explicit English fallback for other messages. Other native applications and remaining system surfaces still require extraction, translation and review.",
     "messageCount": 118,
     "coreLocales": [
       "en",
       "ru",
       "uk",
       "zh-Hans",
-      "ar"
+      "es",
+      "fr",
+      "de",
+      "pt-BR",
+      "ja",
+      "ko",
+      "ar",
+      "hi",
+      "tr",
+      "it",
+      "pl"
     ]
   }
 }
