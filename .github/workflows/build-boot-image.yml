@@ -28,7 +28,7 @@ jobs:
     env:
       LIMINE_VERSION: "12.11.3"
       LIMINE_SHA256: "1bd3116e73f58024abd4b288e6045aa5b2b74a3be5326820c7b06a0a9a6d30e6"
-      REAPER_COMPILER_COMMIT: "6f8ffca445fc561ab31531c9a5c58fe03d71e14b"
+      REAPER_COMPILER_COMMIT: "b3c9fafe28151cf9664115681acfd237311a0410"
     steps:
       - name: Checkout DAK source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,7 +40,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Ivan-VHS/Reaper
-          ref: 6f8ffca445fc561ab31531c9a5c58fe03d71e14b
+          ref: b3c9fafe28151cf9664115681acfd237311a0410
           path: projects/reaper
           persist-credentials: false
           submodules: false
