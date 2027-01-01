@@ -10,7 +10,7 @@ const tokens = JSON.parse(fs.readFileSync(path.join(root, "design-system/dak-she
 const output = fs.mkdtempSync(path.join(os.tmpdir(), "dak-shell-token-test-"));
 try {
   const generated = compileThemeTokens(tokens, output);
-  assert.equal(generated.length, 12, "three themes must compile into four platform formats");
+  assert.equal(generated.length, 15, "three themes must compile into five platform formats");
   for (const relative of generated) assert.ok(fs.statSync(path.join(output, relative)).size > 100, relative + " must not be empty");
   for (const relative of generated.filter((entry) => entry.startsWith("android/"))) {
     const slug = path.basename(relative, ".xml").replaceAll("-", "_");
@@ -18,6 +18,12 @@ try {
     assert.equal(fs.readFileSync(committed, "utf8"), fs.readFileSync(path.join(output, relative), "utf8"), "Android resource must match the JSON source: " + slug);
   }
   const crimson = fs.readFileSync(path.join(output, "css/crimson-alert.css"), "utf8");
+  const qtCrimson = fs.readFileSync(path.join(output, "qt/crimson-alert.qss"), "utf8");
+  assert.ok(qtCrimson.includes("#FF3D3D"), "Crimson Alert Qt stylesheet must use the critical accent");
+  assert.ok(qtCrimson.includes("border-radius: 4px"), "Qt buttons must use the button radius token");
+  assert.ok(qtCrimson.includes("border-radius: 8px"), "Qt cards must use the card radius token");
+  assert.ok(qtCrimson.endsWith("\\n"), "Qt stylesheet must end with a newline");
+  assert.ok(!qtCrimson.includes("{{"), "Qt stylesheet must not contain unresolved placeholders");
   assert.match(crimson, /--dak-accent: #FF3D3D/);
   assert.match(crimson, /--dak-ui-scale: 1\.15/);
   assert.match(crimson, /--dak-motion-fast: 0ms/);
