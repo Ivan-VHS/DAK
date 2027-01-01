@@ -10,7 +10,7 @@ extern "C" {
 
 #define DAK_SYSTEM_LAYER_SCHEMA "dak.sovereign-system-layer.v1"
 #define DAK_SYSTEM_LAYER_VERSION 1u
-#define DAK_SYSTEM_LAYER_COUNT 22u
+#define DAK_SYSTEM_LAYER_COUNT 23u
 #define DAK_SYSTEM_LAYER_ALL_MASK ((UINT32_C(1) << DAK_SYSTEM_LAYER_COUNT) - UINT32_C(1))
 #define DAK_SYSTEM_LAYER_BIT(id) (UINT32_C(1) << ((uint32_t)(id) - UINT32_C(1)))
 
@@ -36,7 +36,8 @@ typedef enum dak_system_layer_id {
     DAK_LAYER_QA_MATRIX = 19,
     DAK_LAYER_STRESS_RECOVERY = 20,
     DAK_LAYER_SECURE_BOOT = 21,
-    DAK_LAYER_BUILD_PIPELINE = 22
+    DAK_LAYER_BUILD_PIPELINE = 22,
+    DAK_LAYER_GAME_SESSION_BROKER = 23
 } dak_system_layer_id;
 
 typedef enum dak_system_pillar {
@@ -83,6 +84,7 @@ typedef enum dak_system_maturity {
 #define DAK_CAP_FAULT_INJECT        (UINT64_C(1) << 22)
 #define DAK_CAP_SECURE_VERIFY       (UINT64_C(1) << 23)
 #define DAK_CAP_BUILD_RELEASE       (UINT64_C(1) << 24)
+#define DAK_CAP_GAME_SESSION        (UINT64_C(1) << 25)
 
 #define DAK_EVIDENCE_SOURCE_PRESENT       (UINT32_C(1) << 0)
 #define DAK_EVIDENCE_POLICY_TESTS_PASS    (UINT32_C(1) << 1)
@@ -137,7 +139,7 @@ const char *dak_system_layer_result_name(dak_system_layer_result result);
 /* Validates unique IDs, valid dependency masks and an acyclic dependency graph. */
 dak_system_layer_result dak_system_layer_validate_catalog(void);
 
-/* runtime_maturity is indexed by (layer_id - 1), with exactly 22 entries. */
+/* runtime_maturity is indexed by (layer_id - 1), with exactly 23 entries. */
 dak_system_layer_result dak_system_layer_dependencies_ready(
     uint16_t id,
     const uint8_t *runtime_maturity,
