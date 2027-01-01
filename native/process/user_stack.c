@@ -7,10 +7,7 @@
 #define POINTER_BYTES ((size_t)sizeof(uint64_t))
 #define STACK_ALIGNMENT UINT64_C(16)
 
-static bool bounded_string_length(
-    const char *value,
-    size_t *out_length
-)
+static bool bounded_string_length(const char *value, size_t *out_length)
 {
     size_t length = 0u;
 
@@ -23,22 +20,25 @@ static bool bounded_string_length(
     return true;
 }
 
-static bool environment_key_valid(const char *value, size_t length)
+static bool environment_entry_valid(const char *value, size_t length)
 {
-    size_t index;
+    bool has_separator = false;
 
-    for (index = 0u; index < length; ++index) {
+    if (length == 0u) return false;
+    for (size_t index = 0u; index < length; ++index) {
         const unsigned char character = (unsigned char)value[index];
-        if (character == (unsigned char)'=') return index > 0u;
         if (character < 0x20u || character == 0x7fu) return false;
+        if (character == (unsigned char)'=') {
+            if (index == 0u) return false;
+            has_separator = true;
+        }
     }
-    return false;
+    return has_separator;
 }
 
-static void write_u64(uint8_t *destination, uint64_t value)
+static void write_u64_le(uint8_t *destination, uint64_t value)
 {
-    size_t index;
-    for (index = 0u; index < sizeof(value); ++index) {
+    for (size_t index = 0u; index < sizeof(value); ++index) {
         destination[index] = (uint8_t)(value & UINT64_C(0xff));
         value >>= 8u;
     }
@@ -47,25 +47,23 @@ static void write_u64(uint8_t *destination, uint64_t value)
 static dak_user_stack_status measure_strings(
     const char *const strings[],
     size_t count,
-    size_t lengths[DAK_USER_STACK_MAX_ARGUMENTS],
+    size_t lengths[],
     size_t *total_bytes,
     bool arguments
 )
 {
-    size_t index;
-
-    for (index = 0u; index < count; ++index) {
-        size_t length;
+    for (size_t index = 0u; index < count; ++index) {
+        size_t length = 0u;
         if (!bounded_string_length(strings[index], &length)) {
             return DAK_USER_STACK_INVALID_STRING;
         }
         if (arguments && index == 0u && length == 0u) {
             return DAK_USER_STACK_INVALID_STRING;
         }
-        if (!arguments && !environment_key_valid(strings[index], length)) {
+        if (!arguments && !environment_entry_valid(strings[index], length)) {
             return DAK_USER_STACK_INVALID_STRING;
         }
-        if (length > DAK_USER_STACK_MAX_STRING_BYTES) {
+        if (length + 1u > DAK_USER_STACK_MAX_STRING_BYTES) {
             return DAK_USER_STACK_LIMIT;
         }
         if (length + 1u > DAK_USER_STACK_MAX_STRINGS_BYTES - *total_bytes) {
@@ -98,17 +96,14 @@ dak_user_stack_status dak_user_stack_build_v1(
     size_t table_bytes;
     size_t candidate;
     size_t stack_offset;
-    uint64_t stack_end;
     uint64_t candidate_address;
     uint64_t aligned_address;
     uint8_t *table;
     dak_user_stack_layout_v1 layout;
     dak_user_stack_status status;
-    size_t index;
 
-    if (stack_memory == NULL || out_layout == NULL ||
-        argv == NULL || argument_count == 0u ||
-        (environment_count > 0u && envp == NULL)) {
+    if (stack_memory == NULL || out_layout == NULL || argv == NULL ||
+        argument_count == 0u || (environment_count > 0u && envp == NULL)) {
         return DAK_USER_STACK_INVALID_ARGUMENT;
     }
     if (argument_count > DAK_USER_STACK_MAX_ARGUMENTS ||
@@ -122,8 +117,6 @@ dak_user_stack_status dak_user_stack_build_v1(
         (uint64_t)stack_bytes > DAK_ELF64_USER_MAX - stack_virtual_base) {
         return DAK_USER_STACK_RANGE;
     }
-    stack_end = stack_virtual_base + (uint64_t)stack_bytes;
-    if (stack_end > DAK_ELF64_USER_MAX) return DAK_USER_STACK_RANGE;
 
     status = measure_strings(argv, argument_count, argument_lengths,
                              &total_string_bytes, true);
@@ -139,13 +132,13 @@ dak_user_stack_status dak_user_stack_build_v1(
     if (total_string_bytes > stack_bytes) return DAK_USER_STACK_NO_SPACE;
 
     cursor = stack_bytes;
-    for (index = environment_count; index > 0u; --index) {
+    for (size_t index = environment_count; index > 0u; --index) {
         const size_t slot = index - 1u;
         if (environment_lengths[slot] > cursor) return DAK_USER_STACK_NO_SPACE;
         cursor -= environment_lengths[slot];
         environment_offsets[slot] = cursor;
     }
-    for (index = argument_count; index > 0u; --index) {
+    for (size_t index = argument_count; index > 0u; --index) {
         const size_t slot = index - 1u;
         if (argument_lengths[slot] > cursor) return DAK_USER_STACK_NO_SPACE;
         cursor -= argument_lengths[slot];
@@ -162,19 +155,19 @@ dak_user_stack_status dak_user_stack_build_v1(
         return DAK_USER_STACK_NO_SPACE;
     }
 
-    /* No failure path remains after this point: commit the stack image. */
+    /* All validation is complete; commit the byte layout in one pass. */
     memset(stack_memory + stack_offset, 0, stack_bytes - stack_offset);
-    for (index = 0u; index < argument_count; ++index) {
+    for (size_t index = 0u; index < argument_count; ++index) {
         memcpy(stack_memory + argument_offsets[index], argv[index],
                argument_lengths[index]);
     }
-    for (index = 0u; index < environment_count; ++index) {
+    for (size_t index = 0u; index < environment_count; ++index) {
         memcpy(stack_memory + environment_offsets[index], envp[index],
                environment_lengths[index]);
     }
 
     table = stack_memory + stack_offset;
-    write_u64(table, (uint64_t)argument_count);
+    write_u64_le(table, (uint64_t)argument_count);
     layout.stack_pointer = stack_virtual_base + (uint64_t)stack_offset;
     layout.argv = layout.stack_pointer + POINTER_BYTES;
     layout.envp = layout.argv + (uint64_t)(argument_count + 1u) * POINTER_BYTES;
@@ -182,18 +175,16 @@ dak_user_stack_status dak_user_stack_build_v1(
     layout.environment_count = (uint64_t)environment_count;
     layout.bytes_used = (uint64_t)(stack_bytes - stack_offset);
 
-    for (index = 0u; index < argument_count; ++index) {
+    for (size_t index = 0u; index < argument_count; ++index) {
         const uint64_t pointer = stack_virtual_base + (uint64_t)argument_offsets[index];
-        write_u64(table + POINTER_BYTES * (1u + index), pointer);
+        write_u64_le(table + POINTER_BYTES * (1u + index), pointer);
     }
-    /* argv terminator is already zero from memset. */
-
-    for (index = 0u; index < environment_count; ++index) {
+    /* Both null terminators remain zero from the initial table memset. */
+    for (size_t index = 0u; index < environment_count; ++index) {
         const size_t word_index = 1u + argument_count + 1u + index;
         const uint64_t pointer = stack_virtual_base + (uint64_t)environment_offsets[index];
-        write_u64(table + POINTER_BYTES * word_index, pointer);
+        write_u64_le(table + POINTER_BYTES * word_index, pointer);
     }
-    /* envp terminator is already zero from memset. */
 
     layout.struct_size = (uint32_t)sizeof(layout);
     layout.version = DAK_USER_STACK_ABI;

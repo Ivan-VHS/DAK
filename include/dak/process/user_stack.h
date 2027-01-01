@@ -24,20 +24,6 @@ typedef enum dak_user_stack_status {
     DAK_USER_STACK_NO_SPACE = 5
 } dak_user_stack_status;
 
-/*
- * Host-testable x86-64 initial stack image:
- *
- *   rsp -> argc (u64)
- *          argv[0..argc-1] (u64 pointers), NULL
- *          envp[0..envc-1] (u64 pointers), NULL
- *          alignment padding
- *          NUL-terminated argument and environment strings
- *
- * The caller supplies an already mapped writable user stack region. This
- * helper only constructs bytes and virtual pointers; it does not map pages,
- * create a process, append an auxiliary vector, switch privilege level, or
- * install a DABI64 syscall frame.
- */
 typedef struct dak_user_stack_layout_v1 {
     uint32_t struct_size;
     uint32_t version;
@@ -50,13 +36,16 @@ typedef struct dak_user_stack_layout_v1 {
 } dak_user_stack_layout_v1;
 
 /*
- * Build a bounded initial argc/argv/envp image into memory.
+ * Build an initial x86-64 argc/argv/envp byte layout in a caller-owned,
+ * already mapped writable user stack. stack_memory[0] is stack_virtual_base.
  *
- * stack_memory[0] corresponds to stack_virtual_base. The region must be
- * writable and already mapped by the caller. argv[0] must be non-empty;
- * environment entries must use KEY=VALUE form with a non-empty key.
+ * This helper does not map memory, create a process, append an auxiliary
+ * vector, create TLS, enter Ring 3, schedule a thread or install a syscall
+ * frame. The kernel provider owns those operations.
  *
- * On any error, stack_memory and out_layout are left unchanged.
+ * argv[0] must be non-empty. Each environment entry must be KEY=VALUE with
+ * a non-empty key. On any error, both the destination bytes and out_layout
+ * remain unchanged.
  */
 dak_user_stack_status dak_user_stack_build_v1(
     uint8_t *stack_memory,

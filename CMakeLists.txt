@@ -824,6 +824,15 @@ add_subdirectory(native/platform/language_stack)
 add_subdirectory(native/installer)
 
 # Potreby consumes the DAK game engine and the vendored HopeYouRise runtime.
+# Use the full pinned Reaper checkout as the canonical HopeYouRise runtime.
+if(TARGET hyr)
+    add_subdirectory(integrations/hope_you_rise)
+endif()
+
+# Bounded ELF64 loading and initial argc/argv/envp stack-image primitives.
+# This host-testable contract is part of the root DAK build and CTest graph.
+add_subdirectory(native/process)
+
 add_subdirectory(projects/potreby)
 
 # Double-Hyper composes the checked GPU runtime with a bounded
