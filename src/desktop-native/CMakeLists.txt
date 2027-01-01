@@ -277,6 +277,18 @@ add_library(dak-office-suite STATIC src/office_suite.cpp src/office_suite.hpp)
 target_include_directories(dak-office-suite PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(dak-office-suite PUBLIC Qt6::Widgets)
 
+add_library(dak-window-taskbar STATIC
+    src/window_taskbar.cpp
+    src/window_taskbar.hpp
+)
+target_link_libraries(dak-window-taskbar PUBLIC Qt6::Widgets)
+target_include_directories(dak-window-taskbar PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-window-taskbar PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-window-taskbar PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+
 add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/main.cpp
     src/desktop_palette.c
@@ -285,6 +297,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/blackline_shell.cpp
     src/blackline_shell.hpp
+    src/window_taskbar.cpp
+    src/window_taskbar.hpp
     src/blackline_shell_helpers.hpp
     src/blackline_shell_pages.cpp
     src/blackline_shell_modules.cpp
@@ -309,7 +323,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog dak-office-suite Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog dak-office-suite dak-window-taskbar Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -355,6 +369,14 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(dak-window-taskbar-tests tests/test_window_taskbar.cpp)
+    target_link_libraries(dak-window-taskbar-tests PRIVATE dak-window-taskbar Qt6::Widgets)
+    add_test(NAME native-window-taskbar COMMAND dak-window-taskbar-tests)
+    set_tests_properties(native-window-taskbar PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 20
+    )
+
     if(TARGET dak-browser)
         add_test(NAME native-glassinecracks-startup COMMAND dak-browser --smoke-test)
         set_tests_properties(native-glassinecracks-startup PROPERTIES
