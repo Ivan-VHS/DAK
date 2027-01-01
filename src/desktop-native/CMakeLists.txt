@@ -512,3 +512,21 @@ install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
 add_subdirectory(ui-foundry)
+
+
+# Standalone atomic file replacement contract: no Qt GUI dependency.
+if(BUILD_TESTING)
+    add_executable(dak-atomic-file-write-tests tests/test_atomic_file_write.cpp)
+    target_include_directories(dak-atomic-file-write-tests PRIVATE
+        "\${CMAKE_CURRENT_SOURCE_DIR}/src"
+    )
+    target_compile_features(dak-atomic-file-write-tests PRIVATE cxx_std_20)
+    if(MSVC)
+        target_compile_options(dak-atomic-file-write-tests PRIVATE /W4 /permissive- /EHsc /sdl)
+    else()
+        target_compile_options(dak-atomic-file-write-tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME native-atomic-file-write-safety COMMAND dak-atomic-file-write-tests)
+endif()
