@@ -1,5 +1,7 @@
 # Duck OS — Product Completion Profile (2027)
 
+
+> **Portfolio baseline:** [Free Toolchain and Product Quality Standard — 2027](https://github.com/Ivan-VHS/Reaper/blob/docs/free-toolchain-standard-2027/docs/FREE_TOOLCHAIN_AND_PRODUCT_QUALITY_2027.md). The shared contract owns default free toolchains, release evidence and common security gates; this profile defines the product-specific implementation.
 **Product boundary:** Experimental x86_64 operating system and its applications. The operating system's product name is Duck. Keep the freestanding kernel, host tools, user-space services, desktop shell and applications as separate build/runtime boundaries.
 
 ## Primary toolchain
