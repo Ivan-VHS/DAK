@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "product_id": "dak-anthem",
+  "display_name": "DAK Anthem",
+  "product_kind": "mobile-operating-system",
+  "release_tag_prefix": "dak-anthem-v",
+  "target": {
+    "device_classes": ["smartphone", "tablet"],
+    "primary_architecture": "arm64",
+    "system_identity": "standalone-mobile-operating-system"
+  },
+  "source_ownership": {
+    "owned_roots": [
+      "src/mobile-dak",
+      "src/mobile-os",
+      "src/mobile"
+    ],
+    "shared_contracts": [
+      "products/shared/contracts/product-boundary.v1.json"
+    ],
+    "forbidden_product_roots": [
+      "src/kernel",
+      "src/DAK",
+      "src/native/desktop",
+      "src/desktop-native"
+    ],
+    "legacy_shared_paths": [
+      "src/mobile-dak/native"
+    ]
+  },
+  "implementation_tracks": [
+    {
+      "id": "linux-arm64-os",
+      "path": "src/mobile-dak/os",
+      "purpose": "Mobile OS bring-up and AnthemBus contracts"
+    },
+    {
+      "id": "portable-native-policy",
+      "path": "src/mobile-os/native",
+      "purpose": "C11 mobile policy and runtime contracts"
+    },
+    {
+      "id": "android-integration",
+      "path": "src/mobile-dak/android",
+      "purpose": "Android companion/integration surface, not a bootable Linux OS"
+    }
+  ],
+  "verification": {
+    "anthem_bus": "cmake -S src/mobile-dak/os -B build/dak-anthem-bus -DDAK_ANTHEM_OS_BUILD_TESTS=ON",
+    "native_policy": "cmake -S src/mobile-os/native -B build/dak-anthem-native -DDAK_MOBILE_POLICY_BUILD_TESTS=ON",
+    "device_build_and_boot": "blocked until a named reference device and recovery path are qualified",
+    "physical_device_qualification_required": true
+  },
+  "maturity": {
+    "bootable_mobile_os_release": false,
+    "android_companion_is_mobile_os": false,
+    "device_support_must_be_profiled": true,
+    "claims_require_revision_specific_evidence": true
+  }
+}

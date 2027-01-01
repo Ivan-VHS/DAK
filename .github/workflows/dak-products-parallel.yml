@@ -1,0 +1,101 @@
+name: DAK products — parallel validation
+
+on:
+  push:
+    branches: [main, "work/**", "feat/**"]
+    paths:
+      - "products/**"
+      - "src/shared/**"
+      - "src/kernel/core/**"
+      - "src/mobile-dak/os/**"
+      - "src/mobile-dak/native/**"
+      - "src/mobile-os/**"
+      - "src/desktop-native/CMakeLists.txt"
+      - "scripts/check-product-boundaries.sh"
+      - ".github/workflows/dak-products-parallel.yml"
+  pull_request:
+    paths:
+      - "products/**"
+      - "src/shared/**"
+      - "src/kernel/core/**"
+      - "src/mobile-dak/os/**"
+      - "src/mobile-dak/native/**"
+      - "src/mobile-os/**"
+      - "src/desktop-native/CMakeLists.txt"
+      - "scripts/check-product-boundaries.sh"
+      - ".github/workflows/dak-products-parallel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-products-parallel-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  topology:
+    name: Validate product ownership boundaries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Install manifest validator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq
+      - name: Validate product roots and legacy-edge register
+        run: bash scripts/check-product-boundaries.sh
+
+  dak-os:
+    name: DAK OS — kernel contract lane
+    needs: topology
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Configure DAK OS kernel contracts
+        run: |
+          cmake -S src/kernel/core -B build/ci-dak-os -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+      - name: Build DAK OS kernel contracts
+        run: cmake --build build/ci-dak-os --parallel 2
+      - name: Run DAK OS kernel contract tests
+        run: ctest --test-dir build/ci-dak-os --output-on-failure
+
+  dak-anthem:
+    name: DAK Anthem — mobile native contract lane
+    needs: topology
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Configure AnthemBus protocol contracts
+        run: |
+          cmake -S src/mobile-dak/os -B build/ci-dak-anthem-bus -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug -DDAK_ANTHEM_OS_BUILD_TESTS=ON
+      - name: Build and test AnthemBus
+        run: |
+          cmake --build build/ci-dak-anthem-bus --parallel 2
+          ctest --test-dir build/ci-dak-anthem-bus --output-on-failure
+      - name: Configure mobile OS policy and runtime contracts
+        run: |
+          cmake -S src/mobile-os/native -B build/ci-dak-anthem-native -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DDAK_MOBILE_POLICY_BUILD_TESTS=ON
+      - name: Build and test mobile OS native contracts
+        run: |
+          cmake --build build/ci-dak-anthem-native --parallel 2
+          ctest --test-dir build/ci-dak-anthem-native --output-on-failure

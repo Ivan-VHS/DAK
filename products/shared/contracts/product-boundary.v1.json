@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "contract_id": "dak-product-boundary",
+  "products": {
+    "dak-os": {
+      "manifest": "products/dak-os/product.v1.json",
+      "owned_roots": [
+        "src/kernel",
+        "src/DAK",
+        "src/native/desktop",
+        "src/desktop-native"
+      ]
+    },
+    "dak-anthem": {
+      "manifest": "products/dak-anthem/product.v1.json",
+      "owned_roots": [
+        "src/mobile-dak",
+        "src/mobile-os",
+        "src/mobile"
+      ]
+    }
+  },
+  "shared_policy": {
+    "canonical_source_root": "src/shared",
+    "contract_root": "products/shared/contracts",
+    "new_cross_product_source_imports": "deny",
+    "shared_module_requires": [
+      "named-owner",
+      "versioned-interface",
+      "independent-tests",
+      "both-product-ci-lanes"
+    ]
+  },
+  "legacy_edges": [
+    {
+      "consumer": "dak-os",
+      "provider": "dak-anthem",
+      "entrypoint": "src/desktop-native/CMakeLists.txt",
+      "provider_path": "src/mobile-dak/native",
+      "linked_targets": [
+        "dak_continuum_state",
+        "dak_ventusample_adapter"
+      ],
+      "status": "migration-required",
+      "rule": "Do not add dependencies. Extract truly common code under src/shared or replace with a versioned adapter before declaring the product build graphs fully independent."
+    }
+  ],
+  "release_streams": {
+    "dak-os": "dak-os-vX.Y.Z",
+    "dak-anthem": "dak-anthem-vX.Y.Z"
+  },
+  "integration": {
+    "single_repository": true,
+    "shared_default_branch": "main",
+    "product_builds_independent": true,
+    "ci_lanes_run_in_parallel": true,
+    "shared_contract_changes_run_both_lanes": true
+  }
+}
