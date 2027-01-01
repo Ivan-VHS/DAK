@@ -1,6 +1,8 @@
 # DAK browser reference desktop
 
-**Status:** legacy browser preview. This directory is not the newer Qt 6 host-native Mora application, not a kernel compositor and not a desktop session launched by the current Stage 1 kernel.
+The browser shell contains built-in application windows for **«Вечерний курьер»** and **Pomni**.
+The newspaper interface is bundled at newsroom/ and reads only from the local
+DuckOS Newsroom API; it never calls publisher domains directly from the browser.
 
 The browser preview contains a demonstration application window for **«Вечерний курьер»**. The bundled newspaper UI under `newsroom/` reads from the local DAK Newsroom API; the browser does not call publisher domains directly.
 
@@ -28,13 +30,10 @@ The service listens on `127.0.0.1:8765`, reads public RSS/Atom sources and refre
 
 ## Reference-preview interactions
 
-- Ctrl+K — application and command search.
-- Sidebar, dock and search open the newsroom demo.
-- Theme and Reduce Motion are local preview settings.
-- News search, category tabs, unread filter, saved articles, manual refresh and original-publisher links are available inside the demo.
+The CPU/GPU/RAM/SSD cards on the home screen remain demonstration values. The
+Newsroom is separate: its source status and publication times come from real
+RSS/Atom responses and are not represented as host telemetry.
 
-CPU/GPU/RAM/SSD cards in this browser preview are illustrative values, not host telemetry. News source status and publication timestamps come from RSS/Atom responses and are separate from device measurements.
+## Pomni — local tasks and notes
 
-## Visual provenance
-
-The repository's `assets/readme/duckos-*.webp` captures document this previous browser preview. They must not be presented as screenshots of the newer Qt 6 native Mora shell. A current native-shell capture belongs in the native Mora documentation only after it is produced from the actual application.
+Open Pomni from the DuckOS application launcher. Create, edit, search, tag and complete tasks; create notes; filter active/completed entries; and export/import a JSON backup. Records are stored in the browser's local storage under a versioned key. Import is size- and record-bounded, validated, and requires confirmation before replacing current entries. No network, host filesystem, process, notification or privileged access is used. Clearing browser storage removes the local data, so keep exported backups.

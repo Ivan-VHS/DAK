@@ -455,49 +455,26 @@ import * as AgentTrustCenter from "./agent-trust-center.mjs";
     const isWardrobe = name === 'Примерочная' || name === 'Moi';
     const wardrobeFrame = document.getElementById('wardrobeFrame');
     const isNewsroom = name === 'Новости';
-    const isFileManager = name === 'Файлы';
-    const isDuckEveryday = name === 'DAK Everyday';
-    const isSystemIntelligence = name === "System Intelligence Center" || name === "Control Center";
-    const isAgentTrustCenter = name === "Agent Trust Center";
+    const isPomni = name === 'Pomni';
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
-    genericBody.hidden = isNewsroom || isFileManager || isWardrobe;
-    if (wardrobeFrame) wardrobeFrame.hidden = !isWardrobe;
+    const pomniFrame = document.getElementById('pomniFrame');
+    genericBody.hidden = isNewsroom || isPomni;
     newsroomFrame.hidden = !isNewsroom;
-    duckEverydayFrame.hidden = !isDuckEveryday;
-    fileWorkbench.hidden = !isFileManager;
-    appDialog.classList.toggle('wardrobe-open', isWardrobe);
-    appDialog.classList.toggle('newsroom-open', isNewsroom);
-    appDialog.classList.toggle('file-workbench-open', isFileManager);
-    appDialog.classList.toggle('duck-everyday-open', isDuckEveryday);
-    appDialog.classList.toggle('moontreach-open', isSystemIntelligence);
-    appDialog.classList.toggle('agent-trust-center-open', isAgentTrustCenter);
-    if (isDuckEveryday && duckEverydayFrame.dataset.loaded !== 'true') {
-      duckEverydayFrame.src = duckEverydayFrame.dataset.src;
-      duckEverydayFrame.dataset.loaded = 'true';
-    } else if (!isDuckEveryday && duckEverydayFrame.dataset.loaded === 'true') {
-      duckEverydayFrame.src = 'about:blank';
-      duckEverydayFrame.dataset.loaded = 'false';
-    }
+    pomniFrame.hidden = !isPomni;
+    appDialog.classList.toggle('newsroom-open', isNewsroom || isPomni);
+
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
       : isWardrobe ? 'Moi'
       : isFileManager ? 'DAK Files' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
-      ? 'DAK Newsroom · live RSS/Atom'
-      : isWardrobe
-        ? 'Moi · ручная 2D-примерка и optional local AI'
-        : isFileManager
-        ? 'Файловый менеджер · локальный просмотр'
-        : isDuckEveryday
-          ? '10 локальных приложений · пользовательский PWA'
-          : isSystemIntelligence
-            ? 'MoonTreach · System Intelligence Center'
-            : isAgentTrustCenter
-              ? 'Mora · локальная политика и подтверждения'
-              : (coreServiceApps.has(name)
-              ? 'DAK Core Services · пользовательский прототип'
-              : 'Приложение DAK');
+      ? 'DuckOS Newsroom · live RSS/Atom'
+      : (isPomni
+        ? 'Pomni · local notes and tasks'
+        : (coreServiceApps.has(name)
+          ? 'DuckOS Core Services · пользовательский прототип'
+          : 'Приложение DuckOS'));
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     const projectRepoLink = document.getElementById('projectRepoLink');
