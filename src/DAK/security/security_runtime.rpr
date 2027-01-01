@@ -95,10 +95,16 @@ export craft valid_environment_name(name) {
     when kind(name) != "text" or size(name) < 1 or size(name) > 128 {
         yield false
     }
-    # Reject delimiters and control characters before the native provider's
-    # ASCII identifier validator. Environment values never enter this policy.
-    each forbidden in ["=", " ", "\t", "\n", "\r", "/", "\\", "\u0000"] {
-        when contains(name, forbidden) {
+    # POSIX-style environment names: ASCII letter/underscore first, then
+    # ASCII letters, digits or underscore. Values never enter this policy.
+    when not ((name[0] >= "A" and name[0] <= "Z") or
+              (name[0] >= "a" and name[0] <= "z") or name[0] == "_") {
+        yield false
+    }
+    each character in name {
+        when not ((character >= "A" and character <= "Z") or
+                  (character >= "a" and character <= "z") or
+                  (character >= "0" and character <= "9") or character == "_") {
             yield false
         }
     }
