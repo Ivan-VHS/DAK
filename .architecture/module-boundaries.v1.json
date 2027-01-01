@@ -103,15 +103,17 @@
     {
       "id": "compatibility",
       "current_paths": [
-        "DAK/*.py",
-        "DAK/compat/",
-        "DAK/desktop/",
-        "DAK/terminal/",
-        "tools/"
+        "duckos/*.py",
+        "duckos/compat/",
+        "duckos/desktop/",
+        "duckos/terminal/",
+        "tools/",
+        "dak/component_fabric/",
+        "src/component_fabric.c"
       ],
-      "owner": "dak",
+      "owner": "bootstrap-and-host-tooling",
       "responsibility": "Read-only inspection, component discovery and dependency planning, migration support and compatibility entry points.",
-      "status": "current-host-tooling-paths-mapped; legacy-parity-review-required",
+      "status": "temporary",
       "may_depend_on": [
         "versioned-contracts"
       ],
