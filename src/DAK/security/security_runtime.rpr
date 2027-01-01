@@ -6,7 +6,7 @@
 #
 # Request vectors are stable ABI inputs:
 #   fs.atomic_replace: ["fs.atomic_replace", path, text, mode, fsync_file, fsync_parent]
-#   process.sandbox_launch: ["process.sandbox_launch", executable, argv, workspace, policy]
+#   process.spawn_isolated: ["process.spawn_isolated", executable, argv, workspace, policy]
 #   fs.watch_directory: ["fs.watch_directory", directory, event_mask, suffixes, limits]
 
 export craft path_is_safe_absolute(path) {
@@ -286,14 +286,20 @@ export craft inotify_event_allowed(event) {
         yield false
     }
     when kind(event[1]) != "text" or size(event[1]) == 0 or
-         contains(event[1], "/") or contains(event[1], "\\") {
+         contains(event[1], "/") or contains(event[1], "\\") or
+         contains(event[1], "\u0000") {
         yield false
     }
-    when kind(event[2]) != "list" or size(event[2]) == 0 {
+    when kind(event[2]) != "list" or size(event[2]) == 0 or size(event[2]) > 32 {
         yield false
     }
     vary suffix_allowed := false
     each suffix in event[2] {
+        when kind(suffix) != "text" or size(suffix) < 2 or size(suffix) > 24 or
+             not starts_with(suffix, ".") or contains(suffix, "/") or
+             contains(suffix, "\\") {
+            yield false
+        }
         when ends_with(event[1], suffix) {
             change suffix_allowed := true
         }
@@ -345,6 +351,12 @@ export craft atomic_write_plan(target, contents, parent_owned,
     when kind(contents) != "text" or kind(maximum_bytes) != "number" or
          maximum_bytes < 1 or size(contents) > maximum_bytes {
         yield ["denied", "invalid-or-oversized-content"]
+    }
+    each flag in [parent_owned, path_components_nofollow, target_exists,
+                  target_regular, target_owned, operator_approved] {
+        when kind(flag) != "boolean" {
+            yield ["denied", "invalid-atomic-write-policy-flags"]
+        }
     }
     when parent_owned != true or path_components_nofollow != true {
         yield ["denied", "unsafe-parent-path"]
