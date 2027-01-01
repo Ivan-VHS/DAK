@@ -12,6 +12,23 @@ The renderer contract is a backend-neutral, allocation-free preparation stage be
 
 All runtime buffers are caller-owned. The hot path does not allocate or lock. On `DAK_GAME_BUFFER_TOO_SMALL`, the report supplies required capacity values; grow buffers outside the frame loop.
 
+## Time-based animation timeline
+
+The existing immutable `DakGameAnimationClip` data is flattened once into a GPU-uploadable timeline catalog:
+
+- A clip table stores stable clip IDs, loop mode, total duration, frame/part ranges and cycle duration.
+- A frame table stores asset IDs, durations, palette IDs, support anchors, visual offsets, layer and animation phase.
+- A part table stores composite image components contiguously.
+- A timeline-entry table stores cumulative start ticks and global frame indices. Loop clips use the forward sequence; ping-pong clips use `0..n-1,n-2..1`, without repeating the endpoints.
+
+Each visible actor/track supplies only a clip index, a Q16.16 monotonic simulation-time start, a local-time offset, direction (+1 forward / -1 reverse), playback rate and world-time scale. The selected entry is a pure function of those values and the immutable timeline tables. The CPU resolver uses binary search and is the reference/fallback implementation; a capable graphics backend can evaluate the same table lookup from instance data in a vertex/compute shader. The table is not a claim that a GPU shader has already been integrated.
+
+To pause a track without resetting it, rebase the track at the current absolute simulation time and preserve its accumulated `local_time_offset_q16`, then set world-time scale to zero. When resuming or changing speed, rebase again with the resolved local time and the new scale. All tracks use the same monotonic Q16.16 time domain; gameplay remains on fixed authoritative simulation ticks.
+
+Once clips clamp on the final frame when moving forward or the first frame in reverse and expose a completed flag. Loop clips wrap in either direction by their full cycle duration. Ping-pong clips reverse at the endpoints without displaying endpoint frames twice; the track direction can also traverse the same cycle backwards. This allows thousands of objects to share one immutable clip while each receives a different start time or phase offset.
+
+The timeline is presentation data only. CPU simulation continues to own hitbox/hurtbox state, collision, damage, animation events that affect gameplay, root-motion acceptance and deterministic replay. The GPU may choose which raster frame is visible; it must never decide when a hit connects or when a gameplay event fires.
+
 ## Artifact-free asset rules
 
 - Frame and page tables are sorted by strictly increasing stable IDs. Frame rectangles are integer pixel rectangles; pivots are Q16.16 pixel values.
