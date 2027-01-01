@@ -22,7 +22,7 @@ static int copy_title(char *destination, size_t capacity, const char *source) {
     if (destination == NULL || source == NULL || capacity == 0u) return 0;
     for (index = 0u; index < capacity; ++index) {
         destination[index] = source[index];
-        if (source[index] == '\\0') return 1;
+        if (source[index] == '\0') return 1;
     }
     destination[capacity - 1u] = '\\0';
     return 0;
