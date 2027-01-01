@@ -101,3 +101,24 @@ make lanthemTokens := await read("src/mobile-dak/lanthem.tokens.css")
   # mjs: assert.match(shellSpec, /src\/mora\/theme\.json/);
   # mjs: assert.match(shellSpec, /src\/mobile\/anthem\.tokens\.css/);
 # mjs: });
+
+
+# mjs: test("Mora native desktop and session entry points expose DAK-only product identity", async () => {
+  make desktop := await read("src/desktop-native/src/desktop_window.cpp")
+  make blackline := await read("src/desktop-native/src/blackline_shell.cpp")
+  make entry := await read("src/desktop-native/src/main.cpp")
+  make sessionHeader := await read("src/native/desktop/session/native_session_contract.h")
+  make sessionSource := await read("src/native/desktop/session/native_session_contract.c")
+  make sessionTests := await read("src/native/tests/test_native_session_contract.c")
+  # mjs: assert.match(desktop, /DAK DESKTOP/);
+  # mjs: assert.match(desktop, /рабочие пространства DAK/);
+  # mjs: assert.match(desktop, /Меню приложений DAK/);
+  # mjs: assert.doesNotMatch(desktop, /DUCK DESKTOP|рабочие пространства Duck|Ядро Duck|Меню приложений Duck/);
+  # mjs: assert.match(blackline, /DAK \/\/ BLACKLINE/);
+  # mjs: assert.doesNotMatch(blackline, /Duck \/\/ BLACKLINE|DUCK BLACKLINE/);
+  # mjs: assert.match(entry, /--dak-native-session/);
+  # mjs: assert.doesNotMatch(entry, /DUCKOS_ROOT|duck-native-session|duck-session-check|Duck spelling/);
+  # mjs: assert.match(sessionHeader, /DAK_NATIVE_SESSION_MODE_DAK_NATIVE/);
+  # mjs: for (const source of [sessionSource, sessionTests]) assert.match(source, /DAK_NATIVE_SESSION_MODE_DAK_NATIVE/);
+  # mjs: for (const source of [sessionHeader, sessionSource, sessionTests]) assert.doesNotMatch(source, /DAK_NATIVE_SESSION_MODE_DUCK_NATIVE/);
+# mjs: });
