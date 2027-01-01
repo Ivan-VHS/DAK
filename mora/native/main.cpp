@@ -33,19 +33,9 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMainWindow>
-#include <QPlainTextEdit>
-#include <QPointer>
-#include <QPushButton>
-#include <QShortcut>
-#include <QScreen>
-#include <QScrollArea>
-#include <QSettings>
-#include <QStackedWidget>
-#include <QSizePolicy>
-#include <QTimer>
-#include <QTreeWidget>
-#include <QTreeWidgetItem>
-#include <QVector>
+#include <QMessageBox>
+#include <QFileInfo>
+#include <QProcess>
 #include <QVBoxLayout>
 #include <QPainter>
 #include <QPainterPath>
@@ -73,6 +63,10 @@
 #endif
 #ifndef DAK_MORA_SYSTEM_APP_PATH
 #define DAK_MORA_SYSTEM_APP_PATH "mora/dak-system-app.v1.json"
+#endif
+
+#ifndef DAK_POTREBY_EXECUTABLE_PATH
+#define DAK_POTREBY_EXECUTABLE_PATH ""
 #endif
 
 namespace {
@@ -2533,6 +2527,36 @@ int main(int argc, char* argv[])
         return 0;
     }
 
+    QObject::connect(list, &QListWidget::itemDoubleClicked, &window,
+                     [&window](QListWidgetItem *item) {
+        if (item == nullptr
+            || item->data(Qt::UserRole).toString() != QStringLiteral("potreby")) {
+            return;
+        }
+
+        const QString executable = QString::fromUtf8(DAK_POTREBY_EXECUTABLE_PATH);
+        const QFileInfo binary(executable);
+        if (executable.isEmpty() || !binary.exists() || !binary.isFile()) {
+            QMessageBox::warning(&window, QStringLiteral("Potreby"),
+                                 QStringLiteral("Potreby is not built in this DAK build."));
+            return;
+        }
+        if (QMessageBox::question(&window, QStringLiteral("Launch Potreby"),
+                                  QStringLiteral("Start Ivan versus Mora?"),
+                                  QMessageBox::Yes | QMessageBox::No,
+                                  QMessageBox::No) != QMessageBox::Yes) {
+            return;
+        }
+        if (!QProcess::startDetached(executable, {}, binary.absolutePath())) {
+            QMessageBox::critical(&window, QStringLiteral("Potreby"),
+                                  QStringLiteral("The game process could not be started."));
+        }
+    });
+
+    layout->addWidget(title);
+    layout->addWidget(search);
+    layout->addWidget(list, 1);
+    window.setCentralWidget(central);
     window.show();
     return application.exec();
 }
