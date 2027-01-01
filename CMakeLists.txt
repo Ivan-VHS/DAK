@@ -116,170 +116,10 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
-# Bounded, freestanding-compatible fault classification and containment policy.
-add_library(dak_fault_guard STATIC
-    foundation/fault_guard.c
-    foundation/fault_guard.h
-)
-target_include_directories(dak_fault_guard PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
-set_target_properties(dak_fault_guard PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-
-# Host-testable C11 policy core for bounded service recovery and crash-loop control.
-add_library(dak_service_recovery STATIC
-    foundation/service_recovery.c
-    foundation/service_recovery.h
-)
-target_include_directories(dak_service_recovery PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
-set_target_properties(dak_service_recovery PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-
-# Host-testable C11 admission boundary for the Reaper system-program catalog.
-add_library(dak_system_program_policy STATIC
-    src/system_program_policy.c
-    include/dak/system/program_policy.h
-)
-target_include_directories(dak_system_program_policy PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-set_target_properties(dak_system_program_policy PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_system_program_policy PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_system_program_policy PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
-endif()
-
-# Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
-add_library(dak_capability_ledger STATIC
-    kernel/core/capability_ledger.c
-    kernel/core/capability_ledger.h
-)
-target_include_directories(dak_capability_ledger PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
-)
-set_target_properties(dak_capability_ledger PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-
-# Fixed C11 layer catalogue with fail-closed maturity evidence gates.
-add_library(dak_layer_matrix STATIC
-    foundation/layer_matrix.c
-    foundation/layer_matrix.h
-)
-target_include_directories(dak_layer_matrix PUBLIC    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
-set_target_properties(dak_layer_matrix PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_layer_matrix PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_layer_matrix PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
-endif()
-
-# Bounded, read-only aggregation of Service Yard and layer-matrix observations.
-add_library(dak_system_pulse STATIC
-    foundation/system_pulse.c
-    foundation/system_pulse.h
-)
-target_include_directories(dak_system_pulse PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
-target_link_libraries(dak_system_pulse PUBLIC dak_layer_matrix)
-set_target_properties(dak_system_pulse PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_system_pulse PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_system_pulse PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_system_pulse PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
-    target_link_options(dak_system_pulse INTERFACE -fsanitize=address,undefined)
-endif()
-
-# Bounded buddy allocator: host-tested independently from the active Stage 1 frame allocator.
-add_library(dak_buddy_allocator STATIC
-    foundation/buddy_allocator.c
-    foundation/buddy_allocator.h
-)
-target_include_directories(dak_buddy_allocator PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
-set_target_properties(dak_buddy_allocator PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_buddy_allocator PRIVATE /W4 /sdl /experimental:c11atomics)
-else()
-    target_compile_options(dak_buddy_allocator PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_buddy_allocator PRIVATE
-        -fsanitize=address,undefined -fno-omit-frame-pointer
-    )
-    target_link_options(dak_buddy_allocator INTERFACE
-        -fsanitize=address,undefined
-    )
-endif()
-
-
-# Safe logical dimensions for Mora X11 client windows, tested without an X server.
-add_library(dak_mora_window_constraints STATIC
-    foundation/mora_window_constraints.c
-    foundation/mora_window_constraints.h
-)
-target_include_directories(dak_mora_window_constraints PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
-set_target_properties(dak_mora_window_constraints PROPERTIES
-    C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_mora_window_constraints PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_mora_window_constraints PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
-endif()
-
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
     foundation/mora_theme_contract.h
-    foundation/mora_visual_profile.c
-    foundation/mora_visual_profile.h
 )
 target_include_directories(dak_mora_theme_contract PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
@@ -291,27 +131,6 @@ set_target_properties(dak_mora_theme_contract PROPERTIES
 )
 if(UNIX)
     target_link_libraries(dak_mora_theme_contract PUBLIC m)
-endif()
-
-/* Shared, bounded C11 cursor-profile policy for Mora and DAK user-space adapters. */
-add_library(dak_cursor_profile STATIC
-    foundation/dak_cursor_profile.c
-    foundation/dak_cursor_profile.h
-)
-target_include_directories(dak_cursor_profile PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
-set_target_properties(dak_cursor_profile PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_cursor_profile PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_cursor_profile PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
 endif()
 
 # Keep the established umbrella names as interface-only compatibility aliases.
@@ -338,8 +157,6 @@ target_link_libraries(DAK_boot_contract INTERFACE
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
-    dak_fault_guard
-    dak_capability_ledger
     dak_mora_theme_contract
 )
 
@@ -424,10 +241,26 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME DAK-boot-info-contract COMMAND DAK_boot_info_tests)
 
-    add_executable(DAK_frame_allocator_tests tests/test_frame_allocator.c)
-    target_link_libraries(DAK_frame_allocator_tests PRIVATE dak_frame_allocator)
-    target_include_directories(DAK_frame_allocator_tests PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
+    target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
+    set_target_properties(dak_mora_theme_contract_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_mora_theme_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_mora_theme_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-mora-theme-contract COMMAND dak_mora_theme_contract_tests)
+
+    add_executable(dak_game_engine_tests tests/test_game_engine.c)
+    target_link_libraries(dak_game_engine_tests PRIVATE dak_game_engine)
+    set_target_properties(dak_game_engine_tests PROPERTIES
+        C_STANDARD 17
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
     )
     if(MSVC)
         target_compile_options(DAK_frame_allocator_tests PRIVATE /W4 /sdl)

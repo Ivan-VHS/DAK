@@ -2,39 +2,6 @@
 
 #include <math.h>
 #include <stddef.h>
-#include <ctype.h>
-
-
-/* Versioned default palettes: matte graphite, ivory text and restrained gold. */
-static const dak_mora_theme_palette mora_2027_dark = {
-    .surface = UINT32_C(0x191C21), .text = UINT32_C(0xF6F2E8),
-    .secondary = UINT32_C(0xD4D0C5), .muted = UINT32_C(0xAAA79F),
-    .brand = UINT32_C(0xE3B72F), .on_brand = UINT32_C(0x090A0D),
-    .danger = UINT32_C(0xD27A72), .on_danger = UINT32_C(0x090A0D),
-    .success = UINT32_C(0x8CC9A6), .warning = UINT32_C(0xE4B36B),
-    .error = UINT32_C(0xD27A72), .info = UINT32_C(0x8FB3CF),
-    .focus = UINT32_C(0xFFFFFF), .minimum_target_px = 44U
-};
-
-static const dak_mora_theme_palette mora_2027_light = {
-    .surface = UINT32_C(0xFFFFFF), .text = UINT32_C(0x171815),
-    .secondary = UINT32_C(0x4D4E49), .muted = UINT32_C(0x6E706B),
-    .brand = UINT32_C(0xB78B13), .on_brand = UINT32_C(0x171815),
-    .danger = UINT32_C(0x803F49), .on_danger = UINT32_C(0xFFFFFF),
-    .success = UINT32_C(0x376247), .warning = UINT32_C(0x805500),
-    .error = UINT32_C(0x803F49), .info = UINT32_C(0x355E70),
-    .focus = UINT32_C(0x161711), .minimum_target_px = 44U
-};
-
-const dak_mora_theme_palette *dak_mora_theme_2027_dark_palette(void)
-{
-    return &mora_2027_dark;
-}
-
-const dak_mora_theme_palette *dak_mora_theme_2027_light_palette(void)
-{
-    return &mora_2027_light;
-}
 
 static int color_is_valid(uint32_t color)
 {
@@ -162,35 +129,4 @@ uint32_t dak_mora_theme_validate_palette(const dak_mora_theme_palette *palette)
     }
 
     return issues;
-}
-
-
-int dak_mora_theme_resolve_target_extent(const dak_mora_theme_palette *palette,
-                                         uint16_t preferred_logical_px,
-                                         uint16_t display_scale_milli,
-                                         uint16_t *resolved_logical_px)
-{
-    uint32_t target_milli;
-    uint32_t minimum_logical_px;
-    uint32_t result;
-
-    if (palette == NULL || resolved_logical_px == NULL
-        || palette->minimum_target_px < DAK_MORA_THEME_MIN_TARGET_PX
-        || palette->minimum_target_px > 128U
-        || preferred_logical_px == 0U || preferred_logical_px > 16384U
-        || display_scale_milli < 250U || display_scale_milli > 8000U) {
-        return 0;
-    }
-
-    target_milli = (uint32_t)palette->minimum_target_px * UINT32_C(1000);
-    minimum_logical_px = (target_milli + (uint32_t)display_scale_milli - UINT32_C(1))
-        / (uint32_t)display_scale_milli;
-    result = preferred_logical_px > minimum_logical_px
-        ? (uint32_t)preferred_logical_px : minimum_logical_px;
-
-    if (result == 0U || result > 16384U) {
-        return 0;
-    }
-    *resolved_logical_px = (uint16_t)result;
-    return 1;
 }
