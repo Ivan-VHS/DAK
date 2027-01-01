@@ -19,7 +19,7 @@ export craft role_valid(role) {
 
 export craft palette_color(role) {
     when role == "alert" {
-        yield "#FFD700"
+        yield status_color("danger")
     }
     when not role_valid(role) {
         yield ""
@@ -46,7 +46,7 @@ export craft palette_color(role) {
         yield "#D8D8D8"
     }
     when role == "accent" or role == "navigation" {
-        yield "#FFD700"
+        yield "#FFD800"
     }
     when role == "focus" {
         yield "#FFE6A3"
