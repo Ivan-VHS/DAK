@@ -1,0 +1,40 @@
+name: Typography Registry Validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "design-system/typography/**"
+      - "assets/fonts/unified-15/**"
+      - "scripts/validate_typography.py"
+      - "tests/test_typography_registry.py"
+      - ".github/workflows/typography-validation.yml"
+  pull_request:
+    paths:
+      - "design-system/typography/**"
+      - "assets/fonts/unified-15/**"
+      - "scripts/validate_typography.py"
+      - "tests/test_typography_registry.py"
+      - ".github/workflows/typography-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  registry-contract:
+    name: typography-registry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate the 15-locale contract
+        run: python scripts/validate_typography.py
+
+      - name: Run typography registry tests
+        run: python -m unittest discover -s tests -p "test_typography_registry.py" -v
