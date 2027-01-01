@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QHash>
 #include <QObject>
 #include <QPointer>
 #include <QString>
@@ -9,6 +10,7 @@ class QEvent;
 class QHBoxLayout;
 class QLabel;
 class QWidget;
+class QToolButton;
 
 class WindowTaskbarController final : public QObject {
 public:
@@ -38,6 +40,7 @@ private:
     QPointer<QWidget> shellWindow_;
     QPointer<QWidget> widget_;
     QVector<QPointer<QWidget>> managedWindows_;
+    QHash<QWidget *, QPointer<QToolButton>> taskButtons_;
     QString activeWorkspace_ = QStringLiteral("DAK");
     QHBoxLayout *windowLayout_ = nullptr;
     QLabel *emptyState_ = nullptr;
