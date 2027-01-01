@@ -2,20 +2,20 @@
    Loaded after BLACKLINE/mobile tokens so the shell can select DAK Signal
    without changing the OS identity or rewriting the canonical mobile tokens. */
 :root {
-  --anthem-red: #FFD400;
-  --anthem-red-strong: #FFE45C;
-  --anthem-olive: #B7A35D;
-  --anthem-amber: #E6C66E;
-  --anthem-focus: #FFD400;
-  --anthem-success: #9BAF78;
-  --anthem-danger: #C7473E;
+  --anthem-red: #FFE600;
+  --anthem-red-strong: #FFE600;
+  --anthem-olive: #FFFFFF;
+  --anthem-amber: #FFE600;
+  --anthem-focus: #FFE600;
+  --anthem-success: #FFFFFF;
+  --anthem-danger: #FFFFFF;
 }
 
 body[data-shell="lanthem"] {
-  --lanthem-signal: #FFD400;
-  --lanthem-paper: #F7F6F0;
-  --lanthem-ink: #111111;
-  background: #08090A;
+  --lanthem-signal: #FFE600;
+  --lanthem-paper: #FFFFFF;
+  --lanthem-ink: #080808;
+  background: #080808;
 }
 
 body[data-shell="lanthem"] .phone {
@@ -59,7 +59,7 @@ body[data-shell="lanthem"] .bottom button {
 }
 
 body[data-shell="lanthem"] .bottom button.active {
-  color: #08090A;
+  color: #080808;
   background: var(--lanthem-signal);
   border-radius: 10px;
 }
