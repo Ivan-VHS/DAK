@@ -1,86 +1,103 @@
-# DAK security controls
+# DAK security runtime — Reaper-first implementation
 
-This directory contains executable host-side security tools used by DAK development and service workflows. The Linux tools rely on the host kernel's namespaces and Bubblewrap; they are not evidence that the experimental DAK kernel already provides a complete application security boundary.
+Security policy, admission decisions, redaction rules and workflow orchestration
+for this security workstream are implemented in Reaper:
 
-## Rootless command sandbox
+- src/DAK/security/security_runtime.rpr
+- tests/reaper/security_runtime_hardening.rpr
 
-The duck-sandbox.py runner executes a fixed executable plus argv, never a shell command string. It uses private user/PID/network/IPC/UTS namespaces, a private PID view and device directory, fresh temporary filesystems, a read-only system runtime, a private HOME, an empty child environment, PR_SET_NO_NEW_PRIVS, and CPU/address-space/file-size/process/file-descriptor limits. The workspace is read-only by default. Writes require the explicit --writable-workspace option.
+The Reaper module is the source of truth for policy. It does not gain ambient
+filesystem, process or namespace authority. Privileged effects are represented
+as bounded requests and must pass the native DAK system ABI before a trusted
+platform provider can perform them.
 
-Example:
+## Reaper policy modules
 
-    python3 native/security/duck-sandbox.py \
-      --workspace /absolute/path/to/agent-work \
-      --wall-seconds 180 --cpu-seconds 60 --memory-mib 2048 \
-      --process-count 32 -- python3 -m compileall .
+### Secret-safe diagnostics
 
-Requirements and behavior:
+secret_field_name classifies common credential-bearing field names.
+redact_field replaces values for these fields. redact_text uses a deliberately
+conservative whole-record redaction strategy when it sees common credential
+markers; it does not claim that heuristics can recognise every secret format.
 
-- Linux, an unprivileged user, and a working bwrap installation are required.
-- Missing Bubblewrap, namespace setup failure, a non-private workspace, or root execution causes a refusal. There is no unsandboxed fallback.
-- Network access is isolated by the private network namespace.
-- The tool does not claim a custom seccomp profile, LSM policy, device broker, GPU delegation or a high-assurance hostile-code boundary. Keep valuable secrets outside the workspace.
+process_environment_report accepts variable names only. It has no argument
+for variable values and preserves permission-denied, process-not-found and
+proc-unavailable states. The OS-side /proc or process-inspection provider must
+obey the caller's kernel permissions and return names only.
 
-## Trusted-directory inotify-exec
+process_dump_record emits suppression metadata only. Raw process memory never
+belongs in ordinary logs.
 
-The inotify-exec.py utility accepts a private JSON configuration. The executable and argv are fixed by that file; the filename is never interpreted as a command. Files are opened without following symlinks, checked as regular files owned by the invoking user, copied into a private temporary job directory, and mounted read-only as /workspace/input plus their configured suffix for the sandboxed process.
+### Sandboxed execution admission
 
-Example configuration:
+sandbox_policy_valid enforces a private user, mount, PID and network namespace,
+a read-only root, no_new_privileges, a seccomp profile, network denial and
+explicit resource bounds.
 
-    {
-      "version": 1,
-      "watch_directory": "/home/user/inbox",
-      "match_suffixes": [".task"],
-      "command": ["/usr/bin/example-processor", "--input", "{file}"],
-      "max_file_bytes": 67108864,
-      "wall_seconds": 120,
-      "cpu_seconds": 60,
-      "memory_mib": 1024,
-      "process_count": 16,
-      "max_runs_per_minute": 10
-    }
+sandbox_launch_request rejects shell interpreters, rejects non-allowlisted
+executable paths, requires a fixed argv vector, verifies a private workspace,
+and requires both a ready provider and a separately granted isolation
+capability. It emits the native operation process.spawn_isolated.
 
-The configuration file must be an absolute path to a regular file owned by the current user and not group/world-writable. The watched directory must be absolute, user-owned, and not group/world-writable. The executable must resolve inside /usr/bin, /bin, /usr/sbin or /sbin; shell interpreters are rejected. Only close-write and moved-to events are accepted. File size, wall-time, CPU, memory, process count and run rate are bounded.
+### Trusted-directory inotify admission
 
-    python3 native/security/inotify-exec.py --config /absolute/path/to/watch.json
+inotify_config_valid requires an absolute private directory, trusted
+configuration ownership, one fixed executable and argv, one explicit
+{file} argument, safe suffixes and limits on file size, runtime, CPU, memory,
+process count and event rate.
 
-The command runs as the invoking host user inside Bubblewrap namespaces. Do not expose a writable host home or mount secrets into the job.
+inotify_event_allowed admits only close-write/moved-to events for owned regular
+non-symlink files with stable identity. inotify_event_request produces the
+native fs.inotify_exec operation only after both configuration and event
+admission succeed.
 
-## Secret-safe diagnostics
+### Atomic replacement admission
 
-The dak-secure-log.py utility has three modes:
+atomic_write_plan validates the exact absolute target, content bound, parent
+ownership, no-follow path walk, regular-file target and explicit replacement
+approval. It emits the existing fs.atomic_replace native request with private
+mode plus file and parent-directory durability requirements. It never guesses
+the operator's intended target.
 
-- redact-stdin masks common credential formats before text is emitted. It remains pattern-based defence in depth and cannot prove arbitrary log text is free of secrets.
-- process-environ reports variable names but never values. It respects the host kernel's /proc access rules and reports permission-denied, process-not-found or proc-unavailable instead of bypassing them.
-- process-dump emits suppression metadata only. Raw memory contents are not copied to ordinary logs.
+## Native host boundary
 
-Examples:
+DakSystemHost in src/native/reaper/include/dak/reaper/system.h is the trusted
+host boundary. Security-specific operations have separate capability bits and
+registered operation IDs:
 
-    python3 native/security/dak-secure-log.py redact-stdin < application.log
-    python3 native/security/dak-secure-log.py process-environ --pid 1234
-    python3 native/security/dak-secure-log.py process-dump --pid 1234
+| Reaper request | Native operation | Required grants |
+|---|---|---|
+| process.spawn_isolated | DAK_SYSTEM_PROCESS_SPAWN_ISOLATED | PROCESS_CONTROL + PROCESS_ISOLATE |
+| fs.watch_directory | DAK_SYSTEM_FS_WATCH_DIRECTORY | FS_HANDLE + FS_WATCH |
+| fs.inotify_exec | DAK_SYSTEM_FS_INOTIFY_EXEC | FS_HANDLE + FS_WATCH + PROCESS_CONTROL + PROCESS_ISOLATE |
+| fs.atomic_replace | DAK_SYSTEM_FS_ATOMIC_REPLACE | FS_WRITE |
 
-For diagnostic systems, use the process-environment mode rather than logging raw /proc/PID/environ. A separately privileged forensic workflow must use an isolated evidence store with access control and audit, not this public-log path.
+The new DakSystemHost registry tests prove operation lookup, independent
+capability enforcement, and fail-closed behavior when no trusted provider is
+attached. The provider's operation-specific request parser must still validate
+all paths, argv entries, file identities, limits and ownership before acting.
 
-## Atomic file replacement
+Important maturity boundary: this change ports the policy and test layer to
+Reaper and registers the host operation gates. It does not manufacture a Linux
+inotify provider or a namespace launcher for every target. Until a platform
+provider is attached, the generic host API returns adapter-unavailable; it
+must not fall back to an unrestricted process. Native provider integration and
+booted-kernel enforcement remain separate qualification work.
 
-The desktop-native atomic_file_write.hpp helper now provides a durable replacement primitive:
+The desktop atomic_file_write.hpp remains a narrow native filesystem
+implementation behind the same policy decision. Its OS-specific openat,
+O_NOFOLLOW, O_EXCL, fsync, renameat and Windows write-through calls are syscall
+glue, not a second policy engine. Keep its regression tests because those
+assertions exercise the native durability and symlink boundary that Reaper
+cannot emulate from pure source.
 
-- POSIX opens each parent directory component with O_NOFOLLOW, rejects parent traversal, symlink and non-regular targets, creates a unique temporary file with O_EXCL, writes and fsyncs it, uses renameat, then fsyncs the parent directory.
-- Windows creates the temporary with CREATE_NEW, flushes the file and uses write-through replacement.
-- New POSIX files are mode 0600; existing regular files owned by the caller retain their permission bits. Replacing a file owned by another user is rejected.
+## Reaper validation
 
-The API still replaces the exact target path supplied by its caller. The calling application remains responsible for selecting the intended path and contents and obtaining user approval for destructive user-facing operations.
+The .github/workflows/reaper-security-runtime.yml workflow checks and executes
+the same .rpr regression suite on both the pinned Reaper reference runtime and
+the VM engine. It also compiles and runs the native DakSystemHost
+capability-gate test with strict C warnings.
 
-## DAK kernel and firmware maturity
-
-The repository already contains a native capability ledger with scoped, generation-bound grants, quotas, delegation and revocation, plus Reaper policy contracts for sandbox admission, package manifests and Secure Boot evidence. These are useful building blocks, but they do not prove that every application is launched through them.
-
-The following remain separate qualification gates and are not claimed as implemented by these host tools:
-
-- A general DAK user-process model with per-process address spaces, page-fault isolation, authenticated syscall dispatch and a process-owned capability handle table. The current native boot image still uses an experimental Stage-1 execution path.
-- An in-kernel privilege and object broker connected to every device, VFS, process, IPC and application entry point.
-- A production package installation service that verifies Ed25519 publisher signatures against an enrolled/revocable trust store and commits a durable, rollback-safe transaction. A signature_valid field in a policy manifest is not cryptographic verification.
-- UEFI Secure Boot qualification: signed PE/COFF loader and kernel artifacts, authenticated EFI key lifecycle, DBX enforcement, anti-rollback and firmware test evidence. Reaper's current Secure Boot module validates verifier evidence; it does not itself access EFI variables or verify image signatures.
-- TPM-backed measured boot with actual quote verification and PCR policy enforcement.
-
-The scope boundary is deliberate: host-side isolation and safer diagnostics are now executable, while native kernel and firmware claims remain gated on their own implementations and hardware/VM evidence.
+No Python implementation remains in this security workstream. Python may still
+be used by the Reaper toolchain itself as its reference-runtime implementation;
+the DAK security policy source, entry points and policy tests are Reaper.
