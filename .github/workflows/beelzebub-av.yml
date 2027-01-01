@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "security/beelzebub-av-source.parts/**"
+      - "apps/beelzebub-av/**"
       - "security/BEELZEBUB-AV-SOURCE.md"
       - "scripts/unpack-beelzebub-av-source.sh"
       - "dak/cli.py"
@@ -30,6 +31,7 @@ on:
     branches: [main, "feat/**", "integration/**", "feature/**"]
     paths:
       - "security/beelzebub-av-source.parts/**"
+      - "apps/beelzebub-av/**"
       - "security/BEELZEBUB-AV-SOURCE.md"
       - "scripts/unpack-beelzebub-av-source.sh"
       - "dak/cli.py"
