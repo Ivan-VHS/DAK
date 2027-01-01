@@ -22,7 +22,8 @@ The director never overrides human input and never decides collision, hit confir
 
 The workflow checks both files in Reaper's static checker and runs the policy tests in both the interpreter and VM. See `docs/OFFLINE_RPR_CONTRACT_V1.md`.
 
-## Build and test
+- **Ivan** — fighter ID `1`.
+- **Mora** — fighter ID `2`.
 
 ```sh
 cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
@@ -31,7 +32,7 @@ ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-
 
 ```
 
-Reaper policy checks and runtime parity:
+## Architecture
 
 ```sh
 PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy.rpr

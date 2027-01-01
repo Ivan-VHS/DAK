@@ -2242,7 +2242,7 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dak-boot-iso
+    add_custom_target(dakos-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/dak-boot"
             --output "${CMAKE_BINARY_DIR}/DAK-Stage1-x86_64.iso"
@@ -2259,16 +2259,16 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dak-release-iso
+    add_custom_target(dakos-release-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-release-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/release"
-            --output "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
+            --output "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the DAK ecosystem release ISO and testing federated projects"
+        COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
     )
     # Transitional CMake aliases for older automation.
     add_custom_target(dakos-release-iso DEPENDS dak-release-iso)

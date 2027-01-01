@@ -21,20 +21,27 @@ target_include_directories(dak_potreby_combat
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/include
 )
-target_link_libraries(dak_potreby_combat PUBLIC dak_game_engine)
-set_target_properties(dak_potreby_combat PROPERTIES
+set_target_properties(potreby_round_rng PROPERTIES
     C_STANDARD 17
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
+
 if(MSVC)
-    target_compile_options(dak_potreby_combat PRIVATE /W4 /sdl)
+    target_compile_options(potreby_round_rng PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_potreby_combat PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(potreby_round_rng PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    )
 endif()
+
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_potreby_combat PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_potreby_combat INTERFACE -fsanitize=address,undefined)
+    target_compile_options(potreby_round_rng PRIVATE
+        -fsanitize=address,undefined -fno-omit-frame-pointer
+    )
+    target_link_options(potreby_round_rng INTERFACE
+        -fsanitize=address,undefined
+    )
 endif()
 
 add_library(dak_potreby_hyr_engine STATIC
