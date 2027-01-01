@@ -141,7 +141,8 @@ static int security_mock_dispatch(
         output_capacity < sizeof(encoded) ||
         (operation != REAPER_SYSTEM_PROCESS_SPAWN_ISOLATED &&
          operation != REAPER_SYSTEM_FS_WATCH_DIRECTORY &&
-         operation != REAPER_SYSTEM_FS_INOTIFY_EXEC)) {
+         operation != REAPER_SYSTEM_FS_INOTIFY_EXEC &&
+         operation != REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES)) {
         return -1;
     }
     ++mock->calls;
@@ -259,6 +260,35 @@ static void watch_directory_checks_watch_capability(void) {
     assert(mock.calls == 1U);
 }
 
+
+static void process_environment_names_uses_inspection_capability_only(void) {
+    MockHost mock = { 0U, REAPER_SYSTEM_OP_INVALID };
+    ReaperSystemHost host = {
+        REAPER_SYSTEM_ABI_VERSION,
+        (uint32_t)sizeof(ReaperSystemHost),
+        REAPER_SYSTEM_CAP_PROCESS_INSPECT,
+        &mock,
+        security_mock_dispatch
+    };
+    ReaperIntrinsicRequest request = {
+        "process.environment_names", 1U, 0U,
+        REAPER_INTRINSIC_TARGET_HOSTED,
+        REAPER_INTRINSIC_EFFECT_PROCESS | REAPER_INTRINSIC_EFFECT_IO,
+        REAPER_INTRINSIC_CAP_PROCESS_INSPECT
+    };
+    ReaperIntrinsicError intrinsic_error;
+    ReaperSystemError system_error;
+    uint32_t result = 0U;
+    size_t result_size = 0U;
+
+    assert(reaper_intrinsic_invoke_host(
+        &request, &host, NULL, 0U, &result, sizeof(result), &result_size,
+        &intrinsic_error, &system_error) == REAPER_INTRINSIC_OK);
+    assert(result == (uint32_t)REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES);
+    assert(mock.calls == 1U);
+    assert(mock.last_operation == REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES);
+}
+
 int main(void) {
     authorized_clock_intrinsic_dispatches_once();
     host_capability_is_checked_after_intrinsic_authorization();
@@ -266,6 +296,7 @@ int main(void) {
     isolated_spawn_checks_intrinsic_and_host_capabilities();
     watch_directory_checks_watch_capability();
     inotify_exec_checks_watch_and_isolation_capabilities();
-    puts("intrinsic host dispatch: 6 test groups passed");
+    process_environment_names_uses_inspection_capability_only();
+    puts("intrinsic host dispatch: 7 test groups passed");
     return 0;
 }
