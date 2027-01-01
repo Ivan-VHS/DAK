@@ -1,0 +1,37 @@
+# DAK native process / memory admission provider.
+# Build: cmake -S src/integrations/reaper -B build/reaper-provider
+# Load only an explicit trusted absolute library path with --allow-native-ffi.
+
+export craft provider_open(library_path) {
+    make library := ffi_open(library_path)
+    make abi_check := ffi_bind(library, "dak_reaper_provider_abi_compatible_v1", "u32", "u32")
+    make process_admit := ffi_bind(library, "dak_reaper_process_admit_v1", "i32", "u64,u64")
+    make memory_validate := ffi_bind(library, "dak_reaper_memory_map_validate_v1", "i32", "u64,u64,u64,u64,u32,u32")
+    when abi_check(1) != 1 {
+        ffi_close(library)
+        yield ["ERR", "DAK-REAPER-ABI-0001", "provider ABI v1 is unavailable"]
+    }
+    yield ["OK", library, process_admit, memory_validate]
+}
+
+export craft provider_call(provider, operation, arguments) {
+    when kind(arguments) != "list" {
+        yield ["ERR", "DAK-REAPER-ABI-0002", "arguments must be a list"]
+    }
+    when operation == "process.admit" {
+        when size(arguments) != 2 { yield ["ERR", "DAK-REAPER-ABI-0003", "process.admit expects 2 arguments"] }
+        yield ["OK", provider[2](arguments[0], arguments[1])]
+    }
+    when operation == "memory.map.validate" {
+        when size(arguments) != 6 { yield ["ERR", "DAK-REAPER-ABI-0004", "memory.map.validate expects 6 arguments"] }
+        yield ["OK", provider[3](
+            arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5]
+        )]
+    }
+    yield ["ERR", "DAK-REAPER-ABI-0005", "unknown DAK provider operation"]
+}
+
+export craft provider_close(provider) {
+    ffi_close(provider[1])
+    yield ["OK"]
+}
