@@ -10,6 +10,11 @@
 #include <QString>
 #include <cstdint>
 
+#include <optional>
+#include <vector>
+
+class QPushButton;
+
 class QComboBox;
 class QGridLayout;
 class QHBoxLayout;
@@ -35,6 +40,12 @@ protected:
     void resizeEvent(QResizeEvent *event) override;
 
 private:
+    struct DesktopViewState {
+        QString searchText;
+        QString category;
+        friend bool operator==(const DesktopViewState &, const DesktopViewState &) = default;
+    };
+
     void buildUi();
     void openInnovationHub();
     void rebuildGrid();
