@@ -132,7 +132,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install --yes libpng-dev libwebp-dev
       - name: Configure C17 engine with sanitizers
         run: cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-      - name: Build game and Potreby contract tests
-        run: cmake --build build --target dak_game_engine_tests potreby_round_rng_tests --parallel
-      - name: Run game and Potreby contract tests
-        run: ctest --test-dir build --output-on-failure -R '^(dak-game-engine-core|potreby-round-rng-contracts)
+      - name: Build game engine contract tests
+        run: cmake --build build --target dak_game_engine_tests dak_game_animation_tests dak_game_render_tests potreby_animation_render_bridge_tests --parallel
+      - name: Run game engine contract tests
+        run: ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-game-animation-stream|dak-game-live-sprite-rendering|potreby-animation-render-bridge"
