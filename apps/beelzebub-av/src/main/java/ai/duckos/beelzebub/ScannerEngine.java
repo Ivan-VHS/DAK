@@ -123,20 +123,28 @@ final class ScannerEngine {
     }
 
     ScanResult.Finding scanFile(Path file) throws IOException {
-        if (file == null || Files.isSymbolicLink(file) || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) return null;
-        BasicFileAttributes before = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        if (!before.isRegularFile() || before.isSymbolicLink()) return null;
-        long size = before.size(); if (size > MAX_FILE_BYTES) return null;
+        if (file == null) return null;
+        BasicFileAttributes before;
+        before = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!before.isRegularFile() || before.isSymbolicLink())
+            throw new IOException("Цель сканирования должна быть обычным файлом без символических ссылок.");
+        long size = before.size();
+        if (size > MAX_FILE_BYTES)
+            throw new IOException("Файл превышает допустимый лимит размера сканирования.");
+
         MessageDigest digest;
         try { digest = MessageDigest.getInstance("SHA-256"); }
         catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
         byte[] buffer = new byte[65536], tail = new byte[EICAR.length - 1];
         int tailLength = 0; boolean eicar = false;
-        BytePatternMatcher.Scanner patternScanner = signatures.newPatternScanner();
+        long bytesRead = 0;
         ByteArrayOutputStream sample = new ByteArrayOutputStream(65536);
-        try (InputStream in = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
+        try (InputStream in = Files.newInputStream(file, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS)) {
             int read;
             while ((read = in.read(buffer)) != -1) {
+                bytesRead += read;
+                if (bytesRead > MAX_FILE_BYTES)
+                    throw new IOException("Файл превысил лимит размера во время сканирования.");
                 digest.update(buffer, 0, read);
                 patternScanner.feed(buffer, 0, read);
                 if (!eicar) {
@@ -151,7 +159,16 @@ final class ScannerEngine {
                     sample.write(buffer, 0, Math.min(read, 2 * 1024 * 1024 - sample.size()));
             }
         }
-        verifyStable(file, before);
+
+        BasicFileAttributes after = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        Object beforeKey = before.fileKey(), afterKey = after.fileKey();
+        if (!after.isRegularFile() || after.isSymbolicLink()
+                || bytesRead != size || after.size() != bytesRead
+                || !before.lastModifiedTime().equals(after.lastModifiedTime())
+                || (beforeKey != null && !beforeKey.equals(afterKey))) {
+            throw new IOException("Файл изменился во время сканирования; вердикт не выдан.");
+        }
+
         String hash = HexFormat.of().formatHex(digest.digest());
         SignatureCatalog.Indicator known = signatures.find(hash);
         if (known != null) return new ScanResult.Finding(file, hash, known.label(), known.severity(), "Совпадение SHA-256 с локальной базой", size);

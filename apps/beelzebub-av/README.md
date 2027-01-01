@@ -35,7 +35,7 @@ dak bav scan "$HOME/Downloads"
 - Exact byte-pattern signatures through a bounded Aho–Corasick matcher; matching continues across the 64 KiB input-buffer boundary.
 - Detection of the standard EICAR test string, including when it crosses an input-buffer boundary.
 - Conservative multi-token heuristics for suspicious commands in selected script extensions. Heuristic findings are labelled SUSPICIOUS, not confirmed malware.
-- Bounded PE/COFF parsing: DOS/PE headers, section-table boundaries, malformed raw ranges, known packer section labels and entropy of executable sections. Packer/entropy signals are review-only heuristics, never proof of malware.
+- File reads use `NOFOLLOW_LINKS`; the scanner enforces its byte cap while streaming and rejects a scan if post-read size, modification time or available file identity changed. Such a file is reported as a scan failure, never silently as clean.
 - Optional monitoring of explicitly selected folders through Java WatchService.
 - Explicit user-approved quarantine with chunked AES-256-GCM authenticated encryption (64 KiB records with per-record tags), a random per-install key in the private BAV data directory, SHA-256 verification at restore, tamper rejection, collision-safe restoration, and no automatic deletion.
 - Import of a local indicator list in SHA256|HIGH|label, SHA256|CRITICAL|label, hex:HEX_BYTES|HIGH|label or hex:HEX_BYTES|CRITICAL|label format. Exact byte patterns must be 2–128 bytes and contain no wildcard tokens.
