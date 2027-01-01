@@ -4,12 +4,25 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/duckos-windows-compatibility-v2"]
+    branches: [main, "feat/**", "feat/duckos-windows-compatibility-v2"]
 
 permissions:
   contents: read
 
 jobs:
+  native-windows-compat:
+    name: Native PE and Win32 intent planner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure native compatibility workbench
+        run: cmake -S native/compat -B build/native-compat -DCMAKE_BUILD_TYPE=Debug -DDUCKOS_COMPAT_BUILD_TESTS=ON
+      - name: Build native compatibility workbench
+        run: cmake --build build/native-compat --parallel 2
+      - name: Run PE parser and Win32 intent contract tests
+        run: ctest --test-dir build/native-compat --output-on-failure
+
   python:
     name: Python runtime and CLI
     runs-on: ubuntu-24.04
