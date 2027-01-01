@@ -91,8 +91,18 @@ const char* nativeLocaleLookup(void* opaque, const char* locale, const char* mes
     auto* context = static_cast<NativeLocaleLookupContext*>(opaque);
     const QJsonObject bundle = context->locales.value(QString::fromUtf8(locale)).toObject();
     const QJsonObject messages = bundle.value(QStringLiteral("messages")).toObject();
-    const QJsonValue value = messages.value(QString::fromUtf8(messageId));
+    const QString key = QString::fromUtf8(messageId);
+    const QJsonValue value = messages.value(key);
     if (!value.isString()) return nullptr;
+
+    // Partial packs may carry the source text for IDs that are not translated yet.
+    // Treat those values as missing so the C locale resolver can fall back to English.
+    if (qstrcmp(locale, "en") != 0) {
+        const QJsonObject sourceBundle = context->locales.value(QStringLiteral("en")).toObject();
+        const QJsonObject sourceMessages = sourceBundle.value(QStringLiteral("messages")).toObject();
+        const QJsonValue sourceValue = sourceMessages.value(key);
+        if (sourceValue.isString() && sourceValue.toString() == value.toString()) return nullptr;
+    }
 
     context->value = value.toString().toUtf8();
     return context->value.isEmpty() ? nullptr : context->value.constData();
