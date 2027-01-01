@@ -48,7 +48,7 @@ export craft catalogue_federation_contract() {
 
 # OneCore owns composition; the canonical manifest owns per-subsystem metadata.
 # Native registry/orchestrator own lifecycle state and ordered startup. This
-# source map deliberately avoids a second 55-row Reaper registry.
+# source map deliberately avoids a duplicate Reaper subsystem registry.
 export craft ownership_contract() {
     yield [
         ["application-entrypoint", "DAK/system/onecore.rpr"],
@@ -73,7 +73,7 @@ export craft ownership_contract_valid(entries) {
 export craft subsystem_selection_valid(selected_ids) {
     when kind(selected_ids) != "list" or size(selected_ids) == 0 { yield false }
     each selected_id in selected_ids {
-        when kind(selected_id) != "number" or selected_id <= 0 or selected_id > 55 { yield false }
+        when kind(selected_id) != "number" or selected_id <= 0 or selected_id > 55 or selected_id % 1 != 0 { yield false }
         vary occurrences := 0
         each candidate in selected_ids {
             when candidate == selected_id { change occurrences := occurrences + 1 }
