@@ -60,9 +60,22 @@ QString desktopStyle()
             border: 1px solid #3A3A3A;
             border-radius: 15px;
         }
-        QFrame#heroPanel { background: #1F1F1F; border-color: #4A4A4A; }
-        QFrame#dockBar { background: #141414; border-color: #4A4A4A; }
-        QFrame#appCard:hover { background: #1F1F1F; border-color: #FFD600; }
+        QFrame#heroPanel {
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 @DAK_RAISED@, stop:1 @DAK_SURFACE@);
+            border-color: @DAK_ACCENT@;
+        }
+        QFrame#infoPanel, QFrame#orbitCard {
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 @DAK_RAISED@, stop:0.12 @DAK_SURFACE@, stop:1 @DAK_SURFACE@);
+            border-top: 1px solid @DAK_SECONDARY@;
+        }
+        QFrame#dockBar {
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                stop:0 @DAK_RAISED@, stop:1 @DAK_SURFACE@);
+            border-top: 1px solid @DAK_ACCENT@;
+        }
+        QFrame#appCard:hover { background: @DAK_RAISED@; border-color: @DAK_ACCENT@; }
         QLabel#brandMark {
             background: #FFD600; color: #050505; border-radius: 9px;
             font-size: 15pt; font-weight: 900; min-width: 36px; min-height: 36px;
@@ -82,18 +95,19 @@ QString desktopStyle()
             border-radius: 10px; padding: 10px 12px; min-height: 22px;
             selection-background-color: #FFD600; selection-color: #050505;
         }
-        QLineEdit:focus, QComboBox:focus { border: 1px solid #FFD600; }
         QComboBox QAbstractItemView {
             background: #141414; color: #FFFFFF; selection-background-color: #2E2E2E;
             border: 1px solid #4A4A4A; outline: 0; padding: 4px;
         }
+        QLineEdit:focus, QComboBox:focus { border: 2px solid @DAK_ACCENT@; }
         QPushButton {
             background: #1F1F1F; color: #FFFFFF; border: 1px solid #3A3A3A;
             border-radius: 10px; padding: 9px 13px; min-height: 34px; font-weight: 700;
         }
-        QPushButton:hover { background: #2E2E2E; border-color: #FFD600; }
-        QPushButton:pressed { background: #3A3A3A; }
-        QPushButton:focus { border: 2px solid #FFD600; }
+        QPushButton:hover { background: @DAK_SELECTION@; border-color: @DAK_ACCENT@; }
+        QPushButton:pressed { background: @DAK_BORDER@; }
+        QPushButton:focus { border: 2px solid @DAK_ACCENT@; }
+        QPushButton:disabled { color: @DAK_MUTED@; background: @DAK_SURFACE@; border-color: @DAK_BORDER@; }
         QPushButton#primaryButton, QPushButton#startButton {
             background: #FFD600; color: #050505; border: 1px solid #FFD600; font-weight: 850;
         }
