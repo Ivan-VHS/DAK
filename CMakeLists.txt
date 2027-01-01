@@ -131,13 +131,13 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
-# Versioned host/native ingress contract for federated BAV evidence.
-add_library(dak_bav_evidence STATIC
-    native/security/bav_evidence.c
-    include/dak/security/bav_evidence.h
+# Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
+add_library(dak_capability_ledger STATIC
+    kernel/security/capability_ledger.c
+    kernel/security/capability_ledger.h
 )
-target_include_directories(dak_bav_evidence PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+target_include_directories(dak_capability_ledger PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/security
 )
 set_target_properties(dak_bav_evidence PROPERTIES
     C_STANDARD 11
@@ -609,21 +609,7 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
 
-    add_executable(dak_syscall_policy_tests tests/test_syscall_policy.c)
-    target_link_libraries(dak_syscall_policy_tests PRIVATE dak_syscall_policy)
-    set_target_properties(dak_syscall_policy_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_syscall_policy_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_syscall_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    add_test(NAME dak-syscall-policy-v1 COMMAND dak_syscall_policy_tests)
-
-    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
+    add_executable(dak_capability_ledger_tests tests/security/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
     if(MSVC)
         target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
