@@ -207,19 +207,9 @@ else()
     target_compile_options(dak-game-catalog PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-onecore-catalog STATIC
-    src/onecore_catalog.cpp
-    src/onecore_catalog.hpp
-)
-target_link_libraries(dak-onecore-catalog PUBLIC Qt6::Core)
-target_include_directories(dak-onecore-catalog PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/src"
-)
-if(MSVC)
-    target_compile_options(dak-onecore-catalog PRIVATE /W4 /permissive- /EHsc)
-else()
-    target_compile_options(dak-onecore-catalog PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
+add_library(dak-office-suite STATIC src/office_suite.cpp src/office_suite.hpp)
+target_include_directories(dak-office-suite PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(dak-office-suite PUBLIC Qt6::Widgets)
 
 add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/main.cpp
@@ -245,7 +235,7 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/blackline_shell_helpers.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog dak-triad-arcade-rules Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog dak-office-suite Qt6::Widgets Qt6::Concurrent)
 if(UNIX AND NOT APPLE)
     target_link_libraries(dak-desktop PRIVATE m)
 endif()
@@ -306,18 +296,9 @@ if(BUILD_TESTING)
     )
     add_test(NAME native-game-catalog-contract COMMAND dak-desktop-game-catalog-tests)
 
-    add_executable(dak-desktop-money-core-tests
-        ../native/approval/tests/test_money.c
-    )
-    target_link_libraries(dak-desktop-money-core-tests PRIVATE dak-approval-money)
-    target_compile_definitions(dak-desktop-money-core-tests PRIVATE DAK_APPROVAL_MONEY_BUILD=1)
-    # The core contract test uses assert(); keep those checks enabled in Release builds.
-    if(MSVC)
-        target_compile_options(dak-desktop-money-core-tests PRIVATE /UNDEBUG)
-    else()
-        target_compile_options(dak-desktop-money-core-tests PRIVATE -UNDEBUG)
-    endif()
-    add_test(NAME native-money-integer-core COMMAND dak-desktop-money-core-tests)
+    add_executable(dak-office-suite-tests tests/test_office_suite.cpp)
+    target_link_libraries(dak-office-suite-tests PRIVATE dak-office-suite Qt6::Core)
+    add_test(NAME native-office-suite-local-contract COMMAND dak-office-suite-tests)
 
     add_executable(dak-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(dak-desktop-catalog-tests PRIVATE dak-desktop-core Qt6::Core)

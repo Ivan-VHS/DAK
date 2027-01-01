@@ -18,7 +18,7 @@ EXPECTED_IDS = {
     "concrete-thump", "seu-beu", "love-il", "poi", "poi-2", "po-2",
     "gamecharager", "beelzebub-av", "jora", "exedotexe",
     "red-sparrow", "mora-ai", "security", "updates", "runtime", "workspace",
-    "provenance", "mora-boost", "desktop", "mora-commons", "potreby",
+    "provenance", "mora-boost", "desktop", "mora-commons", "potreby", "mora-office",
 }
 
 
@@ -60,17 +60,17 @@ class UnifiedApplicationCatalogTests(unittest.TestCase):
         cls.catalog = read_json("catalogs/duck-applications.v1.json")
         cls.schema = read_json("schemas/duck-application-catalog.v1.schema.json")
 
-    def test_catalog_matches_schema_and_has_exactly_fifty_unique_applications(self) -> None:
+    def test_catalog_matches_schema_and_has_exactly_fifty_one_unique_applications(self) -> None:
         Draft202012Validator.check_schema(self.schema)
         Draft202012Validator(
             self.schema, format_checker=FormatChecker()
         ).validate(self.catalog)
         apps = self.catalog["applications"]
         ids = [app["id"] for app in apps]
-        self.assertEqual(len(ids), 50)
-        self.assertEqual(len(set(ids)), 50)
+        self.assertEqual(len(ids), 51)
+        self.assertEqual(len(set(ids)), 51)
         self.assertEqual(set(ids), EXPECTED_IDS)
-        self.assertEqual(self.catalog["total_applications"], 50)
+        self.assertEqual(self.catalog["total_applications"], 51)
 
     def test_every_app_has_the_same_complete_manifest_contract(self) -> None:
         required = {
@@ -103,6 +103,10 @@ class UnifiedApplicationCatalogTests(unittest.TestCase):
         mora = read_json("mora/apps.json")
         mora_ids = {canonical_id(app["id"]) for app in mora["built_in_apps"]}
         self.assertEqual(mora_ids, set(views["mora"]["ids"]))
+        self.assertEqual(len(mora_ids), len(mora["built_in_apps"]))
+        office_app = next(app for app in mora["built_in_apps"] if app["id"] == "mora-office")
+        self.assertEqual(office_app["execution_surface"], "native-workbench")
+        self.assertEqual(office_app["panel"], "native:office-suite")
 
         base_yaml = (ROOT / "catalogs/dak-base-applications.v1.yaml").read_text(encoding="utf-8")
         self.assertEqual(yaml_app_ids(base_yaml), set(views["dak_base"]["ids"]))
@@ -136,7 +140,7 @@ class UnifiedApplicationCatalogTests(unittest.TestCase):
             self.assertTrue(workflow["user_consent_required"])
             self.assertLessEqual(workflow["max_payload_bytes"], 65536)
 
-    def test_reaper_payload_router_covers_all_fifty_applications(self) -> None:
+    def test_reaper_payload_router_covers_all_fifty_one_applications(self) -> None:
         source = (ROOT / "applications/domain_contracts.rpr").read_text(encoding="utf-8")
         for app_id in EXPECTED_IDS:
             with self.subTest(app=app_id):

@@ -3,7 +3,7 @@
   "version": 1,
   "operating_system": "DAK OS",
   "desktop": "Mora",
-  "total_applications": 50,
+  "total_applications": 51,
   "identity_policy": "Every product has one canonical ID. Existing catalog IDs are retained as aliases or projections; aliases do not create additional applications.",
   "views": {
     "runtime": {
@@ -58,7 +58,8 @@
         "seamvault",
         "beelzebub-av",
         "jora",
-        "potreby"
+        "potreby",
+        "mora-office"
       ]
     },
     "mora": {
@@ -96,7 +97,10 @@
         "mora-boost",
         "desktop",
         "mora-commons",
-        "dak.clock"
+        "dak-system",
+        "media-studio",
+        "mora-browser",
+        "mora-office"
       ]
     },
     "dak_base": {
@@ -3483,6 +3487,73 @@
       "release_blockers": [
         "Integrate the native renderer, input/audio/display paths and full asset pipeline.",
         "Qualify packaged desktop builds and end-to-end gameplay on target hardware."
+      ]
+    },
+    {
+      "id": "mora-office",
+      "name": "Mora Office",
+      "version": "0.1.0",
+      "api_version": "duck.app.v1",
+      "source_language": "C++20 + Qt 6 + Reaper policy",
+      "domain": "office-productivity",
+      "category": "productivity",
+      "entrypoint": "app://mora-office/main",
+      "capabilities": [
+        "files.read.selected",
+        "files.write.selected",
+        "documents.render",
+        "documents.export"
+      ],
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "export"
+      ],
+      "data_scope": "user-selected-local-office-files",
+      "network_policy": {
+        "default": "deny",
+        "requires_user_opt_in": false,
+        "no_ambient_network": true
+      },
+      "sandbox_profile": "duck.app.office-productivity.v1",
+      "resource_budget": {
+        "memory_limit_bytes": 268435456,
+        "cpu_budget_percent": 30,
+        "max_queue_depth": 64,
+        "max_request_bytes": 4194304,
+        "enforcement": "provider-revalidated-not-kernel-enforced"
+      },
+      "required_services": [
+        "dak.vfs.v1",
+        "dak.documents.v1",
+        "dak.search.v1",
+        "dak.policy.v1"
+      ],
+      "surfaces": [
+        "mora-launcher-entry",
+        "host-user-space"
+      ],
+      "distribution": "mora-extension",
+      "release_state": "partial-user-space",
+      "implementation_summary": "Native Qt host MVP supports bounded UTF-8 TXT/Markdown, CSV and versioned slide-outline JSON; PDF opens externally only. No OOXML/ODF engines or full editor parity.",
+      "legacy_names": [],
+      "evidence": [
+        "desktop-native/src/office_suite.cpp",
+        "desktop-native/src/office_suite.hpp",
+        "desktop-native/tests/test_office_suite.cpp",
+        "mora/apps.json",
+        "applications/runtime.rpr",
+        "applications/domain_contracts.rpr",
+        "docs/DUCK_OFFICE_SUITE_V1.md"
+      ],
+      "release_blockers": [
+        "Implement and qualify DOCX/ODT/XLSX/ODS/PPTX/ODP round-trip engines.",
+        "Implement formula recalculation and spreadsheet behavior conformance.",
+        "Implement presentation rendering, PDF view/edit/signature/redaction and accessibility.",
+        "Add autosave/recovery, encrypted local vault, identity and conflict-safe sync.",
+        "Complete Ukrainian-first localization, fuzzing, SBOM, signing and package/update qualification.",
+        "Run end-to-end native desktop and format-fidelity tests on every supported platform."
       ]
     }
   ]

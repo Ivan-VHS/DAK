@@ -48,6 +48,12 @@ int main(int argc, char *argv[])
             return 3;
         }
     }
+    const ApplicationInfo *office = catalog.find(QStringLiteral("mora-office"));
+    if (!office || !office->launchable || office->nativeAction != QStringLiteral("office-suite")) {
+        std::cerr << "Mora Office must resolve to its native workbench route.\\n";
+        return 17;
+    }
+
     const ApplicationInfo *browser = catalog.find(QStringLiteral("mora-browser"));
     if (!browser) {
         std::cerr << "Mora Browser is missing from the application catalogue.\n";

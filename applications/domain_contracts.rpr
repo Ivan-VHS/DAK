@@ -409,6 +409,7 @@ export craft payload_valid(app_id, payload) {
     when app == "dak.gallery" { yield gallery_payload_valid(payload) }
     when app == "dak.media" { yield media_player_payload_valid(payload) }
     when app == "dak.editor" { yield document_payload_valid(payload) }
+    when app == "mora-office" { yield document_payload_valid(payload) }
     when app == "dak.system-tools" { yield system_tools_payload_valid(payload) }
     when app == "dak.software-center" { yield package_payload_valid(payload) }
     when app == "cockos" { yield audio_recording_payload_valid(payload) }
