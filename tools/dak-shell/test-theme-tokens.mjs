@@ -18,7 +18,7 @@ try {
     assert.equal(fs.readFileSync(committed, "utf8"), fs.readFileSync(path.join(output, relative), "utf8"), "Android resource must match the JSON source: " + slug);
   }
   const crimson = fs.readFileSync(path.join(output, "css/crimson-alert.css"), "utf8");
-  assert.match(crimson, /--dak-accent: var\(--dak-critical-crimson\)/);
+  assert.match(crimson, /--dak-accent: #FF3D3D/);
   assert.match(crimson, /--dak-ui-scale: 1\.15/);
   assert.match(crimson, /--dak-motion-fast: 0ms/);
   assert.match(crimson, /--dak-shadow-low:/);
