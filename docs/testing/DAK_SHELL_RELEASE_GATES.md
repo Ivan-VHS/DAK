@@ -21,6 +21,6 @@
 
 ## Publication safety
 
-The GitHub Actions release job is guarded by the repository variable `DAK_SHELL_RELEASE_QA_COMPLETE=true` and the protected `dak-shell-release` environment. Leave the variable unset until evidence for Levels 1–5 and platform signing/compliance has been reviewed. Build artifacts may be produced by CI before publication, but no public release is considered approved merely because compilation succeeds.
+The GitHub Actions release job is guarded by the repository variable `DAK_SHELL_RELEASE_QA_COMPLETE=true` and uses a GitHub Actions environment named `dak-shell-release`. Before enabling the variable, a repository administrator must configure that environment with required reviewers and any needed deployment protection rules; the environment name alone does not enforce approval. Leave the variable unset until evidence for Levels 1–5 and platform signing/compliance has been reviewed. Build artifacts may be produced by CI before publication, but no public release is considered approved merely because compilation succeeds.
 
 Required evidence should be checked into this folder with timestamp, exact OS/build, hardware model, test command, result, logs and reviewer. Failed criteria must remain visible; do not convert a pending test into PASS by inference.
