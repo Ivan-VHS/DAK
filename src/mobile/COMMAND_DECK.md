@@ -1,8 +1,10 @@
-# DAK ANTHEM Mobile — Folder Command Deck
+# DAK Anthem Mobile OS — Interaction and Command Deck
 
-**Purpose:** mobile system visual/interaction specification for the DAK ANTHEM experience.
+**Product identity:** DAK Anthem is a standalone mobile operating system for smartphones, tablets, foldables, rugged handhelds and other mobile computing devices. Its shell and system services are owned by Anthem, not by Mora Desktop.
 
-**Maturity:** design profile and reusable visual tokens only; not a running mobile OS, native shell, compositor, resource API, haptic provider or restoration engine.
+**Purpose:** interaction and visual specification for the mobile OS surfaces, device controls, system modules and form-factor adaptation.
+
+**Maturity:** these design profiles and semantic UI artifacts define the intended experience; they are not proof of a booted mobile OS, native compositor, live resource API, haptic provider, radio stack or restoration engine. Device support remains profile-by-profile and must be qualified on physical hardware.
 
 ## Three-region layout
 
@@ -20,6 +22,10 @@
 - **Quick input:** on-screen keyboard is the baseline; handwriting/stylus is optional.
 - **Timeline control:** history browsing only. It must not imply rollback or restoration unless a separate trusted provider implements that workflow.
 - **Accessibility:** 44×44 CSS px minimum touch target, high-DPI/text scaling, keyboard/touch parity, reduced motion, high contrast and screen-reader labels.
+
+## Form-factor adaptation
+
+The same operating-system identity must work across phone, tablet, foldable, rugged handheld and portable-device profiles. Layouts reflow by available width, orientation, density, posture, safe areas, keyboard/pointer/stylus capabilities and accessibility scale. Do not scale a phone canvas as a static image to create a tablet layout.
 
 ## Context Workbench
 
@@ -40,4 +46,4 @@ The profile is exclusive to DAK ANTHEM mobile; it must not restyle unrelated des
 
 ## Verification status
 
-Visual/token validation and responsive/accessibility review are design evidence only. They do not establish a working mobile compositor, OS install image, physical device support or live sensor telemetry.
+Visual/token validation and responsive/accessibility review are design evidence only. They do not establish a working mobile compositor, bootable DAK Anthem image, physical device support or live sensor telemetry. A supported model requires an exact device profile and recorded hardware qualification evidence.
