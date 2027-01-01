@@ -10,11 +10,11 @@ Reaper exposes a capability-gated host dispatch boundary. A trusted adapter may 
 
 ## Operation catalogue
 
-The native capability suite has 108 registrations. System Runtime ABI v1 also has a broader declared host-operation surface. This C17 host-dispatch catalogue now exposes 70 stable operations after the additive security and game-host extensions. Catalogue cardinality is API surface, not evidence that a kernel service, driver, real-time callback or Reaper source binding exists for every entry.
+The native capability suite has 108 registrations. System Runtime ABI v1 also has a broader declared host-operation surface. This C17 host-dispatch catalogue now exposes 71 stable operations after the additive security and game-host extensions. Catalogue cardinality is API surface, not evidence that a kernel service, driver, real-time callback or Reaper source binding exists for every entry.
 
 | Domain | Operations | Capability |
 |---|---|---|
-| Process | process.spawn, process.spawn_isolated, process.wait, process.signal, process.exit, process.current_id, process.parent_id | PROCESS_CONTROL, PROCESS_INSPECT; isolated launch additionally requires PROCESS_ISOLATE |
+| Process | process.spawn, process.spawn_isolated, process.wait, process.signal, process.exit, process.current_id, process.parent_id, process.environment_names | PROCESS_CONTROL, PROCESS_INSPECT; isolated launch additionally requires PROCESS_ISOLATE; environment_names is names-only and requires PROCESS_INSPECT |
 | Thread | thread.spawn, thread.join, thread.detach, thread.yield, thread.sleep, thread.set_priority | THREAD_CONTROL |
 | Synchronization | sync.mutex_create, sync.mutex_lock, sync.mutex_unlock, sync.semaphore_post, sync.semaphore_wait, sync.event_signal | SYNC |
 | Filesystem | fs.open, fs.read, fs.write, fs.seek, fs.stat, fs.close, fs.sync, fs.sync_directory, fs.atomic_replace, fs.watch_directory, fs.inotify_exec | FS_HANDLE, FS_READ, FS_WRITE; watcher adds FS_WATCH; inotify-exec also requires PROCESS_CONTROL + PROCESS_ISOLATE |
@@ -25,7 +25,7 @@ The native capability suite has 108 registrations. System Runtime ABI v1 also ha
 | GPU | gpu.device.enumerate, gpu.resource.create, gpu.resource.destroy, gpu.command.submit, gpu.fence.wait | GPU_INFO, GPU_RESOURCE or GPU_SUBMIT per operation |
 | Audio | audio.device.enumerate, audio.stream.open, audio.stream.start, audio.stream.pause, audio.stream.submit, audio.stream.drain, audio.stream.close | AUDIO_DEVICE |
 
-Existing operation IDs remain stable. The security operations use additive IDs: process.spawn_isolated (0x1007), fs.watch_directory (0x400A) and fs.inotify_exec (0x400B). Desktop operations use their existing additive ID ranges. The exported catalogue functions enumerate all 70 operations.
+Existing operation IDs remain stable. The security operations use additive IDs: process.spawn_isolated (0x1007), fs.watch_directory (0x400A) and fs.inotify_exec (0x400B). Desktop operations use their existing additive ID ranges. The exported catalogue functions enumerate all 71 operations.
 
 ## Host contract and authority
 
@@ -41,7 +41,7 @@ A host should grant the smallest possible mask. Zero grants are valid. There is 
 
 | Capability | Meaning |
 |---|---|
-| PROCESS_INSPECT | Inspect process identity and wait for an authorized child |
+| PROCESS_INSPECT | Inspect process identity, wait for an authorized child and request names-only environment metadata subject to OS process-inspection rules |
 | PROCESS_CONTROL | Spawn, signal or terminate only processes in the adapter's permitted scope |
 | PROCESS_ISOLATE | Request only host launches that enforce the approved namespace, seccomp, mount, network and resource policy; never implied by PROCESS_CONTROL |
 | FS_WATCH | Watch an explicitly authorized directory through a trusted watcher adapter; never implied by FS_HANDLE |
@@ -69,7 +69,7 @@ A host should grant the smallest possible mask. A zero mask is valid. There is n
 
 ## Safety rules
 
-1. Process creation receives structured executable and argv data from the platform adapter; it must not turn a string into an implicit shell command. process.exit must be scoped to the Reaper task/process, never the host desktop or supervisor. process.spawn_isolated is a distinct operation and must fail closed unless the platform adapter can enforce the complete isolation policy. PROCESS_CONTROL alone never authorizes it.
+1. Process creation receives structured executable and argv data from the platform adapter; it must not turn a string into an implicit shell command. process.exit must be scoped to the Reaper task/process, never the host desktop or supervisor. process.spawn_isolated is a distinct operation and must fail closed unless the platform adapter can enforce the complete isolation policy. PROCESS_CONTROL alone never authorizes it. process.environment_names returns validated variable names only, must never copy values to the response, and must preserve the kernel's permission-denied result.
 2. Filesystem adapters should expose directory-rooted or handle-relative operations. They must reject path traversal, symlink escapes and access outside the granted root. fs.watch_directory requires FS_WATCH; fs.inotify_exec additionally requires PROCESS_CONTROL and PROCESS_ISOLATE, uses a fixed executable/argv contract and must stage the matched file without following symlinks. A filename must never become a shell command or choose an executable.
 3. File handles, process IDs, thread IDs, sockets, mutexes and timers are opaque host-owned values. Adapters must reject stale, forged, cross-process or wrong-kind handles.
 4. Network access is denied unless NETWORK is granted. The adapter applies endpoint policy, bounded DNS, connection and I/O timeouts, and maximum message sizes.
