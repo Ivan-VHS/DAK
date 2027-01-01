@@ -110,7 +110,7 @@ function qtFor(tokens, theme) {
   const selection = rgba(accent, 0.22);
   const lines = [
     "/* Generated from design-system/dak-shell.tokens.v1.json. Do not edit by hand. */",
-    "QWidget { background: " + colors.voidBlack + "; color: " + colors.primaryText + "; font-family: \\"Inter\\", \\"Satoshi\\", sans-serif; font-size: 10pt; }",
+    'QWidget { background: ' + colors.voidBlack + '; color: ' + colors.primaryText + '; font-family: "Inter", "Satoshi", sans-serif; font-size: 10pt; }',
     "QMainWindow, QDialog { background: " + colors.voidBlack + "; }",
     "QFrame, QGroupBox { background: " + colors.carbonSurface + "; color: " + colors.primaryText + "; border: 1px solid " + border + "; border-radius: " + tokens.base.radiiPx.card + "px; }",
     "QDialog { border-radius: " + tokens.base.radiiPx.modal + "px; }",
@@ -118,8 +118,8 @@ function qtFor(tokens, theme) {
     "QPushButton:hover { background: " + colors.carbonSurface + "; border-color: " + accent + "; }",
     "QPushButton:pressed { background: " + selection + "; }",
     "QPushButton:focus, QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus { border: 2px solid " + accent + "; }",
-    "QPushButton[primary=\\"true\\"], QPushButton#primaryButton, QPushButton#launchButton { background: " + accent + "; color: " + colors.voidBlack + "; border-color: " + accent + "; font-weight: 800; }",
-    "QPushButton[primary=\\"true\\"]:hover, QPushButton#primaryButton:hover, QPushButton#launchButton:hover { background: " + brandHover + "; border-color: " + brandHover + "; }",
+    'QPushButton[primary="true"], QPushButton#primaryButton, QPushButton#launchButton { background: ' + accent + '; color: ' + colors.voidBlack + '; border-color: ' + accent + '; font-weight: 800; }',
+    'QPushButton[primary="true"]:hover, QPushButton#primaryButton:hover, QPushButton#launchButton:hover { background: ' + brandHover + '; border-color: ' + brandHover + '; }',
     "QLineEdit, QComboBox, QSpinBox, QPlainTextEdit, QTextEdit { background: " + elevated + "; color: " + colors.primaryText + "; border: 1px solid " + border + "; border-radius: " + tokens.base.radiiPx.button + "px; padding: 8px 10px; min-height: 28px; selection-background-color: " + accent + "; selection-color: " + colors.voidBlack + "; }",
     "QLabel#brandMark, QLabel#eyebrow, QLabel#panelKicker { color: " + accent + "; font-weight: 800; }",
     "QLabel#mutedText, QLabel#heroCopy, QLabel#muted { color: " + colors.secondaryText + "; }",
