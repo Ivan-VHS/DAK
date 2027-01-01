@@ -1,7 +1,6 @@
 #ifndef DAK_SYSTEM_PULSE_H
 #define DAK_SYSTEM_PULSE_H
 
-#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -9,141 +8,109 @@
 extern "C" {
 #endif
 
-#define DAK_PULSE_ABI_VERSION 1U
-#define DAK_PULSE_MAX_METRICS 4U
-#define DAK_PULSE_MAX_SERVICES 24U
-#define DAK_PULSE_USAGE_MAX 1000U
+#define DAK_SYSTEM_PULSE_ABI_VERSION 1u
+#define DAK_SYSTEM_PULSE_COMPONENT_CAPACITY 32u
+#define DAK_SYSTEM_PULSE_NAME_CAPACITY 32u
 
-typedef enum dak_pulse_result_v1 {
-    DAK_PULSE_OK = 0,
-    DAK_PULSE_INVALID_ARGUMENT = 1,
-    DAK_PULSE_INVALID_STATE = 2,
-    DAK_PULSE_OUT_OF_RANGE = 3,
-    DAK_PULSE_TIME_REGRESSION = 4,
-    DAK_PULSE_CAPACITY = 5
-} dak_pulse_result_v1;
+typedef enum dak_system_pulse_state {
+    DAK_SYSTEM_PULSE_STATE_UNKNOWN = 0,
+    DAK_SYSTEM_PULSE_STATE_STARTING = 1,
+    DAK_SYSTEM_PULSE_STATE_HEALTHY = 2,
+    DAK_SYSTEM_PULSE_STATE_DEGRADED = 3,
+    DAK_SYSTEM_PULSE_STATE_FAILED = 4,
+    DAK_SYSTEM_PULSE_STATE_UNAVAILABLE = 5
+} dak_system_pulse_state;
 
-typedef enum dak_pulse_metric_id_v1 {
-    DAK_PULSE_METRIC_CPU_LOAD = 1,
-    DAK_PULSE_METRIC_MEMORY_PRESSURE = 2,
-    DAK_PULSE_METRIC_STORAGE_PRESSURE = 3,
-    DAK_PULSE_METRIC_SWAP_PRESSURE = 4
-} dak_pulse_metric_id_v1;
+typedef enum dak_system_pulse_health {
+    DAK_SYSTEM_PULSE_HEALTH_UNKNOWN = 0,
+    DAK_SYSTEM_PULSE_HEALTHY = 1,
+    DAK_SYSTEM_PULSE_HEALTH_DEGRADED = 2,
+    DAK_SYSTEM_PULSE_HEALTH_FAILED = 3
+} dak_system_pulse_health;
 
-typedef enum dak_pulse_status_v1 {
-    DAK_PULSE_STATUS_UNKNOWN = 0,
-    DAK_PULSE_STATUS_NOMINAL = 1,
-    DAK_PULSE_STATUS_WARNING = 2,
-    DAK_PULSE_STATUS_CRITICAL = 3
-} dak_pulse_status_v1;
+typedef enum dak_system_pulse_result {
+    DAK_SYSTEM_PULSE_OK = 0,
+    DAK_SYSTEM_PULSE_INVALID_ARGUMENT = -1,
+    DAK_SYSTEM_PULSE_BAD_ABI = -2,
+    DAK_SYSTEM_PULSE_BAD_SAMPLE = -3,
+    DAK_SYSTEM_PULSE_FULL = -4,
+    DAK_SYSTEM_PULSE_STALE_GENERATION = -5,
+    DAK_SYSTEM_PULSE_OUT_OF_ORDER = -6,
+    DAK_SYSTEM_PULSE_CLOCK_REGRESSION = -7
+} dak_system_pulse_result;
 
-typedef enum dak_pulse_service_state_v1 {
-    DAK_PULSE_SERVICE_RUNNING = 1,
-    DAK_PULSE_SERVICE_DEGRADED = 2,
-    DAK_PULSE_SERVICE_STOPPED = 3
-} dak_pulse_service_state_v1;
-
-typedef struct dak_pulse_metric_sample_v1 {
-    uint32_t metric_id;
-    uint16_t value_permille;
-    uint16_t warning_permille;
-    uint16_t critical_permille;
-    uint16_t reserved;
-    uint64_t observed_at_ms;
-} dak_pulse_metric_sample_v1;
-
-typedef struct dak_pulse_service_sample_v1 {
-    uint32_t service_id;
-    uint32_t state;
-    uint32_t restart_count;
-    uint32_t reserved;
-    uint64_t heartbeat_at_ms;
-} dak_pulse_service_sample_v1;
-
-typedef struct dak_pulse_state_v1 {
-    uint32_t abi_version;
+/*
+ * A producer publishes one complete, bounded observation. Timestamps must
+ * come from the same monotonic clock used by snapshot(). Generation increases
+ * whenever a component is restarted or replaced.
+ */
+typedef struct dak_system_pulse_sample_v1 {
     uint32_t struct_size;
-    uint64_t stale_after_ms;
-    uint32_t metric_count;
-    uint32_t service_count;
-    dak_pulse_metric_sample_v1 metrics[DAK_PULSE_MAX_METRICS];
-    dak_pulse_service_sample_v1 services[DAK_PULSE_MAX_SERVICES];
-} dak_pulse_state_v1;
-
-typedef struct dak_pulse_metric_view_v1 {
-    uint32_t metric_id;
-    uint32_t status;
-    uint16_t value_permille;
-    uint16_t reserved;
-    uint64_t observed_at_ms;
-    uint64_t age_ms;
-} dak_pulse_metric_view_v1;
-
-typedef struct dak_pulse_service_view_v1 {
-    uint32_t service_id;
-    uint32_t service_state;
-    uint32_t status;
-    uint32_t restart_count;
-    uint64_t heartbeat_at_ms;
-    uint64_t age_ms;
-} dak_pulse_service_view_v1;
-
-typedef struct dak_pulse_snapshot_v1 {
     uint32_t abi_version;
+    uint32_t component_id;
+    uint32_t generation;
+    uint64_t observed_at_ms;
+    dak_system_pulse_state state;
+    char name[DAK_SYSTEM_PULSE_NAME_CAPACITY];
+} dak_system_pulse_sample_v1;
+
+/*
+ * Fixed-capacity registry: no heap, hidden allocation, file I/O or syscalls.
+ * The owner must externally serialize publish(), find() and snapshot().
+ */
+typedef struct dak_system_pulse_registry_v1 {
     uint32_t struct_size;
-    uint64_t captured_at_ms;
-    uint32_t overall_status;
-    uint32_t metric_count;
-    uint32_t service_count;
-    uint32_t nominal_metric_count;
-    uint32_t warning_metric_count;
-    uint32_t critical_metric_count;
-    uint32_t stale_metric_count;
-    uint32_t running_service_count;
-    uint32_t degraded_service_count;
-    uint32_t stopped_service_count;
-    uint32_t stale_service_count;
-    uint32_t restart_total;
-    uint32_t max_metric_id;
-    uint16_t max_metric_permille;
-    uint16_t reserved;
-    dak_pulse_metric_view_v1 metrics[DAK_PULSE_MAX_METRICS];
-    dak_pulse_service_view_v1 services[DAK_PULSE_MAX_SERVICES];
-} dak_pulse_snapshot_v1;
+    uint32_t abi_version;
+    uint64_t freshness_window_ms;
+    uint32_t count;
+    dak_system_pulse_sample_v1 samples[DAK_SYSTEM_PULSE_COMPONENT_CAPACITY];
+} dak_system_pulse_registry_v1;
 
-/* Heap-free bounded state: safe to embed in a service or host-test fixture. */
-dak_pulse_result_v1 dak_pulse_init(
-    dak_pulse_state_v1 *state,
-    uint64_t stale_after_ms
+typedef struct dak_system_pulse_summary_v1 {
+    uint32_t struct_size;
+    uint32_t abi_version;
+    uint64_t observed_at_ms;
+    uint64_t oldest_sample_at_ms;
+    uint64_t newest_sample_at_ms;
+    uint32_t component_count;
+    uint32_t unknown_count;
+    uint32_t starting_count;
+    uint32_t healthy_count;
+    uint32_t degraded_count;
+    uint32_t failed_count;
+    uint32_t unavailable_count;
+    uint32_t stale_count;
+    dak_system_pulse_health health;
+} dak_system_pulse_summary_v1;
+
+/* Initialize an empty registry. A zero freshness window is rejected. */
+dak_system_pulse_result dak_system_pulse_init(
+    dak_system_pulse_registry_v1 *registry,
+    uint64_t freshness_window_ms
 );
 
-dak_pulse_result_v1 dak_pulse_record_metric(
-    dak_pulse_state_v1 *state,
-    uint32_t metric_id,
-    uint16_t value_permille,
-    uint16_t warning_permille,
-    uint16_t critical_permille,
-    uint64_t observed_at_ms
+/* Insert or replace the latest sample for a component ID. */
+dak_system_pulse_result dak_system_pulse_publish(
+    dak_system_pulse_registry_v1 *registry,
+    const dak_system_pulse_sample_v1 *sample
 );
 
-dak_pulse_result_v1 dak_pulse_record_service(
-    dak_pulse_state_v1 *state,
-    uint32_t service_id,
-    dak_pulse_service_state_v1 service_state,
-    uint32_t restart_count,
-    uint64_t heartbeat_at_ms
+/* Return a read-only pointer to a component's latest sample, or NULL. */
+const dak_system_pulse_sample_v1 *dak_system_pulse_find(
+    const dak_system_pulse_registry_v1 *registry,
+    uint32_t component_id
 );
 
-dak_pulse_result_v1 dak_pulse_make_snapshot(
-    const dak_pulse_state_v1 *state,
+/* Aggregate current health without consulting a clock or hardware itself. */
+dak_system_pulse_result dak_system_pulse_snapshot(
+    const dak_system_pulse_registry_v1 *registry,
     uint64_t now_ms,
-    dak_pulse_snapshot_v1 *snapshot
+    dak_system_pulse_summary_v1 *summary
 );
 
-bool dak_pulse_state_validate(const dak_pulse_state_v1 *state);
-const char *dak_pulse_metric_name(uint32_t metric_id);
-const char *dak_pulse_status_name(uint32_t status);
-const char *dak_pulse_service_state_name(uint32_t service_state);
+const char *dak_system_pulse_state_name(dak_system_pulse_state state);
+const char *dak_system_pulse_health_name(dak_system_pulse_health health);
+const char *dak_system_pulse_result_name(dak_system_pulse_result result);
 
 #ifdef __cplusplus
 }
