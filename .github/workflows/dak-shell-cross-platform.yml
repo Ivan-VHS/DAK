@@ -44,6 +44,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile DAK Shell Qt theme resources
+        run: node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
       - name: Install Qt 6 desktop dependencies
         run: |
           sudo apt-get update
@@ -68,6 +73,8 @@ jobs:
           cp -R config/federation dist/dak-shell-linux-x64/federation
           mkdir -p dist/dak-shell-linux-x64/design-system/mora
           cp docs/design-system/mora/mora-native.qss dist/dak-shell-linux-x64/design-system/mora/mora-native.qss
+          mkdir -p dist/dak-shell-linux-x64/design-system/dak-shell/qt
+          cp build/dak-shell-theme-tokens/qt/*.qss dist/dak-shell-linux-x64/design-system/dak-shell/qt/
           cp docs/platform-shells/README.md dist/dak-shell-linux-x64/INSTALL.md
           QT_QPA_PLATFORM=offscreen build/dak-shell/dak-desktop --validate-catalog --root "$PWD/dist/dak-shell-linux-x64"
           tar -czf dak-shell-linux-x64.tar.gz -C dist dak-shell-linux-x64
@@ -82,6 +89,11 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile DAK Shell Qt theme resources
+        run: node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
       - uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
@@ -109,6 +121,8 @@ jobs:
           Copy-Item -Path config/federation -Destination dist/dak-shell-windows-x64/federation -Recurse
           New-Item -ItemType Directory -Force -Path dist/dak-shell-windows-x64/design-system/mora | Out-Null
           Copy-Item docs/design-system/mora/mora-native.qss dist/dak-shell-windows-x64/design-system/mora/mora-native.qss
+          New-Item -ItemType Directory -Force -Path dist/dak-shell-windows-x64/design-system/dak-shell/qt | Out-Null
+          Copy-Item build/dak-shell-theme-tokens/qt/*.qss dist/dak-shell-windows-x64/design-system/dak-shell/qt/
           Copy-Item docs/platform-shells/README.md dist/dak-shell-windows-x64/INSTALL.md
           & dist/dak-shell-windows-x64/dak-desktop.exe --validate-catalog --root "$PWD/dist/dak-shell-windows-x64"
           if ($LASTEXITCODE -ne 0) { throw "Packaged Mora catalog validation failed." }
@@ -124,6 +138,11 @@ jobs:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile DAK Shell Qt theme resources
+        run: node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
       - uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.3"
@@ -145,6 +164,8 @@ jobs:
           cp -R config/catalogs dist/dak-shell-macos/catalogs
           cp -R config/federation dist/dak-shell-macos/federation
           cp docs/design-system/mora/mora-native.qss dist/dak-shell-macos/design-system/mora/mora-native.qss
+          mkdir -p dist/dak-shell-macos/design-system/dak-shell/qt
+          cp build/dak-shell-theme-tokens/qt/*.qss dist/dak-shell-macos/design-system/dak-shell/qt/
           cp docs/platform-shells/README.md dist/dak-shell-macos/INSTALL.md
           QT_QPA_PLATFORM=offscreen dist/dak-shell-macos/dak-desktop.app/Contents/MacOS/dak-desktop --validate-catalog --root "$PWD/dist/dak-shell-macos"
           ditto -c -k --sequesterRsrc --keepParent dist/dak-shell-macos dak-shell-macos.zip
