@@ -163,10 +163,8 @@ int duckos_x86_paging_takeover(
         ((UINT64_C(1) << physical_bits) - 1u) & ~UINT64_C(0xfff);
     const uint64_t source_root = duckos_x86_paging_read_cr3() & physical_mask;
 
-    const uint8_t levels =
-        (cr4 & (UINT64_C(1) << 12u)) != 0u ? 5u : 4u;
-    if (duckos_page_table_clone_levels(
-            space, source_root, physical_bits, nx_enabled, levels, &ops
+    if (duckos_page_table_clone_with_levels(
+            space, source_root, physical_bits, paging_levels, nx_enabled, &ops
         ) != DUCKOS_PAGE_TABLE_OK) {
         return 0;
     }
@@ -206,9 +204,9 @@ int duckos_x86_paging_activate_space(duckos_page_table_space *space) {
     __asm__ volatile ("mov %0, %%cr3" : : "r"(space->root_physical) : "memory");
     if (active_page_tables != NULL) active_page_tables->active = 0u;
     space->active = 1u;
-    active_page_tables = space;
-    return (duckos_x86_paging_read_cr3() & space->physical_address_mask) ==
-        space->root_physical;
+    if (duckos_x86_paging_read_cr3() != new_cr3) return 0;
+    active_paging_levels = paging_levels;
+    return 1;
 }
 
 int duckos_x86_paging_protect_range(

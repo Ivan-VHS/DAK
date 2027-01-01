@@ -1,10 +1,13 @@
 # x86-64 page-table manager v1
 
-**Status:** implemented and host-tested four- and five-level page-table structure management. Active kernel takeover clones the hierarchy selected by the boot environment.
+**Status:** native C11 page-table management supports four-level and five-level x86-64 hierarchies. Host regression coverage is registered as the `dak-page-table` CTest. Firmware/virtual-machine boot qualification is tracked separately and must not be inferred from host tests.
 
 ## Supported paging modes
 
-The native boundary manages four-level (48-bit canonical) and five-level (57-bit canonical) x86-64 page tables with 4 KiB leaf mappings. The compatibility constructors still create four-level tables; the explicit `*_levels` constructors accept four or five levels. Kernel takeover detects CR4.LA57 and clones the matching active hierarchy. It can create missing intermediate tables, map and unmap pages, and translate virtual addresses through the supplied resolver.
+| Mode | Levels | Canonical virtual addresses | Selection |
+|---|---:|---:|---|
+| Legacy x86-64 | 4 | 48 bits | Fallback for CPUs / boot paths without LA57 |
+| LA57 | 5 | 57 bits | Selected by Limine when the CPU supports it and the loader can satisfy the requested address-space layout |
 
 The four-level API remains source-compatible: `duckos_page_table_create`, `duckos_page_table_clone`, and `duckos_page_table_is_canonical` retain their original four-level behavior. New `*_with_levels` entry points accept 4 or 5 levels. The `paging_levels` byte occupies the previous reserved byte in `duckos_page_table_space`, so the structure's field width and layout are unchanged.
 
@@ -30,6 +33,21 @@ No raw page-table pointer or physical address is exposed through a user ABI. DAB
 
 ## Verification
 
-This module does not load CR3, turn on paging, create a ring-3 task, copy data to/from user memory, handle page faults, flush remote CPU TLBs, free empty page-table levels, implement 2 MiB/1 GiB pages, or manage MMIO/DMA. The current Limine-provided address space remains active unless the kernel takeover path successfully clones and activates the matching four- or five-level hierarchy.
+The host tests cover:
+- four-level 48-bit canonical-address behavior;
+- five-level 57-bit canonical-address boundaries;
+- map, translate, protect, unmap and deep clone on a five-level hierarchy;
+- four-level default API compatibility;
+- inherited 1 GiB / 2 MiB large-page handling;
+- W^X and unsupported-NX rejection;
+- release of owned page-table pages.
 
-Those features require explicit architecture gates and QEMU coverage before the kernel can claim a running user process. x86-64 hardware page-table depth is four or five levels in this implementation profile; a 128-level logical address model would need a separate software indirection layer above these hardware tables.
+Run:
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure -R dak-page-table
+```
+
+A passing host test proves only the host-tested page-table model. A complete BIOS/UEFI QEMU run and physical hardware qualification are separate gates.
