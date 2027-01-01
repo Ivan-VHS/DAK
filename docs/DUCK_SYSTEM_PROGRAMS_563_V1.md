@@ -1,6 +1,6 @@
-# Pytyliki integration for Duck's 563 system-program catalogue
+# Pytyliki integration for DAK's 563 system-program catalogue
 
-Duck already owns the canonical policy catalogue:
+DAK already owns the canonical policy catalogue:
 `catalogs/duck-system-programs-563.v1.json`, with stable IDs
 `DKSYS-0001` through `DKSYS-0563` across 23 domains. This change does not
 replace that catalogue or create a second ID namespace.
@@ -23,11 +23,11 @@ provider commit are pinned there.
 ## What is not yet delivered
 
 The DAK catalogue remains `policy-catalogued`; each entry still requires its
-native adapter. The three Pytyliki host tools are not connected to Duck's
+native adapter. The three Pytyliki host tools are not connected to DAK's
 service runtime. The Reaper module only validates a request and returns
 `admit-to-duck-supervisor-only`; it does not start a process.
 
-The Duck supervisor still needs to implement exact argv process creation,
+The DAK supervisor still needs to implement exact argv process creation,
 sandboxing, deadlines, cancellation, output capture, exit-status handling and
 audit logging. The other 560 catalogue entries do not become working binaries
 merely because they are in the catalogue.
@@ -46,4 +46,4 @@ Run the catalogue validator and negative-case tests:
 
 Run the Reaper platform contract suite with the repository's Reaper test
 runner. These checks validate metadata and admission policy; they are not
-evidence of process execution or installation into a running Duck image.
+evidence of process execution or installation into a running DAK image.
