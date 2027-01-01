@@ -24,7 +24,6 @@ class QLabel;
 class QLineEdit;
 class QResizeEvent;
 class QScrollArea;
-class QSpacerItem;
 class QWidget;
 class QResizeEvent;
 
@@ -107,4 +106,6 @@ private:
     QLabel *workspaceDescription_ = nullptr;
     QLabel *appCount_ = nullptr;
     QLabel *hostContext_ = nullptr;
+    QLabel *clock_ = nullptr;
+    QLabel *status_ = nullptr;
 };

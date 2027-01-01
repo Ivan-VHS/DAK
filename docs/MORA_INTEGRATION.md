@@ -162,10 +162,3 @@ The release edition adds four first-party workbench panels to the Mora system-ap
 - **VentuSample** — C++20 audio/DSP workbench, with Qt 6 desktop when built.
 
 Each panel links to its local source README and lists reproducible build/test commands. These are host user-space applications. Mora does not invoke their commands, load binaries or grant them device access. See [the release edition](RELEASE_EDITION.md) and [the workbench manifest](../federation/mora-workbenches.v1.json).
-
-
-## Mora System Atlas
-
-The former Sestem tile is now **System Atlas**. It reads the canonical \`catalogs/dak-component-fabric.v1.json\` registry and presents its seven layers, components, dependency/dependent links, source paths, contracts and catalogue maturity in one Mora panel. Search, layer/maturity filters and a deterministic prerequisite plan make the graph navigable without creating a second registry.
-
-The browser panel is a read-only projection. It validates the registry and never edits it, builds projects, executes manifest commands, loads modules, grants capabilities or changes kernel/host state. Its maturity labels describe the catalogue; they are not process health, native boot evidence or hardware qualification. Live runtime telemetry remains an explicit future adapter, not inferred from the presence of a component entry. See [Mora System Atlas v1](DAK_SYSTEM_ATLAS_V1.md).

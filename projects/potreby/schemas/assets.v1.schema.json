@@ -119,7 +119,6 @@
       }
     },
     "voice_bank": {
-      "type": "string",
       "const": "audio/voice-bank.v1.json"
     },
     "voice_profiles": {

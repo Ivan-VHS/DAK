@@ -4,7 +4,6 @@
 
 import "../shell_contract.rpr" as session
 import "../experience_shell.rpr" as experience
-import "../system_app_policy.rpr" as system_app
 
 make host_arguments := program_args()
 make operation := host_arguments[0]
@@ -31,23 +30,7 @@ when operation == "session-action" {
 when operation == "app-panel" {
     make app_id := host_arguments[1]
     make decision := experience["app_open_decision"](app_id, false, true)
-    when app_id == "dak-system" {
-        make catalog_valid := system_app["system_app_catalog_valid"]()
-        emit json_encode({
-            "allowed": decision == "open-mora-panel" and catalog_valid,
-            "decision": "open-dak-system-panel"
-        })
-    }
-    when app_id != "dak-system" {
-        emit json_encode({"allowed": decision == "open-mora-panel", "decision": decision})
-    }
-}
-
-when operation == "system-section" {
-    make section_id := host_arguments[1]
-    make action := host_arguments[2]
-    make decision := system_app["system_app_action_decision"](section_id, action)
-    emit json_encode({"allowed": decision == "allow-read-only", "decision": decision})
+    emit json_encode({"allowed": decision == "open-mora-panel", "decision": decision})
 }
 
 when operation == "workbench-panel" {
@@ -63,6 +46,6 @@ when operation == "workbench-launch" {
     emit json_encode({"allowed": decision == "request-native-host-launch", "decision": decision})
 }
 
-when operation != "page" and operation != "session-action" and operation != "app-panel" and operation != "system-section" and operation != "workbench-panel" and operation != "workbench-launch" {
+when operation != "page" and operation != "session-action" and operation != "app-panel" and operation != "workbench-panel" and operation != "workbench-launch" {
     emit json_encode({"allowed": false, "decision": "deny-unknown-operation"})
 }

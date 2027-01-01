@@ -4,7 +4,7 @@ The native desktop **CONTROL** page now opens the same catalog as the **Mora Sys
 
 **Основное приложение-навигатор:** Mora Native Desktop → **CONTROL** → **OPEN MORA SYSTEM MAP**.
 
-Control Center встроен в нативную Mora / Blackline-оболочку. Его экран отображает DAK System Constellation: шесть системных слоёв, пять архитектурных переходов и восемь закреплённых рабочих репозиториев. Карта и портфель читаются из версионированных JSON-контрактов; нативный экран не использует WebView или локальный HTTP-сервер. `control-center/catalog.json` остаётся источником данных для независимого browser preview и проверки каталога.
+Control Center теперь доступен в нативном Qt 6 Widgets-приложении. Он загружает существующий `control-center/catalog.json`, показывает слои и статусы компонентов, поддерживает поиск и открывает локальные элементы только после C11-проверки пути и canonical-path containment. WebView и локальный HTTP-сервер для desktop-сценария не используются.
 
 ## Сборка и запуск нативного Control Center
 
@@ -27,51 +27,16 @@ build/dak-native-desktop/dak-desktop --smoke-test --root .
 `control-center/index.html` оставлен как независимая browser-страница и визуальная справка. Он больше не является обязательной desktop-средой:
 
 ```sh
-python -m http.server 8080
+python -m http.server 8080 --directory control-center
 ```
 
-Открой `http://localhost:8080/control-center/`.
-
-## System Atlas — единая карта интеграции
-
-`control-center/system-atlas.html` — read-only companion view для четырёх существующих реестров: source portfolio v4, integration graph v1, локальных Mora workbenches и external workbench references. Он показывает архитектурную линию, восемь исходных проектов, интерфейсные контракты, зрелость связей и расхождения закреплённых commit. Не запускает проекты и не выдаёт registry-запись за доказательство рабочего runtime.
-
-Запуск из корня репозитория:
-
-```sh
-python -m http.server 8080 --directory .
-```
-
-Открой `http://localhost:8080/control-center/system-atlas.html`. Проверка контракта:
-
-```sh
-node --test tests/system-atlas.test.mjs
-```
-
-Схемы и ограничения описаны в `docs/DAK_SYSTEM_ATLAS_V1.md`. System Atlas — снимок реестров, а не live telemetry или отдельный kernel service. Нативное Qt-окно Control Center остаётся основным desktop entry point.
+Открой `http://localhost:8080`.
 
 ## Главное приложение
 
 **Mora Native Desktop** — `desktop-native/src/main.cpp`
 
 Основная host-side оболочка Qt 6. Она работает под хостовой ОС и не выдаётся за kernel-launched DAK desktop session. Отдельное `desktop/demo/index.html` остаётся браузерной демонстрацией.
-
-## Единая архитектурная карта / System Atlas
-
-Mora Native Desktop → **SYSTEM ATLAS** (в боковой панели и Dock; Ctrl+Shift+A). Страница нативная, работает без WebView и без сетевого запроса. Браузерное превью показывает тот же снимок рядом с каталогом.
-
-Atlas объединяет четыре канонических источника: .architecture/module-boundaries.v1.json, .architecture/repository-systems.v1.json, .architecture/monolith-registry.v1.json и .architecture/monolith-binding.v1.json. Артефакт control-center/system-atlas.v1.json не редактируется вручную.
-
-Пересборка и проверка:
-
-~~~sh
-python tools/build_system_atlas.py
-python tools/build_system_atlas.py --check
-python control-center/validate.py
-python -m unittest discover -s tests -p "test_system_atlas.py" -v
-~~~
-
-Карта намеренно не выдаёт архитектурные декларации за живые метрики, CI, доказанный граф компоновки или runtime-интеграцию. Зрелость копируется из канонического реестра без повышения.
 
 ## Проверка каталога
 
@@ -81,8 +46,6 @@ python -m unittest discover -s tests -p "test_system_atlas.py" -v
 ## Слои проекта
 
 ### Системные приложения
-
-- **Mora Workspace Capsule** — `desktop-native/src/workspace_capsule.cpp`: нативный переносимый профиль Mora; строгая проверка схемы, атомарный экспорт и подтверждаемый импорт локальных настроек.
 
 - **Native Desktop Shell** — `native/desktop/shell/main.c`: Native shell entrypoint. [partial]
 - **Native Compositor** — `native/desktop/compositor/main.c`: Экспериментальная compositor-поверхность. [partial]
@@ -130,23 +93,3 @@ python -m unittest discover -s tests -p "test_system_atlas.py" -v
 ## Definition of done
 
 Наличие пути в каталоге не означает полной реализации. Готовность подтверждается согласованными кодом, тестами, документацией, совместимостью и CI evidence. Host-приложения, прототипы и документационные контракты маркируются отдельно.
-
-## System Atlas — карта зависимостей
-
-### Native Mora desktop
-
-The same roadmap contract is also rendered in the native Qt Blackline shell. Open **ЦЕНТР УПРАВЛЕНИЯ → SYSTEM ATLAS**. The native widget is part of the desktop smoke-test contract: the shell is not considered ready when its roadmap cannot be loaded or its dependency graph is invalid. The browser preview and native widget read the same roadmap file; neither maintains a second graph.
-
-
-В browser preview Control Center появился раздел **Карта системы**. Он читает единственный источник архитектурной структуры — `.architecture/full-system-roadmap.v1.json` — и строит направленный граф из фактических связей `depends_on`.
-
-При выборе узла инспектор показывает текущую границу реализации, следующий технический gate, upstream-зависимости, downstream-потребителей, source evidence, verification и критерии продвижения. Исходники и проверки открываются по прямым ссылкам GitHub.
-
-Карта сохраняет исходные уровни зрелости `native_partially_verified`, `policy_only`, `host_only` и `planned`. Она не вычисляет фиктивный процент готовности и не выдаёт архитектурный снимок за live-телеметрию, работающую kernel session или hardware evidence.
-
-Проверка Control Center также проверяет граф: неизвестные зависимости, повторяющиеся идентификаторы, небезопасные пути и циклы приводят к ошибке. Unit-тесты запускаются в том же CI workflow:
-
-```sh
-python control-center/validate.py
-python -m unittest discover -s control-center -p 'test_*.py' -v
-```

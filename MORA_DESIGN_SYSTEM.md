@@ -68,7 +68,3 @@ The Qt 6 Widgets application has two explicit presentation modes. Host preview u
 
 The browser implementation remains available as a reference/compatibility preview, not as the native desktop. The Qt host adapter is still distinct from the completed Duck kernel desktop: the strict Wayland entry path is implemented, but Stage 1 does not launch user processes, and DAK-owned display/input providers, a kernel-backed compositor adapter, font stack, accessibility bridge and capability broker remain separate promotion gates. See [Mora ↔ Duck Native Graphics Session v1](docs/MORA_DUCK_NATIVE_SESSION_V1.md).
 
-
-## Shared cursor language
-
-DAK Signal is the default pointer language across Mora and the DAK desktop session. The 16-role family is defined in `mora/cursors/integration.v1.json`; SVG masters under `mora/cursors/source/` are the visual source of truth. Mora web surfaces import `mora/cursors/web/cursors.css`, while native applications inherit the current user's operating-system cursor scheme. Controls must keep semantic cursor roles (text, link, help, busy, precision, move and resize) rather than forcing a single pointer shape across the whole application. The Mora installer applies the current-user theme by default and preserves the previous scheme for uninstall rollback.

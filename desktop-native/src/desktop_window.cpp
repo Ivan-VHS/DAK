@@ -22,8 +22,6 @@
 #include <QEnterEvent>
 #include <QDialog>
 #include <QFrame>
-#include <QColor>
-#include <QGraphicsDropShadowEffect>
 #include <QGridLayout>
 #include <QLayout>
 #include <QGuiApplication>
@@ -376,7 +374,7 @@ bool DesktopWindow::shellContractSatisfied() const
         && findChild<QWidget *>(QStringLiteral("rightOrbitRail")) != nullptr
         && findChild<QWidget *>(QStringLiteral("dockBar")) != nullptr
         && workspaceSelector_ != nullptr && workspaceSelector_->count() == 4
-        && pinnedGrid_ != nullptr && grid_ != nullptr && gridHost_ != nullptr
+        && pinnedGrid_ != nullptr && appGrid_ != nullptr
         && findChild<QPushButton *>(QStringLiteral("startButton")) != nullptr;
 }
 
@@ -495,21 +493,27 @@ void DesktopWindow::buildUi()
     connect(startButton, &QPushButton::clicked, this, [this] { showLauncher(); });
     leftLayout->addWidget(startButton);
 
-    workspaceSelector_ = new QComboBox(leftRail);
-    workspaceSelector_->setObjectName(QStringLiteral("workspaceSelector"));
-    workspaceSelector_->setMinimumHeight(42);
-    workspaceSelector_->addItem(QStringLiteral("Главная"), QStringLiteral("home"));
-    workspaceSelector_->addItem(QStringLiteral("Студия"), QStringLiteral("studio"));
-    workspaceSelector_->addItem(QStringLiteral("Игры"), QStringLiteral("play"));
-    workspaceSelector_->addItem(QStringLiteral("Система"), QStringLiteral("system"));
-    workspaceSelector_->setToolTip(QStringLiteral("Локальные рабочие профили Mora"));
-    leftLayout->addWidget(workspaceSelector_);
+    auto *center = new QWidget(root);
+    center->setObjectName(QStringLiteral("workspaceCanvas"));
+    auto *centerLayout = new QVBoxLayout(center);
+    centerLayout->setContentsMargins(2, 0, 2, 0);
+    centerLayout->setSpacing(11);
 
-    auto *navDivider = new QFrame(leftRail);
-    navDivider->setFrameShape(QFrame::HLine);
-    navDivider->setObjectName(QStringLiteral("shellDivider"));
-    leftLayout->addWidget(navDivider);
-    leftLayout->addWidget(makeEyebrow(QStringLiteral("БЫСТРЫЙ ДОСТУП"), leftRail));
+    auto *headingRow = new QHBoxLayout;
+    auto *headingStack = new QVBoxLayout;
+    headingStack->setSpacing(2);
+    workspaceHeading_ = new QLabel(center);
+    workspaceHeading_->setObjectName(QStringLiteral("heroTitle"));
+    workspaceDescription_ = new QLabel(center);
+    workspaceDescription_->setObjectName(QStringLiteral("mutedText"));
+    headingStack->addWidget(workspaceHeading_);
+    headingStack->addWidget(workspaceDescription_);
+    headingRow->addLayout(headingStack, 1);
+    auto *startButton = new QPushButton(QStringLiteral("Открыть меню  ↗"), center);
+    startButton->setObjectName(QStringLiteral("startButton"));
+    startButton->setMinimumWidth(148);
+    headingRow->addWidget(startButton, 0, Qt::AlignBottom);
+    centerLayout->addLayout(headingRow);
 
     const QVector<QPair<QString, QString>> navigation{
         {QStringLiteral("Файлы"), QStringLiteral("desktop")},
@@ -531,20 +535,136 @@ void DesktopWindow::buildUi()
         connect(button, &QPushButton::clicked, this, [this, id] { openApplication(id); });
         leftLayout->addWidget(button);
     }
-    leftLayout->addWidget(makeEyebrow(QStringLiteral("ЗАКРЕПЛЁННОЕ"), leftRail));
-    auto *pinnedHost = new QWidget(leftRail);
-    pinnedHost->setObjectName(QStringLiteral("pinnedAppsHost"));
-    pinnedGrid_ = new QGridLayout(pinnedHost);
-    pinnedGrid_->setContentsMargins(0, 0, 0, 0);
-    pinnedGrid_->setHorizontalSpacing(5);
-    pinnedGrid_->setVerticalSpacing(5);
-    leftLayout->addWidget(pinnedHost);
+    libraryHeader->addWidget(libraryTitle);
+    libraryHeader->addStretch(1);
+    libraryHeader->addWidget(appCount_);
+    libraryHeader->addWidget(categorySelector_);
+    centerLayout->addLayout(libraryHeader);
 
-    leftLayout->addItem(new QSpacerItem(1, 1, QSizePolicy::Minimum, QSizePolicy::Expanding));
-    auto *railFootnote = new QLabel(QStringLiteral("LOCAL SESSION\nQt 6 · HOST NATIVE"), leftRail);
-    railFootnote->setObjectName(QStringLiteral("mutedText"));
-    railFootnote->setWordWrap(true);
-    leftLayout->addWidget(railFootnote);
+    appScroll_ = new QScrollArea(center);
+    appScroll_->setObjectName(QStringLiteral("appLibraryScroll"));
+    appScroll_->setWidgetResizable(true);
+    appScroll_->setFrameShape(QFrame::NoFrame);
+    appGridHost_ = new QWidget(appScroll_);
+    appGridHost_->setObjectName(QStringLiteral("appLibraryHost"));
+    appGrid_ = new QGridLayout(appGridHost_);
+    appGrid_->setContentsMargins(2, 2, 8, 10);
+    appGrid_->setHorizontalSpacing(kCardGap);
+    appGrid_->setVerticalSpacing(kCardGap);
+    appGrid_->setAlignment(Qt::AlignTop);
+    appScroll_->setWidget(appGridHost_);
+    centerLayout->addWidget(appScroll_, 1);
+
+    auto *rightRail = makeCard(root, QStringLiteral("rightOrbitRail"));
+    rightRail->setMinimumWidth(218);
+    rightRail->setMaximumWidth(254);
+    auto *rightLayout = qobject_cast<QVBoxLayout *>(rightRail->layout());
+    rightLayout->addWidget(makeEyebrow(QStringLiteral("ORBIT  /  OVERVIEW"), rightRail));
+
+    auto *catalogCard = makeCard(rightRail, QStringLiteral("orbitCard"));
+    auto *catalogLayout = qobject_cast<QVBoxLayout *>(catalogCard->layout());
+    auto *catalogTitle = new QLabel(QStringLiteral("Каталог"), catalogCard);
+    catalogTitle->setObjectName(QStringLiteral("sectionTitle"));
+    auto *catalogCount = new QLabel(
+        QStringLiteral("1 приложение · %1 внутренних модулей").arg(qMax(0, catalog_.applications().size() - 1)), catalogCard);
+    catalogCount->setObjectName(QStringLiteral("mutedText"));
+    catalogLayout->addWidget(catalogTitle);
+    catalogLayout->addWidget(catalogCount);
+    const QVector<QPair<QString, QString>> groups{
+        {QStringLiteral("Система"), QStringLiteral("system")},
+        {QStringLiteral("Работа"), QStringLiteral("work")},
+        {QStringLiteral("Творчество"), QStringLiteral("creative")},
+        {QStringLiteral("Игры"), QStringLiteral("play")}
+    };
+    for (const auto &group : groups) {
+        int count = 0;
+        for (const ApplicationInfo &entry : catalog_.applications()) {
+            const QString category = entry.category.toCaseFolded();
+            if ((group.second == QStringLiteral("system") &&
+                 (category.contains(QStringLiteral("system")) || category.contains(QStringLiteral("security")))) ||
+                (group.second == QStringLiteral("work") &&
+                 (category.contains(QStringLiteral("product")) || category.contains(QStringLiteral("develop")) ||
+                  category.contains(QStringLiteral("file")) || category.contains(QStringLiteral("note")))) ||
+                (group.second == QStringLiteral("creative") &&
+                 (category.contains(QStringLiteral("audio")) || category.contains(QStringLiteral("photo")) ||
+                  category.contains(QStringLiteral("creative")) || category.contains(QStringLiteral("media")))) ||
+                (group.second == QStringLiteral("play") &&
+                 (category.contains(QStringLiteral("game")) || category.contains(QStringLiteral("gaming"))))) {
+                ++count;
+            }
+        }
+        auto *row = new QHBoxLayout;
+        auto *name = new QLabel(group.first, catalogCard);
+        name->setObjectName(QStringLiteral("mutedText"));
+        auto *value = new QLabel(QString::number(count), catalogCard);
+        value->setObjectName(QStringLiteral("softText"));
+        row->addWidget(name);
+        row->addStretch(1);
+        row->addWidget(value);
+        catalogLayout->addLayout(row);
+    }
+    rightLayout->addWidget(catalogCard);
+
+    auto *sessionCard = makeCard(rightRail, QStringLiteral("orbitCard"));
+    auto *sessionLayout = qobject_cast<QVBoxLayout *>(sessionCard->layout());
+    sessionLayout->addWidget(makeEyebrow(QStringLiteral("HOST SESSION"), sessionCard));
+    hostContext_ = new QLabel(sessionCard);
+    hostContext_->setObjectName(QStringLiteral("hostContext"));
+    hostContext_->setWordWrap(true);
+    sessionLayout->addWidget(hostContext_);
+    rightLayout->addWidget(sessionCard);
+
+    auto *quickCard = makeCard(rightRail, QStringLiteral("orbitCard"));
+    auto *quickLayout = qobject_cast<QVBoxLayout *>(quickCard->layout());
+    quickLayout->addWidget(makeEyebrow(QStringLiteral("QUICK ACTIONS"), quickCard));
+    auto *systemButton = new QPushButton(QStringLiteral("Открыть DAK System"), quickCard);
+    systemButton->setObjectName(QStringLiteral("primaryButton"));
+    quickLayout->addWidget(systemButton);
+    connect(systemButton, &QPushButton::clicked, this, [this] {
+        openApplication(QStringLiteral("dak-system"));
+    });
+    rightLayout->addWidget(quickCard);
+    rightLayout->addStretch(1);
+
+    body->addWidget(leftRail, 0);
+    body->addWidget(center, 1);
+    body->addWidget(rightRail, 0);
+    rootLayout->addLayout(body, 1);
+
+    auto *dock = new QFrame(root);
+    dock->setObjectName(QStringLiteral("dockBar"));
+    auto *dockLayout = new QHBoxLayout(dock);
+    dockLayout->setContentsMargins(10, 7, 10, 7);
+    dockLayout->setSpacing(5);
+    auto *dockStart = new QPushButton(QStringLiteral("▦  ПУСК"), dock);
+    dockStart->setObjectName(QStringLiteral("startButton"));
+    dockStart->setMinimumWidth(112);
+    connect(dockStart, &QPushButton::clicked, this, [this] { showLauncher(); });
+    dockLayout->addWidget(dockStart);
+
+    const auto addDockApp = [this, dock, dockLayout](const QString &label, const QString &id) {
+        if (catalog_.find(id) == nullptr) return;
+        auto *button = new QPushButton(label, dock);
+        button->setObjectName(QStringLiteral("dockApp"));
+        connect(button, &QPushButton::clicked, this, [this, id] { openApplication(id); });
+        dockLayout->addWidget(button);
+    };
+    addDockApp(QStringLiteral("DAK System"), QStringLiteral("dak-system"));
+    dockLayout->addStretch(1);
+    status_ = new QLabel(QStringLiteral("NATIVE HOST  ·  Qt 6 Widgets"), dock);
+    status_->setObjectName(QStringLiteral("statusText"));
+    dockLayout->addWidget(status_);
+    rootLayout->addWidget(dock);
+    setCentralWidget(root);
+
+    connect(workspaceSelector_, &QComboBox::currentIndexChanged, this, [this](int index) {
+        setWorkspace(workspaceSelector_->itemData(index).toString());
+    });
+    connect(search_, &QLineEdit::textChanged, this, [this] { rebuildGrid(); });
+    connect(categorySelector_, &QComboBox::currentIndexChanged, this, [this] { rebuildGrid(); });
+    connect(startButton, &QPushButton::clicked, this, [this] { showLauncher(); });
+    connect(notifications, &QPushButton::clicked, this, [this] { showNotifications(); });
+    connect(quickSettings, &QPushButton::clicked, this, [this] { showQuickSettings(); });
 
     auto *canvas = new QFrame(root);
     canvas->setObjectName(QStringLiteral("workspaceCanvas"));
@@ -834,7 +954,11 @@ void DesktopWindow::buildUi()
     connect(fullscreen, &QShortcut::activated, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
     });
-    auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), qApp);
+    auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
+    connect(palette, &QShortcut::activated, this, [this] { showLauncher(); });
+    auto *paletteSpace = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Space), this);
+    connect(paletteSpace, &QShortcut::activated, this, [this] { showLauncher(); });
+    auto *quit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this);
     connect(quit, &QShortcut::activated, qApp, &QApplication::quit);
     auto *commandPalette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
     connect(commandPalette, &QShortcut::activated, this, [this] {
@@ -872,10 +996,8 @@ void DesktopWindow::buildUi()
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
-        if (clock_ != nullptr) {
-            clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm")));
-        }
-        refreshContinuumContext();
+        clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm")));
+        refreshHostContext();
     });
     timer->start(1000);
     clock_->setText(QDateTime::currentDateTime().toString(QStringLiteral("ddd, dd MMM  ·  HH:mm")));
@@ -1702,7 +1824,6 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
 
     const bool guiProcess = application.installedPackage
         || application.id == QStringLiteral("ventusample-workbench")
-        || application.id == QStringLiteral("duckcut-workbench")
         || application.id == QStringLiteral("oplague-workbench")
 #ifdef Q_OS_WIN
         || application.id == QStringLiteral("pytyliki-workbench")

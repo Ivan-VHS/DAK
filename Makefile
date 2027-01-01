@@ -1,35 +1,25 @@
 PYTHON ?= python3
 NPM ?= npm
 CMAKE ?= cmake
-BUILD_DIR ?= build/duck-os
+BUILD_DIR ?= build/monolithic-native
 BUILD_TYPE ?= Release
 JOBS ?= 2
 
-.PHONY: help duck-os duck-os-check check test configure build-native test-native test-kernel test-python test-browser duck-os-image build-image clean
+.PHONY: help check test configure build-native test-native test-kernel test-python test-browser build-image clean
 
 help:
 	@printf '%s\n' \
-	  'Duck OS — canonical monolithic product entry points:' \
-	  '  make duck-os        Run the full available host checks, then build the Stage 1 OS image' \
-	  '  make duck-os-check  Run native, kernel-contract, Python and Mora shell checks' \
-	  '  make duck-os-image  Build the canonical x86_64 BIOS/UEFI Stage 1 image' \
-	  '  make build-native   Build the root CMake-owned native contracts and libraries' \
-	  '  make test-kernel    Build and run the kernel/foundation C contract tests' \
-	  '  make clean          Remove the canonical build directory'
+	  'DAK unified build and test entry points:' \
+	  '  make check         Build and test native contracts, kernel, Python and browser shell' \
+	  '  make build-native  Configure and build the root CMake native contracts' \
+	  '  make test-kernel   Build the freestanding kernel/initramfs and run native kernel tests' \
+	  '  make test-python   Run Python tests and repository contract validators' \
+	  '  make test-browser  Run the Mora browser-shell tests' \
+	  '  make build-image   Build the native kernel and initramfs without running every test'
 
-# Run sequentially so two CMake invocations never mutate the same build tree.
-duck-os:
-	$(MAKE) duck-os-check
-	$(MAKE) duck-os-image
+check: test-native test-kernel test-python test-browser
 
-duck-os-check:
-	$(MAKE) test-native
-	$(MAKE) test-python
-	$(MAKE) test-browser
-
-check: duck-os-check
-
-test: duck-os-check
+test: check
 
 configure:
 	$(CMAKE) -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=$(BUILD_TYPE) -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF
@@ -53,19 +43,14 @@ test-python:
 	dak-digital-necropolis --help
 	$(PYTHON) -m unittest discover -s tests -v
 	$(PYTHON) tools/validate_app_catalog.py
-	$(PYTHON) tools/validate_duck_subsystem_matrix.py
 	$(PYTHON) tools/validate_system_apps.py
 	$(PYTHON) tools/validate_engineering_evolution.py
-	$(PYTHON) tools/validate_duck_platform.py
 
 test-browser:
 	$(NPM) test
 
-duck-os-image: configure
-	$(CMAKE) --build $(BUILD_DIR) --target duck-os-image --parallel $(JOBS)
-
-# Transitional alias for existing scripts.
-build-image: duck-os-image
+build-image:
+	$(MAKE) -C native kernel initramfs
 
 clean:
 	$(CMAKE) -E rm -rf $(BUILD_DIR)

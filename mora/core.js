@@ -11,12 +11,6 @@ export const APP_IDS = Object.freeze([
 
 const CAPABILITIES = ["microphone", "camera", "location", "files", "network", "clipboard"];
 const POWER_PROFILES = ["saver", "balanced", "performance"];
-const CURSOR_THEME_IDS = Object.freeze([
-  "mono-signal", "citrus-pulse", "carbon-glass", "neon-circuit", "vapor-wave",
-  "frostline", "solar-edge", "chrome-dot", "pixel-pilot", "soft-outline",
-  "orbit", "kinetic-dash", "paper-ink", "cyber-lime", "scarlet-vector",
-  "deep-violet", "aqua-motion", "amber-core", "minimal-ghost", "aurora-grid"
-]);
 
 export function createDefaultPreferences() {
   return {
@@ -28,17 +22,6 @@ export function createDefaultPreferences() {
     },
     focusMode: false,
     powerProfile: "balanced",
-    cursor: {
-      themeId: "mono-signal",
-      sizePx: 32,
-      scaleMode: "system",
-      animationEnabled: true,
-      animationSpeedPercent: 100,
-      reducedMotion: false,
-      highContrast: true,
-      outlineEnabled: true,
-      trailEnabled: false
-    },
     permissions: Object.fromEntries(CAPABILITIES.map((name) => [name, false]))
   };
 }
@@ -52,12 +35,6 @@ export function normalizePreferences(value) {
   const permissions = source.permissions && typeof source.permissions === "object"
     ? source.permissions
     : {};
-  const cursor = source.cursor && typeof source.cursor === "object" ? source.cursor : {};
-  const cursorSize = Number.isFinite(Number(cursor.sizePx))
-    ? Math.round(Number(cursor.sizePx) / 2) * 2 : defaults.cursor.sizePx;
-  const cursorSpeed = Number.isFinite(Number(cursor.animationSpeedPercent))
-    ? Math.round(Number(cursor.animationSpeedPercent) / 5) * 5
-    : defaults.cursor.animationSpeedPercent;
 
   return {
     version: 1,
@@ -70,17 +47,6 @@ export function normalizePreferences(value) {
     powerProfile: POWER_PROFILES.includes(source.powerProfile)
       ? source.powerProfile
       : defaults.powerProfile,
-    cursor: {
-      themeId: CURSOR_THEME_IDS.includes(cursor.themeId) ? cursor.themeId : defaults.cursor.themeId,
-      sizePx: Math.min(96, Math.max(16, cursorSize)),
-      scaleMode: cursor.scaleMode === "fixed" ? "fixed" : "system",
-      animationEnabled: cursor.animationEnabled !== false,
-      animationSpeedPercent: Math.min(200, Math.max(25, cursorSpeed)),
-      reducedMotion: cursor.reducedMotion === true,
-      highContrast: cursor.highContrast !== false,
-      outlineEnabled: cursor.outlineEnabled !== false,
-      trailEnabled: cursor.trailEnabled === true
-    },
     permissions: Object.fromEntries(
       CAPABILITIES.map((name) => [name, permissions[name] === true])
     )

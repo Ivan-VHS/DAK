@@ -2,27 +2,27 @@
 
 **Version:** 1  
 **Language:** Reaper  
-**Status:** the canonical registry, Reaper policy contracts and consistency gates are present; native application backends are not claimed complete.
+**Status:** the application contract layer is present in the tracked repository source; application backends are not claimed complete.
 
 ## Scope
 
-This directory defines the stable application-facing contract surface for the unified Duck application catalogue. It is deliberately separate from the kernel: an application admission result is a policy decision, not permission to execute host commands or touch hardware.
+This directory defines the stable application-facing contract surface for the currently registered DAK catalogue. It is deliberately separate from the kernel: an application admission result is a policy decision, not permission to execute host commands or touch hardware.
 
-The current source catalogues reconcile to **50 unique canonical application identities**:
+The current source catalogues reconcile to **45 unique application identities**:
 
-- 32 entries in `mora/apps.json`;
-- 32 entries in `catalogs/dak-base-applications.v1.yaml`;
-- 14 product identities occur in both catalogue views;
-- the 22-entry preinstalled catalogue is a subset, not an additional set of 22.
+- 30 entries in `mora/apps.json`;
+- 28 entries in `catalogs/dak-base-applications.v1.yaml`;
+- 13 product identities occur in both catalogues;
+- the 20-entry preinstalled catalogue is a subset, not an additional set of 20.
 
-`catalogs/duck-applications.v1.json` is the single canonical inventory. Its schema records one stable identity, app API version, exact capabilities, data/network policy, sandbox profile, resource budget, required services, launch surface, evidence and release blockers for each application. The other catalogues are explicit distribution or launcher views, not independent sources of truth.
+The repository does not currently contain a canonical manifest listing approximately 133 applications. This implementation does not invent the missing entries. Add them to the authoritative catalogue with product scope, owner, permissions, and acceptance criteria before extending the runtime.
 
 ## Files
 
-- `runtime.rpr` — 50 canonical descriptors, legacy-ID resolution, capability/operation admission, consent gates, bounded request metadata and lifecycle transitions.
-- `domain_contracts.rpr` — bounded, application-specific payload validators for all 50 registered identities.
-- `workflows.rpr` — ten consent-gated cross-application workflows.
-- `../tests/reaper/application_catalog_50_tests.rpr` — tree-walk and VM conformance for all 50 application identities and ten workflows.
+- `runtime.rpr` — 45 descriptors, canonical ID resolution, capability/operation admission, consent gates, bounded request metadata, lifecycle transitions and cross-app event envelope validation.
+- `domain_contracts.rpr` — bounded, application-specific payload validators for every registered identity.
+- `workflows.rpr` — the nine cross-application workflows already specified by the preinstalled catalogue.
+- `../contract_tests.rpr` — tree-walk and VM contract tests for the three modules.
 
 ## Request envelope
 
@@ -125,7 +125,7 @@ Illidia includes the built-in **TRI//SHIFT** one-button survival arcade. The can
 
 ## Implementation boundary
 
-The canonical catalog and Reaper policy surface are now aligned. They do not yet contain 50 native application frontends or domain services. The next implementation slices must add independently testable services for local persistence, VFS access, notifications, media, scheduler, package management, pairing, and process launch—then connect each frontend through the contracts above.
+The present code is the first contract layer. It does not yet contain 45 native application frontends or domain services. The next implementation slices must add independently testable services for local persistence, VFS access, notifications, media, scheduler, package management, pairing, and process launch—then connect each frontend through the contracts above.
 
 Keep maturity honest: a catalogue entry, payload validator or host-native demo window is not proof of a working DAK OS application or kernel-enforced capability.
 

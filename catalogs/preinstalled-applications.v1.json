@@ -520,6 +520,38 @@
       ]
     },
     {
+      "id": "sestem",
+      "name": "Sestem",
+      "domain": "system_overview",
+      "maturity_status": "specified",
+      "capabilities": [
+        "shell_health_summary",
+        "subsystem_maturity_view",
+        "shortcuts_to_system_tools"
+      ],
+      "boundaries": [
+        "Reports documented shell and project states only",
+        "Does not read native hardware sensors or claim kernel health"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
+      "id": "setupup",
+      "name": "SetupUP",
+      "domain": "first_run_setup",
+      "maturity_status": "specified",
+      "capabilities": [
+        "theme_selection",
+        "workspace_preferences",
+        "setup_completion_marker"
+      ],
+      "boundaries": [
+        "Changes Mora browser-profile preferences only",
+        "Not an OS installer, disk partitioner or bootloader configurator"
+      ],
+      "naming_review": "not_assessed"
+    },
+    {
       "id": "seu-beu",
       "name": "Seu-Beu",
       "domain": "sharing_review",
@@ -673,15 +705,6 @@
       "action": "hand_off_bpm_and_swing_metadata",
       "maturity_status": "specified",
       "user_consent_required": true
-    },
-    {
-      "id": "security.executable-to-beelzebub-av.v1",
-      "source": "exedotexe",
-      "target": "beelzebub-av",
-      "trigger": "user_selects_executable_for_security_review",
-      "action": "request_user_approved_scan",
-      "maturity_status": "specified",
-      "user_consent_required": true
     }
   ],
   "integration_contract_requirements": [
@@ -771,16 +794,6 @@
       ],
       "exedotexe": [
         "Reuses local PE/ELF inspection and SHA-256; no executable launch or signature validation."
-      ],
-      "jora": [
-        "Native Jora CLI creates source-first packages and performs bounded static checks.",
-        "The local catalogue is limited to experimental and verified_preview channels.",
-        "No public store backend, native application installer, kernel service or boot-image integration is provided."
-      ],
-      "beelzebub-av": [
-        "User-space scanner, bounded archive inspection and reversible user-approved quarantine.",
-        "No kernel minifilter, system-wide file interception or process-execution blocking is implemented.",
-        "A missing local match is not a universal clean verdict."
       ]
     }
   },
@@ -794,16 +807,5 @@
       "max_clip_bytes": 12582912,
       "scope": "Manual export/import of selected browser tabs, user-selected clips and selected local settings; not live device synchronization."
     }
-  ],
-  "native_shell": {
-    "path": "tools/compat/duckos/desktop/native_ui.py",
-    "maturity_status": "implemented",
-    "runtime": "tkinter",
-    "storage": [],
-    "scope": "Tkinter user-space maintenance window and service adapter; not the DAK compositor.",
-    "app_boundaries": {
-      "compositor": "The host adapter does not own or implement the system compositor.",
-      "services": "Desktop operations are delegated through the DesktopService adapter."
-    }
-  }
+  ]
 }

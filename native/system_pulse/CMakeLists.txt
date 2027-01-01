@@ -72,9 +72,9 @@ if(BUILD_TESTING)
         C_EXTENSIONS OFF
     )
     if(MSVC)
-        target_compile_options(dak_system_pulse_history_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_system_pulse_json_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_system_pulse_history_tests PRIVATE
+        target_compile_options(dak_system_pulse_json_tests PRIVATE
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
         )
     endif()

@@ -1,6 +1,6 @@
-# Карта консолидации игровых наработок
+# Карта игровых наработок
 
-`projects/potreby/` — единственная точка сборки файтинга. Рабочие книги и production library используются как источники требований и референсов; шаблонные placeholder-значения не превращаются в игровой контент.
+Potreby консолидирует два переданных GDD и Reaper-пакет. Рабочие книги сохранены в пользовательской библиотеке; исходные binary workbooks не заменяются этими сводками.
 
 ## Fighting_Game_Design_48x272.xlsx — 48 листов
 
@@ -16,11 +16,7 @@
 
 ## Fighting_Game_Master_GDD_45x272.xlsx — 45 листов
 
-- 01–10: combat, frame data, collision boxes, input buffer, cancel/combo, movement, defense — сопоставлены с C17 combat API; throws/parry/advanced movement остаются backlog.
-- 11–18: grappling/style, meter, archetypes, movesets, matchup, AI — roster and CPU foundations exist; full style kits and balance chart не завершены.
-- 19–25: training, tutorial, ranked, stages, camera/game feel — stage data and renderer foundations exist; full interfaces/modes неполные.
-- 26–35: art, sprites, VFX, lighting, HUD/menu/accessibility — visual standards exist; approved production animation assets отсутствуют.
-- 36–45: soundtrack/voice, rollback, performance, replay/spectator, localization, QA/live ops — game voices and local replay primitives exist; music, online/rollback, spectator and live ops не входят в эту сборку.
+Секции сгруппированы так:
 
 ## Правила качества импорта
 

@@ -1,8 +1,8 @@
-# Potreby — нативный файтинг DAK
+# Potreby — нативный файтинг Duck
 
-Potreby — единая офлайн-игра 1×1, собранная вокруг одного авторитетного боевого runtime. Исходники находятся в `projects/potreby/`; исполняемый файл создаётся сборкой.
+**Рабочая основа:** 0.2.0-recovered · **цель развития:** документированная версия 0.5.0-alpha и дальнейшая программа · **стек:** C++20 / X11 / CMake / Linux x86-64.
 
-## Текущее ядро
+Potreby — самостоятельное игровое приложение категории **Games** в настольной среде Duck/Mora. Это файтинг: игровая логика, бойцы, арены, сохранения и будущие игровые ресурсы принадлежат Potreby; Duck/Mora отвечает за обнаружение приложения, установку его пакета и явный запуск пользовательского процесса.
 
 - C17 combat runtime с фиксированным шагом 60 Гц и двумя участниками матча.
 - 15 выбираемых бойцов: Ivan, Mora, Kurt, Vita, R-01, Blop, Shadow, Skech, Vera, Leya, Marta, Nika, Boris, Max и Shcherbaty.
@@ -16,48 +16,51 @@ Potreby — единая офлайн-игра 1×1, собранная вокр
 
 ## Сборка
 
-Требуются CMake 3.20+, Ninja, компиляторы C17/C++17 и Qt 6.4 с модулями Widgets и Multimedia.
-
-Из корня репозитория:
+Требуются CMake 3.20+, компилятор C++20 и X11 development headers/libraries.
 
 ```sh
-cmake -S . -B build/potreby -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DBUILD_TESTING=ON \
-  -DDAK_BUILD_NATIVE_MORA=OFF \
-  -DPOTREBY_BUILD_NATIVE=ON
-
-cmake --build build/potreby --parallel 2 --target \
-  dak_game_engine_tests dak_potreby_combat_tests \
-  dak_potreby_round_director_tests dak_potreby_hyr_ai_tests \
-  dak_potreby_hyr_engine_tests potreby_native potreby-package
-
-ctest --test-dir build/potreby --output-on-failure \
-  -R 'dak-potreby|dak-game-engine-core|potreby-native-smoke'
+cmake -S projects/potreby -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build/potreby --parallel
+ctest --test-dir build/potreby --output-on-failure
 ```
+
+CMake проверяет SHA-256 исходного архива, распаковывает его в каталог сборки и создаёт исполняемый файл:
+
+```text
+projects/potreby/release/bin/potreby
+```
+
+Бинарный файл не хранится в Git — его создаёт сборка на целевой системе.
+
+## Запуск
+
+```sh
+projects/potreby/release/bin/potreby
+```
+
+Диагностика: `--help`, `--version`, `--self-test`.
 
 ## Управление
 
-**Выбор бойцов:** A/D или ←/→ — выбрать; Tab — переключить игрока; Enter — подтвердить; C — переключить CPU/local 2P; Esc — сбросить выбор.
+**Главное меню:** `1` — Arcade/Story, `2` — Local Versus, `3` — Training, `4` — Fighter Gallery. `Enter` подтверждает выбор, `Esc` возвращает назад или завершает приложение.
 
-**Бой:**
-- Игрок 1: A/D — движение; F — лёгкая атака; G — тяжёлая; H — специальная; S — защита. Space — дополнительная клавиша лёгкой атаки.
-- Игрок 2: ←/→ — движение; J — лёгкая атака; K — тяжёлая; L — специальная; ↓ — защита.
-- C — переключить CPU и local 2P; P — пауза; R — перезапуск матча.
+**Выбор бойцов:** игрок 1 — `A`/`D`, игрок 2 — `J`/`L`; арена — `W`/`S`; `1`–`3` задают уровень CPU; `Tab` меняет Day/Night.
 
-## Единая архитектура
+**Планирование боя:** игрок 1 — `Z` Punch, `X` Kick, `C` Guard, `Space` Fake-Out. В Local Versus игрок 2 — `N` Punch, `M` Kick, `,` Guard, `.` Fake-Out. `Backspace` удаляет последний вход, `Enter` запускает разрешение плана, `Esc` возвращает к выбору.
 
-`src/combat.c` — единственный владелец результата столкновений, урона, stun и раундов. `src/hyr_engine.c` синхронизирует состояние для presentation и diagnostics; AABB-пары HYR не подтверждают попадание и не наносят урон. `src/hyr_ai.c` выбирает обычные команды ввода и не обходит боевой resolver.
+## Интеграция в Duck/Mora
 
-`src/replay.c` реализует versioned deterministic replay API с проверкой digest и CRC32. `src/round_director.c` создаёт ограниченные тактические последовательности для AI. Их интеграция в отдельный интерфейс воспроизведения/тренировки остаётся следующим этапом.
+- ID приложения: `potreby`; раздел: `Games`.
+- Mora запускает игровой процесс только по явному действию пользователя.
+- Исполняемый файл и рабочий каталог должны находиться внутри пакета приложения.
+- Запуск идёт через QProcess с фиксированными аргументами; без shell, повышения привилегий и установки драйверов.
+- Для этой восстановленной версии поддерживается Linux/X11.
+- До сборки Mora показывает `needs-build`; после появления бинарного файла по package path и успешной проверки границ — `ready`.
+- Potreby работает как пользовательское приложение. Это не означает, что графика, звук, GPU или ввод уже реализованы в ядре Duck.
 
-## Границы готовности
+Подробности: [DAK_INTEGRATION.md](DAK_INTEGRATION.md).
 
-- Нет полного утверждённого покадрового sprite atlas для всех 15 бойцов. Концепт-листы со статичными позами не являются анимациями.
-- Программный renderer подключён; production GPU backend и полное потребление игровых animation clips в host не заявляются.
-- Нет online PvP, rollback netcode, рейтингового matchmaking, облачных сохранений или spectator UI.
-- Каталог содержит девять арен, но полноценная сцено-специфичная отрисовка и переключение арен ещё не закончены.
-- Manifest DAK/Mora описывает контракт приложения; фактический registrar/launcher и системный lifecycle игры ещё требуют интеграции.
+## Данные пользователя
 
 Профиль хранится в `$XDG_DATA_HOME/potreby`, либо в `$HOME/.local/share/potreby`, если XDG_DATA_HOME не задан. При первом старте приложение копирует старый профиль из известного каталога Ponble только при отсутствии нового профиля. Старые файлы не удаляются.
 

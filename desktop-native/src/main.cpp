@@ -194,8 +194,8 @@ int main(int argc, char *argv[])
         ? QFileInfo(parser.value(rootOption)).canonicalFilePath()
         : discoverRoot(QCoreApplication::applicationFilePath());
     if (root.isEmpty()) {
-        QMessageBox::critical(nullptr, QStringLiteral("Duck"),
-            QStringLiteral("Не найден каталог Duck. Укажи --root PATH или установи приложение рядом с системным пакетом."));
+        QMessageBox::critical(nullptr, QStringLiteral("DAK"),
+            QStringLiteral("Не найден каталог DAK. Укажи --root PATH или установи приложение рядом с пакетом DAK."));
         return 2;
     }
 

@@ -5,7 +5,7 @@ PYTHON ?= python3
 CC = clang
 LD = ld.lld
 SESSION_CFLAGS := -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-X11_MODULES := x11 xcomposite xdamage xrender xfixes xext xcursor
+X11_MODULES := x11 xcomposite xdamage xrender xfixes xext
 X11_CFLAGS := $(shell pkg-config --cflags $(X11_MODULES) 2>/dev/null)
 X11_LIBS := $(shell pkg-config --libs $(X11_MODULES) 2>/dev/null)
 
@@ -52,10 +52,10 @@ shell:
 # Legacy Linux/X11 preview only. Duck-native Mora uses the DAK Wayland compositor
 # socket and strict session handoff; the final Duck kernel still needs native output/input providers.
 x11-compositor:
-	@test -n "$(X11_LIBS)" || { echo "x11-compositor: install X11 Composite/Damage/Render/Fixes and Xcursor development packages" >&2; exit 1; }
+	@test -n "$(X11_LIBS)" || { echo "x11-compositor: install pkg-config and X11 Composite/Damage/Render/Fixes development packages" >&2; exit 1; }
 	mkdir -p $(BUILD)
-	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -I../include $(X11_CFLAGS) \
-		mora-x11.c desktop/cursor_provider.c -o $(BUILD)/duckos-mora-x11 $(X11_LIBS)
+	$(CC) -std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wshadow $(X11_CFLAGS) \
+		native/mora-x11.c foundation/mora_window_constraints.c -o $(BUILD)/duckos-mora-x11 $(X11_LIBS)
 
 # Legacy host-preview supervisor: requires DISPLAY, X11, systemd --user and a browser.
 # It is not the Duck-native session manager.
@@ -94,11 +94,6 @@ security-test:
 	mkdir -p $(BUILD)
 	$(CC) -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
 	$(BUILD)/security-test
-
-visual-profile-test:
-	mkdir -p $(BUILD)
-	$(CC) $(SESSION_CFLAGS) -I../foundation ../foundation/mora_visual_profile.c tests/test_mora_visual_profile.c -o $(BUILD)/mora-visual-profile-test
-	$(BUILD)/mora-visual-profile-test
 
 READINESS_BUILD := $(BUILD)/production-readiness
 

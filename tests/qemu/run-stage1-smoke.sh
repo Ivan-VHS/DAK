@@ -48,7 +48,7 @@ print_logs() {
     done
 }
 
-assert_ring3_evidence() {
+verify_core_summary() {
     local serial_log="$1"
     local marker
     local -a required_markers=(
@@ -222,15 +222,14 @@ run_mode() {
         fi
 
         if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-            if ! assert_ring3_evidence "$serial_log"; then
-                stop_qemu "$QEMU_PID"
-                QEMU_PID=""
-                print_logs "$serial_log" "$qemu_log" "$stderr_log"
-                return 1
-            fi
             stop_qemu "$QEMU_PID"
             QEMU_PID=""
-            echo "PASS [$mode]: Ring 3 process exited successfully"
+            if ! verify_core_summary "$serial_log"; then
+    echo "FAIL [$mode]: three-core kernel status was not reported" >&2
+    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+    return 1
+fi
+echo "PASS [$mode]: found success marker and all three kernel-core summaries"
             return 0
         fi
 
@@ -244,8 +243,12 @@ run_mode() {
                 return 1
             fi
             if grep -Fq -- "$SUCCESS_MARKER" "$serial_log" 2>/dev/null; then
-                assert_ring3_evidence "$serial_log" || return 1
-                echo "PASS [$mode]: Ring 3 process exited successfully"
+                if ! verify_core_summary "$serial_log"; then
+    echo "FAIL [$mode]: three-core kernel status was not reported" >&2
+    print_logs "$serial_log" "$qemu_log" "$stderr_log"
+    return 1
+fi
+echo "PASS [$mode]: found success marker and all three kernel-core summaries"
                 return 0
             fi
 

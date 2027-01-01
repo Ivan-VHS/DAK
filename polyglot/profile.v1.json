@@ -67,12 +67,9 @@
     "existing_language_ownership": "preserved",
     "migration": "opt-in",
     "unknown_module": "deny_execution",
-    "unknown_language": "deny",
     "unknown_capability": "deny",
-    "unknown_effect": "deny",
     "exception_unwinding": "forbidden",
-    "memory_ownership": "allocator_owns_deallocator",
-    "registry": "caller_owned_fixed_capacity_no_malloc"
+    "memory_ownership": "allocator_owns_deallocator"
   },
   "conformance": {
     "smoke_tests": [
@@ -80,7 +77,10 @@
       "cpp-abi-v1-and-v2-layout-and-registry-facade",
       "c-abi-v2-admission-and-registry",
       "rust-no-std-native-abi-v2-integration-tests",
-      "csharp-net8-abi-v1"
+      "csharp-net8-abi-v1",
+      "canonical-language-identifier-membership",
+      "44-subsystem-language-surface-matrix",
+      "Reaper-language-routing-for-user-table-IDs"
     ],
     "platforms": [
       "windows",

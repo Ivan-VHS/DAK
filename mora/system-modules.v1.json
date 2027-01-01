@@ -166,7 +166,7 @@
       "panel_id": "pytyliki-workbench",
       "repository": "Ivan-VHS/Pytyliki",
       "repository_url": "https://github.com/Ivan-VHS/Pytyliki",
-      "source_path": "source-portfolio/Pytyliki",
+      "source_path": "projects/pytyliki",
       "maturity": "source-present-user-space",
       "description": "C11 диагностика хоста, ограниченные измерения, compute и Embedded C инструменты.",
       "status_note": "В DAK присутствует исходное дерево; это пользовательский слой, не драйвер ядра."
@@ -178,7 +178,7 @@
       "panel_id": "oplague-workbench",
       "repository": "Ivan-VHS/OPlague",
       "repository_url": "https://github.com/Ivan-VHS/OPlague",
-      "source_path": "source-portfolio/OPlague",
+      "source_path": "projects/oplague",
       "maturity": "source-present-read-only",
       "description": "Инспекция устройств, пакетов драйверов, подписей и свидетельств совместимости.",
       "status_note": "Инвентаризация read-only; установка драйверов и повышение привилегий не включены."
@@ -190,7 +190,7 @@
       "panel_id": "reaper-workbench",
       "repository": "Ivan-VHS/Reaper",
       "repository_url": "https://github.com/Ivan-VHS/Reaper",
-      "source_path": "source-portfolio/Reaper",
+      "source_path": "projects/reaper",
       "maturity": "source-present-user-space",
       "description": "Язык Reaper, CLI, compiler/toolchain, диагностика и RPR developer workbench.",
       "status_note": "Reaper остаётся владельцем языка; наличие исходников не доказывает завершённый freestanding compiler."
@@ -201,11 +201,9 @@
       "section": "development",
       "repository": "Ivan-VHS/Builder-UPT",
       "repository_url": "https://github.com/Ivan-VHS/Builder-UPT",
-      "maturity": "pinned-source-user-space",
+      "maturity": "external-repository-only",
       "description": "Планирование сборок, проверка toolchain, portable archives и SHA-256 manifests.",
-      "status_note": "Pinned source snapshot is included in the 11-project federation. Desktop execution still requires Python 3.11+ and Tk; build commands stay review-and-approval gated.",
-      "source_path": "source-portfolio/Builder-UPT",
-      "panel_id": "builder-upt-workbench"
+      "status_note": "Отдельное исходное дерево или установленный адаптер Builder-UPT в текущем DAK не найден."
     },
     {
       "id": "sam",
@@ -213,11 +211,10 @@
       "section": "development",
       "repository": "Ivan-VHS/SAM",
       "repository_url": "https://github.com/Ivan-VHS/SAM",
-      "source_path": "source-portfolio/SAM",
+      "source_path": "projects/sam",
       "maturity": "integration-reference-only",
       "description": "Политика безопасной доставки, проверка PR, очереди и аудируемые решения.",
-      "status_note": "В DAK есть интеграционная справка; production GitHub actuator и автономные merge-действия не подключены.",
-      "panel_id": "sam-workbench"
+      "status_note": "В DAK есть интеграционная справка; production GitHub actuator и автономные merge-действия не подключены."
     },
     {
       "id": "dind",
@@ -226,10 +223,9 @@
       "repository": "Ivan-VHS/DIND",
       "repository_url": "https://github.com/Ivan-VHS/DIND",
       "source_path": "source-portfolio/DIND",
-      "maturity": "pinned-source-user-space",
+      "maturity": "declared-source-not-found",
       "description": "Reaper-native work orders для сцен, кадров, анимации, композитинга и доставки.",
-      "status_note": "Pinned DIND source snapshot is included in the 11-project federation. Real rendering still requires a separately installed and explicitly approved host adapter plus media/QC evidence.",
-      "panel_id": "dind-workbench"
+      "status_note": "Federation manifest декларирует путь, но source-portfolio/DIND отсутствует в текущем дереве DAK."
     },
     {
       "id": "ventusample",
@@ -238,7 +234,7 @@
       "panel_id": "ventusample-workbench",
       "repository": "Ivan-VHS/VentuSample",
       "repository_url": "https://github.com/Ivan-VHS/VentuSample",
-      "source_path": "source-portfolio/VentuSample",
+      "source_path": "projects/ventusample",
       "maturity": "source-present-user-space",
       "description": "Генерация семплов, offline DSP, WAV/MIDI и multitrack production.",
       "status_note": "Аудиодвижок и DSP остаются только в VentuSample; ядро DAK не получает второй аудиостек.",
@@ -247,18 +243,6 @@
         "concrete-thump"
       ],
       "audio_ownership": "sole-audio-and-dsp-module"
-    },
-    {
-      "id": "noi",
-      "name": "Noi · video player",
-      "section": "creative",
-      "repository": "Ivan-VHS/Noi",
-      "repository_url": "https://github.com/Ivan-VHS/Noi",
-      "source_path": "source-portfolio/Noi",
-      "maturity": "pinned-source-user-space",
-      "description": "Офлайн-видеоплеер с Player, Image, Look, Lens, Motion, Tools и Command Deck.",
-      "status_note": "Для desktop-запуска требуются Python 3.10+, Tk и FFplay/FFmpeg. Наличие исходников не означает, что зависимости установлены или native launcher включён.",
-      "panel_id": "noi-workbench"
     },
     {
       "id": "kavun",
@@ -290,11 +274,10 @@
       "section": "games",
       "repository": "Ivan-VHS/Potreby",
       "repository_url": "https://github.com/Ivan-VHS/Potreby",
-      "source_path": "source-portfolio/Potreby",
+      "source_path": "projects/potreby",
       "maturity": "source-present-game-runtime",
       "description": "Игровой проект, игровой движок и игровые данные.",
-      "status_note": "Potreby — отдельное непривилегированное user-space приложение; запуск зависит от проверенного native build.",
-      "panel_id": "potreby-workbench"
+      "status_note": "Potreby — отдельное непривилегированное user-space приложение; запуск зависит от проверенного native build."
     },
     {
       "id": "kaskad",
@@ -302,11 +285,10 @@
       "section": "knowledge",
       "repository": "Ivan-VHS/Kaskad",
       "repository_url": "https://github.com/Ivan-VHS/Kaskad",
-      "source_path": "source-portfolio/Kaskad",
+      "source_path": "projects/kaskad",
       "maturity": "integration-reference-only",
       "description": "K3, точная арифметика, исследовательские записи, доказательства и контрпримеры.",
-      "status_note": "DAK содержит интеграционную справку; установленная Workbench сборка не подтверждена.",
-      "panel_id": "kaskad-workbench"
+      "status_note": "DAK содержит интеграционную справку; установленная Workbench сборка не подтверждена."
     },
     {
       "id": "kungen",
@@ -314,11 +296,10 @@
       "section": "knowledge",
       "repository": "Ivan-VHS/Kungen",
       "repository_url": "https://github.com/Ivan-VHS/Kungen",
-      "source_path": "source-portfolio/Kungen",
-      "maturity": "pinned-source-educational-archive",
-      "description": "Полный учебный архив: терминология, история, техники, иллюстрации и offline-handbook workflow.",
-      "status_note": "Исходники и материалы включены в source federation; архив не является органом сертификации и не заменяет очное обучение с инструктором.",
-      "panel_id": "kungen-workbench"
+      "source_path": "projects/kungen",
+      "maturity": "external-handbook-reference",
+      "description": "Ссылка на учебный справочник и обучающую библиотеку Kungen.",
+      "status_note": "Kungen исключён из source federation; учебная база не зеркалируется в DAK."
     },
     {
       "id": "kabon",

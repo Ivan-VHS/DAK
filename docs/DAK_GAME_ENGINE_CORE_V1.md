@@ -125,7 +125,7 @@ This first native slice provides a deterministic 2D world substrate, not a compl
 - 3D scene graph, cameras, transforms hierarchy, spatial partitioning or culling;
 - collision detection, rigid-body/soft-body physics, constraints or deterministic solver;
 - full animation graphs/blend trees, skeletal deformation, particles or navigation (the separate sprite clip player is documented above);
-- signed package manifests, asynchronous asset streaming/cancellation, package-level dependency resolution and transactional hot reload (the bounded BMP/TGA plus optional PNG/WebP sprite importer and texture-provider registration path are implemented separately);
+- asset/package loading, decompression, streaming, resource residency or hot reload;
 - Vulkan/graphics API, GPU command recording/submission, swapchains, presentation feedback, shader compilation or direct scanout;
 - audio graph, DSP/mixing, spatial audio, device streams or audio DMA;
 - real HID/input driver delivery, hotplug service or controller mapping runtime;

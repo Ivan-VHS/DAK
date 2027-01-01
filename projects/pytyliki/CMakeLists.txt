@@ -41,7 +41,7 @@ if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
 
-# Legacy form-based Win32 UI retired; processor functionality remains in core and CLI.
+# The legacy Processor Systems Workstation Win32 form has been retired.
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core)
 target_sources(pytyliki PRIVATE src/division_cli.c)

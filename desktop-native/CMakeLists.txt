@@ -63,7 +63,6 @@ add_library(reaper-dabi64-host-abi STATIC
     ../foundation/desktop_capability.c
 )
 target_include_directories(reaper-dabi64-host-abi PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/../projects/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../native/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
@@ -109,20 +108,19 @@ add_library(dak-desktop-core STATIC
     src/workspace_capsule.cpp
     src/workspace_capsule.hpp
     src/application_catalog.hpp
+    src/application_launcher.cpp
     src/application_launcher.hpp
     src/shell_layout.c
     src/shell_layout.h
     src/native_hardware.cpp
     src/native_hardware.hpp
-    src/host_telemetry.cpp
-    src/host_telemetry.hpp
     src/device_change_policy.c
     ../foundation/desktop_preferences.c
 )
-target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-live-activity-model)
+target_link_libraries(dak-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter)
 target_include_directories(dak-desktop-core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-os/native/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
 target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-mora-theme-contract)
 target_include_directories(duckos-desktop-core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include")
@@ -305,15 +303,10 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/moontreach_pulse_bridge.hpp
     src/blackline_shell.cpp
     src/blackline_shell.hpp
-    src/command_palette_dialog.cpp
-    src/command_palette_dialog.hpp
     src/blackline_shell_pages.cpp
     src/blackline_shell_modules.cpp
     src/blackline_shell_services.cpp
-    src/blackline_shell_nexus.cpp
     src/blackline_shell_helpers.hpp
-    src/system_atlas_widget.cpp
-    src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
 target_link_libraries(dak-desktop PRIVATE dak-desktop-core dak-file-workbench dak-game-catalog dak-office-suite Qt6::Widgets Qt6::Concurrent)
@@ -404,10 +397,6 @@ if(BUILD_TESTING)
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)
     add_test(NAME native-file-workbench-safety COMMAND dak-file-workbench-tests)
-
-    add_executable(dak-notification-center-tests tests/test_notification_center.cpp)
-    target_link_libraries(dak-notification-center-tests PRIVATE dak-notification-center Qt6::Core)
-    add_test(NAME native-notification-center-model COMMAND dak-notification-center-tests)
 
     add_executable(dak-native-hardware-tests tests/test_native_hardware.cpp)
     target_link_libraries(dak-native-hardware-tests PRIVATE dak-desktop-core)
@@ -523,8 +512,3 @@ install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)
 
 # Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
 add_subdirectory(ui-foundry)
-
-
-# Ship Mora palette and native theme beside the installed package root.
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../mora/theme.json" DESTINATION "mora")
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../design-system/mora/mora-native.qss" DESTINATION "design-system/mora")

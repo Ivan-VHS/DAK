@@ -4,9 +4,6 @@
 #include "reaper/lower.h"
 #include "reaper/optimizer.h"
 
-#ifdef NDEBUG
-#undef NDEBUG
-#endif
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>

@@ -63,23 +63,13 @@ export craft app_catalog() {
 }
 
 export craft app_descriptor_valid(app) {
-    when kind(app) != "list" or size(app) != 6 { yield false }
-    when kind(app[0]) != "text" or app[0] == "" or size(app[0]) > 128 { yield false }
-    when kind(app[1]) != "text" or app[1] == "" or size(app[1]) > 128 { yield false }
-    when kind(app[2]) != "text" or app[2] == "" or size(app[2]) > 64 { yield false }
-    when kind(app[3]) != "list" or size(app[3]) == 0 or size(app[3]) > 32 { yield false }
-    when kind(app[4]) != "list" or size(app[4]) == 0 or size(app[4]) > 32 { yield false }
-    when kind(app[5]) != "text" or app[5] == "" or size(app[5]) > 128 { yield false }
-    each capability in app[3] {
-        when kind(capability) != "text" or capability == "" or size(capability) > 128 { yield false }
-    }
-    each operation in app[4] {
-        when kind(operation) != "text" or operation == "" or size(operation) > 64 { yield false }
-    }
+    when size(app) != 6 { yield false }
+    when app[0] == "" or size(app[0]) > 128 { yield false }
+    when app[1] == "" or size(app[1]) > 128 { yield false }
+    when app[2] == "" or size(app[2]) > 64 { yield false }
+    when app[3] == [] or app[4] == [] or app[5] == "" { yield false }
     yield true
 }
-
-export craft app_count() { yield size(app_catalog()) }
 
 export craft catalog_valid() {
     vary catalog := app_catalog()
@@ -121,7 +111,6 @@ export craft resolve_app_id(app_id) {
     when app_id == "dak.sestem" { yield "sestem" }
     when app_id == "dak.setupup" { yield "setupup" }
     when app_id == "dak.orriganize" { yield "orriganize" }
-    when app_id == "dak.seamvault" { yield "seamvault" }
     when app_id == "dak.abriganza" { yield "abriganza" }
     when app_id == "dak.olaab" { yield "olaab" }
     when app_id == "dak.concrete-thump" { yield "concrete-thump" }
@@ -131,8 +120,6 @@ export craft resolve_app_id(app_id) {
     when app_id == "dak.poi-2" { yield "poi-2" }
     when app_id == "dak.po-2" { yield "po-2" }
     when app_id == "dak.gamecharager" { yield "gamecharager" }
-    when app_id == "dak.beelzebub-av" { yield "beelzebub-av" }
-    when app_id == "dak.jora" { yield "jora" }
     when app_id == "dak.exedotexe" { yield "exedotexe" }
     when app_id == "dak.potreby" { yield "potreby" }
     when app_id == "sys-settings" { yield "dak.settings" }

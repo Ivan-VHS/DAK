@@ -1,27 +1,22 @@
-# Potreby native host — status 0.7.0
+# Potreby status — 0.6.0
 
-## Playable host
+## Реализовано в исходниках
 
-- C++20/X11 executable, built with CMake and libpng.
-- 15 selectable fighters; the additional 15 fighter profiles remain in the gallery as reserve concepts.
-- 22 arenas, including the 13-stage Final Ray Zone extension.
-- Arcade story, local versus, training and fighter gallery.
-- Eight-cell tactical setup: Attack, Maneuver or Mobile Guard in each cell.
-- Live footwork and spacing, range-aware attacks, CPU adaptation, meter, signatures, feints, evasion, mobile guard, hitstop, slow motion, particles, flash, shake and wall-splat.
-- The story advances through all 22 arenas; fighter selection and CPU opponent selection remain restricted to the 15 canonical fighters.
+- Сохранены 15 бойцов, стабильные ID и 9 арен.
+- Tactical setup: ровно 8 ячеек, в каждой один выбор из Attack / Maneuver / Mobile Guard; Enter начинает раунд только после заполнения всех ячеек.
+- Native combat movement в frame-loop: подход, retreat, контроль дистанции, footwork и смена боковой линии.
+- Range-aware strikes: промах при выходе за радиус; mobile guard с отступлением; maneuver с уклонением, окном контратаки и close-range feint против защиты.
+- Meter за успешный контакт, защиту и уклонение; фирменные приёмы доступны при накоплении meter.
+- CPU адаптирует действия к повторным атакам/защите, движению, дистанции, скорости бойца и низкому HP.
+- Native renderer добавляет action poses для удара/уклонения/защиты и сохраняет частицы, hitstop, slow motion, flash, shake и wall-splat.
+- Reaper CPU стал контекстным; Reaper step_fighter сохраняет осевое движение во время атаки и мобильной защиты.
+- Добавлены native self-test assertions для mapping трёх вариантов, восьми ячеек, движения, адаптации CPU и существующих уникальных механик бойцов.
 
-## Build and release checks
+## Verification
 
-```sh
-cmake -S projects/potreby/unpacked-source-v0.5.0 -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-cmake --build build/potreby --parallel 2
-ctest --test-dir build/potreby --output-on-failure
-cmake --install build/potreby --prefix build/potreby-install
-build/potreby/bin/potreby --asset-audit
-build/potreby/bin/potreby --self-test
-```
+Новая версия ожидает Release build, CTest и --self-test через .github/workflows/potreby-check.yml. До появления результата для нового commit CI status не маркируется PASS. Reaper acceptance suite написан, но для исполнения всё ещё требует Reaper reference runtime.
 
-The build places its executable and package data in the build/install trees, not in the source directory. CTest covers self-test, CLI help/version and asset audit. This commit's test status is pending the repository CI run; test definitions are not evidence of a passing run.
+## Integration boundaries
 
 ## Content and runtime boundary
 

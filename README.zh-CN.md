@@ -1,6 +1,6 @@
 # Duck — 实验性 x86_64 操作系统
 
-> 处于研究阶段的操作系统项目，整合实验性原生内核、版本化系统契约、用户空间基础设施和 Mora 桌面体验。
+> DAK 是一个操作系统工程项目，以 C11 内核基础、原生系统契约和 Mora 桌面环境为核心。
 
 **仓库：** `Ivan-VHS/DAK`
 
@@ -52,7 +52,7 @@ Mora 桌面外壳与应用
 npm test
 ```
 
-**原生契约与 C11 测试目标** — CMake 3.21+ 和 C11 编译器：
+## 参与和许可证
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON

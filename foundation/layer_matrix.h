@@ -55,7 +55,7 @@ typedef enum dak_layer_id {
     DAK_LAYER_GUI_SCRIPTING = 41,
     DAK_LAYER_UI_AUTOMATION = 42,
     DAK_LAYER_VISUAL_EFFECTS = 43,
-    DAK_LAYER_DESKTOP_3D = 44
+    DAK_LAYER_3D_DESKTOP = 44
 } dak_layer_id;
 
 typedef enum dak_layer_language {

@@ -187,12 +187,7 @@ int duckos_x86_paging_activate_space(duckos_page_table_space *space) {
         return 0;
     }
     __asm__ volatile ("mov %%cr4, %0" : "=r"(cr4));
-    {
-        const uint8_t cpu_paging_levels =
-            (cr4 & (UINT64_C(1) << 12u)) != 0u ? 5u : 4u;
-        if (space->paging_levels != cpu_paging_levels ||
-            space->paging_levels != active_paging_levels) return 0;
-    }
+    if ((cr4 & (UINT64_C(1) << 12u)) != 0u) return 0;
     if (space->active != 0u && active_page_tables != space) return 0;
 
     current_cr3 = duckos_x86_paging_read_cr3() &
@@ -201,8 +196,8 @@ int duckos_x86_paging_activate_space(duckos_page_table_space *space) {
         return 1;
 
     /*
-     * All cloned address spaces share only supervisor-only kernel PML4/PML5
-     * subtrees; user root slots and all user mappings are private. Writing
+     * All cloned address spaces share only supervisor-only kernel PML4
+     * subtrees; user PML4 slots and all user mappings are private. Writing
      * CR3 flushes non-global translations. Shared global kernel mappings are
      * identical in every address space, so they remain valid.
      */

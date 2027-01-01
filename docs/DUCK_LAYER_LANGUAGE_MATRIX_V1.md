@@ -48,41 +48,6 @@ working OS subsystem.
 | Game runtime | C++ | Rust |
 | AI infrastructure | C++, Rust | Python |
 
-## Graphics, compositor and Mora desktop
-
-| Subsystem | Primary language(s) | Supporting language(s) |
-|---|---|---|
-| GPU abstraction layer | C11 | C++, Reaper |
-| Display Manager | Rust | C11 |
-| Graphics Renderer | C++ | Rust, Zig |
-| 2D Rendering Engine | C++ | Rust |
-| 3D Rendering Engine | C++ | Rust, Odin |
-| Compositor | Rust | C++, C11 |
-| Window Manager | Rust | Reaper, C++ |
-| Desktop Shell Mora | Reaper | C++, TypeScript |
-| Desktop Widgets | C++ | Reaper, QML |
-| Animation Engine | C++ | Rust, Dart |
-| Theme Engine | Reaper | TypeScript |
-| Font Engine | C | C++ |
-| Input Manager | C11 | Rust |
-| Touchscreen Manager | C11 | Rust |
-| Accessibility Engine | C++ | Rust |
-| Notification Center | Reaper | C++ |
-| Settings Center | Reaper | C#, C++ |
-| File Manager | C++ | Reaper |
-| System Monitor | C11 | Rust |
-| Application Launcher | Reaper | C++ |
-| App SDK | Reaper | C, C++ |
-| GUI scripting | Lua | Reaper |
-| UI automation | Python | Reaper |
-| Visual Effects | C++ | GLSL, Odin |
-| 3D Desktop | C++ | Rust, Odin |
-
-The 25 graphics/Mora entries extend the stable ID range to 20–44; IDs
-1–19 remain unchanged. C# is catalogued as a host interop language only.
-Python and Lua are user-space/host boundaries and do not grant kernel
-execution rights.
-
 The catalogue in `foundation/layer_matrix.c` is the compiled, fixed-width
 representation of both tables. The API returns immutable records and performs
 no allocation, host I/O, device access or code loading.
@@ -231,17 +196,50 @@ Until those gates pass, the corresponding layer must remain at its evidence-
 backed maturity. The goal is to make unsupported states visible and prevent
 claims of universal hardware support that the repository cannot yet prove.
 
-## Hardware qualification scope
 
-Physical-hardware evidence is required only for profiles marked
-`physical_hardware_required` in the machine-readable C catalogue. This applies
-to bus/storage, graphics/display and input paths where emulation cannot prove
-device-specific DMA, interrupts, hotplug, reset or panel behavior. Shell,
-themes, scripting, settings and application policy remain user-space or host
-boundaries and are not promoted to hardware-qualified just because the host
-runs on a physical machine.
+## Desktop, graphics and UI language allocation
 
-The additional language identifiers (Zig, Odin, GLSL, Dart, TypeScript, QML,
-C# and Lua) are catalogue values, not bundled compiler/runtime promises. Each
-language needs a pinned compiler or host runtime, documented ABI and focused
-conformance target before integration maturity can be promoted.
+The same append-only catalogue also records the requested desktop/graphics
+allocation. These entries have stable IDs 20–44 and use the same versioned
+profile and evidence API as the original 19 system layers.
+
+| Desktop / graphics subsystem | Primary language(s) | Supporting language(s) |
+|---|---|---|
+| GPU abstraction layer | C11 | C++, Reaper |
+| Display Manager | Rust | C11 |
+| Graphics Renderer | C++ | Rust, Zig |
+| 2D Rendering Engine | C++ | Rust |
+| 3D Rendering Engine | C++ | Rust, Odin |
+| Compositor | Rust | C++, C11 |
+| Window Manager | Rust | Reaper, C++ |
+| Desktop Shell Mora | Reaper | C++, TypeScript |
+| Desktop Widgets | C++ | Reaper, QML |
+| Animation Engine | C++ | Rust, Dart |
+| Theme Engine | Reaper | TypeScript |
+| Font Engine | C | C++ |
+| Input Manager | C11 | Rust |
+| Touchscreen Manager | C11 | Rust |
+| Accessibility Engine | C++ | Rust |
+| Notification Center | Reaper | C++ |
+| Settings Center | Reaper | C#, C++ |
+| File Manager | C++ | Reaper |
+| System Monitor | C11 | Rust |
+| Application Launcher | Reaper | C++ |
+| App SDK | Reaper | C, C++ |
+| GUI scripting | Lua | Reaper |
+| UI automation | Python | Reaper |
+| Visual Effects | C++ | GLSL, Odin |
+| 3D Desktop | C++ | Rust, Odin |
+
+The added language identifiers are descriptive source-allocation metadata. They
+do not install a Zig, Odin, TypeScript, QML, Dart, GLSL, Lua or .NET toolchain,
+nor do they assert that a source adapter or native runtime is present. Each
+language crossing still requires the appropriate ABI, compiler/toolchain
+pinning, source mapping, diagnostics, dependency checks and conformance tests.
+The `physical_hardware_required` flag identifies layers whose final
+`hardware-qualified` maturity also needs physical-device evidence; it does
+not mark those layers as currently qualified.
+
+The extension is append-only: existing IDs 1–19, language identifiers 1–8,
+structure layouts and evidence bits remain unchanged. New layer and language
+identifiers are appended without changing the v1 record layout.

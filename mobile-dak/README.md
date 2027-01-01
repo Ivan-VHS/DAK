@@ -85,12 +85,11 @@ See [ROADMAP.md](ROADMAP.md), [mobile architecture](docs/DAK_ANTHEM_MOBILE_ARCHI
 
 `mora/apps.json` remains the canonical first-party registry. `mobile-dak/contracts/repository-adapters.v1.json` records adapter status and capability boundaries for all nine peer repositories. The generated JSON is bundled in PWA and Android assets.
 
-## Published device preview bundles
+## Duck Anthem — yellow mobile shell
 
-The DAK repository owns the preview build jobs and exact artifact names:
-[device artifact contract](deployment/README.md) · [target manifest](deployment/targets.v1.json) · [release workflow](../.github/workflows/dak-device-artifacts.yml).
+The ANTHEM PWA now opens into a Duck-branded welcome screen and provides the matching black/yellow home screen, app library, Settings and About pages. Its responsive UI uses the same design tokens as the concept: deep black surfaces, high-contrast white typography, diagonal yellow highlights and rounded mobile cards.
 
-After a `dak-v*` prerelease has completed successfully, the release may contain:
+The welcome screen is an **in-app PWA entry screen**, not an Android system lock screen. The PWA is not a mobile ROM, firmware, kernel session or privileged device manager. It deliberately shows device, network, storage and kernel values as unavailable until their real native providers are connected. The existing catalogue and Android companion adapters remain intact.
 
 - `DAK-Stage1-x86_64.iso`: experimental x86_64 PC boot image.
 - `DAK-ANTHEM-pwa.zip`: the PWA bundle with its shared static CSS dependencies. Extract it to a web host, serve over HTTPS, then open `/mobile-dak/` and use the browser's Add to Home Screen action.

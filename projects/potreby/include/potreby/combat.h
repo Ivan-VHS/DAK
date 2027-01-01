@@ -11,10 +11,10 @@ extern "C" {
 #endif
 
 #define POTREBY_ABI_MAJOR 1U
-#define POTREBY_ABI_MINOR 2U
+#define POTREBY_ABI_MINOR 1U
 #define POTREBY_FRAME_RATE_HZ 60U
-#define POTREBY_INPUT_BUFFER_CAPACITY 8U
-#define POTREBY_INPUT_BUFFER_WINDOW_FRAMES 8U
+#define POTREBY_INPUT_BUFFER_CAPACITY 16U
+#define POTREBY_INPUT_BUFFER_WINDOW_FRAMES 12U
 #define POTREBY_MAX_ARENA_WIDTH_PX 16384U
 #define POTREBY_MIN_ARENA_WIDTH_PX 256U
 #define POTREBY_DEFAULT_ROUND_SECONDS 99U
@@ -30,8 +30,6 @@ extern "C" {
 #define POTREBY_MATCH_MAGIC UINT32_C(0x50545259)
 #define POTREBY_INTERPOLATION_ONE UINT32_C(65536)
 #define POTREBY_DEFAULT_SEED UINT64_C(0x504F545245425931)
-#define POTREBY_JUMP_INITIAL_VELOCITY_PX_PER_FRAME 18
-#define POTREBY_JUMP_GRAVITY_PX_PER_FRAME 2
 
 typedef enum PotrebyStatus {
     POTREBY_OK = 0,
@@ -50,8 +48,7 @@ typedef enum PotrebyButton {
     POTREBY_BUTTON_LIGHT = UINT32_C(1) << 2,
     POTREBY_BUTTON_HEAVY = UINT32_C(1) << 3,
     POTREBY_BUTTON_SPECIAL = UINT32_C(1) << 4,
-    POTREBY_BUTTON_GUARD = UINT32_C(1) << 5,
-    POTREBY_BUTTON_JUMP = UINT32_C(1) << 6
+    POTREBY_BUTTON_GUARD = UINT32_C(1) << 5
 } PotrebyButton;
 
 typedef enum PotrebyMoveKind {
@@ -126,11 +123,6 @@ typedef struct PotrebyFighter {
     const PotrebyFighterDefinition *definition;
     int32_t x_px;
     int32_t previous_x_px;
-    int32_t y_px; /* positive values lift the fighter above the floor */
-    int32_t previous_y_px;
-    int16_t vertical_velocity_px_per_frame;
-    uint8_t grounded;
-    uint8_t jump_requested;
     int16_t facing;
     uint16_t health;
     PotrebyFighterState state;
@@ -173,16 +165,11 @@ typedef struct PotrebyFighterSnapshot {
     const char *display_name;
     int32_t x_px;
     int32_t previous_x_px;
-    int32_t y_px;
-    int32_t previous_y_px;
     int16_t facing;
     uint16_t health;
     uint16_t max_health;
     PotrebyFighterState state;
     uint16_t state_frames;
-    uint16_t current_move;
-    uint8_t is_guarding;
-    uint8_t is_moving;
     uint16_t combo_hits;
     PotrebyRect hurtbox;
     PotrebyRect pushbox;
@@ -242,12 +229,6 @@ PotrebyStatus potreby_match_interpolated_x_q16(
     uint8_t fighter_index,
     uint32_t alpha_q16,
     int32_t *x_q16_out
-);
-PotrebyStatus potreby_match_interpolated_y_q16(
-    const PotrebyMatchSnapshot *snapshot,
-    uint8_t fighter_index,
-    uint32_t alpha_q16,
-    int32_t *y_q16_out
 );
 uint64_t potreby_match_state_digest(const PotrebyMatch *match);
 const char *potreby_status_name(PotrebyStatus status);

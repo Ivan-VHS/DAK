@@ -9,7 +9,6 @@
 #include <string.h>
 
 #include "shell_layout.h"
-#include "mora_visual_profile.h"
 #include <wayland-client.h>
 #include <wayland-egl.h>
 #include "xdg-shell-client-protocol.h"
@@ -301,9 +300,7 @@ static void draw_rect(int x, int y, int width, int height, uint32_t color)
     glClear(GL_COLOR_BUFFER_BIT);
 }
 
-/* Three restrained elevations: contact shadow, material face and neutral top bevel. */
-static void draw_material_rect(int x, int y, int width, int height,
-                               uint32_t color, const DakMoraVisualProfile *theme)
+static void draw_shell(struct dak_shell *shell)
 {
     const uint32_t shadow = dak_mora_visual_blend(
         color, UINT32_C(0x000000), theme->shadow_opacity_percent);
@@ -325,69 +322,69 @@ static void draw_shell(struct dak_shell *shell)
     const int safe_height = height > 0 ? height : 1;
 
     glViewport(0, 0, right, safe_height);
-    if (dak_mora_visual_profile_validate(theme) != 0U
-        || !dak_shell_layout_resolve(width, height, &layout)) {
+    if (!dak_shell_layout_resolve(width, height, &layout)) {
         glDisable(GL_SCISSOR_TEST);
-        glClearColor(0.02f, 0.02f, 0.02f, 1.0f);
+        glClearColor(0.020f, 0.020f, 0.020f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
         return;
     }
 
     glEnable(GL_SCISSOR_TEST);
 
-    /* The preview and Qt shell consume the exact same versioned MORA tokens. */
-    draw_rect(0, 0, width, height, theme->canvas);
-    draw_rect(0, 0, layout.sidebar_width, height, theme->page);
-    draw_material_rect(layout.sidebar_width, height - layout.header_height,
-                      width - layout.sidebar_width, layout.header_height,
-                      theme->surface, theme);
+    /* Mora's native preview uses the DAK black / white / yellow palette. */
+    draw_rect(0, 0, width, height, 0.020f, 0.020f, 0.020f);
+    draw_rect(0, 0, layout.sidebar_width, height, 0.045f, 0.045f, 0.045f);
+    draw_rect(layout.sidebar_width, height - layout.header_height,
+              width - layout.sidebar_width, layout.header_height,
+              0.075f, 0.075f, 0.075f);
 
-    draw_rect(24, height - 42, 112, 4, theme->accent_strong);
-    draw_material_rect(24, height - 112, layout.sidebar_width - 48, 34,
-                       theme->selection, theme);
+    draw_rect(24, height - 42, 112, 4, 1.0f, 0.88f, 0.0f);
+    draw_rect(24, height - 112, layout.sidebar_width - 48, 34,
+              0.16f, 0.14f, 0.035f);
     for (int i = 1; i < 5; ++i) {
         const int y = height - 158 - (i - 1) * 38;
-        draw_material_rect(24, y, layout.sidebar_width - 48, 26,
-                           theme->surface, theme);
+        draw_rect(24, y, layout.sidebar_width - 48, 26,
+                  0.085f, 0.085f, 0.085f);
     }
 
-    draw_material_rect(layout.content_x, layout.hero_y, layout.content_width,
-                       layout.hero_height, theme->elevated, theme);
+    draw_rect(layout.content_x, layout.hero_y, layout.content_width,
+              layout.hero_height, 0.075f, 0.075f, 0.075f);
     draw_rect(layout.content_x + 20, layout.hero_y + 82,
-              170, 5, theme->accent);
+              170, 5, 1.0f, 0.88f, 0.0f);
     draw_rect(layout.content_x + 20, layout.hero_y + 58,
-              layout.content_width / 3, 4, theme->secondary);
+              layout.content_width / 3, 4, 0.78f, 0.78f, 0.78f);
     draw_rect(layout.content_x + 20, layout.hero_y + 38,
-              layout.content_width / 4, 4, theme->muted);
-    draw_material_rect(layout.content_x + layout.content_width - 98,
-                       layout.hero_y + 24, 72, 72, theme->raised, theme);
+              layout.content_width / 4, 4, 0.42f, 0.42f, 0.42f);
+    draw_rect(layout.content_x + layout.content_width - 98,
+              layout.hero_y + 24, 72, 72, 0.20f, 0.18f, 0.055f);
 
     for (int i = 0; i < layout.card_count; ++i) {
         const int x = layout.content_x + i * (layout.card_width + layout.card_gap);
-        draw_material_rect(x, layout.cards_y, layout.card_width, layout.card_height,
-                           theme->surface, theme);
-        draw_rect(x + 14, layout.cards_y + 78, 34, 4, theme->accent_strong);
+        draw_rect(x, layout.cards_y, layout.card_width, layout.card_height,
+                  0.075f, 0.075f, 0.075f);
+        draw_rect(x + 14, layout.cards_y + 78, 34, 4,
+                  1.0f, 0.88f, 0.0f);
         draw_rect(x + 14, layout.cards_y + 46, layout.card_width / 2, 12,
-                  theme->secondary);
+                  0.78f, 0.78f, 0.78f);
         draw_rect(x + 14, layout.cards_y + 22, layout.card_width - 28, 4,
-                  theme->muted);
+                  0.28f, 0.28f, 0.28f);
     }
 
     if (layout.panel_height > 52) {
         const int second_panel_x = layout.content_x + layout.panel_width + layout.panel_gap;
-        draw_material_rect(layout.content_x, layout.panel_y,
-                           layout.panel_width, layout.panel_height,
-                           theme->raised, theme);
-        draw_material_rect(second_panel_x, layout.panel_y,
-                           layout.panel_width, layout.panel_height,
-                           theme->raised, theme);
+        draw_rect(layout.content_x, layout.panel_y,
+                  layout.panel_width, layout.panel_height,
+                  0.055f, 0.055f, 0.055f);
+        draw_rect(second_panel_x, layout.panel_y,
+                  layout.panel_width, layout.panel_height,
+                  0.055f, 0.055f, 0.055f);
         draw_rect(layout.content_x + 16, layout.panel_y + layout.panel_height - 26,
-                  layout.panel_width / 3, 4, theme->accent);
+                  layout.panel_width / 3, 4, 1.0f, 0.88f, 0.0f);
         draw_rect(second_panel_x + 16, layout.panel_y + layout.panel_height - 26,
-                  layout.panel_width / 3, 4, theme->accent_strong);
+                  layout.panel_width / 3, 4, 0.78f, 0.78f, 0.78f);
     }
 
-    draw_material_rect(width / 2 - 118, 12, 236, 8, theme->surface, theme);
+    draw_rect(width / 2 - 118, 12, 236, 8, 0.16f, 0.16f, 0.16f);
     glDisable(GL_SCISSOR_TEST);
 }
 

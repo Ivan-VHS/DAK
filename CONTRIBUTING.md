@@ -53,19 +53,3 @@ Required CI entry points: `.github/workflows/ci.yml` and `.github/workflows/comp
 ## Naming review
 
 For a naming change, follow [the Infernal naming standard](docs/INFERNAL_NAMING_STANDARD.md). Include the current name, A/B/C alternatives, selected canonical name (or a reason to retain the existing name), semantic rationale, compatibility impact and exact verification evidence in the PR. Keep naming-only changes focused and do not silently break public, persisted or cross-repository contracts.
-
-## Shared Ivan-VHS style contract
-
-Apply the shared [Ivan-VHS / Infernal Systems Manifesto](IVAN_VHS_STYLE_MANIFESTO.md) and repository [AI context](SYSTEM_CONTEXT.prompt). This shared layer supplements, and never weakens, this repository's local architecture, safety, security, licensing, API/ABI, source-of-truth and verification requirements. Reuse existing capabilities before introducing new subsystems; keep side effects, resource limits and maturity evidence explicit; update tests and documentation with affected contracts.
-
-## Local shared-style check
-
-Run the contract guard directly with `bash scripts/validate_ivan_vhs_style.sh`. For automatic local execution, install the development-only pre-commit tool and activate the repository hook:
-
-```sh
-python -m pip install pre-commit
-pre-commit install
-pre-commit run --all-files
-```
-
-The same repository-contract guard runs in GitHub Actions. Pre-commit is a development tool, not an application/runtime dependency.

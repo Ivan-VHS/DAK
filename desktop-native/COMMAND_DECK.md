@@ -12,16 +12,6 @@
 | **Center — Context Workbench** | Inspect a selected device/provider or prepare a bounded action | Device identity, provider availability, selected endpoint, sample format, request scope, consent and action preview |
 | **Right — Live State, Schema & Execution Log** | Show actual host evidence and authorization result | Source/provider, timestamp, stale/unknown state, capability decision, operator confirmation, native result/error and audit summary |
 
-## Global command palette
-
-- Open with **Ctrl+K** or the **COMMAND** dock item. The palette is a native Qt Widgets dialog, not a WebView.
-- Search matches every token against command ID, title, description, category and keywords; prefix matches rank first.
-- **Enter** executes the selected result, **Up/Down** moves into the result list, and **Esc** closes the dialog.
-- The registry includes all ten shell destinations, local shell and read-only diagnostic actions, validated appearance profiles, and only applications whose native action or launcher is actually available.
-- Audio-only utilities and routing controls are intentionally omitted; the dedicated VentuSample workbench remains the sole audio-production exception.
-- Manifest command strings are never executed. Application entries use the existing native allowlist and bounded launcher; unavailable applications stay out of the executable result set.
-- The shell contract requires at least **50 registered commands**. A native Qt regression test covers 50-entry indexing, multi-token and keyword search, the empty state and Enter activation.
-
 ## Capability Index
 
 - **Compute/device telemetry:** query the existing GPU/NPU counters and per-adapter local/shared memory usage where providers report them. Unsupported counters remain unavailable; demo values in the browser preview are not telemetry.
@@ -31,7 +21,6 @@
 - **Gamepad vibration:** optional physical output; require a selected connected controller and explicit confirmation.
 - **Audio endpoints:** enumerate active endpoints; route supplied PCM or play a test tone only after explicit endpoint selection and confirmation.
 - **ONNX inference:** report runtime and execution-provider availability; model execution requires validated model path, input type/shape/size bounds and selected provider.
-- **Mora Live Pulse:** track only child processes started through the native application launcher; show PID, elapsed runtime and actual exit state. Stop requests require confirmation and use a bounded terminate/kill fallback. No synthetic progress or system-wide process-monitor claim is made.
 - **Shell-local actions:** appearance, zoom, focus, workspace and preview preferences remain distinct from OS-wide services that require a native backend.
 
 ## Context Workbench
@@ -51,4 +40,4 @@ Device mutations remain narrow, explicit and reversible where possible. Driver s
 
 ## Verification status
 
-The native C++/Qt adapter tests and Windows/Linux desktop workflows are the evidence source. The Live Pulse model has a bounded 32-record contract test; UI tracking is limited to processes launched by the native application launcher. The browser preview in `../desktop/` is a separate surface and may not be labelled as the native desktop or used as proof of live telemetry.
+The native C++/Qt adapter tests and Windows/Linux desktop workflows are the evidence source. The browser preview in `../desktop/` is a separate surface and may not be labelled as the native desktop or used as proof of live telemetry.

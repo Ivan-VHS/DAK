@@ -1,4 +1,4 @@
-// Potreby 0.7.0 — live tactical fighting runtime with eight 3-choice action cells.
+// Potreby 0.6.0 — live tactical fighting runtime with eight 3-choice action cells.
 // C++20 / X11 host with a shared pixel portrait atlas; Reaper remains the deterministic 60 Hz action target.
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -19,17 +19,15 @@
 #include <vector>
 #include <unordered_map>
 #include <stdexcept>
-#include <system_error>
 #include <sys/types.h>
 #include <unistd.h>
 
 #ifndef POTREBY_VERSION
-#define POTREBY_VERSION "0.7.0"
+#define POTREBY_VERSION "0.6.0"
 #endif
 
 namespace potreby {
 constexpr int SW=1280, SH=720;
-constexpr int PLAYABLE_FIGHTER_COUNT=15;
 using Clock=std::chrono::steady_clock;
 struct Color{int r,g,b;};
 class Pcg32{
@@ -55,7 +53,7 @@ enum class Screen{Title,Select,Plan,Fight,Result,Training,Gallery};
 enum class Mode{Arcade,Versus,Training};
 
 // Stable fighter IDs 1..30 are sourced from the canonical versioned fighter data table.
-// Full-body atlas artwork is required; the native renderer never substitutes geometric fighters.
+// The full-body sprite atlases are optional at load time; procedural fallback remains available.
 const std::array<Fighter,30> FIGHTERS={{
  {"Ivan","THE YELLOW STANDARD","All-rounder / Counter boxer","Factory Yard",1000,68,82,7,100,{22,24,29},{255,230,0},0,Passive::Ivan,"PKP","YELLOW LINE",252,8,"Two-input links gain priority; clean rhythm routes reward timing","PGKPK"},
  {"Mora","THE VIOLET SHIFT","Trickster / Control specialist","Night Bridge",960,62,85,8,98,{34,28,52},{177,145,255},1,Passive::Mora,"KPGK","MORA SHIFT",268,9,"Signature evades low pressure; close guard reflects a measured counter","GPKKP"},
@@ -88,7 +86,7 @@ const std::array<Fighter,30> FIGHTERS={{
  {"Сефу","THE QUIET TEMPLE","focus / meter-economy defender","Tower Rooftop",1020,69,82,6,106,{27,30,38},{194,167,107},28,Passive::Sefu,"GGKPP","CALM BREATH",250,8,"Calm Breath: successful mobile guards grant extra meter; repeating the same guard line does not earn the bonus.","PKGPG"},
  {"Рейз","THE CHAIN BREAKER","anti-guard / pressure disruptor","Harbor Crane",990,80,83,8,93,{27,30,38},{197,76,76},29,Passive::Raze,"KPKPG","LOCK CRACK",270,9,"Lock Crack: signature strikes pressure mobile guard for a bounded meter and guard tax; they never become unblockable.","GPGGK"}
 }};
-const std::array<Arena,22> ARENAS={{
+const std::array<Arena,9> ARENAS={{
  {"FACTORY YARD","INDUSTRIAL / NIGHT",{18,22,28},{28,32,38},{255,230,0},"CRANE BREAK"},
  {"NIGHT BRIDGE","CITY / NIGHT",{18,24,40},{28,34,52},{177,145,255},"NEON RUSH"},
  {"ARCADE HALL","CITY / INDOOR",{12,28,32},{22,42,46},{65,225,224},"ARCADE SHOCK"},
@@ -97,94 +95,8 @@ const std::array<Arena,22> ARENAS={{
  {"TOWER ROOFTOP","ROOFTOP / WIND",{27,32,48},{38,43,60},{255,230,0},"SKYLINE BREAK"},
  {"NEON DOCK","HARBOR / RAIN",{15,25,36},{27,39,54},{90,170,255},"DOCKSIDE IMPACT"},
  {"16-BIT ROOFTOP","ARCADE / NIGHT",{26,21,43},{42,33,63},{177,145,255},"PIXEL CRASH"},
- {"METRO DEPOT","METRO / LATE",{21,27,33},{34,40,46},{255,230,0},"LAST TRAIN"},
- {"POTREBY - SUBURB ZERO","FINAL RAY / DUSK",{45,24,43},{40,38,49},{255,154,112},"PLAYGROUND COLLAPSE"},
- {"MARKET DISTRICT","FINAL RAY / MARKET",{43,25,38},{51,36,42},{255,183,83},"STALL BREAK"},
- {"FACTORY HALT","FINAL RAY / INDUSTRIAL",{34,24,37},{43,35,42},{255,92,62},"FURNACE DROP"},
- {"RAILWAY END","FINAL RAY / RAIL",{26,35,57},{38,42,55},{137,177,255},"LAST DEPARTURE"},
- {"RIVER FREEZE","FINAL RAY / WINTER",{35,45,77},{48,62,83},{166,218,255},"ICE FRACTURE"},
- {"MUSEUM OF TIME","FINAL RAY / MUSEUM",{47,35,61},{56,48,59},{255,194,99},"HOURGLASS BREAK"},
- {"TV TOWER","FINAL RAY / BROADCAST",{41,28,72},{42,39,72},{223,132,255},"SIGNAL CRASH"},
- {"ARCHIVE 404","FINAL RAY / ARCHIVE",{19,41,46},{29,47,51},{120,241,203},"INDEX FAILURE"},
- {"SLEEPING CITY","FINAL RAY / SNOW",{26,39,63},{37,48,62},{255,205,132},"SILENT RUN"},
- {"MIRROR ZONE","FINAL RAY / REFLECTION",{45,28,76},{46,38,73},{133,224,255},"DOUBLE IMAGE"},
- {"MEMORY PLANT","FINAL RAY / MEMORY",{15,48,49},{26,58,59},{96,255,203},"CORE RELEASE"},
- {"THE FINAL BLOCK","FINAL RAY / RUINS",{74,29,37},{55,35,41},{255,111,80},"BLOCK FALL"},
- {"THE LAST RAY","FINAL RAY / ECLIPSE",{87,28,43},{48,32,43},{255,85,65},"THE LAST LIGHT"}
+ {"METRO DEPOT","METRO / LATE",{21,27,33},{34,40,46},{255,230,0},"LAST TRAIN"}
 }};
-
-
-std::filesystem::path fighterAtlasPath(std::size_t index){
- const std::string fileName="fighter-sprite-atlas-1.png";
- const char* overridePath=std::getenv(index==0?"POTREBY_FIGHTER_ATLAS_1":"POTREBY_FIGHTER_ATLAS_2");
- if(overridePath&&*overridePath)return std::filesystem::path(overridePath);
- std::vector<std::filesystem::path> candidates;
-#ifdef POTREBY_ASSET_DIR
- candidates.emplace_back(std::filesystem::path(POTREBY_ASSET_DIR)/fileName);
-#endif
-#ifdef POTREBY_INSTALL_FIGHTER_DIR
- candidates.emplace_back(std::filesystem::path(POTREBY_INSTALL_FIGHTER_DIR)/fileName);
-#endif
- std::error_code executableError;
- const auto executable=std::filesystem::read_symlink("/proc/self/exe",executableError);
- if(!executableError)candidates.emplace_back(executable.parent_path()/"../share/potreby/fighters"/fileName);
- candidates.emplace_back(std::filesystem::path("assets/fighters")/fileName);
- candidates.emplace_back(std::filesystem::path("share/potreby/fighters")/fileName);
- for(const auto& candidate:candidates){
-  std::error_code error;
-  if(std::filesystem::is_regular_file(candidate,error)&&!error)return candidate;
- }
- return candidates.front();
-}
-
-int auditFighterAtlases(){
- std::vector<std::uint64_t> uniqueFrames;
- for(std::size_t atlasIndex=0;atlasIndex<1;++atlasIndex){
-  const auto path=fighterAtlasPath(atlasIndex);
-  png_image image{};image.version=PNG_IMAGE_VERSION;
-  if(!png_image_begin_read_from_file(&image,path.string().c_str())){
-   std::cerr<<"POTREBY ASSET AUDIT FAIL: cannot read "<<path.string()<<"\n";
-   png_image_free(&image);return 1;
-  }
-  if(image.width!=1280||image.height!=864){
-   std::cerr<<"POTREBY ASSET AUDIT FAIL: "<<path.string()<<" must be 1280x864\n";
-   png_image_free(&image);return 1;
-  }
-  image.format=PNG_FORMAT_RGBA;
-  std::vector<png_byte> pixels(PNG_IMAGE_SIZE(image));
-  if(!png_image_finish_read(&image,nullptr,pixels.data(),0,nullptr)){
-   std::cerr<<"POTREBY ASSET AUDIT FAIL: cannot decode "<<path.string()<<"\n";
-   png_image_free(&image);return 1;
-  }
-  png_image_free(&image);
-  for(int slot=0;slot<15;++slot){
-   const int originX=(slot%5)*256,originY=(slot/5)*288;
-   std::uint64_t hash=14695981039346656037ULL;
-   bool visible=false,transparent=false;
-   for(int y=0;y<288;++y){
-    for(int x=0;x<256;++x){
-     const std::size_t offset=(static_cast<std::size_t>(originY+y)*1280u+static_cast<std::size_t>(originX+x))*4u;
-     for(std::size_t channel=0;channel<4;++channel){
-      hash^=pixels[offset+channel];
-      hash*=1099511628211ULL;
-     }
-     if(pixels[offset+3u]>=128u)visible=true;else transparent=true;
-    }
-   }
-   if(!visible||!transparent){
-    std::cerr<<"POTREBY ASSET AUDIT FAIL: empty or non-transparent fighter slot "<<(slot+1)<<" in "<<path.string()<<"\n";
-    return 1;
-   }
-   if(std::find(uniqueFrames.begin(),uniqueFrames.end(),hash)!=uniqueFrames.end()){
-    std::cerr<<"POTREBY ASSET AUDIT FAIL: duplicated full-body fighter art in slot "<<(slot+1)<<"\n";
-    return 1;
-   }
-   uniqueFrames.push_back(hash);
-  }
- }
- std::cout<<"POTREBY ASSET AUDIT PASS: 15 unique transparent playable full-body fighters\n";
- return 0;
-}
 
 class Game{
  Display* d=nullptr; Window w=0; GC gc=0; XFontStruct* font=nullptr; XImage* portraitAtlas=nullptr;
@@ -228,34 +140,33 @@ class Game{
   line(x+ww-24,y+7,x+ww-10,y+7,{177,145,255},2);
  }
  void label(int x,int y,const std::string&s){text(x,y,s,{255,230,0});}
- std::filesystem::path findFighterAsset(const char* filename) const{
-  if(filename==nullptr||*filename=='\0')return {};
-  std::vector<std::filesystem::path> roots;
-  if(const char* configured=std::getenv("POTREBY_ASSET_DIR");configured&&*configured)
-   roots.emplace_back(configured);
-  std::error_code error;
-  const auto executable=std::filesystem::read_symlink("/proc/self/exe",error);
-  if(!error){
-   const auto directory=executable.parent_path();
-   roots.push_back(directory/"../share/potreby/fighters");
-   roots.push_back(directory/"../../assets/fighters");
+ void meterBar(int x,int y,int width,int amount,Color accent,bool reverse=false){
+  const int segments=10,gap=3;
+  const int segmentWidth=std::max(1,(width-gap*(segments-1))/segments);
+  const int filled=std::clamp(amount,0,100);
+  rect(x,y,width,9,{10,13,19});
+  for(int i=0;i<segments;++i){
+   const int slot=reverse?segments-1-i:i;
+   const int sx=x+slot*(segmentWidth+gap);
+   const bool active=i*100<filled*segments;
+   rect(sx,y,segmentWidth,9,active?accent:Color{39,46,58});
+   if(active)rect(sx,y,segmentWidth,2,{238,241,247});
   }
-#ifdef POTREBY_ASSET_DIR
-  roots.emplace_back(POTREBY_ASSET_DIR);
-#endif
-  roots.emplace_back("assets/fighters");
-  for(const auto& root:roots){
-   error.clear();
-   const auto candidate=root/filename;
-   if(std::filesystem::is_regular_file(candidate,error)&&!error)return candidate;
-  }
-  return {};
+  rect(x,y,width,9,{69,78,94},false);
+ }
+ void hudPanel(int x,int y,int width,int height,Color accent){
+  rect(x+5,y+6,width,height,{3,5,9});
+  rect(x,y,width,height,{13,18,27});
+  rect(x,y,width,height,{54,65,83},false);
+  rect(x+2,y+2,width-4,2,accent);
  }
  void loadPortraitAtlas(){
   std::filesystem::path path;
   if(const char* explicitPath=std::getenv("POTREBY_FIGHTER_ATLAS");explicitPath&&*explicitPath)path=explicitPath;
-  if(path.empty())path=findFighterAsset("fighters_atlas.png");
-  if(path.empty())return;
+#ifdef POTREBY_ASSET_DIR
+  if(path.empty())path=std::filesystem::path(POTREBY_ASSET_DIR)/"fighters_atlas.png";
+#endif
+  if(path.empty())path="assets/fighters/fighters_atlas.png";
   png_image image{};image.version=PNG_IMAGE_VERSION;
   if(!png_image_begin_read_from_file(&image,path.string().c_str()))return;
   image.format=PNG_FORMAT_RGB;
@@ -276,6 +187,7 @@ class Game{
  }
  
  void loadFighterAtlases(){
+  const std::array<const char*,2> names={"fighter-sprite-atlas-1.png","fighter-sprite-atlas-2.png"};
   const int screen=DefaultScreen(d),depth=DefaultDepth(d,screen);
   auto buildMask=[&](const std::vector<png_byte>& rgba,int width,int height,bool flip)->Pixmap{
    char* memory=static_cast<char*>(std::calloc(static_cast<std::size_t>(width)*static_cast<std::size_t>(height),1u));
@@ -297,8 +209,13 @@ class Game{
    XDestroyImage(bits);
    return mask;
   };
-  for(std::size_t index=0;index<2;++index){
-   const std::filesystem::path path=fighterAtlasPath(index);
+  for(std::size_t index=0;index<names.size();++index){
+   std::filesystem::path path;
+#ifdef POTREBY_ASSET_DIR
+   path=std::filesystem::path(POTREBY_ASSET_DIR)/names[index];
+#else
+   path=std::filesystem::path("assets/fighters")/names[index];
+#endif
    png_image image{};image.version=PNG_IMAGE_VERSION;
    if(!png_image_begin_read_from_file(&image,path.string().c_str()))continue;
    image.format=PNG_FORMAT_RGBA;
@@ -319,8 +236,7 @@ class Game{
     const unsigned alpha=rgba[offset+3u];
     const unsigned long pixel=alpha<8u?0UL:color({rgba[offset],rgba[offset+1u],rgba[offset+2u]});
     XPutPixel(atlas,xx,yy,pixel);
-    const int flippedX=(xx/256)*256+(255-(xx%256));
-    XPutPixel(flipped,flippedX,yy,pixel);
+    XPutPixel(flipped,width-1-xx,yy,pixel);
    }
    png_image_free(&image);
    Pixmap mask=buildMask(rgba,width,height,false);
@@ -331,10 +247,6 @@ class Game{
    }
    fighterAtlases[index]=atlas;fighterAtlasesFlipped[index]=flipped;
    fighterMasks[index]=mask;fighterMasksFlipped[index]=flippedMask;
-  }
-  for(std::size_t index=0;index<1;++index){
-   if(!fighterAtlases[index]||!fighterAtlasesFlipped[index]||!fighterMasks[index]||!fighterMasksFlipped[index])
-    throw std::runtime_error("Missing or invalid full-body fighter atlas: "+fighterAtlasPath(index).string()+" (run potreby --asset-audit)");
   }
  }
  
@@ -786,8 +698,23 @@ class Game{
   rect(0,H-4,W,4,{23,31,44});
  }
  void drawLogo(int y){
-  center(y,"P O T R E B Y",{245,246,248});
-  text(115,y+28,"30 FIGHTERS     —     DAK FIGHTING PROJECT",{255,230,0});
+  rect(92,y-31,6,55,{255,230,0});
+  text(116,y,"POTREBY",{245,246,248},32);
+  text(119,y+26,"DAK ORIGINAL FIGHTING GAME  /  ARCADE DIVISION",{177,145,255},12);
+ }
+ void drawHero(){
+  rect(682,104,532,500,{4,6,10});
+  rect(690,112,516,484,{19,25,37},false);
+  drawScene(700,124,500,438,arena);
+  circle(952,330,175,{177,145,255},false);
+  circle(952,330,142,{255,230,0},false);
+  line(952,150,952,545,{255,230,0},1);
+  drawFighterArt(846,492,0,true,1.85f,1,anim);
+  drawFighterArt(1068,492,1,false,1.85f,2,anim);
+  rect(714,536,470,42,{8,12,19});
+  text(735,562,"IVAN  /  YELLOW LINE",{255,230,0});
+  text(1008,562,"MORA  /  VIOLET SHIFT",{177,145,255});
+  text(720,146,"FEATURE MATCH  /  01",{245,246,248});
  }
  void drawTitle(){
   drawPaper();drawLogo(95);
@@ -802,8 +729,8 @@ class Game{
   text(142,569,"[4]  FIGHTER GALLERY",{245,246,248});
   text(142,600,"ENTER: START     ESC: QUIT",{255,230,0});
   drawHero();
-  text(850,590,"WINS  "+std::to_string(wins)+"     LOSSES  "+std::to_string(losses),{245,246,248});
-  text(115,666,"ROSTER: 30 PLAYABLE FIGHTERS / 14 PORTRAITS / PROCEDURAL FULL-BODY FALLBACK",{176,182,191});
+  text(720,620,"PROFILE  "+std::to_string(wins)+" WINS  /  "+std::to_string(losses)+" LOSSES",{245,246,248});
+  text(96,672,titleMessage.empty()?"POTREBY  //  PREMIUM ARCADE COMBAT":titleMessage,{144,155,174});
  }
  void drawSelect(){
   drawPaper();label(24,38,"FIGHTER SELECT / 15 PLAYABLE FIGHTERS");
@@ -1006,6 +933,91 @@ class Game{
      beam(0,76,100,76,{255,121,83},2);beam(0,85,100,85,{104,76,91},2);for(int i=0;i<15;i++)beam(i*7,88,i*7+4,94,{174,94,95},1);break;
    }
   }
+  const Fighter&f=FIGHTERS[idx];
+  const int dir=faceRight?1:-1;
+  auto S=[&](int value){return std::max(1,static_cast<int>(static_cast<float>(value)*scale));};
+  const Color outline={8,10,14};
+  const Color skin=f.sketch==4?Color{115,125,135}:f.sketch==6?Color{28,24,40}:Color{218,180,150};
+  const Color cloth=f.ink;
+  const Color accent=f.accent;
+  circle(x,y-S(7),S(34),{0,0,0});
+  // Legs and boots use fixed landmarks so both fighters stay on one pixel grid.
+  poly({{static_cast<short>(x-S(21)),static_cast<short>(y-S(28))},{static_cast<short>(x-S(2)),static_cast<short>(y-S(28))},{static_cast<short>(x-S(9)),static_cast<short>(y+S(28))},{static_cast<short>(x-S(31)),static_cast<short>(y+S(28))}},cloth,true);
+  poly({{static_cast<short>(x+S(3)),static_cast<short>(y-S(28))},{static_cast<short>(x+S(23)),static_cast<short>(y-S(28))},{static_cast<short>(x+S(31)),static_cast<short>(y+S(28))},{static_cast<short>(x+S(8)),static_cast<short>(y+S(28))}},cloth,true);
+  rect(x-S(36),y+S(22),S(34),S(10),outline);rect(x+S(6),y+S(22),S(34),S(10),outline);
+  rect(x-S(38),y+S(29),S(38),S(5),accent);rect(x+S(4),y+S(29),S(38),S(5),accent);
+  // Torso and shoulders.
+  poly({{static_cast<short>(x-S(31)),static_cast<short>(y-S(79))},{static_cast<short>(x+S(30)),static_cast<short>(y-S(79))},{static_cast<short>(x+S(37)),static_cast<short>(y-S(28))},{static_cast<short>(x-S(34)),static_cast<short>(y-S(28))}},cloth,true);
+  poly({{static_cast<short>(x-S(31)),static_cast<short>(y-S(79))},{static_cast<short>(x-S(51)),static_cast<short>(y-S(59))},{static_cast<short>(x-S(38)),static_cast<short>(y-S(37))},{static_cast<short>(x-S(18)),static_cast<short>(y-S(50))}},outline,true);
+  poly({{static_cast<short>(x+S(30)),static_cast<short>(y-S(79))},{static_cast<short>(x+S(50)),static_cast<short>(y-S(59))},{static_cast<short>(x+S(37)),static_cast<short>(y-S(37))},{static_cast<short>(x+S(17)),static_cast<short>(y-S(50))}},outline,true);
+  rect(x-S(33),y-S(33),S(67),S(8),accent);
+  // Arms and gloves.
+  line(x-S(36),y-S(66),x-S(51),y-S(26),skin,S(12));
+  line(x+S(35),y-S(66),x+S(48),y-S(26),skin,S(12));
+  circle(x-S(52),y-S(24),S(10),accent);circle(x+S(49),y-S(24),S(10),accent);
+  // Action pose overlay: strike extension, evasive sweep, or compact mobile guard.
+  if(pose==1){
+   line(x+dir*S(23),y-S(62),x+dir*S(88),y-S(49),skin,S(13));
+   circle(x+dir*S(94),y-S(47),S(12),accent);
+   line(x+dir*S(58),y-S(51),x+dir*S(116),y-S(42),accent,S(3));
+  }else if(pose==2){
+   line(x-dir*S(12),y-S(60),x+dir*S(70),y-S(37),skin,S(11));
+   circle(x+dir*S(75),y-S(35),S(10),accent);
+   line(x-dir*S(45),y-S(38),x-dir*S(78),y-S(23),accent,S(3));
+  }else if(pose==3){
+   line(x-dir*S(22),y-S(78),x+dir*S(31),y-S(58),skin,S(12));
+   line(x+dir*S(31),y-S(58),x+dir*S(62),y-S(77),accent,S(8));
+  }
+  // Head, hair and graphic identity.
+  circle(x,y-S(99),S(23),skin);
+  rect(x-S(23),y-S(119),S(46),S(12),outline);
+  rect(x-S(21),y-S(105),S(42),S(5),outline);
+  line(x-S(10),y-S(96),x-S(3),y-S(96),outline,S(3));
+  line(x+S(4),y-S(96),x+S(11),y-S(96),outline,S(3));
+  switch(f.sketch){
+   case 0: // Ivan — helmeted hairline and counter-boxer sash.
+    poly({{(short)(x-S(26)),(short)(y-S(111))},{(short)(x-S(17)),(short)(y-S(130))},{(short)(x+S(18)),(short)(y-S(128))},{(short)(x+S(26)),(short)(y-S(111))}},outline,true);
+    line(x-S(24),y-S(57),x+S(21),y-S(31),accent,S(8));break;
+   case 1: // Mora — violet cap crest and long side ribbon.
+    poly({{(short)(x-S(29)),(short)(y-S(99))},{(short)(x-S(25)),(short)(y-S(133))},{(short)(x+S(25)),(short)(y-S(133))},{(short)(x+S(30)),(short)(y-S(99))}},accent,true);
+    line(x+S(19)*dir,y-S(79),x+S(53)*dir,y-S(34),accent,S(5));break;
+   case 2: // Kurt — glasses and narrow scarf.
+    circle(x-S(9),y-S(98),S(8),accent,false);circle(x+S(9),y-S(98),S(8),accent,false);line(x-S(1),y-S(98),x+S(1),y-S(98),accent,S(2));line(x,y-S(79),x+S(7)*dir,y-S(29),accent,S(5));break;
+   case 3: // Vita — blue bob and shoulder guard.
+    circle(x,y-S(113),S(25),accent);rect(x-S(34),y-S(65),S(18),S(24),accent);rect(x+S(16),y-S(65),S(18),S(24),accent);break;
+   case 4: // R-01 — square mechanical head, lit optics.
+    rect(x-S(25),y-S(122),S(50),S(43),{105,116,126});rect(x-S(17),y-S(110),S(10),S(8),accent);rect(x+S(7),y-S(110),S(10),S(8),accent);rect(x-S(10),y-S(91),S(20),S(8),outline);break;
+   case 5: // Blop — afro silhouette and chain.
+    circle(x,y-S(121),S(30),outline);line(x-S(20),y-S(35),x+S(20),y-S(35),accent,S(4));break;
+   case 6: // Shadow — wrapped silhouette with violet edge.
+    poly({{(short)(x-S(29)),(short)(y-S(99))},{(short)(x-S(20)),(short)(y-S(134))},{(short)(x+S(25)),(short)(y-S(130))},{(short)(x+S(30)),(short)(y-S(95))}},outline,true);
+    line(x-S(12),y-S(96),x+S(12),y-S(96),accent,S(4));line(x+S(20)*dir,y-S(74),x+S(50)*dir,y-S(20),accent,S(6));break;
+   case 7: // Skech — low hat and face wrap.
+    rect(x-S(33),y-S(125),S(66),S(7),accent);rect(x-S(22),y-S(133),S(44),S(9),outline);rect(x-S(22),y-S(91),S(44),S(8),accent);break;
+   case 8: // Vera — long hair, counter stance.
+    circle(x,y-S(117),S(26),{35,27,27});line(x-S(22),y-S(90),x-S(34),y-S(29),outline,S(8));line(x-S(24),y-S(57),x+S(22),y-S(33),accent,S(5));break;
+   case 9: // Leia — bun and side profile.
+    circle(x+S(18),y-S(123),S(10),{82,53,34});line(x+S(20),y-S(95),x+S(36),y-S(35),accent,S(5));break;
+   case 10: // Marta — copper hair and glasses.
+    circle(x,y-S(119),S(27),{207,96,49});circle(x-S(9),y-S(98),S(8),outline,false);circle(x+S(9),y-S(98),S(8),outline,false);line(x-S(1),y-S(98),x+S(1),y-S(98),outline,S(2));break;
+   case 11: // Nika — long dark hair with a sharp side sweep.
+    circle(x,y-S(117),S(25),{36,31,39});line(x+S(20)*dir,y-S(109),x+S(36)*dir,y-S(42),outline,S(8));break;
+   case 12: // Boris — shaved head and white heavy jacket.
+    circle(x,y-S(99),S(24),{215,177,150});rect(x-S(32),y-S(78),S(64),S(42),{225,231,235});rect(x-S(32),y-S(36),S(64),S(5),accent);break;
+   case 13: // Max — small sunglasses and bright collar.
+    circle(x-S(9),y-S(98),S(8),outline);circle(x+S(9),y-S(98),S(8),outline);line(x-S(2),y-S(98),x+S(2),y-S(98),accent,S(2));
+    poly({{(short)(x-S(31)),(short)(y-S(79))},{(short)(x-S(17)),(short)(y-S(63))},{(short)(x), (short)(y-S(78))},{(short)(x+S(18)),(short)(y-S(60))},{(short)(x+S(31)),(short)(y-S(79))}},accent,true);break;
+   case 14: // Shcherbaty — broken hood, chipped amber smile and mechanical forearm.
+    poly({{(short)(x-S(34)),(short)(y-S(95))},{(short)(x-S(29)),(short)(y-S(137))},{(short)(x+S(20)),(short)(y-S(132))},{(short)(x+S(36)),(short)(y-S(96))},{(short)(x+S(17)),(short)(y-S(82))},{(short)(x-S(17)),(short)(y-S(82))}},outline,true);
+    rect(x-S(15),y-S(99),S(31),S(7),{218,142,61});
+    line(x+S(35)*dir,y-S(66),x+S(54)*dir,y-S(23),{105,111,118},S(13));
+    line(x+S(42)*dir,y-S(54),x+S(58)*dir,y-S(34),accent,S(5));
+    rect(x+S(37)*dir-S(8),y-S(31),S(18),S(15),{105,111,118});
+    line(x-S(19),y-S(42),x+S(14),y-S(42),accent,S(4));
+    for(int mark=0;mark<3;mark++)line(x-S(24)+mark*S(8),y-S(70),x-S(19)+mark*S(8),y-S(60),accent,S(2));
+    circle(x,y-S(28),S(7),accent);break;
+  }
+  rect(x-S(5),y-S(29),S(10),S(8),accent);
  }
  void drawFighterArt(int x,int y,int idx,bool faceRight,float scale,int pose=0,float phase=0.0f,float lane=0.0f){
   (void)scale; // Authored atlas cells are rendered at their native 256x288 resolution.
@@ -1153,7 +1165,7 @@ class Game{
   }
  void render(){switch(screen){case Screen::Title:drawTitle();break;case Screen::Select:drawSelect();break;case Screen::Plan:drawPlan();break;case Screen::Fight:drawFight();break;case Screen::Result:drawResult();break;case Screen::Training:drawTraining();break;case Screen::Gallery:drawGallery();break;}XFlush(d);}
  void selectKey(KeySym k){
-  auto step=[&](int&index,int delta){index=(index+delta+PLAYABLE_FIGHTER_COUNT)%PLAYABLE_FIGHTER_COUNT;};
+  auto step=[&](int&index,int delta){index=(index+delta+(int)FIGHTERS.size())%(int)FIGHTERS.size();};
   if(k==XK_Left||k==XK_a||k==XK_A)step(p1,-1);
   else if(k==XK_Right||k==XK_d||k==XK_D)step(p1,1);
   else if(k==XK_Up||k==XK_w||k==XK_W)step(p1,-6);
@@ -1162,13 +1174,13 @@ class Game{
   else if(k==XK_l||k==XK_L)step(p2,1);
   else if(k==XK_i||k==XK_I)step(p2,-6);
   else if(k==XK_k||k==XK_K)step(p2,6);
-  else if(k==XK_bracketleft)arena=(arena+static_cast<int>(ARENAS.size())-1)%static_cast<int>(ARENAS.size());
-  else if(k==XK_bracketright)arena=(arena+1)%static_cast<int>(ARENAS.size());
+  else if(k==XK_bracketleft)arena=(arena+8)%9;
+  else if(k==XK_bracketright)arena=(arena+1)%9;
   else if(k==XK_1)cpuDifficulty=0;
   else if(k==XK_2)cpuDifficulty=1;
   else if(k==XK_3)cpuDifficulty=2;
   else if(k==XK_Tab)nightPreset=!nightPreset;
-  else if(k==XK_Return){if(mode!=Mode::Versus&&p2==p1)p2=(p1+1)%PLAYABLE_FIGHTER_COUNT;player2Local=mode==Mode::Versus;initFight();}
+  else if(k==XK_Return){if(mode!=Mode::Versus&&p2==p1)p2=(p1+1)%(int)FIGHTERS.size();player2Local=mode==Mode::Versus;initFight();}
  }
  void addInput(int who,char c){auto&n=who==1?n1:n2;auto&s=who==1?seq1:seq2;if(n>=10)return;if(c=='F'&&std::find(s.begin(),s.begin()+n,'F')!=s.begin()+n)return;s[n++]=c;}
  void planKey(KeySym k){
@@ -1192,18 +1204,18 @@ class Game{
   else if(player2Local&&(k==XK_m||k==XK_M))assign(2,'M');
   else if(player2Local&&(k==XK_comma||k==XK_less))assign(2,'G');
  }
- void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<static_cast<int>(ARENAS.size())-1){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%PLAYABLE_FIGHTER_COUNT;initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
+ void handle(KeySym k){switch(screen){case Screen::Title:if(k==XK_1||k==XK_Return){mode=Mode::Arcade;storyStage=0;arena=0;p2=(p1+1)%(int)FIGHTERS.size();screen=Screen::Select;}else if(k==XK_2){mode=Mode::Versus;storyStage=0;screen=Screen::Select;}else if(k==XK_3)screen=Screen::Training;else if(k==XK_4)screen=Screen::Gallery;else if(k==XK_Escape)running=false;break;case Screen::Select:selectKey(k);break;case Screen::Plan:planKey(k);break;case Screen::Fight:if(k==XK_Escape)paused=!paused;else if(paused&&k==XK_Return)paused=false;break;case Screen::Result:if(k==XK_Return){if(mode==Mode::Arcade&&p1Won){if(storyStage<8){storyStage++;arena=storyStage;p2=(p1+1+storyStage)%(int)FIGHTERS.size();initFight();}else{screen=Screen::Title;titleMessage="STORY CLEARED — ENTER TO PLAY AGAIN";}}else initFight();}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Training:if(k==XK_Return){mode=Mode::Training;player2Local=false;screen=Screen::Select;}else if(k==XK_Escape)screen=Screen::Title;break;case Screen::Gallery:if(k==XK_Escape)screen=Screen::Title;break;}}
  bool running=true;
  void tick(){auto now=Clock::now();float dt=std::chrono::duration<float>(now-last).count();last=now;dt=std::clamp(dt,0.0f,0.05f);if(now<slowMoUntil)dt*=0.15f;anim+=dt;if(screen==Screen::Fight&&!paused){if(now>=hitFreezeUntil)updateCombatMovement(dt);if(now>=hitFreezeUntil&&std::chrono::duration<float>(now-fightClock).count()>(.78f)){resolveCell();fightClock=now;}}if(screen==Screen::Fight&&paused){panel(420,285,440,120);text(575,330,"PAUSED",{30,30,30});text(485,365,"ENTER: RESUME  /  ESC: RESUME",{80,70,60});}}
  public:
   int selfTest(){
-   if(FIGHTERS.size()!=30||ARENAS.size()!=22)return 1;
+   if(FIGHTERS.size()!=30||ARENAS.size()!=9)return 1;
    if(std::string(FIGHTERS[0].name)!="Ivan"||std::string(FIGHTERS[1].name)!="Mora"||std::string(FIGHTERS[14].name)!="Shcherbaty"||std::string(FIGHTERS[15].name)!="Кайро"||std::string(FIGHTERS[29].name)!="Рейз")return 2;
    for(std::size_t i=0;i<FIGHTERS.size();++i){
     for(std::size_t j=i+1;j<FIGHTERS.size();++j){if(std::string(FIGHTERS[i].name)==FIGHTERS[j].name||std::string(FIGHTERS[i].signature)==FIGHTERS[j].signature)return 21;}
     if(std::char_traits<char>::length(FIGHTERS[i].signature)<3||std::char_traits<char>::length(FIGHTERS[i].signature)>5||std::char_traits<char>::length(FIGHTERS[i].desperation)!=5)return 22;
    }
-   const char* expectedArenas[]={"FACTORY YARD","NIGHT BRIDGE","ARCADE HALL","HARBOR CRANE","UNDERGROUND RING","TOWER ROOFTOP","NEON DOCK","16-BIT ROOFTOP","METRO DEPOT","POTREBY - SUBURB ZERO","MARKET DISTRICT","FACTORY HALT","RAILWAY END","RIVER FREEZE","MUSEUM OF TIME","TV TOWER","ARCHIVE 404","SLEEPING CITY","MIRROR ZONE","MEMORY PLANT","THE FINAL BLOCK","THE LAST RAY"};
+   const char* expectedArenas[]={"FACTORY YARD","NIGHT BRIDGE","ARCADE HALL","HARBOR CRANE","UNDERGROUND RING","TOWER ROOFTOP","NEON DOCK","16-BIT ROOFTOP","METRO DEPOT"};
    for(std::size_t i=0;i<ARENAS.size();++i)if(std::string(ARENAS[i].name)!=expectedArenas[i])return 3;
    std::array<char,10>s={'P','K','P','K','G','K','P','P','K','G'};
    auto moves=resolve(s,0,FIGHTERS[0].hp);
@@ -1313,27 +1325,14 @@ class Game{
    Game titanTest(true);titanTest.p1=0;titanTest.p2=24;titanTest.hp1=FIGHTERS[0].hp;titanTest.hp2=FIGHTERS[24].hp;titanTest.p1X=400;titanTest.p2X=500;titanTest.moves1.assign(8,Move{"P","JAB",100,5,1,1});titanTest.moves2.assign(8,Move{"—","WAIT",0,0,8,0});titanTest.resolveCell();if(titanTest.hp2>=FIGHTERS[24].hp)return 50;
    return 0;
   }
-  explicit Game(bool self=false){loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby 0.7.0 — 15 playable fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();loadFighterAtlases();XMapWindow(d,w);XFlush(d);}}
+  explicit Game(bool self=false){loadProfile();if(!self){d=XOpenDisplay(nullptr);if(!d)throw std::runtime_error("Cannot open X display. Run from a graphical Linux desktop.");int sn=DefaultScreen(d);w=XCreateSimpleWindow(d,RootWindow(d,sn),30,30,SW,SH,2,BlackPixel(d,sn),WhitePixel(d,sn));XStoreName(d,w,"Potreby 0.7.0 — 30 fighters");XSelectInput(d,w,ExposureMask|KeyPressMask|StructureNotifyMask);wmDelete=XInternAtom(d,"WM_DELETE_WINDOW",False);XSetWMProtocols(d,w,&wmDelete,1);gc=XCreateGC(d,w,0,nullptr);font=XLoadQueryFont(d,"9x15bold");if(!font)font=XLoadQueryFont(d,"fixed");loadPortraitAtlas();loadFighterAtlases();XMapWindow(d,w);XFlush(d);}}
   ~Game(){if(d){if(portraitAtlas)XDestroyImage(portraitAtlas);for(std::size_t i=0;i<2;++i){if(fighterAtlases[i])XDestroyImage(fighterAtlases[i]);if(fighterAtlasesFlipped[i])XDestroyImage(fighterAtlasesFlipped[i]);if(fighterMasks[i])XFreePixmap(d,fighterMasks[i]);if(fighterMasksFlipped[i])XFreePixmap(d,fighterMasksFlipped[i]);}if(font)XFreeFont(d,font);XFreeGC(d,gc);XDestroyWindow(d,w);XCloseDisplay(d);}}
   int run(){while(running){while(XPending(d)){XEvent e;XNextEvent(d,&e);if(e.type==ClientMessage&&(Atom)e.xclient.data.l[0]==wmDelete)running=false;else if(e.type==KeyPress){KeySym k=XLookupKeysym(&e.xkey,0);handle(k);}}tick();render();usleep(16000);}return 0;}
 };
 }
-int main(int argc,char**argv){
- using namespace potreby;
- if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}
- if(argc>1&&std::string(argv[1])=="--help"){
-  std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --asset-audit  validate the playable full-body fighter atlas\n  --self-test    run deterministic gameplay tests\n  --version      print version\n";
-  return 0;
- }
- if(argc>1&&std::string(argv[1])=="--asset-audit")return auditFighterAtlases();
- if(argc>1&&std::string(argv[1])=="--self-test"){
-  Game dummy(true);auto check=dummy.selfTest();auto count=FIGHTERS.size();int totalHp=0;
-  for(auto&f:FIGHTERS)totalHp+=f.hp;
-  if(check){std::cerr<<"POTREBY SELF-TEST FAIL (case "<<check<<")\n";return 1;}
+int main(int argc,char**argv){using namespace potreby;if(argc>1&&std::string(argv[1])=="--version"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n";return 0;}if(argc>1&&std::string(argv[1])=="--help"){std::cout<<"Potreby "<<POTREBY_VERSION<<"\n  --self-test  run deterministic gameplay tests\n  --version    print version\n  --help       print this help\n";return 0;}if(argc>1&&std::string(argv[1])=="--self-test"){
+  Game dummy(true);auto check=dummy.selfTest();auto count=FIGHTERS.size();int totalHp=0;for(auto&f:FIGHTERS)totalHp+=f.hp;if(check){std::cerr<<"POTREBY SELF-TEST FAIL (case "<<check<<")\n";return 1;}
   std::cout<<"POTREBY SELF-TEST PASS\n"<<"fighters="<<count<<" arenas="<<ARENAS.size()<<" hp_checksum="<<totalHp<<"\n";
-  std::cout<<"mechanics: 15 playable fighters (plus 15 non-selectable source profiles), eight 3-choice cells, adaptive CPU, live footwork, range checks, evasion counters, mobile guard, meter and atlas-backed fighter rendering\n";
-  return 0;
+  std::cout<<"mechanics: 30 fighter signatures and passives, eight 3-choice cells, adaptive CPU, live footwork, range checks, evasion counters, mobile guard, meter and sprite-backed action poses\n";return 0;
  }
- try{Game game;return game.run();}
- catch(const std::exception&e){std::cerr<<"POTREBY: "<<e.what()<<"\n";return 2;}
-}
+ try{Game game;return game.run();}catch(const std::exception&e){std::cerr<<"POTREBY: "<<e.what()<<"\n";return 2;}}

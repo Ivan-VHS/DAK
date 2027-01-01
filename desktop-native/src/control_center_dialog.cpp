@@ -17,7 +17,6 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QRegularExpression>
 #include <QStringList>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -44,9 +43,7 @@ QString searchableText(const QJsonObject &group, const QJsonObject &entry)
         entry.value(QStringLiteral("name")).toString(),
         entry.value(QStringLiteral("detail")).toString(),
         entry.value(QStringLiteral("path")).toString(),
-        entry.value(QStringLiteral("status")).toString(),
-        entry.value(QStringLiteral("remote_repo")).toString(),
-        entry.value(QStringLiteral("pinned_commit")).toString()
+        entry.value(QStringLiteral("status")).toString()
     }.join(QLatin1Char(' ')).toCaseFolded();
 }
 
@@ -336,10 +333,8 @@ void ControlCenterDialog::buildUi()
 
     auto *actions = new QHBoxLayout;
     openLocal_ = new QPushButton(QStringLiteral("Открыть локально"), details);
-    openLocal_->setObjectName(QStringLiteral("openLocalButton"));
-    openLocal_->setProperty("primaryAction", true);
+    openLocal_->setObjectName(QStringLiteral("primaryAction"));
     openRemote_ = new QPushButton(QStringLiteral("GitHub ↗"), details);
-    openRemote_->setObjectName(QStringLiteral("openRemoteButton"));
     actions->addWidget(openLocal_);
     actions->addWidget(openRemote_);
     detailsLayout->addLayout(actions);
@@ -403,11 +398,6 @@ void ControlCenterDialog::rebuildTree()
             item->setData(0, Qt::UserRole + 1, entry.value(QStringLiteral("detail")).toString());
             item->setData(0, Qt::UserRole + 2, entry.value(QStringLiteral("status")).toString());
             item->setData(0, Qt::UserRole + 3, group.value(QStringLiteral("title")).toString());
-            item->setData(0, Qt::UserRole + 4, entry.value(QStringLiteral("remote_owner")).toString());
-            item->setData(0, Qt::UserRole + 5, entry.value(QStringLiteral("remote_repo")).toString());
-            item->setData(0, Qt::UserRole + 6, entry.value(QStringLiteral("default_branch")).toString());
-            item->setData(0, Qt::UserRole + 7, entry.value(QStringLiteral("pinned_commit")).toString());
-            item->setData(0, Qt::UserRole + 8, entry.value(QStringLiteral("object_format")).toString());
             ++visibleCount;
         }
 
@@ -450,21 +440,8 @@ void ControlCenterDialog::updateSelection()
         .arg(item->data(0, Qt::UserRole + 3).toString(),
              statusLabel(item->data(0, Qt::UserRole + 2).toString())));
     componentDescription_->setPlainText(item->data(0, Qt::UserRole + 1).toString());
-    const QString remoteRepo = item->data(0, Qt::UserRole + 5).toString();
-    if (!remoteRepo.isEmpty()) {
-        const QString owner = item->data(0, Qt::UserRole + 4).toString();
-        const QString branch = item->data(0, Qt::UserRole + 6).toString();
-        const QString commit = item->data(0, Qt::UserRole + 7).toString();
-        componentPath_->setText(QStringLiteral("UPSTREAM  %1/%2  ·  %3 @ %4")
-            .arg(owner, remoteRepo, branch, commit.left(12)));
-        openLocal_->setEnabled(false);
-        openRemote_->setText(QStringLiteral("Открыть upstream ↗"));
-        openRemote_->setEnabled(true);
-        return;
-    }
     componentPath_->setText(QStringLiteral("ПУТЬ  %1").arg(item->data(0, Qt::UserRole).toString()));
     openLocal_->setEnabled(true);
-    openRemote_->setText(QStringLiteral("GitHub ↗"));
     openRemote_->setEnabled(true);
 }
 
@@ -487,12 +464,6 @@ void ControlCenterDialog::openSelectedLocal()
 {
     QTreeWidgetItem *item = tree_->currentItem();
     if (item == nullptr || item->parent() == nullptr) {
-        return;
-    }
-
-    if (!item->data(0, Qt::UserRole + 5).toString().isEmpty()) {
-        QMessageBox::information(this, QStringLiteral("Mora Nexus"),
-            QStringLiteral("Этот проект открывается по закреплённому upstream-коммиту; локальная копия в DAK ещё не подтверждена."));
         return;
     }
 
@@ -531,28 +502,6 @@ void ControlCenterDialog::openSelectedRemote()
 {
     QTreeWidgetItem *item = tree_->currentItem();
     if (item == nullptr || item->parent() == nullptr) {
-        return;
-    }
-
-    const QString remoteRepo = item->data(0, Qt::UserRole + 5).toString();
-    if (!remoteRepo.isEmpty()) {
-        const QString owner = item->data(0, Qt::UserRole + 4).toString();
-        const QString commit = item->data(0, Qt::UserRole + 7).toString();
-        static const QRegularExpression repositoryPattern(QStringLiteral("^[A-Za-z0-9_.-]{1,100}$"));
-        static const QRegularExpression commitPattern(QStringLiteral("^(?:[0-9a-f]{40}|[0-9a-f]{64})$"));
-        if (owner != QStringLiteral("Ivan-VHS")
-            || !repositoryPattern.match(remoteRepo).hasMatch()
-            || !commitPattern.match(commit).hasMatch()) {
-            QMessageBox::warning(this, QStringLiteral("Mora Nexus"),
-                QStringLiteral("Upstream target отклонён политикой источников."));
-            return;
-        }
-        const QUrl target(QStringLiteral("https://github.com/Ivan-VHS/%1/commit/%2")
-            .arg(remoteRepo, commit));
-        if (!QDesktopServices::openUrl(target)) {
-            QMessageBox::warning(this, QStringLiteral("Mora Nexus"),
-                QStringLiteral("Не удалось открыть закреплённый upstream-коммит."));
-        }
         return;
     }
 

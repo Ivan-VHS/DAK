@@ -2,10 +2,9 @@
   "schema_version": 1,
   "task_id": "2027-01-01-hyr-replay-zig-foundation",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Define Duck user-space host-provider requirements for the HopeYouRise desktop editor, including session, window/surface, input, clock and storage-picker adapters without coupling the C17 runtime to kernel or device APIs.",
+  "contribution": "Specify Duck user-space provider interfaces for the expanded HYR renderer/frame graph, clock, ordered input and surfaces, with explicit capability and device-generation failure behavior.",
   "deliverables": [
-    "docs/HYR_ZIG_DUCK_USERSPACE_ABI_V1.md",
-    "docs/HYR_EDITOR_DUCK_HOST_CONTRACT_V1.md"
+    "contracts/hyr-runtime-provider.v1.json"
   ],
   "evidence": "Artifact commit f4d85382179993514b662a540a4752acc3359fed adds docs/HYR_REPLAY_DUCK_HOST_FILE_PROVIDER_V1.md on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
   "status": "implemented"

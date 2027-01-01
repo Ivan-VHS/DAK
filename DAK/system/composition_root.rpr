@@ -11,7 +11,6 @@ import "DAK/kernel/sam_accounting.rpr" as sam_accounting
 import "DAK/kernel/sovereign_kernel.rpr" as sovereign_kernel
 import "applications/runtime.rpr" as application_runtime
 import "applications/workflows.rpr" as application_workflows
-import "DAK/userland/system_programs.rpr" as system_programs
 
 export craft composition_plan() {
     yield [
@@ -21,19 +20,11 @@ export craft composition_plan() {
         ["kernel.sam-accounting", "kernel", ["kernel.admission", "kernel.sovereign-contracts"]],
         ["services.supervisor", "services", ["kernel.admission", "kernel.sovereign-contracts", "kernel.sam-accounting"]],
         ["services.dispatch", "services", ["services.supervisor"]],
-        ["services.system-programs", "services", ["services.dispatch"]],
-        ["applications.registry", "applications", ["services.dispatch", "services.system-programs"]],
+        ["services.sovereign-fabric", "services", ["services.dispatch"]],
+        ["applications.registry", "applications", ["services.sovereign-fabric"]],
         ["applications.workflows", "applications", ["applications.registry"]],
         ["session.mora", "session", ["applications.registry", "applications.workflows"]]
     ]
-}
-
-export craft system_program_count() {
-    yield system_programs["program_count"]()
-}
-
-export craft system_program_catalog_valid() {
-    yield system_program_count() == 563 and system_programs["catalog_valid"]()
 }
 
 export craft phase_rank(phase) {
@@ -82,8 +73,7 @@ export craft owned_contracts_valid() {
     when not kernel_runtime["service_state_valid"]("ready") { yield false }
     when size(application_runtime["app_catalog"]()) == 0 { yield false }
     when not application_workflows["workflow_catalog_valid"]() { yield false }
-    when system_programs["count"]() != 563 { yield false }
-    when not system_programs["catalog_valid"]() { yield false }
+    when not sovereign_fabric["contracts_valid"]() { yield false }
     yield true
 }
 

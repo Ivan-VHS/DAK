@@ -8,9 +8,15 @@ foreach(input IN ITEMS "${LIBRARY}" "${HYR_ENGINE_LIBRARY}" "${APP_MANIFEST}" "$
         message(FATAL_ERROR "Missing Potreby package input: ${input}")
     endif()
 endforeach()
-if(DEFINED NATIVE_EXECUTABLE AND NOT EXISTS "${NATIVE_EXECUTABLE}")
-    message(FATAL_ERROR "Native Potreby executable does not exist: ${NATIVE_EXECUTABLE}")
+file(READ "${FIGHTER_SPRITE_INDEX}" fighter_sprite_index_json)
+string(JSON expected_fighter_atlas_sha256 ERROR_VARIABLE fighter_index_error
+    GET "${fighter_sprite_index_json}" atlases 0 sha256)
+file(SHA256 "${FIGHTER_ATLAS_1}" actual_fighter_atlas_sha256)
+if(fighter_index_error OR
+   NOT actual_fighter_atlas_sha256 STREQUAL expected_fighter_atlas_sha256)
+    message(FATAL_ERROR "Potreby fighter atlas SHA-256 does not match fighter-sprite-index.v1.json")
 endif()
+
 file(REMOVE_RECURSE "${STAGING_DIR}")
 file(MAKE_DIRECTORY "${STAGING_DIR}/bin" "${STAGING_DIR}/lib" "${STAGING_DIR}/metadata/os" "${STAGING_DIR}/metadata/assets/audio" "${STAGING_DIR}/metadata/assets/fighters" "${STAGING_DIR}/metadata/data" "${STAGING_DIR}/metadata/schemas" "${STAGING_DIR}/metadata/third_party/hope_you_rise" "${OUTPUT_DIR}")
 file(COPY "${LIBRARY}" "${HYR_ENGINE_LIBRARY}" DESTINATION "${STAGING_DIR}/lib")
@@ -18,7 +24,12 @@ file(COPY "${APP_MANIFEST}" "${ASSET_MANIFEST}" "${ROSTER}" "${ROUND_PROFILE}" "
 file(COPY "${AUDIO_DIR}" DESTINATION "${STAGING_DIR}/metadata")
 file(COPY "${HYR_LICENSE}" "${HYR_PROVENANCE}" DESTINATION "${STAGING_DIR}/metadata/third_party/hope_you_rise")
 set(package_file "${OUTPUT_DIR}/Potreby-v1.pak")
-execute_process(COMMAND "${CMAKE_COMMAND}" -E tar cf "${package_file}" --format=zip . WORKING_DIRECTORY "${STAGING_DIR}" RESULT_VARIABLE pack_result ERROR_VARIABLE pack_error)
+execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E tar cf "${package_file}" --format=zip .
+    WORKING_DIRECTORY "${STAGING_DIR}"
+    RESULT_VARIABLE pack_result
+    ERROR_VARIABLE pack_error
+)
 if(NOT pack_result EQUAL 0)
     message(FATAL_ERROR "Potreby package creation failed: ${pack_error}")
 endif()

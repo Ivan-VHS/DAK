@@ -5,10 +5,6 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QSet>
 #include <QTemporaryDir>
 #include <iostream>
 
@@ -101,18 +97,6 @@ int main(int argc, char *argv[])
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;
     }
-    for (const QString &id : {QStringLiteral("general-settings"), QStringLiteral("accounts"),
-                              QStringLiteral("rescue-scan"), QStringLiteral("emergency"),
-                              QStringLiteral("live-wallpapers"), QStringLiteral("personalization")}) {
-        const ApplicationInfo *entry = catalog.find(id);
-        if (!entry || !entry->launchable || entry->nativeAction != QStringLiteral("duck-system-panel")) {
-            std::cerr << "Missing Duck system app native route: " << id.toStdString() << '\n';
-            return 12;
-        }
-    }
-    const ApplicationInfo *settingsApp = catalog.find(QStringLiteral("settings"));
-    if (!settingsApp || !settingsApp->launchable || settingsApp->nativeAction != QStringLiteral("settings")) return 13;
-
     for (const QString &id : {QStringLiteral("hardware-monitor"),
                               QStringLiteral("driver-manager"),
                               QStringLiteral("gamepad-hardware"),
@@ -446,5 +430,17 @@ int main(int argc, char *argv[])
     std::cout << "Native app catalog passed: " << catalog.applications().size()
               << " entries, " << catalog.nativeCount() << " built-in modules, "
               << catalog.launchableCount() << " host launchers.\n";
+    const QString desktopUiPath = QDir(root).filePath(QStringLiteral("desktop-native/src/desktop_window.cpp"));
+    QFile desktopUiFile(desktopUiPath);
+    if (!desktopUiFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        std::cerr << "Cannot read native desktop style contract.\\n";
+        return 22;
+    }
+    const QString desktopUiSource = QString::fromUtf8(desktopUiFile.readAll());
+    if (!desktopUiSource.contains(QStringLiteral("min-height: 44px;"))) {
+        std::cerr << "Native desktop controls must keep a 44px minimum target.\\n";
+        return 23;
+    }
+
     return 0;
 }

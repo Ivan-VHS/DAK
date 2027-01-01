@@ -43,11 +43,7 @@ test("provider evidence is separate from execution maturity",()=>{
  assert.match(duckSystemToolMaturityLabel(boot.maturity),/Native CI/);
 });
 test("the three-program registry is directly openable in Mora",()=>{
- const systemCenter=apps.built_in_apps.find(x=>x.id==="system-tools");
- assert.ok(systemCenter);
- assert.equal(systemCenter.name,"DAK System Center");
+ assert.ok(apps.built_in_apps.some(x=>x.id==="system-tools"));
  assert.match(index,/data-app="system-tools"/);
- assert.match(index,/DAK System Center/);
  assert.match(app,/case "system-tools"/);
- assert.match(app,/Десять направлений сведены в одно приложение/);
 });

@@ -4,7 +4,7 @@
   "name": "Potreby",
   "kind": "fighting-game",
   "owner": "DAK",
-  "status": "foundation-integrated-expanded-visual-roster",
+  "status": "foundation-integrated",
   "policy_language": "Reaper",
   "visual_standard": "visual/standard.v1.ru.md",
   "visual_profile": "visual/profile.v1.json",

@@ -36,19 +36,6 @@ set_target_properties(dak_product_identity PROPERTIES
     C_EXTENSIONS OFF
 )
 
-# Shared C11 target-profile contract for DAK ISO, ANTHEM PWA and Android preview.
-add_library(dak_device_target_profile STATIC
-    src/device_target_profile.c
-    include/dak/deployment/device_target_profile.h
-)
-target_include_directories(dak_device_target_profile PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-)
-set_target_properties(dak_device_target_profile PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
 add_library(dak_kernel_invariants STATIC
     kernel/core/invariants.c
     kernel/core/invariants.h
@@ -345,7 +332,8 @@ add_library(dak_layer_matrix STATIC
     foundation/layer_matrix.c
     foundation/layer_matrix.h
 )
-target_include_directories(dak_layer_matrix PUBLIC    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
+target_include_directories(dak_layer_matrix PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 set_target_properties(dak_layer_matrix PROPERTIES
     C_STANDARD 11
@@ -439,8 +427,6 @@ endif()
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
     foundation/mora_theme_contract.h
-    foundation/mora_visual_profile.c
-    foundation/mora_visual_profile.h
 )
 target_include_directories(dak_mora_theme_contract PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
@@ -452,27 +438,6 @@ set_target_properties(dak_mora_theme_contract PROPERTIES
 )
 if(UNIX)
     target_link_libraries(dak_mora_theme_contract PUBLIC m)
-endif()
-
-/* Shared, bounded C11 cursor-profile policy for Mora and DAK user-space adapters. */
-add_library(dak_cursor_profile STATIC
-    foundation/dak_cursor_profile.c
-    foundation/dak_cursor_profile.h
-)
-target_include_directories(dak_cursor_profile PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
-set_target_properties(dak_cursor_profile PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_cursor_profile PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_cursor_profile PRIVATE
-        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-    )
 endif()
 
 # Keep the established umbrella names as interface-only compatibility aliases.
@@ -507,7 +472,6 @@ target_link_libraries(DAK_boot_contract INTERFACE
 foreach(target
     dak_boot_info
     dak_product_identity
-    dak_device_target_profile
     dak_kernel_invariants
     dak_kernel_ipc_ring
     dak_frame_allocator
@@ -794,7 +758,6 @@ target_link_libraries(duckos_desktop_ipc PUBLIC dak_reaper_system_abi)
 
 add_library(dak_system_runtime STATIC native/reaper/src/system_runtime.c)
 target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
-target_link_libraries(dak_system_runtime PUBLIC dak_semantic_runtime)
 set_target_properties(dak_system_runtime PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 if(MSVC)
     target_compile_options(dak_system_runtime PRIVATE /W4 /sdl /experimental:c11atomics)
@@ -802,24 +765,7 @@ else()
     target_compile_options(dak_system_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-# Native validator for the bounded Reaper system-program request ABI.
-add_library(dak_system_program_contract STATIC native/reaper/src/system_programs.c native/reaper/include/dak/system_programs.h)
-target_include_directories(dak_system_program_contract PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
-set_target_properties(dak_system_program_contract PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
-if(MSVC)
-    target_compile_options(dak_system_program_contract PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_system_program_contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
-endif()
 
-
-
-# Reuse DAK's sanitizer selection for the pinned Reaper-owned HYR C17 engine.
-# The HYR standalone workflow remains responsible for running HYR's own test targets.
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    set(HYR_ENABLE_SANITIZERS ON CACHE BOOL
-        "Enable AddressSanitizer and UndefinedBehaviorSanitizer in HYR" FORCE)
-endif()
 
 # The compiler itself remains owned by Reaper. DAK links its pinned toolchain
 # only to build and qualify the DAK-owned target backends copied above.
@@ -842,6 +788,31 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/CMakeLists.txt")
         PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ecosystem/Reaper/include
     )
     target_link_libraries(dak_reaper_dabi64_codegen PUBLIC dak_reaper_system_abi PRIVATE reaper_core)
+
+    # DAK-owned host-service broker; parser/VM mechanics remain in Reaper.
+    if(TARGET reaper_format_fabric)
+        add_library(dak_format_services STATIC
+            native/formats/format_service.c
+            include/dak/formats/format_service.h
+        )
+        target_include_directories(dak_format_services PUBLIC
+            ${CMAKE_CURRENT_SOURCE_DIR}/include
+        )
+        target_link_libraries(dak_format_services PUBLIC reaper_format_fabric)
+        set_target_properties(dak_format_services PROPERTIES
+            C_STANDARD 11
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+        )
+        if(MSVC)
+            target_compile_options(dak_format_services PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(dak_format_services PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+            )
+        endif()
+    endif()
+
     set_target_properties(dak_reaper_dabi64_codegen PROPERTIES
         C_STANDARD 17
         C_STANDARD_REQUIRED ON
@@ -856,27 +827,6 @@ endif()
 
 
 
-# Verified DAK / DAK ANTHEM release-bundle compatibility core (C11).
-add_library(dak_bundle_loader STATIC
-    native/installer/bundle_loader.c
-    include/dak/installer/bundle_loader.h
-)
-target_include_directories(dak_bundle_loader PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-set_target_properties(dak_bundle_loader PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_bundle_loader PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_bundle_loader PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_bundle_loader PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_bundle_loader INTERFACE -fsanitize=address,undefined)
-endif()
-
 # DAK-owned Kavun visual web-search core. The host supplies HTTP and credentials.
 add_library(dak_kavun_photo_search STATIC
     src/kavun_photo_search.c
@@ -890,7 +840,8 @@ target_include_directories(dak_kavun_photo_search PUBLIC
 set_target_properties(dak_kavun_photo_search PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF)
+    C_EXTENSIONS OFF
+)
 if(MSVC)
     target_compile_options(dak_anthem_runtime PRIVATE /W4 /sdl)
 else()
@@ -916,13 +867,7 @@ endif()
 
 add_library(dak_game_engine STATIC
     src/game_engine.c
-    src/game_assets.c
-    src/game_animation.c
-    src/game_render.c
     include/dak/game/engine.h
-    include/dak/game/assets.h
-    include/dak/game/animation.h
-    include/dak/game/render.h
 )
 target_include_directories(dak_game_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set_target_properties(dak_game_engine PROPERTIES
@@ -991,27 +936,6 @@ if(MSVC)
     target_compile_options(dak_processor_control PRIVATE /W4 /sdl)
 else()
     target_compile_options(dak_processor_control PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
-# Bounded user-space runtime capability completion (RCC). Generated extensions
-# are staged and validated by the Mora host; this library never loads kernel code.
-add_library(dak_runtime_capability STATIC
-    native/runtime_capability/src/runtime_capability.c
-)
-target_include_directories(dak_runtime_capability PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-set_target_properties(dak_runtime_capability PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_runtime_capability PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_runtime_capability PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_runtime_capability PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_runtime_capability INTERFACE -fsanitize=address,undefined)
 endif()
 
 # Kavun similar-image search policy and remote-candidate validation core.
@@ -1250,26 +1174,19 @@ add_library(dak_platform_native STATIC
     include/dak/platform/service_registry.h
     include/dak/platform/config_store.h
 )
-target_include_directories(dak_platform_native PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+target_include_directories(dak_input_stack PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/net
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
-target_link_libraries(dak_platform_native PUBLIC
-    dak_capability_ledger
-    dak_frame_allocator
-    dak_kernel_net
-)
-set_target_properties(dak_platform_native PROPERTIES
+set_target_properties(dak_input_stack PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_platform_native PRIVATE /W4 /sdl)
+    target_compile_options(dak_input_stack PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_platform_native PRIVATE
+    target_compile_options(dak_input_stack PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
     )
 endif()
@@ -1319,29 +1236,54 @@ add_subdirectory(native/graphics/hardware)
 add_library(dak_compute_hardware_provider STATIC
     native/compute-fabric/src/dak_compute_hardware_provider.c
 )
-target_include_directories(dak_compute_hardware_provider PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/native/compute-fabric/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
+target_link_libraries(dak_kernel_subsystem_registry_tests PRIVATE
+    dak_kernel_subsystem_registry
 )
-target_link_libraries(dak_compute_hardware_provider PUBLIC
-    dak_compute_fabric
-    dak_hardware_backend
-)
-set_target_properties(dak_compute_hardware_provider PROPERTIES
+set_target_properties(dak_kernel_subsystem_registry_tests PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(dak_compute_hardware_provider PRIVATE /W4 /sdl)
+    target_compile_options(dak_kernel_subsystem_registry_tests PRIVATE /W4 /sdl)
 else()
-    target_compile_options(dak_compute_hardware_provider PRIVATE
+    target_compile_options(dak_kernel_subsystem_registry_tests PRIVATE
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
     )
 endif()
-install(TARGETS dak_compute_hardware_provider ARCHIVE DESTINATION lib)
-install(FILES native/compute-fabric/include/dak_compute_hardware_provider.h
-    DESTINATION include/duckos/compute)
+add_test(NAME dak-kernel-subsystem-registry COMMAND dak_kernel_subsystem_registry_tests)
+
+add_executable(dak_kernel_three_core_tests tests/test_kernel_system_cores.c)
+target_link_libraries(dak_kernel_three_core_tests PRIVATE dak_kernel_system)
+set_target_properties(dak_kernel_three_core_tests PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+if(MSVC)
+    target_compile_options(dak_kernel_three_core_tests PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_three_core_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
+add_test(NAME dak-kernel-three-core-orchestration COMMAND dak_kernel_three_core_tests)
+
+# Host-testable PCI, USB, HID and xHCI descriptor policy.
+add_library(dak_kernel_device_classes STATIC
+    kernel/drivers/device_classes.c
+    kernel/drivers/device_classes.h
+    kernel/drivers/device.h
+)
+target_include_directories(dak_kernel_device_classes PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/drivers
+)
+set_target_properties(dak_kernel_device_classes PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_kernel_device_classes PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_kernel_device_classes PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
 
 if(BUILD_TESTING)
     add_executable(dak_compute_hardware_provider_tests
@@ -1517,7 +1459,8 @@ if(BUILD_TESTING)
         target_compile_options(dak_kernel_device_classes_tests PRIVATE /W4 /sdl)
     else()
         target_compile_options(dak_kernel_device_classes_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror        )
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
     endif()
     add_test(NAME dak-kernel-device-classes COMMAND dak_kernel_device_classes_tests)
 
@@ -2496,28 +2439,6 @@ dak_add_native_test("dak_reaper_codegen_tests" "dak-reaper-dabi64-codegen" "nati
     endif()
 
 
-    # The boot-time ELF64 parser is also built and tested as a hosted C11 unit.
-    add_executable(dak_kernel_process_elf64_tests
-        tests/test_process_elf64.c
-        kernel/process/elf64.c
-    )
-    target_include_directories(dak_kernel_process_elf64_tests PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/process
-    )
-    set_target_properties(dak_kernel_process_elf64_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_kernel_process_elf64_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_kernel_process_elf64_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-        )
-    endif()
-    add_test(NAME dak-kernel-process-elf64 COMMAND dak_kernel_process_elf64_tests)
-
     # Test the imported DAK-owned Reaper ABI and system-service implementation.
     if(TARGET reaper_platform_runtime)
         # Compile the legacy include path only: it must forward to the one DAK
@@ -2691,7 +2612,7 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
     if(MSVC)
         target_compile_options(dak_layer_matrix_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_layer_matrix_tests PRIVATE
+        target_compile_options(dak_duck_layer_matrix_tests PRIVATE
             -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
         )
     endif()
@@ -2703,30 +2624,9 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
     endif()
     add_test(NAME dak-layer-matrix-contracts COMMAND dak_layer_matrix_tests)
 
-    add_executable(dak_system_pulse_tests tests/test_system_pulse.c)
-    target_link_libraries(dak_system_pulse_tests PRIVATE dak_system_pulse)
-    set_target_properties(dak_system_pulse_tests PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_system_pulse_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_system_pulse_tests PRIVATE
-            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
-        )
-    endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_system_pulse_tests PRIVATE
-            -fsanitize=address,undefined -fno-omit-frame-pointer
-        )
-        target_link_options(dak_system_pulse_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-    add_test(NAME dak-system-pulse-contracts COMMAND dak_system_pulse_tests)
-
     add_executable(dak_buddy_allocator_tests tests/test_buddy_allocator.c)
-    target_link_libraries(dak_buddy_allocator_tests PRIVATE dak_buddy_allocator)    set_target_properties(dak_buddy_allocator_tests PROPERTIES
+    target_link_libraries(dak_buddy_allocator_tests PRIVATE dak_buddy_allocator)
+    set_target_properties(dak_buddy_allocator_tests PROPERTIES
         C_STANDARD 11
         C_STANDARD_REQUIRED ON
         C_EXTENSIONS OFF
@@ -2995,12 +2895,6 @@ if(DAK_BUILD_NATIVE_MORA)
                 mora/native/cursor_pack.h
                 mora/native/reaper_policy.cpp
                 mora/native/reaper_policy.h
-                mora/native/settings_center.cpp
-                mora/native/settings_center.h
-                mora/native/cursor_theme.cpp
-                mora/native/cursor_theme.h
-                foundation/settings_contract.c
-                foundation/settings_contract.h
             )
             target_include_directories(dak_mora_native PRIVATE
                 "${CMAKE_CURRENT_SOURCE_DIR}/foundation"
@@ -3019,7 +2913,6 @@ if(DAK_BUILD_NATIVE_MORA)
                 DAK_MORA_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
                 DAK_DESKTOP_CATALOG_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/apps.json\"
                 DAK_DESKTOP_THEME_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/theme.json\"
-                DAK_MORA_SYSTEM_APP_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/dak-system-app.v1.json\"
                 DAK_MORA_FONT_DIR=\"${DAK_DUCK_FOUNDRY_FONT_DIR}\"
                 DAK_RCC_COMPILER_PATH=\"${CMAKE_C_COMPILER}\"
                 DAK_RCC_C_COMPILER_PATH=\"${CMAKE_C_COMPILER}\"
@@ -3041,16 +2934,10 @@ if(DAK_BUILD_NATIVE_MORA)
                 RUNTIME DESTINATION bin
                 COMPONENT Runtime
             )
-            install(DIRECTORY mora/cursors/
-                DESTINATION share/duck/mora/cursors
-                COMPONENT Runtime
-            )
             install(FILES
                 mora/apps.json
                 mora/system-modules.v1.json
                 mora/theme.json
-                mora/dak-system-app.v1.json
-                mora/system_app_policy.rpr
                 mora/shell_contract.rpr
                 mora/experience_shell.rpr
                 mora/icon.svg
@@ -3061,16 +2948,6 @@ if(DAK_BUILD_NATIVE_MORA)
                 DESTINATION share/duck/mora/native
                 COMPONENT Runtime
             )
-            install(FILES federation/repositories.v4.json
-                DESTINATION share/duck/federation
-                COMPONENT Runtime
-            )
-            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio")
-                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/"
-                    DESTINATION share/duck/source-portfolio
-                    COMPONENT Runtime
-                )
-            endif()
             install(FILES
                 mora/native/install_windows.ps1
                 mora/native/uninstall_windows.ps1
@@ -3079,8 +2956,8 @@ if(DAK_BUILD_NATIVE_MORA)
                 DESTINATION .
                 COMPONENT Runtime
             )
-            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/Reaper/reaper/__main__.py")
-                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/source-portfolio/Reaper/reaper/"
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/__main__.py")
+                install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/projects/reaper/reaper/"
                     DESTINATION share/duck/reaper/reaper
                     COMPONENT Runtime
                     PATTERN "__pycache__" EXCLUDE

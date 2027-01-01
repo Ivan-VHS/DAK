@@ -4,14 +4,13 @@
 
 The DAK desktop exposes MoonTreach as a first-class Mora application named System Intelligence Center. It is opened from the Mora sidebar, the home-screen action and the command palette.
 
-The screen has six views:
+The screen has five views:
 
 - Overview: system posture, source timestamp, architecture map and delivery snapshot.
 - OS map: 13 components and their declared dependency edges.
 - Failure forecast: risk severity, horizon, confidence, probability (only when supplied), observed signals and source time.
 - Improvements: prioritised queue, selected tests and blockers from MoonTreach.
 - Updates: channel selection, signed candidate evidence, inactive-slot staging, activation preparation and rollback request.
-- Ecosystem / System Fabric: the eight pinned source workbenches, their ownership, runtime boundaries and intended integration routes.
 
 ## Data truth
 

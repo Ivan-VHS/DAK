@@ -1,8 +1,8 @@
-# Potreby visual contract
+# Potreby
 
-This package keeps the 100-rule visual standard and its machine-readable render profile. The rules define pixel-grid discipline, palette/contrast, lighting, animation timing, VFX limits, HUD readability and the asset pipeline.
+Potreby is the DAK fighting-game package. This increment adds the 100-rule visual standard and a validation layer built around Reaper policy and a native DAK C17 contract.
 
-The two retired custom fighter concepts and their dedicated vector artwork have been removed from active game content. The active Potreby roster is the retained 13-fighter catalog in `projects/potreby/data/fighters.v1.json`; the combat match still contains two simultaneous fighter slots.
+## Included
 
 The visual contract remains useful as a general production standard. It does not designate character identities, approve replacement artwork or claim that production-ready animation atlases exist. The concept-reference strips elsewhere in the repository are preview-only and are not runtime sprite sheets.
 
@@ -39,11 +39,21 @@ are not implicitly bound to this app.
 ## Verification
 
 ```sh
-python -m pip install jsonschema
-python -m unittest tests.test_potreby_visual_profile -v
+cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --target dak_game_visual_contract_tests --parallel
+ctest --test-dir build --output-on-failure -R dak-game-visual-contract
 ```
 
-The checks validate the general render profile, preserve all 100 source rules and assert that retired fighter IDs, assets and runtime integrations do not return to the active package.
+With the pinned Reaper checkout initialized:
+
+```sh
+PYTHONPATH=projects/reaper python -m reaper --check policy/specs/gaming/potreby_visual_standard.rpr
+PYTHONPATH=projects/reaper python -m reaper --check policy/tests/potreby_visual_standard_v1.rpr
+PYTHONPATH=projects/reaper python -m reaper policy/tests/potreby_visual_standard_v1.rpr
+PYTHONPATH=projects/reaper python -m reaper --engine vm policy/tests/potreby_visual_standard_v1.rpr
+```
+
+Both Reaper executions must print `POTREBY_VISUAL_STANDARD_V1:PASS`.
 
 ## Delivery boundary
 

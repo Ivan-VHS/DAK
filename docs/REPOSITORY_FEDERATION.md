@@ -33,9 +33,6 @@ The authoritative v4 registry is federation/repositories.v4.json. It records exa
 | SAM | source-portfolio/SAM | SHA-256 | Apache-2.0 |
 | Potreby | source-portfolio/Potreby | SHA-256 | Apache-2.0 |
 | DIND | source-portfolio/DIND | SHA-256 | Apache-2.0 (LICENSE.rpr) |
-| Noi | source-portfolio/Noi | SHA-256 | MIT |
-| Builder-UPT | source-portfolio/Builder-UPT | SHA-256 | MIT |
-| Kungen | source-portfolio/Kungen | SHA-256 | Apache-2.0 |
 
 Kungen is now included as a complete source snapshot.
 
@@ -77,11 +74,9 @@ The sync command runs \`git submodule sync --recursive\` and \`git submodule upd
 
 ## Host workbench launch boundary
 
-The Qt host-native Mora shell has explicit per-launch entry points for the four federated workbenches. It uses a fixed ID allowlist and fixed relative executable/script locations beneath the validated Duck checkout. It does not execute manifest strings, build missing projects, use a shell command line or elevate privileges.
+The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.yml runs from the DAK branch/PR and writes the ordinary source files into that same DAK branch. It commits only the generated source-portfolio tree and provenance receipt. The resulting files are normal, browsable GitHub files; the workflow is not a submodule checkout-only action.
 
-The GitHub Actions workflow at .github/workflows/materialize-source-portfolio.yml is the automated materialization path. A workflow file existing in the repository does not prove that the job completed successfully or that its output was committed. Treat the export as complete only when the source-portfolio paths and the versioned materialization receipt are present and their inventories validate.
-
-Each launch is an explicit user action with a confirmation prompt. This is a development/host integration only; it does not replace the missing Duck process model, syscall ABI, capability enforcement, service supervisor, native filesystem or compositor. A successful host launch is not evidence that a project runs inside the Duck kernel session.
+## Runtime integration boundaries
 
 - **Reaper** remains a user-space language/compiler and developer toolchain, not privileged kernel code.
 - **Pytyliki** and **OPlague** provide bounded, read-only host/device evidence; no driver installation or hardware mutation is implied.
@@ -90,8 +85,5 @@ Each launch is an explicit user action with a confirmation prompt. This is a dev
 - **SAM** remains a host-side GitHub automation tool under GitHub's permission and branch-protection rules.
 - **Potreby** remains an unprivileged game application launched through the approved app path.
 - **DIND** produces deterministic production work orders; actual rendering still requires a separately installed and approved host adapter plus artifact/QC evidence.
-- **Noi** remains an offline-first desktop video player; running it requires Python/Tk and compatible FFplay/FFmpeg tools.
-- **Builder-UPT** remains a local build orchestrator; executing project build commands requires review and explicit approval.
-- **Kungen** remains an educational archive; source presence does not certify rank, lineage or training outcomes.
 
 After a successful, inventory-verified export, the tracked upstream files are available inside DAK. This still does not prove that a program has been compiled, launched, ported to the native Duck ABI, integrated into Mora, or made part of the kernel.

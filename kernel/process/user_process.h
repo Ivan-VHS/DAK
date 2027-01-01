@@ -6,7 +6,6 @@
 
 #include "frame_allocator.h"
 #include "page_table.h"
-#include "capability_ledger.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -36,9 +35,7 @@ dak_user_process_status dak_user_process_run_smoke(
     size_t elf_size,
     duckos_page_table_space *kernel_space,
     dakos_frame_allocator *frames,
-    uint64_t hhdm_offset,
-    dak_capability_ledger *capability_ledger,
-    dak_capability_principal kernel_authority
+    uint64_t hhdm_offset
 );
 
 #ifdef __cplusplus

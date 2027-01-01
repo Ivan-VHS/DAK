@@ -1,5 +1,4 @@
 #include "blackline_shell.hpp"
-#include "system_atlas_widget.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "system_pulse.hpp"
 
@@ -14,7 +13,6 @@
 #include <QButtonGroup>
 #include <QBoxLayout>
 #include <QCheckBox>
-#include <QClipboard>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialog>
@@ -42,7 +40,6 @@
 #include <QStringList>
 #include <QSysInfo>
 #include <QThread>
-#include <QSystemTrayIcon>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -66,46 +63,17 @@ BlacklineShellWindow::BlacklineShellWindow(
       launcher_(catalog_.rootPath(), this),
       continuumStore_(continuumStore)
 {
-    workspaceStore_.load(&workspaceStoreWarning_);
-    setWindowTitle(QStringLiteral("DAK // BLACKLINE"));
+    setWindowTitle(QStringLiteral("Duck // BLACKLINE"));
     resize(1600, 960);
     setMinimumSize(960, 640);
     setWindowFlag(Qt::Window, true);
     buildUi();
-    commandEntries_ = buildCommandPaletteEntries();
-
-    if (QSystemTrayIcon::isSystemTrayAvailable()) {
-        trayIcon_ = new QSystemTrayIcon(QApplication::style()->standardIcon(QStyle::SP_ComputerIcon), this);
-        trayIcon_->setToolTip(QStringLiteral("DAK · Mora Attention Center"));
-        trayIcon_->setVisible(true);
-        connect(trayIcon_, &QSystemTrayIcon::activated, this,
-            [this](QSystemTrayIcon::ActivationReason reason) {
-                if (reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick) {
-                    navigateTo(8);
-                }
-            });
-    }
 
     QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
-    if (!workspaceStore_.hasSavedState()) {
-        const QString legacy = settings.value(QStringLiteral("workspace/active")).toString().trimmed();
-        for (const auto &space : workspaceStore_.workspaces()) {
-            if (space.name.compare(legacy, Qt::CaseInsensitive) == 0 || space.id.compare(legacy, Qt::CaseInsensitive) == 0) {
-                QString migrationError;
-                workspaceStore_.activate(space.id, &migrationError);
-                break;
-            }
-        }
-    }
-    const MoraWorkspaceProfile active = workspaceStore_.activeWorkspace();
-    activeWorkspace_ = active.name;
-    const QString savedAppearance = settings.value(QStringLiteral("appearance/profile"), active.appearanceProfileId).toString();
-    applyProfile(savedAppearance, false);
-    if (workspaceStatus_ != nullptr) workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
-    refreshWorkspacesPage();
+    activeWorkspace_ = settings.value(QStringLiteral("workspace/active"), QStringLiteral("DAK")).toString();
+    applyProfile(settings.value(QStringLiteral("appearance/profile"), QStringLiteral("nxe-noir")).toString(), false);
     refreshSystemFacts();
     refreshNotifications();
-    refreshActivity();
 
     auto *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
@@ -119,12 +87,9 @@ BlacklineShellWindow::BlacklineShellWindow(
         if (auto *homeDate = findChild<QLabel *>(QStringLiteral("homeDate"))) {
             homeDate->setText(now.toString(QStringLiteral("dddd  ·  dd MMMM yyyy")));
         }
+        refreshSystemFacts();
     });
     timer->start(1000);
-
-    auto *pulseTimer = new QTimer(this);
-    connect(pulseTimer, &QTimer::timeout, this, [this] { refreshSystemFacts(); });
-    pulseTimer->start(5000);
     auto *wallpaperTimer = new QTimer(this);
     connect(wallpaperTimer, &QTimer::timeout, this, [this] { refreshDynamicWallpaper(); });
     wallpaperTimer->start(60000);
@@ -151,7 +116,7 @@ void BlacklineShellWindow::buildUi()
     sidebarLayout->setContentsMargins(12, 14, 12, 14);
     sidebarLayout->setSpacing(8);
 
-    auto *brand = new QLabel(QStringLiteral("DUCK OS\nBLACKLINE"), sidebar);
+    auto *brand = new QLabel(QStringLiteral("DAK OS\nBLACKLINE"), sidebar);
     brand->setObjectName(QStringLiteral("brandMark"));
     brand->setWordWrap(true);
     sidebarLayout->addWidget(brand);
@@ -161,7 +126,7 @@ void BlacklineShellWindow::buildUi()
         QStringLiteral("КОМАНДНЫЙ ЦЕНТР"), QStringLiteral("ПРИЛОЖЕНИЯ"), QStringLiteral("ФАЙЛЫ"),
         QStringLiteral("ТЕРМИНАЛ"), QStringLiteral("СИСТЕМНЫЙ ИНТЕЛЛЕКТ"), QStringLiteral("НАСТРОЙКИ"),
         QStringLiteral("МАГАЗИН"), QStringLiteral("РАБОЧИЕ СТОЛЫ"), QStringLiteral("УВЕДОМЛЕНИЯ"),
-        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ"), QStringLiteral("SYSTEM ATLAS")
+        QStringLiteral("ЦЕНТР УПРАВЛЕНИЯ")
     };
     navigation_ = new QButtonGroup(this);
     navigation_->setExclusive(true);
@@ -169,7 +134,7 @@ void BlacklineShellWindow::buildUi()
         auto *button = new QPushButton(QStringLiteral("%1  /  %2").arg(index + 1, 2, 10, QLatin1Char('0')).arg(names.at(index)), sidebar);
         button->setObjectName(QStringLiteral("navButton"));
         button->setCheckable(true);
-        button->setMinimumHeight(42);
+        button->setMinimumHeight(46);
         navigation_->addButton(button, index);
         sidebarLayout->addWidget(button);
         connect(button, &QPushButton::clicked, this, [this, index] { navigateTo(index); });
@@ -200,16 +165,7 @@ void BlacklineShellWindow::buildUi()
     pageTitle_ = new QLabel(QStringLiteral("COMMAND"), topbar);
     pageTitle_->setObjectName(QStringLiteral("topbarTitle"));
     topbarLayout->addWidget(pageTitle_);
-    auto *quickOpen = makeAction(QStringLiteral("SEARCH  ·  CTRL K"), topbar);
-    quickOpen->setMinimumHeight(36);
-    quickOpen->setMinimumWidth(164);
-    quickOpen->setAccessibleName(QStringLiteral("Open Mora command palette"));
-    connect(quickOpen, &QPushButton::clicked, this, [this] { openCommandPalette(); });
-    topbarLayout->addWidget(quickOpen);
     topbarLayout->addStretch(1);
-    activityBadge_ = new QLabel(QStringLiteral("PULSE · 0"), topbar);
-    activityBadge_->setObjectName(QStringLiteral("statusLabel"));
-    topbarLayout->addWidget(activityBadge_);
     profileSelector_ = new QComboBox(topbar);
     profileSelector_->setObjectName(QStringLiteral("profileSelector"));
     for (size_t index = 0U; index < dak_blackline_profile_count(); ++index) {
@@ -240,7 +196,6 @@ void BlacklineShellWindow::buildUi()
     pages_->addWidget(buildWorkspacesPage());
     pages_->addWidget(buildNotificationsPage());
     pages_->addWidget(buildControlPage());
-    pages_->addWidget(buildSystemAtlasPage());
     contentLayout->addWidget(pages_, 1);
 
     auto *dock = new QFrame(content);
@@ -256,19 +211,14 @@ void BlacklineShellWindow::buildUi()
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
-        button->setMinimumWidth(68);
+        button->setMinimumWidth(76);
         connect(button, &QPushButton::clicked, this, [this, page = entry.second] { navigateTo(page); });
         dockLayout->addWidget(button);
     }
-    auto *commandButton = makeAction(QStringLiteral("⌘  COMMAND"), dock, true);
-    commandButton->setMinimumWidth(112);
-    commandButton->setToolTip(QStringLiteral("Открыть командную палитру · Ctrl+K"));
-    connect(commandButton, &QPushButton::clicked, this, [this] { openCommandPalette(); });
-    dockLayout->addWidget(commandButton);
     dockLayout->addStretch(1);
-    pulseButton_ = new MoraPulseButton(dock);
-    connect(pulseButton_, &QPushButton::clicked, this, [this] { navigateTo(4); });
-    dockLayout->addWidget(pulseButton_);
+    status_ = new QLabel(QStringLiteral("LOCAL SHELL · SAFE HOST MODE"), dock);
+    status_->setObjectName(QStringLiteral("statusLabel"));
+    dockLayout->addWidget(status_);
     contentLayout->addWidget(dock);
 
     rootLayout->addWidget(sidebar);
@@ -284,28 +234,28 @@ void BlacklineShellWindow::buildUi()
     connect(fullscreen, &QShortcut::activated, this, [this] {
         isFullScreen() ? showMaximized() : showFullScreen();
     });
-    auto *quickPanelShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Space), this);
-    connect(quickPanelShortcut, &QShortcut::activated, this, [this] { showQuickPanel(); });
     auto *palette = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), this);
-    connect(palette, &QShortcut::activated, this, [this] { openCommandPalette(); });
+    connect(palette, &QShortcut::activated, this, [this] {
+        navigateTo(1);
+        if (applicationSearch_ != nullptr) {
+            applicationSearch_->setFocus(Qt::ShortcutFocusReason);
+            applicationSearch_->selectAll();
+        }
+    });
     for (int index = 0; index < 9; ++index) {
         auto *shortcut = new QShortcut(QKeySequence(Qt::CTRL | (Qt::Key_1 + index)), this);
         connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
     }
-    auto *atlasShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A), this);
-    connect(atlasShortcut, &QShortcut::activated, this, [this] { navigateTo(10); });
 }
 
 bool BlacklineShellWindow::shellContractSatisfied() const
 {
     return pages_ != nullptr
-        && pages_->count() == 11
+        && pages_->count() == 10
         && navigation_ != nullptr
-        && navigation_->buttons().size() == 11
+        && navigation_->buttons().size() == 10
         && profileSelector_ != nullptr
-        && commandPaletteShortcut_ != nullptr
         && profileSelector_->count() > 0
-        && pulseButton_ != nullptr
         && catalog_.find(QStringLiteral("files")) != nullptr
         && catalog_.find(QStringLiteral("security")) != nullptr
         && systemAtlas_ != nullptr
@@ -530,7 +480,7 @@ void BlacklineShellWindow::navigateTo(int index)
         QStringLiteral("COMMAND"), QStringLiteral("APPLICATIONS"), QStringLiteral("FILES"),
         QStringLiteral("TERMINAL"), QStringLiteral("INTELLIGENCE"), QStringLiteral("SETTINGS"),
         QStringLiteral("STORE"), QStringLiteral("WORKSPACES"), QStringLiteral("NOTIFICATIONS"),
-        QStringLiteral("CONTROL"), QStringLiteral("SYSTEM ATLAS")
+        QStringLiteral("CONTROL")
     };
     if (pageTitle_ != nullptr) pageTitle_->setText(titles.at(index));
     if (workspaceStatus_ != nullptr) workspaceStatus_->setText(QStringLiteral("ACTIVE WORKSPACE\n%1").arg(activeWorkspace_));
@@ -572,24 +522,21 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     if (profile == nullptr) return;
 
     activeProfileId_ = QString::fromUtf8(profile->id);
-    const dak_desktop_palette *nativePalette = dak_desktop_default_palette();
-    if (nativePalette == nullptr) return;
-    const QString profileBackground = QString::fromLatin1(nativePalette->window_background);
-    const QString surface = QString::fromLatin1(nativePalette->panel_background);
-    const QString raised = QString::fromLatin1(nativePalette->raised_background);
-    const QString text = QString::fromLatin1(nativePalette->foreground);
-    const QString secondary = QString::fromLatin1(nativePalette->secondary_foreground);
-    const QString accent = QString::fromLatin1(nativePalette->accent);
-    const QString onAccent = QString::fromLatin1(nativePalette->accent_foreground);
-    const QString border = QString::fromLatin1(nativePalette->border);
-    const QString focus = QString::fromLatin1(nativePalette->accent_hover);
+    const QString profileBackground = colorHex(profile->background);
+    const QString surface = colorHex(profile->surface);
+    const QString raised = colorHex(profile->raised);
+    const QString text = colorHex(profile->text);
+    const QString secondary = colorHex(profile->secondary);
+    const QString accent = colorHex(profile->accent);
+    const QString onAccent = colorHex(profile->on_accent);
+    const QString border = colorHex(profile->border);
+    const QString focus = colorHex(profile->focus);
     QSettings appearance(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
     const QString wallpaperMode = appearance.value(QStringLiteral("appearance/wallpaper"), QStringLiteral("profile")).toString();
     QString background = profileBackground;
-    if (wallpaperMode == QStringLiteral("carbon") || wallpaperMode == QStringLiteral("midnight")
-        || wallpaperMode == QStringLiteral("amber") || wallpaperMode == QStringLiteral("dawn")
-        || wallpaperMode == QStringLiteral("day") || wallpaperMode == QStringLiteral("dusk")
-        || wallpaperMode == QStringLiteral("night")) background = profileBackground;
+    if (wallpaperMode == QStringLiteral("carbon")) background = QStringLiteral("#090A0B");
+    else if (wallpaperMode == QStringLiteral("midnight")) background = QStringLiteral("#070A12");
+    else if (wallpaperMode == QStringLiteral("amber")) background = QStringLiteral("#120E08");
     const bool highContrast = appearance.value(QStringLiteral("appearance/high-contrast"), false).toBool();
     const QString resolvedText = highContrast ? QStringLiteral("#FFFFFF") : text;
     const QString resolvedBorder = highContrast ? focus : border;
@@ -688,7 +635,7 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     );
     stylesheet = stylesheet.arg(background).arg(resolvedText).arg(surface).arg(resolvedBorder)
         .arg(accent).arg(secondary).arg(raised).arg(onAccent).arg(focus)
-        .arg(surface).arg(secondary).arg(fontSizePx);
+        .arg(QStringLiteral("#050607")).arg(QStringLiteral("#E7EDF0")).arg(fontSizePx);
     setStyleSheet(stylesheet);
     refreshDynamicWallpaper();
 
@@ -703,7 +650,7 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
         QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
         settings.setValue(QStringLiteral("appearance/profile"), activeProfileId_);
         settings.sync();
-        postNotification(QStringLiteral("Активирован дизайн-профиль %1.").arg(QString::fromUtf8(profile->name)), QStringLiteral("Appearance"), dak::notifications::Severity::Success);
+        postNotification(QStringLiteral("Активирован дизайн-профиль %1.").arg(QString::fromUtf8(profile->name)));
     }
     if (applicationCategory_ != nullptr) {
         const QString category = profile->layout == DAK_BLACKLINE_LAYOUT_STUDIO
@@ -743,4 +690,7 @@ void BlacklineShellWindow::applyProfile(const QString &profileId, bool persist)
     }
     rebuildApplicationCards();
 
+    if (status_ != nullptr) {
+        status_->setText(QStringLiteral("PROFILE · %1 · LOCAL SHELL").arg(QString::fromUtf8(profile->name)));
+    }
 }

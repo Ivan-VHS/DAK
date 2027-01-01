@@ -4,12 +4,8 @@
 #include <QButtonGroup>
 #include <QCloseEvent>
 #include <QColor>
-#include <QCheckBox>
-#include <QPixmap>
 #include <QComboBox>
 #include <QDateTime>
-#include <QDesktopServices>
-#include <QUrl>
 #include <QFileInfo>
 #include <QFrame>
 #include <QFontDatabase>
@@ -73,9 +69,6 @@
 #ifndef DAK_DESKTOP_THEME_PATH
 #define DAK_DESKTOP_THEME_PATH "mora/theme.json"
 #endif
-#ifndef DAK_MORA_SYSTEM_APP_PATH
-#define DAK_MORA_SYSTEM_APP_PATH "mora/dak-system-app.v1.json"
-#endif
 
 #ifndef DAK_POTREBY_EXECUTABLE_PATH
 #define DAK_POTREBY_EXECUTABLE_PATH ""
@@ -90,14 +83,18 @@ struct NativeLocaleLookupContext {
 
 const char* nativeLocaleLookup(void* opaque, const char* locale, const char* messageId)
 {
-    auto* context = static_cast<NativeLocaleLookupContext*>(opaque);
-    if (context == nullptr || locale == nullptr || messageId == nullptr) return nullptr;
-    const QJsonObject localeObject = context->locales.value(QString::fromUtf8(locale)).toObject();
-    const QJsonObject messages = localeObject.value(QStringLiteral("messages")).toObject();
-    const QString message = messages.value(QString::fromUtf8(messageId)).toString();
-    if (message.isEmpty()) return nullptr;
-    context->value = message.toUtf8();
-    return context->value.constData();
+    const QString appDirectory = QCoreApplication::applicationDirPath();
+    const QStringList candidates{
+        QDir(appDirectory).filePath(QStringLiteral("../share/duck/mora/") + fileName),
+        QDir(appDirectory).filePath(QStringLiteral("mora/") + fileName),
+        QDir(QDir::currentPath()).filePath(QStringLiteral("mora/") + fileName),
+        configuredPath
+    };
+    for (const QString& candidate : candidates) {
+        const QFileInfo info(candidate);
+        if (info.isFile()) return info.canonicalFilePath();
+    }
+    return configuredPath;
 }
 
 QColor kPage("#080A0C");
@@ -2680,8 +2677,8 @@ private:
     void updateClock()
     {
         const QDateTime now = QDateTime::currentDateTime();
-        if (dateLabel_) dateLabel_->setText(QLocale().toString(now.date(), QLocale::LongFormat));
-        if (timeLabel_) timeLabel_->setText(QLocale().toString(now.time(), QLocale::ShortFormat));
+        if (dateLabel_) dateLabel_->setText(QLocale::system().toString(now.date(), QLocale::ShortFormat));
+        if (timeLabel_) timeLabel_->setText(now.toString("HH:mm"));
     }
 };
 
@@ -3641,14 +3638,6 @@ int main(int argc, char* argv[])
     QApplication::setApplicationName("DAK Desktop");
     QApplication::setOrganizationName("Ivan-VHS");
 
-    QSettings cursorPreferences("Ivan-VHS", "DAK Mora");
-    const QString cursorProfile = cursorPreferences.value(
-        QStringLiteral("SettingsCenter/activeProfile"), QStringLiteral("work")).toString();
-    const QString cursorPrefix = QStringLiteral("SettingsCenter/profiles/") + cursorProfile + QLatin1Char('/');
-    dak::mora::applyCursorTheme(
-        cursorPreferences.value(cursorPrefix + QStringLiteral("input.pointerTheme"), QStringLiteral("Nexus")).toString(),
-        cursorPreferences.value(cursorPrefix + QStringLiteral("input.pointerSize"), 24).toInt());
-
     const int duckFontsLoaded = loadDuckFoundryFonts();
     if (duckFontsLoaded > 0) {
         const QStringList families = QFontDatabase().families();
@@ -3671,6 +3660,7 @@ int main(int argc, char* argv[])
         qInfo("DAK native desktop smoke test passed.");
         return 0;
     }
+    loadThemeTokens();
 
     bool hasSettingsCenter = false;
     for (const QJsonValue &value : apps) {

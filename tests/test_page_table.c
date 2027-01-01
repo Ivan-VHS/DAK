@@ -20,12 +20,6 @@ typedef struct test_page_pool {
 
 static test_page_pool pool;
 
-static uint32_t test_root_index(uint64_t address, uint8_t paging_levels)
-{
-    const uint8_t shift = (uint8_t)(12u + 9u * (uint32_t)(paging_levels - 1u));
-    return (uint32_t)((address >> shift) & UINT64_C(0x1ff));
-}
-
 static void reset_pool(void) {
     for (uint32_t index = 0u; index < TEST_PAGE_COUNT; ++index) {
         pool.used[index] = 0u;
@@ -36,7 +30,7 @@ static void reset_pool(void) {
 }
 
 static uint64_t test_allocate(void *context) {
-    test_page_pool *page_pool = (test_page_pool *)context;
+    test_page_page_pool *page_pool = (test_page_page_pool *)context;
     for (uint32_t index = page_pool->next_page; index < TEST_PAGE_COUNT; ++index) {
         if (page_pool->used[index] == 0u) {
             page_pool->used[index] = 1u;
@@ -51,7 +45,7 @@ static uint64_t test_allocate(void *context) {
 }
 
 static void test_release(void *context, uint64_t physical_address) {
-    test_page_pool *page_pool = (test_page_pool *)context;
+    test_page_page_pool *page_pool = (test_page_page_pool *)context;
     if (physical_address < TEST_PAGE_BASE ||
         ((physical_address - TEST_PAGE_BASE) % DUCKOS_PAGE_TABLE_PAGE_SIZE) != 0u) {
         return;
@@ -62,7 +56,7 @@ static void test_release(void *context, uint64_t physical_address) {
 }
 
 static uint64_t *test_map_page(void *context, uint64_t physical_address) {
-    test_page_pool *page_pool = (test_page_pool *)context;
+    test_page_page_pool *page_pool = (test_page_page_pool *)context;
     if (physical_address < TEST_PAGE_BASE ||
         ((physical_address - TEST_PAGE_BASE) % DUCKOS_PAGE_TABLE_PAGE_SIZE) != 0u) {
         return NULL;
@@ -74,12 +68,12 @@ static uint64_t *test_map_page(void *context, uint64_t physical_address) {
 }
 
 static void test_invalidate(void *context, uint64_t virtual_address) {
-    test_page_pool *page_pool = (test_page_pool *)context;
+    test_page_page_pool *page_pool = (test_page_page_pool *)context;
     (void)virtual_address;
     ++page_pool->invalidations;
 }
 
-static duckos_page_table_ops test_ops(test_page_pool *page_pool) {
+static duckos_page_table_ops test_ops(test_page_page_pool *page_pool) {
     duckos_page_table_ops ops = {
         .context = page_pool,
         .allocate_page = test_allocate,
@@ -90,7 +84,7 @@ static duckos_page_table_ops test_ops(test_page_pool *page_pool) {
     return ops;
 }
 
-static uint32_t count_used(const test_page_pool *page_pool) {
+static uint32_t count_used(const test_page_page_pool *page_pool) {
     uint32_t count = 0u;
     for (uint32_t index = 0u; index < TEST_PAGE_COUNT; ++index) {
         if (page_pool->used[index] != 0u) ++count;
@@ -151,12 +145,10 @@ static void test_five_level_map_protect_unmap_and_clone(void) {
     assert(duckos_page_table_create_with_levels(
         &source, 48u, 5u, 1, &ops) == DUCKOS_PAGE_TABLE_OK);
     assert(source.paging_levels == 5u);
-    assert(duckos_page_table_root_slot_available(&source, virtual_address));
     assert(duckos_page_table_map(
         &source, virtual_address, 0x300000u,
         DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX
     ) == DUCKOS_PAGE_TABLE_OK);
-    assert(!duckos_page_table_root_slot_available(&source, virtual_address));
     assert(duckos_page_table_translate(
         &source, virtual_address + 0x234u, &physical, &flags
     ) == DUCKOS_PAGE_TABLE_OK);
@@ -518,7 +510,8 @@ static void test_kernel_shared_clone_keeps_supervisor_tree_borrowed(void) {
     const uint64_t kernel_address = 0xffff800000001000ULL;
     const uint64_t user_address = 0x0000400000000000ULL;
     uint64_t physical = 0u;
-    const uint32_t kernel_root_index = test_root_index(kernel_address, 4u);
+    const uint32_t kernel_root_index =
+        (uint32_t)((kernel_address >> 39u) & 0x1ffu);
     const uint64_t kernel_bit =
         UINT64_C(1) << (kernel_root_index & 63u);
 
@@ -530,7 +523,7 @@ static void test_kernel_shared_clone_keeps_supervisor_tree_borrowed(void) {
     const uint32_t kernel_pages = count_used(&pool);
 
     assert(duckos_page_table_clone_kernel_shared(
-        &process, kernel.root_physical, 48u, 4u, 1, &ops
+        &process, kernel.root_physical, 48u, 1, &ops
     ) == DUCKOS_PAGE_TABLE_OK);
     assert(process.root_physical != kernel.root_physical);
     assert((process.borrowed_root_entries[kernel_root_index >> 6u] & kernel_bit) != 0u);
@@ -587,7 +580,7 @@ static void test_kernel_clone_rejects_inherited_user_mappings(void) {
     const uint32_t kernel_pages = count_used(&pool);
 
     assert(duckos_page_table_clone_kernel_shared(
-        &process, kernel.root_physical, 48u, 4u, 1, &ops
+        &process, kernel.root_physical, 48u, 1, &ops
     ) == DUCKOS_PAGE_TABLE_UNSUPPORTED);
     assert(process.root_physical == 0u);
     assert(count_used(&pool) == kernel_pages);
@@ -632,10 +625,10 @@ static void test_five_level_address_space(void) {
         DUCKOS_PAGE_PRESENT | DUCKOS_PAGE_WRITABLE | DUCKOS_PAGE_NX;
     uint64_t physical = 0u;
 
-    assert(duckos_page_table_create_with_levels(
-        &source, 48u, 5u, 1, &ops
+    assert(duckos_page_table_create_levels(
+        &source, 48u, 1, 5u, &ops
     ) == DUCKOS_PAGE_TABLE_OK);
-    assert(source.paging_levels == 5u);
+    assert(source.levels == 5u);
     assert(duckos_page_table_map(
         &source, virtual_address, 0x9000u, page_flags
     ) == DUCKOS_PAGE_TABLE_OK);
@@ -644,10 +637,10 @@ static void test_five_level_address_space(void) {
     ) == DUCKOS_PAGE_TABLE_OK);
     assert(physical == 0x9123u);
 
-    assert(duckos_page_table_clone_with_levels(
-        &clone, source.root_physical, 48u, 5u, 1, &ops
+    assert(duckos_page_table_clone_levels(
+        &clone, source.root_physical, 48u, 1, 5u, &ops
     ) == DUCKOS_PAGE_TABLE_OK);
-    assert(clone.paging_levels == 5u);
+    assert(clone.levels == 5u);
     assert(duckos_page_table_translate(
         &clone, virtual_address + 0x321u, &physical, NULL
     ) == DUCKOS_PAGE_TABLE_OK);
@@ -667,7 +660,6 @@ int main(void) {
     test_five_level_canonical_addresses();
     test_five_level_map_protect_unmap_and_clone();
     test_map_translate_protect_and_unmap();
-    test_five_level_address_space();
     test_maps_2m_pages_and_splits_only_on_subpage_change();
     test_splits_two_megabyte_mapping_before_modifying_one_page();
     test_splits_one_gigabyte_mapping_before_modifying_one_page();

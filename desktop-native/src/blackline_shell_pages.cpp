@@ -1,16 +1,12 @@
 #include "blackline_shell.hpp"
-#include "system_atlas.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
 #include "blackline_desktop_profiles.h"
-#include "system_readiness.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
 #include <QButtonGroup>
 #include <QCheckBox>
-#include <QClipboard>
-#include <memory>
 #include <QComboBox>
 #include <QDateTime>
 #include <QDir>
@@ -26,7 +22,6 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QProgressBar>
 #include <QScrollArea>
 #include <QSettings>
 #include <QStorageInfo>
@@ -450,7 +445,7 @@ QWidget *BlacklineShellWindow::buildFilesPage()
                  info.suffix().isEmpty() ? QStringLiteral("без расширения") : info.suffix().toUpper(),
                  info.lastModified().toString(Qt::ISODate));
         fileSelection_->setText(detail);
-        postNotification(QStringLiteral("Файл выбран для просмотра: %1").arg(info.fileName()), QStringLiteral("Files"), dak::notifications::Severity::Info);
+        postNotification(QStringLiteral("Файл выбран для просмотра: %1").arg(info.fileName()));
     });
     connect(workbench, &QPushButton::clicked, this, [this] {
         NativeApps::open(QStringLiteral("file-manager"), QStringLiteral("files"), QStringLiteral("Duck Files"), catalog_.rootPath(), this);
@@ -757,16 +752,13 @@ QWidget *BlacklineShellWindow::buildSystemPage()
     const QList<QPair<QString, QString>> panels = {
         {QStringLiteral("GPU / NPU MONITOR"), QStringLiteral("hardware-monitor")},
         {QStringLiteral("DEVICE & DRIVER"), QStringLiteral("driver-manager")},
+        {QStringLiteral("GAMEPAD"), QStringLiteral("gamepad-hardware")},
         {QStringLiteral("AUDIO ROUTING"), QStringLiteral("audio-routing")},
-        {QStringLiteral("SECURITY CENTER"), QStringLiteral("security")}
+        {QStringLiteral("LOCAL AI"), QStringLiteral("ai-inference")}
     };
     for (const auto &entry : panels) {
         auto *button = makeAction(entry.first, content);
         connect(button, &QPushButton::clicked, this, [this, id = entry.second, title = entry.first] {
-            if (id == QStringLiteral("security")) {
-                openApplication(id);
-                return;
-            }
             NativeApps::open(id, id, title, catalog_.rootPath(), this);
         });
         actions->addWidget(button);

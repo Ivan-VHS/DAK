@@ -16,21 +16,9 @@
 #include "cycle_sentinel.h"
 #include "boot_trace.h"
 #include "device_registry.h"
-#include "pci_runtime.h"
-#include "hw_resource_runtime.h"
-#include "firmware_runtime.h"
-#include "service_registry.h"
 #include "desktop_services.h"
-#include "system_services.h"
-#include "limine_memory.h"
-#include "duckos/kernel.h"
-#include "../../../kernel/core/desktop_core.h"
-#include "../../../foundation/resource_governor.h"
-
-_Static_assert(DUCKOS_PROCESS_READY == DUCK_NATIVE_PROCESS_READY, "process ready ABI drift");
-_Static_assert(DUCKOS_PROCESS_RUNNING == DUCK_NATIVE_PROCESS_RUNNING, "process running ABI drift");
-_Static_assert(DUCKOS_PROCESS_BLOCKED == DUCK_NATIVE_PROCESS_BLOCKED, "process blocked ABI drift");
-_Static_assert(DUCKOS_PROCESS_ZOMBIE == DUCK_NATIVE_PROCESS_ZOMBIE, "process zombie ABI drift");
+#include "desktop_bootstrap.h"
+#include "resource_governor.h"
 
 __attribute__((used, section(".limine_requests")))
 static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
@@ -85,60 +73,12 @@ static dak_bav_file_event_ring bav_file_event_ring;
 static uint64_t cycle_sentinel_logical_tick;
 static duck_boot_trace boot_trace;
 static duck_device_registry device_registry;
-static DakDesktopCore desktop_core;
 static DakDesktopRegistry desktop_services;
-static DuckNativeServiceContext native_services_context;
-static DuckNativeProcessSnapshot native_process_snapshot[DUCK_NATIVE_PROCESS_SNAPSHOT_CAPACITY];
-static duck_service_registry kernel_service_registry;
-static duck_native_pci_runtime pci_runtime;
-static duck_native_firmware_runtime firmware_runtime;
-static duck_native_hw_resource_runtime hardware_resources;
-
-static void record_boot(
-    const char *stage,
-    duck_boot_state state,
-    duck_boot_level level,
-    uint64_t timestamp,
-    const char *detail
-)
-{
-    const duck_boot_code status = duck_boot_trace_record(
-        &boot_trace, stage, state, level, timestamp, detail
-    );
-    if (status != DUCK_BOOT_OK) {
-        serial_write("[boot-trace] event rejected: ");
-        serial_write(duck_boot_code_name(status));
-        serial_write("\n");
-    }
-}
 
 static noreturn void halt_forever(void)
 {
     __asm__ volatile ("cli");
     for (;;) __asm__ volatile ("hlt");
-}
-
-static void report_cpu_identity(void)
-{
-    duck_cpu_info info;
-    const duck_cpu_status status = duck_cpu_probe(&info);
-    if (status != DUCK_CPU_OK) {
-        serial_write("[cpu] CPUID unavailable: ");
-        serial_write(duck_cpu_status_name(status));
-        serial_write("\n");
-        return;
-    }
-
-    serial_write("[cpu] vendor: ");
-    serial_write(info.vendor);
-    serial_write("; family/model/stepping: ");
-    serial_write_dec(info.family);
-    serial_write("/");
-    serial_write_dec(info.model);
-    serial_write("/");
-    serial_write_dec(info.stepping);
-    serial_write("\n");
-    serial_write("[cpu] CPUID capability snapshot captured; OS-managed feature enablement remains separate\n");
 }
 
 static void record_boot(
@@ -275,80 +215,46 @@ static void native_init_process(void *argument)
 
 static void draw_boot_screen(void)
 {
-    const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
-    struct limine_framebuffer *fb;
-    volatile uint32_t *pixels;
-    uint64_t stride;
-    uint64_t stripe_height;
-    uint64_t y;
-
-    if (framebuffer_request.response == NULL
-        || framebuffer_request.response->framebuffer_count == 0U
-        || framebuffer_request.response->framebuffers == NULL) {
+    if (framebuffer_request.response == NULL ||
+        framebuffer_request.response->framebuffer_count == 0U) {
         serial_write("[video] no framebuffer supplied\n");
         return;
     }
 
-    fb = framebuffer_request.response->framebuffers[0];
-    if (fb == NULL || fb->memory_model != LIMINE_FRAMEBUFFER_RGB
-        || fb->bpp != 32U || fb->address == NULL
-        || fb->width < 320U || fb->width > 16384U
-        || fb->height < 200U || fb->height > 16384U
-        || fb->pitch < fb->width * sizeof(uint32_t)
-        || (fb->pitch & UINT64_C(3)) != 0U
-        || fb->red_mask_size == 0U || fb->red_mask_size > 8U
-        || fb->green_mask_size == 0U || fb->green_mask_size > 8U
-        || fb->blue_mask_size == 0U || fb->blue_mask_size > 8U
-        || fb->red_mask_shift + fb->red_mask_size > 32U
-        || fb->green_mask_shift + fb->green_mask_size > 32U
-        || fb->blue_mask_shift + fb->blue_mask_size > 32U) {
+    struct limine_framebuffer *fb =
+        framebuffer_request.response->framebuffers[0];
+    if (fb == NULL || fb->memory_model != LIMINE_FRAMEBUFFER_RGB ||
+        fb->bpp != 32U || fb->address == NULL ||
+        fb->pitch < fb->width * sizeof(uint32_t)) {
         serial_write("[video] unsupported framebuffer layout\n");
         return;
     }
 
-    if (dak_mora_visual_profile_validate(theme) != 0U) {
-        serial_write("[video] MORA visual profile rejected; framebuffer left untouched\n");
-        return;
-    }
-
-    pixels = fb->address;
-    stride = fb->pitch / sizeof(uint32_t);
-    stripe_height = fb->height / UINT64_C(240);
-    if (stripe_height < 3U) stripe_height = 3U;
-
-    for (y = 0U; y < fb->height; ++y) {
-        uint64_t x;
-        const uint32_t gradient_step = (uint32_t)((y * UINT64_C(100)) /
-                                                  (fb->height - UINT64_C(1)));
-        const uint32_t row_color = dak_mora_visual_blend(
-            theme->canvas, theme->page, (uint8_t)gradient_step
-        );
-        for (x = 0U; x < fb->width; ++x) {
-            uint32_t color = row_color;
-
-            if (y < stripe_height) {
-                color = theme->accent_strong;
-            } else if (y == stripe_height + 2U && x < fb->width / UINT64_C(4)) {
-                color = theme->accent;
-            }
-
-            pixels[y * stride + x] = framebuffer_pack_color(fb, color);
+    volatile uint32_t *pixels = fb->address;
+    const uint64_t stride = fb->pitch / sizeof(uint32_t);
+    for (uint64_t y = 0U; y < fb->height; ++y) {
+        for (uint64_t x = 0U; x < fb->width; ++x) {
+            const uint8_t red = (uint8_t)(7U + (x * 7U / (fb->width + 1U)));
+            const uint8_t green = (uint8_t)(18U + (y * 11U / (fb->height + 1U)));
+            const uint8_t blue = (uint8_t)(31U + ((x + y) * 17U /
+                (fb->width + fb->height + 1U)));
+            const uint32_t rmax = (1U << fb->red_mask_size) - 1U;
+            const uint32_t gmax = (1U << fb->green_mask_size) - 1U;
+            const uint32_t bmax = (1U << fb->blue_mask_size) - 1U;
+            const uint32_t pixel =
+                (((uint32_t)red * rmax / 255U) << fb->red_mask_shift) |
+                (((uint32_t)green * gmax / 255U) << fb->green_mask_shift) |
+                (((uint32_t)blue * bmax / 255U) << fb->blue_mask_shift);
+            pixels[y * stride + x] = pixel;
         }
     }
-
-    serial_write("[video] MORA 2027 native boot appearance painted from shared profile\n");
+    serial_write("[video] boot framebuffer painted\n");
 }
 
 static void initialize_desktop_state(void)
 {
-    DakDesktopBounds bounds = {0, 0, 1024U, 768U};
-    const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
-    if (dak_mora_visual_profile_validate(theme) != 0U) {
-        serial_write("[desktop-core] MORA visual profile validation failed\n");
-    } else {
-        serial_write("[desktop-core] MORA semantic palette, geometry and material limits validated\n");
-    }
-
+    uint32_t width = 1024U;
+    uint32_t height = 768U;
 
     if (framebuffer_request.response != NULL &&
         framebuffer_request.response->framebuffer_count > 0U &&
@@ -362,8 +268,7 @@ static void initialize_desktop_state(void)
         }
     }
 
-    if (dak_desktop_core_init(&desktop_core, 1U, 1U, 4U, &bounds) !=
-        DAK_DESKTOP_OK) {
+    if (!duck_desktop_bootstrap_init(width, height)) {
         serial_write("[desktop-core] state initialization failed\n");
         return;
     }
@@ -523,28 +428,12 @@ _Noreturn void kmain(void)
     uint64_t trace_time = 1u;
     uint64_t usable_memory_bytes;
     serial_init();
-    report_cpu_identity();
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
-    duck_service_registry_init(&kernel_service_registry);
-    native_services_context.boot_trace = &boot_trace;
-    native_services_context.devices = &device_registry;
-    native_services_context.cpu_online_count = 1u;
-    native_services_context.cpu_topology_complete = 0u;
-    native_services_context.uptime_ticks_valid = 0u;
     if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
-        serial_write("[desktop] native feature registry initialization failed\n");
+        serial_write("[desktop] service registry initialization failed\n");
         halt_forever();
     }
-    if (!duck_native_service_catalog_valid()) {
-        serial_write("[native-services] 563-entry kernel service catalog is invalid\n");
-        halt_forever();
-    }
-    serial_write("[native-services] stable kernel service IDs: ");
-    serial_write_dec(duck_native_service_count());
-    serial_write("; built-in query handlers: ");
-    serial_write_dec(duck_native_service_implemented_count());
-    serial_write("\n");
     record_boot("kernel", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "early kernel entry reached");
 
@@ -634,31 +523,8 @@ _Noreturn void kmain(void)
 
     record_boot("memory-map", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
                 "reading physical memory map");
-    const uint64_t usable_memory_bytes = report_memory_map();
-    if (hhdm_request.response == NULL ||
-        !duckos_memory_init_limine(memmap_request.response,
-                                   hhdm_request.response->offset)) {
-        serial_write("[memory] Limine-backed physical page allocator initialization failed\\n");
-        halt_forever();
-    }
-    const duck_native_hw_resource_init_status hw_status =
-        duck_native_hw_resources_init(&hardware_resources,
-                                      hhdm_request.response->offset);
-    if (hw_status == DUCK_NATIVE_HW_RESOURCES_OK) {
-        serial_write("[hw-resources] uncached MMIO window ready; DMA/IRQ remain disabled\\n");
-    } else {
-        serial_write("[hw-resources] MMIO backend unavailable; hardware drivers stay unbound\\n");
-    }
-    DuckOsMemoryStats physical_stats = duckos_memory_stats();
-    native_services_context.memory_total_pages = physical_stats.total_pages;
-    native_services_context.memory_free_pages = physical_stats.free_pages;
-    native_services_context.memory_used_pages = physical_stats.used_pages;
-    native_services_context.memory_total_bytes =
-        physical_stats.total_pages * DUCKOS_PAGE_SIZE;
-    native_services_context.memory_available_bytes =
-        physical_stats.free_pages * DUCKOS_PAGE_SIZE;
-    native_services_context.memory_available_valid = 1u;
-    initialize_resource_governor(physical_stats.total_pages * DUCKOS_PAGE_SIZE);
+    usable_memory_bytes = report_memory_map();
+    initialize_resource_governor(usable_memory_bytes);
     if (memmap_request.response != NULL &&
         memmap_request.response->entries != NULL) {
         record_boot("memory-map", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
@@ -666,42 +532,6 @@ _Noreturn void kmain(void)
     } else {
         record_boot("memory-map", DUCK_BOOT_FAILED, DUCK_BOOT_ERROR, trace_time++,
                     "memory map unavailable");
-    }
-
-    record_boot("acpi-firmware", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
-                "checking Limine RSDP and parsing ACPI tables read-only");
-    void *rsdp_address = rsdp_request.response != NULL
-        ? rsdp_request.response->address : NULL;
-    if (duck_native_firmware_discover(
-            rsdp_address, memmap_request.response,
-            hhdm_request.response->offset, &firmware_runtime)) {
-        native_services_context.acpi_rsdp_valid = firmware_runtime.rsdp_valid;
-        native_services_context.acpi_madt_valid = firmware_runtime.madt_valid;
-        native_services_context.acpi_mcfg_valid = firmware_runtime.mcfg_valid;
-        native_services_context.acpi_local_apic_address =
-            firmware_runtime.madt.local_apic_address;
-        native_services_context.acpi_mcfg_allocation_count =
-            firmware_runtime.mcfg_count;
-        native_services_context.acpi_processor_count =
-            firmware_runtime.madt.processor_count;
-        native_services_context.acpi_ioapic_count =
-            firmware_runtime.madt.ioapic_count;
-        native_services_context.acpi_interrupt_override_count =
-            firmware_runtime.madt.override_count;
-        serial_write("[acpi] RSDP ok; MADT=");
-        serial_write(firmware_runtime.madt_valid ? "ok" : "unavailable");
-        serial_write(", MCFG allocations=");
-        serial_write_dec(firmware_runtime.mcfg_count);
-        serial_write(", processors=");
-        serial_write_dec(firmware_runtime.madt.processor_count);
-        serial_write(", IOAPICs=");
-        serial_write_dec(firmware_runtime.madt.ioapic_count);
-        serial_write("\n");
-        record_boot("acpi-firmware", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
-                    trace_time++, "validated RSDP and parsed ACPI inventory");
-    } else {
-        record_boot("acpi-firmware", DUCK_BOOT_SKIPPED, DUCK_BOOT_WARNING,
-                    trace_time++, "no safely mapped ACPI RSDP supplied");
     }
 
     record_boot("initramfs", DUCK_BOOT_STARTED, DUCK_BOOT_INFO, trace_time++,
@@ -721,10 +551,6 @@ _Noreturn void kmain(void)
                 serial_write("[initramfs] newc archive validated; entries: ");
                 serial_write_dec(entry_count);
                 serial_write("\n");
-                native_services_context.initramfs_validated = 1u;
-                native_services_context.initramfs_entries = entry_count;
-                native_services_context.initramfs_archive = archive->address;
-                native_services_context.initramfs_archive_size = archive->size;
                 record_boot("initramfs", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO,
                             trace_time++, "newc archive validated");
             } else {
@@ -848,79 +674,6 @@ _Noreturn void kmain(void)
 
     record_boot("early-kernel", DUCK_BOOT_COMPLETED, DUCK_BOOT_INFO, trace_time++,
                 "early kernel stage complete");
-    native_services_context.logical_uptime_ticks = trace_time;
-    native_services_context.kernel_ready = 1u;
-    (void)duck_service_register(&kernel_service_registry, 1u, "memory", DUCK_SERVICE_READY, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 2u, "heap", DUCK_SERVICE_READY, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 3u, "vfs", DUCK_SERVICE_READY, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 4u, "process", DUCK_SERVICE_READY, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 5u, "security", DUCK_SERVICE_READY, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 6u, "pci-driver-binding",
-        pci_status == DUCK_NATIVE_PCI_OK ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 7u, "acpi-firmware",
-        native_services_context.acpi_rsdp_valid != 0u
-            ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 8u, "xhci-controller-probe",
-        pci_runtime.xhci.count != 0u
-            ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 9u, "usb-enumeration",
-        DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 10u, "network",
-        DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 11u, "block-storage",
-        DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 12u, "power-hardware",
-        DUCK_SERVICE_DEGRADED, trace_time);
-    (void)duck_service_register(&kernel_service_registry, 13u, "recovery-inspection",
-        native_services_context.initramfs_validated != 0u
-            ? DUCK_SERVICE_READY : DUCK_SERVICE_DEGRADED, trace_time);
-    native_services_context.service_registry = &kernel_service_registry;
-    serial_write("[process] starting cooperative native scheduler\\n");
-    duckos_scheduler_run();
-    DuckOsMemoryStats post_memory_stats = duckos_memory_stats();
-    DuckOsHeapStats post_heap_stats = duckos_heap_stats();
-    DuckOsVfsStats post_vfs_stats;
-    duckos_vfs_get_stats(&post_vfs_stats);
-    native_services_context.memory_total_pages = post_memory_stats.total_pages;
-    native_services_context.memory_free_pages = post_memory_stats.free_pages;
-    native_services_context.memory_used_pages = post_memory_stats.used_pages;
-    native_services_context.memory_total_bytes =
-        post_memory_stats.total_pages * DUCKOS_PAGE_SIZE;
-    native_services_context.memory_available_bytes =
-        post_memory_stats.free_pages * DUCKOS_PAGE_SIZE;
-    native_services_context.heap_allocations = post_heap_stats.allocations;
-    native_services_context.heap_allocated_bytes = post_heap_stats.allocated_bytes;
-    native_services_context.heap_peak_allocated_bytes = post_heap_stats.peak_allocated_bytes;
-    native_services_context.vfs_node_count = post_vfs_stats.node_count;
-    native_services_context.vfs_descriptor_count = post_vfs_stats.descriptor_count;
-    native_services_context.vfs_used_bytes = post_vfs_stats.used_bytes;
-    native_services_context.vfs_capacity_bytes = post_vfs_stats.capacity_bytes;
-    native_services_context.vfs_empty_files = post_vfs_stats.empty_files;
-    native_services_context.process_count = duckos_process_count();
-    native_services_context.process_current_id = duckos_process_current_id();
-    native_services_context.security_event_count = duckos_kernel_security_event_count();
-    serial_write("[native-services] live kernel health query: ");
-    DuckNativeServiceRequest health_request = {0};
-    DuckNativeServiceResponse health_response = {0};
-    health_request.abi_version = DUCK_NATIVE_SERVICE_ABI_VERSION;
-    health_request.service_id = 283u;
-    health_request.principal_id = 1u;
-    health_request.principal_generation = 1u;
-    health_request.action = DUCK_NATIVE_ACTION_QUERY;
-    health_request.capabilities = DUCK_NATIVE_CAP_OBSERVE(DUCK_NATIVE_GROUP_DIAGNOSTICS);
-    const DuckNativeServiceStatus health_status = duck_native_service_call(
-        &native_services_context, &health_request, &health_response
-    );
-    if (health_status == DUCK_NATIVE_STATUS_OK) {
-        serial_write("boot_failures=");
-        serial_write_dec(health_response.value0);
-        serial_write(", registered_device_records=");
-        serial_write_dec(health_response.value1);
-        serial_write("\n");
-    } else {
-        serial_write(duck_native_service_status_name(health_status));
-        serial_write("\n");
-    }
     serial_write("[boot] early kernel stage complete; scheduler and userspace are not implemented yet\n");
     halt_forever();
 }

@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.sp
 import org.json.JSONObject
 
 private val Graphite = Color(0xFF050505)
-private val Panel = Color(0xFF101010)
-private val Signal = Color(0xFFFFD700)
-private val Amber = Color(0xFFFFE6A3)
-private val Muted = Color(0xFFA6A6A6)
+private val Panel = Color(0xFF171717)
+private val Signal = Color(0xFFFFD400)
+private val Amber = Color(0xFFFFE45C)
+private val Muted = Color(0xFFA4A4A0)
 
 private data class Module(val title: String, val status: String, val detail: String, val url: String? = null)
 private val modules = listOf(
@@ -66,9 +66,7 @@ private val modules = listOf(
     Module("MEMENTO POCKET", "NATIVE RIFT + CAPSULE", "Create tasks, memos and alerts in the Android app-private directory using MEMENTO's upstream C11 RIFT and Capsule implementation. Records persist locally; there is no cloud sync or push delivery."),
     Module("YNIFED DECISIONS", "CANONICAL WORKSPACE LINK", "Open Ynifed's authoritative decision and evidence workspace. DAK does not duplicate the decision database or pretend the current project catalogue preview is a full mobile Workbench.", "https://github.com/Ivan-VHS/Ynifed"),
     Module("SAM / GATEHOUSE", "POLICY REFERENCE ONLY", "Review the canonical merge-policy project. This mobile surface does not connect to GitHub checks, request auto-merge, merge pull requests or modify repository protection.", "https://github.com/Ivan-VHS/SAM"),
-    Module("KUNGEN HANDBOOK", "READ-ONLY CURRICULUM", "Open the published Kungen Handbook for its curriculum, technique references and learning paths. DAK does not fork or silently edit the canonical curriculum.", "https://ivan-vhs.github.io/Kungen/"),
-    Module("ARRIVAL SUITE", "PWA WORKSPACE · NATIVE ADAPTER PENDING", "Thirteen local-first hospitality workbenches: properties, bookings, guest registration, host review, house rules, fee estimates, key handoff, guest notes, guidebook, checkout, turnover, channel registry and insights. Interactive persistence is currently in the DAK ANTHEM PWA; cloud, payments, biometric identity, statutory reporting and smart-lock execution are not connected."),
-    Module("DVIZ", "PWA WORKSPACE · LOCAL COMMUNITY DATA", "Eighteen activity categories for city play, flashmobs, performance, public art and meetups. Create invitations, confirm meaning with DVIZ ECHO and record local support or participation. Interactive experience is currently in the DAK ANTHEM PWA; cross-device community sync and camera AR are not connected.")
+    Module("KUNGEN HANDBOOK", "READ-ONLY CURRICULUM", "Open the published Kungen Handbook for its curriculum, technique references and learning paths. DAK does not fork or silently edit the canonical curriculum.", "https://ivan-vhs.github.io/Kungen/")
 )
 
 class MainActivity : ComponentActivity() {

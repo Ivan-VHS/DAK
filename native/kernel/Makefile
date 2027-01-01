@@ -18,7 +18,6 @@ SOURCES := src/kernel.c src/serial.c src/initramfs.c src/memory.c \
 	src/duck_vfs.c src/hw_resource_runtime.c src/pci_runtime.c src/e1000.c
 ASM_SOURCES := arch/x86_64/context_switch.S arch/x86_64/syscall_entry.S
 OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
-	$(patsubst %.S,$(BUILD_DIR)/%.o,$(ASM_SOURCES)) \
 	$(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o \
 	$(BUILD_DIR)/cycle-sentinel.o $(BUILD_DIR)/desktop-core.o \
 	$(BUILD_DIR)/resource-governor.o \
@@ -40,14 +39,16 @@ $(BUILD_DIR):
 $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(BUILD_DIR)/%.o: %.S | $(BUILD_DIR)
-	mkdir -p $(dir $@)
-	$(CC) --target=x86_64-unknown-none-elf -ffreestanding -mno-red-zone -c $< -o $@
-
 $(BUILD_DIR)/cycle-sentinel.o: ../../kernel/core/cycle_sentinel.c ../../kernel/core/cycle_sentinel.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(BUILD_DIR)/mora-visual-profile.o: ../../foundation/mora_visual_profile.c ../../foundation/mora_visual_profile.h | $(BUILD_DIR)
+$(BUILD_DIR)/page-ownership.o: ../../kernel/core/page_ownership.c ../../kernel/core/page_ownership.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/desktop-core.o: ../../kernel/core/desktop_core.c ../../kernel/core/desktop_core.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/resource-governor.o: ../../foundation/resource_governor.c ../../foundation/resource_governor.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/security-foundation.o: ../../foundation/security.c ../../foundation/security.h | $(BUILD_DIR)

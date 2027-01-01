@@ -1,10 +1,10 @@
 # Duck — Experimental x86_64 Operating System
 
-> A research-stage operating-system project bringing together an experimental native kernel, versioned system contracts, user-space foundations, and the Mora desktop experience.
+> DAK is an operating-system engineering project built around a C11 kernel foundation, native system contracts and the Mora desktop environment.
 
 **Repository:** `Ivan-VHS/DAK`
 
-[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+> **Shared style canon:** [Ivan-VHS / Infernal Systems](IVAN_VHS_STYLE_MANIFESTO.md) · [AI context](SYSTEM_CONTEXT.prompt)
 
 <p align="center"><img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop project banner" width="100%"></p>
 <p align="center"><sub>Project identity artwork. See the implementation status and build lanes below for the current kernel maturity.</sub></p>
@@ -44,58 +44,89 @@ Kernel, services, applications, and host tools remain separate trust and privile
 
 ## Build and verify
 
-Different targets have different requirements. Use the appropriate verification lane instead of treating one passing test as proof of the whole operating system.
+The repository has separate test lanes because a browser shell, a host library and a freestanding kernel prove different things.
 
-**Mora browser / host-surface tests** — Node.js 18+:
+<details>
+  <summary><strong>Browser / Mora host-surface tests</strong></summary>
 
 ```sh
 npm test
 ~~~
 
-**Native contracts and C11 targets** — CMake 3.21+ and a C11 compiler:
+  ```sh
+  npm test
+  ```
+</details>
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-```
+<details>
+  <summary><strong>Native contracts and C11 test targets</strong></summary>
 
-**Early native kernel and service targets** — target-specific Clang/LLD toolchain:
+  Requirements: CMake 3.21+ and a C11-capable compiler.
 
-```sh
-make -C native kernel initramfs test services-test
-make -C native compat-test
-```
+  ```sh
+  cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+  cmake --build build --parallel
+  ctest --test-dir build --output-on-failure
+  ```
+</details>
 
-The native boot path is an experimental Stage 1 foundation, not a complete process kernel or a desktop-ready operating system.
+<details>
+  <summary><strong>Early native kernel and service targets</strong></summary>
 
-## Mora — the desktop experience
+  Requirements depend on the target; the kernel path uses Clang/LLD, while optional host components have their own toolchains.
 
-Mora is Duck's shared desktop shell and session centre. Its current host-native composition provides an application catalogue, workspaces, central work area, status surfaces, dock, quick settings, and application panels. The visual language uses black structure, white content, and yellow focus/action accents.
+  ```sh
+  make -C native kernel initramfs test services-test
+  make -C native compat-test
+  ```
 
-The host-native shell and browser preview are presentation surfaces. They do not prove that the kernel already owns a complete graphical session.
+  The current native boot path is an experimental Stage 1 foundation. Building the target is not proof of a complete desktop-capable operating system.
+</details>
+
+## Read the source without getting lost
+
+| Start here | What it explains |
+|---|---|
+| [Architecture overview](ARCHITECTURE.md) | Canonical system graph, layer ownership and engineering invariants. |
+| [Sovereign integration standard](docs/DAK_SOVEREIGN_2027_INTEGRATION.md) | Product identity, integration rules and staged implementation boundaries. |
+| [Bootable image guide](docs/BOOTABLE_IMAGE.md) | x86_64 Stage 1 boot path, boot handoff and current image limitations. |
+| [Implementation status](docs/IMPLEMENTATION_STATUS.md) | What is implemented, partial, awaiting CI or still an integration gate. |
+| [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md) | Stable subsystem IDs, owners, dependencies and regression coverage. |
+| [Three-core kernel map](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md) | Platform Core, Execution & Trust Core and Device & I/O Fabric. |
+| [Repository federation](docs/REPOSITORY_FEDERATION.md) | Source pinning, licenses, inventories and safe synchronization. |
+| [AUR update engine](docs/AUR_NATIVE_UPDATE_ENGINE_V1.md) | Transaction ordering, A/B slots and recovery boundaries. |
+| [Dependencies](DEPENDENCIES.md) | Build requirements and ownership of the eight included projects. |
+| [Contributing](CONTRIBUTING.md) | Code style, trust boundaries, tests and review expectations. |
+
+<p align="center">
+  <a href="PROJECT_ATLAS.html"><img src="assets/readme/DAK-overview.svg" alt="Open the interactive DAK Project Atlas" width="100%"></a>
+</p>
+
+<details>
+  <summary><strong>More project maps and visual references</strong></summary>
+
+  - [Interactive Project Atlas](https://cdn.jsdelivr.net/gh/Ivan-VHS/DAK@main/PROJECT_ATLAS.html)
+  - [Machine-readable Atlas manifest](project-atlas/atlas.json)
+  - [Ecosystem overview](assets/readme/screenshots/ecosystem-overview.svg)
+  - [System pipeline](assets/readme/pipeline.svg)
+  - [Technical visual language](assets/readme/technical-atlas-visual-language.svg)
+  - [Mora and DAK design tokens](assets/identity/tokens.css)
+</details>
 
 ## Engineering rules
 
-- Default-deny behavior for missing, stale, malformed, or unverifiable capability data.
-- Bound lengths, ranges, counts, offsets, timeouts, queue depth, and resource budgets.
-- Keep policy decisions separate from completed native effects.
-- Keep privilege narrow: kernel enforcement, user-space orchestration, desktop presentation.
-- Treat recovery, health checks, bounded retries, and rollback as explicit design concerns.
-- Label maturity precisely: specified, implemented, tested, integrated, or release-verified.
+- **Default deny:** a missing, stale, malformed or unverifiable capability is rejected.
+- **Bound all inputs:** validate lengths, ranges, counts, offsets, timeouts, queue depth and resource budgets.
+- **Separate intent from effects:** a request or policy decision is not proof that a native operation completed.
+- **Keep privilege narrow:** the kernel enforces; user-space services orchestrate; Mora presents.
+- **Make recovery explicit:** durable state, bounded retries, health checks and rollback are part of the design.
+- **Promote by evidence:** distinguish `specified`, `implemented`, `tested`, `integrated` and `release-verified`.
+- **Preserve project ownership:** use versioned contracts and manifests instead of importing another product's private runtime.
 
-## Read the source
+The aim is not to claim more than the code proves. Every release statement should identify the target, exact build path, test evidence and remaining limitations.
 
-- [Architecture](ARCHITECTURE.md)
-- [Getting started](GETTING_STARTED.md)
-- [Bootable image guide](docs/BOOTABLE_IMAGE.md)
-- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
-- [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md)
-- [Three-core kernel map](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md)
-- [Repository federation](docs/REPOSITORY_FEDERATION.md)
-- [Dependencies](DEPENDENCIES.md)
-- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Licensing](LICENSING_AND_COLLABORATION.md)
+## Contribute and review
 
-## Search terms
+Focused changes are easiest to verify. Keep kernel, ABI, service, desktop and host-tool work separate; add regression tests for failure cases; and update implementation maturity when evidence changes.
 
 Duck operating system · experimental x86_64 OS · C11 kernel · Limine bootloader · DABI64 ABI · native system services · kernel architecture · Mora desktop shell · operating-system research

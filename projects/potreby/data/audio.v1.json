@@ -8,7 +8,7 @@
   "output_format": {
     "container": "WAV",
     "encoding": "PCM_16",
-    "sample_rate_hz": 12000,
+    "sample_rate_hz": 48000,
     "channels": 1
   },
   "trigger_policy": {

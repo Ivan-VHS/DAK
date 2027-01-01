@@ -1,7 +1,6 @@
 # Conformance checks for the native Mora host's Reaper-owned policy.
 import "../shell_contract.rpr" as session
 import "../experience_shell.rpr" as experience
-import "../system_app_policy.rpr" as system_app
 
 assert(experience["page_valid"]("desktop"), "desktop route")
 assert(experience["page_valid"]("applications"), "applications route")
@@ -10,24 +9,7 @@ assert(not experience["page_valid"]("kernel-memory-write"), "unknown and privile
 
 assert(experience["app_open_decision"]("cockos", false, true) == "open-mora-panel", "built-in panel route")
 assert(experience["app_open_decision"]("not-a-real-app", false, true) == "deny-unknown-application", "unknown panel rejected")
-
-assert(experience["app_open_decision"]("dak-system", false, true) == "open-mora-panel", "single DAK System application is allowlisted")
-assert(experience["app_open_decision"]("system-tools", false, true) != "open-mora-panel", "legacy system-tools application is absorbed")
-assert(system_app["system_app_section_count"]() == 22, "single system application owns exactly 22 sections")
-assert(system_app["system_app_catalog_valid"](), "all system section identities and owners are unique")
-assert(system_app["system_app_section_core"]("firmware-boot") == "DAK_SYSTEM_CORE_PLATFORM", "firmware section maps to Platform Core")
-assert(system_app["system_app_section_core"]("security-isolation") == "DAK_SYSTEM_CORE_EXECUTION_TRUST", "security maps to Execution & Trust Core")
-assert(system_app["system_app_section_core"]("network-stack") == "DAK_SYSTEM_CORE_DEVICE_IO", "network maps to Device & I/O Fabric")
-assert(system_app["system_app_action_decision"]("firmware-boot", "inspect") == "allow-read-only", "system sections permit read-only inspection")
-assert(system_app["system_app_action_decision"]("disk-partitioner", "partition") == "deny-privileged-adapter-required", "partition writes stay disabled")
-assert(system_app["system_app_action_decision"]("secure-boot", "sign-image") == "deny-privileged-adapter-required", "image signing requires a verified native adapter")
-assert(system_app["system_app_action_decision"]("network-stack", "load-driver") == "deny-privileged-adapter-required", "driver loading is never a panel action")
-assert(system_app["system_app_action_decision"]("unknown-module", "inspect") == "deny-unknown-section", "unknown sections are denied")
 assert(experience["workbench_action_decision"]("reaper-workbench", "overview", "inspect", false, false, true) == "allow-read-only", "workbench inspection is read-only")
-assert(experience["workbench_action_decision"]("noi-workbench", "overview", "inspect", false, false, true) == "allow-read-only", "Noi panel inspection is read-only")
-assert(experience["workbench_action_decision"]("builder-upt-workbench", "overview", "inspect", false, false, true) == "allow-read-only", "Builder-UPT panel inspection is read-only")
-assert(experience["workbench_action_decision"]("sam-workbench", "overview", "inspect", false, false, true) == "allow-read-only", "SAM panel inspection is read-only")
-assert(experience["workbench_action_decision"]("unknown-workbench", "overview", "inspect", false, false, true) == "deny-unknown-action", "unknown workbench remains denied")
 assert(experience["workbench_open_decision"]("reaper-workbench", true, true, true) == "deny-auto-execution", "automatic workbench launch rejected")
 assert(experience["workbench_open_decision"]("reaper-workbench", false, false, true) == "deny-confirmation-required", "workbench launch requires confirmation")
 assert(experience["workbench_open_decision"]("reaper-workbench", false, true, true) == "request-native-host-launch", "confirmed allowlisted launch is delegated")

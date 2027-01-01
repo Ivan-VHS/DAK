@@ -4,9 +4,6 @@ project(DakArcade1BDX VERSION 2.0.0 LANGUAGES C CXX)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(DAK_ARCADE1B_ENABLE_SANITIZERS
        "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
@@ -21,22 +18,12 @@ set(ARCADE1B_FUSION_SOURCE "${ARCADE1B_ROOT}/src/arcade1b_fusion.c")
 # Preserve the original public ABI and tested primitives. New games share
 # the integrated simulation below instead of exposing the old three modes.
 add_library(dak_arcade1b_dx SHARED
-    ${ARCADE1B_CORE_SOURCE}
-    ${ARCADE1B_INCLUDE}/dak/arcade1b/arcade1b.h
+    ../../../src/arcade1b.c
+    ../../../include/dak/arcade1b/arcade1b.h
 )
 target_compile_definitions(dak_arcade1b_dx PRIVATE DAK_ARCADE1B_BUILD_DLL)
-target_include_directories(dak_arcade1b_dx PUBLIC ${ARCADE1B_INCLUDE})
-
-add_library(dak_arcade1b_core STATIC
-    ${ARCADE1B_CORE_SOURCE}
-    ${ARCADE1B_INCLUDE}/dak/arcade1b/arcade1b.h
-)
-target_include_directories(dak_arcade1b_core PUBLIC ${ARCADE1B_INCLUDE})
-set_target_properties(dak_arcade1b_core PROPERTIES
-    C_STANDARD 11
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-    POSITION_INDEPENDENT_CODE ON
+target_include_directories(dak_arcade1b_dx PUBLIC
+    ${CMAKE_CURRENT_LIST_DIR}/../../../include
 )
 
 add_library(dak_fused_games STATIC
@@ -77,9 +64,9 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
     add_executable(dak_arcade1b_dx_tests
-        ${CMAKE_CURRENT_LIST_DIR}/../../../tests/test_arcade1b.c
+        ../../../tests/test_arcade1b.c
     )
-    target_link_libraries(dak_arcade1b_dx_tests PRIVATE dak_arcade1b_core)
+    target_link_libraries(dak_arcade1b_dx_tests PRIVATE dak_arcade1b_dx)
     set_target_properties(dak_arcade1b_dx_tests PROPERTIES
         C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF
     )

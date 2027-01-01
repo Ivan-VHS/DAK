@@ -23,13 +23,12 @@ xdg_shell_code = custom_target('xdg-shell-client-code',
   command: [wayland_scanner, 'private-code', '@INPUT@', '@OUTPUT@'])
 
 shell_layout = static_library('dak-shell-layout', 'shell_layout.c')
-
 shell_layout_dep = declare_dependency(
   link_with: shell_layout,
   include_directories: include_directories('.'))
 
 executable('duckos-shell',
-  ['main.c', 'mora_visual_profile.c', xdg_shell_header, xdg_shell_code],
+  ['main.c', xdg_shell_header, xdg_shell_code],
   dependencies: [wayland_client, wayland_egl, egl, gles, shell_layout_dep],
   install: true,
   install_dir: get_option('bindir'))

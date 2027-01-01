@@ -114,11 +114,8 @@ KERNEL_C_FLAGS=(
     -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
     -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone
     -mgeneral-regs-only
-    -I "$ROOT/include"
-    -I "$ROOT/native/reaper/include"
     -I "$ROOT/foundation"
     -I "$ROOT/kernel/core"
-    -I "$ROOT/kernel/process"
     -I "$ROOT/kernel/arch/x86_64"
     -I "$ROOT/kernel/processor"
     -I "$ROOT/kernel/graphics"
@@ -149,7 +146,6 @@ compile_kernel_c foundation/product_identity.c product-identity.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c kernel/graphics/mora_native_layout.c mora-native-layout.o
 compile_kernel_c foundation/boot_info.c boot-info.o
-compile_kernel_c foundation/system_layer.c system-layer.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
 compile_kernel_c kernel/core/capability_ledger.c capability-ledger.o
 compile_kernel_c kernel/net/netstack.c netstack.o
@@ -176,30 +172,6 @@ compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
 compile_kernel_c dakboot/core/elf64.c dakboot-elf64.o
 
-# Build a separate ELF64 Ring 3 smoke image and embed it as read-only kernel data.
-gcc -m64 -ffreestanding -fno-pic -fno-pie -mno-red-zone -c "$ROOT/boot/user/dabi64_smoke.S" -o "$WORK_DIR/objects/dabi64-smoke.o"
-ld -nostdlib -static -z max-page-size=0x1000 -T "$ROOT/boot/user/dabi64_smoke.ld" "$WORK_DIR/objects/dabi64-smoke.o" -o "$WORK_DIR/dabi64-smoke.elf"
-readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Type:.*EXEC'
-readelf -h "$WORK_DIR/dabi64-smoke.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -l "$WORK_DIR/dabi64-smoke.elf" | grep -q 'LOAD'
-
-embed_source="$WORK_DIR/objects/dabi64-smoke-embed.S"
-cat > "$embed_source" <<EOF
-.section .rodata
-.balign 16
-.global dak_dabi64_smoke_start
-.global dak_dabi64_smoke_end
-.type dak_dabi64_smoke_start, @object
-dak_dabi64_smoke_start:
-.incbin "$WORK_DIR/dabi64-smoke.elf"
-dak_dabi64_smoke_end:
-.size dak_dabi64_smoke_start, dak_dabi64_smoke_end - dak_dabi64_smoke_start
-.section .note.GNU-stack,"",@progbits
-EOF
-gcc -m64 -c "$embed_source" -o "$WORK_DIR/objects/dabi64-smoke-embedded.o"
-
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/dabi64_syscall.S" -o "$WORK_DIR/objects/dabi64-syscall.o"
-gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie -c "$ROOT/kernel/arch/x86_64/user_entry.S" -o "$WORK_DIR/objects/user-entry.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/context.S" -o "$WORK_DIR/objects/x86_64-context-switch.o"
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
@@ -234,7 +206,6 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/mora-native-layout.o" \
     "$WORK_DIR/objects/boot-info.o" \
-    "$WORK_DIR/objects/system-layer.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/cpu-model.o" \
@@ -247,13 +218,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/net-firewall-control.o" \
     "$WORK_DIR/objects/net-firewall-system.o" \
     "$WORK_DIR/objects/event-journal.o" \
-    "$WORK_DIR/objects/platform-native.o" \
-    "$WORK_DIR/objects/platform-authority.o" \
-    "$WORK_DIR/objects/service-registry.o" \
-    "$WORK_DIR/objects/config-store.o" \
-    "$WORK_DIR/objects/reaper-system.o" \
-    "$WORK_DIR/objects/reaper-dabi64.o" \
-    "$WORK_DIR/objects/reaper-dabi64-platform.o" \
+    "$WORK_DIR/objects/fault-guard.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/gdt-descriptor.o" \
     "$WORK_DIR/objects/gdt.o" \
