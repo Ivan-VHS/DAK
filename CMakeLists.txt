@@ -381,8 +381,6 @@ target_link_libraries(dak_interrupt_tables INTERFACE
 )
 
 add_library(dak_boot_contract INTERFACE)
-add_library(duckos_boot_contract ALIAS dak_boot_contract)
-add_library(dakos_boot_contract ALIAS dak_boot_contract)
 target_include_directories(dak_boot_contract INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
@@ -436,11 +434,11 @@ foreach(target
     endif()
 endforeach()
 
-add_library(duckos_desktop_ipc STATIC
+add_library(dak_desktop_ipc STATIC
     foundation/desktop_ipc.c
     foundation/desktop_ipc.h
 )
-target_include_directories(duckos_desktop_ipc PUBLIC
+target_include_directories(dak_desktop_ipc PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
 set_target_properties(duckos_desktop_ipc PROPERTIES
@@ -449,9 +447,9 @@ set_target_properties(duckos_desktop_ipc PROPERTIES
     C_EXTENSIONS OFF
 )
 if(MSVC)
-    target_compile_options(duckos_desktop_ipc PRIVATE /W4 /sdl)
+    target_compile_options(dak_desktop_ipc PRIVATE /W4 /sdl)
 else()
-    target_compile_options(duckos_desktop_ipc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak_desktop_ipc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 if(DAK_ENABLE_SANITIZERS)
@@ -2240,14 +2238,14 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
     endif()
     add_test(NAME dak-system-program-catalogue COMMAND dak_system_programs_tests)
 
-    add_executable(dak_event_journal_tests tests/test_event_journal.c)
-    target_link_libraries(dak_event_journal_tests PRIVATE dak_event_journal)
+    add_executable(dak_boot_info_tests tests/test_boot_info.c)
+    target_link_libraries(dak_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)
-        target_compile_options(dak_event_journal_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_boot_info_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_event_journal_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(dak_boot_info_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
+    add_test(NAME dak-boot-info-contract COMMAND dak_boot_info_tests)
 
 
     add_executable(dak_fault_guard_tests tests/test_fault_guard.c)
@@ -2415,11 +2413,11 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
     add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
     target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
     if(MSVC)
-        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_frame_allocator_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(dak_frame_allocator_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME dak-capability-ledger COMMAND dak_capability_ledger_tests)
+    add_test(NAME dak-frame-allocator COMMAND dak_frame_allocator_tests)
 
     add_executable(dak_agent_task_queue_tests tests/test_agent_task_queue.c)
     target_link_libraries(dak_agent_task_queue_tests PRIVATE dak_agent_task_queue)
@@ -2486,18 +2484,18 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
         ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
     )
     if(MSVC)
-        target_compile_options(dakos_idt_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_idt_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dakos_idt_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(dak_idt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
-    add_test(NAME dakos-idt-contract COMMAND dakos_idt_tests)
+    add_test(NAME dak-idt-contract COMMAND dak_idt_tests)
 
-    add_executable(dakos_gdt_tests tests/test_gdt.c)
-    target_link_libraries(dakos_gdt_tests PRIVATE dak_gdt_descriptor)
+    add_executable(dak_gdt_tests tests/test_gdt.c)
+    target_link_libraries(dak_gdt_tests PRIVATE dak_gdt_descriptor)
     if(MSVC)
-        target_compile_options(dakos_gdt_tests PRIVATE /W4 /sdl)
+        target_compile_options(dak_gdt_tests PRIVATE /W4 /sdl)
     else()
-        target_compile_options(dakos_gdt_tests PRIVATE -Wall -Wextra -Wpedantic)
+        target_compile_options(dak_gdt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dakos-x86-64-gdt-tss COMMAND dakos_gdt_tests)
     add_executable(dak_installer_tests native/installer/tests/test_installer.c)
@@ -2523,7 +2521,7 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-boot-iso
+    add_custom_target(dak-boot-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/dakos-boot"
             --output "${CMAKE_BINARY_DIR}/Dak-Stage2-x86_64.iso"
@@ -2540,16 +2538,16 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
-    add_custom_target(dakos-release-iso
+    add_custom_target(dak-release-iso
         COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/boot/build-release-iso.sh"
             --work-dir "${CMAKE_BINARY_DIR}/release"
-            --output "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
+            --output "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
         BYPRODUCTS
-            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso"
-            "${CMAKE_BINARY_DIR}/Dak-Release-x86_64.iso.sha256"
+            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso"
+            "${CMAKE_BINARY_DIR}/DAK-Release-x86_64.iso.sha256"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
         USES_TERMINAL
-        COMMENT "Building the Dak ecosystem release ISO and testing federated projects"
+        COMMENT "Building the DAK ecosystem release ISO and testing federated projects"
     )
     # Transitional CMake aliases for older automation.
     add_custom_target(dakos-release-iso DEPENDS dak-release-iso)

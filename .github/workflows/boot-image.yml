@@ -156,6 +156,22 @@ jobs:
             sha256sum "$OVMF_VARS_PATH"
           } | tee build/qemu/build-evidence.txt
 
+      - name: Record reproducible boot evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "commit=$GITHUB_SHA"
+            printf 'qemu='
+            qemu-system-x86_64 --version | head -n 1
+            printf 'iso='
+            sha256sum build/DAK-Stage1-x86_64.iso
+            printf 'ovmf_code='
+            sha256sum "$OVMF_CODE_PATH"
+            printf 'ovmf_vars='
+            sha256sum "$OVMF_VARS_PATH"
+          } | tee build/qemu/build-evidence.txt
+
       - name: Publish bootable ISO and checksum
         uses: actions/upload-artifact@v7
         with:
