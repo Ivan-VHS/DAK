@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'distribution/appearance-suite/**'
+      - 'distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz'
       - 'distribution/dak-appearance-theme-contract.v1.json'
       - '.github/workflows/dak-appearance-suite.yml'
       - 'README.md'
@@ -23,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract source bundle
+        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - uses: actions/setup-node@v4
@@ -50,6 +53,11 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract source bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force distribution/appearance-suite | Out-Null
+          tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
       - name: Generate theme assets
         shell: pwsh
         run: python distribution/appearance-suite/scripts/generate_assets.py
@@ -64,6 +72,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract source bundle
+        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
       - name: Generate theme assets
         run: python distribution/appearance-suite/scripts/generate_assets.py
       - name: Test Linux theme installers without writing user files
@@ -74,6 +84,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract source bundle
+        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
       - name: Generate theme assets
         run: python distribution/appearance-suite/scripts/generate_assets.py
       - name: Test macOS installers without changing host settings
@@ -85,6 +97,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract source bundle
+        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
       - uses: actions/setup-java@v4
         with: { distribution: 'temurin', java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -106,6 +120,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Extract source bundle
+        run: mkdir -p distribution/appearance-suite && tar -xJf distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz -C distribution/appearance-suite
       - name: Package platform source archives and checksums
         run: bash distribution/appearance-suite/scripts/package-release.sh "$RUNNER_TEMP/release-assets"
       - name: Include Android launcher APK
