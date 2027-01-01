@@ -1,10 +1,10 @@
-# Duck platform language map v1
+# DAK platform language map v1
 
 **Status:** architecture target map; not a blanket claim of implementation or hardware support.
 
 ## Purpose and evidence model
 
-This document records the requested language placement for Duck's kernel, platform, graphics and Mora experience. It separates three independent questions:
+This document records the requested language placement for DAK's kernel, platform, graphics and Mora experience. It separates three independent questions:
 
 1. **Ownership:** which language is intended to express a subsystem's policy and orchestration.
 2. **Implementation:** which source files and native mechanisms currently exist in this repository.
@@ -12,11 +12,11 @@ This document records the requested language placement for Duck's kernel, platfo
 
 A language appearing in a table, a source file, a parser, a UI surface or an installed compiler does not prove that a subsystem executes natively. A capability may be advertised as supported only when its required adapter, ABI, build target, tests and target-specific evidence exist.
 
-Duck remains one modular-monolith operating system with a single kernel and a separate user-space service/session layer. The rows labelled as microkernel components describe isolated components and service boundaries; they do not create a second kernel or weaken kernel/user-space privilege boundaries. Mora is the only desktop shell.
+DAK remains one modular-monolith operating system with a single kernel and a separate user-space service/session layer. The rows labelled as microkernel components describe isolated components and service boundaries; they do not create a second kernel or weaken kernel/user-space privilege boundaries. Mora is the only desktop shell.
 
 ## Requested system language map
 
-| Duck layer | Primary language | Additional language |
+| DAK layer | Primary language | Additional language |
 | --- | --- | --- |
 | Bootloader | Assembly | C |
 | CPU modes and context switching | Assembly | Reaper |
@@ -73,7 +73,7 @@ Duck remains one modular-monolith operating system with a single kernel and a se
 The current checked-in repository contract remains authoritative while this target map is adopted incrementally:
 
 - Reaper owns new OS policy, service contracts and orchestration. Reaper source in this repository remains OS-owned source; the Reaper compiler/toolchain remains owned by the Reaper repository.
-- Pytyliki owns qualified bounded native mechanisms and target-specific execution services. Duck owns their operating-system integration and capability enforcement.
+- Pytyliki owns qualified bounded native mechanisms and target-specific execution services. DAK owns their operating-system integration and capability enforcement.
 - C11/C17 and Assembly remain valid implementation languages at established native, boot and architecture boundaries. Existing ABIs, boot handoff, syscall contracts and on-disk formats are preserved.
 - C++, Rust, Zig, Odin, Lua, Dart, TypeScript, QML, C# and Python are not interchangeable runtime modes. Each additional language requires a concrete owner, pinned toolchain, versioned adapter/ABI where it crosses a boundary, resource/security policy and executable conformance evidence.
 - Imported or inspected code is never auto-executed. Foreign-language applications may run only as explicitly launched, separately supervised user-space processes; in-process or semantic integration requires a qualified adapter.
@@ -109,7 +109,7 @@ The caller still owns DMA allocation/mapping, cache maintenance for non-coherent
 
 ## Remaining hardware and graphics gates
 
-Before claiming complete device support, Duck needs end-to-end implementations and evidence for the relevant hardware generation, including controller startup and reset, DMA/IOMMU safety, interrupt routing, endpoint/queue state, timeout and hot-unplug recovery, and data-integrity tests. NVMe additionally needs admin/I/O queue bring-up and a block-I/O integration; GPU acceleration needs a device-specific command submission, memory management, synchronization and reset path. PCIe enumeration and class recognition alone do not establish any of those data paths.
+Before claiming complete device support, DAK needs end-to-end implementations and evidence for the relevant hardware generation, including controller startup and reset, DMA/IOMMU safety, interrupt routing, endpoint/queue state, timeout and hot-unplug recovery, and data-integrity tests. NVMe additionally needs admin/I/O queue bring-up and a block-I/O integration; GPU acceleration needs a device-specific command submission, memory management, synchronization and reset path. PCIe enumeration and class recognition alone do not establish any of those data paths.
 
 For graphics, a CPU framebuffer compositor is a useful fallback foundation, not proof of GPU acceleration, multi-monitor management, vblank pacing, surface page ownership or a fully integrated Mora native session. Each layer advances only when it has an executable contract and an integration test.
 
