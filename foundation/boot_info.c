@@ -107,6 +107,9 @@ dak_boot_info_status dak_boot_info_validate(
         info->version != DAK_BOOT_INFO_VERSION) {
         return DAK_BOOT_INFO_UNSUPPORTED_VERSION;
     }
+    if ((info->flags & ~DAK_BOOT_INFO_V1_SUPPORTED_FLAGS) != 0u) {
+        return DAK_BOOT_INFO_UNSUPPORTED_FLAGS;
+    }
     if (info->reserved != 0u) {
         return DAK_BOOT_INFO_INVALID_RESERVED_FIELDS;
     }
