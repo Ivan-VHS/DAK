@@ -30,3 +30,22 @@ jobs:
         run: |
           python -m klipot --help
           python -m klipot status --json
+
+  reaper-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: 4a8f25db6bbd2afe5599989f8617166b8851d21c
+          path: reaper-toolchain
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned Reaper toolchain
+        run: python -m pip install -e ./reaper-toolchain
+      - name: Parse and type-check Klipot policy
+        run: python -m reaper --check projects/klipot/reaper/klipot_policy.rpr
+      - name: Execute Klipot policy assertions
+        run: python -m reaper projects/klipot/reaper/klipot_policy.rpr

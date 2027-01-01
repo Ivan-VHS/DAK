@@ -53,3 +53,15 @@ python -m unittest discover -s tests -v
 ~~~
 
 The project uses only the Python standard library.
+
+## Consolidation workstream v2
+
+The v2 consolidation keeps Python as the local orchestration layer, adds a separately testable Reaper policy contract and records explicit maturity boundaries for the specialist security components. These additions do not claim kernel enforcement or replace the existing native Duck security authority.
+
+- [Capability and maturity matrix](docs/CAPABILITY_MATRIX_V2.md)
+- [Unified architecture and trust boundaries](docs/UNIFIED_ARCHITECTURE_V2.md)
+- [Specialist integration map](docs/INTEGRATION_MAP_V2.md)
+- [Release and assurance gate](docs/RELEASE_GATE_V2.md)
+- [Reaper policy source](reaper/klipot_policy.rpr)
+
+The Reaper contract is checked and executed by the dedicated `.github/workflows/klipot-reaper.yml` workflow against the pinned Reaper commit. Its output is a recommendation only; all privileged host actions remain behind their owning provider and capability boundary.
