@@ -4,7 +4,9 @@ DAK is a Reaper-first operating-system project. Keep its native boot path, Reape
 
 ## Engineering boundaries
 
-- Use Reaper for OS policy, service contracts, and system-level logic. Keep C11 limited to the narrow freestanding boot and architecture boundary that requires it.
+- Use Reaper for OS policy, service contracts and system-level logic; use Pytyliki for bounded native mechanisms; keep DAK as the owner of OS-specific boot, kernel, drivers, services, shells, install, update and recovery behavior.
+- Choose C, C++ or C# according to the owning module, target ABI, runtime and platform constraints. No repository-wide C implementation anchor or mandatory language migration is required. Preserve freestanding/kernel restrictions for low-level targets; use C++ or C# only where the target runtime and toolchain support them. Do not use a language change to bypass Reaper policy ownership, Pytyliki native-mechanism ownership, ABI checks or security review. A source-language change must include real build/test evidence; decorative stubs are not accepted.
+- Select the primary language from `AGENTS.md`, `.vhs/language-profile.v1.json`, the VHS Language Work Router and actual module ownership. Use the repository's GitHub Languages API inventory (`/repos/Ivan-VHS/DAK/languages`) to inform supporting-language selection, never to override ownership or infer compiler/runtime support. Documentation, schema, configuration and static-data-only changes are exempt; never add decorative C stubs.
 - Mora is a local host application, not a kernel-launched desktop, native compositor, or privileged system shell.
 - Prefer local-first, offline-capable behavior. Do not add hidden network access, remote telemetry, external CDNs, cloud dependencies, or background data transfer.
 - Keep device, firmware, process, memory-mapping, and driver operations read-only or simulated until a reviewed native implementation and authorization path exist.
@@ -54,18 +56,6 @@ Required CI entry points: `.github/workflows/ci.yml` and `.github/workflows/comp
 
 For a naming change, follow [the Infernal naming standard](docs/INFERNAL_NAMING_STANDARD.md). Include the current name, A/B/C alternatives, selected canonical name (or a reason to retain the existing name), semantic rationale, compatibility impact and exact verification evidence in the PR. Keep naming-only changes focused and do not silently break public, persisted or cross-repository contracts.
 
-## Shared Ivan-VHS style contract
+## Approval, budget and language policy
 
-Apply the shared [Ivan-VHS / Infernal Systems Manifesto](IVAN_VHS_STYLE_MANIFESTO.md) and repository [AI context](SYSTEM_CONTEXT.prompt). This shared layer supplements, and never weakens, this repository's local architecture, safety, security, licensing, API/ABI, source-of-truth and verification requirements. Reuse existing capabilities before introducing new subsystems; keep side effects, resource limits and maturity evidence explicit; update tests and documentation with affected contracts.
-
-## Local shared-style check
-
-Run the contract guard directly with `bash scripts/validate_ivan_vhs_style.sh`. For automatic local execution, install the development-only pre-commit tool and activate the repository hook:
-
-```sh
-python -m pip install pre-commit
-pre-commit install
-pre-commit run --all-files
-```
-
-The same repository-contract guard runs in GitHub Actions. Pre-commit is a development tool, not an application/runtime dependency.
+Follow [APPROVAL_BUDGET_LANGUAGE_POLICY_V1](docs/APPROVAL_BUDGET_LANGUAGE_POLICY_V1.md). C/C++/C# are permitted where the owning module, target and evidence justify them; preserve this repository's kernel or mathematical source-of-truth boundaries. Non-zero spending remains disallowed until financial thresholds are configured. Automated checks are not independent approval.
