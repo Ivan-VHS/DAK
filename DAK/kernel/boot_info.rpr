@@ -170,3 +170,46 @@ export craft validation_status(info, regions) {
     }
     yield "ok"
 }
+
+
+# Limine memory-map type normalization into the stable DAK type vocabulary.
+# 0 usable -> 1 available; 1/6/8 -> 2 reserved; 2 -> 3 ACPI reclaimable;
+# 3 -> 4 ACPI NVS; 7 -> 5 framebuffer; 4/5 -> 6 unavailable/reclaim-pending.
+export craft normalize_limine_memory_type(raw_type) {
+    when kind(raw_type) != "number" or raw_type % 1 != 0 { yield 0 }
+    when raw_type == 0 { yield 1 }
+    when raw_type == 1 or raw_type == 6 or raw_type == 8 { yield 2 }
+    when raw_type == 2 { yield 3 }
+    when raw_type == 3 { yield 4 }
+    when raw_type == 7 { yield 5 }
+    when raw_type == 4 or raw_type == 5 { yield 6 }
+    yield 0
+}
+
+export craft normalize_limine_memory_map(regions) {
+    when kind(regions) != "list" or size(regions) == 0 or size(regions) > 256 {
+        yield ["ERR", "invalid-raw-limine-map-count"]
+    }
+    vary normalized := []
+    each region in regions {
+        when kind(region) != "list" or size(region) != 3 {
+            yield ["ERR", "invalid-raw-limine-region-shape"]
+        }
+        each field in region {
+            when kind(field) != "number" or field % 1 != 0 {
+                yield ["ERR", "non-integer-raw-limine-region-field"]
+            }
+        }
+        when region[0] < 0 or region[1] <= 0 or
+             region[0] > 18446744073709551615 - region[1] {
+            yield ["ERR", "invalid-raw-limine-region-range"]
+        }
+        make normalized_type := normalize_limine_memory_type(region[2])
+        when normalized_type == 0 { yield ["ERR", "unknown-raw-limine-memory-type"] }
+        change normalized := push(normalized, [region[0], region[1], normalized_type, 0])
+    }
+    when not memory_map_valid(normalized) {
+        yield ["ERR", "unordered-overlapping-or-invalid-normalized-map"]
+    }
+    yield ["OK", normalized]
+}

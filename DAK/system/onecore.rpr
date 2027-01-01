@@ -23,6 +23,7 @@ import "../services/supervisor.rpr" as supervisor
 import "./updater.rpr" as updater
 import "../kernel/telemetry.rpr" as telemetry
 import "../kernel/sam_accounting.rpr" as sam_accounting
+import "../kernel/sovereign_kernel.rpr" as sovereign_kernel
 
 export craft identity() {
     yield ["dak.onecore", "Duck OneCore", 1, 55, "single-system-application"]
@@ -114,6 +115,7 @@ export craft policy_probe() {
     make update_ok := updater["version_valid"]([1, 0, 0])
     make telemetry_ok := telemetry["trace_valid"]([], 16)
     make sam_ok := sam_accounting["contracts_valid"]()
+    make kernel_ok := sovereign_kernel["kernel_contracts_valid"]()
 
     yield [
         ["boot-order", boot_ok],
@@ -136,6 +138,7 @@ export craft policy_probe() {
         ["service-supervision", supervisor_ok],
         ["update-version", update_ok],
         ["telemetry-bounds", telemetry_ok],
-        ["sam-bit-byte-accounting", sam_ok]
+        ["sam-bit-byte-accounting", sam_ok],
+        ["sovereign-kernel", kernel_ok]
     ]
 }
