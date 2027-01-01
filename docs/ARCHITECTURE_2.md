@@ -1,27 +1,31 @@
-# Duck — System Core
+# DAK — System Core
 
-**DAK** is an experimental x86_64 operating system. **Mora** is its single desktop shell and session centre. Kernel, native contracts, user-space services and host interfaces are separate execution layers; a browser or host desktop preview is never proof of a native kernel session.
+**DAK** is the shared systems foundation and integration family. The currently documented desktop target is an experimental x86_64 operating system with **Mora** as its desktop shell. **DAK Anthem** is the dedicated mobile operating system in the DAK family, designed for smartphones, tablets, foldables, rugged handhelds and other mobile devices. Anthem is a complete mobile OS product, not a music player or media app. Broad device compatibility is the product goal; every supported model still requires a qualified hardware profile, boot path and driver set. Kernel, native contracts, user-space services and host interfaces remain separate execution layers; a browser or host preview is never proof of a native booted OS.
 
 ## One system graph
 
 ```text
-Boot / platform → Duck kernel → DABI64 + native contracts
-                → user-space services → Mora shell
-                                     ↘ first-party apps / utilities
-                                     ↘ external workbenches via manifests
+PC firmware / platform → DAK x86_64 kernel → DABI64 + native contracts
+                         → user-space services → Mora desktop shell
+Mobile firmware / platform → architecture-specific mobile backend + HAL
+                           → DAK Anthem kernel and mobile services
+                           → Anthem touch-first shell and applications
+Shared versioned contracts connect services without assuming one binary or one ABI for every CPU architecture.
 ```
 
 - **Boot/platform:** boot handoff, architecture setup, hardware discovery and early memory ownership.
 - **Kernel:** CPU state, memory, interrupts, scheduling, processes, VFS, syscall dispatch and enforcement.
 - **Native contracts:** DABI64, runtime, device, service and capability interfaces.
 - **Services:** IPC, files, settings, network, packages, notifications and system lifecycle.
-- **Mora:** home, catalogue, search, window/session presentation, settings and system overview.
+- **Mora:** home, catalogue, search, window/session presentation, settings and system overview for desktop-class sessions.
+- **DAK Anthem:** mobile OS shell, lock screen, touch-first home and launcher, quick settings, notifications, task switching, foldable continuity, mobile settings, setup, updates and recovery.
+- **Mobile device profiles:** exact board/SoC, firmware, memory map, display, touch, radio, storage, power and thermal providers plus reproducible qualification evidence.
 - **Applications:** focused system apps, diagnostics and separately owned project workbenches.
 - **DuckBridge:** a bounded compatibility/launch boundary for explicitly supported foreign applications and games.
 
 ## Compact component doctrine
 
-DuckBoot validates handoff data and establishes early boot state. DuckKernel owns privileged mechanisms. DABI64 defines the stable 64-bit application/syscall boundary. The Capability Ledger grants and revokes explicit authority. Device Fabric owns device discovery and driver-binding contracts. Service Yard owns user-space service lifecycle and IPC. Mora presents only capabilities that are actually implemented. Workbenches are discovered through versioned manifests; they are not imported as private source.
+DAKBoot validates handoff data and establishes early boot state. DAKKernel owns privileged mechanisms. DABI64 defines the stable 64-bit application/syscall boundary. The Capability Ledger grants and revokes explicit authority. Device Fabric owns device discovery and driver-binding contracts. Service Yard owns user-space service lifecycle and IPC. Mora presents only capabilities that are actually implemented. Workbenches are discovered through versioned manifests; they are not imported as private source.
 
 ## Desktop, applications and design
 
