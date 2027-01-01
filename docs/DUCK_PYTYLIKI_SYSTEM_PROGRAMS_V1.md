@@ -1,4 +1,4 @@
-# Duck — Pytyliki system-program integration v1
+# DAK — Pytyliki system-program integration v1
 
 **Integration status:** catalogue registered; execution disabled.  
 **Canonical implementation owner:** `Ivan-VHS/Pytyliki`  
