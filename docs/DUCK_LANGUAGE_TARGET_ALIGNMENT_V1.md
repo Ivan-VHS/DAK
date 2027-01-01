@@ -1,7 +1,7 @@
-# Duck language target alignment v1
+# DAK language target alignment v1
 
 **Status:** architecture alignment proposal; not implementation or release evidence  
-**Scope:** reconcile the requested subsystem/language matrix with Duck's existing language-ownership contracts.
+**Scope:** reconcile the requested subsystem/language matrix with DAK's existing language-ownership contracts.
 
 ## 1. Governing rule
 
@@ -9,7 +9,7 @@ The requested language tables are treated as desired implementation choices, not
 
 - **Reaper** owns OS policy, service contracts, lifecycle decisions and orchestration.
 - **Pytyliki / KREMNIY** owns qualified native mechanisms, target-specific execution, privileged memory and device operations.
-- **Duck** owns OS-specific integration, ABI enforcement, privilege checks, driver policy and product behavior.
+- **DAK** owns OS-specific integration, ABI enforcement, privilege checks, driver policy and product behavior.
 - **C** remains the implementation anchor where the repository language profile requires a native implementation file; the C standard is inherited from the target and must not be silently downgraded.
 - **Assembly** is limited to architecture-defined boot, entry, interrupt and context-switch boundaries.
 - **C++/Qt, Python, TypeScript, Lua, QML and other host technologies stay in their declared host/user-space boundaries.** Their presence does not grant kernel, firmware, DMA, MMIO or driver privileges.
@@ -18,34 +18,34 @@ This alignment does not supersede `.vhs/language-profile.v1.json`, `AGENTS.md`, 
 
 ## 2. System-layer mapping
 
-| Requested Duck layer | Requested languages | Canonical Duck ownership and boundary |
+| Requested DAK layer | Requested languages | Canonical DAK ownership and boundary |
 | --- | --- | --- |
-| Bootloader | Assembly, C | Pytyliki/native boot mechanism; Duck owns handoff validation and image composition. Assembly is architecture-specific; C is bootstrap support. |
+| Bootloader | Assembly, C | Pytyliki/native boot mechanism; DAK owns handoff validation and image composition. Assembly is architecture-specific; C is bootstrap support. |
 | CPU modes and context switching | Assembly, Reaper | Pytyliki owns privileged CPU state and switch mechanics; Reaper expresses task policy. |
-| HAL | C11, Reaper | Pytyliki owns target mechanisms; Duck owns versioned HAL/driver contracts; Reaper owns policy. |
+| HAL | C11, Reaper | Pytyliki owns target mechanisms; DAK owns versioned HAL/driver contracts; Reaper owns policy. |
 | Monolithic kernel | Reaper, C11 | One kernel product with strict privilege boundaries: Reaper policy plus qualified native implementation. C standard follows each existing target. |
 | Microkernel components | Reaper, Rust | Reaper owns service policy and contracts. Rust is not an automatic kernel runtime; any Rust component requires a versioned adapter, ownership model and conformance evidence. |
 | Scheduler | Reaper, C11 | Reaper owns scheduling policy; Pytyliki/native code owns timer, run queue and context-switch mechanism. |
 | Memory manager | Reaper, C11, Assembly | Reaper owns allocation/mapping policy; Pytyliki/native code owns page tables, frames, TLB and architecture entry points. |
-| System calls | Reaper, Assembly | Reaper defines typed requests and service semantics; Duck/Pytyliki validates and implements the fixed-width syscall ABI. Assembly is only the architecture entry path. |
-| USB, PCIe, NVMe | C11, Rust, Reaper | Pytyliki/native driver mechanism; Duck validates driver ABI, DMA ownership, IOMMU and capabilities; Reaper controls admission and lifecycle. Rust requires a qualified native adapter. |
-| GPU drivers | C, Rust, Assembly | Pytyliki/native driver mechanism and Duck-owned driver ABI. GPU resource validation is not a vendor driver; MMIO, DMA, firmware and queue submission require target evidence. |
+| System calls | Reaper, Assembly | Reaper defines typed requests and service semantics; DAK/Pytyliki validates and implements the fixed-width syscall ABI. Assembly is only the architecture entry path. |
+| USB, PCIe, NVMe | C11, Rust, Reaper | Pytyliki/native driver mechanism; DAK validates driver ABI, DMA ownership, IOMMU and capabilities; Reaper controls admission and lifecycle. Rust requires a qualified native adapter. |
+| GPU drivers | C, Rust, Assembly | Pytyliki/native driver mechanism and DAK-owned driver ABI. GPU resource validation is not a vendor driver; MMIO, DMA, firmware and queue submission require target evidence. |
 | Filesystems | Reaper, C11 | Reaper owns mount/access policy and service contract; native mechanisms own on-disk parsing, block I/O, journaling and crash recovery. |
 | Network stack | Reaper, Rust, C11 | Reaper owns endpoint/firewall/service policy; Pytyliki/native mechanisms own packet and NIC paths. Additional language backends require adapter conformance. |
 | Processes and services | Reaper, Rust, C++ | Reaper owns lifecycle and capability policy; native code owns process/address-space/IPC mechanisms; C++ remains user-space/host unless explicitly qualified. |
-| Compositor and Window Manager | C++, Rust | Mora is the single desktop/session shell. Host renderer code is not a native kernel session. A native Duck compositor requires DABI64, input, GPU and process-isolation evidence. |
+| Compositor and Window Manager | C++, Rust | Mora is the single desktop/session shell. Host renderer code is not a native kernel session. A native DAK compositor requires DABI64, input, GPU and process-isolation evidence. |
 | Mora Desktop | C++, Reaper | Reaper owns shell policy/contracts; C++/Qt is a host/native desktop presentation surface until target-native session evidence exists. |
 | System utilities | Pytyliki, Reaper | Pytyliki supplies bounded native mechanisms; Reaper owns command policy and orchestration. Privileged actions remain capability-gated. |
 | Build and testing | Pytyliki, Python | Pytyliki owns qualified native toolchain mechanisms; Python is bounded host automation and test orchestration, not a shipped kernel dependency. |
-| Gaming runtime | C++, Rust | User-space runtime behind DuckBridge and explicit manifests/capabilities. No direct kernel or device authority. |
+| Gaming runtime | C++, Rust | User-space runtime behind DAKBridge and explicit manifests/capabilities. No direct kernel or device authority. |
 | AI infrastructure | C++, Rust, Python | User-space services/workers with resource quotas and sandboxing. Python remains a host/service boundary unless a qualified target runtime is documented. |
 
 ## 3. Graphics and desktop mapping
 
-| Requested subsystem | Requested languages | Canonical Duck ownership and boundary |
+| Requested subsystem | Requested languages | Canonical DAK ownership and boundary |
 | --- | --- | --- |
 | GPU abstraction layer | C11, C++, Reaper | Versioned C ABI/resource contract; Reaper policy; C++ host adapters only through the contract. |
-| Display Manager | Rust, C11 | Duck service contract and capability policy; Rust requires an approved adapter. Native display modesetting remains Pytyliki-owned. |
+| Display Manager | Rust, C11 | DAK service contract and capability policy; Rust requires an approved adapter. Native display modesetting remains Pytyliki-owned. |
 | Graphics Renderer | C++, Rust, Zig | Host/user-space renderer. Zig and Rust require compiler, adapter and conformance proof before integration claims. |
 | 2D Rendering Engine | C++, Rust | User-space renderer behind the graphics ABI; no privilege escalation through rendering code. |
 | 3D Rendering Engine | C++, Rust, Odin | User-space backend; Odin is an unqualified candidate until a bounded adapter and runtime evidence exist. |
@@ -78,7 +78,7 @@ A language name, source file, parser, manifest entry or compiler installed on a 
 2. **Compiled:** pinned compiler/toolchain builds the exact target and source set in CI.
 3. **Adapted:** a narrow adapter defines calling convention, types, ownership, panic/exception behavior, memory model and cancellation.
 4. **Conformant:** shared positive, negative, malformed-input, resource-exhaustion and ABI-layout fixtures pass.
-5. **Integrated:** the real Duck service/kernel/desktop consumes the adapter through its authoritative contract.
+5. **Integrated:** the real DAK service/kernel/desktop consumes the adapter through its authoritative contract.
 6. **Target-verified:** QEMU or physical hardware evidence identifies architecture, firmware, device, driver version and test path.
 7. **Release-verified:** reproducible artifact, provenance, rollback and release tests pass for the declared target.
 
@@ -90,7 +90,7 @@ These states are per feature. One passing test does not promote an entire langua
 - GPU driver support requires an actual device backend, firmware provenance, memory pinning, queue/fence semantics, preemption or reset behavior and device-loss recovery. A host reference backend or resource validator is not a hardware driver.
 - Filesystem support requires hostile-image parsing, overflow/path checks, crash-consistency tests and recovery evidence.
 - Network support requires malformed-packet, isolation, teardown and resource-exhaustion tests.
-- A native Mora session requires a real Duck process/service/display/input path; a browser preview or host Qt process is not proof of that session.
+- A native Mora session requires a real DAK process/service/display/input path; a browser preview or host Qt process is not proof of that session.
 - Imported code is inspection-only by default. No language adapter may auto-execute source or bypass Capability Ledger, service supervision, sandboxing or explicit user authority.
 
 ## 6. First implemented vertical slice in this change
