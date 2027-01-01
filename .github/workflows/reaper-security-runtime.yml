@@ -27,6 +27,16 @@ on:
 permissions:
   contents: read
 
+
+      - "config/source-portfolio/Reaper/CMakeLists.txt"
+      - "config/source-portfolio/Reaper/include/reaper/system.h"
+      - "config/source-portfolio/Reaper/include/reaper/intrinsics.h"
+      - "config/source-portfolio/Reaper/src/system.c"
+      - "config/source-portfolio/Reaper/src/intrinsics.c"
+      - "config/source-portfolio/Reaper/tests/test_intrinsics.c"
+      - "config/source-portfolio/Reaper/tests/test_intrinsic_host_dispatch.c"
+      - "config/source-portfolio/Reaper/docs/SYSTEM_RUNTIME_ABI_V1.md"
+      - "config/source-portfolio/Reaper/docs/SYSTEM_INTRINSICS_BACKEND_V1.md"
 jobs:
   reaper-policy:
     runs-on: ubuntu-latest
@@ -102,3 +112,26 @@ jobs:
             -o "$RUNNER_TEMP/dak-atomic-file-write-tests"
       - name: Verify durable atomic replacement and symlink rejection
         run: "$RUNNER_TEMP/dak-atomic-file-write-tests"
+
+
+  reaper-native-host-intrinsics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Configure Reaper native system and intrinsic tests
+        run: |
+          cmake -S config/source-portfolio/Reaper \
+            -B "$RUNNER_TEMP/reaper-native-build" \
+            -DREAPER_BUILD_TESTS=ON
+      - name: Build Reaper intrinsic and host-dispatch test binaries
+        run: |
+          cmake --build "$RUNNER_TEMP/reaper-native-build" --parallel 2 \
+            --target reaper-intrinsic-tests reaper-intrinsic-host-dispatch-tests
+      - name: Run Reaper intrinsic catalogue and dual-boundary dispatch tests
+        run: |
+          ctest --test-dir "$RUNNER_TEMP/reaper-native-build" \
+            --output-on-failure \
+            -R '^native-intrinsic-(backend|host-dispatch)$'
