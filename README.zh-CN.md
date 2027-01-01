@@ -659,3 +659,19 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Licensing t
 > “根基稳，则万用可立。”
 >
 > 根基稳固，万般能力方能立足。
+## 面向 Windows、Linux、macOS 与 Android 的 DAK Shell
+
+DAK Shell 将 DAK 视觉语言带到其他操作系统，作为可安装的伴随式桌面体验。桌面版本复用现有 Qt 6 原生 Mora 主机；Android 使用独立的 HOME Launcher 应用。这些都是用户空间应用，不会替换操作系统内核、系统 Shell、固件或特权合成器。
+
+| 平台 | 安装包 | 安装方式 |
+|---|---|---|
+| Windows 10/11 | [dak-shell-windows-x64.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-windows-x64.zip) | 解压并运行 `dak-desktop.exe` |
+| Linux (Ubuntu/Fedora/Arch) | [dak-shell-linux-x64.tar.gz](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-linux-x64.tar.gz) | 解压、安装 Qt 6 运行时依赖并运行 `launch-dak-shell.sh` |
+| macOS 12+ | [dak-shell-macos.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos.zip) | 解压应用并移至 Applications |
+| Android 12–14 | [dak-shell-android-universal-debug.apk](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-android-universal-debug.apk) | 安装预览 APK，并将 DAK Shell 选为 Home 应用 |
+
+**下载状态：** 以上直接下载地址将在 `dak-shell-v0.1.0` 标签通过所有平台构建并发布 Release 后启用。在此之前请查看 [DAK Shell Releases](https://github.com/Ivan-VHS/DAK/releases?q=dak-shell)；目前不宣称这些安装包已经发布。首个 Android APK 使用 debug 签名，不是 Google Play 或 F-Droid 的正式生产包。
+
+Sovereign Dark、Plasma Night 和 Crimson Alert 三套主题由单一 JSON 源文件生成。运行 `node tools/dak-shell/build-theme-tokens.mjs` 和 `node tools/dak-shell/test-theme-tokens.mjs` 进行生成与验证。平台要求、安装步骤、集成边界和发布门槛见 [DAK Shell 平台指南](docs/platform-shells/README.md)。
+
+DAK Shell Android Launcher 与 DAK Anthem 是两个独立产品。DAK Anthem 仍是 DAK 独立的移动操作系统产品；DAK Shell 是安装在现有 Android 系统上的可选应用。桌面端 Mora 以普通应用方式集成，不替换各平台原生窗口管理器。
