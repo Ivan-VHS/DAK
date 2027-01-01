@@ -1,0 +1,51 @@
+# DAK Game Session Broker — Potreby v1 admission contract.
+# Policy-only validation; trusted DAK native services own effects.
+export make POTREBY_DAK_GAME_SESSION_SCHEMA := "dak.game-session-lease.v1"
+export make POTREBY_DAK_GAME_SESSION_TICK_HZ := 60
+export make POTREBY_DAK_GAME_SESSION_CAPABILITIES := [
+    "clock.read", "input.read", "surface.present", "user-data.read", "user-data.write"
+]
+export craft capabilities_valid(capabilities) {
+    when kind(capabilities) != "list" or size(capabilities) > 5 { yield false }
+    vary accepted := []
+    each capability in capabilities {
+        when not contains(POTREBY_DAK_GAME_SESSION_CAPABILITIES, capability) or contains(accepted, capability) { yield false }
+        change accepted := push(accepted, capability)
+    }
+    yield true
+}
+# Lease tuple: [session_id, generation, authority_epoch, state, capabilities,
+# tick_hz, input_quota, render_quota, frame_us, memory_bytes, cpu_us,
+# surface_bytes, workers, surface_id, surface_generation, width, height,
+# pitch, buffer, pixel_format, input_sequence_floor, tick_floor].
+export craft session_lease_valid(lease) {
+    when kind(lease) != "list" or size(lease) != 22 { yield false }
+    when kind(lease[0]) != "number" or kind(lease[1]) != "number" or kind(lease[2]) != "number" or kind(lease[3]) != "text" or kind(lease[4]) != "list" { yield false }
+    when lease[0] <= 0 or lease[1] <= 0 or lease[2] <= 0 or not contains(["active","background","suspended","stopping","revoked"],lease[3]) { yield false }
+    when not capabilities_valid(lease[4]) or lease[5] != 60 { yield false }
+    when lease[3] == "active" and (not contains(lease[4],"clock.read") or not contains(lease[4],"input.read") or not contains(lease[4],"surface.present")) { yield false }
+    when lease[3] != "revoked" and not contains(lease[4],"clock.read") { yield false }
+    when lease[6] < 1 or lease[6] > 128 or lease[7] < 1 or lease[7] > 65536 or lease[8] < 1 or lease[8] > 33333 or lease[9] < 1 or lease[9] > 1073741824 or lease[10] < 1 or lease[10] > 16666 or lease[11] < 1 or lease[11] > 134217728 or lease[12] < 1 or lease[12] > 16 { yield false }
+    when lease[13] <= 0 or lease[14] <= 0 or lease[15] < 1 or lease[15] > 8192 or lease[16] < 1 or lease[16] > 8192 or lease[17] < lease[15] * 4 or lease[18] < lease[17] * lease[16] or lease[18] > lease[11] or lease[19] != "argb8888" or lease[20] < 0 or lease[21] < 0 { yield false }
+    yield true
+}
+export craft input_batch_valid(lease,batch) {
+    when not session_lease_valid(lease) or kind(batch) != "list" or size(batch) != 6 { yield false }
+    when lease[3] != "active" or not contains(lease[4],"input.read") { yield false }
+    when batch[0] != lease[0] or batch[1] != lease[1] or batch[2] != lease[2] or batch[3] <= lease[20] or batch[4] < lease[21] or batch[5] < 1 or batch[5] > lease[6] { yield false }
+    yield true
+}
+export craft present_request_valid(lease,request) {
+    when not session_lease_valid(lease) or kind(request) != "list" or size(request) != 12 { yield false }
+    when lease[3] != "active" or not contains(lease[4],"surface.present") { yield false }
+    when request[0] != lease[0] or request[1] != lease[1] or request[2] != lease[2] or request[3] != lease[13] or request[4] != lease[14] or request[5] != lease[15] or request[6] != lease[16] or request[7] < lease[17] or request[8] != lease[19] or request[9] < lease[18] or request[9] > lease[11] or request[10] > lease[7] or request[11] > lease[8] { yield false }
+    yield true
+}
+export craft usage_within_budget(lease,sample) {
+    when not session_lease_valid(lease) or kind(sample) != "list" or size(sample) != 8 { yield false }
+    when sample[0] != lease[0] or sample[1] != lease[1] or sample[2] != lease[2] or sample[3] < lease[21] or sample[4] > lease[9] or sample[5] > lease[11] or sample[6] > lease[10] or sample[7] > lease[12] { yield false }
+    yield true
+}
+export craft execution_boundary() {
+    yield "DAK trusted providers issue leases, authenticate callers, enforce native budgets and revoke generations. Potreby receives no network, raw-device, kernel-driver or audio-device capability."
+}
