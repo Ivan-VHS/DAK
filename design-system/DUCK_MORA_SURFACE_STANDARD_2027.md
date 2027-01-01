@@ -1,6 +1,6 @@
-# Duck / Mora — visual surface standard 2027
+# DAK / Mora — visual surface standard 2027
 
-**Scope:** the browser-native Duck desktop shell and its app windows, catalogues, settings, file surfaces, command surfaces and notifications.
+**Scope:** the browser-native DAK desktop shell and its app windows, catalogues, settings, file surfaces, command surfaces and notifications.
 
 ## Visual direction
 
@@ -37,4 +37,4 @@ This layer is presentation-only. It must not change IPC, app launch routes, file
 - [ ] Reduced-motion and forced-colors fallbacks checked.
 - [ ] Screenshots and relevant UI tests attached to the eventual review.
 
-The stylesheet in this change applies to the browser-native Duck/Mora shell. Native Qt, QML, Slint, Tk and application-owned web surfaces require their own adapters against the same semantic roles; this file does not claim to restyle those independent runtimes automatically.
+The stylesheet in this change applies to the browser-native DAK/Mora shell. Native Qt, QML, Slint, Tk and application-owned web surfaces require their own adapters against the same semantic roles; this file does not claim to restyle those independent runtimes automatically.
