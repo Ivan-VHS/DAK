@@ -1,0 +1,43 @@
+{
+  "schema": "hope-you-rise.ecosystem-adapter.v1",
+  "version": 1,
+  "product": "HopeYouRise",
+  "repository": "Ivan-VHS/DAK",
+  "role": "unprivileged-user-space-host-and-device-capability-broker",
+  "status": "implemented",
+  "capabilities": [
+    "monotonic-frame-clock",
+    "normalized-input-batches",
+    "bounded-simulation-advance",
+    "surface-lease-lifecycle",
+    "session-capability-authorization"
+  ],
+  "consumes": [
+    "HYR host callback table",
+    "generation-bound input and world snapshots",
+    "explicit session and authority epoch"
+  ],
+  "produces": [
+    "monotonic frame and tick reports",
+    "validated render snapshots",
+    "host-owned surface presentation"
+  ],
+  "authority_boundary": {
+    "world_authority": "DAK",
+    "can_mutate_hyr_world": false,
+    "can_execute_model_output": false,
+    "device_access": "host-capability-broker",
+    "network_access": false
+  },
+  "implementation": [
+    "contracts/hyr/host-api.v1.json",
+    "include/dak/hyr/host.h",
+    "include/dak/game/hope_you_rise_bridge.h",
+    "src/game_hope_you_rise_bridge.c",
+    "docs/DAK_HOPE_YOU_RISE_BRIDGE_V1.md"
+  ],
+  "verification": [
+    "Build and run dak_game_hope_you_rise_bridge_tests",
+    "Run CTest dak-game-hope-you-rise-bridge under the sanitizer-enabled DAK game-engine workflow"
+  ]
+}
