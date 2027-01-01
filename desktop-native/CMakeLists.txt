@@ -67,6 +67,17 @@ target_include_directories(reaper-dabi64-host-abi PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../native/reaper/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
+
+add_library(dak-desktop-motion STATIC
+    ../foundation/dak_desktop_motion.c
+    ../foundation/dak_desktop_motion.h
+)
+target_include_directories(dak-desktop-motion PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../foundation")
+if(MSVC)
+    target_compile_options(dak-desktop-motion PRIVATE /W4)
+else()
+    target_compile_options(dak-desktop-motion PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
 if(MSVC)
     target_compile_options(reaper-dabi64-host-abi PRIVATE /W4)
 else()

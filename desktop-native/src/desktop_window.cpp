@@ -918,6 +918,19 @@ void DesktopWindow::rebuildPinnedApps()
     }
 }
 
+    const uint32_t duration = dak_desktop_motion_duration_ms(220u, desktopMotionFlags());
+    if (duration > 0u) {
+        QTimer::singleShot(0, this, [this, duration] {
+            setWindowOpacity(0.0);
+            auto *entrance = new QPropertyAnimation(this, "windowOpacity", this);
+            entrance->setDuration(static_cast<int>(duration));
+            entrance->setStartValue(0.0);
+            entrance->setEndValue(1.0);
+            entrance->setEasingCurve(QEasingCurve::OutCubic);
+            entrance->start(QAbstractAnimation::DeleteWhenStopped);
+        });
+    }
+}
 
 void DesktopWindow::refreshContinuumContext()
 {
