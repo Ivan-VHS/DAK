@@ -759,6 +759,8 @@ add_library(dak_kavun_photo_search STATIC
 )
 target_include_directories(dak_kavun_photo_search PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/native/kernel/include
 )
 set_target_properties(dak_kavun_photo_search PROPERTIES
     C_STANDARD 11
@@ -1448,6 +1450,22 @@ if(BUILD_TESTING)
         )
     endif()
     add_test(NAME dak-i18n-locale-contract COMMAND dak_i18n_locale_tests)
+
+    add_executable(dak_hid_input_tests tests/test_hid_input.c)
+    target_link_libraries(dak_hid_input_tests PRIVATE dak_input_stack)
+    add_executable(dak_bluetooth_input_tests tests/test_bluetooth_input.c)
+    target_link_libraries(dak_bluetooth_input_tests PRIVATE dak_input_stack)
+    foreach(input_test_target dak_hid_input_tests dak_bluetooth_input_tests)
+        if(MSVC)
+            target_compile_options(${input_test_target} PRIVATE /W4 /sdl)
+        else()
+            target_compile_options(${input_test_target} PRIVATE
+                -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+            )
+        endif()
+    endforeach()
+    add_test(NAME dak-hid-input COMMAND dak_hid_input_tests)
+    add_test(NAME dak-bluetooth-input COMMAND dak_bluetooth_input_tests)
 
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
