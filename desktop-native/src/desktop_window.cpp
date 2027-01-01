@@ -143,14 +143,11 @@ QString cardStyle()
 {
     const MoraPalette &p = moraPalette();
     return QStringLiteral(
-        "QFrame#appCard { background:%1; border:1px solid %2; border-radius:15px; }"
-        "QFrame#appCard:hover { border:1px solid %3; background:%4; }"
-        "QLabel#appName { color:%5; font-size:14px; font-weight:750; }"
-        "QLabel#appState { color:%3; font-size:8px; font-weight:700; }"
-        "QPushButton#launchButton { background:%3; color:%6; border:1px solid %7; border-radius:9px; padding:9px 14px; font-weight:800; }"
-        "QPushButton#launchButton:hover { background:%8; border-color:%8; }")
-        .arg(p.surface).arg(p.border).arg(p.accent).arg(p.elevated)
-        .arg(p.text).arg(p.canvas).arg(p.accentStrong).arg(p.accentStrong);
+        "QFrame#appCard { background:#102B3D; border:1px solid #3F6172; border-radius:4px; }"
+        "QFrame#appCard:hover { border:1px solid #7EB9D1; background:#17384B; }"
+        "QLabel#appName { color:#EDF4F7; font-size:15px; font-weight:700; }"
+        "QLabel#appState { color:#C6D5DE; font-size:11px; }"
+        "QPushButton#launchButton { background:#7EB9D1; color:#080808; border:0; border-radius:3px; padding:8px 14px; font-weight:700; }");
 }
 }
 
@@ -301,7 +298,12 @@ DesktopWindow::DesktopWindow(
     setObjectName(QStringLiteral("moraDesktopWindow"));
     resize(1440, 900);
     setMinimumSize(960, 640);
-    setStyleSheet(desktopStyleSheet());
+    setStyleSheet(QStringLiteral(
+        "QMainWindow, QWidget { background:#081B29; color:#EDF4F7; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:#102B3D; color:#EDF4F7; border:1px solid #3F6172; border-radius:3px; padding:8px; }"
+        "QPushButton { background:#17384B; color:#EDF4F7; border:1px solid #3F6172; border-radius:3px; padding:8px 12px; }"
+        "QPushButton:hover { border-color:#7EB9D1; }"
+        "QScrollArea { border:0; }"));
     buildUi();
 }
 
@@ -327,13 +329,11 @@ void DesktopWindow::buildUi()
     layout->setSpacing(13);
 
     auto *top = new QHBoxLayout;
-    auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
-    brand->setStyleSheet(QStringLiteral("font-size:16px; font-weight:850; color:%1; letter-spacing:1px;").arg(moraPalette().accent));
-    continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
-    continuumStatus_->setStyleSheet(QStringLiteral("font-size:8px; color:%1; background:%2; border:1px solid %3; border-radius:9px; padding:7px 10px;").arg(moraPalette().secondary, moraPalette().surface, moraPalette().border));
+    auto *brand = new QLabel(QStringLiteral("DUCKOS  /  MORA NATIVE"), root);
+    brand->setStyleSheet(QStringLiteral("font-size:17px; font-weight:800; color:#7EB9D1;"));
     clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    clock_->setStyleSheet(QStringLiteral("font-size:12px; color:%1; font-weight:650;").arg(moraPalette().text));
+    clock_->setStyleSheet(QStringLiteral("font-size:13px; color:#C6D5DE;"));
     top->addWidget(brand);
     top->addStretch();
     top->addWidget(continuumStatus_);
@@ -341,10 +341,10 @@ void DesktopWindow::buildUi()
     top->addWidget(clock_);
     layout->addLayout(top);
 
-    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
-    headline->setStyleSheet(QStringLiteral("font-size:8px; font-weight:800; color:%1; letter-spacing:2px;").arg(moraPalette().accent));
+    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DuckOS"), root);
+    headline->setStyleSheet(QStringLiteral("font-size:30px; font-weight:800; color:#F3F8FA;"));
     auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
-    subtitle->setStyleSheet(QStringLiteral("color:%1; font-size:9px;").arg(moraPalette().secondary));
+    subtitle->setStyleSheet(QStringLiteral("color:#A1B6C1;"));
     layout->addWidget(headline);
     layout->addWidget(subtitle);
 
@@ -393,10 +393,9 @@ void DesktopWindow::buildUi()
 
     auto *catalogHeading = new QHBoxLayout;
     auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
-    catalogLabel->setStyleSheet(QStringLiteral("font-size:10px; font-weight:850; letter-spacing:2px; color:%1;").arg(moraPalette().accent));
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:12px; font-weight:800; letter-spacing:2px; color:#7EB9D1;"));
     status_ = new QLabel(root);
-    status_->setObjectName(QStringLiteral("appCount"));
-    status_->setStyleSheet(QStringLiteral("color:%1; font-size:8px;").arg(moraPalette().secondary));
+    status_->setStyleSheet(QStringLiteral("color:#A1B6C1;"));
     catalogHeading->addWidget(catalogLabel);
     catalogHeading->addStretch();
     catalogHeading->addWidget(status_);
@@ -902,7 +901,7 @@ void DesktopWindow::rebuildGrid()
         state->setObjectName(QStringLiteral("mutedText"));
         state->setWordWrap(true);
         auto *description = new QLabel(application.description, card);
-        description->setStyleSheet(QStringLiteral("color:%1; font-size:9px;").arg(moraPalette().secondary));
+        description->setStyleSheet(QStringLiteral("color:#A1B6C1;"));
         description->setWordWrap(true);
         description->setMinimumHeight(38);
         auto *button = new QPushButton(

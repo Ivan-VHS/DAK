@@ -1,0 +1,45 @@
+name: README live desktop preview screenshot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "assets/identity/technical-atlas.tokens.css"
+      - ".github/workflows/readme-screenshots.yml"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture-preview:
+    name: Capture rendered DAK desktop preview
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Chromium
+        run: npx --yes playwright@1.51.1 install --with-deps chromium
+      - name: Serve and capture desktop preview
+        run: |
+          python3 -m http.server 4173 --directory desktop > /tmp/dak-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          mkdir -p artifacts
+          npx --yes playwright@1.51.1 screenshot \
+            --browser chromium \
+            --viewport-size="1440,1000" \
+            --full-page \
+            "http://127.0.0.1:4173/index.html" \
+            "artifacts/dak-desktop-preview.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: readme-screenshot-dak-desktop-preview
+          path: artifacts/dak-desktop-preview.png
+          if-no-files-found: error
+          retention-days: 30

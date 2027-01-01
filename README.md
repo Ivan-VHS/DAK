@@ -12,7 +12,18 @@ DAK is an experimental x86-64 operating-system project. It separates four respon
 
 The four authoritative upstream source checkouts are pinned by exact Git commits under `ecosystem/`. The separate `projects/` trees are DAK-owned integration and compatibility snapshots: they preserve host-specific adapters and release inputs, are not upstream mirrors, and are not overwritten by submodule synchronization. Each upstream checkout retains its own Git history and license. Host binaries remain user-space artifacts, never kernel binaries.
 
-## Architecture and authority
+
+## Technical Atlas visual standard
+
+The desktop surfaces follow the shared [Ivan-VHS Technical Atlas Visual System v1](docs/TECHNICAL_ATLAS_VISUAL_SYSTEM_V1.md): blueprint grid, numbered navigation, technical annotations, opaque work panels, explicit state and accessible light/dark tokens. The system is a presentation contract; it does not change kernel, host-process, hardware or application execution boundaries.
+
+<p align="center"><img src="assets/readme/technical-atlas-visual-language.svg" alt="Technical Atlas design plate showing a generic layered desktop workbench, callouts, inspector and evidence table; this is a concept diagram, not a screenshot of a running application." width="100%"></p>
+
+The design plate above documents the intended visual language; it is **not** a live application capture. Existing desktop image assets remain available: [native desktop](assets/readme/duckos-desktop.webp) · [application window](assets/readme/duckos-app-window.webp) · [launcher](assets/readme/duckos-launcher.webp) · [quick settings](assets/readme/duckos-quick-settings.webp).
+
+The browser reference preview has a separate [live screenshot workflow](.github/workflows/readme-screenshots.yml). It captures the rendered page in CI and uploads a reviewable artifact; it does not commit unreviewed images to the repository.
+
+## Run the desktop shell
 
 | Layer | Owns | Current boundary |
 |---|---|---|
