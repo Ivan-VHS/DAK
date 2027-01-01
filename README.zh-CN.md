@@ -1,101 +1,66 @@
+<div align="center">
+<img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop hero artwork" width="100%" />
+
 # Duck — 实验性 x86_64 操作系统
 
-> DAK 是一个操作系统工程项目，以 C11 内核基础、原生系统契约和 Mora 桌面环境为核心。
+**可追踪的内核基础、原生系统契约与 Mora 桌面环境。**
 
-**仓库：** `Ivan-VHS/DAK`
+[English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · **简体中文**
+<img src="https://img.shields.io/badge/Architecture-x86__64-171717?style=for-the-badge" alt="x86_64" /> <img src="https://img.shields.io/badge/Kernel-C11-f0c94a?style=for-the-badge" alt="C11" /> <img src="https://img.shields.io/badge/Desktop-Mora-171717?style=for-the-badge" alt="Mora desktop" /> <img src="https://img.shields.io/badge/README-4_languages-f0c94a?style=for-the-badge" alt="Four languages" />
+</div>
 
-<p align="center"><img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop project banner" width="100%"></p>
-<p align="center"><sub>Project identity artwork. See the implementation status and build lanes below for the current kernel maturity.</sub></p>
 
-Duck 以可追踪的系统架构为目标，而不是把互不相关的工具简单堆在一起。名为 `DAK` 的仓库是实验性 x86_64 启动路径、内核基础、原生接口、分阶段服务、系统工具以及 **Mora** 桌面外壳的统一集成树。
+Duck 是一项操作系统工程，围绕实验性 x86_64 引导路径、C11 内核基础、版本化原生接口、分阶段用户态服务、系统工具以及 **Mora** 桌面环境构建。DAK 仓库是这些组件的主集成树。
 
-## 项目内容
+## 系统组件
 
-- **启动与内核基础：** 验证 Limine 启动交接、设置早期机器状态、验证内存映射、早期物理页帧分配、分页基础，以及串口/帧缓冲诊断。
-- **原生系统契约：** 版本化 ABI、boot、driver、service、package 和 capability 接口，包括 DABI64 边界。
-- **三个受限内核核心：** Platform Core、Execution & Trust Core 和 Device & I/O Fabric 组织 55 个子系统的所有权注册表。
-- **用户空间基础：** 服务初始化、监督、IPC、遥测、恢复和更新接口。
-- **Mora 桌面：** 基于 Qt 6 / C++20 的主机原生外壳，包含应用目录、工作区、状态面板、dock 和统一视觉语言。
-- **项目联邦：** 通过明确的职责和集成契约管理第一方应用与工作台。
-
-子系统注册表描述的是所有权和依赖关系，并不代表其中每个子系统都已完成或通过真实硬件验证。
+- **启动基础：**验证 Limine 引导交接、设置机器状态、检查内存映射、早期帧分配、分页基础以及串口/帧缓冲诊断。
+- **原生契约：**DABI64，以及用于引导、驱动、服务、软件包和能力的版本化接口。
+- **内核组织：**Platform Core、Execution & Trust Core 与 Device & I/O Fabric 共同组织 55 个子系统的职责注册表。
+- **用户态：**分阶段服务启动、监督、IPC、遥测、恢复与更新接口。
+- **Mora 桌面：**基于 Qt 6 / C++20 的 Shell，提供应用目录、工作区、状态面板与 Dock。
+- **仓库联邦：**通过显式契约连接第一方应用。
 
 ## 架构概览
 
-```text
-BIOS / UEFI
-    |
-Limine 启动路径
-    |
-已验证的启动交接
-    |
-Duck x86_64 内核基础
-    |
-DABI64 + 版本化原生契约
-    |
-用户空间服务与系统工具
-    |
-Mora 桌面外壳与应用
-```
+BIOS / UEFI → Limine → 已验证的引导交接 → Duck 内核 → DABI64 → 用户态服务 → Mora 与应用
 
-内核、服务、应用和主机工具属于不同的信任域和权限域。声明一个接口或通过主机测试，并不等于内核已经在运行时执行相应的安全控制。
+<img src="assets/readme/pipeline.svg" alt="Duck 系统启动与服务流水线" width="100%" />
 
 ## 构建与验证
 
-不同目标使用不同验证路径。不要把某一组测试通过当成整个操作系统已完成的证明。
-
-**Mora 浏览器 / 主机界面测试** — Node.js 18+：
+请分别验证浏览器/Mora 主机界面、原生契约和实验性独立内核目标。
 
 ```sh
 npm test
-```
 
-## 参与和许可证
-
-```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
-```
 
-**早期原生内核与服务目标** — 对应的 Clang/LLD 工具链：
-
-```sh
 make -C native kernel initramfs test services-test
 make -C native compat-test
 ```
 
-当前原生启动路径是实验性的 Stage 1 基础，并非完整的进程内核或可日常使用的桌面操作系统。
+CMake 目标要求 CMake 3.21+ 和支持 C11 的编译器。内核目标使用已配置的原生工具链，包括 Clang/LLD。
 
-## Mora — 桌面体验
+## 实现状态
 
-Mora 是 Duck 的统一桌面外壳和会话中心。当前主机原生界面包含应用目录、工作区、中央工作区、状态面板、dock、快速设置和应用面板。视觉体系采用黑色结构、白色内容和黄色焦点/操作强调色。
+原生启动路径仍处于实验性 Stage 1 基础阶段。主机端构建成功或契约测试通过，并不代表已经具备完整可启动且支持桌面的操作系统。内核、用户态和桌面环境的成熟度分别跟踪。
 
-主机原生外壳和浏览器预览属于展示界面，并不能证明内核已经拥有完整图形会话。
+## 文档
 
-## 工程原则
-
-- 缺少、过期、格式错误或无法验证的 capability 数据一律默认拒绝。
-- 对长度、范围、数量、偏移、超时、队列深度和资源预算设置边界。
-- 将策略决策与已完成的原生操作分离。
-- 缩小权限范围：内核负责强制执行，用户空间负责协调，桌面负责呈现。
-- 明确设计恢复、健康检查、有界重试和回滚。
-- 准确标记成熟度：specified、implemented、tested、integrated 或 release-verified。
-
-## 源码导航
-
-- [系统架构](ARCHITECTURE.md)
-- [快速入门](GETTING_STARTED.md)
-- [可启动镜像指南](docs/BOOTABLE_IMAGE.md)
+- [架构](ARCHITECTURE.md)
 - [实现状态](docs/IMPLEMENTATION_STATUS.md)
+- [可启动镜像指南](docs/BOOTABLE_IMAGE.md)
 - [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md)
-- [三核心内核地图](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md)
 - [仓库联邦](docs/REPOSITORY_FEDERATION.md)
-- [依赖项](DEPENDENCIES.md)
-- [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [授权说明](LICENSING_AND_COLLABORATION.md)
+- [三核心内核图](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md)
+- [集成标准](docs/DAK_SOVEREIGN_2027_INTEGRATION.md)
 
-## 搜索关键词
+## 项目维护者
 
-Duck 操作系统 · 实验性 x86_64 OS · C11 内核 · Limine 引导程序 · DABI64 ABI · 原生系统服务 · 内核架构 · Mora 桌面外壳 · 操作系统研究
+[ Ivan-VHS ](https://github.com/Ivan-VHS) · [许可证](LICENSE)
+
+<img src="assets/readme/screenshots/ecosystem-overview.svg" alt="Duck 生态系统概览" width="100%" />
