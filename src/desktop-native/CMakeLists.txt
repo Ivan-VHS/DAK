@@ -297,7 +297,6 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/blackline_shell.cpp
     src/blackline_shell.hpp
-    src/window_taskbar.cpp
     src/window_taskbar.hpp
     src/blackline_shell_helpers.hpp
     src/blackline_shell_pages.cpp
