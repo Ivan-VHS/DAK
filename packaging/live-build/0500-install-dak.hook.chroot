@@ -8,39 +8,20 @@ if [ ! -d "$SOURCE" ]; then
 fi
 BUILD=/tmp/dak-native-build
 
-if [ ! -d "$SOURCE/dak" ] || [ ! -d "$SOURCE/mora" ]; then
-    echo "DAK source overlay is incomplete" >&2
+# The Python package is installed from pyproject.toml; the uppercase DAK/
+# directory contains additional project modules and is preserved as source.
+if [ ! -d "$SOURCE/python/dak" ] || [ ! -d "$SOURCE/DAK" ] || [ ! -d "$SOURCE/mora" ]; then
+    echo "DAK source overlay is incomplete: expected python/dak/, DAK/ and mora/" >&2
     exit 1
 fi
 
-cmake -S "$SOURCE" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-cmake --build "$BUILD" --parallel
-cmake --install "$BUILD"
-
+# The Live installer uses Debian kernel/userspace. DAK's freestanding kernel
+# remains a separate experimental boot target and is not substituted here.
 python3 -m pip install --break-system-packages --no-deps "$SOURCE"
 
-PYTYLIKI_SOURCE=/usr/share/duckos/Pytyliki
-if [ -d "$PYTYLIKI_SOURCE" ]; then
-    if [ ! -f "$PYTYLIKI_SOURCE/CMakeLists.txt" ] ||
-       [ ! -f "$PYTYLIKI_SOURCE/duck-system-suite/catalog.v1.json" ]; then
-        echo "Staged Pytyliki source is incomplete" >&2
-        exit 1
-    fi
-    PYTYLIKI_BUILD=/tmp/pytyliki-duck-system-build
-    cmake -S "$PYTYLIKI_SOURCE" -B "$PYTYLIKI_BUILD" \
-        -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/usr
-    cmake --build "$PYTYLIKI_BUILD" --target \
-        pytyliki-duck-system pytyliki-duck-system-catalog-tests --parallel
-    ctest --test-dir "$PYTYLIKI_BUILD" -R duck-system-suite --output-on-failure
-    cmake --install "$PYTYLIKI_BUILD"
-    install -D -m 0644 "$PYTYLIKI_SOURCE/duck-system-suite/catalog.v1.json" \
-        /usr/share/duck/system-suite/catalog.v1.json
-    install -D -m 0644 "$PYTYLIKI_SOURCE/duck-system-suite/README.md" \
-        /usr/share/duck/system-suite/README.md
-    /usr/bin/pytyliki-duck-system version
-else
-    echo "Pytyliki source not staged; Duck System Suite installation skipped."
-fi
+# The complete peer source repositories are retained under ecosystem/ and in
+# the full-history archive. They are not installed or executed by this hook:
+# no deployable system-suite contract is assumed from source presence alone.
 
 install -d -m 0755 /usr/share/dak/mora /usr/share/dak/docs /etc/dak
 cp -a "$SOURCE/mora/." /usr/share/dak/mora/
@@ -53,6 +34,21 @@ fi
 
 install -D -m 0755 "$SOURCE/packaging/live-build/dak-session" /usr/bin/dak-session
 install -D -m 0644 "$SOURCE/packaging/live-build/dak.desktop" /usr/share/xsessions/dak.desktop
+# Install the reviewed add-only dual-boot installer in the Live desktop.
+install -d -m 0755 /usr/lib/duck-installer
+install -D -m 0644 "$SOURCE/tools/installer/duck_installer_backend.py" /usr/lib/duck-installer/duck_installer_backend.py
+install -D -m 0644 "$SOURCE/tools/installer/duck_installer_gui.py" /usr/lib/duck-installer/duck_installer_gui.py
+install -D -m 0755 "$SOURCE/tools/installer/duck-installer" /usr/bin/duck-installer
+install -D -m 0644 "$SOURCE/packaging/live-build/duck-installer.desktop" /usr/share/applications/duck-installer.desktop
+install -D -m 0755 "$SOURCE/packaging/live-build/duck-installer-session" /usr/bin/duck-installer-session
+install -D -m 0755 "$SOURCE/packaging/live-build/duck-installer-root" /usr/lib/duck-installer/duck-installer-root
+install -D -m 0644 "$SOURCE/packaging/live-build/duck-installer.polkit.rules" /etc/polkit-1/rules.d/50-duck-installer.rules
+install -D -m 0644 "$SOURCE/packaging/live-build/duck-installer-session.desktop" /usr/share/xsessions/duck-installer.desktop
+
+install -D -m 0644 "$SOURCE/tools/installer/duck_installer_qemu_guest.py" /usr/lib/duck-installer/duck_installer_qemu_guest.py
+install -D -m 0644 "$SOURCE/packaging/live-build/duck-installer-qemu.service" /lib/systemd/system/duck-installer-qemu.service
+install -D -m 0644 "$SOURCE/packaging/live-build/duck-qemu-firstboot.service" /usr/lib/duck-installer/duck-qemu-firstboot.service
+
 install -D -m 0644 "$SOURCE/systemd/dak-hostd.service" /lib/systemd/system/dak-hostd.service
 
 getent group dak >/dev/null 2>&1 || groupadd --system dak
@@ -62,9 +58,6 @@ cat > /etc/lightdm/lightdm.conf.d/50-dak.conf <<'EOF'
 user-session=dak
 greeter-session=lightdm-gtk-greeter
 EOF
-if [ -d /usr/share/dak/Reaper ]; then
-    python3 -m pip install --break-system-packages --no-deps /usr/share/dak/Reaper
-fi
 
 systemctl enable lightdm.service
 systemctl enable dak-hostd.service
