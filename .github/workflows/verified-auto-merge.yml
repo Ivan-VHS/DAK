@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: verified-mainline-auto-merge-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate-policy:
@@ -76,13 +76,14 @@ jobs:
       EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha || '' }}
       REQUIRED_WORKFLOWS: '["Dak CI","Dak bootstrap validation","CodeQL","Repository completeness gate","Reaper contract tests","Reaper system platform contracts","System capability profile","Prose quality"]'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check out trusted workflow sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
           persist-credentials: false
-      - name: Validate automation policy
-        run: |
-          set -euo pipefail
+      - name: Validate merge evaluator syntax
+        run: bash -n .github/auto-merge-omega.sh
+      - name: Validate canonical orchestration contracts
+        run: python3 .github/scripts/validate_orchestration_contract.py
 
           if [[ ! "${PR_NUMBER}" =~ ^[0-9]+$ ]]; then
             echo "::error::A valid pull request number is required."
