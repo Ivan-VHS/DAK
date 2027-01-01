@@ -48,6 +48,7 @@ python -m unittest discover -s tests -v
 
 The .rpr reference runtime, partial native C17 work, developer tools and external runtime adapters are separate tracks. A catalogue entry or planned capability is not proof of implementation.
 
+- [Native Host API v1 (C17)](docs/NATIVE_HOST_API_V1.md)
 - [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
 - [Kora standard-library helpers](docs/KORA.md)
 - [Documentation index](docs/README.md)

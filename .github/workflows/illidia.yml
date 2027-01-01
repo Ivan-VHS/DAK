@@ -1,0 +1,52 @@
+name: Illidia v2 verification
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "python/dak/illidia*.py"
+      - "tools/compat/dak/compat/**"
+      - "tests/test_illidia*.py"
+      - "schemas/illidia-*.json"
+      - "contracts/illidia/**"
+      - "docs/ILLIDIA*.md"
+      - ".github/workflows/illidia.yml"
+  push:
+    branches: [main]
+    paths:
+      - "python/dak/illidia*.py"
+      - "tools/compat/dak/compat/**"
+      - "tests/test_illidia*.py"
+      - "schemas/illidia-*.json"
+      - "contracts/illidia/**"
+      - "docs/ILLIDIA*.md"
+      - ".github/workflows/illidia.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  illidia:
+    name: Illidia tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install focused test dependency
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "jsonschema>=4.21,<5"
+      - name: Run Illidia and GameWeave tests
+        env:
+          PYTHONPATH: python
+        run: python -m unittest discover -s tests -p "test_illidia*.py" -v
+      - name: Compile Python implementation
+        env:
+          PYTHONPATH: python
+        run: python -m compileall -q python/dak tools/compat/dak

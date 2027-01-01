@@ -94,28 +94,103 @@ The local JSON library is stored at:
 The library stores paths, argument vectors, file hashes, approval state and the last launch result. Removing a record never deletes the executable or its compatibility prefix. Writes use a temporary file, fsync and atomic replace.
 
 The current launcher is a host-side user-space process starter, not a privileged DAK process broker. Native Mora window integration, authenticated DAK IPC, kernel-enforced game sandboxing, store-account integration, cloud saves and game compatibility ratings remain separate work and are not claimed here.
-## Stage Omega — IGG1 compatibility graph (alpha)
 
-Illidia can compile a bounded PE/ELF metadata graph into the binary IGG1 format and verify the graph before any launch decision. The graph uses a BLAKE3-256 digest over its body, typed nodes, a UTF-8 string table, dependency edges and an embedded RPR pact. Dependency edges are checked for dangling references, duplicates and cycles.
+---
 
-Install the optional digest provider:
+## Illidia v2 — GameWeave execution intelligence
+
+Illidia v2 keeps the v1 library, executable formats, explicit registration, DuckBridge ownership and process boundary. The new planning layer composes existing providers; it does not replace Wine, Proton, Box64, QEMU, DXVK or VKD3D-Proton.
+
+### GameWeave and CompatDNA
+
+GameWeave builds a deterministic dry-run graph with separate identity, CPU, operating-system ABI, graphics, runtime and process-session nodes. It returns the DuckBridge argv/environment plan and a SHA-256 plan digest. A plan is not a process start and does not create a compatibility prefix.
+
+CompatDNA reports independent evidence for CPU translation, OS ABI, graphics loader, runtime discovery, anti-cheat and gameplay. Unknown evidence stays `UNKNOWN`; there is no synthetic compatibility percentage. A runtime found on disk is not proof that a game starts, renders, saves, connects or passes anti-cheat.
+
+Commands:
 
 ~~~sh
-python -m pip install -e ".[illidia-fabric]"
+dak illidia runtimes --capabilities
+dak illidia plan GAME_ID
+dak illidia explain GAME_ID
+dak illidia compat GAME_ID
+dak illidia diagnose GAME_ID
+dak illidia report GAME_ID --redact
 ~~~
 
-Compile a graph from an executable and an explicit RPR sidecar:
+The plan command is read-only: it inspects the selected binary, queries local host capabilities, detects runtime entry points and builds a DuckBridge plan. It does not call a package manager, run a runtime, access the network, create a prefix or start a game.
+
+### Approval binds the executable and execution plan
+
+The v1 `approved_sha256` field is retained. New records also have an optional `approved_plan_sha256`. A launch without a matching pair of approvals requires `--confirm-unverified`. The plan digest includes the executable digest, selected backend, argv/environment plan, host OS/architecture and a local runtime fingerprint. It also binds the local CPU-feature, memory and GPU/Vulkan capability inventory. `dak illidia inspect` now displays executable integrity approval and current execution-plan approval as separate states. The fingerprint hashes detected runtime entry-point contents when the file is a regular file no larger than 512 MiB; larger or non-regular entry points are not content-hashed.
+
+This is a local change-detection and user-approval gate. It is not malware scanning, publisher verification, Authenticode verification or a guarantee against every filesystem race.
+
+### Runtime Capsule
+
+Capsule stores Illidia-owned runtime graph metadata per game. It can initialize and inspect a runtime lock, snapshot that metadata and restore it:
 
 ~~~sh
-dak illidia compile-graph /path/to/game.exe \
-  --output /path/to/game.igg \
-  --pact apps/potreby/illidia-compatibility-pact.rpr
-
-dak illidia inspect-graph /path/to/game.igg
+dak illidia capsule init GAME_ID
+dak illidia capsule inspect GAME_ID
+dak illidia capsule snapshot GAME_ID
+dak illidia capsule rollback GAME_ID --snapshot SNAPSHOT_ID
 ~~~
 
-The first implementation is intentionally bounded. It reads PE/ELF headers and file identity; it does not yet parse PE import/export tables, extract game assets, infer a complete L0 intent graph, resolve symbols/thunks, or verify target libraries. PE graphs identify DuckBridge as a plan-only provider and an external Windows sysroot; ELF graphs identify a host-provided ABI dependency. The mandatory sandbox and RPR pact gates are recorded in the graph.
+**Current implementation boundary:** Capsule snapshots cover Illidia's runtime-lock metadata only. They do not copy, freeze, or restore the external Wine/Proton prefix, user saves, game files, shader caches owned by a driver, or runtime installation files. The command output states this explicitly. A complete filesystem Copy-on-Write capsule needs a separately qualified filesystem/container provider and is not claimed here.
 
-**Verification is not execution or trust.** IGG1 graphs are currently unsigned. The RPR sidecar is embedded and UTF-8 checked, not executed by Reaper or enforced by a kernel verifier. Graph inspection does not run the executable, start a compatibility provider, probe runtime behavior, create namespaces/cgroups, inject eBPF, or authorize process launch. Its result explicitly reports `launch_eligible=false`.
+### ShaderVault
 
-The remaining Stage Omega components—Ed25519 signing, authenticated DAK Compatibility Broker, mandatory session sandbox, provider loader/negotiation, instrumented probe, runtime monitoring/eBPF thorns, adaptive thunk dispatch and Mora session IPC—remain **not integrated**. The existing explicit user-space launcher and SHA-256 review path remain unchanged.
+~~~sh
+dak illidia cache status GAME_ID
+dak illidia cache clean GAME_ID
+~~~
+
+ShaderVault currently inventories and clears only the Illidia-owned `shader-cache/GAME_ID` directory. DXVK, VKD3D-Proton and GPU-driver caches are not attached or modified by this implementation. The provider adapter points to those systems without reimplementing them.
+
+### FramePulse
+
+FramePulse analyzes externally captured frame-time samples; it does not inject into or instrument a running game. The input is JSON containing a `frame_times_ms` array:
+
+~~~json
+{
+  "frame_times_ms": [16.4, 16.7, 16.5, 24.2, 16.6]
+}
+~~~
+
+~~~sh
+dak illidia benchmark GAME_ID --frame-times ./frame-times.json
+~~~
+
+The report includes mean/p50/p95/p99 frame time, frame-time-derived average FPS, 1%/0.1% low estimates and a statistical outlier fingerprint. Root-cause inference remains `unknown` until live GPU/CPU/driver telemetry is connected and independently validated.
+
+### Potreby and first-party native games
+
+The existing Potreby v1 source pin, build allowlist, explicit build command and explicit registration flow remain unchanged. GameWeave may plan a registered native ELF application through the same launch interface. Building Potreby remains a build-system responsibility; Illidia only exposes the existing explicit integration commands.
+
+### Kernel-facing gaming substrate
+
+The proposed DAK GameSync, GameQoS and GameIPC APIs are recorded in `contracts/illidia/dak-game-substrate.v1.json` and `docs/ILLIDIA_KERNEL_SUBSTRATE_V1.md`. Their maturity is `specified-not-integrated`. GPU submission is `not-implemented`. No kernel service, NT loader, DirectX implementation, driver or privileged process broker is added by the host-side Illidia change.
+
+The intended boundary is:
+
+- **Kernel:** bounded process/thread primitives, synchronization, capability-checked IPC, resource accounting and scheduler-enforced QoS limits.
+- **User space:** Illidia, DuckBridge, Wine/Proton, CPU translators, Vulkan, DXVK and VKD3D-Proton.
+- **Mora:** a presentation/client layer; it does not receive process-spawn authority from a browser surface.
+
+### Versioned contracts
+
+- `schemas/illidia-game-entry.v2.schema.json`: future game-entry preferences without replacing the existing Potreby v1 source manifest.
+- `schemas/illidia-gameweave-plan.v1.schema.json`: explainable dry-run graph and launch plan.
+- `schemas/illidia-compat-dna.v1.schema.json` and `schemas/illidia-compatibility-ledger.v1.schema.json`: evidence and maturity.
+- `schemas/illidia-runtime-lock.v1.schema.json`: per-game metadata lock.
+- Existing v1 library and launch schemas accept the additive plan-approval fields; existing v1 records remain readable.
+
+## v2 verification
+
+~~~sh
+python -m unittest discover -s tests -p "test_illidia*.py" -v
+python -m compileall -q python/dak tools/compat/dak
+~~~
+
+The new tests exercise local inventory parsing, deterministic plan construction, no-fake-rating semantics, runtime fingerprint changes, frame-time validation, metadata snapshot integrity and per-game cache boundaries. They do not certify commercial game compatibility or physical GPU performance.
