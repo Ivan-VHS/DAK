@@ -348,7 +348,7 @@ static void start_sequence_member(RwState *state)
     state->event_mask |= RW_EVENT_ATTACK_TELEGRAPH;
 }
 
-static void resolve_pending_strike(RwState *state)
+static void resolve_pending_strike(RwState *state, const RwConfig *config)
 {
     static const uint16_t base_damage = 80u;
     uint16_t chain;
@@ -372,7 +372,7 @@ static void resolve_pending_strike(RwState *state)
     boss_take_hit(state, damage, 0);
     state->player_combo_count = (uint16_t)(chain + 1u);
     state->player_combo_multiplier_permille = multiplier;
-    state->combo_timeout_ticks = RW_MS_TICKS(420u);
+    state->combo_timeout_ticks = config->combo_timeout_ticks;
     state->event_mask |= RW_EVENT_COMBO;
 }
 
@@ -595,7 +595,7 @@ RwStatus rw_step(RwState *state, const RwConfig *config_in)
     if (state->strike_pending != 0u && state->player_strike_ticks > 0u)
         --state->player_strike_ticks;
     if (state->strike_pending != 0u && state->player_strike_ticks == 0u)
-        resolve_pending_strike(state);
+        resolve_pending_strike(state, &config);
     consume_input(state, &config);
 
     if (state->boss_stagger_ticks > 0u) {
