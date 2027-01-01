@@ -3,7 +3,8 @@
   "version": 1,
   "product": "DAK ANTHEM",
   "generatedFrom": [
-    "mora/apps.json",
+    "config/catalogs/duck-applications.v1.json",
+    "config/federation/repositories.v5.json",
     "mobile-dak/contracts/repository-adapters.v1.json"
   ],
   "sourceOfTruth": {
@@ -1615,6 +1616,28 @@
         "The engine receives no direct driver or kernel authority"
       ],
       "sourceUrl": "https://github.com/Ivan-VHS/HopeYouRise"
+    },
+    {
+      "id": "repo-potreby",
+      "name": "Potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "domain": "Deterministic fighting game",
+      "summary": "Separate game application adapted for touch and gamepad input. The current native C++20/Win32/X11 source is not an Android build; combat authority and replay determinism stay in the game project.",
+      "mobileStatus": "host-only-cxx20-mobile-port-required",
+      "mobileStatusLabel": "ANDROID PORT REQUIRED · GAME HOST PENDING",
+      "adapterIds": [
+        "potreby.touch"
+      ],
+      "mobileFeatures": [
+        "Future normalized touch/gamepad event mapping",
+        "Future viewport/posture and lifecycle interruption handling"
+      ],
+      "limitations": [
+        "No Android renderer or input host adapter is connected",
+        "No physical-device frame, input-latency or thermal validation",
+        "Game process remains unprivileged and cannot access OS drivers"
+      ],
+      "sourceUrl": "https://github.com/Ivan-VHS/Potreby"
     }
   ],
   "platformModules": [
@@ -1705,7 +1728,8 @@
         "games.library.write",
         "files.read.selected",
         "game.session.local"
-      ]
+      ],
+      "sourceRepository": "Ivan-VHS/Potreby"
     },
     {
       "id": "internal-entropy-relay",
