@@ -286,5 +286,17 @@ int main(int argc, char *argv[])
     std::cout << "Native app catalog passed: " << catalog.applications().size()
               << " entries, " << catalog.nativeCount() << " built-in modules, "
               << catalog.launchableCount() << " host launchers.\n";
+    const QString desktopUiPath = QDir(root).filePath(QStringLiteral("desktop-native/src/desktop_window.cpp"));
+    QFile desktopUiFile(desktopUiPath);
+    if (!desktopUiFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        std::cerr << "Cannot read native desktop style contract.\\n";
+        return 22;
+    }
+    const QString desktopUiSource = QString::fromUtf8(desktopUiFile.readAll());
+    if (!desktopUiSource.contains(QStringLiteral("min-height: 44px;"))) {
+        std::cerr << "Native desktop controls must keep a 44px minimum target.\\n";
+        return 23;
+    }
+
     return 0;
 }

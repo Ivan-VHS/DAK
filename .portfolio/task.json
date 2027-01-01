@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-zig-native-profile",
+  "task_id": "2027-01-01-hyr-reaper-runtime-expansion-v2",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Define Duck user-space host-provider requirements for the HopeYouRise desktop editor, including session, window/surface, input, clock and storage-picker adapters without coupling the C17 runtime to kernel or device APIs.",
+  "contribution": "Specify Duck user-space provider interfaces for the expanded HYR renderer/frame graph, clock, ordered input and surfaces, with explicit capability and device-generation failure behavior.",
   "deliverables": [
-    "docs/HYR_ZIG_DUCK_USERSPACE_ABI_V1.md",
-    "docs/HYR_EDITOR_DUCK_HOST_CONTRACT_V1.md"
+    "contracts/hyr-runtime-provider.v1.json"
   ],
-  "evidence": "GitHub commit 01f593877cc5ae9a22bb0e6a1312d0d19de2d976 adds docs/HYR_ZIG_DUCK_USERSPACE_ABI_V1.md on the repository default branch. This repository-specific artifact is in place; cross-repository Zig CI and final package verification remain pending.",
+  "evidence": "GitHub commit 38de5561f69bfd15a72d4264dcbc127a3dd55b7e adds the versioned provider contract. It grants no kernel coupling or ambient device privilege and does not claim provider conformance.",
   "status": "implemented"
 }
