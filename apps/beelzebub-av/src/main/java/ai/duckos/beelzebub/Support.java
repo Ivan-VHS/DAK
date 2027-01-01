@@ -116,13 +116,9 @@ final class SignatureCatalog {
 }
 
 record ScanResult(Path target, long filesScanned, long bytesScanned, long skipped, long failures,
-                  boolean cancelled, Duration duration, List<Finding> findings,
-                  boolean timedOut, boolean budgetExceeded) {
-    record Finding(Path path, String sha256, String name, String severity, String reason, long size) {}
-    ScanResult(Path target, long filesScanned, long bytesScanned, long skipped, long failures,
-               boolean cancelled, Duration duration, List<Finding> findings) {
-        this(target, filesScanned, bytesScanned, skipped, failures, cancelled, duration, findings, false, false);
-    }
+                  boolean cancelled, Duration duration, List<Finding> findings) {
+    record Finding(Path path, String sha256, String ruleId, String name,
+                   String severity, String reason, long size) {}
     long threatsFound() { return findings.size(); }
     boolean coverageComplete() {
         return !cancelled && !timedOut && !budgetExceeded && skipped == 0L && failures == 0L;

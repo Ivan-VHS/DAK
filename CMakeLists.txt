@@ -110,6 +110,29 @@ target_include_directories(dak_event_journal PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
 
+# Versioned host/native ingress contract for federated BAV evidence.
+add_library(dak_bav_evidence STATIC
+    native/security/bav_evidence.c
+    include/dak/security/bav_evidence.h
+)
+target_include_directories(dak_bav_evidence PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_bav_evidence PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_bav_evidence PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_bav_evidence PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_bav_evidence PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_bav_evidence INTERFACE -fsanitize=address,undefined)
+endif()
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -164,8 +187,7 @@ foreach(target
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
-    dak_fault_guard
-    dak_capability_ledger
+    dak_bav_evidence
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -209,8 +231,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_idt
             dak_gdt_descriptor
             dak_event_journal
-            dak_fault_guard
-            dak_capability_ledger
+            dak_bav_evidence
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -301,9 +322,97 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME DAK-frame-allocator COMMAND DAK_frame_allocator_tests)
 
-    add_executable(DAK_idt_tests tests/test_idt.c)
-    target_link_libraries(DAK_idt_tests PRIVATE dak_idt)
-    target_include_directories(DAK_idt_tests PRIVATE
+    add_executable(dak_processor_control_tests native/processor_control/tests/test_processor_control.c)
+    target_link_libraries(dak_processor_control_tests PRIVATE dak_processor_control)
+    add_test(NAME dak-processor-control-contracts COMMAND dak_processor_control_tests)
+
+
+    add_executable(dak_kavun_vision_search_tests native/kavun/tests/test_vision_search.c)
+    target_link_libraries(dak_kavun_vision_search_tests PRIVATE dak_kavun_vision_search)
+    set_target_properties(dak_kavun_vision_search_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_kavun_vision_search_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-kavun-vision-search-contracts COMMAND dak_kavun_vision_search_tests)
+
+
+    if(TARGET dak_reaper_dabi64_codegen)
+        add_executable(dak_reaper_dabi64_program_tests native/reaper/tests/test_dabi64_program.c)
+        target_link_libraries(dak_reaper_dabi64_program_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
+        add_test(NAME dak-reaper-dabi64-program-runtime COMMAND dak_reaper_dabi64_program_tests)
+
+        add_executable(dak_reaper_codegen_tests native/reaper/tests/test_dak_codegen.c)
+        target_link_libraries(dak_reaper_codegen_tests PRIVATE dak_reaper_dabi64_codegen reaper_core)
+        add_test(NAME dak-reaper-dabi64-codegen COMMAND dak_reaper_codegen_tests)
+    endif()
+
+
+    # Test the imported DAK-owned Reaper ABI and system-service implementation.
+    add_executable(dak_reaper_dabi64_tests native/reaper/tests/test_dabi64.c)
+    target_link_libraries(dak_reaper_dabi64_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-runtime COMMAND dak_reaper_dabi64_tests)
+
+    add_executable(dak_reaper_dabi64_desktop_tests native/reaper/tests/test_dabi64_desktop.c)
+    target_link_libraries(dak_reaper_dabi64_desktop_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-desktop-abi COMMAND dak_reaper_dabi64_desktop_tests)
+
+    add_executable(dak_reaper_dabi64_process_tests native/reaper/tests/test_dabi64_process.c)
+    target_link_libraries(dak_reaper_dabi64_process_tests PRIVATE dak_reaper_system_abi)
+    add_test(NAME dak-reaper-dabi64-process-abi COMMAND dak_reaper_dabi64_process_tests)
+
+    add_executable(dak_system_runtime_tests native/reaper/tests/test_system_runtime.c)
+    target_link_libraries(dak_system_runtime_tests PRIVATE dak_system_runtime)
+    add_test(NAME dak-system-runtime-contracts COMMAND dak_system_runtime_tests)
+
+    add_executable(dak_bav_evidence_tests native/security/tests/test_bav_evidence.c)
+    target_link_libraries(dak_bav_evidence_tests PRIVATE dak_bav_evidence)
+    set_target_properties(dak_bav_evidence_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_bav_evidence_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_bav_evidence_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_bav_evidence_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_bav_evidence_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-bav-evidence-contracts COMMAND dak_bav_evidence_tests)
+
+    add_executable(dakos_boot_info_tests tests/test_boot_info.c)
+    target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
+    if(MSVC)
+        target_compile_options(dakos_boot_info_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakos_boot_info_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dakos-boot-info-contract COMMAND dakos_boot_info_tests)
+
+    add_executable(dakos_frame_allocator_tests tests/test_frame_allocator.c)
+    target_link_libraries(dakos_frame_allocator_tests PRIVATE dak_frame_allocator)
+    if(MSVC)
+        target_compile_options(dakos_frame_allocator_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dakos_frame_allocator_tests PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    add_test(NAME dakos-frame-allocator COMMAND dakos_frame_allocator_tests)
+
+    add_executable(dakos_idt_tests tests/test_idt.c)
+    target_link_libraries(dakos_idt_tests PRIVATE dak_idt)
+    target_include_directories(dakos_idt_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/kernel/arch/x86_64
     )
     if(MSVC)
