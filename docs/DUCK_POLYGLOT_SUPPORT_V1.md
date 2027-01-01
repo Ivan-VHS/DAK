@@ -1,6 +1,6 @@
-# Duck Polyglot Support Contract v1
+# DAK Polyglot Support Contract v1
 
-**Product:** Duck OS  
+**Product:** DAK OS  
 **Contract:** `duck.language-matrix.v1`  
 **Native ABI:** `dak_language_module_v1`  
 **Status:** initial integration contract; not a universal toolchain or hardware-support guarantee
@@ -9,11 +9,11 @@
 
 This change makes the requested 19-layer language plan machine-readable and checks it against the real repository. It adds a small C11 contract library for checking a module's declared language/layer pair, ABI version, target architecture, maturity, capability requirements and dynamic-load policy.
 
-The matrix is stored in `native/language_contract/duck-language-matrix.v1.json`. The accepted primary/additional language pairings match the Duck layer plan. `tools/validate_duck_language_matrix.py` rejects missing layers, role drift, unknown languages, missing evidence, path traversal and unqualified claims.
+The matrix is stored in `native/language_contract/duck-language-matrix.v1.json`. The accepted primary/additional language pairings match the DAK layer plan. `tools/validate_duck_language_matrix.py` rejects missing layers, role drift, unknown languages, missing evidence, path traversal and unqualified claims.
 
 ## Integration boundaries
 
-- **Reaper** owns Duck policy, system contracts and orchestration.
+- **Reaper** owns DAK policy, system contracts and orchestration.
 - **Pytyliki** owns bounded, qualified native mechanisms and target-specific operations.
 - **C11 and Assembly** implement native/freestanding mechanisms and explicit ABI glue.
 - **C++20** belongs at desktop, windowing and user-space/game runtimes; it is not assumed in freestanding kernel targets.
