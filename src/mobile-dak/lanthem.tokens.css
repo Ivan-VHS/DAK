@@ -25,6 +25,13 @@
   --muted: var(--lanthem-muted);
   --gold: var(--lanthem-signal);
   --green: var(--lanthem-signal);
+  --red: var(--lanthem-signal);
+  --olive: var(--lanthem-white);
+  --amber: var(--lanthem-signal);
+  --cyan: var(--lanthem-white);
+  --ink: var(--lanthem-white);
+  --panel: var(--lanthem-panel);
+  --panel2: var(--lanthem-raised);
 
   --anthem-chassis: var(--lanthem-black);
   --anthem-screen: #101010;
@@ -71,6 +78,13 @@ html[data-shell="lanthem"] body.light {
   --muted: var(--lanthem-muted);
   --gold: #101010;
   --green: #101010;
+  --red: #101010;
+  --olive: #101010;
+  --amber: #101010;
+  --cyan: #555555;
+  --ink: #101010;
+  --panel: var(--lanthem-panel);
+  --panel2: var(--lanthem-raised);
 
   --anthem-chassis: #FFFFFF;
   --anthem-screen: #FFFFFF;
