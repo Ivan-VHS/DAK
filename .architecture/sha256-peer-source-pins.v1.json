@@ -1,0 +1,41 @@
+{
+  "schema": "duck.sha256-peer-source-imports.v1",
+  "version": 1,
+  "source_object_format": "sha256",
+  "target_object_format": "sha1",
+  "imports": [
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "url": "https://github.com/Ivan-VHS/SAM.git",
+      "source_ref": "main",
+      "source_commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+      "source_object_format": "sha256",
+      "target_path": "ecosystem-snapshots/SAM"
+    },
+    {
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "url": "https://github.com/Ivan-VHS/Potreby.git",
+      "source_ref": "main",
+      "source_commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+      "source_object_format": "sha256",
+      "target_path": "ecosystem-snapshots/Potreby"
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "url": "https://github.com/Ivan-VHS/DIND.git",
+      "source_ref": "main",
+      "source_commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "source_object_format": "sha256",
+      "target_path": "ecosystem-snapshots/DIND"
+    }
+  ],
+  "policy": [
+    "Do not encode SHA-256 object IDs as Git submodule pointers in this SHA-1 Duck superproject.",
+    "Import each exact tracked Git tree with git archive and preserve the original source commit ID in its receipt.",
+    "Do not import .git internals, untracked or ignored files, secrets or external model/provider assets.",
+    "Never execute or build imported source during import."
+  ]
+}

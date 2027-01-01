@@ -27,12 +27,12 @@
       "const": "Ivan-VHS/DAK"
     },
     "checkout_strategy": {
-      "const": "git-submodules"
+      "const": "hybrid-git-submodules+sha256-vendor-snapshots"
     },
     "repositories": {
       "type": "array",
-      "minItems": 4,
-      "maxItems": 4,
+      "minItems": 8,
+      "maxItems": 8,
       "items": {
         "type": "object",
         "required": [
@@ -54,7 +54,8 @@
           "integration_status",
           "auto_build",
           "auto_execute",
-          "overlay_path"
+          "overlay_path",
+          "source_object_format"
         ],
         "properties": {
           "id": {
@@ -71,23 +72,31 @@
           },
           "path": {
             "type": "string",
-            "pattern": "^ecosystem/(Pytyliki|Reaper|OPlague|VentuSample)$"
+            "pattern": "^(ecosystem/(Pytyliki|Reaper|OPlague|VentuSample|Kaskad)|ecosystem-snapshots/(SAM|Potreby|DIND))$"
           },
           "default_branch": {
             "const": "main"
           },
           "pinned_commit": {
             "type": "string",
-            "pattern": "^[0-9a-f]{40}$"
+            "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"
           },
           "license": {
             "enum": [
               "MIT",
-              "Apache-2.0"
+              "Apache-2.0",
+              "NOASSERTION"
             ]
           },
           "license_file": {
-            "const": "LICENSE"
+            "anyOf": [
+              {
+                "const": "LICENSE"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "domain": {
             "type": "string"
@@ -124,7 +133,12 @@
           "integration_status": {
             "enum": [
               "source-pinned-only",
-              "native-workbench"
+              "native-workbench",
+              "host-tool-package",
+              "research-workbench",
+              "control-plane-workbench",
+              "user-space-app",
+              "creative-workbench"
             ]
           },
           "auto_build": {
@@ -134,8 +148,21 @@
             "const": false
           },
           "overlay_path": {
-            "type": "string",
-            "pattern": "^projects/(pytyliki|reaper|oplague|ventusample)$"
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^projects/(pytyliki|reaper|oplague|ventusample|kaskad|sam|potreby)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_object_format": {
+            "enum": [
+              "sha1",
+              "sha256"
+            ]
           }
         },
         "additionalProperties": false
@@ -149,7 +176,7 @@
       }
     },
     "source_root": {
-      "const": "ecosystem"
+      "const": "ecosystem+ecosystem-snapshots"
     }
   },
   "additionalProperties": false
