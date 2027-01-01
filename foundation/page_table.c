@@ -1,5 +1,9 @@
 #include "page_table.h"
 
+#ifdef DAK_USE_ZIG_PHYSICAL_RANGE_ABI
+#include "ivhs_duck_zig.h"
+#endif
+
 #include <stddef.h>
 
 #define ENTRY_ADDRESS_MASK UINT64_C(0x000ffffffffff000)
@@ -550,6 +554,16 @@ duckos_page_table_status duckos_page_table_map(
         (physical_address & ~space->physical_address_mask) != 0u) {
         return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
     }
+#ifdef DAK_USE_ZIG_PHYSICAL_RANGE_ABI
+    if (space->physical_address_bits >= 64u ||
+        ivhs_duck_validate_physical_range(
+            physical_address,
+            DUCKOS_PAGE_TABLE_PAGE_SIZE,
+            UINT64_C(1) << space->physical_address_bits
+        ) != 0u) {
+        return DUCKOS_PAGE_TABLE_INVALID_ADDRESS;
+    }
+#endif
     if (!flags_valid(space, flags)) return DUCKOS_PAGE_TABLE_INVALID_FLAGS;
 
     /* Existing 1 GiB / 2 MiB mappings are already mappings of this address. */

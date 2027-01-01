@@ -1968,3 +1968,54 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-limine-map-contract COMMAND dak_limine_map_contract_tests)
 endif()
+
+# Optional Zig guard for physical extents before a page-table leaf is installed.
+option(DAK_ENABLE_ZIG_NATIVE_ABI "Use the opt-in Zig physical-range validator in Duck's page-table mapping path" OFF)
+set(DAK_ZIG_TARGET "" CACHE STRING "Zig target triple matching the active CMake toolchain (optional)")
+if(DAK_ENABLE_ZIG_NATIVE_ABI)
+    find_program(DAK_ZIG_EXECUTABLE NAMES zig)
+    if(NOT DAK_ZIG_EXECUTABLE)
+        message(FATAL_ERROR "DAK_ENABLE_ZIG_NATIVE_ABI requires Zig 0.17.1 or newer on PATH")
+    endif()
+    if(CMAKE_CROSSCOMPILING AND DAK_ZIG_TARGET STREQUAL "")
+        message(FATAL_ERROR "Set DAK_ZIG_TARGET when enabling Zig for a cross-compiled build")
+    endif()
+    set(DAK_ZIG_PREFIX "${CMAKE_CURRENT_BINARY_DIR}/zig-native")
+    if(WIN32)
+        set(DAK_ZIG_ARCHIVE "${DAK_ZIG_PREFIX}/lib/ivhs_duck_zig.lib")
+    else()
+        set(DAK_ZIG_ARCHIVE "${DAK_ZIG_PREFIX}/lib/libivhs_duck_zig.a")
+    endif()
+    set(DAK_ZIG_BUILD_ARGUMENTS --prefix "${DAK_ZIG_PREFIX}")
+    if(NOT DAK_ZIG_TARGET STREQUAL "")
+        list(APPEND DAK_ZIG_BUILD_ARGUMENTS "-Dtarget=${DAK_ZIG_TARGET}")
+    endif()
+    add_custom_command(
+        OUTPUT "${DAK_ZIG_ARCHIVE}"
+        COMMAND "${DAK_ZIG_EXECUTABLE}" fmt --check build.zig src/root.zig
+        COMMAND "${DAK_ZIG_EXECUTABLE}" build test --summary all
+        COMMAND "${DAK_ZIG_EXECUTABLE}" build ${DAK_ZIG_BUILD_ARGUMENTS} --summary all
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/zig"
+        DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/zig/build.zig"
+            "${CMAKE_CURRENT_SOURCE_DIR}/zig/src/root.zig"
+        VERBATIM
+    )
+    add_custom_target(dak_zig_native_abi_build DEPENDS "${DAK_ZIG_ARCHIVE}")
+    add_library(dak_zig_native_abi STATIC IMPORTED GLOBAL)
+    set_target_properties(dak_zig_native_abi PROPERTIES
+        IMPORTED_LOCATION "${DAK_ZIG_ARCHIVE}"
+        INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/zig/include"
+    )
+    add_dependencies(dak_kernel_address_space dak_zig_native_abi_build)
+    target_include_directories(dak_kernel_address_space PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/zig/include")
+    target_compile_definitions(dak_kernel_address_space PRIVATE DAK_USE_ZIG_PHYSICAL_RANGE_ABI=1)
+    target_link_libraries(dak_kernel_address_space PUBLIC dak_zig_native_abi)
+    if(BUILD_TESTING)
+        add_executable(dak-zig-abi-tests zig/tests/c_abi_smoke.c)
+        target_include_directories(dak-zig-abi-tests PRIVATE zig/include)
+        target_link_libraries(dak-zig-abi-tests PRIVATE dak_zig_native_abi)
+        add_dependencies(dak-zig-abi-tests dak_zig_native_abi_build)
+        add_test(NAME duck-zig-physical-range-c-abi COMMAND dak-zig-abi-tests)
+    endif()
+endif()
