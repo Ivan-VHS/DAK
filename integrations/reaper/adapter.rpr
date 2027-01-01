@@ -1,0 +1,51 @@
+# Reaper peer adapter v1 — DAK
+# This module is the local, Reaper-native contract endpoint.
+# Native/domain execution remains owned by DAK; this adapter is deliberately fail-closed
+# until a real provider binding and local conformance evidence are qualified.
+
+export make PEER_ID := "dak"
+export make PEER_REPOSITORY := "Ivan-VHS/DAK"
+export make PEER_PROTOCOL := "ivan-vhs.reaper-peer.v1"
+export make PEER_STATE := "contract-only"
+export make PEER_EXECUTION_ENABLED := false
+export make PEER_DOMAIN := "Operating-system kernel, services, DABI64 and Mora desktop platform"
+
+# Capability: [operation, summary, provider, required_effects]
+export craft peer_capabilities() {
+    yield [["os.inventory.read","Read platform, service and capability inventory.","dak-native",["os.read"]],["os.package.plan","Resolve and validate a package operation plan.","dak-native",["filesystem.read"]],["os.service.manage","Manage a service through the authorized DAK service manager.","dak-native",["service.control","operator.approval"]],["os.kernel.build","Build a qualified DAK target and retain build evidence.","dak-native",["process.execute","artifact.write"]],["os.desktop.launch","Launch an application through Mora/DAK host services.","dak-native",["process.execute","desktop.control"]]]
+}
+
+export craft peer_capability_find(operation) {
+    each capability in peer_capabilities() {
+        when capability[0] == operation {
+            yield capability
+        }
+    }
+    yield nothing
+}
+
+export craft peer_admission(operation, granted_effects) {
+    make capability := peer_capability_find(operation)
+    when capability == nothing {
+        yield ["rejected", "RPR-PEER-0001", "operation is not declared by this repository"]
+    }
+    make missing := []
+    each effect in capability[3] {
+        when effect not in granted_effects {
+            change missing := push(missing, effect)
+        }
+    }
+    when size(missing) > 0 {
+        yield ["blocked", "RPR-PEER-0002", missing]
+    }
+    when PEER_STATE != "qualified" {
+        yield ["blocked", "RPR-PEER-0003", "provider binding and conformance are not qualified"]
+    }
+    yield ["plan_only", "RPR-PEER-0004", operation, capability[2], false]
+}
+
+assert(size(peer_capabilities()) == 5, "peer capabilities must match the published participant manifest")
+assert(PEER_EXECUTION_ENABLED == false, "unqualified provider must never execute")
+assert(peer_admission("os.inventory.read", [])[0] == "blocked" or peer_admission("os.inventory.read", [])[0] == "plan_only", "declared capability must fail closed or remain plan-only")
+assert(peer_admission("unknown.operation", [])[0] == "rejected", "undeclared capability must be rejected")
+emit "REAPER_PEER_ADAPTER_DAK_V1:CONTRACT_ONLY"
