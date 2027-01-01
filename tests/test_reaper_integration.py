@@ -30,7 +30,13 @@ class ReaperWorkbenchTests(unittest.TestCase):
             'if arguments and arguments[0] == "jora":\n    pass\n',
             encoding="utf-8",
         )
-        (package / "jora.py").write_text("def main():\n    pass\n", encoding="utf-8")
+        (package / "jora.py").write_text(
+            'def main(argv=None):\n'
+            '    if argv and argv[0] in {"audit", "repair"}:\n'
+            '        return 0\n',
+            encoding="utf-8",
+        )
+        (package / "jora_quality.py").write_text("QUALITY_ENGINE = True\n", encoding="utf-8")
         (package / "desktop.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (package / "typecheck.py").write_text("def main():\n    pass\n", encoding="utf-8")
         (package / "native_compiler.py").write_text("COMPILER = True\n", encoding="utf-8")
@@ -48,8 +54,58 @@ class ReaperWorkbenchTests(unittest.TestCase):
         self.assertEqual(result["repository"], str(self.root))
         self.assertEqual(
             result["capabilities"],
-            ["reference_runtime", "cli", "native_studio", "static_typecheck", "native_aot_subset", "jora_app_factory"],
+            [
+                "reference_runtime", "cli", "native_studio", "static_typecheck",
+                "native_aot_subset", "jora_app_factory", "jora_completeness_engine",
+            ],
         )
+
+    def test_inspect_does_not_advertise_jora_completeness_without_quality_dispatch(self):
+        (self.root / "reaper" / "jora.py").write_text(
+            "def main(argv=None):\n    return 0\n",
+            encoding="utf-8",
+        )
+        self.assertNotIn("jora_completeness_engine", self.workbench.inspect()["capabilities"])
+
+    def test_jora_audit_uses_bounded_non_shell_cli(self):
+        project = self.root / "generated"
+        project.mkdir()
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout='{"schema":"reaper.jora.quality-report.v1"}', stderr=""
+        )
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            result = self.workbench.jora_audit(project)
+        self.assertTrue(result["ok"])
+        command = run.call_args.args[0]
+        self.assertEqual(command[2:6], ["reaper", "jora", "audit", "--project"])
+        self.assertEqual(command[6], str(project.resolve()))
+        self.assertFalse(run.call_args.kwargs["shell"])
+        self.assertEqual(run.call_args.kwargs["timeout"], 120)
+
+    def test_jora_repair_is_dry_run_unless_apply_is_explicit(self):
+        project = self.root / "generated"
+        project.mkdir()
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout='{"schema":"reaper.jora.repair-result.v1"}', stderr=""
+        )
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            self.workbench.jora_repair(project)
+        self.assertNotIn("--apply", run.call_args.args[0])
+        with patch("dakos.desktop.reaper.subprocess.run", return_value=completed) as run:
+            self.workbench.jora_repair(project, apply=True)
+        self.assertIn("--apply", run.call_args.args[0])
+        self.assertFalse(run.call_args.kwargs["shell"])
+
+    def test_jora_bridge_rejects_a_symbolic_link_project_path(self):
+        target = self.root / "generated"
+        target.mkdir()
+        link = self.root / "generated-link"
+        try:
+            link.symlink_to(target, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symbolic links are unavailable")
+        with self.assertRaisesRegex(ReaperIntegrationError, "symbolic links"):
+            self.workbench.jora_audit(link)
 
     def test_inspect_does_not_advertise_jora_without_generator_and_dispatch(self):
         (self.root / "reaper" / "jora.py").unlink()
