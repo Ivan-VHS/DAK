@@ -2244,6 +2244,26 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
         target_compile_options(dakos_gdt_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dakos-x86-64-gdt-tss COMMAND dakos_gdt_tests)
+    add_executable(dak_installer_tests native/installer/tests/test_installer.c)
+    target_link_libraries(dak_installer_tests PRIVATE dak_installer_core)
+    set_target_properties(dak_installer_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_installer_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_installer_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    add_test(NAME dak-installer-contracts COMMAND dak_installer_tests)
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_installer_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_installer_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")

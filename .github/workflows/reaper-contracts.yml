@@ -180,6 +180,16 @@ jobs:
           python -m reaper --engine vm "$source" | tee potreby-director-vm.txt
           grep -qx "Potreby Reaper round director contracts passed." potreby-director-vm.txt
 
+      - name: Check and execute DAK installer policy contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/installer_frontends.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/dak/system/installer.rpr"
+          python -m reaper --check "$GITHUB_WORKSPACE/Dak/tests/installer_frontends.rpr"
+          python -m reaper "$GITHUB_WORKSPACE/Dak/tests/installer_frontends.rpr"
+
       - name: Run system contract suite with tree-walk engine
         run: PYTHONPATH="$GITHUB_WORKSPACE/Dak/projects/reaper" python -m reaper "$GITHUB_WORKSPACE/Dak/contract_tests.rpr"
 
