@@ -102,12 +102,11 @@ typedef struct dak_aur_policy {
     dak_aur_slot active_slot;
 } dak_aur_policy;
 
-/* These callbacks are narrow platform seams. Implementations must be backed by
- * DAK's trusted signature, durable-WAL, slot-write and boot-control services.
- * persist_record must return only after its record is durable. The v1 journal
- * callback receives a canonical little-endian, CRC32C-protected wire envelope.
- * CRC32C detects accidental corruption; it is not publisher authentication.
- * mark_slot_good must be idempotent. */
+/* Platform callbacks are narrow seams. persist_record must be atomic and
+ * return true only after durable commit; on false the previous durable record
+ * remains authoritative. restore_boot_slot and mark_slot_good must be
+ * idempotent: a crash can occur after the boot-control effect but before its
+ * corresponding journal transition is durably recorded. */
 typedef struct dak_aur_ops {
     bool (*verify_manifest)(const dak_aur_manifest *manifest, void *context);
     bool (*write_inactive_slot)(dak_aur_slot slot,

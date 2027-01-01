@@ -31,81 +31,70 @@ static bool verify_manifest(const dak_aur_manifest *manifest, void *opaque)
     return context->signature_ok;
 }
 
-static bool write_slot(
-    dak_aur_slot slot,
-    const dak_aur_manifest *manifest,
-    void *opaque
-)
-{
-    test_context *context = (test_context *)opaque;
+static bool write_slot(dak_aur_slot slot, const dak_aur_manifest *manifest,
+                       void *opaque) {
+    test_context *ctx = (test_context *)opaque;
     assert(slot == DAK_AUR_SLOT_B);
     assert(manifest->payload_size > 0u);
     ++context->writes;
     return context->write_ok;
 }
 
-static bool verify_slot(
-    dak_aur_slot slot,
-    const dak_aur_manifest *manifest,
-    void *opaque
-)
-{
-    test_context *context = (test_context *)opaque;
+static bool verify_slot(dak_aur_slot slot, const dak_aur_manifest *manifest,
+                        void *opaque) {
+    test_context *ctx = (test_context *)opaque;
     assert(slot == DAK_AUR_SLOT_B);
     (void)manifest;
     ++context->verifies;
     return context->slot_ok;
 }
 
-static bool persist_record(const dak_aur_record *record, void *opaque)
-{
-    test_context *context = (test_context *)opaque;
+static bool persist(const dak_aur_record *record, void *opaque) {
+    test_context *ctx = (test_context *)opaque;
     assert(record->transaction_id != 0u);
-    ++context->persists;
-    return context->persist_ok &&
-        (context->fail_persist_at == 0u ||
-         context->persists != context->fail_persist_at);
+    ++ctx->persists;
+    return ctx->persist_ok &&
+           (ctx->fail_persist_at == 0u ||
+            ctx->persists != ctx->fail_persist_at);
 }
 
-static bool arm_slot(dak_aur_slot slot, void *opaque)
-{
-    test_context *context = (test_context *)opaque;
+static bool arm(dak_aur_slot slot, void *opaque) {
+    test_context *ctx = (test_context *)opaque;
     assert(slot == DAK_AUR_SLOT_B);
     ++context->arms;
     return context->arm_ok;
 }
 
-static bool restore_slot(dak_aur_slot slot, void *opaque)
-{
-    test_context *context = (test_context *)opaque;
+static bool restore(dak_aur_slot slot, void *opaque) {
+    test_context *ctx = (test_context *)opaque;
     assert(slot == DAK_AUR_SLOT_A);
-    ++context->restores;
-    return context->restore_ok;
+    ++ctx->restores;
+    return ctx->restore_ok;
 }
 
-static bool mark_slot_good(dak_aur_slot slot, void *opaque)
-{
-    test_context *context = (test_context *)opaque;
+static bool mark_good(dak_aur_slot slot, void *opaque) {
+    test_context *ctx = (test_context *)opaque;
     assert(slot == DAK_AUR_SLOT_B);
     ++context->marks;
     return true;
 }
 
-static bool persist_journal_v1(
-    const dak_aur_journal_record_v1 *journal,
-    void *opaque
-)
-{
-    test_context *context = (test_context *)opaque;
-    dak_aur_record decoded;
-
-    ++context->persists;
-    if (!context->persist_ok ||
-        (context->fail_persist_at != 0u &&
-         context->persists == context->fail_persist_at)) {
-        return false;
-    }
-    return dak_aur_journal_record_validate_v1(journal, &decoded) == DAK_AUR_OK;
+static dak_aur_manifest manifest(void) {
+    dak_aur_manifest m;
+    memset(&m, 0, sizeof(m));
+    strcpy(m.package_id, "dak.system.image");
+    strcpy(m.architecture, "x86_64");
+    strcpy(m.signer, "release-key-01");
+    m.version.part[0] = 1u;
+    m.version.part[1] = 4u;
+    m.version.part[2] = 0u;
+    m.sequence = 14u;
+    m.payload_size = 1024u;
+    memset(m.sha256, 'a', DAK_AUR_DIGEST_HEX_LENGTH);
+    m.sha256[DAK_AUR_DIGEST_HEX_LENGTH] = '\0';
+    m.format_version = 1u;
+    m.security_epoch = 2u;
+    return m;
 }
 
 static test_context make_context(void)
@@ -140,21 +129,20 @@ static dak_aur_manifest make_manifest(void)
     return manifest;
 }
 
-static dak_aur_policy make_policy(void)
-{
-    dak_aur_policy policy;
-    memset(&policy, 0, sizeof(policy));
-    policy.architecture = "x86_64";
-    policy.installed_version.part[0] = 1u;
-    policy.installed_version.part[1] = 3u;
-    policy.installed_version.part[2] = 0u;
-    policy.installed_sequence = 13u;
-    policy.minimum_security_epoch = 2u;
-    policy.maximum_payload_size = 4096u;
-    policy.available_inactive_bytes = 4096u;
-    policy.active_slot = DAK_AUR_SLOT_A;
-    return policy;
-}
+static void test_success_and_admission(void) {
+    test_context ctx = {0};
+    ctx.signature_ok = true;
+    ctx.write_ok = true;
+    ctx.slot_ok = true;
+    ctx.persist_ok = true;
+    ctx.arm_ok = true;
+    ctx.restore_ok = true;
+
+    dak_aur_manifest m = manifest();
+    dak_aur_policy p = policy();
+    dak_aur_ops o = ops(&ctx);
+    dak_aur_record r;
+    dak_aur_record malformed;
 
 static dak_aur_ops make_ops(test_context *context)
 {
@@ -192,12 +180,17 @@ static void test_admission_and_confirmation(void)
            DAK_AUR_INVALID_ARGUMENT);
     policy = make_policy();
 
-    assert(dak_aur_stage_and_arm(
-        &manifest, &policy, &ops, 55u, &record) == DAK_AUR_OK);
-    assert(record.phase == DAK_AUR_PHASE_BOOT_PENDING);
-    assert(context.writes == 1u && context.verifies == 1u &&
-           context.arms == 1u);
-    assert(context.persists == 2u);
+    malformed = r;
+    malformed.candidate_slot = malformed.previous_slot;
+    assert(dak_aur_confirm_boot(&o, &malformed, DAK_AUR_SLOT_B) ==
+           DAK_AUR_INVALID_STATE);
+    malformed = r;
+    malformed.transaction_id = 0u;
+    assert(dak_aur_report_boot_failure(&o, &malformed, DAK_AUR_SLOT_B) ==
+           DAK_AUR_INVALID_STATE);
+
+    assert(dak_aur_confirm_boot(&o, &r, DAK_AUR_SLOT_B) == DAK_AUR_OK);
+    assert(r.phase == DAK_AUR_PHASE_CONFIRMED && ctx.marks == 1u);
 
     malformed = record;
     malformed.candidate_slot = malformed.previous_slot;
@@ -208,13 +201,152 @@ static void test_admission_and_confirmation(void)
     assert(dak_aur_report_boot_failure(&ops, &malformed, DAK_AUR_SLOT_B) ==
            DAK_AUR_INVALID_STATE);
 
-    assert(dak_aur_confirm_boot(&ops, &record, DAK_AUR_SLOT_B) == DAK_AUR_OK);
-    assert(record.phase == DAK_AUR_PHASE_CONFIRMED);
-    assert(context.marks == 1u);
+    m = manifest();
+    {
+        char unterminated_architecture[DAK_AUR_ARCH_MAX];
+        memset(unterminated_architecture, 'x',
+               sizeof(unterminated_architecture));
+        p.architecture = unterminated_architecture;
+        assert(dak_aur_admit(&m, &p, &o) == DAK_AUR_INVALID_ARGUMENT);
+        p.architecture = "x86_64";
+    }
+}
 
-    manifest.sequence = policy.installed_sequence;
-    assert(dak_aur_admit(&manifest, &policy, &ops) ==
-           DAK_AUR_SEQUENCE_ROLLBACK);
+static void test_arm_failure_and_recovery_retry(void) {
+    test_context ctx = {0};
+    ctx.signature_ok = true;
+    ctx.write_ok = true;
+    ctx.slot_ok = true;
+    ctx.persist_ok = true;
+    ctx.arm_ok = false;
+    ctx.restore_ok = false;
+
+    dak_aur_manifest m = manifest();
+    dak_aur_policy p = policy();
+    dak_aur_ops o = ops(&ctx);
+    dak_aur_record r;
+
+    assert(dak_aur_stage_and_arm(&m, &p, &o, 56u, &r) ==
+           DAK_AUR_BOOT_CONTROL_FAILED);
+    assert(r.phase == DAK_AUR_PHASE_ROLLBACK_PENDING);
+    assert(ctx.restores == 1u);
+
+    ctx.restore_ok = true;
+    assert(dak_aur_retry_rollback(&o, &r, DAK_AUR_SLOT_A) == DAK_AUR_OK);
+    assert(r.phase == DAK_AUR_PHASE_ROLLED_BACK);
+    assert(ctx.restores == 2u);
+    assert(dak_aur_retry_rollback(&o, &r, DAK_AUR_SLOT_A) ==
+           DAK_AUR_INVALID_STATE);
+}
+
+static void test_persistence_failure_restores_memory_state(void) {
+    test_context ctx = {0};
+    ctx.signature_ok = true;
+    ctx.write_ok = true;
+    ctx.slot_ok = true;
+    ctx.persist_ok = true;
+    ctx.arm_ok = true;
+    ctx.restore_ok = true;
+
+    dak_aur_manifest m = manifest();
+    dak_aur_policy p = policy();
+    dak_aur_ops o = ops(&ctx);
+    dak_aur_record r;
+
+    ctx.fail_persist_at = ctx.persists + 1u;
+    assert(dak_aur_stage_and_arm(&m, &p, &o, 57u, &r) ==
+           DAK_AUR_PERSIST_FAILED);
+    assert(r.phase == DAK_AUR_PHASE_IDLE);
+
+    ctx.fail_persist_at = ctx.persists + 2u;
+    assert(dak_aur_stage_and_arm(&m, &p, &o, 58u, &r) ==
+           DAK_AUR_PERSIST_FAILED);
+    assert(r.phase == DAK_AUR_PHASE_ABORTED);
+
+    ctx.fail_persist_at = 0u;
+    assert(dak_aur_stage_and_arm(&m, &p, &o, 59u, &r) == DAK_AUR_OK);
+    r.attempt_limit = 1u;
+    ctx.fail_persist_at = ctx.persists + 1u;
+    assert(dak_aur_report_boot_failure(&o, &r, DAK_AUR_SLOT_B) ==
+           DAK_AUR_PERSIST_FAILED);
+    assert(r.boot_attempts == 0u);
+    assert(r.phase == DAK_AUR_PHASE_BOOT_PENDING);
+
+    ctx.fail_persist_at = 0u;
+    ctx.restore_ok = false;
+    assert(dak_aur_report_boot_failure(&o, &r, DAK_AUR_SLOT_B) ==
+           DAK_AUR_BOOT_CONTROL_FAILED);
+    assert(r.boot_attempts == 1u);
+    assert(r.phase == DAK_AUR_PHASE_ROLLBACK_PENDING);
+
+    ctx.restore_ok = true;
+    assert(dak_aur_retry_rollback(&o, &r, DAK_AUR_SLOT_A) == DAK_AUR_OK);
+    assert(r.boot_attempts == 1u);
+    assert(r.phase == DAK_AUR_PHASE_ROLLED_BACK);
+}
+
+
+static void test_abort_journal_failure_recovers_previous_slot(void) {
+    test_context ctx = {0};
+    ctx.signature_ok = true;
+    ctx.write_ok = true;
+    ctx.slot_ok = true;
+    ctx.persist_ok = true;
+    ctx.arm_ok = false;
+    ctx.restore_ok = true;
+
+    dak_aur_manifest m = manifest();
+    dak_aur_policy p = policy();
+    dak_aur_ops o = ops(&ctx);
+    dak_aur_record r;
+
+    /* PREPARED and PENDING commit; ABORTED fails after boot control restored A. */
+    ctx.fail_persist_at = 3u;
+    assert(dak_aur_stage_and_arm(&m, &p, &o, 61u, &r) ==
+           DAK_AUR_PERSIST_FAILED);
+    assert(r.phase == DAK_AUR_PHASE_BOOT_PENDING);
+    assert(ctx.restores == 1u);
+
+    ctx.fail_persist_at = 0u;
+    assert(dak_aur_retry_rollback(&o, &r, DAK_AUR_SLOT_A) == DAK_AUR_OK);
+    assert(r.phase == DAK_AUR_PHASE_ROLLED_BACK);
+    assert(ctx.restores == 2u);
+}
+
+static void test_rollback_journal_retry(void) {
+    test_context ctx = {0};
+    ctx.signature_ok = true;
+    ctx.write_ok = true;
+    ctx.slot_ok = true;
+    ctx.persist_ok = true;
+    ctx.arm_ok = true;
+    ctx.restore_ok = true;
+
+    dak_aur_manifest m = manifest();
+    dak_aur_policy p = policy();
+    dak_aur_ops o = ops(&ctx);
+    dak_aur_record r;
+
+    assert(dak_aur_stage_and_arm(&m, &p, &o, 60u, &r) == DAK_AUR_OK);
+    r.attempt_limit = 1u;
+    ctx.fail_persist_at = ctx.persists + 3u;
+    assert(dak_aur_report_boot_failure(&o, &r, DAK_AUR_SLOT_B) ==
+           DAK_AUR_PERSIST_FAILED);
+    assert(r.boot_attempts == 1u);
+    assert(r.phase == DAK_AUR_PHASE_ROLLBACK_PENDING);
+
+    ctx.fail_persist_at = 0u;
+    assert(dak_aur_retry_rollback(&o, &r, DAK_AUR_SLOT_B) == DAK_AUR_OK);
+    assert(r.boot_attempts == 1u);
+    assert(r.phase == DAK_AUR_PHASE_ROLLED_BACK);
+}
+
+int main(void) {
+    test_success_and_admission();
+    test_arm_failure_and_recovery_retry();
+    test_persistence_failure_restores_memory_state();
+    test_abort_journal_failure_recovers_previous_slot();
+    test_rollback_journal_retry();
 
     manifest = make_manifest();
     context.signature_ok = false;

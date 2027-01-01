@@ -264,9 +264,7 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
                              const dak_aur_ops *ops) {
     dak_aur_status status;
     if (policy == NULL || !valid_ops(ops) ||
-        policy->architecture == NULL ||
-        policy->architecture[0] == '\0' ||
-        strlen(policy->architecture) >= DAK_AUR_ARCH_MAX) {
+        !bounded_string(policy->architecture, DAK_AUR_ARCH_MAX)) {
         return DAK_AUR_INVALID_ARGUMENT;
     }
     status = dak_aur_validate_manifest(manifest);
@@ -302,16 +300,12 @@ dak_aur_status dak_aur_admit(const dak_aur_manifest *manifest,
  * identical to the last confirmed phase. */
 static bool persist_phase(const dak_aur_ops *ops, dak_aur_record *record,
                           dak_aur_phase phase) {
-    dak_aur_record candidate;
-    if (ops == NULL || record == NULL) {
+    const dak_aur_phase previous_phase = record->phase;
+    record->phase = phase;
+    if (!ops->persist_record(record, ops->context)) {
+        record->phase = previous_phase;
         return false;
     }
-    candidate = *record;
-    candidate.phase = phase;
-    if (!persist_record_durable(ops, &candidate)) {
-        return false;
-    }
-    *record = candidate;
     return true;
 }
 
@@ -383,6 +377,35 @@ dak_aur_status dak_aur_confirm_boot(const dak_aur_ops *ops,
     return DAK_AUR_OK;
 }
 
+dak_aur_status dak_aur_retry_rollback(const dak_aur_ops *ops,
+                                      dak_aur_record *record,
+                                      dak_aur_slot running_slot) {
+    if (!valid_ops(ops) || !valid_recovery_record(record) ||
+        (running_slot != record->candidate_slot &&
+         running_slot != record->previous_slot)) {
+        return DAK_AUR_INVALID_STATE;
+    }
+    if (record->phase == DAK_AUR_PHASE_BOOT_PENDING) {
+        /* A pending candidate may be abandoned only after the old slot is live. */
+        if (running_slot != record->previous_slot) {
+            return DAK_AUR_INVALID_STATE;
+        }
+        if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
+            return DAK_AUR_PERSIST_FAILED;
+        }
+    } else if (record->phase != DAK_AUR_PHASE_ROLLBACK_PENDING) {
+        return DAK_AUR_INVALID_STATE;
+    }
+    /* The platform callback must be idempotent across a crash/retry boundary. */
+    if (!ops->restore_boot_slot(record->previous_slot, ops->context)) {
+        return DAK_AUR_BOOT_CONTROL_FAILED;
+    }
+    if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLED_BACK)) {
+        return DAK_AUR_PERSIST_FAILED;
+    }
+    return DAK_AUR_OK;
+}
+
 dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
                                            dak_aur_record *record,
                                            dak_aur_slot running_slot) {
@@ -397,7 +420,7 @@ dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
     if (record->boot_attempts < record->attempt_limit) {
         ++record->boot_attempts;
     }
-    if (!persist_record_durable(ops, record)) {
+    if (!ops->persist_record(record, ops->context)) {
         record->boot_attempts = previous_attempts;
         return DAK_AUR_PERSIST_FAILED;
     }
@@ -408,44 +431,4 @@ dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
         return DAK_AUR_PERSIST_FAILED;
     }
     return dak_aur_retry_rollback(ops, record, running_slot);
-}
-
-
-dak_aur_status dak_aur_retry_rollback(
-    const dak_aur_ops *ops,
-    dak_aur_record *record,
-    dak_aur_slot running_slot
-) {
-    if (!valid_ops(ops) || !valid_recovery_record(record) ||
-        !valid_slot(running_slot)) {
-        return DAK_AUR_INVALID_STATE;
-    }
-
-    if (record->phase == DAK_AUR_PHASE_BOOT_PENDING) {
-        /* The prior boot-control restore may have succeeded while its journal
-         * update failed. Only treat this as recovered after the previous slot
-         * is actually reported as running. */
-        if (running_slot != record->previous_slot) {
-            return DAK_AUR_INVALID_STATE;
-        }
-        if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
-            return DAK_AUR_PERSIST_FAILED;
-        }
-    } else if (record->phase != DAK_AUR_PHASE_ROLLBACK_PENDING) {
-        return DAK_AUR_INVALID_STATE;
-    }
-
-    /* A rollback request is valid from either side of the interrupted
-     * handoff. The platform callback must be idempotent across power loss. */
-    if (running_slot != record->candidate_slot &&
-        running_slot != record->previous_slot) {
-        return DAK_AUR_INVALID_STATE;
-    }
-    if (!ops->restore_boot_slot(record->previous_slot, ops->context)) {
-        return DAK_AUR_BOOT_CONTROL_FAILED;
-    }
-    if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLED_BACK)) {
-        return DAK_AUR_PERSIST_FAILED;
-    }
-    return DAK_AUR_OK;
 }
