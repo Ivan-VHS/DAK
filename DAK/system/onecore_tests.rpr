@@ -27,6 +27,8 @@ assert(onecore["integration_plan"]([1, 1])[0] == "invalid-request",
        "duplicate subsystem selections are rejected")
 assert(onecore["integration_plan"]([56])[0] == "invalid-request",
        "unknown subsystem IDs are rejected")
+assert(onecore["integration_plan"](push(ids, 56))[0] == "invalid-request",
+       "oversized subsystem selections are rejected")
 assert(onecore["integration_plan"]([1.5])[0] == "invalid-request",
        "fractional IDs are rejected")
 
