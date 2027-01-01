@@ -6,6 +6,7 @@ import "kernel/reaper-heritage/desktop_service_runtime.rpr" as kernel_runtime
 import "DAK/services/init.rpr" as init_service
 import "DAK/services/dispatch.rpr" as dispatch_service
 import "DAK/services/supervisor.rpr" as supervisor_service
+import "DAK/system/sovereign_fabric.rpr" as sovereign_fabric
 import "applications/runtime.rpr" as application_runtime
 import "applications/workflows.rpr" as application_workflows
 
@@ -15,7 +16,8 @@ export craft composition_plan() {
         ["kernel.admission", "kernel", ["platform.boot"]],
         ["services.supervisor", "services", ["kernel.admission"]],
         ["services.dispatch", "services", ["services.supervisor"]],
-        ["applications.registry", "applications", ["services.dispatch"]],
+        ["services.sovereign-fabric", "services", ["services.dispatch"]],
+        ["applications.registry", "applications", ["services.sovereign-fabric"]],
         ["applications.workflows", "applications", ["applications.registry"]],
         ["session.mora", "session", ["applications.registry", "applications.workflows"]]
     ]
@@ -31,7 +33,7 @@ export craft phase_rank(phase) {
 }
 
 export craft composition_plan_valid(plan) {
-    when kind(plan) != "list" or size(plan) != 7 { yield false }
+    when kind(plan) != "list" or size(plan) != 8 { yield false }
     vary completed := []
     vary previous_rank := -1
     each component in plan {
@@ -65,6 +67,7 @@ export craft owned_contracts_valid() {
     when not kernel_runtime["service_state_valid"]("ready") { yield false }
     when size(application_runtime["app_catalog"]()) == 0 { yield false }
     when not application_workflows["workflow_catalog_valid"]() { yield false }
+    when not sovereign_fabric["contracts_valid"]() { yield false }
     yield true
 }
 
