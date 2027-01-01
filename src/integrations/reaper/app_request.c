@@ -127,3 +127,44 @@ int32_t dak_reaper_memory_map_validate_v1(
     (void)dak_reaper_app_request_validate(&request, sizeof request, &validation);
     return (int32_t)validation.status;
 }
+
+
+#include "reaper/provider_sdk_v1.h"
+
+static ReaperTypedStatus dak_process_admit_handler(
+    void *, const ReaperTypedValue *arguments, size_t count, ReaperTypedValue *result
+) {
+    if (arguments == NULL || result == NULL || count != 2U ||
+        arguments[0].kind != REAPER_TYPED_U64 || arguments[1].kind != REAPER_TYPED_U64)
+        return REAPER_TYPED_INVALID_ARGUMENT;
+    result->kind = REAPER_TYPED_I64;
+    result->flags = 0U;
+    result->as.i64 = dak_reaper_process_admit_v1(
+        arguments[0].as.u64, arguments[1].as.u64);
+    return REAPER_TYPED_OK;
+}
+
+int32_t reaper_provider_register_v1(const ReaperProviderHostV1 *host) {
+    static const ReaperTypedArgumentSpec args[] = {
+        {.kind = REAPER_TYPED_U64}, {.kind = REAPER_TYPED_U64}
+    };
+    static const ReaperTypedOperationSpec operation = {
+        .domain = "process", .name = "admit",
+        .abi_major = 1U, .abi_minor = 0U, .required_capabilities = 0U,
+        .arguments = args, .argument_count = 2U,
+        .result = {.kind = REAPER_TYPED_I64},
+        .handler = dak_process_admit_handler, .context = NULL
+    };
+    static const ReaperProviderExportV1 provider_export = {
+        .struct_size = (uint32_t)sizeof(ReaperProviderExportV1),
+        .contract_suffix = "process.admit",
+        .domain = "process", .name = "admit",
+        .abi_major = 1U, .abi_minor = 0U, .effects = 0U,
+        .operation = &operation
+    };
+    if (host == NULL || host->struct_size < (uint32_t)sizeof(*host) ||
+        host->abi_version != REAPER_PROVIDER_SDK_ABI_VERSION ||
+        host->identity == NULL || host->register_export == NULL)
+        return REAPER_PROVIDER_SDK_ABI_MISMATCH;
+    return host->register_export(host->context, &provider_export);
+}
