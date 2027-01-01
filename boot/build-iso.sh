@@ -123,7 +123,7 @@ compile_kernel_c kernel/boot/entry.c dakos-entry.o
 compile_kernel_c kernel/src/string.c kernel-string.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
-compile_kernel_c foundation/system_layer.c system-layer.o
+compile_kernel_c kernel/src/string.c freestanding-string.o
 compile_kernel_c kernel/core/invariants.c kernel-invariants.o
 compile_kernel_c kernel/core/capability_ledger.c capability-ledger.o
 compile_kernel_c kernel/net/netstack.c netstack.o
@@ -201,7 +201,7 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/kernel-string.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
-    "$WORK_DIR/objects/system-layer.o" \
+    "$WORK_DIR/objects/freestanding-string.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
     "$WORK_DIR/objects/page-table.o" \
     "$WORK_DIR/objects/dak-address-fabric.o" \

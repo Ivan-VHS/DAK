@@ -21,12 +21,8 @@
 #include <QStandardPaths>
 #include <QDir>
 #include <QFile>
-#include <QFileDialog>
-#include <QFileInfo>
-#include <QKeySequence>
-#include <QLocale>
-#include <QGridLayout>
-#include <QHash>
+#include <QListWidgetItem>
+#include <QFont>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>

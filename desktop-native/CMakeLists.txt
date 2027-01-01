@@ -245,7 +245,14 @@ add_executable(duckos-desktop WIN32
     src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-mora-innovation-core dak-mora-chrono-vault dak-mora-swarm Qt6::Widgets Qt6::Concurrent Qt6::Network)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core Qt6::Widgets Qt6::Concurrent)
+
+# Mora is a native user-space launcher, separate from the DuckOS kernel and compositor.
+add_executable(mora-native ../mora/native/main.cpp)
+target_link_libraries(mora-native PRIVATE Qt6::Widgets)
+target_compile_definitions(mora-native PRIVATE
+    DAK_MORA_CATALOG_PATH="${CMAKE_CURRENT_SOURCE_DIR}/../mora/apps.json"
+)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -411,6 +418,9 @@ if(BUILD_TESTING)
         add_test(NAME native-desktop-capability-grants COMMAND dak-desktop-capability-tests)
     endif()
 
+    add_test(NAME mora-native-catalog-smoke COMMAND mora-native --self-test)
+    set_tests_properties(mora-native-catalog-smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 10)
+
     add_test(NAME native-desktop-smoke
         COMMAND dak-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
     set_tests_properties(native-desktop-smoke PROPERTIES
@@ -445,13 +455,4 @@ if(WIN32 AND DAK_ENABLE_ONNXRUNTIME)
     endif()
 endif()
 
-install(TARGETS dak-desktop RUNTIME DESTINATION release/bin)
-
-
-# Optional high-fidelity native scene authoring; separate from the Mora Qt Widgets shell.
-add_subdirectory(ui-foundry)
-
-
-# Ship Mora palette and native theme beside the installed package root.
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../mora/theme.json" DESTINATION "mora")
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../design-system/mora/mora-native.qss" DESTINATION "design-system/mora")
+install(TARGETS duckos-desktop mora-native RUNTIME DESTINATION release/bin)
