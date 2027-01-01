@@ -41,7 +41,7 @@ def validate_manifest(data: Any) -> list[str]:
     seen_projects: set[str] = set()
     seen_repositories: set[str] = set()
     seen_ids: dict[int, str] = {}
-    DAK_found = False
+    dakos_found = False
 
     for project in projects:
         if not isinstance(project, dict):
@@ -117,17 +117,17 @@ def validate_manifest(data: Any) -> list[str]:
         elif project_id == "dakos":
             dakos_found = True
             if repository != "Ivan-VHS/DAK":
-                errors.append("dakos: repository must be Ivan-VHS/DAK")
+                errors.append("dakos: integration host must be Ivan-VHS/DAK")
             if normalized or project_count != 0 or declared_count != 0:
-                errors.append("DAK: integration host must not own catalogue IDs")
+                errors.append("dakos: integration host must not own catalogue IDs")
         else:
             errors.append(f"unexpected project id: {project_id}")
 
     for project_id in EXPECTED_PROJECTS:
         if project_id not in seen_projects:
             errors.append(f"missing catalogue owner: {project_id}")
-    if not DAK_found:
-        errors.append("missing integration host: DAK")
+    if not dakos_found:
+        errors.append("missing integration host: dakos")
 
     missing_ids = sorted(set(range(1, 1001)) - set(seen_ids))
     if missing_ids:
