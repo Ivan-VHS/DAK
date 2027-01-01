@@ -1609,6 +1609,17 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-bundle-loader-contracts COMMAND dak_bundle_loader_tests)
 
+    add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
+    target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
+    if(MSVC)
+        target_compile_options(dak_kernel_net_firewall_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_kernel_net_firewall_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Werror
+        )
+    endif()
+    add_test(NAME dak-kernel-net-firewall COMMAND dak_kernel_net_firewall_tests)
+
     add_executable(dak_product_identity_tests tests/test_product_identity.c)
     target_link_libraries(dak_product_identity_tests PRIVATE dak_product_identity)
     if(MSVC)
