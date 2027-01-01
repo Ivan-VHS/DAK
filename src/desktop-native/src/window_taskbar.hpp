@@ -1,8 +1,9 @@
 #pragma once
 
-#include <QPointer>
-#include <QVector>
 #include <QObject>
+#include <QPointer>
+#include <QString>
+#include <QVector>
 
 class QEvent;
 class QHBoxLayout;
@@ -15,8 +16,11 @@ public:
 
     QWidget *widget() const noexcept;
     int windowCount() const noexcept;
+    QString activeWorkspace() const;
 
     void refreshNow();
+    void setActiveWorkspace(const QString &workspaceId);
+    void moveToWorkspace(QWidget *window, const QString &workspaceId);
     void minimizeAll();
     void restoreAll();
     void arrangeCascade();
@@ -33,7 +37,8 @@ private:
 
     QPointer<QWidget> shellWindow_;
     QPointer<QWidget> widget_;
-    QVector<QPointer<QWidget>> windows_;
+    QVector<QPointer<QWidget>> managedWindows_;
+    QString activeWorkspace_ = QStringLiteral("DAK");
     QHBoxLayout *windowLayout_ = nullptr;
     QLabel *emptyState_ = nullptr;
 };
