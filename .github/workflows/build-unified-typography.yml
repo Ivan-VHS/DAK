@@ -73,6 +73,7 @@ jobs:
             --package-dir build/unified-15-language-foundry \
             --target assets/fonts/unified-15
           .venv/bin/python assets/fonts/unified-15/tools/install_fonts.py --package-dir assets/fonts/unified-15
+          python3 scripts/validate_typography.py --strict-assets
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/fonts/unified-15
