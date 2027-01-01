@@ -9,13 +9,13 @@ static dak_native_session_config valid_native_config(void)
     dak_native_session_config config = {
         .struct_size = (uint32_t)sizeof(dak_native_session_config),
         .abi_version = DAK_NATIVE_SESSION_ABI_VERSION,
-        .mode = DAK_NATIVE_SESSION_MODE_DUCK_NATIVE,
+        .mode = DAK_NATIVE_SESSION_MODE_DAK_NATIVE,
         .display_owner = DAK_SESSION_PROVIDER_DAK,
         .input_owner = DAK_SESSION_PROVIDER_DAK,
         .compositor_owner = DAK_SESSION_PROVIDER_DAK,
         .flags = 0U,
         .runtime_dir = "/run/dak/session/1000",
-        .wayland_display = "wayland-duck-0"
+        .wayland_display = "wayland-dak-0"
     };
     return config;
 }
