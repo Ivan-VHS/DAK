@@ -19,7 +19,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping, Sequence
 
-SCHEMA = "dak.source-portfolio.v4"
+SCHEMA = "dak.source-portfolio.v5"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_RELATIVE = Path("federation/repositories.v4.json")
 MATERIALIZATION_RELATIVE = Path("federation/source-materialization.v4.json")
@@ -36,6 +36,9 @@ EXPECTED = {
     "sam": ("Ivan-VHS/SAM", "Apache-2.0", "sha256", "SAM", "LICENSE"),
     "potreby": ("Ivan-VHS/Potreby", "Apache-2.0", "sha256", "Potreby", "LICENSE"),
     "dind": ("Ivan-VHS/DIND", "Apache-2.0", "sha256", "DIND", "LICENSE.rpr"),
+    "noi": ("Ivan-VHS/Noi", "MIT", "sha256", "Noi", "LICENSE"),
+    "kungen": ("Ivan-VHS/Kungen", "Apache-2.0", "sha256", "Kungen", "LICENSE"),
+    "builder-upt": ("Ivan-VHS/Builder-UPT", "MIT", "sha256", "Builder-UPT", "LICENSE"),
 }
 
 
@@ -84,7 +87,7 @@ def validate_manifest(data: Any) -> list[str]:
         return ["registry root must be a JSON object"]
     fixed = {
         "schema": SCHEMA,
-        "version": 4,
+        "version": 5,
         "owner": "Ivan-VHS",
         "integration_host": "Ivan-VHS/DAK",
         "source_root": "source-portfolio",
