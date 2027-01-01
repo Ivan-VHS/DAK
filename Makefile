@@ -31,7 +31,7 @@ test-native: build-native
 	ctest --test-dir $(BUILD_DIR) --output-on-failure
 
 test-kernel:
-	$(MAKE) -C native kernel initramfs test
+	$(MAKE) -C native kernel initramfs security-test
 
 test-python:
 	$(PYTHON) -m pip install -e . --no-deps

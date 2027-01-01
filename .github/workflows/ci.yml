@@ -113,10 +113,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v7.1.0
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -205,8 +203,24 @@ jobs:
       - name: Build the DAK C contract and conformance runner
         run: cmake --build build/reaper-boot-contract --parallel
       - name: Run C, Reaper reference and Reaper native parity tests
-        run: ctest --test-dir build --output-on-failure
-      - name: Verify the DAK OS component catalog on Reaper reference and VM engines
-        run: python -m unittest tests.test_os_component_catalog -v
-        env:
-          REAPER_SOURCE_DIR: ${{ github.workspace }}/projects/reaper
+        run: ctest --test-dir build/reaper-boot-contract --output-on-failure
+
+  unified-check:
+    name: Unified native, kernel, Python and browser contour
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install native and validation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+          python -m pip install --upgrade pip jsonschema pyyaml
+      - name: Run the one-command repository check
+        run: make check
