@@ -99,7 +99,7 @@ static void test_refresh_and_suspend_revoke(void)
     batch.tick_id = 9u;
     assert(potreby_dak_session_admit_input(&guard, &batch) == POTREBY_DAK_SESSION_STALE_LEASE);
 
-    refreshed.capabilities &= ~POTREBY_DAK_CAP_USER_DATA_WRITE;
+    refreshed.capabilities &= ~(uint64_t)POTREBY_DAK_CAP_USER_DATA_WRITE;
     assert(potreby_dak_session_guard_refresh(&guard, &refreshed) == POTREBY_DAK_SESSION_STALE_LEASE);
     refreshed = lease;
     refreshed.input_sequence_floor = 9u;
