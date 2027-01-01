@@ -416,6 +416,11 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME native-blackline-design-profiles COMMAND dak-blackline-profile-tests)
 
+    add_executable(dak-mora-theme-tests tests/test_mora_theme.cpp)
+    target_include_directories(dak-mora-theme-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    target_link_libraries(dak-mora-theme-tests PRIVATE Qt6::Widgets)
+    add_test(NAME native-mora-dak-shell-theme COMMAND dak-mora-theme-tests)
+
     add_executable(dak-mora-pulse-tests tests/test_mora_pulse.cpp)
     target_link_libraries(dak-mora-pulse-tests PRIVATE dak-mora-pulse Qt6::Widgets)
     add_test(NAME native-mora-pulse COMMAND dak-mora-pulse-tests)

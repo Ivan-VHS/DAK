@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="dak_plasma_night_void_black">#050508</color>
+  <color name="dak_plasma_night_carbon_surface">#121216</color>
+  <color name="dak_plasma_night_sovereign_gold">#D4AF37</color>
+  <color name="dak_plasma_night_plasma_cyan">#00E5FF</color>
+  <color name="dak_plasma_night_warning_amber">#FFAB00</color>
+  <color name="dak_plasma_night_critical_crimson">#FF3D3D</color>
+  <color name="dak_plasma_night_success_emerald">#00E676</color>
+  <color name="dak_plasma_night_primary_text">#F0F0F5</color>
+  <color name="dak_plasma_night_secondary_text">#A0A0B0</color>
+  <color name="dak_plasma_night_accent">#00E5FF</color>
+  <string name="dak_plasma_night_display_font_family">Monument Extended, Inter Tight</string>
+  <dimen name="dak_plasma_night_display_font_min">32sp</dimen>
+  <dimen name="dak_plasma_night_display_font_max">64sp</dimen>
+  <string name="dak_plasma_night_body_font_family">Inter, Satoshi</string>
+  <dimen name="dak_plasma_night_body_font_min">14sp</dimen>
+  <dimen name="dak_plasma_night_body_font_max">18sp</dimen>
+  <string name="dak_plasma_night_code_font_family">JetBrains Mono</string>
+  <dimen name="dak_plasma_night_code_font_min">12sp</dimen>
+  <dimen name="dak_plasma_night_code_font_max">16sp</dimen>
+  <dimen name="dak_plasma_night_space_0">0dp</dimen>
+  <dimen name="dak_plasma_night_space_1">8dp</dimen>
+  <dimen name="dak_plasma_night_space_2">16dp</dimen>
+  <dimen name="dak_plasma_night_space_3">24dp</dimen>
+  <dimen name="dak_plasma_night_space_4">32dp</dimen>
+  <dimen name="dak_plasma_night_space_6">48dp</dimen>
+  <dimen name="dak_plasma_night_space_8">64dp</dimen>
+  <dimen name="dak_plasma_night_space_12">96dp</dimen>
+  <dimen name="dak_plasma_night_radius_button">4dp</dimen>
+  <dimen name="dak_plasma_night_radius_card">8dp</dimen>
+  <dimen name="dak_plasma_night_radius_modal">12dp</dimen>
+  <dimen name="dak_plasma_night_shadow_low">8dp</dimen>
+  <dimen name="dak_plasma_night_shadow_medium">24dp</dimen>
+  <dimen name="dak_plasma_night_shadow_high">48dp</dimen>
+  <integer name="dak_plasma_night_motion_fast">100</integer>
+  <integer name="dak_plasma_night_motion_standard">300</integer>
+  <integer name="dak_plasma_night_motion_slow">500</integer>
+  <string name="dak_plasma_night_motion_curve">cubic-bezier(0.2, 0, 0, 1)</string>
+  <dimen name="dak_plasma_night_icon_stroke">2dp</dimen>
+</resources>

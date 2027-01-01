@@ -1,0 +1,255 @@
+name: DAK Shell cross-platform companions
+
+on:
+  pull_request:
+    paths:
+      - "design-system/dak-shell.tokens.v1.json"
+      - "tools/dak-shell/**"
+      - "docs/platform-shells/**"
+      - "docs/testing/**"
+      - "src/desktop-native/**"
+      - ".github/workflows/dak-shell-cross-platform.yml"
+  push:
+    branches: [main, "feat/**", "fix/**"]
+    tags: ["dak-shell-v*"]
+    paths-ignore: ["**/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dak-shell-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tokens:
+    name: Validate source tokens and generated platform resources
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JSON and compile all theme targets
+        run: |
+          node --check tools/dak-shell/build-theme-tokens.mjs
+          node --check tools/dak-shell/test-theme-tokens.mjs
+          node --check tools/dak-shell/prepare-local-themes.mjs
+          node -e "JSON.parse(require('node:fs').readFileSync('design-system/dak-shell.tokens.v1.json', 'utf8'))"
+          node tools/dak-shell/test-theme-tokens.mjs
+          node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
+
+  linux:
+    name: Linux Qt desktop companion
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile DAK Shell Qt theme resources
+        run: node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
+      - name: Install Qt 6 desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-qpa-plugins libgl1-mesa-dev libxkbcommon-dev
+      - name: Configure, build and test Mora desktop companion
+        run: |
+          cmake -S src/desktop-native -B build/dak-shell -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_BROWSER=OFF
+          cmake --build build/dak-shell --parallel 2
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build/dak-shell --output-on-failure
+          test -x build/dak-shell/dak-desktop
+      - name: Assemble Linux portable archive
+        run: |
+          mkdir -p dist/dak-shell-linux-x64
+          cp build/dak-shell/dak-desktop dist/dak-shell-linux-x64/
+          cp tools/dak-shell/launch-dak-shell.sh dist/dak-shell-linux-x64/launch-dak-shell.sh
+          cp tools/dak-shell/install-linux.sh dist/dak-shell-linux-x64/install-linux.sh
+          cp tools/dak-shell/uninstall-linux.sh dist/dak-shell-linux-x64/uninstall-linux.sh
+          cp tools/dak-shell/README-LINUX.md dist/dak-shell-linux-x64/INSTALL-LINUX.md
+          chmod +x dist/dak-shell-linux-x64/launch-dak-shell.sh dist/dak-shell-linux-x64/install-linux.sh dist/dak-shell-linux-x64/uninstall-linux.sh dist/dak-shell-linux-x64/dak-desktop
+          cp -R src/mora dist/dak-shell-linux-x64/mora
+          cp -R config/catalogs dist/dak-shell-linux-x64/catalogs
+          cp -R config/federation dist/dak-shell-linux-x64/federation
+          mkdir -p dist/dak-shell-linux-x64/design-system/mora
+          cp docs/design-system/mora/mora-native.qss dist/dak-shell-linux-x64/design-system/mora/mora-native.qss
+          mkdir -p dist/dak-shell-linux-x64/design-system/dak-shell/qt
+          cp build/dak-shell-theme-tokens/qt/*.qss dist/dak-shell-linux-x64/design-system/dak-shell/qt/
+          cp docs/platform-shells/README.md dist/dak-shell-linux-x64/INSTALL.md
+          QT_QPA_PLATFORM=offscreen build/dak-shell/dak-desktop --validate-catalog --root "$PWD/dist/dak-shell-linux-x64"
+          tar -czf dak-shell-linux-x64.tar.gz -C dist dak-shell-linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-shell-linux-x64
+          path: dak-shell-linux-x64.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: Windows 10/11 Qt desktop companion
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile DAK Shell Qt theme resources
+        run: node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+      - name: Configure, build and test Mora desktop companion
+        shell: pwsh
+        run: |
+          cmake -S src/desktop-native -B build/dak-shell -A x64 -DBUILD_TESTING=ON -DDAK_BUILD_BROWSER=OFF
+          cmake --build build/dak-shell --config Release --parallel 2
+          ctest --test-dir build/dak-shell -C Release --output-on-failure
+          if (-not (Test-Path "build/dak-shell/Release/dak-desktop.exe")) { throw "dak-desktop.exe was not built." }
+      - name: Assemble Windows portable ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/dak-shell-windows-x64 | Out-Null
+          Copy-Item build/dak-shell/Release/dak-desktop.exe dist/dak-shell-windows-x64/
+          Copy-Item tools/dak-shell/install-windows.ps1 tools/dak-shell/uninstall-windows.ps1 tools/dak-shell/README-WINDOWS.md dist/dak-shell-windows-x64/
+          $windeployqt = Join-Path $env:QT_ROOT_DIR "bin/windeployqt.exe"
+          if (-not (Test-Path $windeployqt)) { throw "windeployqt.exe is missing." }
+          & $windeployqt --release --no-translations dist/dak-shell-windows-x64/dak-desktop.exe
+          if ($LASTEXITCODE -ne 0) { throw "windeployqt failed." }
+          Copy-Item -Path src/mora -Destination dist/dak-shell-windows-x64/mora -Recurse
+          Copy-Item -Path config/catalogs -Destination dist/dak-shell-windows-x64/catalogs -Recurse
+          Copy-Item -Path config/federation -Destination dist/dak-shell-windows-x64/federation -Recurse
+          New-Item -ItemType Directory -Force -Path dist/dak-shell-windows-x64/design-system/mora | Out-Null
+          Copy-Item docs/design-system/mora/mora-native.qss dist/dak-shell-windows-x64/design-system/mora/mora-native.qss
+          New-Item -ItemType Directory -Force -Path dist/dak-shell-windows-x64/design-system/dak-shell/qt | Out-Null
+          Copy-Item build/dak-shell-theme-tokens/qt/*.qss dist/dak-shell-windows-x64/design-system/dak-shell/qt/
+          Copy-Item docs/platform-shells/README.md dist/dak-shell-windows-x64/INSTALL.md
+          & dist/dak-shell-windows-x64/dak-desktop.exe --validate-catalog --root "$PWD/dist/dak-shell-windows-x64"
+          if ($LASTEXITCODE -ne 0) { throw "Packaged Mora catalog validation failed." }
+          Compress-Archive -Path dist/dak-shell-windows-x64/* -DestinationPath dak-shell-windows-x64.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-shell-windows-x64
+          path: dak-shell-windows-x64.zip
+          if-no-files-found: error
+
+  macos:
+    name: macOS 12+ Qt desktop companion
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compile DAK Shell Qt theme resources
+        run: node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          host: mac
+          target: desktop
+          arch: clang_64
+      - name: Configure, build and test Mora desktop companion
+        run: |
+          cmake -S src/desktop-native -B build/dak-shell -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_BROWSER=OFF
+          cmake --build build/dak-shell --parallel 2
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build/dak-shell --output-on-failure
+          test -d build/dak-shell/dak-desktop.app
+      - name: Assemble macOS application ZIP
+        run: |
+          macdeployqt build/dak-shell/dak-desktop.app
+          mkdir -p dist/dak-shell-macos/design-system/mora
+          ditto build/dak-shell/dak-desktop.app dist/dak-shell-macos/dak-desktop.app
+          cp -R src/mora dist/dak-shell-macos/mora
+          cp -R config/catalogs dist/dak-shell-macos/catalogs
+          cp -R config/federation dist/dak-shell-macos/federation
+          cp docs/design-system/mora/mora-native.qss dist/dak-shell-macos/design-system/mora/mora-native.qss
+          mkdir -p dist/dak-shell-macos/design-system/dak-shell/qt
+          cp build/dak-shell-theme-tokens/qt/*.qss dist/dak-shell-macos/design-system/dak-shell/qt/
+          cp docs/platform-shells/README.md dist/dak-shell-macos/INSTALL.md
+          QT_QPA_PLATFORM=offscreen dist/dak-shell-macos/dak-desktop.app/Contents/MacOS/dak-desktop --validate-catalog --root "$PWD/dist/dak-shell-macos"
+          ditto -c -k --sequesterRsrc --keepParent dist/dak-shell-macos dak-shell-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-shell-macos
+          path: dak-shell-macos.zip
+          if-no-files-found: error
+
+  android:
+    name: Android 12–14 HOME launcher preview
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - uses: android-actions/setup-android@v3
+      - name: Install pinned Android build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Compile Android resources from the DAK token source
+        run: |
+          node tools/dak-shell/build-theme-tokens.mjs build/dak-shell-theme-tokens
+          cp build/dak-shell-theme-tokens/android/*.xml src/desktop-native/android-launcher/app/src/main/res/values/
+      - name: Run Android unit tests and build preview APK
+        run: |
+          gradle -p src/desktop-native/android-launcher :app:testDebugUnitTest
+          gradle -p src/desktop-native/android-launcher :app:assembleDebug
+          mkdir -p dist
+          cp src/desktop-native/android-launcher/app/build/outputs/apk/debug/app-debug.apk dist/dak-shell-android-universal-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dak-shell-android-universal-debug
+          path: dist/dak-shell-android-universal-debug.apk
+          if-no-files-found: error
+
+  publish-preview:
+    name: Publish verified preview assets to GitHub Releases
+    if: startsWith(github.ref, 'refs/tags/dak-shell-v') && vars.DAK_SHELL_RELEASE_QA_COMPLETE == 'true'
+    needs: [tokens, linux, windows, macos, android]
+    runs-on: ubuntu-24.04
+    environment: dak-shell-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generate SHA-256 manifest
+        run: |
+          cd dist
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          cat SHA256SUMS
+      - name: Publish as a prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          name: DAK Shell ${{ github.ref_name }}
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            dist/dak-shell-windows-x64.zip
+            dist/dak-shell-linux-x64.tar.gz
+            dist/dak-shell-macos.zip
+            dist/dak-shell-android-universal-debug.apk
+            dist/SHA256SUMS
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

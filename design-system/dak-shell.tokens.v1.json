@@ -1,0 +1,154 @@
+{
+  "schema": "dak.shell.design-tokens.v1",
+  "version": 1,
+  "product": "DAK Shell",
+  "contract": {
+    "description": "Cross-platform companion-shell tokens. Mora remains the native DAK desktop session; semantic roles are mapped into native host controls.",
+    "moraMapping": {
+      "structure": "voidBlack",
+      "content": "primaryText",
+      "focus": "sovereignGold"
+    }
+  },
+  "base": {
+    "colors": {
+      "voidBlack": "#050508",
+      "carbonSurface": "#121216",
+      "sovereignGold": "#D4AF37",
+      "plasmaCyan": "#00E5FF",
+      "warningAmber": "#FFAB00",
+      "criticalCrimson": "#FF3D3D",
+      "successEmerald": "#00E676",
+      "primaryText": "#F0F0F5",
+      "secondaryText": "#A0A0B0"
+    },
+    "typography": {
+      "display": {
+        "families": [
+          "Monument Extended",
+          "Inter Tight"
+        ],
+        "minPx": 32,
+        "maxPx": 64,
+        "variable": true
+      },
+      "body": {
+        "families": [
+          "Inter",
+          "Satoshi"
+        ],
+        "minPx": 14,
+        "maxPx": 18,
+        "variable": true
+      },
+      "code": {
+        "families": [
+          "JetBrains Mono"
+        ],
+        "minPx": 12,
+        "maxPx": 16,
+        "variable": true
+      }
+    },
+    "spacing": {
+      "unitPx": 8,
+      "scale": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        6,
+        8,
+        12
+      ]
+    },
+    "radiiPx": {
+      "button": 4,
+      "card": 8,
+      "modal": 12
+    },
+    "elevation": [
+      {
+        "name": "low",
+        "xPx": 0,
+        "yPx": 2,
+        "blurPx": 8,
+        "spreadPx": 0,
+        "alpha": 0.12
+      },
+      {
+        "name": "medium",
+        "xPx": 0,
+        "yPx": 8,
+        "blurPx": 24,
+        "spreadPx": 0,
+        "alpha": 0.18
+      },
+      {
+        "name": "high",
+        "xPx": 0,
+        "yPx": 16,
+        "blurPx": 48,
+        "spreadPx": 0,
+        "alpha": 0.24
+      }
+    ],
+    "iconography": {
+      "style": "custom-line",
+      "strokePx": 2,
+      "linecap": "round",
+      "linejoin": "round"
+    },
+    "motion": {
+      "durationsMs": {
+        "fast": 100,
+        "standard": 300,
+        "slow": 500
+      },
+      "curves": {
+        "standard": "cubic-bezier(0.2, 0, 0, 1)",
+        "spring": "spring(1, 80, 10, 0)"
+      }
+    }
+  },
+  "themes": {
+    "Sovereign Dark": {
+      "accent": "sovereignGold",
+      "uiScale": 1,
+      "reducedMotion": false,
+      "highContrast": false
+    },
+    "Plasma Night": {
+      "accent": "plasmaCyan",
+      "uiScale": 1,
+      "reducedMotion": false,
+      "highContrast": false
+    },
+    "Crimson Alert": {
+      "accent": "criticalCrimson",
+      "uiScale": 1.15,
+      "reducedMotion": true,
+      "highContrast": true,
+      "contrastTarget": "7:1"
+    }
+  },
+  "platforms": {
+    "windows": {
+      "output": "XAML ResourceDictionary",
+      "host": "Qt Mora desktop companion"
+    },
+    "linux": {
+      "output": "CSS variables and native Qt palette",
+      "host": "Qt Mora desktop companion"
+    },
+    "macos": {
+      "output": "SwiftUI Color extensions",
+      "host": "Qt Mora desktop companion"
+    },
+    "android": {
+      "output": "Android XML colors/styles",
+      "host": "Independent DAK Shell HOME launcher; separate from DAK Anthem"
+    }
+  }
+}

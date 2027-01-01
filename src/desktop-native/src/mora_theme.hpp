@@ -12,6 +12,21 @@ namespace MoraTheme {
 
 inline QString loadStyleSheet(const QString &packageRoot)
 {
+    const QString selectedTheme = qEnvironmentVariable("DAK_SHELL_THEME").trimmed().toLower();
+    if (selectedTheme == QStringLiteral("sovereign-dark")
+        || selectedTheme == QStringLiteral("plasma-night")
+        || selectedTheme == QStringLiteral("crimson-alert")) {
+        const QString themePath = QDir(packageRoot).filePath(
+            QStringLiteral("design-system/dak-shell/qt/") + selectedTheme + QStringLiteral(".qss"));
+        QFile themeFile(themePath);
+        if (themeFile.open(QIODevice::ReadOnly)) {
+            const QString themedSheet = QString::fromUtf8(themeFile.readAll());
+            if (!themedSheet.isEmpty() && !themedSheet.contains(QStringLiteral("{{"))) {
+                return themedSheet;
+            }
+        }
+    }
+
     const QString palettePath = QDir(packageRoot).filePath(QStringLiteral("mora/theme.json"));
     const QString stylePath = QDir(packageRoot).filePath(QStringLiteral("design-system/mora/mora-native.qss"));
 
