@@ -17,28 +17,17 @@ add_subdirectory(
     "${CMAKE_CURRENT_BINARY_DIR}/dak-continuum"
 )
 
-add_library(dak-desktop-repository-path-policy STATIC
-    ../foundation/repository_path_policy.c
+add_library(dak-mora-layout-contract STATIC
+    ../foundation/mora_layout_contract.c
+    ../foundation/mora_layout_contract.h
 )
-target_include_directories(dak-desktop-repository-path-policy PUBLIC
+target_include_directories(dak-mora-layout-contract PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
 )
 if(MSVC)
-    target_compile_options(dak-desktop-repository-path-policy PRIVATE /W4)
+    target_compile_options(dak-mora-layout-contract PRIVATE /W4)
 else()
-    target_compile_options(dak-desktop-repository-path-policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-endif()
-
-add_library(dak-control-center STATIC
-    src/control_center_dialog.cpp
-    src/control_center_dialog.hpp
-)
-target_link_libraries(dak-control-center PUBLIC Qt6::Widgets dak-desktop-repository-path-policy)
-target_include_directories(dak-control-center PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-if(MSVC)
-    target_compile_options(dak-control-center PRIVATE /W4 /permissive- /EHsc)
-else()
-    target_compile_options(dak-control-center PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-mora-layout-contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 add_library(reaper-dabi64-host-abi STATIC
@@ -258,7 +247,7 @@ add_executable(duckos-desktop WIN32
     src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-native-ui-contract Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-mora-layout-contract Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -293,9 +282,9 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-native-ui-contract-tests tests/test_native_ui_contract.c)
-    target_link_libraries(dak-native-ui-contract-tests PRIVATE dak-native-ui-contract)
-    add_test(NAME native-desktop-ui-empty-state-contract COMMAND dak-native-ui-contract-tests)
+    add_executable(dak-mora-layout-contract-tests ../tests/test_mora_layout_contract.c)
+    target_link_libraries(dak-mora-layout-contract-tests PRIVATE dak-mora-layout-contract)
+    add_test(NAME mora-calm-layout-contract COMMAND dak-mora-layout-contract-tests)
 
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
