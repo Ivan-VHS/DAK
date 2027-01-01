@@ -57,11 +57,22 @@ To finish binary embedding:
 
 ## Delivery status — verified 2027-01-01
 
-The canonical registry, stylesheet, audit report, README, validation script, unit tests and reserved asset-layout note are committed to `Ivan-VHS/DAK` on `main`.
+The canonical registry, stylesheet, audit report, README, validation script, unit tests, reserved asset-layout note and GitHub Actions workflow are committed to `Ivan-VHS/DAK` on `main`.
 
 The 15-locale integration descriptor was created and re-fetched successfully for all 13 accessible repositories:
 - On `main`: DAK, Pytyliki, OPlague, VentuSample, Kaskad, SAM, Kungen, Potreby, DIND, Noi, Builder-UPT and HopeYouRise.
-- Reaper: descriptor is on `feat/typography-15-language-integration` in [PR #1510](https://github.com/Ivan-VHS/Reaper/pull/1510). Direct writes to `main` are blocked by repository policy; merge requires the `reaper-8-gates` check. The PR has not been merged.
+- Reaper: descriptor is on `feat/typography-15-language-integration` in [PR #1510](https://github.com/Ivan-VHS/Reaper/pull/1510). Direct writes to `main` are blocked by repository policy; merge requires the `reaper-8-gates` check. The PR is open, not merged; the commit status was pending with no completed check contexts at the last inspection.
 
 All 13 descriptors declare the same 15 locale tags and point to the DAK canonical registry and stylesheet. They explicitly say that custom font binaries are not embedded. This is a verified integration-contract rollout, not a completed font-binary distribution.
 
+The GitHub Actions workflow [Typography Registry Validation](https://github.com/Ivan-VHS/DAK/actions/workflows/typography-validation.yml) is active. Its first run was created but remained queued at the time of this audit; a passing CI result has not yet been observed. The registry structure itself was re-fetched from GitHub and checked for exactly 15 unique approved locale tags, non-empty fallback stacks and specimen text.
+
+## Release gate still open
+
+To finish binary embedding:
+1. Restore the original TTF/OTF/WOFF2 releases and all matching license files.
+2. Match every binary to its manifest entry and SHA-256.
+3. Inspect actual cmap coverage for all 15 locale profiles.
+4. Run FontTools validation and HarfBuzz shaping for Arabic, Devanagari, Japanese, Korean and Chinese.
+5. Generate native and web specimens at small UI sizes and high DPI.
+6. Vendor the verified assets centrally, then propagate the package to repository-specific build/install paths.
