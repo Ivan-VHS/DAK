@@ -980,7 +980,9 @@
       "kind": "canonical-application",
       "source": "config/catalogs/duck-applications.v1.json",
       "preserve_storage_key": "dak.media",
-      "launchable_alias": true
+      "launchable_alias": true,
+      "owner_repository": "Ivan-VHS/VentuSample",
+      "domain_owner_note": "VentuSample is the sole audio/DSP source owner."
     },
     {
       "legacy_id": "dak.editor",
@@ -1016,7 +1018,9 @@
       "kind": "canonical-application",
       "source": "config/catalogs/duck-applications.v1.json",
       "preserve_storage_key": "cockos",
-      "launchable_alias": true
+      "launchable_alias": true,
+      "owner_repository": "Ivan-VHS/VentuSample",
+      "domain_owner_note": "VentuSample is the sole audio/DSP source owner."
     },
     {
       "legacy_id": "kavun",
@@ -1124,7 +1128,9 @@
       "kind": "canonical-application",
       "source": "config/catalogs/duck-applications.v1.json",
       "preserve_storage_key": "concrete-thump",
-      "launchable_alias": true
+      "launchable_alias": true,
+      "owner_repository": "Ivan-VHS/VentuSample",
+      "domain_owner_note": "VentuSample is the sole audio/DSP source owner."
     },
     {
       "legacy_id": "seu-beu",
@@ -1851,5 +1857,6 @@
       "duplicate_of": "settings"
     }
   ],
-  "suite_migration_version": 1
+  "suite_migration_version": 1,
+  "audio_dsp_owner": "Ivan-VHS/VentuSample"
 }
