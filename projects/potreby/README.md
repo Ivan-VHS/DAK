@@ -76,19 +76,13 @@ The browser match reads startup/active/recovery frames, damage, hitstun, blockst
 
 ### Fighter selection and combat feedback
 
-The setup screen includes a portrait-backed gallery for the exact fifteen fighters, independent P1 and P2/CPU slots and a live arena preview. Match HUD portraits use the source atlas; locally synthesized WebAudio cues can be muted.
-
-The browser host now resolves contact using a two-dimensional intersection between the selected move's authored hitbox and the opponent's hurtbox. Both players' guard intent is prepared before either fighter advances; KO and trade decisions happen after both fighter steps so committed attacks can trade on the same frame. Restart clears the round's hitstop, shake, flash and transient effects.
-
-### Browser regression
-
-CI includes a dedicated Playwright/Chromium smoke test. It serves the repository locally, verifies the fifteen-card selector and forty-technique archive, starts a local-versus match, checks pause and sound controls, and captures `build-artifacts/potreby-browser-match.png` as the `potreby-browser-match` workflow artifact. A configured test is not reported as passed until the corresponding workflow run returns a successful conclusion.
+```sh
+cmake -S . -B build/potreby -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DDAK_BUILD_NATIVE_MORA=OFF -DPOTREBY_BUILD_NATIVE=ON
+cmake --build build/potreby --target dak_game_engine_tests dak_potreby_combat_tests dak_potreby_round_director_tests dak_potreby_hyr_ai_tests dak_potreby_hyr_engine_tests potreby_native potreby-package --parallel
+ctest --test-dir build/potreby --output-on-failure -R "dak-potreby|dak-game-engine-core|potreby-native-smoke"
+```
 
 
-## Final Ray zone — 13 arenas
+## Reaper policy project
 
-The browser preview loads the Final Ray catalog with thirteen distinct arena scenes and palettes. All arenas share one flat two-fighter combat plane. The environment is frozen; only fighters, combat and HUD advance.
-
-This remains a JavaScript 1×1 preview. The legacy native X11 host still uses the old tactical presentation, nine hard-coded arenas and a legacy fighter table. Native renderer integration and browser/native simulation parity remain release gates.
-
-Potreby excludes archive audio assets and audio modules.
+The input/move and procedural round policies are grouped under [`policy/reaper.project.json`](policy/reaper.project.json). See [the static validation contract](docs/reaper-policy-validation.md). This manifest is validated after Reaper PR #1126 provides the project-level checker.

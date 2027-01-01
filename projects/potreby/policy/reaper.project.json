@@ -5,8 +5,7 @@
     "combat_policy.rpr",
     "round_director_policy.rpr",
     "offline_profile.rpr",
-    "training_policy.rpr",
-    "tactical_cells_v2.rpr"
+    "training_policy.rpr"
   ],
   "policy": {
     "deny_effects": [
