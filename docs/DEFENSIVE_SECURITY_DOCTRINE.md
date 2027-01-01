@@ -54,7 +54,7 @@ The full BAV architecture must keep these components separate:
 - **Policy engine:** combines evidence without allowing context tags to become malware verdicts.
 - **Native response broker:** explicit, capability-scoped and auditable actions; no browser-shell privilege.
 
-Mora/Sentinel preferences are not OS enforcement. Native process isolation, file access control, driver trust and quarantine require a real DAK service and kernel/broker enforcement.
+Mora/Sentinel preferences are not OS enforcement. Native process isolation, file access control, driver trust and system-wide quarantine enforcement require a real DAK service and kernel/broker enforcement.
 
 ## Repository-specific application
 
@@ -69,12 +69,7 @@ Mora/Sentinel preferences are not OS enforcement. Native process isolation, file
 The integrated Java context module has a dependency-free self-test for all three categories, ordinary-text non-matches, whole-phrase boundaries, input-size limits and classpath resource loading. Run the complete BAV test suite from the repository root:
 
 ```sh
-mkdir -p build/bav-context
-javac --release 17 -d build/bav-context \
-  bav/java/DAK/bav/context/ContextClassifier.java \
-  bav/java/DAK/bav/context/ContextClassifierSelfTest.java
-java -ea -cp build/bav-context DAK.bav.context.ContextClassifierSelfTest \
-  security/defense-context.v1.tsv
+./apps/beelzebub-av/test.sh
 ```
 
 The context self-test validates only descriptive tagging. The complete BAV self-test also exercises file-scanner and quarantine primitives; it is not a malware-detection benchmark, a sandbox certification or proof of full antivirus protection.

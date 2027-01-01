@@ -1,9 +1,9 @@
 # BAV — unified protection architecture for Ivan-VHS repositories
 
-**Canonical suite:** BAV (Beelzebul Antivirus)  
+**Canonical suite:** BAV (Beelzebub AntiVirus / Duck security workbench)  
 **Component registry:** security/bav/components.v1.json  
 **Registry schema:** schemas/bav-components.v1.schema.json  
-**Endpoint engine:** apps/beelzebub-av (Java 17)  
+**Endpoint engine:** apps/beelzebub-av (Java 21)  
 **Repository report:** bav.security.report.v1 in Reaper
 
 BAV is the single product and policy umbrella for protection-related work across the Ivan-VHS repositories. This does not claim that every component already runs inside one process or that every registered control is enforced. The registry records each component's true scope, owner, evidence and maturity so components can be brought together without changing the meaning of their verdicts.
@@ -38,7 +38,7 @@ BAV must never flatten these domains into one numeric security score or turn a r
 
 ## Java endpoint engine
 
-The DAK Java 17 application is the single endpoint file-scanning implementation. The current implementation includes:
+The DAK Java 21 application is the single endpoint file-scanning implementation. The current implementation includes:
 
 - bounded recursive scanning without following symbolic links;
 - streaming SHA-256 and local indicator matching;
@@ -51,7 +51,7 @@ The DAK Java 17 application is the single endpoint file-scanning implementation.
 
 PE packing and high entropy are heuristic signals only. They are reported for review, not as proof of malware. Quarantine is user-approved and reversible; BAV does not silently delete files.
 
-The current local SHA-256 text feed remains unsigned. The signed .bav bundle verifier, pinned publisher trust store, anti-rollback activation, update transport, separate policy broker and process-isolated scan worker are not yet implemented. The JSON bundle schema is a data contract, not a signature verifier or enforcement mechanism.
+The endpoint workbench exposes Brutalist Core, Neon Glass and Nature Tech as shared-shell themes. The current local SHA-256 and exact byte-pattern text feeds remain unsigned. The signed .bav bundle verifier, pinned publisher trust store, anti-rollback activation, update transport, separate policy broker and process-isolated scan worker are not yet implemented. The JSON bundle schema is a data contract, not a signature verifier or enforcement mechanism.
 
 ## Repository integrations
 
@@ -75,7 +75,7 @@ The Beelzebub Go bridge remains a loopback-only telemetry adapter. It is not the
 
 ## Verification
 
-Run the endpoint Java suite with JDK 17 or newer:
+Run the endpoint Java suite with JDK 21 or newer:
 
     sh apps/beelzebub-av/test.sh
 

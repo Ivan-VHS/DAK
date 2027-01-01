@@ -1,10 +1,14 @@
-package duckos.bav.context;
+package ai.duckos.beelzebub.context;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.LinkOption;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -76,8 +80,18 @@ public final class ContextClassifier {
 
     public static ContextClassifier load(Path catalogPath) throws IOException {
         Objects.requireNonNull(catalogPath, "catalogPath");
-        long size = Files.size(catalogPath);
-        if (size > MAX_CATALOG_BYTES) {
+        try (InputStream input = Files.newInputStream(catalogPath, LinkOption.NOFOLLOW_LINKS)) {
+            return load(input);
+        }
+    }
+
+    /**
+     * Loads the bounded catalog from a caller-owned stream. This method does not close it.
+     */
+    public static ContextClassifier load(InputStream source) throws IOException {
+        Objects.requireNonNull(source, "source");
+        byte[] encoded = source.readNBytes((int) MAX_CATALOG_BYTES + 1);
+        if (encoded.length > MAX_CATALOG_BYTES) {
             throw new IOException("defense-context catalog exceeds size limit");
         }
 
@@ -88,7 +102,8 @@ public final class ContextClassifier {
 
         int lineCount = 0;
         int termCount = 0;
-        try (BufferedReader reader = Files.newBufferedReader(catalogPath, StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                new ByteArrayInputStream(encoded), StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 lineCount++;

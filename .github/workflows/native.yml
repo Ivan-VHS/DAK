@@ -82,7 +82,7 @@ jobs:
         run: meson compile -C native/desktop/shell/build
 
   wlroots-compositor:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Install wlroots 0.19 development packages
