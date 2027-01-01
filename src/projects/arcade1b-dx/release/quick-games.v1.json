@@ -10,7 +10,9 @@
     "deterministic": true,
     "input_model": "one action; press edge and held state",
     "shared_simulation": true,
-    "seeded_state_digest": "FNV-1a-64"
+    "seeded_state_digest": "FNV-1a-64",
+    "game_id": "aether-relay",
+    "scope": "Aether Relay only; RIFT WARDEN has an independent melee core"
   },
   "build": {
     "target_platform": "windows-x64",
@@ -46,19 +48,14 @@
     {
       "id": "rift-warden",
       "title": "Rift Warden",
-      "game_kind": 2,
       "target": "rift_warden",
       "binary": "rift_warden.exe",
-      "primary_input": "Space / left mouse",
-      "loop": "Build tether charge to bend the orbital strike path; a release slingshots the player. A beat-perfect tap toggles phase and arms a resonant shield. Only a strike aligned to both the Warden's current phase and orbital angle damages it; the same orbit must evade its timed attacks.",
-      "win_condition": "Land six phase-locked pulse strikes before hull failure.",
-      "fused_sources": [
-        "Pendulum Latch DX",
-        "Phase Shift DX",
-        "Pulse Vault DX",
-        "ORBITAL BREACH"
-      ],
-      "self_test": "rift_warden --self-test"
+      "primary_input": "WASD; J light; K heavy; L block; I parry; Space dodge; 1–4 weapon",
+      "loop": "Fight one medieval arena boss with a longsword, war axe, mace or spear. Read attack wind-ups, manage stamina, use guard, timed parries and evasive rolls, build boss posture pressure, then punish the exposed recovery. The Warden escalates through Gatekeeper, Ashen Knight and Riftbound stages.",
+      "win_condition": "Defeat the Warden before player vigour reaches zero.",
+      "self_test": "rift_warden --self-test",
+      "engine_core": "dak_rift_warden",
+      "engine_header": "dak/rift_warden/rift_warden.h"
     }
   ],
   "migration": {
@@ -88,10 +85,23 @@
     ],
     "screenshot_regression": "pending",
     "illidia_launch_qualification": "pending",
-    "hardware_frame_pacing": "pending"
+    "hardware_frame_pacing": "pending",
+    "rift_warden_core_test": "dak-rift-warden-melee-core",
+    "rift_warden_qualification": "pending: cross-platform CTest, Qt runtime bundle, Illidia launch and playthrough"
   },
   "rights": {
     "dak_source_license": "No public reuse license granted; preserve repository notice.",
     "qt": "Dynamically linked Qt 6 Widgets; preserve applicable Qt licensing and notices."
+  },
+  "rift_warden_core": {
+    "language": "C11",
+    "source": "src/rift_warden.c",
+    "header": "include/dak/rift_warden/rift_warden.h",
+    "abi_version": 1,
+    "tick_rate_hz": 60,
+    "deterministic": true,
+    "input_model": "WASD axes; light/heavy attack; held block; timed parry; dodge",
+    "separate_from_fusion": true,
+    "seeded_state_digest": "FNV-1a-64"
   }
 }

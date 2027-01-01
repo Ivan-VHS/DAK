@@ -1,55 +1,66 @@
-# RIFT WARDEN — Arena Boss Fight v1
+# RIFT WARDEN — Medieval Arena Boss Fight v1
 
 **Product:** DAK  
-**Simulation:** shared deterministic C11 fusion core  
-**Host:** native Qt 6 presentation  
-**State ABI:** `DAK_FUSION_ABI_VERSION 2`  
-**Qualification:** source-level vertical slice; platform and release gates remain open
+**Genre:** medieval fantasy, melee arena boss fight  
+**Simulation:** independent deterministic C11 combat core  
+**Presentation:** native Qt 6 arena host  
+**Qualification:** source-level vertical slice; release gates remain open
 
-## Encounter identity
+## Identity and tone
 
-RIFT WARDEN is a dedicated circular-arena boss fight. It is not a roster fighter, a wave-survival mode, or a repackaged Aether Relay run. The Warden is the single encounter focus. The player's one-button action controls a coupled orbital system: hold to build tether charge, release to change orbital velocity and radius, and tap on beat to phase-shift and create resonant protection.
+RIFT WARDEN is a one-on-one medieval fantasy boss fight in a sealed old-stone arena. The player is a mortal fighter facing a legendary armoured Warden. Combat is built around cold steel, weight, distance, stamina, readable attack commitment and earned counterattacks.
 
-The win condition remains six successful phase-locked counter-strikes before the player's hull is destroyed.
+The tonal references are Fable's storybook adventure, the user's «Драк» reference, and the humane, wry, absurdist flavour of Pratchett-like fantasy. Use these as broad tonal coordinates only: create original characters, creatures, lore, dialogue, symbols and plot.
 
-## Fight loop
+No orbital movement, tether-charge mechanics, space combat, phase pulses, resonance shields or science-fiction boss systems belong to this game.
 
-1. Read the Warden's red arena telegraph and identify the attack lane.
-2. Use tether release to reshape orbital radius and movement, or sustain a phase slip when the warning calls for it.
-3. Survive the strike. A clean dodge leaves the Warden's core exposed for 60 simulation ticks.
-4. During the opening, land a beat-window pulse while matching the Warden's current Solid/Echo phase and angular intercept.
-5. Repeat as the Warden changes attack pattern at four and two remaining hit points.
+## Core combat loop
 
-A counter requires all four conditions: a live exposed-core window, a beat pulse, matching phase and a close orbital intercept. A pulse outside the opening cannot damage the boss.
+1. Read the Warden's stance and attack telegraph.
+2. Decide whether to roll clear, hold guard or risk a timed parry.
+3. Close distance and manage stamina; a weapon committed to a swing has startup and recovery.
+4. Strike from the correct facing and range. Light attacks are quicker; heavy attacks cost more stamina and deal greater damage and posture pressure.
+5. Build posture damage, stagger the Warden, and punish the recovery window.
+6. Survive the escalating fight and defeat the Warden.
 
-## Boss stages
+Taking a hit never grants a free counter window. A clean dodge or successful parry can expose the boss; a block mitigates damage but still costs stamina. An exhausted guard can break.
 
-| Stage | Remaining Warden HP | Attack | Safe response |
-|---|---:|---|---|
-| 1 — Gravitic Sweep | 6–5 | Outer-lane sweep | Compress the orbit inward or leave the warned sector. |
-| 2 — Rift Core Rupture | 4–3 | Inner-lane rupture | Expand the orbit outward or leave the warned sector. |
-| 3 — Phase Hunt | 2–1 | Phase-aligned sector attack | Shift to the opposite phase, use the brief phase slip, or retain the resonant shield. |
+## Weapons
 
-Attack periods are 144, 120 and 96 fixed simulation ticks respectively. Every strike has a 24-tick warning. A stage transition starts a fresh warning cycle and never causes an immediate unannounced hit.
+| Weapon | Combat identity |
+|---|---|
+| Longsword | Balanced reach, stamina cost and recovery. |
+| War axe | Heavy impact and posture damage at a higher stamina cost. |
+| Mace | Strong armour/posture pressure, shorter range and slower recovery. |
+| Spear | Longest reach; rewards distance management and accurate facing. |
 
-## Simulation invariants
+Weapons use independent profiles for light/heavy range, damage, stamina cost, wind-up, recovery and posture pressure. A weapon cannot be swapped in the middle of an attack animation.
 
-- Authoritative time advances at 60 Hz, one tick per accepted step.
-- Boss stage, attack kind, target angle, warning countdown, impact flash and exposed-core timer are part of deterministic state and the state digest.
-- The host only presents these values; it does not schedule boss attacks or decide whether a hit lands.
-- Warden attacks use the same world seed and tick identity as player simulation.
-- A shield or phase slip suppresses a valid collision; the host cannot silently grant invulnerability.
-- Hull damage resets the combo; a missed counter does not create boss damage.
-- Six accepted counters end the fight in the won state. Zero hull ends it in the lost state.
+## Warden phases
 
-## Input
+| Stage | Boss health | Behaviour |
+|---|---:|---|
+| Gatekeeper | 1200–801 | Slashes, overhead cleaves and deliberate thrusts; longer warnings. |
+| Ashen Knight | 800–401 | Faster advance and shorter warnings; adds the broad sweep. |
+| Riftbound | 400–1 | Shortest warning and recovery cadence; all attack forms remain available. |
 
-- **Space / left mouse button:** press for a pulse, hold to build tether charge, release to slingshot.
-- **P:** pause/resume.
-- **R:** restart the encounter.
+Boss attacks have deterministic warning, active and recovery windows. The C11 simulation decides hit outcomes; the Qt host only renders the fight state.
 
-## Verification
+## Controls
 
-The native core tests cover deterministic state digests, 24-tick telegraph countdown, each of the three lane/phase attacks, lane avoidance, stage escalation, exposed-core counter gating, wrong-phase rejection and ABI layout.
+- **WASD:** move and set facing.
+- **J:** light attack.
+- **K:** heavy attack.
+- **L (hold):** guard.
+- **I:** timed parry.
+- **Space:** evasive roll.
+- **1–4:** longsword, war axe, mace, spear.
+- **P / R:** pause / restart.
 
-The following are still release gates, not inferred from source tests: Qt runtime packaging on supported hosts, real Illidia launch, screenshot regression, controller routing, target-hardware performance, accessibility review, crash recovery and an end-to-end playthrough at the intended difficulty.
+## Determinism and verification
+
+The simulation advances at 60 Hz in fixed single-tick steps. Player and boss positions use Q16.16 fixed point. Seeded attack choice, timers, stamina, posture, hit resolution and outcome are part of the state digest.
+
+The new regression suite covers deterministic replay, weapon profiles, attack lockout, parry/counter, block mitigation, dodge evasion, telegraph countdown, three-stage escalation and invalid-input rejection.
+
+Release qualification still requires successful CTest on supported platforms, Qt packaging, controller routing, screenshot regression, actual Illidia launch, target-hardware performance, accessibility review and a complete playthrough at the intended difficulty.
