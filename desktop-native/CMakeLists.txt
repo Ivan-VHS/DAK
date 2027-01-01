@@ -44,23 +44,18 @@ else()
     target_compile_options(reaper-dabi64-host-abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-live-activity-model STATIC
-    src/live_activity_model.cpp
-    src/live_activity_model.hpp
+add_library(dak-desktop-palette STATIC
+    src/desktop_palette.c
+    src/desktop_palette.h
 )
-target_include_directories(dak-live-activity-model PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 if(MSVC)
-    target_compile_options(dak-live-activity-model PRIVATE /W4 /permissive-)
+    target_compile_options(dak-desktop-palette PRIVATE /W4)
 else()
-    target_compile_options(dak-live-activity-model PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    target_compile_options(dak-desktop-palette PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-desktop-core STATIC
-    src/command_palette_model.cpp
-    src/command_palette_model.hpp
-    src/application_services.cpp
-    src/workspace_capsule.cpp
-    src/workspace_capsule.hpp
+add_library(duckos-desktop-core STATIC
+    src/application_catalog.cpp
     src/application_catalog.hpp
     src/chrono_synapse_desktop.cpp
     src/chrono_synapse_desktop.hpp
@@ -247,7 +242,7 @@ add_executable(duckos-desktop WIN32
     src/system_atlas_widget.hpp
     ../foundation/blackline_desktop_profiles.c
 )
-target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-blackline-profiles Qt6::Widgets Qt6::Concurrent)
+target_link_libraries(duckos-desktop PRIVATE duckos-desktop-core dak-file-workbench dak-desktop-palette Qt6::Widgets Qt6::Concurrent)
 target_include_directories(duckos-desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(duckos-desktop PRIVATE
     DUCKOS_DESKTOP_VERSION="${PROJECT_VERSION}"
@@ -282,9 +277,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    add_executable(dak-blackline-profile-tests tests/test_blackline_desktop_profiles.c)
-    target_link_libraries(dak-blackline-profile-tests PRIVATE dak-blackline-profiles)
-    add_test(NAME blackline-profile-contract COMMAND dak-blackline-profile-tests)
+    add_executable(dak-desktop-palette-tests tests/test_desktop_palette.c)
+    target_link_libraries(dak-desktop-palette-tests PRIVATE dak-desktop-palette)
+    target_include_directories(dak-desktop-palette-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+    add_test(NAME native-desktop-palette-contract COMMAND dak-desktop-palette-tests)
 
     add_executable(duckos-desktop-catalog-tests tests/test_application_catalog.cpp)
     target_link_libraries(duckos-desktop-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)

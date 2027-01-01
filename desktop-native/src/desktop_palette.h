@@ -10,7 +10,6 @@ typedef struct dak_desktop_palette {
     const char *panel_background;
     const char *raised_background;
     const char *foreground;
-    const char *secondary_foreground;
     const char *muted_foreground;
     const char *border;
     const char *accent;
