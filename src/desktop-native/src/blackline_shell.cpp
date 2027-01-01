@@ -1,6 +1,7 @@
 #include "blackline_shell.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "system_pulse.hpp"
+#include "window_taskbar.hpp"
 
 #include "native_apps.hpp"
 #include "blackline_desktop_profiles.h"
@@ -63,7 +64,7 @@ BlacklineShellWindow::BlacklineShellWindow(
       launcher_(catalog_.rootPath(), this),
       continuumStore_(continuumStore)
 {
-    setWindowTitle(QStringLiteral("Duck // BLACKLINE"));
+    setWindowTitle(QStringLiteral("DAK OS // MORA"));
     resize(1600, 960);
     setMinimumSize(960, 640);
     setWindowFlag(Qt::Window, true);
@@ -162,9 +163,41 @@ void BlacklineShellWindow::buildUi()
     topbar->setObjectName(QStringLiteral("blacklineTopbar"));
     auto *topbarLayout = new QHBoxLayout(topbar);
     topbarLayout->setContentsMargins(16, 8, 16, 8);
+    auto *startButton = makeAction(QStringLiteral("DAK"), topbar, true);
+    startButton->setObjectName(QStringLiteral("moraTopbarStart"));
+    startButton->setMinimumWidth(64);
+    startButton->setToolTip(QStringLiteral("Открыть главный экран Mora"));
+    connect(startButton, &QPushButton::clicked, this, [this] { navigateTo(0); });
+    topbarLayout->addWidget(startButton);
+
     pageTitle_ = new QLabel(QStringLiteral("COMMAND"), topbar);
     pageTitle_->setObjectName(QStringLiteral("topbarTitle"));
     topbarLayout->addWidget(pageTitle_);
+
+    auto *searchButton = makeAction(QStringLiteral("ПОИСК  Ctrl+K"), topbar);
+    searchButton->setObjectName(QStringLiteral("moraTopbarSearch"));
+    searchButton->setMinimumWidth(112);
+    connect(searchButton, &QPushButton::clicked, this, [this] {
+        navigateTo(1);
+        if (applicationSearch_ != nullptr) {
+            applicationSearch_->setFocus(Qt::ShortcutFocusReason);
+            applicationSearch_->selectAll();
+        }
+    });
+    topbarLayout->addWidget(searchButton);
+
+    auto *notificationsButton = makeAction(QStringLiteral("УВЕДОМЛЕНИЯ"), topbar);
+    notificationsButton->setObjectName(QStringLiteral("moraTopbarNotifications"));
+    notificationsButton->setMinimumWidth(112);
+    connect(notificationsButton, &QPushButton::clicked, this, [this] { navigateTo(8); });
+    topbarLayout->addWidget(notificationsButton);
+
+    auto *quickSettingsButton = makeAction(QStringLiteral("БЫСТРЫЕ НАСТРОЙКИ"), topbar);
+    quickSettingsButton->setObjectName(QStringLiteral("moraTopbarQuickSettings"));
+    quickSettingsButton->setMinimumWidth(150);
+    connect(quickSettingsButton, &QPushButton::clicked, this, [this] { navigateTo(9); });
+    topbarLayout->addWidget(quickSettingsButton);
+
     topbarLayout->addStretch(1);
     profileSelector_ = new QComboBox(topbar);
     profileSelector_->setObjectName(QStringLiteral("profileSelector"));
@@ -205,9 +238,14 @@ void BlacklineShellWindow::buildUi()
     dockLayout->setContentsMargins(10, 6, 10, 6);
     dockLayout->setSpacing(8);
     const QList<QPair<QString, int>> dockEntries = {
-        {QStringLiteral("HOME"), 0}, {QStringLiteral("APPS"), 1}, {QStringLiteral("FILES"), 2},
-        {QStringLiteral("SHELL"), 3}, {QStringLiteral("SYSTEM"), 4},
-        {QStringLiteral("CONTROL"), 9}, {QStringLiteral("ATLAS"), 10}
+        {QStringLiteral("ПУСК"), 0},
+        {QStringLiteral("ПРИЛОЖЕНИЯ"), 1},
+        {QStringLiteral("ФАЙЛЫ"), 2},
+        {QStringLiteral("ТЕРМИНАЛ"), 3},
+        {QStringLiteral("СИСТЕМА"), 4},
+        {QStringLiteral("НАСТРОЙКИ"), 5},
+        {QStringLiteral("РАБОЧИЕ СТОЛЫ"), 7},
+        {QStringLiteral("УВЕДОМЛЕНИЯ"), 8}
     };
     for (const auto &entry : dockEntries) {
         auto *button = makeAction(entry.first, dock);
@@ -215,8 +253,12 @@ void BlacklineShellWindow::buildUi()
         connect(button, &QPushButton::clicked, this, [this, page = entry.second] { navigateTo(page); });
         dockLayout->addWidget(button);
     }
+    auto *windowTaskbar = new WindowTaskbarController(this, dock);
+    windowTaskbar->widget()->setMinimumWidth(150);
+    dockLayout->addWidget(windowTaskbar->widget(), 1);
+
     dockLayout->addStretch(1);
-    status_ = new QLabel(QStringLiteral("LOCAL SHELL · SAFE HOST MODE"), dock);
+    status_ = new QLabel(QStringLiteral("MORA · HOST-NATIVE SHELL"), dock);
     status_->setObjectName(QStringLiteral("statusLabel"));
     dockLayout->addWidget(status_);
     contentLayout->addWidget(dock);
