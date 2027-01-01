@@ -26,7 +26,7 @@ DAK is an operating-system engineering project built around an experimental x86_
 
 BIOS / UEFI → Limine → validated handoff → DAK kernel → DABI64 → user-space services → Mora and applications
 
-<img src="assets/readme/dak-architecture-loop.gif" alt="DAK kernel and service architecture animation" width="100%" />
+<img src="assets/readme/dak-overview.svg" alt="DAK kernel and service architecture animation" width="100%" />
 
 ## Build and verify
 
