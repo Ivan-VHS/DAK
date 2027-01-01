@@ -96,13 +96,20 @@ LIMINE_BIOS_SYS="$(find_one limine-bios.sys)"
 LIMINE_BIOS_CD="$(find_one limine-bios-cd.bin)"
 LIMINE_EFI="$(find_one BOOTX64.EFI)"
 
-gcc -std=c11 -O2 -Wall -Wextra -Werror \
-    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
-    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
-    -mgeneral-regs-only \
-    -I "$ROOT/foundation" -I "$ROOT/kernel/core" -I "$ROOT/kernel/arch/x86_64" -I "$ROOT/third_party/limine-protocol" \
-    -c "$ROOT/kernel/boot/entry.c" -o "$WORK_DIR/objects/DAK-entry.o"
+KERNEL_C_FLAGS=(
+    -std=c11 -O2 -Wall -Wextra -Werror
+    # Prevent host libc fortify wrappers in the freestanding kernel image.
+    -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone
+    -mgeneral-regs-only
+    -I "$ROOT/foundation"
+    -I "$ROOT/kernel/core"
+    -I "$ROOT/kernel/arch/x86_64"
+    -I "$ROOT/kernel/graphics"
+    -I "$ROOT/third_party/limine-protocol"
+)
 
 compile_kernel_c() {
     local source="$1"
@@ -110,14 +117,10 @@ compile_kernel_c() {
     gcc "${KERNEL_C_FLAGS[@]}" -c "$ROOT/$source" -o "$WORK_DIR/objects/$object"
 }
 
-# The boot image has one explicit freestanding source graph. The Ring 3 DABI64
-# probe and its C11 providers are part of the booted kernel, not host-only tests.
-compile_kernel_c kernel/boot/entry.c dak-entry.o
-compile_kernel_c kernel/src/string.c freestanding-string.o
-compile_kernel_c kernel/process/elf64.c process-elf64.o
-compile_kernel_c kernel/process/dabi64_frame.c process-dabi64-frame.o
-compile_kernel_c kernel/process/user_process.c user-process.o
-compile_kernel_c foundation/product_identity.c product-identity.o
+# The boot image has one explicit freestanding source graph. Keep this list
+# aligned with the CMake-owned kernel target and never substitute host libraries.
+compile_kernel_c kernel/boot/entry.c dakos-entry.o
+compile_kernel_c kernel/src/string.c kernel-string.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
 compile_kernel_c foundation/system_layer.c system-layer.o
@@ -194,7 +197,9 @@ ld -nostdlib -static -z max-page-size=0x1000 \
 
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
-    "$WORK_DIR/objects/DAK-entry.o" \
+    "$WORK_DIR/objects/dakos-entry.o" \
+    "$WORK_DIR/objects/kernel-string.o" \
+    "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/system-layer.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
