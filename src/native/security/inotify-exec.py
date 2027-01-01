@@ -138,6 +138,8 @@ def _validate_config(config: dict[str, Any]) -> tuple[Path, tuple[str, ...], lis
 
 def _inotify_open() -> int:
     libc = ctypes.CDLL(None, use_errno=True)
+    libc.inotify_init1.argtypes = [ctypes.c_int]
+    libc.inotify_init1.restype = ctypes.c_int
     fd = libc.inotify_init1(os.O_CLOEXEC | os.O_NONBLOCK)
     if fd < 0:
         error = ctypes.get_errno()
@@ -260,6 +262,8 @@ def watch(config: dict[str, Any], once: bool = False) -> int:
     fd = _inotify_open()
     try:
         libc = ctypes.CDLL(None, use_errno=True)
+        libc.inotify_add_watch.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32]
+        libc.inotify_add_watch.restype = ctypes.c_int
         watch_descriptor = libc.inotify_add_watch(
             fd, os.fsencode(directory), IN_CLOSE_WRITE | IN_MOVED_TO |
             IN_Q_OVERFLOW | IN_DELETE_SELF | IN_MOVE_SELF
@@ -287,10 +291,10 @@ def watch(config: dict[str, Any], once: bool = False) -> int:
                 offset += _EVENT_HEADER.size
                 name_bytes = data[offset:offset + name_length]
                 offset += name_length
-                if wd != watch_descriptor:
-                    continue
                 if mask & IN_Q_OVERFLOW:
                     print("[inotify-exec] event queue overflow; manual rescan required", file=sys.stderr)
+                    continue
+                if wd != watch_descriptor:
                     continue
                 if mask & (IN_IGNORED | IN_DELETE_SELF | IN_MOVE_SELF):
                     print("[inotify-exec] watched directory changed; stopping", file=sys.stderr)
