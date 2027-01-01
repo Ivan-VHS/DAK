@@ -1,0 +1,152 @@
+# RIFT WARDEN Reaper acceptance tests.
+import "../src/applications/illidia/games/rift_warden.rpr" as rift
+
+make initial := rift["rift_warden_new_run"](0)
+assert(rift["rift_warden_state_valid"](initial), "new run state is valid")
+assert(initial[1] == 0 and initial[3] == 1000 and initial[4] == 1200,
+    "new run starts at a deterministic tick with full hulls")
+assert(rift["rift_warden_phase_for_hull"](900) == 1, "75 percent threshold enters Fracture")
+assert(rift["rift_warden_phase_for_hull"](480) == 2, "40 percent threshold enters LastWarden")
+assert(rift["rift_warden_phase_for_hull"](180) == 3, "15 percent threshold enters Verdict")
+
+assert(rift["rift_warden_parry_result"](0) == "perfect", "zero-millisecond parry is perfect")
+assert(rift["rift_warden_parry_result"](110) == "perfect", "perfect window includes 110ms")
+assert(rift["rift_warden_parry_result"](111) == "normal", "normal window begins at 111ms")
+assert(rift["rift_warden_parry_result"](240) == "normal", "normal window includes 240ms")
+assert(rift["rift_warden_parry_result"](241) == "late", "late window begins at 241ms")
+assert(rift["rift_warden_parry_result"](360) == "late", "late window ends at 360ms")
+assert(rift["rift_warden_parry_result"](361) == "miss", "timing after late window misses")
+
+assert(rift["rift_warden_damage"](200, 25, 100, 100) == 160,
+    "integer damage formula applies armor without floating point")
+assert(rift["rift_warden_damage"](200, 25, 125, 110) == 220,
+    "phase and combo multipliers are applied in order")
+assert(rift["rift_warden_damage"](-1, 25, 100, 100) == 0,
+    "invalid damage input fails closed")
+
+assert(rift["rift_warden_orbit_position"](0) == [98304, 0], "orbit starts on the positive X axis")
+assert(rift["rift_warden_orbit_position"](2) == [0, 98304], "orbit cardinal point is fixed Q16.16")
+assert(rift["rift_warden_orbit_position"](8) == [], "orbit index is bounded")
+assert(rift["rift_warden_boss_exposed"](20), "resonance aperture opens at tick 20")
+assert(not rift["rift_warden_boss_exposed"](40), "resonance aperture closes after tick 39")
+
+make charged := rift["rift_warden_advance"](initial, [1, 0])
+assert(charged[9] == 3 and charged[12] == 1, "tether charge increases on a held frame")
+make shifted_without_charge := rift["rift_warden_advance"](initial, [2, 100])
+assert(shifted_without_charge[8] == initial[8] and shifted_without_charge[15] == "no-charge",
+    "phase shift cannot mint charge")
+assert(rift["rift_warden_advance"](initial, [5, 0]) == [], "unknown action is rejected")
+assert(rift["rift_warden_advance"](initial, [1, 1]) == [], "unexpected reaction timing is rejected")
+
+# Build a deterministic exposed state and resolve one phase-matched Pulse Vault.
+make ready_for_strike := [
+    rift["RIFT_WARDEN_SCHEMA"], 20, 0, 1000, 1200, 0,
+    4, rift["rift_warden_boss_layer"](20, 0),
+    rift["rift_warden_boss_layer"](20, 0),
+    100, 100, 0, 0, 0, rift["rift_warden_attack_index"](20, 0),
+    "ready", "running", 0, 0, 0
+]
+assert(rift["rift_warden_state_valid"](ready_for_strike), "prepared strike state is internally consistent")
+make first_strike := rift["rift_warden_advance"](ready_for_strike, [4, 0])
+assert(first_strike[19] == 1 and first_strike[15] == "pulse-hit",
+    "phase-matched Pulse Vault registers one hit")
+assert(first_strike[4] == 1040, "first strike applies the canonical 160 damage")
+assert(rift["rift_warden_state_valid"](first_strike), "post-strike state remains valid")
+
+# A mismatched layer is rejected even when the boss is exposed and resources exist.
+make wrong_layer := [
+    rift["RIFT_WARDEN_SCHEMA"], 20, 0, 1000, 1200, 0,
+    4, rift["rift_warden_boss_layer"](20, 0),
+    1, 100, 100, 0, 0, 0, rift["rift_warden_attack_index"](20, 0),
+    "ready", "running", 0, 0, 0
+]
+make rejected_strike := rift["rift_warden_advance"](wrong_layer, [4, 0])
+assert(rejected_strike[4] == 1200 and rejected_strike[15] == "pulse-locked",
+    "phase-mismatched Pulse Vault cannot damage the Warden")
+assert(rejected_strike[12] == 24 and rejected_strike[11] == 0,
+    "a rejected phase strike adds heat and drops the combo")
+
+# The exact six-hit sequence crosses all four boss phases and ends in victory.
+# Every incoming attack is parried; each new aperture is phase-matched first.
+make strike_seed := [
+    rift["RIFT_WARDEN_SCHEMA"], 20, 0, 1000, 1200, 0,
+    4, rift["rift_warden_boss_layer"](20, 0),
+    rift["rift_warden_boss_layer"](20, 0),
+    100, 100, 0, 0, 0, rift["rift_warden_attack_index"](20, 0),
+    "ready", "running", 0, 0, 0
+]
+vary six_hit_run := strike_seed
+vary strike_count := 0
+loop while strike_count < 6 and six_hit_run[16] == "running" {
+    change six_hit_run := rift["rift_warden_advance"](six_hit_run, [4, 0])
+    when six_hit_run[15] == "pulse-hit" {
+        change strike_count := strike_count + 1
+        when strike_count < 6 {
+            vary wait_ticks := 0
+            loop while six_hit_run[1] % 60 != 19 and wait_ticks < 60 {
+                when (six_hit_run[1] + 1) % 45 == 0 {
+                    change six_hit_run := rift["rift_warden_advance"](six_hit_run, [3, 0])
+                } otherwise {
+                    when six_hit_run[9] < 60 and six_hit_run[12] < 70 {
+                        change six_hit_run := rift["rift_warden_advance"](six_hit_run, [1, 0])
+                    } otherwise {
+                        change six_hit_run := rift["rift_warden_advance"](six_hit_run, [0, 0])
+                    }
+                }
+                change wait_ticks := wait_ticks + 1
+            }
+            assert(wait_ticks < 60, "next orbit aperture is reached within one phase window")
+            change six_hit_run := rift["rift_warden_advance"](six_hit_run, [2, 0])
+        }
+    } otherwise {
+        change strike_count := 99
+    }
+}
+assert(strike_count == 6, "victory path counts six successful hits, not six attempts")
+assert(six_hit_run[16] == "victory", "six phase-perfect strikes defeat the Warden")
+assert(six_hit_run[19] == 6, "victory records exactly six accepted strikes")
+
+# Perfect defense does not inflate the strike combo.
+make parry_seed := [
+    rift["RIFT_WARDEN_SCHEMA"], 44, 0, 1000, 1200, 0,
+    4, rift["rift_warden_boss_layer"](44, 0),
+    rift["rift_warden_boss_layer"](44, 0),
+    50, 10, 2, 0, 0, rift["rift_warden_attack_index"](44, 0),
+    "ready", "running", 0, 0, 0
+]
+make perfect_parry := rift["rift_warden_advance"](parry_seed, [3, 0])
+assert(perfect_parry[15] == "perfect-parry" and perfect_parry[18] == 1,
+    "perfect parry blocks the scheduled boss attack")
+assert(perfect_parry[11] == 2 and perfect_parry[10] == 40,
+    "perfect parry grants resonance without altering the strike combo")
+assert(perfect_parry[3] == 1000, "perfect parry prevents hull damage")
+
+# A phase dodge spends tether and changes the player's layer on the attack tick.
+make dodge_seed := [
+    rift["RIFT_WARDEN_SCHEMA"], 44, 0, 1000, 1200, 0,
+    4, rift["rift_warden_boss_layer"](44, 0),
+    rift["rift_warden_boss_layer"](44, 0),
+    20, 0, 0, 0, 0, rift["rift_warden_attack_index"](44, 0),
+    "ready", "running", 0, 0, 0
+]
+make phase_dodge := rift["rift_warden_advance"](dodge_seed, [2, 100])
+assert(phase_dodge[15] == "phase-dodge" and phase_dodge[8] == 1,
+    "well-timed phase shift dodges a scheduled boss attack")
+assert(phase_dodge[3] == 1000 and phase_dodge[10] == 10,
+    "phase dodge avoids damage and creates resonance")
+
+make render_packet := rift["rift_warden_render_state"](initial)
+assert(rift["rift_warden_render_state_valid"](render_packet), "bounded render-state packet is valid")
+assert(not rift["rift_warden_render_state_valid"](["dak.rift-warden.render-state.v1"]),
+    "truncated render-state packet is rejected")
+make command_batch := rift["rift_warden_transform_batch"](initial, 41, 7)
+assert(size(command_batch) == 2, "transform batch contains the anchored player and orbiting boss")
+assert(command_batch[0][4] == "transform.set" and command_batch[1][4] == "transform.set",
+    "host batch contains only bounded transform updates")
+assert(rift["rift_warden_transform_batch"](initial, 0, 7) == [],
+    "zero world generation cannot create a host batch")
+assert(rift["rift_warden_transform_batch"](initial, 41, 0) == [],
+    "zero command sequence cannot create a host batch")
+assert(rift["rift_warden_state_valid"](initial), "host batch construction does not mutate simulation")
+
+emit "RIFT_WARDEN_REAPER_RULES:PASS"
