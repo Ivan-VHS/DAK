@@ -1,4 +1,3 @@
-#include "dak/game/ecs.h"
 #include "dak/game/assets.h"
 #include "dak/game/render_graph.h"
 #include "dak/game/replay.h"
@@ -97,7 +96,7 @@ static void test_asset_load_lifecycle_and_generation_handles(void) {
 static void test_asset_hot_reload_is_staged_and_atomic(void) {
     DakGameAssetRegistry registry;
     DakGameAssetSlot slots[1];
-    DakGameAssetDescriptor descriptor = {88u, 1u, 3u, 0u};
+    DakGameAssetDescriptor descriptor = {88u, 7u, 3u, 0u};
     DakGameAssetHandle handle;
     DakGameAssetInfo info;
     uint64_t initial_request = 0u;
@@ -163,7 +162,7 @@ static void test_replay_validation_precedes_state_application(void) {
            DAK_GAME_REPLAY_OK);
     assert(report.applied_records == 2u && fixture.applied == 30u);
 
-    records[0].payload[0] ^= 0xFFu;
+    records[1].payload[0] ^= 0xFFu;
     fixture.applied = 0u;
     assert(dak_game_replay_apply(&journal, replay_apply, &fixture, &report) ==
            DAK_GAME_REPLAY_CHECKSUM_MISMATCH);
