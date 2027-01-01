@@ -1,0 +1,20 @@
+{
+  "schema": "rift-warden.input-profile.v1",
+  "actions": {
+    "strike": {"mouse": "left_button", "keyboard": null},
+    "parry": {"mouse": "right_button", "keyboard": null},
+    "shift": {"keyboard": "left_shift", "mouse": "middle_button"},
+    "spacing_left": {"keyboard": "a"},
+    "spacing_right": {"keyboard": "d"},
+    "spacing_forward": {"keyboard": "w"},
+    "spacing_back": {"keyboard": "s"},
+    "reserved": {"keyboard": "space", "action": null, "note": "Unassigned pending control feel test"}
+  },
+  "rules": {
+    "spacing_is_body_bias_only": true,
+    "no_character_translation": true,
+    "all_bindings_remappable": true,
+    "gamepad_provider_agnostic": true,
+    "touch_layouts_supported_by_host": true
+  }
+}
