@@ -1,38 +1,42 @@
 {
-  "schema": "dak.app-manifest.v1",
-  "id": "dak.potreby",
+  "schema": "dak.potreby-application.v1",
+  "version": 1,
+  "id": "potreby",
   "name": "Potreby",
-  "kind": "fighting-game",
+  "display_name": "Potreby Fighting",
+  "domain": "gaming/fighting",
   "owner": "DAK",
-  "status": "foundation-integrated-expanded-visual-roster",
-  "policy_language": "Reaper",
-  "visual_standard": "visual/standard.v1.ru.md",
-  "visual_profile": "visual/profile.v1.json",
-  "roster": "data/roster.v1.json",
-  "fighters": [
-    "ivan",
-    "mora",
-    "ember",
-    "veil",
-    "bastion",
-    "lance",
-    "echo"
-  ],
-  "native_contract": "dak_game_visual_contract",
-  "renderer_status": "not-integrated",
-  "asset_pipeline_status": "seven-vector-sources-ready-raster-atlas-not-built",
-  "creature_identities": "data/creature-identities.v1.json",
-  "screenshot_identity_policy": "callsign-only",
-  "character_art_direction": "fully-nonhuman-abstract-creatures",
-  "combat_data_status": "two-established-contracts; five-new-concepts-pending-moves-hitboxes-and-deterministic-tests",
-  "vector_art_sources": [
-    "art/ivan-axis-7.svg",
-    "art/mora-loom-3.svg",
-    "art/ember-4.svg",
-    "art/veil-2.svg",
-    "art/bastion-8.svg",
-    "art/lance-5.svg",
-    "art/echo-9.svg",
-    "art/lineup.v1.svg"
-  ]
+  "control_language": "Reaper",
+  "native_runtime": "dak_potreby_combat",
+  "shared_engine": "dak_game_engine",
+  "reaper_policy": "policy/specs/gaming/potreby.rpr",
+  "mora_panel": "ecosystem/mora/app.js#potreby",
+  "category": "games",
+  "capabilities": [],
+  "execution": {
+    "surface": "mora-panel",
+    "native_process_launch": "not-implemented",
+    "requires_user_consent": true,
+    "privileged_access": false
+  },
+  "maturity": {
+    "combat_core": "source-integrated",
+    "reaper_policy": "source-integrated",
+    "mora_discovery": "source-integrated",
+    "native_session_service": "not-implemented",
+    "renderer": "not-implemented",
+    "audio_service": "intent-only",
+    "online_services": "not-implemented",
+    "scene_director": "source-integrated",
+    "scene_chain": "deterministic-seeded-3-to-8-actions"
+  },
+  "originality": {
+    "characters": "original-roster-v1",
+    "visual_assets": "not-included",
+    "third_party_game_assets": "prohibited",
+    "third_party_code": "license-and-provenance-required"
+  },
+  "roster": "apps/potreby/data/roster.v1.json",
+  "scene_policy": "policy/specs/gaming/potreby.rpr",
+  "scene_contract": "dak.potreby.combat.v1"
 }
