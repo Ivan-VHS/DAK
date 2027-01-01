@@ -3,6 +3,18 @@
   "version": 1,
   "games": [
     {
+      "id": "triad-shift",
+      "name": "TRI//SHIFT",
+      "genre": "Нативная one-button survival arcade · одновременный три-механический action",
+      "collection": "Illidia · DAK Originals",
+      "status": "in_review",
+      "status_label": "Нативный Qt 6 host · Reaper rules v3 · проверка CI ожидается",
+      "summary": "TRI//SHIFT — нативная one-button аркада: каждый PULSE одновременно выпускает круговой залп, перестраивает машину на соседнюю полосу и переворачивает гравитацию акробата. На каждом 2-секундном checkpoint параллельно активны орбитальная цель (босс на каждом пятом), дорожная угроза и цирковые high/low ворота. Сохранены авторазгон, дистанция, дрифт, нитро, инерция, отскоки и воздушные кольца. Три отдельные награды, общий score/combo, три жизни и щит за идеальный checkpoint. Единая панорамная арена, локальный рекорд. Правила Reaper .rpr, нативный Qt 6 host.",
+      "source_url": "https://github.com/Ivan-VHS/DAK/tree/main/applications/illidia/games",
+      "tracking_url": null,
+      "launchable": false
+    },
+    {
       "id": "potreby",
       "name": "Potreby",
       "genre": "2D-файтинг · live tactical combat",

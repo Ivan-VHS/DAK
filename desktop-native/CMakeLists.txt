@@ -192,6 +192,17 @@ target_include_directories(dak-game-catalog PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}/../include"
 )
+
+add_library(dak-triad-arcade-rules STATIC
+    src/triad_arcade_rules.cpp
+    src/triad_arcade_rules.hpp
+)
+target_include_directories(dak-triad-arcade-rules PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+if(MSVC)
+    target_compile_options(dak-triad-arcade-rules PRIVATE /W4 /permissive- /EHsc)
+else()
+    target_compile_options(dak-triad-arcade-rules PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+endif()
 set_target_properties(dak-game-catalog PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
@@ -218,6 +229,8 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_window.hpp
     src/native_apps.cpp
     src/native_apps.hpp
+    src/triad_arcade_window.cpp
+    src/triad_arcade_window.hpp
     src/system_center.cpp
     src/system_center.hpp
     src/native_hardware_panels.cpp
