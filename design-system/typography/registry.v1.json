@@ -55,7 +55,23 @@
         "specimen.html"
       ],
       "binary_files_located_in_audited_library_archive": 0,
-      "assessment": "Original procedural display collection; declaration is catalog-backed but binary delivery was not found in the inspected Library archive."
+      "assessment": "Original procedural display collection; declaration is catalog-backed but binary delivery was not found in the inspected Library archive.",
+      "github_source_artifacts": [
+        "config/assets/type-foundry/build-fonts.py.gz.b64.part-00",
+        "config/assets/type-foundry/build-fonts.py.gz.b64.part-01",
+        "config/assets/type-foundry/build-fonts.py.gz.b64.part-02",
+        "config/assets/type-foundry/build-fonts.py.gz.b64.part-03",
+        "config/assets/type-foundry/source-bundle.tar.gz.b64",
+        "config/assets/type-foundry/GENERATOR_SHA256.txt"
+      ],
+      "declared_generator_sha256": "ad334c752c24e727d130bba79cf768b4b97e0807bfcf048fdddf15634a8a25cb",
+      "declared_outputs": {
+        "ttf": 150,
+        "woff2": 150
+      },
+      "declared_release_zip_sha256": "d6fa77a2ccd2b06a2787726873dd4cb5e0ee5ef79e3af02047fba89dfd1736b1",
+      "independent_rebuild_status": "NOT_RUN",
+      "provenance_note": "GitHub contains a four-part Base64-encoded gzip generator, source-bundle archive and a checksum note. The checksum note claims 150 TTF + 150 WOFF2 were locally QA-checked, but the build has not been independently restored or rerun in this audit."
     },
     {
       "id": "typgraphic-omega-150",
@@ -349,8 +365,10 @@
   "binary_delivery": {
     "located_font_files": 0,
     "state": "BLOCKED",
-    "explanation": "The inspected 131 MB cross-repository Library import ZIP contains 13,324 entries and zero TTF/OTF/WOFF/WOFF2 font files. The available catalogs and checksums do not replace the missing binary assets.",
-    "next_required_input": "Restore the original font release archives or upload the source font binaries and matching license files before marking the 15-language package as embedded."
+    "explanation": "The inspected 131 MB cross-repository Library import ZIP contains 13,324 entries and zero font binaries. Recursive Git trees for all 13 accessible GitHub repositories contain 72,314 entries and zero TTF/OTF/WOFF/WOFF2/UFO/Glyphs files. DAK stores a four-part Base64 gzip generator and encoded source bundle (mirrored byte-for-byte in Potreby); its checksum note claims a 150 TTF + 150 WOFF2 build, but this generator has not been independently restored or rerun. The actual font payload therefore remains unavailable for verified embedding.",
+    "next_required_input": "Restore the original font release archives or upload the source font binaries and matching license files before marking the 15-language package as embedded.",
+    "candidate_generator_sources_available": true,
+    "generator_rebuild_executed": false
   },
   "validation": {
     "workflow": ".github/workflows/typography-validation.yml",
@@ -361,5 +379,28 @@
     ],
     "strict_release_gate": "python scripts/validate_typography.py --strict-assets",
     "strict_release_gate_state": "expected_to_fail_until_verified_font_binaries_are_restored"
+  },
+  "github_tree_audit": {
+    "repositories_scanned": 13,
+    "recursive_tree_entries": 72314,
+    "trees_truncated": false,
+    "font_binary_paths_found": 0,
+    "extensions_checked": [
+      ".ttf",
+      ".otf",
+      ".woff",
+      ".woff2",
+      ".ufo",
+      ".glyphs"
+    ],
+    "encoded_generator_found_in": [
+      "Ivan-VHS/DAK"
+    ],
+    "encoded_source_bundle_found_in": [
+      "Ivan-VHS/DAK",
+      "Ivan-VHS/Potreby"
+    ],
+    "source_bundle_mirror_identical": true,
+    "checked_at": "2027-01-01"
   }
 }
