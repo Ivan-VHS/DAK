@@ -2,7 +2,7 @@ name: DAK native desktop
 
 on:
   pull_request:
-    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "tests/test_desktop_ipc.c", "scripts/ivhs_release.py", "schemas/ivhs.application-release.v1.schema.json", ".github/workflows/native-desktop.yml" ]
+    paths: [ "desktop-native/**", "catalogs/**", "federation/**", "mora/apps.json", "projects/**", "scripts/run-duck-desktop.*", "docs/NATIVE_DESKTOP.md", "native/pkg/**", "dak/packages/**", "tests/test_dak_app_install.py", "tests/test_desktop_ipc.c", ".github/workflows/native-desktop.yml" ]
   push:
     branches: [main]
     tags: ["v*"]
@@ -58,7 +58,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout pinned source graph
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           submodules: recursive
       - name: Install Qt 6 and native build tools
@@ -85,7 +85,7 @@ jobs:
       - name: Package native DAK desktop bundle
         run: ditto -c -k --sequesterRsrc --keepParent build/desktop/duckos-desktop.app DAK-Native-Desktop-macos-arm64.zip
       - name: Publish macOS native desktop artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: DAK-Native-Desktop-macos-arm64
           path: DAK-Native-Desktop-macos-arm64.zip
