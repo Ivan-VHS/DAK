@@ -1,4 +1,4 @@
-name: DAK native desktop
+name: DuckOS native desktop
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dak-native-desktop-${{ github.event.pull_request.head.ref || github.ref }}
+  group: duckos-native-desktop-${{ github.event.pull_request.head.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout pinned source graph
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           submodules: recursive
       - name: Install native Qt toolchain
@@ -96,7 +96,7 @@ jobs:
     timeout-minutes: 75
     steps:
       - name: Checkout pinned source graph
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           submodules: recursive
       - name: Set up Python for OPlague and its tests
@@ -104,6 +104,8 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Rust toolchain for OPlague native desktop
+        uses: dtolnay/rust-toolchain@stable
       - name: Install Qt 6 for MSVC 2022
         uses: jurplel/install-qt-action@v4
         with:
@@ -138,7 +140,7 @@ jobs:
         run: |
           cmake -S projects/ventusample -B build/ventusample -A x64 -DVENTU_BUILD_DESKTOP=ON -DVENTU_BUILD_TESTS=OFF -DREAPER_SOURCE_DIR="$PWD/projects/reaper"
           cmake --build build/ventusample --config Release --target VentuSample --parallel 2
-      - name: Build DAK native desktop
+      - name: Build DuckOS native desktop
         shell: pwsh
         run: |
           cmake -S desktop-native -B build/desktop -A x64 -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" -DBUILD_TESTING=ON
@@ -148,7 +150,7 @@ jobs:
       - name: Assemble portable DAK native desktop tree
         shell: pwsh
         run: |
-          $package = Join-Path $PWD "dist\DAK"
+          $package = Join-Path $PWD "dist\DuckOS"
           $bin = Join-Path $package "release\bin"
           New-Item -ItemType Directory -Force -Path $bin, "$package\projects\reaper", "$package\projects\pytyliki", "$package\projects\oplague", "$package\projects\ventusample", "$package\mora", "$package\catalogs", "$package\federation", "$package\scripts", "$package\native\pkg", "$package\native\security", "$package\system\system-center", "$package\docs" | Out-Null
           Copy-Item "build\desktop\Release\dak-desktop.exe" "$bin\dak-desktop.exe"
@@ -206,7 +208,7 @@ jobs:
           if ($catalogText -notmatch "4 external launchers") { throw "Native launcher catalog did not resolve all four bundled workbenches." }
           "DAK Native Desktop includes one Mora System Center app with ten system domains. Run scripts\run-duck-desktop.ps1. Python 3.10-3.12 with Tcl/Tk is required for Reaper Studio and OPlague. Host-native desktop build; not a DAK ring-3 executable. Missing providers stay disabled." | Set-Content -Encoding utf8 "$package\README-NATIVE.txt"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Compress-Archive -Path "$package\*" -DestinationPath "dist\DAK-Native-Desktop-Windows-x64.zip" -Force
+          Compress-Archive -Path "$package\*" -DestinationPath "dist\DuckOS-Native-Desktop-Windows-x64.zip" -Force
       - name: Publish portable Windows desktop bundle
         uses: actions/upload-artifact@v7
         with:

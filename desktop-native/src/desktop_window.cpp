@@ -1456,7 +1456,7 @@ void DesktopWindow::launchProcess(const ApplicationInfo &application)
         || application.id == QStringLiteral("duckcut-workbench")
         || application.id == QStringLiteral("oplague-workbench")
 #ifdef Q_OS_WIN
-        || application.id == QStringLiteral("pytyliki-workbench")
+    guiProcess = guiProcess || application.id == QStringLiteral("pytyliki-workbench");
 #endif
         ;
     if (guiProcess) {
@@ -1491,10 +1491,6 @@ void DesktopWindow::showProcessOutput(const ApplicationInfo &application, QProce
     connect(process, &QProcess::readyReadStandardOutput, dialog, [process, output] {
         output->moveCursor(QTextCursor::End);
         output->insertPlainText(QString::fromLocal8Bit(process->readAllStandardOutput()));
-    });
-    connect(process, &QProcess::readyReadStandardError, dialog, [process, output] {
-        output->moveCursor(QTextCursor::End);
-        output->insertPlainText(QString::fromLocal8Bit(process->readAllStandardError()));
     });
     connect(process, &QProcess::finished, dialog, [process, output](int code, QProcess::ExitStatus) {
         output->appendPlainText(QStringLiteral("\n[process finished: %1]").arg(code));
