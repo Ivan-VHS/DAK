@@ -1,6 +1,6 @@
 # Reaper System Intrinsic Backend v1
 
-**Status:** native C17 intrinsic catalogue now contains 54 entries; host dispatch has dedicated isolated-process and filesystem-watch routes. The VOLT//15 intrinsic has a native runtime binding. General source-level intrinsic binding, full native lowering and runtime parity remain incomplete.
+**Status:** native C17 intrinsic catalogue now contains 56 entries; host dispatch has dedicated isolated-process and filesystem-watch routes. The VOLT//15 intrinsic has a native runtime binding. General source-level intrinsic binding, full native lowering and runtime parity remain incomplete.
 **ABI:** REAPER_INTRINSIC_ABI_VERSION = 1.
 **Scope:** 54 foundational operations across memory/data, control flow, host I/O, process isolation, filesystem watching, concurrency, compiler metadata and presentation/runtime dispatch.
 
@@ -46,7 +46,7 @@ Resolution is deterministic and performs the following checks in order:
 
 On failure the function returns a stable ReaperIntrinsicResult, clears the output plan and fills a bounded diagnostic. It never executes an intrinsic, silently adds an effect, escalates a capability or falls back to a different backend.
 
-## The 54 intrinsic contracts
+## The 56 intrinsic contracts
 
 Canonical names are qualified by domain. The original short function names remain the conceptual source-level spellings; the qualified names prevent collisions in compiler and library namespaces.
 
@@ -78,6 +78,8 @@ Canonical names are qualified by domain. The original short function names remai
 | 24 | io.close | ReaperSystemHost FS_CLOSE | Host ABI route |
 | 53 | io.watch_directory | ReaperSystemHost FS_WATCH_DIRECTORY | Host ABI route; FS_WATCH required |
 | 54 | io.inotify_exec | ReaperSystemHost FS_INOTIFY_EXEC | Host ABI route; FS_WATCH + PROCESS_ISOLATE required |
+| 55 | process.environment_names | ReaperSystemHost PROCESS_ENVIRONMENT_NAMES | Host ABI route; PROCESS_INSPECT required; names only |
+| 56 | io.atomic_replace | ReaperSystemHost FS_ATOMIC_REPLACE | Host ABI route; FS_WRITE + MEMORY_ACCESS required |
 | 25 | mem.mmap | Authorized platform mapping adapter | Adapter required |
 | 26 | device.ioctl | Authorized device adapter | Adapter required |
 | 27 | process.spawn | ReaperSystemHost PROCESS_SPAWN | Host ABI route |
@@ -130,6 +132,8 @@ Examples:
 - process.spawn_isolated: process + io, capabilities process.control + process.isolate.
 - io.watch_directory: io, capabilities fs.handle + fs.watch.
 - io.inotify_exec: io + process, capabilities fs.handle + fs.watch + process.control + process.isolate.
+- process.environment_names: process + io, capability process.inspect; the provider returns names only and never values.
+- io.atomic_replace: io + memory.read, capabilities fs.write + memory.access.
 - clock.now: clock, capability clock.
 - atomic.compare_swap: atomic, capability atomic.
 - meta.serialize: serialize, capability serialize.
@@ -194,7 +198,7 @@ This call resolves and validates a plan only. The compiler must still validate t
 
 ## Build and verification
 
-The native CTest target is native-intrinsic-backend.
+The native CTest targets are native-intrinsic-backend and native-intrinsic-host-dispatch.
 
 ~~~sh
 cmake -S . -B build -DREAPER_BUILD_TESTS=ON
@@ -202,7 +206,7 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure -R native-intrinsic-backend
 ~~~
 
-The tests cover the exact 54-entry catalogue, unique lookups, signature arity, effect and capability denial, target denial, unsafe gates, compile-time metadata routing, the three security host operation IDs, and two-stage intrinsic/host capability denial. The host-dispatch tests use a fake adapter. They do not claim machine-code emission, a live namespace/inotify provider, hardware memory access, coroutine execution or full source-language integration.
+The tests cover the exact 56-entry catalogue, unique lookups, signature arity, effect and capability denial, target denial, unsafe gates, compile-time metadata routing, the security host operation IDs, including names-only environment inspection and atomic replacement, and two-stage intrinsic/host capability denial. The host-dispatch tests use a fake adapter. They do not claim machine-code emission, a live namespace/inotify provider, hardware memory access, coroutine execution or full source-language integration.
 
 
 ## Authorized host execution bridge (v1 extension)
