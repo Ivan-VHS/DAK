@@ -78,6 +78,10 @@ QDialog *makeDialog(const QString &title, QWidget *parent)
 void NativeApps::open(const QString &action, const QString &appId, const QString &appName,
                       const QString &repositoryRoot, QWidget *parent)
 {
+    if (NativeProductPanels::handles(appId)) {
+        NativeProductPanels::open(appId, appName, repositoryRoot, parent);
+        return;
+    }
     if (action == QStringLiteral("system-center")) {
         showSystemCenter(repositoryRoot, parent);
     } else if (action == QStringLiteral("virtualization-lab")) {
@@ -1342,6 +1346,9 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
             summary->setStyleSheet(QStringLiteral("color:#E2E2E2;"));
             summary->setWordWrap(true);
             cardLayout->addWidget(summary, 1);
+            card->setProperty("catalogSearchText",
+                (entry.name + QLatin1Char(' ') + entry.genre + QLatin1Char(' ')
+                 + entry.collection + QLatin1Char(' ') + entry.summary).toCaseFolded());
 
             auto *actions = new QHBoxLayout;
             auto *launch = new QPushButton(QStringLiteral("Запуск не подключён"), card);
@@ -1389,6 +1396,12 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
             }.join(QLatin1Char(' ')).toCaseFolded();
             card->setProperty("gameSearchText", searchText);
             gameCards.push_back(card);
+
+            QObject::connect(search, &QLineEdit::textChanged, card,
+                [card](const QString &query) {
+                    card->setVisible(card->property("catalogSearchText").toString()
+                        .contains(query.trimmed().toCaseFolded()));
+                });
             gameGrid->addWidget(card, index / 2, index % 2);
             ++index;
         }

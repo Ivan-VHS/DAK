@@ -138,3 +138,7 @@ The cross-app workflow registry has ten consent-gated workflows, including the E
 ## Release matrix
 
 The canonical 50-app registry and per-product native acceptance gates are documented in [Duck Application Release Matrix v1](../docs/DUCK_APPLICATION_RELEASE_MATRIX_V1.md). Catalogue presence, a browser panel and a Reaper policy contract are separate from a verified native package.
+
+## Ivan-VHS native application suite
+
+The current seven-surface ownership map, native route maturity and explicit execution boundaries are documented in the Ivan-VHS Seven-App Suite v1 guide at ../docs/IVAN_VHS_SEVEN_APP_SUITE_V1.md. Product panels remain native Qt; Cockos and all audio processing live in VentuSample, not in DAK.
