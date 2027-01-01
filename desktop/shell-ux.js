@@ -1,19 +1,10 @@
 (() => {
   "use strict";
   const shell=document.getElementById("shell"), dialog=document.getElementById("appDialog"), toast=document.getElementById("toast");
-  const KEY="dak.desktop.shell-ux.v1", contract=window.DAKExperienceContract;
-  if(!contract || typeof contract.normalizePreferences!=="function" || !contract.defaults)
-    throw new Error("DAK experience preference contract was not loaded");
-  const defaults=contract.defaults;
-  const $=q=>(document.querySelector(q)), $=q=>Array.from(document.querySelectorAll(q));
-  let state;
-  try {
-    const stored=JSON.parse(localStorage.getItem(KEY)||"null");
-    state=contract.normalizePreferences(stored&&typeof stored==="object"?stored:defaults);
-  } catch(_) {
-    state=contract.normalizePreferences(defaults);
-  }
-  let lastApp=null,previousApp=null,lastClosed=null,toastTimer=0,focusTimer=0,sheetRestoreFocus=null,activeSheet=null,sheetSequence=0;
+  const KEY="dak.desktop.shell-ux.v1", defaults={version:1,theme:"dark",reducedMotion:false,highContrast:false,dockAutoHide:false,zoom:1,focusUntil:0,profile:"general",pinned:[]};
+  const $=q=>(document.querySelector(q)), $$=q=>Array.from(document.querySelectorAll(q));
+  let state;try{const v=JSON.parse(localStorage.getItem(KEY)||"null");state=v&&v.version===1?Object.assign({},defaults,v):Object.assign({},defaults);}catch(_){state=Object.assign({},defaults);}
+  let lastApp=null,previousApp=null,lastClosed=null,toastTimer=0,focusTimer=0,sheetReturnFocus=null;
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(_){}};
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   function notify(text,undo){if(!toast)return;toast.replaceChildren();toast.append(el("span","",text));if(undo){const b=el("button","ux-undo","Отменить");b.onclick=()=>{undo();toast.classList.remove("visible");notify("Действие отменено");};toast.append(b);}toast.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("visible"),4200);}
@@ -54,42 +45,42 @@
   function button(label,run,cls){const b=el("button",cls||"ux-action",label);b.type="button";b.onclick=run;return b;}
   function sheet(title,body){
     closeSheet();
-    sheetRestoreFocus=document.activeElement;
+    sheetReturnFocus=document.activeElement;
     const overlay=el("div","ux-overlay"),panel=el("section","ux-sheet"),head=el("header","ux-sheet-head"),wrap=el("div");
-    const titleNode=el("h2","",title);
-    titleNode.id="ux-sheet-title-"+(++sheetSequence);
-    wrap.append(el("small","","DAK / MORA SHELL"),titleNode);
+    const heading=el("h2","",title);
+    heading.id="dak-shell-sheet-title";
+    wrap.append(el("small","","DAK / MORA SHELL"),heading);
+    panel.setAttribute("role","dialog");
+    panel.setAttribute("aria-modal","true");
+    panel.setAttribute("aria-labelledby",heading.id);
+    panel.tabIndex=-1;
     const close=button("×",closeSheet,"ux-close");
-    close.setAttribute("aria-label","Закрыть панель");
-    close.setAttribute("title","Закрыть");
+    close.setAttribute("aria-label","Закрыть окно");
     head.append(wrap,close);
     const content=el("div","ux-sheet-body");
     content.append(body);
-    panel.setAttribute("role","dialog");
-    panel.setAttribute("aria-modal","true");
-    panel.setAttribute("aria-labelledby",titleNode.id);
-    panel.setAttribute("tabindex","-1");
-    overlay.setAttribute("role","presentation");
     panel.append(head,content);
     overlay.append(panel);
-    overlay.addEventListener("keydown",e=>{
-      if(e.key==="Escape"){e.preventDefault();closeSheet();return;}
-      window.DAKShellUXA11y?.trapTab(e,panel,document.activeElement);
-    });
-    overlay.addEventListener("click",e=>{if(e.target===overlay)closeSheet();});
     document.body.append(overlay);
-    activeSheet=overlay;
-    const first=window.DAKShellUXA11y?.focusableElements(panel)[0];
-    (first||panel).focus();
+    overlay.addEventListener("keydown",event=>{
+      if(event.key!=="Tab")return;
+      const nodes=Array.from(panel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+      if(!nodes.length){event.preventDefault();panel.focus();return;}
+      const first=nodes[0],last=nodes[nodes.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    });
+    overlay.onclick=e=>{if(e.target===overlay)closeSheet();};
+    const initial=panel.querySelector("input,button")||panel;
+    initial.focus({preventScroll:true});
   }
   function closeSheet(){
-    if(!activeSheet)return;
-    const overlay=activeSheet;
-    activeSheet=null;
+    const overlay=$(".ux-overlay");
+    if(!overlay)return;
     overlay.remove();
-    const target=sheetRestoreFocus;
-    sheetRestoreFocus=null;
-    if(target&&target.isConnected!==false&&typeof target.focus==="function")target.focus();
+    const target=sheetReturnFocus;
+    sheetReturnFocus=null;
+    if(target&&target.isConnected&&typeof target.focus==="function")target.focus({preventScroll:true});
   }
   function setPref(key,value){const old=state[key];state[key]=value;apply();renderTools();notify("Настройка сохранена",()=>{state[key]=old;apply();renderTools();});}
   function focus(minutes){state.focusUntil=Date.now()+minutes*60000;apply();renderTools();notify("Фокус включён на "+minutes+" минут");}
