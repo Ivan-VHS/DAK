@@ -1,4 +1,4 @@
-# Duck — Reliability Standard v1
+# DAK — Reliability Standard v1
 
 **Repository:** `Ivan-VHS/DAK`  
 **Policy source:** `policy/specs/kernel/reliability.rpr`  
@@ -118,4 +118,4 @@ A target qualification run must add the exact firmware, board/CPU, RAM map, boot
 
 ## Current release statement
 
-This change adds executable reliability policy and host-testable C contracts. It does **not** declare Duck production-ready, prove no P0/P1 defects exist, or claim physical-hardware, power-loss, network-load or 24–72-hour soak qualification. Those claims require the target evidence described above.
+This change adds executable reliability policy and host-testable C contracts. It does **not** declare DAK production-ready, prove no P0/P1 defects exist, or claim physical-hardware, power-loss, network-load or 24–72-hour soak qualification. Those claims require the target evidence described above.
