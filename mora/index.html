@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#FFD700">
-  <meta name="description" content="DAK — единый рабочий стол DAK">
-  <title>DAK Desktop — Ivan-VHS</title>
+  <meta name="description" content="Duck — единый рабочий стол и системная среда Mora">
+  <title>Duck Desktop — Ivan-VHS</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../design-system/concept-visual-system.v1.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -67,13 +68,13 @@
     </div>
 
     <header class="statusbar">
-      <div class="brand"><span class="brand-mark">m</span><span>DAK</span></div>
+      <div class="brand"><span class="brand-mark">m</span><span>Duck</span></div>
       <div class="active-app" id="active-app" data-i18n="desktop">Рабочий стол</div>
       <div class="system-status" aria-label="Состояние системы" data-i18n-aria="systemStatus">
         <span class="status-item"><span class="status-dot wifi-dot"></span> Wi-Fi</span>
         <span class="status-item battery"><span class="battery-shape"><i></i></span> 86%</span>
         <button class="status-control" data-app="workspace" aria-label="Открыть параметры системы" data-i18n="system">Система</button>
-        <span class="status-control theme-control" role="img" aria-label="Единая палитра DAK: чёрный, белый и жёлтый" title="Чёрный · белый · жёлтый">DAK</span>
+        <span class="status-control theme-control" role="img" aria-label="Единая палитра Duck: чёрный, белый и жёлтый" title="Чёрный · белый · жёлтый">Duck</span>
         <time id="status-time">--:--</time>
       </div>
     </header>
@@ -125,8 +126,8 @@
           </button>
         </div>
         <div class="system-section-heading extension-section-heading">
-          <div><span class="eyebrow">РАСШИРЕННЫЙ НАБОР</span><h2>Новые приложения DAK</h2></div>
-          <span class="system-section-note">14 дополнительных инструментов DAK</span>
+          <div><span class="eyebrow">РАСШИРЕННЫЙ НАБОР</span><h2>Новые приложения Duck</h2></div>
+          <span class="system-section-note">14 дополнительных инструментов Duck</span>
         </div>
         <div class="extension-app-grid" id="extension-app-grid">
           <button class="app-tile" data-app="sestem" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">♟</span></span><span class="app-name">Sestem</span><span class="app-subtitle">Статус системы</span></button>
@@ -149,15 +150,15 @@
           <span class="system-section-note">Локальные функции и центры управления</span>
         </div>
         <div class="system-app-grid" id="system-app-grid">
-          <button class="app-tile" data-app="mora-ai" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">✦</span></span><span class="app-name">DAK AI</span><span class="app-subtitle">Намерения и планы</span></button>
+          <button class="app-tile" data-app="mora-ai" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">✦</span></span><span class="app-name">Duck AI</span><span class="app-subtitle">Намерения и планы</span></button>
           <button class="app-tile" data-app="security" style="--accent:#2B2200"><span class="app-icon"><span class="system-glyph">◇</span></span><span class="app-name">Sentinel</span><span class="app-subtitle">Права и доверие</span></button>
           <button class="app-tile" data-app="updates" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">↶</span></span><span class="app-name">Restore</span><span class="app-subtitle">Обновления и откат</span></button>
           <button class="app-tile" data-app="runtime" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">⇄</span></span><span class="app-name">Bridge</span><span class="app-subtitle">PE и ELF инспектор</span></button>
           <button class="app-tile" data-app="workspace" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">⌘</span></span><span class="app-name">Control</span><span class="app-subtitle">Среда и питание</span></button>
           <button class="app-tile" data-app="provenance" style="--accent:#2B2200"><span class="app-icon"><span class="system-glyph">⌁</span></span><span class="app-name">Proof</span><span class="app-subtitle">Файлы и SHA-256</span></button>
-          <button class="app-tile" data-app="mora-boost" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">⚡</span></span><span class="app-name">DAK Boost</span><span class="app-subtitle">Игровая производительность</span></button>
-          <button class="app-tile" data-app="desktop" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">▦</span></span><span class="app-name">DAK Desktop</span><span class="app-subtitle">Оптимизация рабочего пространства</span></button>
-          <button class="app-tile" data-app="mora-commons" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">✣</span></span><span class="app-name">DAK Commons</span><span class="app-subtitle">Единый каталог приложений</span></button>
+          <button class="app-tile" data-app="mora-boost" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">⚡</span></span><span class="app-name">Duck Boost</span><span class="app-subtitle">Игровая производительность</span></button>
+          <button class="app-tile" data-app="desktop" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">▦</span></span><span class="app-name">Duck Desktop</span><span class="app-subtitle">Оптимизация рабочего пространства</span></button>
+          <button class="app-tile" data-app="mora-commons" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">✣</span></span><span class="app-name">Duck Commons</span><span class="app-subtitle">Единый каталог приложений</span></button>
           <button class="app-tile" data-app="reaper-workbench" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">R</span></span><span class="app-name">Reaper</span><span class="app-subtitle">Язык и toolchain</span></button>
           <button class="app-tile" data-app="pytyliki-workbench" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">P</span></span><span class="app-name">Pytyliki</span><span class="app-subtitle">Вычисления и диагностика</span></button>
           <button class="app-tile" data-app="oplague-workbench" style="--accent:#FFD700"><span class="app-icon"><span class="system-glyph">O</span></span><span class="app-name">OPlague</span><span class="app-subtitle">Инспекция устройств</span></button>
@@ -179,7 +180,7 @@
           <span class="widget-title">Unify</span>
           <span class="widget-caption" data-i18n="devicesLabel">УСТРОЙСТВА</span>
           <span class="device-summary"><strong>3</strong><span data-i18n="connected">подключено</span></span>
-          <span class="device-mini-list"><i></i><span>Ноутбук DAK</span><b>ONLINE</b></span>
+          <span class="device-mini-list"><i></i><span>Ноутбук Duck</span><b>ONLINE</b></span>
           <span class="device-mini-list"><i></i><span>Наушники</span><b>ONLINE</b></span>
           <span class="device-mini-list muted"><i></i><span>Геймпад</span><b data-i18n="offline">ОФЛАЙН</b></span>
         </button>
