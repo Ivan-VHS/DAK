@@ -53,14 +53,14 @@ class MainActivity : ComponentActivity() {
     }
 
     @Suppress("DEPRECATION")
-    private fun queryLaunchableApps(): List<LaunchableApp> {
+    private fun queryLaunchableApps(): List<LauncherEntry> {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         return packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
             .mapNotNull { resolved ->
                 val info = resolved.activityInfo ?: return@mapNotNull null
                 if (info.packageName == packageName) return@mapNotNull null
                 val label = info.loadLabel(packageManager)?.toString()?.trim().orEmpty()
-                if (label.isBlank()) null else LaunchableApp(label, info.packageName)
+                if (label.isBlank()) null else LauncherEntry(label, info.packageName)
             }
             .distinctBy { it.packageName }
             .sortedBy { it.label.lowercase() }
@@ -68,14 +68,14 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun DakShellHome(apps: List<LaunchableApp>) {
+private fun DakShellHome(apps: List<LauncherEntry>) {
     var query by remember { mutableStateOf("") }
     var themeIndex by remember { mutableStateOf(0) }
     var launchError by remember { mutableStateOf<String?>(null) }
     val themes = listOf("Sovereign Dark", "Plasma Night", "Crimson Alert")
     val accents = listOf(Color(0xFFD4AF37), Color(0xFF00E5FF), Color(0xFFFF3D3D))
     val accent = accents[themeIndex]
-    val filtered = filterLauncherApps(apps, query)
+    val filtered = filterLauncherEntries(apps, query)
     val context = LocalContext.current
 
     MaterialTheme {
