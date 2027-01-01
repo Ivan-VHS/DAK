@@ -34,13 +34,42 @@ def main() -> int:
     theme = read_json(theme_path)
     system = read_json(system_path)
     adapter = read_json(adapter_path)
-    palette = theme.get("palettes", {}).get(theme.get("defaultPalette", "DAK"), {})
+    palettes = theme.get("palettes", {})
+    require(set(palettes) == {"DAK"}, "Mora theme must expose exactly one user-facing palette: DAK")
+    require(theme.get("defaultPalette") == "DAK", "Mora default palette must remain DAK")
+    palette = palettes.get("DAK", {})
 
     require(system.get("schema") == "mora.visual-system.v2", "unexpected Mora system schema")
     require(system.get("version") == "2.0.0", "unexpected Mora system version")
     require(adapter.get("schema") == "mora.visual-adapter.v1", "unexpected DAK adapter schema")
     require(adapter.get("visual_system", {}).get("canonical_contract") == "design-system/mora/mora-system.v2.json",
             "DAK adapter does not target the canonical contract")
+
+    def luminance(color: str) -> float:
+        require(isinstance(color, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", color) is not None,
+                f"invalid Mora color token: {color!r}")
+        channels = [int(color[index:index + 2], 16) / 255.0 for index in (1, 3, 5)]
+        linear = [channel / 12.92 if channel <= 0.04045
+                  else ((channel + 0.055) / 1.055) ** 2.4 for channel in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    def contrast(foreground: str, background: str) -> float:
+        first, second = sorted((luminance(foreground), luminance(background)), reverse=True)
+        return (first + 0.05) / (second + 0.05)
+
+    for foreground, background, minimum in (
+        ("text", "page", 4.5),
+        ("secondary", "surface", 4.5),
+        ("muted", "surface", 4.5),
+        ("onAccent", "accent", 4.5),
+        ("onBrand", "brand", 4.5),
+        ("focus", "page", 3.0),
+    ):
+        require(foreground in palette and background in palette,
+                f"missing Mora contrast pair: {foreground}/{background}")
+        ratio = contrast(palette[foreground], palette[background])
+        require(ratio >= minimum,
+                f"Mora contrast {foreground}/{background} is {ratio:.2f}:1, below {minimum:.1f}:1")
 
     css = css_path.read_text(encoding="utf-8")
     qss = qss_path.read_text(encoding="utf-8")

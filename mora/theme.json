@@ -14,15 +14,7 @@
       "brandHover": "#FFE78A",
       "onBrand": "#080A0C",
       "secondaryAccent": "#2A2B21",
-      "onSecondaryAccent": "#F4F6F3",
-      "border": "#414B4D",
-      "selection": "#3D3518",
-      "danger": "#C86D60",
-      "onDanger": "#FFFFFF",
-      "warning": "#E6C66B",
-      "success": "#A1B98D",
-      "info": "#9CB9CB",
-      "focus": "#FFE78A"
+      "onSecondaryAccent": "#F4F6F3"
     }
   },
   "shape": {
