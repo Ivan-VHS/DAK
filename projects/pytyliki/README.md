@@ -1,4 +1,4 @@
-# Pytyliki — Processor Systems Workstation
+# Pytyliki
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -6,7 +6,7 @@
 
 <p align="center"><img src="assets/readme/dashboard.svg" alt="Pytyliki project overview" width="100%"></p>
 
-Pytyliki is a local processor-systems workstation built around a bounded C11 core, a Windows desktop interface and portable command-line tools.
+Pytyliki is a local processor-systems toolkit built around a bounded C11 core and portable command-line tools.
 
 **Scope:** processor and file inspection, bounded local analysis and advisory reports. Hardware discovery is read-only; the application does not change OS scheduling, affinity, voltage, frequency or firmware.
 
@@ -21,7 +21,7 @@ See [Features](docs/FEATURES.md), [Architecture](docs/ARCHITECTURE.md), [Benchma
 
 ## Build and test
 
-Requirements: CMake 3.16+, a C11 compiler (MSVC, GCC or Clang) and Git. The Win32 GUI is Windows-only; the core and CLI are portable. Python is optional for extra repository-contract checks, not for the C11 runtime.
+Requirements: CMake 3.16+, a C11 compiler (MSVC, GCC or Clang) and Git. The legacy Win32 workstation frontend has been retired; the C11 core and CLI remain portable. Python is optional for extra repository-contract checks, not for the C11 runtime.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON

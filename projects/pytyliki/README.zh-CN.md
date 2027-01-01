@@ -1,4 +1,4 @@
-# Pytyliki — 处理器系统工作站
+# Pytyliki
 
 [English](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -6,7 +6,7 @@
 
 <p align="center"><img src="assets/readme/dashboard.svg" alt="Pytyliki 项目概览" width="100%"></p>
 
-Pytyliki 是一款面向处理器系统分析的本地工作站，采用受限 C11 核心、Windows 桌面界面和可移植命令行工具。
+Pytyliki 是一套本地处理器系统工具，基于有界 C11 核心和可移植命令行工具。
 
 **范围：**处理器与文件盘点、受限本地分析和诊断报告。硬件发现仅执行只读操作；应用不会更改操作系统调度、CPU 亲和性、频率、电压或固件。
 
@@ -21,7 +21,7 @@ Pytyliki 是一款面向处理器系统分析的本地工作站，采用受限 C
 
 ## 构建与测试
 
-需要 CMake 3.16+、C11 编译器（MSVC、GCC 或 Clang）和 Git。Win32 GUI 仅支持 Windows；核心和 CLI 可移植。Python 仅供可选的仓库契约检查使用，不属于 C11 运行时。
+旧版 Win32 工作站界面已退役；C11 核心与 CLI 仍保持可移植。
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON

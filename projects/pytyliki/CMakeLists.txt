@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(PytylikiProcessorWorkstation VERSION 0.8.0 LANGUAGES C)
+project(Pytyliki VERSION 0.8.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -41,10 +41,7 @@ if(UNIX)
   target_link_libraries(pytyliki_core PUBLIC m)
 endif()
 
-if(WIN32)
-  add_executable(pytyliki-gui WIN32 src/win_gui.c)
-  target_link_libraries(pytyliki-gui PRIVATE pytyliki_core comdlg32 advapi32)
-endif()
+# The legacy Processor Systems Workstation Win32 form has been retired.
 add_executable(pytyliki src/cli.c)
 target_link_libraries(pytyliki PRIVATE pytyliki_core)
 target_sources(pytyliki PRIVATE src/division_cli.c)
