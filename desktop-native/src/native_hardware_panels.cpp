@@ -225,7 +225,7 @@ QWidget* makeDriverManager(QWidget* parent)
     auto* root = new QWidget(parent);
     auto* layout = new QVBoxLayout(root);
     layout->addWidget(headingWidget("Device & driver manager",
-        "Only external USB audio/camera devices and external game controllers are eligible. Internal audio, Bluetooth adapters, keyboards, mice, display, storage and system devices remain excluded. State changes require elevation and a separate confirmation; driver packages are never installed or removed."));
+        "Enumerates present audio, Bluetooth, camera and game-controller devices. Enable/disable, signed INF installation and Windows driver rollback require elevation and separate confirmation. Protected system classes remain excluded."));
     auto* rows = makeTable({"Device", "Class", "Manufacturer", "Driver service", "Version", "State"});
     layout->addWidget(rows, 1);
     auto* controls = new QHBoxLayout;

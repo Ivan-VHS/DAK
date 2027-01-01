@@ -34,6 +34,22 @@ struct ComputeAdapterSample {
     std::uint64_t nvml_memory_used_bytes = 0;
 };
 
+struct NvidiaGpuSample {
+    std::string name;
+    bool utilization_available = false;
+    double gpu_utilization_percent = -1.0;
+    double memory_utilization_percent = -1.0;
+    bool memory_available = false;
+    std::uint64_t memory_total_bytes = 0;
+    std::uint64_t memory_used_bytes = 0;
+    bool temperature_available = false;
+    double temperature_celsius = -1.0;
+    bool power_available = false;
+    double power_watts = -1.0;
+    bool graphics_clock_available = false;
+    std::uint32_t graphics_clock_mhz = 0;
+};
+
 struct ComputeSample {
     bool supported = false;
     bool nvml_available = false;
