@@ -52,6 +52,14 @@ The packet builder produces opaque, regular premultiplied-translucency and addit
 
 A backend consumes a canonical quad plus `DakGameSpriteInstance` attributes: array layer, UV rectangle, size, transform, pivot/support anchor, tint, palette, blend, sampler and flags. For INDEX8 sets, the backend binds the matching integer/index texture format and the palette table selected by `palette_id`; it must fetch the index discretely before colour lookup. The camera/view-projection matrix is supplied by the platform backend. For the depth-tested path, the backend maps layer/depth to monotonic clip-space depth, enables depth test/write for opaque, then depth test without writes for premultiplied transparency.
 
+## Potreby host frame adapter
+
+`DakAnimationBridge::advanceAndPrepareRenderFrame` is the C++20 composition entry point for a game frame. It advances the presentation pose by the authoritative simulation tick count and time scale (zero freezes presentation during hitstop), expands the current pose into draw records, resolves atlas IDs, and produces sorted GPU instance and batch arrays. The adapter accepts only caller-owned buffers.
+
+If a buffer is too small, the advance call still returns the current pose and reports `DAK_GAME_BUFFER_TOO_SMALL`. The host should allocate/resize outside the frame loop and call `prepareRenderFrame` again with that returned pose. It must not submit the same simulation ticks a second time.
+
+`validateRenderCatalog` remains a load/refresh boundary; it should not run per frame.
+
 ## Boundaries and qualification
 
 This is the CPU packet-builder/API contract, not yet a complete platform renderer. A real backend still must create the context, upload atlas pages and instance buffers, compile shaders, configure blend/sampler state, issue instanced draws, handle device loss and record GPU timings. Potreby's X11 presentation adapter must call this API for end-to-end live rendering.
