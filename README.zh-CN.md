@@ -667,7 +667,7 @@ DAK Shell 将 DAK 视觉语言带到其他操作系统，作为可安装的伴�
 |---|---|---|
 | Windows 10/11 | [dak-shell-windows-x64.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-windows-x64.zip) | 解压并运行 `dak-desktop.exe` |
 | Linux (Ubuntu/Fedora/Arch) | [dak-shell-linux-x64.tar.gz](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-linux-x64.tar.gz) | 解压、安装 Qt 6 运行时依赖并运行 `launch-dak-shell.sh` |
-| macOS 12+ | [dak-shell-macos.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos.zip) | 解压应用并移至 Applications |
+| macOS 12+ | [dak-shell-macos.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos.zip) | 将解压后的完整文件夹移动到 Applications 并打开其中的 `.app`；请保留旁边的 Mora 运行时目录。 |
 | Android 12–14 | [dak-shell-android-universal-debug.apk](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-android-universal-debug.apk) | 安装预览 APK，并将 DAK Shell 选为 Home 应用 |
 
 **下载状态：** 以上直接下载地址将在 `dak-shell-v0.1.0` 标签通过所有平台构建并发布 Release 后启用。在此之前请查看 [DAK Shell Releases](https://github.com/Ivan-VHS/DAK/releases?q=dak-shell)；目前不宣称这些安装包已经发布。首个 Android APK 使用 debug 签名，不是 Google Play 或 F-Droid 的正式生产包。
