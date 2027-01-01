@@ -1,0 +1,123 @@
+{
+  "schema": "ivhs.sovereign-roadmap.binding.v1",
+  "roadmap_id": "ivhs.sovereign-roadmap",
+  "roadmap_version": "2027.1",
+  "canonical": {
+    "repository": "Ivan-VHS/Reaper",
+    "markdown": "SOVEREIGN-ROADMAP.md",
+    "machine_contract": "sovereign-roadmap.v1.json",
+    "url": "https://github.com/Ivan-VHS/Reaper/blob/main/sovereign-roadmap.v1.json"
+  },
+  "repository": {
+    "id": "dak",
+    "name": "DAK",
+    "full_name": "Ivan-VHS/DAK",
+    "role": "Experimental x86_64 operating system and Mora integration tree",
+    "focus": "Limine boot path, C11 kernel, DABI64, kernel memory/process/syscall/capability services and Mora desktop.",
+    "first_work": "DAK-001"
+  },
+  "constraints": [
+    "DAK is the only authority for privileged machine state.",
+    "A host build is not proof of a bootable or complete OS; QEMU and hardware evidence are separate.",
+    "Reaper policy files do not replace native kernel enforcement or drivers.",
+    "Installation, flashing, partitioning, secure-boot and privileged deployment require approval and rollback."
+  ],
+  "phase_order": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+  ],
+  "task_source": "canonical.tasks filtered by owner == repository.id",
+  "tasks": [
+    {
+      "id": "DAK-001",
+      "owner": "dak",
+      "phase": "S3",
+      "title": "Qualify experimental x86_64 Limine boot and early kernel state",
+      "dependencies": [],
+      "acceptance": "host tests plus QEMU boot, memory-map and serial/framebuffer evidence",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "DAK-002",
+      "owner": "dak",
+      "phase": "S3",
+      "title": "Close memory, process, scheduler and syscall/DABI64 paths",
+      "dependencies": [
+        "DAK-001"
+      ],
+      "acceptance": "ring-3, page-table, context-switch, syscall ABI and failure rollback tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "DAK-003",
+      "owner": "dak",
+      "phase": "S3",
+      "title": "Harden capability broker, VFS and service IPC boundaries",
+      "dependencies": [
+        "DAK-002"
+      ],
+      "acceptance": "generation/revocation, path, permission, IPC bounds and recovery tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "DAK-004",
+      "owner": "dak",
+      "phase": "S3",
+      "title": "Implement driver lifecycle with bounded DMA/IRQ/MMIO ownership",
+      "dependencies": [
+        "DAK-003",
+        "OPL-003"
+      ],
+      "acceptance": "timeout/deadline, quiescence, revoke/unload and target-specific tests",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    },
+    {
+      "id": "DAK-005",
+      "owner": "dak",
+      "phase": "S5",
+      "title": "Integrate user services, Mora, launcher and game-session contracts",
+      "dependencies": [
+        "DAK-003",
+        "HYR-001",
+        "POT-003"
+      ],
+      "acceptance": "real service launch and UI integration; manifest/catalogue alone is not enough",
+      "status": "planned",
+      "required_receipts": [
+        "source_commit",
+        "check_run",
+        "artifact_or_test_evidence"
+      ],
+      "risk": "medium"
+    }
+  ]
+}
