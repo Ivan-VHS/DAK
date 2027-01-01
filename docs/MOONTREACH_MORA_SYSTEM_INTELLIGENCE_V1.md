@@ -4,14 +4,13 @@
 
 The DAK desktop exposes MoonTreach as a first-class Mora application named System Intelligence Center. It is opened from the Mora sidebar, the home-screen action and the command palette.
 
-The screen has six views:
+The screen has five views:
 
 - Overview: system posture, source timestamp, architecture map and delivery snapshot.
 - OS map: 13 components and their declared dependency edges.
 - Failure forecast: risk severity, horizon, confidence, probability (only when supplied), observed signals and source time.
 - Improvements: prioritised queue, selected tests and blockers from MoonTreach.
 - Updates: channel selection, signed candidate evidence, inactive-slot staging, activation preparation and rollback request.
-- Ecosystem / System Fabric: the eight pinned source workbenches, their ownership, runtime boundaries and intended integration routes.
 
 ## Data truth
 
@@ -51,17 +50,3 @@ The activation endpoint MUST NOT reboot the machine. It may return activation_pe
 ## Maturity boundary
 
 This change implements the Mora presentation, the same-origin read-only collector, contract validation and capability-gated action client. It does not implement the privileged native DAK Host provider, kernel telemetry sources, predictive models, A/B slot writer or rollback driver. Until that host provider is installed and advertises the relevant capabilities, the dashboard remains visibly disconnected and all update actions stay disabled.
-
-## Native Mora System Intelligence surface — 2026-12-27
-
-The native Qt Mora shell exposes the overview at **System Intelligence** (navigation index 4 and the home-screen shortcut). The surface is intentionally a truthful first vertical slice:
-
-- It refreshes the host-session timestamp, host OS, host kernel version, architecture, logical CPU thread count, root-storage summary and host-side continuum-store availability.
-- Every metric is labelled as host/session evidence. A host-side store is not presented as kernel telemetry.
-- The system map distinguishes the running host desktop from the DAK boot, kernel/DABI64 and Service Yard components whose runtime providers are not connected.
-- Failure forecasting is withheld until a native health/event stream supplies timestamped signals. The UI does not infer probabilities, confidence or severity from static labels.
-- Update and recovery controls remain unavailable until a signed candidate, policy validation, inactive-slot staging and rollback provider are implemented and exposed through the native capability boundary.
-- The improvement queue identifies these missing evidence dependencies. The existing System Control Center remains the repository/component navigator; it is not replaced by this operational overview.
-
-This host-side surface is not a live DAK kernel monitor, native telemetry provider, predictive engine, updater or rollback implementation. Its refresh interval describes only how often the host snapshot is sampled by Mora. Kernel and service states remain unknown until supplied by a qualified native provider.
-

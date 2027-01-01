@@ -123,3 +123,24 @@ jobs:
           ctest --test-dir build/dak-delivery --output-on-failure
       - name: Validate browser download centre script
         run: node --check mobile-dak/downloads.js
+
+  moontreach-mora-center:
+    name: Mora MoonTreach System Intelligence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check MoonTreach module syntax
+        run: node --check desktop/moontreach-center.mjs
+      - name: Test native-host snapshot contract
+        run: node --test tests/moontreach-center.test.mjs
+      - name: Validate host API schema JSON
+        run: python -m json.tool schemas/moontreach-control-center.v1.schema.json > /dev/null
+      - name: Verify Mora entry points
+        run: |
+          grep -F 'import "./moontreach-center.mjs";' desktop/preview-entry.js
+          grep -F 'data-app="System Intelligence Center"' desktop/index.html
+          grep -F 'mount.id = "moontreachMount"' desktop/app.js

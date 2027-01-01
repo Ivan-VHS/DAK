@@ -411,37 +411,10 @@ import * as ExperienceShell from "./experience-shell.js";
     window.DAKMoonTreachDispose = window.DAKMoonTreach.mount(mount, { notify: showToast });
   }
 
-  function unmountAgentTrustCenter() {
-    try {
-      if (typeof agentTrustCenterDispose === "function") agentTrustCenterDispose();
-    } catch (error) {
-      console.warn("Agent Trust Center cleanup failed:", error);
-    }
-    agentTrustCenterDispose = null;
-    document.getElementById("agentTrustCenterMount")?.remove();
-    appDialog.classList.remove("agent-trust-center-open");
-  }
-
-  function mountAgentTrustCenter() {
-    const body = document.querySelector("#appDialog .dialog-body");
-    if (!body) return;
-    let mount = document.getElementById("agentTrustCenterMount");
-    if (!mount) {
-      mount = document.createElement("div");
-      mount.id = "agentTrustCenterMount";
-      mount.className = "agent-trust-center-mount";
-      body.appendChild(mount);
-    }
-    if (typeof AgentTrustCenter.mount !== "function") {
-      mount.textContent = "Agent Trust Center не загрузился. Проверьте локальный модуль Mora.";
-      return;
-    }
-    agentTrustCenterDispose = AgentTrustCenter.mount(mount, { notify: showToast });
-  }
-
   function openApp(name, description) {
     activeApp = name === "Обзор" ? "Обзор" : name;
     stateRevision += 1;
+    unmountSystemIntelligence();
     if (name === 'Обзор') {
       showToast('Вы уже на главном экране DAK.');
       return;
@@ -453,6 +426,7 @@ import * as ExperienceShell from "./experience-shell.js";
     const isNewsroom = name === 'Новости';
     const isFileManager = name === 'Файлы';
     const isDuckEveryday = name === 'DAK Everyday';
+    const isSystemIntelligence = name === "System Intelligence Center" || name === "Control Center";
     const genericBody = document.querySelector('#appDialog .dialog-body');
     const newsroomFrame = document.getElementById('newsroomFrame');
     const duckEverydayFrame = document.getElementById('duckEverydayFrame');
@@ -463,6 +437,7 @@ import * as ExperienceShell from "./experience-shell.js";
     appDialog.classList.toggle('newsroom-open', isNewsroom);
     appDialog.classList.toggle('file-workbench-open', isFileManager);
     appDialog.classList.toggle('duck-everyday-open', isDuckEveryday);
+    appDialog.classList.toggle('moontreach-open', isSystemIntelligence);
     if (isDuckEveryday && duckEverydayFrame.dataset.loaded !== 'true') {
       duckEverydayFrame.src = duckEverydayFrame.dataset.src;
       duckEverydayFrame.dataset.loaded = 'true';
@@ -472,16 +447,20 @@ import * as ExperienceShell from "./experience-shell.js";
     }
     document.getElementById('dialogTitle').textContent = isNewsroom
       ? 'Вечерний курьер'
-      : isFileManager ? 'DAK Files' : isDuckEveryday ? 'Duck Everyday' : name;
+      : isWardrobe ? 'Moi'
+      : isFileManager ? 'DAK Files'
+      : isSystemIntelligence ? 'System Intelligence Center' : name;
     document.getElementById('dialogSubtitle').textContent = isNewsroom
       ? 'DAK Newsroom · live RSS/Atom'
       : isFileManager
         ? 'Файловый менеджер · локальный просмотр'
         : isDuckEveryday
           ? '10 локальных приложений · пользовательский PWA'
-          : (coreServiceApps.has(name)
-            ? 'DAK Core Services · пользовательский прототип'
-            : 'Приложение DAK');
+          : isSystemIntelligence
+            ? 'MoonTreach · System Intelligence Center'
+            : (coreServiceApps.has(name)
+              ? 'DAK Core Services · пользовательский прототип'
+              : 'Приложение DAK');
     document.getElementById('dialogHeading').textContent = name;
     document.getElementById('dialogDescription').textContent = details;
     const projectRepoLink = document.getElementById('projectRepoLink');
@@ -494,6 +473,7 @@ import * as ExperienceShell from "./experience-shell.js";
     if (isFileManager) renderLocalFiles();
     if (typeof appDialog.showModal === 'function' && !appDialog.open) appDialog.showModal();
     renderEphemeralActions(name);
+    if (isSystemIntelligence) mountSystemIntelligence();
 
     document.querySelectorAll('.nav-item').forEach((item) => {
       item.classList.toggle('active', item.dataset.app === name);
@@ -913,6 +893,7 @@ import * as ExperienceShell from "./experience-shell.js";
   });
 
   document.getElementById('dialogClose').addEventListener('click', () => appDialog.close());
+  appDialog.addEventListener('close', unmountSystemIntelligence);
   appDialog.addEventListener('close', () => {
     const frame = document.getElementById('duckEverydayFrame');
     if (frame.dataset.loaded === 'true') {
