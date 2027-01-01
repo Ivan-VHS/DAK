@@ -1,7 +1,7 @@
 <div align="center">
-<img src="assets/readme/DAK-overview.svg" alt="Duck operating system overview — vector artwork" width="100%" />
+<img src="assets/readme/DAK-overview.svg" alt="DAK operating system overview — vector artwork" width="100%" />
 
-# Duck — Experimental x86_64 Operating System
+# DAK — Experimental x86_64 Operating System
 
 **A traceable kernel foundation, native system contracts and the Mora desktop shell.**
 
@@ -11,7 +11,7 @@
 </div>
 
 
-Duck is an operating-system engineering project built around an experimental x86_64 boot path, a C11 kernel foundation, versioned native interfaces, staged user-space services, system utilities and **Mora**, the desktop shell. The DAK repository is the canonical integration tree for these components.
+DAK is an operating-system engineering project built around an experimental x86_64 boot path, a C11 kernel foundation, versioned native interfaces, staged user-space services, system utilities and **Mora**, the desktop shell. The DAK repository is the canonical integration tree for these components.
 
 ## System components
 
@@ -24,9 +24,9 @@ Duck is an operating-system engineering project built around an experimental x86
 
 ## Architecture at a glance
 
-BIOS / UEFI → Limine → validated handoff → Duck kernel → DABI64 → user-space services → Mora and applications
+BIOS / UEFI → Limine → validated handoff → DAK kernel → DABI64 → user-space services → Mora and applications
 
-<img src="assets/readme/dak-architecture-loop.gif" alt="Duck kernel and service architecture animation" width="100%" />
+<img src="assets/readme/dak-architecture-loop.gif" alt="DAK kernel and service architecture animation" width="100%" />
 
 ## Build and verify
 
@@ -63,4 +63,4 @@ The native boot path is an experimental Stage 1 foundation. A successful host bu
 
 [ Ivan-VHS ](https://github.com/Ivan-VHS) · [License](LICENSE)
 
-<img src="design-system/native-views-2027/dak-application-atlas.svg" alt="Duck application atlas — scalable vector artwork" width="100%" />
+<img src="design-system/native-views-2027/dak-application-atlas.svg" alt="DAK application atlas — scalable vector artwork" width="100%" />
