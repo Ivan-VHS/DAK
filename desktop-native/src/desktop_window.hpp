@@ -22,7 +22,8 @@ class QGridLayout;
 class QHBoxLayout;
 class QLabel;
 class QLineEdit;
-class QToolButton;
+class QResizeEvent;
+class QScrollArea;
 class QWidget;
 class MoraInnovationHub;
 
@@ -34,7 +35,8 @@ public:
         dak_global_state_store *continuumStore,
         QWidget *parent = nullptr);
 
-    bool shellContractSatisfied() const;
+protected:
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     struct ShellNotification {
@@ -50,7 +52,8 @@ private:
     };
 
     void buildUi();
-    void rebuildPinnedApps();
+    void rebuildGrid();
+    void updateGridColumns();
     void refreshContinuumContext();
     void showLauncher(const QString &initialQuery = QString());
     void showQuickSettings();
@@ -67,10 +70,15 @@ private:
     ApplicationCatalog catalog_;
     ApplicationLauncher launcher_;
     dak_global_state_store *continuumStore_ = nullptr;
-    QString activeWorkspace_ = QStringLiteral("home");
-
-    QGridLayout *pinnedGrid_ = nullptr;
-    QComboBox *workspaceSelector_ = nullptr;
+    uint32_t gridColumns_ = 4u;
+    uint32_t gridPolicyColumns_ = 4u;
+    QString layoutLabel_ = QStringLiteral("DESKTOP");
+    QLineEdit *search_ = nullptr;
+    QComboBox *category_ = nullptr;
+    QGridLayout *grid_ = nullptr;
+    QWidget *gridHost_ = nullptr;
+    QScrollArea *gridScroll_ = nullptr;
+    QLabel *emptyState_ = nullptr;
     QLabel *clock_ = nullptr;
     QLabel *date_ = nullptr;
     QLabel *status_ = nullptr;
