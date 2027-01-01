@@ -65,10 +65,21 @@ if [[ -z "${REAPER_C:-}" || ! -x "${REAPER_C}" ]]; then
     echo "build-iso: REAPER_C must point to the built native Reaper compiler" >&2
     exit 1
 fi
-make -C "$NATIVE_ROOT/kernel" CC=clang LD=ld.lld REAPER_C="${REAPER_C}"
+if [[ -z "${REAPER_OSABI_TOOL:-}" || ! -x "${REAPER_OSABI_TOOL}" ]]; then
+    echo "build-iso: REAPER_OSABI_TOOL must point to the native Reaper DAK ELF marker" >&2
+    exit 1
+fi
+make -C "$NATIVE_ROOT/kernel" CC=clang LD=ld.lld \
+    REAPER_C="${REAPER_C}" REAPER_OSABI_TOOL="${REAPER_OSABI_TOOL}"
 
 KERNEL_ELF="$NATIVE_ROOT/kernel/build/kernel.elf"
+"${REAPER_OSABI_TOOL}" "$KERNEL_ELF"
 readelf -h "$KERNEL_ELF" | grep -q 'ELF64'
+kernel_osabi="$(od -An -tu1 -j7 -N1 "$KERNEL_ELF" | tr -d '[:space:]')"
+[[ "$kernel_osabi" == "213" ]] || {
+    echo "build-iso: final kernel EI_OSABI must be DAK (0xD5), got $kernel_osabi" >&2
+    exit 1
+}
 readelf -S "$KERNEL_ELF" | grep -Fq '.limine_requests'
 readelf -S "$KERNEL_ELF" | grep -Fq '.note.dak.abi'
 readelf -l "$KERNEL_ELF" | grep -q 'NOTE'
