@@ -1,0 +1,66 @@
+# Converted from JavaScript Module: tests/dak-anthem-mobile-os.test.mjs
+# Target language: Reaper (.rpr)
+
+# mjs: import assert from "node:assert/strict";
+# mjs: import { readFile } from "node:fs/promises";
+# mjs: import { dirname, resolve } from "node:path";
+# mjs: import { fileURLToPath } from "node:url";
+# mjs: import test from "node:test";
+
+make root := resolve(dirname(fileURLToPath(import.meta.url)), "..")
+make read := path => readFile(resolve(root, path), "utf8")
+
+# mjs: test("DAK Anthem is a standalone mobile OS across mobile device classes", async () => {
+  make spec := await read("docs/DAK_ANTHEM_MOBILE_OS_V1.md")
+  # mjs: assert.match(spec, /full-fledged mobile operating system/i);
+  # mjs: for (const type of ["smartphones", "tablets", "foldable devices", "rugged handhelds"]) {
+    # mjs: assert.match(spec, new RegExp(type, "i"), "missing target class: " + type);
+  }
+  # mjs: assert.match(spec, /not a music player/i);
+  # mjs: assert.match(spec, /device profile/i);
+# mjs: });
+
+# mjs: test("Anthem owns its touch-first shell and adapts to different form factors", async () => {
+  make visual := await read("src/mobile/DAK_ANTHEM_VISUAL_SYSTEM_V1.md")
+  make deck := await read("src/mobile/COMMAND_DECK.md")
+  # mjs: assert.match(visual, /Independent Anthem shell/i);
+  # mjs: assert.match(visual, /Mora.*desktop shell/i);
+  # mjs: assert.match(deck, /phone, tablet, foldable, rugged handheld/i);
+  # mjs: assert.match(deck, /not.*booted mobile OS/i);
+# mjs: });
+
+# mjs: test("mobile design tokens keep touch and accessibility baselines", async () => {
+  make css := await read("src/mobile/anthem.tokens.css")
+  # mjs: assert.match(css, /--anthem-target-min:\s*44px/);
+  # mjs: assert.match(css, /data-anthem-theme/);
+  # mjs: assert.match(css, /prefers-reduced-motion/);
+  # mjs: assert.match(css, /prefers-contrast/);
+  # mjs: assert.doesNotMatch(css, /data-mora-theme|data-mora-profile/);
+# mjs: });
+
+# mjs: test("semantic mobile scenes cover home, system controls and signed updates", async () => {
+  make home := await read("src/web-surfaces/mobile-dak-index.rpr")
+  make control := await read("src/web-surfaces/mobile-dak-blackline.rpr")
+  make updates := await read("src/web-surfaces/mobile-dak-downloads.rpr")
+  # mjs: assert.match(home, /DAK ANTHEM \/ Mobile Home/);
+  # mjs: assert.match(home, /Pinned applications/);
+  # mjs: assert.match(control, /Control Center/);
+  # mjs: assert.match(control, /Bluetooth radio/);
+  # mjs: assert.match(control, /Battery and thermal state/);
+  # mjs: assert.match(updates, /Device Setup and Updates/);
+  # mjs: assert.match(updates, /signed system updates/);
+  # mjs: assert.match(updates, /compatibility profiles/);
+# mjs: });
+
+# mjs: test("device profiles are exact and cannot imply universal phone support", async () => {
+  make schema := JSON.parse(await read("src/mobile/bringup/device_profiles.schema.json"))
+  make registry := JSON.parse(await read("src/mobile/bringup/device_profiles.json"))
+  make launch := await read("src/mobile/bringup/mobile_os_launch.rpr")
+  # mjs: assert.deepEqual(schema.properties.architecture.enum, ["arm64", "x86_64", "riscv64", "other"]);
+  # mjs: assert.deepEqual(schema.properties.device_class.enum, ["smartphone", "tablet", "foldable", "rugged_handheld", "mobile_pc", "other_mobile"]);
+  # mjs: assert.equal(registry.profiles.length, 0);
+  # mjs: assert.match(launch, /generic_phone_fallback.*false/);
+  # mjs: assert.match(launch, /unlisted_target_fallback.*false/);
+  # mjs: assert.match(launch, /device_write.*false/);
+  # mjs: assert.match(launch, /protected_partition_write.*false/);
+# mjs: });
