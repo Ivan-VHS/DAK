@@ -200,7 +200,7 @@
       "maturity": "host_only",
       "current_boundary": "Mora has browser and host-native Qt surfaces, but no kernel-launched compositor, native Duck user session or DABI64 application launcher.",
       "current_evidence": [
-        "ecosystem/mora/index.html",
+        "mora/hardware/index.html",
         "docs/MORA_INTEGRATION.md",
         "policy/specs/ui/desktop.rpr",
         "policy/specs/graphics/compositor.rpr"
