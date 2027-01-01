@@ -112,6 +112,7 @@ run_case() {
 
     while (( SECONDS < deadline )); do
         if grep -Fq "[reaper] freestanding stage-zero module executed; status=passed" "$log" &&
+           grep -Fq "[mora] kernel framebuffer shell rendered; input=pending userspace=pending" "$log" &&
            grep -Fq "[boot] early kernel stage complete" "$log" &&
            grep -Fq "[initramfs] newc archive validated" "$log"; then
             success=1
