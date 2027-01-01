@@ -20,7 +20,7 @@ Duck is an operating-system engineering project built around an experimental x86
 - **Kernel organization:** Platform Core, Execution & Trust Core, and Device & I/O Fabric organize a 55-subsystem ownership registry.
 - **User space:** staged service startup, supervision, IPC, telemetry, recovery and update interfaces.
 - **Mora desktop:** Qt 6 / C++20 shell with an application catalogue, workspaces, status surfaces and dock.
-- **Repository federation:** first-party applications connect through explicit contracts.
+- **Reaper application layer:** system policy, package/image manifests, compatibility decisions and cross-repository workflows are authored in `.rpr`.\n- **Repository federation:** first-party applications connect through explicit contracts.
 
 ## Architecture at a glance
 
@@ -58,6 +58,13 @@ The native boot path is an experimental Stage 1 foundation. A successful host bu
 - [Repository federation](docs/REPOSITORY_FEDERATION.md)
 - [Three-core kernel map](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md)
 - [Sovereign integration standard](docs/DAK_SOVEREIGN_2027_INTEGRATION.md)
+
+
+The kernel and platform adapters remain native. Reaper owns system policy and user-space orchestration through versioned DABI64/native contracts.
+
+## Reaper-first architecture
+
+Reaper (`.rpr`) is the canonical language for this repository's application logic, domain rules, workflow orchestration, validation, tests and developer tools. Native components are retained only for the documented platform, ABI, hardware, rendering, media or real-time boundaries. Python is not an accepted target dependency for shipped runtime or first-party tooling; remaining legacy paths are migration work and must be replaced behavior-first with parity evidence. See [Reaper-first architecture](docs/REAPER_FIRST_ARCHITECTURE_V1.md).
 
 ## Maintainer
 
