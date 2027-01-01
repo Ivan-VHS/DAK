@@ -2,7 +2,7 @@
 <!-- DAK / editorial README identity 2027 -->
 <div align="center">
 <h1>DAK — 实验性 x86_64 操作系统</h1>
-<p><strong>可追溯的内核基础、原生系统契约与 Mora 桌面外壳。</strong></p>
+<p><strong>为 DAK 桌面系统与 DAK Anthem 移动操作系统提供可追溯的系统基础。</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
 <img src="docs/readme-assets/identity-hero.svg" alt="DAK product identity banner" width="100%" />
@@ -10,7 +10,15 @@
 
 ## 项目概览
 
-DAK 是一项操作系统工程项目，围绕实验性 x86_64 启动路径、C11 内核基础、版本化原生接口、分阶段用户空间服务、系统工具和 Mora 桌面外壳组织。本仓库是这些组件的规范集成树。
+DAK 是 DAK 产品系列的核心系统与集成仓库。当前已有文档描述的桌面目标是采用 Mora 桌面外壳的实验性 x86_64 操作系统。**DAK Anthem 是 DAK 系列中独立、完整的移动操作系统**，面向智能手机、平板电脑、折叠设备、加固型手持设备及其他移动计算形态。Anthem 是操作系统，不是音乐播放器或媒体应用。广泛设备兼容性是产品目标；每种具体设备仍须具备经过验证的硬件配置、启动路径和驱动集合。
+
+## 产品系列
+
+- **DAK Core / DAK OS：**共享内核工程、原生契约、系统服务与集成；当前文档记录的启动目标仍是实验性 x86_64。
+- **Mora：**DAK OS 的桌面外壳与桌面会话中心。
+- **DAK Anthem：**面向手机、平板、折叠设备及其他移动设备的独立触控优先移动操作系统。核心系统领域包括自适应界面、设备服务、电源管理、安全、应用生命周期、签名更新与恢复。
+
+请参阅 [DAK Anthem Mobile OS v1](docs/DAK_ANTHEM_MOBILE_OS_V1.md) 了解架构和路线图。产品定义不代表所有设备已经兼容，也不代表移动版本已经完成发布。
 
 ## 系统能力
 
@@ -19,6 +27,7 @@ DAK 是一项操作系统工程项目，围绕实验性 x86_64 启动路径、C1
 - 三个内核责任域：Platform Core、Execution & Trust Core、Device & I/O Fabric。
 - 分阶段用户空间服务启动、监督、IPC、遥测、恢复与更新接口。
 - 基于 Qt 6 / C++20 的 Mora 桌面外壳，提供应用目录、工作区、状态面板和 Dock。
+- DAK Anthem 移动操作系统架构，以及现有的主屏幕、控制中心、设备配置和更新语义界面；原生硬件支持仍需逐设备完成验证。
 - 由 Reaper `.rpr` 应用层负责系统策略、软件包/镜像清单、兼容性决策与跨仓库工作流。
 
 ## 启动与服务架构
@@ -51,6 +60,7 @@ make -C native compat-test
 ## 文档
 
 - [Architecture](docs/ARCHITECTURE_2.md)
+- [DAK Anthem 移动操作系统架构](docs/DAK_ANTHEM_MOBILE_OS_V1.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
 - [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md)
