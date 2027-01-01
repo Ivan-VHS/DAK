@@ -26,20 +26,10 @@
     }
   },
   "shape": {
-    "windowRadius": 14,
-    "cardRadius": 12,
-    "controlRadius": 8,
-    "tightRadius": 6
-  },
-  "shape": {
-    "windowRadius": 6,
-    "cardRadius": 6,
-    "controlRadius": 4
-  },
-  "shape": {
     "windowRadius": 8,
     "cardRadius": 8,
-    "controlRadius": 6
+    "controlRadius": 6,
+    "tightRadius": 6
   },
   "gridPx": 8,
   "spacing": [

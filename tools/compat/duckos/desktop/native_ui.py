@@ -71,6 +71,12 @@ class DesktopWindow:
         root.geometry("1040x700")
         root.minsize(820, 560)
         root.configure(bg=COLORS["background"])
+        try:
+            current_scaling = float(root.tk.call("tk", "scaling"))
+            physical_dpi = float(root.winfo_fpixels("1i"))
+            root.tk.call("tk", "scaling", max(current_scaling, physical_dpi / 72.0))
+        except (tk.TclError, ValueError, TypeError):
+            pass
         self._style()
         self._build()
         self.root.after(100, self._poll_reaper_queue)
@@ -82,16 +88,16 @@ class DesktopWindow:
         except tk.TclError:
             pass
         style.configure("TFrame", background=COLORS["background"])
-        style.configure("TLabel", background=COLORS["background"], foreground=COLORS["text"], font=("Segoe UI", 10))
+        style.configure("TLabel", background=COLORS["background"], foreground=COLORS["text"], font=("Segoe UI", 11))
         style.configure("Muted.TLabel", foreground=COLORS["muted"])
-        style.configure("Title.TLabel", foreground=COLORS["accent"], font=("Segoe UI Semibold", 20))
+        style.configure("Title.TLabel", foreground=COLORS["accent"], font=("Segoe UI Semibold", 22))
         style.configure("TButton", padding=(12, 8), background=COLORS["raised"], foreground=COLORS["text"], bordercolor=COLORS["border"])
         style.map("TButton", background=[("active", COLORS["accent"])], foreground=[("active", COLORS["accent_text"])])
-        style.configure("Accent.TButton", padding=(14, 9), background=COLORS["accent"], foreground=COLORS["accent_text"], font=("Segoe UI Semibold", 10))
+        style.configure("Accent.TButton", padding=(14, 9), background=COLORS["accent"], foreground=COLORS["accent_text"], font=("Segoe UI Semibold", 11))
         style.configure("TNotebook", background=COLORS["background"], borderwidth=0)
         style.configure("TNotebook.Tab", padding=(16, 9), background=COLORS["raised"], foreground=COLORS["text"])
         style.map("TNotebook.Tab", background=[("selected", COLORS["accent"])], foreground=[("selected", COLORS["accent_text"])])
-        style.configure("Treeview", background=COLORS["surface"], fieldbackground=COLORS["surface"], foreground=COLORS["text"], rowheight=28)
+        style.configure("Treeview", background=COLORS["surface"], fieldbackground=COLORS["surface"], foreground=COLORS["text"], rowheight=36)
         style.configure("Treeview.Heading", background=COLORS["raised"], foreground=COLORS["accent"])
         style.map("Treeview", background=[("selected", COLORS["selection"])], foreground=[("selected", COLORS["text"])])
         style.configure("Success.TLabel", foreground=COLORS["success"])
@@ -118,7 +124,7 @@ class DesktopWindow:
         ):
             tabs.add(tab, text=title)
 
-        self.overview = tk.Text(overview, wrap="word", bg=COLORS["surface"], fg=COLORS["text"], insertbackground=COLORS["accent"], relief="flat", padx=18, pady=16, font=("Segoe UI", 11), state="disabled")
+        self.overview = tk.Text(overview, wrap="word", bg=COLORS["surface"], fg=COLORS["text"], insertbackground=COLORS["accent"], relief="flat", padx=18, pady=16, font=("Segoe UI", 12), state="disabled")
         self.overview.pack(fill="both", expand=True)
         actions = ttk.Frame(overview)
         actions.pack(fill="x", pady=(12, 0))
@@ -280,7 +286,7 @@ class DesktopWindow:
             relief="flat",
             padx=12,
             pady=10,
-            font=("Cascadia Code", 9),
+            font=("Cascadia Code", 11),
             state="disabled",
         )
         self.reaper_output.pack(fill="both", expand=True)

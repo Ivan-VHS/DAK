@@ -2489,24 +2489,14 @@ private:
 int main(int argc, char* argv[])
 {
     QApplication application(argc, argv);
-    QApplication::setApplicationName("DAK Desktop");
-    QApplication::setOrganizationName("Ivan-VHS");
-
-    QSettings cursorPreferences("Ivan-VHS", "DAK Mora");
-    const QString cursorProfile = cursorPreferences.value(
-        QStringLiteral("SettingsCenter/activeProfile"), QStringLiteral("work")).toString();
-    const QString cursorPrefix = QStringLiteral("SettingsCenter/profiles/") + cursorProfile + QLatin1Char('/');
-    dak::mora::applyCursorTheme(
-        cursorPreferences.value(cursorPrefix + QStringLiteral("input.pointerTheme"), QStringLiteral("Nexus")).toString(),
-        cursorPreferences.value(cursorPrefix + QStringLiteral("input.pointerSize"), 24).toInt());
-
-    const int duckFontsLoaded = loadDuckFoundryFonts();
-    if (duckFontsLoaded > 0) {
-        const QStringList families = QFontDatabase().families();
-        if (families.contains(QStringLiteral("Lato"))) {
-            QFont interfaceFont(QStringLiteral("Lato"));
-            interfaceFont.setPointSizeF(10.0);
-            QApplication::setFont(interfaceFont);
+    QFont interfaceFont = application.font();
+    if (interfaceFont.pointSizeF() < 10.5) interfaceFont.setPointSizeF(10.5);
+    application.setFont(interfaceFont);
+    QString error;
+    const QJsonArray apps = loadApplications(&error);
+    if (!error.isEmpty()) {
+        if (application.arguments().contains(QStringLiteral("--self-test"))) {
+            return 2;
         }
         qInfo("Duck Foundry: loaded %d local font files.", duckFontsLoaded);
     }
