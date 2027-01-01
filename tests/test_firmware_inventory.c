@@ -1,219 +1,416 @@
-#include "firmware_inventory.h"
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 
+#include "duckos/firmware.h"
+#include "cpu.h"
+
+#include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-#define CHECK(expr) do { if (!(expr)) { \
-    fprintf(stderr, "check failed %s:%d: %s\n", __FILE__, __LINE__, #expr); \
-    return 0; } } while (0)
+typedef struct {
+    uint8_t acpi[4096];
+    uint8_t smbios[1024];
+} FirmwareFixture;
 
-typedef struct smbios_fixture {
-    uint8_t entry[24];
-    uint8_t table[128];
-    size_t table_length;
-} smbios_fixture;
+static FirmwareFixture fixture;
 
-static void put_le32(uint8_t *p, uint32_t value) {
-    p[0] = (uint8_t)value;
-    p[1] = (uint8_t)(value >> 8u);
-    p[2] = (uint8_t)(value >> 16u);
-    p[3] = (uint8_t)(value >> 24u);
-}
-static void put_be32(uint8_t *p, uint32_t value) {
-    p[0] = (uint8_t)(value >> 24u);
-    p[1] = (uint8_t)(value >> 16u);
-    p[2] = (uint8_t)(value >> 8u);
-    p[3] = (uint8_t)value;
-}
-static void checksum(uint8_t *p, size_t length, size_t offset) {
-    uint8_t sum = 0u;
-    p[offset] = 0u;
-    for (size_t i = 0u; i < length; ++i) sum = (uint8_t)(sum + p[i]);
-    p[offset] = (uint8_t)(0u - sum);
-}
-static const uint8_t *map_smbios(void *opaque, uint64_t physical, size_t length) {
-    smbios_fixture *fixture = (smbios_fixture *)opaque;
-    if (physical != UINT64_C(0x8000) || length > fixture->table_length) return NULL;
-    return fixture->table;
-}
-static void smbios_fixture_init(smbios_fixture *fixture) {
-    size_t offset = 0u;
-    memset(fixture, 0, sizeof(*fixture));
-
-    fixture->table[offset++] = 1u; /* System Information */
-    fixture->table[offset++] = 8u;
-    fixture->table[offset++] = 1u;
-    fixture->table[offset++] = 0u;
-    fixture->table[offset++] = 1u; /* Manufacturer string */
-    fixture->table[offset++] = 2u; /* Product string */
-    fixture->table[offset++] = 0u;
-    fixture->table[offset++] = 3u; /* Serial string */
-    memcpy(fixture->table + offset, "OpenAI\0DAK Test\0DAK-123\0", 25u);
-    offset += 25u;
-
-    fixture->table[offset++] = 4u; /* Processor Information */
-    fixture->table[offset++] = 4u;
-    fixture->table[offset++] = 2u;
-    fixture->table[offset++] = 0u;
-    fixture->table[offset++] = 0u;
-    fixture->table[offset++] = 0u;
-
-    fixture->table[offset++] = 17u; /* Memory Device */
-    fixture->table[offset++] = 4u;
-    fixture->table[offset++] = 3u;
-    fixture->table[offset++] = 0u;
-    fixture->table[offset++] = 0u;
-    fixture->table[offset++] = 0u;
-
-    fixture->table[offset++] = 127u; /* End-of-table */
-    fixture->table[offset++] = 4u;
-    fixture->table[offset++] = 0xffu;
-    fixture->table[offset++] = 0xffu;
-    fixture->table[offset++] = 0u;
-    fixture->table[offset++] = 0u;
-    fixture->table_length = offset;
-
-    memcpy(fixture->entry, "_SM3_", 5u);
-    fixture->entry[6] = 24u;
-    fixture->entry[7] = 3u;
-    fixture->entry[8] = 5u;
-    put_le32(fixture->entry + 12u, (uint32_t)fixture->table_length);
-    fixture->entry[16] = 0x00u;
-    fixture->entry[17] = 0x80u;
-    checksum(fixture->entry, 24u, 5u);
+static void put_u16(uint8_t *bytes, uint16_t value) {
+    bytes[0] = (uint8_t)(value & 0xffU);
+    bytes[1] = (uint8_t)(value >> 8U);
 }
 
-static int test_smbios3_inventory(void) {
-    smbios_fixture fixture;
-    dak_firmware_map_ops map;
-    dak_smbios_summary summary;
-    smbios_fixture_init(&fixture);
-    map.context = &fixture;
-    map.map = map_smbios;
-
-    CHECK(dak_smbios_discover(fixture.entry, &map, &summary) == DAK_FIRMWARE_OK);
-    CHECK(summary.major_version == 3u && summary.minor_version == 5u);
-    CHECK(summary.processor_count == 1u);
-    CHECK(summary.memory_device_count == 1u);
-    CHECK(summary.structure_count == 4u);
-    CHECK(strcmp(summary.system_manufacturer, "OpenAI") == 0);
-    CHECK(strcmp(summary.product_name, "DAK Test") == 0);
-    CHECK(strcmp(summary.serial_number, "DAK-123") == 0);
-
-    fixture.entry[8] ^= 1u;
-    CHECK(dak_smbios_discover(fixture.entry, &map, &summary) ==
-          DAK_FIRMWARE_BAD_ENTRY_POINT);
-    return 1;
+static void put_u32(uint8_t *bytes, uint32_t value) {
+    bytes[0] = (uint8_t)(value & 0xffU);
+    bytes[1] = (uint8_t)((value >> 8U) & 0xffU);
+    bytes[2] = (uint8_t)((value >> 16U) & 0xffU);
+    bytes[3] = (uint8_t)(value >> 24U);
 }
 
-typedef struct fdt_builder {
-    uint8_t structure[512];
-    size_t structure_length;
-    uint8_t strings[128];
-    size_t strings_length;
-} fdt_builder;
+static void put_u64(uint8_t *bytes, uint64_t value) {
+    put_u32(bytes, (uint32_t)value);
+    put_u32(bytes + 4U, (uint32_t)(value >> 32U));
+}
 
-static void fdt_token(fdt_builder *builder, uint32_t token) {
-    put_be32(builder->structure + builder->structure_length, token);
-    builder->structure_length += 4u;
+static uint8_t sum_bytes(const uint8_t *bytes, size_t length) {
+    uint8_t sum = 0U;
+    for (size_t i = 0U; i < length; ++i) sum = (uint8_t)(sum + bytes[i]);
+    return sum;
 }
-static void fdt_bytes(fdt_builder *builder, const void *bytes, size_t length) {
-    memcpy(builder->structure + builder->structure_length, bytes, length);
-    builder->structure_length += length;
+
+static void set_checksum(uint8_t *bytes, size_t length, size_t checksum_offset) {
+    bytes[checksum_offset] = 0U;
+    bytes[checksum_offset] = (uint8_t)(0U - sum_bytes(bytes, length));
 }
-static void fdt_align(fdt_builder *builder) {
-    while ((builder->structure_length & 3u) != 0u) {
-        builder->structure[builder->structure_length++] = 0u;
-    }
+
+static void set_sdt(uint8_t *table, const char signature[4], uint32_t length) {
+    memcpy(table, signature, 4U);
+    put_u32(table + 4U, length);
+    table[8U] = 6U;
+    memcpy(table + 10U, "DAK   ", 6U);
+    memcpy(table + 16U, "POWERTEST", 9U);
+    put_u32(table + 24U, 1U);
+    memcpy(table + 28U, "DAK ", 4U);
 }
-static uint32_t fdt_add_string(fdt_builder *builder, const char *value) {
-    const uint32_t offset = (uint32_t)builder->strings_length;
-    const size_t length = strlen(value) + 1u;
-    memcpy(builder->strings + builder->strings_length, value, length);
-    builder->strings_length += length;
-    return offset;
+
+static void finish_sdt(uint8_t *table, uint32_t length) {
+    set_checksum(table, length, 9U);
 }
-static void fdt_property(fdt_builder *builder, uint32_t name_offset,
-                         const void *value, size_t length) {
-    fdt_token(builder, 3u);
-    put_be32(builder->structure + builder->structure_length, (uint32_t)length);
-    put_be32(builder->structure + builder->structure_length + 4u, name_offset);
-    builder->structure_length += 8u;
-    fdt_bytes(builder, value, length);
-    fdt_align(builder);
+
+static void build_acpi_fixture(void) {
+    uint8_t *rsdp = fixture.acpi;
+    uint8_t *xsdt = fixture.acpi + 128U;
+    uint8_t *madt = fixture.acpi + 256U;
+    uint8_t *fadt = fixture.acpi + 512U;
+    const uint64_t madt_address = (uint64_t)(uintptr_t)madt;
+    const uint64_t fadt_address = (uint64_t)(uintptr_t)fadt;
+
+    memset(fixture.acpi, 0, sizeof(fixture.acpi));
+    set_sdt(xsdt, "XSDT", 52U);
+    put_u64(xsdt + 36U, madt_address);
+    put_u64(xsdt + 44U, fadt_address);
+    finish_sdt(xsdt, 52U);
+
+    set_sdt(madt, "APIC", 92U);
+    put_u32(madt + 36U, UINT32_C(0xfee00000));
+    put_u32(madt + 40U, 1U);
+    madt[44U] = 0U;
+    madt[45U] = 8U;
+    madt[46U] = 0U;
+    madt[47U] = 0U;
+    put_u32(madt + 48U, 1U);
+    madt[52U] = 9U;
+    madt[53U] = 16U;
+    put_u32(madt + 56U, 257U);
+    put_u32(madt + 60U, 3U);
+    put_u32(madt + 64U, 12U);
+    madt[68U] = 1U;
+    madt[69U] = 12U;
+    madt[80U] = 5U;
+    madt[81U] = 12U;
+    put_u64(madt + 84U, UINT64_C(0xfee01000));
+    finish_sdt(madt, 92U);
+
+    set_sdt(fadt, "FACP", 116U);
+    fadt[45U] = 2U;
+    put_u32(fadt + 112U, (UINT32_C(1) << 20U) | (UINT32_C(1) << 21U));
+    finish_sdt(fadt, 116U);
+
+    memcpy(rsdp, "RSD PTR ", 8U);
+    memcpy(rsdp + 9U, "DAKOS ", 6U);
+    rsdp[15U] = 2U;
+    put_u32(rsdp + 16U, 0U);
+    put_u32(rsdp + 20U, 36U);
+    put_u64(rsdp + 24U, (uint64_t)(uintptr_t)xsdt);
+    set_checksum(rsdp, 20U, 8U);
+    set_checksum(rsdp, 36U, 32U);
 }
-static size_t make_fdt(uint8_t *blob, size_t capacity) {
-    fdt_builder builder = {0};
-    const uint32_t address_cells = fdt_add_string(&builder, "#address-cells");
-    const uint32_t size_cells = fdt_add_string(&builder, "#size-cells");
-    const uint32_t compatible = fdt_add_string(&builder, "compatible");
-    const uint32_t reg = fdt_add_string(&builder, "reg");
-    const uint32_t status = fdt_add_string(&builder, "status");
-    const uint8_t empty_name[4] = {0, 0, 0, 0};
-    const uint8_t two_cells[4] = {0, 0, 0, 2};
-    const uint8_t one_cell[4] = {0, 0, 0, 1};
-    const uint8_t compatible_value[] = "ns16550a";
-    const uint8_t reg_value[12] = {
-        0, 0, 0, 0, 0, 0, 0x10, 0, 0, 0, 1, 0
+
+static void build_smbios3_fixture(void) {
+    uint8_t *entry = fixture.smbios;
+    uint8_t *table = fixture.smbios + 64U;
+    memset(fixture.smbios, 0, sizeof(fixture.smbios));
+    table[0U] = 0U;
+    table[1U] = 4U;
+    table[4U] = 0U;
+    table[5U] = 0U;
+    table[6U] = 127U;
+    table[7U] = 4U;
+    table[10U] = 0U;
+    table[11U] = 0U;
+    memcpy(entry, "_SM3_", 5U);
+    entry[6U] = 24U;
+    entry[7U] = 3U;
+    entry[8U] = 5U;
+    entry[9U] = 0U;
+    entry[10U] = 1U;
+    put_u32(entry + 12U, 12U);
+    put_u64(entry + 16U, (uint64_t)(uintptr_t)table);
+    set_checksum(entry, 24U, 5U);
+}
+
+static dak_firmware_sources fixture_sources(dakos_memory_region regions[2]) {
+    regions[0].base = (uint64_t)(uintptr_t)fixture.acpi;
+    regions[0].length = sizeof(fixture.acpi);
+    regions[0].type = DAK_MEMORY_ACPI_RECLAIMABLE;
+    regions[0].flags = 0U;
+    regions[1].base = (uint64_t)(uintptr_t)fixture.smbios;
+    regions[1].length = sizeof(fixture.smbios);
+    regions[1].type = DAK_MEMORY_RESERVED_MAPPED;
+    regions[1].flags = 0U;
+
+    dak_firmware_sources sources = {
+        .rsdp = fixture.acpi,
+        .smbios_entry_32 = NULL,
+        .smbios_entry_64 = fixture.smbios,
+        .hhdm_offset = 0U,
+        .memory_regions = regions,
+        .memory_region_count = 2U
     };
-    const uint8_t status_value[] = "okay";
-    const char node_name[] = "uart@1000";
-    size_t strings_offset;
-    size_t total_size;
-
-    fdt_token(&builder, 1u); /* root */
-    fdt_bytes(&builder, empty_name, sizeof(empty_name));
-    fdt_property(&builder, address_cells, two_cells, sizeof(two_cells));
-    fdt_property(&builder, size_cells, one_cell, sizeof(one_cell));
-
-    fdt_token(&builder, 1u);
-    fdt_bytes(&builder, node_name, sizeof(node_name));
-    fdt_align(&builder);
-    fdt_property(&builder, compatible, compatible_value, sizeof(compatible_value));
-    fdt_property(&builder, reg, reg_value, sizeof(reg_value));
-    fdt_property(&builder, status, status_value, sizeof(status_value));
-    fdt_token(&builder, 2u); /* end uart */
-    fdt_token(&builder, 2u); /* end root */
-    fdt_token(&builder, 9u); /* end */
-
-    strings_offset = 56u + builder.structure_length;
-    total_size = strings_offset + builder.strings_length;
-    if (total_size > capacity) return 0u;
-    memset(blob, 0, total_size);
-    put_be32(blob, UINT32_C(0xd00dfeed));
-    put_be32(blob + 4u, (uint32_t)total_size);
-    put_be32(blob + 8u, 56u);
-    put_be32(blob + 12u, (uint32_t)strings_offset);
-    put_be32(blob + 16u, 40u);
-    put_be32(blob + 20u, 17u);
-    put_be32(blob + 24u, 16u);
-    put_be32(blob + 28u, 0u);
-    put_be32(blob + 32u, (uint32_t)builder.strings_length);
-    put_be32(blob + 36u, (uint32_t)builder.structure_length);
-    memcpy(blob + 56u, builder.structure, builder.structure_length);
-    memcpy(blob + strings_offset, builder.strings, builder.strings_length);
-    return total_size;
+    return sources;
 }
 
-static int test_fdt_device_discovery(void) {
-    uint8_t blob[1024];
-    dak_fdt_inventory inventory;
-    const size_t length = make_fdt(blob, sizeof(blob));
-    CHECK(length != 0u);
-    CHECK(dak_fdt_discover(blob, length, &inventory) == DAK_FIRMWARE_OK);
-    CHECK(inventory.count == 1u);
-    CHECK(strcmp(inventory.devices[0].name, "uart@1000") == 0);
-    CHECK(strcmp(inventory.devices[0].compatible, "ns16550a") == 0);
-    CHECK(inventory.devices[0].has_register_range == 1u);
-    CHECK(inventory.devices[0].register_base == UINT64_C(0x1000));
-    CHECK(inventory.devices[0].register_size == UINT64_C(0x100));
-    CHECK(dak_fdt_discover(blob, length - 1u, &inventory) ==
-          DAK_FIRMWARE_BAD_TABLE);
-    return 1;
+static void test_acpi_madt_fadt_and_smbios3(void) {
+    dakos_memory_region regions[2];
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    build_acpi_fixture();
+    build_smbios3_fixture();
+    sources = fixture_sources(regions);
+
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.present == 1U);
+    assert(inventory.acpi.xsdt_used == 1U);
+    assert(inventory.acpi.acpi_table_count == 2U);
+    assert(inventory.acpi.madt_present == 1U);
+    assert(inventory.acpi.madt_processor_entries == 2U);
+    assert(inventory.acpi.madt_enabled_processors == 2U);
+    assert(inventory.acpi.cpu_count == 2U);
+    assert(inventory.acpi.cpus[0].apic_id == 0U);
+    assert(inventory.acpi.cpus[1].apic_id == 257U);
+    assert(inventory.acpi.cpus[1].source == DAK_FIRMWARE_CPU_X2APIC);
+    assert(inventory.acpi.madt_io_apic_count == 1U);
+    assert(inventory.acpi.local_apic_address == UINT64_C(0xfee01000));
+    assert(inventory.acpi.fadt_present == 1U);
+    assert(inventory.acpi.fadt_preferred_profile == 2U);
+    assert(inventory.acpi.fadt_hardware_reduced == 1U);
+    assert(inventory.acpi.fadt_low_power_s0_idle == 1U);
+
+    assert(inventory.smbios.status == DAK_FIRMWARE_OK);
+    assert(inventory.smbios.present == 1U);
+    assert(inventory.smbios.entry_point_is_64_bit == 1U);
+    assert(inventory.smbios.major_version == 3U);
+    assert(inventory.smbios.minor_version == 5U);
+    assert(inventory.smbios.structure_count == 2U);
+    assert(inventory.smbios.table_bytes == 12U);
+}
+
+static void test_acpi_checksum_and_region_rejection(void) {
+    dakos_memory_region regions[2];
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    build_acpi_fixture();
+    build_smbios3_fixture();
+    sources = fixture_sources(regions);
+
+    fixture.acpi[8U] ^= 1U;
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_BAD_CHECKSUM);
+    assert(inventory.smbios.status == DAK_FIRMWARE_OK);
+
+    build_acpi_fixture();
+    regions[0].length = 16U;
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_OUT_OF_RANGE);
+
+    build_acpi_fixture();
+    finish_sdt(fixture.acpi + 128U, 52U);
+    fixture.acpi[128U + 9U] ^= 1U;
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_BAD_CHECKSUM);
+
+    build_acpi_fixture();
+    regions[1].base = regions[0].base;
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_INVALID_ARGUMENT);
+}
+
+static void test_malformed_madt_subtable_is_rejected(void) {
+    dakos_memory_region regions[2];
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    build_acpi_fixture();
+    build_smbios3_fixture();
+    sources = fixture_sources(regions);
+
+    fixture.acpi[256U + 45U] = 1U;
+    finish_sdt(fixture.acpi + 256U, 92U);
+    finish_sdt(fixture.acpi + 128U, 52U);
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_MALFORMED);
+}
+
+
+static void test_xsdt_falls_back_to_valid_rsdt(void) {
+    dak_firmware_inventory inventory;
+    dakos_memory_region region;
+    dak_firmware_sources sources;
+    uint8_t *rsdp;
+    uint8_t *xsdt;
+    uint8_t *rsdt;
+    const uint64_t physical_base = UINT64_C(0x100000);
+    const uint64_t hhdm_offset =
+        (uint64_t)(uintptr_t)fixture.acpi - physical_base;
+
+    build_acpi_fixture();
+    rsdp = fixture.acpi;
+    xsdt = fixture.acpi + 128U;
+    rsdt = fixture.acpi + 640U;
+    set_sdt(rsdt, "RSDT", 40U);
+    put_u32(rsdt + 36U, (uint32_t)(physical_base + 256U));
+    finish_sdt(rsdt, 40U);
+
+    put_u32(rsdp + 16U, (uint32_t)(physical_base + 640U));
+    put_u64(rsdp + 24U, physical_base + 128U);
+    xsdt[9U] ^= 1U;
+    set_checksum(rsdp, 20U, 8U);
+    set_checksum(rsdp, 36U, 32U);
+
+    region.base = physical_base;
+    region.length = sizeof(fixture.acpi);
+    region.type = DAK_MEMORY_ACPI_RECLAIMABLE;
+    region.flags = 0U;
+    sources.rsdp = rsdp;
+    sources.smbios_entry_32 = NULL;
+    sources.smbios_entry_64 = NULL;
+    sources.hhdm_offset = hhdm_offset;
+    sources.memory_regions = &region;
+    sources.memory_region_count = 1U;
+
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.present == 1U);
+    assert(inventory.acpi.xsdt_used == 0U);
+    assert(inventory.acpi.madt_present == 1U);
+    assert(inventory.acpi.cpu_count == 2U);
+}
+
+static void test_duplicate_madt_apic_id_is_rejected(void) {
+    dakos_memory_region regions[2];
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    build_acpi_fixture();
+    build_smbios3_fixture();
+    sources = fixture_sources(regions);
+
+    put_u32(fixture.acpi + 256U + 56U, 0U);
+    finish_sdt(fixture.acpi + 256U, 92U);
+    finish_sdt(fixture.acpi + 128U, 52U);
+
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_MALFORMED);
+}
+
+static void test_smbios_truncated_record_header_is_rejected(void) {
+    dakos_memory_region regions[2];
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    uint8_t *entry;
+
+    build_acpi_fixture();
+    build_smbios3_fixture();
+    sources = fixture_sources(regions);
+    entry = fixture.smbios;
+    put_u32(entry + 12U, 7U);
+    set_checksum(entry, 24U, 5U);
+    fixture.smbios[64U + 6U] = 127U;
+
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.smbios.status == DAK_FIRMWARE_MALFORMED);
+}
+
+static void test_smbios32_entrypoint_and_checksum(void) {
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    dakos_memory_region region;
+    uint8_t *entry = fixture.smbios + 128U;
+    uint8_t *table = fixture.smbios + 192U;
+    const uint64_t hhdm = (uint64_t)(uintptr_t)fixture.smbios - UINT64_C(0x10000);
+
+    memset(fixture.smbios, 0, sizeof(fixture.smbios));
+    table[0U] = 0U;
+    table[1U] = 4U;
+    table[4U] = 0U;
+    table[5U] = 0U;
+    table[6U] = 127U;
+    table[7U] = 4U;
+    table[10U] = 0U;
+    table[11U] = 0U;
+
+    memcpy(entry, "_SM_", 4U);
+    entry[5U] = 31U;
+    entry[6U] = 2U;
+    entry[7U] = 8U;
+    memcpy(entry + 16U, "_DMI_", 5U);
+    put_u16(entry + 22U, 12U);
+    put_u32(entry + 24U, UINT32_C(0x100c0));
+    put_u16(entry + 28U, 2U);
+    entry[30U] = 0x28U;
+    set_checksum(entry + 16U, 15U, 5U);
+    set_checksum(entry, 31U, 4U);
+
+    region.base = UINT64_C(0x10000);
+    region.length = sizeof(fixture.smbios);
+    region.type = DAK_MEMORY_RESERVED_MAPPED;
+    region.flags = 0U;
+    sources.rsdp = NULL;
+    sources.smbios_entry_32 = entry;
+    sources.smbios_entry_64 = NULL;
+    sources.hhdm_offset = hhdm;
+    sources.memory_regions = &region;
+    sources.memory_region_count = 1U;
+
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.acpi.status == DAK_FIRMWARE_NOT_PRESENT);
+    assert(inventory.smbios.status == DAK_FIRMWARE_OK);
+    assert(inventory.smbios.present == 1U);
+    assert(inventory.smbios.entry_point_is_64_bit == 0U);
+    assert(inventory.smbios.major_version == 2U);
+    assert(inventory.smbios.minor_version == 8U);
+    assert(inventory.smbios.structure_count == 2U);
+
+    entry[4U] ^= 1U;
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.smbios.status == DAK_FIRMWARE_BAD_CHECKSUM);
+}
+
+static void test_smbios3_bad_table_terminator_is_rejected(void) {
+    dakos_memory_region regions[2];
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    build_acpi_fixture();
+    build_smbios3_fixture();
+    sources = fixture_sources(regions);
+    fixture.smbios[64U + 10U] = 0x7fU;
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_OK);
+    assert(inventory.smbios.status == DAK_FIRMWARE_MALFORMED);
+}
+
+static void test_read_only_cpuid_inventory(void) {
+    duckos_x86_64_cpu_info cpu;
+    assert(duckos_x86_64_cpu_probe(&cpu) == 1);
+    assert(cpu.vendor[0] != '\0');
+    assert(cpu.vendor[12] == '\0');
+    assert(cpu.max_basic_leaf >= 1U);
+    assert(cpu.family != 0U);
+    assert(cpu.logical_processors_per_package != 0U);
+}
+
+static void test_absent_and_invalid_inputs(void) {
+    dak_firmware_sources sources;
+    dak_firmware_inventory inventory;
+    memset(&sources, 0, sizeof(sources));
+    assert(dak_firmware_discover(&sources, &inventory) == DAK_FIRMWARE_NOT_PRESENT);
+    assert(inventory.acpi.status == DAK_FIRMWARE_NOT_PRESENT);
+    assert(inventory.smbios.status == DAK_FIRMWARE_NOT_PRESENT);
+    assert(dak_firmware_discover(NULL, &inventory) == DAK_FIRMWARE_INVALID_ARGUMENT);
+    assert(dak_firmware_discover(&sources, NULL) == DAK_FIRMWARE_INVALID_ARGUMENT);
+    assert(strcmp(dak_firmware_status_name(DAK_FIRMWARE_BAD_CHECKSUM), "bad-checksum") == 0);
 }
 
 int main(void) {
-    if (!test_smbios3_inventory() || !test_fdt_device_discovery()) return 1;
-    puts("DAK SMBIOS and Device Tree inventory tests passed");
+    test_acpi_madt_fadt_and_smbios3();
+    test_acpi_checksum_and_region_rejection();
+    test_malformed_madt_subtable_is_rejected();
+    test_xsdt_falls_back_to_valid_rsdt();
+    test_duplicate_madt_apic_id_is_rejected();
+    test_smbios_truncated_record_header_is_rejected();
+    test_smbios32_entrypoint_and_checksum();
+    test_smbios3_bad_table_terminator_is_rejected();
+    test_read_only_cpuid_inventory();
+    test_absent_and_invalid_inputs();
+    puts("DAK firmware inventory tests passed");
     return 0;
 }

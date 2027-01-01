@@ -22,9 +22,9 @@ typedef enum DAK_memory_type {
     DAK_MEMORY_ACPI_RECLAIMABLE = 3u,
     DAK_MEMORY_ACPI_NVS = 4u,
     DAK_MEMORY_MMIO = 5u,
-    DAK_MEMORY_BAD = 6u
-} dak_memory_type;
-typedef dak_memory_type DAK_memory_type;
+    DAK_MEMORY_BAD = 6u,
+    DAK_MEMORY_RESERVED_MAPPED = 7u
+} dakos_memory_type;
 
 #define DAK_MEMORY_USABLE DAK_MEMORY_USABLE
 #define DAK_MEMORY_RESERVED DAK_MEMORY_RESERVED

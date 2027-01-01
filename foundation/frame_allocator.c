@@ -107,7 +107,7 @@ DAK_frame_allocator_status DAK_frame_allocator_init(
         uint64_t whole_pages = 0u;
 
         if (region->type < (uint32_t)DAK_MEMORY_USABLE ||
-            region->type > (uint32_t)DAK_MEMORY_BAD ||
+            region->type > (uint32_t)DAK_MEMORY_RESERVED_MAPPED ||
             !region_end(region, &end) ||
             (index != 0u && region->base < previous_end)) {
             return DAK_FRAME_ALLOCATOR_INVALID_MEMORY_MAP;

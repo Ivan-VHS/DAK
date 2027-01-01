@@ -190,13 +190,104 @@ static int test_failed_reinitialization_preserves_existing_allocator(void) {
     return 1;
 }
 
+static int test_release_reuses_frames_and_rejects_double_free(void) {
+    const dakos_memory_region regions[] = {
+        {0x00100000u, 0x00008000u, DAK_MEMORY_USABLE, 0u}
+    };
+    dakos_frame_allocator allocator;
+    uint64_t first = 0u;
+    uint64_t second = 0u;
+
+    CHECK(dakos_frame_allocator_init(&allocator, regions, 1u, 0u) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(dakos_frame_allocator_allocate(&allocator, &first) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(first == 0x00100000u);
+    CHECK(dakos_frame_allocator_release(&allocator, first, 1u) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(allocator.free_pages == allocator.total_pages);
+    CHECK(allocator.allocated_pages == 0u);
+    CHECK(duckos_frame_allocator_accounting_valid(&allocator));
+
+    CHECK(dakos_frame_allocator_allocate(&allocator, &second) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(second == first);
+    CHECK(dakos_frame_allocator_free(&allocator, first, 1u) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(dakos_frame_allocator_free(&allocator, first, 1u) ==
+        DAK_FRAME_ALLOCATOR_INVALID_FREE);
+    CHECK(dakos_frame_allocator_free(&allocator, 0x00fff000u, 1u) ==
+        DAK_FRAME_ALLOCATOR_INVALID_FREE);
+    CHECK(dakos_frame_allocator_accounting_valid(&allocator));
+    return 1;
+}
+
+static int test_contiguous_alignment_and_partial_release(void) {
+    const dakos_memory_region regions[] = {
+        {0x00001000u, 0x00010000u, DAK_MEMORY_USABLE, 0u}
+    };
+    dakos_frame_allocator allocator;
+    uint64_t base = 0u;
+    uint64_t page = 0u;
+
+    CHECK(dakos_frame_allocator_init(&allocator, regions, 1u, 0u) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(dakos_frame_allocator_allocate_contiguous(
+        &allocator, 3u, 4u, &base) == DAK_FRAME_ALLOCATOR_OK);
+    CHECK(base == 0x00004000u);
+    CHECK((base % (4u * DAK_FRAME_PAGE_SIZE)) == 0u);
+    CHECK(allocator.allocated_pages == 3u);
+    CHECK(allocator.free_pages == allocator.total_pages - 3u);
+    CHECK(dakos_frame_allocator_free(&allocator, base + DAK_FRAME_PAGE_SIZE, 1u) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(allocator.allocated_pages == 2u);
+    CHECK(dakos_frame_allocator_allocate(&allocator, &page) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(page == 0x00001000u);
+    CHECK(dakos_frame_allocator_free(&allocator, page, 1u) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(dakos_frame_allocator_free(&allocator, base, 1u) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(dakos_frame_allocator_free(&allocator, base + 2u * DAK_FRAME_PAGE_SIZE, 1u) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(dakos_frame_allocator_accounting_valid(&allocator));
+    CHECK(allocator.free_pages == allocator.total_pages);
+    CHECK(allocator.allocated_pages == 0u);
+    return 1;
+}
+
+static int test_reserved_mapped_firmware_ranges_are_never_allocated(void) {
+    const dakos_memory_region regions[] = {
+        {0x00001000u, 0x00001000u, DAK_MEMORY_RESERVED_MAPPED, 0u},
+        {0x00002000u, 0x00002000u, DAK_MEMORY_USABLE, 0u},
+        {0x00004000u, 0x00001000u, DAK_MEMORY_ACPI_NVS, 0u}
+    };
+    dakos_frame_allocator allocator;
+    uint64_t first = 0U;
+    uint64_t second = 0U;
+    CHECK(dakos_frame_allocator_init(&allocator, regions, 3u, 0U) ==
+        DAK_FRAME_ALLOCATOR_OK);
+    CHECK(allocator.total_pages == 2U);
+    CHECK(allocator.reserved_pages == 3U);
+    CHECK(allocator.managed_pages == 5U);
+    CHECK(dakos_frame_allocator_allocate(&allocator, &first) == DAK_FRAME_ALLOCATOR_OK);
+    CHECK(dakos_frame_allocator_allocate(&allocator, &second) == DAK_FRAME_ALLOCATOR_OK);
+    CHECK(first == 0x00002000u);
+    CHECK(second == 0x00003000u);
+    CHECK(dakos_frame_allocator_allocate(&allocator, &first) == DAK_FRAME_ALLOCATOR_EXHAUSTED);
+    CHECK(dakos_frame_allocator_accounting_valid(&allocator));
+    return 1;
+}
+
 int main(void) {
     if (!test_failed_reinitialization_preserves_existing_allocator() ||
         !test_allocates_only_usable_aligned_pages() ||
         !test_minimum_address_and_partial_pages() ||
         !test_mmio_and_bad_memory_are_excluded() ||
         !test_rejects_bad_maps() ||
-        !test_rejects_invalid_allocate_arguments()) {
+        !test_rejects_invalid_allocate_arguments() ||
+        !test_release_reuses_frames_and_rejects_double_free() ||
+        !test_contiguous_alignment_and_partial_release() ||\n        !test_reserved_mapped_firmware_ranges_are_never_allocated()) {
         return 1;
     }
     puts("DAK frame allocator tests passed");

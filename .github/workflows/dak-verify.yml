@@ -22,6 +22,8 @@ on:
       - "**/*.json"
       - "**/*.rpr"
       - "tests/**"
+      - "tools/boot/**"
+      - "scripts/write_boot_manifest.py"
       - "projects/reaper"
       - "projects/reaper/**"
       - ".github/workflows/**"
@@ -70,6 +72,7 @@ jobs:
           python tools/validate_system_capability_profile.py --self-test
           python -m unittest discover -s tests -p 'test_deployment_schema.py' -v
           python -m unittest discover -s tests -p 'test_manifest.py' -v
+          python3 -m unittest tests/test_boot_manifest.py -v
 
       - name: Set up Node.js for repository contract validators
         uses: actions/setup-node@v4
@@ -310,29 +313,19 @@ jobs:
           cd build/dak-stage1
           sha256sum --check Dak-Stage1-x86_64.iso.sha256
 
-      - name: Locate OVMF firmware
+      - name: Run BIOS and UEFI QEMU smoke tests
+        env:
+          TIMEOUT_SEC: "45"
+          SUCCESS_MARKER: "DAK_BOOT_OK stage=1"
+          DAK_BOOT_LOG_ASSERT: ${{ github.workspace }}/build/dak-stage1/dak_boot_log_assert
+          QEMU_SMP: "2"
+          QEMU_MEMORY_MB: "256"
         run: |
-          if [[ -f /usr/share/OVMF/OVMF_CODE.fd && -f /usr/share/OVMF/OVMF_VARS.fd ]]; then
-            code=/usr/share/OVMF/OVMF_CODE.fd
-            vars=/usr/share/OVMF/OVMF_VARS.fd
-          elif [[ -f /usr/share/OVMF/OVMF_CODE_4M.fd && -f /usr/share/OVMF/OVMF_VARS_4M.fd ]]; then
-            code=/usr/share/OVMF/OVMF_CODE_4M.fd
-            vars=/usr/share/OVMF/OVMF_VARS_4M.fd
-          else
-            echo "No matching OVMF CODE/VARS firmware pair was found" >&2
-            find /usr/share -iname '*OVMF*' -type f -print
-            exit 1
-          fi
-          echo "OVMF_CODE_PATH=$code" >> "$GITHUB_ENV"
-          echo "OVMF_VARS_PATH=$vars" >> "$GITHUB_ENV"
-
-      - name: Run the shared BIOS and UEFI QEMU Stage 1 harness
-        run: |
+          chmod +x tests/qemu/run-stage1-smoke.sh
           bash boot/test-qemu.sh \
-            --iso build/dak-stage1/Dak-Stage1-x86_64.iso \
-            --output-dir build/qemu-smoke \
-            --ovmf-code "$OVMF_CODE_PATH" \
-            --ovmf-vars "$OVMF_VARS_PATH"
+            --iso "build/dak-stage1/Dak-Stage1-x86_64.iso" \
+            --output-dir "build/qemu-smoke" \
+            --timeout-seconds 45
 
       - name: Upload QEMU and CTest diagnostics on failure
         if: failure()
