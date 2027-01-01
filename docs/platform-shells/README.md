@@ -48,7 +48,7 @@ The Android preview is debug-signed. It is not a Play Store/F-Droid production r
 
 ## Select a desktop theme
 
-Set `DAK_SHELL_THEME` to `sovereign-dark`, `plasma-night` or `crimson-alert` before launching Mora. On Linux: `DAK_SHELL_THEME=plasma-night ./launch-dak-shell.sh`. On Windows PowerShell: `$env:DAK_SHELL_THEME='crimson-alert'; & "$env:LOCALAPPDATA\\Programs\\DAK Shell\\dak-desktop.exe"`. macOS can launch the packaged executable from Terminal with the same environment variable. Unknown values safely fall back to the existing Mora theme. On Android, tap the theme label in the launcher header to cycle between presets.
+For a local source checkout, run `node tools/dak-shell/prepare-local-themes.mjs` once to generate and copy the Qt runtime themes. Set `DAK_SHELL_THEME` to `sovereign-dark`, `plasma-night` or `crimson-alert` before launching Mora. On Linux: `DAK_SHELL_THEME=plasma-night ./launch-dak-shell.sh`. On Windows PowerShell: `$env:DAK_SHELL_THEME='crimson-alert'; & "$env:LOCALAPPDATA\\Programs\\DAK Shell\\dak-desktop.exe"`. macOS can launch the packaged executable from Terminal with the same environment variable. Unknown values safely fall back to the existing Mora theme. On Android, tap the theme label in the launcher header to cycle between presets.
 
 ## Downloads and releases
 
