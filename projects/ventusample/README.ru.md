@@ -5,7 +5,6 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Ivan-VHS/VentuSample/ci.yml?branch=main&label=CI)](https://github.com/Ivan-VHS/VentuSample/actions/workflows/ci.yml) [![Apache-2.0](https://img.shields.io/github/license/Ivan-VHS/VentuSample)](LICENSE)
 
 <p align="center"><img src="assets/readme/dashboard.svg" alt="Обзор VentuSample" width="100%"></p>
-<p align="center"><a href="assets/screenshots/ventusample-studio.png"><img src="assets/screenshots/ventusample-studio.png" alt="Desktop-приложение VentuSample" width="100%"></a></p>
 
 VentuSample — нативная рабочая станция процедурных сэмплов на базе desktop-приложения C++20/Qt 6 и автономного аудиоядра для offline-обработки.
 

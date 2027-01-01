@@ -3,7 +3,10 @@
 <p align="center"><strong>A native operating-system project with a focused desktop and system-tooling ecosystem.</strong></p>
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
-<p align="center"><img src="assets/screenshots/dak-desktop.png" alt="Duck desktop screenshot" width="100%"></p>
+
+## Project Atlas
+
+[Open the interactive project map](https://cdn.jsdelivr.net/gh/Ivan-VHS/DAK@main/PROJECT_ATLAS.html) · [Machine-readable manifest](project-atlas/atlas.json) · [Builder and validation](tools/project_atlas.py)
 
 ## Overview
 

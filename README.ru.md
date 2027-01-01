@@ -3,7 +3,6 @@
 <p align="center"><strong>Проект нативной операционной системы с собственной настольной средой и системными инструментами.</strong></p>
 <p align="center">[English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Українська](README.uk.md)</p>
 
-<p align="center"><img src="assets/screenshots/dak-desktop.png" alt="Скриншот рабочего стола Duck OS" width="100%"></p>
 
 ## О проекте
 
