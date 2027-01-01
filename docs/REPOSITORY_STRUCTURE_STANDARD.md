@@ -290,12 +290,16 @@ Validator MUST проверять объявленные в профиле об�
 
 | Репозиторий | Канонические области | Контракты, проверки, документы | Основная осторожность |
 |---|---|---|---|
-| Pytyliki | `src/`, `include/`, `cmake/` | `tests/`, `fixtures/`, `schemas/`, `contracts/` | C11 processor systems, native ABI and hardware-reference boundaries |
-| Reaper | `reaper/`, `language/`, `src/`, `include/`, `stdlib/`, `frameworks/` | `tests/`, `schemas/`, versioned language registries | Language semantics, canonical IR, VM/compiler, DABI64 and tooling |
-| OPlague | `oplague/`, `crates/`, `tools/` | `tests/`, `schemas/`, package/device fixtures | Read-only inspection, device/package evidence, security and federation |
-| VentuSample | `src/`, `src/compat/` | `tests/`, `schemas/`, `examples/` | Offline audio, DSP, presets, pack exchange and asset provenance |
-| DAK | `DAK/`, `kernel/`, `boot/`, `foundation/`, `desktop/` | `tests/`, `schemas/`, `catalogs/`, `manifests/` | Reaper-native system contracts, boot/kernel, native desktop and application boundaries |
-| Kaskad | `src/kaskad_k3/` for supporting exact computation; mathematical canon in `docs/` | `tests/vectors/`, `schemas/`, `CITATION.*`; formal checker only when adopted | Vyunenko Theory, K3 foundations, proofs/evidence, extensions and applied mathematical models |
+| Pytyliki | src/, include/, cmake/, desktop/, modules/ | tests/, fixtures/, schemas/, contracts/, docs/ | C11, host GUI, ABI и measurement paths менять согласованно |
+| Reaper | reaper/, language/, src/, include/, stdlib/, frameworks/, studio/ | tests/, schemas/, docs/ | Разделять язык, reference runtime, native backend и IDE |
+| OPlague | oplague/, crates/, apps/, ui/, tools/ | tests/, schemas/, docs/, examples/ | Read-only inspection, Rust interop и desktop имеют разные границы |
+| VentuSample | src/, modules/, CMake и desktop surfaces | tests/, schemas/, assets/, examples/, docs/ | Нативный C++20/C11 engine отдельно от assets, presets и pack metadata |
+| DAK | kernel/, boot/, foundation/, runtime/, native/, apps/, desktop/, duckos/ | tests/, schemas/, manifests/, policy/, docs/ | ОС Duck: kernel/target code не смешивать с host desktop, browser и automation |
+| Kaskad | src/kaskad_k3/, native/, formal/ при наличии checker | tests/vectors/, schemas/, CITATION.*, docs/01–08 | Разделять математические утверждения, доказательства и вычислительные тесты |
+| Ynifed | src/, native/, language/, database/, desktop/, apps/ | tests/, docs/, contracts | Decision archive, YNI, data language и proof compiler имеют отдельное владение |
+| MEMENTO | native/, rift/, apps/, integrations/ | tests/, docs/, versioned RIFT contracts | C11 API, host app и record contract не дублируют друг друга |
+| SAM | policy/, contracts/, cmd/, src/, lua/, neuro/, sql/, scripts/ | docs/, workflows, conformance tests | Одна canonical policy, тестируемые adapters и один remote side-effect boundary |
+| Kungen | docs/, data/, templates/, tools/, control-center/ | workflows, docs/reference, docs/method, docs/practice | Documentation-first repo; не создавать фиктивные src/ и tests/ |
 
 ## 19. Локальные профили и порядок внедрения
 

@@ -186,7 +186,11 @@ This index is a documentation entry point. It does not itself assert that any pa
 - [Implementation status](IMPLEMENTATION_STATUS.md) — current delivered/partial boundaries with source and test evidence.
 - [Cross-repository implementation-gap audit](IMPLEMENTATION_GAP_AUDIT_2026-11-25.md) — first-pass inventory of all five repositories, open PR queue, confirmed implementation gaps and evidence requirements; remaining full PR/Markdown review is tracked in the document.
 
+## Repository structure
 
-## DAK OS integration
+- [Repository structure profile](REPOSITORY_STRUCTURE_PROFILE.md) — canonical directory map, ownership boundaries and safe migration rules.
+- [Unified repository structure standard](REPOSITORY_STRUCTURE_STANDARD.md) — shared rules for files, branches, history and CI.
 
-- [Reaper component and subsystem integration v1](DAK_OS_REAPER_COMPONENTS_V1.md) — 2,477-entry component catalogue, subsystem ownership, session gates and CI policy tests.
+## Repository reorganization
+
+- [Repository-specific reorganization plan](REPOSITORY_REORGANIZATION_PLAN.md) — concrete migration priorities, canonical paths, safety boundaries and acceptance checks.
