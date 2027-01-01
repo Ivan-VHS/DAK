@@ -168,6 +168,7 @@ static dak_pci_ecam_allocation boot_pci_ecam_allocations[
 static dak_fdt_inventory boot_fdt_inventory;
 static dak_rule_registry active_rule_models;
 static dak_predictor install_predictor;
+static DakProcessorPowerRuntime processor_power_runtime;
 
 /* Boot-only state: interrupts remain disabled and all storage is static. */
 static dak_event_journal boot_audit_journal;
@@ -1058,6 +1059,16 @@ static void initialize_kernel_integrity_core(void) {
     /* No model is active at cold boot; install remains denied until verified publication. */
     dak_rule_registry_init(&active_rule_models);
     dak_predictor_init(&install_predictor);
+}
+
+static int initialize_processor_power_runtime(void) {
+    if (dak_processor_power_runtime_init(
+            &processor_power_runtime, 1U, 1U
+        ) != DAK_PROCESSOR_OK) {
+        return 0;
+    }
+    return dak_x86_64_power_discover(&processor_power_runtime) ==
+           DAK_PROCESSOR_OK;
 }
 
 static void boot_failure(const char *reason) __attribute__((noreturn));
