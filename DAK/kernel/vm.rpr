@@ -82,3 +82,34 @@ export craft cow_copy_range_valid(source_base, destination_base, bytes, user_lim
     when source_base == destination_base { yield false }
     yield true
 }
+
+
+# Full-range validation complements mapping_valid, which validates only the base.
+# Upper bounds are exclusive; arithmetic is checked before addition.
+export craft mapping_range_valid(virtual_base, physical_base, bytes, permissions) {
+    make user_limit := 140737488355328
+    make max_address := 9223372036854775807
+    when not mapping_valid(virtual_base, physical_base, bytes, permissions) {
+        yield false
+    }
+    when virtual_base > user_limit or bytes > user_limit - virtual_base {
+        yield false
+    }
+    when physical_base > max_address or bytes > max_address - physical_base {
+        yield false
+    }
+    yield true
+}
+
+export craft mapping_permission_transition(current, next, capability_granted) {
+    when not capability_granted {
+        yield "deny-capability"
+    }
+    when next != "r" and next != "rw" and next != "rx" {
+        yield "deny-wx-or-unknown-permission"
+    }
+    when current != "none" and current != "r" and current != "rw" and current != "rx" {
+        yield "deny-invalid-current-permission"
+    }
+    yield "replace-through-native-page-table-backend"
+}
