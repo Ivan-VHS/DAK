@@ -1,0 +1,87 @@
+{
+  "schema": "dak.foreign-language-adapter.v1",
+  "id": "org.ivanvhs.dak.resource-orchestrator",
+  "version": "1.0.0",
+  "status": "experimental-host-adapter",
+  "repository": "Ivan-VHS/DAK",
+  "language": {
+    "name": "C#",
+    "target_framework": "net8.0",
+    "runtime_owner": ".NET",
+    "execution_surface": "host-user-mode-only"
+  },
+  "ownership": {
+    "os_product": "DAK",
+    "policy_authority": "Reaper contracts and DAK versioned service contracts",
+    "native_policy_anchor": "foundation/resource_policy.c",
+    "adapter_source": "host/resource-orchestrator/"
+  },
+  "execution": {
+    "default_mode": "explicit-host-invocation",
+    "kernel_execution": false,
+    "physical_memory_control": false,
+    "raw_block_device_io": false,
+    "mmio_or_dma": false,
+    "driver_loading": false,
+    "network_access": false,
+    "child_process_launch": false,
+    "claim_scope": "bounded-cache-control, task planning, unified file storage, state archive and file/stream recovery"
+  },
+  "sandbox": {
+    "profile": "dak-resource-orchestrator-host-sandbox.v1",
+    "storage_root_required": true,
+    "path_traversal_denied": true,
+    "symlink_and_reparse_point_denied_inside_root": true,
+    "maximum_file_bytes": 67108864,
+    "maximum_snapshot_bytes": 8388608,
+    "maximum_stream_chunk_bytes": 1048576,
+    "network_capability": "absent",
+    "process_launch_capability": "absent",
+    "os_level_sandbox": "not claimed; platform service manager must apply its process sandbox"
+  },
+  "capabilities": [
+    "task.plan",
+    "memory.telemetry.read",
+    "memory.cache.manage",
+    "snapshot.archive.write",
+    "storage.read",
+    "file.regenerate.write",
+    "stream.replay.read"
+  ],
+  "native_bridge": {
+    "abi": "cdecl-v1",
+    "library": "dak_resource_policy",
+    "c_standard": "C11",
+    "symbols": [
+      "dak_ro_memory_pressure_next",
+      "dak_ro_worker_load_permille"
+    ],
+    "status": "implemented; local native regression tests passed"
+  },
+  "diagnostics": {
+    "schema": "dak.host-diagnostic.v1",
+    "source_map": "contracts/adapters/dak-resource-orchestrator-source-map.v1.json",
+    "source_language": "csharp",
+    "stable_codes": [
+      "DAK-RO-E0001",
+      "DAK-RO-E0002",
+      "DAK-RO-E0003",
+      "DAK-RO-I0001",
+      "DAK-RO-E0099"
+    ]
+  },
+  "conformance": {
+    "project": "host/resource-orchestrator.tests/Dak.ResourceOrchestrator.Tests.csproj",
+    "native_test": "dak-resource-policy-contracts",
+    "workflow": ".github/workflows/resource-orchestrator.yml",
+    "required_gates": [
+      "native-policy-build",
+      "native-policy-regression-tests",
+      "dotnet-build",
+      "adapter-conformance-tests",
+      "capability-denial-tests",
+      "path-traversal-tests",
+      "snapshot-integrity-tests"
+    ]
+  }
+}

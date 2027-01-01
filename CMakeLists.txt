@@ -2137,6 +2137,20 @@ if(BUILD_TESTING)
     add_test(NAME dak-gpu-runtime-contracts COMMAND dak_gpu_runtime_tests)
 
 
+    add_executable(dak_resource_policy_tests tests/test_resource_policy.c)
+    target_link_libraries(dak_resource_policy_tests PRIVATE dak_resource_policy)
+    set_target_properties(dak_resource_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_resource_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_resource_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-resource-policy-contracts COMMAND dak_resource_policy_tests)
+
     add_executable(dak_mora_theme_contract_tests tests/test_mora_theme_contract.c)
     target_link_libraries(dak_mora_theme_contract_tests PRIVATE dak_mora_theme_contract)
     set_target_properties(dak_mora_theme_contract_tests PROPERTIES
