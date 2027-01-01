@@ -13,8 +13,12 @@
 <text x="270" y="252" fill="#F5F2E9" font-size="29" font-weight="600" letter-spacing="1">DUCK OS. ONE VERIFIED LAYER AT A TIME.</text>
 <text x="270" y="310" fill="#A6A6A6" font-size="19" letter-spacing="4">BUILT WITH INTENT. PROVEN WITH EVIDENCE.</text>
 </g>
-<g transform="translate(1370 210)" fill="none" stroke="#FFD400" stroke-width="9" stroke-linejoin="round">
-<path d="M-92 -70H40L92 -38H-40Z"/><path d="M-92 -10H40L92 22H-40Z"/><path d="M-92 50H40L92 82H-40Z"/>
-<path d="M-92 -70V50M-40 -38V82" opacity=".5"/>
+<g transform="translate(1370 210)" fill="none" stroke="#FFD700" stroke-width="9" stroke-linejoin="round">
+  <path d="M-92 -70H40L92 -38H-40Z"/>
+  <path d="M-92 -10H40L92 22H-40Z"/>
+  <path d="M-92 50H40L92 82H-40Z"/>
+  <path d="M-92 -70V50M-40 -38V82" opacity=".5"/>
 </g>
+<path d="M1290 350H1525" stroke="#FFD700" opacity=".55"/>
+<text x="1290" y="380" fill="#A6A6A6" font-family="JetBrains Mono, Cascadia Code, Consolas, monospace" font-size="14" letter-spacing="3">TC 00:13:26:04</text>
 </svg>
