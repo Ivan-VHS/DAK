@@ -20,6 +20,8 @@ assert(environment[3] == ["HOME", "API_TOKEN"], "environment report may contain 
 assert(environment[4] == false, "environment values must never be exported")
 assert(security["process_environment_report"](42, ["HOME"], "permission-denied")[2] == "permission-denied", "proc permission failures must be explicit")
 assert(security["process_environment_report"](42, ["API TOKEN"], "ok")[0] == "deny-invalid-environment-name", "invalid variable names must be rejected")
+assert(security["process_environment_report"](42, ["API-TOKEN"], "ok")[0] == "deny-invalid-environment-name", "non-ASCII identifier punctuation must be rejected")
+assert(security["valid_environment_name"]("_DAK9"), "valid POSIX-style environment names must pass")
 make dump := security["process_dump_record"](42, 65536)
 assert(dump[0] == "process-dump-suppressed-v1", "process dump must be suppressed")
 assert(dump[3] == "[NOT EXPORTED]", "raw process memory must never be placed in the record")
