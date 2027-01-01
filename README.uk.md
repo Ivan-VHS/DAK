@@ -61,7 +61,15 @@ make -C native compat-test
 
 Ядро та платформні адаптери залишаються нативними. Reaper відповідає за системні політики та оркестрацію служб простору користувача через версійовані контракти DABI64 і нативні інтерфейси. Mora є графічною оболонкою, а не заміною перевіреної реалізації ядра чи служб.
 
-## Документація
+## DAK Mora — теми та робочі столи
+
+- **[Завантажити перевірений вихідний комплект DAK Appearance Suite](https://github.com/Ivan-VHS/DAK/releases/download/appearance-v1.0.0/DAK-Appearance-Suite-v1.0.0-source.zip)** — вихідний код і контракти тем.
+- **[Завантажити пакунки для платформ](https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0)** — нативні ресурси Mora для DAK OS, Windows, Linux, macOS, Android PWA та desktop PWA, а також SHA256.
+- [Встановлення та примітки щодо платформ](distribution/appearance-suite/README.md) · [Workflow релізу](.github/workflows/dak-appearance-suite.yml).
+
+Android постачається як мобільна PWA-оболонка, яку можна встановити, а не APK чи прошивка DAK Anthem. Пакунки Windows/Linux/macOS містять ресурси оформлення і не замінюють системні оболонки.
+
+## Документація## Документація
 
 - [Architecture](docs/ARCHITECTURE_2.md)
 - [Архітектура мобільної ОС DAK Anthem](docs/DAK_ANTHEM_MOBILE_OS_V1.md)

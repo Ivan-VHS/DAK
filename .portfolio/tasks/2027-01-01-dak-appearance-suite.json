@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-dak-cross-platform-appearance-suite",
+  "repository": "Ivan-VHS/DAK",
+  "title": "DAK Appearance Suite v1.0.0 Preview",
+  "outcome": "Create a shared Mora appearance contract with Signal Gold, Ivory and Blackline themes; platform adapters for DAK OS, Windows, Linux, macOS, Android HOME launcher and offline PWA; installers, tests, documentation and gated release publication.",
+  "evidence": {
+    "local": [
+      "theme schema and contrast checks",
+      "web JavaScript syntax and 3 Node smoke tests",
+      "Linux and macOS installer dry-runs for all themes",
+      "PNG asset validation and deterministic package generation"
+    ],
+    "pending": [
+      "Windows PowerShell CI dry-run",
+      "Android Gradle unit tests and debug APK build",
+      "cross-runner GitHub Actions result"
+    ]
+  },
+  "limitations": [
+    "Preview only",
+    "Android APK is an unsigned HOME launcher, not a DAK Anthem ROM",
+    "Windows/Linux/macOS adapters do not replace native system shells",
+    "native Qt resources are a theme adapter, not a compositor or kernel session"
+  ],
+  "release_url": "https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0",
+  "status": "implemented-local-validation-pending-cross-platform-ci"
+}

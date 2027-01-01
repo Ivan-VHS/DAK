@@ -61,7 +61,15 @@ The native boot path is an experimental Stage 1 foundation. A successful host bu
 
 Kernel and platform adapters remain native. Reaper owns system policy and user-space orchestration through versioned DABI64 and native contracts. Mora is the desktop shell, not a substitute for a qualified kernel or service implementation.
 
-## Documentation
+## DAK Mora — cross-platform themes and desktops
+
+- **[Download the tested DAK Appearance Suite source bundle](https://github.com/Ivan-VHS/DAK/releases/download/appearance-v1.0.0/DAK-Appearance-Suite-v1.0.0-source.zip)** — source and theme contracts.
+- **[Download platform packages](https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0)** — DAK OS native Mora, Windows, Linux, macOS, Android PWA and desktop PWA packs, with SHA256 checksums.
+- [Appearance Suite installation and platform notes](distribution/appearance-suite/README.md) · [Release workflow](.github/workflows/dak-appearance-suite.yml).
+
+Android is delivered as an installable mobile PWA shell, not a native APK or DAK Anthem ROM. Windows/Linux/macOS downloads are appearance resource packs and do not replace native system shells.
+
+## Documentation## Documentation
 
 - [Architecture](docs/ARCHITECTURE_2.md)
 - [DAK Anthem mobile OS architecture](docs/DAK_ANTHEM_MOBILE_OS_V1.md)
