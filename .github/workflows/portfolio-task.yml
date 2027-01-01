@@ -14,6 +14,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Require this task's local record in the pull request
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -24,46 +27,7 @@ jobs:
             echo "PORTFOLIO GATE FAILED: every task pull request must update .portfolio/task.json."
             exit 1
           fi
-      - name: Validate task record and deliverable paths
-        run: |
-          python3 - <<'PY'
-          import json, os, sys
-          from pathlib import Path
-
-          path = Path(".portfolio/task.json")
-          if not path.is_file():
-              sys.exit("PORTFOLIO GATE FAILED: .portfolio/task.json is required.")
-          try:
-              record = json.loads(path.read_text(encoding="utf-8"))
-          except (OSError, json.JSONDecodeError) as exc:
-              sys.exit(f"PORTFOLIO GATE FAILED: invalid task record: {exc}")
-          required = ("schema_version", "task_id", "repository", "contribution", "deliverables", "evidence", "status")
-          missing = [key for key in required if key not in record]
-          if missing:
-              sys.exit("PORTFOLIO GATE FAILED: missing fields: " + ", ".join(missing))
-          current_repo = os.environ.get("GITHUB_REPOSITORY", "")
-          if record["repository"] != current_repo:
-              sys.exit(f"PORTFOLIO GATE FAILED: expected repository {current_repo!r}.")
-          if record["schema_version"] != 1 or not isinstance(record["task_id"], str) or len(record["task_id"].strip()) < 8:
-              sys.exit("PORTFOLIO GATE FAILED: invalid schema_version or task_id.")
-          contribution = record["contribution"]
-          if not isinstance(contribution, str) or len(contribution.strip()) < 32:
-              sys.exit("PORTFOLIO GATE FAILED: add a substantive repository-specific contribution.")
-          if record["status"] not in {"implemented", "verified"}:
-              sys.exit("PORTFOLIO GATE FAILED: status must be implemented or verified.")
-          if not isinstance(record["deliverables"], list) or not record["deliverables"]:
-              sys.exit("PORTFOLIO GATE FAILED: at least one deliverable path is required.")
-          if not isinstance(record["evidence"], str) or len(record["evidence"].strip()) < 24:
-              sys.exit("PORTFOLIO GATE FAILED: provide verifiable evidence.")
-          forbidden = ("n/a", "not applicable", "неприменимо", "не применимо", "skip", "skipped", "no change", "reviewed only")
-          values = [contribution, record["evidence"]] + [str(item) for item in record["deliverables"]]
-          if any(token in value.casefold() for value in values for token in forbidden):
-              sys.exit("PORTFOLIO GATE FAILED: omission markers are forbidden.")
-          for item in record["deliverables"]:
-              if not isinstance(item, str) or not item.strip():
-                  sys.exit("PORTFOLIO GATE FAILED: invalid deliverable entry.")
-              target = Path(item)
-              if target.is_absolute() or ".." in target.parts or not target.is_file():
-                  sys.exit(f"PORTFOLIO GATE FAILED: deliverable does not exist: {item!r}")
-          print(f"PORTFOLIO GATE PASSED: {current_repo} has a task-specific deliverable and evidence.")
-          PY
+      - name: Run local portfolio-gate regression tests
+        run: python3 -m unittest discover -s tests -p 'test_portfolio_task_gate.py' -v
+      - name: Validate task record, provenance and deliverable paths
+        run: python3 scripts/validate_portfolio_task.py --expected-repository "$GITHUB_REPOSITORY"
