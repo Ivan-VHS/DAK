@@ -1,10 +1,10 @@
 add_library(dak_mora_pulse STATIC
-    \${PROJECT_SOURCE_DIR}/src/system/pulse.c
-    \${PROJECT_SOURCE_DIR}/include/dak/system/pulse.h
+    ${PROJECT_SOURCE_DIR}/src/system/pulse.c
+    ${PROJECT_SOURCE_DIR}/include/dak/system/pulse.h
 )
 
 target_include_directories(dak_mora_pulse
-    PUBLIC \${PROJECT_SOURCE_DIR}/include
+    PUBLIC ${PROJECT_SOURCE_DIR}/include
 )
 
 set_target_properties(dak_mora_pulse PROPERTIES
@@ -29,12 +29,12 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 add_library(dak_mora_pulse_history STATIC
-    \${PROJECT_SOURCE_DIR}/src/system/pulse_history.c
-    \${PROJECT_SOURCE_DIR}/include/dak/system/pulse_history.h
+    ${PROJECT_SOURCE_DIR}/src/system/pulse_history.c
+    ${PROJECT_SOURCE_DIR}/include/dak/system/pulse_history.h
 )
 
 target_include_directories(dak_mora_pulse_history
-    PUBLIC \${PROJECT_SOURCE_DIR}/include
+    PUBLIC ${PROJECT_SOURCE_DIR}/include
 )
 target_link_libraries(dak_mora_pulse_history PUBLIC dak_mora_pulse)
 
