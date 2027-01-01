@@ -10,3 +10,95 @@ html{font-size:calc(16px * var(--ux-font-scale,1))}
 html[data-one-hand="true"] .bottom-nav{min-height:88px}html[data-high-contrast="true"]{--muted:#fff}html[data-high-contrast="true"] .ux-sheet,html[data-high-contrast="true"] .ux-mobile-tools{border:2px solid #fff}
 html[data-reduce-motion="true"] *,html[data-reduce-motion="true"] *:before,html[data-reduce-motion="true"] *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 html[data-power-saver="true"] .ambient,html[data-power-saver="true"] .glow{display:none!important}
+
+
+/* DAK ANTHEM — tactile concept finish, kept inside the DAK Signal Noir palette. */
+html:not([data-theme="light"]) { --gold: #FFD400; }
+html[data-theme="light"] { --gold: #8A6A00; }
+.device {
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(255,212,0,.075), transparent 42%),
+    linear-gradient(160deg, #151515 0%, #101010 52%, #080808 100%);
+  border-color: rgba(255,255,255,.14);
+  box-shadow: 0 26px 90px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.055);
+}
+.system-card, .panel-card, .settings-card, .list-card {
+  box-shadow: inset 0 1px rgba(255,255,255,.075), 0 9px 22px rgba(0,0,0,.18);
+}
+.system-card {
+  border-color: rgba(255,212,0,.24);
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(255,212,0,.13), transparent 55%),
+    linear-gradient(145deg, #242424, #151515 68%, #101010);
+}
+.system-title { color: #FFFFFF; }
+.pill { color: #FFD400; border-color: rgba(255,212,0,.42); background: rgba(255,212,0,.055); }
+.app-icon {
+  border-color: rgba(255,255,255,.16);
+  box-shadow: inset 1px 1px rgba(255,255,255,.18), inset -2px -3px 5px rgba(0,0,0,.26), 0 7px 15px rgba(0,0,0,.18);
+}
+.app-tile { min-height: 104px; border-radius: 18px; }
+.app-tile:active .app-icon { transform: translateY(1px) scale(.97); }
+.list-card { padding: 14px 12px; border: 1px solid rgba(255,255,255,.07); border-radius: 15px; background: linear-gradient(145deg, rgba(255,255,255,.035), transparent 60%), #171717; }
+.panel-card { border-color: #414141; background: linear-gradient(145deg, rgba(255,255,255,.045), transparent 55%), #161616; }
+.settings-card { border-bottom-color: rgba(255,255,255,.12); }
+.toggle[aria-pressed="true"] { border-color: #FFD400; background: rgba(255,212,0,.18); }
+.toggle[aria-pressed="true"] span { background: #FFD400; }
+.bottom-nav {
+  border-top-color: rgba(255,255,255,.1);
+  background: rgba(18,18,18,.94);
+  box-shadow: 0 -12px 28px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.045);
+}
+.nav-item.active { color: #FFD400; }
+.ux-mobile-tools {
+  border-color: rgba(255,212,0,.22);
+  background: linear-gradient(145deg, rgba(255,255,255,.045), transparent 55%), #141414;
+  box-shadow: inset 0 1px rgba(255,255,255,.065), 0 12px 28px rgba(0,0,0,.22);
+}
+.ux-quiet, .ux-command-trigger, .ux-control, .ux-action {
+  border-color: #444444;
+  background: linear-gradient(145deg, rgba(255,255,255,.06), transparent 62%), #202020;
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 4px 12px rgba(0,0,0,.16);
+}
+.ux-sheet {
+  border-color: #4A4A4A;
+  background: linear-gradient(145deg, rgba(255,255,255,.06), transparent 40%), #141414;
+  box-shadow: 0 24px 80px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.07);
+}
+.ux-sheet-head small, .ux-group-title, .ux-undo { color: #FFD400; }
+.ux-search { border-color: #4A4A4A; background: #080808; }
+.ux-action:active, .ux-control:active, .ux-quiet:active { transform: translateY(1px); }
+.ux-action:focus-visible, .ux-control:focus-visible, .ux-quiet:focus-visible,
+.ux-command-trigger:focus-visible, .toggle:focus-visible {
+  outline: 2px solid #FFD400;
+  outline-offset: 3px;
+}
+html[data-theme="light"] .device {
+  background: radial-gradient(ellipse at 50% -8%, rgba(138,106,0,.08), transparent 42%), #FAFAFA;
+  box-shadow: 0 22px 65px rgba(10,10,10,.12), inset 0 1px #FFFFFF;
+}
+html[data-theme="light"] .system-card,
+html[data-theme="light"] .list-card,
+html[data-theme="light"] .panel-card,
+html[data-theme="light"] .ux-mobile-tools,
+html[data-theme="light"] .ux-sheet {
+  color: #0A0A0A;
+  border-color: #D4D4D4;
+  background: linear-gradient(145deg, #FFFFFF, #F2F2F0);
+  box-shadow: inset 0 1px #FFFFFF, 0 8px 22px rgba(10,10,10,.07);
+}
+html[data-theme="light"] .system-card p,
+html[data-theme="light"] .card-foot,
+html[data-theme="light"] .list-copy span,
+html[data-theme="light"] .ux-muted,
+html[data-theme="light"] .ux-footnote { color: #4A4A4A; }
+html[data-theme="light"] .ux-control,
+html[data-theme="light"] .ux-action,
+html[data-theme="light"] .ux-search {
+  color: #0A0A0A;
+  border-color: #D4D4D4;
+  background: #FFFFFF;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-tile:active .app-icon, .ux-action:active, .ux-control:active, .ux-quiet:active { transform: none; }
+}
