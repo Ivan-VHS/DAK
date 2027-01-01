@@ -45,6 +45,12 @@ static duckos_capability_slot *token_slot(
     return &broker->slots[index];
 }
 
+static int grant_chain_active(
+    const duckos_capability_broker *broker,
+    const duckos_capability_slot *slot,
+    uint64_t child_token
+);
+
 static duckos_capability_status allocate_slot(
     duckos_capability_broker *broker,
     duckos_capability_slot **slot_out,
@@ -52,7 +58,28 @@ static duckos_capability_status allocate_slot(
 ) {
     uint32_t index;
 
-    if (broker->active_count >= broker->capacity) return DUCKOS_CAPABILITY_TABLE_FULL;
+    /*
+     * Parent revocation invalidates descendants immediately through the
+     * authorization ancestry check. Reclaim those now-dead slots lazily so
+     * revocation itself stays constant-time and the bounded table can recover.
+     */
+    for (index = 0U; index < broker->capacity; ++index) {
+        duckos_capability_slot *slot = &broker->slots[index];
+        if (slot->active == 0U) continue;
+
+        if (!grant_chain_active(
+                broker, slot, token_encode(index, slot->generation))) {
+            slot->active = 0U;
+            slot->rights = 0U;
+            slot->parent_token = 0U;
+            if (broker->active_count > 0U) broker->active_count -= 1U;
+        }
+    }
+
+    if (broker->active_count >= broker->capacity) {
+        return DUCKOS_CAPABILITY_TABLE_FULL;
+    }
+
     for (index = 0U; index < broker->capacity; ++index) {
         duckos_capability_slot *slot = &broker->slots[index];
         if (slot->active != 0U || slot->generation == UINT32_MAX) continue;
