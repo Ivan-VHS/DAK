@@ -79,27 +79,27 @@
     },
     "es": {
       "file": "es",
-      "status": "partial"
+      "status": "machine-draft"
     },
     "fr": {
       "file": "fr",
-      "status": "partial"
+      "status": "machine-draft"
     },
     "de": {
       "file": "de",
-      "status": "partial"
+      "status": "machine-draft"
     },
     "pt-BR": {
       "file": "pt-BR",
-      "status": "partial"
+      "status": "machine-draft"
     },
     "ja": {
       "file": "ja",
-      "status": "partial"
+      "status": "machine-draft"
     },
     "ko": {
       "file": "ko",
-      "status": "partial"
+      "status": "machine-draft"
     },
     "ar": {
       "file": "ar",
@@ -107,19 +107,19 @@
     },
     "hi": {
       "file": "hi",
-      "status": "partial"
+      "status": "machine-draft"
     },
     "tr": {
       "file": "tr",
-      "status": "partial"
+      "status": "machine-draft"
     },
     "it": {
       "file": "it",
-      "status": "partial"
+      "status": "machine-draft"
     },
     "pl": {
       "file": "pl",
-      "status": "partial"
+      "status": "machine-draft"
     }
   },
   "dynamicLanguagePacks": {
