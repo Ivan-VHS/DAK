@@ -12,9 +12,13 @@ on:
       - ".github/workflows/automation-contract.yml"
       - ".github/workflows/**"
 
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+
   workflow_run:
     workflows:
-      - "DAK CI"
+      - "Dak CI"
       - "Repository completeness gate"
       - "Dak bootstrap validation"
       - "Workflow Static Analysis"
@@ -62,14 +66,7 @@ jobs:
         run: bash .github/scripts/validate_automation_contract.sh
 
   evaluate-and-enable:
-    if: >-
-      (github.event_name == 'pull_request_review' &&
-       github.event.pull_request.head.repo.full_name == github.repository) ||
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.event == 'pull_request' &&
-       github.event.workflow_run.head_repository.full_name == github.repository &&
-       github.event.workflow_run.pull_requests[0].base.ref == 'main') ||
-      (github.event_name == 'workflow_dispatch' && inputs.pr_number != '')
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'pull_request_review' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -81,7 +78,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
-      REQUIRED_WORKFLOWS: '["DAK CI","Dak bootstrap validation","CodeQL","Repository completeness gate","Reaper contract tests","Reaper system platform contracts","System capability profile","Prose quality"]'
+      REQUIRED_WORKFLOWS: '["Repository completeness gate","Repository automation contract","Workflow Static Analysis","Automatic Copilot code review","Reaper contract tests","Native kernel contract and boot ISO evidence","DAK Native Static Analysis"]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -332,7 +329,7 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Check out trusted main
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           ref: main
           persist-credentials: false

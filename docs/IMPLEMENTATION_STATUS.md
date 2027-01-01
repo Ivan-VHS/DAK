@@ -15,22 +15,22 @@
 
 # DAK implementation status
 
-## Reaper System Surface 130 v1 — 2026-12-11
+> **Current vertical-slice baseline — 2026-12-19:** this section supersedes older snapshots below where they describe the active boot/kernel path. The current Limine entry is `kernel/boot/entry.c`; the current staged readiness contract is [Duck userland vertical slice v1](DUCK_USERLAND_VERTICAL_SLICE_V1.md).
 
-- [x] Registered all 130 desktop/OS surfaces under stable IDs in `dak/kernel/system_surface_130.rpr`, with domains and explicit `kernel-state-primitive` versus `provider-pending` maturity.
-- [x] Added Reaper admission rules for operation capabilities, caller generation, monotonic request sequence, session lock state, workspace changes and window ownership.
-- [x] Added fixed-capacity C11 kernel state for 16 workspaces, 64 windows, 32 notifications and 128 ordered events; includes create/configure/minimize/restore/show/hide/focus/close, workspace switching, authenticated session unlock, notification enumeration and event backpressure.
-- [x] Registered the native core and a dedicated contract test target in the root CMake/CTest graph.
-- [x] Added the state core to the freestanding x86-64 kernel Makefile and boot-time initialization path.
-- [x] Imported the 130-surface Reaper conformance cases into `policy/tests/contract_tests.rpr`.
-- [ ] Obtain passing root CMake/CTest, freestanding kernel build and Reaper tree-walk/VM CI runs for this branch.
-- [ ] Connect DABI64 syscall dispatch to the core using process-derived principals and the native capability ledger.
-- [ ] Implement the compositor, input routing, taskbar/notification UI, lock-screen UI, and user-session/service-supervisor lifecycle.
-- [ ] Implement the remaining VFS, identity, settings, security, update, recovery, process, device, multimedia and power providers before marking their catalogue entries complete.
+## Duck Boot → Kernel → DABI64 → user process → Mora → system app
 
-**Maturity:** partial native kernel state primitive plus Reaper policy catalogue. The boot path initializes an empty state store only; no interactive desktop, user process, compositor, filesystem, device backend or complete system-service suite is claimed.
+- [x] The active Limine Stage 1 path validates Boot Info, initializes early boot security/audit, installs the owned bootstrap GDT/TSS/IST and exception IDT, initializes the early frame allocator, takes ownership of page tables, protects kernel sections and checks live map/protect/unmap behavior.
+- [x] The BIOS/UEFI build and QEMU harness are maintained in `boot/build-iso.sh`, `boot/test-qemu.sh` and `.github/workflows/boot-image.yml`. The current CI gate requires the Stage 1 marker and boot security marker.
+- [x] C11 host contract tests cover the Boot Info, frame allocator, GDT/TSS, IDT and DABI64 process/program helper contracts.
+- [ ] The active Limine path still halts after the Stage 1 boot handoff; there is no per-process address-space lifecycle, user-mode entry/return, APIC/timer preemptive scheduler or native Ring 3 process.
+- [ ] `native/reaper/src/dabi64_process.c` validates DABI64 frame structure in a host/native library. `native/reaper/src/dabi64_program.c` is a bounded reference interpreter. Neither is connected to an active kernel syscall dispatcher.
+- [ ] `kernel/src/process.c` and `kernel/src/syscall.c` are a separate cooperative kernel prototype, not the Limine Stage 1 process path and not Ring 3 isolation.
+- [ ] `duckboot/core/elf64.c` inspects ELF64 metadata; it does not load ELF segments, create a user address space or transfer to user mode.
+- [ ] Mora is a host-native Qt application and a browser shell. No kernel-owned Duck desktop session, native compositor or session supervisor is launched by the Stage 1 kernel.
+- [ ] `mora/apps.json` and the application-manifest schema provide catalogue/contract surfaces; no first-party system app has yet launched as a DABI64 process from a Duck Mora session.
 
-See [DAK System Surface 130 v1](DAK_SYSTEM_SURFACE_130_V1.md) for the complete inventory, API, capacity limits, build commands and maturity matrix.
+**Maturity:** Stage 1 boot and selected kernel bootstrap mechanisms are partially implemented and have dedicated target/host test paths. DABI64 is currently a host contract, Ring 3/ELF loading is not implemented, Mora remains host-only, and native system-app launch is not implemented. A policy fixture, schema, host test or successful ELF inspection must not be represented as completion of the userland vertical slice.
+
 
 ## Kavun Visual Web Search v1 — 2026-12-07
 
