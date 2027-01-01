@@ -2786,6 +2786,24 @@ dak_add_native_test("dak_system_runtime_tests" "dak-system-runtime-contracts" "n
     endif()
     add_test(NAME dak-platform-fabric COMMAND dak_platform_fabric_tests)
 
+    add_executable(dak_bav_evidence_tests native/security/tests/test_bav_evidence.c)
+    target_link_libraries(dak_bav_evidence_tests PRIVATE dak_bav_evidence)
+    set_target_properties(dak_bav_evidence_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_bav_evidence_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_bav_evidence_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_bav_evidence_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_bav_evidence_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-bav-evidence-contracts COMMAND dak_bav_evidence_tests)
+
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
     if(MSVC)

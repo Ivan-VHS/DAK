@@ -1,63 +1,125 @@
 package ai.dak.beelzebub;
 
-import java.io.*;
+import java.io.ByteArrayOutputStream;
+import java.io.DigestInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.PushbackInputStream;
+import java.nio.channels.Channels;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.OpenOption;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.security.*;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.EnumSet;
+import java.util.HexFormat;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.ZipInputStream;
 
 final class ScannerEngine {
-    static final long MAX_FILE_BYTES = 1024L * 1024 * 1024;
-    static final int MAX_FILES = 100_000, MAX_DEPTH = 64;
-    private static final byte[] EICAR = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*".getBytes(StandardCharsets.US_ASCII);
-    private static final Set<String> SCRIPT_EXT = Set.of("ps1", "vbs", "js", "jse", "hta", "bat", "cmd", "sh", "py");
-    private static final String[] TOKENS = {"downloadstring", "frombase64string", "invoke-expression", "iex(",
-            "certutil -urlcache", "bitsadmin /transfer", "-windowstyle hidden", "powershell -enc",
-            "encodedcommand", "/dev/tcp/", "curl | sh", "wget | sh"};
+    static final long MAX_FILE_BYTES = 1024L * 1024L * 1024L;
+    static final int MAX_FILES = 100_000;
+    static final int MAX_DEPTH = 64;
+    private static final int BUFFER_BYTES = 65_536;
+    private static final int SAMPLE_BYTES = 2 * 1024 * 1024;
+    private static final byte[] EICAR = "X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+            .getBytes(StandardCharsets.US_ASCII);
+    private static final Set<OpenOption> NOFOLLOW_READ = Set.of(
+            StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS
+    );
 
-    interface Progress { void update(long files, long bytes, Path current); }
+    interface Progress {
+        void update(long files, long bytes, Path current);
+    }
+
     private final SignatureCatalog signatures;
-    ScannerEngine(SignatureCatalog signatures) { this.signatures = signatures; }
+
+    ScannerEngine(SignatureCatalog signatures) {
+        this.signatures = signatures;
+    }
 
     ScanResult scan(Path selected, AtomicBoolean cancelled, Progress progress) throws IOException {
-        if (selected == null || Files.isSymbolicLink(selected)) throw new IOException("Путь не должен быть символической ссылкой.");
+        if (selected == null || Files.isSymbolicLink(selected)) {
+            throw new IOException("Путь не должен быть символической ссылкой.");
+        }
         Path root = selected.toAbsolutePath().normalize();
-        if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) throw new IOException("Выберите существующую папку.");
+        if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Выберите существующую папку.");
+        }
+
         Instant start = Instant.now();
-        List<ScanResult.Finding> findings = new ArrayList<>();
+        List<ScanResult.Finding> findings = new java.util.ArrayList<>();
         long[] counts = new long[4];
-        Files.walkFileTree(root, EnumSet.noneOf(FileVisitOption.class), MAX_DEPTH, new SimpleFileVisitor<>() {
-            @Override public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
-                if (cancelled.get()) return FileVisitResult.TERMINATE;
-                if (Files.isSymbolicLink(dir) || dir.toAbsolutePath().normalize().equals(AppPaths.quarantine().toAbsolutePath().normalize()))
-                    return FileVisitResult.SKIP_SUBTREE;
-                return FileVisitResult.CONTINUE;
-            }
-            @Override public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                if (cancelled.get()) return FileVisitResult.TERMINATE;
-                if (counts[0] >= MAX_FILES) { counts[2]++; return FileVisitResult.TERMINATE; }
-                if (!attrs.isRegularFile() || Files.isSymbolicLink(file) || attrs.size() > MAX_FILE_BYTES) {
-                    counts[2]++; return FileVisitResult.CONTINUE;
-                }
-                try {
-                    ScanResult.Finding finding = scanFile(file);
-                    counts[0]++; counts[1] += attrs.size();
-                    if (finding != null) findings.add(finding);
-                } catch (IOException | SecurityException e) { counts[3]++; }
-                if (progress != null) progress.update(counts[0], counts[1], file);
-                return FileVisitResult.CONTINUE;
-            }
-            @Override public FileVisitResult visitFileFailed(Path file, IOException e) {
-                counts[3]++; return cancelled.get() ? FileVisitResult.TERMINATE : FileVisitResult.CONTINUE;
-            }
-        });
-        return new ScanResult(root, counts[0], counts[1], counts[2], counts[3], cancelled.get(),
-                Duration.between(start, Instant.now()), List.copyOf(findings));
+        Files.walkFileTree(root, EnumSet.noneOf(java.nio.file.FileVisitOption.class),
+                MAX_DEPTH, new java.nio.file.SimpleFileVisitor<>() {
+                    @Override
+                    public java.nio.file.FileVisitResult preVisitDirectory(
+                            Path directory, BasicFileAttributes attributes
+                    ) {
+                        if (cancelled.get()) {
+                            return java.nio.file.FileVisitResult.TERMINATE;
+                        }
+                        Path quarantineRoot = AppPaths.quarantine().toAbsolutePath().normalize();
+                        if (Files.isSymbolicLink(directory) ||
+                                directory.toAbsolutePath().normalize().equals(quarantineRoot)) {
+                            return java.nio.file.FileVisitResult.SKIP_SUBTREE;
+                        }
+                        return java.nio.file.FileVisitResult.CONTINUE;
+                    }
+
+                    @Override
+                    public java.nio.file.FileVisitResult visitFile(
+                            Path file, BasicFileAttributes attributes
+                    ) {
+                        if (cancelled.get()) {
+                            return java.nio.file.FileVisitResult.TERMINATE;
+                        }
+                        if (counts[0] >= MAX_FILES) {
+                            counts[2]++;
+                            return java.nio.file.FileVisitResult.TERMINATE;
+                        }
+                        if (!attributes.isRegularFile() || Files.isSymbolicLink(file) ||
+                                attributes.size() > MAX_FILE_BYTES) {
+                            counts[2]++;
+                            return java.nio.file.FileVisitResult.CONTINUE;
+                        }
+                        try {
+                            ScanResult.Finding finding = scanFile(file);
+                            counts[0]++;
+                            counts[1] += attributes.size();
+                            if (finding != null) {
+                                findings.add(finding);
+                            }
+                        } catch (IOException | SecurityException error) {
+                            counts[3]++;
+                        }
+                        if (progress != null) {
+                            progress.update(counts[0], counts[1], file);
+                        }
+                        return java.nio.file.FileVisitResult.CONTINUE;
+                    }
+
+                    @Override
+                    public java.nio.file.FileVisitResult visitFileFailed(Path file, IOException error) {
+                        counts[3]++;
+                        return cancelled.get()
+                                ? java.nio.file.FileVisitResult.TERMINATE
+                                : java.nio.file.FileVisitResult.CONTINUE;
+                    }
+                });
+
+        return new ScanResult(root, counts[0], counts[1], counts[2], counts[3],
+                cancelled.get(), Duration.between(start, Instant.now()), List.copyOf(findings));
     }
 
     ScanResult.Finding scanFile(Path file) throws IOException {
@@ -93,8 +155,41 @@ final class ScannerEngine {
                     tailLength = Math.min(tail.length, combined.length);
                     System.arraycopy(combined, combined.length - tailLength, tail, 0, tailLength);
                 }
-                if (sample.size() < 2 * 1024 * 1024)
-                    sample.write(buffer, 0, Math.min(read, 2 * 1024 * 1024 - sample.size()));
+                DigestInputStream hashed = new DigestInputStream(input, digest);
+                archive = AdvancedProbes.isZipHeader(prefix, prefix.length);
+                if (archive) {
+                    try (ZipInputStream zip = new ZipInputStream(hashed)) {
+                        advancedFinding = AdvancedProbes.scanArchive(zip, signatures);
+                        // ZipInputStream may stop before the central directory. Drain the
+                        // underlying digest stream so the whole archive hash is authoritative.
+                        AdvancedProbes.drain(hashed);
+                    }
+                } else {
+                    int read;
+                    while ((read = hashed.read(buffer)) != -1) {
+                        if (read == 0) {
+                            continue;
+                        }
+                        bytesRead += read;
+                        if (bytesRead > MAX_FILE_BYTES) {
+                            throw new IOException("File grew beyond the scan size limit.");
+                        }
+                        if (!eicar) {
+                            byte[] combined = new byte[tailLength + read];
+                            System.arraycopy(tail, 0, combined, 0, tailLength);
+                            System.arraycopy(buffer, 0, combined, tailLength, read);
+                            eicar = contains(combined, EICAR);
+                            tailLength = Math.min(tail.length, combined.length);
+                            System.arraycopy(combined, combined.length - tailLength, tail, 0, tailLength);
+                        }
+                        if (sample.size() < SAMPLE_BYTES) {
+                            sample.write(buffer, 0, Math.min(read, SAMPLE_BYTES - sample.size()));
+                        }
+                    }
+                }
+            }
+            if (channel.size() != before.size()) {
+                throw new IOException("File changed while it was being scanned; retry the scan.");
             }
         }
 
@@ -156,8 +251,13 @@ final class ScannerEngine {
     }
 
     private static boolean contains(byte[] data, byte[] pattern) {
-        outer: for (int i = 0; i <= data.length - pattern.length; i++) {
-            for (int j = 0; j < pattern.length; j++) if (data[i + j] != pattern[j]) continue outer;
+        outer:
+        for (int start = 0; start <= data.length - pattern.length; start++) {
+            for (int index = 0; index < pattern.length; index++) {
+                if (data[start + index] != pattern[index]) {
+                    continue outer;
+                }
+            }
             return true;
         }
         return false;
