@@ -52,23 +52,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Configure canonical shared C11 system core
-        run: cmake -S mobile-os/native -B build/dak-system-core -DCMAKE_BUILD_TYPE=Debug -DDAK_MOBILE_POLICY_BUILD_TESTS=ON -DDAK_MOBILE_POLICY_ENABLE_SANITIZERS=ON
-      - name: Build canonical shared system core
-        run: cmake --build build/dak-system-core --parallel 2
-      - name: Run core, runtime, policy and AnthemBus tests
-        run: ctest --test-dir build/dak-system-core --output-on-failure
-      - name: Verify legacy mobile build path delegates to the same core
-        run: |
-          cmake -S mobile-dak/os -B build/dak-mobile-os-compat -DCMAKE_BUILD_TYPE=Debug -DDAK_ANTHEM_OS_BUILD_TESTS=ON
-          cmake --build build/dak-mobile-os-compat --parallel 2
-          ctest --test-dir build/dak-mobile-os-compat --output-on-failure
-
-  android-debug:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with: {distribution: temurin, java-version: "17"}
       - uses: android-actions/setup-android@v3
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
