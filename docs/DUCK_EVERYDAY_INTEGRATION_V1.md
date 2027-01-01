@@ -1,4 +1,4 @@
-# Duck Everyday — DAK integration v1
+# DAK Everyday — DAK integration v1
 
 ## Product ownership
 
@@ -6,7 +6,7 @@ The product source lives at `projects/duck-everyday/`. The subtree owns its PWA 
 
 ## Mora browser desktop
 
-The DAK browser desktop registers Duck Everyday in the project sidebar, dock and command palette. It opens the PWA in an embedded Mora application window. The iframe is initialized on first launch and unloaded when the window closes so browser media capture does not silently continue in a hidden view.
+The DAK browser desktop registers DAK Everyday in the project sidebar, dock and command palette. It opens the PWA in an embedded Mora application window. The iframe is initialized on first launch and unloaded when the window closes so browser media capture does not silently continue in a hidden view.
 
 ## Native Qt desktop
 
@@ -17,7 +17,7 @@ The launch path does not use QProcess, a shell interpreter, arbitrary arguments,
 ## Runtime and security boundary
 
 - The product is a browser PWA running in host user space.
-- It is not a native Duck package, kernel module, system daemon, or compositor service.
+- It is not a native DAK package, kernel module, system daemon, or compositor service.
 - The PWA cannot access host files outside explicit browser file pickers.
 - A canonical resolved path must remain inside the DAK root before launch.
 - Browser launch is user initiated; the manifest forbids auto-execution.
