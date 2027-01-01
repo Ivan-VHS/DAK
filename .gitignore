@@ -44,3 +44,6 @@ pnpm-debug.log*
 
 # Full external SHA-256 portfolio checkouts (not committed into the SHA-1 superproject)
 .cache/duck-portfolio-sources/
+
+# Generated DAK Shell Qt runtime themes (rebuild from design-system/dak-shell.tokens.v1.json)
+design-system/dak-shell/qt/
