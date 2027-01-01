@@ -21,7 +21,7 @@ Usage:
   os-run plan <file.exe>
   os-run doctor [--root PATH]
   os-run prefix create <id> [--arch win32|win64] [--profile utility|retro|modern] [--root PATH]
-  os-run run <file.exe> [--prefix ID] [--arch win32|win64] [--profile utility|retro|modern] [--root PATH] [-- ARG...]
+  os-run run <file.exe|file.dll> [--dll-export NAME] [--prefix ID] [--arch win32|win64] [--profile utility|retro|modern] [--root PATH] [-- ARG...]
 
 Profiles are stored in a prefix. --arch and --profile are used when the prefix is first created.
 The run command executes through Wine on a POSIX host; it never loads PE code into the DuckOS process.
@@ -56,9 +56,15 @@ void print_image(const duckos::compat::PeImageInfo& image) {
               << "  entry point RVA: 0x" << std::hex << image.entry_point_rva << std::dec << '\n'
               << "  image type: " << (image.is_dll ? "DLL" : "executable") << '\n'
               << "  relocations: " << (image.has_relocations ? "present" : "absent") << '\n'
-              << "  imported modules: " << image.imports.size() << '\n';
+              << "  imported modules: " << image.imports.size() << '\n'
+              << "  exported symbols: " << image.exports.size() << '\n';
     for (const auto& import : image.imports) {
-        std::cout << "    - " << import << '\n';
+        std::cout << "    import: " << import << '\n';
+    }
+    for (const auto& symbol : image.exports) {
+        std::cout << "    export: " << (symbol.name.empty() ? "<ordinal-only>" : symbol.name)
+                  << " (ordinal " << symbol.ordinal << ")"
+                  << (symbol.forwarded ? " -> " + symbol.forwarder : "") << '\n';
     }
     if (image.architecture == duckos::compat::PeArchitecture::unknown) {
         std::cout << "  warning: unknown CPU architecture; this runner cannot launch it\n";
@@ -122,6 +128,7 @@ int command_prefix_create(int argc, char** argv) {
         if (option == "--arch") arch = option_value(i, argc, argv, option);
         else if (option == "--profile") profile = duckos::compat::parse_profile(option_value(i, argc, argv, option));
         else if (option == "--root") root = option_value(i, argc, argv, option);
+        else if (option == "--dll-export") dll_export = option_value(i, argc, argv, option);
         else throw std::invalid_argument("unknown prefix option: " + option);
     }
 
@@ -141,6 +148,7 @@ int command_run(int argc, char** argv) {
     const std::filesystem::path executable = argv[2];
     auto root = duckos::compat::default_compat_root();
     std::string prefix_id;
+    std::string dll_export;
     std::string requested_arch = "win64";
     auto requested_profile = duckos::compat::LaunchProfile::utility;
     bool arch_was_set = false;
@@ -174,8 +182,17 @@ int command_run(int argc, char** argv) {
         throw std::runtime_error("executable file does not exist: " + executable.string());
     }
     const auto image = duckos::compat::inspect_pe(executable);
-    if (image.is_dll) {
-        throw std::runtime_error("the selected PE file is a DLL; launch its application or installer instead");
+    if (image.is_dll && dll_export.empty()) {
+        throw std::runtime_error("the selected PE file is a DLL; pass --dll-export NAME for a named rundll32 entrypoint");
+    }
+    if (!image.is_dll && !dll_export.empty()) {
+        throw std::runtime_error("--dll-export can only be used with a DLL image");
+    }
+    if (image.is_dll && std::none_of(image.exports.begin(), image.exports.end(),
+            [&](const duckos::compat::PeExport& item) {
+                return item.name == dll_export && !item.name.empty();
+            })) {
+        throw std::runtime_error("the requested DLL export was not found: " + dll_export);
     }
     if (prefix_id.empty()) prefix_id = make_prefix_id(executable);
 
@@ -200,7 +217,10 @@ int command_run(int argc, char** argv) {
     options.compat_root = root;
     options.prefix_id = prefix_id;
     options.arguments = std::move(application_arguments);
-    return duckos::compat::run_windows_program(options, image);
+    options.dll_export = std::move(dll_export);
+    return image.is_dll
+        ? duckos::compat::run_windows_dll(options, image)
+        : duckos::compat::run_windows_program(options, image);
 }
 
 } // namespace

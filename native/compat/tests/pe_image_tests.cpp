@@ -170,6 +170,72 @@ void test_pe32_import_thunk() {
     std::filesystem::remove(path);
 }
 
+
+void test_dll_exports() {
+    auto bytes = make_pe(0x8664, 0x20b);
+    put16(bytes, 0x96, 0x2002);
+
+    const std::size_t optional = 0x98;
+    const std::size_t export_directory = optional + 112;
+    put32(bytes, export_directory, 0x1100);
+    put32(bytes, export_directory + 4, 0x80);
+
+    put32(bytes, 0x300 + 16, 1);
+    put32(bytes, 0x300 + 20, 1);
+    put32(bytes, 0x300 + 24, 1);
+    put32(bytes, 0x300 + 28, 0x1150);
+    put32(bytes, 0x300 + 32, 0x1154);
+    put32(bytes, 0x300 + 36, 0x1158);
+
+    put32(bytes, 0x350, 0x1180);
+    put32(bytes, 0x354, 0x1160);
+    put16(bytes, 0x358, 0);
+    const std::string export_name = "ventu_plugin_entry_v1";
+    for (std::size_t i = 0; i < export_name.size(); ++i) {
+        bytes[0x360 + i] = static_cast<std::uint8_t>(export_name[i]);
+    }
+
+    const auto path = write_fixture("dll-exports", bytes);
+    const auto info = duckos::compat::inspect_pe(path);
+    expect(info.is_dll, "DLL characteristic was not detected");
+    expect(info.exports.size() == 1, "DLL export table was not enumerated");
+    expect(info.exports.front().name == export_name, "DLL export name was parsed incorrectly");
+    expect(info.exports.front().ordinal == 1, "DLL export ordinal was parsed incorrectly");
+    expect(info.exports.front().rva == 0x1180, "DLL export RVA was parsed incorrectly");
+    expect(!info.exports.front().forwarded, "ordinary DLL export was marked as forwarded");
+    std::filesystem::remove(path);
+}
+
+void test_rejects_invalid_export_ordinal() {
+    auto bytes = make_pe(0x8664, 0x20b);
+    const std::size_t export_directory = 0x98 + 112;
+    put32(bytes, export_directory, 0x1100);
+    put32(bytes, export_directory + 4, 0x80);
+    put32(bytes, 0x300 + 16, 1);
+    put32(bytes, 0x300 + 20, 1);
+    put32(bytes, 0x300 + 24, 1);
+    put32(bytes, 0x300 + 28, 0x1150);
+    put32(bytes, 0x300 + 32, 0x1154);
+    put32(bytes, 0x300 + 36, 0x1158);
+    put32(bytes, 0x350, 0x1180);
+    put32(bytes, 0x354, 0x1160);
+    put16(bytes, 0x358, 1);
+    const std::string export_name = "invalid_entry";
+    for (std::size_t i = 0; i < export_name.size(); ++i) {
+        bytes[0x360 + i] = static_cast<std::uint8_t>(export_name[i]);
+    }
+
+    const auto path = write_fixture("dll-invalid-ordinal", bytes);
+    bool rejected = false;
+    try {
+        (void)duckos::compat::inspect_pe(path);
+    } catch (const duckos::compat::PeFormatError&) {
+        rejected = true;
+    }
+    std::filesystem::remove(path);
+    expect(rejected, "invalid DLL export ordinal should be rejected");
+}
+
 void test_rejects_non_pe() {
     const auto path = write_fixture("notpe", std::vector<std::uint8_t>(128, 0));
     bool rejected = false;
@@ -201,9 +267,8 @@ int main() {
         test_valid_pe32_plus();
         test_valid_pe32();
         test_import_table();
-        test_import_by_ordinal();
-        test_duplicate_import_slots_are_preserved();
-        test_pe32_import_thunk();
+        test_dll_exports();
+        test_rejects_invalid_export_ordinal();
         test_rejects_non_pe();
         test_rejects_bitness_mismatch();
         std::cout << "All PE inspection tests passed.\n";

@@ -16,7 +16,9 @@ constexpr std::uint16_t machine_amd64 = 0x8664;
 constexpr std::uint16_t machine_arm64 = 0xaa64;
 constexpr std::uint16_t optional_pe32 = 0x010b;
 constexpr std::uint16_t optional_pe32_plus = 0x020b;
+constexpr std::uint32_t export_directory_index = 0;
 constexpr std::uint32_t import_directory_index = 1;
+constexpr std::uint64_t max_export_entries = 16384;
 constexpr std::uint32_t relocation_directory_index = 5;
 
 struct Section {
@@ -341,6 +343,109 @@ PeImageInfo inspect_pe(const std::filesystem::path& file) {
             if (!terminated) {
                 throw PeFormatError("import thunk table has no terminator within the supported bound");
             }
+        }
+    }
+
+
+    const auto [export_rva, export_size] = read_directory(export_directory_index);
+    if (export_rva != 0 || export_size != 0) {
+        if (export_rva == 0 || export_size < 40) {
+            throw PeFormatError("export directory is incomplete");
+        }
+
+        const auto export_offset = rva_to_offset(
+            image, export_rva, sections, size_of_headers, "export directory");
+        image.require(export_offset, 40, "export directory");
+
+        const auto ordinal_base = image.u32(export_offset + 16, "export ordinal base");
+        const auto function_count = image.u32(export_offset + 20, "export function count");
+        const auto name_count = image.u32(export_offset + 24, "export name count");
+        const auto functions_rva = image.u32(export_offset + 28, "export address table RVA");
+        const auto names_rva = image.u32(export_offset + 32, "export name table RVA");
+        const auto ordinals_rva = image.u32(export_offset + 36, "export ordinal table RVA");
+
+        if (function_count > max_export_entries || name_count > function_count
+            || name_count > max_export_entries) {
+            throw PeFormatError("export directory exceeds the supported symbol limit");
+        }
+        if ((function_count != 0 && functions_rva == 0)
+            || (name_count != 0 && (names_rva == 0 || ordinals_rva == 0))) {
+            throw PeFormatError("export directory contains a missing address table");
+        }
+
+        std::vector<PeExport> exports(function_count);
+        for (std::uint32_t index = 0; index < function_count; ++index) {
+            const auto entry_rva = static_cast<std::uint64_t>(functions_rva)
+                + static_cast<std::uint64_t>(index) * 4;
+            if (entry_rva > UINT32_MAX) {
+                throw PeFormatError("export address table RVA overflows");
+            }
+            const auto entry_offset = rva_to_offset(
+                image, static_cast<std::uint32_t>(entry_rva),
+                sections, size_of_headers, "export address entry");
+            const auto function_rva = image.u32(entry_offset, "export function RVA");
+            if (function_rva == 0) continue;
+
+            const auto ordinal = static_cast<std::uint64_t>(ordinal_base) + index;
+            if (ordinal > UINT32_MAX) {
+                throw PeFormatError("export ordinal overflows");
+            }
+            auto& symbol = exports[index];
+            symbol.ordinal = static_cast<std::uint32_t>(ordinal);
+            symbol.rva = function_rva;
+            const auto export_end = static_cast<std::uint64_t>(export_rva) + export_size;
+            symbol.forwarded = function_rva >= export_rva
+                && static_cast<std::uint64_t>(function_rva) < export_end;
+            if (symbol.forwarded) {
+                const auto forwarder_offset = rva_to_offset(
+                    image, function_rva, sections, size_of_headers, "forwarded export");
+                symbol.forwarder = image.c_string(forwarder_offset, 260, "forwarded export");
+                if (symbol.forwarder.empty()) {
+                    throw PeFormatError("export forwarder has an empty target");
+                }
+            } else {
+                (void)rva_to_offset(
+                    image, function_rva, sections, size_of_headers, "export function");
+            }
+        }
+
+        for (std::uint32_t index = 0; index < name_count; ++index) {
+            const auto name_entry_rva = static_cast<std::uint64_t>(names_rva)
+                + static_cast<std::uint64_t>(index) * 4;
+            const auto ordinal_entry_rva = static_cast<std::uint64_t>(ordinals_rva)
+                + static_cast<std::uint64_t>(index) * 2;
+            if (name_entry_rva > UINT32_MAX || ordinal_entry_rva > UINT32_MAX) {
+                throw PeFormatError("export name table RVA overflows");
+            }
+            const auto name_entry_offset = rva_to_offset(
+                image, static_cast<std::uint32_t>(name_entry_rva),
+                sections, size_of_headers, "export name entry");
+            const auto ordinal_entry_offset = rva_to_offset(
+                image, static_cast<std::uint32_t>(ordinal_entry_rva),
+                sections, size_of_headers, "export ordinal entry");
+            const auto name_rva = image.u32(name_entry_offset, "export name RVA");
+            const auto function_index = image.u16(ordinal_entry_offset, "export name ordinal");
+            if (function_index >= function_count) {
+                throw PeFormatError("export name ordinal is outside the function table");
+            }
+            const auto name_offset = rva_to_offset(
+                image, name_rva, sections, size_of_headers, "export symbol name");
+            auto name = image.c_string(name_offset, 512, "export symbol name");
+            if (name.empty()) {
+                throw PeFormatError("export symbol name is empty");
+            }
+            auto& symbol = exports[function_index];
+            if (symbol.rva == 0) {
+                throw PeFormatError("named export refers to an empty function slot");
+            }
+            if (!symbol.name.empty()) {
+                throw PeFormatError("multiple names for one export ordinal are not supported");
+            }
+            symbol.name = std::move(name);
+        }
+
+        for (auto& symbol : exports) {
+            if (symbol.rva != 0) info.exports.push_back(std::move(symbol));
         }
     }
 
