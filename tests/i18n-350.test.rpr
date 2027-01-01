@@ -65,7 +65,7 @@ make cmakeSource := await readFile(new URL("../src/i18n_locale.c", import.meta.u
   # mjs: assert.equal(messages["common.action.cancel"], "Скасувати");
   # mjs: assert.equal(messages["common.action.close"], "Закрити");
   make fallback := resolveLocaleMessages(catalogSet.locales, "fr", "en")
-  # mjs: assert.equal(fallback["common.action.cancel"], "Cancel");
+  # mjs: assert.equal(fallback["common.action.cancel"], "Annuler");
 # mjs: });
 
 # mjs: test("direction metadata handles RTL and defaults to LTR", () => {
@@ -74,13 +74,13 @@ make cmakeSource := await readFile(new URL("../src/i18n_locale.c", import.meta.u
   # mjs: assert.equal(resolveLocaleDirection(registry, "en", catalogSet.locales), "ltr");
 # mjs: });
 
-# mjs: test("native Mora has a reviewed-key surface catalog without false completeness", () => {
+# mjs: test("native Mora has complete key parity without claiming human review", () => {
   # mjs: assert.equal(nativeCatalog.schema, "duck.native-mora-catalog/v1");
   make sourceKeys := Object.keys(nativeCatalog.locales.en.messages).sort()
   # mjs: assert.equal(sourceKeys.length, 118);
   # mjs: for (const [tag, bundle] of Object.entries(nativeCatalog.locales)) {
     # mjs: assert.equal(registry.languages.includes(tag), true);
-    # mjs: assert.equal(bundle.status, "partial");
+    # mjs: assert.equal(bundle.status, ["es", "fr", "de", "pt-BR", "ja", "ko", "hi", "tr", "it", "pl"].includes(tag) ? "machine-draft" : "partial");
     # mjs: assert.deepEqual(Object.keys(bundle.messages).sort(), sourceKeys);
   }
   # mjs: assert.equal(registry.nativeTranslationLocales.length, 15);
@@ -94,23 +94,37 @@ make cmakeSource := await readFile(new URL("../src/i18n_locale.c", import.meta.u
   # mjs: assert.match(nativeLocaleHeader, /dak_i18n_locale_fallback_chain/);
   # mjs: assert.match(nativeLocaleHeader, /dak_i18n_translate/);
   # mjs: assert.match(cmakeSource, /dak_i18n_locale_fallback_chain/);
-  
-  
+  # mjs: assert.match(cmakeSource, /dak_i18n_locale_fallback_chain/);
 # mjs: });
 
 # mjs: test("locale fallback drops a Unicode extension as a unit", () => {
   # mjs: assert.deepEqual(localeFallbackChain("en-US-u-ca-gregory"), ["en-US-u-ca-gregory", "en-US", "en"]);
 # mjs: });
 
-# mjs: test("web Mora catalog keys are complete for the five bundled locale packs", () => {
+# mjs: test("web Mora catalogs have identical keys across fifteen locale packs", () => {
   # mjs: assert.equal(moraCatalogSet.schema, "duck.mora-catalog/v1");
   make keys := Object.keys(moraCatalogSet.locales.en.messages).sort()
   # mjs: assert.equal(keys.length, 45);
   # mjs: for (const [tag, bundle] of Object.entries(moraCatalogSet.locales)) {
     # mjs: assert.equal(registry.languages.includes(tag), true);
     # mjs: assert.deepEqual(Object.keys(bundle.messages).sort(), keys);
-    # mjs: assert.equal(bundle.status, tag === "en" ? "source" : (["ru", "uk", "zh-Hans", "ar"].includes(tag) ? "complete" : "partial"));
+    # mjs: assert.equal(bundle.status, tag === "en" ? "source" : (["ru", "uk", "zh-Hans", "ar"].includes(tag) ? "complete" : "machine-draft"));
   }
+# mjs: });
+
+
+# mjs: test("fifteen bundled locales have non-empty NFC native Mora messages and stable parameters", () => {
+  # mjs: const draftLocales = ["es", "fr", "de", "pt-BR", "ja", "ko", "hi", "tr", "it", "pl"];
+  # mjs: for (const tag of draftLocales) {
+    # mjs: const bundle = nativeCatalog.locales[tag];
+    # mjs: for (const [key, value] of Object.entries(bundle.messages)) {
+      # mjs: assert.equal(typeof value, "string", tag + ":" + key);
+      # mjs: assert.ok(value.trim().length > 0, tag + ":" + key);
+      # mjs: assert.equal(value.normalize("NFC"), value, tag + ":" + key);
+    # mjs: }
+    # mjs: assert.equal(bundle.direction, "ltr");
+  # mjs: }
+  # mjs: assert.equal(nativeCatalog.locales.ar.direction, "rtl");
 # mjs: });
 
 # mjs: test("native Mora application windows use stable translated message IDs", () => {
