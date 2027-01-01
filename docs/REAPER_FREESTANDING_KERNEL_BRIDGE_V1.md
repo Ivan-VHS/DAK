@@ -27,8 +27,9 @@ window model, creates and focuses the `Mora Workspace` window, and draws a
 kernel-resident Mora shell directly into the validated Limine framebuffer.
 The renderer uses a static 5x7 glyph table, clipped framebuffer operations and
 the DAK window snapshot API; it allocates no memory and imports no hosted
-runtime. The present shell is a first renderable desktop surface, not yet an
-interactive compositor or a user process.
+runtime. The framebuffer descriptor is bounded to a maximum 128 MiB mapped
+surface before any write. The present shell is a first renderable desktop
+surface, not yet an interactive compositor or a user process.
 
 A successful QEMU run must contain:
 
