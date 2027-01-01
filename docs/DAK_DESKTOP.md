@@ -4,9 +4,9 @@
 **Desktop shell:** MORA  
 **Native host UI:** Qt 6 Widgets / C++20  
 **Implementation:** `desktop-native/`  
-**Status:** implemented host-native shell; kernel-owned desktop session remains a separate milestone.
+**Status:** implemented Qt host-preview shell plus strict Duck-owned Wayland session entry; DAK-kernel display/input providers and a kernel-owned interactive session remain pending.
 
-MORA is the native desktop shell for DAK. It owns the host desktop presentation, the application catalogue, workspace selection and the launch hand-off to bounded native panels and allowlisted application processes.
+MORA is the single desktop shell for Duck. Its host-preview build presents through the host OS; its Duck-native mode connects as a Qt Wayland client to the DAK compositor, opens full-screen and rejects X11/host-window fallback. The application catalogue, workspace selection and launch hand-off remain shell-owned in both modes. See [Mora ↔ Duck Native Graphics Session v1](MORA_DUCK_NATIVE_SESSION_V1.md) for the handoff contract and kernel promotion gates.
 
 ## Composition
 

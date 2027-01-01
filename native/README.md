@@ -27,6 +27,12 @@ The kernel needs Clang/LLD. The Windows compatibility tool needs CMake 3.20+ and
 | AI sandbox | Linux host wrapper | Bubblewrap namespaces, network isolation, reduced filesystem view and resource limits; not a kernel security boundary |
 | Installer image | Builder integrated | Hybrid BIOS/UEFI ISO staging; it currently boots the bring-up kernel, not a complete desktop installation |
 
+## Mora Wayland session handoff
+
+The Qt Mora shell can be launched with `--duck-native-session` after the session supervisor has created the private Wayland socket and supplied the versioned Duck-owned provider handoff. Use `--duck-session-check` to run the handoff validation without opening a window. The native compositor accepts `DAK_WAYLAND_SOCKET` for a stable socket basename; native mode refuses inherited `DISPLAY`, `WAYLAND_DISPLAY`, `WAYLAND_SOCKET` and `WLR_BACKENDS` variables so wlroots cannot silently select a host nested backend.
+
+The older `native/desktop/session/main.c` target is retained as a Linux/X11 host-preview supervisor. It requires `DISPLAY`, systemd --user and a browser, so it is not the Duck-native session manager. The current wlroots compositor is still a Linux-backed bring-up implementation; it does not provide the DAK kernel's missing display/input drivers or a booted Duck user session. See [Mora ↔ Duck Native Graphics Session v1](../docs/MORA_DUCK_NATIVE_SESSION_V1.md).
+
 ## DAK service entry point
 
 The canonical import/launcher namespace is:

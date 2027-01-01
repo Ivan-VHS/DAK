@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 
+#include <ctype.h>
 #include <errno.h>
 #include <limits.h>
 #include <signal.h>
@@ -594,11 +595,84 @@ static void destroy_server(struct duckos_server *server)
     if (server->display != NULL) wl_display_destroy(server->display);
 }
 
+static bool valid_socket_basename(const char *name)
+{
+    size_t length;
+    size_t index;
+
+    if (name == NULL || name[0] == '\0' ||
+        strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+        return false;
+    }
+
+    length = strlen(name);
+    if (length > 127U) return false;
+
+    for (index = 0U; index < length; ++index) {
+        const unsigned char value = (unsigned char)name[index];
+        if (!isalnum(value) && value != (unsigned char)'-' &&
+            value != (unsigned char)'_' && value != (unsigned char)'.') {
+            return false;
+        }
+    }
+    return true;
+}
+
+static const char *create_wayland_socket(struct wl_display *display)
+{
+    const char *requested_name = getenv("DAK_WAYLAND_SOCKET");
+
+    if (requested_name == NULL || requested_name[0] == '\0') {
+        return wl_display_add_socket_auto(display);
+    }
+    if (!valid_socket_basename(requested_name)) {
+        wlr_log(WLR_ERROR, "DAK_WAYLAND_SOCKET must be a safe socket basename");
+        return NULL;
+    }
+    if (wl_display_add_socket(display, requested_name) != 0) {
+        wlr_log(WLR_ERROR, "could not create requested Wayland socket %s",
+                requested_name);
+        return NULL;
+    }
+    return requested_name;
+}
+
+static bool enforce_native_session_boundary(void)
+{
+    const char *mode = getenv("DAK_SESSION_MODE");
+
+    if (mode == NULL || strcmp(mode, "duck-native") != 0) return true;
+
+    if (getenv("DISPLAY") != NULL || getenv("WAYLAND_DISPLAY") != NULL ||
+        getenv("WAYLAND_SOCKET") != NULL || getenv("WLR_BACKENDS") != NULL) {
+        wlr_log(WLR_ERROR,
+                "Duck-native compositor refuses inherited host display/backend variables");
+        return false;
+    }
+    if (getenv("DAK_DISPLAY_OWNER") == NULL ||
+        strcmp(getenv("DAK_DISPLAY_OWNER"), "duck") != 0 ||
+        getenv("DAK_INPUT_OWNER") == NULL ||
+        strcmp(getenv("DAK_INPUT_OWNER"), "duck") != 0 ||
+        getenv("DAK_COMPOSITOR_OWNER") == NULL ||
+        strcmp(getenv("DAK_COMPOSITOR_OWNER"), "duck") != 0) {
+        wlr_log(WLR_ERROR,
+                "Duck-native compositor requires Duck-owned display, input and compositor providers");
+        return false;
+    }
+    if (!valid_socket_basename(getenv("DAK_WAYLAND_SOCKET"))) {
+        wlr_log(WLR_ERROR,
+                "Duck-native compositor requires an explicit safe DAK_WAYLAND_SOCKET");
+        return false;
+    }
+    return true;
+}
+
 int main(void)
 {
     struct duckos_server server = {0};
 
     wlr_log_init(WLR_INFO, NULL);
+    if (!enforce_native_session_boundary()) return EXIT_FAILURE;
     resolve_user_paths(&server);
     dak_cursor_provider_defaults(&server.cursor_settings);
 
@@ -612,7 +686,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    const char *socket_name = wl_display_add_socket_auto(server.display);
+    const char *socket_name = create_wayland_socket(server.display);
     if (socket_name == NULL) {
         wlr_log(WLR_ERROR, "could not create Wayland socket");
         destroy_server(&server);
