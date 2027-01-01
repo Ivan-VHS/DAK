@@ -2,29 +2,19 @@
 
 `dakpkg.py` is the dependency-free package-store entry point for DAK. New immutable package versions are stored below `/opt/dak/packages`; the canonical installed-file registry is `/var/lib/dakpkg/installed.json`. Existing `/opt/duckos` payloads and `/var/lib/duckpkg` registries remain readable during migration and are not deleted when the registry is copied.
 
-## Archive format
+## `dak-app` — IVHS user-space application broker
 
-A package is a `tar` or `tar.gz` archive with:
+`dak/packages/app_install.py` and the C11 `dak_app_install_policy` library implement the DAK host-side IVHS application-install contract. It uses per-user application data, GitHub artifact provenance verification, exact user approval, bounded archive extraction, immutable versions, registry verification and rollback.
 
-- `manifest.json` at its root;
-- regular files below `payload/`;
-- a `files` object mapping each relative payload path to its lowercase SHA-256 digest.
+Build the C11 admission policy with the repository's top-level CMake build. The Python broker refuses installation when the native policy library cannot be loaded.
 
-Example manifest:
+See [IVHS application installation on DAK](../../docs/IVHS_APP_INSTALLER_V1.md).
 
-```json
-{
-  "name": "hello",
-  "version": "1.0.0",
-  "files": {
-    "usr/bin/hello": "REPLACE_WITH_64_HEX_SHA256"
-  }
-}
-```
+## `duckpkg.py` — legacy rootfs package-store prototype
 
 The installer rejects absolute paths, traversal, duplicate entries, links, device nodes and unlisted files. It verifies every file before publishing the staged version directory. There are no package scripts, shell hooks or automatic privilege escalation.
 
-## Commands
+SHA-256 in its manifest detects file corruption and archive/manifest mismatches but does not authenticate the publisher. Signed repository metadata, key rotation, dependency solving, service activation and system upgrade policy are outside this prototype.
 
 ```sh
 python3 native/pkg/dakpkg.py --root ./rootfs list

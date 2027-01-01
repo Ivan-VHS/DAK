@@ -1298,6 +1298,9 @@ endif()
 # Native DAK Atomic Update & Recovery core (host-testable C11 policy engine).
 add_subdirectory(aur)
 
+# User-space IVHS app install policy is separate from system-image A/B updates.
+add_subdirectory(native/pkg)
+
 if(BUILD_TESTING)
     add_executable(dak_desktop_core_tests native/desktop/tests/test_desktop_core.c)
     target_link_libraries(dak_desktop_core_tests PRIVATE dak_desktop_core)
