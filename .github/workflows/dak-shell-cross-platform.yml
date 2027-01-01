@@ -67,7 +67,6 @@ jobs:
           cp tools/dak-shell/install-linux.sh dist/dak-shell-linux-x64/install-linux.sh
           cp tools/dak-shell/uninstall-linux.sh dist/dak-shell-linux-x64/uninstall-linux.sh
           cp tools/dak-shell/README-LINUX.md dist/dak-shell-linux-x64/INSTALL-LINUX.md
-          cp tools/dak-shell/install-windows.ps1 tools/dak-shell/uninstall-windows.ps1 tools/dak-shell/README-WINDOWS.md dist/dak-shell-linux-x64/
           chmod +x dist/dak-shell-linux-x64/launch-dak-shell.sh dist/dak-shell-linux-x64/install-linux.sh dist/dak-shell-linux-x64/uninstall-linux.sh dist/dak-shell-linux-x64/dak-desktop
           cp -R src/mora dist/dak-shell-linux-x64/mora
           cp -R config/catalogs dist/dak-shell-linux-x64/catalogs
@@ -169,7 +168,6 @@ jobs:
           mkdir -p dist/dak-shell-macos/design-system/dak-shell/qt
           cp build/dak-shell-theme-tokens/qt/*.qss dist/dak-shell-macos/design-system/dak-shell/qt/
           cp docs/platform-shells/README.md dist/dak-shell-macos/INSTALL.md
-          cp tools/dak-shell/README-WINDOWS.md dist/dak-shell-macos/README-WINDOWS.md
           QT_QPA_PLATFORM=offscreen dist/dak-shell-macos/dak-desktop.app/Contents/MacOS/dak-desktop --validate-catalog --root "$PWD/dist/dak-shell-macos"
           ditto -c -k --sequesterRsrc --keepParent dist/dak-shell-macos dak-shell-macos.zip
       - uses: actions/upload-artifact@v4
