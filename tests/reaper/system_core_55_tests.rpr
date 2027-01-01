@@ -1,7 +1,8 @@
-# DAK System Core 55 integration and regression contracts.
-# Run from the repository root with: python -m reaper tests/reaper/system_core_55_tests.rpr
+# Duck OneCore integration and regression contracts.
+# Reaper policy is composed by the single system application; native code owns
+# lifecycle, dependency enforcement and all privileged/hardware operations.
 
-import "DAK/system/core55_registry.rpr" as core55
+import "DAK/system/onecore.rpr" as onecore
 import "DAK/kernel/vm.rpr" as vm
 import "DAK/kernel/ipc.rpr" as ipc
 import "DAK/kernel/arch/x86_64.rpr" as x86
@@ -11,25 +12,32 @@ import "DAK/drivers/firmware.rpr" as firmware
 import "DAK/ui/font.rpr" as font
 import "DAK/kernel/watchdog.rpr" as watchdog
 
-make systems := core55["system_registry"]()
-assert(size(systems) == 55, "the unified registry preserves all 55 source systems")
-assert(core55["system_registry_valid"](systems), "all system descriptors and dependency IDs are valid")
-assert(core55["source_paths_valid"](systems), "all declared Reaper, native and evidence paths exist")
-assert(core55["component_by_id"](systems, 55)[1] == "epoch_update", "stable system IDs resolve")
-assert(size(core55["component_by_id"](systems, 56)) == 0, "unknown system IDs fail closed")
+make identity := onecore["identity"]()
+assert(identity[0] == "dak.onecore", "OneCore application ID is stable")
+assert(identity[1] == "Duck OneCore", "system application name has no numeric suffix")
 
-make summary := core55["registry_summary"](systems)
-assert(summary[0] == "valid" and summary[1] == 55, "registry summary is valid")
-assert(summary[2] > 0 and summary[3] > 0 and summary[4] > 0, "maturity classes retain real gaps")
-assert(summary[5] == 1 and summary[6] == 1, "external boot and audio ownership remain explicit")
+make ids := onecore["subsystem_ids"]()
+assert(size(ids) == 55, "OneCore maps the existing native subsystem IDs")
+assert(ids[0] == 1 and ids[54] == 55, "native subsystem IDs remain stable")
+assert(onecore["subsystem_selection_valid"]([1, 2, 3]),
+       "valid IDs can be prepared for review")
+assert(not onecore["subsystem_selection_valid"]([1, 1]),
+       "duplicate selections fail closed")
+assert(not onecore["subsystem_selection_valid"]([56]),
+       "unknown IDs fail closed")
 
-assert(core55["dependencies_satisfied"](systems, [1, 2, 3]), "ordered boot-console slice has complete dependencies")
-assert(not core55["dependencies_satisfied"](systems, [26, 27]), "syscall slice cannot omit its security dependencies")
-assert(not core55["dependencies_satisfied"](systems, [1, 1]), "duplicate system IDs are rejected")
-make plan := core55["integration_plan"](systems, [1, 2, 3])
-assert(plan[0] == "review-required-plan-only" and size(plan[1]) == 3 and plan[2] == false, "integration returns a plan and never executes privileged work")
-assert(core55["promotion_gate"]("hardware-qualified", true, true, false, false) == "blocked-hardware-evidence", "hardware claims need target evidence")
-assert(core55["promotion_gate"]("release-verified", true, true, true, false) == "blocked-release-evidence", "release claims need release evidence")
+make ownership := onecore["ownership_contract"]()
+assert(onecore["ownership_contract_valid"](ownership),
+       "manifest and native lifecycle sources are the sole ownership authorities")
+make plan := onecore["integration_plan"]([1, 2, 3])
+assert(plan[0] == "review-required-plan-only" and size(plan[1]) == 3 and plan[2] == false,
+       "integration planning does not execute privileged work")
+
+make probes := onecore["policy_probe"]()
+assert(size(probes) == 30, "all OneCore policy boundaries are composed")
+each probe in probes {
+    assert(probe[1], "composed policy contract failed: " ++ probe[0])
+}
 
 # COW is admitted only for a real user write fault on a valid COW mapping.
 assert(vm["cow_fault_decision"](true, true, true, true, 2, false) == "copy-shared-page-policy-only", "shared COW page requires a private copy")
@@ -86,4 +94,4 @@ assert(watchdog["heartbeat_decision"](100, 250, 100, false, false, true) == "req
 assert(watchdog["heartbeat_decision"](100, 150, 100, false, true, true) == "request-bounded-deadlock-recovery", "reported lock cycle takes priority")
 assert(watchdog["heartbeat_decision"](100, 250, 100, false, false, false) == "safe-stop-required", "missing recovery path fails safely")
 
-emit "DAK_SYSTEM_CORE_55:PASS"
+emit "DUCK_ONECORE_INTEGRATION:PASS"
