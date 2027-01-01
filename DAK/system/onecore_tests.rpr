@@ -68,4 +68,4 @@ each probe in probes {
     assert(probe[1], "composed policy contract failed: " ++ probe[0])
 }
 
-emit "DAK_ONECORE_55_SUBSYSTEM_APPLICATION:PASS"
+emit "DUCK_ONECORE_APPLICATION:PASS"
