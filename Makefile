@@ -42,6 +42,7 @@ test-python:
 	dak-lco --help
 	dak-digital-necropolis --help
 	$(PYTHON) -m unittest discover -s tests -v
+	$(PYTHON) scripts/validate_portfolio_task.py --expected-repository Ivan-VHS/DAK
 	$(PYTHON) tools/validate_app_catalog.py
 	$(PYTHON) tools/validate_system_apps.py
 	$(PYTHON) tools/validate_engineering_evolution.py

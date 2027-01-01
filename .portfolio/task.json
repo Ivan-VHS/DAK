@@ -1,11 +1,43 @@
 {
   "schema_version": 1,
-  "task_id": "2027-01-01-hyr-replay-zig-foundation",
+  "task_id": "2027-01-01-duck-zero-na-portfolio-gate",
   "repository": "Ivan-VHS/DAK",
-  "contribution": "Specify Duck user-space provider interfaces for the expanded HYR renderer/frame graph, clock, ordered input and surfaces, with explicit capability and device-generation failure behavior.",
+  "contribution": "Implement a dependency-free Duck local portfolio admission gate with path-safe deliverable checks, source-commit provenance and exact passed command receipts; wire it into DAK Python tests and pull-request CI while leaving global 13-repository coordination to Reaper.",
   "deliverables": [
-    "contracts/hyr-runtime-provider.v1.json"
+    "scripts/validate_portfolio_task.py",
+    "tests/test_portfolio_task_gate.py",
+    "docs/PORTFOLIO_TASK_GATE.md",
+    "docs/ALL_REPOSITORIES_ZERO_NA_DAK_ADOPTION_V1.md",
+    "ALL_REPOSITORIES_EXECUTION_STANDARD.md",
+    "AGENTS.md",
+    "Makefile",
+    ".github/workflows/portfolio-task.yml"
   ],
-  "evidence": "Artifact commit f4d85382179993514b662a540a4752acc3359fed adds docs/HYR_REPLAY_DUCK_HOST_FILE_PROVIDER_V1.md on feat/hyr-replay-foundation-2027-01-01. This repository-specific contribution is implemented; repository-specific validation and the Reaper portfolio gate remain pending.",
+  "evidence": "DAK validator/test artifact commit dcd170a4af9d71105d00541c24aab452604c489b; DAK-specific adoption contract commit 35592964c4a6ed6545611a124b3e6f741f314902; portfolio standard link commit bab4f3e7f18bfdd21c1adc039ebcbf7514668e87; AGENTS adoption commit 2b3b830ed98e637bbd506194439fef2878ff92ff; Makefile shell-continuation repair commit 37ae4bf26dc49226331563356ca3f210aa2c63ac. Local mirrored unit suite: 11 passed; task record admission passed for all 8 deliverables; make help passed.",
+  "verification": {
+    "source_commit": "35592964c4a6ed6545611a124b3e6f741f314902",
+    "branch": "feat/2027-01-01-duck-zero-na-portfolio-gate",
+    "checks": [
+      {
+        "name": "portfolio task gate regression tests",
+        "command": "python3 -m unittest discover -s tests -p 'test_portfolio_task_gate.py' -v",
+        "result": "passed",
+        "observed": "11 tests passed in a local mirrored workspace"
+      },
+      {
+        "name": "DAK task record admission",
+        "command": "python3 scripts/validate_portfolio_task.py --expected-repository Ivan-VHS/DAK",
+        "result": "passed",
+        "observed": "The task record and eight declared deliverables passed in a local mirror"
+      },
+      {
+        "name": "Makefile help target",
+        "command": "make help",
+        "result": "passed",
+        "observed": "Help target printed all canonical DAK build and test entry points"
+      }
+    ],
+    "portfolio_gate": "pending"
+  },
   "status": "implemented"
 }
