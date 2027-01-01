@@ -1,4 +1,4 @@
-# Mora Office — DuckOS native workbench v1
+# Mora Office — DAKOS native workbench v1
 
 **Application ID:** `mora-office`  
 **Native action:** `office-suite`  
