@@ -67,6 +67,39 @@ The catalogue stores primary and additional languages as independent bitmasks. C
 
 The expanded language mask registers TypeScript, QML, C#, Zig, Odin, Dart, Lua and GLSL as stable catalogue identifiers. Their presence in this table records the desired implementation boundary only; it does not assert that their compilers, runtimes or in-process adapters are installed.
 
+
+## Graphics and desktop subsystem language matrix
+
+| Subsystem | Primary language | Additional languages |
+|---|---|---|
+| GPU abstraction layer | C11 | C++, Reaper |
+| Display Manager | Rust | C11 |
+| Graphics Renderer | C++ | Rust, Zig |
+| 2D Rendering Engine | C++ | Rust |
+| 3D Rendering Engine | C++ | Rust, Odin |
+| Compositor | Rust | C++, C11 |
+| Window Manager | Rust | Reaper, C++ |
+| Desktop Shell Mora | Reaper | C++, TypeScript |
+| Desktop Widgets | C++ | Reaper, QML |
+| Animation Engine | C++ | Rust, Dart |
+| Theme Engine | Reaper | TypeScript |
+| Font Engine | C | C++ |
+| Input Manager | C11 | Rust |
+| Touchscreen Manager | C11 | Rust |
+| Accessibility Engine | C++ | Rust |
+| Notification Center | Reaper | C++ |
+| Settings Center | Reaper | C#, C++ |
+| File Manager | C++ | Reaper |
+| System Monitor | C11 | Rust |
+| Application Launcher | Reaper | C++ |
+| App SDK | Reaper | C, C++ |
+| GUI scripting | Lua | Reaper |
+| UI automation | Python | Reaper |
+| Visual Effects | C++ | GLSL, Odin |
+| 3D Desktop | C++ | Rust, Odin |
+
+The expanded language mask registers TypeScript, QML, C#, Zig, Odin, Dart, Lua and GLSL as stable catalogue identifiers. Their presence in this table records the desired implementation boundary only; it does not assert that their compilers, runtimes or in-process adapters are installed.
+
 ## Integration rules
 
 1. **Reaper owns source semantics.** It is the canonical systems/application language and the policy/orchestration surface for Duck. The kernel may still use C11 and Assembly for mechanisms where a bounded, auditable ABI is required. A Reaper policy function is not a substitute for interrupt, paging, context-switch or syscall entry code.
