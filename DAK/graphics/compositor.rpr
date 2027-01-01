@@ -1,5 +1,9 @@
 # Display and compositor input contracts.
-# Framebuffer writing and GPU command submission require native backends.
+# Reaper owns validation and admission; a target provider owns scanout,
+# GPU command execution, fences, and the actual presentation operation.
+
+import "surface.rpr" as surfaces
+import "frame_pipeline.rpr" as frames
 
 export craft framebuffer_valid(framebuffer) {
     when size(framebuffer) != 5 {
@@ -64,4 +68,16 @@ export craft frame_budget_state(frame_time_us, refresh_hz, reduced_motion) {
         yield "within-budget"
     }
     yield "late"
+}
+
+export craft surface_submission_decision(surface, handle, caller_pid, workspace_id) {
+    yield surfaces["surface_access_decision"](surface, handle, caller_pid, workspace_id, "present")
+}
+
+export craft frame_submission_decision(frame, surface, queue_depth, queue_limit, now_us, frame_budget_us) {
+    yield frames["frame_admission"](frame, surface, queue_depth, queue_limit, now_us, frame_budget_us)
+}
+
+export craft presentation_decision(frame_budget_us, refresh_hz, provider_ready, fence_signaled) {
+    yield frames["presentation_admission"](frame_budget_us, refresh_hz, provider_ready, fence_signaled)
 }
