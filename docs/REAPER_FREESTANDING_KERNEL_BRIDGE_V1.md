@@ -49,7 +49,9 @@ window event routing, a compositor service, PID 1 or a user desktop session.
 
 This is the first executable Reaper-to-kernel bridge, **not** a claim that the entire kernel is written in Reaper. The native source backend remains a constrained scalar subset. Kernel memory layouts, pointers/slices, MMIO, atomics, interrupt entry, ownership and the full freestanding runtime still require native lowering and ABI qualification.
 
-The current kernel desktop path validates framebuffer availability, paints an early framebuffer surface and initializes bounded window/workspace/session state. The desktop registry still lacks connected compositor, input-routing and user-session providers; the init task is not a fully running userspace supervisor. Therefore the Reaper boot marker is not a Mora Desktop success marker.
+The current kernel desktop path now initializes the bounded window/workspace/session state, creates and focuses a `Mora Workspace` window, and draws a kernel-resident Mora framebuffer shell. A host test compiles the bootstrap and desktop-core sources together, renders into a test RGB framebuffer, and checks the black panel/yellow accent pixels plus invalid-buffer rejection. BIOS and UEFI QEMU also require the explicit shell-render marker.
+
+The shell is not yet an interactive compositor or a userspace desktop. Input routing, application event dispatch, real desktop service providers, PID 1 and the DABI64 user session remain disconnected. Therefore the shell-render marker proves the kernel drew the first Mora surface; it is not a claim that the full Mora Desktop is running.
 
 ## Next qualification gates
 
