@@ -1,25 +1,8 @@
 // DAK native host desktop — authored and maintained by Ivan-VHS.
 // Qt windows are managed by the host OS; this is not the DAK kernel compositor.
 #include <QApplication>
-#include <QButtonGroup>
-#include <QCloseEvent>
-#include <QColor>
-#include <QCheckBox>
-#include <QPixmap>
-#include <QComboBox>
-#include <QDateTime>
-#include <QDesktopServices>
-#include <QUrl>
-#include <QFileInfo>
-#include <QFontDatabase>
-#include <QDirIterator>
-#include <QSet>
-#include <QStringList>
-#include <QCoreApplication>
-#include <QMessageBox>
-#include <QProcess>
-#include <QStandardPaths>
-#include <QDir>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QFile>
 #include <QListWidgetItem>
 #include <QFont>
@@ -41,9 +24,7 @@
 #include <QStyle>
 #include <QTextBrowser>
 #include <QWidget>
-#include <QString>
-
-#include "mora_theme_contract.h"
+#include <algorithm>
 
 #include <algorithm>
 #include <cmath>
@@ -2506,17 +2487,19 @@ int main(int argc, char* argv[])
 
     QMainWindow window;
     window.setWindowTitle(QStringLiteral("Mora · DAK"));
-    window.resize(1080, 720);
-    const dak_mora_theme_palette *theme = dak_mora_theme_2027_dark_palette();
-    window.setStyleSheet(QStringLiteral(
-        "QMainWindow,QWidget{background:#0A0A0A;color:%1;}"
-        "QLineEdit,QListWidget{background:%2;color:%1;border:1px solid #4A4A4A;border-radius:9px;padding:9px;}"
-        "QListWidget::item{min-height:40px;padding:8px;border-bottom:1px solid #2E2E2E;}"
-        "QListWidget::item:selected{background:%3;color:%4;}"
-        "QLineEdit:focus,QListWidget:focus{border:2px solid %5;}"
-        "QLabel{color:%1;}"
-    ).arg(cssColor(theme->text), cssColor(theme->surface), cssColor(theme->brand),
-          cssColor(theme->on_brand), cssColor(theme->focus)));
+    QScreen *screen = QGuiApplication::primaryScreen();
+    const QRect available = screen
+        ? screen->availableGeometry()
+        : QRect(0, 0, 1920, 1080);
+    const int heightLimit = std::min(available.height() * 82 / 100, 1440);
+    const int windowWidth = std::min({
+        available.width() * 82 / 100,
+        2560,
+        heightLimit * 16 / 9
+    });
+    const int windowHeight = windowWidth * 9 / 16;
+    window.resize(windowWidth, windowHeight);
+    window.move(available.center() - window.rect().center());
 
     auto *central = new QWidget(&window);
     auto *layout = new QVBoxLayout(central);
