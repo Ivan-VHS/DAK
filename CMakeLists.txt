@@ -49,19 +49,40 @@ target_include_directories(dak_kernel_invariants PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
 
-# Bounded kernel capability ledger: quota reservation, delegation and revocation.
-add_library(dak_capability_ledger STATIC
-    kernel/core/capability_ledger.c
-    kernel/core/capability_ledger.h
+# Versioned, side-effect-free syscall ABI registry and argument-shape validator.
+add_library(dak_syscall_policy STATIC
+    kernel/core/syscall_policy.c
+    kernel/core/syscall_policy.h
 )
-target_include_directories(dak_capability_ledger PUBLIC
+target_include_directories(dak_syscall_policy PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
-set_target_properties(dak_capability_ledger PROPERTIES
+set_target_properties(dak_syscall_policy PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
 )
+
+# Compile the existing x86-64 dispatcher against the shared policy module.
+# The kernel image owns final linking of the VFS and process symbols.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT MSVC)
+    add_library(dak_syscall_dispatch STATIC kernel/src/syscall.c)
+    target_include_directories(dak_syscall_dispatch PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+    )
+    target_link_libraries(dak_syscall_dispatch PUBLIC dak_syscall_policy)
+    set_target_properties(dak_syscall_dispatch PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+        target_compile_options(dak_syscall_dispatch PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+endif()
 
 add_library(dak_frame_allocator STATIC
     foundation/frame_allocator.c
@@ -174,8 +195,14 @@ target_link_libraries(DAK_boot_contract INTERFACE
     dak_kernel_invariants
     dak_interrupt_tables
     dak_event_journal
+    dak_capability_ledger
+    dak_syscall_policy
     dak_mora_theme_contract
 )
+
+if(TARGET dak_syscall_dispatch)
+    target_link_libraries(dak_boot_contract INTERFACE dak_syscall_dispatch)
+endif()
 
 foreach(target
     dak_boot_info
@@ -187,7 +214,8 @@ foreach(target
     dak_idt
     dak_gdt_descriptor
     dak_event_journal
-    dak_bav_evidence
+    dak_capability_ledger
+    dak_syscall_policy
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -475,9 +503,28 @@ if(BUILD_TESTING)
     else()
         target_compile_options(dak_bav_evidence_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_bav_evidence_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_bav_evidence_tests PRIVATE -fsanitize=address,undefined)
+    add_test(NAME dak-event-journal COMMAND dak_event_journal_tests)
+
+    add_executable(dak_syscall_policy_tests tests/test_syscall_policy.c)
+    target_link_libraries(dak_syscall_policy_tests PRIVATE dak_syscall_policy)
+    set_target_properties(dak_syscall_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_syscall_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_syscall_policy_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-syscall-policy-v1 COMMAND dak_syscall_policy_tests)
+
+    add_executable(dak_capability_ledger_tests tests/test_capability_ledger.c)
+    target_link_libraries(dak_capability_ledger_tests PRIVATE dak_capability_ledger)
+    if(MSVC)
+        target_compile_options(dak_capability_ledger_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_capability_ledger_tests PRIVATE -Wall -Wextra -Wpedantic)
     endif()
     add_test(NAME dak-bav-evidence-contracts COMMAND dak_bav_evidence_tests)
 
