@@ -1,0 +1,63 @@
+name: Materialize pinned source portfolio
+
+on:
+  push:
+    branches:
+      - main
+      - integration/direct-source-files-20261226
+    paths:
+      - 'federation/repositories.v4.json'
+      - 'tools/federate_repositories.py'
+      - 'tests/test_repository_federation.py'
+      - '.github/workflows/materialize-source-portfolio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dak-source-portfolio-materialization
+  cancel-in-progress: false
+
+jobs:
+  materialize:
+    name: Copy all eleven peer source trees into DAK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out DAK main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+
+      - name: Validate pinned source registry
+        run: python3 tools/federate_repositories.py validate --json
+
+      - name: Export all pinned upstream source trees
+        run: python3 tools/federate_repositories.py sync --json
+
+      - name: Validate materialized source inventories
+        run: |
+          python3 -m unittest tests.test_repository_federation tests.test_portfolio_catalog -v
+
+      - name: Open a reviewable source materialization pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH_NAME: automation/source-materialization-${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add source-portfolio federation/source-materialization.v5.json
+          if git diff --cached --quiet; then
+            echo "All eleven peer source trees are already materialized at their pins."
+            exit 0
+          fi
+          git commit -m "chore: materialize all eleven peer repositories as DAK files"
+          git push origin "HEAD:${BRANCH_NAME}"
+          gh pr create \
+            --repo "${GITHUB_REPOSITORY}" \
+            --base main \
+            --head "${BRANCH_NAME}" \
+            --title "chore: materialize pinned source portfolio" \
+            --body "Automated, reviewable update of the pinned peer source trees and their inventory manifest."

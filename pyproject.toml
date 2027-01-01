@@ -36,9 +36,11 @@ dak-evidence-submit = "dak.ecosystem.client:main"
 package-dir = {"" = "python", "dakos" = "dakos", "tools" = "tools"}
 
 [tool.setuptools.packages.find]
-where = ["python", "."]
-include = ["dak*", "dakos*", "tools*"]
-exclude = ["dakboot", "dakboot.*"]
+where = ["."]
+include = ["dak*", "dakos*", "tools", "tools.compat", "tools.compat.dak", "tools.compat.dak.compat"]
+# The repository root contains native source trees such as dakboot/. They are
+# not Python packages; do not discover implicit namespace packages there.
+namespaces = false
 
 [tool.setuptools.package-data]
 "dak" = ["download-catalog.v1.json"]
