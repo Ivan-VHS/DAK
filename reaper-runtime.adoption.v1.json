@@ -1,0 +1,63 @@
+{
+  "schema": "ivhs.reaper.runtime-consumer.v1",
+  "version": "1.0.0",
+  "repository": "Ivan-VHS/DAK",
+  "runtime_authority": {
+    "name": "Reaper",
+    "mandatory": true,
+    "entrypoint": "Reaper Polyglot Fabric",
+    "source_of_truth": "https://github.com/Ivan-VHS/Reaper/blob/main/language/reaper-required-runtime-formats.v1.json",
+    "fallback": "forbidden"
+  },
+  "project_role": {
+    "id": "kernel-and-userspace-boundary",
+    "responsibility": "Owns the x86_64 boot path, C11 kernel, DABI64, driver ABI and native user-space services. Reaper is mandatory for source admission, system policy, service orchestration and tooling; it does not replace early-boot, interrupt, scheduler or MMU primitives."
+  },
+  "format_routes": {
+    ".ptl": {
+      "adapter": "pytyliki",
+      "profile": "pytyliki-c11",
+      "purpose": "Native C11 source and bounded systems contracts for user-space services and tools.",
+      "execution_boundary": "Must be admitted by Reaper before linking; boot, IRQ and MMU code remains in reviewed native C11/assembly."
+    },
+    ".opl": {
+      "adapter": "opl",
+      "profile": "opl-v1-readonly",
+      "purpose": "Read-only inventory, package, driver and configuration evidence inspection.",
+      "execution_boundary": "No driver load/unload, device writes, registry mutation or DLL execution."
+    },
+    ".ka": {
+      "adapter": "reaper",
+      "profile": "ka",
+      "purpose": "Ukrainian Reaper policy and service orchestration modules.",
+      "execution_boundary": "User-space policy only unless a separate versioned kernel ABI explicitly admits a call."
+    },
+    ".gdr": {
+      "adapter": "godra",
+      "profile": "godra-0.1",
+      "purpose": "Mathematical and memory-model declarations with explicit proof obligations.",
+      "execution_boundary": "Syntax validation only; propositions are not proofs and execution awaits verified IR lowering."
+    },
+    ".most": {
+      "adapter": "reaper",
+      "profile": "most-ru",
+      "purpose": "Russian Reaper policy and tooling modules.",
+      "execution_boundary": "Same Reaper IR/runtime as KA; no independent MOST runtime."
+    }
+  },
+  "host_boundary": {
+    "native_provider_is_not_semantic_authority": true,
+    "explicit_capability_grants": true,
+    "source_digest_binding_required": true,
+    "unsupported_constructs": "stable-diagnostic",
+    "unknown_formats": "reject",
+    "runtime_fallback": "none",
+    "no_reaper_in_early_boot_or_irq_without_abi": true
+  },
+  "release_gates": [
+    "Reaper-admitted user-space source must carry ABI version, capabilities and source/artifact digests.",
+    "Kernel and interrupt paths remain native and cannot call a general Reaper runtime without a bounded, reviewed ABI.",
+    "GodRa proof obligations must remain distinct from verified proofs.",
+    "All five formats pass the shared Reaper conformance corpus."
+  ]
+}
