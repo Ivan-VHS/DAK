@@ -1,5 +1,6 @@
-"""Compatibility entry point for the pre-migration service command."""
+"""Run DuckOS user-space services as a Python module."""
 
-from dak_services.cli import main
+from .cli import main
 
-raise SystemExit(main())
+if __name__ == "__main__":
+    raise SystemExit(main())

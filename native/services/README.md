@@ -3,9 +3,6 @@
 The core components are implemented as a small Python 3.10+ user-space service
 package. Most services use the Python standard library only. The optional
 **DuckID** identity adapter uses the separate Python 3.11+ DuckID package.
-DuckID now provides both an independent local identity authority for native apps
-and adapters for external OIDC providers such as GitLab, Google, Microsoft Entra
-and self-hosted identity servers.
 
 Install DuckID once on the machine when provider-backed identity is needed:
 
@@ -17,40 +14,31 @@ Install DuckID once on the machine when provider-backed identity is needed:
 
 Run commands from the repository root:
 
-    PYTHONPATH=native/services python -m dak_services status
-    PYTHONPATH=native/services python -m dak_services identity status
-    PYTHONPATH=native/services python -m dak_services identity whoami local
-    PYTHONPATH=native/services python -m dak_services identity app list
-    PYTHONPATH=native/services python -m dak_services identity whoami github
-    PYTHONPATH=native/services python -m dak_services audio ports outputs
-    PYTHONPATH=native/services python -m dak_services theme audit --name high-contrast
-    PYTHONPATH=native/services python -m dak_services snapshot save --label "Before editing"
-    PYTHONPATH=native/services python -m dak_services po search snapshot
-    PYTHONPATH=native/services python -m dak_services shortcuts bind editor Ctrl+K po.open
-    PYTHONPATH=native/services python -m dak_services shortcuts dispatch Ctrl+K --context editor
+    PYTHONPATH=native/services python -m duckos_services status
+    PYTHONPATH=native/services python -m duckos_services identity status
+    PYTHONPATH=native/services python -m duckos_services identity whoami github
+    PYTHONPATH=native/services python -m duckos_services audio ports outputs
+    PYTHONPATH=native/services python -m duckos_services theme audit --name high-contrast
+    PYTHONPATH=native/services python -m duckos_services snapshot save --label "Before editing"
+    PYTHONPATH=native/services python -m duckos_services po search snapshot
+    PYTHONPATH=native/services python -m duckos_services shortcuts bind editor Ctrl+K po.open
+    PYTHONPATH=native/services python -m duckos_services shortcuts dispatch Ctrl+K --context editor
 
 To configure a non-interactive GitHub App identity, first create a GitHub App,
 install it on the selected repositories, and generate its private key. Then
 import it once into the OS credential manager:
 
-    python -m dak_services identity configure github-app --app-id 123456 --installation-id 789012 --private-key-file "$HOME/Downloads/duckid-app.private-key.pem"
+    duckos-services identity configure github-app --app-id 123456 --installation-id 789012 --private-key-file "$HOME/Downloads/duckid-app.private-key.pem"
 
 Alternatively use the user-attributed OAuth device flow:
 
-    python -m dak_services identity login github
+    duckos-services identity login github
 
-Initialize the independent local identity and register an app once:
+Native Duck applications can use the in-memory SDK bridge:
 
-    python -m pip install ./projects/duckid
-    python -m duckid.cli init --name "Ivan"
-    python -m duckid.cli app register --name Mora --redirect-uri http://127.0.0.1:43123/callback --scope openid profile
+    from duckos_services.identity import get_access_token
 
-Native DAK applications can use either the in-memory local identity SDK or an external provider token bridge:
-
-    from duckos_services.identity import get_local_access_token, get_access_token
-
-    local_token = get_local_access_token("YOUR_DUCK_CLIENT_ID", "http://127.0.0.1:43123/callback")
-    github_token = get_access_token("github")
+    token = get_access_token("github")
 
 Never print or persist the returned token. It is an in-memory capability for
 trusted applications. DuckID fails closed if no secure OS credential store is

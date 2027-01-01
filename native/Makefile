@@ -9,7 +9,7 @@ X11_MODULES := x11 xcomposite xdamage xrender xfixes xext xcursor
 X11_CFLAGS := $(shell pkg-config --cflags $(X11_MODULES) 2>/dev/null)
 X11_LIBS := $(shell pkg-config --libs $(X11_MODULES) 2>/dev/null)
 
-.PHONY: all kernel initramfs compositor shell iso test security-test visual-profile-test readiness-build readiness-test clean
+.PHONY: all kernel initramfs compositor shell iso test security-test services-test clean
 all: kernel initramfs
 
 # First-party Reaper-governed cloud service host (C11 + SQLite).
@@ -84,19 +84,8 @@ security-test:
 	$(CC) -std=c11 -Wall -Wextra -Werror -I../foundation ../foundation/security.c tests/test_security_foundation.c -o $(BUILD)/security-test
 	$(BUILD)/security-test
 
-visual-profile-test:
-	mkdir -p $(BUILD)
-	$(CC) $(SESSION_CFLAGS) -I../foundation ../foundation/mora_visual_profile.c tests/test_mora_visual_profile.c -o $(BUILD)/mora-visual-profile-test
-	$(BUILD)/mora-visual-profile-test
-
-READINESS_BUILD := $(BUILD)/production-readiness
-
-readiness-build:
-	cmake -S production_readiness -B $(READINESS_BUILD) -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
-	cmake --build $(READINESS_BUILD) --parallel
-
-readiness-test: readiness-build
-	ctest --test-dir $(READINESS_BUILD) --output-on-failure
+services-test:
+	PYTHONPATH=services $(PYTHON) -m unittest discover -s services/tests -v
 
 clean:
 	$(MAKE) -C kernel clean

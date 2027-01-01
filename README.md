@@ -1,6 +1,6 @@
 # Duck — Experimental x86_64 Operating System
 
-![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+> **Product system:** [PRODUCT_SYSTEM.md](PRODUCT_SYSTEM.md) · **Shared identity:** [DuckID](projects/duckid/README.md)
 
 **IVAN-VHS / IMPERIAL NOIR & GLASS.** This repository is part of an evidence-led engineering portfolio. The shared parent layer unifies contrast, typography and a restrained gold signal; the product's own identity, technical scope and maturity remain authoritative. [Portfolio brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
 
@@ -45,7 +45,32 @@ Kernel, services, applications, and host tools remain separate trust and privile
 
 Different targets have different requirements. Use the appropriate verification lane instead of treating one passing test as proof of the whole operating system.
 
-**Mora browser / host-surface tests** — Node.js 18+:
+## System surfaces
+
+| Layer | Current scope | Boundary |
+|---|---|---|
+| x86_64 boot path | Limine handoff, Boot Info validation, early frame allocation, bounded boot audit journal and capability-ledger initialization | Experimental early boot; volatile single-writer audit only; no process or syscall authority enforcement |
+| Native contracts | Boot metadata, memory invariants, descriptor tables, capability ledger, event journal and related C APIs | Tested libraries are not a complete kernel service |
+| MORA host desktop | Native Qt 6 desktop/workbench | Runs under the host OS, not as the DAK kernel compositor |
+| Browser desktop | Local web shell and application panels | Does not boot the kernel or execute privileged operations |
+| Mobile shell | Touch-first PWA under mobile-dak/ | Browser/PWA foundation, not a native mobile OS or Android ROM |
+| DuckID identity broker | Shared host-side GitHub App/OAuth identity, OS credential vault, Git HTTPS credential helper, and native-service SDK | Requires a one-time owner-approved GitHub App installation; not a kernel authentication subsystem |
+| Reaper policy | Versioned reference contracts for system policy | Reference-runtime contracts are not native kernel enforcement |
+
+## Architecture
+
+~~~text
+                        DAK
+                         |
+          +--------------+---------------+
+          |              |               |
+          v              v               v
+     x86_64 boot     native contracts   host surfaces
+          |              |            /      |      \\
+          v              v           v       v       v
+      early kernel   tested C APIs  MORA   browser   mobile PWA
+                                      desktop shell
+~~~
 
 The kernel and host interfaces have separate build and execution lifecycles. Do not infer kernel capability from a browser preview, desktop application or policy specification.
 
@@ -104,7 +129,18 @@ The native boot path is an experimental Stage 1 foundation, not a complete proce
 
 Mora is Duck's shared desktop shell and session centre. Its current host-native composition provides an application catalogue, workspaces, central work area, status surfaces, dock, quick settings, and application panels. The visual language uses black structure, white content, and yellow focus/action accents.
 
-The host-native shell and browser preview are presentation surfaces. They do not prove that the kernel already owns a complete graphical session.
+| Path | Responsibility |
+|---|---|
+| projects/duckid/ | Shared provider identity and OS credential broker |
+| native/services/ | DuckOS host-side services, including the DuckID integration bridge |
+| kernel/ | Early kernel source and boot path |
+| foundation/ | Boot metadata and low-level contracts |
+| native/ | Native kernel, initramfs, platform services and utilities |
+| desktop/ | Browser reference desktop |
+| desktop-native/ | Host-native Qt desktop |
+| mobile-dak/ | Mobile PWA and integration scaffolding |
+| projects/ | Integrated project sources |
+| docs/ | Architecture, implementation status and release records |
 
 ## Engineering rules
 

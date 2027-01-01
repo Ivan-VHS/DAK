@@ -32,6 +32,12 @@ class FakeKeyring:
         del self.values[key]
 
 
+def test_vault_preflight_accepts_a_secure_backend():
+    vault = CredentialVault(keyring_module=FakeKeyring())
+
+    vault.check_available()
+
+
 def test_vault_round_trips_credentials_without_file_storage():
     backend = FakeKeyring()
     vault = CredentialVault(keyring_module=backend)
