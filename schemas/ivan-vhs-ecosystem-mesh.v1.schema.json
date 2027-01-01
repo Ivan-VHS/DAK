@@ -1,21 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Ivan-VHS/DAK/blob/main/schemas/ivan-vhs-ecosystem-mesh.v1.schema.json",
-  "title": "Ivan-VHS Eight Repository Ecosystem Mesh v1",
+  "title": "Ivan-VHS eight-repository ecosystem mesh v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "$schema",
     "schema",
     "version",
-    "status",
-    "authority",
+    "owner",
+    "coordinator",
     "policy",
-    "projects",
-    "peer_links",
-    "shared_contracts",
-    "end_to_end_flows",
-    "implementation_gates",
-    "non_goals"
+    "repositories",
+    "links"
   ],
   "properties": {
     "$schema": {
@@ -27,95 +24,109 @@
     "version": {
       "const": 1
     },
-    "status": {
-      "const": "integration_baseline"
+    "owner": {
+      "const": "Ivan-VHS"
     },
-    "authority": {
-      "type": "string",
-      "minLength": 1
+    "coordinator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "repository",
+        "role",
+        "authority"
+      ],
+      "properties": {
+        "id": {
+          "const": "dak"
+        },
+        "repository": {
+          "const": "Ivan-VHS/DAK"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "policy": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
-        "topology",
-        "repositories_remain_independent",
-        "source_of_truth",
-        "automatic_peer_code_execution",
+        "peer_optional",
+        "cross_repository_runtime_dependencies",
+        "automatic_peer_build",
+        "automatic_peer_execution",
+        "implicit_network_access",
+        "implicit_privilege_grant",
         "kernel_loads_peer_code",
-        "audio_implementation_owner",
-        "mathematical_authority"
+        "device_access_default",
+        "audio_processing_default",
+        "unavailable_peer_behavior",
+        "maturity_rule"
       ],
       "properties": {
-        "topology": {
-          "const": "complete_peer_mesh_with_explicitly_scoped_handoffs"
-        },
-        "repositories_remain_independent": {
+        "peer_optional": {
           "const": true
         },
-        "source_of_truth": {
-          "const": "owning_repository"
-        },
-        "transports": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "pin_exact_commits_before_reproducible_build": {
-          "const": true
-        },
-        "floating_branch_consumption": {
+        "cross_repository_runtime_dependencies": {
           "const": false
         },
-        "automatic_peer_code_execution": {
+        "automatic_peer_build": {
           "const": false
         },
-        "kernel_loads_peer_code": {
-          "const": false
-        },
-        "cross_repository_writes": {
-          "type": "string"
-        },
-        "background_polling": {
+        "automatic_peer_execution": {
           "const": false
         },
         "implicit_network_access": {
           "const": false
         },
-        "hardware_or_driver_mutation": {
+        "implicit_privilege_grant": {
           "const": false
         },
-        "audio_implementation_owner": {
-          "const": "VentuSample only"
+        "kernel_loads_peer_code": {
+          "const": false
         },
-        "mathematical_authority": {
-          "const": "Kaskad"
+        "device_access_default": {
+          "const": "read-only"
         },
-        "scientific_evidence_rule": {
-          "type": "string"
+        "audio_processing_default": {
+          "const": "offline"
         },
-        "partial_failure": {
-          "type": "string"
+        "unavailable_peer_behavior": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maturity_rule": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
-    "projects": {
+    "repositories": {
       "type": "array",
       "minItems": 8,
       "maxItems": 8,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "id",
           "repository",
           "role",
-          "ownership",
-          "exports",
-          "consumes",
-          "integration_boundary"
+          "authority",
+          "runtime_boundary",
+          "source",
+          "automatic_peer_build",
+          "automatic_peer_execution"
         ],
         "properties": {
           "id": {
+            "type": "string",
             "enum": [
               "dak",
               "reaper",
@@ -128,55 +139,138 @@
             ]
           },
           "repository": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^Ivan-VHS/[A-Za-z0-9_.-]+$"
           },
           "role": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
-          "ownership": {
-            "type": "string"
+          "authority": {
+            "type": "string",
+            "minLength": 1
           },
-          "exports": {
-            "type": "array"
+          "runtime_boundary": {
+            "type": "string",
+            "minLength": 1
           },
-          "consumes": {
-            "type": "array",
-            "items": {
-              "enum": [
-                "dak",
-                "reaper",
-                "pytyliki",
-                "oplague",
-                "ventusample",
-                "kaskad",
-                "ynifed",
-                "memento"
-              ]
-            }
+          "source": {
+            "type": "object",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "path",
+                  "profile",
+                  "revision_policy"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "coordinator"
+                  },
+                  "path": {
+                    "const": "."
+                  },
+                  "profile": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "revision_policy": {
+                    "const": "current-checkout"
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "path",
+                  "profile",
+                  "revision_manifest",
+                  "revision_policy"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "vendored-snapshot"
+                  },
+                  "path": {
+                    "type": "string",
+                    "pattern": "^projects/[a-z][a-z0-9-]*$"
+                  },
+                  "profile": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "revision_manifest": {
+                    "const": "federation/integration-graph.v1.json"
+                  },
+                  "revision_policy": {
+                    "const": "exact-snapshot-pin-in-integration-graph"
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "profile_url",
+                  "peer_profile_url",
+                  "revision_policy"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "external-reference"
+                  },
+                  "profile_url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "peer_profile_url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "revision_policy": {
+                    "const": "unpinned-document-reference; not-buildable"
+                  }
+                }
+              }
+            ]
           },
-          "integration_boundary": {
-            "type": "string"
+          "automatic_peer_build": {
+            "const": false
+          },
+          "automatic_peer_execution": {
+            "const": false
           }
         }
       }
     },
-    "peer_links": {
+    "links": {
       "type": "array",
-      "minItems": 28,
-      "maxItems": 28,
+      "minItems": 11,
+      "maxItems": 11,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
+          "id",
           "from",
           "to",
-          "from_to",
-          "to_from",
+          "contract",
           "channel",
-          "guardrail",
-          "status"
+          "status",
+          "runtime_dependency",
+          "evidence",
+          "limits"
         ],
         "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]*\\.v1$"
+          },
           "from": {
+            "type": "string",
             "enum": [
               "dak",
               "reaper",
@@ -189,6 +283,7 @@
             ]
           },
           "to": {
+            "type": "string",
             "enum": [
               "dak",
               "reaper",
@@ -200,99 +295,78 @@
               "memento"
             ]
           },
-          "from_to": {
-            "type": "string"
-          },
-          "to_from": {
-            "type": "string"
+          "contract": {
+            "type": "string",
+            "minLength": 1
           },
           "channel": {
-            "type": "string"
-          },
-          "guardrail": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "status": {
-            "const": "specified_not_runtime_certified"
-          }
-        }
-      }
-    },
-    "shared_contracts": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "owner",
-          "authority",
-          "purpose",
-          "reference"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "owner": {
+            "type": "string",
             "enum": [
-              "dak",
-              "reaper",
-              "pytyliki",
-              "oplague",
-              "ventusample",
-              "kaskad",
-              "ynifed",
-              "memento"
+              "implemented_interoperability",
+              "policy_adapter_only",
+              "specified_only",
+              "planned",
+              "documentation_reference_only",
+              "specified_not_runtime_certified"
             ]
           },
-          "authority": {
-            "type": "string"
+          "runtime_dependency": {
+            "const": false
           },
-          "purpose": {
-            "type": "string"
-          },
-          "reference": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "end_to_end_flows": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "steps",
-          "result"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "steps": {
+          "evidence": {
             "type": "array",
-            "minItems": 2,
+            "minItems": 1,
             "items": {
-              "type": "string"
+              "type": "object",
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "path"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "local"
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "url"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "remote"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              ]
             }
           },
-          "result": {
-            "type": "string"
+          "limits": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
-      }
-    },
-    "implementation_gates": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "non_goals": {
-      "type": "array",
-      "items": {
-        "type": "string"
       }
     }
   }
