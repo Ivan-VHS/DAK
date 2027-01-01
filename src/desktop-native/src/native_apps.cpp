@@ -1407,9 +1407,9 @@ void NativeApps::showGamingCenter(const QString &rootPath, const QString &appId,
     QString catalogueError;
     QVector<QFrame *> gameCards;
     QString gameCatalogPath = QDir(rootPath).filePath(QStringLiteral("catalogs/games.v1.json"));
-    if (!QFileInfo::isFile(gameCatalogPath)) {
+    if (!QFileInfo(gameCatalogPath).isFile()) {
         const QString sourceTreeCatalog = QDir(rootPath).filePath(QStringLiteral("../config/catalogs/games.v1.json"));
-        if (QFileInfo::isFile(sourceTreeCatalog)) gameCatalogPath = sourceTreeCatalog;
+        if (QFileInfo(sourceTreeCatalog).isFile()) gameCatalogPath = sourceTreeCatalog;
     }
     if (!GameCatalog::load(gameCatalogPath, &gameCatalog, &catalogueError)) {
         catalogStatus->setText(QStringLiteral("КАТАЛОГ НЕДОСТУПЕН"));
