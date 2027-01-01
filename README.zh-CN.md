@@ -1,7 +1,7 @@
 <!-- DAK README · 简体中文 · top-tier repository identity v1 -->
 <!-- DAK / editorial README identity 2027 -->
 <div align="center">
-<h1>DAK — 实验性 x86_64 操作系统</h1>
+<h1>DAK — 操作系统生态系统</h1>
 <p><strong>为 DAK 桌面系统与 DAK Anthem 移动操作系统提供可追溯的系统基础。</strong></p>
 <p><a href="README.md">English</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
@@ -33,7 +33,11 @@ DAK 是 DAK 产品系列的核心系统与集成仓库。当前已有文档描�
 ## 启动与服务架构
 
 ```text
-BIOS / UEFI → Limine → 已验证的控制权交接 → DAK 内核 → DABI64 → 用户空间服务 → Mora 与应用。
+桌面目标（实验性 x86_64）：
+BIOS / UEFI → Limine → DAK 内核 → DABI64 → 系统服务 → Mora 桌面外壳。
+
+移动目标（按设备配置逐一验证）：
+设备固件 → 架构启动适配 / HAL → DAK Anthem 内核与移动服务 → Anthem 触控外壳和应用。
 ```
 
 ## 快速开始与验证
