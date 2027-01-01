@@ -1,4 +1,4 @@
-#include "sam_frame_input_v1.h"
+#include "potreby_sam_frame_input_v1.h"
 
 #ifdef NDEBUG
 #undef NDEBUG
