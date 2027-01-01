@@ -34,14 +34,14 @@
       "const": 4563
     },
     "execution_contract": {
-      "const": "capability-checked request admission only"
+      "const": "capability admission plus bounded native snapshot validation; privileged effects remain kernel-owned"
     },
     "maturity": {
       "const": "policy-catalogued"
     },
     "implementation_boundary": {
       "type": "string",
-      "minLength": 40
+      "minLength": 80
     },
     "limits": {
       "type": "object",
@@ -65,8 +65,8 @@
     },
     "domains": {
       "type": "array",
-      "minItems": 23,
-      "maxItems": 23,
+      "minItems": 3,
+      "maxItems": 3,
       "items": {
         "type": "object",
         "required": [
@@ -83,7 +83,7 @@
           },
           "count": {
             "type": "integer",
-            "minimum": 1
+            "const": 1
           }
         },
         "additionalProperties": false
@@ -121,24 +121,24 @@
             "maxLength": 96
           },
           "domain": {
-            "type": "string"
+            "enum": [
+              "boot",
+              "memory",
+              "network"
+            ]
           },
           "object": {
             "type": "string"
           },
           "action": {
-            "type": "string"
+            "const": "verify"
           },
           "capability": {
             "type": "string",
-            "pattern": "^system\\.[a-z]+\\.(read|write|admin)$"
+            "pattern": "^system\\.[a-z]+\\.read$"
           },
           "effect": {
-            "enum": [
-              "read",
-              "write",
-              "privileged"
-            ]
+            "const": "read"
           },
           "provider": {
             "type": "string",
