@@ -8,6 +8,10 @@
 <img src="docs/readme-assets/identity-hero.svg" alt="DAK product identity banner" width="100%" />
 </div>
 
+## Product workspace
+
+This repository contains two independently developed operating-system products: [DAK OS](products/dak-os/README.md) for desktop computers and [DAK Anthem](products/dak-anthem/README.md) for smartphones and tablets. See the [product workspace index](products/README.md) for source ownership, shared-component rules and parallel build/test/release lanes.
+
 ## Overview
 
 DAK is an operating-system engineering project organized around an experimental x86_64 boot path, a C11 kernel foundation, versioned native interfaces, staged user-space services, system utilities and Mora, its desktop shell. This repository is the canonical integration tree for those components.
