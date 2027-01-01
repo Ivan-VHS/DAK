@@ -1,0 +1,114 @@
+{
+  "schema": "dak.mora-lanthem.experience.v1",
+  "version": 1,
+  "updated": "2027-01-01",
+  "products": {
+    "desktop": {
+      "id": "dak",
+      "name": "DAK",
+      "target": "desktop-workstation",
+      "shell": {
+        "id": "mora",
+        "name": "Mora",
+        "kind": "native-desktop-shell",
+        "owner": "src/desktop-native",
+        "reference": "src/desktop"
+      }
+    },
+    "mobile": {
+      "id": "dak-anthem",
+      "name": "DAK Anthem",
+      "target": "mobile-device-family",
+      "shell": {
+        "id": "lanthem",
+        "name": "Lanthem",
+        "kind": "adaptive-mobile-shell",
+        "owner": "src/mobile-dak",
+        "android": "src/mobile-dak/android"
+      }
+    }
+  },
+  "shared": {
+    "palette": {
+      "black": "#080808",
+      "white": "#FFFFFF",
+      "signal": "#FFE600",
+      "panel": "#151515",
+      "raised": "#202020",
+      "muted": "#A6A6A6",
+      "border": "#3A3A3A"
+    },
+    "invariants": [
+      "separate operating-system products and native platform boundaries",
+      "shared versioned design and app metadata contracts",
+      "no fabricated device telemetry",
+      "capability decisions do not grant native privileges",
+      "no arbitrary shell command execution from UI surfaces",
+      "stable app IDs and explicit compatibility/maturity states",
+      "audio and DSP implementation remains owned by VentuSample"
+    ]
+  },
+  "mora": {
+    "layout": [
+      "top-system-bar",
+      "left-application-rail",
+      "central-workspace",
+      "right-orbit-rail",
+      "bottom-dock-taskbar"
+    ],
+    "workspaces": [
+      "home",
+      "studio",
+      "play",
+      "system"
+    ],
+    "keyboard": {
+      "commandPalette": "Ctrl+K",
+      "workspaceSwitch": "Alt+1..Alt+4"
+    },
+    "conceptProfiles": [
+      "mora-core",
+      "nxe-noir",
+      "nxe-white",
+      "work-studio",
+      "creative-studio",
+      "game-zone",
+      "workspace",
+      "study-life",
+      "home-family",
+      "accessibility",
+      "spatial-cinematic"
+    ]
+  },
+  "lanthem": {
+    "formFactors": [
+      "phone",
+      "tablet",
+      "foldable",
+      "rugged-handheld",
+      "docked-mobile-pc"
+    ],
+    "surfaces": [
+      "lock-and-setup",
+      "home-today",
+      "application-launcher",
+      "quick-control-center",
+      "notification-shade",
+      "task-switcher",
+      "settings",
+      "recovery"
+    ],
+    "minimumTouchTargetDp": 48,
+    "defaultBodyTextSp": 16,
+    "compactBodyTextSp": 14,
+    "safeAreaAware": true,
+    "noHorizontalPageOverflow": true,
+    "supportsReducedMotion": true,
+    "supportsHighContrast": true,
+    "navigation": {
+      "backStack": true,
+      "focusRestoration": true,
+      "oneHandMode": true
+    }
+  }
+}
