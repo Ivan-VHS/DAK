@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = ["en", "uk", "ru", "zh-Hans", "es", "fr", "de", "pt-BR", "ja", "ko", "ar", "hi", "tr", "it", "pl"]
 LEGACY_REVIEWED = {"ru", "uk", "zh-Hans", "ar"}
 NEW_DRAFTS = set(EXPECTED) - {"en"} - LEGACY_REVIEWED
-BRACE_PLACEHOLDER = re.compile(r"\\{([A-Za-z][A-Za-z0-9_]*)\\}")
+BRACE_PLACEHOLDER = re.compile(r"\{([A-Za-z][A-Za-z0-9_]*)\}")
 POSITIONAL_PLACEHOLDER = re.compile(r"%[1-9][0-9]*")
 RTL = {"ar"}
 
