@@ -16,13 +16,13 @@ DAKBoot validates the ELF64 x86-64 ET_EXEC header and all loadable segments befo
 
 The kernel validates the handoff, initializes the early physical-frame allocator, clears one 4 KiB frame and emits:
 
-    DUCKOS_BOOT_OK stage=1 loader=duckboot handoff=v1 frames=1
+    DAK_BOOT_OK stage=1 loader=dakboot handoff=v1 frames=1
 
-The OVMF test requires the loader=duckboot field, so a Limine boot cannot masquerade as a successful DAKBoot run.
+The OVMF test requires the loader=dakboot field, so a Limine boot cannot masquerade as a successful DAKBoot run.
 
 ### Legacy BIOS — Limine fallback
 
-The BIOS route still loads boot/dak.elf through pinned Limine v12.11.1. It validates Limine responses, adapts them to Boot Info v1, initializes the same early physical-frame allocator and emits the existing DUCKOS_BOOT_OK stage=1 marker.
+The BIOS route still loads boot/duckos-limine.elf through pinned Limine v12.11.1. It validates Limine responses, adapts them to Boot Info v1, initializes the same early physical-frame allocator and emits the existing DAK_BOOT_OK stage=1 marker.
 
 A first-party BIOS Stage 1/Stage 2 implementation is not yet present. Limine remains in the image until the native BIOS route is independently implemented and verified.
 

@@ -391,10 +391,15 @@ def remove_package(root: Path, name: str, version: str) -> None:
     if not matches:
         raise PackageError(f"package is not installed: {name} {version}")
 
-    for record in matches:
-        package_path = package_path_from_record(root, record)
-        if package_path.exists():
-            shutil.rmtree(package_path)
+    package_path = root / "opt" / "dak" / "packages" / name / version
+    if package_path.is_symlink():
+        raise PackageError("refusing to remove a symlinked package directory")
+    if package_path.exists():
+        resolved = package_path.resolve()
+        expected_parent = (root / "opt" / "dak" / "packages" / name).resolve()
+        if resolved.parent != expected_parent:
+            raise PackageError("package path escaped the package store")
+        shutil.rmtree(package_path)
 
     registry["packages"] = [
         item for item in registry["packages"]
@@ -405,8 +410,7 @@ def remove_package(root: Path, name: str, version: str) -> None:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    default_root = os.environ.get("DAK_ROOT", os.environ.get("DUCKOS_ROOT", "rootfs"))
-    parser.add_argument("--root", type=Path, default=Path(default_root))
+    parser.add_argument("--root", type=Path, default=Path(os.environ.get("DAK_ROOT", "rootfs")))
     commands = parser.add_subparsers(dest="action", required=True)
 
     install = commands.add_parser("install", help="verify and install a local .tar package")

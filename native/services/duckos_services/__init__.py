@@ -1,4 +1,4 @@
-"""Legacy import compatibility. New applications should import dak_services."""
+"""DAK native user-space services."""
 
 from pathlib import Path
 

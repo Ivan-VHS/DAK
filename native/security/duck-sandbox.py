@@ -129,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         print("duck-sandbox: workspace must be a directory", file=sys.stderr)
         return 2
 
-    with tempfile.TemporaryDirectory(prefix="duckos-agent-") as temporary_home:
+    with tempfile.TemporaryDirectory(prefix="dak-agent-") as temporary_home:
         home = Path(temporary_home)
         command = build_command(args, workspace, home)
 
