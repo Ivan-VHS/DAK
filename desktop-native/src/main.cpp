@@ -13,6 +13,7 @@
 
 #include "application_catalog.hpp"
 #include "desktop_window.hpp"
+#include "blackline_shell.hpp"
 
 #include <dak/continuum_state.h>
 
@@ -24,6 +25,8 @@
 #include <QMessageBox>
 #include <QTimer>
 #include <QTextStream>
+#include <QMainWindow>
+#include <memory>
 
 #ifndef DAK_SOURCE_ROOT
 #define DAK_SOURCE_ROOT "."
@@ -69,7 +72,7 @@ int main(int argc, char *argv[])
     app.setFont(interfaceFont);
     QApplication::setOrganizationName(QStringLiteral("Ivan-VHS"));
     QApplication::setApplicationName(QStringLiteral("Mora Native Desktop"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Mora · DAK Native Desktop"));
+    QApplication::setApplicationDisplayName(QStringLiteral("Duck · Blackline Native Desktop"));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Native Qt desktop shell for Duck. It does not embed a browser or WebView."));
@@ -124,13 +127,23 @@ int main(int argc, char *argv[])
         return 3;
     }
 
-    DesktopWindow window(std::move(catalog), continuum);
-    if (parser.isSet(smokeOption) && !window.shellContractSatisfied()) {
+    std::unique_ptr<QMainWindow> window;
+    bool shellContractSatisfied = false;
+    if (parser.isSet(classicOption)) {
+        auto classic = std::make_unique<DesktopWindow>(std::move(catalog), continuum);
+        shellContractSatisfied = classic->shellContractSatisfied();
+        window = std::move(classic);
+    } else {
+        auto blackline = std::make_unique<BlacklineShellWindow>(std::move(catalog), continuum);
+        shellContractSatisfied = blackline->shellContractSatisfied();
+        window = std::move(blackline);
+    }
+    if (parser.isSet(smokeOption) && !shellContractSatisfied) {
         dak_global_state_destroy(continuum);
         return 4;
     }
-    window.showMaximized();
-    if (parser.isSet(fullscreenOption)) window.showFullScreen();
+    window->showMaximized();
+    if (parser.isSet(fullscreenOption)) window->showFullScreen();
     if (parser.isSet(smokeOption)) QTimer::singleShot(250, &app, &QApplication::quit);
     const int exitCode = app.exec();
     dak_global_state_destroy(continuum);
