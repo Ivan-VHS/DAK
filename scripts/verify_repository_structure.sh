@@ -50,8 +50,9 @@ case "$repo" in
     for path in CMakeLists.txt project-contract.json; do require_file "$path"; done
     ;;
   DAK)
-    for path in DAK kernel desktop foundation boot; do require_dir "$path"; done
-    for path in CMakeLists.txt package.json engineering-evolution.v1.json; do require_file "$path"; done
+    for path in dak kernel desktop foundation boot policy; do require_dir "$path"; done
+    for path in CMakeLists.txt CMakePresets.json package.json engineering-evolution.v1.json; do require_file "$path"; done
+    for path in policy/README.md policy/POLICY_STATUS.md docs/REPOSITORY_ZONING.md docs/LICENSE_DECISION_REQUIRED.md; do require_file "$path"; done
     ;;
   Kaskad)
     for path in src/kaskad_k3 tests/vectors docs/foundations docs/theory docs/proofs docs/extensions docs/classical-links docs/open-problems docs/applied-models formal; do require_dir "$path"; done
