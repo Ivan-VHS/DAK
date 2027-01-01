@@ -13,6 +13,7 @@
 #include <QPointer>
 #include <QScrollArea>
 #include <QScreen>
+#include <QSet>
 #include <QShortcut>
 #include <QSizePolicy>
 #include <QTimer>
@@ -298,18 +299,29 @@ void WindowTaskbarController::rebuildButtons()
         return;
     }
 
-    while (QLayoutItem *item = windowLayout_->takeAt(0)) {
-        if (QWidget *oldWidget = item->widget()) {
-            if (oldWidget != emptyState_) {
-                delete oldWidget;
-            }
+    const QVector<QPointer<QWidget>> windows = visibleWindows();
+    QSet<QWidget *> current;
+    for (const QPointer<QWidget> &entry : windows) {
+        if (!entry.isNull()) {
+            current.insert(entry.data());
         }
-        delete item;
     }
 
-    const QVector<QPointer<QWidget>> windows = visibleWindows();
+    bool layoutChanged = false;
+    for (auto it = taskButtons_.begin(); it != taskButtons_.end();) {
+        if (current.contains(it.key())) {
+            ++it;
+            continue;
+        }
+        if (!it.value().isNull()) {
+            windowLayout_->removeWidget(it.value().data());
+            it.value()->deleteLater();
+        }
+        it = taskButtons_.erase(it);
+        layoutChanged = true;
+    }
+
     emptyState_->setVisible(windows.isEmpty());
-    windowLayout_->addWidget(emptyState_);
 
     for (const QPointer<QWidget> &entry : windows) {
         if (entry.isNull()) {
@@ -317,81 +329,89 @@ void WindowTaskbarController::rebuildButtons()
         }
 
         const QPointer<QWidget> target = entry;
-        auto *button = new QToolButton(widget_);
-        button->setObjectName(QStringLiteral("windowTaskButton"));
+        QToolButton *button = taskButtons_.value(target.data()).data();
+        if (button == nullptr) {
+            button = new QToolButton(widget_);
+            button->setObjectName(QStringLiteral("windowTaskButton"));
+            button->setToolButtonStyle(Qt::ToolButtonTextOnly);
+            button->setCheckable(true);
+            button->setContextMenuPolicy(Qt::CustomContextMenu);
+            taskButtons_.insert(target.data(), QPointer<QToolButton>(button));
+            windowLayout_->addWidget(button);
+            layoutChanged = true;
+
+            connect(button, &QToolButton::clicked, this, [this, target] {
+                if (target.isNull()) {
+                    refreshNow();
+                    return;
+                }
+
+                if (target->isMinimized()) {
+                    target->showNormal();
+                    target->raise();
+                    target->activateWindow();
+                } else if (target->isActiveWindow()) {
+                    target->showMinimized();
+                } else {
+                    activate(target);
+                }
+                QTimer::singleShot(0, this, [this] { refreshNow(); });
+            });
+
+            connect(button, &QToolButton::customContextMenuRequested, this,
+                    [this, target, button](const QPoint &position) {
+                if (target.isNull()) {
+                    return;
+                }
+                QMenu context(button);
+                QAction *restore = context.addAction(QStringLiteral("Вернуть"));
+                QAction *minimize = context.addAction(QStringLiteral("Свернуть"));
+                QAction *maximize = context.addAction(QStringLiteral("Развернуть"));
+                QMenu *moveMenu = context.addMenu(QStringLiteral("Переместить в"));
+                const QStringList workspaces = {
+                    QStringLiteral("DAK"),
+                    QStringLiteral("DEV"),
+                    QStringLiteral("AUDIO"),
+                    QStringLiteral("GAMES")
+                };
+                QMap<QAction *, QString> moveActions;
+                for (const QString &workspace : workspaces) {
+                    moveActions.insert(moveMenu->addAction(workspace), workspace);
+                }
+                context.addSeparator();
+                QAction *close = context.addAction(QStringLiteral("Закрыть окно"));
+                QAction *chosen = context.exec(button->mapToGlobal(position));
+                if (chosen == restore) {
+                    target->showNormal();
+                    activate(target);
+                } else if (chosen == minimize) {
+                    target->showMinimized();
+                } else if (chosen == maximize) {
+                    target->showMaximized();
+                    activate(target);
+                } else if (chosen == close) {
+                    target->close();
+                } else if (moveActions.contains(chosen)) {
+                    moveToWorkspace(target, moveActions.value(chosen));
+                }
+                QTimer::singleShot(0, this, [this] { refreshNow(); });
+            });
+        }
+
         button->setText(taskLabel(target));
-        button->setToolButtonStyle(Qt::ToolButtonTextOnly);
-        button->setCheckable(true);
         button->setChecked(target->isActiveWindow());
         button->setToolTip(target->windowTitle()
-            + QStringLiteral("\nНажми, чтобы переключиться или свернуть окно."));
-        button->setContextMenuPolicy(Qt::CustomContextMenu);
-
-        connect(button, &QToolButton::clicked, this, [this, target] {
-            if (target.isNull()) {
-                refreshNow();
-                return;
-            }
-
-            if (target->isMinimized()) {
-                target->showNormal();
-                target->raise();
-                target->activateWindow();
-            } else if (target->isActiveWindow()) {
-                target->showMinimized();
-            } else {
-                activate(target);
-            }
-            QTimer::singleShot(0, this, [this] { refreshNow(); });
-        });
-
-        connect(button, &QToolButton::customContextMenuRequested, this,
-                [this, target, button](const QPoint &position) {
-            if (target.isNull()) {
-                return;
-            }
-            QMenu context(button);
-            QAction *restore = context.addAction(QStringLiteral("Вернуть"));
-            QAction *minimize = context.addAction(QStringLiteral("Свернуть"));
-            QAction *maximize = context.addAction(QStringLiteral("Развернуть"));
-            QMenu *moveMenu = context.addMenu(QStringLiteral("Переместить в"));
-            const QStringList workspaces = {
-                QStringLiteral("DAK"),
-                QStringLiteral("DEV"),
-                QStringLiteral("AUDIO"),
-                QStringLiteral("GAMES")
-            };
-            QMap<QAction *, QString> moveActions;
-            for (const QString &workspace : workspaces) {
-                moveActions.insert(moveMenu->addAction(workspace), workspace);
-            }
-            context.addSeparator();
-            QAction *close = context.addAction(QStringLiteral("Закрыть окно"));
-            QAction *chosen = context.exec(button->mapToGlobal(position));
-            if (chosen == restore) {
-                target->showNormal();
-                activate(target);
-            } else if (chosen == minimize) {
-                target->showMinimized();
-            } else if (chosen == maximize) {
-                target->showMaximized();
-                activate(target);
-            } else if (chosen == close) {
-                target->close();
-            } else if (moveActions.contains(chosen)) {
-                moveToWorkspace(target, moveActions.value(chosen));
-            }
-            QTimer::singleShot(0, this, [this] { refreshNow(); });
-        });
-
-        windowLayout_->addWidget(button);
+            + QStringLiteral("\\nНажми, чтобы переключиться или свернуть окно."));
+        button->setVisible(true);
     }
 
-    if (QWidget *contents = windowLayout_->parentWidget()) {
-        contents->adjustSize();
+    if (layoutChanged) {
+        if (QWidget *contents = windowLayout_->parentWidget()) {
+            contents->adjustSize();
+            contents->updateGeometry();
+        }
     }
 }
-
 void WindowTaskbarController::activate(QWidget *window)
 {
     if (window == nullptr) {
