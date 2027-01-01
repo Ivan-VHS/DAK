@@ -118,7 +118,11 @@ run_case() {
             break
         fi
 
-        if grep -Eiq 'kernel panic|unsupported Limine base revision|first module is not a valid newc archive|no boot modules supplied|\\[system-layer\\] catalogue validation failed' "$log"; then
+        if grep -Eiq 'kernel panic|unsupported Limine base revision|first module is not a valid newc archive|no boot modules supplied' "$log"; then
+            break
+        fi
+
+        if grep -Fq "[system-layer] catalogue validation failed" "$log"; then
             break
         fi
 
@@ -146,7 +150,7 @@ run_case() {
     fi
 
     printf 'verify-qemu: %s boot passed\n' "$mode"
-    grep -E 'DuckOS kernel bring-up|\[boot\]|\[initramfs\]' "$log" || true
+    grep -E 'DuckOS kernel bring-up|\[system-layer\]|\[boot\]|\[initramfs\]' "$log" || true
 }
 
 run_case bios
