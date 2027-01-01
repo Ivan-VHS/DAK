@@ -8,6 +8,8 @@ on:
       - "src/native/reaper/include/dak/reaper/system.h"
       - "src/native/reaper/src/system_catalog.c"
       - "src/native/reaper/tests/test_security_operations.c"
+      - "src/desktop-native/src/atomic_file_write.hpp"
+      - "src/desktop-native/tests/test_atomic_file_write.cpp"
       - "src/native/security/README.md"
       - ".github/workflows/native-security-controls.yml"
       - ".github/workflows/reaper-security-runtime.yml"
@@ -83,3 +85,20 @@ jobs:
             -o "$RUNNER_TEMP/dak-reaper-security-abi-tests"
       - name: Verify isolated-spawn and inotify capability gates
         run: "$RUNNER_TEMP/dak-reaper-security-abi-tests"
+
+
+  native-atomic-replacement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Compile the native filesystem adapter with strict warnings
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror \
+            -Isrc/desktop-native/src \
+            src/desktop-native/tests/test_atomic_file_write.cpp \
+            -o "$RUNNER_TEMP/dak-atomic-file-write-tests"
+      - name: Verify durable atomic replacement and symlink rejection
+        run: "$RUNNER_TEMP/dak-atomic-file-write-tests"
