@@ -48,24 +48,56 @@ Different targets have different requirements. Use the appropriate verification 
 
 **Mora browser / host-surface tests** — Node.js 18+:
 
-```sh
-npm test
-```
+The kernel and host interfaces have separate build and execution lifecycles. Do not infer kernel capability from a browser preview, desktop application or policy specification.
 
-**Native contracts and C11 targets** — CMake 3.21+ and a C11 compiler:
+## Run the browser desktop
 
-```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-```
+**Requirement:** Python 3.
 
-**Early native kernel and service targets** — target-specific Clang/LLD toolchain:
+~~~sh
+python -m http.server 4173 --bind 127.0.0.1
+~~~
 
-```sh
-make -C native kernel initramfs test services-test
-make -C native compat-test
-```
+Open [http://127.0.0.1:4173/desktop/](http://127.0.0.1:4173/desktop/). Stop the server with Ctrl+C.
+
+The browser shell includes the application catalogue, panels, appearance settings and command palette. The optional local newsroom service can be started separately:
+
+~~~sh
+PYTHONPATH=native/services python -m duckos_services news serve
+~~~
+
+The service binds to 127.0.0.1:8765, reads RSS/Atom feeds and maintains a local cache. Without it, the shell remains usable without fabricating headlines.
+
+## Run the mobile PWA
+
+Serve the repository root:
+
+~~~sh
+python -m http.server 8000
+~~~
+
+Open http://localhost:8000/mobile-dak/ in a browser. Service-worker installation requires HTTPS or localhost. Use the browser's Add to Home Screen action to install the PWA shell.
+
+The PWA includes touch-sized navigation, app search, local appearance preferences, reduced-motion support, a web app manifest and an offline static-asset cache. It does not execute host processes.
+
+## Build and test
+
+The unified local check runs the repository's supported native, kernel, Python and browser test contours through one entry point. On Linux, install Python 3.10+, Node.js 18+, CMake 3.21+, a C11 compiler, Clang, LLD and Make, then run:
+
+~~~sh
+make check
+~~~
+
+This configures/builds the root native contract libraries and runs CTest, builds the experimental freestanding kernel and initramfs before the native kernel tests, runs the Python suite and repository validators, and executes the Mora browser-shell tests. It is a consolidated verification command, not a claim that DAK already provides a complete installable operating system.
+
+Build only the kernel and initramfs artifacts with:
+
+~~~sh
+make build-image
+~~~
+
+The Qt desktop remains an optional host application and is built separately from the kernel. Consult the current desktop build guide for Qt modules and platform-specific setup.
+## Kernel status
 
 The native boot path is an experimental Stage 1 foundation, not a complete process kernel or a desktop-ready operating system.
 
