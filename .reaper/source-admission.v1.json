@@ -1,0 +1,59 @@
+{
+  "schema": "reaper.repository-source-admission.v1",
+  "repository": "Ivan-VHS/DAK",
+  "contract_version": "1.0.0",
+  "required": true,
+  "gate_mode": "mandatory-before-domain-adapter-selection",
+  "source_of_truth": {
+    "repository": "Ivan-VHS/Reaper",
+    "contract": "language/source-admission.v1.json",
+    "schema": "schemas/source-admission.v1.schema.json",
+    "action": "Ivan-VHS/Reaper/.github/actions/source-admission@412f6f0f8850588224076d010b1919328b8e53b6"
+  },
+  "repository_role": "Operating-system and platform integration consumer. Reaper admits copied source-portfolio inputs and routes Pytyliki contracts, OPL audits, GodRa notation and Reaper language profiles without taking ownership of their semantics.",
+  "scanned_extensions": [
+    ".ptl",
+    ".opl",
+    ".ka",
+    ".gdr",
+    ".most",
+    ".most-uk"
+  ],
+  "extension_owners": {
+    ".ptl": "Pytyliki",
+    ".opl": "OPlague",
+    ".ka": "Reaper",
+    ".gdr": "Reaper/GodRa",
+    ".most": "Reaper",
+    ".most-uk": "Reaper"
+  },
+  "current_primary_extensions": [
+    ".ptl",
+    ".opl",
+    ".gdr",
+    ".ka",
+    ".most"
+  ],
+  "current_source_evidence": [
+    "source-portfolio/Pytyliki/conformance/kremniy/v1/valid/hardware-contracts.ptl",
+    "source-portfolio/OPlague/examples/backend-audit.opl",
+    "source-portfolio/Reaper/examples/godra_nijenhuis.gdr",
+    "source-portfolio/Reaper/examples/ka/hello.ka",
+    "source-portfolio/Reaper/examples/lithos_flow_ru.most"
+  ],
+  "local_validation_ownership": [
+    "existing DAK Reaper/DABI64, platform and source-portfolio conformance"
+  ],
+  "failure_policy": {
+    "unknown_extension": "reject",
+    "missing_reaper_gate": "fail",
+    "wrong_domain_adapter": "reject",
+    "parser_fallback": "forbidden",
+    "extension_as_content_proof": false
+  },
+  "effects": {
+    "admission": "metadata-only bounded path lookup",
+    "domain_execution": "only through the owning repository adapter and its own capability policy"
+  },
+  "$schema": "https://raw.githubusercontent.com/Ivan-VHS/Reaper/412f6f0f8850588224076d010b1919328b8e53b6/schemas/repository-source-admission.v1.schema.json"
+}
