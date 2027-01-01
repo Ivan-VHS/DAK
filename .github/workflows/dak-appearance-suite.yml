@@ -74,7 +74,7 @@ jobs:
           $ids = @($contract.themes | ForEach-Object { $_.id })
           if (($ids -join ',') -ne 'signal-gold,ivory,blackline') { throw "Theme contract mismatch" }
           if (-not (Test-Path docs/design-system/dak-mora-2027.css)) { throw "Missing shared DAK palette" }
-          if (-not (Select-String -Path docs/design-system/dak-mora-2027.css -Pattern '--mora-accent' -Quiet)) { throw "Missing Mora accent token" }
+          if (-not (Select-String -Path docs/design-system/dak-mora-2027.css -Pattern '--mora-2027-accent' -Quiet)) { throw "Missing Mora accent token" }
           Write-Host "Windows appearance adapter inputs validated without modifying host settings."
 
   linux:
@@ -90,7 +90,7 @@ jobs:
           assert c["platforms"]["linux"]["delivery"] == "gtk-and-kde-theme"
           assert Path("docs/design-system/mora/mora-native.qss").is_file()
           css=Path("docs/design-system/dak-mora-2027.css").read_text()
-          assert "--mora-accent" in css
+          assert "--mora-2027-accent" in css
           print("Linux appearance inputs validated.")
           PY
 
