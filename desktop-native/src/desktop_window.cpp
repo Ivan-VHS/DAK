@@ -13,6 +13,10 @@
 #include <QTabWidget>
 #include <QUrl>
 #include <QComboBox>
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QDateTime>
 #include <QDialog>
 #include <QFrame>
@@ -43,28 +47,110 @@
 #include <utility>
 
 namespace {
-constexpr uint32_t kGridMinimumCardWidthDp = 248u;
-constexpr uint32_t kGridHorizontalMarginDp = 14u;
-constexpr uint32_t kGridGapDp = 16u;
+#ifndef DUCKOS_SOURCE_ROOT
+#define DUCKOS_SOURCE_ROOT "."
+#endif
 
-QString themeColor(uint32_t color)
+struct MoraPalette {
+    QString canvas;
+    QString page;
+    QString surface;
+    QString elevated;
+    QString text;
+    QString secondary;
+    QString muted;
+    QString border;
+    QString accent;
+    QString accentStrong;
+};
+
+MoraPalette loadMoraPalette()
 {
-    return QStringLiteral("#%1")
-        .arg(static_cast<qulonglong>(color), 6, 16, QLatin1Char('0'))
-        .toUpper();
+    MoraPalette palette{
+        QStringLiteral("#090A0D"), QStringLiteral("#111317"), QStringLiteral("#191C21"),
+        QStringLiteral("#242830"), QStringLiteral("#F6F2E8"), QStringLiteral("#D4D0C5"),
+        QStringLiteral("#AAA79F"), QStringLiteral("#4A4D52"), QStringLiteral("#E3B72F"),
+        QStringLiteral("#FFE36C")
+    };
+
+    const QString tokenPath = QDir(QString::fromUtf8(DUCKOS_SOURCE_ROOT))
+        .filePath(QStringLiteral("design-system/mora-visual-tokens.v1.json"));
+    QFile tokenFile(tokenPath);
+    if (!tokenFile.open(QIODevice::ReadOnly)) return palette;
+
+    const QJsonDocument document = QJsonDocument::fromJson(tokenFile.readAll());
+    if (!document.isObject()) return palette;
+    const QJsonObject palettes = document.object().value(QStringLiteral("palettes")).toObject();
+    const QJsonObject dark = palettes.value(QStringLiteral("dark")).toObject();
+    if (dark.isEmpty()) return palette;
+
+    const auto token = [&dark](const QString &name, const QString &fallback) {
+        const QString value = dark.value(name).toString();
+        return value.startsWith(QLatin1Char('#')) && value.size() == 7 ? value : fallback;
+    };
+    palette.canvas = token(QStringLiteral("canvas"), palette.canvas);
+    palette.page = token(QStringLiteral("page"), palette.page);
+    palette.surface = token(QStringLiteral("surface"), palette.surface);
+    palette.elevated = token(QStringLiteral("elevated"), palette.elevated);
+    palette.text = token(QStringLiteral("text"), palette.text);
+    palette.secondary = token(QStringLiteral("secondary"), palette.secondary);
+    palette.muted = token(QStringLiteral("muted"), palette.muted);
+    palette.border = token(QStringLiteral("border"), palette.border);
+    palette.accent = token(QStringLiteral("accent"), palette.accent);
+    palette.accentStrong = token(QStringLiteral("accentStrong"), palette.accentStrong);
+    return palette;
+}
+
+const MoraPalette &moraPalette()
+{
+    static const MoraPalette palette = loadMoraPalette();
+    return palette;
+}
+
+QString desktopStyleSheet()
+{
+    const MoraPalette &p = moraPalette();
+    return QStringLiteral(
+        "QMainWindow, QWidget { color:%1; font-family:'Segoe UI'; font-size:9pt; }"
+        "QWidget#moraDesktopRoot { background:%2; }"
+        "QLineEdit, QComboBox, QPlainTextEdit { background:%3; color:%1; border:1px solid %4; border-radius:10px; padding:9px 11px; selection-background-color:%5; }"
+        "QLineEdit:focus, QComboBox:focus, QPlainTextEdit:focus { border:1px solid %5; }"
+        "QPushButton { background:%6; color:%1; border:1px solid %4; border-radius:10px; padding:9px 13px; }"
+        "QPushButton:hover { border-color:%5; background:%7; }"
+        "QPushButton:pressed { background:%5; color:%2; }"
+        "QScrollArea { border:0; background:transparent; }"
+        "QScrollArea QWidget#qt_scrollarea_viewport { background:%2; }"
+        "QScrollBar:vertical { width:8px; margin:2px; background:transparent; }"
+        "QScrollBar::handle:vertical { min-height:30px; border-radius:4px; background:%4; }"
+        "QScrollBar::handle:vertical:hover { background:%5; }"
+        "QFrame#moraHeroPanel { border:1px solid %4; border-radius:20px; background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 %7,stop:.58 %3,stop:1 %2); }"
+        "QLabel#heroEyebrow { color:%8; font-size:8px; font-weight:800; letter-spacing:2px; }"
+        "QLabel#heroTitle { color:%1; font-size:25px; font-weight:800; }"
+        "QLabel#heroText { color:%8; font-size:9px; }"
+        "QLabel#heroSeal { color:%5; background:rgba(227,183,47,24); border:1px solid %4; border-radius:15px; font-size:14px; font-weight:800; padding:16px; }"
+        "QLabel#appCount { color:%8; font-size:8px; }"
+        "QFrame#appCard { background:%3; border:1px solid %4; border-radius:15px; }"
+        "QFrame#appCard:hover { border:1px solid %5; background:%7; }"
+        "QLabel#appName { color:%1; font-size:14px; font-weight:750; }"
+        "QLabel#appState { color:%5; font-size:8px; font-weight:700; }"
+        "QPushButton#launchButton { background:%5; color:%2; border:1px solid %9; border-radius:9px; padding:9px 14px; font-weight:800; }"
+        "QPushButton#launchButton:hover { background:%10; border-color:%10; }"
+    ).arg(p.text).arg(p.canvas).arg(p.surface).arg(p.border).arg(p.accent)
+     .arg(p.elevated).arg(p.page).arg(p.secondary).arg(p.accentStrong).arg(p.accentStrong);
 }
 
 QString cardStyle()
 {
+    const MoraPalette &p = moraPalette();
     return QStringLiteral(
-        "QFrame#appCard { background:#101010; border:1px solid #3B3B3A; border-radius:16px; }"
-        "QFrame#appCard:hover { border:1px solid #FFD700; background:#171717; }"
-        "QLabel#appName { color:#FFFFFF; font-size:16px; font-weight:700; }"
-        "QLabel#appState { color:#E5E5E5; font-size:10px; font-weight:600; }"
-        "QLabel#appDescription { color:#E5E5E5; font-size:11px; }"
-        "QPushButton#launchButton { background:#FFD700; color:#0A0A0A; border:0; border-radius:9px; min-height:36px; padding:7px 14px; font-weight:700; }"
-        "QPushButton#launchButton:hover { background:#FFE6A3; }"
-        "QPushButton#launchButton:focus { border:2px solid #FFE6A3; }");
+        "QFrame#appCard { background:%1; border:1px solid %2; border-radius:15px; }"
+        "QFrame#appCard:hover { border:1px solid %3; background:%4; }"
+        "QLabel#appName { color:%5; font-size:14px; font-weight:750; }"
+        "QLabel#appState { color:%3; font-size:8px; font-weight:700; }"
+        "QPushButton#launchButton { background:%3; color:%6; border:1px solid %7; border-radius:9px; padding:9px 14px; font-weight:800; }"
+        "QPushButton#launchButton:hover { background:%8; border-color:%8; }")
+        .arg(p.surface).arg(p.border).arg(p.accent).arg(p.elevated)
+        .arg(p.text).arg(p.canvas).arg(p.accentStrong).arg(p.accentStrong);
 }
 }
 
@@ -215,85 +301,7 @@ DesktopWindow::DesktopWindow(
     setObjectName(QStringLiteral("moraDesktopWindow"));
     resize(1440, 900);
     setMinimumSize(960, 640);
-    setStyleSheet(QStringLiteral(R"(
-        QMainWindow, QWidget#moraDesktopRoot {
-            background:#050505; color:#FFFFFF;
-            font-family:"Segoe UI","Noto Sans",sans-serif; font-size:10pt;
-        }
-        QFrame#topSystemBar, QFrame#leftAppRail, QFrame#rightOrbitRail,
-        QFrame#heroCard, QFrame#orbitCard, QFrame#dockBar {
-            background:#101010; border:1px solid #343434; border-radius:14px;
-        }
-        QLabel#brandMark { color:#FFD700; font-size:18pt; font-weight:900; }
-        QLabel#brandName { color:#FFFFFF; font-size:11pt; font-weight:900; letter-spacing:2px; }
-        QLabel#eyebrow { color:#FFD700; font-size:8pt; font-weight:800; letter-spacing:1px; }
-        QLabel#mutedText, QLabel#continuumStatus { color:#A6A6A6; }
-        QLabel#workspaceHeading { color:#FFFFFF; font-size:22pt; font-weight:800; }
-        QLabel#sectionTitle, QLabel#cardTitle { color:#FFFFFF; font-size:11pt; font-weight:800; }
-        QLabel#heroTitle { color:#FFFFFF; font-size:22pt; font-weight:850; }
-        QLabel#heroCopy { color:#E5E5E5; font-size:10pt; }
-        QLabel#clockLabel { color:#FFFFFF; font-size:10pt; font-weight:750; }
-        QFrame#heroCard { background:#171717; border-color:#665600; }
-        QFrame#shellDivider { background:#343434; border:0; max-width:1px; }
-        QLineEdit, QComboBox {
-            background:#141414; color:#FFFFFF; border:1px solid #343434;
-            border-radius:10px; padding:8px 11px; min-height:24px;
-            selection-background-color:#2B2200; selection-color:#FFFFFF;
-        }
-        QLineEdit:focus, QComboBox:focus { border:2px solid #FFE6A3; }
-        QPushButton {
-            background:#171717; color:#FFFFFF; border:1px solid #343434;
-            border-radius:10px; padding:8px 12px; min-height:28px;
-        }
-        QPushButton:hover { background:#1F1F1F; border-color:#FFD700; }
-        QPushButton:pressed { background:#2B2200; }
-        QPushButton:focus { border:2px solid #FFE6A3; }
-        QPushButton#primaryButton, QPushButton#railPrimary, QPushButton#startButton {
-            background:#FFD700; color:#080808; border:1px solid #FFD700; font-weight:800;
-        }
-        QPushButton#primaryButton:hover, QPushButton#railPrimary:hover, QPushButton#startButton:hover {
-            background:#FFE6A3; border-color:#FFE6A3; color:#080808;
-        }
-        QPushButton#quietButton, QPushButton#railLink {
-            background:transparent; border:1px solid transparent; color:#E5E5E5;
-        }
-        QPushButton#quietButton:hover, QPushButton#railLink:hover {
-            background:#1A1A1A; border-color:#665600;
-        }
-        QFrame#dockBar { background:#101010; border-color:#343434; border-radius:16px; }
-        QPushButton#dockApp {
-            background:transparent; border:1px solid transparent; border-radius:10px;
-            min-height:30px; padding:6px 12px; font-weight:700;
-        }
-        QPushButton#dockApp:hover { background:#1F1F1F; border-color:#665600; }
-        QFrame#appCard {
-            background:#171717; border:1px solid #343434; border-radius:14px;
-        }
-        QFrame#appCard:hover { background:#1F1F1F; border-color:#FFD700; }
-        QLabel#appName { color:#FFFFFF; font-size:11pt; font-weight:800; }
-        QLabel#appState { color:#E5E5E5; font-size:8pt; font-weight:700; }
-        QLabel#appDescription { color:#A6A6A6; font-size:9pt; }
-        QPushButton#launchButton {
-            background:#FFD700; color:#080808; border:0; border-radius:9px;
-            min-height:34px; padding:6px 12px; font-weight:800;
-        }
-        QPushButton#launchButton:hover { background:#FFE6A3; }
-        QProgressBar#categoryBar {
-            background:#262626; border:0; border-radius:4px; max-height:7px; min-height:7px;
-        }
-        QProgressBar#categoryBar::chunk { background:#FFD700; border-radius:4px; }
-        QScrollArea { border:0; background:transparent; }
-        QScrollArea QWidget { background:transparent; }
-        QPlainTextEdit {
-            background:#101010; color:#FFFFFF; border:1px solid #343434;
-            border-radius:10px; selection-background-color:#2B2200; selection-color:#FFFFFF;
-        }
-        QLabel#emptyState {
-            color:#E5E5E5; background:#101010; border:1px dashed #4A4A4A;
-            border-radius:14px; padding:24px; font-size:10pt;
-        }
-        QToolTip { background:#171717; color:#FFFFFF; border:1px solid #FFD700; padding:6px 8px; }
-    )")); 
+    setStyleSheet(desktopStyleSheet());
     buildUi();
 }
 
@@ -314,86 +322,79 @@ void DesktopWindow::buildUi()
     const DakMoraVisualProfile *theme = dak_mora_visual_profile_default();
     auto *root = new QWidget(this);
     root->setObjectName(QStringLiteral("moraDesktopRoot"));
-    auto *rootLayout = new QVBoxLayout(root);
-    rootLayout->setContentsMargins(18, 14, 18, 14);
-    rootLayout->setSpacing(10);
+    auto *layout = new QVBoxLayout(root);
+    layout->setContentsMargins(28, 22, 28, 20);
+    layout->setSpacing(13);
 
-    auto *topBar = new QFrame(root);
-    topBar->setObjectName(QStringLiteral("topSystemBar"));
-    auto *topLayout = new QHBoxLayout(topBar);
-    topLayout->setContentsMargins(16, 7, 16, 7);
-    topLayout->setSpacing(12);
-
-    auto *brandMark = new QLabel(QStringLiteral("M"), topBar);
-    brandMark->setObjectName(QStringLiteral("brandMark"));
-    brandMark->setFixedWidth(24);
-    auto *brandName = new QLabel(QStringLiteral("MORA"), topBar);
-    brandName->setObjectName(QStringLiteral("brandName"));
-    auto *contextLabel = new QLabel(QStringLiteral("DUCK DESKTOP"), topBar);
-    contextLabel->setObjectName(QStringLiteral("mutedText"));
-    topLayout->addWidget(brandMark);
-    topLayout->addWidget(brandName);
-    topLayout->addWidget(contextLabel);
-    topLayout->addSpacing(12);
-
-    search_ = new QLineEdit(topBar);
-    search_->setObjectName(QStringLiteral("desktopGlobalSearch"));
-    search_->setPlaceholderText(QStringLiteral("Поиск приложений и инструментов   Ctrl+K"));
-    search_->setClearButtonEnabled(true);
-    search_->setMinimumWidth(240);
-    search_->setMaximumWidth(560);
-    search_->setAccessibleName(QStringLiteral("Поиск приложений и инструментов"));
-    topLayout->addWidget(search_, 1);
-
-    auto *topActions = new QHBoxLayout;
-    topActions->setSpacing(6);
-    auto *notifications = new QPushButton(QStringLiteral("Уведомления"), topBar);
-    notifications->setObjectName(QStringLiteral("quietButton"));
-    notifications->setMinimumHeight(40);
-    notifications->setAccessibleName(QStringLiteral("Открыть центр уведомлений"));
-    connect(notifications, &QPushButton::clicked, this, [this] { showNotifications(); });
-    auto *quickSettings = new QPushButton(QStringLiteral("Быстрые настройки"), topBar);
-    quickSettings->setObjectName(QStringLiteral("quietButton"));
-    quickSettings->setMinimumHeight(40);
-    quickSettings->setAccessibleName(QStringLiteral("Открыть быстрые настройки"));
-    connect(quickSettings, &QPushButton::clicked, this, [this] { showQuickSettings(); });
-    topActions->addWidget(notifications);
-    topActions->addWidget(quickSettings);
-    topLayout->addLayout(topActions);
-
-    auto *topDivider = new QFrame(topBar);
-    topDivider->setFrameShape(QFrame::VLine);
-    topDivider->setObjectName(QStringLiteral("shellDivider"));
-    topLayout->addWidget(topDivider);
-
-    continuumStatus_ = new QLabel(QStringLiteral("HOST / INITIALIZING"), topBar);
-    continuumStatus_->setObjectName(QStringLiteral("continuumStatus"));
-    continuumStatus_->setMinimumWidth(112);
-    topLayout->addWidget(continuumStatus_);
-
-    clock_ = new QLabel(topBar);
-    clock_->setObjectName(QStringLiteral("clockLabel"));
+    auto *top = new QHBoxLayout;
+    auto *brand = new QLabel(QStringLiteral("MORA  /  DAK CONTINUUM"), root);
+    brand->setStyleSheet(QStringLiteral("font-size:16px; font-weight:850; color:%1; letter-spacing:1px;").arg(moraPalette().accent));
+    continuumStatus_ = new QLabel(QStringLiteral("CONTINUUM / INITIALIZING"), root);
+    continuumStatus_->setStyleSheet(QStringLiteral("font-size:8px; color:%1; background:%2; border:1px solid %3; border-radius:9px; padding:7px 10px;").arg(moraPalette().secondary, moraPalette().surface, moraPalette().border));
+    clock_ = new QLabel(root);
     clock_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    clock_->setMinimumWidth(136);
-    topLayout->addWidget(clock_);
-    rootLayout->addWidget(topBar, 0);
+    clock_->setStyleSheet(QStringLiteral("font-size:12px; color:%1; font-weight:650;").arg(moraPalette().text));
+    top->addWidget(brand);
+    top->addStretch();
+    top->addWidget(continuumStatus_);
+    top->addSpacing(18);
+    top->addWidget(clock_);
+    layout->addLayout(top);
 
-    auto *body = new QHBoxLayout;
-    body->setSpacing(12);
+    auto *headline = new QLabel(QStringLiteral("Живая рабочая среда DAK"), root);
+    headline->setStyleSheet(QStringLiteral("font-size:8px; font-weight:800; color:%1; letter-spacing:2px;").arg(moraPalette().accent));
+    auto *subtitle = new QLabel(QStringLiteral("Native Qt desktop · реальные окна и процессы · без браузера, WebView и HTML-оболочки"), root);
+    subtitle->setStyleSheet(QStringLiteral("color:%1; font-size:9px;").arg(moraPalette().secondary));
+    layout->addWidget(headline);
+    layout->addWidget(subtitle);
 
-    auto *leftRail = makeCard(root, QStringLiteral("leftAppRail"));
-    leftRail->setMinimumWidth(184);
-    leftRail->setMaximumWidth(212);
-    auto *leftLayout = qobject_cast<QVBoxLayout *>(leftRail->layout());
-    leftLayout->setSpacing(8);
-    leftLayout->addWidget(makeEyebrow(QStringLiteral("WORKSPACE"), leftRail));
+    auto *hero = new QFrame(root);
+    hero->setObjectName(QStringLiteral("moraHeroPanel"));
+    hero->setMinimumHeight(132);
+    hero->setMaximumHeight(156);
+    auto *heroLayout = new QHBoxLayout(hero);
+    heroLayout->setContentsMargins(22, 17, 22, 17);
+    auto *heroCopy = new QVBoxLayout;
+    heroCopy->setSpacing(7);
+    auto *heroEyebrow = new QLabel(QStringLiteral("MORA / FIELD NOTES    ·    NATIVE HOST"), hero);
+    heroEyebrow->setObjectName(QStringLiteral("heroEyebrow"));
+    auto *heroTitle = new QLabel(QStringLiteral("Рабочая среда без границ"), hero);
+    heroTitle->setObjectName(QStringLiteral("heroTitle"));
+    auto *heroText = new QLabel(QStringLiteral("Приложения, локальные процессы и инструменты DAK — в едином рабочем пространстве."), hero);
+    heroText->setObjectName(QStringLiteral("heroText"));
+    heroText->setWordWrap(true);
+    heroCopy->addWidget(heroEyebrow);
+    heroCopy->addWidget(heroTitle);
+    heroCopy->addWidget(heroText);
+    auto *heroSeal = new QLabel(QStringLiteral("MORA\nDAK"), hero);
+    heroSeal->setObjectName(QStringLiteral("heroSeal"));
+    heroSeal->setAlignment(Qt::AlignCenter);
+    heroSeal->setMinimumWidth(86);
+    heroLayout->addLayout(heroCopy, 1);
+    heroLayout->addWidget(heroSeal, 0, Qt::AlignRight | Qt::AlignVCenter);
+    layout->addWidget(hero);
 
-    auto *startButton = new QPushButton(QStringLiteral("◈   Все приложения"), leftRail);
-    startButton->setObjectName(QStringLiteral("railPrimary"));
-    startButton->setMinimumHeight(44);
-    startButton->setAccessibleName(QStringLiteral("Открыть меню всех приложений"));
-    connect(startButton, &QPushButton::clicked, this, [this] { showLauncher(); });
-    leftLayout->addWidget(startButton);
+    auto *toolbar = new QHBoxLayout;
+    search_ = new QLineEdit(root);
+    search_->setPlaceholderText(QStringLiteral("Найти приложение…"));
+    category_ = new QComboBox(root);
+    category_->addItems({QStringLiteral("Все приложения"), QStringLiteral("System"), QStringLiteral("Developer Tools"),
+                         QStringLiteral("Productivity"), QStringLiteral("Multimedia"), QStringLiteral("Games"),
+                         QStringLiteral("Tools"), QStringLiteral("Applications"), QStringLiteral("Utilities")});
+    toolbar->addWidget(search_, 1);
+    toolbar->addWidget(category_);
+    layout->addLayout(toolbar);
+
+    auto *catalogHeading = new QHBoxLayout;
+    auto *catalogLabel = new QLabel(QStringLiteral("ПРИЛОЖЕНИЯ"), root);
+    catalogLabel->setStyleSheet(QStringLiteral("font-size:10px; font-weight:850; letter-spacing:2px; color:%1;").arg(moraPalette().accent));
+    status_ = new QLabel(root);
+    status_->setObjectName(QStringLiteral("appCount"));
+    status_->setStyleSheet(QStringLiteral("color:%1; font-size:8px;").arg(moraPalette().secondary));
+    catalogHeading->addWidget(catalogLabel);
+    catalogHeading->addStretch();
+    catalogHeading->addWidget(status_);
+    layout->addLayout(catalogHeading);
 
     workspaceSelector_ = new QComboBox(leftRail);
     workspaceSelector_->setObjectName(QStringLiteral("workspaceSelector"));
@@ -890,8 +891,8 @@ void DesktopWindow::rebuildGrid()
         auto *state = new QLabel(statusText(entry), card);
         state->setObjectName(QStringLiteral("mutedText"));
         state->setWordWrap(true);
-        auto *description = new QLabel(entry.description, card);
-        description->setObjectName(QStringLiteral("softText"));
+        auto *description = new QLabel(application.description, card);
+        description->setStyleSheet(QStringLiteral("color:%1; font-size:9px;").arg(moraPalette().secondary));
         description->setWordWrap(true);
         description->setMinimumHeight(38);
         auto *button = new QPushButton(
