@@ -8,6 +8,7 @@
 - [x] Set the PWA title/manifest and Android launcher label to Lanthem while retaining DAK Anthem as the mobile OS product identity.
 - [x] Add the Lanthem theme adapter and an app-scope token copy so installed PWA assets can be cached offline without importing a sibling path.
 - [x] Add a Reaper-backed shell contract test covering product identity, 15 Mora profiles, mobile layouts, token parity and preview boundaries.
+- [x] Align visible Mora/BLACKLINE labels and public native-session switches with DAK; rename the native-session enum source identifier without changing its numeric value.
 - [ ] Run the repository Reaper/Node shell test workflow on this branch.
 - [ ] Run Qt 6 / C++20 native Mora configure, build, offscreen smoke and CTest.
 - [ ] Run Android Gradle unit/build checks and phone/tablet emulator plus physical-device smoke.
