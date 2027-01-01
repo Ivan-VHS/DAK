@@ -23,6 +23,16 @@ Duck develops a bootable kernel foundation, native platform contracts and the MO
 [![CI](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Ivan-VHS/DAK/actions/workflows/codeql.yml)
 
+- **Boot + kernel:** [boot/](boot/) · [dakboot/](dakboot/) · [duckboot/](duckboot/) · [kernel/](kernel/) · [rootfs/](rootfs/) · [systemd/](systemd/) · [runtime/](runtime/)
+- **Native platform:** [native/](native/) · [src/](src/) · [include/](include/) · [foundation/](foundation/) · [dak/](dak/) · [dakos/](dakos/) · [DAK/](DAK/)
+- **Apps + shells:** [applications/](applications/) · [apps/](apps/) · [desktop/](desktop/) · [desktop-native/](desktop-native/) · [mobile/](mobile/) · [mobile-dak/](mobile-dak/) · [mora/](mora/) · [projects/](projects/)
+- **Contracts + tests:** [contracts/](contracts/) · [schemas/](schemas/) · [manifests/](manifests/) · [policy/](policy/) · [tests/](tests/) · [examples/](examples/)
+- **Docs + tools:** [docs/](docs/) · [assets/](assets/) · [design-system/](design-system/) · [tools/](tools/) · [scripts/](scripts/) · [.github/](.github/)
+- **Operations + governance:** [ops/](ops/) · [packaging/](packaging/) · [distribution/](distribution/) · [audit/](audit/) · [evidence/](evidence/) · [.architecture/](.architecture/) · [.vhs/](.vhs/)
+## Ecosystem model
+
+[Unified ownership, integration and delivery rules](docs/ECOSYSTEM_CONSOLIDATION.md) — the nine-repository operating model and the staged consolidation baseline.
+
 ## Visual overview
 
 ![Duck desktop shell preview](assets/screenshots/dak-desktop.png)
