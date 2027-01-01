@@ -2,16 +2,9 @@
 
 > A research-stage operating-system project bringing together an experimental native kernel, versioned system contracts, user-space foundations, and the Mora desktop experience.
 
-**Repository:** `Ivan-VHS/DAK`
+![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
 
-[English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
-
-<p align="center"><img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop project banner" width="100%"></p>
-<p align="center"><sub>Project identity artwork. See the implementation status and build lanes below for the current kernel maturity.</sub></p>
-
-Duck is developed as a traceable system architecture rather than a collection of unrelated utilities. The repository named `DAK` is the canonical integration tree for the experimental x86_64 boot path, kernel foundations, native interfaces, staged services, system tools, and **Mora**, the desktop shell.
-
-## What is in the project
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** This repository is part of an evidence-led engineering portfolio. The shared parent layer unifies contrast and typography; DAK's kernel, boot, native-system and MORA boundaries remain authoritative. [Portfolio brand standard](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md).
 
 
 ## Repository handbook

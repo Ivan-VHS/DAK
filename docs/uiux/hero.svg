@@ -1,47 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
-<title id="t">Duck / MORA — Monumental Computing</title><desc id="d">An isometric workstation visualizes the Duck operating system desktop and its distinct native platform layers.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">DAK — IVAN-VHS PORTFOLIO</title>
+<desc id="desc">MORA DESKTOP · NATIVE SYSTEM. Imperial Noir &amp; Glass portfolio presentation with a restrained VHS timecode and signal motif.</desc>
 <defs>
- <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#070809"/><stop offset=".6" stop-color="#15181A"/><stop offset="1" stop-color="#282C2F"/></linearGradient>
- <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#30363A"/><stop offset="1" stop-color="#0B0D0F"/></linearGradient>
- <linearGradient id="yellow" x2="0" y2="1"><stop stop-color="#FFF19A"/><stop offset=".45" stop-color="#FFD800"/><stop offset="1" stop-color="#A98B00"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="10"/></filter>
- <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#D7D8D2" stroke-opacity=".055"/></pattern>
+  <linearGradient id="noir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050505"/><stop offset=".58" stop-color="#101010"/><stop offset="1" stop-color="#181818"/></linearGradient>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#F5F2E9" stroke-opacity=".055" stroke-width="1"/></pattern>
+  <pattern id="scan" width="1" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H1" stroke="#FFFFFF" stroke-opacity=".11" stroke-width="1"/></pattern>
 </defs>
-<rect width="1200" height="320" fill="url(#bg)"/><rect width="1200" height="320" fill="url(#grid)"/><path d="M0 0H1200V5H0Z M0 315H1200V320H0Z" fill="#FFD800"/>
-<text x="56" y="54" fill="#FFD800" font-family="monospace" font-size="12" letter-spacing="3">Duck / MORA · MONUMENTAL COMPUTING</text>
-<text x="50" y="145" fill="#F2F0E8" font-family="Arial,sans-serif" font-size="88" font-weight="900" letter-spacing="-5">Duck</text>
-<text x="58" y="188" fill="#FFD800" font-family="monospace" font-size="16" letter-spacing="1">OPERATING SYSTEM FOUNDATION</text>
-<text x="58" y="229" fill="#B9B9B2" font-family="Arial,sans-serif" font-size="15">Architectural layers. Explicit boundaries. Calm, precise control.</text>
-<path d="M58 256H610" stroke="#73766D" stroke-width="2"/><path d="M58 256H294" stroke="#FFD800" stroke-width="4"/>
-<g transform="translate(670 20)">
- <ellipse cx="250" cy="267" rx="245" ry="20" fill="#FFD800" opacity=".17" filter="url(#glow)"/>
- <path d="M28 35L300 0L510 44L235 89Z" fill="#697176" stroke="#ADB2AE" stroke-width="2"/>
- <path d="M28 35L235 89V230L28 177Z" fill="#0E1112" stroke="#6D7476" stroke-width="3"/>
- <path d="M235 89L510 44V186L235 230Z" fill="#171C1E" stroke="#8A9392" stroke-width="2"/>
- <path d="M49 48L298 18L484 52L233 83Z" fill="url(#screen)" stroke="#FFD800" stroke-width="2"/>
- <path d="M49 48L233 83V196L49 159Z" fill="#111517" stroke="#667071"/>
- <path d="M233 83L484 52V167L233 196Z" fill="#101416" stroke="#667071"/>
- <path d="M65 66L292 38L464 68L235 96Z" fill="#252B2D" stroke="#576164"/>
- <path d="M65 66L235 96V176L65 145Z" fill="#0B1011"/><path d="M235 96L464 68V148L235 176Z" fill="#13191B"/>
- <g transform="translate(88 78)">
-  <path d="M0 0L85 -10V54L0 66Z" fill="#252D30" stroke="#FFD800"/>
-  <path d="M10 13L74 4M10 27L74 18M10 41L53 34" stroke="#D7D8D2" stroke-width="2"/>
-  <path d="M99 -15L180 -25V39L99 50Z" fill="#1D2426" stroke="#7F8988"/>
-  <path d="M110 0L167 -8M110 14L167 6M110 28L150 21" stroke="#FFD800" stroke-width="2"/>
- </g>
- <g transform="translate(270 105)">
-  <rect width="150" height="64" rx="4" fill="#171E20" stroke="#FFD800" stroke-width="2"/>
-  <path d="M12 18H136M12 32H94M12 46H120" stroke="#8E9794" stroke-width="2"/>
-  <circle cx="128" cy="17" r="4" fill="#FFD800"/>
- </g>
- <path d="M215 230L160 272H342L237 230Z" fill="#343B3E" stroke="#8D9695" stroke-width="2"/>
- <path d="M160 272H342L328 288H176Z" fill="#15191B" stroke="#FFD800"/>
- <g transform="translate(425 180)">
-  <path d="M0 12L53 0L94 14L40 27Z" fill="#A4A9A4" stroke="#FFD800" stroke-width="2"/>
-  <path d="M0 12L40 27V91L0 76Z" fill="#101416" stroke="#737A77" stroke-width="2"/>
-  <path d="M40 27L94 14V78L40 91Z" fill="#252B2D" stroke="#737A77" stroke-width="2"/>
-  <path d="M9 24L40 34V75L9 65Z" fill="#13191B" stroke="#FFD800"/>
- </g>
- <path d="M8 304H530" stroke="#73766D" stroke-width="1" stroke-dasharray="4 6"/>
- <text x="12" y="300" fill="#AEB3AC" font-family="monospace" font-size="9" letter-spacing="2">BOOT / CONTRACTS / MORA HOST SURFACES</text>
-</g></svg>
+<rect width="1200" height="320" fill="url(#noir)"/>
+<rect width="1200" height="320" fill="url(#grid)"/>
+<rect width="1200" height="320" fill="url(#scan)" opacity=".18"/>
+<path d="M0 0H1200V5H0Z" fill="#FFD700"/>
+<path d="M0 315H1200V320H0Z" fill="#FFD700" opacity=".78"/>
+<path d="M56 54V266" stroke="#FFD700" stroke-width="4"/>
+<path d="M68 54H82M68 266H82" stroke="#FFD700" stroke-width="2"/>
+<g font-family="Inter, Segoe UI, Arial, sans-serif">
+  <text x="104" y="67" fill="#FFD700" font-size="17" font-weight="700" letter-spacing="5">IVAN-VHS // IMPERIAL NOIR &amp; GLASS</text>
+  <text x="100" y="165" fill="#F5F2E9" font-size="76" font-weight="750" letter-spacing="1">DAK</text>
+  <text x="104" y="211" fill="#F5F2E9" font-size="22" font-weight="600" letter-spacing="1.2">MORA DESKTOP · NATIVE SYSTEM</text>
+  <text x="104" y="264" fill="#A6A6A6" font-family="JetBrains Mono, Cascadia Code, Consolas, monospace" font-size="13" letter-spacing="2.5">BUILT WITH INTENT · PROVEN WITH EVIDENCE</text>
+</g>
+<g transform="translate(866 55)">
+  <rect x="0" y="0" width="276" height="210" rx="3" fill="#101010" fill-opacity=".72" stroke="#F5F2E9" stroke-opacity=".16"/>
+  <path d="M16 18H260M16 192H260" stroke="#F5F2E9" stroke-opacity=".12"/>
+  <text x="18" y="39" fill="#A6A6A6" font-family="JetBrains Mono, Cascadia Code, Consolas, monospace" font-size="10" letter-spacing="2">SIGNAL / FRAME 01</text>
+  <circle cx="82" cy="105" r="38" fill="none" stroke="#F5F2E9" stroke-opacity=".58" stroke-width="2"/>
+  <circle cx="82" cy="105" r="12" fill="none" stroke="#FFD700" stroke-width="3"/>
+  <circle cx="194" cy="105" r="38" fill="none" stroke="#F5F2E9" stroke-opacity=".58" stroke-width="2"/>
+  <circle cx="194" cy="105" r="12" fill="none" stroke="#FFD700" stroke-width="3"/>
+  <path d="M120 105H156M156 105L165 96M156 105L165 114" fill="none" stroke="#FFD700" stroke-width="2"/>
+  <path d="M20 163H45L55 151L65 175L76 157L86 163H116L126 154L136 171L148 163H252" fill="none" stroke="#FFD700" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <text x="18" y="184" fill="#FFD700" font-family="JetBrains Mono, Cascadia Code, Consolas, monospace" font-size="10" letter-spacing="2">TC 00:13:26:04</text>
+</g>
+<path d="M824 281H1144" stroke="#FFD700" stroke-opacity=".4"/>
+<path d="M824 276V286M1144 276V286" stroke="#FFD700" stroke-opacity=".75"/>
+</svg>

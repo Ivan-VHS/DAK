@@ -1,6 +1,10 @@
 # Duck — 实验性 x86_64 操作系统
 
-> 处于研究阶段的操作系统项目，整合实验性原生内核、版本化系统契约、用户空间基础设施和 Mora 桌面体验。
+![DAK — Ivan-VHS portfolio hero](docs/uiux/hero.svg)
+
+**IVAN-VHS / IMPERIAL NOIR & GLASS.** 本项目采用统一的作品集视觉外壳，同时保留 DAK 内核、启动流程、原生系统与 MORA 的工程边界。[作品集品牌规范](https://github.com/Ivan-VHS/Reaper/blob/main/docs/IVAN_VHS_PORTFOLIO_BRAND_STANDARD_V1.md)。
+
+**具有独立桌面与移动界面的实验性 x86_64 操作系统基础。**
 
 **仓库：** `Ivan-VHS/DAK`
 
