@@ -232,6 +232,20 @@ set_target_properties(dak_platform_fabric PROPERTIES
     C_EXTENSIONS OFF
 )
 
+# Bounded, generation-safe lifecycle control plane for kernel-owned app sessions.
+add_library(dak_app_session STATIC
+    kernel/core/app_session.c
+    kernel/core/app_session.h
+)
+target_include_directories(dak_app_session PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+)
+set_target_properties(dak_app_session PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+
 # Host-testable visual contract for the shared Mora semantic palette.
 add_library(dak_mora_theme_contract STATIC
     foundation/mora_theme_contract.c
@@ -275,7 +289,7 @@ target_link_libraries(DAK_boot_contract INTERFACE
     dak_interrupt_tables
     dak_event_journal
     dak_capability_ledger
-    dak_syscall_policy
+    dak_app_session
     dak_mora_theme_contract
 )
 
@@ -295,7 +309,7 @@ foreach(target
     dak_gdt_descriptor
     dak_event_journal
     dak_capability_ledger
-    dak_syscall_policy
+    dak_app_session
 )
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
@@ -359,7 +373,7 @@ if(DAK_ENABLE_SANITIZERS)
             dak_gdt_descriptor
             dak_event_journal
             dak_capability_ledger
-            dak_platform_fabric
+            dak_app_session
         )
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
@@ -1401,6 +1415,20 @@ if(BUILD_TESTING)
         target_compile_options(dak_platform_fabric_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     endif()
     add_test(NAME dak-platform-fabric COMMAND dak_platform_fabric_tests)
+
+    add_executable(dak_app_session_tests tests/test_app_session.c)
+    target_link_libraries(dak_app_session_tests PRIVATE dak_app_session)
+    set_target_properties(dak_app_session_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_app_session_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_app_session_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    endif()
+    add_test(NAME dak-kernel-app-sessions COMMAND dak_app_session_tests)
 
     add_executable(dakos_boot_info_tests tests/test_boot_info.c)
     target_link_libraries(dakos_boot_info_tests PRIVATE dak_boot_info)
