@@ -634,7 +634,7 @@
     "es": {
       "name": "Español",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "Espacio de trabajo",
         "chrome.search": "Buscar en Duck · Ctrl+K",
@@ -759,7 +759,7 @@
     "fr": {
       "name": "Français",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "Espace de travail",
         "chrome.search": "Rechercher dans Duck · Ctrl+K",
@@ -848,7 +848,7 @@
         "app.catalog.hostWindow": "Il s’agit d’une fenêtre d’application distincte du système d’exploitation hôte, et non d’un contenu intégré à HTML, WebView ou à un conteneur de navigateur.",
         "app.catalog.notConnected": "Le module exécutable spécialisé n’est pas encore connecté. Cette fenêtre n’exécute pas de commandes du catalogue et ne demande aucun privilège.",
         "category.audio": "Audio",
-        "category.photos": "Images",
+        "category.photos": "Photos",
         "category.finance": "Finance",
         "category.automation": "Automatisation",
         "category.compass": "Boussole",
@@ -884,7 +884,7 @@
     "de": {
       "name": "Deutsch",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "Arbeitsbereich",
         "chrome.search": "Duck durchsuchen · Strg+K",
@@ -929,7 +929,7 @@
         "apps.categorySystem": "System",
         "nav.settings": "Einstellungen",
         "nav.close": "Duck schließen",
-        "app.windowSuffix": "Duck Desktop",
+        "app.windowSuffix": "Duck-Desktop",
         "app.maturity.catalog": "Katalogkarte",
         "app.maturity.partial": "Teilweise Integration",
         "app.maturity.planned": "Geplant",
@@ -1009,7 +1009,7 @@
     "pt-BR": {
       "name": "Português (Brasil)",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "Espaço de trabalho",
         "chrome.search": "Pesquisar no Duck · Ctrl+K",
@@ -1134,7 +1134,7 @@
     "ja": {
       "name": "日本語",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "ワークスペース",
         "chrome.search": "Duck を検索 · Ctrl+K",
@@ -1259,7 +1259,7 @@
     "ko": {
       "name": "한국어",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "작업 공간",
         "chrome.search": "Duck 검색 · Ctrl+K",
@@ -1384,7 +1384,7 @@
     "hi": {
       "name": "हिन्दी",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "कार्यस्थान",
         "chrome.search": "Duck खोजें · Ctrl+K",
@@ -1509,7 +1509,7 @@
     "tr": {
       "name": "Türkçe",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "Çalışma alanı",
         "chrome.search": "Duck içinde ara · Ctrl+K",
@@ -1634,7 +1634,7 @@
     "it": {
       "name": "Italiano",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "Area di lavoro",
         "chrome.search": "Cerca in Duck · Ctrl+K",
@@ -1759,7 +1759,7 @@
     "pl": {
       "name": "Polski",
       "direction": "ltr",
-      "status": "partial",
+      "status": "machine-draft",
       "messages": {
         "chrome.workspace": "Obszar roboczy",
         "chrome.search": "Szukaj w Duck · Ctrl+K",
