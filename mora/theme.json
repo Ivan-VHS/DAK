@@ -38,15 +38,14 @@
     12,
     16,
     24,
-    32,
-    48
+    32
   ],
   "interaction": {
     "minimumTargetPx": 44,
     "focusRingPx": 2
   },
   "motion": {
-    "fastMs": 120,
+    "fastMs": 140,
     "standardMs": 180,
     "spatialMs": 240,
     "reduceMotionMaxMs": 0,

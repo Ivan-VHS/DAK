@@ -28,7 +28,7 @@ class SourcePortfolioTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.manifest = json.loads(
-            (ROOT / "federation" / "repositories.v2.json").read_text(encoding="utf-8")
+            (ROOT / "federation" / "repositories.v1.json").read_text(encoding="utf-8")
         )
 
     def test_checked_in_registry_is_valid_and_contains_all_five_sources(self):
@@ -47,7 +47,7 @@ class SourcePortfolioTests(unittest.TestCase):
 
     def test_duplicate_upstream_path_is_rejected(self) -> None:
         altered = copy.deepcopy(self.manifest)
-        altered["repositories"][1]["path"] = "ecosystem/Pytyliki"
+        altered["repositories"][1]["path"] = "projects/pytyliki"
         self.assertTrue(any("path" in error or "duplicate" in error for error in validate_manifest(altered)))
 
     def test_wrong_commit_pin_is_rejected(self) -> None:

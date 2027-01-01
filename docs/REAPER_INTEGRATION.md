@@ -5,7 +5,7 @@
 **Maintainer:** Ivan-VHS  
 **Status:** implemented user-space launcher, source-check bridge and native DAK Desktop panel
 
-## Ownership and architecture
+## Architecture
 
 DAK treats Reaper as its canonical systems-language and policy implementation while keeping the two repositories independently versioned. The Reaper source remains the pinned Git submodule at `projects/reaper`; the federation registry records the reviewed integration commit and the native-workbench status.
 

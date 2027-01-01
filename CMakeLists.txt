@@ -17,8 +17,6 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 option(DAK_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
-# Each low-level contract has one owning target. The compatibility umbrella
-# below composes these libraries without compiling their sources a second time.
 add_library(dak_boot_info STATIC
     foundation/boot_info.c
     foundation/boot_info.h
@@ -116,9 +114,7 @@ add_library(dak_gdt_descriptor STATIC
     foundation/gdt_descriptor.c
     foundation/gdt_descriptor.h
 )
-target_include_directories(dak_gdt_descriptor PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
+target_include_directories(dak_gdt_descriptor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
 
 add_library(dak_event_journal STATIC
     foundation/event_journal.c
@@ -372,20 +368,15 @@ endif()
 
 # Keep the established umbrella names as interface-only compatibility aliases.
 add_library(dak_interrupt_tables INTERFACE)
-target_include_directories(dak_interrupt_tables INTERFACE
-    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
-)
-target_link_libraries(dak_interrupt_tables INTERFACE
-    dak_idt
-    dak_gdt_descriptor
-)
+target_include_directories(dak_interrupt_tables INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/foundation)
+target_link_libraries(dak_interrupt_tables INTERFACE dak_idt dak_gdt_descriptor)
 
 add_library(dak_boot_contract INTERFACE)
 target_include_directories(dak_boot_contract INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
     ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
 )
-target_link_libraries(dak_boot_contract INTERFACE
+target_link_libraries(DAK_boot_contract INTERFACE
     dak_boot_info
     dak_product_identity
     dak_frame_allocator
@@ -424,7 +415,8 @@ foreach(target
     dak_capability_ledger
     dak_agent_task_queue
 )
-    if(MSVC)
+if(MSVC)
+    foreach(target IN LISTS _dak_native_targets)
         target_compile_options(${target} PRIVATE /W4 /sdl)
         if(target STREQUAL "dak_capability_ledger")
             target_compile_options(${target} PRIVATE /experimental:c11atomics)
@@ -480,6 +472,8 @@ if(DAK_ENABLE_SANITIZERS)
                 -fsanitize=address,undefined
             )
         endforeach()
+        target_compile_options(DAK_boot_contract INTERFACE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(DAK_boot_contract INTERFACE -fsanitize=address,undefined)
     else()
         message(FATAL_ERROR "DAK_ENABLE_SANITIZERS requires GCC or Clang")
     endif()
@@ -2599,9 +2593,9 @@ if(DAK_BUILD_NATIVE_MORA)
                 target_compile_definitions(dak_mora_native PRIVATE DAK_RCC_COMPILER_MSVC=1)
             endif()
             if(MSVC)
-                target_compile_options(dak_mora_native PRIVATE /W4 /permissive-)
+                target_compile_options(dak_desktop_native PRIVATE /W4 /permissive-)
             else()
-                target_compile_options(dak_mora_native PRIVATE -Wall -Wextra -Wpedantic)
+                target_compile_options(dak_desktop_native PRIVATE -Wall -Wextra -Wpedantic)
             endif()
 
             install(TARGETS dak_mora_native
@@ -2669,10 +2663,10 @@ if(DAK_BUILD_NATIVE_MORA)
                 add_test(NAME dak-rcc-usage-journal COMMAND dak_rcc_usage_journal_tests)
 
                 add_test(
-                    NAME dak-mora-native-smoke
-                    COMMAND dak_mora_native --self-test
+                    NAME dak-native-desktop-smoke
+                    COMMAND dak_desktop_native --self-test
                 )
-                set_tests_properties(dak-mora-native-smoke PROPERTIES
+                set_tests_properties(dak-native-desktop-smoke PROPERTIES
                     ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
                 )
 

@@ -102,7 +102,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 [DAK Full System implementation plan](FULL_SYSTEM_IMPLEMENTATION_PLAN.md) defines the ten native OS domains, their dependency order, evidence maturity and ISO release gates. The machine-readable register is [full-system-roadmap.v1.json](../.architecture/full-system-roadmap.v1.json); it is checked by the dedicated CI validator.
 
-## Repository OS and distribution lifecycle
+## Architecture and restructuring
 
 - [Architectural restructuring v1](ARCHITECTURAL_RESTRUCTURING_V1.md) — module ownership, allowed dependency direction, staged extraction and parity gates.
 
@@ -123,7 +123,6 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [DAK Game Sprite Import v1](DAK_GAME_SPRITE_IMPORT_V1.md) — bounded BMP/TGA and optional PNG/WebP decoding, premultiplied RGBA8 import, generation-safe asset registration, texture-provider callbacks and render-catalog publication; GPU upload is still host-provider work.
 - [DAK → HopeYouRise Render Snapshot Bridge v1](DAK_HOPE_YOU_RISE_BRIDGE_V1.md) — generation-safe, deterministic Q16.16 SoA projection from the authoritative DAK world into Reaper/HopeYouRise render data; C17 bridge only, no GPU effects.
 - [DAK Gaming System Architecture v1](DAK_GAMING_SYSTEM_ARCHITECTURE_V1.md) — Reaper session policy, task-class precedence, frame-time budgets, quiet mode, consent/rollback gates and native implementation boundaries.
-- [DAK Game-First Backend Architecture v1](DAK_GAME_FIRST_BACKEND_V1.md) — Hyper-Game P/E scheduling policy, frame/VRAM admission, SignalVault, VWE attestation, versioned contracts and native enforcement gates.
 - [Gaming Performance Policy — 66 rules](GAMING_POLICY_66.md) — canonical detection, CPU, memory, graphics, I/O and power/reliability catalogue.
 
 ## Federated source projects
@@ -150,10 +149,11 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 - [Early mathematics encyclopedia (RU)](EARLY_MATHEMATICS_ENCYCLOPEDIA_RU.md) — family-facing guide from infancy to school entry, including counting, geometry, measurement, patterns, games and safety.
 - [Early mathematics experience v1](EARLY_MATHEMATICS_EXPERIENCE_V1.md) — age-flexible product principles, safety rules, activity content contract and cross-repository responsibilities. This is a specification, not a shipped app.
 
-## Native boot and kernel
-- [GENREFLOW MIDI admission contract v1](GENREFLOW_MIDI_ADMISSION_V1.md) — bounded offline import policy; no realtime playback, upload or kernel enforcement.
+## Project identity and quality policy
 
-- [Native kernel integrity contracts v1](NATIVE_KERNEL_CORE_V1.md) — immutable verification snapshots, predictive revalidation, exact install completion and unified application byte/memory/sector validation; privileged enforcement remains pending.
+- [Project quality policy v1](../DAK/system/project_quality.rpr) — Reaper-native synonym catalogue and policy checks for specialization, respectful interaction, formula error budgets, canonical naming, evidence-backed claims and measured recognition. This remains a reference-policy layer; the current Stage 1 kernel does not enforce it.
+
+## Native boot and kernel
 
 - [DAK Helix Kernel Foundation v1](DAK_HELIX_KERNEL_V1.md) — hybrid kernel model, x86_64 boot path, buddy allocator, scheduler/context integration and maturity gates.
 - [GENREFLOW MIDI admission contract v1](GENREFLOW_MIDI_ADMISSION_V1.md) — bounded offline import policy; no realtime playback, upload or kernel enforcement.
@@ -162,7 +162,6 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 - [Bootable Stage 1 image](BOOTABLE_IMAGE.md) — pinned Limine BIOS/UEFI path, image assembly and QEMU checks.
 - [Implementation status](IMPLEMENTATION_STATUS.md) — delivered, partial and pending subsystems.
-- [ChronoScroll message history v1](CHRONOSCROLL_HISTORY_CONTRACT_V1.md) — keyset pagination, earlier-page merge, deduplication and retry/loading policy; persistence and UI remain separate.
 - [Core subsystem MVP](CORE_MVP_V1.md) — Reaper reference contracts and native-enforcement boundary.
 - [DAK Atomic Core v1](DAK_ATOMIC_CORE_V1.md) — уплотнённый Reaper-контур правил, паспортов, моделей, предикторов, пяти секторов и обязательного цикла.
 - [x86_64 exception handling](X86_64_EXCEPTION_HANDLING.md) — current exception/interrupt progress and remaining work.
@@ -180,7 +179,7 @@ Start with the [project README](../README.md) for the current Stage 1 boot evide
 
 [DAK Extended Terminal](EXTENDED_TERMINAL.md) documents the separate allowlisted user-space command environment, command registry, local configuration, bounded history, extension contract and security boundaries.
 
-## Native workbench
+- [Early mathematics through play](EARLY_MATH_FOR_PRESCHOOLERS.md) — parent/educator guide and the versioned local activity pack.
 
 [Native Reaper integration](REAPER_INTEGRATION.md) documents the pinned Reaper toolchain, DAK CLI and native desktop workbench, bounded execution/AOT operations, and stdio LSP/DAP hand-off.
 
@@ -200,7 +199,6 @@ The Reaper-side DAK system-service contracts are documented in [DAK_SYSTEM_SERVI
 - [Project evolution ladder](PROJECT_EVOLUTION_LADDER.md) — cumulative evidence gates.
 - [Implementation roadmap](IMPLEMENTATION_ROADMAP.md) — staged native implementation.
 - [Unified documentation standard](UNIFIED_DOCUMENTATION_STANDARD.md) — terminology, maturity states and evidence rules.
-- [Scientific corpus revision standard v1](SCIENTIFIC_CORPUS_REVISION_STANDARD_V1.md) — 20-stage NTSR/КНФ-20 audit, proof/evidence classification, semantic deduplication and controlled compaction.
 - [Engineering evolution framework](ENGINEERING_EVOLUTION_FRAMEWORK.md) — completeness and acceptance criteria.
 
 Describe behavior from source, build configuration, schemas, tests and CI. Mark future work as planned; never present a host prototype or a policy contract as native kernel enforcement.

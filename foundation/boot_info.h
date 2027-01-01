@@ -1,5 +1,8 @@
 #ifndef DAK_BOOT_INFO_H
 #define DAK_BOOT_INFO_H
+#ifndef DAK_BOOT_INFO_H
+#define DAK_BOOT_INFO_H 1
+#endif
 
 #include <stddef.h>
 #include <stdint.h>
@@ -10,6 +13,8 @@ extern "C" {
 
 #define DAK_BOOT_INFO_VERSION 1u
 #define DAK_BOOT_MAX_MEMORY_REGIONS 256u
+#define DAK_BOOT_INFO_VERSION DAK_BOOT_INFO_VERSION
+#define DAK_BOOT_MAX_MEMORY_REGIONS DAK_BOOT_MAX_MEMORY_REGIONS
 
 typedef enum DAK_memory_type {
     DAK_MEMORY_USABLE = 1u,

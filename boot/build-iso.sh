@@ -33,7 +33,9 @@ while (($#)); do
         -h|--help)
             echo "Usage: boot/build-iso.sh [--work-dir DIR] [--output FILE] [--payload-dir DIR] [--volume-id LABEL]"
             exit 0 ;;
-        *) echo "unknown argument: $1" >&2; exit 2 ;;
+        *)
+            echo "unknown argument: $1" >&2
+            exit 2 ;;
     esac
 done
 
@@ -64,9 +66,10 @@ OUTPUT_DIR="$(cd -- "$(dirname -- "$OUTPUT")" && pwd)"
 OUTPUT="$OUTPUT_DIR/$(basename -- "$OUTPUT")"
 
 archive="$WORK_DIR/download/limine-binary.tar.xz"
-if [[ -f "$archive" ]] &&
-   ! printf '%s  %s\n' "$LIMINE_BINARY_SHA256" "$archive" | sha256sum --check --status; then
-    rm -f "$archive"
+if [[ -f "$archive" ]]; then
+    if ! printf '%s  %s\n' "$LIMINE_BINARY_SHA256" "$archive" | sha256sum --check --status; then
+        rm -f "$archive"
+    fi
 fi
 if [[ ! -f "$archive" ]]; then
     curl --fail --location --retry 3 --output "$archive" "$LIMINE_BINARY_URL"
@@ -77,9 +80,11 @@ toolchain_dir="$WORK_DIR/toolchain/limine"
 mkdir -p "$toolchain_dir"
 tar -xf "$archive" -C "$toolchain_dir"
 
+# The official binary release ships the host-side 'limine' installer as
+# portable source. Upstream documents rebuilding it with make after unpacking.
 limine_makefile="$(find "$toolchain_dir" -type f -name Makefile -print -quit)"
 [[ -n "$limine_makefile" ]] || {
-    echo "pinned Limine archive is missing its host-tool Makefile" >&2
+    echo "pinned Limine binary archive is missing its host-tool Makefile" >&2
     exit 1
 }
 limine_source_dir="$(dirname -- "$limine_makefile")"
@@ -123,11 +128,13 @@ KERNEL_C_FLAGS=(
     -I "$ROOT/native/kernel/src"
 )
 
-compile_kernel_c() {
-    local source="$1"
-    local object="$2"
-    gcc "${KERNEL_C_FLAGS[@]}" -c "$ROOT/$source" -o "$WORK_DIR/objects/$object"
-}
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" \
+    -c "$ROOT/foundation/boot_info.c" -o "$WORK_DIR/objects/boot-info.o"
 
 # The boot image has one explicit freestanding source graph. The Ring 3 DABI64
 # probe and its C11 providers are part of the booted kernel, not host-only tests.
@@ -200,6 +207,17 @@ gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/user_entry.S" -o "$WORK_DIR/objects/user-entry.o"
 
+gcc -std=c11 -O2 -Wall -Wextra -Werror \
+    -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+    -fno-builtin -fno-asynchronous-unwind-tables -fno-unwind-tables \
+    -fno-omit-frame-pointer -m64 -mcmodel=kernel -mno-red-zone \
+    -mgeneral-regs-only \
+    -I "$ROOT/foundation" -I "$ROOT/kernel/arch/x86_64" \
+    -c "$ROOT/kernel/arch/x86_64/interrupts.c" -o "$WORK_DIR/objects/interrupts.o"
+
+gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
+    -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
+
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dak-entry.o" \
@@ -213,10 +231,6 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/boot-info.o" \
     "$WORK_DIR/objects/system-layer.o" \
     "$WORK_DIR/objects/frame-allocator.o" \
-    "$WORK_DIR/objects/freestanding-memory.o" \
-    "$WORK_DIR/objects/page-table.o" \
-    "$WORK_DIR/objects/dak-address-fabric.o" \
-    "$WORK_DIR/objects/address-space.o" \
     "$WORK_DIR/objects/kernel-invariants.o" \
     "$WORK_DIR/objects/capability-ledger.o" \
     "$WORK_DIR/objects/netstack.o" \
@@ -234,9 +248,6 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/reaper-dabi64-platform.o" \
     "$WORK_DIR/objects/idt.o" \
     "$WORK_DIR/objects/gdt-descriptor.o" \
-    "$WORK_DIR/objects/rule-epoch.o" \
-    "$WORK_DIR/objects/predictive-guard.o" \
-    "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
     "$WORK_DIR/objects/dakboot-elf64.o" \
@@ -246,21 +257,20 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/pic-irq.o" \
     "$WORK_DIR/objects/segments.o" \
-    -o "$WORK_DIR/dakos.elf"
+    "$WORK_DIR/objects/interrupts.o" \
+    "$WORK_DIR/objects/exceptions.o" \
+    -o "$WORK_DIR/DAK.elf"
 
-readelf -h "$WORK_DIR/dakos.elf" | grep -q 'Class:.*ELF64'
-readelf -h "$WORK_DIR/dakos.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
-readelf -S "$WORK_DIR/dakos.elf" | grep -q '\.limine_requests'
-readelf -l "$WORK_DIR/dakos.elf" | grep -q 'LOAD'
+readelf -h "$WORK_DIR/DAK.elf" | grep -q 'Class:.*ELF64'
+readelf -h "$WORK_DIR/DAK.elf" | grep -q 'Machine:.*Advanced Micro Devices X86-64'
+readelf -S "$WORK_DIR/DAK.elf" | grep -q '\.limine_requests'
+readelf -l "$WORK_DIR/DAK.elf" | grep -q 'LOAD'
 
 iso_root="$WORK_DIR/iso-root"
 rm -rf "$iso_root"
 mkdir -p "$iso_root/boot" "$iso_root/EFI/BOOT" "$iso_root/third_party"
-cp "$WORK_DIR/dakos.elf" "$iso_root/boot/dakos.elf"
+cp "$WORK_DIR/DAK.elf" "$iso_root/boot/DAK.elf"
 cp "$ROOT/boot/limine.conf" "$iso_root/limine.conf"
-if ((${#LOADER_MENU_ARGS[@]} > 0)); then
-    bash "$ROOT/boot/render-loader-menu.sh" --output "$iso_root/limine.conf" "${LOADER_MENU_ARGS[@]}"
-fi
 cp "$LIMINE_BIOS_SYS" "$iso_root/boot/limine-bios.sys"
 cp "$LIMINE_BIOS_CD" "$iso_root/boot/limine-bios-cd.bin"
 cp "$LIMINE_EFI" "$iso_root/EFI/BOOT/BOOTX64.EFI"
@@ -279,12 +289,11 @@ curl --fail --location --retry 3 --output \
     "$iso_root/third_party/Limine-COPYING.txt" "$LIMINE_COPYING_URL"
 
 if [[ -n "$PAYLOAD_DIR" ]]; then
-    mkdir -p "$iso_root/dakos"
-    cp -a "$PAYLOAD_DIR"/. "$iso_root/dakos/"
+    mkdir -p "$iso_root/DAK"
+    cp -a "$PAYLOAD_DIR"/. "$iso_root/DAK/"
 fi
 
 rm -f "$OUTPUT"
-echo "[4/6] Create hybrid ISO: Limine BIOS fallback + DAKBoot UEFI ESP"
 xorriso -as mkisofs \
     -R -r -J -V "$VOLUME_ID" \
     -b boot/limine-bios-cd.bin \
@@ -292,8 +301,9 @@ xorriso -as mkisofs \
     --efi-boot boot/dakboot-esp.img \
     -efi-boot-part --efi-boot-image --protective-msdos-label \
     "$iso_root" -o "$OUTPUT"
+
 "$LIMINE_BIN" bios-install "$OUTPUT"
 (cd "$OUTPUT_DIR" && sha256sum "$(basename -- "$OUTPUT")" > "$(basename -- "$OUTPUT").sha256")
-echo "Dak ISO ready ($VOLUME_ID): $OUTPUT"
-echo "Kernel ELF: $WORK_DIR/dakos.elf"
+echo "DAK ISO ready ($VOLUME_ID): $OUTPUT"
+echo "Kernel ELF: $WORK_DIR/DAK.elf"
 cat "$OUTPUT.sha256"

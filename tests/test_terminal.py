@@ -8,9 +8,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dakos.cli import main
-from dakos.terminal import CommandSpec, TerminalInputError, TerminalService
-from dakos.terminal.service import _tokenize
+from DAK.cli import main
+from DAK.terminal import CommandSpec, TerminalInputError, TerminalService
+from DAK.terminal.service import _tokenize
 
 
 class ExtendedTerminalTests(unittest.TestCase):
@@ -22,13 +22,13 @@ class ExtendedTerminalTests(unittest.TestCase):
 
     def test_status_reports_a_restricted_command_runtime(self):
         result = self.terminal.execute("status", record_history=False)["result"]
-        self.assertEqual(result["schema"], "dakos.terminal-status.v1")
+        self.assertEqual(result["schema"], "DAK.terminal-status.v1")
         self.assertEqual(result["runtime_state"], "ready")
         self.assertFalse(result["execution_policy"]["host_shell"])
         self.assertFalse(result["execution_policy"]["arbitrary_process_launch"])
 
     def test_command_tokenizer_preserves_quoted_windows_paths(self):
-        path = r"C:\Program Files\Dak Tools\inspect.exe"
+        path = r"C:\Program Files\DAK Tools\inspect.exe"
         self.assertEqual(_tokenize('bridge inspect "' + path + '"'), [
             "bridge", "inspect", path
         ])
@@ -44,7 +44,7 @@ class ExtendedTerminalTests(unittest.TestCase):
         self.terminal.execute("alias v version", record_history=False)
         result = self.terminal.execute("v", record_history=False)
         self.assertEqual(result["command"], ["version"])
-        self.assertEqual(result["result"]["project"], "Dak")
+        self.assertEqual(result["result"]["project"], "DAK")
         reloaded = TerminalService(state_dir=self.state)
         self.assertEqual(reloaded.execute("v", record_history=False)["command"], ["version"])
 
@@ -66,10 +66,10 @@ class ExtendedTerminalTests(unittest.TestCase):
         self.assertEqual(self.terminal._read_history(), [])
 
     def test_config_changes_are_validated_and_persisted(self):
-        self.terminal.execute('config set prompt "dak dev"', record_history=False)
+        self.terminal.execute('config set prompt "DAK dev"', record_history=False)
         self.terminal.execute("config set history_limit 25", record_history=False)
         reloaded = TerminalService(state_dir=self.state)
-        self.assertEqual(reloaded.prompt, "dak dev")
+        self.assertEqual(reloaded.prompt, "DAK dev")
         self.assertEqual(reloaded.config["history_limit"], 25)
         with self.assertRaises(TerminalInputError):
             reloaded.execute('config set prompt "' + chr(27) + '[31m"', record_history=False)
@@ -92,6 +92,45 @@ class ExtendedTerminalTests(unittest.TestCase):
         )
         result = extended.execute("sample check hello", record_history=False)
         self.assertEqual(result["result"], {"arguments": ["hello"], "available": True})
+
+
+    def test_state_reader_rejects_nested_duplicate_json_keys(self):
+        source = self.state / "duplicate.json"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text('{"outer":{"value":1,"value":2}}', encoding="utf-8")
+        with self.assertRaisesRegex(TerminalInputError, "duplicate object key"):
+            self.terminal._read_json(source, 1024, {})
+
+    def test_state_reader_rejects_non_finite_json_numbers(self):
+        source = self.state / "nonfinite.json"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        for number in ("NaN", "Infinity", "-Infinity", "1e999"):
+            with self.subTest(number=number):
+                source.write_text('{"value":' + number + "}", encoding="utf-8")
+                with self.assertRaises(TerminalInputError):
+                    self.terminal._read_json(source, 1024, {})
+
+    def test_state_reader_enforces_json_nesting_depth(self):
+        source = self.state / "nested.json"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        depth = 129
+        source.write_text("[" * depth + "0" + "]" * depth, encoding="utf-8")
+        with self.assertRaisesRegex(TerminalInputError, "nesting exceeds"):
+            self.terminal._read_json(source, 4096, {})
+
+    def test_state_reader_ignores_brackets_inside_json_strings(self):
+        source = self.state / "strings.json"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        content = '{"text":"' + ("[{" * 1000) + '"}'
+        source.write_text(content, encoding="utf-8")
+        self.assertEqual(self.terminal._read_json(source, 8192, {})["text"], "[{" * 1000)
+
+    def test_state_reader_handles_escaped_quotes_inside_json_strings(self):
+        source = self.state / "escaped-strings.json"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        value = 'quoted " text with braces { [ ] } and backslash \\ marker'
+        source.write_text(json.dumps({"text": value}), encoding="utf-8")
+        self.assertEqual(self.terminal._read_json(source, 1024, {})["text"], value)
 
     @unittest.skipUnless(hasattr(os, "mkfifo"), "named pipes are POSIX-only")
     def test_state_reader_rejects_fifo_without_blocking(self):
@@ -127,7 +166,7 @@ class ExtendedTerminalTests(unittest.TestCase):
             self.terminal.execute("module order " + str(linked), record_history=False)
 
     def test_module_order_rejects_oversized_file(self):
-        from dakos.terminal import service as terminal_module
+        from DAK.terminal import service as terminal_module
         source = self.state.parent / "large-modules.json"
         source.write_text('[]', encoding="utf-8")
         previous = terminal_module.MAX_INPUT_JSON_BYTES
@@ -144,8 +183,8 @@ class ExtendedTerminalTests(unittest.TestCase):
             status = main(["terminal", "run", "version"])
         self.assertEqual(status, 0)
         payload = json.loads(output.getvalue())
-        self.assertEqual(payload["schema"], "dakos.terminal-result.v1")
-        self.assertEqual(payload["result"]["project"], "Dak")
+        self.assertEqual(payload["schema"], "DAK.terminal-result.v1")
+        self.assertEqual(payload["result"]["project"], "DAK")
 
 
 if __name__ == "__main__":

@@ -25,7 +25,6 @@ on:
       - "tests/test_boot_manifest.py"
       - "tests/qemu/**"
       - "CMakeLists.txt"
-      - "CMakePresets.json"
       - ".github/workflows/boot-image.yml"
   push:
     branches: [main]
@@ -47,7 +46,6 @@ on:
       - "tests/test_frame_allocator.c"
       - "tests/test_page_table.c"
       - "CMakeLists.txt"
-      - "CMakePresets.json"
       - ".github/workflows/boot-image.yml"
   workflow_dispatch:
 
@@ -150,22 +148,6 @@ jobs:
             qemu-system-x86_64 --version | head -n 1
             printf 'iso='
             sha256sum build/Dak-Stage2-x86_64.iso
-            printf 'ovmf_code='
-            sha256sum "$OVMF_CODE_PATH"
-            printf 'ovmf_vars='
-            sha256sum "$OVMF_VARS_PATH"
-          } | tee build/qemu/build-evidence.txt
-
-      - name: Record reproducible boot evidence
-        shell: bash
-        run: |
-          set -euo pipefail
-          {
-            echo "commit=$GITHUB_SHA"
-            printf 'qemu='
-            qemu-system-x86_64 --version | head -n 1
-            printf 'iso='
-            sha256sum build/DAK-Stage1-x86_64.iso
             printf 'ovmf_code='
             sha256sum "$OVMF_CODE_PATH"
             printf 'ovmf_vars='

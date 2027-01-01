@@ -35,7 +35,7 @@ DECLARE_IRQ(44); DECLARE_IRQ(45); DECLARE_IRQ(46); DECLARE_IRQ(47);
 
 extern void dakos_x86_dabi64_syscall_entry(void);
 
-static dakos_idt_gate exception_idt[DAK_IDT_ENTRY_COUNT]
+static DAK_idt_gate exception_idt[DAK_IDT_ENTRY_COUNT]
     __attribute__((aligned(16)));
 static DAK_x86_irq_handler irq_handlers[16];
 static void *irq_contexts[16];

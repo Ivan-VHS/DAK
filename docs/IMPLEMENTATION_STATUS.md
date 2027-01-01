@@ -48,7 +48,7 @@ See [DAK Helix Kernel Foundation v1](DAK_HELIX_KERNEL_V1.md) for the architectur
 
 **Maturity:** source and regression coverage added in the feature branch; CI execution is pending. This is not yet a live native process supervisor.
 
-## Kavun Visual Web Search v1 — 2026-12-07
+The layout validator checks repository structure and ownership metadata only. It does not prove a kernel capability, compile source, boot an image or replace QEMU/native tests.
 
 - [x] Added a versioned C11 API for consent-gated Web Detection request construction and bounded response parsing.
 - [x] Added a 4 MiB prepared-image limit, eight-result cap, HTTPS-only result validation, duplicate elimination and visual-match-first ordering.
@@ -128,6 +128,11 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 - [ ] Ring 3 entry/return, syscall stack switching, external interrupts, PIC/APIC/IOAPIC routing and timer scheduling remain pending.
 - [ ] Exception handlers remain fatal diagnostics; dedicated stacks do not yet provide recovery.
 
+## Project identity and quality policy — 2026-12-02
+
+- [x] Added the Reaper reference policy `DAK/system/project_quality.rpr` and conformance assertions to `contract_tests.rpr`: six independent axes, twenty synonyms per axis, explicit product scope/exclusions, consent and uncertainty, bounded formula checks, evidence-required claims and recognition provenance.
+- [ ] Native kernel enforcement is not implemented; the policy remains a Reaper reference contract and must not be described as a privileged kernel capability.
+
 ## Newly specified contracts — 2026-11-25
 
 - [x] DAK interaction and application ergonomics standard: normative requirements for motor/visual/cognitive interaction, keyboard, focus, accessibility, windowing, errors, recovery, privacy and usability evidence. This is a specification, not proof that native desktop services meet it.
@@ -136,7 +141,7 @@ Peer applications and host tools remain user-space programs. None is a kernel mo
 - [x] Reaper Beelzebul 66-rule repository scanner and defense-context TSV inspected as separate specialist inputs; neither is represented as DAK endpoint protection.
 - [ ] Re-verify the Java context-classifier source/test paths named in Reaper documentation before claiming that classifier is implemented or using it as a shipped DAK dependency.
 
-## Reaper-VHS GPU protocol — 2026-11-25
+## Mora host-native shell — 2026-11-25
 
 - [x] Added a Qt 6 Widgets desktop executable as a host-native Mora surface; its windows are real top-level host windows, not HTML elements or WebView content.
 - [x] Reused `mora/apps.json` for built-in apps and ecosystem workbench discovery; the native launcher does not execute manifest command strings.
@@ -182,12 +187,11 @@ These are host-side integrations. They do not provide kernel-level process isola
 
 ## Partial or external boundaries
 
-- [ ] Native owned four-level page-table manager and CR3 takeover are implemented on the open PR #162 branch with host tests and BIOS/UEFI QEMU gates; not yet merged or verified by current CI. The branch clones the active Limine hierarchy, applies kernel section permissions and runs a live map/protect/unmap smoke test. This remains single-core and does not yet provide demand paging, copy-on-write, SMP TLB shootdown or per-process address spaces.
 - [x] x86_64 CPU exception IDT: vectors 0–31 have interrupt-gate descriptors, normalized assembly stubs and a fatal serial/framebuffer diagnostic path. Host tests validate descriptor fields and the C/assembly frame offsets; BIOS/UEFI QEMU now verifies the post-`lidt` marker. This does not enable maskable interrupts.
 - [ ] Owned GDT, TSS and dedicated IST stacks for double fault/NMI; the current handlers still use the active boot stack.
 - [ ] PIC/APIC setup, IRQ remapping, timer/keyboard routing and interrupt-safe scheduling.
 
-- [x] Experimental x86_64 Stage 1 boot image (QEMU BIOS/UEFI verification passed): pinned Limine v12.11.1; Dak-owned freestanding entry; Boot Info v1 handoff validation; BIOS and UEFI QEMU boot gates; native monotonic 4 KiB physical-frame allocator over validated USABLE regions. The kernel allocates and clears one frame through HHDM and emits `DAK_BOOT_OK stage=1`. CI run 45527148367 passed host CTests, freestanding ISO build, BIOS and UEFI QEMU boots; both serial logs report `DAK_BOOT_OK stage=1`. This is not yet a running process/service OS session.
+- [x] Experimental x86_64 Stage 1 boot image (QEMU BIOS/UEFI verification passed): pinned Limine v12.11.1; DAK-owned freestanding entry; Boot Info v1 handoff validation; BIOS and UEFI QEMU boot gates; native monotonic 4 KiB physical-frame allocator over validated USABLE regions. The kernel allocates and clears one frame through HHDM and emits `DAK_BOOT_OK stage=1`. CI run 45527148367 passed host CTests, freestanding ISO build, BIOS and UEFI QEMU boots; both serial logs report `DAK_BOOT_OK stage=1`. This is not yet a running process/service OS session.
 - [x] Host-tested frame allocator contract: alignment, reserved-range exclusion, minimum address, malformed/overlapping/overflowing map rejection and exhaustion.
 - [ ] Reusable frame allocator/free path, page tables, MMIO and DMA.
 - [ ] Actual preemptive scheduler, work stealing, fibers and OS-thread runtime.
@@ -196,16 +200,17 @@ These are host-side integrations. They do not provide kernel-level process isola
 - [ ] Cryptographic driver signature verification and isolated driver loading.
 - [ ] Sensor collection, hardware telemetry and DPC/ISR tracing.
 - [ ] BLAKE3 hashing, persistent semantic graph, structural sharing and general CRDT synchronization.
-- [ ] GPU command submission, DRM/KMS and accelerated compositor; the initial X11 compositor uses XRender.
+- [ ] GPU command submission and accelerated compositor.
 - [ ] Freestanding native Reaper compiler/backend and self-hosted compiler.
-- [ ] Production boot chain and usable kernel remain incomplete: no virtual-memory manager, external interrupt controller/timer path, process model, syscall layer, driver runtime, filesystem, service supervisor or compositor is present.
+- [ ] Production boot chain and usable kernel remain incomplete: no reusable memory manager, interrupts, process model, syscall layer, driver runtime, filesystem, service supervisor or compositor is present.
 - [ ] Process model, syscall ABI and kernel-enforced capabilities.
 - [ ] Package manager, init process tree, filesystem and installer.
-- [ ] Audio engine and Wayland-compatible compositor; the native Tk settings panel remains a user-space utility, not a compositor-integrated system settings service.
+- [ ] Audio engine, Wayland-compatible compositor and native settings applications.
 
 ## Evidence policy
 
 A Reaper script passing on the reference runtime proves only that the script and its policy contract work on that runtime. It does not prove native code generation, privilege, device access, hard real-time latency or bootability.
+
 
 ## Windows compatibility foundation — 2026-11-23
 
@@ -222,7 +227,7 @@ A Reaper script passing on the reference runtime proves only that the script and
 The implemented foundation never executes a Windows binary and does not install drivers or runtime DLLs. See [Windows compatibility](WINDOWS_COMPATIBILITY.md) for the full 66-point traceability table and exact CLI use.
 
 
-## DakBridge runtime orchestration — 2026-11-23
+## DAKBridge runtime orchestration — 2026-11-23
 
 - [x] PE inspection reuses the shared PE32/PE32+ parser, including section and import metadata.
 - [x] ELF header inspection reports architecture, bitness and endianness.
@@ -234,7 +239,7 @@ The implemented foundation never executes a Windows binary and does not install 
 The runtime inventory and plan generator do not invoke a discovered runtime or target. Both execution_started and prefix_created are false in the versioned plan.
 
 
-## Illidia game library and launcher — 2026-11-23
+## Release packaging and deployment planning — 2026-11-23
 
 - [x] Deterministic release component-bundle packaging from a validated system manifest.
 - [x] Component files are copied and re-hashed during packaging to detect changes in the source tree.
@@ -267,7 +272,7 @@ The release bundle is a component archive, not a bootable image. Deployment plan
 - [x] Reuse local PE/ELF header inspection and SHA-256 helpers in GameCharager and EXEdotEXE without executing targets.
 - [ ] Native implementations of the proposed DAK services, system-wide persistent storage, archive extraction, native audio, GPS/navigation, game process creation, OS installation and kernel-enforced capabilities.
 
-These were partial browser-shell features. The native Mora launcher now exposes catalogue entries, while the corresponding native services remain partial or planned. The DAK package catalog remains at design maturity and does not indicate that those services ship in an OS image.
+These are partial browser-shell features. The new DAK package catalog remains at design maturity and does not indicate that the corresponding native services ship in an OS image.
 
 
 ## DAK Desktop optimizer — 2026-11-23
@@ -278,7 +283,7 @@ These were partial browser-shell features. The native Mora launcher now exposes 
 - [x] Current-user startup-folder inventory and reversible disable/restore on Windows and Linux.
 - [x] Windows HKCU Run inventory and backup-before-disable / restore behavior.
 - [x] Bounded process and memory snapshot; optional psutil enrichment.
-- [x] Native Tk user-space maintenance window and `dakos desktop` CLI.
+- [x] Native Tk user-space maintenance window and `DAK desktop` CLI.
 - [x] Reaper desktop policy contract for allowed actions and clutter threshold.
 - [ ] Production DAK compositor, native window manager, true virtual workspaces and shell integration.
 - [ ] Native process manager, tray/notification services, capability broker and kernel-enforced resource scheduling.
@@ -291,7 +296,7 @@ The native Tk tool is a user-space utility. It is not a compositor, a boot-time 
 
 The shared [Engineering Evolution and Capability Completeness Standard](ENGINEERING_EVOLUTION_FRAMEWORK.md) applies to every Mora and DAK capability. A feature is complete only for its explicitly declared scope and only when source, tests, CI and documentation agree.
 
-- Mora browser-shell behavior, local preferences and catalog entries are tracked separately from native DAK services.
+- Mora now has a Qt 6 Widgets host-native adapter and retains the browser preview separately; neither is a kernel-owned desktop session. The Reaper native bridge is a policy-only event envelope pending freestanding runtime, DABI64/IPC transport and kernel service integration.
 - User-space maintenance utilities are not kernel services, a compositor, a bootloader, a driver manager or proof of a bootable operating-system image.
 - Catalogued applications and proposed DAK services remain specifications until executable implementations and integration tests exist.
 - Kernel, boot, process, filesystem, compositor, driver and capability-enforcement work stays partial or planned until the relevant native code and target-platform tests are present.
@@ -300,11 +305,19 @@ The shared [Engineering Evolution and Capability Completeness Standard](ENGINEER
 The existing implemented/partial boundary list above remains authoritative. This standard does not promote any partial or planned subsystem automatically.
 
 
-## Reaper-native system services — 2026-11-25
 
 ## DAK Desktop policy core — 2026-11-25
 
-**Evidence boundary:** these modules return `*-plan-only` decisions. The string trust state `verified` is expected from a future authenticated verifier; the Reaper policy modules do not perform cryptography. No installer, package executor, driver loader, updater or physical-hardware enforcement is claimed complete. See [DAK System Services v1](DAK_SYSTEM_SERVICES_V1.md).
+- [x] Deterministic Reaper window records, geometry bounds, modal-focus rules, reserved z-order layers, resize policy and bounded tile metrics.
+- [x] Taskbar entry validation, system-process hiding, pinned/running visibility, per-app window grouping and workspace-aware activation decisions.
+- [x] Desktop session lifecycle, workspace-switch authorization and snapshot restore admission policy.
+- [x] Notification admission, anti-spoofing, system-priority separation, expiry and bounded queue/backpressure rules.
+- [x] App sandbox admission policy with catalog/signature evidence gates, capability-subset checks, network broker requirement and explicit permission approval boundary.
+- [x] Replaced the earlier flat palette tokens with the Imperial Noir & Glass semantic palette and status roles; reduced-motion behavior remains policy-controlled.
+- [x] Reaper contract tests added to the existing tree-walk and VM CI suite.
+- [ ] Native DABI64/IPC host adapter, trusted capability broker and process-backed window lifecycle.
+- [ ] Boot-time desktop session, compositor, input dispatch, notification service, persistent profiles and real Jora launch adapter.
+- [ ] Software framebuffer presentation and GPU compositor, hotplug recovery, accessibility bridge and target-hardware qualification.
 
 
 ## Native kernel capability authority — 2026-12-02

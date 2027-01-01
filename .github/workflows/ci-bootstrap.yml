@@ -1,4 +1,4 @@
-name: Dak bootstrap validation
+name: DAK bootstrap validation
 
 on:
   pull_request:
@@ -16,18 +16,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/dakos"
+          mkdir -p "$RUNNER_TEMP/DAK"
           if [[ -f artifacts/source-bundle/part00 ]]; then
-            cat artifacts/source-bundle/part0[0-4] | base64 --decode > "$RUNNER_TEMP/dakos-source.tar.xz"
-            echo "5e2368c939097f6e01e15547a0ebce7b803615ccd257fc4c216389d8e314aaa7  $RUNNER_TEMP/dakos-source.tar.xz" | sha256sum --check
-            tar -xJf "$RUNNER_TEMP/dakos-source.tar.xz" --strip-components=1 -C "$RUNNER_TEMP/dakos"
+            cat artifacts/source-bundle/part0[0-4] | base64 --decode > "$RUNNER_TEMP/DAK-source.tar.xz"
+            echo "5e2368c939097f6e01e15547a0ebce7b803615ccd257fc4c216389d8e314aaa7  $RUNNER_TEMP/DAK-source.tar.xz" | sha256sum --check
+            tar -xJf "$RUNNER_TEMP/DAK-source.tar.xz" --strip-components=1 -C "$RUNNER_TEMP/DAK"
           else
-            git archive HEAD | tar -x -C "$RUNNER_TEMP/dakos"
+            git archive HEAD | tar -x -C "$RUNNER_TEMP/DAK"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: dakos-source
-          path: ${{ runner.temp }}/dakos
+          name: DAK-source
+          path: ${{ runner.temp }}/DAK
           if-no-files-found: error
 
   kernel:
@@ -36,10 +36,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dakos-source
-          path: dakos
+          name: DAK-source
+          path: DAK
       - name: Build freestanding kernel
-        working-directory: dakos
+        working-directory: DAK
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential binutils
@@ -53,10 +53,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dakos-source
-          path: dakos
+          name: DAK-source
+          path: DAK
       - name: Validate initramfs reader
-        working-directory: dakos
+        working-directory: DAK
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential python3
@@ -70,10 +70,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dakos-source
-          path: dakos
+          name: DAK-source
+          path: DAK
       - name: Test package manager, archive builder and driver ABI
-        working-directory: dakos
+        working-directory: DAK
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential python3
@@ -89,10 +89,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dakos-source
-          path: dakos
+          name: DAK-source
+          path: DAK
       - name: Build ISO and smoke-test the BIOS path
-        working-directory: dakos
+        working-directory: DAK
         shell: bash
         run: |
           set -euo pipefail
@@ -104,7 +104,7 @@ jobs:
 
           make clean all test
 
-          iso_log="$RUNNER_TEMP/dakos-iso-build.log"
+          iso_log="$RUNNER_TEMP/DAK-iso-build.log"
           if make iso >"$iso_log" 2>&1; then
             cat "$iso_log"
           else

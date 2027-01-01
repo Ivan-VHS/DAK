@@ -262,21 +262,53 @@ static void halt_forever(void) {
     for (;;) __asm__ volatile ("cli; hlt");
 }
 
-static void draw_rect(uint64_t x, uint64_t y, uint64_t width,
-                      uint64_t height, uint8_t r, uint8_t g, uint8_t b) {
-    const uint32_t pixel = UINT32_C(0xff000000) |
-        ((uint32_t)r << 16U) | ((uint32_t)g << 8U) | (uint32_t)b;
-    uint64_t row, column;
-    if (x >= boot_surface_width || y >= boot_surface_height) return;
-    if (width > (uint64_t)boot_surface_width - x)
-        width = (uint64_t)boot_surface_width - x;
-    if (height > (uint64_t)boot_surface_height - y)
-        height = (uint64_t)boot_surface_height - y;
-    for (row = 0U; row < height; ++row) {
-        uint32_t *destination =
-            &boot_surface_pixels[(y + row) * BOOT_SURFACE_MAX_WIDTH + x];
-        for (column = 0U; column < width; ++column) {
-            destination[column] = pixel;
+static uint32_t channel_bits(uint8_t channel, uint8_t width, uint8_t shift) {
+    if (width == 0u || width > 8u || shift >= 32u ||
+        (uint32_t)width + (uint32_t)shift > 32u) {
+        return 0u;
+    }
+    const uint32_t maximum = (1u << width) - 1u;
+    const uint32_t scaled = ((uint32_t)channel * maximum + 127u) / 255u;
+    return scaled << shift;
+}
+
+static uint32_t pack_rgb(
+    const struct limine_framebuffer *fb,
+    uint8_t red,
+    uint8_t green,
+    uint8_t blue
+) {
+    return channel_bits(red, fb->red_mask_size, fb->red_mask_shift) |
+        channel_bits(green, fb->green_mask_size, fb->green_mask_shift) |
+        channel_bits(blue, fb->blue_mask_size, fb->blue_mask_shift);
+}
+
+static void draw_pixel(uint64_t x, uint64_t y, uint8_t r, uint8_t g, uint8_t b) {
+    struct limine_framebuffer *fb = active_framebuffer;
+    if (fb == NULL || fb->bpp != 32u || x >= fb->width || y >= fb->height) return;
+    const uint64_t offset = y * fb->pitch + x * 4u;
+    volatile uint32_t *pixel =
+        (volatile uint32_t *)((volatile uint8_t *)fb->address + offset);
+    *pixel = pack_rgb(fb, r, g, b);
+}
+
+static void draw_rect(
+    uint64_t x,
+    uint64_t y,
+    uint64_t width,
+    uint64_t height,
+    uint8_t r,
+    uint8_t g,
+    uint8_t b
+) {
+    struct limine_framebuffer *fb = active_framebuffer;
+    if (fb == NULL || x >= fb->width || y >= fb->height) return;
+    if (width > fb->width - x) width = fb->width - x;
+    if (height > fb->height - y) height = fb->height - y;
+
+    for (uint64_t row = 0u; row < height; ++row) {
+        for (uint64_t column = 0u; column < width; ++column) {
+            draw_pixel(x + column, y + row, r, g, b);
         }
     }
 }
@@ -376,7 +408,6 @@ static void draw_boot_screen(void) {
     }
 }
 
-
 static int memory_type_from_limine(uint64_t source, uint32_t *destination) {
     if (destination == NULL) return 0;
     switch (source) {
@@ -408,7 +439,7 @@ static int memory_type_from_limine(uint64_t source, uint32_t *destination) {
     }
 }
 
-static int prepare_boot_info(dakos_boot_info_v1 *info) {
+static int prepare_boot_info(DAK_boot_info_v1 *info) {
     struct limine_memmap_response *map = memory_map_request.response;
     struct limine_executable_address_response *image = executable_address_request.response;
     struct limine_hhdm_response *hhdm = hhdm_request.response;
@@ -549,7 +580,7 @@ static int initialize_early_memory(uint32_t memory_region_count) {
     struct limine_hhdm_response *hhdm = hhdm_request.response;
     if (hhdm == NULL) return 0;
 
-    if (dakos_frame_allocator_init(
+    if (DAK_frame_allocator_init(
             &early_frame_allocator,
             boot_regions,
             memory_region_count,
@@ -558,21 +589,21 @@ static int initialize_early_memory(uint32_t memory_region_count) {
         return 0;
     }
 
-    if (dakos_frame_allocator_allocate(
+    if (DAK_frame_allocator_allocate(
             &early_frame_allocator,
             &first_frame_phys
-        ) != DAK_FRAME_ALLOCATOR_OK) {
+        ) != DAK_FRAME_ALLOCATOR_OK ||
+        !DAK_frame_allocator_accounting_valid(&early_frame_allocator)) {
         return 0;
     }
 
-    const uint64_t original_frame_phys = first_frame_phys;
     if (hhdm->offset > (uint64_t)UINTPTR_MAX ||
-        original_frame_phys > (uint64_t)UINTPTR_MAX - hhdm->offset) {
+        first_frame_phys > (uint64_t)UINTPTR_MAX - hhdm->offset) {
         return 0;
     }
 
     const uintptr_t mapped_address =
-        (uintptr_t)(hhdm->offset + original_frame_phys);
+        (uintptr_t)(hhdm->offset + first_frame_phys);
     volatile uint64_t *page = (volatile uint64_t *)mapped_address;
     for (size_t index = 0u;
          index < (size_t)(DAK_FRAME_PAGE_SIZE / sizeof(uint64_t));
@@ -851,11 +882,6 @@ static void boot_failure(const char *reason) {
     halt_forever();
 }
 
-static void record_boot_milestone(uint16_t code, const char *message) {
-    if (!append_boot_event(code, DAK_EVENT_INFO, message))
-        boot_failure("boot audit journal rejected a milestone");
-}
-
 
 static const char *exception_name(uint64_t vector) {
     static const char *const names[DAK_X86_EXCEPTION_COUNT] = {
@@ -872,7 +898,7 @@ static const char *exception_name(uint64_t vector) {
     return vector < DAK_X86_EXCEPTION_COUNT ? names[vector] : "UNKNOWN";
 }
 
-void dakos_x86_exception_dispatch(const dakos_x86_exception_frame *frame) {
+void DAK_x86_exception_dispatch(const DAK_x86_exception_frame *frame) {
     __asm__ volatile ("cli");
     record_fault_observation(
         DAK_FAULT_SOURCE_KERNEL,
@@ -905,11 +931,10 @@ void dakos_x86_exception_dispatch(const dakos_x86_exception_frame *frame) {
         serial_write("\n");
     }
 
-    if (boot_surface_initialized != 0) {
-        draw_rect(0u, 0u, boot_surface_width, 84u, 150u, 22u, 22u);
+    if (active_framebuffer != NULL && active_framebuffer->bpp == 32u) {
+        draw_rect(0u, 0u, active_framebuffer->width, 84u, 150u, 22u, 22u);
         draw_text(24u, 20u, "KERNEL EXCEPTION", 3u, 255u, 255u, 255u);
-        draw_text(24u, 52u, "SYSTEM HALTED", 2u, 255u, 215u, 0u);
-        (void)present_boot_surface();
+        draw_text(24u, 52u, "SYSTEM HALTED", 2u, 255u, 212u, 0u);
     }
     halt_forever();
 }
@@ -990,9 +1015,8 @@ void _start(void) {
     if (!dakos_x86_gdt_init()) {
         boot_failure("could not install owned x86_64 GDT/TSS");
     }
-    record_boot_milestone(DAK_BOOT_EVENT_GDT_READY, "bootstrap GDT and TSS ready");
     serial_write("gdt=owned tss=loaded rsp0=bootstrap ist=df,nmi,pf\n");
-    if (!dakos_x86_interrupts_init()) {
+    if (!DAK_x86_interrupts_init()) {
         boot_failure("could not install CPU exception IDT");
     }
     serial_write("exceptions=0..31 idt=loaded maskable_interrupts=disabled\n");
@@ -1016,20 +1040,20 @@ void _start(void) {
         serial_write("\n");
     }
 
-    dakos_boot_info_v1 info;
+    DAK_boot_info_v1 info;
     if (!prepare_boot_info(&info)) {
         boot_failure("could not construct the v1 boot handoff");
     }
 
-    const dakos_boot_info_status validation =
-        dakos_boot_info_validate(
+    const DAK_boot_info_status validation =
+        DAK_boot_info_validate(
             &info,
             boot_regions,
             (size_t)info.memory_region_count
         );
     if (validation != DAK_BOOT_INFO_OK) {
         serial_write("boot-info status=");
-        serial_write(dakos_boot_info_status_name(validation));
+        serial_write(DAK_boot_info_status_name(validation));
         serial_write("\n");
         boot_failure("boot handoff validation rejected firmware state");
     }
@@ -1167,8 +1191,6 @@ void _start(void) {
     serial_decimal(info.kernel_size);
     serial_write("\n");
 
-    serial_write("dak-kernel-integrity=initialized rule-model=empty predictor=ready DAKS=v1\n");
-
     serial_write("memory=early-frame-allocator page_size=4096 usable_pages=");
     serial_decimal(early_frame_allocator.total_pages);
     serial_write(" free_pages=");
@@ -1181,7 +1203,7 @@ void _start(void) {
     serial_decimal(early_frame_allocator.managed_pages);
     serial_write(" first_frame_phys=");
     serial_hex(first_frame_phys);
-    serial_write(" reuse=verified\n");
+    serial_write("\n");
 
     if (active_framebuffer != NULL) {
         draw_boot_screen();

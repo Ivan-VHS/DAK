@@ -268,7 +268,12 @@
         "Inspects a user-selected file in the browser",
         "Not an antivirus, publisher-signature validator or EXE runtime"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
     },
     {
       "id": "setupup",
@@ -380,7 +385,96 @@
         "Stores text cards in the Mora Mora user-space data",
         "No semantic index, external knowledge source or cloud collaboration"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "orriganize",
+      "name": "Orriganize",
+      "domain": "projects_tasks",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_project_lists",
+        "task_capture",
+        "manual_item_removal"
+      ],
+      "boundaries": [
+        "Entries remain in the current browser profile",
+        "No OS scheduler, account sync or shared collaboration"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "abriganza",
+      "name": "Abriganza",
+      "domain": "archive_inspection",
+      "maturity_status": "specified",
+      "capabilities": [
+        "archive_metadata_selection",
+        "filename_and_size_report",
+        "bounded_file_selection"
+      ],
+      "boundaries": [
+        "Reads selected file metadata only",
+        "Does not extract archives, execute embedded files or scan for malware"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "olaab",
+      "name": "Olaab",
+      "domain": "media_collections",
+      "maturity_status": "specified",
+      "capabilities": [
+        "local_album_labels",
+        "media_tag_lists",
+        "collection_notes"
+      ],
+      "boundaries": [
+        "Stores text references and labels only",
+        "Does not duplicate source media or provide cloud media sync"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
+    },
+    {
+      "id": "concrete-thump",
+      "name": "Concrete Thump",
+      "domain": "rhythm_planning",
+      "maturity_status": "specified",
+      "capabilities": [
+        "bpm_selection",
+        "swing_selection",
+        "local_rhythm_profiles"
+      ],
+      "boundaries": [
+        "Saves rhythm metadata in Mora browser storage",
+        "Does not synthesize, record or route audio"
+      ],
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
     },
     {
       "id": "seu-beu",
@@ -396,7 +490,12 @@
         "Provides a user-operated review checklist only",
         "Does not encrypt, authenticate recipients or enforce OS permissions"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
     },
     {
       "id": "love-il",
@@ -412,7 +511,12 @@
         "Journal text stays in the current browser profile",
         "No cloud sync, medical advice or secure-vault claim"
       ],
-      "naming_review": "not_assessed"
+      "naming_review": "not_assessed",
+      "prototype_status": "partial",
+      "prototype_evidence": [
+        "mora/index.html",
+        "mora/app.js"
+      ]
     },
     {
       "id": "system-tools",
