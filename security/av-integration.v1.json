@@ -1,6 +1,6 @@
 {
   "schema": "dakos.av-integration.v1",
-  "version": "1.0.0",
+  "version": "1.2.1",
   "owners": {
     "os_security": "Ivan-VHS/DAK",
     "policy_orchestration": "Ivan-VHS/Reaper",
@@ -32,7 +32,12 @@
     "network_memory_scanning": "not-implemented",
     "kernel_enforcement": "authorization-contract-only",
     "self_protection": "not-implemented",
-    "trusted_source_authentication": "upstream-adapter-not-implemented"
+    "trusted_source_authentication": "upstream-adapter-not-implemented",
+    "firewall_host_adapter": "available-linux-nftables-user-space",
+    "dak_native_firewall": "partial-ipv4-policy-and-udp-hooks",
+    "dak_native_firewall_packet_coverage": "ipv4-evaluator-and-udp-socket-hooks-no-active-nic",
+    "native_firewall_ui_broker": "not-implemented",
+    "native_firewall_control_api": "available-kernel-internal-capability-ledger"
   },
   "component_registry": [
     {
@@ -76,6 +81,20 @@
       "role": "Repository/source integrity checks only; no audio-device, driver or host-security authority.",
       "status": "repo-only",
       "path": "security/beelzebul/"
+    },
+    {
+      "id": "bav-linux-nftables-firewall",
+      "repository": "Ivan-VHS/DAK",
+      "role": "Explicit user-approved Linux host nftables adapter for exact IP and TCP/UDP destination-port blocks in one BAV-owned table; not native DAK kernel enforcement.",
+      "status": "partial",
+      "path": "apps/beelzebub-av/"
+    },
+    {
+      "id": "dak-kernel-net-firewall-core",
+      "repository": "Ivan-VHS/DAK",
+      "role": "Fixed-capacity IPv4 policy, Ethernet/IPv4 frame evaluation, Capability Ledger-authorized rule mutation, boot-owned table and UDP ingress/egress hooks; no active NIC driver, TCP/IPv6 path or BAV process IPC broker.",
+      "status": "partial",
+      "path": "kernel/net/"
     }
   ],
   "data_flow": [
@@ -84,7 +103,9 @@
     "Only that authenticated adapter may set DUCKOS_SECURITY_FLAG_MALICIOUS_CONTENT_MATCH and a non-empty indicator identifier.",
     "The DAK C11 event engine records the event and returns an explainable advisory evaluation; it never performs process or filesystem enforcement.",
     "Reaper policy/orchestration may consume the normalized finding, but privileged operations remain subject to DAK capability authorization.",
-    "Pytyliki supplies bounded native mechanisms; OPlague contributes read-only evidence; VentuSample retains its repository/domain guard."
+    "Pytyliki supplies bounded native mechanisms; OPlague contributes read-only evidence; VentuSample retains its repository/domain guard.",
+    "The BAV UI stores user-selected IP/port rules locally and applies them only after explicit approval through a narrowly owned Linux nftables table; native DAK firewall enforcement remains separate and unimplemented.",
+    "The Stage 1 freestanding graph links the native IPv4 firewall policy core and kernel-internal control API; rule mutations reserve/commit DAK_CAP_CONTROL against DAK_RESOURCE_NETWORK, and attached UDP socket tables evaluate ingress/egress packets."
   ],
   "safety_invariants": [
     "The C11 event engine checks the declared source_trust enum but does not authenticate the caller; a native adapter must authenticate producer identity before any downstream action, and that adapter is not implemented in this increment.",
@@ -95,6 +116,11 @@
     "Signed bundle schema validity is not cryptographic verification; no unsigned import is promoted to a trusted signed update.",
     "Repository scanning and host antivirus scanning are separate capabilities and must not share misleading status labels.",
     "OPlague remains read-only and VentuSample retains its offline audio/product boundary.",
-    "No on-access prevention, execution interception, network/memory scanning or kernel enforcement is claimed without a live native sensor and verified broker."
+    "No on-access prevention, execution interception, network/memory scanning or kernel enforcement is claimed without a live native sensor and verified broker.",
+    "The Linux nftables host adapter owns only inet dak_bav_guard, keeps its base chains at policy accept and never flushes the system ruleset.",
+    "An active Linux host nftables table is not evidence of native DAK kernel firewall integration, per-process network attribution or system-wide network isolation.",
+    "The native DAK firewall currently enforces only packets that reach an attached UDP socket table; no operational NIC driver, complete packet datapath, TCP socket path or IPv6 enforcement exists.",
+    "BAV's Linux nftables adapter and the native DAK IPv4 policy core are distinct enforcement paths; a host firewall result must not be presented as a DAK kernel verdict.",
+    "Runtime firewall policy mutation is gated by the DAK Capability Ledger in a kernel-internal service; BAV still lacks an authenticated process-identity IPC bridge and process-owned capability-handle mapping."
   ]
 }

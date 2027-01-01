@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - "apps/beelzebub-av/**"
+      - "kernel/net/**"
+      - "kernel/boot/entry.c"
+      - "kernel/drivers/**"
+      - "boot/build-iso.sh"
+      - "CMakeLists.txt"
+      - "tests/test_kernel_net_firewall.c"
       - "security/bav/**"
       - "security/beelzebul.v1.json"
       - "schemas/bav-components.v1.schema.json"
@@ -15,6 +21,12 @@ on:
     branches: [main, "bav/**", "feat/bav-unified-defender"]
     paths:
       - "apps/beelzebub-av/**"
+      - "kernel/net/**"
+      - "kernel/boot/entry.c"
+      - "kernel/drivers/**"
+      - "boot/build-iso.sh"
+      - "CMakeLists.txt"
+      - "tests/test_kernel_net_firewall.c"
       - "security/bav/**"
       - "security/beelzebul.v1.json"
       - "schemas/bav-components.v1.schema.json"
@@ -62,9 +74,11 @@ jobs:
           ids = [item["id"] for item in registry["components"]]
           assert len(ids) == len(set(ids)), "BAV component IDs must be unique"
           assert {"bav.endpoint.java", "bav.repository.reaper", "bav.appguard.veelsevul",
-                  "bav.content.red-sparrow", "bav.telemetry.honeypot", "bav.native.c11"} <= set(ids)
+                  "bav.content.red-sparrow", "bav.telemetry.honeypot", "bav.native.c11",
+                  "bav.native.firewall"} <= set(ids)
           assert registry["integration_status"]["signed_bundle_activation"] == "not_implemented"
           assert registry["integration_status"]["kernel_enforcement"] == "not_implemented"
+          assert registry["integration_status"]["native_network_firewall"] == "partial_ipv4_policy_udp_hooks_capability_control_no_operational_nic"
           print(f"BAV registry PASS: {len(ids)} isolated components")
           PY
 

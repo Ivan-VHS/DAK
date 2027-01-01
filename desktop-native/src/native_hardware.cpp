@@ -402,7 +402,7 @@ public:
             wchar_t program_files[32768]{};
             const DWORD length = GetEnvironmentVariableW(
                 L"ProgramW6432", program_files,
-                static_cast<DWORD>(sizeof(program_files) / sizeof(program_files[0]));
+                static_cast<DWORD>(sizeof(program_files) / sizeof(program_files[0])));
             if (length > 0u && length < std::size(program_files)) {
                 const std::wstring path = std::wstring(program_files, length) +
                     L"\\NVIDIA Corporation\\NVSMI\\nvml.dll";
@@ -1094,7 +1094,8 @@ OperationResult install_driver_package_for_device(
                 static_cast<DWORD>(id.size()), nullptr)) continue;
         if (wanted_id != id.data()) continue;
         if (!safe_driver_class(device_property(set, device, SPDRP_CLASS),
-                               device_property(set, device, SPDRP_DEVICEDESC))) {
+                               device_property(set, device, SPDRP_DEVICEDESC),
+                               id.data())) {
             break;
         }
         selected = device;
@@ -1205,7 +1206,8 @@ OperationResult rollback_driver_for_device(const std::string& instance_id,
                 static_cast<DWORD>(id.size()), nullptr)) continue;
         if (wanted_id != id.data()) continue;
         if (!safe_driver_class(device_property(set, device, SPDRP_CLASS),
-                               device_property(set, device, SPDRP_DEVICEDESC))) {
+                               device_property(set, device, SPDRP_DEVICEDESC),
+                               id.data())) {
             break;
         }
         BOOL need_reboot = FALSE;
@@ -1438,6 +1440,7 @@ std::string onnx_runtime_version()
 #endif
 }
 
+#ifdef DAK_HAS_ONNXRUNTIME
 namespace {
 
 std::string onnx_element_type_name(ONNXTensorElementDataType type)
@@ -1453,6 +1456,7 @@ std::string onnx_element_type_name(ONNXTensorElementDataType type)
 }
 
 } // namespace
+#endif
 
 ModelMetadata inspect_onnx_model(const std::filesystem::path& model_path)
 {

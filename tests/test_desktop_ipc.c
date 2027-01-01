@@ -1,6 +1,6 @@
 #include "desktop_ipc.h"
-#include "reaper/dabi64_desktop.h"
-#include "reaper/system.h"
+#include "dak/reaper/dabi64_desktop.h"
+#include "dak/reaper/system.h"
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
