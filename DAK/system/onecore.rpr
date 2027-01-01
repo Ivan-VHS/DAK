@@ -5,6 +5,13 @@
 import "../kernel/boot.rpr" as boot
 import "../kernel/memory.rpr" as memory
 import "../kernel/vm.rpr" as vm
+import "../kernel/ipc.rpr" as ipc
+import "../kernel/console.rpr" as console
+import "../kernel/arch/x86_64.rpr" as x86
+import "../storage/block.rpr" as block
+import "../drivers/firmware.rpr" as firmware
+import "../ui/font.rpr" as font
+import "../kernel/watchdog.rpr" as watchdog
 import "../kernel/processor.rpr" as processor
 import "../kernel/atomic.rpr" as atomic
 import "../kernel/synchronization.rpr" as synchronization
@@ -36,6 +43,49 @@ export craft catalogue_federation_contract() {
         1,
         "one-root-entry-owner-preserving-non-additive-counts"
     ]
+}
+
+
+# OneCore owns composition; the canonical manifest owns per-subsystem metadata.
+# Native registry/orchestrator own lifecycle state and ordered startup. This
+# source map deliberately avoids a second 55-row Reaper registry.
+export craft ownership_contract() {
+    yield [
+        ["application-entrypoint", "DAK/system/onecore.rpr"],
+        ["subsystem-manifest", ".architecture/kernel-subsystems.v1.json"],
+        ["runtime-registry", "kernel/subsystems/registry.c"],
+        ["runtime-orchestrator", "kernel/subsystems/system.c"]
+    ]
+}
+
+export craft ownership_contract_valid(entries) {
+    when kind(entries) != "list" or size(entries) != 4 { yield false }
+    each entry in entries {
+        when kind(entry) != "list" or size(entry) != 2 { yield false }
+        when kind(entry[0]) != "text" or entry[0] == "" { yield false }
+        when kind(entry[1]) != "text" or not path_is_file(entry[1]) { yield false }
+    }
+    yield true
+}
+
+# Selection is review-only. Dependency resolution and execution remain native
+# responsibilities; this function never claims that a selection is runnable.
+export craft subsystem_selection_valid(selected_ids) {
+    when kind(selected_ids) != "list" or size(selected_ids) == 0 { yield false }
+    each selected_id in selected_ids {
+        when kind(selected_id) != "number" or selected_id <= 0 or selected_id > 55 { yield false }
+        vary occurrences := 0
+        each candidate in selected_ids {
+            when candidate == selected_id { change occurrences := occurrences + 1 }
+        }
+        when occurrences > 1 { yield false }
+    }
+    yield true
+}
+
+export craft integration_plan(selected_ids) {
+    when not subsystem_selection_valid(selected_ids) { yield ["invalid-request", [], false] }
+    yield ["review-required-plan-only", selected_ids, false]
 }
 
 # Stable IDs come from kernel/subsystems/registry.h, not from a duplicate list.
@@ -117,6 +167,15 @@ export craft policy_probe() {
     make sam_ok := sam_accounting["contracts_valid"]()
     make kernel_ok := sovereign_kernel["kernel_contracts_valid"]()
 
+    make cow_ok := vm["cow_fault_decision"](true, true, true, true, 2, false) == "copy-shared-page-policy-only"
+    make notification_ok := ipc["notification_decision"](7, 8, 2, "blocked", 64, true) == "enqueue-notification-policy-only"
+    make ipi_ok := x86["ipi_route_decision"](3, 7, 64, 0, 0, 32) == "queue-ipi-policy-only"
+    make console_ok := console["sink_decision"]("serial", 3, "boot", 128, true, true) == "bounded-early-serial-policy-only"
+    make block_ok := block["request_valid"](["onecore-read", "read", 100, 4, 512, "normal", "queued"])
+    make firmware_ok := firmware["admission_decision"](["pci:0000:00:01.0", "sha256:abc", 65536, "x86_64", 2, true, true, true, true, true]) == "eligible-for-reviewed-trusted-backend-only"
+    make font_ok := font["glyph_admission"](["Duck Sans", 1024, 1200, 4096, 2048, 2048, 4, 67108864], [65, 0, 0, 32, 48]) == "admit-to-native-rasterizer"
+    make watchdog_ok := watchdog["heartbeat_decision"](100, 250, 100, false, false, true) == "request-watchdog-recovery"
+
     yield [
         ["boot-order", boot_ok],
         ["memory-range", memory_ok],
@@ -139,7 +198,15 @@ export craft policy_probe() {
         ["update-version", update_ok],
         ["telemetry-bounds", telemetry_ok],
         ["sam-bit-byte-accounting", sam_ok],
-        ["sovereign-kernel", kernel_ok]
+        ["sovereign-kernel", kernel_ok],
+        ["copy-on-write-admission", cow_ok],
+        ["async-notification-admission", notification_ok],
+        ["x86-64-ipi-admission", ipi_ok],
+        ["bounded-early-console", console_ok],
+        ["block-request-admission", block_ok],
+        ["firmware-trust-admission", firmware_ok],
+        ["font-glyph-admission", font_ok],
+        ["watchdog-recovery-policy", watchdog_ok]
     ]
 }
 
