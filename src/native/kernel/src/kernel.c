@@ -429,6 +429,9 @@ _Noreturn void kmain(void)
     uint64_t trace_time = 1u;
     uint64_t usable_memory_bytes;
     size_t system_layer_count = 0u;
+    size_t system_layer_index;
+    uint8_t system_layer_maturity[DAK_SYSTEM_LAYER_COUNT];
+    uint32_t blocked_game_dependencies = 0u;
     const dak_system_layer_descriptor *system_layers;
     serial_init();
 
@@ -440,9 +443,28 @@ _Noreturn void kmain(void)
         serial_write("[system-layer] catalogue validation failed; kernel halted\n");
         halt_forever();
     }
+
+    for (system_layer_index = 0u;
+         system_layer_index < system_layer_count;
+         ++system_layer_index) {
+        system_layer_maturity[system_layer_index] =
+            system_layers[system_layer_index].maturity;
+    }
+    if (dak_system_layer_dependencies_ready(
+            DAK_LAYER_GAME_SESSION_BROKER,
+            system_layer_maturity,
+            system_layer_count,
+            DAK_MATURITY_POLICY_IMPLEMENTED,
+            &blocked_game_dependencies) != DAK_SYSTEM_LAYER_DEPENDENCY_NOT_READY ||
+        blocked_game_dependencies !=
+            DAK_SYSTEM_LAYER_BIT(DAK_LAYER_SERVICE_SUPERVISOR)) {
+        serial_write("[system-layer] unsafe game-session admission state; kernel halted\n");
+        halt_forever();
+    }
+
     serial_write("[system-layer] validated ");
     serial_write_dec((uint64_t)system_layer_count);
-    serial_write(" domains; game-session broker remains dependency-gated\n");
+    serial_write(" domains; game-session broker blocked by service-supervisor\n");
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
     if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
