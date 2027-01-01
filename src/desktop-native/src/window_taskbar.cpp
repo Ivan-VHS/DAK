@@ -2,31 +2,28 @@
 
 #include <QAction>
 #include <QApplication>
-#include <QDialog>
 #include <QEvent>
 #include <QFrame>
-#include <QLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLayout>
 #include <QMenu>
 #include <QPointer>
-#include <QPushButton>
 #include <QScrollArea>
 #include <QScreen>
 #include <QShortcut>
 #include <QSizePolicy>
 #include <QTimer>
 #include <QToolButton>
-#include <QVBoxLayout>
 #include <QWidget>
 
 #include <algorithm>
 #include <cmath>
 
 namespace {
-bool isTaskbarWindow(const QWidget *window, const QWidget *shellWindow)
+bool isTaskbarCandidate(const QWidget *window, const QWidget *shellWindow)
 {
-    if (window == nullptr || window == shellWindow || !window->isWindow() || !window->isVisible()) {
+    if (window == nullptr || window == shellWindow || !window->isWindow()) {
         return false;
     }
 
@@ -34,11 +31,9 @@ bool isTaskbarWindow(const QWidget *window, const QWidget *shellWindow)
     if (type == Qt::ToolTip || type == Qt::SplashScreen || type == Qt::Tool || type == Qt::Popup) {
         return false;
     }
-
     if (window->property("moraTaskbarIgnore").toBool()) {
         return false;
     }
-
     return !window->windowTitle().trimmed().isEmpty();
 }
 
@@ -46,6 +41,17 @@ QString taskLabel(const QWidget *window)
 {
     const QString title = window->windowTitle().simplified();
     return title.size() > 24 ? title.left(22) + QStringLiteral("…") : title;
+}
+
+bool isKnownWorkspace(const QString &workspaceId)
+{
+    static const QStringList known = {
+        QStringLiteral("DAK"),
+        QStringLiteral("DEV"),
+        QStringLiteral("AUDIO"),
+        QStringLiteral("GAMES")
+    };
+    return known.contains(workspaceId);
 }
 }
 
@@ -57,7 +63,7 @@ WindowTaskbarController::WindowTaskbarController(QWidget *shellWindow, QWidget *
     widget_ = root;
     root->setObjectName(QStringLiteral("moraRunningWindows"));
     root->setFrameShape(QFrame::NoFrame);
-    root->setMinimumWidth(150);
+    root->setMinimumWidth(96);
     root->setMinimumHeight(42);
 
     auto *layout = new QHBoxLayout(root);
@@ -116,7 +122,7 @@ WindowTaskbarController::WindowTaskbarController(QWidget *shellWindow, QWidget *
         "QLabel#windowTaskbarEmpty { color:#A5A5A5; font-size:10px; padding:0 8px; }"
         "QToolButton#windowTaskbarMenu { color:#F4F4F4; background:#242424; border:1px solid #474747; border-radius:8px; min-width:30px; min-height:30px; font-size:18px; }"
         "QToolButton#windowTaskbarMenu:hover { border-color:#E8C900; }"
-        "QToolButton#windowTaskButton { color:#F4F4F4; background:#242424; border:1px solid #474747; border-radius:8px; min-width:94px; max-width:200px; min-height:30px; padding:3px 10px; text-align:left; }"
+        "QToolButton#windowTaskButton { color:#F4F4F4; background:#242424; border:1px solid #474747; border-radius:8px; min-width:82px; max-width:190px; min-height:30px; padding:3px 10px; text-align:left; }"
         "QToolButton#windowTaskButton:hover { background:#333333; border-color:#E8C900; }"
         "QToolButton#windowTaskButton:checked { color:#FFE65A; background:#35321F; border-color:#E8C900; }"
     ));
@@ -146,19 +152,25 @@ QWidget *WindowTaskbarController::widget() const noexcept
 
 int WindowTaskbarController::windowCount() const noexcept
 {
-    return static_cast<int>(windows_.size());
+    return static_cast<int>(visibleWindows().size());
+}
+
+QString WindowTaskbarController::activeWorkspace() const
+{
+    return activeWorkspace_;
 }
 
 QVector<QPointer<QWidget>> WindowTaskbarController::visibleWindows() const
 {
     QVector<QPointer<QWidget>> result;
-    constexpr qsizetype maximumManagedWindows = 64;
-    for (QWidget *window : QApplication::topLevelWidgets()) {
-        if (isTaskbarWindow(window, shellWindow_)) {
-            result.push_back(QPointer<QWidget>(window));
-            if (result.size() >= maximumManagedWindows) {
-                break;
-            }
+    for (const QPointer<QWidget> &entry : managedWindows_) {
+        if (entry.isNull()) {
+            continue;
+        }
+        QWidget *window = entry.data();
+        const QString workspace = window->property("mora.workspace").toString();
+        if (workspace == activeWorkspace_ && (window->isVisible() || window->isMinimized())) {
+            result.push_back(entry);
         }
     }
     return result;
@@ -170,8 +182,111 @@ void WindowTaskbarController::refreshNow()
         return;
     }
 
-    windows_ = visibleWindows();
+    for (QWidget *candidate : QApplication::topLevelWidgets()) {
+        if (!isTaskbarCandidate(candidate, shellWindow_)
+            || (!candidate->isVisible() && !candidate->isMinimized())) {
+            continue;
+        }
+
+        bool known = false;
+        for (const QPointer<QWidget> &entry : managedWindows_) {
+            if (entry.data() == candidate) {
+                known = true;
+                break;
+            }
+        }
+        if (known) {
+            continue;
+        }
+
+        candidate->setProperty("mora.workspace", activeWorkspace_);
+        candidate->setProperty("mora.workspace_hidden", false);
+        candidate->setProperty("mora.restore_visible", true);
+        candidate->setProperty("mora.was_minimized", candidate->isMinimized());
+        managedWindows_.push_back(QPointer<QWidget>(candidate));
+    }
+
+    for (qsizetype index = managedWindows_.size() - 1; index >= 0; --index) {
+        QWidget *window = managedWindows_.at(index).data();
+        if (window == nullptr) {
+            managedWindows_.removeAt(index);
+            continue;
+        }
+        const bool workspaceHidden = window->property("mora.workspace_hidden").toBool();
+        if (!workspaceHidden && !window->isVisible() && !window->isMinimized()) {
+            managedWindows_.removeAt(index);
+        }
+    }
+
     rebuildButtons();
+}
+
+void WindowTaskbarController::setActiveWorkspace(const QString &workspaceId)
+{
+    const QString nextWorkspace = isKnownWorkspace(workspaceId)
+        ? workspaceId : QStringLiteral("DAK");
+    if (nextWorkspace == activeWorkspace_) {
+        refreshNow();
+        return;
+    }
+
+    const QString previousWorkspace = activeWorkspace_;
+    for (const QPointer<QWidget> &entry : managedWindows_) {
+        QWidget *window = entry.data();
+        if (window == nullptr
+            || window->property("mora.workspace").toString() != previousWorkspace) {
+            continue;
+        }
+
+        const bool shouldRestore = window->isVisible() || window->isMinimized();
+        window->setProperty("mora.restore_visible", shouldRestore);
+        window->setProperty("mora.was_minimized", window->isMinimized());
+        if (shouldRestore) {
+            window->setProperty("mora.workspace_hidden", true);
+            window->hide();
+        }
+    }
+
+    activeWorkspace_ = nextWorkspace;
+    for (const QPointer<QWidget> &entry : managedWindows_) {
+        QWidget *window = entry.data();
+        if (window == nullptr
+            || window->property("mora.workspace").toString() != activeWorkspace_
+            || !window->property("mora.restore_visible").toBool()) {
+            continue;
+        }
+
+        window->setProperty("mora.workspace_hidden", false);
+        if (window->property("mora.was_minimized").toBool()) {
+            window->showMinimized();
+        } else {
+            window->show();
+        }
+    }
+
+    refreshNow();
+}
+
+void WindowTaskbarController::moveToWorkspace(QWidget *window, const QString &workspaceId)
+{
+    if (window == nullptr || !isKnownWorkspace(workspaceId)) {
+        return;
+    }
+
+    window->setProperty("mora.workspace", workspaceId);
+    window->setProperty("mora.restore_visible", true);
+    window->setProperty("mora.was_minimized", false);
+
+    if (workspaceId == activeWorkspace_) {
+        window->setProperty("mora.workspace_hidden", false);
+        window->showNormal();
+        window->raise();
+        window->activateWindow();
+    } else {
+        window->setProperty("mora.workspace_hidden", true);
+        window->hide();
+    }
+    refreshNow();
 }
 
 void WindowTaskbarController::rebuildButtons()
@@ -189,10 +304,11 @@ void WindowTaskbarController::rebuildButtons()
         delete item;
     }
 
-    emptyState_->setVisible(windows_.isEmpty());
+    const QVector<QPointer<QWidget>> windows = visibleWindows();
+    emptyState_->setVisible(windows.isEmpty());
     windowLayout_->addWidget(emptyState_);
 
-    for (const QPointer<QWidget> &entry : windows_) {
+    for (const QPointer<QWidget> &entry : windows) {
         if (entry.isNull()) {
             continue;
         }
@@ -235,6 +351,17 @@ void WindowTaskbarController::rebuildButtons()
             QAction *restore = context.addAction(QStringLiteral("Вернуть"));
             QAction *minimize = context.addAction(QStringLiteral("Свернуть"));
             QAction *maximize = context.addAction(QStringLiteral("Развернуть"));
+            QMenu *moveMenu = context.addMenu(QStringLiteral("Переместить в"));
+            const QStringList workspaces = {
+                QStringLiteral("DAK"),
+                QStringLiteral("DEV"),
+                QStringLiteral("AUDIO"),
+                QStringLiteral("GAMES")
+            };
+            QMap<QAction *, QString> moveActions;
+            for (const QString &workspace : workspaces) {
+                moveActions.insert(moveMenu->addAction(workspace), workspace);
+            }
             context.addSeparator();
             QAction *close = context.addAction(QStringLiteral("Закрыть окно"));
             QAction *chosen = context.exec(button->mapToGlobal(position));
@@ -248,6 +375,8 @@ void WindowTaskbarController::rebuildButtons()
                 activate(target);
             } else if (chosen == close) {
                 target->close();
+            } else if (moveActions.contains(chosen)) {
+                moveToWorkspace(target, moveActions.value(chosen));
             }
             QTimer::singleShot(0, this, [this] { refreshNow(); });
         });
@@ -299,7 +428,7 @@ void WindowTaskbarController::arrangeCascade()
     if (shellWindow_.isNull()) {
         return;
     }
-    QVector<QPointer<QWidget>> targets = visibleWindows();
+    const QVector<QPointer<QWidget>> targets = visibleWindows();
     if (targets.isEmpty()) {
         return;
     }
@@ -318,7 +447,7 @@ void WindowTaskbarController::arrangeCascade()
     constexpr int offset = 28;
 
     for (int index = 0; index < targets.size(); ++index) {
-        QWidget *window = targets.at(index);
+        QWidget *window = targets.at(index).data();
         if (window == nullptr) {
             continue;
         }
@@ -336,7 +465,7 @@ void WindowTaskbarController::arrangeTiled()
     if (shellWindow_.isNull()) {
         return;
     }
-    QVector<QPointer<QWidget>> targets = visibleWindows();
+    const QVector<QPointer<QWidget>> targets = visibleWindows();
     if (targets.isEmpty()) {
         return;
     }
@@ -357,7 +486,7 @@ void WindowTaskbarController::arrangeTiled()
     const int cellHeight = qMax(1, area.height() / rows);
 
     for (int index = 0; index < count; ++index) {
-        QWidget *window = targets.at(index);
+        QWidget *window = targets.at(index).data();
         if (window == nullptr) {
             continue;
         }
@@ -375,22 +504,22 @@ void WindowTaskbarController::arrangeTiled()
 void WindowTaskbarController::activateNext()
 {
     refreshNow();
-    if (windows_.isEmpty()) {
+    const QVector<QPointer<QWidget>> windows = visibleWindows();
+    if (windows.isEmpty()) {
         return;
     }
 
-    int activeIndex = -1;
     qsizetype activeIndex = -1;
-    for (qsizetype index = 0; index < windows_.size(); ++index) {
-        if (!windows_.at(index).isNull() && windows_.at(index)->isActiveWindow()) {
+    for (qsizetype index = 0; index < windows.size(); ++index) {
+        if (!windows.at(index).isNull() && windows.at(index)->isActiveWindow()) {
             activeIndex = index;
             break;
         }
     }
 
-    const qsizetype nextIndex = (activeIndex + 1) % windows_.size();
-    if (!windows_.at(nextIndex).isNull()) {
-        activate(windows_.at(nextIndex));
+    const qsizetype nextIndex = (activeIndex + 1) % windows.size();
+    if (!windows.at(nextIndex).isNull()) {
+        activate(windows.at(nextIndex));
     }
     QTimer::singleShot(0, this, [this] { refreshNow(); });
 }
