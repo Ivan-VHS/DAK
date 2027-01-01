@@ -1,0 +1,72 @@
+# DAK — Reaper-owned Mora host action admission contract.
+# This module does not grant kernel, driver or process authority.
+export make MORA_HOST_SCHEMA := "dak.mora.host-action.v1"
+export make MORA_SETTINGS_SCHEMA := "dak.mora.settings.v2"
+export make MORA_ACTIONS := [
+    "system-app.open",
+    "settings.snapshot.create",
+    "settings.snapshot.restore",
+    "service.inspect",
+    "workspace.switch"
+]
+export make MORA_CAPABILITIES := [
+    "dak.mora.panel.open",
+    "dak.mora.settings.read",
+    "dak.mora.settings.write",
+    "dak.mora.service.read",
+    "dak.mora.workspace.switch"
+]
+
+export craft normalized_settings(theme, reduced_motion, high_contrast, zoom, profile) {
+    when theme != "dark" and theme != "light" { yield [false, [], "theme-invalid"] }
+    when (reduced_motion != true and reduced_motion != false) or
+         (high_contrast != true and high_contrast != false) {
+        yield [false, [], "accessibility-setting-invalid"]
+    }
+    when kind(zoom) != "number" or zoom < 0.8 or zoom > 1.4 {
+        yield [false, [], "zoom-out-of-range"]
+    }
+    when not contains(["general", "code", "media", "reading", "presentation"], profile) {
+        yield [false, [], "profile-invalid"]
+    }
+    yield [true, [
+        MORA_SETTINGS_SCHEMA, 2, theme, reduced_motion,
+        high_contrast, zoom, profile, "ui-preferences-only"
+    ], "ok"]
+}
+
+export craft action_request(action, target, capability, same_session, approved, revision) {
+    when not contains(MORA_ACTIONS, action) { yield [false, [], "action-not-allowlisted"] }
+    when not contains(MORA_CAPABILITIES, capability) { yield [false, [], "capability-not-allowlisted"] }
+    when kind(target) != "text" or size(trim(target)) == 0 or size(target) > 128 {
+        yield [false, [], "action-target-invalid"]
+    }
+    when same_session != true { yield [false, [], "local-session-required"] }
+    when kind(revision) != "number" or revision < 0 or revision % 1 != 0 {
+        yield [false, [], "revision-invalid"]
+    }
+    when (action == "settings.snapshot.restore" or action == "settings.snapshot.create") and approved != true {
+        yield [false, [], "explicit-settings-approval-required"]
+    }
+    when action == "system-app.open" and capability != "dak.mora.panel.open" {
+        yield [false, [], "panel-capability-mismatch"]
+    }
+    when action == "service.inspect" and capability != "dak.mora.service.read" {
+        yield [false, [], "service-is-read-only"]
+    }
+    yield [true, [
+        MORA_HOST_SCHEMA, action, target, capability,
+        revision, approved == true,
+        "host-revalidates-principal-capability-and-current-state"
+    ], "ready-for-host-validation"]
+}
+
+export craft dispatch_decision(plan, same_session, current_revision, capability_valid) {
+    when kind(plan) != "list" or size(plan) != 7 or plan[0] != MORA_HOST_SCHEMA {
+        yield "deny-invalid-plan"
+    }
+    when same_session != true { yield "deny-session-mismatch" }
+    when current_revision != plan[4] { yield "deny-stale-revision" }
+    when capability_valid != true { yield "deny-capability" }
+    yield "dispatch-to-dak-host-revalidation"
+}
