@@ -49,7 +49,8 @@
 #shell .workspace > .content-grid,
 #shell .workspace > .bottom-grid,
 #shell .workspace > .dock,
-#shell .workspace > .workspace-footer { display:none !important; }
+#shell .workspace > .workspace-footer,
+#shell .workspace > #ux-desktop-tools { display:none !important; }
 #shell .mora-stage {
   --mora-wallpaper-image:url("wallpapers/00-mora-expedition.svg");
   position:absolute; z-index:1; inset:0; overflow:hidden; isolation:isolate; color:#F6F2E8;

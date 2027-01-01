@@ -20,6 +20,8 @@ test("cinematic desktop layers onto the existing host shell without deleting its
   assert.match(html, /mora-visual-tokens\.v1\.css/);
   assert.match(html, /mora-cinematic\.css/);
   assert.match(html, /mora-cinematic\.js/);
+  assert.match(html, /ui-resolution-layout-v2\.css/);
+  assert.match(css, /#ux-desktop-tools/);
   for (const id of ["appDialog", "commandDialog", "fileWorkbench", "newsroomFrame", "searchTrigger", "themeToggle"]) {
     assert.match(html, new RegExp('id="' + id + '"'), "missing host-shell integration point: " + id);
   }
@@ -40,6 +42,10 @@ test("art tooling and desktop presentation remain offline-first", async () => {
   const desktopCss = await read("desktop/mora-cinematic.css");
   assert.match(gallery, /wallpapers\.v1\.json/);
   assert.match(gallery, /show-safe/);
+  assert.match(gallery, /id="svgInput"/);
+  assert.match(gallery, /unsafeContent/);
+  assert.match(gallery, /hide-widgets/);
+  assert.ok(gallery.includes('body[data-theme="light"]'));
   assert.match(gallery, /window\.print/);
   assert.match(validator, /contrast\(/);
   assert.doesNotMatch(gallery, /https?:\/\/(?!www\.w3\.org\/2000\/svg)/i);
