@@ -35,7 +35,7 @@ Mora Pulse is the bounded C11 aggregation contract behind the System Monitor: re
 
 ## Authority and repository boundaries
 
-Kernel code enforces privilege; services orchestrate; applications request capabilities. Every privileged request validates caller, capability, parameters and resource bounds. Cross-repository exchange uses versioned schemas and IPC, never private source imports. **Reaper** owns language/compiler semantics; **Pytyliki** supplies optional hardware evidence; **OPlague** owns supported host device/driver lifecycle; **VentuSample** owns audio/DSP. Duck owns the OS, kernel policy and integration boundary.
+Kernel code enforces privilege; services orchestrate; applications request capabilities. Every privileged request validates caller, capability, parameters and resource bounds. Cross-repository exchange uses versioned schemas and IPC, never private source imports. **Reaper** owns language/compiler semantics; **Pytyliki** supplies optional hardware evidence; **OPlague** owns supported host device/driver lifecycle; **VentuSample** owns audio/DSP. DAK owns the OS, kernel policy and integration boundary.
 
 ## BAV security boundary
 
@@ -66,7 +66,7 @@ The versioned language ownership, current maturity and promotion gates for all 1
 
 Keep boot, ABI, service and host tests separate. The first end-to-end slice is: reproducible QEMU boot → validated handoff → implemented DABI64 entry → one process and service → Mora surface gated by real capabilities. Track maturity explicitly as `specified`, `implemented`, `tested`, `integrated` or `release-verified`.
 
-- OS identity is **Duck**.
+- OS identity is **DAK**.
 - No privileged action without explicit capability enforcement.
 - Early-boot and interrupt paths are bounded and allocation-safe.
 - Host previews are never described as kernel features.
