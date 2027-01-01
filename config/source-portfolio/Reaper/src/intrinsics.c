@@ -312,7 +312,16 @@ static const ReaperIntrinsicInfo INTRINSICS[] = {
          REAPER_INTRINSIC_BACKEND_SYSTEM_HOST, REAPER_INTRINSIC_STATUS_HOST_ABI_ROUTE,
          REAPER_SYSTEM_FS_INOTIFY_EXEC, "system.host.fs_inotify_exec",
          REAPER_INTRINSIC_FLAG_HOST_BOUNDARY | REAPER_INTRINSIC_FLAG_MAY_BLOCK |
-             REAPER_INTRINSIC_FLAG_SIDE_EFFECT)
+             REAPER_INTRINSIC_FLAG_SIDE_EFFECT),
+
+    INTR(REAPER_INTRINSIC_PROCESS_ENVIRONMENT_NAMES, "process.environment_names",
+         "environment_names(process: Process) -> Result<EnvironmentNameList, ProcessError>",
+         REAPER_INTRINSIC_DOMAIN_IO, 1, 1, 0, 0, TARGETS_HOST,
+         REAPER_INTRINSIC_EFFECT_PROCESS | REAPER_INTRINSIC_EFFECT_IO,
+         REAPER_INTRINSIC_CAP_PROCESS_INSPECT, REAPER_INTRINSIC_BACKEND_SYSTEM_HOST,
+         REAPER_INTRINSIC_STATUS_HOST_ABI_ROUTE,
+         REAPER_SYSTEM_PROCESS_ENVIRONMENT_NAMES, "system.host.process_environment_names",
+         REAPER_INTRINSIC_FLAG_HOST_BOUNDARY);
 };
 
 static void clear_error(ReaperIntrinsicError *error) {
