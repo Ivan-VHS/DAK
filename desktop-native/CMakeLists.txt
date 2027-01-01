@@ -110,6 +110,8 @@ add_library(dak-desktop-core STATIC
     src/workspace_capsule.hpp
     src/application_catalog.hpp
     src/application_launcher.hpp
+    src/shell_layout.c
+    src/shell_layout.h
     src/native_hardware.cpp
     src/native_hardware.hpp
     src/host_telemetry.cpp
@@ -440,6 +442,7 @@ if(BUILD_TESTING)
         target_link_libraries(dak-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
         add_test(NAME native-desktop-capability-grants COMMAND dak-desktop-capability-tests)
     endif()
+    add_test(NAME native-dak-shell-layout COMMAND dak-shell-layout-tests)
 
     add_test(NAME native-desktop-control-center-smoke
         COMMAND duckos-desktop --control-center-smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
