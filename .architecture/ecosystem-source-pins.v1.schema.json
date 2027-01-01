@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Duck ecosystem source pins v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "observed_at",
+    "target",
+    "selection",
+    "totals",
+    "sources",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ivan-vhs.duck-ecosystem-source-pins.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "target": {
+      "type": "object"
+    },
+    "selection": {
+      "type": "object"
+    },
+    "totals": {
+      "type": "object"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "repository",
+          "path",
+          "commit",
+          "tree",
+          "integration_mode",
+          "runtime_status"
+        ],
+        "properties": {
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40,64}$"
+          },
+          "tree": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40,64}$"
+          },
+          "integration_mode": {
+            "enum": [
+              "git_submodule_gitlink",
+              "vendored_tree_snapshot"
+            ]
+          },
+          "runtime_status": {
+            "const": "source_pinned_only"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

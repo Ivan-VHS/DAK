@@ -2,7 +2,7 @@
   "$schema": "./duck-ecosystem.v1.schema.json",
   "schema": "ivan-vhs.duck-ecosystem.v1",
   "version": 1,
-  "observed_at": "2026-12-19",
+  "observed_at": "2026-12-26",
   "product": {
     "id": "duck",
     "name": "Duck",
@@ -15,7 +15,7 @@
     "federation_allowlist_owner": "Ivan-VHS/SAM",
     "federation_allowlist_path": ".github/federation-repos.json",
     "merge_method": "squash",
-    "repositories_count": 10,
+    "repositories_count": 9,
     "note": "Inventory and allow-list membership do not prove runtime integration or current green CI."
   },
   "maturity_states": [
@@ -126,33 +126,7 @@
       ],
       "maturity": "implemented"
     },
-    {
-      "id": "oplague",
-      "repository": "Ivan-VHS/OPlague",
-      "domain": "Read-only device inventory and driver-package inspection",
-      "ownership": [
-        "device metadata collection",
-        "bounded driver/package parsing",
-        "signature metadata and evidence reports"
-      ],
-      "canonical_sources": [
-        "README.md",
-        "docs/ARCHITECTURE.md",
-        "docs/FEATURES.md"
-      ],
-      "integrates_with": [
-        "duck",
-        "pytyliki",
-        "memento",
-        "sam"
-      ],
-      "constraints": [
-        "No driver install/load/remove/modify.",
-        "No firmware flashing or package execution.",
-        "Hashes and signer metadata do not certify safety."
-      ],
-      "maturity": "implemented"
-    },
+    null,
     {
       "id": "ventusample",
       "repository": "Ivan-VHS/VentuSample",
@@ -211,67 +185,6 @@
       "maturity": "implemented"
     },
     {
-      "id": "ynifed",
-      "repository": "Ivan-VHS/Ynifed",
-      "domain": "Decision archive, YNI federation language, .ynq data language and Nexus application/query layer",
-      "ownership": [
-        "decision archive and revision history",
-        "YNI typed federation manifest",
-        ".ynq bounded typed data declarations",
-        "Reaper-owned Nexus app/query integration"
-      ],
-      "canonical_sources": [
-        "README.md",
-        "docs/YNIFED_CORE_SPEC_V0_1.md",
-        "docs/YNIFED_DATA_LANGUAGE_V0_1.md",
-        "docs/NATIVE_POLYGLOT_TOOLCHAIN_V1.md"
-      ],
-      "integrates_with": [
-        "reaper",
-        "sam",
-        "memento",
-        "duck"
-      ],
-      "constraints": [
-        "YNI, .ynq, decision archive and Reaper/Nexus have distinct execution models.",
-        "YNI graph tracing does not perform remote Git operations.",
-        "A proof prototype does not imply general proof certification."
-      ],
-      "maturity": "implemented"
-    },
-    {
-      "id": "memento",
-      "repository": "Ivan-VHS/MEMENTO",
-      "domain": "Local-first typed RIFT state, reminders and recovery",
-      "ownership": [
-        "RIFT schemas and state model",
-        "deterministic time-injected projections",
-        "Capsule snapshots and stale-safe recovery",
-        "idempotent outbox contracts"
-      ],
-      "canonical_sources": [
-        "README.md",
-        "docs/RIFT_V2.md",
-        "federation/ivan-vhs-ecosystem-mesh-peer.v1.json"
-      ],
-      "integrates_with": [
-        "duck",
-        "reaper",
-        "pytyliki",
-        "oplague",
-        "ventusample",
-        "kaskad",
-        "ynifed",
-        "sam"
-      ],
-      "constraints": [
-        "User-owned state changes require explicit user action and recovery evidence.",
-        "No hidden polling, background network synchronization or peer payload execution.",
-        "Peer runtime links remain unverified until both adapters pass conformance."
-      ],
-      "maturity": "specified"
-    },
-    {
       "id": "sam",
       "repository": "Ivan-VHS/SAM",
       "domain": "GitHub merge gate, merge queue and fleet automation",
@@ -308,30 +221,57 @@
       "maturity": "implemented"
     },
     {
-      "id": "kungen",
-      "repository": "Ivan-VHS/Kungen",
-      "domain": "Independent Karate handbook and learning system",
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "domain": "Native C++20/X11 fighting game, combat simulation, roster and assets",
       "ownership": [
-        "curriculum and methodology",
-        "practice/safety guidance",
-        "research and publication",
-        "repository-specific learning UX"
+        "gameplay and game runtime",
+        "fighter data and combat assets",
+        "versioned animation and roster data"
       ],
       "canonical_sources": [
         "README.md",
-        "ARCHITECTURE.md",
-        "docs/reference/repository-map.md",
-        "docs/governance/governance-charter.md"
+        "02-Current-Source/v0.4.0"
       ],
       "integrates_with": [
+        "duck",
+        "reaper",
+        "dind"
+      ],
+      "constraints": [
+        "User-space application; Duck kernel remains game-agnostic.",
+        "C++20/X11 target and acceptance tests remain required before native launch claims."
+      ],
+      "maturity": "specified"
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "domain": "Reaper-native cinematic and animation production work orders",
+      "ownership": [
+        "director and shot plans",
+        "character/keyframe continuity",
+        "dind.job.v1 work orders"
+      ],
+      "canonical_sources": [
+        "README.md",
+        "DIND.rpr",
+        "src/dind_studio.rpr",
+        "tests/test_dind_studio.rpr"
+      ],
+      "integrates_with": [
+        "duck",
+        "reaper",
+        "ventusample",
+        "potreby",
         "sam"
       ],
       "constraints": [
-        "Independent product and content ownership.",
-        "No Duck runtime dependency.",
-        "Historical/source and safeguarding boundaries remain local to the project."
+        "A production plan is not a rendered film.",
+        "GPU models/providers and FFmpeg remain external host dependencies.",
+        "VentuSample owns audio/DSP."
       ],
-      "maturity": "implemented"
+      "maturity": "specified"
     }
   ],
   "integration_edges": [
@@ -364,25 +304,11 @@
       "direction": "user-initiated-audio"
     },
     {
-      "from": "memento",
-      "to": "duck",
-      "contract": "RIFT state/reminder/recovery references through Mora adapter",
-      "status": "specified",
-      "direction": "explicit-user-state-handoff"
-    },
-    {
       "from": "kaskad",
       "to": "reaper",
       "contract": "pinned mathematical definitions/reference vectors where required",
       "status": "specified",
       "direction": "research-reference"
-    },
-    {
-      "from": "ynifed",
-      "to": "sam",
-      "contract": "typed federation and decision metadata",
-      "status": "specified",
-      "direction": "metadata"
     },
     {
       "from": "sam",
@@ -427,25 +353,32 @@
       "direction": "repository-control-plane"
     },
     {
-      "from": "sam",
-      "to": "ynifed",
-      "contract": "GitHub PR eligibility, queue and auto-merge request",
-      "status": "implemented",
-      "direction": "repository-control-plane"
+      "from": "potreby",
+      "to": "duck",
+      "contract": "versioned user-space game package/assets",
+      "status": "specified",
+      "direction": "game-application"
     },
     {
-      "from": "sam",
-      "to": "memento",
-      "contract": "GitHub PR eligibility, queue and auto-merge request",
-      "status": "implemented",
-      "direction": "repository-control-plane"
+      "from": "dind",
+      "to": "reaper",
+      "contract": "dind.job.v1 production work orders",
+      "status": "specified",
+      "direction": "production-orchestration"
     },
     {
-      "from": "sam",
-      "to": "kungen",
-      "contract": "GitHub PR eligibility, queue and auto-merge request",
-      "status": "implemented",
-      "direction": "repository-control-plane"
+      "from": "dind",
+      "to": "ventusample",
+      "contract": "mastered audio asset handoff",
+      "status": "specified",
+      "direction": "media-asset-handoff"
+    },
+    {
+      "from": "dind",
+      "to": "duck",
+      "contract": "Mora/platform integration",
+      "status": "specified",
+      "direction": "host-platform"
     }
   ],
   "system_layers": [
@@ -558,6 +491,9 @@
     "VentuSample is the sole audio and DSP implementation owner.",
     "Mora is the single primary desktop and session shell.",
     "No commit is written to main without reviewed policy and repository acceptance gates.",
-    "Missing telemetry, missing checks and unsupported target features fail closed or remain unknown."
+    "Missing telemetry, missing checks and unsupported target features fail closed or remain unknown.",
+    "Potreby owns its game domain; Duck kernel remains game-agnostic.",
+    "DIND work orders do not imply providers or models are installed.",
+    "Kungen, MEMENTO and Ynifed are not pinned as Duck source components."
   ]
 }

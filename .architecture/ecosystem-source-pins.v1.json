@@ -1,0 +1,151 @@
+{
+  "schema": "ivan-vhs.duck-ecosystem-source-pins.v1",
+  "version": 1,
+  "observed_at": "2026-12-26",
+  "target": {
+    "product": "Duck",
+    "repository": "Ivan-VHS/DAK",
+    "base_branch": "main",
+    "integration_branch": "integration/all-projects-2026-12-26",
+    "canonical_source_root": "ecosystem/"
+  },
+  "selection": {
+    "included_repositories": [
+      "pytyliki",
+      "reaper",
+      "oplague",
+      "ventusample",
+      "kaskad",
+      "sam",
+      "potreby",
+      "dind"
+    ],
+    "excluded_repositories": [
+      {
+        "id": "kungen",
+        "repository": "Ivan-VHS/Kungen",
+        "reason": "Explicitly excluded; no source path or gitlink for Kungen is created."
+      }
+    ],
+    "snapshot_rule": "All tracked paths at the exact observed main-branch tip are covered, including tracked hidden files, tests, docs, assets and build definitions."
+  },
+  "totals": {
+    "repositories": 8,
+    "tracked_files": 11956,
+    "tree_directories": 1718,
+    "tracked_file_bytes": 207909865
+  },
+  "sources": [
+    {
+      "id": "pytyliki",
+      "repository": "Ivan-VHS/Pytyliki",
+      "branch": "main",
+      "path": "ecosystem/Pytyliki",
+      "commit": "68b3787b0a2afc3823b38df853d7d137f20a0f6d",
+      "tree": "6f82df1714960ec98ae4792ca5f0e3ee1603e742",
+      "tracked_files": 1783,
+      "tree_directories": 263,
+      "tracked_file_bytes": 12312586,
+      "integration_mode": "git_submodule_gitlink",
+      "runtime_status": "source_pinned_only"
+    },
+    {
+      "id": "reaper",
+      "repository": "Ivan-VHS/Reaper",
+      "branch": "main",
+      "path": "ecosystem/Reaper",
+      "commit": "94e2f1882380c4946e8a329f5e3cd2b6a87b605c",
+      "tree": "eedd58e454bc212386bed6f353a422d19f853b6b",
+      "tracked_files": 5145,
+      "tree_directories": 544,
+      "tracked_file_bytes": 38539440,
+      "integration_mode": "git_submodule_gitlink",
+      "runtime_status": "source_pinned_only"
+    },
+    {
+      "id": "oplague",
+      "repository": "Ivan-VHS/OPlague",
+      "branch": "main",
+      "path": "ecosystem/OPlague",
+      "commit": "b7b541043422561f28795ad549c52fce116c73c8",
+      "tree": "d00251abc6aea28f812083647c88aa5e745feaca",
+      "tracked_files": 1270,
+      "tree_directories": 191,
+      "tracked_file_bytes": 8760383,
+      "integration_mode": "git_submodule_gitlink",
+      "runtime_status": "source_pinned_only"
+    },
+    {
+      "id": "ventusample",
+      "repository": "Ivan-VHS/VentuSample",
+      "branch": "main",
+      "path": "ecosystem/VentuSample",
+      "commit": "3a2fcb2fe1b66cc6ecc180e7f9cda025f156b7de",
+      "tree": "8b01c84ecb989c26570c2f1e333d985bf7e532a6",
+      "tracked_files": 1403,
+      "tree_directories": 230,
+      "tracked_file_bytes": 9151945,
+      "integration_mode": "git_submodule_gitlink",
+      "runtime_status": "source_pinned_only"
+    },
+    {
+      "id": "kaskad",
+      "repository": "Ivan-VHS/Kaskad",
+      "branch": "main",
+      "path": "ecosystem/Kaskad",
+      "commit": "23a28b9b9a739188b4399d3dcbd16d16964d710b",
+      "tree": "9bff84be85ef6a05bd8c8c1d94714067c53ec44e",
+      "tracked_files": 1030,
+      "tree_directories": 185,
+      "tracked_file_bytes": 13916390,
+      "integration_mode": "git_submodule_gitlink",
+      "runtime_status": "source_pinned_only"
+    },
+    {
+      "id": "sam",
+      "repository": "Ivan-VHS/SAM",
+      "branch": "main",
+      "path": "ecosystem/SAM",
+      "commit": "a0f8013cb7be2df318b187fa3c6e0646154faee26ba8e620bcfa2349a3dac7e1",
+      "tree": "dbffe132971986089d7e792d59ae10deb5d49002ac4711333fc86dd5a8c450ae",
+      "tracked_files": 605,
+      "tree_directories": 131,
+      "tracked_file_bytes": 3535365,
+      "integration_mode": "vendored_tree_snapshot",
+      "runtime_status": "source_pinned_only"
+    },
+    {
+      "id": "potreby",
+      "repository": "Ivan-VHS/Potreby",
+      "branch": "main",
+      "path": "ecosystem/Potreby",
+      "commit": "bcc1328c1531d95e1eaa33511a14877b89846d427dee64c87d5d24a61f9070b8",
+      "tree": "4914cf9a9df47b068233ee80981a783689f3b09987da082f0638667a4e94fc07",
+      "tracked_files": 515,
+      "tree_directories": 136,
+      "tracked_file_bytes": 121000982,
+      "integration_mode": "vendored_tree_snapshot",
+      "runtime_status": "source_pinned_only"
+    },
+    {
+      "id": "dind",
+      "repository": "Ivan-VHS/DIND",
+      "branch": "main",
+      "path": "ecosystem/DIND",
+      "commit": "f8544c4324d934f8a30f5adbc9855cb180f664849d9f926516033f24e9c3193f",
+      "tree": "d96917ebdbbe390f23518d415a953babc7b4791ea49341e8fcd4b3eb8ba2f79d",
+      "tracked_files": 205,
+      "tree_directories": 38,
+      "tracked_file_bytes": 692774,
+      "integration_mode": "vendored_tree_snapshot",
+      "runtime_status": "source_pinned_only"
+    }
+  ],
+  "limitations": [
+    "Other branches and tags are not pinned; this integration selects main only.",
+    "All Git-tracked dotfiles, tests, docs, assets and build definitions are included or scheduled for byte-preserving vendor snapshot import.",
+    "Untracked workstation files, secrets and inaccessible private content are not included.",
+    "Git LFS payload objects require separate retrieval; pointer files remain in the source trees.",
+    "A source pin does not prove compilation, linking, runtime activation, privileged device access or release verification."
+  ]
+}
