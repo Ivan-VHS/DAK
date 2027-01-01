@@ -1,0 +1,21 @@
+# DAK game-session policy tests. Policy only; no privileged effect is invoked.
+import "../../src/DAK/gaming/potreby_session.rpr" as game_session
+import "../../src/kernel/sovereign_system_layer.rpr" as sovereign
+make lease := [41,3,7,"active",["clock.read","input.read","surface.present","user-data.read"],60,32,4096,20000,268435456,12000,16777216,4,90,5,1280,720,5120,3686400,"argb8888",0,0]
+assert(game_session["session_lease_valid"](lease),"valid active 60 Hz lease passes")
+assert(not game_session["capabilities_valid"](["clock.read","network.access"]),"network capability is denied")
+assert(not game_session["capabilities_valid"](["clock.read","clock.read"]),"duplicate capabilities are rejected")
+assert(game_session["input_batch_valid"](lease,[41,3,7,1,1,4]),"current input batch passes")
+assert(not game_session["input_batch_valid"](lease,[41,3,6,1,1,4]),"stale authority epoch is rejected")
+assert(not game_session["input_batch_valid"](lease,[41,3,7,1,1,33]),"input quota is enforced")
+assert(game_session["present_request_valid"](lease,[41,3,7,90,5,1280,720,5120,"argb8888",3686400,2000,16000]),"current surface lease passes")
+assert(not game_session["present_request_valid"](lease,[41,3,7,90,4,1280,720,5120,"argb8888",3686400,2000,16000]),"stale surface generation is rejected")
+assert(not game_session["present_request_valid"](lease,[41,3,7,90,5,1280,720,5120,"argb8888",3686400,4097,16000]),"render quota is enforced")
+assert(game_session["usage_within_budget"](lease,[41,3,7,0,200000000,8000000,10000,3]),"usage within budget passes")
+assert(not game_session["usage_within_budget"](lease,[41,3,7,0,300000000,8000000,10000,3]),"memory overcommit is rejected")
+make suspended := lease
+change suspended[3] := "suspended"
+assert(not game_session["input_batch_valid"](suspended,[41,3,7,2,2,1]),"suspended session cannot consume input")
+assert(sovereign["find_system_layer"](23)[1] == "game-session-broker","game broker is registered")
+assert(sovereign["admit_request"]([23,1,["process.isolate","service.control","display.present","game.session"]])[0] == "DENY","service-supervisor dependency keeps admission fail-closed")
+emit "DAK_POTREBY_GAME_SESSION_POLICY_V1:PASS"
