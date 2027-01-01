@@ -43,6 +43,8 @@ on:
       - "docs/DAK_ARCADE_DX*"
       - ".vhs/tasks/arcade-dx-*.json"
   workflow_dispatch:
+  schedule:
+    - cron: "57 03 * * 1"
 
 permissions:
   contents: read
