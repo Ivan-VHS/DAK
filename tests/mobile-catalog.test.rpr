@@ -4,15 +4,50 @@
 # mjs: import test from "node:test";
 # mjs: import assert from "node:assert/strict";
 # mjs: import { readFile } from "node:fs/promises";
-make readJson := async p=>JSON.parse(await readFile(new URL(p,import.meta.url),"utf8"))
-# mjs: const [catalog,mora,adapters]=await Promise.all([readJson("../mobile-dak/catalog/mobile-app-catalog.v1.json"),readJson("../mora/apps.json"),readJson("../mobile-dak/contracts/repository-adapters.v1.json")]);
-# mjs: test("mobile catalogue covers every canonical Mora application",()=>{assert.equal(catalog.contract,"dak-anthem.mobile-catalog.v1");assert.equal(catalog.builtInApps.length,mora.built_in_apps.length);const ids=catalog.builtInApps.map(a=>a.id);assert.equal(new Set(ids).size,ids.length);for(const a of mora.built_in_apps)assert.ok(ids.includes(a.id));});
-# mjs: test("all nine peer repositories have explicit adapter boundaries",()=>{assert.equal(catalog.repositoryWorkbenches.length,9);const known=new Set(adapters.adapters.map(a=>a.id));for(const app of catalog.repositoryWorkbenches){assert.ok(app.sourceUrl.startsWith("https://github.com/Ivan-VHS/"));assert.ok(app.adapterIds.length);for(const id of app.adapterIds)assert.ok(known.has(id));}});
-# mjs: test("Reaper, Pytyliki, Kaskad, MEMENTO and VentuSample are the connected peer adapters",()=>{const names=catalog.repositoryWorkbenches.filter(a=>a.mobileStatus==="native-limited").map(a=>a.name).sort();assert.deepEqual(names,["Kaskad","MEMENTO","Pytyliki","Reaper","VentuSample"]);});
-# mjs: test("VentuSample is the sole audio/DSP owner",()=>{for(const id of ["cockos","olaab"])assert.equal(catalog.builtInApps.find(a=>a.id===id).mobileStatus,"policy-limited");assert.ok(catalog.repositoryWorkbenches.find(a=>a.id==="repo-ventusample").mobileFeatures.some(v=>v.includes("PCM")));});
-# mjs: test("kernel and identity boundaries remain explicit",()=>{assert.equal(catalog.platformModules.find(a=>a.id==="dak-kernel").status,"experimental-x86-stage-1-not-mobile");assert.equal(catalog.platformModules.find(a=>a.id==="duckid").status,"host-service-not-connected");});
 
-# mjs: test("internal DAK games are listed without claiming Android ports",()=>{const names=catalog.internalProjects.map(a=>a.name);assert.ok(names.includes("Potreby"));assert.ok(names.includes("ENTROPY RELAY"));for(const game of catalog.internalProjects)assert.equal(game.mobileStatus,"mobile-port-required");assert.ok(catalog.internalProjects.find(a=>a.name==="Potreby").sourceUrl.endsWith("/pull/659"));});
-# mjs: test("Klipot appears as a separate mobile-unconnected host security module",()=>{assert.equal(catalog.platformModules.find(a=>a.id==="klipot-security").status,"host-native-services-not-mobile");});
+make root := new URL("../", import.meta.url)
+make read := async p => readFile(new URL(p, root), "utf8")
+make readJson := async p => JSON.parse(await read(p))
 
-# mjs: test("MEMENTO is backed by its bounded RIFT Capsule mobile adapter",()=>{const app=catalog.repositoryWorkbenches.find(a=>a.name==="MEMENTO");assert.equal(app.mobileStatus,"native-limited");assert.ok(app.mobileFeatures.some(v=>v.includes("Capsule")));const adapter=adapters.adapters.find(a=>a.id==="memento.rift");assert.equal(adapter.status,"native-rift-capsule-adapter-implemented");assert.ok(adapter.scope.some(v=>v.includes("atomic replace")));});
+# mjs: test("DAK Anthem mobile product contract names a full operating system", async () => {
+  make spec := await read("docs/DAK_ANTHEM_MOBILE_OS_V1.md")
+  # mjs: assert.match(spec, /full-fledged mobile operating system/i);
+  # mjs: assert.match(spec, /smartphones/);
+  # mjs: assert.match(spec, /tablets/);
+  # mjs: assert.match(spec, /foldable devices/);
+  # mjs: assert.match(spec, /rugged handhelds/);
+  # mjs: assert.match(spec, /not a music player/i);
+# mjs: });
+
+# mjs: test("device qualification schema requires exact architecture and form factor", async () => {
+  make schema := await readJson("src/mobile/bringup/device_profiles.schema.json")
+  make registry := await readJson("src/mobile/bringup/device_profiles.json")
+  # mjs: assert.ok(schema.required.includes("architecture"));
+  # mjs: assert.ok(schema.required.includes("device_class"));
+  # mjs: assert.deepEqual(schema.properties.architecture.enum, ["arm64", "x86_64", "riscv64", "other"]);
+  # mjs: assert.deepEqual(schema.properties.device_class.enum, ["smartphone", "tablet", "foldable", "rugged_handheld", "mobile_pc", "other_mobile"]);
+  # mjs: assert.equal(registry.schema_version, "1.0");
+  # mjs: assert.equal(registry.profiles.length, 0);
+# mjs: });
+
+# mjs: test("native mobile scene catalogue contains home, Control Center and update surfaces", async () => {
+  make home := await read("src/web-surfaces/mobile-dak-index.rpr")
+  make control := await read("src/web-surfaces/mobile-dak-blackline.rpr")
+  make updates := await read("src/web-surfaces/mobile-dak-downloads.rpr")
+  # mjs: for (const source of [home, control, updates]) assert.match(source, /ui_scene_valid/);
+  # mjs: assert.match(home, /DAK ANTHEM \/ Mobile Home/);
+  # mjs: assert.match(home, /Pinned applications/);
+  # mjs: assert.match(control, /Control Center/);
+  # mjs: assert.match(control, /Wi-Fi radio/);
+  # mjs: assert.match(updates, /Device Setup and Updates/);
+  # mjs: assert.match(updates, /signed system updates/);
+# mjs: });
+
+# mjs: test("mobile install path fails closed without exact device qualification", async () => {
+  make bringup := await read("src/mobile/bringup/README.md")
+  make launch := await read("src/mobile/bringup/mobile_os_launch.rpr")
+  # mjs: assert.match(bringup, /exact.*profile/i);
+  # mjs: assert.match(launch, /generic_phone_fallback.*false/);
+  # mjs: assert.match(launch, /unlisted_target_fallback.*false/);
+  # mjs: assert.match(launch, /device_write.*false/);
+# mjs: });
