@@ -25,6 +25,14 @@ The inspected Library import archive `Ivan-VHS-Library-Imports-2026-12-28(1).zip
 
 A checksum is only actionable when the corresponding file is available for hashing. The missing font payload prevents independent checksum verification, cmap inspection, glyph-outline inspection, OpenType shaping checks and installation tests.
 
+## GitHub tree audit and recoverable source
+
+A recursive scan of all 13 accessible GitHub repositories completed without truncated trees: 72,314 Git tree entries were inspected, and no `.ttf`, `.otf`, `.woff`, `.woff2`, `.ufo` or `.glyphs` files were found.
+
+There is a recoverable source path in GitHub, however. DAK contains four Base64 parts for a gzip-compressed `build_fonts.py`, `source-bundle.tar.gz.b64`, and `GENERATOR_SHA256.txt`. The checksum note declares a decoded generator SHA-256 and claims a local release build of 150 TTF plus 150 WOFF2 files. Potreby also contains the same source-bundle Base64 payload byte-for-byte. These source artifacts are valuable and should be retained; they are not equivalent to the missing generated font files.
+
+The generator's declared hashes and output counts have not yet been independently reproduced in this audit. Treat the source as recoverable but the 150+150 binary release as unverified until the generator is reconstructed, its SHA-256 matches the note, the build is rerun, and the resulting font files pass glyph, shaping, license and checksum checks.
+
 ## Technical quality notes from the source documents
 
 - VHS Type Foundry describes a broad basic Cyrillic map and Ukrainian letters `ҐЄІЇґєії`, but its README explicitly treats the first release as an initial typographic release and calls for native-speaker proofreading, kerning, hinting and accessibility review.
