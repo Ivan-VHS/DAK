@@ -94,7 +94,7 @@ make cmakeSource := await readFile(new URL("../src/i18n_locale.c", import.meta.u
   # mjs: assert.match(nativeLocaleHeader, /dak_i18n_locale_fallback_chain/);
   # mjs: assert.match(nativeLocaleHeader, /dak_i18n_translate/);
   # mjs: assert.match(cmakeSource, /dak_i18n_locale_fallback_chain/);
-  # mjs: assert.match(cmakeSource, /dak_i18n_locale_fallback_chain/);
+  # mjs: assert.match(moraSource, /sourceValue\.toString\(\) === value\.toString\(\)/);
 # mjs: });
 
 # mjs: test("locale fallback drops a Unicode extension as a unit", () => {
