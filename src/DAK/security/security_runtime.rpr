@@ -180,8 +180,8 @@ export craft sandbox_policy_valid(policy) {
     when kind(policy) != "list" or size(policy) != 11 {
         yield false
     }
-    each index in range(0, 8) {
-        when kind(policy[index]) != "boolean" {
+    each flag in [policy[0], policy[1], policy[2], policy[3], policy[4], policy[5], policy[6], policy[7]] {
+        when kind(flag) != "boolean" {
             yield false
         }
     }
@@ -274,8 +274,8 @@ export craft inotify_config_valid(config) {
          kind(config[9]) != "number" or config[9] < 1 or config[9] > 100 {
         yield false
     }
-    each index in range(10, 16) {
-        when config[index] != true {
+    each flag in [config[10], config[11], config[12], config[13], config[14], config[15]] {
+        when flag != true {
             yield false
         }
     }
