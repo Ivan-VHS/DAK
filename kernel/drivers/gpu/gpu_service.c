@@ -63,7 +63,7 @@ static uint32_t find_free_fence_slot(const duck_gpu_service *service) {
 static int device_info_valid(const duck_gpu_device_info *info) {
     if (info == NULL || info->stable_id == 0u || info->generation == 0u ||
         info->provider < (uint32_t)DUCK_GPU_PROVIDER_VULKAN ||
-        info->provider > (uint32_t)DUCK_GPU_PROVIDER_CPU_SIMD ||
+        info->provider > (uint32_t)DUCK_GPU_PROVIDER_HIP ||
         info->device_type < (uint32_t)DUCK_GPU_DEVICE_DISCRETE ||
         info->device_type > (uint32_t)DUCK_GPU_DEVICE_CPU_SOFTWARE ||
         info->feature_bits == 0u ||
@@ -86,7 +86,8 @@ static int device_info_valid(const duck_gpu_device_info *info) {
         info->hardware_accelerated != 0u) {
         return 0;
     }
-    if (info->provider == (uint32_t)DUCK_GPU_PROVIDER_CUDA &&
+    if ((info->provider == (uint32_t)DUCK_GPU_PROVIDER_CUDA ||
+         info->provider == (uint32_t)DUCK_GPU_PROVIDER_HIP) &&
         (info->hardware_accelerated == 0u ||
          (info->feature_bits & DUCK_GPU_FEATURE_COMPUTE) == 0u ||
          (info->feature_bits & DUCK_GPU_FEATURE_PRESENT) != 0u)) {

@@ -107,6 +107,8 @@ static void test_capability_gated_gpu_lifecycle(void) {
     duck_gpu_host_ops host_ops;
     fake_gpu_host host = {0};
     duck_gpu_device_info info;
+    duck_gpu_device_info hip_info;
+    duck_gpu_device_info invalid_hip_info;
     duck_gpu_device_handle device;
     duck_gpu_resource_handle resource;
     duck_gpu_fence_handle fence;
@@ -159,6 +161,36 @@ static void test_capability_gated_gpu_lifecycle(void) {
     (void)snprintf(info.name, sizeof(info.name), "%s", "Fake Vulkan adapter");
     assert(duck_gpu_service_publish_device(&service, authority,
                                            &info, &device) == DUCK_GPU_OK);
+
+    /* AMD HIP is a compute-only physical provider, not a display backend. */
+    (void)memset(&hip_info, 0, sizeof(hip_info));
+    hip_info.stable_id = 78u;
+    hip_info.generation = 1u;
+    hip_info.provider = DUCK_GPU_PROVIDER_HIP;
+    hip_info.device_type = DUCK_GPU_DEVICE_DISCRETE;
+    hip_info.feature_bits = DUCK_GPU_FEATURE_COMPUTE |
+                            DUCK_GPU_FEATURE_STORAGE |
+                            DUCK_GPU_FEATURE_COPY;
+    hip_info.hardware_accelerated = 1u;
+    hip_info.device_memory_bytes = UINT64_C(8589934592);
+    (void)snprintf(hip_info.name, sizeof(hip_info.name), "%s",
+                   "Fake AMD HIP adapter");
+    {
+        duck_gpu_device_handle hip_device;
+        assert(duck_gpu_service_publish_device(&service, authority,
+                                               &hip_info, &hip_device) ==
+               DUCK_GPU_OK);
+    }
+    invalid_hip_info = hip_info;
+    invalid_hip_info.stable_id = 79u;
+    invalid_hip_info.feature_bits |= DUCK_GPU_FEATURE_PRESENT;
+    {
+        duck_gpu_device_handle invalid_device;
+        assert(duck_gpu_service_publish_device(&service, authority,
+                                               &invalid_hip_info,
+                                               &invalid_device) ==
+               DUCK_GPU_ACCESS_DENIED);
+    }
 
     assert(duck_gpu_service_create_buffer(
         &service, owner, capability, device, 1u, 2u, 4096u,
