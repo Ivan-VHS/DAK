@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ivan-VHS/DAK/blob/main/src/design-system/dak-shell-experience.v1.schema.json",
+  "title": "DAK family shell experience contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "family", "shared", "products", "visualProfiles", "boundaries"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema": {"const": "dak.shell-experience.v1"},
+    "version": {"const": 1},
+    "family": {"const": "DAK"},
+    "shared": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["semanticRoles", "availabilityStates", "operationStates", "accessibility", "truth", "sharedContracts", "forbiddenSharedRuntimeAssumptions"],
+      "properties": {
+        "semanticRoles": {"type": "array", "minItems": 10, "uniqueItems": true, "items": {"type": "string"}},
+        "availabilityStates": {"type": "array", "minItems": 7, "uniqueItems": true, "items": {"type": "string"}},
+        "operationStates": {"type": "array", "minItems": 6, "uniqueItems": true, "items": {"type": "string"}},
+        "accessibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minimumTargetLogicalPx", "preferredTouchTargetDp", "normalTextContrastMinimum", "largeTextContrastMinimum", "supportsReducedMotion", "supportsHighContrast", "supportsTextScaling", "colorIsNeverSoleStateCue"],
+          "properties": {
+            "minimumTargetLogicalPx": {"type": "integer", "minimum": 44, "maximum": 128},
+            "preferredTouchTargetDp": {"type": "integer", "minimum": 44, "maximum": 128},
+            "normalTextContrastMinimum": {"type": "number", "minimum": 4.5},
+            "largeTextContrastMinimum": {"type": "number", "minimum": 3},
+            "supportsReducedMotion": {"type": "boolean"},
+            "supportsHighContrast": {"type": "boolean"},
+            "supportsTextScaling": {"type": "boolean"},
+            "colorIsNeverSoleStateCue": {"const": true}
+          }
+        },
+        "truth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["unknownIsNotZero", "metricsRequireProvider", "metricsRequireTimestamp", "metricsRequireUnits", "previewMustBeLabelled", "catalogueEntryDoesNotImplyLaunchability"],
+          "properties": {
+            "unknownIsNotZero": {"const": true},
+            "metricsRequireProvider": {"const": true},
+            "metricsRequireTimestamp": {"const": true},
+            "metricsRequireUnits": {"const": true},
+            "previewMustBeLabelled": {"const": true},
+            "catalogueEntryDoesNotImplyLaunchability": {"const": true}
+          }
+        },
+        "sharedContracts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "forbiddenSharedRuntimeAssumptions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+      }
+    },
+    "products": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dak", "dakAnthem"],
+      "properties": {
+        "dak": {"$ref": "#/$defs/desktopShell"},
+        "dakAnthem": {"$ref": "#/$defs/mobileShell"}
+      }
+    },
+    "visualProfiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mora", "lanthem"],
+      "properties": {
+        "mora": {"$ref": "#/$defs/visualProfile"},
+        "lanthem": {"$ref": "#/$defs/visualProfile"}
+      }
+    },
+    "boundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["desktopBuild", "mobilePreview", "androidCompanion", "mobilePlatform", "desktopKernel", "sharedPortableCore", "separateBuilds", "separateReleaseProcesses", "separateDeviceQualification", "pwaOrCompanionIsNotOsImage"],
+      "properties": {
+        "desktopBuild": {"type": "string"},
+        "mobilePreview": {"type": "string"},
+        "androidCompanion": {"type": "string"},
+        "mobilePlatform": {"type": "string"},
+        "desktopKernel": {"type": "string"},
+        "sharedPortableCore": {"type": "string"},
+        "separateBuilds": {"const": true},
+        "separateReleaseProcesses": {"const": true},
+        "separateDeviceQualification": {"const": true},
+        "pwaOrCompanionIsNotOsImage": {"const": true}
+      }
+    }
+  },
+  "$defs": {
+    "desktopShell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "shell", "target", "canonicalSource", "referenceSource", "visualTokens", "layoutProfiles", "workspaces", "surfaces", "inputModes", "layoutAuthority"],
+      "properties": {
+        "os": {"const": "DAK"},
+        "shell": {"const": "Mora"},
+        "target": {"const": "desktop"},
+        "canonicalSource": {"type": "string"},
+        "referenceSource": {"type": "string"},
+        "visualTokens": {"type": "string"},
+        "layoutProfiles": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "workspaces": {"type": "array", "minItems": 4, "uniqueItems": true, "items": {"type": "string"}},
+        "surfaces": {"type": "array", "minItems": 6, "uniqueItems": true, "items": {"type": "string"}},
+        "inputModes": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string"}},
+        "layoutAuthority": {"type": "string"}
+      }
+    },
+    "mobileShell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "shell", "target", "canonicalSource", "nativeCompanionSource", "platformSource", "visualTokens", "layoutProfiles", "surfaces", "inputModes", "layoutAuthority"],
+      "properties": {
+        "os": {"const": "DAK Anthem"},
+        "shell": {"const": "Lanthem"},
+        "target": {"const": "mobile"},
+        "canonicalSource": {"type": "string"},
+        "nativeCompanionSource": {"type": "string"},
+        "platformSource": {"type": "string"},
+        "visualTokens": {"type": "string"},
+        "layoutProfiles": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "surfaces": {"type": "array", "minItems": 8, "uniqueItems": true, "items": {"type": "string"}},
+        "inputModes": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string"}},
+        "layoutAuthority": {"type": "string"}
+      }
+    },
+    "visualProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "profileSource", "brandAccent", "optionalDirections"],
+      "properties": {
+        "default": {"type": "string"},
+        "profileSource": {"type": "string"},
+        "brandAccent": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "optionalDirections": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
