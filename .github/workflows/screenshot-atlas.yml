@@ -24,6 +24,10 @@ on:
       - "docs/screenshot-atlas/**"
       - "scripts/tools/screenshot-atlas/**"
       - ".github/workflows/screenshot-atlas.yml"
+      - "README.md"
+      - "README.uk.md"
+      - "README.ru.md"
+      - "README.zh-CN.md"
   workflow_dispatch:
 
 permissions:
