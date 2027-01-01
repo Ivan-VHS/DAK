@@ -120,10 +120,8 @@ bool configureDakSessionQtPlatform()
 
 int main(int argc, char *argv[])
 {
-    const bool dakNativeSession = hasArgument(argc, argv, "--dak-native-session")
-;
-    const bool dakSessionCheck = hasArgument(argc, argv, "--dak-session-check")
-;
+    const bool dakNativeSession = hasArgument(argc, argv, "--dak-native-session");
+    const bool dakSessionCheck = hasArgument(argc, argv, "--dak-session-check");
 
     if (dakNativeSession || dakSessionCheck) {
         const dak_native_session_status status = validateDakSessionHandoff();
