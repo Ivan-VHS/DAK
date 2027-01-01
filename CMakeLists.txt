@@ -162,6 +162,50 @@ else()
     )
 endif()
 
+# Shared native desktop primitives; storage reuses the canonical path normalizer.
+add_library(dak_desktop_core STATIC
+    native/desktop/desktop_core.c
+)
+target_include_directories(dak_desktop_core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+set_target_properties(dak_desktop_core PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(UNIX)
+    target_link_libraries(dak_desktop_core PUBLIC m)
+endif()
+if(MSVC)
+    target_compile_options(dak_desktop_core PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_desktop_core PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
+# Bounded process-owned VFS over caller-owned native storage buffers.
+add_library(dak_storage_vfs STATIC
+    native/storage/vfs_mem.c
+)
+target_include_directories(dak_storage_vfs PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+target_link_libraries(dak_storage_vfs PUBLIC dak_desktop_core)
+set_target_properties(dak_storage_vfs PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+)
+if(MSVC)
+    target_compile_options(dak_storage_vfs PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_storage_vfs PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+    )
+endif()
+
 # Bounded, heap-free kernel authority ledger; also linked into the Stage 1 image.
 add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
@@ -969,6 +1013,28 @@ endif()
 add_subdirectory(aur)
 
 if(BUILD_TESTING)
+    add_executable(dak_desktop_core_tests native/desktop/tests/test_desktop_core.c)
+    target_link_libraries(dak_desktop_core_tests PRIVATE dak_desktop_core)
+    if(MSVC)
+        target_compile_options(dak_desktop_core_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_desktop_core_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-desktop-core COMMAND dak_desktop_core_tests)
+
+    add_executable(dak_storage_vfs_tests native/storage/tests/test_vfs_mem.c)
+    target_link_libraries(dak_storage_vfs_tests PRIVATE dak_storage_vfs)
+    if(MSVC)
+        target_compile_options(dak_storage_vfs_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_storage_vfs_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-storage-vfs COMMAND dak_storage_vfs_tests)
+
     add_executable(dak_mora_window_constraints_tests tests/test_mora_window_constraints.c)
     target_link_libraries(dak_mora_window_constraints_tests PRIVATE dak_mora_window_constraints)
     if(MSVC)
