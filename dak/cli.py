@@ -49,7 +49,11 @@ def _load_components(path: Path) -> list[dict[str, Any]]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] == "illidia":
+        from dak.illidia import main as illidia_main
+        return illidia_main(arguments[1:])
+    args = build_parser().parse_args(arguments)
     try:
         if args.command in {"image-profile", "check-profile"}:
             if args.plan.is_symlink() or not args.plan.is_file():
