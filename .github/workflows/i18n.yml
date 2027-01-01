@@ -1,0 +1,45 @@
+name: Internationalization
+on:
+  pull_request:
+    paths:
+      - "i18n/**"
+      - "mora/i18n/**"
+      - "src/mora/i18n/**"
+      - "src/mora/i18n.rpr"
+      - "src/mora/native/**"
+      - "src/i18n_locale.c"
+      - "src/include/dak/i18n/**"
+      - "docs/i18n/**"
+      - "tests/i18n-350.test.rpr"
+      - "tests/mora-i18n.test.rpr"
+      - "scripts/tools/sync_mora_i18n.rpr"
+      - "scripts/check_i18n.py"
+      - ".github/workflows/i18n.yml"
+  push:
+    paths:
+      - "i18n/**"
+      - "mora/i18n/**"
+      - "src/mora/i18n/**"
+      - "src/mora/i18n.rpr"
+      - "src/mora/native/**"
+      - "src/i18n_locale.c"
+      - "src/include/dak/i18n/**"
+      - "docs/i18n/**"
+      - "tests/i18n-350.test.rpr"
+      - "tests/mora-i18n.test.rpr"
+      - "scripts/tools/sync_mora_i18n.rpr"
+      - "scripts/check_i18n.py"
+      - ".github/workflows/i18n.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-catalogs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate all locale packs
+        run: python scripts/check_i18n.py

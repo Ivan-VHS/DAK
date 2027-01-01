@@ -57,6 +57,7 @@
 #include <QAction>
 #include <QSystemTrayIcon>
 #include "reaper_policy.h"
+#include <dak/i18n/locale.h>
 #include "app_surfaces.h"
 #include "cursor_pack.h"
 
@@ -83,18 +84,28 @@ struct NativeLocaleLookupContext {
 
 const char* nativeLocaleLookup(void* opaque, const char* locale, const char* messageId)
 {
-    const QString appDirectory = QCoreApplication::applicationDirPath();
-    const QStringList candidates{
-        QDir(appDirectory).filePath(QStringLiteral("../share/duck/mora/") + fileName),
-        QDir(appDirectory).filePath(QStringLiteral("mora/") + fileName),
-        QDir(QDir::currentPath()).filePath(QStringLiteral("mora/") + fileName),
-        configuredPath
-    };
-    for (const QString& candidate : candidates) {
-        const QFileInfo info(candidate);
-        if (info.isFile()) return info.canonicalFilePath();
+    if (opaque == nullptr || locale == nullptr || messageId == nullptr || messageId[0] == '\0') {
+        return nullptr;
     }
-    return configuredPath;
+
+    auto* context = static_cast<NativeLocaleLookupContext*>(opaque);
+    const QJsonObject bundle = context->locales.value(QString::fromUtf8(locale)).toObject();
+    const QJsonObject messages = bundle.value(QStringLiteral("messages")).toObject();
+    const QString key = QString::fromUtf8(messageId);
+    const QJsonValue value = messages.value(key);
+    if (!value.isString()) return nullptr;
+
+    // Partial packs may carry the source text for IDs that are not translated yet.
+    // Treat those values as missing so the C locale resolver can fall back to English.
+    if (qstrcmp(locale, "en") != 0) {
+        const QJsonObject sourceBundle = context->locales.value(QStringLiteral("en")).toObject();
+        const QJsonObject sourceMessages = sourceBundle.value(QStringLiteral("messages")).toObject();
+        const QJsonValue sourceValue = sourceMessages.value(key);
+        if (sourceValue.isString() && sourceValue.toString() == value.toString()) return nullptr;
+    }
+
+    context->value = value.toString().toUtf8();
+    return context->value.isEmpty() ? nullptr : context->value.constData();
 }
 
 QColor kPage("#080A0C");

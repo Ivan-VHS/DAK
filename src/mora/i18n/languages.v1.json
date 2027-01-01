@@ -384,19 +384,39 @@
     "ru",
     "uk",
     "zh-Hans",
-    "ar"
+    "es",
+    "fr",
+    "de",
+    "pt-BR",
+    "ja",
+    "ko",
+    "ar",
+    "hi",
+    "tr",
+    "it",
+    "pl"
   ],
   "coverage": {
-    "translatedLocaleCount": 5,
+    "translatedLocaleCount": 15,
     "registeredLocaleCount": 350,
     "completeTranslation": false,
-    "note": "A registered language is selectable, but is not evidence of a complete translation pack. Languages without reviewed catalog entries use English fallback."
+    "note": "15 bundled catalog locales are selectable. The five legacy packs retain their prior complete status; ten added packs remain partial or machine-draft until every application message is extracted and reviewed by native speakers."
   },
   "nativeTranslationLocales": [
     "en",
     "ru",
     "uk",
     "zh-Hans",
-    "ar"
+    "es",
+    "fr",
+    "de",
+    "pt-BR",
+    "ja",
+    "ko",
+    "ar",
+    "hi",
+    "tr",
+    "it",
+    "pl"
   ]
 }
