@@ -17,6 +17,7 @@ class QStackedWidget;
 class QButtonGroup;
 class QFrame;
 class QWidget;
+class WindowTaskbarController;
 
 class BlacklineShellWindow final : public QMainWindow {
 public:
@@ -63,6 +64,7 @@ private:
     QWidget *root_ = nullptr;
     QFrame *sidebar_ = nullptr;
     QFrame *dock_ = nullptr;
+    WindowTaskbarController *windowTaskbar_ = nullptr;
     int applicationColumns_ = 3;
     QStackedWidget *pages_ = nullptr;
     QButtonGroup *navigation_ = nullptr;

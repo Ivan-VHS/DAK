@@ -1,4 +1,5 @@
 #include "blackline_shell.hpp"
+#include "window_taskbar.hpp"
 #include "blackline_shell_helpers.hpp"
 #include "native_apps.hpp"
 #include "system_atlas_widget.hpp"
@@ -157,7 +158,7 @@ QWidget *BlacklineShellWindow::buildWorkspacesPage()
     layout->setContentsMargins(8, 8, 8, 8);
     layout->addWidget(makeEyebrow(QStringLiteral("08 // LOCAL WORKSPACE PRESETS"), page));
     layout->addWidget(makeHeading(QStringLiteral("РАБОЧИЕ СТОЛЫ / WORKSPACES"), page));
-    auto *notice = new QLabel(QStringLiteral("Это локальные профили расположения и оформления оболочки. Они не заявляют о наличии kernel-level виртуальных рабочих столов или отдельного compositor."), page);
+    auto *notice = new QLabel(QStringLiteral("Это рабочие пространства нативной Mora-сессии: они разделяют окна Qt-оболочки и сохраняют их видимость при переключении. Это ещё не kernel-level виртуальные рабочие столы и не отдельный compositor."), page);
     notice->setObjectName(QStringLiteral("mutedText"));
     notice->setWordWrap(true);
     layout->addWidget(notice);
@@ -181,6 +182,7 @@ QWidget *BlacklineShellWindow::buildWorkspacesPage()
         box->addWidget(activate);
         connect(activate, &QPushButton::clicked, this, [this, id = space.first, profile = space.second] {
             activeWorkspace_ = id;
+            if (windowTaskbar_ != nullptr) windowTaskbar_->setActiveWorkspace(id);
             QSettings settings(QStringLiteral("Ivan-VHS"), QStringLiteral("DAK Blackline Desktop"));
             settings.setValue(QStringLiteral("workspace/active"), id);
             settings.sync();
