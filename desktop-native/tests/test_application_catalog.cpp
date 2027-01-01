@@ -99,6 +99,100 @@ int main(int argc, char *argv[])
         }
     }
 
+
+    const ApplicationInfo *systemCenter = catalog.find(QStringLiteral("system-tools"));
+    if (systemCenter == nullptr || !systemCenter->launchable ||
+        systemCenter->nativeAction != QStringLiteral("system-center")) {
+        std::cerr << "DAK System Center is not registered as one native Mora application.\n";
+        return 12;
+    }
+
+    const QString manifestPath = QDir(root).filePath(
+        QStringLiteral("system/system-center/manifest.v1.json"));
+    QFile manifestFile(manifestPath);
+    if (!manifestFile.open(QIODevice::ReadOnly) || manifestFile.size() > 64 * 1024) {
+        std::cerr << "DAK System Center manifest is missing or exceeds its size limit.\\n";
+        return 13;
+    }
+    QJsonParseError manifestError;
+    const QJsonDocument manifestDocument = QJsonDocument::fromJson(
+        manifestFile.readAll(), &manifestError);
+    if (manifestError.error != QJsonParseError::NoError || !manifestDocument.isObject()) {
+        std::cerr << "DAK System Center manifest is not valid JSON.\\n";
+        return 14;
+    }
+    const QJsonObject manifestObject = manifestDocument.object();
+    const QJsonArray moduleEntries = manifestObject.value(QStringLiteral("modules")).toArray();
+    if (manifestObject.value(QStringLiteral("schema")).toString()
+            != QStringLiteral("dak.system-center.v2")
+        || manifestObject.value(QStringLiteral("application")).toObject()
+               .value(QStringLiteral("id")).toString() != QStringLiteral("system-tools")
+        || moduleEntries.size() != 1) {
+        std::cerr << "Duck OneCore must be the only top-level System Center entry.\n";
+        return 15;
+    }
+
+    const QJsonObject rootModule = moduleEntries.first().toObject();
+    const QJsonArray domains = rootModule.value(QStringLiteral("domains")).toArray();
+    if (rootModule.value(QStringLiteral("id")).toString() != QStringLiteral("onecore")
+        || rootModule.value(QStringLiteral("root_entry_count")).toInt(-1) != 1
+        || rootModule.value(QStringLiteral("catalog_manifest")).toString()
+            != QStringLiteral("system/onecore/catalogs.v1.json")
+        || domains.size() != 10) {
+        std::cerr << "The OneCore root or its nested native domains are incomplete.\n";
+        return 16;
+    }
+
+    QSet<QString> domainIds;
+    for (const QJsonValue &value : domains) {
+        const QJsonObject domain = value.toObject();
+        const QString id = domain.value(QStringLiteral("id")).toString();
+        if (id.isEmpty()
+            || domainIds.contains(id)
+            || domain.value(QStringLiteral("label")).toString().isEmpty()
+            || domain.value(QStringLiteral("section")).toString().isEmpty()
+            || domain.value(QStringLiteral("backend")).toString().isEmpty()
+            || domain.value(QStringLiteral("status")).toString().isEmpty()) {
+            std::cerr << "OneCore contains an incomplete or duplicate nested domain.\n";
+            return 17;
+        }
+        domainIds.insert(id);
+    }
+
+    const QString federationPath = QDir(root).filePath(
+        QStringLiteral("system/onecore/catalogs.v1.json"));
+    QFile federationFile(federationPath);
+    if (!federationFile.open(QIODevice::ReadOnly) || federationFile.size() > 256 * 1024) {
+        std::cerr << "OneCore catalogue federation manifest is missing or exceeds its size limit.\n";
+        return 18;
+    }
+    QJsonParseError federationError;
+    const QJsonDocument federationDocument = QJsonDocument::fromJson(
+        federationFile.readAll(), &federationError);
+    if (federationError.error != QJsonParseError::NoError || !federationDocument.isObject()) {
+        std::cerr << "OneCore catalogue federation manifest is not valid JSON.\n";
+        return 19;
+    }
+    const QJsonObject federationObject = federationDocument.object();
+    const QJsonObject federationApplication = federationObject.value(
+        QStringLiteral("application")).toObject();
+    const QJsonArray federationGroups = federationObject.value(
+        QStringLiteral("groups")).toArray();
+    int catalogueCount = 0;
+    for (const QJsonValue &groupValue : federationGroups) {
+        catalogueCount += groupValue.toObject()
+            .value(QStringLiteral("catalogues")).toArray().size();
+    }
+    if (federationObject.value(QStringLiteral("schema")).toString()
+            != QStringLiteral("dak.onecore.catalog-federation.v1")
+        || federationApplication.value(QStringLiteral("id")).toString()
+            != QStringLiteral("dak.onecore")
+        || federationApplication.value(QStringLiteral("root_entry_count")).toInt(-1) != 1
+        || federationGroups.size() != 7 || catalogueCount != 16) {
+        std::cerr << "OneCore catalogue federation must contain one root, seven groups and sixteen catalogues.\n";
+        return 20;
+    }
+
     QTemporaryDir packageRoot;
     if (!packageRoot.isValid()) return 5;
     const QString safeFolder = QDir(packageRoot.path()).filePath(QStringLiteral("release/bin"));
