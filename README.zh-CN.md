@@ -672,6 +672,6 @@ DAK Shell 将 DAK 视觉语言带到其他操作系统，作为可安装的伴�
 
 **下载状态：** 以上直接下载地址将在 `dak-shell-v0.1.0` 标签通过所有平台构建并发布 Release 后启用。在此之前请查看 [DAK Shell Releases](https://github.com/Ivan-VHS/DAK/releases?q=dak-shell)；目前不宣称这些安装包已经发布。首个 Android APK 使用 debug 签名，不是 Google Play 或 F-Droid 的正式生产包。
 
-Sovereign Dark、Plasma Night 和 Crimson Alert 三套主题由单一 JSON 源文件生成。Mora 可通过 `DAK_SHELL_THEME=sovereign-dark`、`plasma-night` 或 `crimson-alert` 选择主题；Android Launcher 可点击顶部主题名称切换预设。运行 `node tools/dak-shell/build-theme-tokens.mjs` 和 `node tools/dak-shell/test-theme-tokens.mjs` 进行生成与验证。平台要求、安装步骤、集成边界和发布门槛见 [DAK Shell 平台指南](docs/platform-shells/README.md)。
+Sovereign Dark、Plasma Night 和 Crimson Alert 三套主题由单一 JSON 源文件生成。Mora 可通过 `DAK_SHELL_THEME=sovereign-dark`、`plasma-night` 或 `crimson-alert` 选择主题；Android Launcher 可点击顶部主题名称切换预设。运行 `node tools/dak-shell/build-theme-tokens.mjs` 和 `node tools/dak-shell/test-theme-tokens.mjs` 进行生成与验证；使用 `node tools/dak-shell/prepare-local-themes.mjs` 准备本地 Mora QSS 主题。平台要求、安装步骤、集成边界和发布门槛见 [DAK Shell 平台指南](docs/platform-shells/README.md)。
 
 DAK Shell Android Launcher 与 DAK Anthem 是两个独立产品。DAK Anthem 仍是 DAK 独立的移动操作系统产品；DAK Shell 是安装在现有 Android 系统上的可选应用。桌面端 Mora 以普通应用方式集成，不替换各平台原生窗口管理器。
