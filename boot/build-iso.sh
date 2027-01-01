@@ -124,8 +124,10 @@ compile_kernel_c() {
 # The boot image has one explicit freestanding source graph. Keep this list
 # aligned with the CMake-owned kernel target and never substitute host libraries.
 compile_kernel_c kernel/boot/entry.c dak-entry.o
-compile_kernel_c kernel/subsystems/registry.c subsystem-registry.o
-compile_kernel_c kernel/subsystems/system.c system-core.o
+compile_kernel_c kernel/src/string.c freestanding-string.o
+compile_kernel_c kernel/process/elf64.c process-elf64.o
+compile_kernel_c kernel/process/user_process.c user-process.o
+compile_kernel_c native/process/user_stack.c user-stack.o
 compile_kernel_c foundation/product_identity.c product-identity.o
 compile_kernel_c kernel/graphics/framebuffer_compositor.c framebuffer-compositor.o
 compile_kernel_c foundation/boot_info.c boot-info.o
@@ -147,6 +149,7 @@ compile_kernel_c foundation/predictive_guard.c predictive-guard.o
 compile_kernel_c kernel/arch/x86_64/interrupts.c interrupts.o
 compile_kernel_c kernel/arch/x86_64/gdt.c gdt.o
 compile_kernel_c kernel/arch/x86_64/paging.c paging.o
+compile_kernel_c dakboot/core/elf64.c dakboot-elf64.o
 
 gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
     -c "$ROOT/kernel/arch/x86_64/exceptions.S" -o "$WORK_DIR/objects/exceptions.o"
@@ -157,8 +160,10 @@ gcc -m64 -mcmodel=kernel -mno-red-zone -fno-pic -fno-pie \
 ld -nostdlib -static -z max-page-size=0x1000 \
     -T "$ROOT/kernel/linker.ld" \
     "$WORK_DIR/objects/dak-entry.o" \
-    "$WORK_DIR/objects/subsystem-registry.o" \
-    "$WORK_DIR/objects/system-core.o" \
+    "$WORK_DIR/objects/freestanding-string.o" \
+    "$WORK_DIR/objects/process-elf64.o" \
+    "$WORK_DIR/objects/user-process.o" \
+    "$WORK_DIR/objects/user-stack.o" \
     "$WORK_DIR/objects/product-identity.o" \
     "$WORK_DIR/objects/framebuffer-compositor.o" \
     "$WORK_DIR/objects/boot-info.o" \
@@ -180,6 +185,10 @@ ld -nostdlib -static -z max-page-size=0x1000 \
     "$WORK_DIR/objects/interrupts.o" \
     "$WORK_DIR/objects/gdt.o" \
     "$WORK_DIR/objects/paging.o" \
+    "$WORK_DIR/objects/dakboot-elf64.o" \
+    "$WORK_DIR/objects/dabi64-syscall.o" \
+    "$WORK_DIR/objects/user-entry.o" \
+    "$WORK_DIR/objects/dabi64-smoke-embedded.o" \
     "$WORK_DIR/objects/exceptions.o" \
     "$WORK_DIR/objects/pic-irq.o" \
     "$WORK_DIR/objects/segments.o" \

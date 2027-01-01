@@ -15,6 +15,26 @@ fail() {
     exit 1
 }
 
+assert_ring3_evidence() {
+    local serial_log="$1"
+    local marker
+    local -a required_markers=(
+        "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
+        "DAK_USER_STACK_READY argc=1 envc=2"
+        "DAK_DABI64_RING3_OK"
+        "DAK_PROCESS_SUPERVISOR pid=1 state=exited generation=1"
+        "DAK_USER_PROCESS_EXIT status=0"
+    )
+
+    for marker in "${required_markers[@]}"; do
+        if ! grep -Fq -- "$marker" "$serial_log"; then
+            echo "FAIL: Ring 3 smoke did not produce required evidence: $marker" >&2
+            cat "$serial_log" >&2 || true
+            return 1
+        fi
+    done
+}
+
 print_logs() {
     local file
     for file in "$@"; do
@@ -27,13 +47,19 @@ print_logs() {
 
 verify_core_summary() {
     local serial_log="$1"
-    local expected
-    for expected in \
-        'kernel_core=Platform Core state=starting ready=6/15 failed=0' \
-        'kernel_core=Execution & Trust Core state=declared ready=0/15 failed=0' \
-        'kernel_core=Device & I/O Fabric state=declared ready=0/25 failed=0'; do
-        if ! grep -Fq -- "$expected" "$serial_log" 2>/dev/null; then
-            echo "missing three-core boot status: $expected" >&2
+    local marker
+    local -a required_markers=(
+        "DABI64_DISPATCHER vector=0x80 dpl=3 state=ready"
+        "DAK_USER_STACK_READY argc=1 envc=2"
+        "DAK_DABI64_RING3_OK"
+        "DAK_PROCESS_SUPERVISOR pid=1 state=exited generation=1"
+        "DAK_USER_PROCESS_EXIT status=0"
+    )
+
+    for marker in "${required_markers[@]}"; do
+        if ! grep -Fq -- "$marker" "$serial_log"; then
+            echo "FAIL: Ring 3 smoke did not produce required evidence: $marker" >&2
+            cat "$serial_log" >&2 || true
             return 1
         fi
     done
