@@ -6,6 +6,9 @@
 
 [English (US)](README.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
+<p align="center"><img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop project banner" width="100%"></p>
+<p align="center"><sub>Project identity artwork. See the implementation status and build lanes below for the current kernel maturity.</sub></p>
+
 Duck is developed as a traceable system architecture rather than a collection of unrelated utilities. The repository named `DAK` is the canonical integration tree for the experimental x86_64 boot path, kernel foundations, native interfaces, staged services, system tools, and **Mora**, the desktop shell.
 
 ## What is in the project
