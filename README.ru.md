@@ -272,3 +272,12 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Licensing t
 ---
 
 > 以稳固为基，以秩序为本。
+
+---
+
+## Девиз репозитория
+
+- Русский: «Система становится цельной, когда каждый её слой говорит на одном ясном языке — от ядра до рабочего стола.»
+- Українська: «Система стає цілісною, коли кожен її рівень говорить однією зрозумілою мовою — від ядра до робочого столу.»
+- English: “A system becomes whole when every layer speaks one clear language — from kernel to desktop.”
+- 中文：「当每一层都以清晰一致的方式协作，从内核到桌面，系统才真正完整。」
