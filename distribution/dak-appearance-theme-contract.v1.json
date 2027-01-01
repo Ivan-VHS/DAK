@@ -1,98 +1,126 @@
 {
-  "schema": "dak.mora.visual-system.v1",
+  "$schema": "./theme-contract.v1.schema.json",
+  "contract": "dak.appearance.v1",
   "version": 1,
-  "name": "Mora 2027 · Graphite and Signal Gold",
-  "defaults": {
-    "theme": "dark",
-    "wallpaper": "quiet-orbit"
+  "product": "DAK",
+  "desktop_shell": "Mora",
+  "mobile_shell": "DAK Anthem",
+  "default_theme": "signal-gold",
+  "geometry": {
+    "minimum_touch_target_dp": 44,
+    "focus_ring_px": 2,
+    "corner_radius_px": 14,
+    "reduced_motion_supported": true
   },
-  "palettes": {
-    "dark": {
-      "canvas": "#0A0A0A",
-      "page": "#141414",
-      "surface": "#1F1F1F",
-      "elevated": "#2E2E2E",
-      "text": "#FFFFFF",
-      "secondary": "#D4D4D4",
-      "muted": "#B5B5B5",
-      "border": "#4A4A4A",
-      "accent": "#CCA000",
-      "accentStrong": "#FFE600",
-      "accentHover": "#E09F00",
-      "selection": "#3B3B3A",
-      "focus": "#FFFFFF",
-      "success": "#7FAE87",
-      "warning": "#E0B84C",
-      "danger": "#D27A72",
-      "info": "#8FB3CF"
+  "themes": [
+    {
+      "id": "signal-gold",
+      "name": "Signal Gold",
+      "mode": "dark",
+      "colors": {
+        "canvas": "#0A0A0A",
+        "page": "#141414",
+        "surface": "#1F1F1F",
+        "elevated": "#2E2E2E",
+        "text": "#FFFFFF",
+        "secondary": "#D4D4D4",
+        "muted": "#B5B5B5",
+        "border": "#4A4A4A",
+        "accent": "#FFE600",
+        "accent_hover": "#E09F00",
+        "selection": "#3B3B3A",
+        "focus": "#FFFFFF",
+        "success": "#7FAE87",
+        "warning": "#E0B84C",
+        "danger": "#D27A72",
+        "info": "#8FB3CF"
+      }
     },
-    "light": {
-      "canvas": "#FCFBF7",
-      "page": "#F2F2F0",
-      "surface": "#FFFFFF",
-      "elevated": "#F2F2F0",
-      "text": "#141414",
-      "secondary": "#3B3B3A",
-      "muted": "#737373",
-      "border": "#D4D4D4",
-      "accent": "#CCA000",
-      "accentStrong": "#FFE600",
-      "accentHover": "#A66A00",
-      "selection": "#FFF9B0",
-      "focus": "#0A0A0A",
-      "success": "#376247",
-      "warning": "#8A5A00",
-      "danger": "#803F49",
-      "info": "#355E70"
+    {
+      "id": "ivory",
+      "name": "Ivory",
+      "mode": "light",
+      "colors": {
+        "canvas": "#FCFBF7",
+        "page": "#F2F2F0",
+        "surface": "#FFFFFF",
+        "elevated": "#F2F2F0",
+        "text": "#141414",
+        "secondary": "#3B3B3A",
+        "muted": "#737373",
+        "border": "#D4D4D4",
+        "accent": "#A66A00",
+        "accent_hover": "#8A5A00",
+        "selection": "#FFF9B0",
+        "focus": "#0A0A0A",
+        "success": "#376247",
+        "warning": "#8A5A00",
+        "danger": "#803F49",
+        "info": "#355E70"
+      }
+    },
+    {
+      "id": "blackline",
+      "name": "Blackline",
+      "mode": "dark",
+      "colors": {
+        "canvas": "#101114",
+        "page": "#17181D",
+        "surface": "#202126",
+        "elevated": "#292A31",
+        "text": "#F0EEE8",
+        "secondary": "#C1C0BA",
+        "muted": "#929198",
+        "border": "#34353B",
+        "accent": "#D7FF00",
+        "accent_hover": "#B8DC00",
+        "selection": "#303328",
+        "focus": "#FFFFFF",
+        "success": "#B8DC00",
+        "warning": "#E0B84C",
+        "danger": "#D27A72",
+        "info": "#8FB3CF"
+      }
+    }
+  ],
+  "platforms": {
+    "dak-os": {
+      "delivery": "native-mora-profile",
+      "status": "adapter-package",
+      "notes": "Qt 6 palette and QSS contract; kernel compositor and OS session remain separate."
+    },
+    "windows": {
+      "delivery": "windows-theme",
+      "status": "theme-and-wallpaper",
+      "notes": "Applies Windows personalization; does not replace Explorer or the Windows shell."
+    },
+    "linux": {
+      "delivery": "gtk-and-kde-theme",
+      "status": "theme-adapter",
+      "notes": "GTK theme and KDE color scheme; GNOME Shell styling requires the User Themes extension."
+    },
+    "macos": {
+      "delivery": "wallpaper-and-terminal-profile",
+      "status": "personalization-pack",
+      "notes": "Sets wallpaper and imports a Terminal profile; does not replace Finder or the macOS window server."
+    },
+    "android": {
+      "delivery": "home-launcher-apk-and-pwa",
+      "status": "launcher-preview",
+      "notes": "User-selectable HOME activity; no root, no system partition writes and no ROM replacement."
+    },
+    "web": {
+      "delivery": "offline-pwa",
+      "status": "installable-workspace",
+      "notes": "Responsive shell installed from a browser on supported desktop and mobile browsers."
     }
   },
-  "geometry": {
-    "spacingPx": [
-      4,
-      8,
-      12,
-      16,
-      24,
-      32
-    ],
-    "minimumTargetPx": 44,
-    "topBarHeightPx": 58,
-    "dockHeightPx": 64,
-    "sidebarExpandedPx": 248,
-    "sidebarCompactPx": 72,
-    "panelRadiusPx": 14,
-    "windowRadiusPx": 18,
-    "controlRadiusPx": 10,
-    "focusRingPx": 2
-  },
-  "materials": {
-    "defaultSurface": "matte-opaque",
-    "maximumGlassLayers": 1,
-    "blur": "progressive-enhancement-only",
-    "glow": "avoid",
-    "shadows": "soft-low-contrast"
-  },
   "accessibility": {
-    "normalTextContrastMinimum": 4.5,
-    "controlContrastMinimum": 3,
-    "statusRequiresIconOrLabel": true,
-    "keyboardFocusVisible": true,
-    "reducedMotionSupported": true,
-    "noColorOnlyStatus": true
-  },
-  "motion": {
-    "fastMs": 120,
-    "standardMs": 160,
-    "spatialMs": 200,
-    "reducedMotionMs": 0
-  },
-  "wallpapers": "desktop/wallpapers/wallpapers.v1.json",
-  "ownership": {
-    "product": "DAK",
-    "shell": "Mora",
-    "browserDesktop": "desktop/",
-    "mobileCompanion": "mobile-dak/",
-    "nativeHost": "desktop-native/",
-    "kernelCompositor": "separate service; not implied by preview styling"
+    "normal_text_contrast_minimum": 4.5,
+    "large_text_contrast_minimum": 3.0,
+    "focus_visible": true,
+    "keyboard_navigation": true,
+    "reduced_motion": true,
+    "status_not_color_only": true
   }
 }
