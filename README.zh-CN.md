@@ -640,9 +640,8 @@ Contributions should follow [CONTRIBUTING.md](docs/CONTRIBUTING.md). Licensing t
 
 </details>
 
-
 ---
 
 > “根基稳，则万用可立。”
-
-<sub>本项目箴言</sub>
+>
+> 根基稳固，万般能力方能立足。
