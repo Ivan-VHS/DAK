@@ -77,6 +77,10 @@
 #define DAK_MORA_SYSTEM_APP_PATH "mora/dak-system-app.v1.json"
 #endif
 
+#ifndef DAK_POTREBY_EXECUTABLE_PATH
+#define DAK_POTREBY_EXECUTABLE_PATH ""
+#endif
+
 namespace {
 
 struct NativeLocaleLookupContext {

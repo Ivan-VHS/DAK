@@ -2590,6 +2590,7 @@ if(DAK_BUILD_NATIVE_MORA)
                 DAK_RCC_INCLUDE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/include\"
                 DAK_RCC_LANGUAGE_MATRIX_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/mora/rcc/language_matrix.v1.json\"
             )
+            add_dependencies(dak_mora_native potreby_native)
             if(MSVC)
                 target_compile_definitions(dak_mora_native PRIVATE DAK_RCC_COMPILER_MSVC=1)
             endif()
