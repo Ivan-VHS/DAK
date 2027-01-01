@@ -1497,8 +1497,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   max-height:320px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere;
   font:12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
-.continuity-panel button:disabled { opacity:.55; cursor:progress; }
+html, body { width:100%; min-width:0; min-height:100%; margin:0; font-size:16px; line-height:1.5; }
+body { min-height:100vh; min-height:100dvh; overflow-x:hidden; overflow-y:auto; background:var(--mora-canvas); color:var(--mora-text); font-size:1rem; }
+button, input, select, textarea { font:inherit; }
+.desktop { min-height:100vh; min-height:100dvh; overflow:visible; background:transparent; }
+.wallpaper { position:fixed; background:radial-gradient(ellipse at 58% 25%,#171717 0%,#101010 38%,#050505 82%); }
+:root[data-theme="light"] .wallpaper { background:radial-gradient(ellipse at 62% 18%,#FFFFFF 0%,#ECEAE3 46%,#DAD7CD 100%); }
+.wallpaper svg { opacity:.16; }
+:root[data-theme="light"] .wallpaper svg { opacity:.08; }
+.wallpaper::after { background:linear-gradient(90deg,rgba(5,5,5,.42),rgba(5,5,5,.08) 55%,rgba(5,5,5,.34)),linear-gradient(0deg,rgba(5,5,5,.54),transparent 68%); }
+:root[data-theme="light"] .wallpaper::after { background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.02) 55%,rgba(255,255,255,.2)),linear-gradient(0deg,rgba(255,255,255,.26),transparent 70%); }
 
+.statusbar { min-height:52px; height:auto; padding:6px clamp(12px,2.4vw,34px); gap:clamp(8px,1.5vw,20px); color:var(--mora-text); background:color-mix(in srgb,var(--mora-surface) 92%,transparent); border-bottom:1px solid var(--mora-border); font-size:.875rem; }
+.brand { font-size:1rem; }
+.brand-mark { width:28px; height:28px; font-size:1.25rem; border-radius:8px; }
+.active-app, .system-status { color:var(--mora-secondary); }
+.system-status { gap:12px; font-size:.8125rem; }
+.status-dot { width:7px; height:7px; flex:0 0 7px; background:var(--mora-info); box-shadow:none; }
+.status-control { min-width:44px; min-height:44px; padding:8px 12px; border:1px solid var(--mora-border); border-radius:var(--mora-radius-control); color:var(--mora-text); background:var(--mora-elevated); font-size:.875rem; }
+.status-control:hover { border-color:var(--mora-brand); background:var(--mora-selection); }
+:root[data-theme="light"] .status-control:hover { color:var(--mora-selection-text); }
+.session-status { color:var(--mora-secondary); white-space:nowrap; }
 
 /* DAK Settings Center — profile-aware configuration with explicit host/provider boundaries. */
 .settings-loading { padding:24px; color:var(--mora-muted); }
