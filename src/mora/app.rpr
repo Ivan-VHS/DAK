@@ -1,6 +1,6 @@
 # Converted from JavaScript: mora/app.js
 # Target language: Reaper (.rpr)
-# js: import { SUITE_MODULES } from "./suite-catalog.mjs";
+# js: import { SUITE_MODULES, SUITE_LEGACY_ALIASES } from "./suite-catalog.mjs";
 
 # js: import { MORA_COMMONS_APPS, MORA_COMMONS_CATEGORIES, filterCommonsApps } from "./commons-catalog.js";
 # js: import { readLocalDocument, writeLocalDocument } from "./local-store.js";
@@ -1061,12 +1061,15 @@ craft focusWindow(appWindow) {
 }
 
 craft openApp(appId, initialModule) {
-  # js: if (appId !== "duck-suite" && appId !== "dak-system" && SUITE_MODULES.some((module) => module.id === appId)) {
+  # js: const suiteModuleId = SUITE_MODULES.some((module) => module.id === appId)
+    # js: ? appId
+    # js: : (SUITE_LEGACY_ALIASES.find((route) => route.legacy_id === appId)?.module_id || null);
+  # js: if (appId !== "duck-suite" && appId !== "dak-system" && suiteModuleId) {
     # js: const existingSuite = windowLayer.querySelector('[data-window="duck-suite"]');
     # js: if (existingSuite && typeof existingSuite.__openSuiteSection === "function") {
-      # js: if (existingSuite.__openSuiteSection(appId)) { focusWindow(existingSuite); return; }
+      # js: if (existingSuite.__openSuiteSection(suiteModuleId)) { focusWindow(existingSuite); return; }
     # js: }
-    # js: openApp("duck-suite", appId);
+    # js: openApp("duck-suite", suiteModuleId);
     # js: return;
   }
   make definition := appDefinitions[appId]
