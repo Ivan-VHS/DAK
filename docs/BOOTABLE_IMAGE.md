@@ -16,7 +16,7 @@ DAKBoot validates the ELF64 x86-64 ET_EXEC header and all loadable segments befo
 
 The kernel validates the handoff, initializes the early physical-frame allocator, clears one 4 KiB frame and emits:
 
-    DUCKOS_BOOT_OK stage=1 loader=duckboot handoff=v1 frames=1
+    DAK_BOOT_OK stage=1 loader=dakboot handoff=v1 frames=1
 
 The OVMF test requires the loader=duckboot field, so a Limine boot cannot masquerade as a successful DAKBoot run.
 
