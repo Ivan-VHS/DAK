@@ -140,7 +140,13 @@ anthem_app_result_t anthem_app_runtime_register(
     {
         anthem_app_slot_v1 *slot = &runtime->slots[free_slot];
         memset(slot, 0, sizeof(*slot));
-        memcpy(slot->id, manifest->id, sizeof(slot->id));
+        {
+            size_t id_length = 0u;
+            while (manifest->id[id_length] != '\0') {
+                ++id_length;
+            }
+            memcpy(slot->id, manifest->id, id_length + 1u);
+        }
         slot->state = (uint32_t)ANTHEM_APP_STATE_STOPPED;
         slot->required_capabilities = manifest->required_capabilities;
         slot->optional_capabilities = manifest->optional_capabilities;
