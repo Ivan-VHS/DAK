@@ -1049,6 +1049,112 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME dak-xhci-ring COMMAND dak_xhci_ring_tests)
 
+    add_executable(dak_sovereign_native_api_tests tests/test_sovereign_native_api.c)
+    target_link_libraries(dak_sovereign_native_api_tests PRIVATE dak_frame_allocator dak_reaper_system_abi)
+    set_target_properties(dak_sovereign_native_api_tests PROPERTIES
+        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_sovereign_native_api_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_sovereign_native_api_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-sovereign-native-api-bootstrap
+        COMMAND dak_sovereign_native_api_tests)
+
+    add_executable(dak_dakboot_elf64_tests
+        tests/test_elf64.c
+        dakboot/core/elf64.c)
+    target_include_directories(dak_dakboot_elf64_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/dakboot/include)
+    set_target_properties(dak_dakboot_elf64_tests PROPERTIES
+        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_dakboot_elf64_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_dakboot_elf64_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-dakboot-elf64-dabi64-note-admission
+        COMMAND dak_dakboot_elf64_tests)
+
+    add_executable(dak_pytyliki_dabi64_contract_tests
+        tests/test_pytyliki_dabi64_contract.c)
+    target_include_directories(dak_pytyliki_dabi64_contract_tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    set_target_properties(dak_pytyliki_dabi64_contract_tests PROPERTIES
+        C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(dak_pytyliki_dabi64_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_pytyliki_dabi64_contract_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-pytyliki-dabi64-v1-layout-contract
+        COMMAND dak_pytyliki_dabi64_contract_tests)
+
+    add_executable(dak_gpu_service_tests tests/test_gpu_service.c)
+    target_link_libraries(dak_gpu_service_tests PRIVATE dak_gpu_service dak_capability_ledger)
+    set_target_properties(dak_gpu_service_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_gpu_service_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_gpu_service_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        )
+    endif()
+    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(dak_gpu_service_tests PRIVATE
+            -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(dak_gpu_service_tests PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME dak-gpu-service-capability-contracts COMMAND dak_gpu_service_tests)
+
+    add_executable(dak_system_program_policy_tests tests/test_system_program_policy.c)
+    target_link_libraries(dak_system_program_policy_tests PRIVATE dak_system_program_policy)
+    set_target_properties(dak_system_program_policy_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_system_program_policy_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_system_program_policy_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-system-program-policy-v1 COMMAND dak_system_program_policy_tests)
+
+    add_executable(dak_system_program_contract_tests tests/test_system_programs_4563.c)
+    target_link_libraries(dak_system_program_contract_tests PRIVATE dak_system_program_contract)
+    if(MSVC)
+        target_compile_options(dak_system_program_contract_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_system_program_contract_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
+    endif()
+    add_test(NAME dak-system-program-contract COMMAND dak_system_program_contract_tests)
+
+    add_executable(dak_i18n_locale_tests tests/test_i18n_locale.c)
+    target_link_libraries(dak_i18n_locale_tests PRIVATE dak_i18n_locale)
+    set_target_properties(dak_i18n_locale_tests PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+    )
+    if(MSVC)
+        target_compile_options(dak_i18n_locale_tests PRIVATE /W4 /sdl)
+    else()
+        target_compile_options(dak_i18n_locale_tests PRIVATE
+            -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror
+        )
+    endif()
+    add_test(NAME dak-i18n-locale-contract COMMAND dak_i18n_locale_tests)
+
     add_executable(dak_kernel_net_firewall_tests tests/test_kernel_net_firewall.c)
     target_link_libraries(dak_kernel_net_firewall_tests PRIVATE dak_kernel_net)
     if(MSVC)
