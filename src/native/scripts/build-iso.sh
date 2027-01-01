@@ -61,7 +61,11 @@ for asset in \
     }
 done
 
-make -C "$NATIVE_ROOT/kernel" CC=clang LD=ld.lld
+if [[ -z "${REAPER_C:-}" || ! -x "${REAPER_C}" ]]; then
+    echo "build-iso: REAPER_C must point to the built native Reaper compiler" >&2
+    exit 1
+fi
+make -C "$NATIVE_ROOT/kernel" CC=clang LD=ld.lld REAPER_C="${REAPER_C}"
 
 rm -rf "$STAGING"
 mkdir -p "$BUILD_ROOT" "$STAGING/boot/EFI/BOOT"
