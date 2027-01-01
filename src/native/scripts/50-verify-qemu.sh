@@ -111,13 +111,16 @@ run_case() {
     deadline=$((SECONDS + BOOT_TIMEOUT))
 
     while (( SECONDS < deadline )); do
-        if grep -Fq "[boot] early kernel stage complete" "$log" &&
+        if grep -Fq "[reaper] freestanding stage-zero module executed; status=passed" "$log" &&
+           grep -Fq "[mora] kernel framebuffer shell rendered; input=pending userspace=pending" "$log" &&
+           grep -Fq "[boot] early kernel stage complete" "$log" &&
            grep -Fq "[initramfs] newc archive validated" "$log"; then
             success=1
             break
         fi
 
-        if grep -Eiq 'kernel panic|unsupported Limine base revision|first module is not a valid newc archive|no boot modules supplied' "$log"; then
+        if grep -Eiq 'kernel panic|unsupported Limine base revision|first module is not a valid newc archive|no boot modules supplied' "$log" ||
+           grep -Fq "[reaper] freestanding stage-zero module failed" "$log"; then
             break
         fi
 
@@ -145,7 +148,7 @@ run_case() {
     fi
 
     printf 'verify-qemu: %s boot passed\n' "$mode"
-    grep -E 'DuckOS kernel bring-up|\[boot\]|\[initramfs\]' "$log" || true
+    grep -E 'DAK kernel bring-up|\\[reaper\\]|\\[boot\\]|\\[initramfs\\]' "$log" || true
 }
 
 run_case bios

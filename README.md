@@ -67,6 +67,7 @@ Kernel and platform adapters remain native. Reaper owns system policy and user-s
 - [DAK Anthem mobile OS architecture](docs/DAK_ANTHEM_MOBILE_OS_V1.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
+- [Reaper freestanding kernel bridge](docs/REAPER_FREESTANDING_KERNEL_BRIDGE_V1.md)
 - [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md)
 - [Repository federation](docs/REPOSITORY_FEDERATION.md)
 - [Three-core kernel map](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md)

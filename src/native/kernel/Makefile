@@ -1,6 +1,11 @@
 CC = clang
 LD = ld.lld
 BUILD_DIR := build
+REAPER_C ?=
+REAPER_OSABI_TOOL ?=
+REAPER_SOURCE ?= ../../../projects/reaper/targets/dak/freestanding_stage0.rpr
+REAPER_ASM := $(BUILD_DIR)/reaper-kernel-policy.S
+REAPER_OBJECT := $(BUILD_DIR)/reaper-kernel-policy.o
 INCLUDES := -Iinclude -I../../foundation -I../../kernel/core -I../../kernel/include -I../../kernel/net -I../../kernel/drivers -I../../native/kernel/include
 CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
 	-ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie \
@@ -28,7 +33,7 @@ OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
 	$(BUILD_DIR)/bav-bundle.o $(BUILD_DIR)/bav-file-guard.o \
 	$(BUILD_DIR)/bav-file-events.o $(BUILD_DIR)/duckos-memory.o $(BUILD_DIR)/duckos-heap.o \
 	$(BUILD_DIR)/duckos-process.o $(BUILD_DIR)/duckos-vfs.o $(BUILD_DIR)/duckos-serial.o \
-	$(BUILD_DIR)/page-ownership.o
+	$(BUILD_DIR)/page-ownership.o $(REAPER_OBJECT)
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
@@ -38,6 +43,17 @@ $(BUILD_DIR):
 
 $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+# Reaper owns the stage-zero policy code; the adapter crosses into DABI64
+# while remaining a freestanding x86-64 object with no hosted runtime.
+$(REAPER_ASM): $(REAPER_SOURCE) | $(BUILD_DIR)
+	@test -n "$(REAPER_C)" && test -x "$(REAPER_C)" || { echo "REAPER_C must point to the built native reaper-c compiler" >&2; exit 1; }
+	"$(REAPER_C)" --emit-asm --target reaper-freestanding-x86_64-v1 "$<" -o "$@"
+
+$(REAPER_OBJECT): $(REAPER_ASM) | $(BUILD_DIR)
+	@test -n "$(REAPER_OSABI_TOOL)" && test -x "$(REAPER_OSABI_TOOL)" || { echo "REAPER_OSABI_TOOL must point to the native Reaper DAK ELF marker" >&2; exit 1; }
+	$(CC) --target=x86_64-unknown-none-elf -mno-red-zone -mcmodel=kernel -c "$<" -o "$@"
+	"$(REAPER_OSABI_TOOL)" "$@"
 
 $(BUILD_DIR)/cycle-sentinel.o: ../../kernel/core/cycle_sentinel.c ../../kernel/core/cycle_sentinel.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
