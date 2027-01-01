@@ -63,13 +63,13 @@ make -C native compat-test
 
 ## DAK Mora — темы и рабочие столы
 
-- **[Скачать проверенный предварительный релиз DAK Appearance Suite](https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0)** — пакеты публикуются только после прохождения проверок Windows, Linux, macOS, web и Android.
-- **[Скачать исходный комплект](distribution/DAK-Appearance-Suite-v1.0.0-source.tar.xz)** — адаптивная офлайн-PWA, адаптеры Windows/Linux/macOS, ресурсы Mora Qt, проект Android HOME Launcher и тесты.
-- [Исходники и инструкция по установке](distribution/appearance-suite/README.md) · [Workflow сборки и публикации](.github/workflows/dak-appearance-suite.yml).
+- **[Скачать проверенный исходный комплект DAK Appearance Suite](https://github.com/Ivan-VHS/DAK/releases/download/appearance-v1.0.0/DAK-Appearance-Suite-v1.0.0-source.zip)** — исходники и контракты тем.
+- **[Скачать пакеты для платформ](https://github.com/Ivan-VHS/DAK/releases/tag/appearance-v1.0.0)** — нативные ресурсы Mora для DAK OS, Windows, Linux, macOS, Android PWA и desktop PWA, а также SHA256.
+- [Установка и примечания по платформам](distribution/appearance-suite/README.md) · [Workflow релиза](.github/workflows/dak-appearance-suite.yml).
 
-Android APK — пользовательский DAK Mora Home Launcher, а не прошивка DAK Anthem. Пакеты Windows/Linux/macOS применяют поддерживаемые настройки оформления и не заменяют системные оболочки этих ОС.
+Android поставляется как устанавливаемая мобильная PWA-оболочка, а не APK или прошивка DAK Anthem. Пакеты Windows/Linux/macOS содержат ресурсы оформления и не заменяют системные оболочки.
 
-## Документация
+## Документация## Документация
 
 - [Architecture](docs/ARCHITECTURE_2.md)
 - [Архитектура мобильной ОС DAK Anthem](docs/DAK_ANTHEM_MOBILE_OS_V1.md)
