@@ -43,17 +43,7 @@ The Arabic, Devanagari and CJK profiles deliberately use script-appropriate syst
 
 The connected GitHub account exposes 13 repositories, all with push permissions. The Reaper repository already contains a Duck Foundry integration area with an importer, installer and verification tooling in Reaper source form. The DAK root repository is the canonical location for the new registry and stylesheet.
 
-Each of the 13 repositories receives a small machine-readable integration descriptor identifying its UI role and the canonical DAK registry URL. These descriptors make the dependency explicit; they do not falsely claim that font binaries have been copied into every repository.
-
-## Release gate still open
-
-To finish binary embedding:
-1. Restore the original TTF/OTF/WOFF2 releases and all matching license files.
-2. Match every binary to its manifest entry and SHA-256.
-3. Inspect actual cmap coverage for all 15 locale profiles.
-4. Run FontTools validation and HarfBuzz shaping for Arabic, Devanagari, Japanese, Korean and Chinese.
-5. Generate native and web specimens at small UI sizes and high DPI.
-6. Vendor the verified assets centrally, then propagate the package to repository-specific build/install paths.
+A machine-readable integration descriptor is linked to the canonical DAK registry in all 13 accessible repositories; 12 are committed to `main`, while Reaper is covered by PR #1510. The descriptors make the dependency explicit without falsely claiming that font binaries have been copied into every repository.
 
 ## Delivery status — verified 2027-01-01
 
