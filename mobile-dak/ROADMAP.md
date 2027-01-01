@@ -35,11 +35,8 @@ Potreby: port the eight-cell touch interface, DAK sprite renderer, Reaper author
 ## M5 · device validation (open)
 Declared Android/API matrix, emulator automation, physical-device smoke, lifecycle, battery/memory/network conditions and scoped file-picker tests.
 
-## M6 · release candidate (open)
-Privacy/data policy, accessibility/security review, signed APK/AAB, SBOM, build provenance, checksums, install/update/rollback/uninstall and support docs. Signing keys stay out of source control.
-
-## M7 · actual mobile OS / firmware track (separate)
-For a declared target device: Android fork/device tree, kernel/HAL, boot/recovery, verified boot, licensing, OTA and physical qualification. A PWA/APK is not a DAK ROM.
+## M7 · Linux mobile OS / firmware track (separate)
+The Linux-based DAK ANTHEM OS is a separate product and release track from the Android companion APK. The first host-testable C11 AnthemBus protocol/transport core and Linux peer-credential boundary are implemented under `os/`. Next gates are the service manifest and Reaper policy, `anthem-init`, the bus daemon, then one explicitly selected arm64 phone target, kernel/device tree, hardware bridge, verified boot, A/B recovery and physical validation. No target phone is selected yet; do not build generic images or flash commands. See [Linux OS architecture](os/ARCHITECTURE.md) and [NEXT-10](os/docs/NEXT10.md).
 
 ## Completion rule
 A milestone requires source, contract, tests, passing CI, release evidence and explicit limitations. Specified, catalogued, implemented, tested, integrated and release-verified are separate states.
