@@ -33,57 +33,92 @@
 #shell[data-theme="dark"] .ux-undo { color: #E1DAC8; }
 
 
-/* Adaptive shell polish: preserve the Warm Atelier identity while improving
-   touch ergonomics, narrow-window behavior and keyboard-visible focus. */
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+
+/* MORA shell UX surfaces — keep command palette aligned with the shell tokens. */
+#shell .ux-desktop-tools {
+  border-color: #34373D;
+  border-radius: 11px;
+  background: #111315;
 }
-#shell .ux-desktop-tools { min-width: 0; }
-#shell .ux-quiet,
-#shell .ux-tool,
-#shell .ux-action,
-#shell .ux-close {
-  min-height: 44px;
+#shell .ux-tools-head { color: #D8DADF; }
+#shell .ux-quiet {
+  border-color: #665600;
+  border-radius: 8px;
+  color: #FFD700;
+  background: #1A1C20;
 }
-#shell .ux-close { min-width: 44px; }
+#shell .ux-tool {
+  border-color: #34373D;
+  border-radius: 9px;
+  color: #F5F5F5;
+  background: #0D0F11;
+}
+#shell .ux-tool:hover,
+#shell .ux-tool:focus-visible,
+#shell .ux-action:hover,
+#shell .ux-action:focus-visible {
+  border-color: #665600;
+  background: #1A1C20;
+}
+#shell .ux-tool small,
+#shell .ux-muted { color: #B8BBC1; }
+#shell .ux-overlay { background: rgba(0, 0, 0, .7); }
 #shell .ux-sheet {
-  width: min(720px, calc(100vw - 24px));
-  max-height: min(82svh, 760px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+  border-color: #34373D;
+  border-radius: 13px;
+  color: #F5F5F5;
+  background: #111315;
+  box-shadow: 0 22px 60px rgba(0,0,0,.52);
 }
-#shell .ux-overlay {
-  padding:
-    max(12px, env(safe-area-inset-top, 0px))
-    12px
-    max(12px, env(safe-area-inset-bottom, 0px));
+#shell .ux-sheet-head small { color: #FFD700; }
+#shell .ux-sheet-head h2 { color: #F5F5F5; }
+#shell .ux-close {
+  border-color: #555B64;
+  color: #F5F5F5;
+  background: #1A1C20;
 }
-#shell :where(button, a[href], input, select, textarea, [role="button"]):focus-visible {
-  outline: 3px solid var(--ui-focus-color, #815C2E);
-  outline-offset: 3px;
+#shell .ux-search {
+  border-color: #555B64;
+  border-radius: 10px;
+  color: #F5F5F5;
+  background: #050505;
 }
-#shell[data-high-contrast="true"] .ux-tool,
-#shell[data-high-contrast="true"] .ux-action,
-#shell[data-high-contrast="true"] .ux-sheet {
-  border-width: 2px;
+#shell .ux-search::placeholder { color: #A6A9AF; }
+#shell .ux-action {
+  border-color: #34373D;
+  border-radius: 9px;
+  color: #F5F5F5;
+  background: #1A1C20;
 }
-@media (max-width: 640px) {
-  #shell .ux-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #shell .ux-tool { min-height: 56px; }
-  #shell .ux-overlay { align-items: flex-end; }
-  #shell .ux-sheet {
-    width: 100%;
-    max-height: 88svh;
-    border-radius: 18px 18px 12px 12px;
-  }
-  #shell .ux-results { grid-template-columns: minmax(0, 1fr); }
+#shell .ux-empty { color: #B8BBC1; }
+#shell .ux-undo { color: #FFD700; }
+
+#shell[data-theme="light"] .ux-desktop-tools,
+#shell[data-theme="light"] .ux-sheet {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FFFFFF;
 }
-@media (orientation: landscape) and (max-height: 560px) {
-  #shell .ux-overlay { align-items: center; }
-  #shell .ux-sheet { max-height: 76svh; }
+#shell[data-theme="light"] .ux-tools-head,
+#shell[data-theme="light"] .ux-tool small,
+#shell[data-theme="light"] .ux-muted,
+#shell[data-theme="light"] .ux-empty {
+  color: #4A4A4A;
 }
-@media (prefers-reduced-motion: reduce) {
-  #shell .ux-overlay, #shell .ux-sheet { scroll-behavior: auto !important; }
+#shell[data-theme="light"] .ux-quiet,
+#shell[data-theme="light"] .ux-action,
+#shell[data-theme="light"] .ux-tool,
+#shell[data-theme="light"] .ux-close {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #F4F3EE;
 }
+#shell[data-theme="light"] .ux-sheet-head small,
+#shell[data-theme="light"] .ux-undo { color: #806200; }
+#shell[data-theme="light"] .ux-sheet-head h2 { color: #171717; }
+#shell[data-theme="light"] .ux-search {
+  border-color: #D4D4D4;
+  color: #171717;
+  background: #FCFCF8;
+}
+#shell[data-theme="light"] .ux-search::placeholder { color: #4A4A4A; }
