@@ -1,0 +1,49 @@
+/* Canonical typography contract for the Ivan-VHS ecosystem.
+ * Font binaries are not yet vendored. These stacks intentionally retain
+ * platform fallbacks until the audited font release archives are restored.
+ */
+:root {
+  --vhs-font-ui: "VHS Type Foundry UI", "TGO Mora Core", "Noto Sans", "Segoe UI", Arial, sans-serif;
+  --vhs-font-display: "TGO Dipset Display", "VHS Display", "Noto Sans", "Segoe UI", sans-serif;
+  --vhs-font-code: "TGO BoomGrid Mono", "Noto Sans Mono", "Cascadia Mono", Consolas, monospace;
+  --vhs-font-arabic: "Noto Naskh Arabic", "Noto Sans Arabic", Arial, serif;
+  --vhs-font-devanagari: "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  --vhs-font-cjk-sc: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --vhs-font-cjk-jp: "Noto Sans CJK JP", "Yu Gothic", "Meiryo", sans-serif;
+  --vhs-font-cjk-kr: "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html, body { font-family: var(--vhs-font-ui); }
+:lang(en), :lang(uk), :lang(ru), :lang(es), :lang(fr), :lang(de),
+:lang(pl), :lang(pt), :lang(tr), :lang(it) {
+  font-family: var(--vhs-font-ui);
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+:lang(ar) {
+  direction: rtl;
+  text-align: start;
+  font-family: var(--vhs-font-arabic);
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+}
+:lang(hi) {
+  font-family: var(--vhs-font-devanagari);
+  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+}
+:lang(zh-Hans) { font-family: var(--vhs-font-cjk-sc); }
+:lang(ja) { font-family: var(--vhs-font-cjk-jp); }
+:lang(ko) { font-family: var(--vhs-font-cjk-kr); }
+
+code, pre, kbd, samp {
+  font-family: var(--vhs-font-code);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "kern" 1;
+}
+.display, h1, h2, h3 {
+  font-family: var(--vhs-font-display);
+  font-synthesis: none;
+}
+[dir="rtl"] { direction: rtl; }
