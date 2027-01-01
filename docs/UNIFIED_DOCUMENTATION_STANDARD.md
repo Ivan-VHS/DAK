@@ -1,7 +1,7 @@
 # Ivan-VHS Unified Documentation and Semantics Standard
 
 **Document ID:** `IVAN-VHS-DOCS-STD-001`  
-**Version:** 1.3  
+**Version:** 1.2  
 **Scope:** all Ivan-VHS repositories, their documentation, machine-readable project contracts and cross-project integrations  
 **Normative language:** MUST, SHOULD and MAY are used in their ordinary standards-writing sense.
 
