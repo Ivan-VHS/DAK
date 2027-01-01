@@ -25,3 +25,9 @@ The HopeYouRise export profile excludes Python code and runtime artifacts. This 
 ## Acceptance
 
 A host adapter is admitted only after a native conformance test runs against the declared ABI and the provider demonstrates clean failure when a capability is unavailable.
+
+## Expanded HYR input and scheduling adapters
+
+The C17 input runtime consumes normalized `HyrInputEvent` values; it does not read evdev or HID itself. A Duck provider must translate physical events into a bounded event envelope containing tick, device index/generation, monotonic sequence, control, value and event kind. It must map focus loss and device removal to explicit reset/disconnect events and reject stale generations before submission.
+
+The HYR system graph can return a deterministic batch plan. Duck may dispatch independent systems using its own authorized worker/job provider, but must retain the declared phase order, dependency edges and read/write resource conflict rules. HYR itself does not set process affinity, create threads or request kernel capabilities.
