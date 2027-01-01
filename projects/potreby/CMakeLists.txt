@@ -26,6 +26,84 @@ if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_options(dak_potreby_combat INTERFACE -fsanitize=address,undefined)
 endif()
 
+add_library(dak_potreby_hyr_engine STATIC
+    src/hyr_engine.c
+    vendor/hope_you_rise/hyr/hyr.c
+    vendor/hope_you_rise/hyr/render.c
+    vendor/hope_you_rise/presentation/hope_you_rise_presentation.c
+    include/potreby/hyr_engine.h
+    vendor/hope_you_rise/include/hyr/hyr.h
+    vendor/hope_you_rise/include/reaper/hope_you_rise_presentation.h
+)
+target_include_directories(dak_potreby_hyr_engine PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${PROJECT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/include
+)
+set_target_properties(dak_potreby_hyr_engine PROPERTIES
+    C_STANDARD 17
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-adapter.v1.json" POTREBY_HYR_PROFILE_JSON)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/schemas/hope-you-rise-adapter.v1.schema.json" POTREBY_HYR_SCHEMA_JSON)
+string(JSON POTREBY_HYR_PROFILE_ID ERROR_VARIABLE POTREBY_HYR_PROFILE_ERROR
+    GET "${POTREBY_HYR_PROFILE_JSON}" schema)
+string(JSON POTREBY_HYR_SCHEMA_DRAFT ERROR_VARIABLE POTREBY_HYR_SCHEMA_ERROR
+    GET "${POTREBY_HYR_SCHEMA_JSON}" "$schema")
+if(POTREBY_HYR_PROFILE_ERROR OR POTREBY_HYR_SCHEMA_ERROR OR
+   NOT POTREBY_HYR_PROFILE_ID STREQUAL "potreby.hope-you-rise-adapter.v1" OR
+   NOT POTREBY_HYR_SCHEMA_DRAFT STREQUAL "https://json-schema.org/draft/2020-12/schema")
+    message(FATAL_ERROR "Potreby HopeYouRise profile/schema JSON contract is invalid")
+endif()
+if(MSVC)
+    target_compile_options(dak_potreby_hyr_engine PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak_potreby_hyr_engine PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(dak_potreby_hyr_engine PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+    target_link_options(dak_potreby_hyr_engine INTERFACE -fsanitize=address,undefined)
+endif()
+
+if(POTREBY_BUILD_NATIVE)
+    find_package(Qt6 6.4 COMPONENTS Widgets REQUIRED)
+    find_package(Qt6 6.4 COMPONENTS Multimedia QUIET)
+    add_executable(potreby_native host/qt/hyr_main.cpp)
+    target_link_libraries(potreby_native PRIVATE
+        Qt6::Widgets
+        dak_potreby_combat
+        dak_potreby_hyr_engine
+    )
+    if(TARGET Qt6::Multimedia)
+        target_sources(potreby_native PRIVATE
+            host/qt/potreby_audio_output.cpp
+            host/qt/potreby_audio_output.hpp
+        )
+        target_include_directories(potreby_native PRIVATE ${PROJECT_SOURCE_DIR}/include)
+        target_link_libraries(potreby_native PRIVATE dak_game_audio Qt6::Multimedia)
+        target_compile_definitions(potreby_native PRIVATE
+            POTREBY_HAS_MULTIMEDIA=1
+            POTREBY_AUDIO_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets/audio"
+        )
+    else()
+        message(STATUS "Qt 6 Multimedia not found; Potreby remains playable without audio output.")
+    endif()
+    target_compile_features(potreby_native PRIVATE cxx_std_17)
+    if(MSVC)
+        target_compile_options(potreby_native PRIVATE /W4 /permissive-)
+    else()
+        target_compile_options(potreby_native PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+    install(TARGETS potreby_native RUNTIME DESTINATION bin)
+    if(BUILD_TESTING)
+        add_test(NAME potreby-native-smoke COMMAND potreby_native --self-test)
+        set_tests_properties(potreby-native-smoke PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    endif()
+endif()
+
 if(BUILD_TESTING)
     add_executable(dak_potreby_combat_tests tests/test_combat.c)
     target_link_libraries(dak_potreby_combat_tests PRIVATE dak_potreby_combat)
@@ -75,11 +153,26 @@ add_custom_target(potreby-package
         -DROSTER=${CMAKE_CURRENT_SOURCE_DIR}/data/fighters.v1.json
         -DROUND_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.json
         -DROUND_PROFILE_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/data/procedural-rounds.v1.schema.json
+        -DHYR_ADAPTER_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/hope-you-rise-adapter.v1.json
+        -DHYR_ADAPTER_SCHEMA=${CMAKE_CURRENT_SOURCE_DIR}/schemas/hope-you-rise-adapter.v1.schema.json
+        -DAUDIO_PROFILE=${CMAKE_CURRENT_SOURCE_DIR}/data/audio.v1.json
+        -DVOICE_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/voice-bank.v1.json
+        -DEFFECT_BANK=${CMAKE_CURRENT_SOURCE_DIR}/assets/audio/effect-bank.v1.json
+        -DHYR_LICENSE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/LICENSE
+        -DHYR_PROVENANCE=${CMAKE_CURRENT_SOURCE_DIR}/vendor/hope_you_rise/PROVENANCE.md
         -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/package.cmake
-    DEPENDS dak_potreby_combat
+    DEPENDS dak_potreby_combat dak_potreby_hyr_engine dak_game_audio
+        data/audio.v1.json assets/audio/voice-bank.v1.json assets/audio/effect-bank.v1.json
     VERBATIM
 )
-install(TARGETS dak_potreby_combat ARCHIVE DESTINATION lib)
+install(TARGETS dak_potreby_combat dak_potreby_hyr_engine dak_game_audio ARCHIVE DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
 install(FILES os/app.manifest.v1.json assets/assets.v1.json data/fighters.v1.json
-    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json DESTINATION share/potreby)
+    data/procedural-rounds.v1.json data/procedural-rounds.v1.schema.json
+    data/hope-you-rise-adapter.v1.json schemas/hope-you-rise-adapter.v1.schema.json
+    data/audio.v1.json
+    DESTINATION share/potreby)
+install(FILES assets/audio/voice-bank.v1.json assets/audio/effect-bank.v1.json
+    DESTINATION share/potreby/audio)
+install(FILES vendor/hope_you_rise/LICENSE vendor/hope_you_rise/PROVENANCE.md
+    DESTINATION share/potreby/third_party/hope_you_rise)

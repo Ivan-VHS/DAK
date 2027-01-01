@@ -1,12 +1,12 @@
 #include "potreby/combat.h"
 #include "potreby/hyr_engine.h"
 #include "potreby/hyr_ai.h"
-#include "potreby_audio_system.h"
-#include "potreby/replay.h"
-#include "potreby/tactical_cells.h"
+#ifdef POTREBY_HAS_MULTIMEDIA
+#include "potreby_audio_output.hpp"
+#endif
 
 #include <QApplication>
-#include <QCoreApplication>
+#include <QFile>
 #include <QColor>
 #include <QCoreApplication>
 #include <QDebug>
@@ -118,15 +118,17 @@ public:
             return;
         }
         if (!sync_hyr_world()) return;
-        if (start_timer) {
-            QString audio_error;
-            if (audio_.initialize(&audio_error)) {
-                audio_.setMasterVolume(master_volume_);
-                audio_.playMenuMusic();
-            } else {
-                show_notice(QStringLiteral("Audio unavailable: %1").arg(audio_error));
-            }
+#ifdef POTREBY_HAS_MULTIMEDIA
+        QString audio_directory = QStringLiteral(POTREBY_AUDIO_ASSET_DIR);
+        if (!QFile::exists(audio_directory + QStringLiteral("/voice-bank.v1.json"))) {
+            const QString application_directory = QCoreApplication::applicationDirPath();
+            const QString package_assets = application_directory + QStringLiteral("/../assets/audio");
+            const QString installed_assets = application_directory + QStringLiteral("/../share/potreby/audio");
+            audio_directory = QFile::exists(package_assets + QStringLiteral("/voice-bank.v1.json"))
+                ? package_assets : installed_assets;
         }
+        (void)audio_output_.start(audio_directory);
+#endif
 
         clock_.start();
         last_ns_ = clock_.nsecsElapsed();
@@ -2152,18 +2154,10 @@ private:
                 record_replay_input(1U, player_two_sequence, player_two_buttons);
             }
 
+            PotrebyFighter previous_fighters[POTREBY_FIGHTER_COUNT]{};
+            for (uint8_t fighter_index = 0U; fighter_index < POTREBY_FIGHTER_COUNT; ++fighter_index) {
+                previous_fighters[fighter_index] = match_.fighters[fighter_index];
             }
-
-            const PotrebyFighterState previous_states[POTREBY_FIGHTER_COUNT] = {
-                match_.fighters[0].state, match_.fighters[1].state
-            };
-            const uint16_t previous_health[POTREBY_FIGHTER_COUNT] = {
-                match_.fighters[0].health, match_.fighters[1].health
-            };
-            const uint16_t previous_combos[POTREBY_FIGHTER_COUNT] = {
-                match_.fighters[0].combo_hits, match_.fighters[1].combo_hits
-            };
-            const PotrebyRoundState previous_round_state = match_.state;
             const PotrebyStatus step_status = potreby_match_step(&match_);
             if (step_status == POTREBY_OK) {
                 record_replay_step();
@@ -2192,6 +2186,9 @@ private:
                 if (match_.state != POTREBY_ROUND_FIGHTING) screen_ = FrontendScreen::Results;
                 break;
             }
+#ifdef POTREBY_HAS_MULTIMEDIA
+            audio_output_.emit_match_transitions(previous_fighters, match_, match_.step_index);
+#endif
             if (match_.state != POTREBY_ROUND_FIGHTING) {
                 timer_.stop();
                 screen_ = FrontendScreen::Results;
@@ -2246,107 +2243,9 @@ private:
         update();
     }
 
-    void toggle_cpu_opponent()
-    {
-        if (tactical_mode_) {
-            show_notice(QStringLiteral("The opponent type is locked for this tactical-cell match."));
-            return;
-        }
-        cpu_opponent_ = !cpu_opponent_;
-        input_sequences_[1] = match_.fighters[1].last_input_sequence + 1U;
-        if (cpu_opponent_) {
-            const PotrebyHyrAiStatus status = potreby_hyr_ai_init(
-                &cpu_agent_, 1U, cpu_style_);
-            if (status != POTREBY_HYR_AI_OK) {
-                cpu_opponent_ = true;
-                error_ = QString::fromLatin1(potreby_hyr_ai_status_name(status));
-            }
-        }
-        update();
-    }
-
-    void reset_match()
-    {
-        pressed_keys_.clear();
-        paused_ = false;
-        input_sequences_[0] = 1U;
-        input_sequences_[1] = 1U;
-
-        const PotrebyFighterDefinition *player_one =
-            potreby_fighter_at(static_cast<size_t>(selected_fighters_[0]));
-        const PotrebyFighterDefinition *player_two =
-            potreby_fighter_at(static_cast<size_t>(selected_fighters_[1]));
-        if (player_one == nullptr || player_two == nullptr) {
-            error_ = QStringLiteral("Invalid fighter selection");
-            timer_.stop();
-            update();
-            return;
-        }
-        const uint64_t match_seed = UINT64_C(0x5054524542594859) + world_serial_ + 1U;
-        tactical_director_ready_ = false;
-        const PotrebyStatus match_status = potreby_match_init_seeded(
-            &match_, player_one->id, player_two->id, static_cast<uint16_t>(stage_width_px),
-            round_duration_seconds_, match_seed);
-        if (match_status != POTREBY_OK) {
-            error_ = QString::fromLatin1(potreby_status_name(match_status));
-            timer_.stop();
-            update();
-            return;
-        }
-        if (tactical_mode_) {
-            if (cpu_opponent_) {
-                uint64_t plan_state = match_seed ^ UINT64_C(0x435055504C414E31);
-                for (uint8_t index = 0U; index < POTREBY_TACTICAL_CELL_COUNT; ++index) {
-                    plan_state = plan_state * UINT64_C(6364136223846793005) + UINT64_C(1442695040888963407);
-                    tactical_plans_[1].actions[index] = static_cast<uint8_t>((plan_state >> 32U) % 3U);
-                }
-            }
-            const PotrebyTacticalStatus tactical_status = potreby_tactical_director_init(
-                &tactical_director_, &match_, tactical_plans_.data(), match_seed);
-            if (tactical_status != POTREBY_TACTICAL_OK) {
-                error_ = QString::fromLatin1(potreby_tactical_status_name(tactical_status));
-                timer_.stop();
-                update();
-                return;
-            }
-            tactical_director_ready_ = true;
-        }
-
-        const PotrebyHyrEngineStatus engine_status =
-            potreby_hyr_engine_init(&hyr_engine_, next_world_id());
-        if (engine_status != POTREBY_HYR_ENGINE_OK) {
-            error_ = QString::fromLatin1(potreby_hyr_engine_status_name(engine_status));
-            timer_.stop();
-            update();
-            return;
-        }
-        if (cpu_opponent_) {
-            const PotrebyHyrAiStatus ai_status = potreby_hyr_ai_init(
-                &cpu_agent_, 1U, cpu_style_);
-            if (ai_status != POTREBY_HYR_AI_OK) {
-                error_ = QString::fromLatin1(potreby_hyr_ai_status_name(ai_status));
-                timer_.stop();
-                update();
-                return;
-            }
-        }
-        error_.clear();
-        paused_ = false;
-        selecting_ = false;
-        replay_loaded_ = false;
-        replay_playing_ = false;
-        screen_ = FrontendScreen::Match;
-        initialize_replay_recording();
-        if (!sync_hyr_world()) return;
-        audio_.playBattleMusic();
-        audio_.playRoundStart();
-        audio_.setPaused(false);
-        last_ns_ = clock_.nsecsElapsed();
-        timer_.start(16);
-        update();
-    }
-
+#ifdef POTREBY_HAS_MULTIMEDIA
     PotrebyAudioOutput audio_output_;
+#endif
     PotrebyMatch match_{};
     PotrebyHyrEngine hyr_engine_{};
     PotrebyHyrEngineReport hyr_report_{};

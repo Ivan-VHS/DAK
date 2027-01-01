@@ -23,6 +23,7 @@ internal static class Program
         SlotPlan plan = SlotPlan.Default;
         var renderer = new ArenaRenderer(seed);
         using var audio = new SynthPulse();
+        var audioDirector = new ReaperGameAudioDirector();
         Simulation? simulation = null;
         Screen screen = Screen.Draft;
         bool replaySaved = false;
@@ -71,7 +72,7 @@ internal static class Program
                 bool pressed = Raylib.IsKeyPressed(KeyboardKey.Space) || clicked;
                 bool held = Raylib.IsKeyDown(KeyboardKey.Space) || Raylib.IsMouseButtonDown(MouseButton.Left);
                 simulation.Update(frameDt, pressed, held);
-                PlayAudio(audio, simulation, simulation.ConsumeAudioCues());
+                PlayAudio(audioDirector, audio, simulation, simulation.ConsumeAudioCues());
 
                 if (simulation.Phase != RunPhase.InFlight)
                 {
@@ -108,26 +109,13 @@ internal static class Program
         return 0;
     }
 
-    private static void PlayAudio(SynthPulse audio, Simulation simulation, AudioCue cues)
+    private static void PlayAudio(
+        ReaperGameAudioDirector director,
+        SynthPulse audio,
+        Simulation simulation,
+        AudioCue cues)
     {
-        if ((cues & AudioCue.Overload) != 0)
-            audio.Trigger(72f, 0.32f, 0.23f);
-        else if ((cues & AudioCue.Hit) != 0)
-            audio.Trigger(92f, 0.20f, 0.22f);
-        else if ((cues & AudioCue.Parry) != 0)
-            audio.Trigger(940f, 0.11f, 0.18f);
-        else if ((cues & AudioCue.Extract) != 0)
-            audio.Trigger(1160f, 0.24f, 0.17f);
-        else if ((cues & AudioCue.Pulse) != 0)
-            audio.Trigger(330f, 0.075f, 0.13f);
-        else if ((cues & AudioCue.Tether) != 0)
-            audio.Trigger(185f + MathF.Abs(simulation.Ship.AngularVelocity) * 30f, 0.13f, 0.14f);
-        else if ((cues & AudioCue.Shield) != 0)
-            audio.Trigger(570f, 0.16f, 0.13f);
-        else if ((cues & AudioCue.GravityDrag) != 0)
-            audio.Trigger(58f, 0.42f, 0.20f);
-        else if ((cues & AudioCue.Beat) != 0)
-            audio.Trigger(110f + simulation.CurrentSlot * 9f, 0.055f, 0.08f);
+        director.Play(audio, simulation, cues);
     }
 
     private static void SaveReplay(ReplayBuffer replay)
