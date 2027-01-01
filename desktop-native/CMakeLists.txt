@@ -55,21 +55,19 @@ else()
     target_compile_options(reaper-dabi64-host-abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
-add_library(dak-desktop-palette STATIC
-    src/desktop_palette.c
-    src/desktop_palette.h
-)
+add_library(dak-game-catalog-contract STATIC ../src/game_catalog_contract.c)
+target_include_directories(dak-game-catalog-contract PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/../include")
 if(MSVC)
-    target_compile_options(dak-desktop-palette PRIVATE /W4)
+    target_compile_options(dak-game-catalog-contract PRIVATE /W4)
 else()
-    target_compile_options(dak-desktop-palette PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(dak-game-catalog-contract PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 add_library(duckos-desktop-core STATIC
     src/application_catalog.cpp
     src/application_catalog.hpp
-    src/chrono_synapse_desktop.cpp
-    src/chrono_synapse_desktop.hpp
+    src/game_catalog.cpp
+    src/game_catalog.hpp
     src/application_launcher.cpp
     src/application_launcher.hpp
     src/shell_layout.c
@@ -78,6 +76,11 @@ add_library(duckos-desktop-core STATIC
     src/native_hardware.hpp
     src/device_change_policy.c
     src/device_change_policy.h
+)
+target_link_libraries(duckos-desktop-core PUBLIC Qt6::Core Qt6::Gui reaper-dabi64-host-abi dak_continuum_state dak_ventusample_adapter dak-game-catalog-contract)
+target_include_directories(duckos-desktop-core PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../mobile-dak/native/include"
 )
 if(WIN32)
     target_link_libraries(dak-desktop-core PUBLIC
@@ -301,14 +304,16 @@ if(BUILD_TESTING)
     target_link_libraries(dak-calculator-engine-tests PRIVATE dak-calculator-engine)
     add_test(NAME native-engineering-calculator COMMAND dak-calculator-engine-tests)
 
-    add_executable(duckos-desktop-preferences-tests
-        tests/test_desktop_preferences.c
-        ../foundation/desktop_preferences.c
+    add_executable(duckos-game-catalog-tests tests/test_game_catalog.cpp)
+    target_link_libraries(duckos-game-catalog-tests PRIVATE duckos-desktop-core Qt6::Core)
+    target_compile_definitions(duckos-game-catalog-tests PRIVATE
+        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
-    target_include_directories(duckos-desktop-preferences-tests PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
-    )
-    add_test(NAME native-desktop-preferences-contract COMMAND duckos-desktop-preferences-tests)
+    add_test(NAME native-game-catalog COMMAND duckos-game-catalog-tests)
+
+    add_executable(duckos-game-catalog-contract-tests ../tests/test_game_catalog_contract.c)
+    target_link_libraries(duckos-game-catalog-contract-tests PRIVATE dak-game-catalog-contract)
+    add_test(NAME native-game-catalog-contract COMMAND duckos-game-catalog-contract-tests)
 
     add_executable(dak-file-workbench-tests tests/test_file_workbench.cpp)
     target_link_libraries(dak-file-workbench-tests PRIVATE dak-file-workbench Qt6::Core)

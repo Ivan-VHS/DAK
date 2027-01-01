@@ -48,7 +48,7 @@ QString nativeActionFor(const QString &id)
         {QStringLiteral("kavun"), QStringLiteral("local-collection")},
         {QStringLiteral("kabon"), QStringLiteral("local-collection")},
         {QStringLiteral("gloverty"), QStringLiteral("local-collection")},
-        {QStringLiteral("illidia"), QStringLiteral("local-collection")},
+        {QStringLiteral("illidia"), QStringLiteral("gaming-center")},
         {QStringLiteral("unify"), QStringLiteral("local-collection")},
         {QStringLiteral("orriganize"), QStringLiteral("local-collection")},
         {QStringLiteral("olaab"), QStringLiteral("local-collection")},

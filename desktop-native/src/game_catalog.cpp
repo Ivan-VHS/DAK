@@ -1,5 +1,7 @@
 #include "game_catalog.hpp"
 
+#include "dak/game/catalog_contract.h"
+
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -14,30 +16,6 @@
 namespace {
 constexpr qint64 kMaximumCatalogueBytes = 256 * 1024;
 constexpr int kMaximumGames = 100;
-
-bool validNativeCatalogEntry(const QString &id, const QString &status, bool launchable)
-{
-    if (launchable || id.isEmpty() || id.size() > 64
-        || status.isEmpty() || status.size() > 32
-        || id.startsWith(QLatin1Char('-')) || id.endsWith(QLatin1Char('-'))
-        || id.contains(QStringLiteral("--"))) {
-        return false;
-    }
-
-    for (const QChar character : id) {
-        const ushort code = character.unicode();
-        const bool lower = code >= static_cast<ushort>('a') && code <= static_cast<ushort>('z');
-        const bool digit = code >= static_cast<ushort>('0') && code <= static_cast<ushort>('9');
-        if (!lower && !digit && code != static_cast<ushort>('-')) return false;
-    }
-
-    static const QSet<QString> allowedMaturityStates{
-        QStringLiteral("planned"),
-        QStringLiteral("in_review"),
-        QStringLiteral("external_pending")
-    };
-    return allowedMaturityStates.contains(status);
-}
 
 bool readText(
     const QJsonObject &object,
@@ -172,8 +150,11 @@ bool GameCatalog::load(const QString &filePath, GameCatalog *catalog, QString *e
             return false;
         }
 
-        if (!validNativeCatalogEntry(entry.id, entry.status, entry.launchable)) {
-            *error = QStringLiteral("Game catalogue entry %1 violates the native catalog contract.").arg(index);
+        const QByteArray idBytes = entry.id.toLatin1();
+        const QByteArray statusBytes = entry.status.toLatin1();
+        if (idBytes != entry.id.toUtf8() || statusBytes != entry.status.toUtf8()
+            || !dak_game_catalog_entry_contract_valid(idBytes.constData(), statusBytes.constData(), 0)) {
+            *error = QStringLiteral("Game catalogue entry %1 violates the native C contract.").arg(index);
             return false;
         }
 

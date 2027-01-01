@@ -105,25 +105,16 @@ int main(int argc, char *argv[])
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || !entry->launchable || entry->nativeAction != id) return 10;
     }
-    for (const QString &id : {QStringLiteral("sovereign-monitor"),
-                              QStringLiteral("sovereign-noi-studio"),
-                              QStringLiteral("sovereign-manifest-keeper"),
-                              QStringLiteral("sovereign-epoch-switcher"),
-                              QStringLiteral("sovereign-power-architect"),
-                              QStringLiteral("sovereign-shield-commander"),
-                              QStringLiteral("sovereign-driver-forge"),
-                              QStringLiteral("sovereign-reaper-ide"),
-                              QStringLiteral("sovereign-inventory-scout"),
-                              QStringLiteral("sovereign-shell-of-sovereignty")}) {
+    for (const QString &id : {QStringLiteral("illidia"), QStringLiteral("mora-boost")}) {
         const ApplicationInfo *entry = catalog.find(id);
-        if (!entry || !entry->launchable || entry->nativeAction != id) {
-            std::cerr << "Missing native Sovereign app route: " << id.toStdString() << '\n';
-            return 12;
+        if (!entry || !entry->launchable || entry->nativeAction != QStringLiteral("gaming-center")) {
+            std::cerr << "Missing unified native gaming center entry: " << id.toStdString() << '\\n';
+            return 11;
         }
     }
 
     for (const QString &id : {QStringLiteral("kavun"), QStringLiteral("kabon"),
-                              QStringLiteral("gloverty"), QStringLiteral("illidia"),
+                              QStringLiteral("gloverty"),
                               QStringLiteral("unify"), QStringLiteral("olaab"),
                               QStringLiteral("seu-beu"), QStringLiteral("love-il"),
                               QStringLiteral("poi"), QStringLiteral("poi-2"),
