@@ -18,19 +18,13 @@ This document specifies the package contract and service boundaries. It does not
 |---|---|---|
 | .bav bundle format v1 | specified | JSON contract and schema only |
 | Bundle signature verification | planned | Requires a native verifier and pinned trust store |
-| Quick static inspection | implemented foundation | Java 21 user-space scanner; local SHA-256, EICAR and bounded static checks; no vendor-grade clean verdict |
-| Advanced multi-engine inspection | implemented core | One immutable snapshot, signed SHA-256 feed verification, ClamAV INSTREAM, optional YARA-X and explicit CLEAN/MALICIOUS/INDETERMINATE |
-| Heuristic analysis | partial | Conservative multi-token script heuristics; findings are SUSPICIOUS, not confirmed malware |
-| User-space scan worker | implemented | Unified Java 21 CLI/Swing JAR with bounded Quick Scanner and advanced Multi-Engine child process; no OS-level process sandbox |
-| Quick quarantine and restore | implemented user-space workflow | Explicit operator action, private storage, integrity checks and collision refusal; native broker not wired |
-| Encrypted quarantine | implemented core | AES-256-GCM authenticated encrypted copy with user-managed key; original remains in place |\n| Hash-chain audit | implemented core | Local SHA-256 event chain and verifier; no remote trust anchor |
-| On-access observation | partial | WatchService monitors selected directories only; not a kernel filter and may miss events |
-| Execution/install blocking | planned | Native capability decision contracts exist; privileged broker and OS enforcement do not |
-| BAV Swing workbench | implemented foundation | Quick Scanner, Live Guard, Quarantine, Signatures, Defender Map, Context Review, Multi-Engine and Honeypot Intel; UI is not the security boundary |
-| Context classifier | implemented foundation | Bounded Java 21 whole-phrase classifier and packaged taxonomy; descriptive tags only, no malware verdict |
-| AppGuard / sandbox admission | specified | Reaper capability, trust, MAC and desktop/plugin admission policies; no privileged broker is wired |
-| Quiet-defense response policy | implemented reference decision layer | Java CLI report and DAK Reaper policy share stable decision codes; policy does not enforce kernel operations |
-| Behavioral host-risk engine | implemented advisory core | C11 bounded event/risk evaluator and Reaper predictive guard; live native sensors and enforcement remain gated |
+| Offline file hashing and static inspection | partial implementation | \`apps/beelzebub-av\` provides bounded directory scanning, streaming SHA-256, EICAR, local hash matching and exact 2–128-byte patterns through a bounded Aho–Corasick matcher; local feeds remain unsigned and signed-bundle-driven rules are not active |
+| Heuristic analysis | partial implementation | Conservative script indicators and bounded PE structure/section-entropy checks; heuristic signals remain review-only |
+| User-space scan worker | partial implementation | Java 17 CLI/Swing scanner and best-effort WatchService for selected directories; not a separately isolated worker |
+| Quarantine and restore | implemented with limits | AES-256-GCM authenticated storage, local key, digest verification and collision-safe restore; not protection against same-user compromise |
+| On-access protection | planned | Requires filesystem event integration and kernel-enforced capabilities |
+| Execution/install blocking | planned | Requires a trusted native policy broker; Mora UI cannot enforce it |
+| Mora BAV panel | planned | Presentation and user approval only; no privileged enforcement |
 
 The canonical maturity vocabulary in the unified documentation standard applies. Schema validation proves structural validity only; it does not prove a signature, malware verdict or enforcement. The native C11 security core also exposes a default-deny FILE_QUARANTINE authorization predicate requiring verified malicious evidence and human approval; this predicate is not itself a privileged broker.
 
@@ -98,6 +92,8 @@ Reaper also defines `DAK.bav.defense-context.v1` and `security/defense-context.v
 The Reaper defensive-security doctrine describes a Java context-classification library and self-test. The named Java source paths were not independently retrievable from the current default-branch file view during this integration audit; therefore the DAK integration MUST treat the TSV taxonomy as the confirmed data contract and the Java classifier implementation as requiring source/CI re-verification before it is called delivered.
 
 DAK may later ingest Beelzebul reports and context tags only through explicit versioned, bounded schemas. Do not import Reaper Python modules into a native DAK service or use a context-tag result as a privileged decision.
+
+The selected-directory WatchService is advisory event monitoring, not a complete on-access enforcement mechanism. Events may be coalesced, overflowed or missed; an event loss or unavailable watcher must be shown as degraded coverage. It does not block process execution.
 
 ### 4.2 Scan worker trust boundary
 

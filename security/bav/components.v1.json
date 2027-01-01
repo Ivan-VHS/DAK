@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "schema": "ivanvhs.bav.component-registry.v1",
-  "version": "1.2.0",
+  "version": "1.0.0",
   "product": "BAV — Ivan-VHS Unified Security Suite",
   "canonical_repository": "Ivan-VHS/DAK",
   "report_contracts": {
@@ -17,31 +17,24 @@
       "paths": [
         "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/ScannerEngine.java",
         "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/PeInspector.java",
-        "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/BytePatternMatcher.java",
-        "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Support.java",
-        "security/beelzebub-av-source.parts/"
+        "apps/beelzebub-av/src/main/java/ai/duckos/beelzebub/Support.java"
       ],
       "scope": "local filesystem files and selected-directory event monitoring",
-      "runtime": "Java 21",
+      "runtime": "Java 17",
       "status": "limited_implementation",
       "evidence": [
-        "streaming SHA-256 indicator matching",
-        "EICAR test-pattern detection, including chunk-boundary matches",
-        "bounded Aho-Corasick byte signatures with 64 KiB boundary continuity",
-        "bounded PE/COFF header validation and section-table bounds checks",
-        "executable-section entropy and packer-section review signals",
-        "bounded ZIP inspection and explicit incomplete-coverage outcomes",
+        "streaming SHA-256 matching",
+        "EICAR test-pattern detection",
         "bounded script heuristics",
-        "encrypted AES-256-GCM quarantine in the advanced engine with digest-checked restore",
-        "selected-directory event monitoring",
-        "integrated Java 21 Swing workbench with Brutalist Core, Neon Glass and Nature Tech themes"
+        "bounded PE header and section inspection",
+        "review-only executable-section entropy indicators",
+        "AES-256-GCM quarantine with digest-checked restore"
       ],
       "limitations": [
         "no kernel filesystem filter or guaranteed on-access blocking",
         "no process-memory, boot, network or rootkit inspection",
         "no signed .bav bundle activation or publisher trust-store yet",
-        "local imported SHA-256 and byte-pattern feeds are unsigned",
-        "PE entropy and packer-section indicators are review signals, not proof of malware"
+        "local imported SHA-256 text feeds are unsigned"
       ]
     },
     {
@@ -153,54 +146,6 @@
         "context tags never cause block, quarantine or capability revocation",
         "the context classifier is not part of the file-malware scan pipeline"
       ]
-    },
-    {
-      "id": "bav.native.c11",
-      "repository": "Ivan-VHS/DAK",
-      "paths": [
-        "foundation/security.c",
-        "foundation/security.h",
-        "native/tests/test_security_foundation.c"
-      ],
-      "scope": "native authorization and quarantine-decision contract used as a default-deny security boundary",
-      "runtime": "C11",
-      "status": "implemented_advisory_contract",
-      "evidence": [
-        "typed authorization decision",
-        "default-deny behavior for unknown or unsupported action",
-        "native regression tests"
-      ],
-      "limitations": [
-        "not a kernel driver or filesystem minifilter",
-        "does not intercept process execution or file opens",
-        "must not be described as an active host enforcement service"
-      ]
-    },
-    {
-      "id": "bav.signature_intelligence_pipeline",
-      "repository": "Ivan-VHS/DAK",
-      "paths": [
-        "apps/beelzebub-av/tools/signature-intelligence/ingest_malwarebazaar.py",
-        "apps/beelzebub-av/tools/signature-intelligence/pack_signatures.py",
-        "apps/beelzebub-av/tools/signature-intelligence/README.md"
-      ],
-      "scope": "Provider-reported SHA-256 IOC metadata import, provenance capture, disk-backed deduplication and compressed hash-prefix shard compilation.",
-      "runtime": "Python 3 standard library",
-      "status": "tooling_only",
-      "evidence": [
-        "MalwareBazaar get_recent metadata adapter; Auth-Key required; no malware sample download",
-        "strict SHA-256 and severity validation",
-        "disk-backed SQLite staging index and deterministic gzip shards",
-        "manifest with source and shard SHA-256 checksums and explicit unsigned trust state"
-      ],
-      "limitations": [
-        "No provider indicators or signature archive are downloaded or bundled by this change.",
-        "The pipeline does not generate synthetic hashes.",
-        "Compressed shard packs are not loaded directly by the current Swing scanner.",
-        "The current in-memory SignatureCatalog remains limited to 250000 indicators and 32 MiB feed input.",
-        "A file-backed or memory-mapped scanner index and signed-pack activation integration are required for terabyte-scale endpoint lookup.",
-        "No object-storage bucket or large-data mirror is provisioned by this change."
-      ]
     }
   ],
   "verdict_isolation": {
@@ -212,14 +157,10 @@
     "telemetry": "Honeypot events are observations, not proof that a local file is malicious."
   },
   "integration_status": {
-    "component_inventory": "mapped in security/bav/components.v1.json",
-    "shared_endpoint_engine": "Java 21 user-space engine in Ivan-VHS/DAK",
-    "unified_desktop_workbench": "Swing UI with three switchable themes and shared scanning/quarantine/report surfaces",
-    "native_authorization_contract": "C11 default-deny authorization contract with regression tests",
-    "cross_repository_security_components": "mapped across DAK, Pytyliki, Reaper and OPlague with explicit runtime boundaries",
-    "cross_repository_report_aggregator": "not fully implemented; connected repository audit and specialist reports remain distinct evidence types",
-    "signed_bundle_activation": "not implemented",
-    "kernel_enforcement": "not implemented",
-    "large_signature_feed_pipeline": "tooling_only_import_and_shard_builders; no bulk dataset deployed; current scanner still uses the 250000-indicator / 32 MiB in-memory catalogue."
+    "component_inventory": "mapped",
+    "shared_product_contract": "versioned",
+    "single_endpoint_engine": "DAK Java 17 application",
+    "cross_repository_report_aggregator": "not_implemented",
+    "signed_bundle_activation": "not_implemented"
   }
 }

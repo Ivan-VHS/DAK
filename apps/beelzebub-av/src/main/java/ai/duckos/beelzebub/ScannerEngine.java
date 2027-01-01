@@ -123,133 +123,80 @@ final class ScannerEngine {
     }
 
     ScanResult.Finding scanFile(Path file) throws IOException {
-        if (file == null || Files.isSymbolicLink(file)) {
-            return null;
-        }
-        BasicFileAttributes before = Files.readAttributes(
-                file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS
-        );
-        if (!before.isRegularFile() || before.size() > MAX_FILE_BYTES) {
-            return null;
-        }
-
-        MessageDigest digest = newSha256();
-        ByteArrayOutputStream sample = new ByteArrayOutputStream(BUFFER_BYTES);
-        byte[] buffer = new byte[BUFFER_BYTES];
-        byte[] tail = new byte[EICAR.length - 1];
-        int tailLength = 0;
-        long bytesRead = 0L;
-        boolean eicar = false;
-        boolean archive = false;
-        AdvancedProbes.Detection advancedFinding = null;
-
-        try (SeekableByteChannel channel = Files.newByteChannel(file, NOFOLLOW_READ)) {
-            if (channel.size() != before.size()) {
-                throw new IOException("File changed before scan began; retry the scan.");
-            }
-            InputStream raw = Channels.newInputStream(channel);
-            try (PushbackInputStream input = new PushbackInputStream(raw, 4)) {
-                byte[] prefix = input.readNBytes(4);
-                if (prefix.length > 0) {
-                    input.unread(prefix);
+        if (file == null || Files.isSymbolicLink(file) || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) return null;
+        BasicFileAttributes before = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!before.isRegularFile() || before.isSymbolicLink()) return null;
+        long size = before.size(); if (size > MAX_FILE_BYTES) return null;
+        MessageDigest digest;
+        try { digest = MessageDigest.getInstance("SHA-256"); }
+        catch (NoSuchAlgorithmException impossible) { throw new IllegalStateException(impossible); }
+        byte[] buffer = new byte[65536], tail = new byte[EICAR.length - 1];
+        int tailLength = 0; boolean eicar = false;
+        BytePatternMatcher.Scanner patternScanner = signatures.newPatternScanner();
+        ByteArrayOutputStream sample = new ByteArrayOutputStream(65536);
+        try (InputStream in = Files.newInputStream(file, LinkOption.NOFOLLOW_LINKS)) {
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                digest.update(buffer, 0, read);
+                patternScanner.feed(buffer, 0, read);
+                if (!eicar) {
+                    byte[] combined = new byte[tailLength + read];
+                    System.arraycopy(tail, 0, combined, 0, tailLength);
+                    System.arraycopy(buffer, 0, combined, tailLength, read);
+                    eicar = contains(combined, EICAR);
+                    tailLength = Math.min(tail.length, combined.length);
+                    System.arraycopy(combined, combined.length - tailLength, tail, 0, tailLength);
                 }
-                DigestInputStream hashed = new DigestInputStream(input, digest);
-                archive = AdvancedProbes.isZipHeader(prefix, prefix.length);
-                if (archive) {
-                    try (ZipInputStream zip = new ZipInputStream(hashed)) {
-                        advancedFinding = AdvancedProbes.scanArchive(zip, signatures);
-                        // ZipInputStream may stop before the central directory. Drain the
-                        // underlying digest stream so the whole archive hash is authoritative.
-                        AdvancedProbes.drain(hashed);
-                    }
-                } else {
-                    int read;
-                    while ((read = hashed.read(buffer)) != -1) {
-                        if (read == 0) {
-                            continue;
-                        }
-                        bytesRead += read;
-                        if (bytesRead > MAX_FILE_BYTES) {
-                            throw new IOException("File grew beyond the scan size limit.");
-                        }
-                        if (!eicar) {
-                            byte[] combined = new byte[tailLength + read];
-                            System.arraycopy(tail, 0, combined, 0, tailLength);
-                            System.arraycopy(buffer, 0, combined, tailLength, read);
-                            eicar = contains(combined, EICAR);
-                            tailLength = Math.min(tail.length, combined.length);
-                            System.arraycopy(combined, combined.length - tailLength, tail, 0, tailLength);
-                        }
-                        if (sample.size() < SAMPLE_BYTES) {
-                            sample.write(buffer, 0, Math.min(read, SAMPLE_BYTES - sample.size()));
-                        }
-                    }
-                }
+                if (sample.size() < 2 * 1024 * 1024)
+                    sample.write(buffer, 0, Math.min(read, 2 * 1024 * 1024 - sample.size()));
             }
-            if (channel.size() != before.size()) {
-                throw new IOException("File changed while it was being scanned; retry the scan.");
-            }
-
-            budget.checkpoint();
-            verifyUnchanged(file, before, channel);
         }
-
-        BasicFileAttributes after = Files.readAttributes(
-                file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS
-        );
-        if (!after.isRegularFile() || after.size() != before.size() ||
-                !after.lastModifiedTime().equals(before.lastModifiedTime()) ||
-                (before.fileKey() != null && after.fileKey() != null &&
-                        !before.fileKey().equals(after.fileKey()))) {
-            throw new IOException("File identity or metadata changed during scan; retry the scan.");
-        }
-        if (!archive && bytesRead != before.size()) {
-            throw new IOException("Read byte count did not match the initial file size.");
-        }
-
+        verifyStable(file, before);
         String hash = HexFormat.of().formatHex(digest.digest());
         SignatureCatalog.Indicator known = signatures.find(hash);
-        if (known != null) {
-            return finding(file, hash, "BAV-E-010", known.label(), known.severity(),
-                    "SHA-256 совпал с локальной базой индикаторов.", before.size());
+        if (known != null) return new ScanResult.Finding(file, hash, known.label(), known.severity(), "Совпадение SHA-256 с локальной базой", size);
+        if (eicar) return new ScanResult.Finding(file, hash, "EICAR test file", "HIGH", "Обнаружена стандартная тестовая строка EICAR", size);
+        BytePatternMatcher.Match pattern = patternScanner.match();
+        if (pattern != null) return new ScanResult.Finding(file, hash,
+                "Byte-pattern signature: " + pattern.label(), pattern.severity(),
+                "Точное совпадение локальной байтовой сигнатуры", size);
+        String name = file.getFileName().toString(); int dot = name.lastIndexOf('.');
+        String ext = dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
+        if (SCRIPT_EXT.contains(ext)) {
+            String text = sample.toString(StandardCharsets.ISO_8859_1).toLowerCase(Locale.ROOT);
+            int matches = 0; String last = "";
+            for (String token : TOKENS) if (text.contains(token)) { matches++; last = token; }
+            if (matches >= 2) return new ScanResult.Finding(file, hash, "Suspicious script pattern", "SUSPICIOUS",
+                    "Несколько рискованных команд в скрипте; совпадение: " + last, size);
         }
-        if (eicar) {
-            return finding(file, hash, "BAV-E-001", "EICAR test file", "HIGH",
-                    "Обнаружена стандартная тестовая строка EICAR.", before.size());
+        PeInspector.Inspection pe = PeInspector.inspect(file);
+        verifyStable(file, before);
+        if (!pe.findings().isEmpty()) {
+            PeInspector.Finding selected = pe.findings().get(0);
+            for (PeInspector.Finding candidate : pe.findings()) {
+                if ("high".equals(candidate.severity())) {
+                    selected = candidate;
+                    break;
+                }
+            }
+            String reason = selected.message();
+            if (!pe.complete()) reason += "; PE inspection coverage is incomplete";
+            return new ScanResult.Finding(file, hash, "PE heuristic: " + selected.ruleId(),
+                    selected.severity().toUpperCase(Locale.ROOT), reason, size);
         }
-        if (advancedFinding != null) {
-            return finding(file, hash, advancedFinding.ruleId(), advancedFinding.name(),
-                    advancedFinding.severity(), advancedFinding.reason(), before.size());
-        }
-
-        byte[] sampled = sample.toByteArray();
-        AdvancedProbes.Detection script = AdvancedProbes.inspectScript(
-                file.getFileName().toString(), sampled
-        );
-        if (script != null) {
-            return finding(file, hash, script.ruleId(), script.name(), script.severity(),
-                    script.reason(), before.size());
-        }
-        AdvancedProbes.Detection pe = AdvancedProbes.inspectPe(sampled, before.size());
-        if (pe != null) {
-            return finding(file, hash, pe.ruleId(), pe.name(), pe.severity(),
-                    pe.reason(), before.size());
+        if (!pe.complete()) {
+            return new ScanResult.Finding(file, hash, "PE inspection incomplete", "SUSPICIOUS",
+                    "PE section analysis reached a configured resource budget; manual review is required", size);
         }
         return null;
     }
 
-    private static ScanResult.Finding finding(
-            Path file, String hash, String ruleId, String name, String severity,
-            String reason, long size
-    ) {
-        return new ScanResult.Finding(file, hash, ruleId, name, severity, reason, size);
-    }
-
-    private static MessageDigest newSha256() {
-        try {
-            return MessageDigest.getInstance("SHA-256");
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException("SHA-256 is unavailable", impossible);
+    private static void verifyStable(Path file, BasicFileAttributes before) throws IOException {
+        BasicFileAttributes after = Files.readAttributes(file, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (after.isSymbolicLink() || !after.isRegularFile() || after.size() != before.size()
+                || !after.lastModifiedTime().equals(before.lastModifiedTime())
+                || (before.fileKey() != null && !before.fileKey().equals(after.fileKey()))) {
+            throw new IOException("file changed while BAV was scanning it");
         }
     }
 
