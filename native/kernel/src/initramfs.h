@@ -18,5 +18,8 @@ bool initramfs_validate(const void *archive, uint64_t archive_size,
                         uint64_t *entry_count);
 bool initramfs_entry_at(const void *archive, uint64_t archive_size,
                         uint64_t index, duck_initramfs_entry_info *entry);
+bool initramfs_read_file(const void *archive, uint64_t archive_size,
+                         const char *name, void *destination,
+                         uint64_t destination_capacity, uint64_t *bytes_read);
 
 #endif

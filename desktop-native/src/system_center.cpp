@@ -1,4 +1,5 @@
 #include "system_center.hpp"
+#include "deployment_center_dialog.hpp"
 
 #include "application_catalog.hpp"
 #include "application_launcher.hpp"
@@ -14,6 +15,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QFrame>
 #include <QHeaderView>
 #include <QLabel>
 #include <QListWidget>
@@ -125,7 +127,7 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
     title->setStyleSheet(QStringLiteral(
         "font-size:22px;font-weight:800;letter-spacing:1px;color:#FFD84D;"));
     auto *subtitle = makeBody(
-        QStringLiteral("Одна корневая запись Mora · вложенные каталоги с сохранением владельцев и статусов · локальная работа по умолчанию"),
+        QStringLiteral("Единое системное приложение Mora · 10 направлений и центр развёртывания · локальная работа по умолчанию"),
         header);
     auto *titleColumn = new QVBoxLayout;
     titleColumn->addWidget(title);
@@ -420,6 +422,75 @@ void showSystemCenter(const QString &rootPath, QWidget *parent)
 #else
     const bool sandboxAvailable = false;
 #endif
+
+    addModuleRow(moduleTable, 0, QStringLiteral("Reaper Flow Studio"),
+        QStringLiteral("Среда разработки и графы Reaper"),
+        moduleStatus(*catalog, catalogReady, QStringLiteral("reaper-workbench")));
+    addModuleRow(moduleTable, 1, QStringLiteral("Pytyliki Hardware Sentinel"),
+        QStringLiteral("Мониторинг аппаратных адаптеров"),
+        QStringLiteral("Нативная панель DAK; доступность датчиков зависит от хоста"));
+    addModuleRow(moduleTable, 2, QStringLiteral("Noi Sovereign Viewer"),
+        QStringLiteral("Локальный просмотр медиа и аудиомониторинг"),
+        noiAvailable ? QStringLiteral("Источник найден; launcher требует отдельной проверки")
+                     : QStringLiteral("Noi не включён в текущий DAK source bundle"));
+    addModuleRow(moduleTable, 3, QStringLiteral("OPlague Device Mapper"),
+        QStringLiteral("Инвентаризация устройств и подтверждаемые операции"),
+        QStringLiteral("Нативная панель DAK; привилегированные действия ограничены"));
+    addModuleRow(moduleTable, 4, QStringLiteral("SAM Merge Engine"),
+        QStringLiteral("Слияние и контроль изменений"),
+        samAvailable ? QStringLiteral("Источник найден; launcher требует отдельной проверки")
+                     : QStringLiteral("Только ссылка на проект; автономный merge backend не включён"));
+    addModuleRow(moduleTable, 5, QStringLiteral("Kaskad Resource Orchestrator"),
+        QStringLiteral("Нагрузка и распределение ресурсов"),
+        kaskadAvailable ? QStringLiteral("Workbench найден; kernel scheduler не подключён")
+                        : QStringLiteral("Доступен только безопасный host resource view"));
+    addModuleRow(moduleTable, 6, QStringLiteral("Builder-UPT Deployer"),
+        QStringLiteral("Проверка и установка локальных пакетов"),
+        packageManagerAvailable ? QStringLiteral("DAK transactional package store доступен")
+                                : QStringLiteral("Пакетный backend отсутствует"));
+    addModuleRow(moduleTable, 7, QStringLiteral("DIND Isolation Core"),
+        QStringLiteral("Изоляция выбранной команды"),
+        sandboxAvailable ? QStringLiteral("Bubblewrap sandbox доступен на этом Linux host")
+                         : QStringLiteral("Нет подтверждённого Bubblewrap backend для этой платформы"));
+    addModuleRow(moduleTable, 8, QStringLiteral("Potreby System Analytics"),
+        QStringLiteral("Сводка аппаратных и системных показателей"),
+        QStringLiteral("Read-only host summary доступен; это не kernel telemetry"));
+    addModuleRow(moduleTable, 9, QStringLiteral("Kungen Shell & Launcher"),
+        QStringLiteral("Единая оболочка и визуальная система"),
+        QStringLiteral("Mora является основной оболочкой DAK"));
+
+    overviewLayout->addWidget(moduleTable, 1);
+
+    // Deployment is a system-center module, not another canonical application ID.
+    auto *deploymentCard = new QFrame(overview);
+    deploymentCard->setObjectName(QStringLiteral("deploymentLaunchCard"));
+    deploymentCard->setStyleSheet(QStringLiteral(
+        "QFrame#deploymentLaunchCard{"
+        "background:qlineargradient(x1:0,y1:0,x2:1,y2:1,"
+        "stop:0 rgba(255,255,255,34),stop:1 rgba(255,255,255,10));"
+        "border:1px solid rgba(255,255,255,68);border-radius:14px;}"
+        "QLabel{color:#F7F8F7;}"
+        "QPushButton{background:#FFD84D;color:#17150A;border:1px solid #FFE98A;"
+        "border-radius:9px;padding:10px 16px;font-weight:800;}"
+        "QPushButton:hover{background:#FFF09A;}"
+    ));
+    auto *deploymentLayout = new QHBoxLayout(deploymentCard);
+    deploymentLayout->setContentsMargins(16, 12, 16, 12);
+    auto *deploymentText = new QVBoxLayout;
+    deploymentText->addWidget(makeHeading(QStringLiteral("Duck Deployment Center"), deploymentCard));
+    deploymentText->addWidget(makeBody(
+        QStringLiteral("Загрузка, установка, восстановление, выбор следующей ОС и каталог пакетов. "
+                       "Запись диска остаётся в существующем Live Installer."),
+        deploymentCard));
+    deploymentLayout->addLayout(deploymentText, 1);
+    auto *deploymentButton = new QPushButton(QStringLiteral("ОТКРЫТЬ ЦЕНТР"), deploymentCard);
+    deploymentButton->setMinimumHeight(44);
+    QObject::connect(deploymentButton, &QPushButton::clicked, dialog,
+        [rootPath, dialog] {
+            DeploymentCenterDialog::open(rootPath, dialog);
+        });
+    deploymentLayout->addWidget(deploymentButton);
+    overviewLayout->addWidget(deploymentCard);
 
     overviewLayout->addWidget(makeBody(
         QStringLiteral("OneCore — единственная системная точка входа. "

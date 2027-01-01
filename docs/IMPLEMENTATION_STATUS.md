@@ -281,3 +281,31 @@ The existing implemented/partial boundary list above remains authoritative. This
 - [ ] Ring-3 isolation, AP startup, preemptive SMP scheduling, full virtual memory, VFS, network stack and native device drivers remain unimplemented.
 
 The ledger is a kernel-core authority mechanism, not a cryptographic token system. Raw slot/generation/epoch handles must remain kernel-internal until a process-owned DABI64 handle table is implemented. Reaper policy checks do not prove native hardware enforcement. Stage 1 boot evidence remains separate from these host-side contract tests.
+
+
+## Duck NVMe Controller Bring-up Contract v1 — 2026-12-26
+
+- [x] Added a strict C11, injectable NVMe controller register contract under `kernel/drivers/nvme/`.
+- [x] Decoded `CAP`/`VS`, retained the full 32-bit `MQES + 1` range, and validated NVM command-set support, queue sizes, page-size exponent, DMA address width, alignment, overflow and queue overlap.
+- [x] Added legacy `CAP.TO` handling and NVMe 2.x `CAP.CRMS`/`CRTO.CRWMT` ready-with-media handling. Controllers without the required ready-with-media mode fail closed.
+- [x] Added admin queue register programming, bounded ready polling, controller-fatal handling and `DSTRD`-aware doorbell offset bounds.
+- [x] Added register-model tests, strict compiler warnings and AddressSanitizer/UndefinedBehaviorSanitizer test commands; registered the contract in the root CMake/CTest graph.
+- [ ] Bind the contract to a discovered PCI NVMe function and a real BAR mapping backend.
+- [ ] Connect the existing DMA/IOMMU and interrupt resource managers; allocate and pin verified DMA queue buffers.
+- [ ] Implement Admin command submission/completion, Identify Controller/Namespace, namespace lifecycle and I/O queues.
+- [ ] Implement PRP/SGL data transfers, timeout/abort/recovery handling and a block-device/VFS adapter.
+- [ ] Verify with QEMU NVMe emulation, fault injection and physical NVMe hardware before promoting beyond host-tested maturity.
+
+**Maturity:** host-tested controller-register contract only. The new code does not perform SSD discovery or block I/O and does not qualify any physical NVMe device.
+
+
+## Duck Deployment Center and initramfs read primitive — 2026-12-30
+
+- [x] Add a native Qt 6 Duck Deployment Center module inside the existing DAK System composition root, with glass surfaces, one-shot firmware selection and read-only package metadata.
+- [x] Reuse the existing Live installer; do not add a second partition/write implementation.
+- [x] Add the freestanding C11 initramfs_read_file API for copying one unambiguous regular file from a fully validated newc archive into a caller-owned buffer.
+- [x] Reject traversal, duplicate archive names, directory/symlink entries and insufficient buffers without partial writes.
+- [x] Add focused CTest targets for the deployment model and initramfs file reader.
+- [ ] Run and pass strict CMake/CTest, native Mora desktop smoke tests, BIOS/UEFI QEMU checks and disposable Linux UEFI BootNext qualification.
+
+**Maturity:** host-native deployment panel and bounded initramfs archive read primitive. The Stage 1 boot path still does not unpack/mount the archive, execute /init as PID 1 or start a kernel-owned Mora session. The package catalog remains inspection-only; signed packages and durable target-root installation transactions remain future work.
