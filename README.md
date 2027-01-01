@@ -89,12 +89,13 @@ The host-native shell and browser preview are presentation surfaces. They do not
 - [Architecture](ARCHITECTURE.md)
 - [Getting started](GETTING_STARTED.md)
 - [Bootable image guide](docs/BOOTABLE_IMAGE.md)
-- [Implementation status](docs/IMPLEMENTATION_STATUS.md)
-- [System Core 55](docs/DAK_SYSTEM_CORE_55_V1.md)
-- [Three-core kernel map](docs/engineering/DAK_KERNEL_SUBSYSTEMS_V1.md)
-- [Repository federation](docs/REPOSITORY_FEDERATION.md)
-- [Dependencies](DEPENDENCIES.md)
-- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Licensing](LICENSING_AND_COLLABORATION.md)
+- [Kernel authority and boot audit](docs/DAK_KERNEL_ARCHITECTURE_V2.md#capability-and-resource-authority)
+- [MORA desktop](docs/DAK_DESKTOP.md)
+- [Native desktop qualification](docs/NATIVE_DESKTOP_QUALIFICATION.md) — real windows, Per-Monitor-V2 DPI and multi-monitor checks.
+- [Mobile shell](mobile-dak/README.md)
+- [Native platform notes](native/README.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
 
 ## Search terms
 
