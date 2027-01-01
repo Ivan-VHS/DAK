@@ -16,6 +16,8 @@ on:
       - "src/native/services/**"
       - "src/kernel/drivers/**"
       - "src/kernel/security/**"
+      - "src/native/system_adapters/**"
+      - "docs/SECURITY.md"
   pull_request:
     paths:
       - "config/catalogs/duck-system-programs-563.v1.json"
@@ -30,6 +32,8 @@ on:
       - "src/native/services/**"
       - "src/kernel/drivers/**"
       - "src/kernel/security/**"
+      - "src/native/system_adapters/**"
+      - "docs/SECURITY.md"
   workflow_dispatch:
 
 permissions:
@@ -77,3 +81,19 @@ jobs:
             tests/test_capability_ledger.c \
             -o /tmp/duck-capability-ledger-tests
           /tmp/duck-capability-ledger-tests
+
+  
+  native-system-adapter-security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure POSIX adapter with strict diagnostics
+        run: |
+          cmake -S src/native/system_adapters -B build/security-adapters \
+            -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON \
+            -DCMAKE_C_FLAGS=-Werror
+      - name: Build native adapter
+        run: cmake --build build/security-adapters --parallel
+      - name: Run native security regression tests
+        run: ctest --test-dir build/security-adapters --output-on-failure
