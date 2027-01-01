@@ -364,11 +364,12 @@
   ],
   "binary_delivery": {
     "located_font_files": 0,
-    "state": "BLOCKED",
-    "explanation": "The inspected 131 MB cross-repository Library import ZIP contains 13,324 entries and zero font binaries. Recursive Git trees for all 13 accessible GitHub repositories contain 72,314 entries and zero TTF/OTF/WOFF/WOFF2/UFO/Glyphs files. DAK stores a four-part Base64 gzip generator and encoded source bundle (mirrored byte-for-byte in Potreby); its checksum note claims a 150 TTF + 150 WOFF2 build, but this generator has not been independently restored or rerun. The actual font payload therefore remains unavailable for verified embedding.",
-    "next_required_input": "Restore the original font release archives or upload the source font binaries and matching license files before marking the 15-language package as embedded.",
+    "state": "LOCAL_PACKAGE_BUILT_GITHUB_RELEASE_PENDING",
+    "explanation": "A complete local 15-language package has now been built and verified. Its binary files are not yet committed to the DAK Git tree because the GitHub Actions build-and-publish job is still queued. The original legacy catalog binaries remain unavailable in the scanned repositories; this package is a new consolidated release built from licensed system font sources.",
     "candidate_generator_sources_available": true,
-    "generator_rebuild_executed": false
+    "generator_rebuild_executed": true,
+    "local_package_archive": "VHS-Unified-15-Language-Foundry-1.0.0.zip",
+    "local_package_sha256": "10fd1917e652756ea3963322aa398334f8c7008b06cb8a293f41c763f02e5b9b"
   },
   "validation": {
     "workflow": ".github/workflows/typography-validation.yml",
@@ -402,5 +403,244 @@
     ],
     "source_bundle_mirror_identical": true,
     "checked_at": "2027-01-01"
+  },
+  "consolidated_foundry": {
+    "project": "VHS Unified 15-Language Foundry",
+    "release": "1.0.0",
+    "status": "BUILT_AND_SHAPED_LOCALLY_AWAITING_GITHUB_RELEASE",
+    "family_count": 15,
+    "face_records": 50,
+    "physical_native_files": 46,
+    "native_formats": {
+      "ttf": 40,
+      "otf": 4,
+      "ttc": 2
+    },
+    "woff2_files": 44,
+    "cjk_regional_face_records": 6,
+    "cjk_collection_files": 2,
+    "native_bytes": 46469932,
+    "woff2_bytes": 2908540,
+    "native_reference_bytes": 125541020,
+    "locales": [
+      "en",
+      "uk",
+      "ru",
+      "es",
+      "fr",
+      "de",
+      "pl",
+      "pt",
+      "tr",
+      "it",
+      "ar",
+      "hi",
+      "zh-Hans",
+      "ja",
+      "ko"
+    ],
+    "source_families": [
+      {
+        "locale": "en",
+        "family": "VHS English Sans",
+        "source": "Inter",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "uk",
+        "family": "VHS Ukrainian Sans",
+        "source": "DejaVu Sans",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "ru",
+        "family": "VHS Russian Text",
+        "source": "Noto Sans",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "es",
+        "family": "VHS Español Humanist",
+        "source": "Lato",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "fr",
+        "family": "VHS Français Editorial",
+        "source": "Clear Sans",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "de",
+        "family": "VHS Deutsch Precision",
+        "source": "Roboto",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "pl",
+        "family": "VHS Polski Clear",
+        "source": "Carlito",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "pt",
+        "family": "VHS Português Serif",
+        "source": "Charis SIL",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "tr",
+        "family": "VHS Türkçe Open",
+        "source": "Andika",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "it",
+        "family": "VHS Italiano Humanist",
+        "source": "Gentium Plus",
+        "styles": [
+          "Regular",
+          "Bold",
+          "Italic",
+          "Bold Italic"
+        ]
+      },
+      {
+        "locale": "ar",
+        "family": "VHS Arabic Naskh",
+        "source": "Noto Naskh Arabic",
+        "styles": [
+          "Regular",
+          "Bold"
+        ]
+      },
+      {
+        "locale": "hi",
+        "family": "VHS Hindi Devanagari",
+        "source": "Noto Sans Devanagari",
+        "styles": [
+          "Regular",
+          "Bold"
+        ]
+      },
+      {
+        "locale": "zh-Hans",
+        "family": "Noto Sans CJK SC",
+        "source": "Noto Sans CJK",
+        "regional_face_index": 2,
+        "styles": [
+          "Regular",
+          "Bold"
+        ],
+        "packaging": "native TTC collection"
+      },
+      {
+        "locale": "ja",
+        "family": "Noto Sans CJK JP",
+        "source": "Noto Sans CJK",
+        "regional_face_index": 0,
+        "styles": [
+          "Regular",
+          "Bold"
+        ],
+        "packaging": "native TTC collection"
+      },
+      {
+        "locale": "ko",
+        "family": "Noto Sans CJK KR",
+        "source": "Noto Sans CJK",
+        "regional_face_index": 1,
+        "styles": [
+          "Regular",
+          "Bold"
+        ],
+        "packaging": "native TTC collection"
+      }
+    ],
+    "upstream_license_notices": 11,
+    "verification": {
+      "local_package_verifier": "PASS",
+      "unique_native_sha256": 46,
+      "unique_woff2_sha256": 44,
+      "locale_specimen_cmap": "PASS",
+      "harfbuzz_all_15_locale_samples": "PASS",
+      "arabic_gsub_gpos": "PASS",
+      "devanagari_gsub_gpos": "PASS",
+      "cjk_gsub_gpos": "PASS",
+      "woff2_sample_cmap": "PASS",
+      "target_os_native_visual_qa": "NOT_RUN"
+    },
+    "local_archive": {
+      "filename": "VHS-Unified-15-Language-Foundry-1.0.0.zip",
+      "sha256": "10fd1917e652756ea3963322aa398334f8c7008b06cb8a293f41c763f02e5b9b",
+      "bytes": 38167336
+    },
+    "github_release": {
+      "repository": "Ivan-VHS/DAK",
+      "tag": "vhs-typography-1.0.0",
+      "status": "WAITING_FOR_GITHUB_ACTIONS",
+      "workflow_run_ids": [
+        53163786547,
+        53163928004
+      ]
+    },
+    "consumer_repositories": {
+      "main_workflows_created": 11,
+      "protected_repositories_using_pr": 1,
+      "protected_pr": "Ivan-VHS/Reaper#1510",
+      "asset_path": "assets/fonts/unified-15",
+      "state": "WORKFLOWS_QUEUED_RELEASE_PENDING"
+    },
+    "limitations": [
+      "The fonts are adapted from licensed upstream families; they are not claimed as entirely new outlines.",
+      "CJK regional faces remain in the original Noto Sans CJK TTC collections; face indices are recorded in the manifest and native CSS uses the regional family names.",
+      "Arabic and Devanagari have Regular and Bold only; Latin families have Regular, Bold, Italic and Bold Italic. No synthetic weights or slants are produced.",
+      "The target-platform native UI visual QA (Windows/Linux/macOS, DPI, clipping, baseline and accessibility) remains to be run after embedding."
+    ]
   }
 }
