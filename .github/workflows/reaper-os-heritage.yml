@@ -54,7 +54,7 @@ jobs:
           while IFS= read -r -d '' source; do
             PYTHONPATH="$GITHUB_WORKSPACE/ecosystem/Reaper" python -m reaper --check "$source"
             count=$((count + 1))
-          done < <(find kernel/reaper-heritage kernel/processor policy/reaper-heritage examples/reaper-heritage -type f -name '*.rpr' -print0)
+          done < <(find kernel/reaper-heritage kernel/processor policy/reaper-heritage policy/specs/os examples/reaper-heritage -type f -name '*.rpr' -print0)
           test "$count" -gt 0
           echo "Validated $count DAK-owned .rpr files"
           python -m pip install --disable-pip-version-check jsonschema
