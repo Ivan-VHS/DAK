@@ -155,6 +155,30 @@ int main(int argc, char *argv[])
         return 17;
     }
 
+
+    const QMap<QString, QString> expectedActions{
+        {QStringLiteral("dak-store"), QStringLiteral("app-catalog-v2")},
+        {QStringLiteral("dak-settings"), QStringLiteral("settings-v2")},
+        {QStringLiteral("mora-commons"), QStringLiteral("app-catalog-v2")},
+        {QStringLiteral("reaper-terminal"), QStringLiteral("terminal")},
+        {QStringLiteral("workspaces"), QStringLiteral("workspaces")},
+        {QStringLiteral("workspace"), QStringLiteral("control-center")},
+        {QStringLiteral("expedition"), QStringLiteral("file-manager")},
+        {QStringLiteral("sestem"), QStringLiteral("system-monitor")},
+        {QStringLiteral("system-monitor"), QStringLiteral("system-monitor")},
+        {QStringLiteral("kavun"), QStringLiteral("gallery")},
+        {QStringLiteral("vhs-planet"), QStringLiteral("media-studio")},
+        {QStringLiteral("dak-cloud"), QStringLiteral("cloud-backup")},
+        {QStringLiteral("setupup"), QStringLiteral("settings-v2")}
+    };
+    for (auto iterator = expectedActions.constBegin(); iterator != expectedActions.constEnd(); ++iterator) {
+        const ApplicationInfo *entry = catalog.find(iterator.key());
+        if (!entry || !entry->launchable || entry->nativeAction != iterator.value()) {
+            std::cerr << "Missing Mora v3 native action mapping: " << iterator.key().toStdString() << '\n';
+            return 12;
+        }
+    }
+
     for (const QString &id : {QStringLiteral("exedotexe"), QStringLiteral("runtime")}) {
         const ApplicationInfo *entry = catalog.find(id);
         if (!entry || !entry->launchable || entry->nativeAction != QStringLiteral("executable-inspector")) {
