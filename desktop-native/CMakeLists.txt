@@ -277,6 +277,12 @@ add_executable(dak-desktop WIN32 MACOSX_BUNDLE
     src/desktop_palette.h
     src/desktop_window.cpp
     src/desktop_window.hpp
+    src/blackline_shell.cpp
+    src/blackline_shell.hpp
+    src/blackline_shell_helpers.hpp
+    src/blackline_shell_pages.cpp
+    src/blackline_shell_modules.cpp
+    src/blackline_shell_services.cpp
     src/native_apps.cpp
     src/native_apps.hpp
     src/triad_arcade_window.cpp

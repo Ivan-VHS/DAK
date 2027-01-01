@@ -222,7 +222,7 @@ int main(int argc, char *argv[])
 
     dak_global_state_store *continuum = dak_global_state_create(1u);
     if (continuum == nullptr) {
-        QMessageBox::critical(nullptr, QStringLiteral("Mora"), QStringLiteral("Не удалось создать нативное пространство состояния."));
+        QMessageBox::critical(nullptr, QStringLiteral("DAK BLACKLINE"), QStringLiteral("Не удалось создать нативное пространство состояния."));
         return 3;
     }
 
