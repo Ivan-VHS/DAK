@@ -125,7 +125,7 @@ DakSystemStatus dak_native_system_adapter_init(DakNativeSystemAdapterV1 *adapter
         config->struct_size < sizeof(*config) || config->sandbox_root == NULL ||
         config->owner.task_id == 0U || config->owner.generation == 0U ||
         (config->granted_capabilities & ~DAK_SYSTEM_CAP_KNOWN_MASK) != 0U ||
-        (config->approved_effects & ~DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE) != 0U ||
+        (config->approved_effects & ~DAK_NATIVE_SYSTEM_APPROVE_KNOWN_EFFECTS) != 0U ||
         config->maximum_create_bytes == 0U || config->maximum_create_bytes > DAK_NATIVE_SYSTEM_MAX_WRITE) {
         set_error(error, DAK_SYSTEM_INVALID_ARGUMENT, DAK_SYSTEM_OP_INVALID, "invalid adapter configuration");
         return DAK_SYSTEM_INVALID_ARGUMENT;
@@ -133,10 +133,13 @@ DakSystemStatus dak_native_system_adapter_init(DakNativeSystemAdapterV1 *adapter
     memset(adapter, 0, sizeof(*adapter));
     adapter->root_descriptor = open(config->sandbox_root,
         O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
-    if (adapter->root_descriptor < 0 || fstat(adapter->root_descriptor, &st) != 0 || !S_ISDIR(st.st_mode)) {
+    if (adapter->root_descriptor < 0 || fstat(adapter->root_descriptor, &st) != 0 ||
+        !S_ISDIR(st.st_mode) || st.st_uid != geteuid() ||
+        (st.st_mode & (S_IWGRP | S_IWOTH)) != 0) {
         if (adapter->root_descriptor >= 0) close(adapter->root_descriptor);
         adapter->root_descriptor = -1;
-        set_error(error, DAK_SYSTEM_HOST_FAILURE, DAK_SYSTEM_OP_INVALID, "sandbox root unavailable or not a directory");
+        set_error(error, DAK_SYSTEM_HOST_FAILURE, DAK_SYSTEM_OP_INVALID,
+                  "sandbox root must be owned by the current user and not group/world writable");
         return DAK_SYSTEM_HOST_FAILURE;
     }
     adapter->owner = config->owner;
@@ -267,39 +270,82 @@ static DakSystemStatus program_atomic_write(DakNativeSystemAdapterV1 *a,
     int fd = -1;
     size_t written = 0U;
     uint64_t result;
+    int replace_existing;
+
     if (a == NULL || !principal_matches(a, caller)) return DAK_SYSTEM_ACCESS_DENIED;
     if ((a->host.granted_capabilities & DAK_SYSTEM_CAP_FS_WRITE) == 0U ||
-        (a->approved_effects & DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE) == 0U ||
-        (request_approved_effects & DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE) == 0U ||
-        (request_approved_effects & ~a->approved_effects) != 0U) return DAK_SYSTEM_ACCESS_DENIED;
+        (request_approved_effects != DAK_NATIVE_SYSTEM_APPROVE_CREATE_ONLY_FILE &&
+         request_approved_effects != DAK_NATIVE_SYSTEM_APPROVE_REPLACE_FILE) ||
+        (a->approved_effects & request_approved_effects) != request_approved_effects) {
+        return DAK_SYSTEM_ACCESS_DENIED;
+    }
     if (request == NULL || input_size != sizeof(*request) || output == NULL || cap < sizeof(result) ||
         request->data_bytes == 0U ||
         request->data_bytes > a->maximum_create_bytes || request->data_bytes > DAK_NATIVE_SYSTEM_MAX_WRITE ||
         !safe_name(request->path, request->path_bytes)) return DAK_SYSTEM_INVALID_ARGUMENT;
+
+    replace_existing = request_approved_effects == DAK_NATIVE_SYSTEM_APPROVE_REPLACE_FILE;
+    if (replace_existing) {
+        struct stat target_before, target_opened;
+        int target_fd;
+        if (fstatat(a->root_descriptor, request->path, &target_before,
+                    AT_SYMLINK_NOFOLLOW) != 0 || !S_ISREG(target_before.st_mode)) {
+            return DAK_SYSTEM_ACCESS_DENIED;
+        }
+        target_fd = openat(a->root_descriptor, request->path,
+                           O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+        if (target_fd < 0) return DAK_SYSTEM_ACCESS_DENIED;
+        if (fstat(target_fd, &target_opened) != 0 || !S_ISREG(target_opened.st_mode) ||
+            target_opened.st_dev != target_before.st_dev ||
+            target_opened.st_ino != target_before.st_ino) {
+            (void)close(target_fd);
+            return DAK_SYSTEM_ACCESS_DENIED;
+        }
+        (void)close(target_fd);
+    }
+
     for (unsigned attempt = 0U; attempt < 16U; ++attempt) {
-        int n = snprintf(temporary, sizeof(temporary), ".duck-tmp-%ld-%u", (long)getpid(), ++a->temporary_sequence);
+        int n = snprintf(temporary, sizeof(temporary), ".duck-tmp-%ld-%u",
+                         (long)getpid(), ++a->temporary_sequence);
         if (n <= 0 || (size_t)n >= sizeof(temporary)) break;
-        fd = openat(a->root_descriptor, temporary, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+        fd = openat(a->root_descriptor, temporary,
+                    O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
         if (fd >= 0 || errno != EEXIST) break;
     }
     if (fd < 0) return DAK_SYSTEM_HOST_FAILURE;
     while (written < request->data_bytes) {
-        ssize_t n = write(fd, request->data + written, (size_t)request->data_bytes - written);
+        ssize_t n = write(fd, request->data + written,
+                          (size_t)request->data_bytes - written);
         if (n < 0 && errno == EINTR) continue;
         if (n <= 0) goto fail;
         written += (size_t)n;
     }
-    if (fsync(fd) != 0 || close(fd) != 0) { fd = -1; goto fail; }
+    if (fsync(fd) != 0) goto fail;
+    if (close(fd) != 0) {
+        fd = -1;
+        goto fail;
+    }
     fd = -1;
-    if (linkat(a->root_descriptor, temporary, a->root_descriptor, request->path, 0) != 0) goto fail;
-    (void)unlinkat(a->root_descriptor, temporary, 0);
+
+    if (replace_existing) {
+        /* renameat replaces the directory entry and never follows a target symlink. */
+        if (renameat(a->root_descriptor, temporary,
+                     a->root_descriptor, request->path) != 0) goto fail;
+    } else {
+        /* linkat is the no-clobber commit for explicitly approved creation. */
+        if (linkat(a->root_descriptor, temporary,
+                   a->root_descriptor, request->path, 0) != 0) goto fail;
+        if (unlinkat(a->root_descriptor, temporary, 0) != 0)
+            return DAK_SYSTEM_HOST_FAILURE;
+    }
     if (fsync(a->root_descriptor) != 0) return DAK_SYSTEM_HOST_FAILURE;
     result = (uint64_t)written;
     memcpy(output, &result, sizeof(result));
     *size = sizeof(result);
     return DAK_SYSTEM_OK;
+
 fail:
-    if (fd >= 0) close(fd);
+    if (fd >= 0) (void)close(fd);
     (void)unlinkat(a->root_descriptor, temporary, 0);
     return DAK_SYSTEM_HOST_FAILURE;
 }
