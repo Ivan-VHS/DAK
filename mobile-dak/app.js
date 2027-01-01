@@ -1,40 +1,58 @@
-"use strict";
-const shellApps=[
-{id:"files",name:"Files",category:"Workspace",glyph:"▤",summary:"DAK workspace entry point. File operations require a scoped native provider."},
-{id:"control",name:"Control",category:"Settings",glyph:"◈",summary:"Shell preferences. System controls require an explicit native capability."},
-{id:"proof",name:"Proof",category:"Diagnostics",glyph:"⌁",summary:"Build and runtime evidence. Live kernel telemetry is not connected."},
-{id:"poi",name:"Poi",category:"Notes",glyph:"✎",summary:"Local note workspace. This preview does not sync private notes."},
-{id:"mora",name:"Mora",category:"Shell",glyph:"◫",summary:"DAK shell experience adapted for compact touch displays."},
-{id:"sentinel",name:"Sentinel",category:"Security",glyph:"◇",summary:"Security overview; no scanning or privileged remediation is performed."},
-{id:"restore",name:"Restore",category:"Recovery",glyph:"↺",summary:"Recovery planning; no disk or boot changes are available."},
-{id:"bridge",name:"Bridge",category:"Compatibility",glyph:"⇄",summary:"Compatibility overview without connected system services."},
-{id:"arrival",name:"Arrival Suite",category:"Guest operations",glyph:"↗",summary:"A local-first hospitality workspace for properties, reservations, guest registration, check-in, check-out and room turnover.",mobileFeatures:["Property and room records","Manual reservations","Minimal guest registration","Host review checklist","House rules and fee estimates","Key handoff and turnover tracking","Guest guide and DVIZ city layer","JSON workspace export"],limitations:["Records stay in this browser profile; no cloud sync or multi-user collaboration is connected.","No passport numbers, document images, biometrics, payment credentials or door PINs are stored.","PMS, authority reporting, identity verification, payments and smart locks require separately audited provider adapters."]},
-{id:"dviz",name:"DVIZ",category:"Urban culture",glyph:"↯",summary:"A culture of lightweight city participation: AR-oriented ideas, flashmobs, performances, meetups and community invitations.",mobileFeatures:["18 activity categories","Local initiative feed","Create and structure an invitation","DVIZ ECHO intent preview and author confirmation","Support, join and copy invitation actions","Optional participation modes"],limitations:["Initiatives and responses are stored locally on this device; no public community transport is connected.","Camera-based AR, maps, live location and remote notifications are not active in this PWA preview.","Participation is voluntary; never display private location or contact data without consent."]},
-{id:"staydesk",name:"StayDesk",category:"Arrival Suite · Properties & rooms",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"bookingflow",name:"BookingFlow",category:"Arrival Suite · Reservations",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"guestpass",name:"GuestPass",category:"Arrival Suite · Guest registration",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"idreview",name:"IDReview",category:"Arrival Suite · Host review",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"houserules",name:"HouseRules",category:"Arrival Suite · Property rules",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"feedesk",name:"FeeDesk",category:"Arrival Suite · Fees & estimates",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"keydesk",name:"KeyDesk",category:"Arrival Suite · Key handoff",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"guestinbox",name:"GuestInbox",category:"Arrival Suite · Guest notes",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"localguide",name:"LocalGuide",category:"Arrival Suite · Guest guide",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"checkout",name:"CheckOut",category:"Arrival Suite · Departure",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"turnover",name:"Turnover",category:"Arrival Suite · Housekeeping",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"channelbridge",name:"ChannelBridge",category:"Arrival Suite · Integrations",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]},
-{id:"insights",name:"Insights",category:"Arrival Suite · Operations",glyph:"↗",summary:"Independent Arrival Suite workbench. Uses the shared local-first hospitality workspace.",limitations:["Local browser-profile data only; external providers are not connected."]}
+const builtInApps = [
+ {id:"files",name:"Files",category:"Workspace",glyph:"▤",tone:"icon-files",description:"A mobile-first entry point for browsing your DAK workspace. File operations are not connected in this preview."},
+ {id:"control",name:"Control",category:"Settings",glyph:"◈",tone:"icon-control",description:"Shell preferences and device settings surface. System-level settings require a future native service."},
+ {id:"proof",name:"Proof",category:"Diagnostics",glyph:"⌁",tone:"icon-proof",description:"A place for verified build and runtime evidence. Live kernel and hardware telemetry are not connected."},
+ {id:"poi",name:"Poi",category:"Notes",glyph:"✎",tone:"icon-poi",description:"A local note workspace. This demo does not sync or persist private notes."},
+ {id:"mora",name:"Mora",category:"Shell",glyph:"◫",tone:"icon-control",description:"The DAK shell experience, adapted for a compact touch display."},
+ {id:"sentinel",name:"Sentinel",category:"Security",glyph:"◇",tone:"icon-proof",description:"Security status surface. No scanning, monitoring or privileged action is performed."},
+ {id:"restore",name:"Restore",category:"Recovery",glyph:"↺",tone:"icon-files",description:"Recovery information and restore planning. No disk or boot changes are available."},
+ {id:"bridge",name:"Bridge",category:"Compatibility",glyph:"⇄",tone:"icon-poi",description:"A compatibility and integration overview, without connected system services."}
 ];
-const screens=[...document.querySelectorAll(".screen")],nav=[...document.querySelectorAll(".nav-item")],library=document.querySelector("#library"),toast=document.querySelector("#toast"),panelContent=document.querySelector("#panel-content");
-let apps=[...shellApps],toastTimer;
+const apps=[...builtInApps];
+const screens=[...document.querySelectorAll(".screen")],nav=[...document.querySelectorAll(".nav-item")],library=document.querySelector("#library"),toast=document.querySelector("#toast");
+let toastTimer;
 function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2200)}
-function screen(id){screens.forEach(item=>item.classList.toggle("hidden",item.id!==id));nav.forEach(item=>item.classList.toggle("active",item.dataset.screen===id));window.scrollTo({top:0,behavior:"smooth"})}
-function textNode(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;node.textContent=String(value??"");return node}
-function searchable(app){return [app.name,app.category,app.domain,app.summary,app.statusLabel,...(app.mobileFeatures||[]),...(app.limitations||[])].filter(Boolean).join(" ").toLowerCase()}
-function appTile(app){const b=document.createElement("button");b.type="button";b.className="app-tile";b.dataset.app=app.id;const glyph=textNode("span","app-icon "+(app.tone||"icon-control"),app.glyph||"◈");b.append(glyph,textNode("span","",app.name),textNode("small","",app.category||"Application"));b.addEventListener("click",()=>openApp(app.id));return b}
-function renderApps(query=""){library.replaceChildren();const q=query.trim().toLowerCase(),found=apps.filter(app=>searchable(app).includes(q));found.forEach(app=>library.append(appTile(app)));if(!found.length)library.append(textNode("p","footnote","No apps match this search."))}
-function addList(parent,label,items){if(!Array.isArray(items)||!items.length)return;parent.append(textNode("h3","panel-subheading",label));const ul=document.createElement("ul");ul.className="panel-list";items.forEach(item=>ul.append(textNode("li","",item)));parent.append(ul)}
-function openApp(id){const app=apps.find(item=>item.id===id);if(!app){showToast("App is not available");return}panelContent.replaceChildren();if(app.id==="porog-school"){const frame=document.createElement("iframe");frame.title="Порог — школа графики";frame.src="./apps/porog/index.html";frame.loading="eager";frame.referrerPolicy="no-referrer";frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-modals");frame.style.cssText="display:block;width:100%;height:calc(100dvh - 210px);min-height:560px;border:0;border-radius:18px;background:#101010";panelContent.append(frame);screen("panel");return}const card=document.createElement("div");card.className="panel-card";card.append(textNode("span","eyebrow",(app.category||"APPLICATION").toUpperCase()+" / MOBILE DAK"),textNode("h2","",app.name),textNode("p","",app.summary||"Application details are unavailable."));if(app.statusLabel)card.append(textNode("div","panel-state",app.statusLabel));addList(card,"AVAILABLE ON MOBILE",app.mobileFeatures);addList(card,"CURRENT LIMITS",app.limitations);if(app.repository){const link=document.createElement("a");link.href=app.sourceUrl||"https://github.com/"+app.repository;link.target="_blank";link.rel="noopener noreferrer";link.className="panel-source";link.textContent="Source repository: "+app.repository;card.append(link)}panelContent.append(card);screen("panel")}
-async function loadMobileCatalogue(){try{const response=await fetch("./catalog/mobile-app-catalog.v1.json",{cache:"no-cache"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();if(data.contract!=="dak-anthem.mobile-catalog.v1")throw Error("Unsupported contract");const first=(data.builtInApps||[]).map(a=>({id:a.id,name:a.name,category:a.category,domain:a.domain,summary:a.summary,statusLabel:a.mobileStatusLabel,limitations:a.limitations,repository:a.source?.repository||"Ivan-VHS/DAK",sourceUrl:a.source?.url,glyph:a.id==="porog-school"?"П":"◈"}));const peers=(data.repositoryWorkbenches||[]).map(a=>({id:a.id,name:a.name,category:a.domain,domain:a.domain,summary:a.summary,statusLabel:a.mobileStatusLabel,mobileFeatures:a.mobileFeatures,limitations:[...(a.limitations||[]),...(a.adapterStatuses||[]).map(x=>"Adapter "+x.id+": "+x.status)],repository:a.repository,sourceUrl:a.sourceUrl,glyph:"⌘"}));const internal=(data.internalProjects||[]).map(a=>({id:a.id,name:a.name,category:a.domain,domain:a.domain,summary:a.summary,statusLabel:a.mobileStatusLabel,mobileFeatures:a.mobileFeatures,limitations:[...(a.limitations||[]),...(a.integrationPlan||[]).map(v=>"PORT PLAN: "+v)],repository:a.repository,sourceUrl:a.sourceUrl,glyph:"⚔"}));const platform=(data.platformModules||[]).map(a=>({id:"platform-"+a.id,name:a.name,category:"DAK platform",summary:a.detail,statusLabel:a.status,repository:"Ivan-VHS/DAK",sourceUrl:"https://github.com/Ivan-VHS/DAK",glyph:"⌬"}));apps=[...shellApps,...first,...peers,...internal,...platform];renderApps(document.querySelector("#app-search").value);showToast(first.length+" Mora apps · "+peers.length+" repositories indexed")}catch(error){renderApps(document.querySelector("#app-search").value);showToast("Offline catalogue unavailable · local shortcuts shown")}}
+function screen(id){screens.forEach(s=>s.classList.toggle("hidden",s.id!==id));nav.forEach(n=>n.classList.toggle("active",n.dataset.screen===id));window.scrollTo({top:0,behavior:"smooth"})}
+function appTile(app){
+ const b=document.createElement("button");b.className="app-tile";b.dataset.app=app.id;
+ const icon=document.createElement("span");icon.className="app-icon "+(app.tone||"icon-control");icon.textContent=app.glyph||"•";
+ const name=document.createElement("span");name.textContent=app.name;
+ const category=document.createElement("small");category.textContent=app.category;
+ b.append(icon,name,category);b.addEventListener("click",()=>openApp(app.id));return b;
+}
+function renderApps(query=""){
+ library.replaceChildren();
+ apps.filter(a=>(a.name+" "+a.category+" "+(a.description||"")).toLowerCase().includes(query.toLowerCase())).forEach(a=>library.append(appTile(a)));
+ if(!library.children.length){const empty=document.createElement("p");empty.className="footnote";empty.textContent="No apps match this search.";library.append(empty)}
+}
+function addLink(parent,url,label){
+ if(typeof url!=="string"||!url.startsWith("https://github.com/Ivan-VHS/"))return;
+ const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=label;a.className="integration-link";parent.append(a);
+}
+function openApp(id){
+ const app=apps.find(a=>a.id===id);if(!app){showToast("App is not available in this preview");return}
+ const panel=document.querySelector("#panel-content");panel.replaceChildren();
+ const card=document.createElement("div");card.className="panel-card";
+ const eyebrow=document.createElement("span");eyebrow.className="eyebrow";eyebrow.textContent=(app.category||"SYSTEM").toUpperCase()+" / MOBILE DAK";
+ const heading=document.createElement("h2");heading.textContent=app.name;
+ const description=document.createElement("p");description.textContent=app.description||"Project integration descriptor.";
+ const state=document.createElement("div");state.className="panel-state";state.textContent=app.status?("Adapter maturity · "+app.status):"Preview mode · no privileged system connection";
+ card.append(eyebrow,heading,description,state);
+ if(app.capability){const cap=document.createElement("p");cap.className="footnote";cap.textContent="Declared capability · "+app.capability;card.append(cap)}
+ addLink(card,app.repoUrl,"Open source repository ↗");addLink(card,app.adapterUrl,"Open mobile adapter contract ↗");
+ panel.append(card);screen("panel");
+}
+async function loadEcosystem(){
+ try{
+  const response=await fetch("./integrations.v1.json",{cache:"no-cache"});
+  if(!response.ok)throw new Error("catalogue unavailable");
+  const catalog=await response.json();
+  if(catalog.contract!=="dak-anthem.mobile.v1"||!Array.isArray(catalog.apps))throw new Error("invalid catalogue");
+  const known=new Set(apps.map(a=>a.id));
+  for(const item of catalog.apps){if(!item||typeof item.id!=="string"||known.has(item.id)||typeof item.name!=="string")continue;apps.push(item);known.add(item.id)}
+  renderApps(document.querySelector("#app-search").value);
+ }catch(error){console.warn("DAK ANTHEM ecosystem catalogue:",error)}
+}
 nav.forEach(n=>n.addEventListener("click",()=>screen(n.dataset.screen)));
 document.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.app)));
 document.querySelector("#all-apps").addEventListener("click",()=>screen("apps"));
@@ -42,6 +60,6 @@ document.querySelector("#back").addEventListener("click",()=>screen("apps"));
 document.querySelector("#app-search").addEventListener("input",event=>renderApps(event.target.value));
 document.querySelector("#profile").addEventListener("click",()=>showToast("DAK ANTHEM · local preview"));
 document.querySelector("#theme-toggle").addEventListener("click",e=>{const b=e.currentTarget,light=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(light));document.documentElement.dataset.theme=light?"light":"dark";showToast(light?"Light appearance enabled":"Noir appearance enabled")});
-function updateClock(){document.querySelector("#clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}
-renderApps();updateClock();setInterval(updateClock,30000);loadMobileCatalogue();
+function updateClock(){const now=new Date();document.querySelector("#clock").textContent=now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+renderApps();updateClock();loadEcosystem();setInterval(updateClock,30000);
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("./sw.js").catch(()=>{});
