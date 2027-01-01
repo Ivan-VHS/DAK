@@ -4,7 +4,7 @@
 
 export craft page_valid(page) {
     when kind(page) != "text" { yield false }
-    yield page == "overview" or page == "apps" or page == "files" or page == "windows" or page == "processes" or page == "notifications" or page == "quick_settings" or page == "display" or page == "network" or page == "devices" or page == "security" or page == "accessibility" or page == "users" or page == "session" or page == "settings"
+    yield page == "overview" or page == "apps" or page == "files" or page == "windows" or page == "processes" or page == "notifications" or page == "quick_settings" or page == "display" or page == "network" or page == "devices" or page == "security" or page == "accessibility" or page == "users" or page == "session" or page == "settings" or page == "games"
 }
 
 export craft page_capability(page) {
@@ -17,6 +17,7 @@ export craft page_capability(page) {
     when page == "quick_settings" or page == "display" { yield "mora.preferences.display" }
     when page == "network" { yield "mora.network.inspect" }
     when page == "devices" { yield "mora.devices.inspect" }
+    when page == "games" { yield "mora.games.launch" }
     when page == "security" { yield "mora.security.inspect" }
     when page == "accessibility" { yield "mora.accessibility.write" }
     when page == "users" { yield "mora.users.inspect" }
@@ -39,6 +40,7 @@ export craft action_valid(page, action) {
     when page == "security" { yield action == "inspect-security-status" or action == "inspect-firewall-rules" }
     when page == "accessibility" { yield action == "set-reduced-motion" or action == "set-contrast" or action == "set-text-scale" or action == "inspect-accessibility" }
     when page == "users" { yield action == "inspect-user" or action == "switch-user" }
+    when page == "games" { yield action == "launch-local-game" }
     when page == "session" { yield action == "lock-session" or action == "sleep-session" or action == "restart-host" or action == "shutdown-host" or action == "sign-out" }
     yield action == "inspect" or action == "save-preferences"
 }
@@ -49,7 +51,7 @@ export craft command_decision(page, action, scope, capability_granted, confirmed
     when kind(scope) != "text" or kind(capability_granted) != "boolean" or kind(confirmed) != "boolean" { yield "deny-invalid-authority" }
     when scope != "mora_desktop_session" { yield "deny-scope" }
     when capability_granted != true { yield "deny-capability" }
-    when (action == "delete-local" or action == "move-local" or action == "forget-network" or action == "eject-removable" or action == "switch-user" or action == "sleep-session" or action == "restart-host" or action == "shutdown-host" or action == "sign-out") and confirmed != true { yield "deny-confirmation" }
+    when (action == "delete-local" or action == "move-local" or action == "forget-network" or action == "eject-removable" or action == "launch-local-game" or action == "switch-user" or action == "sleep-session" or action == "restart-host" or action == "shutdown-host" or action == "sign-out") and confirmed != true { yield "deny-confirmation" }
     yield "dispatch-approved-session-service"
 }
 

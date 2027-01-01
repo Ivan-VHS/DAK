@@ -7,6 +7,7 @@
 #include <QComboBox>
 #include <QDateTime>
 #include <QFileInfo>
+#include <QFrame>
 #include <QFontDatabase>
 #include <QDirIterator>
 #include <QSet>
@@ -56,6 +57,8 @@
 #include <QAction>
 #include <QSystemTrayIcon>
 #include "reaper_policy.h"
+#include "app_surfaces.h"
+#include "cursor_pack.h"
 
 #include <algorithm>
 #include <cmath>
@@ -665,15 +668,26 @@ protected:
 
 class AppWindow final : public QMainWindow {
 public:
-    explicit AppWindow(const AppInfo& app, ReaperPolicyBridge* policy, QWidget* owner = nullptr)
-        : QMainWindow(owner), app_(app), policy_(policy)
+    explicit AppWindow(const AppInfo& app, ReaperPolicyBridge* policy,
+                       const QJsonObject& localeCatalogs, const QString& localeTag,
+                       QWidget* owner = nullptr)
+        : QMainWindow(owner), app_(app), policy_(policy),
+          localeCatalogs_(localeCatalogs), localeTag_(localeTag)
     {
         setWindowFlag(Qt::Window, true);
         setAttribute(Qt::WA_DeleteOnClose, true);
         setProperty("dakAppId", app_.id);
         setWindowTitle(app_.name + " — DAK Desktop");
-        setMinimumSize(480, 340);
-        resize(720, 470);
+        if (app_.id == "dak-system") {
+            setMinimumSize(900, 600);
+            resize(1180, 780);
+        } else if (DakAppSurfaces::supports(app_.id)) {
+            setMinimumSize(760, 540);
+            resize(1000, 720);
+        } else {
+            setMinimumSize(480, 340);
+            resize(720, 470);
+        }
         setStyleSheet(appWindowStyleSheet());
         buildContent();
     }
@@ -681,6 +695,104 @@ public:
 private:
     AppInfo app_;
     ReaperPolicyBridge* policy_ = nullptr;
+    QJsonObject localeCatalogs_;
+    QString localeTag_ = "ru";
+    QHash<QString, QPointer<QLabel>> localizedLabels_;
+    QHash<QString, QString> labelFallbacks_;
+    QHash<QString, QPointer<QPushButton>> localizedButtons_;
+    QHash<QString, QString> buttonFallbacks_;
+    QPointer<QPlainTextEdit> notesEditor_;
+    QPointer<QTreeWidget> filesTree_;
+    QPointer<QLabel> filePathLabel_;
+    bool filePathSelected_ = false;
+    QPointer<QLabel> dynamicStatus_;
+    QString dynamicStatusId_;
+    QString dynamicStatusFallback_;
+    QString dynamicStatusArgument_;
+
+    QString nativeText(const char* messageId, const QString& fallback) const
+    {
+        const QByteArray requested = localeTag_.toUtf8();
+        char translated[2048] = {};
+        char resolved[DAK_I18N_LOCALE_TAG_MAX] = {};
+        NativeLocaleLookupContext context{localeCatalogs_, {}};
+        const dak_i18n_status status = dak_i18n_translate(
+            requested.constData(), "en", messageId,
+            nativeLocaleLookup, &context, translated, sizeof(translated),
+            resolved, sizeof(resolved));
+        return status == DAK_I18N_OK ? QString::fromUtf8(translated) : fallback;
+    }
+
+    QLabel* localizedLabel(const QString& messageId, const QString& fallback,
+                           const QString& role = "body")
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = label(nativeText(id.constData(), fallback), role);
+        localizedLabels_.insert(messageId, widget);
+        labelFallbacks_.insert(messageId, fallback);
+        return widget;
+    }
+
+    QPushButton* localizedButton(const QString& messageId, const QString& fallback,
+                                 const QString& objectName = {})
+    {
+        const QByteArray id = messageId.toUtf8();
+        auto* widget = actionButton(nativeText(id.constData(), fallback), objectName);
+        localizedButtons_.insert(messageId, widget);
+        buttonFallbacks_.insert(messageId, fallback);
+        return widget;
+    }
+
+    void applyLocale()
+    {
+        const Qt::LayoutDirection direction =
+            dak_i18n_locale_direction(localeTag_.toUtf8().constData()) == DAK_I18N_DIRECTION_RTL
+                ? Qt::RightToLeft : Qt::LeftToRight;
+        setLayoutDirection(direction);
+        setWindowTitle(app_.name + " — " + nativeText("app.windowSuffix", "Duck Desktop"));
+        for (auto it = localizedLabels_.begin(); it != localizedLabels_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), labelFallbacks_.value(it.key())));
+            }
+        }
+        for (auto it = localizedButtons_.begin(); it != localizedButtons_.end(); ++it) {
+            if (!it.value().isNull()) {
+                const QByteArray id = it.key().toUtf8();
+                it.value()->setText(nativeText(id.constData(), buttonFallbacks_.value(it.key())));
+            }
+        }
+        if (notesEditor_) {
+            notesEditor_->setPlaceholderText(nativeText(
+                "app.poi.placeholder", "Write a thought, idea or short note…"));
+        }
+        if (filesTree_) {
+            filesTree_->setHeaderLabels({
+                nativeText("app.files.name", "Name"),
+                nativeText("app.files.type", "Type"),
+                nativeText("app.files.size", "Size"),
+                nativeText("app.files.modified", "Modified")
+            });
+        }
+        if (filePathLabel_ && !filePathSelected_) {
+            filePathLabel_->setText(nativeText("app.files.noFolder", "No folder selected"));
+        }
+        if (dynamicStatus_) {
+            const QByteArray id = dynamicStatusId_.toUtf8();
+            QString value = nativeText(id.constData(), dynamicStatusFallback_);
+            if (!dynamicStatusArgument_.isNull()) value = value.arg(dynamicStatusArgument_);
+            dynamicStatus_->setText(value);
+        }
+    }
+
+    void setDynamicStatus(QLabel* target, const char* messageId, const QString& fallback)
+    {
+        dynamicStatus_ = target;
+        dynamicStatusId_ = QString::fromUtf8(messageId);
+        dynamicStatusFallback_ = fallback;
+        dynamicStatusArgument_.clear();
+        target->setText(nativeText(messageId, fallback));
+    }
 
     void buildContent()
     {
@@ -698,7 +810,11 @@ private:
         layout->addWidget(heading);
         layout->addWidget(label(maturityText(app_.maturity), "muted"));
 
-        if (app_.id == "poi") {
+        if (app_.id == "dak-system") {
+            buildSystemCenter(layout);
+        } else if (DakAppSurfaces::supports(app_.id)) {
+            DakAppSurfaces::build(app_.id, layout, this, policy_);
+        } else if (app_.id == "poi") {
             buildNotes(layout);
         } else if (app_.id == "abriganza") {
             buildFiles(layout);
@@ -708,7 +824,12 @@ private:
             buildCataloguePanel(layout);
         }
 
-        setCentralWidget(root);
+        auto* scroll = new QScrollArea(this);
+        scroll->setObjectName(QStringLiteral("dak-app-content-scroll"));
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidget(root);
+        setCentralWidget(scroll);
     }
 
     void buildNotes(QVBoxLayout* layout)
@@ -1010,6 +1131,31 @@ public:
         }
         openDesignWorkspace();
         QApplication::processEvents();
+        const QPointer<AppWindow> systemWindow = windows_.value(QStringLiteral("dak-system"));
+        auto* systemModules = systemWindow
+            ? systemWindow->findChild<QTreeWidget*>(QStringLiteral("dak-system-modules"))
+            : nullptr;
+        if (!systemModules || systemModules->topLevelItemCount() != 22) {
+            return fail("The single DAK System application did not load all 22 sections.");
+        }
+        const QStringList nativeApplications{
+            "cockos", "kavun", "kabon", "gloverty", "po", "illidia", "unify"
+        };
+        for (const QString& id : nativeApplications) {
+            if (!DakAppSurfaces::supports(id)) {
+                return fail("A first-party application is missing from the native surface registry: " + id);
+            }
+            openAppWindow(id);
+            QApplication::processEvents();
+            const QPointer<AppWindow> appWindow = windows_.value(id);
+            if (!appWindow || !appWindow->findChild<QWidget*>(
+                    QStringLiteral("dak-app-surface-") + id)) {
+                return fail("A first-party native application surface did not build: " + id);
+            }
+        }
+        if (DakAppSurfaces::supports("untrusted-app")) {
+            return fail("The native application surface registry accepts an unknown identifier.");
+        }
         int nativeWindows = 0;
         for (QWidget* widget : QApplication::topLevelWidgets()) {
             if (widget->property("dakAppId").isValid()) ++nativeWindows;
@@ -1591,7 +1737,13 @@ private:
             return;
         }
 
-        auto* window = new AppWindow(app, &policy_, this);
+        auto* window = new AppWindow(app, &policy_, nativeLocaleCatalogs_, currentLocaleTag_, this);
+        QSettings cursorSettings("Ivan-VHS", "DAK Desktop");
+        DakCursorPack::applyToWidget(
+            window,
+            cursorSettings.value("input.cursorSize", 32).toInt(),
+            cursorSettings.value("input.cursorPackEnabled", true).toBool(),
+            cursorSettings.value("input.cursorAnimations", true).toBool());
         windows_.insert(id, window);
         // QPointer tracks window lifetime without a callback into DAKDesktopWindow during base-class teardown.
 

@@ -18,4 +18,9 @@ assert(session["command_decision"]("files", "browse-local", "mora_desktop_sessio
 assert(session["command_decision"]("files", "delete-local", "mora_desktop_session", true, false) == "deny-confirmation", "destructive file operation requires confirmation")
 assert(session["command_decision"]("files", "browse-local", "kernel", true, true) == "deny-scope", "kernel scope is rejected")
 
+assert(session["command_decision"]("games", "launch-local-game", "mora_desktop_session", true, false) == "deny-confirmation", "game launch requires explicit confirmation")
+assert(session["command_decision"]("games", "launch-local-game", "mora_desktop_session", true, true) == "dispatch-approved-session-service", "confirmed local game launch is admitted")
+assert(session["command_decision"]("games", "launch-local-game", "kernel", true, true) == "deny-scope", "game launch cannot use kernel scope")
+assert(session["command_decision"]("games", "arbitrary-command", "mora_desktop_session", true, true) == "deny-unknown-action", "arbitrary game commands remain denied")
+
 emit "DAK_MORA_REAPER_POLICY:PASS"

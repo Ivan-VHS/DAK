@@ -1,3 +1,25 @@
+## Mora first-party native apps v1 — 2026-12-30
+
+- [x] Replace the generic native catalogue fallback for Cockos, Kavun, Ka-bon, Gloverty, Po, Illidia and Unify with seven dedicated Qt surfaces.
+- [x] Add local image browsing, preview/favourites and non-destructive preview rotation to Kavun.
+- [x] Add a locally persisted income/expense ledger, monthly budget totals and recurring-subscription notes to Ka-bon.
+- [x] Add local Gloverty scenario authoring, validation and deletion; keep scenarios unarmed until the DAK event/action provider exists.
+- [x] Add manual compass bearing and coordinate-to-coordinate initial azimuth/distance calculation to Po.
+- [x] Add a user-managed native executable library to Illidia; launch requires a user confirmation and a Reaper games / launch-local-game decision.
+- [x] Add mounted-volume inventory and a separate manually maintained device register to Unify.
+- [x] Add read-only audio input/output enumeration to Cockos when Qt Multimedia is available; report the unavailable-provider state otherwise.
+- [x] Add atomic, versioned local JSON stores and an offscreen smoke test for all seven surfaces.
+- [x] Extend Reaper's session contract and tests to reject unconfirmed, out-of-scope and unknown game-launch commands.
+- [ ] Record strict Qt CMake build, CTest, and platform packaging results on this branch.
+- [ ] Connect the existing Kavun C11 search contract to sanitized preview preparation, async HTTPS transport, credential vault and remote thumbnail hardening.
+- [ ] Connect Gloverty to the real DAK event scheduler, gesture inputs and capability-bound action dispatcher.
+- [ ] Add Po's permission-scoped location/magnetometer providers.
+- [ ] Add Illidia's verified Wine/Proton/DuckBridge and game-store adapters.
+- [ ] Add Unify's PCI/USB/Bluetooth discovery and driver lifecycle through the DAK device provider.
+- [ ] Add platform system-audio routing/control for Cockos without moving creative audio work out of VentuSample.
+
+**Maturity:** native local-first v1 surfaces are implemented in source. Hardware, network, payment, game-compatibility and automation providers remain explicit integration gates; no synthetic provider data is shown. See [Mora seven native apps v1](MORA_SEVEN_NATIVE_APPS_V1.md).
+
 # DAK implementation status
 
 ## DAK Service Recovery Guard v1 — 2026-12-22
