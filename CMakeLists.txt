@@ -329,10 +329,12 @@ add_library(dak_capability_ledger STATIC
     kernel/core/capability_ledger.c
     kernel/core/capability_ledger.h
 )
-target_include_directories(dak_capability_ledger PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/kernel/core
+target_include_directories(dak_privacy_guard PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/security
+    ${CMAKE_CURRENT_SOURCE_DIR}/foundation
 )
-set_target_properties(dak_capability_ledger PROPERTIES
+target_link_libraries(dak_privacy_guard PUBLIC dak_event_journal)
+set_target_properties(dak_privacy_guard PROPERTIES
     C_STANDARD 11
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS OFF
