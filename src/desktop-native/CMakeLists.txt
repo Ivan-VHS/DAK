@@ -240,7 +240,7 @@ else()
 endif()
 
 add_library(dak-game-catalog STATIC
-    ../src/game_catalog_contract.c
+    ../game_catalog_contract.c
     ../include/dak/game/catalog_contract.h
 )
 target_link_libraries(dak-game-catalog PUBLIC Qt6::Core)
@@ -328,6 +328,26 @@ else()
     target_compile_options(dak-desktop PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# Build the C11 orbital game core and its Qt hosts as part of the desktop
+# product. Keep the game executables next to dak-desktop so Illidia launches
+# the exact host installed by the same build and package step.
+add_subdirectory(
+    "${CMAKE_CURRENT_SOURCE_DIR}/../projects/arcade1b-dx/native"
+    "${CMAKE_CURRENT_BINARY_DIR}/arcade-fusion"
+)
+set(_dak_release_bin "${CMAKE_CURRENT_BINARY_DIR}/release/bin")
+set_target_properties(dak-desktop PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${_dak_release_bin}"
+)
+foreach(_dak_game_target IN ITEMS rift_warden aether_relay)
+    if(TARGET ${_dak_game_target})
+        set_target_properties(${_dak_game_target} PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${_dak_release_bin}"
+        )
+        add_dependencies(dak-desktop ${_dak_game_target})
+    endif()
+endforeach()
+
 option(DAK_BUILD_BROWSER "Build Glassinecracks when Qt WebEngine is available" ON)
 if(DAK_BUILD_BROWSER)
     find_package(Qt6 6.4 QUIET COMPONENTS WebEngineCore WebEngineWidgets)
@@ -366,7 +386,7 @@ if(BUILD_TESTING)
     add_executable(dak-desktop-game-catalog-tests tests/test_game_catalog.cpp)
     target_link_libraries(dak-desktop-game-catalog-tests PRIVATE dak-game-catalog Qt6::Core)
     target_compile_definitions(dak-desktop-game-catalog-tests PRIVATE
-        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/.."
+        DUCKOS_SOURCE_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/../.."
     )
     add_test(NAME native-game-catalog-contract COMMAND dak-desktop-game-catalog-tests)
 
