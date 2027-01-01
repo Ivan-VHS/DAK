@@ -38,6 +38,12 @@ jobs:
         run: cmake --build build/system-layer --parallel 2
       - name: Run tests
         run: ctest --test-dir build/system-layer --output-on-failure
+      - name: Configure standalone Potreby lease consumer
+        run: cmake -S src/projects/potreby/session-contract -B build/potreby-session -DBUILD_TESTING=ON
+      - name: Build C17 lease consumer and tests
+        run: cmake --build build/potreby-session --parallel 2
+      - name: Run C17 lease consumer tests
+        run: ctest --test-dir build/potreby-session --output-on-failure
   schema-and-policy-wiring:
     runs-on: ubuntu-24.04
     steps:
