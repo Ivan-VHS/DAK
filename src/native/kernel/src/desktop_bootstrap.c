@@ -102,7 +102,7 @@ static uint32_t channel_bits(
 }
 
 static uint32_t rgb(
-    const DuckDesktopFramebuffer *framebuffer,
+    const DakDesktopFramebuffer *framebuffer,
     uint8_t red,
     uint8_t green,
     uint8_t blue
@@ -116,7 +116,7 @@ static uint32_t rgb(
 }
 
 static void fill_rect(
-    const DuckDesktopFramebuffer *framebuffer,
+    const DakDesktopFramebuffer *framebuffer,
     uint32_t x,
     uint32_t y,
     uint32_t width,
@@ -139,7 +139,7 @@ static void fill_rect(
 }
 
 static void draw_text(
-    const DuckDesktopFramebuffer *framebuffer,
+    const DakDesktopFramebuffer *framebuffer,
     uint32_t x,
     uint32_t y,
     const char *text,
@@ -175,7 +175,7 @@ static void draw_text(
 }
 
 static void draw_window(
-    const DuckDesktopFramebuffer *framebuffer,
+    const DakDesktopFramebuffer *framebuffer,
     const DakDesktopWindow *window,
     uint32_t white,
     uint32_t accent,
@@ -235,7 +235,7 @@ static void draw_window(
               "MORA SHELL 01", accent, 1u);
 }
 
-int duck_desktop_bootstrap_init(uint32_t width, uint32_t height)
+int dak_desktop_bootstrap_init(uint32_t width, uint32_t height)
 {
     const DakDesktopBounds bounds = {0, 0, width, height};
     DakDesktopWindowSpec spec = {0};
@@ -284,8 +284,8 @@ int duck_desktop_bootstrap_init(uint32_t width, uint32_t height)
     return status == DAK_DESKTOP_OK;
 }
 
-int duck_desktop_bootstrap_render(
-    const DuckDesktopFramebuffer *framebuffer
+int dak_desktop_bootstrap_render(
+    const DakDesktopFramebuffer *framebuffer
 ) {
     DakDesktopWindow window;
     uint32_t black;
