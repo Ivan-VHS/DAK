@@ -449,3 +449,30 @@ dak_aur_status dak_aur_retry_rollback(
     }
     return DAK_AUR_OK;
 }
+
+dak_aur_status dak_aur_report_boot_failure(const dak_aur_ops *ops,
+                                           dak_aur_record *record,
+                                           dak_aur_slot running_slot) {
+    uint32_t previous_attempts;
+    if (!valid_ops(ops) || !valid_recovery_record(record) ||
+        record->phase != DAK_AUR_PHASE_BOOT_PENDING ||
+        running_slot != record->candidate_slot) {
+        return DAK_AUR_INVALID_STATE;
+    }
+
+    previous_attempts = record->boot_attempts;
+    if (record->boot_attempts < record->attempt_limit) {
+        ++record->boot_attempts;
+    }
+    if (!ops->persist_record(record, ops->context)) {
+        record->boot_attempts = previous_attempts;
+        return DAK_AUR_PERSIST_FAILED;
+    }
+    if (record->boot_attempts < record->attempt_limit) {
+        return DAK_AUR_OK;
+    }
+    if (!persist_phase(ops, record, DAK_AUR_PHASE_ROLLBACK_PENDING)) {
+        return DAK_AUR_PERSIST_FAILED;
+    }
+    return dak_aur_retry_rollback(ops, record, running_slot);
+}
