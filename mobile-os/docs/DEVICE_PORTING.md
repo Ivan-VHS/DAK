@@ -11,6 +11,10 @@ The first port requires an exact manufacturer, model, codename, SoC and supporte
 
 No reference device is selected by this change. Do not issue flash commands or build a device image against a guessed codename.
 
+### iPhone targets are a separate platform class
+
+Do not apply the AOSP/GKI + Treble/Vendor BSP recipe to iPhone. Apple devices use a vendor-controlled Secure Boot chain and do not ship a generic Android BSP/HAL target. The DAK iPhone track has a separate read-only compatibility registry at [mobile-os/ios/README.md](../ios/README.md). It must not issue unlock, flash or partition operations and currently qualifies no persistent DAK boot target.
+
 ## 2. Build host
 
 The uploaded engineering guide recommends Ubuntu 22.04/24.04 LTS, 16–32 CPU cores, at least 64 GB RAM (128 GB preferred for large parallel links) and 500 GB–1 TB NVMe workspace for a full platform source tree. Actual requirements depend on the selected platform release and device manifest.

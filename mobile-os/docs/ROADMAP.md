@@ -15,6 +15,10 @@ This roadmap separates the first bootable platform from the 13 user-facing intel
 | M8 | Release engineering | AVB, signing, A/B OTA, recovery, SBOM and rollback evidence |
 | M9 | Device qualification | CTS/VTS, battery/thermal/radio tests, physical device dogfooding |
 
+## Separate iPhone workstream
+
+The iPhone target is not an AOSP/GKI device port and must not be folded into the generic Android reference-device milestone. Its current evidence and fail-closed SoC registry are in [mobile-os/ios/README.md](../ios/README.md). The first lab reference is iPhone 7/7 Plus (A10) for read-only target identification and architecture bring-up only; a consumer dual-boot target is not qualified. A12/A13 remain tethered research-only, while A14 and later remain companion-only until a reproducible boot path is independently verified.
+
 ## Delivery waves
 
 **Wave 0 — boot foundation:** selected target, kernel/vendor baseline, boot chain, connectivity and recoverability.
