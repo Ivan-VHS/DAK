@@ -1,6 +1,10 @@
 #include "dak/reaper/dabi64_desktop.h"
 #include "dak/reaper/system.h"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>

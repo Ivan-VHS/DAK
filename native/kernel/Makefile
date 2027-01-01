@@ -8,8 +8,13 @@ CFLAGS := --target=x86_64-unknown-none-elf -std=c11 -O2 -Wall -Wextra -Werror \
 	-mno-red-zone -mcmodel=kernel -mno-mmx -mno-sse -mno-sse2
 LDFLAGS := -nostdlib -static -no-pie -z max-page-size=0x1000 -T linker.ld
 
-SOURCES := src/kernel.c src/serial.c src/initramfs.c src/memory.c
-OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) $(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o
+SOURCES := src/kernel.c src/serial.c src/initramfs.c src/memory.c \
+	src/boot_trace.c src/device_registry.c src/desktop_services.c \
+	src/desktop_bootstrap.c
+OBJECTS := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SOURCES)) \
+	$(BUILD_DIR)/security-foundation.o $(BUILD_DIR)/security-api.o \
+	$(BUILD_DIR)/cycle-sentinel.o $(BUILD_DIR)/desktop-core.o \
+	$(BUILD_DIR)/resource-governor.o
 
 .PHONY: all clean
 all: $(BUILD_DIR)/kernel.elf
@@ -21,6 +26,12 @@ $(BUILD_DIR)/%.o: src/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/cycle-sentinel.o: ../../kernel/core/cycle_sentinel.c ../../kernel/core/cycle_sentinel.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/desktop-core.o: ../../kernel/core/desktop_core.c ../../kernel/core/desktop_core.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/resource-governor.o: ../../foundation/resource_governor.c ../../foundation/resource_governor.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/security-foundation.o: ../../foundation/security.c ../../foundation/security.h | $(BUILD_DIR)

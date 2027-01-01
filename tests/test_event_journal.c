@@ -14,7 +14,12 @@ static dak_event_input event_at(uint64_t ticks, uint32_t subsystem, uint16_t cod
     event.subsystem = subsystem;
     event.code = code;
     event.severity = severity;
-    (void)strncpy(event.message, message, sizeof event.message - 1u);
+    size_t index = 0u;
+    while (index + 1u < sizeof event.message && message[index] != '\0') {
+        event.message[index] = message[index];
+        ++index;
+    }
+    event.message[index] = '\0';
     return event;
 }
 

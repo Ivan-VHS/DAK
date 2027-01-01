@@ -337,7 +337,7 @@ static int allocation_removal_possible(
     for (uint32_t index = 0u; index < allocator->allocation_count; ++index) {
         const dakos_frame_allocation *current = &allocator->allocations[index];
         uint64_t current_end;
-        if (!allocation_end(current, &current_end)) return 0;
+        if (!allocation_end(allocator, current, &current_end)) return 0;
         if (begin < current->base || end > current_end) continue;
 
         const uint64_t prefix_pages =
@@ -417,7 +417,7 @@ int dakos_frame_allocator_accounting_valid(
             &allocator->allocations[allocated_index];
         uint64_t allocated_end;
 
-        if (!allocation_end(allocation, &allocated_end)) return 0;
+        if (!allocation_end(allocator, allocation, &allocated_end)) return 0;
         if (range->next < allocated_end && allocation->base < range->end)
             return 0;
 

@@ -2,11 +2,11 @@
 
 #include <stddef.h>
 
-_Static_assert(sizeof(DAK_tss64) == 104u, "x86_64 TSS must be 104 bytes");
-_Static_assert(offsetof(DAK_tss64, rsp0) == 4u, "TSS RSP0 offset mismatch");
-_Static_assert(offsetof(DAK_tss64, ist1) == 36u, "TSS IST1 offset mismatch");
-_Static_assert(offsetof(DAK_tss64, ist7) == 84u, "TSS IST7 offset mismatch");
-_Static_assert(offsetof(DAK_tss64, iomap_base) == 102u, "TSS I/O map offset mismatch");
+_Static_assert(sizeof(dakos_tss64) == 104u, "x86_64 TSS must be 104 bytes");
+_Static_assert(offsetof(dakos_tss64, rsp0) == 4u, "TSS RSP0 offset mismatch");
+_Static_assert(offsetof(dakos_tss64, ist1) == 36u, "TSS IST1 offset mismatch");
+_Static_assert(offsetof(dakos_tss64, ist7) == 84u, "TSS IST7 offset mismatch");
+_Static_assert(offsetof(dakos_tss64, iomap_base) == 102u, "TSS I/O map offset mismatch");
 
 DAK_gdt_status DAK_gdt_table_build(
     uint64_t entries[DAK_GDT_ENTRY_COUNT],
