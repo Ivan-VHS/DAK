@@ -324,7 +324,7 @@ static const ReaperIntrinsicInfo INTRINSICS[] = {
          REAPER_INTRINSIC_FLAG_HOST_BOUNDARY),
 
     INTR(REAPER_INTRINSIC_IO_ATOMIC_REPLACE, "io.atomic_replace",
-         "atomic_replace(target: Path, contents: Bytes, mode: FileMode, durability: Durability) -> Result<(), IoError>",
+         "atomic_replace(target: Path, contents: Text, mode: FileMode, durability: Durability) -> Result<(), IoError>",
          REAPER_INTRINSIC_DOMAIN_IO, 4, 4, 0, 0, TARGETS_HOST,
          REAPER_INTRINSIC_EFFECT_IO | REAPER_INTRINSIC_EFFECT_MEMORY_READ,
          REAPER_INTRINSIC_CAP_FS_WRITE | REAPER_INTRINSIC_CAP_MEMORY_ACCESS,
