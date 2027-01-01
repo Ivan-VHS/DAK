@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "contract_id": "dak.hyr.vfx-provider-host.v1",
+  "provider_abi_version": 1,
+  "role": "user-mode presentation sink",
+  "lifecycle": {
+    "attach_default": "detached",
+    "enabled_default": false,
+    "discovery": "explicit-host-reference-only",
+    "load_policy": "host-authorized",
+    "disable_action": "immediate-host-controlled"
+  },
+  "data_contract": {
+    "input": "immutable sorted HyrParticleDraw snapshot",
+    "particle_capacity": 1024,
+    "emitter_capacity": 16,
+    "simulation_owner": "HopeYouRise C17 runtime",
+    "output": "presentation-only",
+    "may_mutate_world": false
+  },
+  "host_security": {
+    "kernel_mode": false,
+    "privileged_device_handles": false,
+    "implicit_network_access": false,
+    "auto_load": false,
+    "arbitrary_path_search": false,
+    "ABI_mismatch": "reject",
+    "unknown_capability_bits": "reject-or-ignore-only-after-explicit-policy",
+    "provider_failure": "record-failure-and-keep-CPU-reference-path"
+  },
+  "fallback": {
+    "renderer": "HYR CPU reference renderer",
+    "required": true
+  },
+  "verification": [
+    "provider starts detached and disabled",
+    "explicit attach is required before enable",
+    "provider receives immutable draw data only",
+    "provider cannot mutate the authoritative simulation world",
+    "provider failure does not invalidate committed world ticks"
+  ]
+}
