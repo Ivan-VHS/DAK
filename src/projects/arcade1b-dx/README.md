@@ -1,39 +1,49 @@
 # DAK Arcade Fusion · two native games
 
-Arcade Fusion replaces three separate one-button games and a standalone orbital prototype with two games on one deterministic C11 simulation. This is not a menu containing the old modes: inertia, phase and rhythm now control one orbital system and affect the same evolving state.
+DAK Arcade Fusion delivers two native games through one build, test and packaging pipeline. Aether Relay keeps its deterministic orbital C11 simulation. RIFT WARDEN is a separate medieval-fantasy arena boss fight with its own deterministic melee-combat core; the games do not share combat rules or simulation state.
 
 ## The games
 
 | Game | Integrated gameplay loop | Win condition |
 |---|---|---|
 | **Aether Relay** | Holding winds tether torque. Releasing converts stored charge into an orbital slingshot. A beat-perfect pulse shifts Solid/Echo phase, strengthens that same trajectory and creates a short shield. Intercept cargo on its matching phase, then carry it through a moving synchronized extraction gate. | Deliver three cargo units without losing the hull. |
-| **Rift Warden** | Tether charge shapes the attack path. Releasing slingshots the player around the arena; a beat-perfect tap changes phase and binds the pulse to a resonant shield. The Warden takes damage only when beat, phase and orbital angle align. The same trajectory also determines how to evade its attacks. | Land six phase-locked pulse strikes before the hull is destroyed. |
+| **Rift Warden** | A medieval-fantasy arena boss fight built around close-quarters steel. Choose a longsword, war axe, mace or spear; manage stamina across light and heavy attacks, guard, timed parries and evasive rolls. Read the Warden's weapon telegraphs, break its posture and punish the recovery. Three escalating forms — the Gatekeeper, Ashen Knight and Riftbound — change attack pace and pressure. The tonal coordinates are Fable-like storybook adventure, the user's «Драк» reference and wry Pratchett-like fantasy humour, without borrowing characters or plots. | Defeat the Warden through measured melee combat before your vigour is gone. |
 
-## One fused mechanic, not three adjacent mechanics
+## Separate mechanics, shared delivery
 
-- **Pendulum inertia becomes orbital physics.** Tether charge stores energy; release changes orbital speed and radius. It no longer launches a separate pendulum mini-game.
-- **Phase shifting becomes a world-interaction rule.** Solid/Echo determines which cargo, gates and vulnerabilities are available. A brief phase slip consumes heat budget and has a cooldown.
-- **Rhythm becomes a simulation control signal.** A successful pulse changes phase, extends the chain, strengthens the same orbital slingshot and extends resonant protection. A miss breaks the chain and adds heat.
-- **Orbital movement becomes the shared decision space.** Position, speed and radius jointly determine cargo pickup, extraction, evasion and boss hits.
-
-One physical input changes coupled variables in a single simulation instead of switching between legacy rule sets.
+- **Aether Relay** retains its orbital one-button loop: tether charge, release velocity, Solid/Echo phase, pulse rhythm, cargo interception and extraction.
+- **RIFT WARDEN** has an independent melee ruleset: weapon profiles, attack wind-up/active/recovery, facing and range checks, stamina economy, guard, parry timing, dodge invulnerability, posture break and boss recovery windows.
+- The two simulations have separate public C ABIs and state digests. The native build and release pipeline is shared; gameplay state is not.
+- The retired orbital RIFT WARDEN branch is no longer a selectable game or supported runtime path.
 
 ## Controls
 
-- **Space / left mouse button** — one action: press, hold and release.
+**Aether Relay**
+- **Space / left mouse button** — press, hold and release to pulse and sling.
 - **P** — pause / resume.
 - **R** — restart.
 
-A short tap inside the beat window emits a phase pulse. Holding accumulates tether charge; release converts it into orbital velocity. A sustained hold also triggers a brief phase slip and increases heat. Reaching the heat limit damages the hull and breaks the chain.
+**RIFT WARDEN**
+- **WASD** — move around the arena.
+- **J / K** — light / heavy melee attack.
+- **L** — hold guard; **I** — timed parry.
+- **Space** — evasive roll.
+- **1 / 2 / 3 / 4** — longsword / war axe / mace / spear.
+- **P / R** — pause / restart.
+
+The Warden's red telegraph is a readable wind-up, not a rhythm prompt. Parry during the active window, roll clear of the weapon lane or hold guard if stamina permits. Clean defence and posture breaks expose the boss for a punish; taking a hit does not grant a free counter.
 
 ## Architecture
 
-- src/arcade1b_fusion.c — one deterministic 60 Hz simulation using integer angle units, bounded resources and state validation.
-- include/dak/arcade1b/fusion.h — versioned C ABI for both game scenarios.
-- projects/arcade1b-dx/native/fused_game_host.cpp — shared native Qt 6 host with two visual configurations.
-- tests/test_arcade1b_fusion.c — determinism, coupled-input, range and invalid-input regression tests.
+- `src/arcade1b_fusion.c` — deterministic 60 Hz Aether Relay simulation.
+- `include/dak/arcade1b/fusion.h` — versioned Aether Relay ABI; the old RIFT enum value is reserved.
+- `src/rift_warden.c` — independent deterministic 60 Hz medieval melee simulation.
+- `include/dak/rift_warden/rift_warden.h` — RIFT WARDEN weapon, input, boss-stage and combat-state ABI.
+- `projects/arcade1b-dx/native/fused_game_host.cpp` — Aether Relay Qt 6 host.
+- `projects/arcade1b-dx/native/rift_warden_host.cpp` — RIFT WARDEN's own Qt 6 arena host.
+- `tests/test_arcade1b_fusion.c` and `tests/test_rift_warden.c` — independent regression suites.
 
-The previous src/arcade1b.c and its public ABI remain available for compatibility. The three old standalone executables are no longer built as user-facing games. The C#/.NET ORBITAL BREACH copy is not claimed as part of the new runtime: its ideas and gameplay loop are being migrated into the native simulation, while the original project remains available as a historical source until separate migration parity is proven.
+The old public `src/arcade1b.c` ABI remains available for compatibility. RIFT WARDEN no longer runs on the orbital fusion state or displays the Aether Relay host.
 
 ## Build and test
 
@@ -53,7 +63,7 @@ cmake --build build/arcade-fusion-core --parallel
 ctest --test-dir build/arcade-fusion-core --output-on-failure
 ~~~
 
-Targets: aether_relay and rift_warden. Each host supports --self-test; the common simulation has its own test target.
+Targets: `aether_relay` and `rift_warden`. Both hosts support `--self-test`. Aether Relay fusion and RIFT WARDEN melee have separate CTest targets; the latter checks weapon profiles, parry, guard, dodge, boss telegraphs and three-stage progression.
 
 ## Migration scope
 

@@ -21,8 +21,7 @@ static int state_valid(const DakFusionState *state)
     return state != NULL &&
         state->struct_size == (uint32_t)sizeof(*state) &&
         state->abi_version == DAK_FUSION_ABI_VERSION &&
-        (state->game_kind == (uint32_t)DAK_FUSION_AETHER_RELAY ||
-         state->game_kind == (uint32_t)DAK_FUSION_RIFT_WARDEN) &&
+        state->game_kind == (uint32_t)DAK_FUSION_AETHER_RELAY &&
         state->outcome <= (uint32_t)DAK_FUSION_LOST &&
         state->hull <= FUSION_HULL_MAX &&
         state->heat <= FUSION_HEAT_MAX &&
@@ -148,22 +147,7 @@ static void process_action(DakFusionState *state)
         state->heat = clamp_u32(state->heat + 28U, FUSION_HEAT_MAX);
     }
 
-    if (state->game_kind == (uint32_t)DAK_FUSION_RIFT_WARDEN &&
-        beat && state->phase_layer == state->boss_phase) {
-        const uint32_t boss_angle = seeded_angle(
-            state->seed ^ UINT64_C(0xA11CE5EED),
-            state->tick_index, 71U, 19U);
-        if (angular_distance((uint32_t)state->orbit_angle_q16,
-                             boss_angle) <= 2600U &&
-            state->boss_hp > 0U) {
-            --state->boss_hp;
-            add_score(state, 500U + 125U * (uint64_t)state->pulse_chain);
-            state->shield_ticks = clamp_u32(state->shield_ticks + 8U, 32U);
-            if (state->boss_hp == 0U) {
-                state->outcome = (uint32_t)DAK_FUSION_WON;
-            }
-        }
-    }
+
 }
 
 static void update_hold(DakFusionState *state, uint32_t held)
@@ -270,24 +254,6 @@ static void update_aether_relay(DakFusionState *state)
     }
 }
 
-static void update_rift_warden(DakFusionState *state)
-{
-    const uint32_t angle = (uint32_t)state->orbit_angle_q16;
-    const uint32_t attack_angle = seeded_angle(
-        state->seed ^ UINT64_C(0xF1E1D5),
-        state->tick_index, 127U, 23U);
-    state->boss_phase =
-        (uint32_t)((state->tick_index / 96U + (state->seed >> 5U)) & 1U);
-
-    if (state->shield_ticks == 0U && state->ghost_ticks == 0U &&
-        state->tick_index % 36U == 0U &&
-        state->tick_index - state->last_hit_tick >= 18U &&
-        angular_distance(angle, attack_angle) <= 1800U) {
-        apply_damage(state, 65U);
-    }
-
-    if (state->boss_hp == 0U) state->outcome = (uint32_t)DAK_FUSION_WON;
-}
 
 const char *dak_fusion_result_name(DakFusionResult result)
 {
@@ -307,8 +273,7 @@ DakFusionResult dak_fusion_state_init(
     uint64_t seed)
 {
     if (state == NULL) return DAK_FUSION_INVALID_ARGUMENT;
-    if (game_kind != DAK_FUSION_AETHER_RELAY &&
-        game_kind != DAK_FUSION_RIFT_WARDEN) {
+    if (game_kind != DAK_FUSION_AETHER_RELAY) {
         return DAK_FUSION_INVALID_ARGUMENT;
     }
 
@@ -319,11 +284,9 @@ DakFusionResult dak_fusion_state_init(
     state->outcome = (uint32_t)DAK_FUSION_RUNNING;
     state->seed = seed == 0U ? UINT64_C(0xDA4F0510) : seed;
     state->hull = FUSION_HULL_MAX;
-    state->boss_hp = FUSION_BOSS_HP;
     state->orbit_angle_q16 = (int32_t)wrap_angle((int64_t)(uint32_t)state->seed);
     state->orbit_speed_q16 = 145;
     state->orbit_radius_q16 = FUSION_BASE_RADIUS;
-    state->boss_phase = (uint32_t)((state->seed >> 5U) & 1U);
     return DAK_FUSION_OK;
 }
 
@@ -349,10 +312,6 @@ DakFusionResult dak_fusion_step(
     ++state->tick_index;
     held = input->held;
 
-    if (state->game_kind == (uint32_t)DAK_FUSION_RIFT_WARDEN) {
-        state->boss_phase =
-            (uint32_t)((state->tick_index / 96U + (state->seed >> 5U)) & 1U);
-    }
     if (input->pressed != 0U) process_action(state);
     if (state->outcome == (uint32_t)DAK_FUSION_RUNNING) {
         update_hold(state, held);
@@ -360,11 +319,7 @@ DakFusionResult dak_fusion_step(
         update_common_timers(state);
 
         if (state->outcome == (uint32_t)DAK_FUSION_RUNNING) {
-            if (state->game_kind == (uint32_t)DAK_FUSION_AETHER_RELAY) {
-                update_aether_relay(state);
-            } else {
-                update_rift_warden(state);
-            }
+            update_aether_relay(state);
         }
     }
 

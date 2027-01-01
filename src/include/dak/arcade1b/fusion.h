@@ -14,6 +14,7 @@ extern "C" {
 
 typedef enum DakFusionGameKind {
     DAK_FUSION_AETHER_RELAY = 1,
+    /* Reserved legacy value; medieval RIFT WARDEN has its own melee ABI. */
     DAK_FUSION_RIFT_WARDEN = 2
 } DakFusionGameKind;
 
