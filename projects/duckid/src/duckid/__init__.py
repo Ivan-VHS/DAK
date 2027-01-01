@@ -1,6 +1,6 @@
 """DuckID shared identity and credential broker."""
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"
 
 from duckid.errors import DuckIDError, VaultUnavailable
 

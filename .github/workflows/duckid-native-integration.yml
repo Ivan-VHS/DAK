@@ -37,6 +37,11 @@ jobs:
         env:
           PYTHONPATH: native/services
         run: python -m unittest discover -s native/services/tests -v
+      - name: Verify package command entry points
+        run: |
+          python -m duckid.cli --help
+          python -m duckid.cli app --help
+          python -m duckid.cli provider --help
       - name: Verify service and identity command entry points
         env:
           PYTHONPATH: native/services

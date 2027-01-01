@@ -33,6 +33,9 @@ jobs:
       - name: Install DuckID with test dependencies
         run: python -m pip install -e ".[test]"
         working-directory: projects/duckid
+      - name: Compile DuckID package
+        run: python -m compileall -q src
+        working-directory: projects/duckid
       - name: Run DuckID tests
         run: python -m pytest
         working-directory: projects/duckid
