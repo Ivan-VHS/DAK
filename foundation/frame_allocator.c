@@ -400,15 +400,18 @@ DAK_frame_allocator_status DAK_frame_allocator_init(
     DAK_frame_allocator *allocator,
     const DAK_memory_region *regions,
     uint32_t region_count,
-    uint64_t min_address
+    uint64_t min_address,
+    uint64_t page_size
 ) {
     uint64_t previous_end = 0u;
     DAK_frame_allocator next = {0};
 
     if (allocator == NULL || regions == NULL || region_count == 0u ||
-        region_count > DAK_BOOT_MAX_MEMORY_REGIONS) {
+        region_count > DAK_BOOT_MAX_MEMORY_REGIONS ||
+        !page_size_is_valid(page_size)) {
         return DAK_FRAME_ALLOCATOR_INVALID_ARGUMENT;
     }
+    next.page_size = page_size;
 
     for (uint32_t index = 0u; index < region_count; ++index) {
         const DAK_memory_region *region = &regions[index];

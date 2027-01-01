@@ -141,7 +141,8 @@ static int same_allocator(
         left->total_pages != right->total_pages ||
         left->allocated_pages != right->allocated_pages ||
         left->reserved_pages != right->reserved_pages ||
-        left->managed_pages != right->managed_pages) {
+        left->managed_pages != right->managed_pages ||
+        left->page_size != right->page_size) {
         return 0;
     }
     for (uint32_t index = 0u; index < DAK_FRAME_ALLOCATOR_MAX_RANGES; ++index) {

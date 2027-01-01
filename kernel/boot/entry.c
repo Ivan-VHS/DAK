@@ -138,6 +138,8 @@ static dak_kernel_system boot_system;
 static dakos_memory_region boot_regions[MAX_BOOT_REGIONS];
 static struct limine_framebuffer *active_framebuffer;
 static dakos_frame_allocator early_frame_allocator;
+static dak_cpu_descriptor boot_cpu_descriptor;
+static uint64_t boot_cpu_feature_words[8];
 static uint64_t first_frame_phys;
 static duckos_page_table_space kernel_page_tables;
 static dak_rule_registry active_rule_models;

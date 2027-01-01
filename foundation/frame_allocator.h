@@ -8,6 +8,7 @@
 extern "C" {
 #endif
 
+/* Legacy default used by dakos_frame_allocator_init(); x86-64 Stage-1 profile. */
 #define DAK_FRAME_PAGE_SIZE 4096u
 #define DAK_FRAME_ALLOCATOR_MAX_RANGES DAK_BOOT_MAX_MEMORY_REGIONS
 
@@ -48,6 +49,19 @@ DAK_frame_allocator_status DAK_frame_allocator_init(
     const DAK_memory_region *regions,
     uint32_t region_count,
     uint64_t min_address
+);
+/*
+ * Architecture-aware initializer. page_size must be a non-zero power of two
+ * reported as usable by the selected architecture/platform profile. The
+ * allocator does not bake a page-size ceiling into its arithmetic. The legacy
+ * initializer above remains a 4 KiB wrapper for the current x86-64 boot path.
+ */
+dakos_frame_allocator_status dakos_frame_allocator_init_with_page_size(
+    dakos_frame_allocator *allocator,
+    const dakos_memory_region *regions,
+    uint32_t region_count,
+    uint64_t min_address,
+    uint64_t page_size
 );
 
 /* Verify free + allocated + reserved == managed for complete physical pages. */
