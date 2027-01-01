@@ -196,7 +196,8 @@
         "game_clip_capture",
         "user_controlled_clip_sharing",
         "achievement_profile",
-        "session_do_not_disturb"
+        "session_do_not_disturb",
+        "ponble_optional_host_game_profile"
       ],
       "boundaries": [
         "Cloud saves require a compatible provider and conflict handling",
