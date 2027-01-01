@@ -34,6 +34,6 @@ No task is complete while any row is missing, blocked, unsupported or unverified
 
 ## Local participation rule
 
-Duck operating-system project: kernel, platform contracts, desktop shell, native services and system integration; repository slug DAK.
+DAK is the operating-system and platform project. DAK Anthem is its standalone mobile operating system for phones, tablets, foldables and other mobile devices; Mora is the desktop shell. DAK owns kernel/platform contracts, native services, device qualification registry and system integration.
 
 Translate each portfolio task into an OS/platform contribution such as a versioned system contract, native service integration, desktop/shell behavior, driver boundary, ABI fixture or host-side system verification without inventing kernel capabilities.
