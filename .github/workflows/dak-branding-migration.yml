@@ -3,7 +3,7 @@ name: DAK branding migration
 on:
   push:
     branches:
-      - chore/rename-duck-brand-to-dak
+      - chore/dak-branding-migration-2026-12-30
 
 permissions:
   contents: write
@@ -34,4 +34,4 @@ jobs:
             exit 0
           fi
           git commit -m "Rename legacy Duck branding to DAK across the repository"
-          git push origin HEAD:chore/rename-duck-brand-to-dak
+          git push origin HEAD:chore/dak-branding-migration-2026-12-30
