@@ -1,50 +1,39 @@
-# Potreby — deterministic combat module
+# Potreby
 
-Potreby is a DAK-owned fighting-game module. The playable roster is intentionally limited to **Ivan** and **Mora**. Canonical source location: `projects/potreby/`.
+Potreby is the fighting game for Duck. Its canonical repository location is `projects/potreby/` in `Ivan-VHS/DAK`.
 
-## Implemented in this increment
+## Roster
 
-- C17 fixed-step 60 Hz combat runtime linked to the DAK Game Engine.
-- Bounded input buffer, deterministic state transitions, hit/hurt/push geometry, hit/block handling and round adjudication.
-- Seeded PCG32 random stream included in the deterministic state digest.
-- Host-step counter and Q16.16 previous/current position interpolation; interpolated coordinates are presentation-only and never feed the simulation.
-- Caller-owned `.rpl` recording and playback with input-event ordering, per-step state-digest comparison, versioned little-endian serialization and CRC32 corruption detection.
-- Strict fighter/asset/host manifests and Reaper input/replay policy.
-- CMake install rules and a `.pak` + SHA-256 package target.
+The intended playable roster contains exactly two fighters:
 
-## Build and test
+- **Ivan** — fighter ID `1`.
+- **Mora** — fighter ID `2`.
 
-```sh
-cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=OFF -DDAK_ENABLE_SANITIZERS=ON -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --target dak_game_engine_tests dak_potreby_combat_tests potreby-package --parallel
-ctest --test-dir build --output-on-failure -R "dak-game-engine-core|dak-potreby-combat"
-python -m unittest tests.test_potreby_roster tests.test_potreby_runtime_contract -v
-```
+Do not add selectable fighters, guest characters or placeholder roster entries without an explicit roster change.
 
-Reaper policy checks and runtime parity:
+## Architecture
 
-```sh
-PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy.rpr
-PYTHONPATH=projects/reaper python -m reaper --check projects/potreby/policy/combat_policy_tests.rpr
-PYTHONPATH=projects/reaper python -m reaper projects/potreby/policy/combat_policy_tests.rpr
-PYTHONPATH=projects/reaper python -m reaper --engine vm projects/potreby/policy/combat_policy_tests.rpr
-```
+- `simulation/` — Reaper policy and deterministic round orchestration.
+- `native/` — small C implementation anchors for bounded, host-callable mechanisms.
+- `include/` — stable project-owned native interfaces.
+- `tests/` — regression and Reaper contract tests.
+- `schemas/` and `data/` — versioned round profiles and tuning data.
+- `docs/` — gameplay, simulation, rendering and balance contracts.
 
-## Replay contract
+Potreby reuses the DAK game engine's fixed-step simulation, Q16.16 transforms, monotonic input queue, render snapshots and state digest. The renderer is a host-side consumer of snapshots and presentation cues; it never decides collision, hit confirmation or combat outcomes.
 
-The recorder uses caller-provided fixed-capacity storage. The host calls `potreby_replay_record_input()` after every accepted input sample, `potreby_replay_record_step()` after every successful host step (including hitstop), and `potreby_replay_record_round_transition()` immediately after a successful round transition. Playback replays the exact ordered input events and checks the deterministic digest after each step. The `.rpl` file is versioned, little-endian and CRC32 checked. CRC32 detects accidental corruption; it is not an authenticity mechanism. The match digest is regression evidence, not an anti-cheat signature.
+## Current implementation slice
 
-## Assets and Duck integration
+The first quasi-random round slice provides:
 
-The asset manifest declares the two logical sprite keys and the 2–4 px atlas-padding, feet-center pivot, and 16–32-color palette constraints. No approved Ivan/Mora sprite sources were present, so both entries remain `awaiting_source_art`; no artwork has been fabricated.
+- stable per-round seed derivation;
+- a portable Park–Miller 48271 deterministic stream;
+- bounded unbiased draws and integer-weighted candidate selection;
+- Reaper policy predicates for phrase length, bonus tails, Opening Event eligibility, telegraph readability and arena-object legality;
+- C regression tests and a dedicated CMake target.
 
-The Duck app manifest declares the host module ABI, system/user-data locations, host capabilities, `.rpl` association, foreground scheduling hint and desired atomic-slot update metadata. The current repository does not expose a Duck shell registrar or standalone game-window API. This is a validated host contract, not a claim that the OS has already registered or launched Potreby. The host must implement manifest consumption, window lifecycle, controller polling, rendering, audio playback and atomic activation/rollback. `.fmod` and `.fpal` are not registered before their safe importers exist.
+The complete action catalogue, character move data, arena collision geometry, host presentation adapter and full combat replay are follow-on integration work. Their absence is not represented as implemented.
 
-## Remaining release gates
+## Canonical design rules
 
-- Approved Ivan and Mora sprite art, animation frame data, atlas packing, LUT palettes and visual regression.
-- Actual Duck shell registrar and playable window host consuming the manifest.
-- Jump/gravity, throws/parry and rollback networking against reviewed combat specifications.
-- Full remote CI, 500 seeded soak rounds, allocation instrumentation and p99 frametime qualification on target hardware.
-- Controller hotplug, resolution/focus transitions, audio playback and package update/rollback integration tests.
-- Matchup and frame-data review of provisional v1 values.
+See [Quasi-Random Round Director v1](docs/QUASI_RANDOM_ROUND_V1.md) and the machine-readable [round profile](data/round-profile.v1.json). The visual implementation must also comply with the Potreby 100-rule visual standard: consistent proportions and pixel grid, indexed palettes and contrast, coherent lighting and shadows, deterministic animation/frame data, a readable VFX hierarchy and HUD, isolated fighter data, debug overlays, atlas-build automation and visual regression checks.

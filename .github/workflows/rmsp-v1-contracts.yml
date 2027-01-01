@@ -1,0 +1,65 @@
+name: RMSP v1 contract tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    paths:
+      - "policy/specs/network/rmsp.rpr"
+      - "policy/specs/network/rmsp_federation.rpr"
+      - "policy/specs/network/global_hive.rpr"
+      - "policy/tests/rmsp_tests.rpr"
+      - "policy/tests/rmsp_federation_tests.rpr"
+      - "policy/specs/network/global_hive_tests.rpr"
+      - "schemas/rmsp.sync.v1.schema.json"
+      - "tests/test_rmsp_schema.py"
+      - "projects/reaper/**"
+      - ".github/workflows/rmsp-v1-contracts.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rmsp-v1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out DAK and pinned Reaper toolchain
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check RMSP Reaper policy and test sources
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper --check policy/specs/network/rmsp.rpr
+          python -m reaper --check policy/specs/network/rmsp_federation.rpr
+          python -m reaper --check policy/specs/network/global_hive.rpr
+          python -m reaper --check policy/tests/rmsp_tests.rpr
+          python -m reaper --check policy/tests/rmsp_federation_tests.rpr
+
+      - name: Run RMSP policy suite with tree-walk and VM engines
+        env:
+          PYTHONPATH: ${{ github.workspace }}/projects/reaper
+        run: |
+          set -euo pipefail
+          python -m reaper policy/tests/rmsp_tests.rpr
+          python -m reaper --engine vm policy/tests/rmsp_tests.rpr
+          python -m reaper policy/tests/rmsp_federation_tests.rpr
+          python -m reaper --engine vm policy/tests/rmsp_federation_tests.rpr
+          python -m reaper policy/specs/network/global_hive_tests.rpr
+          python -m reaper --engine vm policy/specs/network/global_hive_tests.rpr
+
+      - name: Validate RMSP decoded-frame JSON Schema
+        run: |
+          set -euo pipefail
+          python -m pip install "jsonschema>=4.18,<5"
+          python -m unittest discover -s tests -p "test_rmsp_schema.py" -v
