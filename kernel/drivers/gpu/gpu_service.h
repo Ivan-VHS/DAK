@@ -42,7 +42,8 @@ typedef enum {
     DUCK_GPU_PROVIDER_D3D12 = 3u,
     DUCK_GPU_PROVIDER_D3D12_WARP = 4u,
     DUCK_GPU_PROVIDER_VULKAN_CPU = 5u,
-    DUCK_GPU_PROVIDER_CPU_SIMD = 6u
+    DUCK_GPU_PROVIDER_CPU_SIMD = 6u,
+    DUCK_GPU_PROVIDER_HIP = 7u
 } duck_gpu_provider;
 
 typedef enum {
