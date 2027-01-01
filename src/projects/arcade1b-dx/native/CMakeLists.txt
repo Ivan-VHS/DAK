@@ -38,7 +38,7 @@ set_target_properties(dak_fused_games PROPERTIES
     POSITION_INDEPENDENT_CODE ON
 )
 
-foreach(target dak_arcade1b_dx dak_arcade1b_core dak_fused_games)
+foreach(target dak_arcade1b_dx dak_fused_games)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /sdl)
     else()
@@ -50,7 +50,7 @@ endforeach()
 
 if(DAK_ARCADE1B_ENABLE_SANITIZERS)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        foreach(target dak_arcade1b_dx dak_arcade1b_core dak_fused_games)
+        foreach(target dak_arcade1b_dx dak_fused_games)
             target_compile_options(${target} PRIVATE
                 -fsanitize=address,undefined -fno-omit-frame-pointer
             )
@@ -128,7 +128,7 @@ if(DAK_ARCADE1B_BUILD_APPS)
     add_fused_game(rift_warden 2 "Rift Warden")
 endif()
 
-install(TARGETS dak_arcade1b_dx dak_arcade1b_core dak_fused_games
+install(TARGETS dak_arcade1b_dx dak_fused_games
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
     ARCHIVE DESTINATION lib
