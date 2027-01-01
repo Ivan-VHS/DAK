@@ -315,7 +315,7 @@ DAK Shell extends the DAK visual identity to other operating systems as an insta
 |---|---|---|
 | Windows 10/11 | [dak-shell-windows-x64.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-windows-x64.zip) | Extract and run `dak-desktop.exe` |
 | Linux (Ubuntu/Fedora/Arch) | [dak-shell-linux-x64.tar.gz](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-linux-x64.tar.gz) | Extract, install Qt 6 runtime dependencies and run `launch-dak-shell.sh` |
-| macOS 12+ | [dak-shell-macos.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos.zip) | Extract the app bundle and move it to Applications |
+| macOS 12+ | [dak-shell-macos.zip](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-macos.zip) | Move the complete extracted folder to Applications and open the `.app` inside; keep its Mora runtime folders beside it. |
 | Android 12–14 | [dak-shell-android-universal-debug.apk](https://github.com/Ivan-VHS/DAK/releases/download/dak-shell-v0.1.0/dak-shell-android-universal-debug.apk) | Install the preview APK and select DAK Shell as the Home app |
 
 **Release availability:** these versioned asset links become active after the first `dak-shell-v0.1.0` tag passes the cross-platform workflow and its assets are published. Until then, use the [DAK Shell release list](https://github.com/Ivan-VHS/DAK/releases?q=dak-shell); no platform installer is claimed to be published yet. The Android artifact is a debug-signed preview, not a Play Store/F-Droid production package.
