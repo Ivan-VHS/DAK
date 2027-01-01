@@ -43,7 +43,17 @@
       "id": "po",
       "name": "Po",
       "category": "compass",
-      "panel": "mora/app.js#po"
+      "panel": "mora/app.js#po",
+      "execution_surface": "mora-panel"
+    },
+    {
+      "id": "mora-browser",
+      "name": "DAK Browser",
+      "category": "internet",
+      "description": "First-party native Chromium browser with private tabs, DuckDuckGo search and Tube workspace.",
+      "execution_surface": "native-process",
+      "native_process_launch": "native_allowlisted_user_confirmed",
+      "maturity": "native_host_optional_qt_webengine"
     },
     {
       "id": "illidia",

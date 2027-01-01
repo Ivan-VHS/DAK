@@ -19,6 +19,26 @@ cmake -S "$SOURCE" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX
 cmake --build "$BUILD" --parallel 2
 cmake --install "$BUILD"
 
+# Build the standalone native DAK Browser with Qt WebEngine and install it
+# into the image's standard /usr/bin path. The host desktop build and the
+# Live image use the same application source and engine.
+BROWSER_BUILD=/tmp/dak-browser-native-build
+cmake -S "$SOURCE/desktop-native" -B "$BROWSER_BUILD" \
+    -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_BROWSER=ON -DBUILD_TESTING=OFF \
+    -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build "$BROWSER_BUILD" --target dak-browser --parallel 2
+cmake --install "$BROWSER_BUILD" --component Browser
+if [ ! -x /usr/bin/dak-browser ]; then
+    echo "DAK Browser was not installed. Verify Qt6 WebEngineWidgets is available in the image." >&2
+    exit 1
+fi
+install -D -m 0644 "$SOURCE/rootfs/usr/share/applications/dak-browser.desktop" \
+    /usr/share/applications/dak-browser.desktop
+
+# Build and install the actual X11 compositor used by the packaged Mora session.
+make -C "$SOURCE/native" CC=gcc x11-compositor
+install -D -m 0755 "$SOURCE/build/native/duckos-mora-x11" /usr/bin/duckos-mora-x11
+
 python3 -m pip install --break-system-packages --no-deps "$SOURCE"
 
 # The complete peer source repositories are retained under ecosystem/ and in

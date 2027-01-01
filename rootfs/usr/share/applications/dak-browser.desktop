@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DAK Browser
+GenericName=Web Browser
+Comment=Private web browsing for DAK
+Exec=dak-browser %U
+Icon=internet-web-browser
+Terminal=false
+StartupNotify=true
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;

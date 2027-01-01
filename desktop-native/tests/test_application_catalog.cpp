@@ -48,6 +48,43 @@ int main(int argc, char *argv[])
             return 3;
         }
     }
+    const ApplicationInfo *browser = catalog.find(QStringLiteral("mora-browser"));
+    if (!browser) {
+        std::cerr << "Mora Browser is missing from the application catalogue.\n";
+        return 12;
+    }
+#ifdef Q_OS_WIN
+    const QString browserFileName = QStringLiteral("dak-browser.exe");
+#else
+    const QString browserFileName = QStringLiteral("dak-browser");
+#endif
+    const QStringList browserPaths{
+        QDir(root).filePath(QStringLiteral("release/bin/") + browserFileName),
+        QDir(root).filePath(QStringLiteral("usr/bin/") + browserFileName)
+    };
+    bool browserReady = false;
+    for (const QString &browserPath : browserPaths) {
+        const QFileInfo browserInfo(browserPath);
+#ifdef Q_OS_WIN
+        const bool executable = browserInfo.isFile();
+#else
+        const bool executable = browserInfo.isFile() && browserInfo.isExecutable();
+#endif
+        if (executable && !browserInfo.isSymLink()) {
+            browserReady = true;
+            break;
+        }
+    }
+    if (browserReady && (!browser->launchable || browser->nativeAction != QStringLiteral("browser"))) {
+        std::cerr << "Built Mora Browser must be a launchable native application.\n";
+        return 13;
+    }
+    if (!browserReady && (browser->launchable || !browser->nativeAction.isEmpty()
+        || browser->state != QStringLiteral("needs-build"))) {
+        std::cerr << "Unbuilt Mora Browser must remain visibly unavailable.\n";
+        return 14;
+    }
+
     if (catalog.nativeCount() < 30) {
         std::cerr << "Expected native built-in and local-collection apps to be registered.\n";
         return 4;

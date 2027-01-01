@@ -253,6 +253,37 @@ else()
     target_compile_options(dak-desktop PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+option(DAK_BUILD_BROWSER "Build the standalone Mora Browser when Qt WebEngine is available" ON)
+if(DAK_BUILD_BROWSER)
+    find_package(Qt6 6.4 QUIET COMPONENTS WebEngineWidgets)
+    if(TARGET Qt6::WebEngineWidgets)
+        add_executable(dak-browser src/dak_browser.cpp)
+        target_link_libraries(dak-browser PRIVATE Qt6::Widgets Qt6::WebEngineWidgets)
+
+        # Mora's application catalogue checks this exact in-tree build path.
+        set(DAK_BROWSER_OUTPUT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../release/bin")
+        set_target_properties(dak-browser PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${DAK_BROWSER_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY_DEBUG "${DAK_BROWSER_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY_RELEASE "${DAK_BROWSER_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${DAK_BROWSER_OUTPUT_DIR}"
+            RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${DAK_BROWSER_OUTPUT_DIR}"
+        )
+        install(TARGETS dak-browser RUNTIME DESTINATION bin COMPONENT Browser)
+        if(WIN32)
+            set_target_properties(dak-browser PROPERTIES WIN32_EXECUTABLE TRUE)
+        endif()
+        if(MSVC)
+            target_compile_options(dak-browser PRIVATE /W4 /permissive- /EHsc)
+        else()
+            target_compile_options(dak-browser PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+        endif()
+        message(STATUS "Mora Browser enabled (Qt WebEngine found).")
+    else()
+        message(STATUS "Mora Browser skipped: install Qt6 WebEngineWidgets to build dak-browser.")
+    endif()
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(dak-deployment-center-model-tests tests/test_deployment_center_model.cpp)

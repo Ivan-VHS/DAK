@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Wait for the local Mora document, then replace this process with Firefox."""
+"""Launch the native DAK Browser for the Mora session, with a legacy fallback."""
 
 from __future__ import annotations
 
@@ -10,8 +10,20 @@ import urllib.error
 import urllib.request
 
 URL = os.environ.get("DUCKOS_MORA_URL", "http://127.0.0.1:8760/")
-BROWSER = os.environ.get("DUCKOS_BROWSER", "/usr/bin/firefox-esr")
 DEADLINE_SECONDS = 30.0
+
+
+def resolve_browser() -> str:
+    configured = os.environ.get("DAK_BROWSER") or os.environ.get("DUCKOS_BROWSER")
+    candidates = [configured] if configured else [
+        "/usr/bin/dak-browser",
+        "/usr/bin/firefox-esr",
+    ]
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    checked = ", ".join(path for path in candidates if path)
+    raise SystemExit(f"No executable browser found. Checked: {checked}")
 
 
 def wait_for_mora() -> None:
@@ -30,10 +42,9 @@ def wait_for_mora() -> None:
 
 
 def main() -> int:
-    if not os.path.isfile(BROWSER) or not os.access(BROWSER, os.X_OK):
-        raise SystemExit(f"Firefox ESR is not executable: {BROWSER}")
+    browser = resolve_browser()
     wait_for_mora()
-    os.execv(BROWSER, [BROWSER, "--kiosk", URL])
+    os.execv(browser, [browser, "--kiosk", URL])
     return 0
 
 
