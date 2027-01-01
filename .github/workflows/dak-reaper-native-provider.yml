@@ -1,0 +1,33 @@
+name: DAK Reaper Native Provider
+
+on:
+  pull_request:
+    paths:
+      - "src/integrations/reaper/**"
+      - ".github/workflows/dak-reaper-native-provider.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/integrations/reaper/**"
+      - ".github/workflows/dak-reaper-native-provider.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider:
+    name: C11 provider ABI
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure native provider
+        run: cmake -S src/integrations/reaper -B build/reaper-provider -DCMAKE_BUILD_TYPE=Release
+      - name: Build provider and ABI tests
+        run: cmake --build build/reaper-provider --config Release --parallel 2
+      - name: Run provider ABI tests
+        run: ctest --test-dir build/reaper-provider --build-config Release --output-on-failure
