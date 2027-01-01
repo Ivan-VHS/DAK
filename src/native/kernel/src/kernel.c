@@ -277,7 +277,43 @@ static void initialize_desktop_state(void)
     }
 
     serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\n");
-    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\n");
+
+    if (framebuffer_request.response != NULL &&
+        framebuffer_request.response->framebuffer_count > 0U &&
+        framebuffer_request.response->framebuffers != NULL) {
+        const struct limine_framebuffer *fb =
+            framebuffer_request.response->framebuffers[0];
+        if (fb != NULL && fb->address != NULL &&
+            fb->memory_model == LIMINE_FRAMEBUFFER_RGB &&
+            fb->bpp == 32U && fb->width <= 16384U &&
+            fb->height <= 16384U && fb->pitch <= UINT32_MAX &&
+            fb->red_mask_size <= 8U && fb->green_mask_size <= 8U &&
+            fb->blue_mask_size <= 8U) {
+            const DuckDesktopFramebuffer surface = {
+                (volatile uint32_t *)fb->address,
+                (uint32_t)fb->width,
+                (uint32_t)fb->height,
+                (uint32_t)fb->pitch,
+                fb->red_mask_size,
+                fb->red_mask_shift,
+                fb->green_mask_size,
+                fb->green_mask_shift,
+                fb->blue_mask_size,
+                fb->blue_mask_shift
+            };
+            if (duck_desktop_bootstrap_render(&surface)) {
+                serial_write("[mora] kernel framebuffer shell rendered; input=pending userspace=pending\n");
+            } else {
+                serial_write("[mora] framebuffer shell render rejected\n");
+            }
+        } else {
+            serial_write("[mora] framebuffer layout unsupported; shell not rendered\n");
+        }
+    } else {
+        serial_write("[mora] no framebuffer response; shell not rendered\n");
+    }
+
+    serial_write("[desktop-core] input routing and user desktop session remain pending\n");
 }
 
 static uint64_t report_memory_map(void)
