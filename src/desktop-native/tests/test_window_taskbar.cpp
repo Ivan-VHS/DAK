@@ -11,7 +11,7 @@ namespace {
 bool require(bool condition, const char *message)
 {
     if (!condition) {
-        std::cerr << message << '\n';
+        std::cerr << message << '\\n';
     }
     return condition;
 }
@@ -29,6 +29,7 @@ int main(int argc, char *argv[])
     shell.show();
 
     WindowTaskbarController taskbar(&shell, &shell);
+    taskbar.setActiveWorkspace(QStringLiteral("DAK"));
 
     QDialog files(&shell);
     files.setWindowTitle(QStringLiteral("DAK Files"));
@@ -45,7 +46,7 @@ int main(int argc, char *argv[])
 
     bool ok = true;
     ok = require(taskbar.widget() != nullptr, "taskbar widget was not created") && ok;
-    ok = require(taskbar.windowCount() == 2, "expected two visible child windows") && ok;
+    ok = require(taskbar.windowCount() == 2, "expected two visible DAK workspace windows") && ok;
     ok = require(taskbar.widget()->findChildren<QToolButton *>(
         QStringLiteral("windowTaskButton")).size() == 2,
         "expected one switcher button per open window") && ok;
@@ -70,13 +71,47 @@ int main(int argc, char *argv[])
     ok = require(files.geometry().isValid() && settings.geometry().isValid(),
         "cascade arrangement must preserve valid window geometry") && ok;
 
-    files.close();
+    taskbar.setActiveWorkspace(QStringLiteral("DEV"));
+    app.processEvents();
+    ok = require(!files.isVisible() && !settings.isVisible(),
+        "switching workspaces must hide windows assigned to the previous workspace") && ok;
+    ok = require(taskbar.windowCount() == 0,
+        "taskbar must show only windows in the active workspace") && ok;
+
+    QDialog terminal(&shell);
+    terminal.setWindowTitle(QStringLiteral("DAK Terminal"));
+    terminal.resize(480, 360);
+    terminal.show();
     app.processEvents();
     taskbar.refreshNow();
     ok = require(taskbar.windowCount() == 1,
+        "new windows must be assigned to the active workspace") && ok;
+
+    taskbar.setActiveWorkspace(QStringLiteral("DAK"));
+    app.processEvents();
+    ok = require(files.isVisible() && settings.isVisible() && !terminal.isVisible(),
+        "switching back must restore prior windows and hide the DEV window") && ok;
+    ok = require(taskbar.windowCount() == 2,
+        "taskbar must restore the previous workspace's window buttons") && ok;
+
+    taskbar.moveToWorkspace(&files, QStringLiteral("GAMES"));
+    app.processEvents();
+    ok = require(!files.isVisible() && settings.isVisible(),
+        "moving a window to another workspace must hide it from the current workspace") && ok;
+
+    taskbar.setActiveWorkspace(QStringLiteral("GAMES"));
+    app.processEvents();
+    ok = require(files.isVisible() && !settings.isVisible(),
+        "moved window must appear in its destination workspace") && ok;
+
+    files.close();
+    settings.close();
+    terminal.close();
+    app.processEvents();
+    taskbar.refreshNow();
+    ok = require(taskbar.windowCount() == 0,
         "closed windows must disappear from the taskbar") && ok;
 
-    settings.close();
     shell.close();
     app.processEvents();
     return ok ? 0 : 1;
