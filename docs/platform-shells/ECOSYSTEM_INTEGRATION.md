@@ -27,3 +27,14 @@ Every repository accessible in the connected portfolio contributes a bounded, re
 5. OPlague device writes remain on its authorized Windows path; other platforms display read-only evidence only.
 6. Catalogue metadata is not described as an implemented executable plugin.
 7. Every distributed package receives a SHA-256 manifest and a platform-boundary statement.
+## Review requests
+
+The peer contracts and CI checks are proposed independently so each repository owner can review the contribution in its own context:
+
+- [DAK core shell and platform packaging PR #1304](https://github.com/Ivan-VHS/DAK/pull/1304)
+- [Pytyliki #955](https://github.com/Ivan-VHS/Pytyliki/pull/955) · [Reaper #1533](https://github.com/Ivan-VHS/Reaper/pull/1533) · [OPlague #790](https://github.com/Ivan-VHS/OPlague/pull/790)
+- [VentuSample #819](https://github.com/Ivan-VHS/VentuSample/pull/819) · [Kaskad #676](https://github.com/Ivan-VHS/Kaskad/pull/676) · [SAM #389](https://github.com/Ivan-VHS/SAM/pull/389)
+- [Kungen #371](https://github.com/Ivan-VHS/Kungen/pull/371) · [Potreby #216](https://github.com/Ivan-VHS/Potreby/pull/216) · [DIND #175](https://github.com/Ivan-VHS/DIND/pull/175)
+- [Noi #114](https://github.com/Ivan-VHS/Noi/pull/114) · [Builder-UPT #107](https://github.com/Ivan-VHS/Builder-UPT/pull/107) · [HopeYouRise #48](https://github.com/Ivan-VHS/HopeYouRise/pull/48)
+
+These are open review requests, not merged integrations. Runtime adapters remain gated by the contract-specific implementation and verification work.
