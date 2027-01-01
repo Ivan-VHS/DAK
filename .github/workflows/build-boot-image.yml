@@ -28,10 +28,20 @@ jobs:
     env:
       LIMINE_VERSION: "12.11.3"
       LIMINE_SHA256: "1bd3116e73f58024abd4b288e6045aa5b2b74a3be5326820c7b06a0a9a6d30e6"
+      REAPER_COMPILER_COMMIT: "e2f9376934ebeff0191a88b535c3cd7e279a86cd"
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Checkout pinned Reaper compiler source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Ivan-VHS/Reaper
+          ref: ${{ env.REAPER_COMPILER_COMMIT }}
+          path: projects/reaper
           persist-credentials: false
           submodules: false
 
@@ -64,7 +74,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y \
             clang lld make xorriso qemu-system-x86 ovmf shellcheck \
-            python3 ca-certificates curl tar coreutils file
+            cmake python3 ca-certificates curl tar coreutils file
 
       - name: Cache pinned Limine binary release
         uses: actions/cache@v4
@@ -78,17 +88,17 @@ jobs:
         run: |
           set -Eeuo pipefail
           archive="$RUNNER_TEMP/limine-binary.tar.gz"
-          if [[ ! -s "$config/archive" ]]; then
+          if [[ ! -s "$archive" ]]; then
             curl --fail --location --retry 5 --retry-all-errors \
               --retry-delay 2 \
               "https://github.com/Limine-Bootloader/Limine/releases/download/v${LIMINE_VERSION}/limine-binary.tar.gz" \
-              --output "$config/archive"
+              --output "$archive"
           fi
-          echo "${LIMINE_SHA256}  ${config/archive}" | sha256sum --check --status
+          echo "${LIMINE_SHA256}  ${archive}" | sha256sum --check --status
           limine_root="$RUNNER_TEMP/limine-${LIMINE_VERSION}"
           rm -rf "$limine_root"
           mkdir -p "$limine_root"
-          tar -xzf "$config/archive" -C "$limine_root"
+          tar -xzf "$archive" -C "$limine_root"
 
           asset="$(find "$limine_root" -type f -name limine-bios.sys -print -quit)"
           [[ -n "$asset" ]] || {
@@ -125,12 +135,123 @@ jobs:
           bash -n src/native/scripts/00-preflight.sh src/native/scripts/50-verify-qemu.sh src/native/scripts/build-iso.sh
           shellcheck --severity=warning src/native/scripts/00-preflight.sh src/native/scripts/50-verify-qemu.sh src/native/scripts/build-iso.sh
 
+      - name: Configure the pinned native Reaper compiler
+        shell: bash
+        run: cmake -S projects/reaper -B build/reaper -DCMAKE_BUILD_TYPE=Release -DREAPER_BUILD_TESTS=ON
+
+      - name: Build Reaper compiler, freestanding backend and ELF pipeline tests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cmake --build build/reaper --parallel 2 --target \
+            reaper-c reaper-elf64-linker-tests \
+            reaper-dak-kernel-artifact-tests reaper-dak-kernel-image
+
+      - name: Verify Reaper freestanding and ELF kernel gates
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ctest --test-dir build/reaper --output-on-failure \
+            -R '^(native-elf64-linker|native-reaper-freestanding-backend|native-dak-kernel-(artifact|image-help|image-roundtrip))
+
+      - name: Verify ISO under BIOS and UEFI in QEMU
+        shell: bash
+        env:
+          BOOT_TIMEOUT: "90"
+          OVMF_CODE: /usr/share/OVMF/OVMF_CODE_4M.fd
+          OVMF_VARS: /usr/share/OVMF/OVMF_VARS_4M.fd
+        run: bash src/native/scripts/50-verify-qemu.sh build/native/DuckOS-x86_64.iso
+
+      - name: Prepare checksums and build config/manifests
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p dist
+          install -m 0644 build/native/DuckOS-x86_64.iso dist/DuckOS-x86_64.iso
+          (
+            cd dist
+            sha256sum DuckOS-x86_64.iso > SHA256SUMS
+          )
+
+          {
+            echo "product=Duck"
+            echo "architecture=x86_64"
+            echo "image_format=hybrid-iso9660-bios-uefi"
+            echo "bootloader=Limine ${LIMINE_VERSION}"
+            echo "source_commit=${GITHUB_SHA}"
+            echo "source_date_epoch=${SOURCE_DATE_EPOCH}"
+            echo "reaper_compiler_commit=${REAPER_COMPILER_COMMIT}"
+            echo "workflow=${GITHUB_WORKFLOW}"
+            echo "workflow_run_id=${GITHUB_RUN_ID}"
+            echo "kernel_artifact=freestanding-elf"
+            echo "initramfs_format=newc-cpio"
+            echo "qemu_checks=legacy-bios,ovmf-uefi"
+            echo "userspace_status=not-yet-implemented"
+          } > dist/BUILD-MANIFEST.txt
+
+          dpkg-query -W -f='${binary:Package}=${Version}\n' \
+            | LC_ALL=C sort > dist/TOOLCHAIN-PACKAGES.txt
+
+          test -s dist/DuckOS-x86_64.iso
+          test -s dist/SHA256SUMS
+          test -s dist/BUILD-MANIFEST.txt
+          test -s dist/TOOLCHAIN-PACKAGES.txt
+
+      - name: Upload src/boot image and verification metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: DuckOS-boot-image-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish:
+    name: Attest and publish tagged image
+    if: startsWith(github.ref, 'refs/tags/duck-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      attestations: write
+      contents: write
+      id-token: write
+    steps:
+      - name: Download verified build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: DuckOS-boot-image-${{ github.sha }}
+          path: dist
+
+      - name: Generate signed build provenance
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/DuckOS-x86_64.iso
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          gh release create "$GITHUB_REF_NAME" \
+            dist/DuckOS-x86_64.iso \
+            dist/SHA256SUMS \
+            dist/BUILD-MANIFEST.txt \
+            dist/TOOLCHAIN-PACKAGES.txt \
+            --verify-tag \
+            --title "Duck src/boot image $GITHUB_REF_NAME" \
+            --generate-notes
+
+
       - name: Preflight
         shell: bash
         run: bash src/native/scripts/00-preflight.sh
 
-      - name: Build hybrid BIOS and UEFI ISO
+      - name: Build hybrid BIOS and UEFI ISO with Reaper kernel module
         shell: bash
+        env:
+          REAPER_C: ${{ github.workspace }}/build/reaper/reaper-c
         run: make -C src/native iso
 
       - name: Verify ISO under BIOS and UEFI in QEMU
