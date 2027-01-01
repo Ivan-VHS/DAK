@@ -147,15 +147,23 @@
       "script": "Latn",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
-        "Noto Sans",
-        "Segoe UI",
-        "Arial",
+        "VHS English Sans",
+        "Inter",
+        "system-ui",
         "sans-serif"
       ],
       "sample": "The quick brown fox jumps over the lazy dog.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS English Sans",
+      "source_family": "Inter",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "uk",
@@ -163,15 +171,23 @@
       "script": "Cyrl",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
-        "Noto Sans",
-        "Segoe UI",
-        "Arial",
+        "VHS Ukrainian Sans",
+        "DejaVu Sans",
+        "system-ui",
         "sans-serif"
       ],
       "sample": "Ґанок, їжак, єнот, Іван.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS Ukrainian Sans",
+      "source_family": "DejaVu Sans",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "ru",
@@ -179,15 +195,23 @@
       "script": "Cyrl",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
+        "VHS Russian Text",
         "Noto Sans",
-        "Segoe UI",
-        "Arial",
+        "system-ui",
         "sans-serif"
       ],
       "sample": "Съешь ещё этих мягких французских булок, да выпей чаю.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS Russian Text",
+      "source_family": "Noto Sans",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "es",
@@ -195,14 +219,23 @@
       "script": "Latn",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
-        "Noto Sans",
-        "Arial",
+        "VHS Español Humanist",
+        "Lato",
+        "system-ui",
         "sans-serif"
       ],
       "sample": "El veloz murciélago hindú comía feliz cardillo y kiwi.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS Español Humanist",
+      "source_family": "Lato",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "fr",
@@ -210,14 +243,23 @@
       "script": "Latn",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
-        "Noto Sans",
-        "Arial",
+        "VHS Français Editorial",
+        "Clear Sans",
+        "system-ui",
         "sans-serif"
       ],
       "sample": "Portez ce vieux whisky au juge blond qui fume.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS Français Editorial",
+      "source_family": "Clear Sans",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "de",
@@ -225,14 +267,23 @@
       "script": "Latn",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
-        "Noto Sans",
+        "VHS Deutsch Precision",
+        "Roboto",
         "Arial",
         "sans-serif"
       ],
       "sample": "Falsches Üben von Xylophonmusik quält jeden größeren Zwerg.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS Deutsch Precision",
+      "source_family": "Roboto",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "pl",
@@ -240,14 +291,23 @@
       "script": "Latn",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
-        "Noto Sans",
+        "VHS Polski Clear",
+        "Carlito",
         "Arial",
         "sans-serif"
       ],
       "sample": "Pchnąć w tę łódź jeża lub ośm skrzyń fig.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS Polski Clear",
+      "source_family": "Carlito",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "pt",
@@ -255,14 +315,22 @@
       "script": "Latn",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
-        "Noto Sans",
-        "Arial",
-        "sans-serif"
+        "VHS Português Serif",
+        "Charis SIL",
+        "serif"
       ],
       "sample": "A rápida raposa marrom salta sobre o cão preguiçoso.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS Português Serif",
+      "source_family": "Charis SIL",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "tr",
@@ -270,14 +338,23 @@
       "script": "Latn",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
-        "Noto Sans",
-        "Arial",
+        "VHS Türkçe Open",
+        "Andika",
+        "system-ui",
         "sans-serif"
       ],
       "sample": "Pijamalı hasta yağız şoföre çabucak güvendi.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS Türkçe Open",
+      "source_family": "Andika",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "it",
@@ -285,14 +362,22 @@
       "script": "Latn",
       "direction": "ltr",
       "font_stack": [
-        "VHS Type Foundry UI",
-        "TGO Mora Core",
-        "Noto Sans",
-        "Arial",
-        "sans-serif"
+        "VHS Italiano Humanist",
+        "Gentium Plus",
+        "serif"
       ],
       "sample": "Quel vituperabile xenofobo zelante assaggia whisky ed acquavite.",
-      "asset_state": "missing"
+      "asset_state": "missing",
+      "family": "VHS Italiano Humanist",
+      "source_family": "Gentium Plus",
+      "available_styles": [
+        "Regular",
+        "Bold",
+        "Italic",
+        "Bold Italic"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "ar",
@@ -300,13 +385,21 @@
       "script": "Arab",
       "direction": "rtl",
       "font_stack": [
+        "VHS Arabic Naskh",
         "Noto Naskh Arabic",
         "Noto Sans Arabic",
-        "Arial",
         "serif"
       ],
       "sample": "نص حكيم له سر قاطع وذو شأن عظيم مكتوب على ثوب أخضر.",
-      "asset_state": "system-fallback"
+      "asset_state": "system-fallback",
+      "family": "VHS Arabic Naskh",
+      "source_family": "Noto Naskh Arabic",
+      "available_styles": [
+        "Regular",
+        "Bold"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "hi",
@@ -314,12 +407,21 @@
       "script": "Deva",
       "direction": "ltr",
       "font_stack": [
+        "VHS Hindi Devanagari",
         "Noto Sans Devanagari",
         "Nirmala UI",
         "sans-serif"
       ],
       "sample": "किताब पढ़ने वाला विद्यार्थी प्रतिदिन विद्यालय जाता है।",
-      "asset_state": "system-fallback"
+      "asset_state": "system-fallback",
+      "family": "VHS Hindi Devanagari",
+      "source_family": "Noto Sans Devanagari",
+      "available_styles": [
+        "Regular",
+        "Bold"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "zh-Hans",
@@ -332,7 +434,16 @@
         "sans-serif"
       ],
       "sample": "天地玄黄，宇宙洪荒，日月盈昃，辰宿列张。",
-      "asset_state": "system-fallback"
+      "asset_state": "system-fallback",
+      "family": "Noto Sans CJK SC",
+      "source_family": "Noto Sans CJK",
+      "available_styles": [
+        "Regular",
+        "Bold"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "delivery_note": "Native TTC regional face; web uses platform fallback.",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "ja",
@@ -346,7 +457,16 @@
         "sans-serif"
       ],
       "sample": "いろはにほへと ちりぬるを わかよたれそ つねならむ。",
-      "asset_state": "system-fallback"
+      "asset_state": "system-fallback",
+      "family": "Noto Sans CJK JP",
+      "source_family": "Noto Sans CJK",
+      "available_styles": [
+        "Regular",
+        "Bold"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "delivery_note": "Native TTC regional face; web uses platform fallback.",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     },
     {
       "locale": "ko",
@@ -359,7 +479,16 @@
         "sans-serif"
       ],
       "sample": "키스의 고유조건은 입술끼리 만나야 하고 특별한 기술은 필요치 않다.",
-      "asset_state": "system-fallback"
+      "asset_state": "system-fallback",
+      "family": "Noto Sans CJK KR",
+      "source_family": "Noto Sans CJK",
+      "available_styles": [
+        "Regular",
+        "Bold"
+      ],
+      "asset_family_path": "assets/fonts/unified-15",
+      "delivery_note": "Native TTC regional face; web uses platform fallback.",
+      "asset_status": "BUILT_LOCALLY_RELEASE_PENDING"
     }
   ],
   "binary_delivery": {
@@ -372,14 +501,19 @@
     "local_package_sha256": "10fd1917e652756ea3963322aa398334f8c7008b06cb8a293f41c763f02e5b9b"
   },
   "validation": {
-    "workflow": ".github/workflows/typography-validation.yml",
+    "workflow": ".github/workflows/build-unified-typography.yml",
     "workflow_state": "active",
     "commands": [
       "python scripts/validate_typography.py",
       "python -m unittest discover -s tests -p test_typography_registry.py -v"
     ],
     "strict_release_gate": "python scripts/validate_typography.py --strict-assets",
-    "strict_release_gate_state": "expected_to_fail_until_verified_font_binaries_are_restored"
+    "strict_release_gate_state": "expected_to_fail_until_verified_font_binaries_are_restored",
+    "release_workflow_runs": [
+      53163786547,
+      53163928004
+    ],
+    "release_workflow_state": "queued"
   },
   "github_tree_audit": {
     "repositories_scanned": 13,
