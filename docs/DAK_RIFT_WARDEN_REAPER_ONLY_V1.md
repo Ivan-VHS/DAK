@@ -7,7 +7,7 @@
 
 ## Implemented gameplay slice
 
-- Deterministic 60 Hz simulation with bounded, generation-safe DAK host-command envelopes.
+- Deterministic 60 Hz simulation with a three-frame bounded input buffer and generation-safe DAK host-command envelopes.
 - Player anchor at the arena origin and an eight-point integer Q16.16 orbit for the Warden.
 - Tether charging, Solid/Echo phase shifting, Pulse Vault, resonance shielding, heat/overheat and shared score/combo.
 - Parry timing from the supplied prototype: Perfect 0–110 ms, Normal 111–240 ms, Late 241–360 ms, Miss after 360 ms.
