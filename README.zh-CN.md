@@ -1,5 +1,5 @@
 <div align="center">
-<img src="assets/readme/hero-banner-dark.svg" alt="Duck operating system and Mora desktop hero artwork" width="100%" />
+<img src="assets/readme/DAK-overview.svg" alt="Duck operating system overview — vector artwork" width="100%" />
 
 # Duck — 实验性 x86_64 操作系统
 
@@ -26,7 +26,7 @@ Duck 是一项操作系统工程，围绕实验性 x86_64 引导路径、C11 内
 
 BIOS / UEFI → Limine → 已验证的引导交接 → Duck 内核 → DABI64 → 用户态服务 → Mora 与应用
 
-<img src="assets/readme/pipeline.svg" alt="Duck 系统启动与服务流水线" width="100%" />
+<img src="assets/readme/dak-architecture-loop.gif" alt="Duck 内核与服务架构动画" width="100%" />
 
 ## 构建与验证
 
@@ -63,4 +63,4 @@ CMake 目标要求 CMake 3.21+ 和支持 C11 的编译器。内核目标使用�
 
 [ Ivan-VHS ](https://github.com/Ivan-VHS) · [许可证](LICENSE)
 
-<img src="assets/readme/screenshots/ecosystem-overview.svg" alt="Duck 生态系统概览" width="100%" />
+<img src="design-system/native-views-2027/dak-application-atlas.svg" alt="Duck 应用图谱 — 可缩放矢量图" width="100%" />
