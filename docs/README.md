@@ -17,6 +17,13 @@
 
 ## Executable implementation
 
+- [Duck initial user stack builder v1](DUCK_USER_STACK_BOOTSTRAP_V1.md) — bounded, host-testable x86-64 argc/argv/envp layout builder; not a kernel Ring 3 launch path.
+
+
+- [DAK Universal Bundle Loader v1](DAK_UNIVERSAL_BUNDLE_LOADER_V1.md) — signed-release-manifest contract, bounded HTTPS downloads, DAK/ANTHEM delivery matrix and fail-closed handoff to the existing installer.
+
+
+
 - [Duck Polyglot Systems v1](DUCK_POLYGLOT_SYSTEMS_V1.md) — bounded HTML, SQL, JSON and Malbolge intake, Reaper policy, VHS-IR v2 integration boundary and native maturity.
 
 - [Cross-repository implementation status matrix](IMPLEMENTATION_STATUS_MATRIX_V1.md) — implemented code, partial subsystems and remaining production gates across all six repositories.
