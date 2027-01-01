@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "task_id": "2027-01-01-portfolio-roadmap-auto-realization",
+  "repository": "Ivan-VHS/DAK",
+  "contribution": "Define a DAK-specific staged path from boot/ABI evidence through memory, execution, IPC, capabilities, storage, device providers and Mora session brokerage.",
+  "deliverables": [
+    "docs/PORTFOLIO_ROADMAP_2027.md",
+    ".portfolio/task.json"
+  ],
+  "evidence": "Roadmap committed on feat/portfolio-roadmap-auto-realization-2027-01-01 at e1708651f45f7bc881fa14aeaf7d93541d579557. The task record is part of the same branch; local CI and remote main/global portfolio verification remain pending.",
+  "status": "implemented"
+}
