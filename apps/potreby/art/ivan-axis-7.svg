@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 128" shape-rendering="crispEdges" role="img" aria-labelledby="title desc">
+  <title id="title">AXIS-7 — Obelisk Drift</title>
+  <desc id="desc">A completely nonhuman hovering assembly of five separated asymmetric basalt and ceramic plates around an empty off-axis void. No head, face, limbs, torso, skin, hair, clothing or photographic likeness.</desc>
+  <g stroke="#101923" stroke-width="3" stroke-linejoin="miter">
+    <path d="M36 6 56 0 49 26 31 34 25 24Z" fill="#334A5D"/>
+    <path d="M65 17 88 27 74 46 56 38 53 27Z" fill="#6D8B9A"/>
+    <path d="M8 42 29 31 34 55 17 68 4 60Z" fill="#243646"/>
+    <path d="M43 47 61 39 68 62 54 78 39 69Z" fill="#8AB8C8"/>
+    <path d="M24 83 46 73 43 99 27 119 13 108Z" fill="#435E70"/>
+  </g>
+  <g fill="none" stroke="#D5EDF2" stroke-width="2" stroke-linecap="square">
+    <path d="m37 9 12-4-6 17"/>
+    <path d="m66 21 15 7-10 12"/>
+    <path d="m9 45 15-8"/>
+    <path d="m46 51 10-5"/>
+    <path d="m27 88 13-7"/>
+  </g>
+  <g fill="#E6B65B">
+    <path d="m49 31 4-6 3 7-4 5Z"/>
+    <path d="m33 66 4-5 3 6-4 4Z"/>
+  </g>
+  <g fill="none" stroke="#88C6D7" stroke-width="1.5">
+    <path d="M48 18 58 50 48 83 37 103"/>
+  </g>
+  <g fill="#101923">
+    <path d="m47 39 5-3 3 5-5 4Z"/>
+    <path d="m45 91 5-4 2 6-5 4Z"/>
+  </g>
+</svg>
