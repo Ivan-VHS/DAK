@@ -1407,6 +1407,15 @@ QString DesktopWindow::statusText(const ApplicationInfo &application) const
     return QStringLiteral("NOT PORTED · спецификация / прототип");
 }
 
+void DesktopWindow::openControlCenter()
+{
+    NativeApps::open(QStringLiteral("control-center"),
+                     QStringLiteral("control-center"),
+                     QStringLiteral("Mora System Control Center"),
+                     catalog_.rootPath(),
+                     this);
+}
+
 void DesktopWindow::openApplication(const QString &id)
 {
     if (id == QStringLiteral("mora-innovation-hub")) {
@@ -1424,7 +1433,8 @@ void DesktopWindow::openApplication(const QString &id)
         return;
     }
     if (!application->nativeAction.isEmpty()) {
-        NativeApps::open(application->nativeAction, application->id, application->name, catalog_.rootPath(), this);
+        NativeApps::open(application->nativeAction, application->id, application->name,
+                          catalog_.rootPath(), this);
         return;
     }
     if (application->launchable) {

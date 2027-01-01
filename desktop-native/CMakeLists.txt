@@ -188,6 +188,19 @@ else()
     target_compile_options(dak-calculator-engine PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+add_library(dak-repository-path-policy STATIC
+    ../foundation/repository_path_policy.c
+    ../foundation/repository_path_policy.h
+)
+target_include_directories(dak-repository-path-policy PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/../foundation"
+)
+if(MSVC)
+    target_compile_options(dak-repository-path-policy PRIVATE /W4 /sdl)
+else()
+    target_compile_options(dak-repository-path-policy PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+endif()
+
 add_library(dak-file-workbench STATIC
     src/file_workbench.cpp
     src/file_workbench.hpp
@@ -409,6 +422,13 @@ if(BUILD_TESTING)
         target_link_libraries(dak-desktop-capability-tests PRIVATE reaper-dabi64-host-abi)
         add_test(NAME native-desktop-capability-grants COMMAND dak-desktop-capability-tests)
     endif()
+
+    add_test(NAME native-desktop-control-center-smoke
+        COMMAND duckos-desktop --control-center-smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")
+    set_tests_properties(native-desktop-control-center-smoke PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 15
+    )
 
     add_test(NAME native-desktop-smoke
         COMMAND dak-desktop --smoke-test --root "${CMAKE_CURRENT_SOURCE_DIR}/..")

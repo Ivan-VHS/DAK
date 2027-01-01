@@ -182,6 +182,7 @@ int main(int argc, char *argv[])
     parser.addOption(rootOption);
     parser.addOption(validateOption);
     parser.addOption(smokeOption);
+    parser.addOption(controlCenterSmokeOption);
     parser.addOption(fullscreenOption);
     parser.addOption(classicOption);
     parser.addOption(duckNativeOption);
