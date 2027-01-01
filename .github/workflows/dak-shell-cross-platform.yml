@@ -58,7 +58,10 @@ jobs:
           mkdir -p dist/dak-shell-linux-x64
           cp build/dak-shell/dak-desktop dist/dak-shell-linux-x64/
           cp tools/dak-shell/launch-dak-shell.sh dist/dak-shell-linux-x64/launch-dak-shell.sh
-          chmod +x dist/dak-shell-linux-x64/launch-dak-shell.sh dist/dak-shell-linux-x64/dak-desktop
+          cp tools/dak-shell/install-linux.sh dist/dak-shell-linux-x64/install-linux.sh
+          cp tools/dak-shell/uninstall-linux.sh dist/dak-shell-linux-x64/uninstall-linux.sh
+          cp tools/dak-shell/README-LINUX.md dist/dak-shell-linux-x64/INSTALL-LINUX.md
+          chmod +x dist/dak-shell-linux-x64/launch-dak-shell.sh dist/dak-shell-linux-x64/install-linux.sh dist/dak-shell-linux-x64/uninstall-linux.sh dist/dak-shell-linux-x64/dak-desktop
           cp -R src/mora dist/dak-shell-linux-x64/mora
           cp -R config/catalogs dist/dak-shell-linux-x64/catalogs
           cp -R config/federation dist/dak-shell-linux-x64/federation
