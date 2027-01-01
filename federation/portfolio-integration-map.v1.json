@@ -19,7 +19,11 @@
         "boot and kernel contracts",
         "native application and driver ABI",
         "Mora application discovery and launch policy"
-      ]
+      ],
+      "signature_feature": "One traceable native OS path: boot → kernel → DABI64 → services → Mora.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/DAK/pull/1238",
+      "product_core_status": "draft"
     },
     {
       "id": "reaper",
@@ -30,7 +34,11 @@
         "language semantics",
         "parser, IR and code generation",
         "language-facing developer tooling"
-      ]
+      ],
+      "signature_feature": "One canonical language pipeline: source → typed FlowIR → verified lowering → target artifact.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/Reaper/pull/1433",
+      "product_core_status": "draft"
     },
     {
       "id": "pytyliki",
@@ -41,7 +49,11 @@
         "processor probing",
         "bounded benchmark evidence",
         "Pytyliki native ABI"
-      ]
+      ],
+      "signature_feature": "One processor-evidence chain: host snapshot → capability profile → bounded measurement → receipt → comparison.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/Pytyliki/pull/904",
+      "product_core_status": "draft"
     },
     {
       "id": "oplague",
@@ -52,7 +64,11 @@
         "PnP/device inventory",
         "INF and driver package analysis",
         "device/driver evidence"
-      ]
+      ],
+      "signature_feature": "One evidence-first device lifecycle: inventory → package evidence → exact match → approved plan → verified receipt.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/OPlague/pull/740",
+      "product_core_status": "draft"
     },
     {
       "id": "ventusample",
@@ -63,7 +79,11 @@
         "audio engine and DSP",
         "sample and arrangement generation",
         "audio sessions and export"
-      ]
+      ],
+      "signature_feature": "One sample-to-arrangement audio graph: source → chop → pocket → sound design → arrangement → mix → print.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/VentuSample/pull/736",
+      "product_core_status": "draft"
     },
     {
       "id": "kaskad",
@@ -74,7 +94,11 @@
         "K3 definitions and proof records",
         "exact arithmetic reference implementation",
         "research provenance"
-      ]
+      ],
+      "signature_feature": "One exact K3 research graph: foundations → definitions → claims → proof obligations → evidence → publication.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/Kaskad/pull/622",
+      "product_core_status": "draft"
     },
     {
       "id": "sam",
@@ -85,7 +109,11 @@
         "merge eligibility policy",
         "queue/idempotency/receipts",
         "sole production GitHub auto-merge actuator"
-      ]
+      ],
+      "signature_feature": "One guarded delivery flow: observe → normalize → evaluate → queue → request auto-merge → reconcile host state.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/SAM/pull/337",
+      "product_core_status": "draft"
     },
     {
       "id": "potreby",
@@ -96,7 +124,11 @@
         "eight-slot round planning",
         "Hand/Foot/Guard combat actions",
         "fighter/game state and combat resolution"
-      ]
+      ],
+      "signature_feature": "One simultaneous eight-cell combat plan: commit Hand/Foot/Guard actions → deterministic round resolution.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/Potreby/pull/161",
+      "product_core_status": "draft"
     },
     {
       "id": "dind",
@@ -107,7 +139,11 @@
         "project and editorial state",
         "timeline/frame evaluation",
         "render orchestration and delivery manifests"
-      ]
+      ],
+      "signature_feature": "One brief-to-production graph: creative intent → scenes/shots → typed jobs → media evidence → QC → delivery.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/DIND/pull/125",
+      "product_core_status": "draft"
     },
     {
       "id": "noi",
@@ -118,7 +154,11 @@
         "media playback and decode path",
         "look/lens development",
         "frame and motion review"
-      ]
+      ],
+      "signature_feature": "One offline review workstation: playback/timecode → look and lens review → motion inspection → review handoff.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/Noi/pull/63",
+      "product_core_status": "draft"
     },
     {
       "id": "kungen",
@@ -129,7 +169,11 @@
         "curriculum and technique descriptions",
         "training progression and safety notes",
         "handbook content and publication"
-      ]
+      ],
+      "signature_feature": "One progressive karate curriculum: kihon → kata → bunkai → kumite → review and shinsa progression.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/Kungen/pull/313",
+      "product_core_status": "draft"
     },
     {
       "id": "builder-upt",
@@ -140,7 +184,11 @@
         "builder-upt.json manifest semantics",
         "build plan and execution receipts",
         "portable archive packaging"
-      ]
+      ],
+      "signature_feature": "One deterministic build pipeline: discover → manifest/graph → review → execute → verify → package.",
+      "product_core_contract": "PRODUCT_CORE_V1.md",
+      "product_core_pr": "https://github.com/Ivan-VHS/Builder-UPT/pull/58",
+      "product_core_status": "draft"
     }
   ],
   "consolidation_families": [
@@ -301,6 +349,14 @@
     "DAK kernel, user-space applications, host previews and browser surfaces must remain separately identified.",
     "No build, provider job, driver action, or host mutation is implied by a manifest or a planned workflow.",
     "Integration maturity must distinguish specified, implemented, tested, integrated and release-verified.",
-    "SAM never bypasses GitHub branch protection or required checks; a request is not a completed merge."
-  ]
+    "SAM never bypasses GitHub branch protection or required checks; a request is not a completed merge.",
+    "Each repository has one discoverable signature feature, recorded in its Product Core contract and this portfolio map.",
+    "Product Core documentation does not supersede repository architecture, source contracts, tests or maturity evidence."
+  ],
+  "product_core_policy": {
+    "contract": "PRODUCT_CORE_V1.md",
+    "purpose": "One product-facing signature feature and concise identity per repository; detailed behavior remains governed by each repository's canonical architecture, schemas and tests.",
+    "status_semantics": "draft means a reviewable PR exists; it does not mean runtime implementation or cross-repository integration is complete.",
+    "ownership_rule": "Each domain has one canonical implementation owner. Portfolio families compose these owners through versioned interfaces and evidence artifacts; they do not clone domain engines."
+  }
 }

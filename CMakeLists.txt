@@ -412,8 +412,6 @@ endforeach()
 add_library(duckos_desktop_ipc STATIC
     foundation/desktop_ipc.c
     foundation/desktop_ipc.h
-    native/reaper/src/system.c
-    native/reaper/src/dabi64_desktop.c
 )
 target_include_directories(duckos_desktop_ipc PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/foundation
@@ -635,6 +633,10 @@ else()
     target_compile_options(dak_reaper_system_abi PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
+# Desktop IPC owns the transport adapter; the Reaper-origin system/DABI64
+# implementation is compiled once by dak_reaper_system_abi and reused here.
+target_link_libraries(duckos_desktop_ipc PUBLIC dak_reaper_system_abi)
+
 add_library(dak_system_runtime STATIC native/reaper/src/system_runtime.c)
 target_include_directories(dak_system_runtime PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/native/reaper/include)
 target_link_libraries(dak_system_runtime PUBLIC dak_semantic_runtime)
@@ -761,28 +763,6 @@ endif()
 if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(dak_game_engine PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
     target_link_options(dak_game_engine INTERFACE -fsanitize=address,undefined)
-endif()
-
-# DAK-owned deterministic game audio mixer (host/user-space library; no device privileges).
-add_library(dak_game_audio STATIC
-    src/game_audio.c
-    include/dak/audio/game_audio.h
-)
-target_include_directories(dak_game_audio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-set_target_properties(dak_game_audio PROPERTIES
-    C_STANDARD 17
-    C_STANDARD_REQUIRED ON
-    C_EXTENSIONS OFF
-)
-if(MSVC)
-    target_compile_options(dak_game_audio PRIVATE /W4 /sdl)
-else()
-    target_compile_options(dak_game_audio PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    target_link_libraries(dak_game_audio PUBLIC m)
-endif()
-if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(dak_game_audio PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-    target_link_options(dak_game_audio INTERFACE -fsanitize=address,undefined)
 endif()
 
 # DAK-owned processor control plane migrated from Reaper.
@@ -1368,24 +1348,6 @@ if(BUILD_TESTING)
         target_link_options(dak_game_engine_tests PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME dak-game-engine-core COMMAND dak_game_engine_tests)
-    add_executable(dak_game_audio_tests tests/test_game_audio.c)
-    target_link_libraries(dak_game_audio_tests PRIVATE dak_game_audio)
-    set_target_properties(dak_game_audio_tests PROPERTIES
-        C_STANDARD 17
-        C_STANDARD_REQUIRED ON
-        C_EXTENSIONS OFF
-    )
-    if(MSVC)
-        target_compile_options(dak_game_audio_tests PRIVATE /W4 /sdl)
-    else()
-        target_compile_options(dak_game_audio_tests PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
-    endif()
-    if(DAK_ENABLE_SANITIZERS AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(dak_game_audio_tests PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
-        target_link_options(dak_game_audio_tests PRIVATE -fsanitize=address,undefined)
-    endif()
-    add_test(NAME dak-game-audio-runtime COMMAND dak_game_audio_tests)
-
 
     add_executable(dak_hyr_host_tests tests/test_hyr_host.c)
     target_link_libraries(dak_hyr_host_tests PRIVATE dak_hyr_host)
