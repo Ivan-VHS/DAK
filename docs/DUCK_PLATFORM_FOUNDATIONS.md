@@ -1,8 +1,8 @@
-# Duck Platform Foundations — Reaper contracts
+# DAK Platform Foundations — Reaper contracts
 
 ## Purpose
 
-The Reaper layer groups the requested Duck operating-system surface into 24 versioned domains. It gives system services and diagnostics a consistent vocabulary for boot, kernel, memory, process, storage, devices, graphics, Mora, networking, security, compatibility, gaming, rendering, audio, input, system services and applications, configuration and registry, power, observability, packages, virtualization, toolchain, accessibility and real-time execution.
+The Reaper layer groups the requested DAK operating system surface into 24 versioned domains. It gives system services and diagnostics a consistent vocabulary for boot, kernel, memory, process, storage, devices, graphics, Mora, networking, security, compatibility, gaming, rendering, audio, input, system services and applications, configuration and registry, power, observability, packages, virtualization, toolchain, accessibility and real-time execution.
 
 This is a registry and bounded-snapshot policy layer. It is not a second kernel, a host driver, a GPU backend, a compositor, an audio server or a game engine.
 
@@ -76,8 +76,8 @@ No QEMU success is claimed until the repository's Stage 1 verification job actua
 - Admission requires the capability named by the domain registry, a positive 32-bit request ID and sequence, and an argument budget no greater than 65,536 bytes.
 - The kernel-owned DABI64 dispatcher must derive caller identity and authority from kernel state and repeat the capability check before any effect.
 - Device writes, DMA setup, firmware changes, driver loading, filesystem repair, package mutation, service restarts and power actions remain disabled until separately implemented and authorized.
-- Host previews and fixture-based Reaper tests are not evidence of a booted Duck session.
+- Host previews and fixture-based Reaper tests are not evidence of a booted DAK session.
 
 ## Validation
 
-The repository's `.github/workflows/reaper-os-heritage.yml` validates all Reaper heritage sources and runs this contract suite with both Reaper execution engines. The expected marker is `DUCK_PLATFORM_FOUNDATIONS:PASS`; it is a contract-test result, not hardware qualification.
+The repository's `.github/workflows/reaper-os-heritage.yml` validates all Reaper heritage sources and runs this contract suite with both Reaper execution engines. The expected marker is `DAK_PLATFORM_FOUNDATIONS:PASS`; it is a contract-test result, not hardware qualification.
