@@ -175,7 +175,7 @@ static void bav_process_exit_revoke(uint64_t process_id, uint64_t generation)
     const dak_bav_broker_status status = dak_bav_broker_revoke_process(
         &bav_kernel_broker, principal, 2u);
     if (status == DAK_BAV_BROKER_OK)
-        serial_write("[BAV] process firewall capability revoked on process exit\\n");
+        serial_write("[BAV] process firewall capability revoked on process exit\n");
 }
 
 static void native_init_process(void *argument)
@@ -196,12 +196,12 @@ static void native_init_process(void *argument)
                                  &process_response) == DUCK_NATIVE_STATUS_OK) {
         serial_write("[process] native process-tree snapshot entries=");
         serial_write_dec(process_response.value0);
-        serial_write("\\n");
+        serial_write("\n");
     }
-    serial_write("[process] init task entered; opening VFS /init.txt\\n");
+    serial_write("[process] init task entered; opening VFS /init.txt\n");
     const int64_t descriptor = duckos_vfs_open(path, 0u);
     if (descriptor < 0) {
-        serial_write("[process] VFS open failed\\n");
+        serial_write("[process] VFS open failed\n");
         return;
     }
     const int64_t count = duckos_vfs_read(descriptor, buffer, sizeof(buffer) - 1u);
@@ -210,7 +210,7 @@ static void native_init_process(void *argument)
         (void)duckos_vfs_write(1, buffer, (uint64_t)count);
     }
     (void)duckos_vfs_close(descriptor);
-    serial_write("[process] init task yielding to cooperative scheduler\\n");
+    serial_write("[process] init task yielding to cooperative scheduler\n");
     duckos_process_yield();
 }
 
@@ -296,12 +296,12 @@ static void initialize_desktop_state(void)
 
     if (dak_desktop_core_init(&desktop_core, 1U, 1U, 4U, &bounds) !=
         DAK_DESKTOP_OK) {
-        serial_write("[desktop-core] state initialization failed\\n");
+        serial_write("[desktop-core] state initialization failed\n");
         return;
     }
 
-    serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\\n");
-    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\\n");
+    serial_write("[desktop-core] bounded window/workspace/session/notification state initialized\n");
+    serial_write("[desktop-core] compositor, input routing and user session providers are not connected\n");
 }
 
 static uint64_t report_memory_map(void)
@@ -437,12 +437,12 @@ _Noreturn void kmain(void)
         system_layer_count != (size_t)DAK_SYSTEM_LAYER_COUNT ||
         dak_system_layer_validate_catalog() != DAK_SYSTEM_LAYER_OK ||
         dak_system_layer_find(DAK_LAYER_GAME_SESSION_BROKER) == NULL) {
-        serial_write("[system-layer] catalogue validation failed; kernel halted\\n");
+        serial_write("[system-layer] catalogue validation failed; kernel halted\n");
         halt_forever();
     }
     serial_write("[system-layer] validated ");
     serial_write_dec((uint64_t)system_layer_count);
-    serial_write(" domains; game-session broker remains dependency-gated\\n");
+    serial_write(" domains; game-session broker remains dependency-gated\n");
     duck_boot_trace_init(&boot_trace);
     duck_device_registry_init(&device_registry);
     if (dak_desktop_registry_init(&desktop_services) != DAK_DESKTOP_STATUS_OK) {
@@ -613,7 +613,7 @@ _Noreturn void kmain(void)
     duckos_process_init();
     DuckOsProcess *init_task = duckos_process_create("init", native_init_process, NULL);
     if (init_task == NULL) {
-        serial_write("[process] failed to allocate native init task\\n");
+        serial_write("[process] failed to allocate native init task\n");
         halt_forever();
     }
     native_services_context.process_table_ready = 1u;
@@ -638,10 +638,10 @@ _Noreturn void kmain(void)
             hhdm_request.response->offset,
             firmware_runtime.mcfg, firmware_runtime.mcfg_count
         );
-        serial_write("[pci] using ACPI MCFG ECAM-first configuration access\\n");
+        serial_write("[pci] using ACPI MCFG ECAM-first configuration access\n");
     } else {
         dak_pci_x86_64_config_ops(&pci_config_ops);
-        serial_write("[pci] using legacy PCI configuration mechanism #1\\n");
+        serial_write("[pci] using legacy PCI configuration mechanism #1\n");
     }
     const duck_native_pci_status pci_status =
         duck_native_pci_runtime_init(&pci_runtime, &device_registry,
@@ -662,9 +662,9 @@ _Noreturn void kmain(void)
     dak_net_firewall *bav_firewall = dak_net_firewall_system_get();
     if (bav_firewall != NULL &&
         duck_e1000_runtime_attach_firewall(&pci_runtime.e1000, bav_firewall)) {
-        serial_write("[BAV] e1000 RX/TX firewall gates attached; DMA qualification determines hardware binding\\n");
+        serial_write("[BAV] e1000 RX/TX firewall gates attached; DMA qualification determines hardware binding\n");
     } else {
-        serial_write("[BAV] e1000 firewall attachment failed; network path remains closed\\n");
+        serial_write("[BAV] e1000 firewall attachment failed; network path remains closed\n");
     }
     native_services_context.xhci_controller_count = pci_runtime.xhci.count;
     native_services_context.xhci_halted_count = 0u;
