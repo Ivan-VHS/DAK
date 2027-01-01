@@ -1,0 +1,7 @@
+[submodule "src/ecosystem/Reaper"]
+	path = src/ecosystem/Reaper
+	url = https://github.com/Ivan-VHS/Reaper.git
+
+[submodule "src/projects/kaskad"]
+	path = src/projects/kaskad
+	url = https://github.com/Ivan-VHS/Kaskad.git
