@@ -39,7 +39,7 @@ jobs:
             config: Release
     runs-on: ${{ matrix.os }}
     steps:
-      - name: Check out Duck and project sources
+      - name: Check out DAK and project sources
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -105,7 +105,7 @@ jobs:
       - name: Upload native Mora bundle
         uses: actions/upload-artifact@v4
         with:
-          name: duck-mora-native-${{ runner.os }}
+          name: dak-mora-native-${{ runner.os }}
           path: staging/
           if-no-files-found: error
           retention-days: 14

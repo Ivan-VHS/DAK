@@ -1,6 +1,6 @@
 # Mora — native Qt host
 
-Mora is Duck's native user-session desktop companion. The host is C++17/Qt 6 Widgets; Reaper owns the policy decisions for navigation, application panels, local host actions, and explicitly confirmed workbench launches.
+Mora is DAK's native user-session desktop companion. The host is C++17/Qt 6 Widgets; Reaper owns the policy decisions for navigation, application panels, local host actions, and explicitly confirmed workbench launches.
 
 ## What is native
 
@@ -10,7 +10,17 @@ Mora is Duck's native user-session desktop companion. The host is C++17/Qt 6 Wid
 - A `QSystemTrayIcon` is enabled when the current desktop environment exposes a system tray.
 - Folder selection uses `QFileDialog`; child processes use `QProcess` with a fixed, verified executable path and argument list. No shell command string is evaluated.
 
-This is not a compositor, display manager, replacement for Explorer/GNOME/KDE, or a Duck kernel session.
+This is not a compositor, display manager, replacement for Explorer/GNOME/KDE, or a DAK kernel session.
+
+## Unified visual system
+
+The native top bar and every app window share one appearance: **Signal Modern**. It combines the graphite depth of Noir, studio-style ambience, Dev's restrained alignment grid and Gaming's comfortable control sizing. The Retro scanlines and separate Light/Studio/Dev/Gaming themes are no longer runtime modes.
+
+The palette, typography, shapes and minimum target sizes are defined in `mora/theme.json`. The native Qt shell paints a quiet grid, subtle waveform and a single diagonal signal accent; it keeps the surface calm instead of layering multiple decorative effects. The former six-way selector has been removed. Startup clears the obsolete `shell/visual-profile` preference and records `shell/appearance=signal-modern`.
+
+See [Mora Signal Modern visual system](../../docs/MORA_NATIVE_VISUAL_PROFILES.md) for the design tokens and build contract.
+
+This is one host-native Qt appearance. It remains distinct from the C11 desktop core and does not itself implement the DAK kernel compositor or boot/session manager.
 
 ## Reaper policy boundary
 

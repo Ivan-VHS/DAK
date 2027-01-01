@@ -1,36 +1,52 @@
-# Mora native visual profiles
+# Mora Signal Modern — native visual system
 
-The Qt 6 Widgets target `dak_mora_native` now exposes six switchable native desktop profiles from the top bar. The profile registry is stored in `mora/theme.json` under `visualProfiles`; C++ validates every palette and geometry value before accepting the registry. If the file is unavailable or the six-entry registry is invalid, the native shell falls back to its built-in six-profile set.
+The native Qt 6 Widgets target `dak_mora_native` now uses one unified visual identity: **Signal Modern**. The six exploration directions have been distilled into one coherent system rather than exposed as separate themes.
 
-| Profile | Intended workspace | Native treatment |
+## Design synthesis
+
+- **Noir foundation:** deep graphite surfaces, layered elevation and bright readable text.
+- **Studio depth:** restrained radial lighting and a low-contrast waveform detail.
+- **Dev precision:** a fine alignment grid, clear borders and disciplined spacing.
+- **Gaming ergonomics:** larger hit targets, comfortable control radii and strong focus states.
+- **Retro restraint:** a subtle signal-line motif remains; scanlines and terminal styling are removed.
+- **Light-mode clarity:** warm-neutral text hierarchy and clear surface separation are retained without a second theme.
+
+The result is a dark-first desktop with a warm signal-yellow accent, not a collage of six competing visual languages.
+
+## Token system
+
+The canonical palette, shape, typography and interaction values live in `mora/theme.json`:
+
+| Token | Value | Purpose |
 |---|---|---|
-| Noir | Everyday default | Matte graphite, white text, signal yellow, restrained depth |
-| Light | Reading and office work | Warm white surfaces, dark text, yellow actions, low visual noise |
-| Studio | Creative work | Deep media surfaces, softer panels and a low-contrast waveform backdrop |
-| Dev | Engineering | Monospaced typography, compact controls and a subtle alignment grid |
-| Gaming | Illidia / game library | Larger targets, stronger panel geometry and diagonal signal-yellow accents |
-| Retro | Low-resource / classic mode | Square controls, terminal typography and subtle scanlines |
+| Page | `#080A0C` | Deep graphite canvas |
+| Surface | `#11161A` | Main panels and controls |
+| Elevated | `#1B2226` | Cards, hover and raised surfaces |
+| Text | `#F4F6F3` | Primary copy |
+| Muted | `#A2ABA4` | Secondary metadata |
+| Signal | `#FFD84D` | Actions, focus and key status |
+| Border | `#414B4D` | Panel and control definition |
+
+Window geometry uses 20 px shell radii, 17 px card radii and 12 px controls. Interactive controls have a 44 px minimum target.
 
 ## Runtime behavior
 
-- The top-bar selector is a real `QComboBox` in the native Qt application, not a browser control.
-- A selection updates the desktop stylesheet, backdrop painter and already-open Mora application windows.
-- The selected profile is persisted in `QSettings` as `shell/visual-profile` and restored on next launch.
-- Existing dark/light design tokens remain the shared baseline; profile-specific palettes and geometry are data-driven by the theme JSON.
-- The `--self-test` path visits all six profiles and verifies that each selector entry applies successfully.
+- The desktop and its individual Mora application windows share one Qt stylesheet.
+- The custom backdrop combines a low-contrast alignment grid, studio-style depth, a restrained waveform and one diagonal signal accent.
+- The old six-way theme selector and per-profile persistence have been removed. Existing stale `shell/visual-profile` settings are cleared on startup.
+- `shell/appearance` is recorded as `signal-modern`.
+- The `--self-test` path validates that the shared `signal-modern` theme loaded and that the old multi-profile selector is absent.
 
 ## Build and verification
 
-The existing CMake target remains the native entry point:
+The existing native Qt workflow `.github/workflows/native-mora-qt.yml` builds and tests the app on Linux and Windows:
 
 ```sh
-cmake -S . -B build -DDAK_BUILD_NATIVE_MORA=ON
-cmake --build build --target dak_mora_native
-QT_QPA_PLATFORM=offscreen ./build/dak_mora_native --self-test
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDAK_BUILD_NATIVE_MORA=ON -DBUILD_TESTING=ON
+cmake --build build --target dak_mora_native --parallel
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
 ```
 
-CMake only creates this target when a C++ compiler and Qt 6 Widgets (6.4 or newer) are available. The dedicated `.github/workflows/mora.yml` job installs Qt 6, builds `dak_mora_native`, and runs `dak-mora-native-smoke` headlessly.
+## Architecture boundary
 
-## Explicit boundary
-
-This is the native Mora desktop application running as a host-OS process. Its top-level windows, focus, display scaling and lifetime are still managed by the host window system. Six visual profiles do not by themselves implement the DAK kernel compositor, native session manager, device drivers, or boot-to-desktop path.
+This is one native Qt desktop appearance running in the host OS. Window decorations, focus, stacking, display scaling and window lifetime remain managed by Windows or Linux. It does not claim to implement the DAK kernel compositor, native display/session manager, device drivers, or a verified boot-to-desktop path. The C11 desktop core in `native/desktop` remains a separate component with its own contracts and tests.
