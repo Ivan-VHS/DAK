@@ -10,21 +10,20 @@ option(DAK_ARCADE1B_ENABLE_SANITIZERS
 option(DAK_ARCADE1B_BUILD_APPS
        "Build the two fused native games" ON)
 
-set(ARCADE1B_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../..")
-set(ARCADE1B_INCLUDE "${ARCADE1B_ROOT}/include")
-set(ARCADE1B_CORE_SOURCE "${ARCADE1B_ROOT}/src/arcade1b.c")
-set(ARCADE1B_FUSION_SOURCE "${ARCADE1B_ROOT}/src/arcade1b_fusion.c")
+set(ARCADE1B_SRC_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../..")
+set(ARCADE1B_REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../..")
+set(ARCADE1B_INCLUDE "${ARCADE1B_SRC_ROOT}/include")
+set(ARCADE1B_CORE_SOURCE "${ARCADE1B_SRC_ROOT}/arcade1b.c")
+set(ARCADE1B_FUSION_SOURCE "${ARCADE1B_SRC_ROOT}/arcade1b_fusion.c")
 
 # Preserve the original public ABI and tested primitives. New games share
 # the integrated simulation below instead of exposing the old three modes.
 add_library(dak_arcade1b_dx SHARED
-    ../../../src/arcade1b.c
-    ../../../include/dak/arcade1b/arcade1b.h
+    ${ARCADE1B_CORE_SOURCE}
+    ${ARCADE1B_INCLUDE}/dak/arcade1b/arcade1b.h
 )
 target_compile_definitions(dak_arcade1b_dx PRIVATE DAK_ARCADE1B_BUILD_DLL)
-target_include_directories(dak_arcade1b_dx PUBLIC
-    ${CMAKE_CURRENT_LIST_DIR}/../../../include
-)
+target_include_directories(dak_arcade1b_dx PUBLIC ${ARCADE1B_INCLUDE})
 
 add_library(dak_fused_games STATIC
     ${ARCADE1B_FUSION_SOURCE}
@@ -64,7 +63,7 @@ endif()
 include(CTest)
 if(BUILD_TESTING)
     add_executable(dak_arcade1b_dx_tests
-        ../../../tests/test_arcade1b.c
+        ${ARCADE1B_REPO_ROOT}/tests/test_arcade1b.c
     )
     target_link_libraries(dak_arcade1b_dx_tests PRIVATE dak_arcade1b_dx)
     set_target_properties(dak_arcade1b_dx_tests PROPERTIES
@@ -72,7 +71,7 @@ if(BUILD_TESTING)
     )
 
     add_executable(dak_arcade1b_fusion_tests
-        ${CMAKE_CURRENT_LIST_DIR}/../../../tests/test_arcade1b_fusion.c
+        ${ARCADE1B_REPO_ROOT}/tests/test_arcade1b_fusion.c
     )
     target_link_libraries(dak_arcade1b_fusion_tests PRIVATE dak_fused_games)
     set_target_properties(dak_arcade1b_fusion_tests PROPERTIES
