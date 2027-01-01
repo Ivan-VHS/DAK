@@ -31,55 +31,43 @@ GENERIC_REAPER_CONTENT = GENERIC_REAPER_PATHS | {
     "projects/reaper/docs/SYNTAX_RULES_66_TRACEABILITY.md",
 }
 
-# These are compatibility contracts or distinct products, not display labels.
-# Keep their v1 spellings until a versioned migration proves consumer parity.
-PRESERVED_COMPATIBILITY_TOKENS = (
-    "DuckStory", "DUCKSTORY", "duckstory",
-    "DuckValue", "DuckCall", "DuckAbi",
-    "DUCK_ABI", "DUCK_STATUS", "DUCK_OS", "duck_os",
-    "DUCKOS", "DuckOS", "duckos",
-    "DUCKID", "DuckID", "duckid",
-    "DUCKPKG", "DuckPkg", "duckpkg",
-)
-PRESERVED_COMPATIBILITY_PREFIXES = (
-    "include/duckos/",
-    "include/duck/",
-    "kernel/include/duckos/",
-    "native/abi/include/duckos/",
-    "federation/",
-    "schemas/",
-)
-
-def is_compatibility_path(path: str) -> bool:
-    normalized = path.lstrip("./")
-    return any(normalized.startswith(prefix) for prefix in PRESERVED_COMPATIBILITY_PREFIXES)
-
 REPLACEMENTS = (
     ("REAPER_DUCK_", "REAPER_DAK_"),
     ("ReaperDuck", "ReaperDAK"),
+    ("DuckValue", "DAKValue"),
+    ("DuckCall", "DAKCall"),
+    ("DuckAbi", "DAKAbi"),
+    ("DUCK_ABI", "DAK_ABI"),
+    ("DUCK_STATUS", "DAK_STATUS"),
+    ("DUCK_OS", "DAK_OS"),
+    ("duck_os", "dak_os"),
+    ("DUCKOS", "DAKOS"),
+    ("DuckOS", "DAKOS"),
+    ("duckos", "dakos"),
     ("DUCKBOOT", "DAKBOOT"),
     ("DuckBoot", "DAKBoot"),
     ("duckboot", "dakboot"),
+    ("DUCKID", "DAKID"),
+    ("DuckID", "DAKID"),
+    ("duckid", "dakid"),
+    ("DUCKSTORY", "DAKSTORY"),
+    ("DuckStory", "DAKStory"),
+    ("duckstory", "dakstory"),
+    ("DUCKPKG", "DAKPKG"),
+    ("DuckPkg", "DAKPkg"),
+    ("duckpkg", "dakpkg"),
     ("duck-sandbox", "dak-sandbox"),
     ("duck_codegen_fail", "dak_codegen_fail"),
     ("DUCK_", "DAK_"),
 )
 
 def rewrite(value: str, *, generic_reaper: bool = False) -> str:
-    preserved: dict[str, str] = {}
-    for index, token in enumerate(PRESERVED_COMPATIBILITY_TOKENS):
-        marker = f"DAKCOMPAT__{index}__"
-        if token in value:
-            value = value.replace(token, marker)
-            preserved[marker] = token
     for old, new in REPLACEMENTS:
         value = value.replace(old, new)
     if not generic_reaper:
         value = re.sub(r"\bDUCK\b", "DAK", value)
         value = re.sub(r"\bDuck\b", "DAK", value)
         value = re.sub(r"\bduck\b", "dak", value)
-    for marker, token in preserved.items():
-        value = value.replace(marker, token)
     return value
 
 def git_ls_files() -> list[str]:
@@ -90,7 +78,7 @@ def main() -> int:
     tracked = git_ls_files()
     renamed: dict[str, str] = {}
     for old in sorted(tracked, key=lambda p: (p.count("/"), len(p)), reverse=True):
-        if old in GENERIC_REAPER_PATHS or old in {SCRIPT_PATH, WORKFLOW_PATH} or is_compatibility_path(old):
+        if old in GENERIC_REAPER_PATHS or old in {SCRIPT_PATH, WORKFLOW_PATH}:
             renamed[old] = old
             continue
         new = rewrite(old)
@@ -109,7 +97,7 @@ def main() -> int:
 
     edited = 0
     for old, new in renamed.items():
-        if old in {SCRIPT_PATH, WORKFLOW_PATH} or is_compatibility_path(old):
+        if old in {SCRIPT_PATH, WORKFLOW_PATH}:
             continue
         path = ROOT / new
         if not path.is_file():
@@ -125,13 +113,13 @@ def main() -> int:
             edited += 1
 
     legacy = re.compile(
-        r"(?i)(?:REAPER_DUCK_|ReaperDuck|DUCK_(?:BOOT|SOVEREIGN|PALETTE)|"
-        r"\bDuckBoot\b|\bDUCKBOOT\b|\bduckboot\b|"
-        r"duck-sandbox|duck-os|duck\.runtime|duck-host)"
+        r"(?i)(?:REAPER_DUCK_|ReaperDuck|DUCK_(?:ABI|STATUS|OS|SOVEREIGN|PALETTE)|"
+        r"\bDuck(?:OS|Boot|ID|Story|Pkg)\b|\bDUCK(?:OS|BOOT|ID|STORY|PKG)\b|"
+        r"\bduck(?:os|boot|id|story|pkg)\b|duck-sandbox|duck-os|duck\.runtime|duck-host)"
     )
     leftovers: list[str] = []
     for old, new in renamed.items():
-        if old in {SCRIPT_PATH, WORKFLOW_PATH} or old in GENERIC_REAPER_CONTENT or is_compatibility_path(old):
+        if old in {SCRIPT_PATH, WORKFLOW_PATH} or old in GENERIC_REAPER_CONTENT:
             continue
         path = ROOT / new
         if not path.is_file():
@@ -143,12 +131,8 @@ def main() -> int:
         if legacy.search(data):
             leftovers.append(new)
     for old, new in renamed.items():
-        if old not in GENERIC_REAPER_PATHS and old not in {SCRIPT_PATH, WORKFLOW_PATH} and not is_compatibility_path(old):
-            has_preserved_token = any(
-                token.casefold() in new.casefold()
-                for token in PRESERVED_COMPATIBILITY_TOKENS
-            )
-            if not has_preserved_token and re.search(r"(?i)duck(?:os|boot|id|story|pkg)|duck-sandbox", new):
+        if old not in GENERIC_REAPER_PATHS and old not in {SCRIPT_PATH, WORKFLOW_PATH}:
+            if re.search(r"(?i)duck(?:os|boot|id|story|pkg)|duck-sandbox", new):
                 leftovers.append(f"path:{new}")
 
     if leftovers:
