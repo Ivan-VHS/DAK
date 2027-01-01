@@ -52,6 +52,10 @@ static void rejects_invalid_framebuffer_descriptors(void) {
     assert(dak_desktop_bootstrap_render(&framebuffer) == 0);
 
     framebuffer.width = TEST_WIDTH;
+    framebuffer.pitch_bytes = UINT32_C(0xfffffff0);
+    assert(dak_desktop_bootstrap_render(&framebuffer) == 0);
+
+    framebuffer.pitch_bytes = TEST_WIDTH * 4u;
     framebuffer.green_mask_size = 0u;
     assert(dak_desktop_bootstrap_render(&framebuffer) == 0);
 }
