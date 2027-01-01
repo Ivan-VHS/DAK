@@ -1,6 +1,7 @@
 #include "duckos/compat/pe_image.hpp"
 #include "duckos/compat/prefix_manager.hpp"
 #include "duckos/compat/runner.hpp"
+#include "duckos/compat/win32_fabric.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -17,6 +18,7 @@ void print_usage() {
 
 Usage:
   os-run inspect <file.exe>
+  os-run plan <file.exe>
   os-run doctor [--root PATH]
   os-run prefix create <id> [--arch win32|win64] [--profile utility|retro|modern] [--root PATH]
   os-run run <file.exe> [--prefix ID] [--arch win32|win64] [--profile utility|retro|modern] [--root PATH] [-- ARG...]
@@ -78,6 +80,24 @@ int command_inspect(int argc, char** argv) {
     const auto image = duckos::compat::inspect_pe(argv[2]);
     print_image(image);
     return 0;
+}
+
+int command_plan(int argc, char** argv) {
+    if (argc != 3) throw std::invalid_argument("plan expects exactly one file path");
+    const auto image = duckos::compat::inspect_pe(argv[2]);
+    const auto plan = duckos::compat::build_win32_intent_plan(image);
+    std::cout << "Win32 intent plan v" << plan.version << ": " << image.file.string() << '\n';
+    for (const auto& declaration : plan.declarations) {
+        std::cout << "  [" << declaration.module_index << ':' << declaration.thunk_index << "] "
+                  << declaration.module << '!';
+        if (declaration.by_ordinal) std::cout << '#' << declaration.ordinal;
+        else std::cout << declaration.symbol;
+        std::cout << " -> " << duckos::compat::to_string(declaration.intent) << '\n';
+    }
+    std::cout << "Summary: " << plan.mapped_count << " mapped, "
+              << plan.unmapped_count << " unmapped imports\n"
+              << "Materializable: no (native thunk providers, signed IGG runtime and sandbox binding are not wired)\n";
+    return plan.unmapped_count == 0 ? 0 : 4;
 }
 
 int command_doctor(int argc, char** argv) {
@@ -197,6 +217,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (command == "inspect") return command_inspect(argc, argv);
+        if (command == "plan") return command_plan(argc, argv);
         if (command == "doctor") return command_doctor(argc, argv);
         if (command == "run") return command_run(argc, argv);
         if (command == "prefix") {

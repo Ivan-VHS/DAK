@@ -5,6 +5,7 @@
 #include <fstream>
 #include <limits>
 #include <system_error>
+#include <utility>
 
 namespace duckos::compat {
 namespace {
@@ -69,6 +70,15 @@ public:
                (static_cast<std::uint32_t>(bytes_[offset + 1]) << 8U) |
                (static_cast<std::uint32_t>(bytes_[offset + 2]) << 16U) |
                (static_cast<std::uint32_t>(bytes_[offset + 3]) << 24U);
+    }
+
+    std::uint64_t u64(std::uint64_t offset, const char* what) const {
+        require(offset, 8, what);
+        std::uint64_t value = 0;
+        for (unsigned i = 0; i < 8; ++i) {
+            value |= static_cast<std::uint64_t>(bytes_[offset + i]) << (i * 8U);
+        }
+        return value;
     }
 
     std::string c_string(std::uint64_t offset, std::size_t limit, const char* what) const {
@@ -237,8 +247,15 @@ PeImageInfo inspect_pe(const std::filesystem::path& file) {
 
     const auto [import_rva, import_size] = read_directory(import_directory_index);
     if (import_rva != 0 && import_size != 0) {
+        constexpr std::uint64_t max_import_descriptors = 4096;
+        constexpr std::uint64_t max_import_symbols = 8192;
         const auto import_offset = rva_to_offset(image, import_rva, sections, size_of_headers, "import directory");
-        const auto descriptor_count = std::min<std::uint64_t>(import_size / 20, 4096);
+        const auto declared_descriptor_count = import_size / 20;
+        if (declared_descriptor_count > max_import_descriptors) {
+            throw PeFormatError("PE image imports more than 4096 modules");
+        }
+        const auto descriptor_count = declared_descriptor_count;
+        std::uint64_t total_symbols = 0;
         for (std::uint64_t i = 0; i < descriptor_count; ++i) {
             const auto descriptor = import_offset + i * 20;
             image.require(descriptor, 20, "import descriptor");
@@ -258,12 +275,82 @@ PeImageInfo inspect_pe(const std::filesystem::path& file) {
             if (module.empty()) {
                 throw PeFormatError("import descriptor contains an empty module name");
             }
-            info.imports.push_back(std::move(module));
+            info.imports.push_back(module);
+
+            const std::uint32_t lookup_rva = original_thunk != 0 ? original_thunk : first_thunk;
+            if (lookup_rva == 0) {
+                throw PeFormatError("import descriptor has no lookup or address table");
+            }
+            const std::uint64_t entry_width = kind == PeKind::pe32_plus ? 8U : 4U;
+            const std::uint64_t ordinal_flag = kind == PeKind::pe32_plus
+                ? UINT64_C(0x8000000000000000)
+                : UINT64_C(0x80000000);
+            bool terminated = false;
+            for (std::uint64_t index = 0; index < max_import_symbols; ++index) {
+                const auto slot_rva = static_cast<std::uint64_t>(lookup_rva) + index * entry_width;
+                if (slot_rva > std::numeric_limits<std::uint32_t>::max()) {
+                    throw PeFormatError("import thunk table RVA overflows 32 bits");
+                }
+                const auto slot_offset = rva_to_offset(
+                    image, static_cast<std::uint32_t>(slot_rva), sections, size_of_headers, "import thunk"
+                );
+                const auto slot_end_rva = slot_rva + entry_width - 1U;
+                if (slot_end_rva > std::numeric_limits<std::uint32_t>::max()) {
+                    throw PeFormatError("import thunk entry crosses the PE RVA limit");
+                }
+                const auto slot_last_offset = rva_to_offset(
+                    image, static_cast<std::uint32_t>(slot_end_rva), sections, size_of_headers, "import thunk entry"
+                );
+                if (slot_last_offset != slot_offset + entry_width - 1U) {
+                    throw PeFormatError("import thunk entry is not stored contiguously in one PE section");
+                }
+                const std::uint64_t thunk = kind == PeKind::pe32_plus
+                    ? image.u64(slot_offset, "PE32+ import thunk")
+                    : image.u32(slot_offset, "PE32 import thunk");
+                if (thunk == 0) {
+                    terminated = true;
+                    break;
+                }
+                if (++total_symbols > max_import_symbols) {
+                    throw PeFormatError("PE image imports more than 8192 symbols");
+                }
+
+                PeImportSymbol imported;
+                imported.module = module;
+                imported.module_index = static_cast<std::uint32_t>(i);
+                imported.thunk_index = static_cast<std::uint32_t>(index);
+                if ((thunk & ordinal_flag) != 0) {
+                    imported.by_ordinal = true;
+                    imported.ordinal = static_cast<std::uint16_t>(thunk & UINT64_C(0xffff));
+                    imported.name = "#" + std::to_string(imported.ordinal);
+                } else {
+                    if (thunk > std::numeric_limits<std::uint32_t>::max()) {
+                        throw PeFormatError("import-by-name RVA is outside the PE32 RVA range");
+                    }
+                    const auto hint_name_offset = rva_to_offset(
+                        image, static_cast<std::uint32_t>(thunk), sections, size_of_headers, "import-by-name"
+                    );
+                    image.require(hint_name_offset, 3, "import-by-name hint and symbol");
+                    imported.name = image.c_string(hint_name_offset + 2U, 512, "import symbol name");
+                    if (imported.name.empty()) {
+                        throw PeFormatError("import-by-name entry contains an empty symbol name");
+                    }
+                }
+                info.imported_symbols.push_back(std::move(imported));
+            }
+            if (!terminated) {
+                throw PeFormatError("import thunk table has no terminator within the supported bound");
+            }
         }
     }
 
     std::sort(info.imports.begin(), info.imports.end());
     info.imports.erase(std::unique(info.imports.begin(), info.imports.end()), info.imports.end());
+    std::sort(info.imported_symbols.begin(), info.imported_symbols.end(),
+        [](const PeImportSymbol& left, const PeImportSymbol& right) {
+            if (left.module_index != right.module_index) return left.module_index < right.module_index;
+            return left.thunk_index < right.thunk_index;
+        });
     return info;
 }
 

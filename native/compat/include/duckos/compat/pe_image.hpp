@@ -29,6 +29,15 @@ enum class PeSubsystem {
     efi_application
 };
 
+struct PeImportSymbol {
+    std::string module;
+    std::string name;
+    bool by_ordinal{};
+    std::uint16_t ordinal{};
+    std::uint32_t module_index{};
+    std::uint32_t thunk_index{};
+};
+
 struct PeImageInfo {
     std::filesystem::path file;
     PeArchitecture architecture{PeArchitecture::unknown};
@@ -39,6 +48,7 @@ struct PeImageInfo {
     bool is_dll{};
     bool has_relocations{};
     std::vector<std::string> imports;
+    std::vector<PeImportSymbol> imported_symbols;
 };
 
 class PeFormatError : public std::runtime_error {

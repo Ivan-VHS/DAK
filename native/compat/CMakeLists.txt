@@ -5,6 +5,7 @@ option(DUCKOS_COMPAT_BUILD_TESTS "Build compatibility subsystem tests" ON)
 
 add_library(duckos_compat
     src/pe_image.cpp
+    src/win32_fabric.cpp
     src/prefix_manager.cpp
     src/runner.cpp
 )
@@ -25,6 +26,10 @@ if(DUCKOS_COMPAT_BUILD_TESTS)
     add_executable(duckos_pe_tests tests/pe_image_tests.cpp)
     target_link_libraries(duckos_pe_tests PRIVATE duckos_compat)
     add_test(NAME pe-image-inspection COMMAND duckos_pe_tests)
+
+    add_executable(duckos_win32_fabric_tests tests/win32_fabric_tests.cpp)
+    target_link_libraries(duckos_win32_fabric_tests PRIVATE duckos_compat)
+    add_test(NAME win32-fabric-intent-plan COMMAND duckos_win32_fabric_tests)
 
     add_executable(duckos_prefix_tests tests/prefix_tests.cpp)
     target_link_libraries(duckos_prefix_tests PRIVATE duckos_compat)

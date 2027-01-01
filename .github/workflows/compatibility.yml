@@ -1,0 +1,54 @@
+name: DAK compatibility checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feat/**", "feat/duckos-windows-compatibility-v2"]
+
+permissions:
+  contents: read
+
+jobs:
+  native-windows-compat:
+    name: Native PE and Win32 intent planner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure native compatibility workbench
+        run: cmake -S native/compat -B build/native-compat -DCMAKE_BUILD_TYPE=Debug -DDUCKOS_COMPAT_BUILD_TESTS=ON
+      - name: Build native compatibility workbench
+        run: cmake --build build/native-compat --parallel 2
+      - name: Run PE parser and Win32 intent contract tests
+        run: ctest --test-dir build/native-compat --output-on-failure
+
+  python:
+    name: Python runtime and CLI
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test and package dependencies
+        run: python -m pip install --upgrade pip setuptools jsonschema && python -m pip install -e .
+      - name: Run Python test suite
+        run: python -m unittest discover -s tests -v
+      - name: Compile backend modules
+        run: python -m compileall -q duckos
+      - name: Smoke-test compatibility CLI
+        run: python -m duckos.cli compatibility status && python -m duckos.cli compatibility prefixes
+
+  mora:
+    name: Mora browser and syntax contracts
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run browser contract tests
+        run: npm test
+      - name: Check application module syntax
+        run: node --check mora/app.js && node --check mora/compatibility.js

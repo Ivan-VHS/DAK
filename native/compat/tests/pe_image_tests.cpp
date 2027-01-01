@@ -21,8 +21,14 @@ void put32(std::vector<std::uint8_t>& bytes, std::size_t offset, std::uint32_t v
     }
 }
 
+void put64(std::vector<std::uint8_t>& bytes, std::size_t offset, std::uint64_t value) {
+    for (unsigned i = 0; i < 8; ++i) {
+        bytes.at(offset + i) = static_cast<std::uint8_t>((value >> (i * 8U)) & 0xffU);
+    }
+}
+
 std::vector<std::uint8_t> make_pe(std::uint16_t machine, std::uint16_t magic) {
-    std::vector<std::uint8_t> bytes(0x400, 0);
+    std::vector<std::uint8_t> bytes(0x800, 0);
     put16(bytes, 0, 0x5a4d);
     put32(bytes, 0x3c, 0x80);
     put32(bytes, 0x80, 0x00004550);
@@ -77,22 +83,90 @@ void test_valid_pe32() {
     std::filesystem::remove(path);
 }
 
-void test_import_table() {
-    auto bytes = make_pe(0x8664, 0x20b);
+void prepare_import_fixture(std::vector<std::uint8_t>& bytes, std::uint64_t thunk_value) {
     const std::size_t optional = 0x98;
     const std::size_t directories = optional + 112;
     put32(bytes, directories + 8, 0x1100);
     put32(bytes, directories + 12, 40);
+    put32(bytes, 0x300, 0x1180);
     put32(bytes, 0x300 + 12, 0x1040);
-    put32(bytes, 0x300 + 16, 0x1200);
-    const std::string name = "KERNEL32.dll";
-    for (std::size_t i = 0; i < name.size(); ++i) {
-        bytes[0x240 + i] = static_cast<std::uint8_t>(name[i]);
+    put32(bytes, 0x300 + 16, 0x1180);
+    put64(bytes, 0x380, thunk_value);
+    const std::string module = "KERNEL32.dll";
+    for (std::size_t i = 0; i < module.size(); ++i) {
+        bytes[0x240 + i] = static_cast<std::uint8_t>(module[i]);
+    }
+}
+
+void test_import_table() {
+    auto bytes = make_pe(0x8664, 0x20b);
+    prepare_import_fixture(bytes, 0x1080);
+    const std::string symbol = "CreateFileW";
+    for (std::size_t i = 0; i < symbol.size(); ++i) {
+        bytes[0x282 + i] = static_cast<std::uint8_t>(symbol[i]);
     }
     const auto path = write_fixture("imports", bytes);
     const auto info = duckos::compat::inspect_pe(path);
     expect(info.imports.size() == 1, "import table was not enumerated");
     expect(info.imports.front() == "KERNEL32.dll", "imported DLL name was parsed incorrectly");
+    expect(info.imported_symbols.size() == 1, "imported function table was not enumerated");
+    expect(info.imported_symbols.front().name == "CreateFileW", "imported function name was parsed incorrectly");
+    expect(!info.imported_symbols.front().by_ordinal, "named import was incorrectly parsed as ordinal");
+    expect(info.imported_symbols.front().module_index == 0, "module descriptor index was not retained");
+    expect(info.imported_symbols.front().thunk_index == 0, "IAT thunk index was not retained");
+    std::filesystem::remove(path);
+}
+
+void test_import_by_ordinal() {
+    auto bytes = make_pe(0x8664, 0x20b);
+    prepare_import_fixture(bytes, UINT64_C(0x8000000000000123));
+    const auto path = write_fixture("ordinal-import", bytes);
+    const auto info = duckos::compat::inspect_pe(path);
+    expect(info.imported_symbols.size() == 1, "ordinal import was not enumerated");
+    expect(info.imported_symbols.front().by_ordinal, "ordinal import flag was lost");
+    expect(info.imported_symbols.front().ordinal == 0x123, "ordinal import value was parsed incorrectly");
+    expect(info.imported_symbols.front().thunk_index == 0, "ordinal thunk index was not retained");
+    std::filesystem::remove(path);
+}
+
+void test_duplicate_import_slots_are_preserved() {
+    auto bytes = make_pe(0x8664, 0x20b);
+    prepare_import_fixture(bytes, 0x1080);
+    put64(bytes, 0x388, 0x1080);
+    const std::string symbol = "CreateFileW";
+    for (std::size_t i = 0; i < symbol.size(); ++i) {
+        bytes[0x282 + i] = static_cast<std::uint8_t>(symbol[i]);
+    }
+    const auto path = write_fixture("duplicate-imports", bytes);
+    const auto info = duckos::compat::inspect_pe(path);
+    expect(info.imported_symbols.size() == 2, "duplicate IAT slots must not be collapsed");
+    expect(info.imported_symbols[0].thunk_index == 0 && info.imported_symbols[1].thunk_index == 1,
+           "duplicate IAT slot order was not retained");
+    std::filesystem::remove(path);
+}
+
+void test_pe32_import_thunk() {
+    auto bytes = make_pe(0x014c, 0x10b);
+    const std::size_t optional = 0x98;
+    const std::size_t directories = optional + 96;
+    put32(bytes, directories + 8, 0x1100);
+    put32(bytes, directories + 12, 40);
+    put32(bytes, 0x300, 0x1180);
+    put32(bytes, 0x300 + 12, 0x1040);
+    put32(bytes, 0x300 + 16, 0x1180);
+    put32(bytes, 0x380, 0x1080);
+    const std::string module = "KERNEL32.dll";
+    const std::string symbol = "ReadFile";
+    for (std::size_t i = 0; i < module.size(); ++i) {
+        bytes[0x240 + i] = static_cast<std::uint8_t>(module[i]);
+    }
+    for (std::size_t i = 0; i < symbol.size(); ++i) {
+        bytes[0x282 + i] = static_cast<std::uint8_t>(symbol[i]);
+    }
+    const auto path = write_fixture("imports32", bytes);
+    const auto info = duckos::compat::inspect_pe(path);
+    expect(info.imported_symbols.size() == 1, "PE32 import thunk was not enumerated");
+    expect(info.imported_symbols.front().name == "ReadFile", "PE32 import name was parsed incorrectly");
     std::filesystem::remove(path);
 }
 
@@ -127,6 +201,9 @@ int main() {
         test_valid_pe32_plus();
         test_valid_pe32();
         test_import_table();
+        test_import_by_ordinal();
+        test_duplicate_import_slots_are_preserved();
+        test_pe32_import_thunk();
         test_rejects_non_pe();
         test_rejects_bitness_mismatch();
         std::cout << "All PE inspection tests passed.\n";
