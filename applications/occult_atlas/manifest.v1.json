@@ -1,0 +1,47 @@
+{
+  "schema": "dak.workbench.manifest/v1",
+  "app_id": "dak.occult_atlas",
+  "name": "Occult Atlas",
+  "localized_name": {
+    "ru": "Атлас демонологии и фольклора",
+    "en": "Occult Atlas"
+  },
+  "version": "1.0.0",
+  "status": "source-integrated",
+  "description": "Offline educational index of demonology, comparative mythology, folklore, religious history, symbols and Gothic literature.",
+  "runtime": {
+    "language": "Reaper",
+    "language_profile": "reaper.syntax/implemented-v1",
+    "entrypoint": "main.rpr",
+    "module": "catalogue.rpr",
+    "execution_layer": "user-space",
+    "mode": "offline-read-only"
+  },
+  "mora": {
+    "surface": "application-catalogue",
+    "category": "Reference",
+    "launch_contract": "dak.workbench.launch/v1"
+  },
+  "capabilities": [],
+  "permissions": [],
+  "network": false,
+  "filesystem": false,
+  "device_access": false,
+  "privileged_operations": false,
+  "content_policy": {
+    "summoning_or_binding_instructions": false,
+    "exorcism_procedures": false,
+    "poison_or_toxin_preparation": false,
+    "drug_or_plant_dosing": false,
+    "torture_or_harm_instructions": false,
+    "medical_diagnosis": false,
+    "medical_substitution": false,
+    "historical_and_folkloric_descriptions": true
+  },
+  "files": {
+    "source": "catalogue.rpr",
+    "launcher": "main.rpr",
+    "smoke_test": "smoke.rpr",
+    "documentation": "README.md"
+  }
+}
