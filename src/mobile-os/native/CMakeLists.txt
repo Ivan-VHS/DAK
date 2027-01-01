@@ -63,7 +63,9 @@ endif()
 # Portable C11 implementation of the uploaded ANTHEM kernel/service contracts.
 add_library(dak_anthem_core STATIC
     src/anthem_core.c
+    src/anthem_app_runtime.c
     include/dak/anthem_core.h
+    include/dak/anthem_app_runtime.h
 )
 target_include_directories(dak_anthem_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 set_target_properties(dak_anthem_core PROPERTIES
